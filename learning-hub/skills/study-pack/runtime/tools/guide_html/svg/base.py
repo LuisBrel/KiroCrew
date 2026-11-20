@@ -42,17 +42,146 @@ STYLE = (
     ".lhv .hot2{stroke:var(--lhv-accent-2,#2b7a6f);stroke-width:2.2;fill:none}"
     ".lhv .dash{stroke-dasharray:6 5}"
     ".lhv .grid{stroke:currentColor;stroke-opacity:.14;stroke-width:1}"
+    ".lhv .nn-edge{stroke:currentColor;stroke-opacity:.26;stroke-width:1.1}"
     ".lhv .axis{stroke:currentColor;stroke-opacity:.7;stroke-width:1.3}"
     ".lhv .ink{stroke:currentColor;stroke-width:1.6;fill:none}"
-    ".lhv .dark{fill:#1f1b18}"
+    ".lhv .dark{fill:var(--lhv-ink,#1f1b18)}"
     ".lhv .fg{fill:currentColor}"
-    ".lhv .paper{fill:#f4efe8}.lhv .shade{fill:#a7b39a}.lhv .stone{fill:#b8b1a7}"
-    ".lhv .pinkt{fill:#f5d7cc}.lhv .greent{fill:#dce8d9}.lhv .bluet{fill:#dde6f0}"
-    ".lhv text.ondark{fill:#1f1b18}"
+    ".lhv .paper{fill:var(--lhv-paper,#f4efe8)}.lhv .shade{fill:var(--lhv-shade,#a7b39a)}.lhv .stone{fill:var(--lhv-stone,#b8b1a7)}"
+    ".lhv .pinkt{fill:var(--lhv-pinkt,#f5d7cc)}.lhv .greent{fill:var(--lhv-greent,#dce8d9)}.lhv .bluet{fill:var(--lhv-bluet,#dde6f0)}"
+    ".lhv text.ondark{fill:var(--lhv-ondark,#1f1b18)}"
 )
 
 _NARROW = set("il.,;:!|'`ıjI()[]{}")
 _WIDE = set("mwMW@%")
+
+_SVG_MATH_SYMBOLS = (
+    ("<->", "↔"),
+    ("<=>", "⇔"),
+    ("==>", "⟹"),
+    ("->", "→"),
+    ("<=", "≤"),
+    (">=", "≥"),
+    ("!=", "≠"),
+    ("+-", "±"),
+)
+
+_SVG_LATEX_WORDS = {
+    "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ε",
+    "varepsilon": "ε", "zeta": "ζ", "eta": "η", "theta": "θ", "lambda": "λ",
+    "mu": "μ", "nu": "ν", "xi": "ξ", "pi": "π", "rho": "ρ", "sigma": "σ",
+    "tau": "τ", "phi": "φ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω",
+    "Delta": "Δ", "Gamma": "Γ", "Theta": "Θ", "Lambda": "Λ", "Sigma": "Σ",
+    "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω", "Pi": "Π",
+    "infty": "∞", "forall": "∀", "exists": "∃", "in": "∈", "notin": "∉",
+    "subset": "⊂", "subseteq": "⊆", "cup": "∪", "cap": "∩", "emptyset": "∅",
+    "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "ne": "≠", "neq": "≠",
+    "approx": "≈", "equiv": "≡", "sim": "∼", "propto": "∝", "perp": "⊥",
+    "to": "→", "rightarrow": "→", "leftarrow": "←", "leftrightarrow": "↔",
+    "implies": "⟹", "iff": "⟺", "cdot": "·", "times": "×", "pm": "±",
+    "mp": "∓", "partial": "∂", "nabla": "∇", "sum": "∑", "prod": "∏",
+    "int": "∫", "sqrt": "√", "ldots": "…", "dots": "…", "cdots": "⋯",
+    "mapsto": "↦", "setminus": "∖", "gg": "≫", "ll": "≪", "asymp": "≍",
+    "neg": "¬", "land": "∧", "lor": "∨", "circ": "∘", "top": "⊤", "ell": "ℓ",
+}
+
+_SVG_BB = {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ", "E": "𝔼", "P": "ℙ"}
+_SVG_LATEX_RE = re.compile(r"\\mathbb\{([A-Z])\}|\\([A-Za-z]+)")
+_SVG_SCRIPT_RE = re.compile(
+    r"(?P<sub_p>\b[A-Za-zΑ-Ωα-ω0-9]+_\((?P<sub_pv>[^()]{1,24})\))"
+    r"|(?P<sub_b>\b[A-Za-zΑ-Ωα-ω0-9]+_\{(?P<sub_bv>[^{}]{1,24})\})"
+    r"|(?P<sub_s>\b(?P<sub_sh>[A-Za-zΑ-Ωα-ω])_(?P<sub_st>[0-9]+|[A-Za-z])(?![A-Za-z0-9_]))"
+    r"|(?P<sup_p>(?P<sup_ph>[A-Za-z0-9α-ωΑ-Ω\)\]])\^\((?P<sup_pv>[^()]{1,24})\))"
+    r"|(?P<sup_b>(?P<sup_bh>[A-Za-z0-9α-ωΑ-Ω\)\]])\^\{(?P<sup_bv>[^{}]{1,24})\})"
+    r"|(?P<sup_s>(?P<sup_sh>[A-Za-z0-9α-ωΑ-Ω\)\]])\^(?P<sup_st>-?[A-Za-z0-9]{1,4})(?![A-Za-z0-9]))"
+)
+_SVG_CHAINED_SUP_RE = re.compile(r"^(?:\^\(([^()]{1,24})\)|\^\{([^{}]{1,24})\}|\^(-?[A-Za-z0-9]{1,4})(?![A-Za-z0-9]))")
+
+
+def _normalize_svg_math(text: str) -> str:
+    """Convert common LaTeX/ASCII operators to clean Unicode before SVG text layout."""
+    s = str(text)
+    if "\\" in s:
+        def _repl_latex(m):
+            if m.group(1):
+                return _SVG_BB.get(m.group(1), m.group(1))
+            w = m.group(2)
+            return _SVG_LATEX_WORDS.get(w, "\\" + w)
+        s = _SVG_LATEX_RE.sub(_repl_latex, s)
+    s = re.sub(r"\b([A-Z])\s+cap\s+([A-Z])\b", r"\1 ∩ \2", s)
+    s = re.sub(r"\b([A-Z])\s+cup\s+([A-Z])\b", r"\1 ∪ \2", s)
+    s = re.sub(r"\bOmega\b", "Ω", s)
+    for src, dst in _SVG_MATH_SYMBOLS:
+        s = s.replace(src, dst)
+    return s
+
+
+def _render_svg_line(line: str, mono: bool = False) -> str:
+    """Render one SVG line with Unicode operators and true <tspan> subscripts/superscripts.
+
+    Plain segments adjacent to sub/super spans are wrapped in <tspan> (never trailing .tail
+    text) so ElementTree visible-text extraction and browser rendering both keep every rune.
+    """
+    if mono:
+        return esc(line)
+    norm = _normalize_svg_math(line)
+    parts: list[tuple[str, str]] = []
+    pos = 0
+    while pos < len(norm):
+        m = _SVG_SCRIPT_RE.search(norm, pos)
+        if not m:
+            break
+        if m.start() > pos:
+            parts.append(("plain", norm[pos:m.start()]))
+        was_sub = False
+        if m.group("sub_p"):
+            head, _ = m.group("sub_p").split("_(", 1)
+            parts.append(("plain", head))
+            parts.append(("sub", m.group("sub_pv")))
+            was_sub = True
+        elif m.group("sub_b"):
+            head, _ = m.group("sub_b").split("_{", 1)
+            parts.append(("plain", head))
+            parts.append(("sub", m.group("sub_bv")))
+            was_sub = True
+        elif m.group("sub_s"):
+            parts.append(("plain", m.group("sub_sh")))
+            parts.append(("sub", m.group("sub_st")))
+            was_sub = True
+        elif m.group("sup_p"):
+            parts.append(("plain", m.group("sup_ph")))
+            parts.append(("sup", m.group("sup_pv")))
+        elif m.group("sup_b"):
+            parts.append(("plain", m.group("sup_bh")))
+            parts.append(("sup", m.group("sup_bv")))
+        elif m.group("sup_s"):
+            parts.append(("plain", m.group("sup_sh")))
+            parts.append(("sup", m.group("sup_st")))
+        pos = m.end()
+        if was_sub:
+            cm = _SVG_CHAINED_SUP_RE.match(norm[pos:])
+            if cm:
+                parts.append(("sup", next(g for g in cm.groups() if g is not None)))
+                pos += cm.end()
+    if pos == 0:
+        return esc(norm)
+    if pos < len(norm):
+        parts.append(("plain", norm[pos:]))
+    # Merge consecutive plain runs and wrap every chunk in a <tspan> so nothing falls into .tail
+    out = []
+    buf = []
+    for kind, txt in parts:
+        if kind == "plain":
+            buf.append(txt)
+        else:
+            if buf:
+                out.append(f"<tspan>{esc(''.join(buf))}</tspan>")
+                buf = []
+            shift = "sub" if kind == "sub" else "super"
+            out.append(f'<tspan baseline-shift="{shift}" font-size="75%">{esc(txt)}</tspan>')
+    if buf:
+        out.append(f"<tspan>{esc(''.join(buf))}</tspan>")
+    return "".join(out)
 
 
 def esc(text) -> str:
@@ -80,9 +209,34 @@ def text_width(text: str, size: float = BODY, bold: bool = False) -> float:
     return total * size * (1.07 if bold else 1.0)
 
 
+def _split_wrap_words(text: str) -> list[str]:
+    """Split on spaces except inside grouped script blocks like a_{n + 1} or x^(k - 1)."""
+    clean = re.sub(r"\s+", " ", _normalize_svg_math(text)).strip()
+    if not clean:
+        return []
+    words, buf, depth_b, depth_p = [], [], 0, 0
+    for ch in clean:
+        if ch == "{":
+            depth_b += 1
+        elif ch == "}" and depth_b > 0:
+            depth_b -= 1
+        elif ch == "(":
+            depth_p += 1
+        elif ch == ")" and depth_p > 0:
+            depth_p -= 1
+        if ch == " " and depth_b == 0 and depth_p == 0:
+            words.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+    if buf:
+        words.append("".join(buf))
+    return words
+
+
 def wrap(text: str, width: float, size: float = BODY, bold: bool = False) -> list[str]:
     """Break ``text`` into lines no wider than ``width``; long words split by character."""
-    words = re.sub(r"\s+", " ", str(text)).strip().split(" ")
+    words = _split_wrap_words(text)
     lines, cur = [], ""
     for word in words:
         if not word:
@@ -130,7 +284,7 @@ class Svg:
 
     def text(self, x, y, lines, *, size=BODY, cls="", anchor="start", lh=None, mono=False):
         """Lines of text whose first baseline is ``y``; returns the block height."""
-        lh = lh or round(size * 1.32, 1)
+        lh = lh or round(size * 1.38, 1)
         names = [c for c in cls.split() if c]
         if size != BODY:
             names.append(f"s{int(size)}")
@@ -139,7 +293,7 @@ class Svg:
         attr = f' class="{" ".join(names)}"' if names else ""
         anchor_attr = "" if anchor == "start" else f' text-anchor="{anchor}"'
         spans = "".join(
-            f'<tspan x="{x:g}" dy="{0 if k == 0 else lh:g}">{esc(line)}</tspan>'
+            f'<tspan x="{x:g}" dy="{0 if k == 0 else lh:g}">{_render_svg_line(line, mono=mono)}</tspan>'
             for k, line in enumerate(lines))
         self.add(f'<text x="{x:g}" y="{y:g}"{attr}{anchor_attr}>{spans}</text>')
         return lh * len(lines)

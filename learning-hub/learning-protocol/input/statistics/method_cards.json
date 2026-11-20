@@ -20,6 +20,8 @@
     "Basic probability concepts#formula:Multiplication principle",
     "Basic probability concepts#formula:Permutations of k from n",
     "Basic probability concepts#formula:Combinations (binomial coefficient)",
+    "Basic probability concepts#formula:Kolmogorov probability axioms",
+    "Basic probability concepts#formula:De Morgan's probability laws and three-event inclusion-exclusion",
     "Basic probability concepts#procedure"
    ],
    "when": [
@@ -64,6 +66,7 @@
     "Ordered and unordered samples (with/without replacement)#formula:Ordered, without replacement",
     "Ordered and unordered samples (with/without replacement)#formula:Unordered, without replacement",
     "Ordered and unordered samples (with/without replacement)#formula:Unordered, with replacement (multiset)",
+    "Ordered and unordered samples (with/without replacement)#formula:Pascal's symmetry and multinomial permutation with repeats",
     "Ordered and unordered samples (with/without replacement)#procedure"
    ],
    "when": [
@@ -106,6 +109,7 @@
     "Tree diagrams for conditional probabilities#formula:Conditional probability",
     "Tree diagrams for conditional probabilities#formula:Multiplication rule (chain rule)",
     "Tree diagrams for conditional probabilities#formula:Independence test",
+    "Tree diagrams for conditional probabilities#formula:Symmetric independence equivalence and 3-event mutual independence",
     "Tree diagrams for conditional probabilities#procedure"
    ],
    "when": [
@@ -148,6 +152,7 @@
     "Bayesian statistics#formula:Law of total probability",
     "Bayesian statistics#formula:Bayes' theorem (general)",
     "Bayesian statistics#formula:Bayes' theorem (two-event form)",
+    "Bayesian statistics#formula:Odds / likelihood-ratio form and sequential Bayesian updating",
     "Bayesian statistics#procedure"
    ],
    "when": [
@@ -193,6 +198,7 @@
     "Continuous and discrete random variables#formula:PDF defining properties",
     "Continuous and discrete random variables#formula:Density from CDF",
     "Continuous and discrete random variables#formula:Expectation and variance",
+    "Continuous and discrete random variables#formula:Bernoulli, discrete uniform, and continuous uniform benchmarks",
     "Continuous and discrete random variables#procedure"
    ],
    "when": [
@@ -234,6 +240,7 @@
    "covers": [
     "Range and original image#formula:Inverse image (original image)",
     "Range and original image#formula:Probability under a uniform measure",
+    "Range and original image#formula:Monotone continuous transformation density formula (1D Jacobian)",
     "Range and original image#procedure"
    ],
    "when": [
@@ -275,6 +282,7 @@
     "Binomial distribution#formula:Binomial PMF",
     "Binomial distribution#formula:Complement for at least one",
     "Binomial distribution#formula:Binomial mean and variance",
+    "Binomial distribution#formula:Poisson & Normal approximations to Binomial (and 1D Hypergeometric bridge)",
     "Binomial distribution#procedure"
    ],
    "when": [
@@ -319,6 +327,7 @@
     "Poisson and exponential distributions#formula:Exponential PDF and CDF",
     "Poisson and exponential distributions#formula:Exponential mean and variance",
     "Poisson and exponential distributions#formula:Exponential memorylessness",
+    "Poisson and exponential distributions#formula:Poisson additivity, interval scaling, and exponential survival/quantile",
     "Poisson and exponential distributions#procedure"
    ],
    "when": [
@@ -363,6 +372,7 @@
     "Normal distribution#formula:Standard normal CDF and symmetry",
     "Normal distribution#formula:Empirical 68-95-99.7 rule",
     "Normal distribution#formula:Sum of independent normals",
+    "Normal distribution#formula:Affine invariance of Normal variables and inverse Z-quantile lookup",
     "Normal distribution#procedure"
    ],
    "when": [
@@ -405,6 +415,8 @@
     "Negative binomial distribution#formula:Negative binomial PMF",
     "Negative binomial distribution#formula:Negative binomial mean and variance",
     "Negative binomial distribution#formula:Geometric special case",
+    "Negative binomial distribution#formula:Total-trials Negative Binomial convention vs. Failures-before convention",
+    "Negative binomial distribution#formula:Geometric 1-indexed trial form and tail survival shortcut",
     "Negative binomial distribution#procedure"
    ],
    "when": [
@@ -447,6 +459,7 @@
     "Multinomial distribution#formula:Multinomial PMF",
     "Multinomial distribution#formula:Multinomial coefficient",
     "Multinomial distribution#formula:Marginal mean, variance and covariance",
+    "Multinomial distribution#formula:Multinomial marginalization and negative category covariance",
     "Multinomial distribution#procedure"
    ],
    "when": [
@@ -489,6 +502,7 @@
     "Erlang and gamma distributions#formula:Gamma mean and variance",
     "Erlang and gamma distributions#formula:Erlang mean and variance",
     "Erlang and gamma distributions#formula:Erlang CDF via Poisson tail",
+    "Erlang and gamma distributions#formula:Gamma scaling, Chi-Square link, and Gamma recursion identities",
     "Erlang and gamma distributions#procedure"
    ],
    "when": [
@@ -535,6 +549,8 @@
     "Joint distributions, marginals, and conditionals#formula:Bivariate uniform PDF",
     "Joint distributions, marginals, and conditionals#formula:Marginal PMF / PDF",
     "Joint distributions, marginals, and conditionals#formula:Conditional distribution and chain rule",
+    "Joint distributions, marginals, and conditionals#formula:Joint independence factorization criterion",
+    "Joint distributions, marginals, and conditionals#formula:Bivariate expectation of g(X,Y)",
     "Joint distributions, marginals, and conditionals#procedure"
    ],
    "when": [
@@ -577,6 +593,8 @@
     "Multivariate hypergeometric distribution#formula:Multivariate hypergeometric PMF",
     "Multivariate hypergeometric distribution#formula:Two-category (marble) case",
     "Multivariate hypergeometric distribution#formula:Marginal mean of a category count",
+    "Multivariate hypergeometric distribution#formula:Component variance and finite-population covariance",
+    "Multivariate hypergeometric distribution#formula:Multinomial approximation limit (N >> n)",
     "Multivariate hypergeometric distribution#procedure"
    ],
    "when": [
@@ -620,6 +638,8 @@
     "Multivariate normal distribution#formula:Correlation-form PDF (sigma_1=sigma_2=1)",
     "Multivariate normal distribution#formula:Independence via diagonal covariance",
     "Multivariate normal distribution#formula:Conditional distribution of a bivariate normal",
+    "Multivariate normal distribution#formula:Linear combination normality",
+    "Multivariate normal distribution#formula:Conditional mean and variance explicitly isolated",
     "Multivariate normal distribution#procedure"
    ],
    "when": [
@@ -663,6 +683,8 @@
     "Independence and conditional distributions#formula:Conditional PMF/PDF",
     "Independence and conditional distributions#formula:Independent product (construct joint)",
     "Independence and conditional distributions#formula:Conditional consistency",
+    "Independence and conditional distributions#formula:Conditional independence given Z",
+    "Independence and conditional distributions#formula:Poisson splitting (independent thinned streams)",
     "Independence and conditional distributions#procedure"
    ],
    "when": [
@@ -704,6 +726,9 @@
    "covers": [
     "Stochastic independence and causality#formula:Independence of events",
     "Stochastic independence and causality#formula:Dependence test",
+    "Stochastic independence and causality#formula:Zero covariance vs. independence diagnostic",
+    "Stochastic independence and causality#formula:Pairwise vs. mutual independence (3 events)",
+    "Stochastic independence and causality#formula:Simpson's reversal diagnostic (confounding Z)",
     "Stochastic independence and causality#procedure"
    ],
    "when": [
@@ -748,6 +773,8 @@
     "Calculation of expected values#formula:Expectation of a function of a random vector",
     "Calculation of expected values#formula:Linearity of expectation",
     "Calculation of expected values#formula:Conditional expectation (continuous)",
+    "Calculation of expected values#formula:Law of Total Expectation (Adam's Law)",
+    "Calculation of expected values#formula:Tail-sum (Darth Vader) expectation rule",
     "Calculation of expected values#procedure"
    ],
    "when": [
@@ -793,6 +820,9 @@
     "Covariance, moments, and moment generating function#formula:Moment generating function",
     "Covariance, moments, and moment generating function#formula:Moment extraction from the MGF",
     "Covariance, moments, and moment generating function#formula:MGF of a sum of independent variables",
+    "Covariance, moments, and moment generating function#formula:Pearson correlation coefficient",
+    "Covariance, moments, and moment generating function#formula:Difference variance (minus sign trap)",
+    "Covariance, moments, and moment generating function#formula:Core MGF reference table",
     "Covariance, moments, and moment generating function#procedure"
    ],
    "when": [
@@ -835,6 +865,8 @@
     "Skewness and kurtosis#formula:Kurtosis",
     "Skewness and kurtosis#formula:Binomial skewness",
     "Skewness and kurtosis#formula:Third central moment from raw moments",
+    "Skewness and kurtosis#formula:Excess kurtosis (relative to Normal)",
+    "Skewness and kurtosis#formula:Fourth central moment from raw moments",
     "Skewness and kurtosis#procedure"
    ],
    "when": [
@@ -879,6 +911,8 @@
     "Inequalities (Markov's inequality)#formula:Second-moment (mean-zero) Markov inequality",
     "Inequalities (Markov's inequality)#formula:Chebyshev's inequality",
     "Inequalities (Markov's inequality)#formula:Chebyshev's inequality, k-standard-deviation form",
+    "Inequalities (Markov's inequality)#formula:Cantelli one-sided Chebyshev inequality",
+    "Inequalities (Markov's inequality)#formula:Chernoff MGF optimal exponent bound",
     "Inequalities (Markov's inequality)#procedure"
    ],
    "when": [
@@ -922,6 +956,8 @@
     "The law of large numbers#formula:Weak law of large numbers (convergence in probability)",
     "The law of large numbers#formula:Chebyshev bound on the sample mean (proof of WLLN)",
     "The law of large numbers#formula:Required sample size (inverted Chebyshev bound)",
+    "The law of large numbers#formula:Unbiased sample variance (Bessel's n - 1 correction)",
+    "The law of large numbers#formula:Empirical frequency & worst-case Bernoulli sample size",
     "The law of large numbers#procedure"
    ],
    "when": [
@@ -962,6 +998,8 @@
    "covers": [
     "Expectation inequalities: Cauchy–Schwarz and Jensen#formula:Cauchy–Schwarz",
     "Expectation inequalities: Cauchy–Schwarz and Jensen#formula:Jensen for convex functions",
+    "Expectation inequalities: Cauchy–Schwarz and Jensen#formula:Squared Cauchy–Schwarz & correlation bound",
+    "Expectation inequalities: Cauchy–Schwarz and Jensen#formula:Jensen for concave functions and strict equality conditions",
     "Expectation inequalities: Cauchy–Schwarz and Jensen#procedure"
    ],
    "when": [
@@ -1002,6 +1040,9 @@
    "covers": [
     "The central limit theorem and sample means#formula:Standardized sample mean",
     "The central limit theorem and sample means#formula:Mean and variance of the average",
+    "The central limit theorem and sample means#formula:Sum version of the Central Limit Theorem",
+    "The central limit theorem and sample means#formula:Sample proportion CLT and continuity correction",
+    "The central limit theorem and sample means#formula:Unknown variance bridge (Student's t statistic)",
     "The central limit theorem and sample means#procedure"
    ],
    "when": [
@@ -2681,7 +2722,7 @@
      "var": "P",
      "text": "0.6827",
      "ok": true,
-     "computed": "0.6826894921370856"
+     "computed": "0.6826894921370859"
     }
    ]
   },
@@ -2750,7 +2791,7 @@
      "var": "P",
      "text": "0.1587",
      "ok": true,
-     "computed": "0.15865525393145719"
+     "computed": "0.15865525393145707"
     }
    ]
   },
@@ -2777,13 +2818,13 @@
      "var": "reject",
      "text": "0.0455",
      "ok": true,
-     "computed": "0.04550026389635908"
+     "computed": "0.04550026389635914"
     },
     {
      "var": "pct",
      "text": "4.55",
      "ok": true,
-     "computed": "4.550026389635908"
+     "computed": "4.550026389635914"
     }
    ]
   },
@@ -5605,7 +5646,7 @@
      "var": "tail",
      "text": "0.0548",
      "ok": true,
-     "computed": "0.054799291699557884"
+     "computed": "0.054799291699557995"
     }
    ]
   },
@@ -5731,5 +5772,9 @@
     }
    ]
   }
- ]
+ ],
+ "built_with": {
+  "python": "3.13.14",
+  "sympy": "1.14.0"
+ }
 }

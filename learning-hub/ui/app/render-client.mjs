@@ -196,7 +196,7 @@ export function ensureStyles(root) {
 const CSS_RICH = `
 .lh-app { --lh-tok-kw: #8a3b12; --lh-tok-str: #2f6b2a; --lh-tok-num: #7a4a00; --lh-tok-com: #5f6b66; --lh-tok-fn: #1f5f8b;
   --lh-tok-bi: #6b3fa0; --lh-tok-lit: #a3312b; --lhv-accent: var(--lh-accent); --lhv-accent-2: var(--lh-success);
-  --lhv-card: color-mix(in srgb, var(--lh-text) 5%, transparent); --lhv-line: var(--lh-text);
+  --lhv-card: color-mix(in srgb, var(--lh-text) 5%, transparent); --lhv-line: var(--lh-text); --lhv-ink: var(--lh-text); --lhv-paper: var(--lh-card);
   --lhv-tint: color-mix(in srgb, var(--lh-accent) 14%, transparent); --lhv-tint-2: color-mix(in srgb, var(--lh-success) 14%, transparent);
   --lhv-on-accent: var(--lh-on-accent); --lh-mark-bg: #fff1a8; --lh-mark-fg: #1d2321; }
 .lh-app[data-theme="dark"] { --lh-tok-kw: #f2a37c; --lh-tok-str: #9fd38f; --lh-tok-num: #f2c66d; --lh-tok-com: #9aa7a1;
@@ -231,13 +231,20 @@ const CSS_RICH = `
 .lh-app .lh-rich table, .lh-app .lh-reader table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .lh-app .lh-rich th, .lh-app .lh-rich td, .lh-app .lh-reader th, .lh-app .lh-reader td { padding: 6px 10px; border-bottom: 1px solid var(--lh-border); text-align: left; vertical-align: top; }
 .lh-app .lh-rich th, .lh-app .lh-reader th { font-weight: 650; color: var(--lh-muted); font-size: 12px; }
-.lh-app math { font-size: 1.08em; }
+.lh-app math { font-size: 1.12em; font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; line-height: 1.25; }
+.lh-app math mfrac > * { font-size: .88em; }
+.lh-app .lh-reader .tag math { font-size: 1.02em; }
+.lh-app math msub > :last-child, .lh-app math msup > :last-child,
+.lh-app math munder > :last-child, .lh-app math mover > :last-child,
+.lh-app math munderover > :nth-child(n+2) { font-size: .82em; }
 .lh-app annotation { display: none; }
-.lh-app .md-math, .lh-app .lh-reader .expr { margin: 12px 0; padding: 10px 16px; overflow-x: auto; border: 1px solid var(--lh-border);
-  border-radius: var(--lh-r-md); background: var(--lh-bg); }
-.lh-app math[display="block"] { display: block; overflow-x: auto; }
+.lh-app .md-math, .lh-app .lh-reader .expr { margin: 12px 0; padding: 12px 16px; overflow-x: auto; border: 1px solid var(--lh-border);
+  border-radius: var(--lh-r-md); background: var(--lh-bg); max-width: 100%; box-sizing: border-box; }
+.lh-app math[display="block"], .lh-app .md-math math, .lh-app .lh-reader .expr math { display: block; overflow-x: auto; font-size: 1.28em; padding: 2px 0; }
 .lh-app .md-math-error { color: var(--lh-text); }
 .lh-app .lh-rich mark, .lh-app .lh-reader mark { background: var(--lh-mark-bg); color: var(--lh-mark-fg); padding: 0 2px; border-radius: 3px; }
+.lh-app .lh-reader mark.lh-search-hit { background: #ffe37a; color: #1d2321; box-shadow: 0 0 0 1px color-mix(in srgb, var(--lh-accent) 45%, transparent); font-weight: 600; }
+.lh-app[data-theme="dark"] .lh-reader mark.lh-search-hit { background: #6b5814; color: #fff6d5; }
 .lh-app .lh-truncated { color: var(--lh-muted); font-style: italic; }
 
 /* Study reader: A3's section fragment, styled with the app tokens */
@@ -263,13 +270,46 @@ const CSS_RICH = `
   border-left: 4px solid var(--lh-warning); border-radius: var(--lh-r-md); background: color-mix(in srgb, var(--lh-warning) 7%, var(--lh-card)); }
 .lh-app .lh-reader .caution .mistake::before { content: "✗ "; color: var(--lh-danger); font-weight: 700; }
 .lh-app .lh-reader .caution .fix::before { content: "✓ "; color: var(--lh-success); font-weight: 700; }
-.lh-app .lh-reader .note, .lh-app .lh-reader .grp.role-howto { padding: 10px 16px; border-radius: var(--lh-r-md); background: var(--lh-bg); border: 1px solid var(--lh-border); }
+.lh-app .lh-reader .note, .lh-app .lh-reader .grp.role-howto, .lh-app .lh-reader .grp.role-alternatives,
+.lh-app .lh-reader .grp.role-exam-phrasing { margin: 16px 0; padding: 16px 18px; border-radius: var(--lh-r-card); background: var(--lh-soft); border: 1px solid var(--lh-border); min-width: 0; max-width: 100%; }
+.lh-app .lh-reader .grp.role-howto { border-left: 4px solid var(--lh-accent); }
+.lh-app .lh-reader .grp.role-alternatives { border-left: 4px solid var(--lh-success); }
+.lh-app .lh-reader .grp.role-exam-phrasing { border-left: 4px solid var(--lh-warning); }
+.lh-app .lh-reader .grp.role-howto > h4, .lh-app .lh-reader .grp.role-alternatives > h4,
+.lh-app .lh-reader .grp.role-exam-phrasing > h4 { margin-top: 0; }
+.lh-app .lh-reader .howto-card { margin: 12px 0; padding: 14px 16px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); display: grid; gap: 8px; min-width: 0; }
+.lh-app .lh-reader .howto-title { margin: 0; font: 650 15px/1.35 var(--lh-sans); color: var(--lh-accent); }
+.lh-app .lh-reader .howto-when, .lh-app .lh-reader .howto-cons, .lh-app .lh-reader .howto-sheet,
+.lh-app .lh-reader .howto-fix, .lh-app .lh-reader .howto-links { margin: 0; padding: 8px 12px; border-radius: var(--lh-r-sm); background: var(--lh-soft); font-size: 13.5px; overflow-wrap: anywhere; }
+.lh-app .lh-reader .howto-when > :first-child, .lh-app .lh-reader .howto-cons > :first-child,
+.lh-app .lh-reader .howto-sheet > :first-child, .lh-app .lh-reader .howto-fix > :first-child,
+.lh-app .lh-reader .howto-links > :first-child { margin-top: 0; }
+.lh-app .lh-reader .howto-when > :last-child, .lh-app .lh-reader .howto-cons > :last-child,
+.lh-app .lh-reader .howto-sheet > :last-child, .lh-app .lh-reader .howto-fix > :last-child,
+.lh-app .lh-reader .howto-links > :last-child { margin-bottom: 0; }
+.lh-app .lh-reader .howto-sheet { border-left: 3px solid var(--lh-accent); }
+.lh-app .lh-reader .howto-fix { border-left: 3px solid var(--lh-warning); background: color-mix(in srgb, var(--lh-warning) 7%, var(--lh-card)); }
+.lh-app .lh-reader .howto-steps { margin: 4px 0; padding-left: 22px; display: grid; gap: 6px; }
+.lh-app .lh-reader .howto-steps > li { padding-left: 4px; overflow-wrap: anywhere; }
+.lh-app .lh-reader .howto-step-title { display: block; margin-bottom: 2px; color: var(--lh-text); }
+.lh-app .lh-reader .howto-step-why { margin-top: 2px; font-size: 13px; color: var(--lh-muted); }
 .lh-app .lh-reader .formula, .lh-app .lh-reader .worked, .lh-app .lh-reader .lab, .lh-app .lh-reader .qa, .lh-app .lh-reader .dialogue,
 .lh-app .lh-reader .visual, .lh-app .lh-reader .card { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--lh-border);
-  border-radius: var(--lh-r-md); background: var(--lh-card); }
+  border-radius: var(--lh-r-md); background: var(--lh-card); min-width: 0; max-width: 100%; overflow: visible; }
 .lh-app .lh-reader .worked { border-left: 4px solid var(--lh-success); }
+.lh-app .lh-reader .worked.is-tricky { border-left: 4px solid var(--lh-warning); }
+.lh-app .lh-reader .worked .exam-phrasing { margin: 8px 0; padding: 8px 12px; border-left: 3px solid var(--lh-accent); border-radius: var(--lh-r-sm); background: var(--lh-soft); font-size: 13.5px; }
+.lh-app .lh-reader .worked.is-tricky .exam-phrasing { border-left-color: var(--lh-warning); }
+.lh-app .lh-reader .worked .exam-phrasing > :first-child { margin-top: 0; }
+.lh-app .lh-reader .worked .exam-phrasing > :last-child { margin-bottom: 0; }
 .lh-app .lh-reader .lab { border-left: 4px solid var(--lh-accent); }
 .lh-app .lh-reader .labkind, .lh-app .lh-reader .qid, .lh-app .lh-reader .lbl { font-size: 11px; letter-spacing: .6px; text-transform: uppercase; color: var(--lh-muted); }
+.lh-app .lh-reader figure.fig figcaption { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: baseline; margin-bottom: 10px; font-size: 13px; color: var(--lh-text); }
+.lh-app .lh-reader .fignum { font-size: 11px; font-weight: 700; color: var(--lh-accent); letter-spacing: .4px; text-transform: uppercase; }
+.lh-app .lh-reader .figkind { padding: 1px 8px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-pill); font-size: 11px; color: var(--lh-muted); background: var(--lh-soft); }
+.lh-app .lh-reader .vt { font-weight: 650; }
+.lh-app .lh-reader .readfig { margin-top: 10px; }
+.lh-app .lh-reader .rf-h { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .5px; color: var(--lh-muted); margin: 0 0 2px; }
 .lh-app .lh-reader .practice > h4::before { content: "✎ "; color: var(--lh-accent); }
 .lh-app .lh-reader .practice .qa { background: var(--lh-bg); }
 .lh-app .lh-reader .qline { font-weight: 600; }
@@ -308,20 +348,36 @@ const CSS_RICH = `
 .lh-app .lh-reader .trap .mistake .k { color: var(--lh-warning); }
 .lh-app .lh-reader .trap .fix .k { color: var(--lh-success); }
 .lh-app .lh-reader .trap-cards .mistake::before, .lh-app .lh-reader .trap-cards .fix::before { content: none; }
-.lh-app .lh-reader .symlegend { margin: 8px 0 2px; font-size: 13px; }
+.lh-app .lh-reader .symlegend { margin: 8px 0 2px; font-size: 13.5px; }
 .lh-app .lh-reader .symhead { margin: 2px 0 4px; font-weight: 650; }
-.lh-app .lh-reader .symbols { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; }
+.lh-app .lh-reader .symbols { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; align-items: baseline; }
 .lh-app .lh-reader .symrow { display: contents; }
-.lh-app .lh-reader .symbols dt { text-align: right; }
-.lh-app .lh-reader .symbols dd { margin: 0; }
+.lh-app .lh-reader .symbols dt { text-align: right; justify-self: end; padding: 2px 8px; border-radius: var(--lh-r-sm); background: var(--lh-soft); border: 1px solid var(--lh-border); font-weight: 650; }
+.lh-app .lh-reader .symbols dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .lh-app .lh-reader .symbols dd .sf { display: block; font-size: 13px; }
-.lh-app .lh-reader .sf .k { font-weight: 500; color: var(--lh-muted); margin-right: 4px; }
-.lh-app .lh-reader .formula.fcard { padding: 12px 14px; }
-.lh-app .lh-reader .fcard .fname { margin: 0 0 8px; font: 650 15px/1.35 var(--lh-sans); }
-.lh-app .lh-reader .fcard .expr { margin: 0 0 8px; padding: 8px 12px; text-align: center; overflow-x: auto;
+.lh-app .lh-reader .sf .k { font-weight: 600; color: var(--lh-muted); margin-right: 4px; }
+.lh-app .lh-reader .formula.fcard { padding: 12px 14px; min-width: 0; max-width: 100%; overflow: visible; }
+.lh-app .lh-reader .fcard .fname { margin: 0 0 8px; font: 650 15.5px/1.35 var(--lh-sans); }
+.lh-app .lh-reader .fcard .expr { margin: 0 0 10px; padding: 12px 16px; text-align: center; overflow-x: auto;
   max-width: 100%; background: var(--lh-soft); }
-.lh-app .lh-reader .fcard .fmeaning { margin: 0 0 6px; font-size: 13px; }
-.lh-app .lh-reader .fmeaning .k { color: var(--lh-muted); }
+.lh-app .lh-reader .fcard .fmeaning { margin: 0 0 6px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.lh-app .lh-reader .fmeaning .k { color: var(--lh-muted); font-weight: 650; margin-right: 4px; }
+.lh-app .lh-reader .formula > h5 { margin: 0 0 8px; font: 650 15.5px/1.35 var(--lh-sans); }
+.lh-app .lh-reader .formula > .expr { margin: 0 0 10px; padding: 12px 16px; text-align: center; overflow-x: auto; max-width: 100%; background: var(--lh-soft); }
+.lh-app .lh-reader .formula > p.kv { margin: 0 0 6px; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.lh-app .lh-reader .fextras { margin: 10px 0 4px; padding: 10px 14px; border-left: 3px solid var(--lh-accent); border-radius: 0 var(--lh-r-sm) var(--lh-r-sm) 0; background: var(--lh-soft); display: grid; gap: 6px; font-size: 13.5px; }
+.lh-app .lh-reader .fextras > :first-child { margin-top: 0; }
+.lh-app .lh-reader .fextras > :last-child { margin-bottom: 0; }
+.lh-app .lh-reader .grp.role-symbols { margin: 16px 0; padding: 16px 18px; border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-accent); border-radius: var(--lh-r-card); background: var(--lh-soft); }
+.lh-app .lh-reader .grp.role-symbols > h4 { margin-top: 0; }
+.lh-app .lh-reader .symref-table td.symref-sym { min-width: 72px; text-align: center; font-size: 16px; background: var(--lh-card); }
+.lh-app .lh-reader .symref-table tbody tr:last-child td { border-bottom: none; }
+.lh-app .lh-reader .symref-spoken { display: block; font-weight: 650; margin-bottom: 4px; }
+.lh-app .lh-reader .symref-meaning { line-height: 1.55; }
+.lh-app .lh-reader .symref-where { margin-top: 4px; font-size: 12.5px; color: var(--lh-muted); }
+.lh-app .lh-reader .symref-trap { margin-top: 4px; font-size: 12.5px; color: var(--lh-warning); }
+.lh-app .lh-reader .symref-where .k::after, .lh-app .lh-reader .symref-trap .k::after { content: ":"; }
+.lh-app .lh-reader .symref-meaning p, .lh-app .lh-reader .symref-where p, .lh-app .lh-reader .symref-trap p { display: inline; margin: 0; }
 .lh-app .lh-reader .practice > h4 { margin: 26px 0 10px; }
 .lh-app .lh-reader .practice .qa { margin: 10px 0; padding: 12px 14px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .lh-app .lh-reader .practice .qa > :first-child { margin-top: 0; }

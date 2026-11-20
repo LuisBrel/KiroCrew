@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, unquote, parse_qs
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from service import load_hub, course_view, course_id, call, ConfigurationError, media_job, course_outline
+from service import load_hub, course_view, course_id, call, ConfigurationError, media_job, course_outline, search_course_guide
 from install_state import readiness as install_readiness
 from study_routes import dispatch_study
 import study_timer
@@ -64,7 +64,7 @@ def needs_hub(parts):
         return False
     if parts[:1] == ["practice"] or parts[:2] == ["tutor", "proposals"] or parts == ["tutor", "settings"]:
         return False
-    return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline"))
+    return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline", "search-guide"))
 
 
 def verify_signature(header, method, target, body, secret, now=None):
@@ -156,6 +156,16 @@ def dispatch(hub, method, target, payload):
         if parsed.query:
             raise ValueError("The outline route takes no query")
         return course_outline(cid)
+    if method == "GET" and action == "search-guide" and len(parts) == 3:
+        q_params = parse_qs(parsed.query)
+        if set(q_params) - {"q", "limit"}:
+            raise ValueError("Unknown search query field")
+        q_text = q_params.get("q", [""])[0]
+        try:
+            lim = int(q_params.get("limit", ["12"])[0])
+        except (TypeError, ValueError):
+            raise ValueError("limit must be an integer")
+        return search_course_guide(cid, q_text, limit=lim)
     if method == "POST" and action == "resume" and len(parts) == 3:
         if payload.get("mode", "learn") not in ("learn", "practice", "review"):
             raise ValueError("Unknown learning mode")

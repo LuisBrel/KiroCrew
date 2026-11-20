@@ -24,6 +24,8 @@ from .course_catalog import COURSE_TITLES
 # The turn's tutor mode (R17 K9, G2): app-owned like isolation, so refreshed on a host hot update.
 from . import tutor_modes as _tutor_modes
 importlib.reload(_tutor_modes)
+from . import voice_sessions as _voice_sessions
+importlib.reload(_voice_sessions)
 
 APP = "learning-hub"
 _FOLDER_LOCK = asyncio.Lock()
@@ -385,6 +387,12 @@ async def send(request, ctx=None):
             slot.reasoning_effort = saved_effort
         if slot.running:
             raise IsolationError("Tutor is responding; wait before sending another message")
+        try:
+            vs = _voice_sessions.recent_for_tutor(course, max_sessions=3)
+            if isinstance(vs, dict) and vs.get("count", 0) > 0 and isinstance(record, dict):
+                record = {**record, "recent_voice_sessions": vs}
+        except Exception:
+            pass
         context = json.dumps(record, ensure_ascii=False)
         if len(context) > 96000:
             raise IsolationError("Course checkpoint is too large; compact it before resuming")

@@ -81,9 +81,13 @@ export const paths = Object.freeze({
   studyLoopEvent: (id, loopId) => `${API_BASE}/study-loop/${seg(id)}/${seg(loopId)}/event`,
   // F7 routes (served by C1 through server.dispatch)
   outline: id => `${course(id)}/outline`,
+  searchGuide: (id, q, limit = 12) => `${course(id)}/search-guide${query({q, limit})}`,
   studySection: (id, sectionId) => `${course(id)}/study/${seg(sectionId)}`,
   render: () => `${API_BASE}/render`,
   weakAreas: id => `${course(id)}/weak-areas`,
+  liveRecommendations: id => `${course(id)}/live-recommendations`,
+  voiceSessions: id => `${course(id)}/voice-sessions`,
+  ingestVoiceSession: id => `${course(id)}/voice-sessions/ingest`,
   proposals: () => `${API_BASE}/tutor/proposals`,
   proposal: (proposalId, action) => {
     if (!ACTIONS.has(action)) throw new ApiError('bad-id', 'That action is not available.');
@@ -209,7 +213,11 @@ export function createApi(transport, {timeoutMs = 30000, win = globalThis} = {})
     courses: () => request('GET', paths.courses()),
     course: id => request('GET', paths.course(id)),
     outline: id => request('GET', paths.outline(id)),
+    searchGuide: (id, q, limit = 12) => request('GET', paths.searchGuide(id, q, limit)),
     weakAreas: id => request('GET', paths.weakAreas(id)),
+    liveRecommendations: id => request('GET', paths.liveRecommendations(id)),
+    voiceSessions: id => request('GET', paths.voiceSessions(id)),
+    ingestVoiceSession: (id, body) => request('POST', paths.ingestVoiceSession(id), body),
     render: body => request('POST', paths.render(), body),
   };
 }

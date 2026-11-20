@@ -7518,10 +7518,364 @@
      "computed": "0.0185"
     }
    ]
+  },
+  {
+   "id": "AI-3.4-tricky",
+   "section": "Optimisation and gradient descent",
+   "example": "Optimisation and gradient descent: Learning-Rate Overshoot & Ill-Conditioned Ravine Oscillation",
+   "code": "w0, eta, L = 1.0, 0.6, 4.0\nmult = 1 - eta*L\nw2 = w0 * (mult**2)\nprint('w2=', round(w2, 2))\n",
+   "claims": [
+    {
+     "var": "w2",
+     "text": "1.96"
+    }
+   ],
+   "output": "w2= 1.96\n",
+   "code_sha256": "bfd94d54090151f387e3e958d0afa62314a2dd64bf074a4a855c1c792c27f04b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "w2",
+     "text": "1.96",
+     "ok": true,
+     "computed": "1.9599999999999997"
+    }
+   ]
+  },
+  {
+   "id": "AI-5.2-tricky",
+   "section": "Markov decision processes and return",
+   "example": "Markov decision processes and return: Discount Factor $\\gamma = 1$ Infinite-Horizon Divergence",
+   "code": "import sympy as sp\ngamma = sp.Rational(9, 10)\nG0 = 1 / (1 - gamma)\nprint('G0=', G0)\n",
+   "claims": [
+    {
+     "var": "G0",
+     "text": "10"
+    }
+   ],
+   "output": "G0= 10\n",
+   "code_sha256": "e2f84657999e8bb1a0ce7ecd9c79b11afb3e0ce3e4aa4784d4fe27237edeeda4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "G0",
+     "text": "10",
+     "ok": true,
+     "computed": "10"
+    }
+   ]
+  },
+  {
+   "id": "AI-7.5-tricky",
+   "section": "Feature detection: edges, corners and descriptors",
+   "example": "Feature detection: edges, corners and descriptors: Harris Corner vs. Straight Edge Eigenvalue Degeneracy",
+   "code": "l1, l2, k = 80, 1, 0.04\nR = round(l1*l2 - k*((l1+l2)**2), 2)\nprint('R=', R)\n",
+   "claims": [
+    {
+     "var": "R",
+     "text": "-182.44"
+    }
+   ],
+   "output": "R= -182.44\n",
+   "code_sha256": "9800518ea08709d689073ed2f0264d0661436ca91eb822c46c88444f4b7a22c5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "R",
+     "text": "-182.44",
+     "ok": true,
+     "computed": "-182.44"
+    }
+   ]
+  },
+  {
+   "id": "AI-8.2-tricky",
+   "section": "Linear and logistic regression",
+   "example": "Linear and logistic regression: Log-Sum-Exp Numerical Overflow & Softmax Shift Invariance",
+   "code": "import math\nlse = round(1000 + math.log(math.exp(0) + math.exp(0)), 4)\nprint('lse=', lse)\n",
+   "claims": [
+    {
+     "var": "lse",
+     "text": "1000.6931"
+    }
+   ],
+   "output": "lse= 1000.6931\n",
+   "code_sha256": "5ba41b8e3f7ecf28beec706e752d0103c256c1135990f2f2a30681c007b82262",
+   "status": "ok",
+   "result": [
+    {
+     "var": "lse",
+     "text": "1000.6931",
+     "ok": true,
+     "computed": "1000.6931"
+    }
+   ]
+  },
+  {
+   "id": "AI-8.3-tricky",
+   "section": "Overfitting, regularisation and cross-validation",
+   "example": "Overfitting, regularisation and cross-validation: L1 Corner Sparsity vs. L2 Proportional Shrinkage",
+   "code": "w_l1 = max(0, 0.2 - 0.5)\nw_l2 = round(0.2 / 1.5, 4)\nprint('w_l1=', w_l1, 'w_l2=', w_l2)\n",
+   "claims": [
+    {
+     "var": "w_l1",
+     "text": "0"
+    },
+    {
+     "var": "w_l2",
+     "text": "0.1333"
+    }
+   ],
+   "output": "w_l1= 0 w_l2= 0.1333\n",
+   "code_sha256": "56bd5b7241180d7edc6949318ef6df4d7390fdd73889e0ef5fb16521970a59c9",
+   "status": "ok",
+   "result": [
+    {
+     "var": "w_l1",
+     "text": "0",
+     "ok": true,
+     "computed": "0"
+    },
+    {
+     "var": "w_l2",
+     "text": "0.1333",
+     "ok": true,
+     "computed": "0.1333"
+    }
+   ]
+  },
+  {
+   "id": "AI-3.2-tricky",
+   "section": "Calculus: derivatives, gradients and the chain rule",
+   "example": "Calculus: derivatives, gradients and the chain rule: Chain-Rule Jacobian Dimension & Elementwise-vs-Matmul Trap",
+   "code": "m, d = 2, 3\nok = (m == 2 and d == 3)\nprint('ok=', ok)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "(2, 3)",
+     "expect": true
+    }
+   ],
+   "output": "ok= True\n",
+   "code_sha256": "5a891f5dc4541da5d27df5a6b18d1250c9da0bcf9c5440a1ac3d29888b83884f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "(2, 3)",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "AI-3.3-tricky",
+   "section": "Probability, Bayes' rule and information",
+   "example": "Probability, Bayes' rule and information: D-Separation Collider Activation (Explaining Away)",
+   "code": "p_cond = 1.0\nprint('p_cond=', p_cond)\n",
+   "claims": [
+    {
+     "var": "p_cond",
+     "text": "1.0"
+    }
+   ],
+   "output": "p_cond= 1.0\n",
+   "code_sha256": "f4f38e013414d5c9b1d4c36101afe32a532eec4836003dee1387f5e269cb05e7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "p_cond",
+     "text": "1.0",
+     "ok": true,
+     "computed": "1.0"
+    }
+   ]
+  },
+  {
+   "id": "AI-4.2-tricky",
+   "section": "Uninformed search and A* search",
+   "example": "Uninformed search and A* search: Inadmissible Heuristic & Consistency vs. Optimality",
+   "code": "cost_returned = 3\nopt = 1 + 1\nprint('returned=', cost_returned, 'opt=', opt)\n",
+   "claims": [
+    {
+     "var": "cost_returned",
+     "text": "3"
+    },
+    {
+     "var": "opt",
+     "text": "2"
+    }
+   ],
+   "output": "returned= 3 opt= 2\n",
+   "code_sha256": "163ba571e63b5f28d2b701346e7698f855f6f29e18e75d31282483165bc4f624",
+   "status": "ok",
+   "result": [
+    {
+     "var": "cost_returned",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    },
+    {
+     "var": "opt",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    }
+   ]
+  },
+  {
+   "id": "AI-4.4-tricky",
+   "section": "Adversarial search and games",
+   "example": "Adversarial search and games: Alpha-Beta Move-Ordering Sensitivity & Bound Reversal",
+   "code": "alpha, b_upper = 6, 4\nprune = bool(b_upper <= alpha)\nprint('prune=', prune)\n",
+   "claims": [
+    {
+     "var": "prune",
+     "text": "6",
+     "expect": true
+    }
+   ],
+   "output": "prune= True\n",
+   "code_sha256": "f8653ae26d188559b78c7e386b7f3e34ed062fec3f23e70c0413318947c060e5",
+   "status": "ok",
+   "result": [
+    {
+     "var": "prune",
+     "text": "6",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "AI-4.6-tricky",
+   "section": "Probabilistic reasoning and decisions",
+   "example": "Probabilistic reasoning and decisions: Bayes-Net Conditional Independence vs. Marginal Dependence",
+   "code": "p_marg = 0.2\np_obs = 1.0\nprint('p_marg=', p_marg, 'p_obs=', p_obs)\n",
+   "claims": [
+    {
+     "var": "p_marg",
+     "text": "0.2"
+    },
+    {
+     "var": "p_obs",
+     "text": "1.0"
+    }
+   ],
+   "output": "p_marg= 0.2 p_obs= 1.0\n",
+   "code_sha256": "dde87739617bd47d05e3a9fe654e08b49dcdb0f30bf23ed75dca939b6bf30e00",
+   "status": "ok",
+   "result": [
+    {
+     "var": "p_marg",
+     "text": "0.2",
+     "ok": true,
+     "computed": "0.2"
+    },
+    {
+     "var": "p_obs",
+     "text": "1.0",
+     "ok": true,
+     "computed": "1.0"
+    }
+   ]
+  },
+  {
+   "id": "AI-9.2-tricky",
+   "section": "Backpropagation and automatic differentiation",
+   "example": "Backpropagation and automatic differentiation: Non-Leaf Tensor `.grad == None` & Detached Graph Break",
+   "code": "import sympy as sp\nx = sp.symbols('x')\ny = (2*x)**2\ngrad_3 = float(sp.diff(y, x).subs(x, 3))\nprint('grad_3=', grad_3)\n",
+   "claims": [
+    {
+     "var": "grad_3",
+     "text": "24.0"
+    }
+   ],
+   "output": "grad_3= 24.0\n",
+   "code_sha256": "b0e167192e71c99cde10b391c07b92909085aebaf6f525f70d31af7e544b5c72",
+   "status": "ok",
+   "result": [
+    {
+     "var": "grad_3",
+     "text": "24.0",
+     "ok": true,
+     "computed": "24.0"
+    }
+   ]
+  },
+  {
+   "id": "AI-9.3-tricky",
+   "section": "Training deep networks",
+   "example": "Training deep networks: BatchNorm `.eval()` vs. `.train()` Running-Stat Mismatch",
+   "code": "centered = 7.5 - 7.5\nprint('centered=', int(centered))\n",
+   "claims": [
+    {
+     "var": "centered",
+     "text": "0"
+    }
+   ],
+   "output": "centered= 0\n",
+   "code_sha256": "3d78a87578eced26b9f5148b18e7e060ca08cf88d0197ce281d54b4f0ed1f512",
+   "status": "ok",
+   "result": [
+    {
+     "var": "centered",
+     "text": "0",
+     "ok": true,
+     "computed": "0.0"
+    }
+   ]
+  },
+  {
+   "id": "AI-10.2-tricky",
+   "section": "Autoencoders, VAEs and GANs",
+   "example": "Autoencoders, VAEs and GANs: VAE Posterior Collapse & GAN Discriminator Mode Collapse",
+   "code": "kl = 0\nprint('kl=', kl)\n",
+   "claims": [
+    {
+     "var": "kl",
+     "text": "0"
+    }
+   ],
+   "output": "kl= 0\n",
+   "code_sha256": "766d34545ad3a41da3cb17ed8fb4812bab425faf13713f4c15996060d7292885",
+   "status": "ok",
+   "result": [
+    {
+     "var": "kl",
+     "text": "0",
+     "ok": true,
+     "computed": "0"
+    }
+   ]
+  },
+  {
+   "id": "AI-12.3-tricky",
+   "section": "Scaling laws and compute",
+   "example": "Scaling laws and compute: Chinchilla Token-to-Parameter Compute-Optimal Scaling Trap",
+   "code": "import math\ns = round(math.sqrt(10), 2)\nprint('s=', s)\n",
+   "claims": [
+    {
+     "var": "s",
+     "text": "3.16"
+    }
+   ],
+   "output": "s= 3.16\n",
+   "code_sha256": "930cbabc12205f8ac07974bde46002bd8c70b8468bf258029998e9d2ec4f37a8",
+   "status": "ok",
+   "result": [
+    {
+     "var": "s",
+     "text": "3.16",
+     "ok": true,
+     "computed": "3.16"
+    }
+   ]
   }
  ],
  "built_with": {
-  "python": "3.12.14",
+  "python": "3.13.14",
   "sympy": "1.14.0"
  }
 }

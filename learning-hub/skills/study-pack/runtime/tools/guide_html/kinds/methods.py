@@ -100,21 +100,42 @@ def card_for(b, ctx, *, anchor: str):
     if not st["overlay"]:
         return ""
     les = lesson(b, ctx)
-    if not les or les[1] in st["placed"]:
+    if not les:
         return ""
-    card = st["idx"]["cards"].get(les[1])
-    if card is None:
+    cards = st["idx"]["cards"].get(les[1])
+    if not cards:
         return ""
-    if anchor == "formula" and f"{les[1]}#procedure" in (card.get("covers") or []):
-        return ""                                  # the card goes after this lesson's step table
-    st["placed"].add(les[1])
-    cid = _slug(card["id"])
-    if card["id"] in st["emitted"]:
-        where = st["emitted"][card["id"]]
-        return (f'<p class="mc-seen"><span class="mc-kind">Method card</span> '
-                f'<a href="#mc-{cid}">{_t(ctx, card["title"])}</a> · same method as in {esc(where)}</p>')
-    st["emitted"][card["id"]] = les[0] or les[1]
-    return card_html(card, ctx, les)
+    card_list = cards if isinstance(cards, list) else [cards]
+    placed_cards = st.setdefault("placed_cards", set())
+
+    out = []
+    for card in card_list:
+        cid = card.get("id")
+        if (les[1], cid) in placed_cards:
+            continue
+        covers = card.get("covers") or []
+        is_proc = any(k.endswith("#procedure") for k in covers)
+        is_rule = any(k.startswith(f"{les[1]}#rule") for k in covers)
+
+        if anchor == "formula" and is_proc:
+            continue                                  # the card goes after this lesson's step table
+        if anchor == "steps" and not is_proc:
+            if any(k.startswith(f"{les[1]}#formula") for k in covers):
+                continue
+        if anchor == "paradigm" and not is_rule and any(k.startswith(f"{les[1]}#formula") or k.endswith("#procedure") for k in covers):
+            continue
+
+        placed_cards.add((les[1], cid))
+        st["placed"].add(les[1])
+        c_slug = _slug(cid)
+        if cid in st["emitted"]:
+            where = st["emitted"][cid]
+            out.append(f'<p class="mc-seen"><span class="mc-kind">Method card</span> '
+                       f'<a href="#mc-{c_slug}">{_t(ctx, card["title"])}</a> · same method as in {esc(where)}</p>')
+        else:
+            st["emitted"][cid] = les[0] or les[1]
+            out.append(card_html(card, ctx, les))
+    return "".join(out)
 
 
 def card_html(card, ctx, les) -> str:

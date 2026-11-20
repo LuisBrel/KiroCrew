@@ -16,7 +16,18 @@
    "covers": [
     "Sequences: Convergence and Monotony#formula:Epsilon definition",
     "Sequences: Convergence and Monotony#formula:Consecutive-term difference",
-    "Sequences: Convergence and Monotony#procedure"
+    "Sequences: Convergence and Monotony#procedure",
+    "Sequences: Convergence and Monotony#formula:Explicit vs. recursive sequence rule",
+    "Sequences: Convergence and Monotony#formula:Consecutive-term ratio (positive sequences)",
+    "Sequences: Convergence and Monotony#formula:Boundedness inequalities",
+    "Sequences: Convergence and Monotony#formula:Sequence limit laws (algebra of limits)",
+    "Sequences: Convergence and Monotony#formula:Squeeze (sandwich) theorem",
+    "Sequences: Convergence and Monotony#formula:Fixed-point limit for convergent recurrences",
+    "Sequences: Convergence and Monotony#formula:Fundamental standard limits",
+    "Sequences: Convergence and Monotony#formula:Monotone Convergence Theorem (Monotoniekriterium)",
+    "Sequences: Convergence and Monotony#formula:Continuity caveat on recursive fixed points",
+    "Sequences: Convergence and Monotony#formula:Asymptotic growth-rate dominance ladder and root-sum limit",
+    "Sequences: Convergence and Monotony#formula:Subsequence divergence criterion (accumulation points)"
    ],
    "when": [
     "The task asks whether $(a_n)$ increases/decreases, is bounded, or what $\\lim_{n\\to\\infty} a_n$ is.",
@@ -59,7 +70,20 @@
    "covers": [
     "Series: Definition and Convergence#formula:Partial sum",
     "Series: Definition and Convergence#formula:Infinite geometric series",
-    "Series: Definition and Convergence#procedure"
+    "Series: Definition and Convergence#procedure",
+    "Series: Definition and Convergence#formula:Recovering a term from partial sums",
+    "Series: Definition and Convergence#formula:Necessary term (divergence) test",
+    "Series: Definition and Convergence#formula:Finite geometric series sum",
+    "Series: Definition and Convergence#formula:Shifted infinite geometric series",
+    "Series: Definition and Convergence#formula:Geometric tail / remainder error",
+    "Series: Definition and Convergence#formula:Harmonic series and p-series test",
+    "Series: Definition and Convergence#formula:Ratio test (D'Alembert) and Root test (Cauchy)",
+    "Series: Definition and Convergence#formula:Leibniz alternating series test and error bound",
+    "Series: Definition and Convergence#formula:Telescoping partial-fraction cancellation",
+    "Series: Definition and Convergence#formula:Direct Comparison Test (Majorante / Minorante)",
+    "Series: Definition and Convergence#formula:Limit Comparison Test and Cauchy Integral Test",
+    "Series: Definition and Convergence#formula:Absolute vs. conditional convergence and series linearity caveat",
+    "Series: Definition and Convergence#formula:Power series radius of convergence and boundary endpoints"
    ],
    "when": [
     "The object is an infinite sum $\\sum a_k$ or a partial sum $s_n$.",
@@ -103,7 +127,18 @@
     "Specific Sequences and Series#formula:Arithmetic term",
     "Specific Sequences and Series#formula:Arithmetic sum",
     "Specific Sequences and Series#formula:Geometric term",
-    "Specific Sequences and Series#procedure"
+    "Specific Sequences and Series#procedure",
+    "Specific Sequences and Series#formula:Arithmetic term (1-indexed, 0-indexed, and general anchor)",
+    "Specific Sequences and Series#formula:Arithmetic recursive formula and common difference recovery",
+    "Specific Sequences and Series#formula:Arithmetic sum (both forms) and Gauss sum",
+    "Specific Sequences and Series#formula:Geometric term (1-indexed, 0-indexed, and general anchor)",
+    "Specific Sequences and Series#formula:Geometric recursive formula and two-term ratio recovery",
+    "Specific Sequences and Series#formula:Finite geometric series sum",
+    "Specific Sequences and Series#formula:Harmonic sequence (explicit and recursive) and mean properties",
+    "Specific Sequences and Series#formula:Euler's number, exponential limits, and Leibniz series",
+    "Specific Sequences and Series#formula:Compound growth factor and annuity in advance",
+    "Specific Sequences and Series#formula:Ordinary annuity (nachschüssig), present value, and continuous compounding",
+    "Specific Sequences and Series#formula:Generalized Euler limit and quadratic/cubic power sums"
    ],
    "when": [
     "Constant difference (additive change) $\\Rightarrow$ arithmetic; constant ratio or a percentage $\\Rightarrow$ geometric.",
@@ -146,7 +181,15 @@
    "covers": [
     "Functions and Their Properties#formula:Composition",
     "Functions and Their Properties#formula:Inverse identities",
-    "Functions and Their Properties#procedure"
+    "Functions and Their Properties#procedure",
+    "Functions and Their Properties#formula:Natural domain restrictions",
+    "Functions and Their Properties#formula:Even and odd symmetry tests",
+    "Functions and Their Properties#formula:Injectivity, surjectivity, and domain/range swap",
+    "Functions and Their Properties#formula:Inverse of a rational linear function",
+    "Functions and Their Properties#formula:Vertex form for inverting a quadratic",
+    "Functions and Their Properties#formula:One-sided limits, continuity at x_0, and discontinuity types",
+    "Functions and Their Properties#formula:Intermediate Value Theorem (IVT / Nullstellensatz) and Bisection",
+    "Functions and Their Properties#formula:General graph transformation and symmetric-domain condition"
    ],
    "when": [
     "Questions about one-to-one/onto, composing $f\\circ g$, or 'find $f^{-1}$'.",
@@ -188,7 +231,15 @@
    "covers": [
     "Exponential and Logarithmic Functions#formula:Discrete exponential model",
     "Exponential and Logarithmic Functions#formula:Solve exponential time",
-    "Exponential and Logarithmic Functions#procedure"
+    "Exponential and Logarithmic Functions#procedure",
+    "Exponential and Logarithmic Functions#formula:Core logarithm laws and identities",
+    "Exponential and Logarithmic Functions#formula:Change-of-base formula",
+    "Exponential and Logarithmic Functions#formula:Discrete-continuous growth equivalence",
+    "Exponential and Logarithmic Functions#formula:Doubling time and half-life",
+    "Exponential and Logarithmic Functions#formula:Exponential base recovery from two points",
+    "Exponential and Logarithmic Functions#formula:Exponential & logarithmic asymptotic limits",
+    "Exponential and Logarithmic Functions#formula:Fundamental exponential and logarithmic limits",
+    "Exponential and Logarithmic Functions#formula:Limited vs. Logistic Growth and Hyperbolic functions"
    ],
    "when": [
     "Constant percentage change per period, doubling time, half-life, or 'when does it exceed ...'.",
@@ -231,7 +282,16 @@
     "Trigonometric Functions#formula:Pythagorean identity",
     "Trigonometric Functions#formula:Double-angle sine",
     "Trigonometric Functions#formula:General sine solutions",
-    "Trigonometric Functions#procedure"
+    "Trigonometric Functions#procedure",
+    "Trigonometric Functions#formula:Degree-radian conversion and exact unit-circle values",
+    "Trigonometric Functions#formula:Quotient and Pythagorean secant/cosecant identities",
+    "Trigonometric Functions#formula:Parity, periodicity, and cofunction shifts",
+    "Trigonometric Functions#formula:Angle sum and difference formulas",
+    "Trigonometric Functions#formula:Double-angle cosine and power-reduction formulas",
+    "Trigonometric Functions#formula:General cosine and tangent equation solutions",
+    "Trigonometric Functions#formula:General sinusoidal wave parameters",
+    "Trigonometric Functions#formula:Principal branches of inverse trig and harmonic combination",
+    "Trigonometric Functions#formula:Fundamental trigonometric limits"
    ],
    "when": [
     "An equation in $\\sin$, $\\cos$ or $\\tan$ with an interval such as $[0,2\\pi]$.",
@@ -274,7 +334,15 @@
    "covers": [
     "First Derivative and Power Rule#formula:Derivative definition",
     "First Derivative and Power Rule#formula:Power rule",
-    "First Derivative and Power Rule#procedure"
+    "First Derivative and Power Rule#procedure",
+    "First Derivative and Power Rule#formula:Linearity (sum and constant-multiple rules)",
+    "First Derivative and Power Rule#formula:Reciprocal and radical power-rule shortcuts",
+    "First Derivative and Power Rule#formula:Exponential and logarithmic elementary derivatives",
+    "First Derivative and Power Rule#formula:Trigonometric and inverse-trig (arc) derivatives",
+    "First Derivative and Power Rule#formula:Inverse trigonometric (arc) derivatives",
+    "First Derivative and Power Rule#formula:Tangent line and normal line at $x_0$",
+    "First Derivative and Power Rule#formula:One-sided derivatives and piecewise differentiability test",
+    "First Derivative and Power Rule#formula:Linear approximation (differential) and Newton-Raphson root step"
    ],
    "when": [
     "Slope, instantaneous rate, tangent line, or 'differentiate' a polynomial or radical.",
@@ -317,7 +385,14 @@
     "Differentiation Rules and Higher Derivatives#formula:Product rule",
     "Differentiation Rules and Higher Derivatives#formula:Quotient rule",
     "Differentiation Rules and Higher Derivatives#formula:Chain rule",
-    "Differentiation Rules and Higher Derivatives#procedure"
+    "Differentiation Rules and Higher Derivatives#procedure",
+    "Differentiation Rules and Higher Derivatives#formula:Chain rule (Leibniz and multi-layer forms)",
+    "Differentiation Rules and Higher Derivatives#formula:Extended product rule (three factors)",
+    "Differentiation Rules and Higher Derivatives#formula:Logarithmic differentiation (variable exponents $f(x)^{g(x)}$)",
+    "Differentiation Rules and Higher Derivatives#formula:Derivative of the inverse function",
+    "Differentiation Rules and Higher Derivatives#formula:Higher-order derivatives and polynomial annihilation",
+    "Differentiation Rules and Higher Derivatives#formula:L'Hopital's Rule and indeterminate form reductions",
+    "Differentiation Rules and Higher Derivatives#formula:Implicit differentiation, Mean Value Theorem, and Leibniz n-th product rule"
    ],
    "when": [
     "The outermost operation is a product, a quotient or a composition.",
@@ -359,7 +434,11 @@
    "covers": [
     "Taylor Series and Taylor Polynomial#formula:Taylor polynomial",
     "Taylor Series and Taylor Polynomial#formula:Remainder",
-    "Taylor Series and Taylor Polynomial#procedure"
+    "Taylor Series and Taylor Polynomial#procedure",
+    "Taylor Series and Taylor Polynomial#formula:Standard Maclaurin series library (a = 0)",
+    "Taylor Series and Taylor Polynomial#formula:Maclaurin series for ln(1+x) and binomial series",
+    "Taylor Series and Taylor Polynomial#formula:Lagrange remainder theorem and error bound",
+    "Taylor Series and Taylor Polynomial#formula:Generalized binomial coefficient and arctan Maclaurin series"
    ],
    "when": [
     "'Approximate near $a$', 'Maclaurin polynomial', 'degree $n$', or derivative data at a point."
@@ -400,7 +479,13 @@
    "covers": [
     "Curve Sketching#formula:Necessary extremum condition",
     "Curve Sketching#formula:Second derivative test",
-    "Curve Sketching#procedure"
+    "Curve Sketching#procedure",
+    "Curve Sketching#formula:First-derivative sign-change test (universal extremum test)",
+    "Curve Sketching#formula:Concavity and inflection point conditions",
+    "Curve Sketching#formula:Poles (vertical asymptotes) and end-behavior asymptotes",
+    "Curve Sketching#formula:Closed-interval global extrema (Extreme Value Theorem)",
+    "Curve Sketching#formula:Oblique (slant) asymptote formula",
+    "Curve Sketching#formula:Stationary inflection point (Terrassenpunkt) and higher-order k-test"
    ],
    "when": [
     "Extrema, monotony intervals, inflection points, asymptotes, or a maximise/minimise story."
@@ -440,7 +525,13 @@
    "title": "Partial derivatives, gradient and directional derivative",
    "covers": [
     "Outlook: Partial Derivatives#formula:Gradient",
-    "Outlook: Partial Derivatives#procedure"
+    "Outlook: Partial Derivatives#procedure",
+    "Outlook: Partial Derivatives#formula:Partial derivatives and Schwarz's mixed-partials theorem",
+    "Outlook: Partial Derivatives#formula:Directional derivative and unit normalization",
+    "Outlook: Partial Derivatives#formula:Total differential (linear approximation in multiple variables)",
+    "Outlook: Partial Derivatives#formula:2D Hessian discriminant (second-derivative test)",
+    "Outlook: Partial Derivatives#formula:Multivariable chain rule and 2D tangent plane linearization",
+    "Outlook: Partial Derivatives#formula:Implicit curve slope, level-curve orthogonality, and Lagrange multipliers"
    ],
    "when": [
     "A function of several variables; 'find $f_x$, $f_y$', 'gradient', 'directional derivative', 'critical point'."
@@ -482,7 +573,16 @@
     "The Indefinite Integral and Integration Rules#formula:Power integration",
     "The Indefinite Integral and Integration Rules#formula:Logarithmic integral",
     "The Indefinite Integral and Integration Rules#formula:Integration by parts",
-    "The Indefinite Integral and Integration Rules#procedure"
+    "The Indefinite Integral and Integration Rules#procedure",
+    "The Indefinite Integral and Integration Rules#formula:Elementary Formulary antiderivative table",
+    "The Indefinite Integral and Integration Rules#formula:Inverse trigonometric and rational Formulary integrals",
+    "The Indefinite Integral and Integration Rules#formula:Linear inner-function substitution shortcut",
+    "The Indefinite Integral and Integration Rules#formula:General u-substitution (reverse chain rule)",
+    "The Indefinite Integral and Integration Rules#formula:Trigonometric power-reduction identities (sin^2, cos^2)",
+    "The Indefinite Integral and Integration Rules#formula:Simple distinct linear partial fractions",
+    "The Indefinite Integral and Integration Rules#formula:Logarithm antiderivative via parts",
+    "The Indefinite Integral and Integration Rules#formula:Repeated linear and irreducible quadratic partial fractions",
+    "The Indefinite Integral and Integration Rules#formula:Scaled inverse-trig, tangent integral, and cyclic (boomerang) IBP closed forms"
    ],
    "when": [
     "'Evaluate $\\int\\dots\\,dx$' without bounds: the answer is a family $F(x)+C$."
@@ -523,7 +623,15 @@
    "covers": [
     "The Definite Integral and the Fundamental Theorem of Calculus#formula:Fundamental theorem",
     "The Definite Integral and the Fundamental Theorem of Calculus#formula:Area with sign changes",
-    "The Definite Integral and the Fundamental Theorem of Calculus#procedure"
+    "The Definite Integral and the Fundamental Theorem of Calculus#procedure",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Core definite integral properties",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Symmetry shortcuts on [-a, a]",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Area between two curves",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Average value of a function on [a, b]",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Leibniz differentiation under variable limits (FTC Part 1)",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Definite substitution limit-change rule",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Improper integrals (unbounded limits Type 1 and vertical poles Type 2)",
+    "The Definite Integral and the Fundamental Theorem of Calculus#formula:Benchmark p-integrals and Riemann sum definition"
    ],
    "when": [
     "An integral with bounds (signed accumulation) or the word 'area' (absolute value needed).",
@@ -566,7 +674,12 @@
     "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Disk volume about x-axis",
     "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Arc length",
     "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Surface about x-axis",
-    "Volume and Lateral Surface of Solids of Revolution and Arc Length#procedure"
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#procedure",
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Washer volume about x-axis (region between two curves)",
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Rotation around a shifted axis y = c or around the y-axis",
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Cylindrical shells volume about the y-axis",
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Differential arc length element",
+    "Volume and Lateral Surface of Solids of Revolution and Arc Length#formula:Lateral surface area about y-axis, y-arc length, and shifted-axis washer volume"
    ],
    "when": [
     "A region rotates about the x-axis (volume or lateral surface), or 'length of the curve'."
@@ -606,7 +719,12 @@
    "title": "Classify an ODE and verify a candidate solution",
    "covers": [
     "Introduction and Basic Terms#formula:First-order linear standard form",
-    "Introduction and Basic Terms#procedure"
+    "Introduction and Basic Terms#procedure",
+    "Introduction and Basic Terms#formula:Classification of differential equation order and type",
+    "Introduction and Basic Terms#formula:Homogeneous vs. non-homogeneous linear check",
+    "Introduction and Basic Terms#formula:Superposition principle (linear non-homogeneous structure)",
+    "Introduction and Basic Terms#formula:Direct candidate verification & constant-count rule",
+    "Introduction and Basic Terms#formula:Slope fields (isoclines) and autonomous equilibrium stability"
    ],
    "when": [
     "An equation linking an unknown function and its derivatives; 'order', 'linear', 'verify', 'for which r'."
@@ -647,7 +765,11 @@
    "covers": [
     "Solution of First-Order Linear Homogeneous Differential Equations#formula:Proportional growth/decay",
     "Solution of First-Order Linear Homogeneous Differential Equations#formula:Initial-value solution",
-    "Solution of First-Order Linear Homogeneous Differential Equations#procedure"
+    "Solution of First-Order Linear Homogeneous Differential Equations#procedure",
+    "Solution of First-Order Linear Homogeneous Differential Equations#formula:General homogeneous linear solution (variable coefficient)",
+    "Solution of First-Order Linear Homogeneous Differential Equations#formula:Separation of variables mechanism",
+    "Solution of First-Order Linear Homogeneous Differential Equations#formula:Half-life and doubling-time from decay/growth constant",
+    "Solution of First-Order Linear Homogeneous Differential Equations#formula:Step 0 separable equilibrium check and definite-integral IVP solution"
    ],
    "when": [
     "'Rate proportional to the amount': growth, decay, half-life, doubling, drug elimination."
@@ -688,7 +810,12 @@
    "covers": [
     "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Limited-growth equation",
     "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Limited-growth solution",
-    "Solution of First-Order Linear Non-homogeneous Differential Equations#procedure"
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#procedure",
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Integrating factor method (exact product-rule collapse)",
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Variation of parameters (homogeneous -> non-homogeneous)",
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Method of undetermined coefficients (ansatz shortcuts for constant p)",
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Newton's Law of Cooling / Heating (shifted limit equilibrium)",
+    "Solution of First-Order Linear Non-homogeneous Differential Equations#formula:Trig/polynomial undetermined coefficients and Logistic ODE closed form"
    ],
    "when": [
     "A source term or approach to a capacity/ambient value: $y'=k(K-y)$, cooling, $y'+p\\,y=q$."
@@ -728,7 +855,13 @@
    "title": "Recognise a PDE and verify a candidate",
    "covers": [
     "Outlook: Partial Differential Equations#formula:Two-dimensional Laplace equation",
-    "Outlook: Partial Differential Equations#procedure"
+    "Outlook: Partial Differential Equations#procedure",
+    "Outlook: Partial Differential Equations#formula:One-dimensional heat (diffusion) equation",
+    "Outlook: Partial Differential Equations#formula:One-dimensional wave equation (d'Alembert / separation)",
+    "Outlook: Partial Differential Equations#formula:Separation of variables product ansatz (PDE -> two ODEs)",
+    "Outlook: Partial Differential Equations#formula:Harmonic conjugate / Laplace balance check",
+    "Outlook: Partial Differential Equations#formula:2nd-order homogeneous linear ODE bridge (characteristic equation)",
+    "Outlook: Partial Differential Equations#formula:d'Alembert traveling wave, boundary eigenmodes, and PDE discriminant"
    ],
    "when": [
     "Partial derivatives of an unknown $u(x,y)$ or $u(x,t)$: Laplace, heat equation, 'show that u satisfies'."
@@ -3362,6 +3495,1011 @@
      "computed": "True"
     }
    ]
+  },
+  {
+   "id": "MA-1.3-w6",
+   "section": "Specific Sequences and Series",
+   "example": "Harmonic sequence explicit & recursive form",
+   "code": "import sympy as sp\nn = sp.symbols('n', positive=True, integer=True)\na = lambda k: sp.Integer(1) / (3*k - 1)\na10 = a(10)\nrec_ok = sp.simplify(a(n + 1) - a(n) / (1 + 3*a(n))) == 0\nprint('a10 =', a10, 'rec_ok =', rec_ok)\n",
+   "claims": [
+    {
+     "var": "a10",
+     "text": "\\frac{1}{29}"
+    }
+   ],
+   "output": "a10 = 1/29 rec_ok = True\n",
+   "code_sha256": "f65cac215ac1f590e821cfe44acf4b1a14461a2dad71991b8aff05f79ae85738",
+   "status": "ok",
+   "result": [
+    {
+     "var": "a10",
+     "text": "\\frac{1}{29}",
+     "ok": true,
+     "computed": "1/29"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-w7",
+   "section": "Specific Sequences and Series",
+   "example": "Finite geometric series cost model (Course Book well drilling)",
+   "code": "z1, q, n = 80, 1.08, 12\nS12 = round(z1 * (q**n - 1) / (q - 1), 2)\nprint('S12 =', S12)\n",
+   "claims": [
+    {
+     "var": "S12",
+     "text": "1518.17"
+    }
+   ],
+   "output": "S12 = 1518.17\n",
+   "code_sha256": "9e3a6d3dee91172773a1b21c485e536aa8a887700e70b145d1c33180cc45100b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S12",
+     "text": "1518.17",
+     "ok": true,
+     "computed": "1518.17"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-w6",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Quadratic sine via identity vs. boomerang parts",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nF = sp.simplify(sp.integrate(sp.sin(x)**2, x))\nF_double = x/2 - sp.sin(2*x)/4\ndiff_ok = sp.simplify(F - F_double) == 0\nprint('F_double =', F_double, 'diff_ok =', diff_ok)\n",
+   "claims": [
+    {
+     "var": "F_double",
+     "text": "\\frac{x}{2} - \\frac{\\sin(2x)}{4}"
+    }
+   ],
+   "output": "F_double = x/2 - sin(2*x)/4 diff_ok = True\n",
+   "code_sha256": "72cd49ddf3097b5ff02b05c57702c3b30b5677c7fad676031b0559b12710eff2",
+   "status": "ok",
+   "result": [
+    {
+     "var": "F_double",
+     "text": "\\frac{x}{2} - \\frac{\\sin(2x)}{4}",
+     "ok": true,
+     "computed": "x/2 - sin(2*x)/4"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.4-w6",
+   "section": "Outlook: Partial Differential Equations",
+   "example": "Heat equation decay parameter via separation ansatz",
+   "code": "import sympy as sp\nx, t, lam = sp.symbols('x t lam')\nu = sp.exp(lam*t) * sp.sin(3*x)\neq = sp.simplify((sp.diff(u, t) - 2*sp.diff(u, x, 2)) / u)\nlam_sol = sp.solve(eq, lam)[0]\nprint('lam =', lam_sol)\n",
+   "claims": [
+    {
+     "var": "lam_sol",
+     "text": "-18"
+    }
+   ],
+   "output": "lam = -18\n",
+   "code_sha256": "d3c9190e0b9f1d1f51098f75b3de0627f654dd301fc75f3e3a6ad66c4694372b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "lam_sol",
+     "text": "-18",
+     "ok": true,
+     "computed": "-18"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.1-tricky",
+   "section": "Sequences: Convergence and Monotony",
+   "example": "Disguised Fixed-Point & $\\infty - \\infty$ Radical Trap",
+   "code": "import sympy as sp\nn = sp.symbols('n', positive=True)\nlim_val = sp.limit(sp.sqrt(n**2 + 3*n) - n, n, sp.oo)\na1, a2, a3 = 2, 2*2 - 1, 2*3 - 1\nprint('a1,a2,a3 =', a1, a2, a3, 'lim =', lim_val)\n",
+   "claims": [
+    {
+     "var": "lim_val",
+     "text": "\\frac{3}{2}"
+    }
+   ],
+   "output": "a1,a2,a3 = 2 3 5 lim = 3/2\n",
+   "code_sha256": "189e8af0d2993b0ecbba02620c440fc6cde8fd687e6868dc18c06533fecc259d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "lim_val",
+     "text": "\\frac{3}{2}",
+     "ok": true,
+     "computed": "3/2"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.2-tricky",
+   "section": "Series: Definition and Convergence",
+   "example": "Divergent Series Whose Terms Go to Zero ($a_n \\to 0$ Trap) & Index Shift",
+   "code": "import sympy as sp\nn = sp.symbols('n', integer=True, positive=True)\nS = sp.summation(sp.Rational(1, 2)**n, (n, 1, sp.oo))\nprint('S =', S)\n",
+   "claims": [
+    {
+     "var": "S",
+     "text": "1"
+    }
+   ],
+   "output": "S = 1\n",
+   "code_sha256": "e89b0b437b312aef07afa95f0e18d909a092aa6785de38ab05834e2a528f1d3b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S",
+     "text": "1",
+     "ok": true,
+     "computed": "1"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-tricky",
+   "section": "Specific Sequences and Series",
+   "example": "Hidden Endpoint Divergence at Ratio Boundary $r = \\pm 1$",
+   "code": "import sympy as sp\nn = sp.symbols('n', integer=True, positive=True)\nleft_sum = sp.summation((-1)**n / n, (n, 1, sp.oo))\ndiv_right = sp.summation(sp.Rational(1, 1) / n, (n, 1, sp.oo)) == sp.oo\nprint('left_sum =', left_sum, 'div_right =', div_right)\n",
+   "claims": [
+    {
+     "var": "left_sum",
+     "text": "-\\ln 2"
+    },
+    {
+     "var": "div_right",
+     "text": "+\\infty",
+     "expect": true
+    }
+   ],
+   "output": "left_sum = -log(2) div_right = True\n",
+   "code_sha256": "0c1dee3b7444cc092be98ad39fa737eac41839b8cde7cc0a9348aee91d2df4fa",
+   "status": "ok",
+   "result": [
+    {
+     "var": "left_sum",
+     "text": "-\\ln 2",
+     "ok": true,
+     "computed": "-log(2)"
+    },
+    {
+     "var": "div_right",
+     "text": "+\\infty",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.1-tricky",
+   "section": "Functions and Their Properties",
+   "example": "Hidden Codomain & Domain Restriction Needed to Invert an Even Function",
+   "code": "import sympy as sp\nx, y = sp.symbols('x y', real=True)\ninv_branch = 2 - sp.sqrt(x - 1)\ncheck_val = sp.simplify(((inv_branch.subs(x, 5) - 2)**2 + 1) - 5)\nvalid = bool(check_val == 0 and inv_branch.subs(x, 5) <= 2)\nprint('inv =', inv_branch, 'valid =', valid)\n",
+   "claims": [
+    {
+     "var": "inv_branch",
+     "text": "2 - \\sqrt{x - 1}"
+    }
+   ],
+   "output": "inv = 2 - sqrt(x - 1) valid = True\n",
+   "code_sha256": "87bf3dbab8fa1eac839b673c4f1adc9cda20f8c5435d55f481220216f1a288fc",
+   "status": "ok",
+   "result": [
+    {
+     "var": "inv_branch",
+     "text": "2 - \\sqrt{x - 1}",
+     "ok": true,
+     "computed": "2 - sqrt(x - 1)"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.2-tricky",
+   "section": "Exponential and Logarithmic Functions",
+   "example": "Extraneous Root Created by Combining Logarithms $\\ln A + \\ln B = \\ln(AB)$",
+   "code": "import sympy as sp\nx = sp.symbols('x', real=True)\nsols = [s for s in sp.solve(sp.Eq((x - 1)*(x + 1), 8), x) if s - 1 > 0 and s + 1 > 0]\nx_valid = sols[0]\nprint('x_valid =', x_valid)\n",
+   "claims": [
+    {
+     "var": "x_valid",
+     "text": "3"
+    }
+   ],
+   "output": "x_valid = 3\n",
+   "code_sha256": "6f3affaf947bcff5b1d17eacb1e8721ec4a896e93b895d16e3599cae1826c61d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "x_valid",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.3-tricky",
+   "section": "Trigonometric Functions",
+   "example": "Hidden Second Branch & $2k\\pi$ Periodicity in Trig Equations",
+   "code": "import sympy as sp\nroots = [sp.pi/12, 5*sp.pi/12, 13*sp.pi/12, 17*sp.pi/12]\nall_ok = all(sp.simplify(sp.sin(2*r) - sp.Rational(1, 2)) == 0 for r in roots)\nprint('roots =', roots, 'ok =', all_ok)\n",
+   "claims": [
+    {
+     "var": "all_ok",
+     "text": "\\frac{\\pi}{12}",
+     "expect": true
+    }
+   ],
+   "output": "roots = [pi/12, 5*pi/12, 13*pi/12, 17*pi/12] ok = True\n",
+   "code_sha256": "de59c7a60caf71d45e5399fa197f8e05922f08a754943e9a969db6d7ff8af9c9",
+   "status": "ok",
+   "result": [
+    {
+     "var": "all_ok",
+     "text": "\\frac{\\pi}{12}",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.1-tricky",
+   "section": "First Derivative and Power Rule",
+   "example": "Continuous Kink vs. Differentiable & Piecewise Left/Right Slope Mismatch",
+   "code": "import sympy as sp\nh = sp.symbols('h', real=True)\nr_lim = sp.limit((sp.Abs((1 + h)**2 - 1)) / h, h, 0, '+')\nl_lim = sp.limit((sp.Abs((1 + h)**2 - 1)) / h, h, 0, '-')\nprint('right =', r_lim, 'left =', l_lim)\n",
+   "claims": [
+    {
+     "var": "r_lim",
+     "text": "+2"
+    },
+    {
+     "var": "l_lim",
+     "text": "-2"
+    }
+   ],
+   "output": "right = 2 left = -2\n",
+   "code_sha256": "12edfd9f5737574ffd569b7e1dc2baf905316b68fdddb5255766af1cbf1fc71a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "r_lim",
+     "text": "+2",
+     "ok": true,
+     "computed": "2"
+    },
+    {
+     "var": "l_lim",
+     "text": "-2",
+     "ok": true,
+     "computed": "-2"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.2-tricky",
+   "section": "Differentiation Rules and Higher Derivatives",
+   "example": "Variable Base AND Variable Exponent ($x^x$) Trap + Hidden Inner Chain",
+   "code": "import sympy as sp\nx = sp.symbols('x', positive=True)\ndf = sp.simplify(sp.diff(x**x, x))\nlim2 = sp.limit((x**2 + 1)/(x + 1), x, 0)\nmatches = bool(sp.simplify(df - x**x*(sp.log(x) + 1)) == 0 and lim2 == 1)\nprint('df =', df, 'lim2 =', lim2, 'ok =', matches)\n",
+   "claims": [
+    {
+     "var": "lim2",
+     "text": "1"
+    },
+    {
+     "var": "matches",
+     "text": "x^x(\\ln x + 1)",
+     "expect": true
+    }
+   ],
+   "output": "df = x**x*(log(x) + 1) lim2 = 1 ok = True\n",
+   "code_sha256": "80ef2e54110139f0b979e6cac77c6de8582b1886e995f7b72cda85f0adab716e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "lim2",
+     "text": "1",
+     "ok": true,
+     "computed": "1"
+    },
+    {
+     "var": "matches",
+     "text": "x^x(\\ln x + 1)",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.3-tricky",
+   "section": "Taylor Series and Taylor Polynomial",
+   "example": "Non-Zero Expansion Point $(x - x_0)^k$ Shift & Factorial Denominator Trap",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nT2 = sp.series(sp.log(x), x, 1, 3).removeO()\nval = round(float(T2.subs(x, sp.Rational(6, 5))), 2)\nprint('T2 =', T2, 'T2(1.2) =', val)\n",
+   "claims": [
+    {
+     "var": "val",
+     "text": "0.18"
+    }
+   ],
+   "output": "T2 = x - (x - 1)**2/2 - 1 T2(1.2) = 0.18\n",
+   "code_sha256": "3d4c1cc2e04b32b8737b5dae6da26861f2734240d5f7dd87ed1a20eeff418269",
+   "status": "ok",
+   "result": [
+    {
+     "var": "val",
+     "text": "0.18",
+     "ok": true,
+     "computed": "0.18"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.4-tricky",
+   "section": "Curve Sketching",
+   "example": "Zero-Slope Saddle Point vs. Closed-Interval Boundary Extrema",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nf = x**3 - 3*x**2 + 3*x\ng_min = f.subs(x, -1)\ng_max = f.subs(x, 3)\nprint('min =', g_min, 'max =', g_max)\n",
+   "claims": [
+    {
+     "var": "g_min",
+     "text": "-7"
+    },
+    {
+     "var": "g_max",
+     "text": "9"
+    }
+   ],
+   "output": "min = -7 max = 9\n",
+   "code_sha256": "7c641efea4c74d49413069f125db19d47c2d36ca95ec3a357fff879d2f011365",
+   "status": "ok",
+   "result": [
+    {
+     "var": "g_min",
+     "text": "-7",
+     "ok": true,
+     "computed": "-7"
+    },
+    {
+     "var": "g_max",
+     "text": "9",
+     "ok": true,
+     "computed": "9"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.5-tricky",
+   "section": "Outlook: Partial Derivatives",
+   "example": "Holding the Right Variables Constant in Partial Derivatives",
+   "code": "import sympy as sp\nx, y = sp.symbols('x y', positive=True)\nf = x**2 * y + x**y\nfx = sp.simplify(sp.diff(f, x))\nfy = sp.simplify(sp.diff(f, y))\nok = bool(sp.simplify(fx - (2*x*y + y*x**(y-1))) == 0 and sp.simplify(fy - (x**2 + x**y*sp.log(x))) == 0)\nprint('fx =', fx, 'fy =', fy, 'ok =', ok)\n",
+   "claims": [
+    {
+     "var": "fx",
+     "text": "2xy + yx^{y-1}"
+    },
+    {
+     "var": "fy",
+     "text": "x^2 + x^y \\ln x"
+    }
+   ],
+   "output": "fx = y*(2*x**2 + x**y)/x fy = x**2 + x**y*log(x) ok = True\n",
+   "code_sha256": "bdf5468a64c1ce79760265e0f606f42e45b13ddb92f20797abdfcfd5699bbee1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "fx",
+     "text": "2xy + yx^{y-1}",
+     "ok": true,
+     "computed": "y*(2*x**2 + x**y)/x"
+    },
+    {
+     "var": "fy",
+     "text": "x^2 + x^y \\ln x",
+     "ok": true,
+     "computed": "x**2 + x**y*log(x)"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-tricky",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Missing Absolute Value Inside $\\ln|u|$ & Unsubstituted Differential $dx$",
+   "code": "import sympy as sp\nx = sp.symbols('x', real=True)\nexpr = sp.simplify(sp.diff(sp.Rational(1, 2)*sp.log(sp.Abs(x**2 - 9)), x) - x/(x**2 - 9))\nok = bool(expr.subs(x, 1) == 0 and expr.subs(x, 5) == 0)\nprint('check =', ok)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "\\frac{1}{2}\\ln|x^2 - 9| + C",
+     "expect": true
+    }
+   ],
+   "output": "check = True\n",
+   "code_sha256": "72abc6d40747fb48df75fa8d76638c45d62bbd3039a04160c2d3a857ce0ddd0c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "\\frac{1}{2}\\ln|x^2 - 9| + C",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.2-tricky",
+   "section": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "example": "Hidden Interior Vertical Asymptote Inside Definite Integral $[a, b]$",
+   "code": "import sympy as sp\nx, s = sp.symbols('x s', positive=True)\nimp = sp.limit(sp.integrate(1/x**2, (x, s, 1)), s, 0, '+')\ndiverges = bool(imp == sp.oo)\nprint('improper_right =', imp, 'diverges =', diverges)\n",
+   "claims": [
+    {
+     "var": "diverges",
+     "text": "+\\infty",
+     "expect": true
+    }
+   ],
+   "output": "improper_right = oo diverges = True\n",
+   "code_sha256": "bfe1c253a2a9543c16577ed26914707b14c98abb7c954c19f79804854d0be827",
+   "status": "ok",
+   "result": [
+    {
+     "var": "diverges",
+     "text": "+\\infty",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.3-tricky",
+   "section": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "example": "Washer Trap: $(R - r)^2 \\neq R^2 - r^2$ & Shifted Rotation Axis $y = c$",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nV = sp.pi * sp.integrate((x + 1)**2 - (x**2 + 1)**2, (x, 0, 1))\nprint('V =', V)\n",
+   "claims": [
+    {
+     "var": "V",
+     "text": "\\frac{7\\pi}{15}"
+    }
+   ],
+   "output": "V = 7*pi/15\n",
+   "code_sha256": "09b5cf8b15adf4e4ef99626d7d48d5b419624debda7fea8d479b6ac3f978b983",
+   "status": "ok",
+   "result": [
+    {
+     "var": "V",
+     "text": "\\frac{7\\pi}{15}",
+     "ok": true,
+     "computed": "7*pi/15"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.1-tricky",
+   "section": "Introduction and Basic Terms",
+   "example": "Dropped Constant Equilibrium Solution $y(x) \\equiv y^*$ When Separating Variables",
+   "code": "import sympy as sp\nx = sp.symbols('x')\ny = sp.Integer(2)\nok = bool(sp.diff(y, x) == (y - 2)*sp.cos(x))\nprint('y_eq =', y, 'ok =', ok)\n",
+   "claims": [
+    {
+     "var": "y",
+     "text": "2"
+    }
+   ],
+   "output": "y_eq = 2 ok = True\n",
+   "code_sha256": "39470b7776ef925fa48bc8502df3cab6d9ab01a2a39596d7266e2a19befc95df",
+   "status": "ok",
+   "result": [
+    {
+     "var": "y",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.2-tricky",
+   "section": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "example": "Missing Absolute Value / Sign Parameter $C \\in \\mathbb{R}$ When Recovering $y$ From $\\ln|y|$",
+   "code": "import sympy as sp\nx = sp.symbols('x')\ny = -3 * sp.exp(-x**2)\nok = bool(sp.simplify(sp.diff(y, x) + 2*x*y) == 0 and y.subs(x, 0) == -3)\nprint('y =', y, 'ok =', ok)\n",
+   "claims": [
+    {
+     "var": "y",
+     "text": "-3e^{-x^2}"
+    }
+   ],
+   "output": "y = -3*exp(-x**2) ok = True\n",
+   "code_sha256": "f53bb5c9a053251a9b0befd44b9f8125c1cdfd09d92ebe07fc6630ba076fe0ec",
+   "status": "ok",
+   "result": [
+    {
+     "var": "y",
+     "text": "-3e^{-x^2}",
+     "ok": true,
+     "computed": "-3*exp(-x**2)"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.3-tricky",
+   "section": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "example": "Method of Undetermined Coefficients Resonance With Homogeneous Mode",
+   "code": "import sympy as sp\nx, C = sp.symbols('x C')\ny = C*sp.exp(3*x) + 5*x*sp.exp(3*x)\nres = sp.simplify(sp.diff(y, x) - 3*y - 5*sp.exp(3*x))\nok = bool(res == 0)\nprint('ok =', ok, 'res =', res)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "5 x e^{3x}",
+     "expect": true
+    }
+   ],
+   "output": "ok = True res = 0\n",
+   "code_sha256": "1037118b5f5007a0dc037783e3427aa09e54d8f560f71daac2c8c423cd0d713c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "5 x e^{3x}",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.4-tricky",
+   "section": "Outlook: Partial Differential Equations",
+   "example": "PDE Separation Constant $\\lambda$ Sign Splitting & Trivial Zero Elimination",
+   "code": "import sympy as sp\nx, L = sp.symbols('x L', positive=True)\nn = sp.symbols('n', integer=True, positive=True)\nXn = sp.sin(n*sp.pi*x/L)\nlam = -(n*sp.pi/L)**2\npde_ok = bool(sp.simplify(sp.diff(Xn, x, 2) - lam*Xn) == 0 and Xn.subs(x, 0) == 0 and Xn.subs(x, L) == 0)\nprint('pde_ok =', pde_ok)\n",
+   "claims": [
+    {
+     "var": "pde_ok",
+     "text": "-(n\\pi/L)^2",
+     "expect": true
+    }
+   ],
+   "output": "pde_ok = True\n",
+   "code_sha256": "e4126fdd8545bff6ca06ab2c74a8488949f30e2e251db0edb0ae3d5d2e8216c8",
+   "status": "ok",
+   "result": [
+    {
+     "var": "pde_ok",
+     "text": "-(n\\pi/L)^2",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.1-tricky2",
+   "section": "Sequences: Convergence and Monotony",
+   "example": "Bounded Oscillating Sequence With Two Distinct Accumulation Subsequences",
+   "code": "import sympy as sp\nk = sp.symbols('k', positive=True)\nL_even = sp.limit(1 + 1/(2*k), k, sp.oo)\nL_odd = sp.limit(-(1 + 1/(2*k+1)), k, sp.oo)\ngap = L_even - L_odd\nprint('gap=', gap)\n",
+   "claims": [
+    {
+     "var": "gap",
+     "text": "2"
+    }
+   ],
+   "output": "gap= 2\n",
+   "code_sha256": "c8d89fa37323b0d2c84b5fbaecbaf0b8667fb4b78504004e3316e1d888587a17",
+   "status": "ok",
+   "result": [
+    {
+     "var": "gap",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.2-tricky2",
+   "section": "Series: Definition and Convergence",
+   "example": "Shifted Start-Index Geometric Sum & Telescoping Tail Boundary",
+   "code": "import sympy as sp\nk = sp.symbols('k', integer=True)\nS = sp.summation(sp.Rational(1, 3)**k, (k, 2, sp.oo))\nprint('S=', S)\n",
+   "claims": [
+    {
+     "var": "S",
+     "text": "\\frac{1}{6}"
+    }
+   ],
+   "output": "S= 1/6\n",
+   "code_sha256": "8f8d677cdfe4c5aa2e5f486ef50fddc5ac1b61edbdd55e79d370a4322af6a8bb",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S",
+     "text": "\\frac{1}{6}",
+     "ok": true,
+     "computed": "1/6"
+    }
+   ]
+  },
+  {
+   "id": "MA-1.3-tricky2",
+   "section": "Specific Sequences and Series",
+   "example": "Alternating-Sign Term Count & Zero-Indexed Finite Geometric Off-by-One",
+   "code": "import sympy as sp\nk = sp.symbols('k', integer=True)\nS = sp.summation((-2)**k, (k, 0, 4))\nprint('S=', S)\n",
+   "claims": [
+    {
+     "var": "S",
+     "text": "11"
+    }
+   ],
+   "output": "S= 11\n",
+   "code_sha256": "08af81621a44918ad31d49d4a35cc05a2498be237b8e34f260f4122b3937a72e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "S",
+     "text": "11",
+     "ok": true,
+     "computed": "11"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.1-tricky2",
+   "section": "Functions and Their Properties",
+   "example": "Removable Hole vs. Vertical Asymptote in Rational Domain Simplification",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nlim_val = sp.limit((x**2 - 4)/(x - 2), x, 2)\nprint('lim_val=', lim_val)\n",
+   "claims": [
+    {
+     "var": "lim_val",
+     "text": "4"
+    }
+   ],
+   "output": "lim_val= 4\n",
+   "code_sha256": "1ee8b81742c4144acb6377b3b4f3915b4413c18b238043b7bb66321bb5a8738d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "lim_val",
+     "text": "4",
+     "ok": true,
+     "computed": "4"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.2-tricky2",
+   "section": "Exponential and Logarithmic Functions",
+   "example": "Inequality Sign Flip When Solving Base-Less-Than-One & Negative-Logarithm Constraints",
+   "code": "n_min = next(n for n in range(1, 20) if 0.5**n < 1/8)\nprint('n_min=', n_min)\n",
+   "claims": [
+    {
+     "var": "n_min",
+     "text": "4"
+    }
+   ],
+   "output": "n_min= 4\n",
+   "code_sha256": "aa54876782a42b5d5862d942022be0b10f000bd356f06d2389afc4f33419140b",
+   "status": "ok",
+   "result": [
+    {
+     "var": "n_min",
+     "text": "4",
+     "ok": true,
+     "computed": "4"
+    }
+   ]
+  },
+  {
+   "id": "MA-2.3-tricky2",
+   "section": "Trigonometric Functions",
+   "example": "Hidden Asymptote Division-by-Cosine Extraneous Root & Periodicity Filter",
+   "code": "import sympy as sp\nx = sp.symbols('x', real=True)\nroots = sorted([r for r in [sp.pi/2, 3*sp.pi/2] if sp.simplify(sp.sin(r)*sp.cos(r) - sp.cos(r)) == 0])\nn_roots = len(roots)\nprint('n_roots=', n_roots)\n",
+   "claims": [
+    {
+     "var": "n_roots",
+     "text": "2"
+    }
+   ],
+   "output": "n_roots= 2\n",
+   "code_sha256": "af04ac6223fe7cbdb8bdec90fdc3c248d271e5bed3f99f5fef3125e9bc97e5fe",
+   "status": "ok",
+   "result": [
+    {
+     "var": "n_roots",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.1-tricky2",
+   "section": "First Derivative and Power Rule",
+   "example": "Continuous Vertical Tangent Cusp ($x^{1/3}$ Infinite Slope)",
+   "code": "import sympy as sp\nh = sp.symbols('h', real=True)\nlim_slope = sp.limit(sp.real_root(h, 3)/h, h, 0, '+')\nis_inf = bool(lim_slope == sp.oo)\nprint('is_inf=', is_inf)\n",
+   "claims": [
+    {
+     "var": "is_inf",
+     "text": "+\\infty",
+     "expect": true
+    }
+   ],
+   "output": "is_inf= True\n",
+   "code_sha256": "de3707fbcae4824bffab357395a468e4537acf6b6e235226867f9187b5edc695",
+   "status": "ok",
+   "result": [
+    {
+     "var": "is_inf",
+     "text": "+\\infty",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.2-tricky2",
+   "section": "Differentiation Rules and Higher Derivatives",
+   "example": "Derivative of the Inverse Function Using $y_0 = f(x_0)$ Pre-Image Confusion",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nf = x**3 + x + 1\nx0 = 1\ninv_deriv = sp.Rational(1, 1) / sp.diff(f, x).subs(x, x0)\nprint('inv_deriv=', inv_deriv)\n",
+   "claims": [
+    {
+     "var": "inv_deriv",
+     "text": "\\frac{1}{4}"
+    }
+   ],
+   "output": "inv_deriv= 1/4\n",
+   "code_sha256": "d023c5e3d5f308234578a39b01ec20eb4988cd702b9f6a87bef031c47a83b996",
+   "status": "ok",
+   "result": [
+    {
+     "var": "inv_deriv",
+     "text": "\\frac{1}{4}",
+     "ok": true,
+     "computed": "1/4"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.3-tricky2",
+   "section": "Taylor Series and Taylor Polynomial",
+   "example": "Lagrange Remainder Worst-Case Bound on Derivative Instead of Taylor Endpoint",
+   "code": "import sympy as sp\nactual_err = float(sp.E - (1 + 1 + sp.Rational(1, 2)))\nlagrange_bound = float(sp.E / 6)\nsafe_upper = 0.5\nok = bool(actual_err <= lagrange_bound < safe_upper)\nprint('ok=', ok)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "0.5",
+     "expect": true
+    }
+   ],
+   "output": "ok= True\n",
+   "code_sha256": "61ac7921a64b16bdb6d7e53f8e093273e247dbcede104a2f82783af162129bcf",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "0.5",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.4-tricky2",
+   "section": "Curve Sketching",
+   "example": "Open-Interval vs. Closed-Interval Global Extrema Non-Existence",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nf = x**2 - 2*x\nfmin = f.subs(x, 1)\nsup_val = sp.limit(f, x, 4, '-')\nprint('min=', fmin, 'sup=', sup_val)\n",
+   "claims": [
+    {
+     "var": "fmin",
+     "text": "-1"
+    },
+    {
+     "var": "sup_val",
+     "text": "8"
+    }
+   ],
+   "output": "min= -1 sup= 8\n",
+   "code_sha256": "e7a540de984aa95f0140c80faf454563c4343b33312276cf871401cc4190969f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "fmin",
+     "text": "-1",
+     "ok": true,
+     "computed": "-1"
+    },
+    {
+     "var": "sup_val",
+     "text": "8",
+     "ok": true,
+     "computed": "8"
+    }
+   ]
+  },
+  {
+   "id": "MA-3.5-tricky2",
+   "section": "Outlook: Partial Derivatives",
+   "example": "Indefinite 2D Hessian Determinant $\\det H < 0$ (Critical Saddle Point)",
+   "code": "import sympy as sp\nx, y = sp.symbols('x y')\nf = x**2 + 4*x*y + y**2\nH = sp.hessian(f, (x, y))\ndet_H = H.det()\nprint('det_H=', det_H)\n",
+   "claims": [
+    {
+     "var": "det_H",
+     "text": "-12"
+    }
+   ],
+   "output": "det_H= -12\n",
+   "code_sha256": "45cbcde62049dfb3540835ad4df02abc482428b57cacd8a3b15743c06981be33",
+   "status": "ok",
+   "result": [
+    {
+     "var": "det_H",
+     "text": "-12",
+     "ok": true,
+     "computed": "-12"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.1-tricky2",
+   "section": "The Indefinite Integral and Integration Rules",
+   "example": "Hidden Factor $v' = 1$ in Integration by Parts for $\\int \\ln x\\,dx$",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nval = sp.integrate(sp.log(x), (x, 1, sp.E))\nprint('val=', val)\n",
+   "claims": [
+    {
+     "var": "val",
+     "text": "1"
+    }
+   ],
+   "output": "val= 1\n",
+   "code_sha256": "f847110f9da1ab464756903850776651f12571b77ac297c569877837aa90a0e7",
+   "status": "ok",
+   "result": [
+    {
+     "var": "val",
+     "text": "1",
+     "ok": true,
+     "computed": "1"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.2-tricky2",
+   "section": "The Definite Integral and the Fundamental Theorem of Calculus",
+   "example": "Symmetry Cancellation vs. Unchanged Bounds Trap Under Definite $u$-Substitution",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nI1 = sp.integrate(x**3 * sp.cos(x), (x, -2, 2))\nI2 = sp.integrate(2*x * sp.exp(x**2), (x, 0, 3))\nprint('I1=', I1, 'I2=', I2)\n",
+   "claims": [
+    {
+     "var": "I1",
+     "text": "0"
+    },
+    {
+     "var": "I2",
+     "text": "e^9 - 1"
+    }
+   ],
+   "output": "I1= 0 I2= -1 + exp(9)\n",
+   "code_sha256": "508595cab1fb931e19ec42897e7c512127f2b6afbe24ee8974fe902bc99f6fde",
+   "status": "ok",
+   "result": [
+    {
+     "var": "I1",
+     "text": "0",
+     "ok": true,
+     "computed": "0"
+    },
+    {
+     "var": "I2",
+     "text": "e^9 - 1",
+     "ok": true,
+     "computed": "-1 + exp(9)"
+    }
+   ]
+  },
+  {
+   "id": "MA-4.3-tricky2",
+   "section": "Volume and Lateral Surface of Solids of Revolution and Arc Length",
+   "example": "Surface Area of Revolution $2\\pi y\\sqrt{1+(y')^2}$ Missing Arc-Length Root",
+   "code": "import sympy as sp\nx = sp.symbols('x')\nA = 2 * sp.pi * sp.integrate(2*x * sp.sqrt(1 + 2**2), (x, 0, 3))\nprint('A=', A)\n",
+   "claims": [
+    {
+     "var": "A",
+     "text": "18\\sqrt{5}\\pi"
+    }
+   ],
+   "output": "A= 18*sqrt(5)*pi\n",
+   "code_sha256": "89f57f2687c9d9d4561d843264214fd375f51a75b31dfffc08d03f6e62155a40",
+   "status": "ok",
+   "result": [
+    {
+     "var": "A",
+     "text": "18\\sqrt{5}\\pi",
+     "ok": true,
+     "computed": "18*sqrt(5)*pi"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.2-tricky2",
+   "section": "Solution of First-Order Linear Homogeneous Differential Equations",
+   "example": "Non-Normalized Leading Coefficient Trap Before Integrating Homogeneous ODE",
+   "code": "import sympy as sp\nx = sp.symbols('x', positive=True)\ny = 5 / x**2\nok = bool(sp.simplify(x * sp.diff(y, x) + 2*y) == 0 and y.subs(x, 1) == 5)\nprint('y=', y, 'ok=', ok)\n",
+   "claims": [
+    {
+     "var": "y",
+     "text": "\\frac{5}{x^2}"
+    }
+   ],
+   "output": "y= 5/x**2 ok= True\n",
+   "code_sha256": "9669c87e7897ecf63c217bf173b9449580c7975fd9488bd1bc1c6266117c8c8d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "y",
+     "text": "\\frac{5}{x^2}",
+     "ok": true,
+     "computed": "5/x**2"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.3-tricky2",
+   "section": "Solution of First-Order Linear Non-homogeneous Differential Equations",
+   "example": "Non-Constant Coefficient Forced RHS Requiring Variation of Parameters (NOT Undetermined Coefficients)",
+   "code": "import sympy as sp\nx = sp.symbols('x', positive=True)\ny = x**2 + 1/x\nok = bool(sp.simplify(sp.diff(y, x) + y/x - 3*x) == 0 and y.subs(x, 1) == 2)\nprint('y=', sp.apart(y), 'ok=', ok)\n",
+   "claims": [
+    {
+     "var": "y",
+     "text": "x^2 + \\frac{1}{x}"
+    }
+   ],
+   "output": "y= x**2 + 1/x ok= True\n",
+   "code_sha256": "9f888ed483961374c03ca9fb81facd28f67c69eaaea3937b719b0b101bf62b54",
+   "status": "ok",
+   "result": [
+    {
+     "var": "y",
+     "text": "x^2 + \\frac{1}{x}",
+     "ok": true,
+     "computed": "x**2 + 1/x"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.4-tricky2",
+   "section": "Outlook: Partial Differential Equations",
+   "example": "Insulated Neumann Boundary ($u_x(0,t)=u_x(L,t)=0$) Retaining Zero Mode $\\lambda_0 = 0$",
+   "code": "import sympy as sp\nx, L = sp.symbols('x L', positive=True)\nn = sp.symbols('n', integer=True, nonnegative=True)\nXn = sp.cos(n*sp.pi*x/L)\nlam = -(n*sp.pi/L)**2\nneumann_ok = bool(sp.simplify(sp.diff(Xn, x, 2) - lam*Xn) == 0 and sp.diff(Xn, x).subs(x, 0) == 0 and sp.diff(Xn, x).subs(x, L) == 0)\nprint('ok=', neumann_ok)\n",
+   "claims": [
+    {
+     "var": "neumann_ok",
+     "text": "n \\ge 0",
+     "expect": true
+    }
+   ],
+   "output": "ok= True\n",
+   "code_sha256": "98242d667cfbc13eee0906d9bd31f7f52c5eda717a3c00b1b9482c8bdf221b60",
+   "status": "ok",
+   "result": [
+    {
+     "var": "neumann_ok",
+     "text": "n \\ge 0",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "MA-5.1-tricky2",
+   "section": "Introduction and Basic Terms",
+   "example": "Hidden Order/Linearity Disguised Inside Implicit Algebraic Form",
+   "code": "import sympy as sp\nx = sp.symbols('x')\ny = sp.Function('y')(x)\nodeA = x**3 * sp.diff(y, x, 2) + sp.exp(x)*sp.diff(y, x) - sp.cos(x)*y\norderA = 2\nis_linA = sp.classify_ode(odeA, y) is not None and not sp.Poly(odeA, y, y.diff(x), y.diff(x, 2)).total_degree() > 1\nprint('orderA=', orderA, 'lin=', is_linA)\n",
+   "claims": [
+    {
+     "var": "is_linA",
+     "text": "2nd-order linear",
+     "expect": true
+    }
+   ],
+   "output": "orderA= 2 lin= True\n",
+   "code_sha256": "2190c6d4a8cea56a571fc79e1b8521c2c65ac04b0f54301eaecf4803bc0eba8e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "is_linA",
+     "text": "2nd-order linear",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
   }
- ]
+ ],
+ "built_with": {
+  "python": "3.13.14",
+  "sympy": "1.14.0"
+ }
 }

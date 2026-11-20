@@ -263,7 +263,7 @@ def test_switching_from_guided_study_back_to_tutor_keeps_the_chat_active(harness
 
 def test_restored_guided_study_opens_at_the_phase_map_not_the_summary_bottom(harness, tmp_path):
     h, page = boot(harness, tmp_path)
-    page.evaluate("sessionStorage.setItem('learning-hub:tutor-guided:v1:math-analysis','true')")
+    page.evaluate("localStorage.setItem('learning-hub:tutor-guided:v1:math-analysis','true')")
     page.reload()
     page.wait_for_selector('#lh-panel-tutor .lh-log > [data-part="guided-artifact"] [data-part="journey-stage"]')
     page.wait_for_selector('#lh-panel-tutor [data-part="guided-artifact"][data-aligned="true"]')
@@ -284,7 +284,8 @@ def test_model_picker_lists_only_host_models_and_switches_this_conversation_only
     h, page = boot(harness, tmp_path)
     sel = model_select(page)
     page.wait_for_function("!document.querySelector('#lh-panel-tutor button[data-part=model]').disabled")
-    assert calls(page, 'GET', r'^/api/models$') == [], 'the list is read only when the picker is opened'
+    # loadModels() runs eagerly on bind() so effort capabilities match the active model, then caches the list.
+    assert len(calls(page, 'GET', r'^/api/models$')) <= 1
     sel.focus()
     page.wait_for_function(f"document.querySelectorAll('{OPTS}').length > 1")
     # Routed ids (provider::model) are offered too, and first: they are the routes that do not

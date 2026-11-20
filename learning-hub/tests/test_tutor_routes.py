@@ -97,7 +97,7 @@ def test_proposal_routes_list_and_decide(data):
 
 def test_practice_routes_create_list_and_review(data):
     created = call("POST", f"/api/courses/{COURSE}/practice", {"scope": "unit:u1", "kind": "quiz"})
-    assert created["status"] == "saved" and created["set"]["count"] == 8
+    assert created["status"] == "saved" and created["set"]["count"] == 11
     tutor = call("POST", f"/api/courses/{COURSE}/practice",
                  {"scope": "section:s-1-1", "kind": "flashcards", "source": "tutor", "title": "Mine",
                   "items": [{"prompt": "Bounded?", "answer": "Finite bounds exist."}]})

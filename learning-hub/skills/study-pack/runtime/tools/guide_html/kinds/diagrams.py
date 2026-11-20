@@ -53,8 +53,8 @@ def figure(b, ctx):
     svg = _svg(ctx, spec)
     num = figure_numbers(ctx).get(id(b), "")
     kname = kind_name(spec.get("kind"))
-    head = (f'<span class="fignum">{esc(num)}</span>' if num else "") + \
-        (f'<span class="figkind">{esc(kname)}</span>' if kname else "")
+    head = (f'<span class="fignum">{esc(num)}</span> ' if num else "") + \
+        (f'<span class="figkind">{esc(kname)}</span> ' if kname else "")
     title = ctx.leaf(d.get("title"), "span", "vt")
     alt, textalt = d.get("alt"), ctx.blocks(d.get("textalt"))
     if svg:

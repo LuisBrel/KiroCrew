@@ -23,6 +23,12 @@ const PRIORITY = [[/^high|critical|foundational/i, 'High priority', 'danger'], [
 /* ----- practice cards: ask the tutor about this one (never the answer) ----- */
 const ASK_CHARS = 300;
 const flat = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+const readableText = node => {
+  if (!node) return '';
+  const copy = node.cloneNode(true);
+  copy.querySelectorAll?.('annotation').forEach(a => a.remove());
+  return flat(copy.textContent || '');
+};
 
 /** The item id a practice card names: the guide's own qid, else the card's data-atom. */
 export function practiceItemId(qa) {
@@ -48,7 +54,7 @@ export function practiceAskLabel(qa) {
  * item, quotes the question (bounded) and asks for a hint or first step, never the answer. */
 export function practiceAskText(qa, title) {
   const id = practiceItemId(qa);
-  const question = flat(qa?.querySelector?.('.q')?.textContent || '');
+  const question = readableText(qa?.querySelector?.('.q'));
   const quoted = question.length > ASK_CHARS ? `${question.slice(0, ASK_CHARS - 1).trimEnd()}…` : question;
   const type = practiceType(qa);
   const where = flat(title) || 'this section';
@@ -617,7 +623,7 @@ export function mount(el, ctx, {win = window} = {}) {
 
   function setStudyTab(nextTab) {
     activeStudyTab = nextTab;
-    stopSpeech();
+    stopSpeaking({clearDone: true});
     paneLesson.hidden = activeStudyTab !== 'lesson';
     paneWorked.hidden = activeStudyTab !== 'worked';
     paneExercises.hidden = activeStudyTab !== 'exercises';
@@ -625,6 +631,89 @@ export function mount(el, ctx, {win = window} = {}) {
       const sel = btn.dataset.tab === activeStudyTab;
       btn.setAttribute('aria-selected', String(sel));
       btn.classList.toggle('is-active', sel);
+    }
+  }
+
+  let appliedSearchSeq = 0;
+  function clearSearchHighlights() {
+    for (const m of Array.from(reader.querySelectorAll('mark.lh-search-hit'))) {
+      const parent = m.parentNode;
+      if (!parent) continue;
+      parent.replaceChild(el.ownerDocument.createTextNode(m.textContent || ''), m);
+      parent.normalize?.();
+    }
+  }
+
+  function _fieldSelectorsFor(fieldName) {
+    const map = {
+      worked_examples: '.worked',
+      how_to_guides: '.role-howto, .howto-card',
+      symbol_reference: '.role-symbols, .symref-table',
+      formulas: '.formula',
+      traps: '.caution, .trap-cards',
+      watch_out: '.caution, .trap-cards',
+      definitions: '.deflist, dl',
+      recall_questions: '.practice',
+      practice_problems: '.practice',
+      exercises: '.practice',
+    };
+    return map[fieldName] || '';
+  }
+
+  function applySearchJump(jump, hit) {
+    if (!jump || !jump.query || !hit?.section?.id) return;
+    if (jump.sectionId && jump.sectionId !== hit.section.id) return;
+    if (jump.seq && jump.seq === appliedSearchSeq) return;
+    appliedSearchSeq = jump.seq || Date.now();
+    clearSearchHighlights();
+    const targetTab = (jump.tab === 'worked' || jump.tab === 'exercises') ? jump.tab : 'lesson';
+    setStudyTab(targetTab);
+    const pane = targetTab === 'worked' ? paneWorked : targetTab === 'exercises' ? paneExercises : paneLesson;
+    const doc = el.ownerDocument;
+    const rawTerms = Array.from(new Set(String(jump.query || '').trim().split(/\s+/).filter(t => t.length >= 2)));
+    if (!rawTerms.length && String(jump.query || '').trim()) rawTerms.push(String(jump.query || '').trim());
+    if (!rawTerms.length || !doc.createTreeWalker) return;
+    const pat = `(${rawTerms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length).join('|')})`;
+    const testRx = new RegExp(pat, 'i');
+    const rx = new RegExp(pat, 'gi');
+    const skipTags = new Set(['SCRIPT', 'STYLE', 'DEFS', 'ANNOTATION', 'MARK', 'BUTTON', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
+    const walker = doc.createTreeWalker(pane, 4 /* NodeFilter.SHOW_TEXT */, {
+      acceptNode(node) {
+        let p = node.parentElement;
+        while (p && p !== pane) {
+          if (skipTags.has(p.tagName?.toUpperCase()) || p.closest?.('svg, .katex-mathml')) return 2;
+          p = p.parentElement;
+        }
+        return node.nodeValue && testRx.test(node.nodeValue) ? 1 : 3;
+      },
+    });
+    const textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+    const allMarks = [];
+    for (const node of textNodes) {
+      const txt = node.nodeValue || '';
+      rx.lastIndex = 0;
+      const frag = doc.createDocumentFragment();
+      let pos = 0;
+      for (const m of txt.matchAll(rx)) {
+        const idx = m.index ?? 0;
+        if (idx > pos) frag.appendChild(doc.createTextNode(txt.slice(pos, idx)));
+        const mk = doc.createElement('mark');
+        mk.className = 'lh-search-hit';
+        mk.textContent = m[0];
+        allMarks.push(mk);
+        frag.appendChild(mk);
+        pos = idx + m[0].length;
+      }
+      if (pos < txt.length) frag.appendChild(doc.createTextNode(txt.slice(pos)));
+      node.parentNode?.replaceChild(frag, node);
+    }
+    const fieldSel = _fieldSelectorsFor(jump.field);
+    const targetMark = (fieldSel && allMarks.find(mk => mk.closest?.(fieldSel))) || allMarks[0] || null;
+    if (targetMark) {
+      let d = targetMark.closest?.('details');
+      while (d) { d.open = true; d = d.parentElement?.closest?.('details'); }
+      win?.requestAnimationFrame?.(() => { targetMark.scrollIntoView?.({behavior: 'smooth', block: 'center'}); });
     }
   }
 
@@ -707,11 +796,13 @@ export function mount(el, ctx, {win = window} = {}) {
             writeExamScratch(courseId, sectionId, items);
           },
         })));
+        const promptEl = h('div', {class: 'lh-exam-prompt'});
+        ctx.render.into(promptEl, ex.prompt);
         return h('article', {class: 'lh-exam-ex-card', dataset: {verdict: ex.verdict || ''}},
           h('div', {class: 'lh-exam-ex-head'},
             h('span', {class: 'lh-badge lh-tone-success', text: `Exercise ${idx + 1}`}),
             button('Copy', {icon: 'copy', onClick: () => copySync(ex.prompt, 'Exercise copied.')})),
-          h('p', {class: 'lh-exam-prompt', text: ex.prompt}),
+          promptEl,
           ta, chips,
           h('div', {class: 'lh-exam-ex-actions'},
             button('Check with Tutor', {icon: 'chat', primary: true, onClick: () => {
@@ -753,7 +844,7 @@ export function mount(el, ctx, {win = window} = {}) {
     const practiceNodes = Array.from(frag.querySelectorAll('section.practice'));
     practiceNodes.forEach(n => n.remove());
 
-    const workedCount = workedNodes.reduce((acc, sec) => acc + Math.max(1, sec.querySelectorAll('.ex, article').length), 0);
+    const workedCount = workedNodes.reduce((acc, sec) => acc + Math.max(1, sec.querySelectorAll('.worked, .ex, article').length), 0);
     const recallCount = practiceNodes.reduce((acc, sec) => acc + sec.querySelectorAll('.qa').length, 0);
 
     paneLesson.replaceChildren(frag);
@@ -782,6 +873,7 @@ export function mount(el, ctx, {win = window} = {}) {
     setStudyTab('lesson');
     addPracticeAsk(hit);
     enhanceRecallSections(hit);
+    applySearchJump(s.reading?.searchJump, hit);
     replace(meta, priorityBadge(result.section?.priority),
       h('span', {class: 'lh-badge', text: `Section ${hit.sectionIndex + 1} of ${hit.unit.sections.length}`}),
       result.source === 'contract' ? h('span', {class: 'lh-badge', attrs: {title: 'Shown from the course contract until the reading guide is published'}, text: 'Draft reading view'}) : null);
@@ -823,7 +915,11 @@ export function mount(el, ctx, {win = window} = {}) {
         const qClone = (qa.querySelector('.qline .q') || qa.querySelector('.qline'))?.cloneNode(true) || h('span', {text: `Question ${idx + 1}`});
         qClone.querySelectorAll?.('.qid').forEach(n => n.remove());
         const typeLabel = practiceType(qa) || flat(qa.querySelector('.tags .tag .v')?.textContent || '');
-        const choices = Array.from(qa.querySelectorAll('.choices li')).map(li => flat(li.textContent));
+        const choices = Array.from(qa.querySelectorAll('.choices li')).map(li => {
+          const span = h('span');
+          for (const ch of Array.from(li.childNodes)) span.appendChild(ch.cloneNode(true));
+          return span;
+        });
         const hintEl = qa.querySelector('details.hint');
         const hintBody = hintEl ? Array.from(hintEl.children).filter(c => c.localName !== 'summary').map(c => c.cloneNode(true)) : [];
         const ansEl = qa.querySelector('details.answer, details.solution');
@@ -906,13 +1002,13 @@ export function mount(el, ctx, {win = window} = {}) {
 
         const qBox = h('div', {class: 'lh-recall-q'}, item.qClone.cloneNode(true));
         const choiceList = item.choices.length
-          ? h('ul', {class: 'lh-recall-choices'}, item.choices.map((cText, cIdx) =>
+          ? h('ul', {class: 'lh-recall-choices'}, item.choices.map((cNode, cIdx) =>
               h('li', null, h('button', {
                 type: 'button',
                 class: 'lh-recall-choice',
                 attrs: {'aria-pressed': String(item.pickedChoice === cIdx)},
                 onClick: () => { item.pickedChoice = cIdx; item.revealed = true; persistDeck(); renderCard(); },
-              }, h('strong', {text: `${String.fromCharCode(65 + cIdx)}.`}), h('span', {text: cText})))))
+              }, h('strong', {text: `${String.fromCharCode(65 + cIdx)}.`}), typeof cNode === 'string' ? h('span', {text: cNode}) : cNode.cloneNode(true)))))
           : h('textarea', {
               class: 'lh-input lh-recall-scratch',
               placeholder: 'Write or think through your answer before checking…',
@@ -984,7 +1080,7 @@ export function mount(el, ctx, {win = window} = {}) {
     if (disposed) return;
     listenNote.hidden = !narrationReady && !!speech;
     replace(listenNote, narrationReady
-      ? ['A narrated recording of a section can be made in ', button('Content studio', {cls: 'lh-linkish', onClick: () => navigate({view: 'studio'})}), '.']
+      ? ['A narrated recording of a section can be made in ', button('Content studio', {cls: 'lh-linkish', onClick: () => navigate({view: 'studio'})})]
       : (speech ? [] : ['This browser has no built-in voice, so Listen is not available here.']));
   }
 
@@ -1053,6 +1149,7 @@ export function mount(el, ctx, {win = window} = {}) {
     } else if (hit) {
       if (s.course.outline !== prev.course?.outline) renderSide(s, hit);
       if (s.reading?.resyncSeq !== prev?.reading?.resyncSeq) guideDock.syncSection(sectionSpec(hit));
+      if (s.reading?.searchJump && s.reading?.searchJump !== prev?.reading?.searchJump) applySearchJump(s.reading.searchJump, hit);
     }
     probeNarration();
   }

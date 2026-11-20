@@ -7,6 +7,7 @@
 import {h, replace, button, bar, uid} from '../dom.mjs';
 import {friendlyError, isSafeId} from '../api.mjs';
 import {formatMinutes} from '../store.mjs';
+import {careerRoadmapSection} from './career-roadmap.mjs';
 
 const STATUS = Object.freeze({
   behind: {label: 'Behind pace', tone: 'danger', sentence: 'Elapsed time is moving faster than completed credit.'},
@@ -708,7 +709,7 @@ export function mount(el, ctx) {
       hero, credits, h('div', {class: 'lh-two lh-degree-overview'}, next, accountability),
       goal, pace,
       h('div', {class: 'lh-two'}, scenarios, hours),
-      gradeCard(data, saveResult, gradeState), passed, recognition, handbook, current, details);
+      gradeCard(data, saveResult, gradeState), passed, recognition, handbook, careerRoadmapSection(), current, details);
   }
 
   const offStore = store.subscribe((s, prev) => {

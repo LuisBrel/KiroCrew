@@ -93,10 +93,12 @@ def formula(b, ctx):
     expr = ctx.leaf(d.get("expression"), "div", "expr")
     meaning = ctx.leaf(d.get("meaning"), "p", "fmeaning", label="Meaning") if d.get("meaning") else ""
     syms = "".join(symbol_legend(s, ctx) for s in d.get("symbols", []))
+    extras = ctx.blocks(d.get("extras"))
+    extras = f'<div class="fextras">{extras}</div>' if extras else ""
     check = ctx.blocks(d.get("check"))
     check = f'<details class="check"><summary>Check yourself</summary>{check}</details>' if check else ""
     card = methods.card_for(b, ctx, anchor="formula")       # lessons without a step table
-    return card + f'<div class="formula fcard">{name}{expr}{meaning}{syms}{check}{ctx.blocks(d.get("more"))}</div>'
+    return card + f'<div class="formula fcard">{name}{expr}{meaning}{syms}{extras}{check}{ctx.blocks(d.get("more"))}</div>'
 
 
 @view("worked", "procedural")
@@ -115,9 +117,12 @@ def worked(b, ctx):
            f'<ol class="reveal-steps">{"".join(items)}</ol>{ctx.blocks(d.get("reveal"))}</details>')
     tags = "".join(ctx.leaf(t, "span", "tag") for t in d.get("tags", []))
     tags = f"<p class=tags>{tags}</p>" if tags else ""
+    phrasing = ctx.blocks(d.get("phrasing"))
+    phrasing = f'<div class="exam-phrasing">{phrasing}</div>' if phrasing else ""
     py = methods.check_html(b, ctx)
     wid = methods.worked_id(b, ctx) if py else ""
-    return (f'<div class="worked"{wid}>{ctx.leaf(d.get("title"), "h5")}{tags}{ctx.leaf(d.get("question"), "p", "q")}'
+    cls = "worked is-tricky" if d.get("tricky") else "worked"
+    return (f'<div class="{cls}"{wid}>{ctx.leaf(d.get("title"), "h5")}{tags}{phrasing}{ctx.leaf(d.get("question"), "p", "q")}'
             f'{ctx.blocks(d.get("setup"))}{sol}{py}{ctx.blocks(d.get("after"))}{ctx.blocks(d.get("more"))}</div>')
 
 

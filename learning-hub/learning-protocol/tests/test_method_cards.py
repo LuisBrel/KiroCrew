@@ -13,12 +13,12 @@ from tools import method_cards as mc
 from tools.method_cards import cli, core, discover, latexlite, overlay as ov, render_md, verify
 
 LP = Path(__file__).resolve().parents[1]
-COURSES = {"math_analysis": 56, "statistics": 122, "introduction_to_computer_vision": 17, "python_zero_to_ml_ai": 22,
+COURSES = {"math_analysis": 189, "statistics": 163, "introduction_to_computer_vision": 17, "python_zero_to_ml_ai": 22,
            "german_a1_b2_researched": 41, "german_a1": 11, "german_a2": 10, "german_b1": 10, "german_b2": 10,
            "artificial_intelligence": 273}   # R24 B8: 55 cards cover all 273 formulas and procedures
-NUMERIC = {"math_analysis": 98, "statistics": 141, "introduction_to_computer_vision": 25, "python_zero_to_ml_ai": 1,
-           "cloud_computing": 10,   # R24: the 10 Docker/Flask/MLflow/exam examples, each with a recorded check
-           "artificial_intelligence": 110}   # R24 B8: every numeric worked example has a recorded passing check
+NUMERIC = {"math_analysis": 138, "statistics": 141, "introduction_to_computer_vision": 41, "python_zero_to_ml_ai": 8,
+           "cloud_computing": 16,   # R24 + tricky: all numeric worked examples with recorded checks
+           "artificial_intelligence": 124}   # R24 B8 + tricky: every numeric worked example has a recorded passing check
 
 
 def contract(slug):
@@ -72,7 +72,7 @@ def test_contract_without_overlay_reports_everything_missing():
     c["meta"]["course_code"] = "NO-SUCH-COURSE"
     c["meta"]["course_name"] = "No such course"
     cov = mc.check_coverage(c)
-    assert cov["overlay"] is None and cov["found"] == 56 and cov["carded"] == 0 and len(cov["missing"]) == 56
+    assert cov["overlay"] is None and cov["found"] == 189 and cov["carded"] == 0 and len(cov["missing"]) == 189
 
 
 def test_removed_card_shows_up_as_missing():
@@ -152,7 +152,7 @@ def test_fresh_build_reproduces_every_recorded_output():
 def test_cli_check_prints_the_ok_line(capsys):
     assert cli.main(["check", "--no-run", "math_analysis", "german_b1"]) == 0
     out = capsys.readouterr().out
-    assert "math_analysis: METHOD CARDS OK found=56 carded=56 missing=0" in out
+    assert f"math_analysis: METHOD CARDS OK found={COURSES['math_analysis']} carded={COURSES['math_analysis']} missing=0" in out
     assert "german_b1: METHOD CARDS OK found=10 carded=10 missing=0" in out
 
 

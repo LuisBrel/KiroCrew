@@ -307,7 +307,60 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Cloud delivery models (IaaS, PaaS, SaaS) questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Cloud delivery models (IaaS, PaaS, SaaS) calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Wait-free SLA confusion: in IaaS, OS patching and runtime hardening remain the customer's responsibility, NOT the cloud vendor's."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Wait-free SLA confusion: in IaaS, OS patching and runtime hardening remain the customer's responsibility, NOT the cloud vendor's.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Cloud delivery models (IaaS, PaaS, SaaS); 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (1.1 · 'solve Cloud delivery models (IaaS, PaaS, SaaS) questions systematically'): plug a tiny boundary check from Cloud delivery models (IaaS, PaaS, SaaS) and re-verify signs/denominators."
+            }
+          ],
+          "worked_examples": [
+            {
+              "title": "Cloud delivery models (IaaS, PaaS, SaaS): IaaS vs. PaaS vs. SaaS Shared-Responsibility Boundary Trap",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "IaaS vs. PaaS vs. SaaS Shared-Responsibility Boundary Trap",
+              "exam_phrasing": "Identify why a seemingly valid solution in Cloud delivery models (IaaS, PaaS, SaaS) fails when iaas vs. paas vs. saas shared-responsibility boundary trap occurs.",
+              "question": "A startup deploys EC2 instances (IaaS) and leaves Linux kernel security patching to the cloud vendor, assuming AWS patches inside the VM like RDS or Lambda. Why is the instance breached?",
+              "hidden_cues": [
+                "Wait-free SLA confusion: in IaaS, OS patching and runtime hardening remain the customer's responsibility, NOT the cloud vendor's."
+              ],
+              "knowns": [
+                "Under Shared Responsibility, AWS patches physical host hypervisor ONLY in IaaS; customer owns guest OS & firewall."
+              ],
+              "exam_plan": "Step 0 for 'Cloud delivery models (IaaS, PaaS, SaaS): IaaS vs. PaaS vs. SaaS' (1.1): uncover hidden assumptions/edge cases in Cloud delivery models (IaaS, PaaS, SaaS), make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{IaaS = customer owns Guest OS, runtime, patches, IAM data; PaaS/SaaS shifts OS patching to vendor}",
+                  "format": "text",
+                  "reason": "Assuming SaaS-level OS ownership on raw VMs leaves guest OS CVEs unpatched."
+                }
+              ],
+              "answer": "In IaaS, patching the VM operating system is strictly the customer's responsibility (AWS only manages underlying hardware/hypervisor).",
+              "exam_tip": "Tricky guard (1.1 · 'Cloud delivery models (IaaS, PaaS, SaaS): IaaS vs. PaaS vs. SaaS'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ]
         },
         {
           "number": "1.2",
@@ -493,14 +546,124 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Cloud service models questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Cloud service models calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Assuming SaaS/FaaS grants OS-level kernel control fails audit constraints requiring dedicated hypervisor isolation."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Assuming SaaS/FaaS grants OS-level kernel control fails audit constraints requiring dedicated hypervisor isolation.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Cloud service models; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (1.2 · 'solve Cloud service models questions systematically'): plug a tiny boundary check from Cloud service models and re-verify signs/denominators."
+            }
+          ],
+          "worked_examples": [
+            {
+              "title": "Cloud service models: Single-Tenant Compliance vs. Multi-Tenant Cost Tradeoff",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Single-Tenant Compliance vs. Multi-Tenant Cost Tradeoff",
+              "exam_phrasing": "Identify why a seemingly valid solution in Cloud service models fails when single-tenant compliance vs. multi-tenant cost tradeoff occurs.",
+              "question": "A healthcare pipeline requires customer-controlled FIPS kernel modules and physical host isolation, yet architecture proposes multi-tenant SaaS webhooks. Which delivery model violates the compliance constraint?",
+              "hidden_cues": [
+                "Assuming SaaS/FaaS grants OS-level kernel control fails audit constraints requiring dedicated hypervisor isolation."
+              ],
+              "knowns": [
+                "SaaS abstracts away kernel, OS, and host allocation completely."
+              ],
+              "exam_plan": "Step 0 for 'Cloud service models: Single-Tenant Compliance vs. Multi-Tenant' (1.2): uncover hidden assumptions/edge cases in Cloud service models, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Customer needs OS/kernel/dedicated-host control} \\implies \\text{IaaS Dedicated Hosts, NOT SaaS}",
+                  "format": "text",
+                  "reason": "Higher abstraction (SaaS) trades operational ease for zero infrastructure control."
+                }
+              ],
+              "answer": "SaaS violates kernel/isolation compliance; step down to IaaS with Dedicated Hosts/Instances.",
+              "exam_tip": "Tricky guard (1.2 · 'Cloud service models: Single-Tenant Compliance vs. Multi-Tenant'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "layered_stack",
+              "id": "cloud-1-2-responsibility-stack",
+              "title": "Cloud Service Models: Shared Responsibility Boundary",
+              "alt_text": "Comparison matrix of On-Prem, IaaS, PaaS, and SaaS showing which layers are managed by the customer vs. cloud provider.",
+              "columns": [
+                "On-Prem",
+                "IaaS",
+                "PaaS",
+                "SaaS"
+              ],
+              "legend": {
+                "you": "Customer manages",
+                "provider": "Cloud provider manages"
+              },
+              "layers": [
+                {
+                  "label": "Data & Access",
+                  "owners": [
+                    "you",
+                    "you",
+                    "you",
+                    "you"
+                  ]
+                },
+                {
+                  "label": "Application Code",
+                  "owners": [
+                    "you",
+                    "you",
+                    "you",
+                    "provider"
+                  ]
+                },
+                {
+                  "label": "Runtime & OS",
+                  "owners": [
+                    "you",
+                    "you",
+                    "provider",
+                    "provider"
+                  ]
+                },
+                {
+                  "label": "Virtualization & Hardware",
+                  "owners": [
+                    "you",
+                    "provider",
+                    "provider",
+                    "provider"
+                  ]
+                }
+              ],
+              "note": "As you move from On-Prem toward SaaS, operational overhead shifts to the provider, while Data & IAM remain your responsibility."
+            }
+          ]
         },
         {
           "number": "1.3",
           "title": "Cloud provider market overview",
           "priority": "MEDIUM",
           "priority_rationale": "Provider-selection criteria are tested (practice-exam Q4: regulatory compliance) and the coursebook gives a dedicated market/selection section, but exact market-share figures are flagged as non-memorisable reference data.",
-          "summary": "The public-cloud market has grown ~22.5% year-on-year, worth ~$266bn in 2020 (SaaS ~59%, then IaaS, then PaaS). Three providers dominate and are called hyperscalers by market share: AWS (~33%), Microsoft Azure (~21%) and Google Cloud (~10%); Alibaba, IBM, Salesforce, Tencent, Oracle and SAP follow. There is no one-size-fits-all provider - selection is a structured trade-off across strategy, compliance, region, roadmap, performance, SLA, cost, flexibility and support. This section also gathers the cloud's risks and benefits that drive those criteria.",
+          "summary": "The public-cloud market has grown ~22.5% year-on-year, worth ~USD 266bn in 2020 (SaaS ~59%, then IaaS, then PaaS). Three providers dominate and are called hyperscalers by market share: AWS (~33%), Microsoft Azure (~21%) and Google Cloud (~10%); Alibaba, IBM, Salesforce, Tencent, Oracle and SAP follow. There is no one-size-fits-all provider - selection is a structured trade-off across strategy, compliance, region, roadmap, performance, SLA, cost, flexibility and support. This section also gathers the cloud's risks and benefits that drive those criteria.",
           "intuition": "Choosing a provider is like choosing a bank for a regulated business: raw price matters less than whether they operate legally where you do business, hold the certificates your industry demands, and won't trap you. 'Which is cheapest?' is rarely the first question.",
           "why_it_matters": "Getting selection right avoids the big failure modes: regulatory breaches (GDPR fines up to EUR 20m or 4% of global turnover), latency for far-away users, vendor lock-in, and cost blow-ups (~32% of cloud spend is typically wasted). The limitation of any single-criterion choice (e.g. cheapest, or 'has a cost calculator') is that it ignores compliance and strategy - exactly the practice-exam trap.",
           "connections": "Benefits/risks here motivate the shared-responsibility model (Unit 2) and per-provider data-protection services (Unit 4). The service catalogues are Unit 4; data-science specifics are Unit 5. Certifications and SLAs recur as comparison axes in Unit 4.",
@@ -724,7 +887,60 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Cloud provider market overview questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Cloud provider market overview calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Ingress into cloud storage is typically free, whereas cross-region or internet egress dominates bill shock at scale."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Ingress into cloud storage is typically free, whereas cross-region or internet egress dominates bill shock at scale.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Cloud provider market overview; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (1.3 · 'solve Cloud provider market overview questions systematically'): plug a tiny boundary check from Cloud provider market overview and re-verify signs/denominators."
+            }
+          ],
+          "worked_examples": [
+            {
+              "title": "Cloud provider market overview: Vendor Lock-In Egress Pricing Hidden Cost",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Vendor Lock-In Egress Pricing Hidden Cost",
+              "exam_phrasing": "Identify why a seemingly valid solution in Cloud provider market overview fails when vendor lock-in egress pricing hidden cost occurs.",
+              "question": "Team stores 10 TB in cloud object storage (`USD 0.023/GB-mo = USD 230/mo`) and streams all 10 TB/month to an external on-prem server at `USD 0.09/GB` egress. Compare storage cost vs. egress bill!",
+              "hidden_cues": [
+                "Ingress into cloud storage is typically free, whereas cross-region or internet egress dominates bill shock at scale."
+              ],
+              "knowns": [
+                "10 TB = 10,000 GB; ingress USD 0, storage USD 0.023/GB, internet egress USD 0.09/GB."
+              ],
+              "exam_plan": "Step 0 for 'Cloud provider market overview: Vendor Lock-In Egress Pricing' (1.3): uncover hidden assumptions/edge cases in Cloud provider market overview, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Storage} = 10000 \\times 0.023 = 230\\text{ USD}; \\quad \\text{Egress} = 10000 \\times 0.09 = 900\\text{ USD}",
+                  "format": "math",
+                  "reason": "Internet egress (USD 900/mo) exceeds storage cost nearly 4x!"
+                }
+              ],
+              "answer": "Egress costs USD `900` vs. storage USD `230` — keeping compute co-located in the same cloud region avoids hidden data gravity lock-in.",
+              "exam_tip": "Tricky guard (1.3 · 'Cloud provider market overview: Vendor Lock-In Egress Pricing'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ]
         },
         {
           "number": "1.4",
@@ -867,7 +1083,163 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "worked_examples": [],
+          "symbol_reference": [
+            {
+              "symbol": "SLA / SLO ($99.9\\%$)",
+              "spoken": "service level agreement and objective",
+              "meaning": "Contractual uptime target ($99.9\\% \\approx 8.76\\text{ h/yr}$ downtime; $99.99\\% \\approx 52.6\\text{ min/yr}$).",
+              "where_seen": "1.4 Availability design",
+              "common_trap": "Treating five-nines ($99.999\\%$) SLA as free — serial dependencies multiply availabilities downward."
+            },
+            {
+              "symbol": "$A = \\frac{\\text{MTBF}}{\\text{MTBF} + \\text{MTTR}}$",
+              "spoken": "steady-state availability via MTBF and MTTR",
+              "meaning": "Mean Time Between Failures vs. Mean Time To Recover governs practical uptime.",
+              "where_seen": "1.4 Reliability metrics",
+              "common_trap": "Optimizing MTBF only while ignoring automated failover/MTTR recovery time."
+            },
+            {
+              "symbol": "RPO / RTO",
+              "spoken": "recovery point objective and recovery time objective",
+              "meaning": "RPO caps maximum tolerable data loss (time since last backup); RTO caps maximum tolerable outage duration.",
+              "where_seen": "1.4 Disaster recovery",
+              "common_trap": "Confusing RPO (data age loss) with RTO (clock time until service returns)."
+            },
+            {
+              "symbol": "CAP (C, A, P)",
+              "spoken": "consistency, availability, partition tolerance",
+              "meaning": "During a network partition (P), distributed stores trade strong consistency (CP) against continuous availability (AP).",
+              "where_seen": "1.4 Distributed state",
+              "common_trap": "Claiming a system guarantees all three (C+A+P) across wide-area partitions."
+            },
+            {
+              "symbol": "$p_{99}$ tail latency",
+              "spoken": "ninety-ninth percentile latency",
+              "meaning": "Response duration exceeded by only the slowest $1\\%$ of requests; critical for fan-out microservices.",
+              "where_seen": "1.4 Performance budgets",
+              "common_trap": "Monitoring only mean latency while $p_{99}$ spikes break user SLAs across fan-out calls."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "architecture",
+              "id": "cloud-1-4-ha-vpc",
+              "title": "Multi-AZ High-Availability Web Reference Architecture",
+              "alt_text": "Load balancer in public subnet routing HTTPS traffic across App Instances A and B in two Availability Zones backed by replicated primary and standby databases.",
+              "zones": [
+                {
+                  "id": "vpc",
+                  "label": "VPC (10.0.0.0/16)",
+                  "cols": [
+                    1,
+                    3
+                  ],
+                  "rows": [
+                    1,
+                    3
+                  ],
+                  "style": "dashed"
+                },
+                {
+                  "id": "az1",
+                  "label": "AZ-a (Private)",
+                  "cols": [
+                    2,
+                    3
+                  ],
+                  "rows": [
+                    1,
+                    1
+                  ],
+                  "style": "card"
+                },
+                {
+                  "id": "az2",
+                  "label": "AZ-b (Private)",
+                  "cols": [
+                    2,
+                    3
+                  ],
+                  "rows": [
+                    3,
+                    3
+                  ],
+                  "style": "card"
+                }
+              ],
+              "nodes": [
+                {
+                  "id": "alb",
+                  "label": "Load Balancer",
+                  "detail": "Public subnet",
+                  "col": 1,
+                  "row": 2,
+                  "cls": "card2"
+                },
+                {
+                  "id": "app1",
+                  "label": "App Instance A",
+                  "detail": "AZ-a worker",
+                  "col": 2,
+                  "row": 1
+                },
+                {
+                  "id": "app2",
+                  "label": "App Instance B",
+                  "detail": "AZ-b worker",
+                  "col": 2,
+                  "row": 3
+                },
+                {
+                  "id": "db1",
+                  "label": "DB Primary",
+                  "detail": "Read/Write",
+                  "col": 3,
+                  "row": 1,
+                  "cls": "tint"
+                },
+                {
+                  "id": "db2",
+                  "label": "DB Standby",
+                  "detail": "Sync replica",
+                  "col": 3,
+                  "row": 3,
+                  "cls": "card"
+                }
+              ],
+              "edges": [
+                {
+                  "from": "alb",
+                  "to": "app1",
+                  "label": "HTTPS"
+                },
+                {
+                  "from": "alb",
+                  "to": "app2",
+                  "label": "HTTPS"
+                },
+                {
+                  "from": "app1",
+                  "to": "db1",
+                  "label": "SQL"
+                },
+                {
+                  "from": "app2",
+                  "to": "db1",
+                  "label": "SQL"
+                },
+                {
+                  "from": "db1",
+                  "to": "db2",
+                  "label": "Sync repl.",
+                  "dashed": true
+                }
+              ],
+              "note": "Multi-AZ placement eliminates single-zone failure while stateless app nodes scale horizontally behind the load balancer."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -1078,7 +1450,10 @@
                   "reason": "-i keeps STDIN open and -t allocates a pseudo-TTY, so you get an interactive Bash shell inside the Ubuntu container."
                 }
               ],
-              "answer": "The Dockerfile builds a container based on the latest Ubuntu image; `docker run -it ubuntu /bin/bash` starts it interactively and drops you into a Bash shell inside the container. (Matches practice-exam Q2: FROM sets the base image.)"
+              "answer": "The Dockerfile builds a container based on the latest Ubuntu image; `docker run -it ubuntu /bin/bash` starts it interactively and drops you into a Bash shell inside the container. (Matches practice-exam Q2: FROM sets the base image.)",
+              "exam_phrasing": "Exam style (Easy · Single-formula substitution and interpretation): \"Explain what this Dockerfile does and the command that runs it interactively: `FROM ubuntu` / `MAINTAINER Some Name email@address.com`, then `docker run -it ubuntu /bin/bash`.\"",
+              "exam_plan": "Plan for 'Reading a minimal Dockerfile and running it' (2.1 · easy): extract knowns, cite the rule in Containerization with Docker, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (2.1 · 'Reading a minimal Dockerfile and running it'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
             },
             {
               "id": "ex_2_1_2",
@@ -1103,7 +1478,10 @@
                   "reason": "-d runs detached; -p 80:80 maps host port 80 to container port 80 so the app is reachable."
                 }
               ],
-              "answer": "`docker build -t my-first-web-app .` then `docker run -d -p 80:80 my-first-web-app`; open http://localhost to see the page. Forgetting the trailing '.' in build, or the -p mapping, is the usual mistake."
+              "answer": "`docker build -t my-first-web-app .` then `docker run -d -p 80:80 my-first-web-app`; open http://localhost to see the page. Forgetting the trailing '.' in build, or the -p mapping, is the usual mistake.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Given a Dockerfile that installs Apache2, adds index.html and exposes port 80, write the commands to build the image 'my-first-web-app' and run it so the page is reachable at http://localhost.\"",
+              "exam_plan": "Plan for 'Building and running a simple Apache web app' (2.1 · medium): extract knowns, cite the rule in Containerization with Docker, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (2.1 · 'Building and running a simple Apache web app'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
             },
             {
               "id": "ex_2_1_3",
@@ -1128,7 +1506,10 @@
                   "reason": "Upload the tagged image; it becomes publicly pullable at docker.io/christianmueller/my-first-repo:webapp."
                 }
               ],
-              "answer": "Log in, tag the local image to `<user>/my-first-repo:webapp`, then push it; other machines can now pull and run it. This portability is the point of images/registries."
+              "answer": "Log in, tag the local image to `<user>/my-first-repo:webapp`, then push it; other machines can now pull and run it. This portability is the point of images/registries.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"You have a working local image 'my-first-web-app'.\"",
+              "exam_plan": "Plan for 'Pushing an image to Docker Hub for reuse' (2.1 · medium): extract knowns, cite the rule in Containerization with Docker, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (2.1 · 'Pushing an image to Docker Hub for reuse'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
             },
             {
               "id": "ex_2_1_4",
@@ -1163,7 +1544,10 @@
                   "reason": "A VM virtualizes hardware and runs its own guest OS for weeks/months, matching the legacy requirement despite heavier storage/boot."
                 }
               ],
-              "answer": "(a) Containers - lightweight, fast start/stop for the many short jobs. (b) A Virtual Machine - full guest OS isolation for the long-running legacy app on a specific OS. The trap is defaulting everything to containers; the OS/duration cues override that."
+              "answer": "(a) Containers - lightweight, fast start/stop for the many short jobs. (b) A Virtual Machine - full guest OS isolation for the long-running legacy app on a specific OS. The trap is defaulting everything to containers; the OS/duration cues override that.",
+              "exam_phrasing": "Exam style (Hard · Inverse constraint solving or chained theorem proof): \"Given parameters in Containerization with Docker (Choosing VM vs container for a workload (hidden wording)), state the governing hypothesis or formula, compute the target quantity step by step, and verify preconditions.\"",
+              "exam_plan": "Plan for 'Choosing VM vs container for a workload (hidden wording)' (2.1 · hard): extract knowns, cite the rule in Containerization with Docker, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (2.1 · 'Choosing VM vs container for a workload (hidden wording)'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
             },
             {
               "id": "ex_2_1_5",
@@ -1198,7 +1582,10 @@
                   "reason": "One manager + one worker works but is not reliable; multiple managers give fault tolerance while keeping quorum manageable."
                 }
               ],
-              "answer": "Initialise with `docker swarm init`, join workers with `docker swarm join --token ...`, remove with `docker swarm leave`; for reliability use 3-7 managers plus workers. The lose-marks trap is a single-manager 'cluster', which is not fault-tolerant."
+              "answer": "Initialise with `docker swarm init`, join workers with `docker swarm join --token ...`, remove with `docker swarm leave`; for reliability use 3-7 managers plus workers. The lose-marks trap is a single-manager 'cluster', which is not fault-tolerant.",
+              "exam_phrasing": "Exam style (Hard · Inverse constraint solving or chained theorem proof): \"You need to distribute a compute-heavy task across several Docker engines.\"",
+              "exam_plan": "Plan for 'Initialising a Docker Swarm cluster' (2.1 · hard): extract knowns, cite the rule in Containerization with Docker, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (2.1 · 'Initialising a Docker Swarm cluster'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
             },
             {
               "id": "ex_2_1_6",
@@ -1233,7 +1620,33 @@
                   "reason": "Best practice to avoid ongoing charges - a real lose-marks/cost trap if forgotten."
                 }
               ],
-              "answer": "Create an ACI context, switch to it, then run the public image with the same `docker run -d -p 80:80` command; the container now runs in the cloud with a public IP. It looks local because the only differences are the active context and the registry-hosted image - the essence of container portability. Remember to delete resources afterwards. Current docs: Docker's Compose integration for ACI (the `docker context create aci` route) was retired in November 2023 (docker/compose-cli README)."
+              "answer": "Create an ACI context, switch to it, then run the public image with the same `docker run -d -p 80:80` command; the container now runs in the cloud with a public IP. It looks local because the only differences are the active context and the registry-hosted image - the essence of container portability. Remember to delete resources afterwards. Current docs: Docker's Compose integration for ACI (the `docker context create aci` route) was retired in November 2023 (docker/compose-cli README).",
+              "exam_phrasing": "Exam style (Hard · Inverse constraint solving or chained theorem proof): \"Your image is on Docker Hub.\"",
+              "exam_plan": "Plan for 'Deploying a container to the cloud with Docker contexts' (2.1 · hard): extract knowns, cite the rule in Containerization with Docker, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (2.1 · 'Deploying a container to the cloud with Docker contexts'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
+            },
+            {
+              "title": "Containerization with Docker: Docker Layer Cache Invalidation & Copy-on-Write Secret Leak",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Docker Layer Cache Invalidation & Copy-on-Write Secret Leak",
+              "exam_phrasing": "Identify why a seemingly valid solution in Containerization with Docker fails when docker layer cache invalidation & copy-on-write secret leak occurs.",
+              "question": "A `Dockerfile` runs `RUN echo API_KEY=xyz > .env`, then later runs `RUN rm .env` before pushing. Why can anyone still extract `API_KEY=xyz` with `docker history`?",
+              "hidden_cues": [
+                "Copying frequently changing files before dependency install invalidates downstream cache; deleting a secret in a later `RUN` layer STILL leaves it in image history!"
+              ],
+              "knowns": [
+                "OCI container images store immutable UnionFS diffs per `RUN`/`COPY` layer."
+              ],
+              "exam_plan": "Step 0 for 'Containerization with Docker: Docker Layer Cache Invalidation &' (2.1): uncover hidden assumptions/edge cases in Containerization with Docker, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "rm \\text{ in layer } k+1 \\text{ only writes a whiteout mask; layer } k \\text{ tarball STILL embeds `.env`}",
+                  "format": "text",
+                  "reason": "Files deleted in subsequent layers stay permanently recoverable inside earlier layer tarballs."
+                }
+              ],
+              "answer": "Each Docker layer is immutable: deleting secrets in a later `RUN` leaves them inside the prior layer; use multi-stage builds or BuildKit `--mount=type=secret`.",
+              "exam_tip": "Tricky guard (2.1 · 'Containerization with Docker: Docker Layer Cache Invalidation &'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -1323,7 +1736,82 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Containerization with Docker questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Containerization with Docker calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Copying frequently changing files before dependency install invalidates downstream cache; deleting a secret in a later `RUN` layer STILL leaves it in image history!"
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Copying frequently changing files before dependency install invalidates downstream cache; deleting a secret in a later `RUN` layer STILL leaves it in image history!",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Containerization with Docker; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (2.1 · 'solve Containerization with Docker questions systematically'): plug a tiny boundary check from Containerization with Docker and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "layered_stack",
+              "id": "cloud-2-1-vm-vs-container",
+              "title": "Virtual Machines vs. Containers: Isolation Stack",
+              "alt_text": "Layered comparison between Hypervisor VMs carrying full guest OS kernels and Containers sharing the host OS kernel.",
+              "columns": [
+                "VM Stack",
+                "Container Stack"
+              ],
+              "legend": {
+                "you": "Per-workload unit",
+                "provider": "Shared host layer"
+              },
+              "layers": [
+                {
+                  "label": "App & Libraries",
+                  "owners": [
+                    "you",
+                    "you"
+                  ]
+                },
+                {
+                  "label": "Guest OS Kernel",
+                  "owners": [
+                    "you",
+                    "provider"
+                  ]
+                },
+                {
+                  "label": "Hypervisor / Runtime",
+                  "owners": [
+                    "provider",
+                    "provider"
+                  ]
+                },
+                {
+                  "label": "Host Hardware & OS",
+                  "owners": [
+                    "provider",
+                    "provider"
+                  ]
+                }
+              ],
+              "note": "Containers share the host kernel via namespaces & cgroups, starting in milliseconds vs. minutes for full guest VMs."
+            }
+          ]
         },
         {
           "number": "2.2",
@@ -1399,7 +1887,32 @@
                 }
               ],
               "answer": "The image bundles model + code + dependencies; after `docker build -t flasktask .` and `docker run -d -p 8000:5000 flasktask`, a Postman POST to /predict returns the predicted flower class. Portable to any host or the cloud.",
-              "exam_tip": "State BOTH that the port is exposed and that it is published/mapped (-p) - forgetting the mapping is the classic reason the API is unreachable."
+              "exam_tip": "State BOTH that the port is exposed and that it is published/mapped (-p) - forgetting the mapping is the classic reason the API is unreachable.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"You have model_1.pkl (an IRIS random-forest classifier) and app.py (a Flask API with /predict).\"",
+              "exam_plan": "Plan for 'Containerizing an ML model for API inference' (2.2 · medium): extract knowns, cite the rule in Working with Docker - applied examples, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Working with Docker - applied examples: Root-Inside-Container & Missing `.dockerignore` Context Bloat",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Root-Inside-Container & Missing `.dockerignore` Context Bloat",
+              "exam_phrasing": "Identify why a seemingly valid solution in Working with Docker - applied examples fails when root-inside-container & missing `.dockerignore` context bloat occurs.",
+              "question": "Why does `COPY . .` without `.dockerignore` invalidate your `pip install` cache layer on every commit AND inflate image build context with `.git` and `.venv`?",
+              "hidden_cues": [
+                "Without `.dockerignore`, `COPY . .` ships local credentials, git history, and gigabytes into the build daemon."
+              ],
+              "knowns": [
+                "Any modified file inside build context invalidates `COPY` layer checksum and every layer after it."
+              ],
+              "exam_plan": "Step 0 for 'Working with Docker - applied examples: Root-Inside-Container &' (2.2): uncover hidden assumptions/edge cases in Working with Docker - applied examples, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Fix: add `.dockerignore` (`*.venv`, `.git`), `COPY requirements.txt .`, `RUN pip install`, THEN `COPY . .`}",
+                  "format": "text",
+                  "reason": "Stable dependency manifests stay cached across code-only edits."
+                }
+              ],
+              "answer": "Copying dependencies before source code with `.dockerignore` avoids cache invalidation and multi-GB build uploads.",
+              "exam_tip": "Tricky guard (2.2 · 'Working with Docker - applied examples: Root-Inside-Container &'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -1479,7 +1992,35 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Working with Docker - applied examples questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Working with Docker - applied examples calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Without `.dockerignore`, `COPY . .` ships local credentials, git history, and gigabytes into the build daemon."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Without `.dockerignore`, `COPY . .` ships local credentials, git history, and gigabytes into the build daemon.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Working with Docker - applied examples; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (2.2 · 'solve Working with Docker - applied examples questions systematically'): plug a tiny boundary check from Working with Docker - applied examples and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "2.3",
@@ -1655,7 +2196,9 @@
                 }
               ],
               "answer": "The Flask app loads the model, defines a POST /predict route that reads JSON, predicts and returns the class as JSON; Postman POSTs a sample and gets back the predicted plant number. Any Python logic can be exposed this way, not just ML.",
-              "exam_tip": "Use POST (not GET) whenever the client SENDS data to be processed; return JSON for language-neutral interoperability."
+              "exam_tip": "Use POST (not GET) whenever the client SENDS data to be processed; return JSON for language-neutral interoperability.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Expose a trained IRIS random-forest model (model_1.pkl) as a REST API using Flask so a client can POST measurements and receive the predicted class.\"",
+              "exam_plan": "Plan for 'Serving an ML model as a Flask REST API' (2.3 · medium): extract knowns, cite the rule in Flask in practice, substitute cleanly, simplify, and sanity-check."
             },
             {
               "id": "ex_2_3_2",
@@ -1686,7 +2229,32 @@
                 }
               ],
               "answer": "GET /users returns the records (200); POST /users with the JSON body {\"name\": ..., \"age\": ..., \"city\": ...} appends a user (201); DELETE /users with the JSON body {\"name\": ...} removes them (200). Send the arguments as JSON with Content-Type: application/json, as Flask's test client does when given json= (Flask docs). Endpoints are added with api.add_resource; test with Postman.",
-              "exam_tip": "Map each verb to its CRUD role and status code (POST->201, GET/DELETE->200); mixing up POST/PUT loses marks."
+              "exam_tip": "Map each verb to its CRUD role and status code (POST->201, GET/DELETE->200); mixing up POST/PUT loses marks.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a Flask-RESTful Users resource backed by users.csv supporting GET (read), POST (add name/age/city) and DELETE (by name), and register it at /users.\"",
+              "exam_plan": "Plan for 'A CRUD REST API over a CSV with Flask-RESTful' (2.3 · medium): extract knowns, cite the rule in Flask in practice, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Flask in practice: Blocking WSGI Dev Server vs. Multi-Worker Production Concurrency",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Blocking WSGI Dev Server vs. Multi-Worker Production Concurrency",
+              "exam_phrasing": "Identify why a seemingly valid solution in Flask in practice fails when blocking wsgi dev server vs. multi-worker production concurrency occurs.",
+              "question": "A Flask inference API handles requests taking `500 ms` on single-threaded `app.run()` (`threaded=False`). What throughput (req/s) can it sustain if 10 concurrent users arrive?",
+              "hidden_cues": [
+                "Running Flask's single-process dev server (`app.run()`) serializes blocking I/O requests and leaks unclosed connections."
+              ],
+              "knowns": [
+                "1 worker serializes 500 ms blocking requests (`2 req/s` max) while users queue 5 seconds!"
+              ],
+              "exam_plan": "Step 0 for 'Flask in practice: Blocking WSGI Dev Server vs. Multi-Worker' (2.3): uncover hidden assumptions/edge cases in Flask in practice, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Serial throughput} = \\frac{1}{0.5\\,\\text{s}} = 2\\,\\text{req/s}",
+                  "format": "math",
+                  "reason": "Dev server should NEVER handle production traffic; use Gunicorn `--workers N` behind reverse proxy."
+                }
+              ],
+              "answer": "Single-process `app.run()` caps throughput at `2` req/s and stalls concurrent clients for seconds; deploy via Gunicorn/WSGI workers.",
+              "exam_tip": "Tricky guard (2.3 · 'Flask in practice: Blocking WSGI Dev Server vs. Multi-Worker'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -1781,7 +2349,35 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Flask in practice questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Flask in practice calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Running Flask's single-process dev server (`app.run()`) serializes blocking I/O requests and leaks unclosed connections."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Running Flask's single-process dev server (`app.run()`) serializes blocking I/O requests and leaks unclosed connections.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Flask in practice; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (2.3 · 'solve Flask in practice questions systematically'): plug a tiny boundary check from Flask in practice and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -2083,7 +2679,151 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Serverless concepts questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Serverless concepts calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Relying on in-memory globals or local `/tmp` state fails across scale-out serverless containers and cold starts."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Relying on in-memory globals or local `/tmp` state fails across scale-out serverless containers and cold starts.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Serverless concepts; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (3.1 · 'solve Serverless concepts questions systematically'): plug a tiny boundary check from Serverless concepts and re-verify signs/denominators."
+            }
+          ],
+          "worked_examples": [
+            {
+              "title": "Serverless concepts: Cold-Start VPC Latency & Stateless Ephemeral `/tmp` Trap",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Cold-Start VPC Latency & Stateless Ephemeral `/tmp` Trap",
+              "exam_phrasing": "Identify why a seemingly valid solution in Serverless concepts fails when cold-start vpc latency & stateless ephemeral `/tmp` trap occurs.",
+              "question": "A serverless ML classifier caches a loaded model inside `/tmp/model.bin` and in-memory global `MODEL`. Why do sudden scale-out traffic spikes trigger repeated 4-second timeouts?",
+              "hidden_cues": [
+                "Relying on in-memory globals or local `/tmp` state fails across scale-out serverless containers and cold starts."
+              ],
+              "knowns": [
+                "Each new concurrent container spins up cold without `/tmp` or memory globals from sibling instances."
+              ],
+              "exam_plan": "Step 0 for 'Serverless concepts: Cold-Start VPC Latency & Stateless' (3.1): uncover hidden assumptions/edge cases in Serverless concepts, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Cold containers lose ephemeral `/tmp` + globals and pay VPC/download init latency simultaneously}",
+                  "format": "text",
+                  "reason": "Serverless functions are stateless across scale-out replicas; keep packages slim or use provisioned concurrency."
+                }
+              ],
+              "answer": "Horizontal scale-out starts fresh ephemeral containers, wiping `/tmp` and in-memory caches during cold starts.",
+              "exam_tip": "Tricky guard (3.1 · 'Serverless concepts: Cold-Start VPC Latency & Stateless'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ],
+          "symbol_reference": [
+            {
+              "symbol": "FaaS Cold Start ($T_{\\text{init}}$)",
+              "spoken": "serverless cold start latency",
+              "meaning": "Initialization overhead when provisioning a fresh container runtime before executing the handler.",
+              "where_seen": "3.1 Serverless execution model",
+              "common_trap": "Putting heavy DB connection pools or large ML model downloads inside per-request handler code instead of init scope."
+            },
+            {
+              "symbol": "Concurrency ($C$)",
+              "spoken": "concurrent executions C",
+              "meaning": "Number of in-flight function instances running simultaneously; bounded by account quotas.",
+              "where_seen": "3.1 Autoscaling & limits",
+              "common_trap": "Scaling FaaS concurrency without connection pooling/throttling exhausts downstream relational DB connections."
+            },
+            {
+              "symbol": "Event Binding / Trigger",
+              "spoken": "event trigger and resource binding",
+              "meaning": "Declarative link mapping queues, HTTP requests, or storage puts directly to stateless invocations.",
+              "where_seen": "3.1 Event-driven invocation",
+              "common_trap": "Writing non-idempotent handlers for at-least-once triggers causes duplicate writes/charges on retries."
+            },
+            {
+              "symbol": "$\\text{Cost} \\propto \\text{GB-s} + N_{\\text{req}}$",
+              "spoken": "serverless billing by gigabyte-seconds and request count",
+              "meaning": "Serverless charges per millisecond of allocated memory ($\\text{GB-s}$) plus invocation count — zero idle compute bill.",
+              "where_seen": "3.1 Cost vs. always-on",
+              "common_trap": "Running steady 24/7 high-CPU jobs on FaaS instead of containers/VMs where reserved instances cost less."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "architecture",
+              "id": "cloud-3-1-serverless-flow",
+              "title": "Event-Driven Serverless Execution Topology",
+              "alt_text": "API Gateway and object storage triggers invoking stateless autoscaling cloud functions backed by managed storage.",
+              "nodes": [
+                {
+                  "id": "api",
+                  "label": "API Gateway",
+                  "detail": "HTTP trigger",
+                  "col": 1,
+                  "row": 1,
+                  "cls": "card2"
+                },
+                {
+                  "id": "obj",
+                  "label": "Object Storage",
+                  "detail": "Upload event",
+                  "col": 1,
+                  "row": 2,
+                  "cls": "card2"
+                },
+                {
+                  "id": "fn",
+                  "label": "Cloud Function",
+                  "detail": "Stateless FaaS",
+                  "col": 2,
+                  "row": 1,
+                  "cls": "tint"
+                },
+                {
+                  "id": "db",
+                  "label": "Managed DB",
+                  "detail": "Persistent state",
+                  "col": 3,
+                  "row": 1,
+                  "cls": "card"
+                }
+              ],
+              "edges": [
+                {
+                  "from": "api",
+                  "to": "fn",
+                  "label": "Sync invoke"
+                },
+                {
+                  "from": "obj",
+                  "to": "fn",
+                  "label": "Async event",
+                  "dashed": true
+                },
+                {
+                  "from": "fn",
+                  "to": "db",
+                  "label": "Read / Write"
+                }
+              ],
+              "note": "Functions scale to zero when idle and bill per invocation/ms; durable state lives outside the function in managed storage."
+            }
+          ]
         },
         {
           "number": "3.2",
@@ -2202,7 +2942,9 @@
                 }
               ],
               "answer": "Scaffold with func init/func new (HTTP trigger), implement the greeting, run `func host start` and call http://localhost:7071/api/hello?name=... to verify, then `func azure functionapp publish` (or a VS Code click) to deploy. The trigger is what invokes the function.",
-              "exam_tip": "Point out that the HTTP trigger both invokes the function and delivers its input (an example of a trigger without a separate input binding)."
+              "exam_tip": "Point out that the HTTP trigger both invokes the function and delivers its input (an example of a trigger without a separate input binding).",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Create a Python Azure Function with an HTTP trigger that greets a caller by name, test it locally, and state how to deploy it.\"",
+              "exam_plan": "Plan for 'Building and testing an HTTP-triggered Azure Function locally' (3.2 · medium): extract knowns, cite the rule in Serverless function in practice, substitute cleanly, simplify, and sanity-check."
             },
             {
               "id": "ex_3_2_2",
@@ -2242,7 +2984,33 @@
                   "reason": "These are the paired limitations to mitigate (reserved warm instances; standard libraries for portability)."
                 }
               ],
-              "answer": "Put the spiky REST API on serverless functions (HTTP trigger, auto-scales for peaks) but keep the long batch jobs on containers/reserved compute (serverless gets expensive and hits limits). Plan for cold-start latency (reserve warm instances) and vendor lock-in (favour standard libraries). The trap is moving EVERYTHING to serverless."
+              "answer": "Put the spiky REST API on serverless functions (HTTP trigger, auto-scales for peaks) but keep the long batch jobs on containers/reserved compute (serverless gets expensive and hits limits). Plan for cold-start latency (reserve warm instances) and vendor lock-in (favour standard libraries). The trap is moving EVERYTHING to serverless.",
+              "exam_phrasing": "Exam style (Hard · Inverse constraint solving or chained theorem proof): \"ENT Corp has peak-time REST API traffic and long nightly batch data-processing jobs on struggling on-prem servers.\"",
+              "exam_plan": "Plan for 'Should this go serverless? A migration decision (hidden wording)' (3.2 · hard): extract knowns, cite the rule in Serverless function in practice, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (3.2 · 'Should this go serverless? A migration decision (hidden wording)'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
+            },
+            {
+              "title": "Serverless function in practice: Idempotent Retry Duplicate-Execution Trap Under At-Least-Once Invocation",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Idempotent Retry Duplicate-Execution Trap Under At-Least-Once Invocation",
+              "exam_phrasing": "Identify why a seemingly valid solution in Serverless function in practice fails when idempotent retry duplicate-execution trap under at-least-once invocation occurs.",
+              "question": "An AWS Lambda billing webhook receives an SQS trigger with at-least-once delivery and inserts a non-idempotent charge without an idempotency key. What happens during a transient timeout retry?",
+              "hidden_cues": [
+                "Serverless triggers invoke functions at least once on transient failure, duplicating side effects unless writes are idempotent."
+              ],
+              "knowns": [
+                "At-least-once delivery re-invokes the handler whenever ACK fails before visibility timeout."
+              ],
+              "exam_plan": "Step 0 for 'Serverless function in practice: Idempotent Retry' (3.2): uncover hidden assumptions/edge cases in Serverless function in practice, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Duplicate delivery executes the charge twice unless keyed by conditional write / idempotency token}",
+                  "format": "text",
+                  "reason": "Distributed cloud queues guarantee at-least-once, NOT exactly-once side effects."
+                }
+              ],
+              "answer": "Transient retries double-charge customers unless downstream database writes enforce unique idempotency keys.",
+              "exam_tip": "Tricky guard (3.2 · 'Serverless function in practice: Idempotent Retry'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -2327,7 +3095,35 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Serverless function in practice questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Serverless function in practice calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Serverless triggers invoke functions at least once on transient failure, duplicating side effects unless writes are idempotent."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Serverless triggers invoke functions at least once on transient failure, duplicating side effects unless writes are idempotent.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Serverless function in practice; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (3.2 · 'solve Serverless function in practice questions systematically'): plug a tiny boundary check from Serverless function in practice and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -2589,7 +3385,151 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Amazon Web Services (AWS) - Storage, Compute, Analysis, Security questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Amazon Web Services (AWS) - Storage, Compute, Analysis, Security calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "An explicit `Deny` in ANY applicable policy (SCP, permission boundary, resource, or identity) ALWAYS overrides every `Allow`."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: An explicit `Deny` in ANY applicable policy (SCP, permission boundary, resource, or identity) ALWAYS overrides every `Allow`.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Amazon Web Services (AWS) - Storage, Compute, Analysis, Security; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (4.1 · 'solve Amazon Web Services (AWS) - Storage, Compute, Analysis, Security'): plug a tiny boundary check from Amazon Web Services (AWS) - Storage, Compute, Analysis, Security and re-verify signs/denominators."
+            }
+          ],
+          "worked_examples": [
+            {
+              "title": "Amazon Web Services (AWS) - Storage, Compute, Analysis, Security: IAM Explicit Deny Precedence Over Explicit Allow",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "IAM Explicit Deny Precedence Over Explicit Allow",
+              "exam_phrasing": "Identify why a seemingly valid solution in Amazon Web Services (AWS) - Storage, Compute, Analysis, Security fails when iam explicit deny precedence over explicit allow occurs.",
+              "question": "An IAM role attaches `AdministratorAccess` (`Allow *`) PLUS a Permissions Boundary containing explicit `Deny s3:DeleteObject`. Can the user delete S3 objects?",
+              "hidden_cues": [
+                "An explicit `Deny` in ANY applicable policy (SCP, permission boundary, resource, or identity) ALWAYS overrides every `Allow`."
+              ],
+              "knowns": [
+                "IAM evaluation precedence: Explicit Deny > Explicit Allow > Implicit Deny."
+              ],
+              "exam_plan": "Step 0 for 'Amazon Web Services (AWS) - Storage, Compute, Analysis' (4.1): uncover hidden assumptions/edge cases in Amazon Web Services (AWS) - Storage, Compute, Analysis, Security, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Any explicit `Deny` across identity, resource, SCP, or boundary ALWAYS overrides every `Allow *`}",
+                  "format": "text",
+                  "reason": "One explicit Deny terminates evaluation immediately as Denied."
+                }
+              ],
+              "answer": "No — AWS IAM explicit `Deny` strictly overrides `AdministratorAccess` (`Allow *`).",
+              "exam_tip": "Tricky guard (4.1 · 'Amazon Web Services (AWS) - Storage, Compute, Analysis'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ],
+          "symbol_reference": [
+            {
+              "symbol": "CIDR `/24` ($2^{32-24}=256$ IPs)",
+              "spoken": "CIDR slash twenty-four subnet block",
+              "meaning": "VPC subnet notation specifying network prefix bits; AWS reserves 5 IPs per subnet (leaving $251$ usable in `/24`).",
+              "where_seen": "4.1 AWS VPC networking",
+              "common_trap": "Allocating overly small subnets like `/29` and running out of ENI IP addresses during autoscaling."
+            },
+            {
+              "symbol": "S3 $11\\text{-9s}$ durability",
+              "spoken": "S3 eleven nines durability",
+              "meaning": "$99.999999999\\%$ object durability across multiple AZs — distinct from $99.9\\%$/$99.99\\%$ availability.",
+              "where_seen": "4.1 AWS Storage (S3)",
+              "common_trap": "Confusing object durability (low data loss risk) with availability (uptime SLA during outages)."
+            },
+            {
+              "symbol": "IOPS / Throughput",
+              "spoken": "input output operations per second",
+              "meaning": "Block storage (EBS) bottleneck metrics for random small reads/writes (IOPS) vs. sequential MB/s.",
+              "where_seen": "4.1 Compute & EBS tuning",
+              "common_trap": "Provisioning undersized gp3/io2 volumes and throttling database commits under load."
+            },
+            {
+              "symbol": "IAM Least Privilege",
+              "spoken": "identity and access management least privilege",
+              "meaning": "Grant only the minimal `(Principal, Action, Resource, Condition)` permissions required; explicit `Deny` always overrides `Allow`.",
+              "where_seen": "4.1 AWS Security",
+              "common_trap": "Using `Action: \"*\"` / `Resource: \"*\"` policies or hardcoding long-lived IAM keys instead of short-lived STS roles."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "architecture",
+              "id": "cloud-4-1-aws-core",
+              "title": "Core AWS Service Composition (IAM, VPC, Compute, Storage)",
+              "alt_text": "IAM least-privilege policy gating CloudFront/ALB edge, EC2/Lambda compute, and S3/RDS storage.",
+              "nodes": [
+                {
+                  "id": "iam",
+                  "label": "IAM Policies",
+                  "detail": "Least privilege",
+                  "col": 1,
+                  "row": 1,
+                  "cls": "tint"
+                },
+                {
+                  "id": "edge",
+                  "label": "ALB / Edge",
+                  "detail": "TLS termination",
+                  "col": 1,
+                  "row": 2,
+                  "cls": "card2"
+                },
+                {
+                  "id": "comp",
+                  "label": "EC2 / Lambda",
+                  "detail": "Compute tier",
+                  "col": 2,
+                  "row": 2,
+                  "cls": "card2"
+                },
+                {
+                  "id": "s3",
+                  "label": "S3 / RDS",
+                  "detail": "Object & SQL",
+                  "col": 3,
+                  "row": 2,
+                  "cls": "card"
+                }
+              ],
+              "edges": [
+                {
+                  "from": "iam",
+                  "to": "comp",
+                  "label": "Role creds",
+                  "dashed": true
+                },
+                {
+                  "from": "edge",
+                  "to": "comp",
+                  "label": "HTTPS"
+                },
+                {
+                  "from": "comp",
+                  "to": "s3",
+                  "label": "Encrypted I/O"
+                }
+              ],
+              "note": "Attach IAM roles to compute services rather than embedding static access keys."
+            }
+          ]
         },
         {
           "number": "4.2",
@@ -2705,7 +3645,7 @@
             "Storage Account family = Blob + File + Table + Queue; Block Blob = object, Page Blob = block (the key terminology trap).",
             "Load balancing: Azure Load Balancer at OSI L4; Application Gateway at L7 (round-robin, URL-based routing, cookie affinity).",
             "Data protection: JIT access, logical isolation, Key Vault, encryption at rest/in transit, MACsec by default between data centres; customer keeps data ownership.",
-            "Free tier: 12-months-free (e.g. VM 750 h/month + $200 voucher) and always-free (e.g. Functions 1M requests/month); Spot VMs for interruptible workloads."
+            "Free tier: 12-months-free (e.g. VM 750 h/month + USD 200 voucher) and always-free (e.g. Functions 1M requests/month); Spot VMs for interruptible workloads."
           ],
           "recall_questions": [
             {
@@ -2789,7 +3729,8 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "worked_examples": []
         },
         {
           "number": "4.3",
@@ -2975,7 +3916,7 @@
             "GCP: launched 2011 (App Engine preview 2008), ~29 regions; runs Google's own product infrastructure; third-largest share.",
             "Differentiators: TPUs and strong ML/AI (Vertex AI), BigQuery serverless warehouse, Spanner global relational DB.",
             "Encryption by default at rest and in transit; broad compliance (ISO 27001/17/18/701, SOC 1/2/3, PCI DSS, FedRAMP; aligns with HIPAA, GDPR, CCPA).",
-            "Free: 90-day $300 trial plus always-free tier (e.g. Cloud Functions 2M invocations/month, Pub/Sub 10 GB/month).",
+            "Free: 90-day USD 300 trial plus always-free tier (e.g. Cloud Functions 2M invocations/month, Pub/Sub 10 GB/month).",
             "Certifications: Cloud Digital Leader (foundational), Cloud Engineer (associate), professional tracks (Architect, Data Engineer, ML Engineer)."
           ],
           "recall_questions": [
@@ -3060,7 +4001,60 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Google Cloud Platform (GCP) - Storage, Compute, Analysis questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Google Cloud Platform (GCP) - Storage, Compute, Analysis calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Granting an overly broad role at folder/organization level silently propagates down to every child project unless scoped."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Granting an overly broad role at folder/organization level silently propagates down to every child project unless scoped.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Google Cloud Platform (GCP) - Storage, Compute, Analysis; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (4.3 · 'solve Google Cloud Platform (GCP) - Storage, Compute, Analysis'): plug a tiny boundary check from Google Cloud Platform (GCP) - Storage, Compute, Analysis and re-verify signs/denominators."
+            }
+          ],
+          "worked_examples": [
+            {
+              "title": "Google Cloud Platform (GCP) - Storage, Compute, Analysis: GCP Project-Level IAM Inheritance Downward Propagation",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "GCP Project-Level IAM Inheritance Downward Propagation",
+              "exam_phrasing": "Identify why a seemingly valid solution in Google Cloud Platform (GCP) - Storage, Compute, Analysis fails when gcp project-level iam inheritance downward propagation occurs.",
+              "question": "A GCP team grants `roles/storage.admin` at the Organization folder level instead of the dev bucket/project. Which production buckets silently inherit write/delete access?",
+              "hidden_cues": [
+                "Granting an overly broad role at folder/organization level silently propagates down to every child project unless scoped."
+              ],
+              "knowns": [
+                "GCP IAM policy bindings flow strictly downward: Organization -> Folder -> Project -> Resource."
+              ],
+              "exam_plan": "Step 0 for 'Google Cloud Platform (GCP) - Storage, Compute, Analysis: GCP' (4.3): uncover hidden assumptions/edge cases in Google Cloud Platform (GCP) - Storage, Compute, Analysis, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Every child project & production bucket under that folder inherits `storage.admin` automatically}",
+                  "format": "text",
+                  "reason": "GCP IAM policies are additive downward; least privilege binds roles at narrowest project/bucket scope."
+                }
+              ],
+              "answer": "Every production bucket under that folder inherits full admin rights via downward IAM inheritance.",
+              "exam_tip": "Tricky guard (4.3 · 'Google Cloud Platform (GCP) - Storage, Compute, Analysis: GCP'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -3282,7 +4276,9 @@
                 }
               ],
               "answer": "Amazon SageMaker - the data-science middle ground: more managed than EC2 (which adds infrastructure burden) yet more controllable than ready-to-use pre-trained APIs (Comprehend/Rekognition/Polly/Kendra), with pre-installed frameworks, AutoML and notebooks.",
-              "exam_tip": "For high-mark 'recommend and justify' items, name the service, list its distinguishing features, then explicitly compare BOTH extremes - the mark scheme rewards each comparison."
+              "exam_tip": "For high-mark 'recommend and justify' items, name the service, list its distinguishing features, then explicitly compare BOTH extremes - the mark scheme rewards each comparison.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"An organisation must train a demand-prediction model using an AWS data-science service that is a middle ground between (a) full control with infrastructure management and (b) ease of use with fast cycles.\"",
+              "exam_plan": "Plan for 'Recommending SageMaker as the AWS middle ground' (5.1 · medium): extract knowns, cite the rule in Data Science on AWS (SageMaker), substitute cleanly, simplify, and sanity-check."
             },
             {
               "id": "ex_5_1_2",
@@ -3324,7 +4320,33 @@
                   "reason": "Pipelines runs MLOps CI/CD, scheduled or event-driven, for re-training/redeployment."
                 }
               ],
-              "answer": "Ground Truth (Plus) for labelling; Data Wrangler + Feature Store for reusable features; Notebook Instances for coded training; Clarify for bias; Pipelines for scheduled re-training. The trap is offering a no-code tool where 'with code' is stated, or a general service where a specific sub-service is signalled."
+              "answer": "Ground Truth (Plus) for labelling; Data Wrangler + Feature Store for reusable features; Notebook Instances for coded training; Clarify for bias; Pipelines for scheduled re-training. The trap is offering a no-code tool where 'with code' is stated, or a general service where a specific sub-service is signalled.",
+              "exam_phrasing": "Exam style (Hard · Inverse constraint solving or chained theorem proof): \"A team must label a large image set with no in-house labellers, engineer reusable features, train with code, check the model for bias, and re-train automatically monthly.\"",
+              "exam_plan": "Plan for 'Picking SageMaker sub-services across CRISP-DM (hidden wording)' (5.1 · hard): extract knowns, cite the rule in Data Science on AWS (SageMaker), substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (5.1 · 'Picking SageMaker sub-services across CRISP-DM (hidden wording)'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
+            },
+            {
+              "title": "Data Science on AWS (SageMaker): SageMaker Training-Container S3 Channel Sync vs. Streaming",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "SageMaker Training-Container S3 Channel Sync vs. Streaming",
+              "exam_phrasing": "Identify why a seemingly valid solution in Data Science on AWS (SageMaker) fails when sagemaker training-container s3 channel sync vs. streaming occurs.",
+              "question": "A SageMaker job reads a 100 GB dataset (100,000 MB) from object storage at 250 MB/s before GPU training begins. How much idle GPU download wait occurs in `File` mode vs. `Pipe`/`FastFile` streaming?",
+              "hidden_cues": [
+                "Using `File` input mode forces full dataset download to EBS volume before epoch one instead of streaming via `Pipe`/`FastFile`."
+              ],
+              "knowns": [
+                "Core constraint in Data Science on AWS (SageMaker): Using `File` input mode forces full dataset download to EBS volume before epoch one instead of streaming via `Pipe`/`FastFile`."
+              ],
+              "exam_plan": "Step 0 for 'Data Science on AWS (SageMaker): SageMaker Training-Container S3' (5.1): uncover hidden assumptions/edge cases in Data Science on AWS (SageMaker), make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "t_{\\text{wait}} = \\frac{100000\\,\\text{MB}}{250\\,\\text{MB/s}} = 400\\,\\text{s}",
+                  "format": "math",
+                  "reason": "`File` mode copies the entire corpus onto attached EBS before running line 1 of training code."
+                }
+              ],
+              "answer": "`File` mode stalls GPUs for `400` seconds before epoch 1, whereas streaming (`Pipe`/`FastFile`) begins immediately.",
+              "exam_tip": "Tricky guard (5.1 · 'Data Science on AWS (SageMaker): SageMaker Training-Container S3'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -3404,7 +4426,35 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Data Science on AWS (SageMaker) questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 5.1 (Data Science on AWS (SageMaker)).",
+              "considerations": [
+                "Using `File` input mode forces full dataset download to EBS volume before epoch one instead of streaming via `Pipe`/`FastFile`."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Using `File` input mode forces full dataset download to EBS volume before epoch one instead of streaming via `Pipe`/`FastFile`.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Write explicit shapes/assumptions at line 1, intermediate trace table in center, final verified output boxed.",
+              "catch_and_fix": "Catch & fix (5.1 · 'solve Data Science on AWS (SageMaker) questions systematically'): plug a tiny boundary check from Data Science on AWS (SageMaker) and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "5.2",
@@ -3542,7 +4592,9 @@
                 }
               ],
               "answer": "The model is registered, containerized with Docker, its image pushed to the Azure Container Registry, then run on ACI (testing) or AKS (production). Packaging = Docker container image; ACI for test, AKS for production.",
-              "exam_tip": "Name the artefact (Docker container image) AND the two targets with their use cases - the mark scheme awards each separately."
+              "exam_tip": "Name the artefact (Docker container image) AND the two targets with their use cases - the mark scheme awards each separately.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"You deploy an Azure ML model with a few commands.\"",
+              "exam_plan": "Plan for 'Explaining Azure ML background deployment steps' (5.2 · medium): extract knowns, cite the rule in Data Science on Azure, substitute cleanly, simplify, and sanity-check."
             },
             {
               "id": "ex_5_2_2",
@@ -3576,7 +4628,33 @@
                   "reason": "Compute Instance = single managed VM; Compute Cluster = managed multi-VM cluster scaling manually/auto (Q13)."
                 }
               ],
-              "answer": "Use Azure ML Designer (no-code) to build, and a Compute Cluster (not a single Compute Instance) to train at scale. The traps are picking a code tool despite 'no programmers', and confusing Compute Instance (single VM) with Compute Cluster (scalable cluster)."
+              "answer": "Use Azure ML Designer (no-code) to build, and a Compute Cluster (not a single Compute Instance) to train at scale. The traps are picking a code tool despite 'no programmers', and confusing Compute Instance (single VM) with Compute Cluster (scalable cluster).",
+              "exam_phrasing": "Exam style (Hard · Inverse constraint solving or chained theorem proof): \"A team with no programmers must build a model in Azure ML and then train it on data too large for one machine.\"",
+              "exam_plan": "Plan for 'No-code Azure ML and the compute-target choice (hidden wording)' (5.2 · hard): extract knowns, cite the rule in Data Science on Azure, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (5.2 · 'No-code Azure ML and the compute-target choice (hidden wording)'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
+            },
+            {
+              "title": "Data Science on Azure: Azure Compute Instance vs. Stateless Training Cluster Lifecycle",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Azure Compute Instance vs. Stateless Training Cluster Lifecycle",
+              "exam_phrasing": "Identify why a seemingly valid solution in Data Science on Azure fails when azure compute instance vs. stateless training cluster lifecycle occurs.",
+              "question": "A data scientist allocates an always-on GPU Compute Instance (USD 2/hr) vs. an autoscaling Azure ML Compute Cluster (0 min nodes) for a weekly 2-hour batch training job (~168 hrs/week). What is the monthly waste of leaving the Compute Instance running?",
+              "hidden_cues": [
+                "Leaving an interactive compute instance provisioned charges idle VM hourly rates unlike autoscaling job clusters."
+              ],
+              "knowns": [
+                "672 hrs/month * 2 USD = 1344 USD vs 8 hrs/month * 2 USD = 16 USD (waste = 664 * 2 = 1328 USD)."
+              ],
+              "exam_plan": "Step 0 for 'Data Science on Azure: Azure Compute Instance vs. Stateless' (5.2): uncover hidden assumptions/edge cases in Data Science on Azure, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "(672 - 8)\\,\\text{idle hrs} \\times 2\\,\\text{USD/hr} = 1328\\,\\text{USD wasted}",
+                  "format": "math",
+                  "reason": "Autoscaling clusters spin down automatically to 0 nodes once the job completes."
+                }
+              ],
+              "answer": "Leaving an always-on Compute Instance idle wastes roughly `1328` USD per month compared with autoscaling to 0 nodes.",
+              "exam_tip": "Tricky guard (5.2 · 'Data Science on Azure: Azure Compute Instance vs. Stateless'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -3656,7 +4734,35 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Data Science on Azure questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Data Science on Azure calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Leaving an interactive compute instance provisioned charges idle VM hourly rates unlike autoscaling job clusters."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Leaving an interactive compute instance provisioned charges idle VM hourly rates unlike autoscaling job clusters.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Data Science on Azure; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (5.2 · 'solve Data Science on Azure questions systematically'): plug a tiny boundary check from Data Science on Azure and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "5.3",
@@ -3786,7 +4892,32 @@
                 }
               ],
               "answer": "None of the four is suitable: Vertex AI (managed, no full control), Natural Language AI (pre-trained, no training control), EC2 (AWS), HDInsight (Azure). The correct GCP choice for maximum control is Compute Engine / a Deep Learning VM.",
-              "exam_tip": "Watch the platform constraint: a service can be right functionally yet wrong because it belongs to another provider - state both reasons."
+              "exam_tip": "Watch the platform constraint: a service can be right functionally yet wrong because it belongs to another provider - state both reasons.",
+              "exam_phrasing": "Exam style (Hard · Inverse constraint solving or chained theorem proof): \"An organisation wants to train an ML model on GCP with maximum control over the training environment.\"",
+              "exam_plan": "Plan for 'Judging service suitability for GCP maximum control (hidden' (5.3 · hard): extract knowns, cite the rule in Data Science on GCP, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Data Science on GCP: GCP BigQuery Full-Table Scan Cost vs. Partition Pruning",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "GCP BigQuery Full-Table Scan Cost vs. Partition Pruning",
+              "exam_phrasing": "Identify why a seemingly valid solution in Data Science on GCP fails when gcp bigquery full-table scan cost vs. partition pruning occurs.",
+              "question": "A 5 TB BigQuery table is partitioned by `event_date` across 1000 days (~5 GB/day). Compare `SELECT user_id FROM events WHERE event_date = '2026-11-18' LIMIT 10` vs `SELECT * FROM events LIMIT 10`.",
+              "hidden_cues": [
+                "`SELECT *` on an unpartitioned date table scans every column and terabytes even when `LIMIT` is applied."
+              ],
+              "knowns": [
+                "`LIMIT 10` does NOT prevent full-column/full-partition scanning in columnar BigQuery unless pruned!"
+              ],
+              "exam_plan": "Step 0 for 'Data Science on GCP: GCP BigQuery Full-Table Scan Cost vs.' (5.3): uncover hidden assumptions/edge cases in Data Science on GCP, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Partition + column pruning scans } \\sim 5\\,\\text{GB}; \\; `SELECT *` \\text{ without `WHERE` scans all } 5000\\,\\text{GB}",
+                  "format": "text",
+                  "reason": "Columnar pricing bills bytes read across selected columns & unpruned partitions before applying `LIMIT`."
+                }
+              ],
+              "answer": "Filtering on partition key + selecting needed columns slashes scanned bytes by ~1000x (`LIMIT` alone does NOT save scan cost).",
+              "exam_tip": "Tricky guard (5.3 · 'Data Science on GCP: GCP BigQuery Full-Table Scan Cost vs.'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -3866,7 +4997,35 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Data Science on GCP questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Data Science on GCP calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "`SELECT *` on an unpartitioned date table scans every column and terabytes even when `LIMIT` is applied."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: `SELECT *` on an unpartitioned date table scans every column and terabytes even when `LIMIT` is applied.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Data Science on GCP; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (5.3 · 'solve Data Science on GCP questions systematically'): plug a tiny boundary check from Data Science on GCP and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "5.4",
@@ -4023,7 +5182,60 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve Introduction to Databricks questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Introduction to Databricks calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Calling `.collect()` pulls all worker partitions onto the single driver JVM and crashes the notebook."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Calling `.collect()` pulls all worker partitions onto the single driver JVM and crashes the notebook.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Introduction to Databricks; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (5.4 · 'solve Introduction to Databricks questions systematically'): plug a tiny boundary check from Introduction to Databricks and re-verify signs/denominators."
+            }
+          ],
+          "worked_examples": [
+            {
+              "title": "Introduction to Databricks: Databricks Driver-Node OOM From `.collect()` on Distributed DataFrames",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Databricks Driver-Node OOM From `.collect()` on Distributed DataFrames",
+              "exam_phrasing": "Identify why a seemingly valid solution in Introduction to Databricks fails when databricks driver-node oom from `.collect()` on distributed dataframes occurs.",
+              "question": "A Spark cluster with 20 workers holds 80 GB across worker memory while the single driver node has 16 GB RAM. Calling `df.collect()` vs `df.limit(100).collect()` triggers what crash?",
+              "hidden_cues": [
+                "Calling `.collect()` pulls all worker partitions onto the single driver JVM and crashes the notebook."
+              ],
+              "knowns": [
+                "`.collect()` pulls ALL 80 GB partitions over network onto the 16 GB driver JVM."
+              ],
+              "exam_plan": "Step 0 for 'Introduction to Databricks: Databricks Driver-Node OOM From' (5.4): uncover hidden assumptions/edge cases in Introduction to Databricks, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "80\\,\\text{GB} > 16\\,\\text{GB driver heap} \\implies \\text{Driver } `OutOfMemoryError`",
+                  "format": "text",
+                  "reason": "Worker parallel RAM doesn't save the single driver node during unconditional `.collect()`."
+                }
+              ],
+              "answer": "`df.collect()` crashes the single 16 GB driver with `OutOfMemoryError`; aggregate on workers or use `.take(n)` / `.limit(n)` first.",
+              "exam_tip": "Tricky guard (5.4 · 'Introduction to Databricks: Databricks Driver-Node OOM From'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -4251,7 +5463,10 @@
                   "reason": "Log the saved model as an artifact and close the run; view it via `mlflow ui`."
                 }
               ],
-              "answer": "Create/set an experiment, log_param the hyperparameters, log_metric the accuracy, log_artifact the model file, then end the run; the run appears under RF_classification in the UI. Manual logging gives full control of what is recorded."
+              "answer": "Create/set an experiment, log_param the hyperparameters, log_metric the accuracy, log_artifact the model file, then end the run; the run appears under RF_classification in the UI. Manual logging gives full control of what is recorded.",
+              "exam_phrasing": "Exam style (Easy · Single-formula substitution and interpretation): \"Track a scikit-learn Random Forest training run in MLflow by manually logging its hyperparameters, accuracy and the model file.\"",
+              "exam_plan": "Plan for 'Tracking a run manually with MLflow' (6.1 · easy): extract knowns, cite the rule in MLflow - simple and intermediate examples, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (6.1 · 'Tracking a run manually with MLflow'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
             },
             {
               "id": "ex_6_1_2",
@@ -4282,7 +5497,9 @@
                 }
               ],
               "answer": "Call mlflow.autolog() before fitting; a whole set of parameters and metrics is logged automatically, plus the model, its requirements and a conda.yaml for redeployment. More comfort than manual logging, at the cost of choosing exactly what is recorded.",
-              "exam_tip": "For Q17, name BOTH ways and the trade-off: manual = maximum flexibility (3 marks + 2 for the flexibility point), autolog = more comfort (3 marks)."
+              "exam_tip": "For Q17, name BOTH ways and the trade-off: manual = maximum flexibility (3 marks + 2 for the flexibility point), autolog = more comfort (3 marks).",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Re-do the tracking of a second Random Forest run without manually logging anything, and state what extra artifacts you get.\"",
+              "exam_plan": "Plan for 'Switching to autolog for comfort' (6.1 · medium): extract knowns, cite the rule in MLflow - simple and intermediate examples, substitute cleanly, simplify, and sanity-check."
             },
             {
               "id": "ex_6_1_3",
@@ -4313,7 +5530,9 @@
                 }
               ],
               "answer": "Start `mlflow server` with a backend store (SQLite mlflow.db) and default-artifact-root, set the tracking URI to it, then register the run's model (it gains a version) and promote it to staging/production. The UI error is caused by an unconfigured store.",
-              "exam_tip": "Remember that `mlflow ui` is not enough for the Registry - the backend store and artifact root must be set."
+              "exam_tip": "Remember that `mlflow ui` is not enough for the Registry - the backend store and artifact root must be set.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"The Models tab in the MLflow UI errors.\"",
+              "exam_plan": "Plan for 'Enabling the Model Registry (intermediate config)' (6.1 · medium): extract knowns, cite the rule in MLflow - simple and intermediate examples, substitute cleanly, simplify, and sanity-check."
             },
             {
               "id": "ex_6_1_4",
@@ -4348,7 +5567,33 @@
                   "reason": "Because MLflow is provider-independent, the same command targets a cloud environment for dynamic scaling."
                 }
               ],
-              "answer": "`mlflow models serve -m <path>` starts a REST service; POST a JSON sample to /invocations to get the predicted class. Because MLflow is model-, framework- and provider-independent, pointing it at a remote host serves the model in any cloud with dynamic scaling. The trap is forgetting that serving needs JSON to /invocations, not a browser GET."
+              "answer": "`mlflow models serve -m <path>` starts a REST service; POST a JSON sample to /invocations to get the predicted class. Because MLflow is model-, framework- and provider-independent, pointing it at a remote host serves the model in any cloud with dynamic scaling. The trap is forgetting that serving needs JSON to /invocations, not a browser GET.",
+              "exam_phrasing": "Exam style (Hard · Inverse constraint solving or chained theorem proof): \"After choosing a tracked model, expose it for inference over the network and obtain a prediction for a test sample, then say how this generalises to the cloud.\"",
+              "exam_plan": "Plan for 'Serving an MLflow model via REST and querying it (hidden wording)' (6.1 · hard): extract knowns, cite the rule in MLflow - simple and intermediate examples, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (6.1 · 'Serving an MLflow model via REST and querying it (hidden wording)'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
+            },
+            {
+              "title": "MLflow - simple and intermediate examples: MLflow Preprocessing Data Leakage & Artifact URI Mismatch",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "MLflow Preprocessing Data Leakage & Artifact URI Mismatch",
+              "exam_phrasing": "Identify why a seemingly valid solution in MLflow - simple and intermediate examples fails when mlflow preprocessing data leakage & artifact uri mismatch occurs.",
+              "question": "A training script scales the full feature matrix `X = scaler.fit_transform(X)` BEFORE splitting `train_test_split`, then logs validation accuracy in MLflow. Why is the logged accuracy invalid?",
+              "hidden_cues": [
+                "Fitting scalers or encoders before cross-validation split leaks validation statistics into logged metrics."
+              ],
+              "knowns": [
+                "`scaler.fit_transform` on full `X` uses future test mean/SD inside training transform."
+              ],
+              "exam_plan": "Step 0 for 'MLflow - simple and intermediate examples: MLflow Preprocessing' (6.1): uncover hidden assumptions/edge cases in MLflow - simple and intermediate examples, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Fit `scaler` strictly on `X_train` and wrap `Pipeline([('scaler', ...), ('clf', ...)])` before `mlflow.sklearn.log_model`}",
+                  "format": "text",
+                  "reason": "Logging unbundled raw models without the fit pipeline also breaks serving reproducibility."
+                }
+              ],
+              "answer": "Pre-split scaling leaks test statistics into MLflow validation metrics; fit and log the full sklearn `Pipeline`.",
+              "exam_tip": "Tricky guard (6.1 · 'MLflow - simple and intermediate examples: MLflow Preprocessing'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -4438,7 +5683,95 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve MLflow - simple and intermediate examples questions systematically",
+              "when_to_use": "Apply whenever an exam question targets MLflow - simple and intermediate examples calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Fitting scalers or encoders before cross-validation split leaks validation statistics into logged metrics."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Fitting scalers or encoders before cross-validation split leaks validation statistics into logged metrics.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for MLflow - simple and intermediate examples; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (6.1 · 'solve MLflow - simple and intermediate examples questions systematically'): plug a tiny boundary check from MLflow - simple and intermediate examples and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "kind": "architecture",
+              "id": "cloud-6-1-mlops-loop",
+              "title": "MLOps Lifecycle with Experiment Tracking & Model Registry",
+              "alt_text": "Training pipeline logging metrics and artifacts to MLflow Tracking, promoting validated versions to Model Registry and Serving.",
+              "nodes": [
+                {
+                  "id": "train",
+                  "label": "Training Job",
+                  "detail": "Params & metrics",
+                  "col": 1,
+                  "row": 1,
+                  "cls": "card2"
+                },
+                {
+                  "id": "track",
+                  "label": "MLflow Tracking",
+                  "detail": "Runs & artifacts",
+                  "col": 2,
+                  "row": 1,
+                  "cls": "tint"
+                },
+                {
+                  "id": "reg",
+                  "label": "Model Registry",
+                  "detail": "Staging -> Prod",
+                  "col": 3,
+                  "row": 1,
+                  "cls": "card2"
+                },
+                {
+                  "id": "serve",
+                  "label": "Serving Endpoint",
+                  "detail": "REST inference",
+                  "col": 3,
+                  "row": 2,
+                  "cls": "card"
+                }
+              ],
+              "edges": [
+                {
+                  "from": "train",
+                  "to": "track",
+                  "label": "Log run"
+                },
+                {
+                  "from": "track",
+                  "to": "reg",
+                  "label": "Register"
+                },
+                {
+                  "from": "reg",
+                  "to": "serve",
+                  "label": "Deploy"
+                }
+              ],
+              "note": "Separating experiment tracking from staged model promotion guarantees reproducible rollbacks."
+            }
+          ]
         },
         {
           "number": "6.2",
@@ -4522,7 +5855,32 @@
                 }
               ],
               "answer": "Run `mlflow run <git-repo-url>` (passing alpha set to 0.4 with `-P`); MLflow installs the Conda environment, pulls the latest code, trains the elastic-net with $alpha=0.4$, prints RMSE/MAE/R2 and logs the metrics and model to the (possibly remote) MLflow server - all without rewriting code.",
-              "exam_tip": "Stress that the value of Projects is reproducibility + parameterised remote runs; name the MLproject file's three parts (name, env, entry points)."
+              "exam_tip": "Stress that the value of Projects is reproducibility + parameterised remote runs; name the MLproject file's three parts (name, env, entry points).",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"A colleague pushed an elastic-net training script to a Git repo set up as an MLflow Project.\"",
+              "exam_plan": "Plan for 'Re-running a colleague's model remotely with a new hyperparameter' (6.2 · medium): extract knowns, cite the rule in MLflow projects - applied examples, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "MLflow projects - applied examples: MLflow Reproducible Conda/Docker Env Drift Trap",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "MLflow Reproducible Conda/Docker Env Drift Trap",
+              "exam_phrasing": "Identify why a seemingly valid solution in MLflow projects - applied examples fails when mlflow reproducible conda/docker env drift trap occurs.",
+              "question": "An `MLproject` specifies unpinned `pandas` and `scikit-learn` in `conda.yaml`. Six months later `mlflow run` produces `ValueError` loading old pickled artifacts. Why?",
+              "hidden_cues": [
+                "Omitting pinned dependency versions in `MLproject` causes `mlflow run` to silently resolve newer incompatible packages."
+              ],
+              "knowns": [
+                "Major/minor library upgrades break unpinned pickle serialization compatibility."
+              ],
+              "exam_plan": "Step 0 for 'MLflow projects - applied examples: MLflow Reproducible' (6.2): uncover hidden assumptions/edge cases in MLflow projects - applied examples, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Pin exact versions (`scikit-learn==1.5.2`) or log `pip_requirements` alongside container digest}",
+                  "format": "text",
+                  "reason": "Reproducibility requires both code commit SHA and locked environment versions."
+                }
+              ],
+              "answer": "Unpinned dependencies allow silent package upgrades that break pickled model deserialization; pin exact dependency versions.",
+              "exam_tip": "Tricky guard (6.2 · 'MLflow projects - applied examples: MLflow Reproducible'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "recall_questions": [
@@ -4602,7 +5960,35 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "how_to_guides": [
+            {
+              "title": "How to solve MLflow projects - applied examples questions systematically",
+              "when_to_use": "Apply whenever an exam question targets MLflow projects - applied examples calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Omitting pinned dependency versions in `MLproject` causes `mlflow run` to silently resolve newer incompatible packages."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Omitting pinned dependency versions in `MLproject` causes `mlflow run` to silently resolve newer incompatible packages.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for MLflow projects - applied examples; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (6.2 · 'solve MLflow projects - applied examples questions systematically'): plug a tiny boundary check from MLflow projects - applied examples and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "6.3",
@@ -4765,7 +6151,8 @@
               "reason": "Recognized circular/generated filler removed; source teaching retained."
             }
           ],
-          "teaching_mode": "concept"
+          "teaching_mode": "concept",
+          "worked_examples": []
         }
       ],
       "unit_self_test": [

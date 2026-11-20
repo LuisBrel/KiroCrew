@@ -246,7 +246,18 @@ class EffortRouteAndStore(unittest.IsolatedAsyncioTestCase):
             bind_session=lambda *a: None,
         )
         self.verified = {"agent": AGENT, "memory_store": "math-private", "model": PIN, "reasoning_effort": "high"}
+        chat_persistence = types.ModuleType("kiro_crew.dashboard.chat_persistence")
+        chat_persistence.save_slot_off_loop = AsyncMock()
+        dashboard_mod = types.ModuleType("kiro_crew.dashboard")
+        dashboard_mod.chat_persistence = chat_persistence
+        kiro_mod = types.ModuleType("kiro_crew")
+        kiro_mod.dashboard = dashboard_mod
         self.patches = [
+            patch.dict(sys.modules, {
+                "kiro_crew": kiro_mod,
+                "kiro_crew.dashboard": dashboard_mod,
+                "kiro_crew.dashboard.chat_persistence": chat_persistence,
+            }),
             patch.object(m, "_effort_choice_path", return_value=self.path),
             patch.object(m, "_admit", AsyncMock(return_value=(COURSE, self.verified))),
             patch.object(m, "_require_private_binding_contract", lambda: None),

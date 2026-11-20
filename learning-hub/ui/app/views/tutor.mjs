@@ -257,6 +257,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     button('Flashcards', {icon: 'note', onClick: () => practise('flashcards')}),
     button('Worked solution', {icon: 'check', onClick: () => fill(ACTION_TEXT.worked(topicTitle()))}),
     button('Exam exercise', {icon: 'sparkle', onClick: () => fill(`Give me 2 university exam-style exercises for "${topicTitle()}" phrased exactly like an exam (with points and command verbs like Prove, Determine, or Show that). Wait for my solution before revealing the answer.`)}),
+    button('Import Gemini Live session', {icon: 'mic', onClick: () => copyGeminiLivePrompt(ctx, {initialView: 'ingest'})}),
     button('Explain it differently', {icon: 'swap', onClick: () => fill(ACTION_TEXT.differently(topicTitle()))}),
     button('My weak areas', {icon: 'chart', onClick: () => showWeakAreas()}));
   const chips = h('div', {class: 'lh-prompts', dataset: {part: 'prompts'}});

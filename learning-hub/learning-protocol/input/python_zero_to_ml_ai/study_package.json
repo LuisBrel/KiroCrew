@@ -610,8 +610,10 @@
               ],
               "answer": "The script has an explicit argument boundary, deterministic return status, and no hidden dependence on the source-file directory.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (2.1 · 'Illustrative code fragment · terminal, interpreter, scripts, and'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates terminal, interpreter, scripts, and virtual environments and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · terminal, interpreter, scripts, and' (2.1 · medium): extract knowns, cite the rule in Terminal, interpreter, scripts, and virtual environments, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -758,7 +760,35 @@
                 "text": "Record the Python version and dependency set needed to reproduce a result. Separate commands to install tools from commands that execute your application. A notebook, editor and terminal can each point at a different interpreter, so confirm the interpreter actually used by the failing operation."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Terminal, interpreter, scripts, and virtual environments questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 2.1 (Terminal, interpreter, scripts, and virtual environments).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Terminal, interpreter, scripts, and virtual environments."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Terminal, interpreter, scripts, and virtual environments.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (2.1 · Terminal, interpreter, scripts, and virtual environments): box knowns first, write 'solve Terminal, interpreter, scripts, and virtual environments' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (2.1 · 'solve Terminal, interpreter, scripts, and virtual environments'): plug a tiny boundary check from Terminal, interpreter, scripts, and virtual environments and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "2.2",
@@ -1054,8 +1084,10 @@
               ],
               "answer": "Integer minor units make the rounding policy explicit and invalid domains fail visibly.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (3.1 · 'Illustrative code fragment · values, names, types, operators'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates values, names, types, operators, and floating point and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · values, names, types, operators' (3.1 · medium): extract knowns, cite the rule in Values, names, types, operators, and floating point, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -1202,7 +1234,35 @@
                 "text": "Binary floating-point cannot represent every decimal fraction exactly. Use tolerances appropriate to a numerical claim rather than demanding exact equality by habit. For exact money-in-cents examples, integers avoid introducing an unrelated representation issue. Do not solve every numerical problem with the same datatype: choose its range, precision and failure policy deliberately."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Values, names, types, operators, and floating point questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 3.1 (Values, names, types, operators, and floating point).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Values, names, types, operators, and floating point."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Values, names, types, operators, and floating point.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (3.1 · Values, names, types, operators, and floating point): box knowns first, write 'solve Values, names, types, operators, and floating point questions' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (3.1 · 'solve Values, names, types, operators, and floating point questions'): plug a tiny boundary check from Values, names, types, operators, and floating point and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "3.2",
@@ -1271,8 +1331,10 @@
               ],
               "answer": "Parsing, domain validation, and preserved exception cause make failure behavior explicit.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (3.2 · 'Illustrative code fragment · branches, loops, input validation'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates branches, loops, input validation, and tracebacks and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · branches, loops, input validation' (3.2 · medium): extract knowns, cite the rule in Branches, loops, input validation, and tracebacks, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [],
@@ -1436,7 +1498,35 @@
                 "text": "Read a traceback from the reported exception back to the relevant call. Distinguish invalid user input from a programmer error. Catching every exception and continuing can turn a visible fault into corrupted state. Catch only failures the current layer can handle, preserve useful context, and let unexpected errors remain diagnosable."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Branches, loops, input validation, and tracebacks questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 3.2 (Branches, loops, input validation, and tracebacks).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Branches, loops, input validation, and tracebacks."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Branches, loops, input validation, and tracebacks.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (3.2 · Branches, loops, input validation, and tracebacks): box knowns first, write 'solve Branches, loops, input validation, and tracebacks questions' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (3.2 · 'solve Branches, loops, input validation, and tracebacks questions'): plug a tiny boundary check from Branches, loops, input validation, and tracebacks and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -1569,8 +1659,10 @@
               ],
               "answer": "The dictionary represents a frequency mapping without depending on repeated linear searches.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (4.1 · 'Illustrative code fragment · lists, tuples, dictionaries, sets'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates lists, tuples, dictionaries, sets, and copying and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · lists, tuples, dictionaries, sets' (4.1 · medium): extract knowns, cite the rule in Lists, tuples, dictionaries, sets, and copying, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -1877,7 +1969,35 @@
                 "text": "Compare equality with identity deliberately. Two separate lists may have equal elements but different identities. Use identity to test a sentinel such as None, not to replace value equality. A deep copy has its own rules and cannot repair an unclear ownership design by itself."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Lists, tuples, dictionaries, sets, and copying questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 4.1 (Lists, tuples, dictionaries, sets, and copying).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Lists, tuples, dictionaries, sets, and copying."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Lists, tuples, dictionaries, sets, and copying.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (4.1 · Lists, tuples, dictionaries, sets, and copying): box knowns first, write 'solve Lists, tuples, dictionaries, sets, and copying questions' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (4.1 · 'solve Lists, tuples, dictionaries, sets, and copying questions'): plug a tiny boundary check from Lists, tuples, dictionaries, sets, and copying and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "4.2",
@@ -1946,8 +2066,33 @@
               ],
               "answer": "The key states score-descending and name-ascending tie behavior explicitly.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (4.2 · 'Illustrative code fragment · iteration, comprehensions, sorting'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates iteration, comprehensions, sorting, and qualitative complexity and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · iteration, comprehensions, sorting' (4.2 · medium): extract knowns, cite the rule in Iteration, comprehensions, sorting, and qualitative complexity, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Iteration, comprehensions, sorting, and qualitative complexity: Mutating List While Iterating & Shallow-Copy Aliasing",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Mutating List While Iterating & Shallow-Copy Aliasing",
+              "exam_phrasing": "Identify why a seemingly valid solution in Iteration, comprehensions, sorting, and qualitative complexity fails when mutating list while iterating & shallow-copy aliasing occurs.",
+              "question": "Predict the output of `nums = [1, 2, 3, 4]; for x in nums:\n  if x % 2 == 0: nums.remove(x)` and explain why `nums` is NOT `[1, 3]` (Wait: `[1, 2, 3, 4]` removing even elements skips elements only if consecutive — trace `[2, 4, 5]`!).",
+              "hidden_cues": [
+                "Removing items from a list while iterating forward skips elements; `b = a[:]` only shallow-copies nested mutables!"
+              ],
+              "knowns": [
+                "List `[2, 4, 5]` shrunk in place during forward index cursor iteration."
+              ],
+              "exam_plan": "Step 0 for 'Iteration, comprehensions, sorting, and qualitative complexity' (4.2): uncover hidden assumptions/edge cases in Iteration, comprehensions, sorting, and qualitative complexity, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "i=0 \\to x=2 \\text{ removed} \\implies \\text{list becomes } [4, 5], \\text{ next cursor } i=1 \\text{ jumps past } 4 \\text{ straight to } 5!",
+                  "format": "text",
+                  "reason": "Removing at index 0 shifts index 1 element into slot 0 while iterator advances to index 1."
+                }
+              ],
+              "answer": "Trace on `[2, 4, 5]` leaves `[4, 5]` (skips `4`!); always filter via list comprehension `[x for x in nums if x % 2 != 0]` instead of mutating in place.",
+              "exam_tip": "Tricky guard (4.2 · 'Iteration, comprehensions, sorting, and qualitative complexity'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [],
@@ -2111,7 +2256,72 @@
                 "text": "Complexity describes how resource use changes with an input-size parameter. A nested loop is not automatically quadratic if one dimension is fixed, and one library call can hide substantial work. Identify the operation count and the size being varied, then use representative timings to assess constants without treating one timing as a proof of asymptotic behavior."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Iteration, comprehensions, sorting, and qualitative complexity questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Iteration, comprehensions, sorting, and qualitative complexity calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Removing items from a list while iterating forward skips elements; `b = a[:]` only shallow-copies nested mutables!"
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Removing items from a list while iterating forward skips elements; `b = a[:]` only shallow-copies nested mutables!",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Iteration, comprehensions, sorting, and qualitative complexity; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (4.2 · 'solve Iteration, comprehensions, sorting, and qualitative complexity'): plug a tiny boundary check from Iteration, comprehensions, sorting, and qualitative complexity and re-verify signs/denominators."
+            }
+          ],
+          "symbol_reference": [
+            {
+              "symbol": "$O(1)$",
+              "spoken": "order one constant time",
+              "meaning": "Execution time does not grow with input size $n$ (e.g., dict/set hash lookup, list index lookup).",
+              "where_seen": "4.2 Complexity & data structures",
+              "common_trap": "Assuming `x in my_list` is $O(1)$ like a set; list membership scans linearly in $O(n)$."
+            },
+            {
+              "symbol": "$O(n)$",
+              "spoken": "order n linear time",
+              "meaning": "Work scales proportionally to input length $n$ (single loop, `sum()`, list comprehension).",
+              "where_seen": "4.2 Loops & comprehensions",
+              "common_trap": "Doing `list.insert(0, x)` inside an $n$-step loop turns $O(n)$ into $O(n^2)$."
+            },
+            {
+              "symbol": "$O(n \\log n)$",
+              "spoken": "order n log n",
+              "meaning": "Comparison sorting bound achieved by Python's `sorted()` / `list.sort()` (Timsort).",
+              "where_seen": "4.2 Sorting & ranking",
+              "common_trap": "Re-sorting inside every iteration of a loop, inflating runtime to $O(n^2 \\log n)$."
+            },
+            {
+              "symbol": "`enumerate(xs, start=0)`",
+              "spoken": "enumerate xs with start index",
+              "meaning": "Yields `(index, item)` tuples without error-prone manual `i += 1` counters or `range(len(xs))`.",
+              "where_seen": "4.2 Pythonic iteration",
+              "common_trap": "Unpacking `for idx, val in xs` without `enumerate()` raises `ValueError` or unpacks strings/rows."
+            },
+            {
+              "symbol": "`key=lambda item: ...`",
+              "spoken": "key function for sorting",
+              "meaning": "Computes a comparison key once per element before `sorted()`/`min()`/`max()` runs (Decorate-Sort-Undecorate).",
+              "where_seen": "4.2 Sorting contracts",
+              "common_trap": "Calling `xs.sort()` expecting a new list returned: `.sort()` mutates in place and returns `None`."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -2210,8 +2420,33 @@
               ],
               "answer": "The function avoids shared default state and makes its copy policy explicit.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (5.1 · 'Illustrative code fragment · function contracts, parameters'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates function contracts, parameters, return values, and scope and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · function contracts, parameters' (5.1 · medium): extract knowns, cite the rule in Function contracts, parameters, return values, and scope, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Function contracts, parameters, return values, and scope: Mutable Default Argument Persistence (`def f(x=[])`)",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Mutable Default Argument Persistence (`def f(x=[])`)",
+              "exam_phrasing": "Identify why a seemingly valid solution in Function contracts, parameters, return values, and scope fails when mutable default argument persistence (`def f(x=[])`) occurs.",
+              "question": "Call `def add_item(x, buf=[]): buf.append(x); return buf` twice: `add_item(1)` then `add_item(2)`. What does the second call return?",
+              "hidden_cues": [
+                "Default list objects are allocated ONCE at function definition, mutating across independent calls unless defaulted to `None`."
+              ],
+              "knowns": [
+                "Default list `[]` evaluated once at `def` compile time, NOT per call."
+              ],
+              "exam_plan": "Step 0 for 'Function contracts, parameters, return values, and scope' (5.1): uncover hidden assumptions/edge cases in Function contracts, parameters, return values, and scope, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Call 1 mutates shared list to } [1]; \\text{ Call 2 appends to the SAME object } \\implies [1, 2]",
+                  "format": "text",
+                  "reason": "Shared mutable default persists across unrelated calls."
+                }
+              ],
+              "answer": "Second call returns `[1, 2]` instead of `[2]`; always write `buf=None` and allocate inside the body `if buf is None: buf = []`.",
+              "exam_tip": "Tricky guard (5.1 · 'Function contracts, parameters, return values, and scope'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [
@@ -2589,7 +2824,35 @@
                 "text": "Names follow scope rules; an assignment inside a function usually makes that name local unless declared otherwise. Prefer explicit inputs and return values over hidden global mutation. Document permissible values, side effects, errors and return type together, and test both omitted and explicitly supplied optional arguments."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Function contracts, parameters, return values, and scope questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Function contracts, parameters, return values, and scope calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Default list objects are allocated ONCE at function definition, mutating across independent calls unless defaulted to `None`."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Default list objects are allocated ONCE at function definition, mutating across independent calls unless defaulted to `None`.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Function contracts, parameters, return values, and scope; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (5.1 · 'solve Function contracts, parameters, return values, and scope'): plug a tiny boundary check from Function contracts, parameters, return values, and scope and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "5.2",
@@ -2658,8 +2921,38 @@
               ],
               "answer": "Normalization and presentation remain independent and can be tested with ordinary values.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (5.2 · 'Illustrative code fragment · pure core, input/output shell'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates pure core, input/output shell, closures, and maintainable boundaries and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · pure core, input/output shell' (5.2 · medium): extract knowns, cite the rule in Pure core, input/output shell, closures, and maintainable boundaries, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Pure core, input/output shell, closures, and maintainable boundaries: Late-Binding Closure Loop Capture Trap (`lambda i=i`)",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Late-Binding Closure Loop Capture Trap (`lambda i=i`)",
+              "exam_phrasing": "Identify why a seemingly valid solution in Pure core, input/output shell, closures, and maintainable boundaries fails when late-binding closure loop capture trap (`lambda i=i`) occurs.",
+              "question": "What does `[f() for f in [lambda: i for i in range(3)]]` evaluate to, and how do you capture each iteration's value properly?",
+              "hidden_cues": [
+                "Closures created inside a loop bind to the loop variable name by reference, not its value at iteration time."
+              ],
+              "knowns": [
+                "Closures look up variable `i` lazily when called AFTER the loop finishes (`i == 2`)."
+              ],
+              "exam_plan": "Step 0 for 'Pure core, input/output shell, closures, and maintainable' (5.2): uncover hidden assumptions/edge cases in Pure core, input/output shell, closures, and maintainable boundaries, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Late binding looks up final } i = 2 \\implies [2, 2, 2]",
+                  "format": "text",
+                  "reason": "All three lambdas share the same loop cell."
+                },
+                {
+                  "work": "\\text{Fix with default-arg snapshot } `lambda i=i: i` \\implies [0, 1, 2]",
+                  "format": "text",
+                  "reason": "Default argument evaluates eagerly at each iteration."
+                }
+              ],
+              "answer": "Evaluates to `[2, 2, 2]` (NOT `[0, 1, 2]`); snapshot via default argument `lambda i=i: i`.",
+              "exam_tip": "Tricky guard (5.2 · 'Pure core, input/output shell, closures, and maintainable'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [],
@@ -2823,7 +3116,35 @@
                 "text": "Decompose by responsibility rather than by arbitrary line count. Two helpers that must always change together may be one concept; a large function mixing validation, billing and logging may hide three separate policies. Define an interface first, supply a small counterexample, then refactor while preserving externally tested behavior."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Pure core, input/output shell, closures, and maintainable boundaries questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Pure core, input/output shell, closures, and maintainable boundaries calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Closures created inside a loop bind to the loop variable name by reference, not its value at iteration time."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Closures created inside a loop bind to the loop variable name by reference, not its value at iteration time.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Pure core, input/output shell, closures, and maintainable boundaries; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (5.2 · 'solve Pure core, input/output shell, closures, and maintainable'): plug a tiny boundary check from Pure core, input/output shell, closures, and maintainable boundaries and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -2922,8 +3243,10 @@
               ],
               "answer": "The function makes path, encoding, cleanup, parsing, and minimum schema validation explicit.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (6.1 · 'Illustrative code fragment · paths, text, bytes, csv, json, and'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates paths, text, bytes, csv, json, and data boundaries and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · paths, text, bytes, csv, json, and' (6.1 · medium): extract knowns, cite the rule in Paths, text, bytes, CSV, JSON, and data boundaries, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -3070,7 +3393,35 @@
                 "text": "Writing a new result should not destroy the only good earlier result if the process fails halfway. For small local artifacts, write to a temporary file on the same filesystem, validate, then replace under a documented policy. This is not the same as a database transaction or a guarantee against every filesystem failure. Test absent files, bad encoding, malformed syntax and a rejected output destination."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Paths, text, bytes, CSV, JSON, and data boundaries questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 6.1 (Paths, text, bytes, CSV, JSON, and data boundaries).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Paths, text, bytes, CSV, JSON, and data boundaries."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Paths, text, bytes, CSV, JSON, and data boundaries.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (6.1 · Paths, text, bytes, CSV, JSON, and data boundaries): box knowns first, write 'solve Paths, text, bytes, CSV, JSON, and data boundaries questions' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (6.1 · 'solve Paths, text, bytes, CSV, JSON, and data boundaries questions'): plug a tiny boundary check from Paths, text, bytes, CSV, JSON, and data boundaries and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "6.2",
@@ -3139,8 +3490,10 @@
               ],
               "answer": "The domain exception preserves the low-level conversion cause and distinguishes invalid syntax from invalid range.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (6.2 · 'Illustrative code fragment · exceptions, tracebacks, logging'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates exceptions, tracebacks, logging, and evidence-driven debugging and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · exceptions, tracebacks, logging' (6.2 · medium): extract knowns, cite the rule in Exceptions, tracebacks, logging, and evidence-driven debugging, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [],
@@ -3395,7 +3748,35 @@
                 "text": "When a partially completed operation has external effects, failure handling must account for what already happened. A timeout may mean an unknown outcome rather than guaranteed failure. Use an explicit operation identity and reconciliation policy before retrying a consequential action."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Exceptions, tracebacks, logging, and evidence-driven debugging questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 6.2 (Exceptions, tracebacks, logging, and evidence-driven debugging).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Exceptions, tracebacks, logging, and evidence-driven debugging."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Exceptions, tracebacks, logging, and evidence-driven debugging.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (6.2 · Exceptions, tracebacks, logging, and evidence-driven debugging): box knowns first, write 'solve Exceptions, tracebacks, logging, and evidence-driven debugging' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (6.2 · 'solve Exceptions, tracebacks, logging, and evidence-driven debugging'): plug a tiny boundary check from Exceptions, tracebacks, logging, and evidence-driven debugging and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -3494,8 +3875,10 @@
               ],
               "answer": "Importing the module defines behavior without starting the application; execution is explicit.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (7.1 · 'Illustrative code fragment · modules, import execution, package'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates modules, import execution, package structure, and dependencies and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · modules, import execution, package' (7.1 · medium): extract knowns, cite the rule in Modules, import execution, package structure, and dependencies, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -3602,7 +3985,35 @@
                 "text": "Dependencies include versioned behavior and transitive packages, not just the one name typed into an installer. Record the environment, keep secrets outside the source tree and test a clean installation. A successful import in a developer checkout does not prove that a built distribution contains every required file."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Modules, import execution, package structure, and dependencies questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 7.1 (Modules, import execution, package structure, and dependencies).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Modules, import execution, package structure, and dependencies."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Modules, import execution, package structure, and dependencies.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (7.1 · Modules, import execution, package structure, and dependencies): box knowns first, write 'solve Modules, import execution, package structure, and dependencies' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (7.1 · 'solve Modules, import execution, package structure, and dependencies'): plug a tiny boundary check from Modules, import execution, package structure, and dependencies and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "7.2",
@@ -3671,8 +4082,10 @@
               ],
               "answer": "The parser defines a stable, inspectable CLI boundary that can be tested without running external work.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (7.2 · 'Illustrative code fragment · cli contracts, streams, exit'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates cli contracts, streams, exit status, branches, diffs, and merges and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · cli contracts, streams, exit' (7.2 · medium): extract knowns, cite the rule in CLI contracts, streams, exit status, branches, diffs, and merges, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [],
@@ -3835,7 +4248,35 @@
                 "text": "For Git work, inspect the current branch and remote before writing. Commit a coherent change with tests, not unrelated runtime state. Resolve a merge by understanding both behaviors. A clean working tree tells you what is committed; it does not certify that the program or its deployment is correct."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve CLI contracts, streams, exit status, branches, diffs, and merges questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 7.2 (CLI contracts, streams, exit status, branches, diffs, and merges).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in CLI contracts, streams, exit status, branches, diffs, and merges."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in CLI contracts, streams, exit status, branches, diffs, and merges.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (7.2 · CLI contracts, streams, exit status, branches, diffs, and merges): box knowns first, write 'solve CLI contracts, streams, exit status, branches, diffs, and merges' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (7.2 · 'solve CLI contracts, streams, exit status, branches, diffs, and merges'): plug a tiny boundary check from CLI contracts, streams, exit status, branches, diffs, and merges and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -3969,8 +4410,10 @@
               ],
               "answer": "The immutable domain record validates its invariant at construction without inventing unnecessary inheritance.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (8.1 · 'Illustrative code fragment · classes, data classes, composition'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates classes, data classes, composition, inheritance, and invariants and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · classes, data classes, composition' (8.1 · medium): extract knowns, cite the rule in Classes, data classes, composition, inheritance, and invariants, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -4117,7 +4560,35 @@
                 "text": "Test an object through observable behavior: valid transitions, rejected transitions and state after failure. Avoid exposing every internal attribute only to make a test convenient. Separate a serialization record from a live object that owns connections or locks; restoring a dictionary is not always equivalent to reconstructing a valid resource-owning object."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Classes, data classes, composition, inheritance, and invariants questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 8.1 (Classes, data classes, composition, inheritance, and invariants).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Classes, data classes, composition, inheritance, and invariants."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Classes, data classes, composition, inheritance, and invariants.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (8.1 · Classes, data classes, composition, inheritance, and invariants): box knowns first, write 'solve Classes, data classes, composition, inheritance, and invariants' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (8.1 · 'solve Classes, data classes, composition, inheritance, and invariants'): plug a tiny boundary check from Classes, data classes, composition, inheritance, and invariants and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "8.2",
@@ -4186,8 +4657,33 @@
               ],
               "answer": "The function accepts any iterable and yields valid rows without materializing the complete input.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (8.2 · 'Illustrative code fragment · iterables, iterators, generators'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates iterables, iterators, generators, higher-order functions, and lazy pipelines and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · iterables, iterators, generators' (8.2 · medium): extract knowns, cite the rule in Iterables, iterators, generators, higher-order functions, and lazy pipelines, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Iterables, iterators, generators, higher-order functions, and lazy pipelines: One-Shot Generator Exhaustion on Second Pass",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "One-Shot Generator Exhaustion on Second Pass",
+              "exam_phrasing": "Identify why a seemingly valid solution in Iterables, iterators, generators, higher-order functions, and lazy pipelines fails when one-shot generator exhaustion on second pass occurs.",
+              "question": "Given `g = (x*2 for x in [1, 2, 3])`, what do `list(g)` followed immediately by a second `list(g)` return?",
+              "hidden_cues": [
+                "Iterating a generator once exhausts it silently, returning empty on a second pass without raising an error."
+              ],
+              "knowns": [
+                "Generator expression `g` is a single-pass iterator, NOT a reusable sequence."
+              ],
+              "exam_plan": "Step 0 for 'Iterables, iterators, generators, higher-order functions, and' (8.2): uncover hidden assumptions/edge cases in Iterables, iterators, generators, higher-order functions, and lazy pipelines, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{First } list(g) = [2, 4, 6]; \\quad \\text{Second } list(g) = []",
+                  "format": "text",
+                  "reason": "Cursor reached `StopIteration` quietly without throwing any error."
+                }
+              ],
+              "answer": "Second pass silently returns empty list `[]`; materialize `data = list(g)` once if two passes (e.g. `sum` and `len`) are needed.",
+              "exam_tip": "Tricky guard (8.2 · 'Iterables, iterators, generators, higher-order functions, and'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [],
@@ -4485,7 +4981,35 @@
                 "text": "Test a function that accepts an iterable with a list, an empty iterator and a one-pass generator. A hidden second traversal may pass list tests and fail on streams. State who owns any underlying file or network resource and when it is closed; a suspended generator can prolong a resource's lifetime."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Iterables, iterators, generators, higher-order functions, and lazy pipelines questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Iterables, iterators, generators, higher-order functions, and lazy pipelines calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Iterating a generator once exhausts it silently, returning empty on a second pass without raising an error."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Iterating a generator once exhausts it silently, returning empty on a second pass without raising an error.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Iterables, iterators, generators, higher-order functions, and lazy pipelines; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (8.2 · 'solve Iterables, iterators, generators, higher-order functions, and'): plug a tiny boundary check from Iterables, iterators, generators, higher-order functions, and lazy pipelines and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -4583,8 +5107,10 @@
               ],
               "answer": "The test matrix covers valid boundaries and distinct invalid classes using specification-derived expectations.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (9.1 · 'Illustrative code fragment · pytest, fixtures, parametrization'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates pytest, fixtures, parametrization, isolation, and mutation thinking and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · pytest, fixtures, parametrization' (9.1 · medium): extract knowns, cite the rule in pytest, fixtures, parametrization, isolation, and mutation thinking, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -4760,7 +5286,35 @@
                 "text": "Try a deliberate wrong implementation: replace <= with <, omit a tenant filter, reverse a gradient sign or reuse an old response. Does a test fail? This mutation-style question reveals weak tests that only execute code without checking meaningful behavior. Test discovery and a green count are not themselves evidence that the right cases were selected."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve pytest, fixtures, parametrization, isolation, and mutation thinking questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 9.1 (pytest, fixtures, parametrization, isolation, and mutation thinking).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in pytest, fixtures, parametrization, isolation, and mutation thinking."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in pytest, fixtures, parametrization, isolation, and mutation thinking.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (9.1 · pytest, fixtures, parametrization, isolation, and mutation thinking): box knowns first, write 'solve pytest, fixtures, parametrization, isolation, and mutation' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (9.1 · 'solve pytest, fixtures, parametrization, isolation, and mutation'): plug a tiny boundary check from pytest, fixtures, parametrization, isolation, and mutation thinking and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "9.2",
@@ -4829,8 +5383,10 @@
               ],
               "answer": "The protocol captures the behavior needed by emit without coupling callers to one concrete class hierarchy.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (9.2 · 'Illustrative code fragment · type hints, protocols, generic'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates type hints, protocols, generic interfaces, and runtime validation and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · type hints, protocols, generic' (9.2 · medium): extract knowns, cite the rule in Type hints, protocols, generic interfaces, and runtime validation, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -4978,7 +5534,35 @@
                 "text": "Use a small typed parsing example to separate concerns: syntax parsing, runtime validation, a precise internal record, then domain computation. Run a static checker and runtime negative tests. Neither alone proves that a returned measurement uses the intended units or that a policy decision is authorized."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Type hints, protocols, generic interfaces, and runtime validation questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 9.2 (Type hints, protocols, generic interfaces, and runtime validation).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Type hints, protocols, generic interfaces, and runtime validation."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Type hints, protocols, generic interfaces, and runtime validation.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (9.2 · Type hints, protocols, generic interfaces, and runtime validation): box knowns first, write 'solve Type hints, protocols, generic interfaces, and runtime validation' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (9.2 · 'solve Type hints, protocols, generic interfaces, and runtime validation'): plug a tiny boundary check from Type hints, protocols, generic interfaces, and runtime validation and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "9.3",
@@ -5047,8 +5631,10 @@
               ],
               "answer": "The metadata declares a build backend, project identity, supported Python, and console command.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (9.3 · 'Illustrative code fragment · pyproject, builds, wheels, source'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates pyproject, builds, wheels, source distributions, and clean installation and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · pyproject, builds, wheels, source' (9.3 · medium): extract knowns, cite the rule in pyproject, builds, wheels, source distributions, and clean installation, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [],
@@ -5171,7 +5757,35 @@
                 "text": "Pinning an application's tested environment improves repeatability, while a reusable library may expose compatible dependency ranges. Both need a clear upgrade policy and regression checks. Preserve the artifact and its dependency provenance; do not bundle secrets, local databases or user credentials just because they exist beside the source."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve pyproject, builds, wheels, source distributions, and clean installation questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 9.3 (pyproject, builds, wheels, source distributions, and clean installation).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in pyproject, builds, wheels, source distributions, and clean installation."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in pyproject, builds, wheels, source distributions, and clean installation.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (9.3 · pyproject, builds, wheels, source distributions, and clean installation): box knowns first, write 'solve pyproject, builds, wheels, source distributions, and clean' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (9.3 · 'solve pyproject, builds, wheels, source distributions, and clean'): plug a tiny boundary check from pyproject, builds, wheels, source distributions, and clean installation and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -5304,8 +5918,10 @@
               ],
               "answer": "The algorithm replaces repeated list scanning with set membership while preserving explicit behavior.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (10.1 · 'Illustrative code fragment · complexity, benchmarking'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates complexity, benchmarking, profiling, and memory evidence and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · complexity, benchmarking' (10.1 · medium): extract knowns, cite the rule in Complexity, benchmarking, profiling, and memory evidence, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -5454,7 +6070,35 @@
                 "text": "Keep a correctness oracle while optimizing. Compare results, boundary behavior and numerical tolerances, then compare time and memory. A faster implementation that silently changes ordering, overflow behavior or accepted input is a different program. Include a regression case for the property the optimization is most likely to break."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Complexity, benchmarking, profiling, and memory evidence questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 10.1 (Complexity, benchmarking, profiling, and memory evidence).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Complexity, benchmarking, profiling, and memory evidence."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Complexity, benchmarking, profiling, and memory evidence.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (10.1 · Complexity, benchmarking, profiling, and memory evidence): box knowns first, write 'solve Complexity, benchmarking, profiling, and memory evidence' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (10.1 · 'solve Complexity, benchmarking, profiling, and memory evidence'): plug a tiny boundary check from Complexity, benchmarking, profiling, and memory evidence and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "10.2",
@@ -5524,8 +6168,10 @@
               ],
               "answer": "The query treats email as data and does not interpolate it into SQL structure.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (10.2 · 'Illustrative code fragment · input safety, secrets'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates input safety, secrets, dependencies, provenance, and least privilege and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · input safety, secrets' (10.2 · medium): extract knowns, cite the rule in Input safety, secrets, dependencies, provenance, and least privilege, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [],
@@ -5648,7 +6294,35 @@
                 "text": "Dependencies and model artifacts have provenance and update risk. Record versions, review installation sources and test a known rollback path. The absence of a vulnerability alert does not prove secure behavior. Use threat models, deny-case tests and appropriate review for consequential systems; the toy examples here are not production security certification."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Input safety, secrets, dependencies, provenance, and least privilege questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 10.2 (Input safety, secrets, dependencies, provenance, and least privilege).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Input safety, secrets, dependencies, provenance, and least privilege."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Input safety, secrets, dependencies, provenance, and least privilege.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (10.2 · Input safety, secrets, dependencies, provenance, and least privilege): box knowns first, write 'solve Input safety, secrets, dependencies, provenance, and least' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (10.2 · 'solve Input safety, secrets, dependencies, provenance, and least'): plug a tiny boundary check from Input safety, secrets, dependencies, provenance, and least privilege and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -5781,8 +6455,33 @@
               ],
               "answer": "The transformation makes the feature axis explicit, avoids division by zero, and preserves the two-dimensional shape.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (11.1 · 'Illustrative code fragment · numpy arrays, shapes, dtypes'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates numpy arrays, shapes, dtypes, broadcasting, indexing, and views and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · numpy arrays, shapes, dtypes' (11.1 · medium): extract knowns, cite the rule in NumPy arrays, shapes, dtypes, broadcasting, indexing, and views, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views: Silent Broadcasting Right-Aligned Expansion vs. Explicit Shape Match",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Silent Broadcasting Right-Aligned Expansion vs. Explicit Shape Match",
+              "exam_phrasing": "Identify why a seemingly valid solution in NumPy arrays, shapes, dtypes, broadcasting, indexing, and views fails when silent broadcasting right-aligned expansion vs. explicit shape match occurs.",
+              "question": "In NumPy, `a = np.ones((3,))` and `b = np.ones((3, 1))`. What is the shape of `a + b` instead of `(3,)` or a ValueError?",
+              "hidden_cues": [
+                "Adding a column shape alongside a flat vector silently broadcasts into an outer matrix instead of raising a shape mismatch."
+              ],
+              "knowns": [
+                "Right-aligned shapes `(1, 3)` and `(3, 1)` broadcast silently along BOTH axes!"
+              ],
+              "exam_plan": "Step 0 for 'NumPy arrays, shapes, dtypes, broadcasting, indexing, and views' (11.1): uncover hidden assumptions/edge cases in NumPy arrays, shapes, dtypes, broadcasting, indexing, and views, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "(3,) \\to (1, 3) \\text{ and } (3, 1) \\implies (3, 3) \\text{ 9-element matrix!}",
+                  "format": "text",
+                  "reason": "NumPy prepends leading size-1 axes automatically rather than raising an error."
+                }
+              ],
+              "answer": "Shape silently expands to `(3, 3)` (`9` elements instead of `3`!), causing subtle outer-sum bugs in losses.",
+              "exam_tip": "Tricky guard (11.1 · 'NumPy arrays, shapes, dtypes, broadcasting, indexing, and views'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [
@@ -6166,7 +6865,72 @@
                 "text": "Basic slices usually share memory with their source; advanced indexing normally constructs a new array. Mutating a view can change the original. Operations involving repeated indices also need care: buffered advanced-index updates and unbuffered accumulation are not interchangeable. State the dtype and handle overflow, nonfinite values and floating-point tolerances explicitly."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve NumPy arrays, shapes, dtypes, broadcasting, indexing, and views questions systematically",
+              "when_to_use": "Apply whenever an exam question targets NumPy arrays, shapes, dtypes, broadcasting, indexing, and views calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Adding a column shape alongside a flat vector silently broadcasts into an outer matrix instead of raising a shape mismatch."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Adding a column shape alongside a flat vector silently broadcasts into an outer matrix instead of raising a shape mismatch.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for NumPy arrays, shapes, dtypes, broadcasting, indexing, and views; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (11.1 · 'solve NumPy arrays, shapes, dtypes, broadcasting, indexing, and views'): plug a tiny boundary check from NumPy arrays, shapes, dtypes, broadcasting, indexing, and views and re-verify signs/denominators."
+            }
+          ],
+          "symbol_reference": [
+            {
+              "symbol": "`arr.shape`",
+              "spoken": "array shape tuple",
+              "meaning": "Tuple giving lengths along each axis, e.g. `(N, D)` for $N$ samples and $D$ features.",
+              "where_seen": "11.1 NumPy arrays",
+              "common_trap": "Confusing 1D shape `(n,)` with 2D column vector `(n, 1)` during broadcasting or `@` matrix multiply."
+            },
+            {
+              "symbol": "`arr.dtype`",
+              "spoken": "array data type",
+              "meaning": "Fixed memory element type (`float64`, `float32`, `int64`, `bool`); controls precision and speed.",
+              "where_seen": "11.1 Array memory layout",
+              "common_trap": "Assigning floats into an `int64` array silently truncates decimals instead of upcasting `dtype`."
+            },
+            {
+              "symbol": "`axis=0` / `axis=1`",
+              "spoken": "axis zero versus axis one",
+              "meaning": "`axis=0` reduces down rows (one value per column); `axis=1` reduces across columns (one value per row).",
+              "where_seen": "11.1 Aggregations (`mean`, `sum`)",
+              "common_trap": "Swapping axes and normalizing each feature column instead of each sample row (or vice versa)."
+            },
+            {
+              "symbol": "$(A, 1) \\oplus (1, B) \\to (A, B)$",
+              "spoken": "broadcasting singleton dimensions",
+              "meaning": "Trailing dimensions align from right to left; any dimension of size `1` expands virtually without copying.",
+              "where_seen": "11.1 Broadcasting rules",
+              "common_trap": "Adding `(N,)` and `(N, 1)` accidentally broadcasts into an `(N, N)` outer matrix silently!"
+            },
+            {
+              "symbol": "View vs. `.copy()`",
+              "spoken": "memory view versus independent copy",
+              "meaning": "Basic slicing (`a[1:4]`) shares underlying buffer memory; fancy/boolean indexing (`a[mask]`) allocates a copy.",
+              "where_seen": "11.1 Views & mutation safety",
+              "common_trap": "Mutating a slice `sub[:] = 0` unintentionally overwrites the parent array when no `.copy()` was made."
+            }
+          ]
         },
         {
           "number": "11.2",
@@ -6236,8 +7000,10 @@
               ],
               "answer": "The figure has a declared comparison, labels, deterministic output path, and reusable figure/axes objects.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (11.2 · 'Illustrative code fragment · jupyter reasoning, matplotlib'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates jupyter reasoning, matplotlib visual grammar, and reproducible narratives and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · jupyter reasoning, matplotlib' (11.2 · medium): extract knowns, cite the rule in Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -6345,7 +7111,35 @@
                 "text": "In notebooks, rerun from a clean kernel and fixed input versions. Preserve code and relevant outputs, but do not expose secrets or personal data in committed cells. Reproduce a small calculation independently before decorating its result. A polished figure is not a stronger oracle than the underlying data and method."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 11.2 (Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (11.2 · Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives): box knowns first, write 'solve Jupyter reasoning, Matplotlib visual grammar, and reproducible' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (11.2 · 'solve Jupyter reasoning, Matplotlib visual grammar, and reproducible'): plug a tiny boundary check from Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -6444,8 +7238,33 @@
               ],
               "answer": "The merge states its expected cardinality and verifies both key coverage and post-join uniqueness.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (12.1 · 'Illustrative code fragment · pandas indexes, dtypes, missing'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · pandas indexes, dtypes, missing' (12.1 · medium): extract knowns, cite the rule in pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations: pandas `loc` Label-Inclusive vs. `iloc` Position-Exclusive & SettingWithCopy",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "pandas `loc` Label-Inclusive vs. `iloc` Position-Exclusive & SettingWithCopy",
+              "exam_phrasing": "Identify why a seemingly valid solution in pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations fails when pandas `loc` label-inclusive vs. `iloc` position-exclusive & settingwithcopy occurs.",
+              "question": "For `s = pd.Series(['a', 'b', 'c', 'd'], index=[1, 2, 3, 4])`, compare `len(s.loc[1:3])` vs `len(s.iloc[1:3])`.",
+              "hidden_cues": [
+                "Chained indexing modifies a transient view or copy unpredictably, and label slicing includes the right endpoint whereas positional slicing excludes it."
+              ],
+              "knowns": [
+                "Label slicing `.loc` includes endpoint `3`; integer position `.iloc` follows Python half-open slicing `[1, 3)`."
+              ],
+              "exam_plan": "Step 0 for 'pandas indexes, dtypes, missing values, joins, groupby, and tidy' (12.1): uncover hidden assumptions/edge cases in pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "s.\\text{loc}[1:3] \\to \\text{labels } [1, 2, 3] \\text{ (3 items)}; \\quad s.\\text{iloc}[1:3] \\to \\text{positions } 1, 2 \\text{ (2 items)}",
+                  "format": "text",
+                  "reason": "Different indexing semantics (`loc` inclusive vs `iloc` exclusive) lead to frequent off-by-one bugs."
+                }
+              ],
+              "answer": "`s.loc[1:3]` returns `3` rows (inclusive), whereas `s.iloc[1:3]` returns `2` rows (positional exclusive).",
+              "exam_tip": "Tricky guard (12.1 · 'pandas indexes, dtypes, missing values, joins, groupby, and tidy'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [
@@ -6584,7 +7403,35 @@
                 "text": "For a grouped summary, specify the group key, aggregation, treatment of missing keys and expected row count. Retain an independently worked tiny example. Use join validation and explicit cardinality assertions where possible, and distinguish a descriptive transformation from evidence of a causal relationship."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations questions systematically",
+              "when_to_use": "Apply whenever an exam question targets pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Chained indexing modifies a transient view or copy unpredictably, and label slicing includes the right endpoint whereas positional slicing excludes it."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Chained indexing modifies a transient view or copy unpredictably, and label slicing includes the right endpoint whereas positional slicing excludes it.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (12.1 · 'solve pandas indexes, dtypes, missing values, joins, groupby, and tidy'): plug a tiny boundary check from pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "12.2",
@@ -6654,8 +7501,10 @@
               ],
               "answer": "The database performs a bounded aggregation while date values remain separate from query structure.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (12.2 · 'Illustrative code fragment · sql boundaries, data contracts'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates sql boundaries, data contracts, provenance, and reproducible pipelines and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · sql boundaries, data contracts' (12.2 · medium): extract knowns, cite the rule in SQL boundaries, data contracts, provenance, and reproducible pipelines, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -6902,7 +7751,35 @@
                 "text": "Parameter binding prevents values from being interpreted as SQL syntax, but access control still belongs in the query and authorization boundary. Query by tenant and identifier together. Record data provenance and schema versions so a reproduced model input means the same thing after a migration."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve SQL boundaries, data contracts, provenance, and reproducible pipelines questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 12.2 (SQL boundaries, data contracts, provenance, and reproducible pipelines).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in SQL boundaries, data contracts, provenance, and reproducible pipelines."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in SQL boundaries, data contracts, provenance, and reproducible pipelines.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (12.2 · SQL boundaries, data contracts, provenance, and reproducible pipelines): box knowns first, write 'solve SQL boundaries, data contracts, provenance, and reproducible' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (12.2 · 'solve SQL boundaries, data contracts, provenance, and reproducible'): plug a tiny boundary check from SQL boundaries, data contracts, provenance, and reproducible pipelines and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -7001,8 +7878,10 @@
               ],
               "answer": "The bootstrap approximates uncertainty under an explicit resampling model and seeded generator.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (13.1 · 'Illustrative code fragment · distributions, sampling'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates distributions, sampling, uncertainty, estimation, and simulation and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · distributions, sampling' (13.1 · medium): extract knowns, cite the rule in Distributions, sampling, uncertainty, estimation, and simulation, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -7179,7 +8058,35 @@
                 "text": "Separate population, sampling mechanism and measurement process. Selection bias can persist even with a very large dataset. When estimating uncertainty, state which randomness or source of variation the interval accounts for. The mathematical prerequisites include fractions, sums, conditional probability, expectation and basic linear algebra; do not skip them because a library returns a number."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Distributions, sampling, uncertainty, estimation, and simulation questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 13.1 (Distributions, sampling, uncertainty, estimation, and simulation).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Distributions, sampling, uncertainty, estimation, and simulation."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Distributions, sampling, uncertainty, estimation, and simulation.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (13.1 · Distributions, sampling, uncertainty, estimation, and simulation): box knowns first, write 'solve Distributions, sampling, uncertainty, estimation, and simulation' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (13.1 · 'solve Distributions, sampling, uncertainty, estimation, and simulation'): plug a tiny boundary check from Distributions, sampling, uncertainty, estimation, and simulation and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "13.2",
@@ -7249,8 +8156,10 @@
               ],
               "answer": "The estimated difference is reported beside the test result and the unequal-variance choice is explicit.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (13.2 · 'Illustrative code fragment · hypothesis tests, effect sizes'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates hypothesis tests, effect sizes, multiple comparisons, and practical significance and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · hypothesis tests, effect sizes' (13.2 · medium): extract knowns, cite the rule in Hypothesis tests, effect sizes, multiple comparisons, and practical significance, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -7358,7 +8267,35 @@
                 "text": "For model comparisons, keep the test data independent of tuning and account for dependence between repeated examples or folds. Use a simulation with a known null to investigate a procedure's behavior before trusting it on consequential data. Statistics software computes a chosen procedure; it cannot establish that its assumptions describe your dataset."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Hypothesis tests, effect sizes, multiple comparisons, and practical significance questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 13.2 (Hypothesis tests, effect sizes, multiple comparisons, and practical significance).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Hypothesis tests, effect sizes, multiple comparisons, and practical significance."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Hypothesis tests, effect sizes, multiple comparisons, and practical significance.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (13.2 · Hypothesis tests, effect sizes, multiple comparisons, and practical significance): box knowns first, write 'solve Hypothesis tests, effect sizes, multiple comparisons, and' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (13.2 · 'solve Hypothesis tests, effect sizes, multiple comparisons, and'): plug a tiny boundary check from Hypothesis tests, effect sizes, multiple comparisons, and practical significance and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -7491,8 +8428,10 @@
               ],
               "answer": "The split keeps customer groups disjoint so repeated observations cannot cross the evaluation boundary.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (14.1 · 'Illustrative code fragment · problem framing, baselines, splits'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates problem framing, baselines, splits, features, and data leakage and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · problem framing, baselines, splits' (14.1 · medium): extract knowns, cite the rule in Problem framing, baselines, splits, features, and data leakage, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -7911,7 +8850,35 @@
                 "text": "Establish a simple baseline and an explicit metric. Retain the split definition, preprocessing state and evaluation configuration. A strong score does not prove operational value if the cost of errors, latency or population differs from the deployment problem."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Problem framing, baselines, splits, features, and data leakage questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 14.1 (Problem framing, baselines, splits, features, and data leakage).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Problem framing, baselines, splits, features, and data leakage."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Problem framing, baselines, splits, features, and data leakage.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (14.1 · Problem framing, baselines, splits, features, and data leakage): box knowns first, write 'solve Problem framing, baselines, splits, features, and data leakage' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (14.1 · 'solve Problem framing, baselines, splits, features, and data leakage'): plug a tiny boundary check from Problem framing, baselines, splits, features, and data leakage and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "14.2",
@@ -7981,8 +8948,33 @@
               ],
               "answer": "The threshold is selected on validation data under a declared recall constraint rather than from the final test set.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (14.2 · 'Illustrative code fragment · metrics, cross-validation'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates metrics, cross-validation, uncertainty, thresholding, and error analysis and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · metrics, cross-validation' (14.2 · medium): extract knowns, cite the rule in Metrics, cross-validation, uncertainty, thresholding, and error analysis, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Metrics, cross-validation, uncertainty, thresholding, and error analysis: Preprocessing Leakage Across CV Folds & Accuracy Paradox",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Preprocessing Leakage Across CV Folds & Accuracy Paradox",
+              "exam_phrasing": "Identify why a seemingly valid solution in Metrics, cross-validation, uncertainty, thresholding, and error analysis fails when preprocessing leakage across cv folds & accuracy paradox occurs.",
+              "question": "A pipeline calls `X_scaled = StandardScaler().fit_transform(X)` ONCE before running 5-fold cross-validation (`cross_val_score(clf, X_scaled, y, cv=5)`). Why is the CV accuracy optimistically biased?",
+              "hidden_cues": [
+                "Fitting feature scalers or imputers before splitting into CV folds leaks validation distribution into training."
+              ],
+              "knowns": [
+                "Global scaler mean/variance uses ALL validation folds before splitting."
+              ],
+              "exam_plan": "Step 0 for 'Metrics, cross-validation, uncertainty, thresholding, and error' (14.2): uncover hidden assumptions/edge cases in Metrics, cross-validation, uncertainty, thresholding, and error analysis, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Validation fold statistics leak into training normalization; wrap } `make_pipeline(StandardScaler(), clf)` inside `cross_val_score`",
+                  "format": "text",
+                  "reason": "Each fold must fit its scaler strictly inside its 4/5 training split."
+                }
+              ],
+              "answer": "Fitting `StandardScaler` on the full dataset leaks test fold mean/SD into training; wrap preprocessing inside an sklearn `Pipeline` passed to CV.",
+              "exam_tip": "Tricky guard (14.2 · 'Metrics, cross-validation, uncertainty, thresholding, and error'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [
@@ -8214,7 +9206,35 @@
                 "text": "Inspect error slices tied to meaningful conditions, such as lighting, device, data source or subgroup. Slice analysis can reveal failures hidden by an average, but small slices have uncertainty. A calibrated score, discrimination metric and decision utility are different properties. Select evidence that answers the actual deployment question."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Metrics, cross-validation, uncertainty, thresholding, and error analysis questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Metrics, cross-validation, uncertainty, thresholding, and error analysis calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Fitting feature scalers or imputers before splitting into CV folds leaks validation distribution into training."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Fitting feature scalers or imputers before splitting into CV folds leaks validation distribution into training.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Metrics, cross-validation, uncertainty, thresholding, and error analysis; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (14.2 · 'solve Metrics, cross-validation, uncertainty, thresholding, and error'): plug a tiny boundary check from Metrics, cross-validation, uncertainty, thresholding, and error analysis and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -8314,8 +9334,10 @@
               ],
               "answer": "Learned preprocessing is encapsulated with the model and refit correctly inside each training fold.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (15.1 · 'Illustrative code fragment · pipelines, model families'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates pipelines, model families, regularization, and reproducibility and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · pipelines, model families' (15.1 · medium): extract knowns, cite the rule in Pipelines, model families, regularization, and reproducibility, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -8454,7 +9476,35 @@
                 "text": "Record feature names, order, dtype expectations and fitted transformations with the model. At inference, validate the input contract rather than relying on a compatible array size. A column swap can produce plausible numbers from the wrong features without raising an exception."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Pipelines, model families, regularization, and reproducibility questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 15.1 (Pipelines, model families, regularization, and reproducibility).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Pipelines, model families, regularization, and reproducibility."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Pipelines, model families, regularization, and reproducibility.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (15.1 · Pipelines, model families, regularization, and reproducibility): box knowns first, write 'solve Pipelines, model families, regularization, and reproducibility' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (15.1 · 'solve Pipelines, model families, regularization, and reproducibility'): plug a tiny boundary check from Pipelines, model families, regularization, and reproducibility and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "15.2",
@@ -8525,8 +9575,33 @@
               ],
               "answer": "Search remains inside grouped training folds and optimizes a declared probability-quality metric.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (15.2 · 'Illustrative code fragment · hyperparameter search, calibration'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates hyperparameter search, calibration, inspection, fairness slices, and model cards and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · hyperparameter search, calibration' (15.2 · medium): extract knowns, cite the rule in Hyperparameter search, calibration, inspection, fairness slices, and model cards, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Hyperparameter search, calibration, inspection, fairness slices, and model cards: Nested Selection Leakage & Uncalibrated Threshold Selection",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Nested Selection Leakage & Uncalibrated Threshold Selection",
+              "exam_phrasing": "Identify why a seemingly valid solution in Hyperparameter search, calibration, inspection, fairness slices, and model cards fails when nested selection leakage & uncalibrated threshold selection occurs.",
+              "question": "You sweep 50 hyperparameters on `X_val` and report the winning model's accuracy on that same `X_val` as your final test generalization score. Why does that score overstate real performance?",
+              "hidden_cues": [
+                "Tuning hyperparameters and decision thresholds on the same holdout set produces optimistically biased generalization scores."
+              ],
+              "knowns": [
+                "Taking `max` over 50 validation trials fits noise in `X_val` (`winner's curse`)."
+              ],
+              "exam_plan": "Step 0 for 'Hyperparameter search, calibration, inspection, fairness slices' (15.2): uncover hidden assumptions/edge cases in Hyperparameter search, calibration, inspection, fairness slices, and model cards, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Model selection consumes `X_val`; true generalization requires untouched `X_test` or nested outer CV}",
+                  "format": "text",
+                  "reason": "Selecting both architecture and probability threshold on the same split leaks selection variance."
+                }
+              ],
+              "answer": "Reporting tuned holdout validation score conflates search selection with unbiased testing; evaluate the chosen config once on held-out `X_test`.",
+              "exam_tip": "Tricky guard (15.2 · 'Hyperparameter search, calibration, inspection, fairness slices'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [
@@ -8634,7 +9709,35 @@
                 "text": "A model card should describe intended use, data boundaries, metrics, limitations and known failure conditions. Calibration, threshold selection and fairness slices should be evaluated under explicit definitions. Document what remains untested rather than converting a successful training run into a general statement that the model is safe or ready."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Hyperparameter search, calibration, inspection, fairness slices, and model cards questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Hyperparameter search, calibration, inspection, fairness slices, and model cards calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Tuning hyperparameters and decision thresholds on the same holdout set produces optimistically biased generalization scores."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Tuning hyperparameters and decision thresholds on the same holdout set produces optimistically biased generalization scores.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Hyperparameter search, calibration, inspection, fairness slices, and model cards; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (15.2 · 'solve Hyperparameter search, calibration, inspection, fairness slices'): plug a tiny boundary check from Hyperparameter search, calibration, inspection, fairness slices, and model cards and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -8761,8 +9864,33 @@
               ],
               "answer": "The module registers a small network and makes its expected batch-by-feature input rank explicit.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (16.1 · 'Illustrative code fragment · tensor shapes, modules, autograd'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates tensor shapes, modules, autograd, datasets, loaders, and devices and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · tensor shapes, modules, autograd' (16.1 · medium): extract knowns, cite the rule in Tensor shapes, modules, autograd, datasets, loaders, and devices, substitute cleanly, simplify, and sanity-check."
+            },
+            {
+              "title": "Tensor shapes, modules, autograd, datasets, loaders, and devices: Autograd Gradient Accumulation Across Batches (`zero_grad`)",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Autograd Gradient Accumulation Across Batches (`zero_grad`)",
+              "exam_phrasing": "Identify why a seemingly valid solution in Tensor shapes, modules, autograd, datasets, loaders, and devices fails when autograd gradient accumulation across batches (`zero_grad`) occurs.",
+              "question": "In a PyTorch training loop, a developer runs `loss.backward(); optimizer.step()` WITHOUT calling `optimizer.zero_grad()`. On iteration 3 of constant gradient `g = 1.0`, what is the accumulated value inside `param.grad`?",
+              "hidden_cues": [
+                "PyTorch `.backward()` adds into existing `.grad` buffers by default rather than overwriting them."
+              ],
+              "knowns": [
+                "PyTorch `.backward()` performs `+=`, NOT `=` into `.grad`."
+              ],
+              "exam_plan": "Step 0 for 'Tensor shapes, modules, autograd, datasets, loaders, and' (16.1): uncover hidden assumptions/edge cases in Tensor shapes, modules, autograd, datasets, loaders, and devices, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Step 1: } 1.0; \\; \\text{Step 2: } 2.0; \\; \\text{Step 3: } 3.0",
+                  "format": "text",
+                  "reason": "Unzeroed gradients accumulate across every past mini-batch like artificial huge batch size."
+                }
+              ],
+              "answer": "By step 3, `param.grad` equals `3.0` (stale sum of all past batches); always clear with `optimizer.zero_grad(set_to_none=True)`.",
+              "exam_tip": "Tricky guard (16.1 · 'Tensor shapes, modules, autograd, datasets, loaders, and'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "practice_problems": [
@@ -9113,7 +10241,72 @@
                 "text": "Begin with a hand-calculated tiny case and compare shapes and derivatives. The NumPy MLP and decoder implementations in this guide supply explicit gradient oracles before a framework abstraction is introduced. Framework use still needs device checks, data-loader contracts, train/evaluation mode and explicit handling of nondifferentiable operations."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Tensor shapes, modules, autograd, datasets, loaders, and devices questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Tensor shapes, modules, autograd, datasets, loaders, and devices calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "PyTorch `.backward()` adds into existing `.grad` buffers by default rather than overwriting them."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: PyTorch `.backward()` adds into existing `.grad` buffers by default rather than overwriting them.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Tensor shapes, modules, autograd, datasets, loaders, and devices; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (16.1 · 'solve Tensor shapes, modules, autograd, datasets, loaders, and devices'): plug a tiny boundary check from Tensor shapes, modules, autograd, datasets, loaders, and devices and re-verify signs/denominators."
+            }
+          ],
+          "symbol_reference": [
+            {
+              "symbol": "$(B, C, H, W)$",
+              "spoken": "batch, channels, height, width tensor shape",
+              "meaning": "Standard PyTorch 4D image batch contract: batch size $B$, channels $C$, height $H$, width $W$.",
+              "where_seen": "16.1 Tensor contracts",
+              "common_trap": "Feeding NumPy/PIL channel-last `(H, W, C)` tensors into `Conv2d` without `.permute(...)`."
+            },
+            {
+              "symbol": "`requires_grad=True`",
+              "spoken": "requires gradient flag",
+              "meaning": "Instructs PyTorch Autograd to track operations on a tensor in the dynamic computation graph.",
+              "where_seen": "16.1 Autograd mechanics",
+              "common_trap": "Storing validation loss tensors directly without `.item()`/`detach()`, retaining the full graph in RAM."
+            },
+            {
+              "symbol": "`optimizer.zero_grad()`",
+              "spoken": "optimizer zero grad",
+              "meaning": "Clears accumulated `.grad` buffers before the next `.backward()` pass.",
+              "where_seen": "16.1 Training loop invariant",
+              "common_trap": "Omitting `zero_grad()` silently sums gradients across mini-batches until training diverges."
+            },
+            {
+              "symbol": "`with torch.no_grad():`",
+              "spoken": "torch no grad context",
+              "meaning": "Disables graph recording during validation/inference, slashing memory use and speeding evaluation.",
+              "where_seen": "16.1 Eval/inference blocks",
+              "common_trap": "Forgetting `model.eval()` alongside `torch.no_grad()` leaves Dropout and BatchNorm in training mode."
+            },
+            {
+              "symbol": "`model.to(device)`",
+              "spoken": "move module parameters to device",
+              "meaning": "Copies model weights/buffers onto CPU, CUDA, or Apple Silicon MPS (`mps`).",
+              "where_seen": "16.1 Device alignment",
+              "common_trap": "Moving the model to `device` while leaving input batches `x, y` on CPU raises runtime device mismatch errors."
+            }
+          ]
         },
         {
           "number": "16.2",
@@ -9183,8 +10376,10 @@
               ],
               "answer": "Training updates parameters with fresh gradients; evaluation switches behavior and avoids graph construction.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (16.2 · 'Illustrative code fragment · training loops, optimization'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates training loops, optimization, checkpoints, reproducibility, and diagnosis and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · training loops, optimization' (16.2 · medium): extract knowns, cite the rule in Training loops, optimization, checkpoints, reproducibility, and diagnosis, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -9332,7 +10527,35 @@
                 "text": "When training fails, inspect input values, target construction, shapes, loss reduction, gradient magnitudes and a tiny-batch overfit test. A model that cannot fit a small known dataset may have an implementation error before it has a capacity problem. A model that fits training but fails held-out data has a different issue. Keep diagnosis tied to evidence."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Training loops, optimization, checkpoints, reproducibility, and diagnosis questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 16.2 (Training loops, optimization, checkpoints, reproducibility, and diagnosis).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Training loops, optimization, checkpoints, reproducibility, and diagnosis."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Training loops, optimization, checkpoints, reproducibility, and diagnosis.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (16.2 · Training loops, optimization, checkpoints, reproducibility, and diagnosis): box knowns first, write 'solve Training loops, optimization, checkpoints, reproducibility, and' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (16.2 · 'solve Training loops, optimization, checkpoints, reproducibility, and'): plug a tiny boundary check from Training loops, optimization, checkpoints, reproducibility, and diagnosis and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -9432,8 +10655,10 @@
               ],
               "answer": "The boundary object rejects values outside the model's supported domain before feature transformation.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (17.1 · 'Illustrative code fragment · prediction interfaces, apis'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates prediction interfaces, apis, containers, observability, and operational testing and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · prediction interfaces, apis' (17.1 · medium): extract knowns, cite the rule in Prediction interfaces, APIs, containers, observability, and operational testing, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -9573,7 +10798,35 @@
                 "text": "Measure end-to-end latency, throughput and failure behavior under a representative load. Bound queues and concurrent work. Preserve trace identifiers without logging sensitive payloads. The local task-store and toy models are implementation exercises; deploying an authenticated multi-user service remains a separate tested project."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Prediction interfaces, APIs, containers, observability, and operational testing questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 17.1 (Prediction interfaces, APIs, containers, observability, and operational testing).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Prediction interfaces, APIs, containers, observability, and operational testing."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Prediction interfaces, APIs, containers, observability, and operational testing.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (17.1 · Prediction interfaces, APIs, containers, observability, and operational testing): box knowns first, write 'solve Prediction interfaces, APIs, containers, observability, and' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (17.1 · 'solve Prediction interfaces, APIs, containers, observability, and'): plug a tiny boundary check from Prediction interfaces, APIs, containers, observability, and operational testing and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "17.2",
@@ -9644,8 +10897,10 @@
               ],
               "answer": "The gate turns broad responsibility claims into named boundaries, signals, ownership, and rollback criteria.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (17.2 · 'Illustrative code fragment · risk, privacy, security, drift'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates risk, privacy, security, drift, human oversight, and incident response and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · risk, privacy, security, drift' (17.2 · medium): extract knowns, cite the rule in Risk, privacy, security, drift, human oversight, and incident response, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -9753,7 +11008,35 @@
                 "text": "Rehearse recovery. A rollback may require compatible schemas and preprocessing, not just an earlier weight file. Separate an infrastructure incident from a task-quality failure while allowing for both. Record limitations, review responsibilities and a way to contest consequential outputs."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve Risk, privacy, security, drift, human oversight, and incident response questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 17.2 (Risk, privacy, security, drift, human oversight, and incident response).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in Risk, privacy, security, drift, human oversight, and incident response."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in Risk, privacy, security, drift, human oversight, and incident response.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (17.2 · Risk, privacy, security, drift, human oversight, and incident response): box knowns first, write 'solve Risk, privacy, security, drift, human oversight, and incident' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (17.2 · 'solve Risk, privacy, security, drift, human oversight, and incident'): plug a tiny boundary check from Risk, privacy, security, drift, human oversight, and incident response and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -9879,8 +11162,10 @@
               ],
               "answer": "The gates test reproducibility, explanation, transfer, diagnosis, and responsible boundaries rather than surface polish.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (18.1 · 'Illustrative code fragment · the five-project ladder and'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates the five-project ladder and evidence-based portfolio defense and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · the five-project ladder and' (18.1 · medium): extract knowns, cite the rule in The five-project ladder and evidence-based portfolio defense, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -10021,7 +11306,35 @@
                 "text": "For an independent defense, explain one full input-to-output path, implement a changed requirement, repair a seeded defect and justify a tradeoff. Retain what assistance was used. Page completion, model fluency and confidence are not equivalent to the ability to build, inspect and maintain software."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve The five-project ladder and evidence-based portfolio defense questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 18.1 (The five-project ladder and evidence-based portfolio defense).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in The five-project ladder and evidence-based portfolio defense."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in The five-project ladder and evidence-based portfolio defense.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (18.1 · The five-project ladder and evidence-based portfolio defense): box knowns first, write 'solve The five-project ladder and evidence-based portfolio defense' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (18.1 · 'solve The five-project ladder and evidence-based portfolio defense'): plug a tiny boundary check from The five-project ladder and evidence-based portfolio defense and re-verify signs/denominators."
+            }
+          ]
         },
         {
           "number": "18.2",
@@ -10092,8 +11405,10 @@
               ],
               "answer": "Assistant output is treated as an untrusted contribution governed by specification, permissions, evidence, and learner ownership.",
               "verification": "Use independent expected results, automated tests where appropriate, and a changed-context retry.",
-              "exam_tip": "Reject any code you cannot trace, test, and modify safely.",
-              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution."
+              "exam_tip": "Exam tip (18.2 · 'Illustrative code fragment · ai-assisted coding contract'): keep symbolic formulas separated from numeric substitutions so method credit stays visible.",
+              "execution_scope": "Illustrative fragment: supply the imports, inputs and environment shown or named by the lesson. This is not a complete application or a record of execution.",
+              "exam_phrasing": "Exam style (Medium · Multi-step derivation with explicit rule choice): \"Build a small, testable example that demonstrates ai-assisted coding contract, progressive permissions, and long-term practice and explain each design choice.\"",
+              "exam_plan": "Plan for 'Illustrative code fragment · ai-assisted coding contract' (18.2 · medium): extract knowns, cite the rule in AI-assisted coding contract, progressive permissions, and long-term practice, substitute cleanly, simplify, and sanity-check."
             }
           ],
           "practice_problems": [
@@ -10201,7 +11516,35 @@
                 "text": "Software engineering and AI research also require areas outside Python syntax: algorithms, systems, databases, security, mathematical reasoning, evaluation and communication. The scope map now names these needs and their remaining depth explicitly. No finite list of libraries or a fixed page count certifies mastery; the assessment is whether you can construct, debug, evaluate and improve the required systems independently."
               }
             ]
-          }
+          },
+          "how_to_guides": [
+            {
+              "title": "How to solve AI-assisted coding contract, progressive permissions, and long-term practice questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 18.2 (AI-assisted coding contract, progressive permissions, and long-term practice).",
+              "considerations": [
+                "Check preconditions, boundary indices, or silent defaults in AI-assisted coding contract, progressive permissions, and long-term practice."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a small concrete input (2-4 elements/nodes/layers).",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Check preconditions, boundary indices, or silent defaults in AI-assisted coding contract, progressive permissions, and long-term practice.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (18.2 · AI-assisted coding contract, progressive permissions, and long-term practice): box knowns first, write 'solve AI-assisted coding contract, progressive permissions, and' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (18.2 · 'solve AI-assisted coding contract, progressive permissions, and'): plug a tiny boundary check from AI-assisted coding contract, progressive permissions, and long-term practice and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -10394,7 +11737,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         },
         {
           "title": "Retries, idempotency and bounded concurrency",
@@ -10858,7 +12202,8 @@
             }
           ],
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         }
       ],
       "unit_self_test": [
@@ -11019,7 +12364,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         },
         {
           "title": "Backpropagation, accumulation and gradient checks",
@@ -11402,7 +12748,60 @@
             }
           ],
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Backpropagation, accumulation and gradient checks questions systematically",
+              "when_to_use": "Use for exam design, trace, and debugging questions in section 20.2 (Backpropagation, accumulation and gradient checks).",
+              "considerations": [
+                "Checking analytical derivatives in low precision suffers catastrophic cancellation unless verified in float64."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Checking analytical derivatives in low precision suffers catastrophic cancellation unless verified in float64.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "Exam sheet (20.2 · Backpropagation, accumulation and gradient checks): box knowns first, write 'solve Backpropagation, accumulation and gradient checks questions' cleanly across 3 step(s), then verify units/bounds.",
+              "catch_and_fix": "Catch & fix (20.2 · 'solve Backpropagation, accumulation and gradient checks questions'): plug a tiny boundary check from Backpropagation, accumulation and gradient checks and re-verify signs/denominators."
+            }
+          ],
+          "worked_examples": [
+            {
+              "title": "Backpropagation, accumulation and gradient checks: Finite-Difference Gradient Verification vs. Float32 Cancellation",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Finite-Difference Gradient Verification vs. Float32 Cancellation",
+              "exam_phrasing": "Identify why a seemingly valid solution in Backpropagation, accumulation and gradient checks fails when finite-difference gradient verification vs. float32 cancellation occurs.",
+              "question": "Check the derivative of $f(x) = x^2$ at $x = 1.0$ using central differences $((x+h)^2 - (x-h)^2)/(2h)$ with $h = 10^{-5}$. What value confirms the analytical gradient $2x = 2$, and why does `float32` suffer cancellation?",
+              "hidden_cues": [
+                "Checking analytical derivatives in low precision suffers catastrophic cancellation unless verified in float64."
+              ],
+              "knowns": [
+                "Core constraint in Backpropagation, accumulation and gradient checks: Checking analytical derivatives in low precision suffers catastrophic cancellation unless verified in float64."
+              ],
+              "exam_plan": "Step 0 for 'Backpropagation, accumulation and gradient checks' (20.2): uncover hidden assumptions/edge cases in Backpropagation, accumulation and gradient checks, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "((1 + 10^{-5})^2 - (1 - 10^{-5})^2) / (2 \\cdot 10^{-5}) = 2.0",
+                  "format": "math",
+                  "reason": "In 64-bit floating point (~16 digits), subtracting numbers separated by $2h = 2 \\times 10^{-5}$ leaves ~11 accurate digits."
+                }
+              ],
+              "answer": "Float64 central difference gives `2.0` cleanly, whereas `float32` (~7 digits) loses precision for $h \\le 10^{-6}$.",
+              "exam_tip": "Tricky guard (20.2 · 'Backpropagation, accumulation and gradient checks'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -11563,7 +12962,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         },
         {
           "title": "Transfer learning and evaluation under change",
@@ -11732,11 +13132,65 @@
                   "location": "Two major transfer-learning scenarios",
                   "role": "primary documentation for the distinction; numerical example is authored"
                 }
-              ]
+              ],
+              "exam_phrasing": "Exam style (Easy · Single-formula substitution and interpretation): \"In this scalar toy model, input x = 2, pretrained feature weight w = 3 and new head weight c = 1 produce y = c(wx).\"",
+              "exam_plan": "Plan for 'A frozen feature extractor can still feed a changing predictor' (21.2 · easy): extract knowns, cite the rule in Transfer learning and evaluation under change, substitute cleanly, simplify, and sanity-check.",
+              "exam_tip": "Exam tip (21.2 · 'A frozen feature extractor can still feed a changing predictor'): keep symbolic formulas separated from numeric substitutions so method credit stays visible."
+            },
+            {
+              "title": "Transfer learning and evaluation under change: Frozen BatchNorm Eval-State Drift & Target-Shift Fine-Tuning Trap",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Frozen BatchNorm Eval-State Drift & Target-Shift Fine-Tuning Trap",
+              "exam_phrasing": "Identify why a seemingly valid solution in Transfer learning and evaluation under change fails when frozen batchnorm eval-state drift & target-shift fine-tuning trap occurs.",
+              "question": "Fine-tuning ResNet-50 on a small target set of 40 images with batch size 2 leaves BatchNorm layers unfrozen in `.train()` mode. What happens to pretrained ImageNet running statistics?",
+              "hidden_cues": [
+                "Keeping BatchNorm in training mode on tiny target batches corrupts pretrained running statistics during transfer learning."
+              ],
+              "knowns": [
+                "`.train()` updates running mean/variance using noisy 2-sample target mini-batches."
+              ],
+              "exam_plan": "Step 0 for 'Transfer learning and evaluation under change: Frozen BatchNorm' (21.2): uncover hidden assumptions/edge cases in Transfer learning and evaluation under change, make every constraint explicit, solve, and verify.",
+              "steps": [
+                {
+                  "work": "\\text{Tiny-batch noise overwrites calibrated running stats } \\mu, \\sigma^2 \\implies \\text{eval accuracy collapses}",
+                  "format": "text",
+                  "reason": "Keep frozen backbone BatchNorm layers in `.eval()` with `requires_grad_(False)` during tiny-batch fine-tuning."
+                }
+              ],
+              "answer": "Unfrozen tiny-batch `.train()` corrupts BatchNorm statistics; freeze BN layers (`bn.eval()`) when fine-tuning under small batch sizes.",
+              "exam_tip": "Tricky guard (21.2 · 'Transfer learning and evaluation under change: Frozen BatchNorm'): highlight the violated default assumption first before showing the corrected derivation."
             }
           ],
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Transfer learning and evaluation under change questions systematically",
+              "when_to_use": "Apply whenever an exam question targets Transfer learning and evaluation under change calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Keeping BatchNorm in training mode on tiny target batches corrupts pretrained running statistics during transfer learning."
+              ],
+              "steps": [
+                {
+                  "title": "1. Check constraints & types/shapes",
+                  "action": "State dimensions, base cases, edge policies, or complexity assumptions explicitly before tracing.",
+                  "why": "Prevents silent shape/type or precondition errors."
+                },
+                {
+                  "title": "2. Execute deterministic trace",
+                  "action": "Walk through step-by-step on a minimal concrete input.",
+                  "why": "Verifies termination, ordering, and invariants."
+                },
+                {
+                  "title": "3. Test the tricky boundary case",
+                  "action": "Verify against the primary pitfall: Keeping BatchNorm in training mode on tiny target batches corrupts pretrained running statistics during transfer learning.",
+                  "why": "Catches high-weight exam edge-case deductions."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Transfer learning and evaluation under change; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix (21.2 · 'solve Transfer learning and evaluation under change questions'): plug a tiny boundary check from Transfer learning and evaluation under change and re-verify signs/denominators."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -11896,7 +13350,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         },
         {
           "title": "Padding, masks and temporal splits",
@@ -12041,7 +13496,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         }
       ],
       "unit_self_test": [
@@ -12201,7 +13657,38 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": [],
+          "symbol_reference": [
+            {
+              "symbol": "$Q, K, V \\in \\mathbb{R}^{n \\times d_k}$",
+              "spoken": "query, key, and value projection matrices",
+              "meaning": "Linear projections of token embeddings used to compute content-addressed attention weights and outputs.",
+              "where_seen": "23.1 Scaled dot-product attention",
+              "common_trap": "Confusing sequence length $n$ with head dimension $d_k$ when checking matrix multiplication shapes."
+            },
+            {
+              "symbol": "$\\frac{QK^\\top}{\\sqrt{d_k}}$",
+              "spoken": "scaled attention logits Q K transpose over square root of d sub k",
+              "meaning": "Divides dot products by $\\sqrt{d_k}$ so variance stays near $1$ and softmax does not saturate into tiny gradients.",
+              "where_seen": "23.1 Scaling factor",
+              "common_trap": "Omitting $\\frac{1}{\\sqrt{d_k}}$ for large $d_k$ collapses softmax into near one-hot spikes."
+            },
+            {
+              "symbol": "$M_{ij} = -\\infty\\ (j > i)$",
+              "spoken": "causal attention mask",
+              "meaning": "Upper-triangular mask adding $-\\infty$ before softmax so future positions receive exactly $0$ attention weight.",
+              "where_seen": "23.1 Autoregressive decoding",
+              "common_trap": "Applying the mask AFTER softmax instead of before: re-weighting fails so probabilities no longer sum to $1$."
+            },
+            {
+              "symbol": "$\\text{softmax}(z_i) = \\frac{e^{z_i}}{\\sum_j e^{z_j}}$",
+              "spoken": "row-wise softmax normalization",
+              "meaning": "Maps arbitrary score vectors along the key axis to non-negative weights summing to $1$.",
+              "where_seen": "23.1 Normalized attention weights",
+              "common_trap": "Reducing softmax along `dim=-2` (queries) instead of `dim=-1` (keys)."
+            }
+          ]
         },
         {
           "title": "Causal masks, shifted targets and honest evaluation",
@@ -12615,7 +14102,8 @@
             }
           ],
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         }
       ],
       "unit_self_test": [
@@ -12831,7 +14319,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         },
         {
           "title": "Filtering, ranking and retrieval evaluation",
@@ -13102,7 +14591,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         }
       ],
       "unit_self_test": [
@@ -13263,7 +14753,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         },
         {
           "title": "A small but discriminating RAG evaluation set",
@@ -13401,7 +14892,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         }
       ],
       "unit_self_test": [
@@ -13562,7 +15054,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         },
         {
           "title": "Budgets, durable state and recovery",
@@ -13833,7 +15326,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         }
       ],
       "unit_self_test": [
@@ -13995,7 +15489,8 @@
           },
           "teaching_mode": "programming",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         },
         {
           "title": "Observe quality and rehearse rollback",
@@ -14246,7 +15741,8 @@
             }
           ],
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "worked_examples": []
         }
       ],
       "unit_self_test": [

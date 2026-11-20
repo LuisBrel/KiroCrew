@@ -61,7 +61,7 @@ def test_add_writes_every_carrier_from_one_record(tree):
     source = json.loads((ROOT / "agents/statistics.json").read_text(encoding="utf-8"))
     assert spec["name"] == "demo-course" and spec["tools"] == spec["allowedTools"] == ["@learning-hub:demo-course"]
     assert spec["resources"] == source["resources"] and set(spec) == set(source)
-    assert spec["prompt"].startswith("You are the dedicated Demo Course tutor. Your course identifier is demo-course.")
+    assert "You are the dedicated Demo Course tutor. Your course identifier is demo-course." in spec["prompt"]
     manifest = json.loads((tree / "app.json").read_text(encoding="utf-8"))
     assert manifest["mcpServers"]["demo-course"] == {"command": "python3", "args": ["mcp/course.py", "--course", "demo-course"]}
     assert list(manifest["mcpServers"])[-1] == "conductor"

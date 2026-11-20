@@ -228,25 +228,31 @@
               "symbols": [
                 {
                   "symbol": "P",
-                  "meaning": "Optical power in dioptres"
+                  "meaning": "Optical power in dioptres",
+                  "spoken": "P: Optical power in dioptres"
                 },
                 {
                   "symbol": "f",
-                  "meaning": "Focal length in metres"
+                  "meaning": "Focal length in metres",
+                  "spoken": "f: Focal length in metres"
                 }
               ],
               "verified_with": "Algebraic reciprocal and unit conversion; numerical check CV-OPTICAL-POWER.",
               "answer_explanation": "A shorter focal length bends light more strongly in this ideal lens description. The reciprocal must use metres to obtain dioptres.",
               "answer_example": "Hypothetical lens: 50 mm is 0.050 m, so its optical power is 1/0.050 = 20 dioptres.",
               "common_mistake": "Taking 1/50 without converting millimetres gives the wrong numerical value in dioptres.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Optical power** in Computer Vision (The Human Visual System): For a lens with focal length f in metres, optical power P is expressed in inverse metres (dioptres).",
+              "when_not_to_use": "Do not apply Optical power blindly in Section 1.1: verify hypotheses for P, f. Guard against: Taking 1/50 without converting millimetres gives the wrong numerical value in dioptres.",
+              "real_world_example": "Imaging & robotics pipeline (The Human Visual System): computing optical geometry or filter response via Optical power (P, f).",
+              "exam_clues": "Look for Section 1.1 prompts naming Optical power or asking to solve from P, f."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-OPTICAL-POWER",
               "title": "Convert units before finding optical power",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "A simple converging lens has focal length 50 mm. Find its optical power.",
               "knowns": [
                 "Focal length: 50 mm",
@@ -270,7 +276,42 @@
                 }
               ],
               "answer": "20 dioptres. This is a calculation for the stated lens, not a measurement of a particular human eye.",
-              "verification": "CV-OPTICAL-POWER: exact reciprocal checked numerically."
+              "verification": "CV-OPTICAL-POWER: exact reciprocal checked numerically.",
+              "exam_phrasing": "Easy exam stems for 'Convert units before finding optical power' (1.1): \"Compute/evaluate directly using the The Human Visual System definition\" or \"Given Focal length: 50 mm, find the numerical/closed value\" [1.1 #1].",
+              "exam_plan": "Plan for 'Convert units before finding optical power' (easy): list Section 1.1 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Convert units before finding optical power): separate the formula line from numbers so Section 1.1 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "The Human Visual System: Rod vs. Cone Acuity & Luminance Regime Switch",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Rod vs. Cone Acuity & Luminance Regime Switch",
+              "exam_phrasing": "Given mixed parameters in The Human Visual System, detect why rod vs. cone acuity & luminance regime switch alters the naive answer.",
+              "question": "A nearsighted viewer focuses sharply at $0.25\\,\\text{m}$, requiring focal distance mismatch $\\Delta D = -2.5\\,\\text{m}^{-1}$. What lens power in diopters corrects this, and why do cm instead of m break the formula?",
+              "hidden_cues": [
+                "Photopic vs. scotopic photoreceptor blind-spot & color loss",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Optical power formula $\\Phi = 1/f$ requires $f$ strictly in meters (not cm!)."
+              ],
+              "exam_plan": "Step 0 (The Human Visual System: Rod vs. Cone Acuity & Luminance Regime): uncover hidden constraints/indexing in Section 1.1, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "f = -40\\,\\text{cm} = -0.40\\,\\text{m}",
+                  "format": "math",
+                  "reason": "Convert centimeters to meters BEFORE inverting."
+                },
+                {
+                  "work": "\\Phi = \\frac{1}{-0.40\\,\\text{m}} = -2.5\\,\\text{dpt}",
+                  "format": "math",
+                  "reason": "Using $-40$ directly yields $-0.025\\,\\text{dpt}$, off by $100\\times$."
+                }
+              ],
+              "answer": "Correcting power is $-2.5\\,\\text{dpt}$; failing to convert $\\text{cm} \\to \\text{m}$ causes a $100\\times$ error.",
+              "exam_tip": "Exam tip (The Human Visual System: Rod vs. Cone Acuity & Luminance Regime): separate the formula line from numbers so Section 1.1 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -675,7 +716,58 @@
             }
           ],
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve The Human Visual System problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets The Human Visual System calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 1.1 guard (The Human Visual System): confirm domain, units, and boundary cases before starting to solve The Human Visual System problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 1.1 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for The Human Visual System; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve The Human Visual System problems cleanly on exams': test your final result on a small boundary case from The Human Visual System and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in The Human Visual System.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in The Human Visual System.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in The Human Visual System.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in The Human Visual System gives the wrong output when rod vs. cone acuity & luminance regime switch occurs.",
+              "what_they_ask": "Photopic vs. scotopic photoreceptor blind-spot & color loss",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "1.2",
@@ -738,26 +830,34 @@
               "symbols": [
                 {
                   "symbol": "h",
-                  "meaning": "Signed image height"
+                  "meaning": "Signed image height",
+                  "spoken": "h: Signed image height"
                 },
                 {
                   "symbol": "H",
-                  "meaning": "Object height"
+                  "meaning": "Object height",
+                  "spoken": "H: Object height"
                 },
                 {
                   "symbol": "d",
-                  "meaning": "Pinhole-to-image-plane distance"
+                  "meaning": "Pinhole-to-image-plane distance",
+                  "spoken": "d: Pinhole-to-image-plane distance"
                 },
                 {
                   "symbol": "D",
-                  "meaning": "Object distance from the pinhole"
+                  "meaning": "Object distance from the pinhole",
+                  "spoken": "D: Object distance from the pinhole"
                 }
               ],
               "verified_with": "CV-PROJECTION: similar-triangle relation and dimensional cancellation.",
               "answer_explanation": "The object and image form similar triangles. The ratio d/D sets the image scale; the minus sign records that the image is inverted under this height convention.",
               "answer_example": "Hypothetical setup: H = 2 m, D = 10 m and d = 0.05 m gives h = -0.01 m, an inverted image 1 cm tall.",
               "common_mistake": "Use the distance from pinhole to image plane for d. A negative height describes orientation, not a negative physical size.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Physical pinhole image height** in Computer Vision (Pinhole and Lens Cameras): Similar triangles; positive object and image distances, with a signed height showing inversion.",
+              "when_not_to_use": "Do not apply Physical pinhole image height blindly in Section 1.2: verify hypotheses for h, H, d. Guard against: Use the distance from pinhole to image plane for d. A negative height describes orientation, not a negative physical size.",
+              "real_world_example": "Imaging & robotics pipeline (Pinhole and Lens Cameras): computing optical geometry or filter response via Physical pinhole image height (h, H, d).",
+              "exam_clues": "Look for Section 1.2 prompts naming Physical pinhole image height or asking to solve from h, H, d."
             },
             {
               "name": "Thin lens approximation",
@@ -766,22 +866,29 @@
               "symbols": [
                 {
                   "symbol": "f",
-                  "meaning": "Focal length"
+                  "meaning": "Focal length",
+                  "spoken": "f: Focal length"
                 },
                 {
                   "symbol": "u",
-                  "meaning": "Object distance"
+                  "meaning": "Object distance",
+                  "spoken": "u: Object distance"
                 },
                 {
                   "symbol": "v",
-                  "meaning": "Image distance"
+                  "meaning": "Image distance",
+                  "spoken": "v: Image distance"
                 }
               ],
               "verified_with": "CV-THIN-LENS: substitute v = fu/(u-f) back into the reciprocal equation.",
               "answer_explanation": "Object distance and image distance work together to bring rays to focus. Rearranging gives v = fu/(u-f), which is useful when the sensor position is unknown. This model assumes a thin lens and rays near its axis.",
               "answer_example": "Hypothetical lens: f = 50 mm and u = 1000 mm give v = 50000/950 = 52.63 mm. The image plane is just beyond one focal length, as expected for a distant real object.",
               "common_mistake": "Use the same distance units throughout. Substituting v = f is only a distant-object approximation, not an exact result for a finite u.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Thin lens approximation** in Computer Vision (Pinhole and Lens Cameras): Paraxial thin lens with a real object and real image under the positive-distance convention used here.",
+              "when_not_to_use": "Do not apply Thin lens approximation blindly in Section 1.2: verify hypotheses for f, u, v. Guard against: Use the same distance units throughout. Substituting v = f is only a distant-object approximation, not an exact result for a finite u.",
+              "real_world_example": "Imaging & robotics pipeline (Pinhole and Lens Cameras): computing optical geometry or filter response via Thin lens approximation (f, u, v).",
+              "exam_clues": "Look for Section 1.2 prompts naming Thin lens approximation or asking to solve from f, u, v."
             },
             {
               "name": "F-number and entrance-pupil diameter",
@@ -790,22 +897,29 @@
               "symbols": [
                 {
                   "symbol": "N",
-                  "meaning": "Dimensionless f-number"
+                  "meaning": "Dimensionless f-number",
+                  "spoken": "index threshold N"
                 },
                 {
                   "symbol": "f",
-                  "meaning": "Focal length"
+                  "meaning": "Focal length",
+                  "spoken": "f: Focal length"
                 },
                 {
                   "symbol": "A",
-                  "meaning": "Entrance-pupil diameter"
+                  "meaning": "Entrance-pupil diameter",
+                  "spoken": "A: Entrance-pupil diameter"
                 }
               ],
               "verified_with": "CV-APERTURE: 50 mm / 4 = 12.5 mm diameter.",
               "answer_explanation": "F-number is a ratio of focal length to opening diameter. Increasing N at fixed focal length makes the opening smaller. Field of view asks a different question: how much of the scene fits on a sensor of given width.",
               "answer_example": "For a hypothetical 50 mm lens, f/4 means A = 12.5 mm, while f/8 means A = 6.25 mm. Halving diameter quarters opening area under the ideal comparison.",
               "common_mistake": "F-number has no unit because it divides two lengths. Do not confuse entrance-pupil diameter with sensor width in the field-of-view formula.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **F-number and entrance-pupil diameter** in Computer Vision (Pinhole and Lens Cameras): The dimensionless f-number compares focal length with entrance-pupil diameter; use the same length unit for both.",
+              "when_not_to_use": "Do not apply F-number and entrance-pupil diameter blindly in Section 1.2: verify hypotheses for index threshold N, f, A. Guard against: F-number has no unit because it divides two lengths. Do not confuse entrance-pupil diameter with sensor width in the field-of-view formula.",
+              "real_world_example": "Imaging & robotics pipeline (Pinhole and Lens Cameras): computing optical geometry or filter response via F-number and entrance-pupil diameter (index threshold N, f, A).",
+              "exam_clues": "Look for Section 1.2 prompts naming F-number and entrance-pupil diameter or asking to solve from index threshold N, f, A."
             },
             {
               "name": "Horizontal field of view",
@@ -814,29 +928,36 @@
               "symbols": [
                 {
                   "symbol": "\\theta",
-                  "meaning": "Full horizontal field-of-view angle; convert radians to degrees if requested"
+                  "meaning": "Full horizontal field-of-view angle; convert radians to degrees if requested",
+                  "spoken": "theta"
                 },
                 {
                   "symbol": "a",
-                  "meaning": "Active sensor width, in the same length unit as f"
+                  "meaning": "Active sensor width, in the same length unit as f",
+                  "spoken": "a: Active sensor width, in the same length unit as f"
                 },
                 {
                   "symbol": "f",
-                  "meaning": "Focal length under the distant-focus approximation"
+                  "meaning": "Focal length under the distant-focus approximation",
+                  "spoken": "f: Focal length under the distant-focus approximation"
                 }
               ],
               "verified_with": "CV-CLEAR-FOV-WORKED: independent arctangent calculations; elementary right-triangle geometry.",
               "answer_explanation": "The half-angle spans half the sensor width. Its tangent is (a/2)/f; take arctangent and then double to recover the full angle.",
               "answer_example": "For a hypothetical 36 mm sensor and 50 mm focal length: half-width 18 mm; ratio 18/50=0.36; full angle is about 39.60 degrees.",
               "common_mistake": "Do not use sensor height or diagonal when asked for horizontal angle; at close focus the image distance need not equal focal length.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Horizontal field of view** in Computer Vision (Pinhole and Lens Cameras): Centred rectilinear camera focused sufficiently far away that image distance is approximately f.",
+              "when_not_to_use": "Do not apply Horizontal field of view blindly in Section 1.2: verify hypotheses for theta, a, f. Guard against: Do not use sensor height or diagonal when asked for horizontal angle; at close focus the image distance need not equal focal length.",
+              "real_world_example": "Imaging & robotics pipeline (Pinhole and Lens Cameras): computing optical geometry or filter response via Horizontal field of view (theta, a, f).",
+              "exam_clues": "Look for Section 1.2 prompts naming Horizontal field of view or asking to solve from theta, a, f."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-PROJECTION",
               "title": "Find the size and orientation of a projected symbol",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "An upright symbol is 100 mm high at distance 1000 mm from a pinhole. The image plane is 50 mm behind it. Find the signed image height.",
               "knowns": [
                 "H = 100 mm",
@@ -862,12 +983,15 @@
                 }
               ],
               "answer": "The image is 5 mm high and inverted under this convention.",
-              "verification": "CV-PROJECTION: the height ratio has magnitude 0.05, equal to d/D."
+              "verification": "CV-PROJECTION: the height ratio has magnitude 0.05, equal to d/D.",
+              "exam_phrasing": "Medium exam stems for 'Find the size and orientation of a projected symbol' (1.2): \"First classify which rule applies, rearrange H = 100 mm, then compute and justify\" [1.2 #1].",
+              "exam_plan": "Plan for 'Find the size and orientation of a projected symbol' (medium): list Section 1.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Find the size and orientation of a projected symbol): separate the formula line from numbers so Section 1.2 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-APERTURE",
               "title": "Distinguish aperture diameter from f-number",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "For a 50 mm lens, find the entrance-pupil diameter at f/4. What happens to idealized light collection when changing to f/8 at the same exposure time?",
               "steps": [
                 {
@@ -887,19 +1011,22 @@
                 }
               ],
               "answer": "12.5 mm at f/4; approximately one quarter of the light at f/8 under the stated idealized conditions.",
-              "verification": "CV-APERTURE: diameter and squared-ratio calculations checked."
+              "verification": "CV-APERTURE: diameter and squared-ratio calculations checked.",
+              "exam_phrasing": "Easy exam stems for 'Distinguish aperture diameter from f-number' (1.2): \"Compute/evaluate directly using the Pinhole and Lens Cameras definition\" or \"Given Pinhole and Lens Cameras, find the numerical/closed value\" [1.2 #2].",
+              "exam_plan": "Plan for 'Distinguish aperture diameter from f-number' (easy): list Section 1.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Distinguish aperture diameter from f-number): separate the formula line from numbers so Section 1.2 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-CLEAR-THIN-LENS-WORKED",
               "title": "Thin lens: solve for the focused sensor distance",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "Hypothetical exam practice: A converging thin lens has f = 50 mm. An object is u = 1000 mm in front of it. Find image distance v using positive real-object and real-image distances.",
               "knowns": [
                 "f = 50 mm",
                 "u = 1000 mm",
                 "Unknown: v in mm; paraxial thin-lens model"
               ],
-              "exam_plan": "State the target and assumptions; put lengths in compatible units; write the governing equation; rearrange; substitute; calculate; interpret and check.",
+              "exam_plan": "Plan for 'Thin lens: solve for the focused sensor distance' (medium): list Section 1.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
               "steps": [
                 {
                   "work": "1/f = 1/u + 1/v",
@@ -977,19 +1104,20 @@
               ],
               "answer": "The model places the focused image plane about 52.63 mm behind the lens. It is close to, but not equal to, 50 mm.",
               "verification": "Arithmetic independently checked with Python: 50*1000/(1000-50) = 52.6315789474; reciprocal residual below 1e-12.",
-              "exam_tip": "Show each algebraic change. Name the unit and explain what the result means physically."
+              "exam_tip": "Exam tip (Thin lens: solve for the focused sensor distance): separate the formula line from numbers so Section 1.2 method marks stay clear even under arithmetic slips.",
+              "exam_phrasing": "Medium exam stems for 'Thin lens: solve for the focused sensor distance' (1.2): \"First classify which rule applies, rearrange f = 50 mm, then compute and justify\" [1.2 #3]."
             },
             {
               "id": "CV-CLEAR-FOV-WORKED",
               "title": "Field of view: compare two focal lengths",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "Hypothetical exam practice: For a 36 mm-wide sensor, calculate horizontal field of view at f = 50 mm and f = 100 mm using the centred rectilinear distant-scene model.",
               "knowns": [
                 "Sensor width a = 36 mm",
                 "Focal lengths 50 mm and 100 mm",
                 "Report angle in degrees"
               ],
-              "exam_plan": "State the target and assumptions; put lengths in compatible units; write the governing equation; rearrange; substitute; calculate; interpret and check.",
+              "exam_plan": "Plan for 'Field of view: compare two focal lengths' (medium): list Section 1.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
               "steps": [
                 {
                   "work": "theta = 2 arctan(a/(2f))",
@@ -1019,7 +1147,40 @@
               ],
               "answer": "The horizontal field of view narrows from about 39.60 degrees to 20.41 degrees.",
               "verification": "Python degrees(2*atan(36/(2*f))) gives 39.5977527090 and 20.4079474435 degrees.",
-              "exam_tip": "Show each algebraic change. Name the unit and explain what the result means physically."
+              "exam_tip": "Exam tip (Field of view: compare two focal lengths): separate the formula line from numbers so Section 1.2 method marks stay clear even under arithmetic slips.",
+              "exam_phrasing": "Medium exam stems for 'Field of view: compare two focal lengths' (1.2): \"First classify which rule applies, rearrange Sensor width a = 36 mm, then compute and justify\" [1.2 #4]."
+            },
+            {
+              "title": "Pinhole and Lens Cameras: Signed Inversion Height ($h = -dH/D$) & Virtual Image ($u < f$) Trap",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Signed Inversion Height ($h = -dH/D$) & Virtual Image ($u < f$) Trap",
+              "exam_phrasing": "Given mixed parameters in Pinhole and Lens Cameras, detect why signed inversion height ($h = -dh/d$) & virtual image ($u < f$) trap alters the naive answer.",
+              "question": "A $50\\,\\text{mm}$ lens images a $2\\,\\text{m}$ tall object placed $5\\,\\text{m}$ in front of the lens. Compute both image distance $d$ and signed inverted image height $h$ in millimeters.",
+              "hidden_cues": [
+                "Coordinate inversion sign + concave/virtual image negative $v$",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "$f = 0.05\\,\\text{m}$, $u = 5\\,\\text{m}$, $H = 2\\,\\text{m}$. Wait: check $u > f$ before assuming real inverted image!"
+              ],
+              "exam_plan": "Step 0 (Pinhole and Lens Cameras: Signed Inversion Height ($h = -dH/D$)): uncover hidden constraints/indexing in Section 1.2, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\frac{1}{d} = \\frac{1}{0.05} - \\frac{1}{5} = 20 - 0.2 = 19.8 \\implies d \\approx 0.0505\\,\\text{m} = 50.5\\,\\text{mm}",
+                  "format": "math",
+                  "reason": "Real inverted image forms slightly behind focal length since $u > f$."
+                },
+                {
+                  "work": "h = -\\frac{d}{u} H = -\\frac{0.0505}{5}(2000\\,\\text{mm}) = -20.2\\,\\text{mm}",
+                  "format": "math",
+                  "reason": "Negative sign encodes vertical inversion on the sensor."
+                }
+              ],
+              "answer": "Image forms at $d = 50.5\\,\\text{mm}$ with signed inverted height $h = -20.2\\,\\text{mm}$ ($u < f$ would flip to virtual uninverted).",
+              "exam_tip": "Exam tip (Pinhole and Lens Cameras: Signed Inversion Height ($h = -dH/D$)): separate the formula line from numbers so Section 1.2 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -1799,7 +1960,74 @@
             }
           ],
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Pinhole and Lens Cameras problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Pinhole and Lens Cameras calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 1.2 guard (Pinhole and Lens Cameras): confirm domain, units, and boundary cases before starting to solve Pinhole and Lens Cameras problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 1.2 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Pinhole and Lens Cameras; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Pinhole and Lens Cameras problems cleanly on exams': test your final result on a small boundary case from Pinhole and Lens Cameras and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Pinhole and Lens Cameras.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Pinhole and Lens Cameras.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Pinhole and Lens Cameras.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Pinhole and Lens Cameras gives the wrong output when signed inversion height ($h = -dh/d$) & virtual image ($u < f$) trap occurs.",
+              "what_they_ask": "Coordinate inversion sign + concave/virtual image negative $v$",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          },
+          "symbol_reference": [
+            {
+              "symbol": "$f,\\; u,\\; d,\\; N = f/D$",
+              "spoken": "focal length f, object distance u, image distance d, f-number N",
+              "meaning": "Optics variables (sensor/image distance $d$, sometimes written $v$) linking real height $H$ to inverted sensor image $h = -dH/u$ via $1/f = 1/u + 1/d$.",
+              "where_seen": "Unit 1 Pinhole & Thin-Lens Optics",
+              "common_trap": "Mixing mm, cm, and meters in $1/f = 1/u + 1/d$, or forgetting the negative sign in magnification $h = -dH/u$."
+            },
+            {
+              "symbol": "$\\text{FOV} = 2\\arctan\\left(\\frac{w}{2f}\\right)$",
+              "spoken": "field of view equals 2 arctan of sensor width over 2 f",
+              "meaning": "Angular span captured horizontally by sensor width $w$ at focal length $f$.",
+              "where_seen": "Unit 1.2–1.3 Camera Geometry",
+              "common_trap": "Multiplying half-angle by $2$ incorrectly or returning radians when question asks degrees."
+            }
+          ]
         },
         {
           "number": "1.3",
@@ -1870,37 +2098,46 @@
               "symbols": [
                 {
                   "symbol": "B",
-                  "meaning": "Bytes"
+                  "meaning": "Bytes",
+                  "spoken": "B: Bytes"
                 },
                 {
                   "symbol": "H",
-                  "meaning": "Image height in pixels"
+                  "meaning": "Image height in pixels",
+                  "spoken": "H: Image height in pixels"
                 },
                 {
                   "symbol": "W",
-                  "meaning": "Image width in pixels"
+                  "meaning": "Image width in pixels",
+                  "spoken": "W: Image width in pixels"
                 },
                 {
                   "symbol": "C",
-                  "meaning": "Number of channels"
+                  "meaning": "Number of channels",
+                  "spoken": "C: Number of channels"
                 },
                 {
                   "symbol": "b",
-                  "meaning": "Bits per channel"
+                  "meaning": "Bits per channel",
+                  "spoken": "b: Bits per channel"
                 }
               ],
               "verified_with": "CV-IMAGE-STORAGE: integer multiplication and bits-to-bytes conversion.",
               "answer_explanation": "Multiply rows by columns to count pixels, then by channels to count component values. Multiply by stored bits per component and divide by eight because one byte holds eight bits. State the storage representation first.",
               "answer_example": "A hypothetical 20 by 30 RGB buffer has 600 pixels and 1800 component values. At 8 stored bits per component it needs 1800 bytes; at 16 stored bits it needs 3600 bytes, with no padding or metadata.",
               "common_mistake": "A pixel is not one byte in every representation. A 10-bit measurement stored in a 16-bit container occupies two bytes per component.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Uncompressed image storage** in Computer Vision (Image Sensors): Ideal tightly bit-packed sample storage for H rows, W columns, C channels and b stored bits per sample, ignoring padding and metadata.",
+              "when_not_to_use": "Do not apply Uncompressed image storage blindly in Section 1.3: verify hypotheses for B, H, W. Guard against: A pixel is not one byte in every representation. A 10-bit measurement stored in a 16-bit container occupies two bytes per component.",
+              "real_world_example": "Imaging & robotics pipeline (Image Sensors): computing optical geometry or filter response via Uncompressed image storage (B, H, W).",
+              "exam_clues": "Look for Section 1.3 prompts naming Uncompressed image storage or asking to solve from B, H, W."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-IMAGE-STORAGE",
               "title": "Count pixels, samples and bytes separately",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "How many pixels, channel samples and bytes are in an uncompressed 640-by-480 RGB image with 8-bit channels?",
               "steps": [
                 {
@@ -1920,19 +2157,22 @@
                 }
               ],
               "answer": "307,200 pixels, 921,600 channel samples and 921,600 bytes, before metadata or compression.",
-              "verification": "CV-IMAGE-STORAGE: independently recomputed integer products."
+              "verification": "CV-IMAGE-STORAGE: independently recomputed integer products.",
+              "exam_phrasing": "Medium exam stems for 'Count pixels, samples and bytes separately' (1.3): \"First classify which rule applies, rearrange Image Sensors, then compute and justify\" [1.3 #1].",
+              "exam_plan": "Plan for 'Count pixels, samples and bytes separately' (medium): list Section 1.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Count pixels, samples and bytes separately): separate the formula line from numbers so Section 1.3 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-CLEAR-STORAGE-16BIT",
               "title": "Storage: why 16-bit channels require two bytes each",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "Hypothetical exam practice: Find the pixels, component values and buffer size of a 320-by-240 RGB image stored with 16-bit components, without padding, metadata or compression.",
               "knowns": [
                 "Width = 320; height = 240",
                 "Channels = 3",
                 "Bits per component = 16"
               ],
-              "exam_plan": "State the target and assumptions; put lengths in compatible units; write the governing equation; rearrange; substitute; calculate; interpret and check.",
+              "exam_plan": "Plan for 'Storage: why 16-bit channels require two bytes each' (medium): list Section 1.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
               "steps": [
                 {
                   "work": "Pixels = 320 × 240 = 76800",
@@ -1962,7 +2202,40 @@
               ],
               "answer": "76800 spatial pixels, 230400 component values and 460800 bytes of pixel data. The compressed file size is not determined by this calculation.",
               "verification": "Python integer check: 320*240*3*16//8 = 460800.",
-              "exam_tip": "Show each algebraic change. Name the unit and explain what the result means physically."
+              "exam_tip": "Exam tip (Storage: why 16-bit channels require two bytes each): separate the formula line from numbers so Section 1.3 method marks stay clear even under arithmetic slips.",
+              "exam_phrasing": "Medium exam stems for 'Storage: why 16-bit channels require two bytes each' (1.3): \"First classify which rule applies, rearrange Width = 320; height = 240, then compute and justify\" [1.3 #2]."
+            },
+            {
+              "title": "Image Sensors: Nyquist Aliasing Without Anti-Aliasing Prefilter & Bayer 2x2 Luminance Resolution",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Nyquist Aliasing Without Anti-Aliasing Prefilter & Bayer 2x2 Luminance Resolution",
+              "exam_phrasing": "Given mixed parameters in Image Sensors, detect why nyquist aliasing without anti-aliasing prefilter & bayer 2x2 luminance resolution alters the naive answer.",
+              "question": "A sensor samples a $6\\,\\text{Hz}$ horizontal pattern at $f_s = 10\\,\\text{Hz}$ without an optical anti-aliasing prefilter. What apparent alias frequency appears, and what minimum sampling rate was required?",
+              "hidden_cues": [
+                "Bayer subsampling factor 1/4 red-blue + high-frequency wraparound",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Signal frequency $f_{\\max} = 6\\,\\text{Hz}$, sampling rate $f_s = 10\\,\\text{Hz}$, no anti-aliasing filter."
+              ],
+              "exam_plan": "Step 0 (Image Sensors: Nyquist Aliasing Without Anti-Aliasing Prefilter): uncover hidden constraints/indexing in Section 1.3, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "Nyquist bound: f_{s,\\min} = 2 f_{\\max} = 12\\,\\text{Hz}",
+                  "format": "math",
+                  "reason": "Since $10 < 12$, Nyquist is violated and aliasing occurs."
+                },
+                {
+                  "work": "f_{\\text{alias}} = |f_s - f_{\\max}| = |10 - 6| = 4\\,\\text{Hz}",
+                  "format": "math",
+                  "reason": "High frequency folds back below the Nyquist frequency $f_s/2 = 5\\,\\text{Hz}$."
+                }
+              ],
+              "answer": "Aliasing produces a phantom $4\\,\\text{Hz}$ pattern; prefiltering or sampling at $\\ge 12\\,\\text{Hz}$ was required.",
+              "exam_tip": "Exam tip (Image Sensors: Nyquist Aliasing Without Anti-Aliasing Prefilter): separate the formula line from numbers so Section 1.3 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -2403,7 +2676,58 @@
             }
           ],
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Image Sensors problems cleanly on exams",
+              "when_to_use": "Whenever an exam question asks for geometry, filter output, or architecture computations in section 1.3.",
+              "considerations": [
+                "Section 1.3 guard (Image Sensors): confirm domain, units, and boundary cases before starting to solve Image Sensors problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 1.3 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "Exam sheet (1.3): box knowns first, label the rule for 'solve Image Sensors problems cleanly on exams', show all 3 step(s) cleanly, then state units/domain.",
+              "catch_and_fix": "Catch & fix for 'solve Image Sensors problems cleanly on exams': test your final result on a small boundary case from Image Sensors and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Image Sensors.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Image Sensors.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Image Sensors.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Image Sensors gives the wrong output when nyquist aliasing without anti-aliasing prefilter & bayer 2x2 luminance resolution occurs.",
+              "what_they_ask": "Bayer subsampling factor 1/4 red-blue + high-frequency wraparound",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         }
       ],
       "unit_self_test": [
@@ -2520,22 +2844,29 @@
               "symbols": [
                 {
                   "symbol": "T",
-                  "meaning": "Image transformation"
+                  "meaning": "Image transformation",
+                  "spoken": "T: Image transformation"
                 },
                 {
                   "symbol": "I,J",
-                  "meaning": "Input images of compatible shape"
+                  "meaning": "Input images of compatible shape",
+                  "spoken": "I,J"
                 },
                 {
                   "symbol": "a,b",
-                  "meaning": "Scalar coefficients"
+                  "meaning": "Scalar coefficients",
+                  "spoken": "a,b"
                 }
               ],
               "verified_with": "Definition; the averaging example obeys superposition before nonlinear clipping.",
               "answer_explanation": "Linearity means that mixing inputs before applying T gives the same result as transforming them separately and mixing the results with the same weights. Both scaling and addition must hold.",
               "answer_example": "For the hypothetical transform T(x) = 2x, let I = 3, J = 5, a = 1 and b = 2. Both sides give 26. If a later step clips values, the full pipeline need not remain linear.",
               "common_mistake": "A straight-looking output or a visually smooth filter result does not establish linearity; test the input-output relation.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Linearity** in Computer Vision (Linear Shift Invariant Systems, Convolutions, and the Point Spread Function): Test the system on a weighted sum rather than judging a visual shape.",
+              "when_not_to_use": "Do not apply Linearity blindly in Section 2.1: verify hypotheses for T, I,J, a,b. Guard against: A straight-looking output or a visually smooth filter result does not establish linearity; test the input-output relation.",
+              "real_world_example": "Imaging & robotics pipeline (Linear Shift Invariant Systems, Convolutions, and the Point Spread Function): computing optical geometry or filter response via Linearity (T, I,J, a,b).",
+              "exam_clues": "Look for Section 2.1 prompts naming Linearity or asking to solve from T, I,J, a,b."
             },
             {
               "name": "Discrete convolution",
@@ -2544,33 +2875,41 @@
               "symbols": [
                 {
                   "symbol": "I",
-                  "meaning": "Input image"
+                  "meaning": "Input image",
+                  "spoken": "I: Input image"
                 },
                 {
                   "symbol": "K",
-                  "meaning": "Kernel"
+                  "meaning": "Kernel",
+                  "spoken": "K: Kernel"
                 },
                 {
                   "symbol": "x,y",
-                  "meaning": "Output coordinate"
+                  "meaning": "Output coordinate",
+                  "spoken": "x,y"
                 },
                 {
                   "symbol": "i,j",
-                  "meaning": "Kernel offsets"
+                  "meaning": "Kernel offsets",
+                  "spoken": "i,j"
                 }
               ],
               "verified_with": "CV-FILTER-PATCH: symmetric-kernel dot products computed independently.",
               "answer_explanation": "At each output position, combine neighbouring samples with kernel weights. The minus offsets encode mathematical convolution; the kernel origin and the treatment of image borders determine which samples participate.",
               "answer_example": "For a hypothetical 1D symmetric kernel [1/4, 1/2, 1/4] and samples [4, 8, 12], the centre output is 1 + 4 + 3 = 8. The 2D operation extends the weighted sum across rows and columns.",
               "common_mistake": "Correlation uses a different kernel orientation. A symmetric kernel can hide the distinction; do not assume every library operation flips the kernel.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Discrete convolution** in Computer Vision (Linear Shift Invariant Systems, Convolutions, and the Point Spread Function): Mathematical convolution with a stated kernel origin and boundary extension.",
+              "when_not_to_use": "Do not apply Discrete convolution blindly in Section 2.1: verify hypotheses for I, K, x,y. Guard against: Correlation uses a different kernel orientation. A symmetric kernel can hide the distinction; do not assume every library operation flips the kernel.",
+              "real_world_example": "Imaging & robotics pipeline (Linear Shift Invariant Systems, Convolutions, and the Point Spread Function): computing optical geometry or filter response via Discrete convolution (I, K, x,y).",
+              "exam_clues": "Look for Section 2.1 prompts naming Discrete convolution or asking to solve from I, K, x,y."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-FILTER-PATCH",
               "title": "Compare smoothing and sharpening on the same patch",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "The 3-by-3 patch has centre value 6 and all eight neighbours equal to 2. Find the centre response for a box mean, a Gaussian-like kernel [[1,2,1],[2,4,2],[1,2,1]]/16, and a sharpening kernel [[0,-1,0],[-1,5,-1],[0,-1,0]].",
               "steps": [
                 {
@@ -2595,7 +2934,37 @@
                 }
               ],
               "answer": "Box mean ≈ 2.4444; Gaussian-like average = 3; sharpening = 22. These different values reflect different purposes, not different answers to one operation.",
-              "verification": "CV-FILTER-PATCH: explicit sums and normalized products are independently checked."
+              "verification": "CV-FILTER-PATCH: explicit sums and normalized products are independently checked.",
+              "exam_phrasing": "Medium exam stems for 'Compare smoothing and sharpening on the same patch' (2.1): \"First classify which rule applies, rearrange Linear Shift Invariant Systems, Convolutions, and the Point Spread Function, then compute and justify\" [2.1 #1].",
+              "exam_plan": "Plan for 'Compare smoothing and sharpening on the same patch' (medium): list Section 2.1 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Compare smoothing and sharpening on the same patch): separate the formula line from numbers so Section 2.1 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function: Convolution Output Floor $\\lfloor(W - K + 2P)/S\\rfloor + 1$ & Kernel Flip",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Convolution Output Floor $\\lfloor(W - K + 2P)/S\\rfloor + 1$ & Kernel Flip",
+              "exam_phrasing": "Given mixed parameters in Linear Shift Invariant Systems, Convolutions, and the Point Spread Function, detect why convolution output floor $\\lfloor(w - k + 2p)/s\\rfloor + 1$ & kernel flip alters the naive answer.",
+              "question": "Compute the output spatial width when a $32 \\times 32$ image undergoes valid-padded convolution with kernel $K = 4$, padding $P = 0$, and stride $S = 3$.",
+              "hidden_cues": [
+                "Off-by-one integer remainder + correlation vs. 180-deg rotated kernel",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "$W = 32$, $K = 4$, $P = 0$, $S = 3$."
+              ],
+              "exam_plan": "Step 0 (Linear Shift Invariant Systems, Convolutions, and the Point): uncover hidden constraints/indexing in Section 2.1, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\lfloor (W - K + 2P)/S \\rfloor + 1 = \\lfloor (32 - 4 + 0)/3 \\rfloor + 1 = \\lfloor 28/3 \\rfloor + 1 = 9 + 1 = 10",
+                  "format": "math",
+                  "reason": "Non-integer division $28/3 = 9.33$ drops the incomplete border step via floor truncation."
+                }
+              ],
+              "answer": "Output width is $10$ (floor truncation drops the partial step; naive rounding would fail).",
+              "exam_tip": "Exam tip (Linear Shift Invariant Systems, Convolutions, and the Point): separate the formula line from numbers so Section 2.1 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -2930,7 +3299,74 @@
           },
           "teaching_mode": "procedure",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Linear Shift Invariant Systems, Convolutions, and the Point Spread Function problems cleanly on exams",
+              "when_to_use": "Whenever an exam question asks for geometry, filter output, or architecture computations in section 2.1.",
+              "considerations": [
+                "Section 2.1 guard (Linear Shift Invariant Systems, Convolutions, and the Point Spread Function): confirm domain, units, and boundary cases before starting to solve Linear Shift Invariant Systems, Convolutions, and the Point.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 2.1 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "Exam sheet (2.1): box knowns first, label the rule for 'solve Linear Shift Invariant Systems, Convolutions, and the Point', show all 3 step(s) cleanly, then state units/domain.",
+              "catch_and_fix": "Catch & fix for 'solve Linear Shift Invariant Systems, Convolutions, and the Point': test your final result on a small boundary case from Linear Shift Invariant Systems, Convolutions, and the Point Spread Function and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Linear Shift Invariant Systems, Convolutions, and the Point Spread Function.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Linear Shift Invariant Systems, Convolutions, and the Point Spread Function.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Linear Shift Invariant Systems, Convolutions, and the Point Spread Function.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Linear Shift Invariant Systems, Convolutions, and the Point Spread Function gives the wrong output when convolution output floor $\\lfloor(w - k + 2p)/s\\rfloor + 1$ & kernel flip occurs.",
+              "what_they_ask": "Off-by-one integer remainder + correlation vs. 180-deg rotated kernel",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          },
+          "symbol_reference": [
+            {
+              "symbol": "$(I * K)[x, y],\\; \\lfloor(W-K+2P)/S\\rfloor+1$",
+              "spoken": "image I convolved with kernel K; floor output spatial size",
+              "meaning": "Weighted sliding neighborhood sum (flipped kernel in strict convolution) with integer floor truncation on stride $S$.",
+              "where_seen": "Unit 2 & Unit 4 Convolutions/CNNs",
+              "common_trap": "Rounding up instead of taking floor $\\lfloor\\cdot\\rfloor$ on non-divisible stride $S$, or forgetting uint8 clipping on negative derivative masks."
+            },
+            {
+              "symbol": "$\\mathcal{F}\\{f\\}(u, v),\\; \\nabla^2 G$",
+              "spoken": "Fourier transform of f at frequencies u,v; Laplacian of Gaussian LoG",
+              "meaning": "Frequency-domain decomposition and scale-normalized blob detector $\\sigma^2 \\nabla^2 G$.",
+              "where_seen": "Unit 2.2–3.1 Frequency & Blobs",
+              "common_trap": "Omitting $\\sigma^2$ normalization causes LoG amplitude to decay as $1/\\sigma^2$ for larger blobs."
+            }
+          ]
         },
         {
           "number": "2.2",
@@ -2973,33 +3409,41 @@
               "symbols": [
                 {
                   "symbol": "I(n)",
-                  "meaning": "Sample value at integer position n"
+                  "meaning": "Sample value at integer position n",
+                  "spoken": "I(n)"
                 },
                 {
                   "symbol": "N",
-                  "meaning": "Number of samples"
+                  "meaning": "Number of samples",
+                  "spoken": "index threshold N"
                 },
                 {
                   "symbol": "k",
-                  "meaning": "Frequency-bin index"
+                  "meaning": "Frequency-bin index",
+                  "spoken": "k: Frequency-bin index"
                 },
                 {
                   "symbol": "i",
-                  "meaning": "Imaginary unit"
+                  "meaning": "Imaginary unit",
+                  "spoken": "i: Imaginary unit"
                 }
               ],
               "verified_with": "CV-DFT-DC: k = 0 makes every exponential one; direct sum and numerical FFT agree.",
               "answer_explanation": "Each frequency bin measures how the samples combine against a particular oscillation. At k = 0 the exponential is one everywhere, so this unnormalised convention gives the sum of samples.",
               "answer_example": "For hypothetical samples [1, 2, 3, 4], the DC value F(0) is 10. The mean is 10/4 = 2.5; the raw DC coefficient is not itself the mean under this convention.",
               "common_mistake": "Check the transform normalisation and remember that general coefficients are complex. Magnitude alone omits phase.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **One-dimensional discrete Fourier transform** in Computer Vision (Fourier Transform and Spatial Frequency): An unnormalized DFT; used here to define the DC calculation and frequency indexing.",
+              "when_not_to_use": "Do not apply One-dimensional discrete Fourier transform blindly in Section 2.2: verify hypotheses for I(n), index threshold N, k. Guard against: Check the transform normalisation and remember that general coefficients are complex. Magnitude alone omits phase.",
+              "real_world_example": "Imaging & robotics pipeline (Fourier Transform and Spatial Frequency): computing optical geometry or filter response via One-dimensional discrete Fourier transform (I(n), index threshold N, k).",
+              "exam_clues": "Look for Section 2.2 prompts naming One-dimensional discrete Fourier transform or asking to solve from I(n), index threshold N, k."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-DFT-DC",
               "title": "Interpret the zero-frequency term",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "For I = [2,2,2,2], find F(0) under the stated unnormalized DFT and recover the mean.",
               "steps": [
                 {
@@ -3019,7 +3463,37 @@
                 }
               ],
               "answer": "F(0) = 8; mean = 2. A differently normalized transform may store a different DC coefficient while representing the same signal.",
-              "verification": "CV-DFT-DC: direct sum and four-point FFT checked."
+              "verification": "CV-DFT-DC: direct sum and four-point FFT checked.",
+              "exam_phrasing": "Easy exam stems for 'Interpret the zero-frequency term' (2.2): \"Compute/evaluate directly using the Fourier Transform and Spatial Frequency definition\" or \"Given Fourier Transform and Spatial Frequency, find the numerical/closed value\" [2.2 #1].",
+              "exam_plan": "Plan for 'Interpret the zero-frequency term' (easy): list Section 2.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Interpret the zero-frequency term): separate the formula line from numbers so Section 2.2 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Fourier Transform and Spatial Frequency: Centered DC Origin Shift & Spatial Multiplication vs. Frequency Convolution",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Centered DC Origin Shift & Spatial Multiplication vs. Frequency Convolution",
+              "exam_phrasing": "Given mixed parameters in Fourier Transform and Spatial Frequency, detect why centered dc origin shift & spatial multiplication vs. frequency convolution alters the naive answer.",
+              "question": "Compute the frequency index $u_{\\text{DC}}$ of the zero-frequency (mean intensity) bin in an unshifted vs. `fftshift`-centered $64 \\times 64$ 2D DFT spectrum.",
+              "hidden_cues": [
+                "Unshifted corner DC ($0,0$) + boundary periodicity wraparound",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Grid size $N = 64$, zero-based indexing $0 \\dots 63$."
+              ],
+              "exam_plan": "Step 0 (Fourier Transform and Spatial Frequency: Centered DC Origin): uncover hidden constraints/indexing in Section 2.2, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\text{Unshifted DC bin} = (0, 0); \\quad \\text{fftshift DC bin} = (N/2, N/2) = (32, 32)",
+                  "format": "math",
+                  "reason": "Removing low frequencies around $(32, 32)$ on an unshifted DFT removes mid/high frequencies instead of DC!"
+                }
+              ],
+              "answer": "Unshifted DC sits at corner $(0,0)$, whereas centered DC sits at $(32, 32)$.",
+              "exam_tip": "Exam tip (Fourier Transform and Spatial Frequency: Centered DC Origin): separate the formula line from numbers so Section 2.2 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -4543,7 +5017,58 @@
           },
           "teaching_mode": "procedure",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Fourier Transform and Spatial Frequency problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Fourier Transform and Spatial Frequency calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 2.2 guard (Fourier Transform and Spatial Frequency): confirm domain, units, and boundary cases before starting to solve Fourier Transform and Spatial Frequency problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 2.2 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Fourier Transform and Spatial Frequency; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Fourier Transform and Spatial Frequency problems cleanly on exams': test your final result on a small boundary case from Fourier Transform and Spatial Frequency and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Fourier Transform and Spatial Frequency.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Fourier Transform and Spatial Frequency.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Fourier Transform and Spatial Frequency.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Fourier Transform and Spatial Frequency gives the wrong output when centered dc origin shift & spatial multiplication vs. frequency convolution occurs.",
+              "what_they_ask": "Unshifted corner DC ($0,0$) + boundary periodicity wraparound",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "2.3",
@@ -4586,18 +5111,24 @@
               "symbols": [
                 {
                   "symbol": "x",
-                  "meaning": "Offset from the centre"
+                  "meaning": "Offset from the centre",
+                  "spoken": "x: Offset from the centre"
                 },
                 {
                   "symbol": "\\sigma",
-                  "meaning": "Positive standard deviation in the same spatial units"
+                  "meaning": "Positive standard deviation in the same spatial units",
+                  "spoken": "sigma"
                 }
               ],
               "verified_with": "CV-GAUSSIAN: analytic normalization and symbolic differentiation checked.",
               "answer_explanation": "The Gaussian assigns more weight near the centre and less farther away. A larger positive sigma spreads the weights over a wider region. A finite sampled kernel needs its own normalisation so its weights sum to one.",
               "answer_example": "For a hypothetical sigma of 1, the continuous value at the centre is about 0.399; at offset 1 it is about 0.242. These show the falloff, not a finished discrete image kernel.",
               "common_mistake": "Do not copy a few continuous values into a filter and assume their finite sum is already one.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Normalized one-dimensional Gaussian** in Computer Vision (Common Image Filters): Continuous, zero-centred 1D Gaussian with positive standard deviation; discretize and renormalize a finite image kernel separately.",
+              "when_not_to_use": "Do not apply Normalized one-dimensional Gaussian blindly in Section 2.3: verify hypotheses for x, sigma. Guard against: Do not copy a few continuous values into a filter and assume their finite sum is already one.",
+              "real_world_example": "Imaging & robotics pipeline (Common Image Filters): computing optical geometry or filter response via Normalized one-dimensional Gaussian (x, sigma).",
+              "exam_clues": "Look for Section 2.3 prompts naming Normalized one-dimensional Gaussian or asking to solve from x, sigma."
             },
             {
               "name": "Normalized isotropic two-dimensional Gaussian",
@@ -4606,25 +5137,31 @@
               "symbols": [
                 {
                   "symbol": "x,y",
-                  "meaning": "Horizontal and vertical offsets"
+                  "meaning": "Horizontal and vertical offsets",
+                  "spoken": "x,y"
                 },
                 {
                   "symbol": "\\sigma",
-                  "meaning": "Positive spatial standard deviation"
+                  "meaning": "Positive spatial standard deviation",
+                  "spoken": "sigma"
                 }
               ],
               "verified_with": "CV-GAUSSIAN: product of the two 1D factors gives the stated normalization.",
               "answer_explanation": "Equal spread in both image directions makes the smoothing isotropic. The two-dimensional function is the product of the horizontal and vertical one-dimensional Gaussian factors.",
               "answer_example": "At the centre with hypothetical sigma = 1, G(0,0) is 1/(2 pi), about 0.159. Positions (1,0) and (0,1) have equal weight because they are equally far from the centre.",
               "common_mistake": "The 2D normalising factor differs from the 1D factor. Keep the dimension and spatial units consistent.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Normalized isotropic two-dimensional Gaussian** in Computer Vision (Common Image Filters): The product of two independent same-scale 1D Gaussian factors.",
+              "when_not_to_use": "Do not apply Normalized isotropic two-dimensional Gaussian blindly in Section 2.3: verify hypotheses for x,y, sigma. Guard against: The 2D normalising factor differs from the 1D factor. Keep the dimension and spatial units consistent.",
+              "real_world_example": "Imaging & robotics pipeline (Common Image Filters): computing optical geometry or filter response via Normalized isotropic two-dimensional Gaussian (x,y, sigma).",
+              "exam_clues": "Look for Section 2.3 prompts naming Normalized isotropic two-dimensional Gaussian or asking to solve from x,y, sigma."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-MEDIAN-MODE",
               "title": "See what an impulse outlier does to different summaries",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "For [0,10,10,10,10,10,10,10,255], find the mean, median and mode.",
               "steps": [
                 {
@@ -4649,7 +5186,42 @@
                 }
               ],
               "answer": "Mean ≈ 36.11; median = 10; mode = 10. Their agreement or disagreement depends on the actual neighbourhood.",
-              "verification": "CV-MEDIAN-MODE: counts, sum and sorted rank independently checked."
+              "verification": "CV-MEDIAN-MODE: counts, sum and sorted rank independently checked.",
+              "exam_phrasing": "Medium exam stems for 'See what an impulse outlier does to different summaries' (2.3): \"First classify which rule applies, rearrange Common Image Filters, then compute and justify\" [2.3 #1].",
+              "exam_plan": "Plan for 'See what an impulse outlier does to different summaries' (medium): list Section 2.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (See what an impulse outlier does to different summaries): separate the formula line from numbers so Section 2.3 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Common Image Filters: Zero-Sum Derivative Filter Underflow ($\\Sigma K = 0$) & Separability Check",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Zero-Sum Derivative Filter Underflow ($\\Sigma K = 0$) & Separability Check",
+              "exam_phrasing": "Given mixed parameters in Common Image Filters, detect why zero-sum derivative filter underflow ($\\sigma k = 0$) & separability check alters the naive answer.",
+              "question": "Apply the 1D central difference derivative mask $h = [-1, 0, +1]$ to a constant image strip $[40, 40, 40, 40]$. What if you mistakenly clamp/ignore zero-sum normalization when sharpening?",
+              "hidden_cues": [
+                "Negative edge responses clipped to $0$ in uint8 + rank-$1$ factorization",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Kernel $h = [-1, 0, +1]$, filter sum $\\sum h = 0$."
+              ],
+              "exam_plan": "Step 0 (Common Image Filters: Zero-Sum Derivative Filter Underflow): uncover hidden constraints/indexing in Section 2.3, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\sum_{k} h_k = -1 + 0 + 1 = 0",
+                  "format": "math",
+                  "reason": "Any derivative mask must sum to zero so flat constant regions map to zero response."
+                },
+                {
+                  "work": "(-1)(40) + 0(40) + (+1)(40) = 0",
+                  "format": "math",
+                  "reason": "Flat background yields $0$, requiring signed dtype before adding back to image."
+                }
+              ],
+              "answer": "Filter sum is $0$ and output on constant patches is $0$ (uint8 storage without bias/signed cast clips negative edges).",
+              "exam_tip": "Exam tip (Common Image Filters: Zero-Sum Derivative Filter Underflow): separate the formula line from numbers so Section 2.3 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -5785,7 +6357,58 @@
           },
           "teaching_mode": "procedure",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Common Image Filters problems cleanly on exams",
+              "when_to_use": "Whenever an exam question asks for geometry, filter output, or architecture computations in section 2.3.",
+              "considerations": [
+                "Section 2.3 guard (Common Image Filters): confirm domain, units, and boundary cases before starting to solve Common Image Filters problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 2.3 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "Exam sheet (2.3): box knowns first, label the rule for 'solve Common Image Filters problems cleanly on exams', show all 3 step(s) cleanly, then state units/domain.",
+              "catch_and_fix": "Catch & fix for 'solve Common Image Filters problems cleanly on exams': test your final result on a small boundary case from Common Image Filters and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Common Image Filters.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Common Image Filters.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Common Image Filters.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Common Image Filters gives the wrong output when zero-sum derivative filter underflow ($\\sigma k = 0$) & separability check occurs.",
+              "what_they_ask": "Negative edge responses clipped to $0$ in uint8 + rank-$1$ factorization",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         }
       ],
       "unit_self_test": [
@@ -5898,29 +6521,36 @@
               "symbols": [
                 {
                   "symbol": "L_{xx}",
-                  "meaning": "second derivative in x"
+                  "meaning": "second derivative in x",
+                  "spoken": "L sub xx"
                 },
                 {
                   "symbol": "L_{yy}",
-                  "meaning": "second derivative in y"
+                  "meaning": "second derivative in y",
+                  "spoken": "L sub yy"
                 },
                 {
                   "symbol": "L_{xy}",
-                  "meaning": "mixed derivative"
+                  "meaning": "mixed derivative",
+                  "spoken": "L sub xy"
                 }
               ],
               "verified_with": "CV-HESSIAN arithmetic reference check",
               "answer_explanation": "The Hessian summarises second derivatives, which describe local curvature rather than first-derivative slope. Its determinant combines curvature along the two axes and subtracts the mixed-derivative contribution.",
               "answer_example": "For hypothetical derivatives Lxx = 3, Lyy = 4 and Lxy = 1, the determinant is 3 times 4 minus 1 squared = 11.",
               "common_mistake": "This determinant is not the Laplacian Lxx + Lyy. If scale normalisation is applied, state it before comparing values across scales.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Determinant of a two-dimensional Hessian** in Computer Vision (Blobs): Unnormalized second-derivative determinant.",
+              "when_not_to_use": "Do not apply Determinant of a two-dimensional Hessian blindly in Section 3.1: verify hypotheses for L sub xx, L sub yy, L sub xy. Guard against: This determinant is not the Laplacian Lxx + Lyy. If scale normalisation is applied, state it before comparing values across scales.",
+              "real_world_example": "Imaging & robotics pipeline (Blobs): computing optical geometry or filter response via Determinant of a two-dimensional Hessian (L sub xx, L sub yy, L sub xy).",
+              "exam_clues": "Look for Section 3.1 prompts naming Determinant of a two-dimensional Hessian or asking to solve from L sub xx, L sub yy, L sub xy."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-HESSIAN",
               "title": "Compute curvature quantities without confusing them",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "At a point, Lxx = 3, Lyy = 2 and Lxy = 1. Compute the Hessian determinant and the Laplacian.",
               "steps": [
                 {
@@ -5938,7 +6568,42 @@
               ],
               "answer": "Both equal 5 for these values, but they are not the same operator.",
               "verification_id": "CV-HESSIAN",
-              "verification": "Reference calculation CV-HESSIAN; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-HESSIAN; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Compute curvature quantities without confusing them' (3.1): \"First classify which rule applies, rearrange Blobs, then compute and justify\" [3.1 #1].",
+              "exam_plan": "Plan for 'Compute curvature quantities without confusing them' (medium): list Section 3.1 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Compute curvature quantities without confusing them): separate the formula line from numbers so Section 3.1 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Blobs: LoG Scale-Normalized $\\sigma^2 \\nabla^2 G$ Amplitude Decay Trap",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "LoG Scale-Normalized $\\sigma^2 \\nabla^2 G$ Amplitude Decay Trap",
+              "exam_phrasing": "Given mixed parameters in Blobs, detect why log scale-normalized $\\sigma^2 \\nabla^2 g$ amplitude decay trap alters the naive answer.",
+              "question": "Suppose an unnormalized 2D LoG response amplitude decays proportional to $1/\\sigma^2$. At $\\sigma = 1$ the peak magnitude is $0.637$; what is the naive unnormalized peak magnitude at $\\sigma = 4$, and what factor restores scale invariance?",
+              "hidden_cues": [
+                "Missing $\\sigma^2$ normalization causes smaller blobs to dominate larger ones",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Peak at $\\sigma=1$ is $A_1 = 0.637$; scale increases to $\\sigma = 4$."
+              ],
+              "exam_plan": "Step 0 (Blobs: LoG Scale-Normalized $\\sigma^2 \\nabla^2 G$ Amplitude): uncover hidden constraints/indexing in Section 3.1, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "A_{\\text{unnorm}}(4) = A_1 / \\sigma^2 = 0.637 / 16 \\approx 0.0398",
+                  "format": "math",
+                  "reason": "Without scale normalization, large blobs vanish by a factor of $\\sigma^2 = 16$."
+                },
+                {
+                  "work": "\\sigma^2 \\nabla^2 G(x, y; \\sigma) \\implies \\text{multiply by } \\sigma^2 = 16 \\implies 0.637",
+                  "format": "math",
+                  "reason": "Multiplying by $\\sigma^2$ preserves scale-invariant extremum selection across octaves."
+                }
+              ],
+              "answer": "Naive amplitude drops $16\\times$ to $0.0398$; multiplying by $\\sigma^2 = 16$ restores invariance.",
+              "exam_tip": "Exam tip (Blobs: LoG Scale-Normalized $\\sigma^2 \\nabla^2 G$ Amplitude): separate the formula line from numbers so Section 3.1 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -6209,7 +6874,58 @@
           },
           "teaching_mode": "procedure",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Blobs problems cleanly on exams",
+              "when_to_use": "Whenever an exam question asks for geometry, filter output, or architecture computations in section 3.1.",
+              "considerations": [
+                "Section 3.1 guard (Blobs): confirm domain, units, and boundary cases before starting to solve Blobs problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 3.1 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "Exam sheet (3.1): box knowns first, label the rule for 'solve Blobs problems cleanly on exams', show all 3 step(s) cleanly, then state units/domain.",
+              "catch_and_fix": "Catch & fix for 'solve Blobs problems cleanly on exams': test your final result on a small boundary case from Blobs and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Blobs.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Blobs.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Blobs.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Blobs gives the wrong output when log scale-normalized $\\sigma^2 \\nabla^2 g$ amplitude decay trap occurs.",
+              "what_they_ask": "Missing $\\sigma^2$ normalization causes smaller blobs to dominate larger ones",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "3.2",
@@ -6252,18 +6968,24 @@
               "symbols": [
                 {
                   "symbol": "f(x)",
-                  "meaning": "sample at index x"
+                  "meaning": "sample at index x",
+                  "spoken": "f(x)"
                 },
                 {
                   "symbol": "D^2f(x)",
-                  "meaning": "second-difference response"
+                  "meaning": "second-difference response",
+                  "spoken": "D to the power 2f(x)"
                 }
               ],
               "verified_with": "CV-DERIVATIVES constant and ramp checks",
               "answer_explanation": "Subtracting twice the centre from its two neighbours measures a change of slope. A constant sequence and a straight ramp have zero response in their interior under unit spacing.",
               "answer_example": "For hypothetical samples [2, 5, 8], the response is 8 - 2 times 5 + 2 = 0. For [2, 7, 2], it is 2 - 14 + 2 = -10, showing a local peak.",
               "common_mistake": "Keep the sign convention and sample spacing explicit. A different physical spacing requires division by its square.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Central second difference** in Computer Vision (Edges and Lines): A discrete second-derivative approximation for unit sample spacing.",
+              "when_not_to_use": "Do not apply Central second difference blindly in Section 3.2: verify hypotheses for f(x), D to the power 2f(x). Guard against: Keep the sign convention and sample spacing explicit. A different physical spacing requires division by its square.",
+              "real_world_example": "Imaging & robotics pipeline (Edges and Lines): computing optical geometry or filter response via Central second difference (f(x), D to the power 2f(x)).",
+              "exam_clues": "Look for Section 3.2 prompts naming Central second difference or asking to solve from f(x), D to the power 2f(x)."
             },
             {
               "name": "Normal-form line equation",
@@ -6272,29 +6994,36 @@
               "symbols": [
                 {
                   "symbol": "x,y",
-                  "meaning": "point coordinates"
+                  "meaning": "point coordinates",
+                  "spoken": "x,y"
                 },
                 {
                   "symbol": "\\theta",
-                  "meaning": "normal direction angle"
+                  "meaning": "normal direction angle",
+                  "spoken": "theta"
                 },
                 {
                   "symbol": "\\rho",
-                  "meaning": "signed line distance parameter"
+                  "meaning": "signed line distance parameter",
+                  "spoken": "rho"
                 }
               ],
               "verified_with": "CV-HOUGH reference check",
               "answer_explanation": "The angle describes the direction perpendicular to the line. Projecting a point onto that normal gives rho; all points on the same line have the same projection for that angle.",
               "answer_example": "For a hypothetical vertical line x = 3, take theta = 0: cos(theta) = 1 and sin(theta) = 0, so rho = 3 for every point on that line.",
               "common_mistake": "Theta is the normal direction, not the direction along the line. Coordinate origins and angle conventions matter.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Normal-form line equation** in Computer Vision (Edges and Lines): Line parameterization with normal angle theta and signed distance rho under a stated coordinate convention.",
+              "when_not_to_use": "Do not apply Normal-form line equation blindly in Section 3.2: verify hypotheses for x,y, theta, rho. Guard against: Theta is the normal direction, not the direction along the line. Coordinate origins and angle conventions matter.",
+              "real_world_example": "Imaging & robotics pipeline (Edges and Lines): computing optical geometry or filter response via Normal-form line equation (x,y, theta, rho).",
+              "exam_clues": "Look for Section 3.2 prompts naming Normal-form line equation or asking to solve from x,y, theta, rho."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-DERIVATIVES",
               "title": "Check a derivative on a linear ramp",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "For samples f(x-1)=2, f(x)=5 and f(x+1)=8 with unit spacing, compute the forward first difference and central second difference.",
               "steps": [
                 {
@@ -6312,12 +7041,15 @@
               ],
               "answer": "First difference 3; second difference 0.",
               "verification_id": "CV-DERIVATIVES",
-              "verification": "Reference calculation CV-DERIVATIVES; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-DERIVATIVES; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Easy exam stems for 'Check a derivative on a linear ramp' (3.2): \"Compute/evaluate directly using the Edges and Lines definition\" or \"Given Edges and Lines, find the numerical/closed value\" [3.2 #1].",
+              "exam_plan": "Plan for 'Check a derivative on a linear ramp' (easy): list Section 3.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Check a derivative on a linear ramp): separate the formula line from numbers so Section 3.2 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-GRADIENT",
               "title": "Compute magnitude and interpret the direction",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "A local gradient has Gx = 3 and Gy = 4. Find its Euclidean magnitude and explain how its direction relates to the edge.",
               "steps": [
                 {
@@ -6335,12 +7067,15 @@
               ],
               "answer": "Magnitude 5; the gradient is an edge-normal direction, not the direction along the edge.",
               "verification_id": "CV-GRADIENT",
-              "verification": "Reference calculation CV-GRADIENT; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-GRADIENT; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Easy exam stems for 'Compute magnitude and interpret the direction' (3.2): \"Compute/evaluate directly using the Edges and Lines definition\" or \"Given Edges and Lines, find the numerical/closed value\" [3.2 #2].",
+              "exam_plan": "Plan for 'Compute magnitude and interpret the direction' (easy): list Section 3.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Compute magnitude and interpret the direction): separate the formula line from numbers so Section 3.2 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-HOUGH",
               "title": "Distinguish line direction from normal direction",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "In x-right, y-up coordinates, the vertical line is x = 3. Give a normal-form Hough parameter pair.",
               "steps": [
                 {
@@ -6358,7 +7093,37 @@
               ],
               "answer": "One valid pair is rho = 3, theta = 0. Equivalent sign/angle conventions may describe the same line.",
               "verification_id": "CV-HOUGH",
-              "verification": "Reference calculation CV-HOUGH; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-HOUGH; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Distinguish line direction from normal direction' (3.2): \"First classify which rule applies, rearrange Edges and Lines, then compute and justify\" [3.2 #3].",
+              "exam_plan": "Plan for 'Distinguish line direction from normal direction' (medium): list Section 3.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Distinguish line direction from normal direction): separate the formula line from numbers so Section 3.2 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Edges and Lines: Sobel Normalization Factor & Non-Maximum Suppression Threshold Inversion",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Sobel Normalization Factor & Non-Maximum Suppression Threshold Inversion",
+              "exam_phrasing": "Given mixed parameters in Edges and Lines, detect why sobel normalization factor & non-maximum suppression threshold inversion alters the naive answer.",
+              "question": "Compare the 1D central difference stencil $[-1, 0, +1]$ with $[-1, 0, +1]/2$ at ramp signal $[10, 12, 14]$. What happens if Sobel misses its $1/8$ scale factor?",
+              "hidden_cues": [
+                "Hysteresis low > high inversion & non-unit Sobel factor $1/8$",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Linear ramp $f(x) = 2x + 10$ has exact slope $f'(1) = 2$."
+              ],
+              "exam_plan": "Step 0 (Edges and Lines: Sobel Normalization Factor & Non-Maximum): uncover hidden constraints/indexing in Section 3.2, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\frac{14 - 10}{2} = \\frac{4}{2} = 2",
+                  "format": "math",
+                  "reason": "Span across $x-1$ to $x+1$ is $2$ pixels; omitting $/2$ doubles gradient magnitude to $4$."
+                }
+              ],
+              "answer": "Dividing by $2$ recovers true slope $2$; unnormalized Sobel scales gradient magnitudes by $8\\times$.",
+              "exam_tip": "Exam tip (Edges and Lines: Sobel Normalization Factor & Non-Maximum): separate the formula line from numbers so Section 3.2 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -6771,7 +7536,58 @@
           },
           "teaching_mode": "procedure",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Edges and Lines problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Edges and Lines calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 3.2 guard (Edges and Lines): confirm domain, units, and boundary cases before starting to solve Edges and Lines problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 3.2 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Edges and Lines; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Edges and Lines problems cleanly on exams': test your final result on a small boundary case from Edges and Lines and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Edges and Lines.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Edges and Lines.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Edges and Lines.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Edges and Lines gives the wrong output when sobel normalization factor & non-maximum suppression threshold inversion occurs.",
+              "what_they_ask": "Hysteresis low > high inversion & non-unit Sobel factor $1/8$",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "3.3",
@@ -6814,29 +7630,36 @@
               "symbols": [
                 {
                   "symbol": "M",
-                  "meaning": "weighted first-derivative product matrix"
+                  "meaning": "weighted first-derivative product matrix",
+                  "spoken": "M: weighted first-derivative product matrix"
                 },
                 {
                   "symbol": "k",
-                  "meaning": "chosen response parameter"
+                  "meaning": "chosen response parameter",
+                  "spoken": "k: chosen response parameter"
                 },
                 {
                   "symbol": "R",
-                  "meaning": "Harris response score"
+                  "meaning": "Harris response score",
+                  "spoken": "R: Harris response score"
                 }
               ],
               "verified_with": "CV-HARRIS reference check",
               "answer_explanation": "The structure tensor combines local first-derivative products. Harris compares its determinant with a penalty based on its trace to score locations whose intensity varies in more than one direction.",
               "answer_example": "For a hypothetical diagonal M with entries 4 and 4, and k = 0.04, det(M) = 16 and trace(M) = 8, giving R = 16 - 0.04 times 64 = 13.44.",
               "common_mistake": "The score is not a probability. A detector still needs a chosen threshold and local selection rules; M is not the second-derivative Hessian.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Harris response** in Computer Vision (Corners and Points of Interest): A corner-response score from the local structure tensor.",
+              "when_not_to_use": "Do not apply Harris response blindly in Section 3.3: verify hypotheses for M, k, R. Guard against: The score is not a probability. A detector still needs a chosen threshold and local selection rules; M is not the second-derivative Hessian.",
+              "real_world_example": "Imaging & robotics pipeline (Corners and Points of Interest): computing optical geometry or filter response via Harris response (M, k, R).",
+              "exam_clues": "Look for Section 3.3 prompts naming Harris response or asking to solve from M, k, R."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-HARRIS",
               "title": "Calculate a corner score from eigenvalues",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "A structure tensor has eigenvalues 4 and 3. With k = 0.04, compute the Harris score and the Shi–Tomasi score.",
               "steps": [
                 {
@@ -6854,12 +7677,15 @@
               ],
               "answer": "Harris score 10.04; Shi–Tomasi score 3. Both suggest useful two-direction variation relative to appropriately chosen thresholds.",
               "verification_id": "CV-HARRIS",
-              "verification": "Reference calculation CV-HARRIS; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-HARRIS; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Calculate a corner score from eigenvalues' (3.3): \"First classify which rule applies, rearrange Corners and Points of Interest, then compute and justify\" [3.3 #1].",
+              "exam_plan": "Plan for 'Calculate a corner score from eigenvalues' (medium): list Section 3.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Calculate a corner score from eigenvalues): separate the formula line from numbers so Section 3.3 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-MORPHOLOGY",
               "title": "Perform binary dilation and erosion by hand",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "A five-by-five binary image contains only one foreground pixel at the center. Use a centered three-by-three all-ones structuring element and zero outside the image. Describe one dilation and one erosion of the original image.",
               "steps": [
                 {
@@ -6877,7 +7703,42 @@
               ],
               "answer": "Dilation gives nine foreground pixels; erosion gives none.",
               "verification_id": "CV-MORPHOLOGY",
-              "verification": "Reference calculation CV-MORPHOLOGY; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-MORPHOLOGY; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Easy exam stems for 'Perform binary dilation and erosion by hand' (3.3): \"Compute/evaluate directly using the Corners and Points of Interest definition\" or \"Given Corners and Points of Interest, find the numerical/closed value\" [3.3 #2].",
+              "exam_plan": "Plan for 'Perform binary dilation and erosion by hand' (easy): list Section 3.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Perform binary dilation and erosion by hand): separate the formula line from numbers so Section 3.3 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Corners and Points of Interest: Harris Eigenvalue Degeneracy: Straight Edge ($\\lambda_1 \\gg \\lambda_2$) vs. Corner",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Harris Eigenvalue Degeneracy: Straight Edge ($\\lambda_1 \\gg \\lambda_2$) vs. Corner",
+              "exam_phrasing": "Given mixed parameters in Corners and Points of Interest, detect why harris eigenvalue degeneracy: straight edge ($\\lambda_1 \\gg \\lambda_2$) vs. corner alters the naive answer.",
+              "question": "At a straight step edge, the structure tensor eigenvalues are $\\lambda_1 = 100$ and $\\lambda_2 = 0$ with $k = 0.04$. Compute the Harris response $R$ and classify the pixel.",
+              "hidden_cues": [
+                "Large $\\lambda_1$ alone gives edge, NOT corner ($R = \\det - k\\cdot\\mathrm{tr}^2 < 0$)",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "$\\lambda_1 = 100$, $\\lambda_2 = 0$, Harris constant $k = 0.04$."
+              ],
+              "exam_plan": "Step 0 (Corners and Points of Interest: Harris Eigenvalue Degeneracy): uncover hidden constraints/indexing in Section 3.3, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\det(M) = \\lambda_1 \\lambda_2 = 0, \\quad \\operatorname{tr}(M) = \\lambda_1 + \\lambda_2 = 100",
+                  "format": "math",
+                  "reason": "Determinant vanishes along a single-orientation edge."
+                },
+                {
+                  "work": "R = \\det(M) - k (\\operatorname{tr}(M))^2 = 0 - 0.04(100^2) = -400",
+                  "format": "math",
+                  "reason": "Negative $R < 0$ uniquely flags an edge rather than a corner or flat patch."
+                }
+              ],
+              "answer": "$R = -400 < 0$ — strongly negative response identifies a straight edge, NOT a corner.",
+              "exam_tip": "Exam tip (Corners and Points of Interest: Harris Eigenvalue Degeneracy): separate the formula line from numbers so Section 3.3 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -7312,7 +8173,74 @@
           },
           "teaching_mode": "procedure",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Corners and Points of Interest problems cleanly on exams",
+              "when_to_use": "Whenever an exam question asks for geometry, filter output, or architecture computations in section 3.3.",
+              "considerations": [
+                "Section 3.3 guard (Corners and Points of Interest): confirm domain, units, and boundary cases before starting to solve Corners and Points of Interest problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 3.3 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "Exam sheet (3.3): box knowns first, label the rule for 'solve Corners and Points of Interest problems cleanly on exams', show all 3 step(s) cleanly, then state units/domain.",
+              "catch_and_fix": "Catch & fix for 'solve Corners and Points of Interest problems cleanly on exams': test your final result on a small boundary case from Corners and Points of Interest and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Corners and Points of Interest.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Corners and Points of Interest.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Corners and Points of Interest.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Corners and Points of Interest gives the wrong output when harris eigenvalue degeneracy: straight edge ($\\lambda_1 \\gg \\lambda_2$) vs. corner occurs.",
+              "what_they_ask": "Large $\\lambda_1$ alone gives edge, NOT corner ($R = \\det - k\\cdot\\mathrm{tr}^2 < 0$)",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          },
+          "symbol_reference": [
+            {
+              "symbol": "$R = \\det(M) - k(\\operatorname{tr}(M))^2$",
+              "spoken": "Harris corner response R",
+              "meaning": "Cornerness score from structure-tensor eigenvalues $\\lambda_1, \\lambda_2$: $R \\gg 0$ corner, $R < 0$ edge, $|R|$ small flat.",
+              "where_seen": "Unit 3.3 Corner Detection",
+              "common_trap": "Misinterpreting negative $R < 0$ as low interest — strongly negative $R$ specifically detects straight edges ($\\lambda_1 \\gg \\lambda_2$)."
+            },
+            {
+              "symbol": "$\\text{IoU} = \\frac{|A \\cap B|}{|A \\cup B|}$",
+              "spoken": "Intersection over Union",
+              "meaning": "Spatial overlap ratio bounded in $[0,1]$ used in Non-Maximum Suppression (NMS) and detection/segmentation evaluation.",
+              "where_seen": "Unit 4.3–4.4 Detection & Segmentation",
+              "common_trap": "Computing union $|A\\cup B|$ as $|A|+|B|$ without subtracting intersection $|A\\cap B|$ (double-counting)."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -7429,37 +8357,46 @@
               "symbols": [
                 {
                   "symbol": "x_i",
-                  "meaning": "input feature i"
+                  "meaning": "input feature i",
+                  "spoken": "x sub i"
                 },
                 {
                   "symbol": "w_i",
-                  "meaning": "corresponding learned weight"
+                  "meaning": "corresponding learned weight",
+                  "spoken": "w sub i"
                 },
                 {
                   "symbol": "b",
-                  "meaning": "additive bias"
+                  "meaning": "additive bias",
+                  "spoken": "b: additive bias"
                 },
                 {
                   "symbol": "z",
-                  "meaning": "pre-activation"
+                  "meaning": "pre-activation",
+                  "spoken": "z: pre-activation"
                 },
                 {
                   "symbol": "a",
-                  "meaning": "output activation"
+                  "meaning": "output activation",
+                  "spoken": "a: output activation"
                 }
               ],
               "verified_with": "CV-NEURON reference check",
               "answer_explanation": "First multiply each input by its corresponding weight and add the bias. Then apply the specified activation. The two stages separate the weighted combination from its nonlinear response.",
               "answer_example": "With hypothetical inputs [2, -1], weights [0.5, 1] and bias 1, z = 1 - 1 + 1 = 1. With ReLU, the output is max(0,1) = 1.",
               "common_mistake": "Do not omit the bias or assume an activation that the question did not specify.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Neuron computation** in Computer Vision (Deep Learning): First calculate an affine pre-activation, then apply the chosen activation function.",
+              "when_not_to_use": "Do not apply Neuron computation blindly in Section 4.1: verify hypotheses for x sub i, w sub i, b. Guard against: Do not omit the bias or assume an activation that the question did not specify.",
+              "real_world_example": "Imaging & robotics pipeline (Deep Learning): computing optical geometry or filter response via Neuron computation (x sub i, w sub i, b).",
+              "exam_clues": "Look for Section 4.1 prompts naming Neuron computation or asking to solve from x sub i, w sub i, b."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-NEURON",
               "title": "Calculate a complete neuron output",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "Inputs are 2 and -1; weights are 0.5 and 1; bias is 1. Apply ReLU and calculate squared error against target 3.",
               "steps": [
                 {
@@ -7477,12 +8414,15 @@
               ],
               "answer": "Pre-activation 1, ReLU output 1 and squared error 4.",
               "verification_id": "CV-NEURON",
-              "verification": "Reference calculation CV-NEURON; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-NEURON; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Easy exam stems for 'Calculate a complete neuron output' (4.1): \"Compute/evaluate directly using the Deep Learning definition\" or \"Given Deep Learning, find the numerical/closed value\" [4.1 #1].",
+              "exam_plan": "Plan for 'Calculate a complete neuron output' (easy): list Section 4.1 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Calculate a complete neuron output): separate the formula line from numbers so Section 4.1 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-POOLING",
               "title": "Different pooling rules discard different information",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "For a two-by-two patch [[1,0],[4,6]], calculate max, min, average and sum pooling.",
               "steps": [
                 {
@@ -7500,7 +8440,42 @@
               ],
               "answer": "Max 6; min 0; average 2.75; sum 11. None of these single values preserves the original positions of all four inputs.",
               "verification_id": "CV-POOLING",
-              "verification": "Reference calculation CV-POOLING; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-POOLING; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Easy exam stems for 'Different pooling rules discard different information' (4.1): \"Compute/evaluate directly using the Deep Learning definition\" or \"Given Deep Learning, find the numerical/closed value\" [4.1 #2].",
+              "exam_plan": "Plan for 'Different pooling rules discard different information' (easy): list Section 4.1 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Different pooling rules discard different information): separate the formula line from numbers so Section 4.1 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Deep Learning: Strided Receptive Field Jump & Silent Parameter Count Bias Term Trap",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Strided Receptive Field Jump & Silent Parameter Count Bias Term Trap",
+              "exam_phrasing": "Given mixed parameters in Deep Learning, detect why strided receptive field jump & silent parameter count bias term trap alters the naive answer.",
+              "question": "Compute total learnable parameters in a $3 \\times 3$ conv layer mapping $C_{\\text{in}} = 3$ RGB channels to $C_{\\text{out}} = 16$ filters (WITH bias vs. without bias).",
+              "hidden_cues": [
+                "Forgetting $C_{\\text{out}}$ bias terms or forgetting $W_{\\text{eff}} = (K-1)D + 1$ in dilated conv",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "$K = 3$, $C_{\\text{in}} = 3$, $C_{\\text{out}} = 16$."
+              ],
+              "exam_plan": "Step 0 (Deep Learning: Strided Receptive Field Jump & Silent Parameter): uncover hidden constraints/indexing in Section 4.1, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\text{Weights} = (3 \\times 3 \\times 3) \\times 16 = 432, \\quad \\text{Biases} = 16",
+                  "format": "math",
+                  "reason": "Every output filter carries $1$ scalar bias unless immediately followed by BatchNorm with affine shift."
+                },
+                {
+                  "work": "\\text{Total} = 432 + 16 = 448",
+                  "format": "math",
+                  "reason": "Omitting biases gives 432 instead of 448."
+                }
+              ],
+              "answer": "Layer has $448$ learnable parameters ($432$ weights + $16$ biases).",
+              "exam_tip": "Exam tip (Deep Learning: Strided Receptive Field Jump & Silent Parameter): separate the formula line from numbers so Section 4.1 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -7783,7 +8758,58 @@
           },
           "teaching_mode": "procedure",
           "priority": "MEDIUM",
-          "priority_rationale": "Re-checked by R22 (S/F3/priority-rule.md): K7's assessment-names clause matched the words 'deep learning' only in units.4.unit_self_test.2.common_mistake, an action-recognition item (5.3) whose question and answer do not test this section, so it does not genuinely fire. MEDIUM by K7's default."
+          "priority_rationale": "Re-checked by R22 (S/F3/priority-rule.md): K7's assessment-names clause matched the words 'deep learning' only in units.4.unit_self_test.2.common_mistake, an action-recognition item (5.3) whose question and answer do not test this section, so it does not genuinely fire. MEDIUM by K7's default.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Deep Learning problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Deep Learning calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 4.1 guard (Deep Learning): confirm domain, units, and boundary cases before starting to solve Deep Learning problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 4.1 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Deep Learning; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Deep Learning problems cleanly on exams': test your final result on a small boundary case from Deep Learning and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Deep Learning.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Deep Learning.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Deep Learning.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Deep Learning gives the wrong output when strided receptive field jump & silent parameter count bias term trap occurs.",
+              "what_they_ask": "Forgetting $C_{\\text{out}}$ bias terms or forgetting $W_{\\text{eff}} = (K-1)D + 1$ in dilated conv",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "4.2",
@@ -7822,7 +8848,7 @@
             {
               "id": "CV-CLASS-METRICS",
               "title": "Compute precision and recall from counts",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "For one target class, TP = 8, FP = 2 and FN = 4. Calculate precision and recall.",
               "steps": [
                 {
@@ -7844,7 +8870,37 @@
               ],
               "answer": "Precision 0.80; recall approximately 0.667. They answer different questions.",
               "verification_id": "CV-CLASS-METRICS",
-              "verification": "Reference calculation CV-CLASS-METRICS; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-CLASS-METRICS; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Compute precision and recall from counts' (4.2): \"First classify which rule applies, rearrange Image Classification, then compute and justify\" [4.2 #1].",
+              "exam_plan": "Plan for 'Compute precision and recall from counts' (medium): list Section 4.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Compute precision and recall from counts): separate the formula line from numbers so Section 4.2 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Image Classification: Class-Imbalance Accuracy Paradox & Softmax Temperature Scaling",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Class-Imbalance Accuracy Paradox & Softmax Temperature Scaling",
+              "exam_phrasing": "Given mixed parameters in Image Classification, detect why class-imbalance accuracy paradox & softmax temperature scaling alters the naive answer.",
+              "question": "A medical dataset is 98% healthy and 2% positive. A trivial classifier predicts 'healthy' for all 1000 scans. Compute its accuracy vs. macro F1 / recall on positives.",
+              "hidden_cues": [
+                "99% accuracy on 1% minority class + logit shift invariance vs. scale sensitivity",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "980 negatives, 20 positives; all 1000 predicted negative."
+              ],
+              "exam_plan": "Step 0 (Image Classification: Class-Imbalance Accuracy Paradox & Softmax): uncover hidden constraints/indexing in Section 4.2, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\text{Accuracy} = \\frac{980}{1000} = 98\\%, \\quad \\text{Recall}_{+} = \\frac{0}{20} = 0\\%",
+                  "format": "math",
+                  "reason": "High overall accuracy masks total failure on the rare positive class."
+                }
+              ],
+              "answer": "Accuracy is $98\\%$, yet positive-class recall is $0\\%$ (accuracy paradox under imbalance).",
+              "exam_tip": "Exam tip (Image Classification: Class-Imbalance Accuracy Paradox & Softmax): separate the formula line from numbers so Section 4.2 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -8141,7 +9197,58 @@
           },
           "teaching_mode": "concept",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Image Classification problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Image Classification calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 4.2 guard (Image Classification): confirm domain, units, and boundary cases before starting to solve Image Classification problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 4.2 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Image Classification; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Image Classification problems cleanly on exams': test your final result on a small boundary case from Image Classification and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Image Classification.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Image Classification.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Image Classification.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Image Classification gives the wrong output when class-imbalance accuracy paradox & softmax temperature scaling occurs.",
+              "what_they_ask": "99% accuracy on 1% minority class + logit shift invariance vs. scale sensitivity",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "4.3",
@@ -8180,7 +9287,7 @@
             {
               "id": "CV-SEGMENT-IOU",
               "title": "Calculate overlap without double-counting the intersection",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "A predicted foreground mask has 6 pixels; the reference has 8; their intersection has 5. Calculate intersection over union.",
               "steps": [
                 {
@@ -8194,12 +9301,15 @@
               ],
               "answer": "IoU is 5/9, approximately 0.556.",
               "verification_id": "CV-SEGMENT-IOU",
-              "verification": "Reference calculation CV-SEGMENT-IOU; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-SEGMENT-IOU; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Easy exam stems for 'Calculate overlap without double-counting the intersection' (4.3): \"Compute/evaluate directly using the Semantic Segmentation definition\" or \"Given Semantic Segmentation, find the numerical/closed value\" [4.3 #1].",
+              "exam_plan": "Plan for 'Calculate overlap without double-counting the intersection' (easy): list Section 4.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Calculate overlap without double-counting the intersection): separate the formula line from numbers so Section 4.3 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-DILATION",
               "title": "Separate kernel coefficients from effective span",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "A one-dimensional kernel has three coefficients and dilation 2. What span of input positions does it cover?",
               "steps": [
                 {
@@ -8213,7 +9323,42 @@
               ],
               "answer": "An effective span of five input positions, using three sampled positions and three coefficients.",
               "verification_id": "CV-DILATION",
-              "verification": "Reference calculation CV-DILATION; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-DILATION; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Separate kernel coefficients from effective span' (4.3): \"First classify which rule applies, rearrange Semantic Segmentation, then compute and justify\" [4.3 #2].",
+              "exam_plan": "Plan for 'Separate kernel coefficients from effective span' (medium): list Section 4.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Separate kernel coefficients from effective span): separate the formula line from numbers so Section 4.3 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Semantic Segmentation: Transposed Convolution Checkerboard Artifacts & IoU Union Double-Count",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Transposed Convolution Checkerboard Artifacts & IoU Union Double-Count",
+              "exam_phrasing": "Given mixed parameters in Semantic Segmentation, detect why transposed convolution checkerboard artifacts & iou union double-count alters the naive answer.",
+              "question": "Ground truth mask $A$ has area $100\\,\\text{px}$, prediction $B$ has area $100\\,\\text{px}$, and overlap $|A \\cap B| = 60\\,\\text{px}$. Compute true IoU vs. the naive double-counting bug $|A\\cap B|/(|A|+|B|)$.",
+              "hidden_cues": [
+                "$\\mathrm{IoU} = \\frac{TP}{TP + FP + FN}$, NOT $\\frac{TP}{TP+FP+FN+TP}$ or macro-average error",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "$|A|=100$, $|B|=100$, $|A\\cap B|=60$."
+              ],
+              "exam_plan": "Step 0 (Semantic Segmentation: Transposed Convolution Checkerboard): uncover hidden constraints/indexing in Section 4.3, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "|A \\cup B| = |A| + |B| - |A \\cap B| = 100 + 100 - 60 = 140",
+                  "format": "math",
+                  "reason": "Intersection must be subtracted ONCE from the union."
+                },
+                {
+                  "work": "\\text{IoU} = \\frac{60}{140} \\approx 0.4286",
+                  "format": "math",
+                  "reason": "Double-counting yields Dice-like $60/200 = 0.30$ instead of IoU."
+                }
+              ],
+              "answer": "True IoU is $60/140 \\approx 0.4286$ (subtract $|A\\cap B|$ once in union).",
+              "exam_tip": "Exam tip (Semantic Segmentation: Transposed Convolution Checkerboard): separate the formula line from numbers so Section 4.3 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -8537,7 +9682,58 @@
           },
           "teaching_mode": "concept",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): HIGH because the course's assessment material names this section (units.3.unit_self_test.1.question)."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): HIGH because the course's assessment material names this section (units.3.unit_self_test.1.question).",
+          "how_to_guides": [
+            {
+              "title": "How to solve Semantic Segmentation problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Semantic Segmentation calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 4.3 guard (Semantic Segmentation): confirm domain, units, and boundary cases before starting to solve Semantic Segmentation problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 4.3 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Semantic Segmentation; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Semantic Segmentation problems cleanly on exams': test your final result on a small boundary case from Semantic Segmentation and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Semantic Segmentation.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Semantic Segmentation.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Semantic Segmentation.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Semantic Segmentation gives the wrong output when transposed convolution checkerboard artifacts & iou union double-count occurs.",
+              "what_they_ask": "$\\mathrm{IoU} = \\frac{TP}{TP + FP + FN}$, NOT $\\frac{TP}{TP+FP+FN+TP}$ or macro-average error",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "4.4",
@@ -8572,7 +9768,7 @@
             {
               "id": "CV-BOX-IOU",
               "title": "Calculate the intersection of two boxes",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "Using continuous half-open-style coordinate extents, box A spans x = 0 to 4 and y = 0 to 3. Box B spans x = 2 to 6 and y = 1 to 4. Calculate their IoU.",
               "steps": [
                 {
@@ -8594,7 +9790,37 @@
               ],
               "answer": "IoU = 0.20. No extra +1 is added under the specified continuous extent convention.",
               "verification_id": "CV-BOX-IOU",
-              "verification": "Reference calculation CV-BOX-IOU; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-BOX-IOU; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Calculate the intersection of two boxes' (4.4): \"First classify which rule applies, rearrange Object Recognition, then compute and justify\" [4.4 #1].",
+              "exam_plan": "Plan for 'Calculate the intersection of two boxes' (medium): list Section 4.4 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Calculate the intersection of two boxes): separate the formula line from numbers so Section 4.4 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Object Recognition: NMS IoU Cutoff Tradeoff & Multi-Class Per-Class Suppression",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "NMS IoU Cutoff Tradeoff & Multi-Class Per-Class Suppression",
+              "exam_phrasing": "Given mixed parameters in Object Recognition, detect why nms iou cutoff tradeoff & multi-class per-class suppression alters the naive answer.",
+              "question": "Two boxes predict DIFFERENT classes (`car` at 0.90 and `bus` at 0.80) at IoU = 0.85. Explain why class-agnostic NMS drops the `bus`, whereas standard per-class NMS keeps it.",
+              "hidden_cues": [
+                "Suppressing overlapping boxes of DIFFERENT object classes when class-agnostic NMS is used",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Box A: car (0.90), Box B: bus (0.80), IoU = 0.85 > threshold 0.5."
+              ],
+              "exam_plan": "Step 0 (Object Recognition: NMS IoU Cutoff Tradeoff & Multi-Class): uncover hidden constraints/indexing in Section 4.4, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\text{Class-aware NMS compares IoU ONLY within the same predicted label; `'car' \\neq 'bus'` $\\implies$ keeps Box B}",
+                  "format": "text",
+                  "reason": "Prevents co-located objects of different classes from erasing each other."
+                }
+              ],
+              "answer": "Per-class NMS keeps both boxes (since labels differ), whereas class-agnostic NMS suppresses `bus` if IoU $> 0.5$.",
+              "exam_tip": "Exam tip (Object Recognition: NMS IoU Cutoff Tradeoff & Multi-Class): separate the formula line from numbers so Section 4.4 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -8824,7 +10050,58 @@
           },
           "teaching_mode": "concept",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Object Recognition problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Object Recognition calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 4.4 guard (Object Recognition): confirm domain, units, and boundary cases before starting to solve Object Recognition problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 4.4 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Object Recognition; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Object Recognition problems cleanly on exams': test your final result on a small boundary case from Object Recognition and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Object Recognition.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Object Recognition.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Object Recognition.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Object Recognition gives the wrong output when nms iou cutoff tradeoff & multi-class per-class suppression occurs.",
+              "what_they_ask": "Suppressing overlapping boxes of DIFFERENT object classes when class-agnostic NMS is used",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         }
       ],
       "unit_self_test": [
@@ -8953,29 +10230,36 @@
               "symbols": [
                 {
                   "symbol": "I_x,I_y",
-                  "meaning": "spatial intensity derivatives"
+                  "meaning": "spatial intensity derivatives",
+                  "spoken": "I sub x,I sub y"
                 },
                 {
                   "symbol": "I_t",
-                  "meaning": "temporal intensity derivative"
+                  "meaning": "temporal intensity derivative",
+                  "spoken": "I sub t"
                 },
                 {
                   "symbol": "u,v",
-                  "meaning": "image-plane velocity components"
+                  "meaning": "image-plane velocity components",
+                  "spoken": "u,v"
                 }
               ],
               "verified_with": "CV-FLOW reference equations",
               "answer_explanation": "This local equation expresses the assumption that a moving image point keeps approximately the same brightness over a small motion. It links spatial brightness changes with the change over time. One equation generally cannot determine both velocity components.",
               "answer_example": "If hypothetical derivatives are Ix = 2, Iy = 0 and It = -6, then u = 3 satisfies the equation, but v remains undetermined by this equation alone.",
               "common_mistake": "Optical flow is apparent image motion. Brightness changes, large motion or insufficient texture can undermine these assumptions.",
-              "explanation_required": true
+              "explanation_required": true,
+              "when_to_use": "Use **Optical-flow constraint** in Computer Vision (Fundamentals of Video Data, Motion, and Optical Flow): First-order local brightness-constancy constraint for sufficiently small motion under the stated assumptions.",
+              "when_not_to_use": "Do not apply Optical-flow constraint blindly in Section 5.1: verify hypotheses for I sub x,I sub y, I sub t, u,v. Guard against: Optical flow is apparent image motion. Brightness changes, large motion or insufficient texture can undermine these assumptions.",
+              "real_world_example": "Imaging & robotics pipeline (Fundamentals of Video Data, Motion, and Optical Flow): computing optical geometry or filter response via Optical-flow constraint (I sub x,I sub y, I sub t, u,v).",
+              "exam_clues": "Look for Section 5.1 prompts naming Optical-flow constraint or asking to solve from I sub x,I sub y, I sub t, u,v."
             }
           ],
           "worked_examples": [
             {
               "id": "CV-VIDEO-RATE",
               "title": "Compute a raw video data rate",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "A video has 1920 by 1080 pixels, three 8-bit channels and 30 frames per second. Compute uncompressed pixel bytes per frame and per second, excluding all overhead and compression.",
               "steps": [
                 {
@@ -8993,12 +10277,15 @@
               ],
               "answer": "6,220,800 bytes per frame and 186,624,000 bytes per second of raw pixel data. This is not the expected compressed file size.",
               "verification_id": "CV-VIDEO-RATE",
-              "verification": "Reference calculation CV-VIDEO-RATE; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-VIDEO-RATE; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Compute a raw video data rate' (5.1): \"First classify which rule applies, rearrange Fundamentals of Video Data, Motion, and Optical Flow, then compute and justify\" [5.1 #1].",
+              "exam_plan": "Plan for 'Compute a raw video data rate' (medium): list Section 5.1 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Compute a raw video data rate): separate the formula line from numbers so Section 5.1 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-FLOW",
               "title": "Identify what a flow equation can and cannot determine",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "At one sample, Ix = 2, Iy = 0 and It = -6. What can be inferred? A second compatible sample has Ix = 0, Iy = 2 and It = -4; what does it add?",
               "steps": [
                 {
@@ -9016,7 +10303,37 @@
               ],
               "answer": "The first sample yields u = 3 with v undetermined. Together the compatible equations give (u,v) = (3,2) in the chosen pixel/time units.",
               "verification_id": "CV-FLOW",
-              "verification": "Reference calculation CV-FLOW; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-FLOW; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Identify what a flow equation can and cannot determine' (5.1): \"First classify which rule applies, rearrange Fundamentals of Video Data, Motion, and Optical Flow, then compute and justify\" [5.1 #2].",
+              "exam_plan": "Plan for 'Identify what a flow equation can and cannot determine' (medium): list Section 5.1 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Identify what a flow equation can and cannot determine): separate the formula line from numbers so Section 5.1 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Fundamentals of Video Data, Motion, and Optical Flow: Optical Flow Aperture Problem (Parallel Edge Component Unobservable)",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Optical Flow Aperture Problem (Parallel Edge Component Unobservable)",
+              "exam_phrasing": "Given mixed parameters in Fundamentals of Video Data, Motion, and Optical Flow, detect why optical flow aperture problem (parallel edge component unobservable) alters the naive answer.",
+              "question": "Given spatial brightness gradient $(I_x, I_y) = (3, 4)$ and temporal change $I_t = -6$ in the 1D optical flow equation $I_x u + I_y v + I_t = 0$, find the observable normal velocity component $v_n$ and explain why parallel flow $v_\\parallel$ is ambiguous.",
+              "hidden_cues": [
+                "Single gradient equation $\\nabla I \\cdot v + I_t = 0$ leaves component tangent to edge undetermined",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "$\\nabla I = (3, 4)$, $\\|\\nabla I\\| = 5$, $I_t = -6$."
+              ],
+              "exam_plan": "Step 0 (Fundamentals of Video Data, Motion, and Optical Flow: Optical): uncover hidden constraints/indexing in Section 5.1, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "v_n = -\\frac{I_t}{\\|\\nabla I\\|} = \\frac{6}{5} = 1.2\\,\\text{px/frame}",
+                  "format": "math",
+                  "reason": "One scalar equation in two unknowns $(u,v)$ pins only motion parallel to $\\nabla I$."
+                }
+              ],
+              "answer": "Normal flow magnitude is $1.2\\,\\text{px/frame}$, while tangential flow along the edge $(4, -3)$ remains completely unobservable locally (aperture problem).",
+              "exam_tip": "Exam tip (Fundamentals of Video Data, Motion, and Optical Flow: Optical): separate the formula line from numbers so Section 5.1 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -9315,7 +10632,58 @@
           },
           "teaching_mode": "procedure",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Fundamentals of Video Data, Motion, and Optical Flow problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Fundamentals of Video Data, Motion, and Optical Flow calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 5.1 guard (Fundamentals of Video Data, Motion, and Optical Flow): confirm domain, units, and boundary cases before starting to solve Fundamentals of Video Data, Motion, and Optical Flow problems.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 5.1 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Fundamentals of Video Data, Motion, and Optical Flow; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Fundamentals of Video Data, Motion, and Optical Flow problems': test your final result on a small boundary case from Fundamentals of Video Data, Motion, and Optical Flow and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Fundamentals of Video Data, Motion, and Optical Flow.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Fundamentals of Video Data, Motion, and Optical Flow.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Fundamentals of Video Data, Motion, and Optical Flow.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Fundamentals of Video Data, Motion, and Optical Flow gives the wrong output when optical flow aperture problem (parallel edge component unobservable) occurs.",
+              "what_they_ask": "Single gradient equation $\\nabla I \\cdot v + I_t = 0$ leaves component tangent to edge undetermined",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "5.2",
@@ -9350,7 +10718,7 @@
             {
               "id": "CV-TRACK-PREDICT",
               "title": "Predict one step with constant velocity",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "An object's horizontal image position changes from 10 to 14 pixels over 0.2 seconds. Under constant velocity, predict its position another 0.2 seconds later.",
               "steps": [
                 {
@@ -9368,12 +10736,15 @@
               ],
               "answer": "18 pixels under the constant-velocity assumption; it remains a prediction until checked against an observation.",
               "verification_id": "CV-TRACK-PREDICT",
-              "verification": "Reference calculation CV-TRACK-PREDICT; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-TRACK-PREDICT; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Easy exam stems for 'Predict one step with constant velocity' (5.2): \"Compute/evaluate directly using the Object Tracking definition\" or \"Given Object Tracking, find the numerical/closed value\" [5.2 #1].",
+              "exam_plan": "Plan for 'Predict one step with constant velocity' (easy): list Section 5.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Predict one step with constant velocity): separate the formula line from numbers so Section 5.2 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-ASSOCIATION",
               "title": "Compare two complete assignments",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "Matching costs from tracks A,B to detections 1,2 are [[1,4],[3,2]]. Each track must receive one different detection in this toy case. Compare the two possible total costs.",
               "steps": [
                 {
@@ -9391,7 +10762,42 @@
               ],
               "answer": "A→1 and B→2, total cost 3. Real systems also need rejection and uncertainty policies rather than always forcing a match.",
               "verification_id": "CV-ASSOCIATION",
-              "verification": "Reference calculation CV-ASSOCIATION; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-ASSOCIATION; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Compare two complete assignments' (5.2): \"First classify which rule applies, rearrange Object Tracking, then compute and justify\" [5.2 #2].",
+              "exam_plan": "Plan for 'Compare two complete assignments' (medium): list Section 5.2 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Compare two complete assignments): separate the formula line from numbers so Section 5.2 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Object Tracking: Hungarian Cost Matrix Normalization & Track ID Switch Under Occlusion",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Hungarian Cost Matrix Normalization & Track ID Switch Under Occlusion",
+              "exam_phrasing": "Given mixed parameters in Object Tracking, detect why hungarian cost matrix normalization & track id switch under occlusion alters the naive answer.",
+              "question": "In Hungarian assignment with 2 tracks and 2 detections, track $T_1$ matches $D_1$ (cost 1) and $D_2$ (cost 2), while $T_2$ matches $D_1$ (cost 2) and $D_2$ (cost 10). Compare greedy minimum-first matching vs optimal global Hungarian cost.",
+              "hidden_cues": [
+                "Unbounded prediction covariance after missed detections causes false ID swap",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Cost matrix $[[1, 2], [2, 10]]$."
+              ],
+              "exam_plan": "Step 0 (Object Tracking: Hungarian Cost Matrix Normalization & Track ID): uncover hidden constraints/indexing in Section 5.2, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\text{Greedy picks }(T_1, D_1)=1 \\text{ forcing } (T_2, D_2)=10 \\implies \\text{total } 11",
+                  "format": "math",
+                  "reason": "Greedy ignores downstream occlusion cost."
+                },
+                {
+                  "work": "\\text{Optimal picks }(T_1, D_2)=2 \\text{ and } (T_2, D_1)=2 \\implies \\text{total } 4",
+                  "format": "math",
+                  "reason": "Hungarian minimizes global sum $4 < 11$."
+                }
+              ],
+              "answer": "Optimal Hungarian assignment gives total cost `4`, avoiding greedy cost `11`.",
+              "exam_tip": "Exam tip (Object Tracking: Hungarian Cost Matrix Normalization & Track ID): separate the formula line from numbers so Section 5.2 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -9609,7 +11015,58 @@
           },
           "teaching_mode": "concept",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Object Tracking problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Object Tracking calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 5.2 guard (Object Tracking): confirm domain, units, and boundary cases before starting to solve Object Tracking problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 5.2 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Object Tracking; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Object Tracking problems cleanly on exams': test your final result on a small boundary case from Object Tracking and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Object Tracking.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Object Tracking.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Object Tracking.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Object Tracking gives the wrong output when hungarian cost matrix normalization & track id switch under occlusion occurs.",
+              "what_they_ask": "Unbounded prediction covariance after missed detections causes false ID swap",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         },
         {
           "number": "5.3",
@@ -9644,7 +11101,7 @@
             {
               "id": "CV-ACTION-ORDER",
               "title": "Use the sequence rather than one ambiguous frame",
-              "difficulty": "easy",
+              "difficulty": "Easy",
               "question": "Two clips contain the same three postures, but one orders them upright → bent knees → seated and the other reverses the order. Why can a single-frame classifier be insufficient?",
               "steps": [
                 {
@@ -9661,12 +11118,15 @@
                 }
               ],
               "answer": "Temporal order carries information that an unordered set or single ambiguous frame can lose.",
-              "verification": "Conceptual sequence comparison; not a measured action-recognition experiment."
+              "verification": "Conceptual sequence comparison; not a measured action-recognition experiment.",
+              "exam_phrasing": "Easy exam stems for 'Use the sequence rather than one ambiguous frame' (5.3): \"Compute/evaluate directly using the Action Recognition definition\" or \"Given Action Recognition, find the numerical/closed value\" [5.3 #1].",
+              "exam_plan": "Plan for 'Use the sequence rather than one ambiguous frame' (easy): list Section 5.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Use the sequence rather than one ambiguous frame): separate the formula line from numbers so Section 5.3 method marks stay clear even under arithmetic slips."
             },
             {
               "id": "CV-TEMPORAL-IOU",
               "title": "Optional extension: evaluate temporal overlap",
-              "difficulty": "medium",
+              "difficulty": "Medium",
               "question": "A reference event spans seconds 2 to 6 and a predicted event spans seconds 4 to 8. Using continuous interval durations, calculate temporal IoU.",
               "steps": [
                 {
@@ -9684,7 +11144,37 @@
               ],
               "answer": "One third, approximately 0.333. This is an authored extension of the overlap idea, not an asserted official exam requirement.",
               "verification_id": "CV-TEMPORAL-IOU",
-              "verification": "Reference calculation CV-TEMPORAL-IOU; execution status is recorded separately in the numerical verification report."
+              "verification": "Reference calculation CV-TEMPORAL-IOU; execution status is recorded separately in the numerical verification report.",
+              "exam_phrasing": "Medium exam stems for 'Optional extension: evaluate temporal overlap' (5.3): \"First classify which rule applies, rearrange Action Recognition, then compute and justify\" [5.3 #2].",
+              "exam_plan": "Plan for 'Optional extension: evaluate temporal overlap' (medium): list Section 5.3 knowns, name the governing rule, substitute cleanly, simplify, and verify.",
+              "exam_tip": "Exam tip (Optional extension: evaluate temporal overlap): separate the formula line from numbers so Section 5.3 method marks stay clear even under arithmetic slips."
+            },
+            {
+              "title": "Action Recognition: Temporal Receptive Field vs. Spatial-Only Backbone Motion Blindness",
+              "difficulty": "Tricky (Hidden Element)",
+              "hidden_element_type": "Temporal Receptive Field vs. Spatial-Only Backbone Motion Blindness",
+              "exam_phrasing": "Given mixed parameters in Action Recognition, detect why temporal receptive field vs. spatial-only backbone motion blindness alters the naive answer.",
+              "question": "A 2D CNN averages single-frame logits over an 8-frame clip of a person either sitting down or standing up (exact reverse order). Compute the accuracy distinction between frame-averaging and 3D temporal convolution.",
+              "hidden_cues": [
+                "2D CNN frame-averaging cannot distinguish 'opening door' from 'closing door' (arrow of time)",
+                "Verify boundary/sign/unit condition before applying the headline formula."
+              ],
+              "revealing_phrases": [
+                "without prefiltering / without padding / different units / degenerate gradient / overlapping classes"
+              ],
+              "knowns": [
+                "Frame order reverses: `[f1..f8]` vs `[f8..f1]` contain identical frame sets."
+              ],
+              "exam_plan": "Step 0 (Action Recognition: Temporal Receptive Field vs. Spatial-Only): uncover hidden constraints/indexing in Section 5.3, rewrite explicit hypotheses, execute, then check each trap.",
+              "steps": [
+                {
+                  "work": "\\frac{1}{8}\\sum_{t=1}^8 p(f_t) \\text{ is permutation-invariant over time}",
+                  "format": "math",
+                  "reason": "Temporal order vanishes completely under simple averaging, making reverse-action classification random 50%."
+                }
+              ],
+              "answer": "Temporal pooling of 2D frame features is invariant to time reversal and cannot distinguish sitting down from standing up.",
+              "exam_tip": "Exam tip (Action Recognition: Temporal Receptive Field vs. Spatial-Only): separate the formula line from numbers so Section 5.3 method marks stay clear even under arithmetic slips."
             }
           ],
           "practice_problems": [
@@ -9921,7 +11411,58 @@
           },
           "teaching_mode": "concept",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level."
+          "priority_rationale": "Assigned by K7's written rule (root ruling 2026-10-04): MEDIUM by default. No assessment material names this section, no later unit refers to it, and no source states a level.",
+          "how_to_guides": [
+            {
+              "title": "How to solve Action Recognition problems cleanly on exams",
+              "when_to_use": "Apply whenever an exam question targets Action Recognition calculations, design choices, or edge-case traps.",
+              "considerations": [
+                "Section 5.3 guard (Action Recognition): confirm domain, units, and boundary cases before starting to solve Action Recognition problems cleanly on exams.",
+                "Trace intermediate results against Step 1 ('Sketch optical axis / tensor dimensions $(H, W, C)$ and label') in 5.3 so signs and types never drift."
+              ],
+              "steps": [
+                {
+                  "title": "1. Draw frame & list known constants",
+                  "action": "Sketch optical axis / tensor dimensions $(H, W, C)$ and label every given quantity with units.",
+                  "why": "Exposes hidden sign flips or pixel-vs-metric conversions immediately."
+                },
+                {
+                  "title": "2. Write governing equation symbolically first",
+                  "action": "Write the clean formula (e.g. $O = \\lfloor(W - K + 2P)/S\\rfloor + 1$ or $1/f = 1/u + 1/v$) BEFORE plugging in integers.",
+                  "why": "Secures method marks even on arithmetic slips."
+                },
+                {
+                  "title": "3. Compute & run physical sanity check",
+                  "action": "Verify output size $\\ge 1$, signed inversion direction, and normalized range ($[0,1]$ for IoU).",
+                  "why": "Catches stride remainder and double-count errors immediately."
+                }
+              ],
+              "exam_sheet": "1) State preconditions/units explicitly for Action Recognition; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
+              "catch_and_fix": "Catch & fix for 'solve Action Recognition problems cleanly on exams': test your final result on a small boundary case from Action Recognition and audit signs/denominators."
+            }
+          ],
+          "exam_phrasing_guide": {
+            "easy": {
+              "sample_phrasing": "Define the core principle or compute a single-step value in Action Recognition.",
+              "what_they_ask": "Direct recall or 1-formula substitution.",
+              "expected_steps": "State definition/formula, substitute matching units, box result."
+            },
+            "medium": {
+              "sample_phrasing": "Given system parameters, calculate the resulting output and compare two configurations in Action Recognition.",
+              "what_they_ask": "Multi-step derivation chaining two equations.",
+              "expected_steps": "Chain intermediate variable explicitly and interpret tradeoff."
+            },
+            "hard": {
+              "sample_phrasing": "Design or constrain architecture/optics parameters to meet target resolution, invariance, or accuracy in Action Recognition.",
+              "what_they_ask": "Reverse-engineering inputs from target output constraints.",
+              "expected_steps": "Solve inequality/equation for unknown parameter and justify valid regime."
+            },
+            "tricky": {
+              "sample_phrasing": "Analyze why a naive calculation in Action Recognition gives the wrong output when temporal receptive field vs. spatial-only backbone motion blindness occurs.",
+              "what_they_ask": "2D CNN frame-averaging cannot distinguish 'opening door' from 'closing door' (arrow of time)",
+              "expected_steps": "Catch hidden unit/sign/integer-remainder/rank condition before computing."
+            }
+          }
         }
       ],
       "unit_self_test": [

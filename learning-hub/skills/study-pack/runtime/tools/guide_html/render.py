@@ -121,7 +121,8 @@ _PM_KEYS = frozenset({
     "summary", "explanation", "deep_dive", "intuition", "why_it_matters", "connections", "recognition",
     "method_selection", "considerations", "definitions", "term", "definition", "key_points", "exam_notes",
     "priority", "priority_rationale", "exam_priority", "objectives", "prerequisites", "headers", "rows",
-    "step", "action", "write", "misconceptions", "misconception", "correction", "reality", "traps",
+    "step", "action", "write", "steps", "method", "formula", "when_to_use", "vs_other", "notes",
+    "sample_phrasing", "what_they_ask", "expected_steps", "misconceptions", "misconception", "correction", "reality", "traps",
     "mistake", "avoid", "question", "problem", "answer", "model_answer", "solution", "hint",
     "answer_explanation", "answer_example", "common_mistake", "how_to_use", "overview", "signals",
     "task_types", "where_marks_are", "question_styles", "checklist", "rapid_recall", "text", "a", "b",
@@ -310,11 +311,61 @@ class Renderer:
                 m = re.fullmatch(r"\s*<p>(.*)</p>\s*", out, re.S)
                 if m and "<p" not in m.group(1):
                     out = m.group(1)
+            if out is not None and auto and self.eng.get("mathml"):
+                out = self._apply_auto_math_html(out)
         if out is None:
             out = self.plain_with_math(text, auto=auto)
         if self.zone == "flow":
             out = self.marker(out)
         return out
+
+    def _apply_auto_math_html(self, fragment: str) -> str:
+        """Convert plain-text math in prose nodes of Markdown HTML into <math class=\"am\">."""
+        from html.parser import HTMLParser
+        skip_tags = {"math", "code", "pre", "script", "style", "svg", "annotation"}
+        void_tags = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+        pieces = []
+        stack = []
+        outer = self
+
+        class _Pass(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=False)
+
+            def handle_starttag(self, tag, attrs):
+                raw = self.get_starttag_text()
+                pieces.append(raw)
+                if tag not in void_tags:
+                    stack.append((tag, tag in skip_tags or (bool(stack) and stack[-1][1])))
+
+            def handle_startendtag(self, tag, attrs):
+                pieces.append(self.get_starttag_text())
+
+            def handle_endtag(self, tag):
+                pieces.append(f"</{tag}>")
+                while stack:
+                    t, _ = stack.pop()
+                    if t == tag:
+                        break
+
+            def handle_entityref(self, name):
+                pieces.append(f"&{name};")
+
+            def handle_charref(self, name):
+                pieces.append(f"&#{name};")
+
+            def handle_data(self, data):
+                if stack and stack[-1][1]:
+                    pieces.append(esc(data))
+                else:
+                    segs = merge_math_segments(auto_math_segments(data, split=lambda s: [(False, s)]), math=("auto",), keep=("tex",))
+                    for k, v in segs:
+                        pieces.append(outer.plain_math_span(v) if k == "auto" else esc(v))
+
+        parser = _Pass()
+        parser.feed(fragment)
+        parser.close()
+        return "".join(pieces)
 
     def plain_with_math(self, text: str, auto: bool = False) -> str:
         """Escaped text with its $..$ spans as MathML; with ``auto``, also the plain-text math the DOCX
@@ -377,12 +428,16 @@ class Renderer:
             return self.code(text, data.get("lang"))
         if kind == "math":
             tex = text.strip()
-            m = re.fullmatch(r"\$\$(.+)\$\$|\$([^$]+)\$|\\\[(.+)\\\]|\\\((.+)\\\)", tex, re.S)
+            disp = not data.get("inline")
+            m = re.fullmatch(r"\$\$(.+)\$\$|\$((?:[^$\\]|\\.)+)\$|\\\[(.+)\\\]|\\\((.+)\\\)", tex, re.S)
             if m:
-                return self.math(next(g for g in m.groups() if g is not None), True)
+                return self.math(next(g for g in m.groups() if g is not None), disp)
             if "$" in tex:
                 return self.prose(text, inline=True)
-            return self.math(text, True)
+            out = self.math(text, disp)
+            if data.get("am") and out.startswith("<math"):
+                return '<math class="am"' + out[len("<math"):]
+            return out
         auto = self.plain_math and self.zone in _PM_ZONES and plain_math_field(b.get("atom"))
         return self.prose(text, inline=True, auto=auto)
 
@@ -401,7 +456,7 @@ class Renderer:
                 return f'<{tag} class="kv {classes}"><b class="k">{esc(lab)}</b> {core}</{tag}>'
             return f'<{tag} class="{classes}">{core}</{tag}>'
         inner = self.inner(b)
-        block = b["kind"] in ("code", "math") or bool(_BLOCK_TAG.search(inner))
+        block = b["kind"] == "code" or (b["kind"] == "math" and not data.get("inline")) or bool(_BLOCK_TAG.search(inner))
         if block and tag in ("p", "span"):
             tag = "div"
         if lab:
@@ -514,10 +569,12 @@ class Renderer:
         return esc(b.get("text", ""))
 
     def k_formula(self, b, d):
+        extras = self.blocks(d.get("extras"))
+        extras = f'<div class="fextras">{extras}</div>' if extras else ""
         check = self.blocks(d.get("check"))
         check = f'<details class="check"><summary>Check yourself</summary>{check}</details>' if check else ""
         return (f'<div class="formula">{self.leaf(d.get("name"), "h5")}{self.leaf(d.get("expression"), "div", "expr")}'
-                f'{self.leaf(d.get("meaning"))}{self.blocks(d.get("symbols"))}{check}{self.blocks(d.get("more"))}</div>')
+                f'{self.leaf(d.get("meaning"))}{self.blocks(d.get("symbols"))}{extras}{check}{self.blocks(d.get("more"))}</div>')
 
     def k_worked(self, b, d):
         rows = "".join(f"<tr><td>{self.blocks(w)}</td><td>{self.blocks(r)}</td></tr>"
@@ -528,9 +585,74 @@ class Renderer:
         reveal = table + self.blocks(d.get("reveal"))
         reveal = f'<details class="solution"><summary>Worked solution</summary>{reveal}</details>' if reveal else ""
         tags = "".join(self.leaf(t, "span", "tag") for t in d.get("tags", []))
-        return (f'<div class="worked">{self.leaf(d.get("title"), "h5")}{f"<p class=tags>{tags}</p>" if tags else ""}'
-                f'{self.leaf(d.get("question"), "p", "q")}{self.blocks(d.get("setup"))}{reveal}'
+        phrasing = self.blocks(d.get("phrasing"))
+        phrasing = f'<div class="exam-phrasing">{phrasing}</div>' if phrasing else ""
+        cls = "worked is-tricky" if d.get("tricky") else "worked"
+        return (f'<div class="{cls}">{self.leaf(d.get("title"), "h5")}{f"<p class=tags>{tags}</p>" if tags else ""}'
+                f'{phrasing}{self.leaf(d.get("question"), "p", "q")}{self.blocks(d.get("setup"))}{reveal}'
                 f'{self.blocks(d.get("after"))}{self.blocks(d.get("more"))}</div>')
+
+    def k_howto(self, b, d):
+        title = self.leaf(d.get("title"), "h5", "howto-title")
+        when = self.blocks(d.get("when"))
+        when = f'<div class="howto-when">{when}</div>' if when else ""
+        cons = self.blocks(d.get("considerations"))
+        cons = f'<div class="howto-cons">{cons}</div>' if cons else ""
+        items = []
+        for st in d.get("steps") or []:
+            if not isinstance(st, dict):
+                continue
+            if "body" in st:
+                items.append(f'<li><div class="howto-step-body">{self.blocks(st.get("body"))}</div></li>')
+            else:
+                sh = self.leaf(st.get("title"), "strong", "howto-step-title") if st.get("title") else ""
+                sa = f'<div class="howto-step-act">{self.blocks(st.get("action"))}</div>' if st.get("action") else ""
+                sw = f'<div class="howto-step-why">{self.blocks(st.get("why"))}</div>' if st.get("why") else ""
+                sm = self.blocks(st.get("more"))
+                items.append(f'<li>{sh}{sa}{sw}{sm}</li>')
+        steps_html = f'<ol class="howto-steps">{"".join(items)}</ol>' if items else ""
+        sheet = self.blocks(d.get("exam_sheet"))
+        sheet = f'<div class="howto-sheet">{sheet}</div>' if sheet else ""
+        fix = self.blocks(d.get("catch_and_fix"))
+        fix = f'<div class="howto-fix">{fix}</div>' if fix else ""
+        links = self.blocks(d.get("links"))
+        links = f'<div class="howto-links">{links}</div>' if links else ""
+        return f'<div class="howto-card">{title}{when}{cons}{steps_html}{sheet}{fix}{links}{self.blocks(d.get("more"))}</div>'
+
+    def k_symref(self, b, d):
+        rows_html = []
+        for r in d.get("rows") or []:
+            if not isinstance(r, dict):
+                continue
+            sym_cell = self.leaf(r.get("sym"), "td", "symref-sym") if r.get("sym") else '<td class="symref-sym"></td>'
+            sp_parts = []
+            if r.get("spoken"):
+                sp_parts.append(self.leaf(r.get("spoken"), "span", "symref-spoken"))
+            if r.get("category"):
+                sp_parts.append(self.leaf(r.get("category"), "span", "tag"))
+            sp_cell = f'<td>{"".join(sp_parts)}</td>'
+            m_parts = []
+            if r.get("meaning"):
+                m_parts.append(self.leaf(r.get("meaning"), "div", "symref-meaning"))
+            if r.get("where_seen"):
+                m_parts.append(self.leaf(r.get("where_seen"), "div", "symref-where", label="Where"))
+            m_cell = f'<td>{"".join(m_parts)}</td>'
+            t_parts = []
+            if r.get("common_trap"):
+                t_parts.append(self.leaf(r.get("common_trap"), "div", "symref-trap", label="Watch out"))
+            if r.get("more"):
+                t_parts.append(self.blocks(r.get("more")))
+            t_cell = f'<td>{"".join(t_parts)}</td>'
+            rows_html.append(f"<tr>{sym_cell}{sp_cell}{m_cell}{t_cell}</tr>")
+        if not rows_html:
+            return ""
+        head = self.title(d.get("title"), "h4") or "<h4>Course-Book Symbols &amp; Notation</h4>"
+        return (
+            f'<section class="grp role-symbols">{head}'
+            '<div class="scroll"><table class="symref-table">'
+            '<thead><tr><th>Symbol</th><th>How to read it</th><th>Meaning &amp; where seen</th><th>Watch out</th></tr></thead>'
+            f'<tbody>{"".join(rows_html)}</tbody></table></div></section>'
+        )
 
     def k_qa(self, b, d):
         qid = f'<span class="qid">{esc(d["qid"])}</span> ' if d.get("qid") else ""

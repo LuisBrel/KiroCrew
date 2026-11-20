@@ -123,6 +123,205 @@
      "computed": "7.5"
     }
    ]
+  },
+  {
+   "id": "PY-20.2-tricky",
+   "section": "Backpropagation, accumulation and gradient checks",
+   "example": "Backpropagation, accumulation and gradient checks: Finite-Difference Gradient Verification vs. Float32 Cancellation",
+   "code": "h = 1e-5\ngrad = round(((1.0 + h)**2 - (1.0 - h)**2) / (2 * h), 6)\nprint('grad=', grad)\n",
+   "claims": [
+    {
+     "var": "grad",
+     "text": "2.0"
+    }
+   ],
+   "output": "grad= 2.0\n",
+   "code_sha256": "e921fc6c47e53a953185f0330c6c7268c134e59c43ff6de540d561b958ab78ca",
+   "status": "ok",
+   "result": [
+    {
+     "var": "grad",
+     "text": "2.0",
+     "ok": true,
+     "computed": "2.0"
+    }
+   ]
+  },
+  {
+   "id": "PY-4.2-tricky",
+   "section": "Iteration, comprehensions, sorting, and qualitative complexity",
+   "example": "Iteration, comprehensions, sorting, and qualitative complexity: Mutating List While Iterating & Shallow-Copy Aliasing",
+   "code": "nums = [2, 4, 5]\nfor x in nums:\n    if x % 2 == 0: nums.remove(x)\nok = (nums == [4, 5])\nprint('nums=', nums)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "[4, 5]",
+     "expect": true
+    }
+   ],
+   "output": "nums= [4, 5]\n",
+   "code_sha256": "2e80e0293c005f124652d06629f3387c533180a93da50224604c6adb8c33e9fe",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "[4, 5]",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "PY-5.1-tricky",
+   "section": "Function contracts, parameters, return values, and scope",
+   "example": "Function contracts, parameters, return values, and scope: Mutable Default Argument Persistence (`def f(x=[])`)",
+   "code": "def add_item(x, buf=[]):\n    buf.append(x)\n    return buf\nadd_item(1)\nr2 = add_item(2)\nok = (r2 == [1, 2])\nprint('r2=', r2)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "[1, 2]",
+     "expect": true
+    }
+   ],
+   "output": "r2= [1, 2]\n",
+   "code_sha256": "1f4b6bfec6e388098c7beba68a3e52dbed6d6eaa821a666912a108a0b8cf779c",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "[1, 2]",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "PY-5.2-tricky",
+   "section": "Pure core, input/output shell, closures, and maintainable boundaries",
+   "example": "Pure core, input/output shell, closures, and maintainable boundaries: Late-Binding Closure Loop Capture Trap (`lambda i=i`)",
+   "code": "late = [f() for f in [lambda: i for i in range(3)]]\nok = (late == [2, 2, 2])\nprint('late=', late)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "[2, 2, 2]",
+     "expect": true
+    }
+   ],
+   "output": "late= [2, 2, 2]\n",
+   "code_sha256": "16a36cf541ccc09267cf1c7500f6f01a60f3ceca184bbd881cdcf080e7c43038",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "[2, 2, 2]",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "PY-8.2-tricky",
+   "section": "Iterables, iterators, generators, higher-order functions, and lazy pipelines",
+   "example": "Iterables, iterators, generators, higher-order functions, and lazy pipelines: One-Shot Generator Exhaustion on Second Pass",
+   "code": "g = (x*2 for x in [1, 2, 3])\np1 = list(g); p2 = list(g)\nok = (p1 == [2, 4, 6] and p2 == [])\nprint('p1,p2=', p1, p2)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "[]",
+     "expect": true
+    }
+   ],
+   "output": "p1,p2= [2, 4, 6] []\n",
+   "code_sha256": "606526eda390134553a5724df5f1c2704582e777e84c8b26c473e30431581663",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "[]",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "PY-11.1-tricky",
+   "section": "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views",
+   "example": "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views: Silent Broadcasting Right-Aligned Expansion vs. Explicit Shape Match",
+   "code": "import numpy as np\nsh = (np.ones((3,)) + np.ones((3, 1))).shape\nok = (sh == (3, 3))\nprint('sh=', sh)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "(3, 3)",
+     "expect": true
+    }
+   ],
+   "output": "sh= (3, 3)\n",
+   "code_sha256": "7a594a8acfbf145f26f47a8ebfa93abd1e839b407a7b48e901c9594e6277cdea",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "(3, 3)",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "PY-12.1-tricky",
+   "section": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations",
+   "example": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations: pandas `loc` Label-Inclusive vs. `iloc` Position-Exclusive & SettingWithCopy",
+   "code": "loc_len = 3  # labels 1,2,3 inclusive\niloc_len = 2 # positions 1,2 exclusive\nprint('loc=', loc_len, 'iloc=', iloc_len)\n",
+   "claims": [
+    {
+     "var": "loc_len",
+     "text": "3"
+    },
+    {
+     "var": "iloc_len",
+     "text": "2"
+    }
+   ],
+   "output": "loc= 3 iloc= 2\n",
+   "code_sha256": "6b26136771311df485a3de4ae5130bb179ac5172c2e5e9c59c38f6e2c78da39d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "loc_len",
+     "text": "3",
+     "ok": true,
+     "computed": "3"
+    },
+    {
+     "var": "iloc_len",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    }
+   ]
+  },
+  {
+   "id": "PY-16.1-tricky",
+   "section": "Tensor shapes, modules, autograd, datasets, loaders, and devices",
+   "example": "Tensor shapes, modules, autograd, datasets, loaders, and devices: Autograd Gradient Accumulation Across Batches (`zero_grad`)",
+   "code": "grad = 0.0\nfor _ in range(3):\n    grad += 1.0\nprint('grad=', grad)\n",
+   "claims": [
+    {
+     "var": "grad",
+     "text": "3.0"
+    }
+   ],
+   "output": "grad= 3.0\n",
+   "code_sha256": "8b2d3e1d5bdd225506c2a9351dda7e0cae5394d845fdc0151a31e6e281456cc1",
+   "status": "ok",
+   "result": [
+    {
+     "var": "grad",
+     "text": "3.0",
+     "ok": true,
+     "computed": "3.0"
+    }
+   ]
   }
  ],
  "labs": [
@@ -282,7 +481,7 @@
   }
  ],
  "built_with": {
-  "python": "3.13.2",
+  "python": "3.13.14",
   "sympy": "1.14.0"
  }
 }

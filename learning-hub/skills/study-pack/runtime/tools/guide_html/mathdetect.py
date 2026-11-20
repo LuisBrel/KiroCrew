@@ -26,7 +26,10 @@ __all__ = ["INLINE_MATH_RE", "split_mixed_text", "split_legacy_math", "looks_lik
            "merge_math_segments", "auto_math_segments", "plain_tex"]
 
 
-INLINE_MATH_RE = re.compile(r"(\$\$.*?\$\$|\$.*?\$|\\\(.*?\\\))", re.DOTALL)
+INLINE_MATH_RE = re.compile(
+    r"(\$\$.*?\$\$|\\\[.*?\\\]|\\\(.*?\\\)|(?<!\\)\$(?!\s)(?:[^$\\]|\\.)+?(?<!\s)(?<!\\)\$)",
+    re.DOTALL,
+)
 
 _FUNCTIONS = frozenset({"lim", "int", "sqrt", "sin", "cos", "tan", "ln", "log", "exp",
                         "arcsin", "arccos", "arctan"})

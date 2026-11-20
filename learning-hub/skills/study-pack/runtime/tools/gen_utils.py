@@ -8,11 +8,17 @@ import re
 from pathlib import Path
 from typing import Iterable, Sequence
 
-from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
-from docx.oxml.ns import qn
-from docx.shared import Inches, Pt, RGBColor
+try:
+    from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    from docx.shared import Inches, Pt, RGBColor
+except ImportError:
+    WD_CELL_VERTICAL_ALIGNMENT = WD_TABLE_ALIGNMENT = None
+    WD_ALIGN_PARAGRAPH = None
+    OxmlElement = qn = None
+    Inches = Pt = RGBColor = None
 
 from tools.labels import Labels
 from tools.math_omml import (

@@ -13,6 +13,7 @@ const APPEARANCE = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['auto'
 
 export function unitNumber(unit, index) {
   if (typeof unit?.number === 'number' && Number.isFinite(unit.number)) return unit.number;
+  if (typeof unit?.number === 'string' && /^\d+$/.test(unit.number.trim())) return Number(unit.number.trim());
   const m = /^(?:unit|chapter|module|part|lesson)\s+(\d+)\b/i.exec(String(unit?.title || ''));
   if (m) return Number(m[1]);
   const idm = /^u(\d+)$/i.exec(String(unit?.id || ''));
@@ -29,7 +30,7 @@ const PRIORITY = [[/^\s*(high|critical|foundational|core|essential)/i, 'high', '
 /** "1.3" for the third section of unit 1 (the outline's own number first); '' when the title
  * already starts with a number, so it is never shown twice. */
 export function sectionNumber(unit, unitIndex, section, sectionIndex) {
-  if (/^\d+(\.\d+)*[.)]?\s/.test(String(section?.title || ''))) return '';
+  if (/^(?:P?\d+)(?:\.\d+)*[.)]?\s/.test(String(section?.title || ''))) return '';
   if (section?.number) return String(section.number);
   return `${unitNumber(unit, unitIndex)}.${sectionIndex + 1}`;
 }
@@ -96,8 +97,48 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   const toggle = button('Show course navigation', {icon: 'menu', iconOnly: true, cls: 'lh-mobile-toggle',
     attrs: {'aria-controls': sidebarId, 'aria-expanded': 'false'}, onClick: () => setNavOpen(shell.dataset.navOpen !== 'true')});
   const crumbs = h('ol');
-  const searchInput = h('input', {id: uid('lh-search'), type: 'search', placeholder: 'Search this course', autocomplete: 'off',
-    attrs: {'aria-describedby': searchStatusId}, onInput: () => applySearch(searchInput.value)});
+  let activeHitIndex = -1;
+  function updateActiveOption(index) {
+    const rows = Array.from(searchPanel.querySelectorAll('button.lh-search-hit-row'));
+    if (!rows.length) { activeHitIndex = -1; searchInput.removeAttribute('aria-activedescendant'); return; }
+    activeHitIndex = ((index % rows.length) + rows.length) % rows.length;
+    rows.forEach((btn, i) => {
+      if (!btn.id) btn.id = uid('lh-search-opt');
+      const on = i === activeHitIndex;
+      btn.classList.toggle('is-active', on);
+      btn.setAttribute('aria-selected', String(on));
+      if (on) {
+        searchInput.setAttribute('aria-activedescendant', btn.id);
+        btn.scrollIntoView?.({block: 'nearest'});
+      }
+    });
+  }
+
+  const searchInput = h('input', {id: uid('lh-search'), type: 'search', placeholder: 'Search units, formulas, examples…', autocomplete: 'off',
+    attrs: {'aria-describedby': searchStatusId, 'aria-expanded': 'false', 'aria-autocomplete': 'list'},
+    onInput: () => applySearch(searchInput.value),
+    onFocus: () => { if (filtering && searchPanel.children.length) setSearchPanelOpen(true); },
+    onKeydown: e => {
+      if (e.key === 'Escape') {
+        if (!searchPanel.hidden) { e.stopPropagation(); setSearchPanelOpen(false); }
+        else if (searchInput.value) { e.stopPropagation(); searchInput.value = ''; applySearch(''); }
+      } else if (e.key === 'ArrowDown') {
+        if (searchPanel.hidden && searchPanel.children.length) setSearchPanelOpen(true);
+        const rows = searchPanel.querySelectorAll('button.lh-search-hit-row');
+        if (rows.length) { e.preventDefault(); updateActiveOption(activeHitIndex + 1); }
+      } else if (e.key === 'ArrowUp') {
+        const rows = searchPanel.querySelectorAll('button.lh-search-hit-row');
+        if (!searchPanel.hidden && rows.length) { e.preventDefault(); updateActiveOption(activeHitIndex <= 0 ? rows.length - 1 : activeHitIndex - 1); }
+      } else if (e.key === 'Enter' && !searchPanel.hidden) {
+        const rows = searchPanel.querySelectorAll('button.lh-search-hit-row');
+        const chosen = (activeHitIndex >= 0 && rows[activeHitIndex]) || rows[0];
+        if (chosen) { e.preventDefault(); chosen.click(); }
+      }
+    }});
+  const searchPanel = h('div', {class: 'lh-search-panel', hidden: true, attrs: {role: 'listbox', 'aria-label': 'Course search results'}});
+  const searchWrap = h('div', {class: 'lh-search'},
+    h('label', {class: 'lh-vh', attrs: {for: searchInput.id}, text: 'Search this course'}),
+    icon('search', {size: 16}), searchInput, searchPanel);
   const seg = h('fieldset', {class: 'lh-seg'}, h('legend', {class: 'lh-vh', text: 'Appearance'}),
     APPEARANCE.map(([value, label, name]) => {
       const id = uid('lh-ap');
@@ -109,7 +150,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   const topbar = h('header', {class: 'lh-topbar'},
     h('div', {class: 'lh-topbar-start'}, toggle, h('nav', {class: 'lh-breadcrumb', attrs: {'aria-label': 'Breadcrumb'}}, crumbs)),
     h('div', {class: 'lh-top-tools'},
-      h('div', {class: 'lh-search'}, h('label', {class: 'lh-vh', attrs: {for: searchInput.id}, text: 'Search this course'}), icon('search', {size: 16}), searchInput),
+      searchWrap,
       seg, focusToggle));
   const statusSlot = h('div', {class: 'lh-status-slot'});
   const kicker = h('p', {class: 'lh-kicker'});
@@ -166,7 +207,11 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     setFocus(false);
     focusToggle.focus();
   };
+  const onShellClick = event => {
+    if (!searchPanel.hidden && !searchWrap.contains(event.target)) setSearchPanelOpen(false);
+  };
   doc.addEventListener('keydown', onShellKey);
+  doc.addEventListener('click', onShellClick);
 
   /* ----- sidebar ----- */
   function courseTitle(s) {
@@ -209,7 +254,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
           const current = s.route.unit === unit.id && s.route.section === section.id;
           const num = sectionNumber(unit, i, section, j);
           const prio = priorityOf(section.priority);
-          return h('li', {dataset: {title: `${num} ${section.title}`.trim().toLowerCase()}}, h('a', {
+          return h('li', {dataset: {title: `${num} ${section.title}`.trim().toLowerCase(), sectionId: section.id}}, h('a', {
             class: `lh-sec${section.done ? ' done' : ''}`, href: sectionHref(s, unit, section),
             attrs: {'aria-current': current ? 'page' : null, 'data-num': num || null},
             onClick: e => { e.preventDefault(); openSection(unit, section); }},
@@ -251,23 +296,179 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     }
   }
 
-  function applySearch(value, {announce = true} = {}) {
-    const q = String(value || '').trim().toLowerCase();
-    filtering = q;
+  let searchTimer = null;
+  let searchSeq = 0;
+  let jumpSeq = 0;
+  let bodyMatchedSections = new Set();
+
+  function setSearchPanelOpen(open) {
+    searchPanel.hidden = !open;
+    searchInput.setAttribute('aria-expanded', String(!!open));
+    if (!open) { activeHitIndex = -1; searchInput.removeAttribute('aria-activedescendant'); }
+  }
+
+  function highlightTerms(text, rawQuery) {
+    const str = String(text || '');
+    const terms = Array.from(new Set(String(rawQuery || '').trim().split(/\s+/).filter(t => t.length >= 2)));
+    if (!terms.length && String(rawQuery || '').trim()) terms.push(String(rawQuery || '').trim());
+    if (!terms.length) return [doc.createTextNode(str)];
+    const escaped = terms.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).sort((a, b) => b.length - a.length);
+    const rx = new RegExp(`(${escaped.join('|')})`, 'gi');
+    const nodes = [];
+    let last = 0;
+    for (const m of str.matchAll(rx)) {
+      const idx = m.index ?? 0;
+      if (idx > last) nodes.push(doc.createTextNode(str.slice(last, idx)));
+      nodes.push(h('mark', {class: 'lh-search-hit', text: m[0]}));
+      last = idx + m[0].length;
+    }
+    if (last < str.length) nodes.push(doc.createTextNode(str.slice(last)));
+    return nodes.length ? nodes : [doc.createTextNode(str)];
+  }
+
+  function resolveUnitForSection(s, sectionId, fallbackUnitId) {
+    if (fallbackUnitId) return fallbackUnitId;
+    const units = s.course?.outline?.units || [];
+    for (const u of units) {
+      if ((u.sections || []).some(sec => sec.id === sectionId)) return u.id;
+    }
+    return s.route?.unit || null;
+  }
+
+  function jumpToSearchMatch(match, rawQuery) {
+    const s = store.get();
+    const courseId = s.route?.course || s.course?.id;
+    const unitId = resolveUnitForSection(s, match.section_id, match.unit_id);
+    setSearchPanelOpen(false);
+    setNavOpen(false, {restoreFocus: false});
+    const curReading = s.reading || {};
+    jumpSeq += 1;
+    store.set({reading: {...curReading, searchJump: {
+      courseId,
+      sectionId: match.section_id,
+      tab: match.tab || 'lesson',
+      field: match.field || '',
+      query: String(rawQuery || '').trim(),
+      seq: jumpSeq,
+    }}});
+    router.navigate({view: 'study', ...(unitId ? {unit: unitId} : {}), section: match.section_id});
+  }
+
+  function filterSidebarTree(q) {
     let hits = 0;
     for (const details of tree.querySelectorAll('details')) {
       let unitHits = 0;
       for (const li of details.querySelectorAll('li')) {
-        const hit = !q || li.dataset.title.includes(q);
-        li.hidden = !hit;
-        if (hit) unitHits += 1;
+        const secId = li.dataset.sectionId || '';
+        const secHit = !q || li.dataset.title.includes(q) || (secId && bodyMatchedSections.has(secId));
+        li.hidden = !secHit;
+        if (secHit) unitHits += 1;
       }
       details.hidden = !!q && !unitHits;
       details.open = q ? unitHits > 0 : openUnits.has(details.dataset.unit);
       hits += unitHits;
     }
     treeEmpty.hidden = !q || hits > 0;
+    return hits;
+  }
+
+  function renderSearchPanel(rawQuery, titleHits, bodyMatches, pending = false) {
+    const qLow = String(rawQuery || '').trim().toLowerCase();
+    const items = [];
+    const seen = new Set();
+    activeHitIndex = -1;
+    searchInput.removeAttribute('aria-activedescendant');
+    for (const m of bodyMatches || []) {
+      const key = `${m.section_id}|${m.field}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push(h('button', {
+        type: 'button',
+        class: 'lh-search-hit-row',
+        attrs: {role: 'option', 'aria-selected': 'false'},
+        onClick: () => jumpToSearchMatch(m, rawQuery),
+      },
+        h('div', {class: 'lh-search-hit-head'},
+          h('strong', null, ...highlightTerms(m.title || m.section_id, rawQuery)),
+          h('span', {class: 'lh-badge lh-search-badge', text: m.field_label || m.field || 'Match'})),
+        m.unit_title ? h('div', {class: 'lh-small lh-search-hit-unit', text: m.unit_title}) : null,
+        m.snippet ? h('div', {class: 'lh-search-hit-snippet'}, ...highlightTerms(m.snippet, rawQuery)) : null));
+    }
+    for (const li of titleHits) {
+      const a = li.querySelector('a');
+      const secId = li.dataset.sectionId || '';
+      if (!secId || Array.from(seen).some(k => k.startsWith(`${secId}|`))) continue;
+      const unitEl = li.closest('details');
+      items.push(h('button', {
+        type: 'button',
+        class: 'lh-search-hit-row',
+        attrs: {role: 'option', 'aria-selected': 'false'},
+        onClick: () => jumpToSearchMatch({
+          section_id: secId,
+          unit_id: unitEl?.dataset.unit || '',
+          title: a?.textContent || secId,
+          field: 'title',
+          tab: 'lesson',
+        }, rawQuery),
+      },
+        h('div', {class: 'lh-search-hit-head'},
+          h('strong', null, ...highlightTerms(a?.textContent || secId, rawQuery)),
+          h('span', {class: 'lh-badge lh-search-badge', text: 'Section title'}))));
+    }
+    if (!qLow) {
+      replace(searchPanel);
+      setSearchPanelOpen(false);
+      return;
+    }
+    if (!items.length) {
+      replace(searchPanel, h('p', {class: 'lh-small lh-search-empty', text: pending ? 'Searching across formulas, lessons, and examples…' : 'No matching title or body content found in this course.'}));
+      setSearchPanelOpen(true);
+      return;
+    }
+    replace(searchPanel, ...items);
+    setSearchPanelOpen(true);
+  }
+
+  function applySearch(value, {announce = true} = {}) {
+    const raw = String(value || '');
+    const q = raw.trim().toLowerCase();
+    filtering = q;
+    bodyMatchedSections = new Set();
+    if (searchTimer) { win.clearTimeout(searchTimer); searchTimer = null; }
+    const hits = filterSidebarTree(q);
     if (announce) searchStatus.textContent = q ? `${hits} ${hits === 1 ? 'section matches' : 'sections match'}` : '';
+    if (!q) {
+      searchSeq += 1;
+      replace(searchPanel);
+      setSearchPanelOpen(false);
+      return;
+    }
+    const titleMatchedLis = Array.from(tree.querySelectorAll('li')).filter(li => li.dataset.title.includes(q));
+    if (q.length < 2 || typeof ctx?.api?.searchGuide !== 'function') {
+      renderSearchPanel(raw, titleMatchedLis, [], false);
+      return;
+    }
+    const courseId = store.get().route?.course || store.get().course?.id;
+    if (!courseId) {
+      renderSearchPanel(raw, titleMatchedLis, [], false);
+      return;
+    }
+    const mine = ++searchSeq;
+    renderSearchPanel(raw, titleMatchedLis, [], true);
+    searchTimer = win.setTimeout(async () => {
+      searchTimer = null;
+      try {
+        const res = await ctx.api.searchGuide(courseId, raw.trim(), 12);
+        if (mine !== searchSeq || filtering !== q) return;
+        const matches = Array.isArray(res?.matches) ? res.matches : [];
+        bodyMatchedSections = new Set(matches.map(m => m.section_id).filter(Boolean));
+        const totalHits = filterSidebarTree(q);
+        if (announce) searchStatus.textContent = `${Math.max(totalHits, matches.length)} results in course`;
+        renderSearchPanel(raw, titleMatchedLis, matches, false);
+      } catch {
+        if (mine === searchSeq && filtering === q) renderSearchPanel(raw, titleMatchedLis, [], false);
+      }
+    }, 180);
   }
 
   function renderSideLinks(s) {
@@ -461,7 +662,9 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
       for (const {dispose} of panels.values()) dispose();
       panels.clear();
       if (widthObserver) widthObserver.disconnect();
+      if (searchTimer) win.clearTimeout(searchTimer);
       doc.removeEventListener('keydown', onShellKey);
+      doc.removeEventListener('click', onShellClick);
       skip.remove(); shell.remove();
       delete root.dataset.readingWidth;
       delete root.dataset.compact;

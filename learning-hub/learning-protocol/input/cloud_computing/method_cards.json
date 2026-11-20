@@ -426,10 +426,159 @@
      "computed": "True"
     }
    ]
+  },
+  {
+   "id": "CC-5.1-tricky",
+   "section": "Data Science on AWS (SageMaker)",
+   "example": "Data Science on AWS (SageMaker): SageMaker Training-Container S3 Channel Sync vs. Streaming",
+   "code": "wait_s = 100000 // 250\nprint('wait_s=', wait_s)\n",
+   "claims": [
+    {
+     "var": "wait_s",
+     "text": "400"
+    }
+   ],
+   "output": "wait_s= 400\n",
+   "code_sha256": "e728c2801df7a0bf74da648a506354db8d959cba473e50fd77423dc049adc187",
+   "status": "ok",
+   "result": [
+    {
+     "var": "wait_s",
+     "text": "400",
+     "ok": true,
+     "computed": "400"
+    }
+   ]
+  },
+  {
+   "id": "CC-1.3-tricky",
+   "section": "Cloud provider market overview",
+   "example": "Cloud provider market overview: Vendor Lock-In Egress Pricing Hidden Cost",
+   "code": "storage = int(10000 * 0.023)\negress = int(10000 * 0.09)\nprint('storage=', storage, 'egress=', egress)\n",
+   "claims": [
+    {
+     "var": "storage",
+     "text": "230"
+    },
+    {
+     "var": "egress",
+     "text": "900"
+    }
+   ],
+   "output": "storage= 230 egress= 900\n",
+   "code_sha256": "5ad8c23201e5a347d27f84be91f491f698fb45424cb067525ec4be668d6b13be",
+   "status": "ok",
+   "result": [
+    {
+     "var": "storage",
+     "text": "230",
+     "ok": true,
+     "computed": "230"
+    },
+    {
+     "var": "egress",
+     "text": "900",
+     "ok": true,
+     "computed": "900"
+    }
+   ]
+  },
+  {
+   "id": "CC-2.3-tricky",
+   "section": "Flask in practice",
+   "example": "Flask in practice: Blocking WSGI Dev Server vs. Multi-Worker Production Concurrency",
+   "code": "rps = int(1 / 0.5)\nprint('rps=', rps)\n",
+   "claims": [
+    {
+     "var": "rps",
+     "text": "2"
+    }
+   ],
+   "output": "rps= 2\n",
+   "code_sha256": "3b2fd8adfdbdb036727d6405f68df82dfa058772f09c9244320bf5c4963c45cd",
+   "status": "ok",
+   "result": [
+    {
+     "var": "rps",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    }
+   ]
+  },
+  {
+   "id": "CC-5.2-tricky",
+   "section": "Data Science on Azure",
+   "example": "Data Science on Azure: Azure Compute Instance vs. Stateless Training Cluster Lifecycle",
+   "code": "waste = (672 - 8) * 2\nprint('waste=', waste)\n",
+   "claims": [
+    {
+     "var": "waste",
+     "text": "1328"
+    }
+   ],
+   "output": "waste= 1328\n",
+   "code_sha256": "714ad4bc4dd0c99ad1df6c2bd21eac0f77a9f439d33129198dc334f521f1f4e4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "waste",
+     "text": "1328",
+     "ok": true,
+     "computed": "1328"
+    }
+   ]
+  },
+  {
+   "id": "CC-5.3-tricky",
+   "section": "Data Science on GCP",
+   "example": "Data Science on GCP: GCP BigQuery Full-Table Scan Cost vs. Partition Pruning",
+   "code": "speedup = 5000 // 5\nok = (speedup == 1000)\nprint('speedup=', speedup)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "1000x",
+     "expect": true
+    }
+   ],
+   "output": "speedup= 1000\n",
+   "code_sha256": "5e9c94f9f5ddaae15e8b0411d6444dcea2781ae4e9b75623776960d8fe51561d",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "1000x",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CC-5.4-tricky",
+   "section": "Introduction to Databricks",
+   "example": "Introduction to Databricks: Databricks Driver-Node OOM From `.collect()` on Distributed DataFrames",
+   "code": "driver_gb, cluster_gb = 16, 80\noom = (cluster_gb > driver_gb)\nprint('driver=', driver_gb, 'oom=', oom)\n",
+   "claims": [
+    {
+     "var": "driver_gb",
+     "text": "16"
+    }
+   ],
+   "output": "driver= 16 oom= True\n",
+   "code_sha256": "6620c5a84e3f51b1b332d9345c9fc2f528bd11d5dc2ae2d5e59684c4c1cbe119",
+   "status": "ok",
+   "result": [
+    {
+     "var": "driver_gb",
+     "text": "16",
+     "ok": true,
+     "computed": "16"
+    }
+   ]
   }
  ],
  "built_with": {
-  "python": "3.12.14",
+  "python": "3.13.14",
   "sympy": "1.14.0"
  }
 }

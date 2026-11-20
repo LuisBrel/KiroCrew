@@ -188,3 +188,20 @@ def test_no_plotting_or_imaging_library_is_imported():
                             text=True, timeout=120)
     assert result.returncode == 0, result.stderr
     assert int(result.stdout.strip()) >= 28
+
+
+def test_svg_math_normalizes_ascii_set_ops_and_omega():
+    spec = {
+        "kind": "flow",
+        "id": "set-ops",
+        "title": "Probability Set Operations",
+        "alt_text": "Set operations flow",
+        "nodes": [
+            {"label": "1. Define Omega", "detail": "Sample space Omega and intersection P(A cap B)"},
+            {"label": "2. Union rule", "detail": "Combine events via A cup B inside Omega"},
+        ],
+    }
+    root = parse(render(spec))
+    shown = visible_text(root)
+    assert "Ω" in shown and "A ∩ B" in shown and "A ∪ B" in shown
+    assert "cap" not in shown and "cup" not in shown and "Omega" not in shown

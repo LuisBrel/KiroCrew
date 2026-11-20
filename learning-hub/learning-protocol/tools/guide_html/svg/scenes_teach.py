@@ -8,22 +8,22 @@ from .base import Svg, text_width, wrap
 
 def render_room_prepositions(spec: dict) -> str:
     svg = Svg(spec)
-    svg.note(2, "Spatial use only; motion alone is not the case rule.")
     panels = (("Location \u2192 dative", "Wo?", "Das Buch liegt auf dem Tisch.", False),
               ("Destination \u2192 accusative", "Wohin?", "Ich lege es auf den Tisch.", True))
     for i, (title, question, sentence, moving) in enumerate(panels):
         x = 16 + i * 352
-        svg.rect(x, 36, 336, 290, cls="card", rx=10)
-        svg.text(x + 168, 64, [title], size=16, cls="b", anchor="middle")
-        svg.path(f"M{x + 48} 212H{x + 288}", cls="ink", extra=' stroke-width="5"')
-        svg.path(f"M{x + 70} 212V280M{x + 266} 212V280", cls="ink", extra=' stroke-width="4"')
-        svg.rect(x + 132, 192, 74, 18, cls="tint", rx=2)
+        svg.rect(x, 16, 336, 290, cls="card", rx=10)
+        svg.text(x + 168, 44, [title], size=16, cls="b", anchor="middle")
+        svg.path(f"M{x + 48} 192H{x + 288}", cls="ink", extra=' stroke-width="5"')
+        svg.path(f"M{x + 70} 192V260M{x + 266} 192V260", cls="ink", extra=' stroke-width="4"')
+        svg.rect(x + 132, 172, 74, 18, cls="tint", rx=2)
         if moving:
-            svg.rect(x + 54, 104, 74, 18, cls="tint", rx=2, extra=' stroke-dasharray="4 3"')
-            svg.path(f"M{x + 120} 128Q{x + 150} 140 {x + 162} 186", cls="hot", arrow=True)
-        svg.text(x + 168, 302, [question], size=15, cls="b", anchor="middle")
-        svg.text(x + 168, 320, [sentence], size=14, anchor="middle")
-    return svg.finish(340)
+            svg.rect(x + 54, 84, 74, 18, cls="tint", rx=2, extra=' stroke-dasharray="4 3"')
+            svg.path(f"M{x + 120} 108Q{x + 150} 120 {x + 162} 166", cls="hot", arrow=True)
+        svg.text(x + 168, 282, [question], size=15, cls="b", anchor="middle")
+        svg.text(x + 168, 300, [sentence], size=14, anchor="middle")
+    y = 310 + svg.note(316, "Spatial use only; motion alone is not the case rule.")
+    return svg.finish(y + 6)
 
 
 def render_case_roles(spec: dict) -> str:
@@ -64,8 +64,8 @@ def render_stack_frames(spec: dict) -> str:
 def render_data_split(spec: dict) -> str:
     svg = Svg(spec)
     svg.text(360, 30, ["Split before learning preprocessing"], size=18, cls="b", anchor="middle")
-    parts = ((0.31, "Train", "fit parameters", "card2"), (0.23, "Validation", "choose settings", "tint"),
-             (0.35, "Final test", "evaluate once", "card"))
+    parts = ((0.65, "Train", "fit parameters", "card2"), (0.15, "Validation", "choose settings", "tint"),
+             (0.20, "Final test", "evaluate once", "card"))
     total, x = sum(p[0] for p in parts), 24.0
     centers = []
     for share, label, caption, cls in parts:

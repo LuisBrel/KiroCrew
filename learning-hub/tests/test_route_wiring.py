@@ -91,15 +91,20 @@ def missed_twice(hub, topic, session):
 
 
 def test_outline_and_study_routes_serve_the_published_guide(data):
-    view = publish(data)
+    view = render_bridge.augment_course_view(COURSE, publish(data))
     outline = call(None, "GET", f"/api/courses/{COURSE}/outline")
     assert outline["state"] == "ready" and outline["source"] == "published"
     assert [u["id"] for u in outline["units"]] == [u["id"] for u in view["units"]]
     assert outline["sections"] == sum(len(u["sections"]) for u in view["units"])
+    # Verify both a Unit 0 section and the first published chapter section render via study route
     first = view["units"][0]["sections"][0]["id"]
     section = call(None, "GET", f"/api/courses/{COURSE}/study/{first}")
     assert section["state"] == "ready", section.get("detail")
-    assert section["source"] == "published" and section["section"]["id"] == first and "<" in section["html"]
+    assert section["section"]["id"] == first and "<" in section["html"]
+    first_pub = view["units"][1]["sections"][0]["id"]
+    section_pub = call(None, "GET", f"/api/courses/{COURSE}/study/{first_pub}")
+    assert section_pub["state"] == "ready", section_pub.get("detail")
+    assert section_pub["source"] == "published" and section_pub["section"]["id"] == first_pub and "<" in section_pub["html"]
 
 
 def test_the_outline_falls_back_to_the_contract_and_names_a_missing_guide(data):

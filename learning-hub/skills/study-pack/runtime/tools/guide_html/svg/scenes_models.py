@@ -13,7 +13,7 @@ def render_neural_network(spec: dict) -> str:
     for first, second in zip(layers, layers[1:]):
         for x, y in first:
             for xx, yy in second:
-                svg.line(x + 16, y, xx - 16, yy, cls="grid")
+                svg.line(x + 16, y, xx - 16, yy, cls="nn-edge")
     for layer in layers:
         for x, y in layer:
             svg.add(f'<circle cx="{x}" cy="{y:g}" r="16" class="tint"/>')
@@ -43,7 +43,10 @@ def render_segmentation(spec: dict) -> str:
 
 def _box(svg, x, y, w, h, label):
     svg.rect(x, y, w, h, cls="card2")
-    svg.text(x + w / 2, y + h / 2 + 5, wrap(label, w - 16, 15, True), cls="b", anchor="middle")
+    lines = wrap(label, w - 16, 15, True)
+    lh = 20.0
+    start_y = y + (h - (len(lines) - 1) * lh) / 2 + 5
+    svg.text(x + w / 2, start_y, lines, cls="b", anchor="middle", lh=lh)
 
 
 def render_unet(spec: dict) -> str:

@@ -1,7 +1,9 @@
 """Owner-configured bridge to the canonical Learning Protocol, never a second tracker."""
 from __future__ import annotations
+import html
 import importlib.util
 import json
+import re
 import sys
 import threading
 from pathlib import Path
@@ -225,6 +227,482 @@ def course_outline(course):
     if not any(u["sections"] for u in units):
         return published
     return _outline(course, units, "contract")
+
+
+_SECTION_DROP_KEYS = frozenset({
+    "generated_scaffold_replacements", "source_refs", "voice_activity", "teaching_mode",
+})
+
+
+def _strip_meta(obj):
+    if isinstance(obj, dict):
+        return {k: _strip_meta(v) for k, v in obj.items() if k not in _SECTION_DROP_KEYS and not k.endswith("sha256")}
+    if isinstance(obj, list):
+        return [_strip_meta(x) for x in obj]
+    return obj
+
+
+def _normalize_sec_key(value: str) -> str:
+    raw = str(value or "").strip()
+    if raw.startswith("section-"):
+        raw = raw[len("section-"):]
+    if raw.startswith("s-") and raw[2:].replace("-", "").isdigit():
+        return raw
+    if "." in raw and all(p.isdigit() for p in raw.split(".")):
+        return "s-" + raw.replace(".", "-")
+    return raw
+
+
+def _flatten_view_blocks(node, bucket: list[str]) -> None:
+    if isinstance(node, dict):
+        t = node.get("text")
+        if isinstance(t, str) and t.strip():
+            bucket.append(t.strip())
+        for k, v in node.items():
+            if k not in ("atom", "kind", "spec", "ptr", "uid", "gid"):
+                _flatten_view_blocks(v, bucket)
+    elif isinstance(node, list):
+        for x in node:
+            _flatten_view_blocks(x, bucket)
+
+
+def _method_cards_for(course: str, sec_num: str | None) -> list[dict]:
+    import practice
+    import render_bridge
+    root = render_bridge.protocol_root()
+    pkg = practice.package_path(course, root)
+    if pkg is None:
+        return []
+    mc_path = Path(pkg).parent / "method_cards.json"
+    if not mc_path.is_file():
+        return []
+    try:
+        mc = json.loads(mc_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    cards = mc.get("cards") if isinstance(mc, dict) else None
+    if not isinstance(cards, list):
+        return []
+    out = []
+    for c in cards:
+        if not isinstance(c, dict):
+            continue
+        if sec_num is None or str(c.get("section") or "") == str(sec_num):
+            out.append({k: c[k] for k in ("id", "section", "title", "when", "steps", "checks", "pitfalls", "example", "sheet") if k in c})
+    return out
+
+
+def course_study_section(course: str, section_id: str) -> dict:
+    """Course-bound structured study content for one Unit 0 topic or guide section."""
+    course_id(course)
+    if not isinstance(section_id, str) or not section_id.strip() or len(section_id) > 128:
+        raise ValueError("Invalid section_id")
+    key = section_id.strip()
+    import render_bridge
+    if course == "math-analysis" and key.startswith("P0."):
+        rich = render_bridge._load_unit0_rich()
+        topic = rich.get(key)
+        if not isinstance(topic, dict):
+            raise ValueError(f"Unknown Unit 0 topic: {key}")
+        return {"course_id": course, "section_id": key, "source": "unit0", "section": _strip_meta(topic), "method_cards": []}
+
+    norm = _normalize_sec_key(key)
+    import practice
+    root = render_bridge.protocol_root()
+    pkg_path = practice.package_path(course, root)
+    if pkg_path is not None:
+        try:
+            pkg = json.loads(Path(pkg_path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pkg = None
+        if isinstance(pkg, dict):
+            for ui, unit in enumerate(pkg.get("units") or []):
+                for si, sec in enumerate(unit.get("sections") or []):
+                    if not isinstance(sec, dict):
+                        continue
+                    s_num = str(sec.get("number") or f"{ui + 1}.{si + 1}")
+                    sid = "s-" + s_num.replace(".", "-")
+                    if norm in (sid, s_num) or key == sec.get("id"):
+                        return {
+                            "course_id": course,
+                            "section_id": sid,
+                            "unit_title": str(unit.get("title") or ""),
+                            "source": "study-package",
+                            "section": _strip_meta(sec),
+                            "method_cards": _method_cards_for(course, s_num),
+                        }
+
+    view, source = render_bridge.guide_view(course)
+    if isinstance(view, dict):
+        for unit in view.get("units") or []:
+            for sec in unit.get("sections") or []:
+                if not isinstance(sec, dict):
+                    continue
+                sid = str(sec.get("id") or "")
+                s_num = str(sec.get("number") or "")
+                if norm in (sid, s_num) or key == sid:
+                    lines: list[str] = []
+                    _flatten_view_blocks(sec.get("blocks"), lines)
+                    return {
+                        "course_id": course,
+                        "section_id": sid,
+                        "unit_title": str(unit.get("title") or ""),
+                        "source": source or "guide",
+                        "section": {"id": sid, "number": s_num, "title": str(sec.get("title") or ""), "content_lines": lines[:250]},
+                        "method_cards": _method_cards_for(course, s_num),
+                    }
+    raise ValueError(f"Unknown study section: {section_id}")
+
+
+_SEARCH_FIELD_LABELS = {
+    "summary": "Lesson",
+    "intuition": "Intuition",
+    "intuitive_explanation": "Intuition",
+    "explanation": "Explanation",
+    "why_it_matters": "Why it matters",
+    "recognition": "Recognition",
+    "recognition_signals": "Recognition",
+    "considerations": "Considerations",
+    "definitions": "Definitions",
+    "formulas": "Formulas & Symbols",
+    "procedure": "Procedure",
+    "how_to_guides": "How-to recipes",
+    "alternative_methods": "Alternative methods",
+    "exam_phrasing_guide": "Exam phrasing",
+    "comparisons": "Comparisons",
+    "notes": "Notes",
+    "worked_examples": "Worked examples",
+    "traps": "Watch out",
+    "watch_out": "Watch out",
+    "recall_questions": "Recall",
+    "practice_problems": "Exercises",
+    "exercises": "Exercises",
+    "glossary": "Symbols & Glossary",
+    "symbol_reference": "Course-Book Symbols",
+    "vocabulary": "Vocabulary",
+    "vocabulary_core": "Vocabulary",
+    "visuals": "Diagrams & Visuals",
+    "guide": "Guide",
+    "method_card": "Method card",
+    "title": "Section title",
+}
+
+_VIEW_GROUP_FIELD = {
+    "worked": "worked_examples",
+    "howto": "how_to_guides",
+    "symbols": "symbol_reference",
+    "formulas": "formulas",
+    "alternatives": "alternative_methods",
+    "exam-phrasing": "exam_phrasing_guide",
+    "notes": "notes",
+    "mistake": "traps",
+    "misconceptions": "traps",
+    "practice": "recall_questions",
+    "recall": "recall_questions",
+}
+
+
+def _collect_view_search_fields(node, buckets: dict[str, list[str]], field: str = "summary") -> None:
+    """Walk learner_view blocks preserving semantic field buckets for accurate live search badges & tab jumps."""
+    if node is None:
+        return
+    if isinstance(node, list):
+        for item in node:
+            _collect_view_search_fields(item, buckets, field)
+        return
+    if not isinstance(node, dict):
+        if isinstance(node, str) and node.strip():
+            buckets.setdefault(field, []).append(node.strip())
+        return
+    kind = node.get("kind")
+    data = node.get("data") if isinstance(node.get("data"), dict) else {}
+    cur_field = field
+    if kind == "ref":
+        return
+    if kind == "group":
+        cur_field = _VIEW_GROUP_FIELD.get(str(data.get("role") or ""), field)
+    elif kind == "formula":
+        cur_field = "formulas"
+    elif kind == "howto":
+        cur_field = "how_to_guides"
+    elif kind == "symref":
+        cur_field = "symbol_reference"
+    elif kind == "worked":
+        cur_field = "worked_examples"
+    elif kind == "qa":
+        cur_field = "recall_questions"
+    elif kind == "deflist":
+        cur_field = "definitions"
+    elif kind == "caution":
+        cur_field = "traps"
+    elif kind == "visual":
+        cur_field = "visuals"
+    elif kind == "table":
+        cur_field = "procedure" if data.get("role") == "steps" else "comparisons"
+
+    txt = node.get("text")
+    if isinstance(txt, str) and txt.strip():
+        buckets.setdefault(cur_field, []).append(txt.strip())
+
+    if kind == "visual" and isinstance(data.get("spec"), dict):
+        for sk in ("title", "caption", "alt_text", "nodes", "question", "answer"):
+            sv = data["spec"].get(sk)
+            if sv:
+                _plain_search_text(sv, buckets.setdefault("visuals", []))
+
+    for k, v in node.items():
+        if k in ("atom", "kind", "spec", "ptr", "uid", "gid", "text", "stale_fix"):
+            continue
+        _collect_view_search_fields(v, buckets, cur_field)
+
+_SEARCH_WORKED_FIELDS = {"worked_examples"}
+_SEARCH_EXERCISES_FIELDS = {"recall_questions", "practice_problems", "exercises", "unit_self_test"}
+_SEARCH_SKIP_KEYS = {"id", "atom", "source_refs", "verified_with", "verification", "format",
+                     "sha256", "binding_sha256", "source_fields_sha256", "provenance"}
+
+
+def _plain_search_text(val, out: list[str] | None = None) -> list[str]:
+    if out is None:
+        out = []
+    if isinstance(val, str):
+        s = re.sub(r"\s+", " ", val).strip()
+        if s and (not out or out[-1].casefold() != s.casefold()):
+            out.append(s)
+    elif isinstance(val, list):
+        for item in val:
+            _plain_search_text(item, out)
+    elif isinstance(val, dict):
+        for k, item in val.items():
+            if k in _SEARCH_SKIP_KEYS or str(k).endswith("_provenance"):
+                continue
+            _plain_search_text(item, out)
+    return out
+
+
+def _clean_search_blob(text: str) -> str:
+    clean = re.sub(r"\$+", "", str(text or ""))
+    clean = re.sub(r"\\(?:text|mathrm|mathbf|operatorname|boldsymbol|mathcal)\{([^{}]*)\}", r"\1", clean)
+    clean = re.sub(r"\\frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", clean)
+    clean = re.sub(r"\\sqrt\{([^{}]+)\}", r"√(\1)", clean)
+    clean = re.sub(r"\\mathbb\{([A-Z])\}", lambda m: {"R": "ℝ", "N": "ℕ", "Z": "ℤ", "Q": "ℚ", "C": "ℂ"}.get(m.group(1), m.group(1)), clean)
+    for tok, rep in (("\\left", ""), ("\\right", ""), ("\\quad", " "), ("\\;", " "), ("\\,", " "),
+                     ("\\div", "÷"), ("\\times", "×"), ("\\cdot", "·"), ("\\le", "≤"), ("\\leq", "≤"),
+                     ("\\ge", "≥"), ("\\geq", "≥"), ("\\neq", "≠"), ("\\ne", "≠"), ("\\approx", "≈"),
+                     ("\\implies", "⇒"), ("\\iff", "⇔"), ("\\to", "→"), ("\\infty", "∞"), ("\\sum", "∑"),
+                     ("\\prod", "∏"), ("\\int", "∫"), ("\\lim", "lim"), ("\\partial", "∂"), ("\\nabla", "∇"),
+                     ("\\forall", "∀"), ("\\exists", "∃"), ("\\in", "∈"), ("\\notin", "∉"),
+                     ("\\cup", "∪"), ("\\cap", "∩"), ("\\Omega", "Ω"), ("\\epsilon", "ε"), ("\\varepsilon", "ε"),
+                     ("\\Delta", "Δ"), ("\\lambda", "λ"), ("\\mu", "μ"), ("\\sigma", "σ"), ("\\theta", "θ"),
+                     ("\\alpha", "α"), ("\\beta", "β"), ("\\gamma", "γ"), ("\\pi", "π")):
+        clean = clean.replace(tok, rep)
+    clean = re.sub(r"\s+([:;,.)\]])", r"\1", clean)
+    clean = re.sub(r"\s+", " ", clean).strip()
+    # Collapse immediately adjacent identical tokens like "∀ · ∀"
+    clean = re.sub(r"\b(\S+)(?:\s*·\s*\1)+\b", r"\1", clean)
+    return clean
+
+
+def _snippet_window(text: str, terms: list[str], width: int = 180) -> tuple[str, str]:
+    """Return (plain_snippet, html_snippet_with_mark) centered around first query hit cleanly on word boundaries."""
+    clean = _clean_search_blob(text)
+    uniq = sorted({t for t in terms if t}, key=len, reverse=True)
+    pos = -1
+    if uniq:
+        hit_m = re.search("|".join(re.escape(t) for t in uniq), clean, re.IGNORECASE)
+        if hit_m:
+            pos = hit_m.start()
+    if pos == -1:
+        end = min(len(clean), width)
+        if end < len(clean):
+            sp = clean.rfind(" ", width // 2, end + 1)
+            if sp > 0:
+                end = sp
+        win = clean[:end].rstrip() + ("…" if end < len(clean) else "")
+    else:
+        start = max(0, pos - 55)
+        if start > 0:
+            sp = clean.find(" ", start, min(len(clean), pos + 1))
+            if sp != -1 and sp < pos:
+                start = sp + 1
+        end = min(len(clean), start + width)
+        if end < len(clean):
+            sp2 = clean.rfind(" ", start + width // 2, end + 1)
+            if sp2 > pos:
+                end = sp2
+        win = ("…" if start > 0 else "") + clean[start:end].strip() + ("…" if end < len(clean) else "")
+    escaped = html.escape(win)
+    if uniq:
+        pat = re.compile("|".join(re.escape(html.escape(t)) for t in uniq), re.IGNORECASE)
+        highlighted = pat.sub(lambda m: f'<mark class="lh-search-hit">{m.group(0)}</mark>', escaped)
+    else:
+        highlighted = escaped
+    return win, highlighted
+
+
+def _search_tab(field_name: str) -> str:
+    if field_name in _SEARCH_WORKED_FIELDS:
+        return "worked"
+    if field_name in _SEARCH_EXERCISES_FIELDS:
+        return "exercises"
+    return "lesson"
+
+
+def search_course_guide(course: str, query: str, limit: int = 12) -> dict:
+    """Course-bound full-text keyword search across Unit 0 topics, guide formulas/methods/examples, and method cards."""
+    course_id(course)
+    if not isinstance(query, str) or not query.strip() or len(query) > 200:
+        raise ValueError("query must be nonempty text of at most 200 characters")
+    if type(limit) is not int or not 1 <= limit <= 30:
+        raise ValueError("limit must be 1..30")
+    q_clean = query.strip()
+    q_low = q_clean.casefold()
+    terms = [t.casefold() for t in q_clean.split() if len(t) >= 2] or [q_low]
+
+    def score_text(text: str) -> int:
+        low = text.casefold()
+        if q_low in low:
+            return len(terms) + 3
+        hits = sum(1 for t in terms if t in low)
+        return hits if hits else 0
+
+    outline = course_outline(course)
+    sec_to_unit: dict[str, tuple[str, str, str]] = {}
+    for u in outline.get("units") or []:
+        if not isinstance(u, dict):
+            continue
+        uid = str(u.get("id") or "")
+        utitle = str(u.get("title") or "")
+        for s in u.get("sections") or []:
+            if isinstance(s, dict) and s.get("id"):
+                sec_to_unit[s["id"]] = (uid, utitle, str(s.get("title") or ""))
+
+    candidates = []
+    import render_bridge
+    if course == "math-analysis":
+        raw_u0 = render_bridge._load_unit0_rich()
+        if isinstance(raw_u0, dict):
+            for tid, topic in raw_u0.items():
+                if not isinstance(topic, dict):
+                    continue
+                uid, utitle, o_title = sec_to_unit.get(tid, (render_bridge.UNIT0_ID, render_bridge.UNIT0_TITLE, ""))
+                title = o_title or f"{tid} · {topic.get('title') or tid}"
+                t_sc = score_text(title)
+                if t_sc > 0:
+                    candidates.append((t_sc + 4, uid, utitle, tid, title, "title", title))
+                for field_name in ("summary", "intuitive_explanation", "considerations", "definitions",
+                                   "symbol_reference", "formulas", "how_to_guides", "alternative_methods", "notes",
+                                   "recognition_signals", "worked_examples", "watch_out", "exercises"):
+                    val = topic.get(field_name)
+                    if not val:
+                        continue
+                    blob = " · ".join(_plain_search_text(val))
+                    if not blob:
+                        continue
+                    sc = score_text(blob)
+                    if sc > 0:
+                        if t_sc > 0:
+                            sc += 1
+                        candidates.append((sc, uid, utitle, tid, title, field_name, blob))
+
+    import practice
+    root = render_bridge.protocol_root()
+    pkg_path = practice.package_path(course, root)
+    used_pkg = False
+    if pkg_path is not None:
+        try:
+            pkg = json.loads(Path(pkg_path).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pkg = None
+        if isinstance(pkg, dict) and isinstance(pkg.get("units"), list) and pkg.get("units"):
+            used_pkg = True
+            for ui, unit in enumerate(pkg.get("units") or []):
+                for si, sec in enumerate(unit.get("sections") or []):
+                    if not isinstance(sec, dict):
+                        continue
+                    s_num = str(sec.get("number") or f"{ui + 1}.{si + 1}")
+                    sid = "s-" + s_num.replace(".", "-")
+                    uid, utitle, o_title = sec_to_unit.get(sid, (f"u-{ui + 1}", str(unit.get("title") or ""), ""))
+                    title = o_title or f"{s_num} {sec.get('title') or ''}".strip()
+                    t_sc = score_text(title)
+                    if t_sc > 0:
+                        candidates.append((t_sc + 4, uid, utitle, sid, title, "title", title))
+                    for field_name in ("summary", "intuition", "explanation", "why_it_matters", "recognition",
+                                       "considerations", "definitions", "symbol_reference", "formulas", "procedure",
+                                       "how_to_guides", "alternative_methods", "exam_phrasing_guide",
+                                       "comparisons", "notes", "worked_examples", "traps",
+                                       "recall_questions", "practice_problems"):
+                        val = sec.get(field_name)
+                        if not val:
+                            continue
+                        blob = " · ".join(_plain_search_text(val))
+                        if not blob:
+                            continue
+                        sc = score_text(blob)
+                        if sc > 0:
+                            if t_sc > 0:
+                                sc += 1
+                            candidates.append((sc, uid, utitle, sid, title, field_name, blob))
+            for card in _method_cards_for(course, None):
+                sec_raw = str(card.get("section") or "").strip()
+                if not sec_raw:
+                    continue
+                blob = " · ".join(_plain_search_text(card))
+                sc = score_text(blob)
+                if sc > 0:
+                    sid = "s-" + sec_raw.replace(".", "-")
+                    uid, utitle, o_title = sec_to_unit.get(sid, ("", "", ""))
+                    candidates.append((sc, uid, utitle, sid, o_title or str(card.get("title") or card.get("id")), "method_card", blob))
+
+    if not used_pkg:
+        view, _ = render_bridge.guide_view(course)
+        if isinstance(view, dict):
+            for unit in view.get("units") or []:
+                uid = str(unit.get("id") or "")
+                utitle = str(unit.get("title") or "")
+                for sec in unit.get("sections") or []:
+                    if not isinstance(sec, dict):
+                        continue
+                    buckets: dict[str, list[str]] = {}
+                    _collect_view_search_fields(sec.get("blocks"), buckets, "summary")
+                    sid = str(sec.get("id") or "")
+                    title = f"{sec.get('number') or ''} {sec.get('title') or ''}".strip()
+                    t_sc = score_text(title)
+                    if t_sc > 0 and sid:
+                        candidates.append((t_sc + 4, uid, utitle, sid, title, "title", title))
+                    for field_name, segs in buckets.items():
+                        blob = " · ".join(segs)
+                        if not blob:
+                            continue
+                        sc = score_text(blob)
+                        if sc > 0:
+                            if t_sc > 0:
+                                sc += 1
+                            candidates.append((sc, uid, utitle, sid, title, field_name, blob))
+
+    candidates.sort(key=lambda r: -r[0])
+    seen = set()
+    matches = []
+    for sc, uid, utitle, sid, title, field, blob in candidates:
+        dedup = (sid, field)
+        if dedup in seen:
+            continue
+        seen.add(dedup)
+        plain_snip, html_snip = _snippet_window(blob, terms)
+        matches.append({
+            "unit_id": uid,
+            "unit_title": utitle,
+            "section_id": sid,
+            "title": title,
+            "field": field,
+            "field_label": _SEARCH_FIELD_LABELS.get(field, field.replace("_", " ").capitalize()),
+            "tab": _search_tab(field),
+            "snippet": plain_snip,
+            "snippet_html": html_snip,
+            "score": sc,
+        })
+        if len(matches) >= limit:
+            break
+    return {"course_id": course, "query": query, "matches": matches}
 
 
 def course_view(hub, course, *, now=None):

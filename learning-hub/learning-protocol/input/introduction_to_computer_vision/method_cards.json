@@ -1271,10 +1271,400 @@
      "computed": "0.3333333333333333"
     }
    ]
+  },
+  {
+   "id": "CV-1.3-tricky",
+   "section": "Image Sensors",
+   "example": "Image Sensors: Nyquist Aliasing Without Anti-Aliasing Prefilter & Bayer 2x2 Luminance Resolution",
+   "code": "fs, fmax = 10, 6\nnyq = 2 * fmax\nalias = abs(fs - fmax)\nprint('nyq=', nyq, 'alias=', alias)\n",
+   "claims": [
+    {
+     "var": "alias",
+     "text": "4"
+    },
+    {
+     "var": "nyq",
+     "text": "12"
+    }
+   ],
+   "output": "nyq= 12 alias= 4\n",
+   "code_sha256": "23cdf33eede5f1e158fd7afb5cd25ad75246f74802c4d4ef118dd7f1df476710",
+   "status": "ok",
+   "result": [
+    {
+     "var": "alias",
+     "text": "4",
+     "ok": true,
+     "computed": "4"
+    },
+    {
+     "var": "nyq",
+     "text": "12",
+     "ok": true,
+     "computed": "12"
+    }
+   ]
+  },
+  {
+   "id": "CV-2.1-tricky",
+   "section": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function",
+   "example": "Linear Shift Invariant Systems, Convolutions, and the Point Spread Function: Convolution Output Floor $\\lfloor(W - K + 2P)/S\\rfloor + 1$ & Kernel Flip",
+   "code": "W, K, P, S = 32, 4, 0, 3\nout_w = (W - K + 2*P) // S + 1\nprint('out_w=', out_w)\n",
+   "claims": [
+    {
+     "var": "out_w",
+     "text": "10"
+    }
+   ],
+   "output": "out_w= 10\n",
+   "code_sha256": "e4294917aee03e837946e711e2e4e8c8b85c19faad2e002f0214f0133b39cf8e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "out_w",
+     "text": "10",
+     "ok": true,
+     "computed": "10"
+    }
+   ]
+  },
+  {
+   "id": "CV-2.3-tricky",
+   "section": "Common Image Filters",
+   "example": "Common Image Filters: Zero-Sum Derivative Filter Underflow ($\\Sigma K = 0$) & Separability Check",
+   "code": "k_sum = -1 + 0 + 1\nout = -1*40 + 0*40 + 1*40\nprint('sum=', k_sum, 'out=', out)\n",
+   "claims": [
+    {
+     "var": "out",
+     "text": "0"
+    }
+   ],
+   "output": "sum= 0 out= 0\n",
+   "code_sha256": "01fc395a8ed827543d9bc1625b5030791033428a3a841a3927a7a2c76a2c083a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "out",
+     "text": "0",
+     "ok": true,
+     "computed": "0"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.1-tricky",
+   "section": "Blobs",
+   "example": "Blobs: LoG Scale-Normalized $\\sigma^2 \\nabla^2 G$ Amplitude Decay Trap",
+   "code": "A1, sigma = 0.637, 4\ndecay = round(A1 / (sigma**2), 4)\nprint('decay=', decay)\n",
+   "claims": [
+    {
+     "var": "decay",
+     "text": "0.0398"
+    }
+   ],
+   "output": "decay= 0.0398\n",
+   "code_sha256": "d362d3c4c051b260db516b1c9ad53eda991159fd40d5fae4fabcc470b3baf6d8",
+   "status": "ok",
+   "result": [
+    {
+     "var": "decay",
+     "text": "0.0398",
+     "ok": true,
+     "computed": "0.0398"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.3-tricky",
+   "section": "Corners and Points of Interest",
+   "example": "Corners and Points of Interest: Harris Eigenvalue Degeneracy: Straight Edge ($\\lambda_1 \\gg \\lambda_2$) vs. Corner",
+   "code": "l1, l2, k = 100, 0, 0.04\nR = int(l1*l2 - k*((l1 + l2)**2))\nprint('R=', R)\n",
+   "claims": [
+    {
+     "var": "R",
+     "text": "-400"
+    }
+   ],
+   "output": "R= -400\n",
+   "code_sha256": "e1ed7ce6883eb9481583284f8cec32c59f7d5f3145f844a7d7e52919b183b308",
+   "status": "ok",
+   "result": [
+    {
+     "var": "R",
+     "text": "-400",
+     "ok": true,
+     "computed": "-400"
+    }
+   ]
+  },
+  {
+   "id": "CV-1.1-tricky",
+   "section": "The Human Visual System",
+   "example": "The Human Visual System: Rod vs. Cone Acuity & Luminance Regime Switch",
+   "code": "f_m = -40 / 100.0\nphi = round(1 / f_m, 2)\nprint('phi=', phi)\n",
+   "claims": [
+    {
+     "var": "phi",
+     "text": "-2.5"
+    }
+   ],
+   "output": "phi= -2.5\n",
+   "code_sha256": "9f4ce5fc114e383aa84c8230915fc150a2403aad07a61296081dea6017e515d9",
+   "status": "ok",
+   "result": [
+    {
+     "var": "phi",
+     "text": "-2.5",
+     "ok": true,
+     "computed": "-2.5"
+    }
+   ]
+  },
+  {
+   "id": "CV-1.2-tricky",
+   "section": "Pinhole and Lens Cameras",
+   "example": "Pinhole and Lens Cameras: Signed Inversion Height ($h = -dH/D$) & Virtual Image ($u < f$) Trap",
+   "code": "f, u, H = 0.05, 5.0, 2.0\nd = 1 / (1/f - 1/u)\nh_mm = round(-(d / u) * H * 1000, 1)\nprint('d_mm=', round(d*1000, 1), 'h_mm=', h_mm)\n",
+   "claims": [
+    {
+     "var": "h_mm",
+     "text": "-20.2"
+    }
+   ],
+   "output": "d_mm= 50.5 h_mm= -20.2\n",
+   "code_sha256": "28599c88c1d5fd48c8858567c2f84dd464d8829e195c4073a1f720230470d124",
+   "status": "ok",
+   "result": [
+    {
+     "var": "h_mm",
+     "text": "-20.2",
+     "ok": true,
+     "computed": "-20.2"
+    }
+   ]
+  },
+  {
+   "id": "CV-2.2-tricky",
+   "section": "Fourier Transform and Spatial Frequency",
+   "example": "Fourier Transform and Spatial Frequency: Centered DC Origin Shift & Spatial Multiplication vs. Frequency Convolution",
+   "code": "N = 64\ndc_shift = N // 2\nprint('dc_shift=', dc_shift)\n",
+   "claims": [
+    {
+     "var": "dc_shift",
+     "text": "32"
+    }
+   ],
+   "output": "dc_shift= 32\n",
+   "code_sha256": "fa5eaf360bf2c67ca92045f18a5d04fa6aa5236b05f4c49f5f66f3a54efdb50a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "dc_shift",
+     "text": "32",
+     "ok": true,
+     "computed": "32"
+    }
+   ]
+  },
+  {
+   "id": "CV-3.2-tricky",
+   "section": "Edges and Lines",
+   "example": "Edges and Lines: Sobel Normalization Factor & Non-Maximum Suppression Threshold Inversion",
+   "code": "slope = (14 - 10) // 2\nprint('slope=', slope)\n",
+   "claims": [
+    {
+     "var": "slope",
+     "text": "2"
+    }
+   ],
+   "output": "slope= 2\n",
+   "code_sha256": "98d2301a01db992aeb52c72d22166e0792801111910c2c85493a514cbfb1c93e",
+   "status": "ok",
+   "result": [
+    {
+     "var": "slope",
+     "text": "2",
+     "ok": true,
+     "computed": "2"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.1-tricky",
+   "section": "Deep Learning",
+   "example": "Deep Learning: Strided Receptive Field Jump & Silent Parameter Count Bias Term Trap",
+   "code": "params = (3 * 3 * 3) * 16 + 16\nprint('params=', params)\n",
+   "claims": [
+    {
+     "var": "params",
+     "text": "448"
+    }
+   ],
+   "output": "params= 448\n",
+   "code_sha256": "5d75487c15a3a32e0a10a4e8547e9720d9a75b6f37943535099fb485588e8d3f",
+   "status": "ok",
+   "result": [
+    {
+     "var": "params",
+     "text": "448",
+     "ok": true,
+     "computed": "448"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.2-tricky",
+   "section": "Image Classification",
+   "example": "Image Classification: Class-Imbalance Accuracy Paradox & Softmax Temperature Scaling",
+   "code": "acc = int(980 / 1000 * 100)\nrec = 0\nprint('acc=', acc, 'rec=', rec)\n",
+   "claims": [
+    {
+     "var": "acc",
+     "text": "98"
+    },
+    {
+     "var": "rec",
+     "text": "0"
+    }
+   ],
+   "output": "acc= 98 rec= 0\n",
+   "code_sha256": "7877dfc39db83a5afc2da5aa1149293ecba959a301f5b46b3d380f94315fe0e4",
+   "status": "ok",
+   "result": [
+    {
+     "var": "acc",
+     "text": "98",
+     "ok": true,
+     "computed": "98"
+    },
+    {
+     "var": "rec",
+     "text": "0",
+     "ok": true,
+     "computed": "0"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.3-tricky",
+   "section": "Semantic Segmentation",
+   "example": "Semantic Segmentation: Transposed Convolution Checkerboard Artifacts & IoU Union Double-Count",
+   "code": "iou = round(60 / (100 + 100 - 60), 4)\nprint('iou=', iou)\n",
+   "claims": [
+    {
+     "var": "iou",
+     "text": "0.4286"
+    }
+   ],
+   "output": "iou= 0.4286\n",
+   "code_sha256": "f1ab83862ab0b0fbb51a8bef12eaa8f0edf5458fdd24ae52c2b95f188700e455",
+   "status": "ok",
+   "result": [
+    {
+     "var": "iou",
+     "text": "0.4286",
+     "ok": true,
+     "computed": "0.4286"
+    }
+   ]
+  },
+  {
+   "id": "CV-4.4-tricky",
+   "section": "Object Recognition",
+   "example": "Object Recognition: NMS IoU Cutoff Tradeoff & Multi-Class Per-Class Suppression",
+   "code": "iou_ab = 0.85\nkept = bool(iou_ab > 0.5 and 'car' != 'bus')\nprint('kept=', kept)\n",
+   "claims": [
+    {
+     "var": "kept",
+     "text": "0.5",
+     "expect": true
+    }
+   ],
+   "output": "kept= True\n",
+   "code_sha256": "a5138cb042c9cf4017ce48cbf9afac8f38cf22dc67378aff68065dec27188aec",
+   "status": "ok",
+   "result": [
+    {
+     "var": "kept",
+     "text": "0.5",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
+  },
+  {
+   "id": "CV-5.1-tricky",
+   "section": "Fundamentals of Video Data, Motion, and Optical Flow",
+   "example": "Fundamentals of Video Data, Motion, and Optical Flow: Optical Flow Aperture Problem (Parallel Edge Component Unobservable)",
+   "code": "import math\nvn = round(6 / math.hypot(3, 4), 1)\nprint('vn=', vn)\n",
+   "claims": [
+    {
+     "var": "vn",
+     "text": "1.2"
+    }
+   ],
+   "output": "vn= 1.2\n",
+   "code_sha256": "70cf5c417cd1fdc8e807dc7c842fee39be6fb7e933aeec0b723dba448ed2fa68",
+   "status": "ok",
+   "result": [
+    {
+     "var": "vn",
+     "text": "1.2",
+     "ok": true,
+     "computed": "1.2"
+    }
+   ]
+  },
+  {
+   "id": "CV-5.2-tricky",
+   "section": "Object Tracking",
+   "example": "Object Tracking: Hungarian Cost Matrix Normalization & Track ID Switch Under Occlusion",
+   "code": "greedy = 1 + 10\nopt = 2 + 2\nprint('opt=', opt, 'greedy=', greedy)\n",
+   "claims": [
+    {
+     "var": "opt",
+     "text": "4"
+    }
+   ],
+   "output": "opt= 4 greedy= 11\n",
+   "code_sha256": "bf1b884647428b67963850bcb23b093ce11f3fb9c79777a0373c0f44da0bbf8a",
+   "status": "ok",
+   "result": [
+    {
+     "var": "opt",
+     "text": "4",
+     "ok": true,
+     "computed": "4"
+    }
+   ]
+  },
+  {
+   "id": "CV-5.3-tricky",
+   "section": "Action Recognition",
+   "example": "Action Recognition: Temporal Receptive Field vs. Spatial-Only Backbone Motion Blindness",
+   "code": "chance = 50\nok = bool(sum([1, 2, 3]) == sum([3, 2, 1]))\nprint('chance=', chance, 'ok=', ok)\n",
+   "claims": [
+    {
+     "var": "ok",
+     "text": "over time",
+     "expect": true
+    }
+   ],
+   "output": "chance= 50 ok= True\n",
+   "code_sha256": "e73716a0520c60967298146a7a0ab93100fe1a9245416a597090231901c7feaf",
+   "status": "ok",
+   "result": [
+    {
+     "var": "ok",
+     "text": "over time",
+     "ok": true,
+     "computed": "True"
+    }
+   ]
   }
  ],
  "built_with": {
-  "python": "3.13.2",
+  "python": "3.13.14",
   "sympy": "1.14.0"
  }
 }

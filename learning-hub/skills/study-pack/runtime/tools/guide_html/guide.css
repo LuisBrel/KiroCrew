@@ -247,5 +247,23 @@ body[data-view=grammar] .unit .lesson>:not(.lh):not(.v-gr){display:none}
 body[data-view=master] .front>:not(.masthead):not(.grp),body[data-view=master] .glossary,
 body[data-view=master] .appendix,body[data-view=master] section.part,body[data-view=master] .unit>.practice,
 body[data-view=master] .lesson>:not(.lh):not(.focus):not(.v-ms){display:none}
+.role-howto,.role-alternatives,.role-notes,.role-exam-phrasing,.role-symbols{margin:1rem 0;padding:.85rem 1rem;border:1px solid var(--lh-line);border-left:4px solid var(--lh-accent);border-radius:.45rem;background:var(--lh-card)}
+.role-alternatives{border-left-color:var(--lh-example-line)}.role-exam-phrasing{border-left-color:var(--lh-caution-line)}
+.role-howto .grp,.role-alternatives .grp,.role-exam-phrasing .grp{margin:.6rem 0;padding:.55rem .75rem;border:1px solid var(--lh-line);border-radius:.35rem;background:var(--lh-panel)}
+.symref-table{width:100%;border-collapse:collapse;font-size:.92rem}
+.symref-table th,.symref-table td{padding:.48rem .6rem;border-bottom:1px solid var(--lh-line);vertical-align:top;text-align:left}
+.symref-table td.symref-sym{min-width:68px;text-align:center;font-size:1.15rem;background:var(--lh-panel)}
+.symref-spoken{display:block;font-weight:650;margin-bottom:.2rem}
+.symref-where{margin-top:.25rem;font-size:.86rem;color:var(--lh-muted)}
+.symref-trap{margin-top:.15rem;font-size:.88rem;color:var(--lh-caution-ink,var(--lh-accent))}
+.howto-card{border:1px solid var(--lh-line);border-radius:.45rem;padding:.75rem 1rem;margin:.7rem 0;background:var(--lh-card)}
+.howto-title{margin:0 0 .45rem;font-size:1.02rem;color:var(--lh-accent)}
+.howto-when,.howto-cons,.howto-sheet,.howto-fix,.howto-links{margin:.4rem 0;padding:.35rem .65rem;border-radius:.35rem;background:var(--lh-panel);font-size:.9rem}
+.howto-sheet{background:var(--lh-exam-bg);border-left:3px solid var(--lh-exam-line)}
+.howto-fix{background:var(--lh-caution-bg);border-left:3px solid var(--lh-caution-line)}
+.howto-steps{margin:.45rem 0;padding-left:1.35rem;display:grid;gap:.35rem}
+.fextras{margin:.45rem 0 .2rem;padding:.45rem .65rem;border-left:3px solid var(--lh-accent);background:var(--lh-panel);border-radius:.25rem;display:grid;gap:.3rem;font-size:.9rem}
+.worked.is-tricky{border-left-color:var(--lh-caution-line)}
+.worked .exam-phrasing{margin:.35rem 0;padding:.35rem .6rem;border-radius:.3rem;background:var(--lh-exam-bg);border-left:3px solid var(--lh-exam-line);font-size:.9rem}
 @media print{.zoom,.copy,.stepbar,.vfilter,.viewsel,#chrome{display:none!important}
 .reveal-steps.stepping>li.later{display:list-item}.reveal-steps.stepping~:not(.stepbar){display:block!important}}

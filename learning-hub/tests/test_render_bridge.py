@@ -97,7 +97,7 @@ def test_render_request_batch_and_validation(eng):
 def test_study_section_from_the_contract_renders_one_safe_section(eng, tmp_path):
     out = rb.study_section("math-analysis", "s-1-2", data_root=tmp_path)
     assert out["state"] == "ready" and out["source"] == "contract"
-    assert out["section"]["title"] == "Series: Definition and Convergence" and out["section"]["index"] == 1
+    assert out["section"]["title"] == "Series: Definition and Convergence" and out["section"]["index"] == 18
     assert out["prev"]["id"] == "s-1-1" and out["next"]["id"] == "s-1-3"
     assert out["html"].startswith('<article class="lesson" id="s-1-2"') and "<math" in out["html"]
     assert rb.safe_fragment(out["html"])

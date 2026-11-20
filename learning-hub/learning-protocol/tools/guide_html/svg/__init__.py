@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 
-from . import flows, grids, maps, plot, scenes_cv, scenes_models, scenes_teach
+from . import arch, flows, grids, maps, plot, scenes_cv, scenes_models, scenes_teach, stacks
 
 __all__ = ["render", "UnsupportedVisual", "KINDS"]
 
@@ -44,6 +44,8 @@ KINDS = {
     "data_split": scenes_teach.render_data_split, "metric_grid": scenes_teach.render_metric_grid,
     "cafe_menu": scenes_teach.render_cafe_menu,
     "sample_comparison": scenes_teach.render_sample_comparison,
+    "layered_stack": stacks.render_layered_stack,
+    "architecture": arch.render_architecture,
 }
 NODE_KINDS = {"flow", "sequence", "concept_map", "mind_map", "contrast"}
 

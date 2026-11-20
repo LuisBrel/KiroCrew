@@ -178,6 +178,7 @@ def test_supported_says_what_this_machine_can_do(monkeypatch):
     assert motion.supported() == (True, "")
     # a Mac with sips but no ffmpeg cannot encode anything, and says so
     monkeypatch.setattr(motion.shutil, "which", lambda name: "/usr/bin/sips" if name == "sips" else None)
+    monkeypatch.setattr(motion.config, "find_tool", lambda cfg, name: None)
     ok, why = motion.supported()
     assert ok is False and "ffmpeg" in why
 

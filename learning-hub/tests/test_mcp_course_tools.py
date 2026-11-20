@@ -148,3 +148,19 @@ def test_existing_tools_keep_their_rules():
     assert hub.mock_calls == []
     invoke("save_teaching_artifact", {"template": "retrieval", "title": "T", "spec": {"path": "kept as data"}}, hub=hub)
     hub.save_artifact.assert_called_once_with(COURSE, template="retrieval", title="T", spec={"path": "kept as data"})
+
+
+def test_study_section_and_search_guide_are_course_bound():
+    sec = invoke("get_study_section", {"section_id": "s-1-3"})
+    assert sec["course_id"] == COURSE and sec["section_id"] == "s-1-3"
+    assert sec["section"]["formulas"] and sec["method_cards"]
+    u0 = invoke("get_study_section", {"section_id": "P0.12"})
+    assert u0["course_id"] == COURSE and u0["source"] == "unit0" and u0["section"]["formulas"]
+    found = invoke("search_study_guide", {"query": "geometric", "limit": 5})
+    assert found["course_id"] == COURSE and found["matches"]
+    with pytest.raises(ValueError):
+        invoke("get_study_section", {"section_id": "P0.12"}, course="german")
+    with pytest.raises(ValueError):
+        invoke("get_study_section", {"section_id": "s-1-3", "course_id": "german"})
+    with pytest.raises(ValueError):
+        invoke("search_study_guide", {"query": "arithmetic", "path": "/etc/passwd"})

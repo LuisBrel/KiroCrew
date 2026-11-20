@@ -209,7 +209,7 @@ def norm_key(text: str) -> str:
 
 
 # Math spans as the renderer and the coverage gate both read them: $$..$$, \[..\], \(..\), $..$.
-MATH_SPAN = re.compile(r"\$\$(.+?)\$\$|\\\[(.+?)\\\]|\\\((.+?)\\\)|(?<!\\)\$(?!\s)([^$\n]{1,400}?)(?<!\s)\$", re.S)
+MATH_SPAN = re.compile(r"\$\$(.+?)\$\$|\\\[(.+?)\\\]|\\\((.+?)\\\)|(?<!\\)\$(?!\s)((?:[^$\\\n]|\\.){1,400}?)(?<!\s)(?<!\\)\$", re.S)
 # Text that is written as Markdown: **bold** (not x**3), `code`, list/heading/quote lines, a table
 # separator row, or a [link](url). Everything else is plain text (so "0.1*0+0.3*1" stays as written).
 MARKDOWN_HINT = re.compile(
@@ -235,9 +235,21 @@ LABELS = {
     "summary": "In short", "intuition": "Intuition", "explanation": "Explanation",
     "why_it_matters": "Why it matters", "recognition": "How to recognise it",
     "method_selection": "Choosing the method", "considerations": "Keep in mind",
+    "how_to_guides": "How-to recipes", "alternative_methods": "Alternative methods & when to use",
+    "exam_phrasing_guide": "How Easy / Medium / Hard exam questions look & what they ask",
+    "when_to_use": "When to use", "when_not_to_use": "When NOT to use",
+    "real_world_example": "Real-world example", "exam_clues": "Exam clues",
+    "exam_phrasing": "Exam question phrasing", "exam_phrasings": "Exam question phrasings",
+    "hidden_element_type": "Hidden element", "exam_sheet": "On the exam sheet",
+    "catch_and_fix": "Catch & fix", "example_links": "Practice examples",
+    "spoken": "Read as", "common_trap": "Watch out",
+    "vs_other": "Compared to standard",
+    "sample_phrasing": "Sample phrasing", "what_they_ask": "What they ask",
+    "expected_steps": "Expected steps",
     "connections": "Connections", "key_points": "Key points", "exam_notes": "Exam signal",
     "priority_rationale": "Why it is a priority", "cando": "Can-do goals",
-    "definitions": "Definitions", "formulas": "Formulas", "procedure": "Procedure",
+    "definitions": "Definitions", "symbol_reference": "Course-Book Symbols & Notation",
+    "formulas": "Formulas", "procedure": "Procedure",
     "comparisons": "Comparisons", "paradigms": "Forms", "vocabulary": "Vocabulary",
     "vocabulary_core": "Core vocabulary", "dialogues": "Dialogues", "pronunciation": "Pronunciation",
     "worked_examples": "Worked examples", "traps": "Watch out", "misconceptions": "Misconceptions",
@@ -526,7 +538,12 @@ class _Builder:
                         seen[key]["data"].setdefault("also", []).append(pointer(parts + (i,) + rel))
                         continue
                     kind = "head" if (z == "flow" and rel == head) else "fact"
-                    blk = self.make(val, parts + (i,) + rel, kind, _rel_label(rel), col=pointer(rel))
+                    extra = {}
+                    if kind == "fact" and rel == ("formula",) and "$" not in val and "\\" in val:
+                        kind = "math"
+                        extra["inline"] = True
+                        extra["am"] = True
+                    blk = self.make(val, parts + (i,) + rel, kind, _rel_label(rel), col=pointer(rel), **extra)
                     seen[key] = blk
                     facts.append(blk)
                 if facts:
@@ -672,7 +689,8 @@ class _Builder:
     def formula(self, f, parts):
         if not isinstance(f, dict):
             return self.child(f, parts)
-        used = {"name", "expression", "meaning", "symbols", "answer_example", "answer_explanation",
+        used = {"name", "expression", "meaning", "symbols", "when_to_use", "when_not_to_use",
+                "real_world_example", "exam_clues", "answer_example", "answer_explanation",
                 "common_mistake", "explanation_required"}
         name = self.atom(f.get("name"), parts + ("name",), "subhead")
         expr = self.atom(f.get("expression"), parts + ("expression",), "math")
@@ -686,10 +704,15 @@ class _Builder:
                         c = (fact.get("data") or {}).get("col")
                         if (c == "/symbol" and fact["kind"] == "head") or (c == "/domain" and fact["kind"] == "fact"):
                             fact["kind"] = "math"
+                        elif c == "/unit" and fact["kind"] == "fact" and "$" not in fact.get("text", "") and ("\\" in fact.get("text", "") or "^" in fact.get("text", "")):
+                            fact["kind"] = "math"
+                            fact.setdefault("data", {})["inline"] = True
+        extras = [b for k in ("when_to_use", "when_not_to_use", "real_world_example", "exam_clues")
+                  if k in f for b in self.child(f[k], parts + (k,), label(k))]
         check = [b for k in ("answer_example", "answer_explanation", "common_mistake") if k in f
                  for b in self.child(f[k], parts + (k,), label(k))]
         return [B(None, "formula", name=name, expression=expr, meaning=meaning, symbols=symbols,
-                  check=check, more=self.rest(f, parts, used))]
+                  extras=extras, check=check, more=self.rest(f, parts, used))]
 
 
     # ---- explanation, optionally through its titled reading chunks
@@ -737,8 +760,20 @@ class _Builder:
     def worked(self, w, parts):
         if not isinstance(w, dict):
             return self.child(w, parts)
-        used = {"title", "difficulty", "question", "steps", "answer", "result_summary", "knowns",
-                "exam_plan", "revealing_phrases", "hidden_cues", "exam_tip", "execution_scope"}
+        used = {"title", "difficulty", "hidden_element_type", "question", "exam_phrasing", "exam_phrasings",
+                "steps", "answer", "result_summary", "knowns", "exam_plan", "revealing_phrases",
+                "hidden_cues", "exam_tip", "execution_scope"}
+        tags = []
+        if w.get("difficulty") is not None:
+            t = self.atom(w.get("difficulty"), parts + ("difficulty",), "tag", "Difficulty")
+            if t:
+                tags.append(t)
+        if w.get("hidden_element_type") is not None:
+            ht = self.atom(w.get("hidden_element_type"), parts + ("hidden_element_type",), "tag", "Hidden element")
+            if ht:
+                tags.append(ht)
+        phrasing = [b for k in ("exam_phrasing", "exam_phrasings") if k in w
+                    for b in self.child(w[k], parts + (k,), label(k))]
         setup = [b for k in ("knowns", "revealing_phrases", "hidden_cues", "exam_plan") if k in w
                  for b in self.child(w[k], parts + (k,), label(k))]
         steps = []
@@ -755,10 +790,65 @@ class _Builder:
                   for b in self.child(w[k], parts + (k,), label(k))]
         after = [b for k in ("exam_tip", "execution_scope") if k in w
                  for b in self.child(w[k], parts + (k,), label(k))]
+        diff_s = str(w.get("difficulty") or "").lower()
+        tricky = ("tricky" in diff_s) or ("hidden" in diff_s) or bool(w.get("hidden_element_type") or w.get("hidden_cues"))
         return [B(None, "worked", title=self.atom(w.get("title"), parts + ("title",), "subhead"),
-                  tags=[t for t in [self.atom(w.get("difficulty"), parts + ("difficulty",), "tag", "Difficulty")] if t],
+                  tags=tags, tricky=tricky, phrasing=phrasing,
                   question=self.atom(w.get("question"), parts + ("question",), "question"),
                   setup=setup, steps=steps, reveal=reveal, after=after, more=self.rest(w, parts, used))]
+
+    def howto(self, g, parts):
+        """Render one how-to recipe cleanly without duplicating headings or cramped record grids."""
+        if not isinstance(g, dict):
+            return self.child(g, parts)
+        used = {"title", "when_to_use", "considerations", "steps", "exam_sheet", "catch_and_fix", "example_links"}
+        title = self.atom(g.get("title"), parts + ("title",), "subhead")
+        when = self.child(g["when_to_use"], parts + ("when_to_use",), label("when_to_use")) if "when_to_use" in g else []
+        cons = self.child(g["considerations"], parts + ("considerations",), label("considerations")) if "considerations" in g else []
+        steps = []
+        raw_steps = g.get("steps")
+        if isinstance(raw_steps, list):
+            sp = parts + ("steps",)
+            for i, st in enumerate(raw_steps):
+                if isinstance(st, dict):
+                    sused = {"title", "action", "why"}
+                    stitle = self.atom(st.get("title"), sp + (i, "title"), "subhead") if "title" in st else None
+                    saction = self.child(st.get("action"), sp + (i, "action"), None) if "action" in st else []
+                    swhy = self.child(st.get("why"), sp + (i, "why"), None) if "why" in st else []
+                    smore = self.rest(st, sp + (i,), sused)
+                    steps.append({"title": stitle, "action": saction, "why": swhy, "more": smore})
+                else:
+                    steps.append({"body": self.child(st, sp + (i,), None)})
+        elif "steps" in g:
+            cons = cons + self.child(raw_steps, parts + ("steps",), label("steps"))
+        exam_sheet = self.child(g["exam_sheet"], parts + ("exam_sheet",), label("exam_sheet")) if "exam_sheet" in g else []
+        catch_fix = self.child(g["catch_and_fix"], parts + ("catch_and_fix",), label("catch_and_fix")) if "catch_and_fix" in g else []
+        links = self.child(g["example_links"], parts + ("example_links",), label("example_links")) if "example_links" in g else []
+        return [B(None, "howto", title=title, when=when, considerations=cons, steps=steps,
+                  exam_sheet=exam_sheet, catch_and_fix=catch_fix, links=links,
+                  more=self.rest(g, parts, used))]
+
+    def symref(self, items, parts, lab):
+        """Render Course-Book Symbols & Notation rows with math glyph, spoken form, meaning, and trap."""
+        if not isinstance(items, list):
+            return self.child(items, parts, lab)
+        rows = []
+        for i, it in enumerate(items):
+            if not isinstance(it, dict):
+                continue
+            p = parts + (i,)
+            used = {"symbol", "spoken", "meaning", "where_seen", "common_trap", "category"}
+            sym_val = it.get("symbol")
+            rows.append({
+                "sym": self.atom(sym_val, p + ("symbol",), "math", inline=True) if sym_val else None,
+                "spoken": self.atom(it.get("spoken"), p + ("spoken",), "text") if it.get("spoken") else None,
+                "category": self.atom(it.get("category"), p + ("category",), "tag") if it.get("category") else None,
+                "meaning": self.atom(it.get("meaning"), p + ("meaning",), "text") if it.get("meaning") else None,
+                "where_seen": self.atom(it.get("where_seen"), p + ("where_seen",), "text") if it.get("where_seen") else None,
+                "common_trap": self.atom(it.get("common_trap"), p + ("common_trap",), "text") if it.get("common_trap") else None,
+                "more": self.rest(it, p, used),
+            })
+        return [B(None, "symref", title=lab, rows=rows)] if rows else []
 
     def cell_kind(self, v, parts, kind):
         if isinstance(v, str):
@@ -866,6 +956,8 @@ class _Builder:
             return self.pairs(v, parts, "misconception", "correction", lab)
         if key == "definitions":
             return self.definitions(v, parts, lab)
+        if key == "symbol_reference" and isinstance(v, list):
+            return self.symref(v, parts, lab)
         if key == "procedure":
             return self.procedure(v, parts, lab)
         if key in ("comparisons", "paradigms"):
@@ -891,6 +983,22 @@ class _Builder:
             return self.qa_list(v, parts, lab)
         if key in ("worked_examples",):
             return self.child(v, parts, lab)
+        if key == "how_to_guides" and isinstance(v, list):
+            kids = [b for i, g in enumerate(v) for b in self.howto(g, parts + (i,))]
+            return [B(None, "group", title=lab, children=kids, role="howto")] if kids else []
+        if key in ("how_to_guides", "alternative_methods", "exam_phrasing_guide"):
+            role = {"how_to_guides": "howto", "alternative_methods": "alternatives",
+                    "exam_phrasing_guide": "exam-phrasing"}[key]
+            kids = self.child(v, parts, None)
+            while len(kids) == 1 and kids[0].get("kind") in ("group", "records"):
+                if kids[0].get("kind") == "group":
+                    kids = (kids[0].get("data") or {}).get("children") or kids
+                else:
+                    break
+            return [B(None, "group", title=lab, children=kids, role=role)] if kids else []
+        if key == "notes":
+            kids = self.child(v, parts, None)
+            return [B(None, "group", title=lab, children=kids, role="notes")] if kids else []
         if key == "transcript":
             kids = self.child(v, parts, None)
             return [B(None, "group", title=lab, children=kids, collapsed=True)] if kids else []
@@ -898,7 +1006,8 @@ class _Builder:
 
     _SECTION_ORDER = ("summary", "intuition", "explanation", "why_it_matters", "recognition",
                       "method_selection", "considerations", "connections", "cando", "definitions",
-                      "visuals", "formulas", "procedure", "comparisons", "paradigms", "vocabulary",
+                      "symbol_reference", "visuals", "formulas", "procedure", "how_to_guides", "alternative_methods",
+                      "comparisons", "notes", "exam_phrasing_guide", "paradigms", "vocabulary",
                       "vocabulary_core", "dialogues", "pronunciation", "worked_examples", "traps",
                       "misconceptions", "execution_labs", "learning_studios", "implementation_labs",
                       "practice_problems", "recall_questions", "knowledge_gate", "projects")

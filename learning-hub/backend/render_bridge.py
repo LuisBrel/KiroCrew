@@ -725,11 +725,21 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
                 pass
         return _esc_u0(text)
 
+    def fmt_math(val: object, *, inline: bool = False) -> str:
+        text = str(val or "").strip()
+        if tex_inst is not None and text:
+            try:
+                return tex_inst.inner({"kind": "math", "text": text, "data": {"inline": inline}})
+            except Exception:
+                pass
+        return _esc_u0(text)
+
     tid = _esc_u0(topic.get("id", ""))
-    title = _esc_u0(topic.get("title", tid))
+    title = fmt(topic.get("title", tid))
     summary = fmt(topic.get("summary") or f"Foundation fluency for {topic.get('title', tid)} before university-level Analysis.")
     intuition = fmt(topic.get("intuitive_explanation") or "")
     key_points = [kp for kp in (topic.get("key_points") or []) if kp]
+    considerations = [c for c in (topic.get("considerations") or []) if c]
     defs = [d for d in (topic.get("definitions") or []) if isinstance(d, dict)]
     formulas = [f for f in (topic.get("formulas") or []) if isinstance(f, dict)]
     procedure = [st for st in (topic.get("procedure") or []) if st]
@@ -751,30 +761,101 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
         parts.append(f'<h5>Why it works from scratch</h5><p>{intuition}</p>')
     if key_points:
         parts.append('<h5>Key points</h5><ul>' + "".join(f'<li>{fmt(kp)}</li>' for kp in key_points) + '</ul>')
+    if considerations:
+        parts.append('<h5>Rules &amp; things to consider before starting</h5><ul>' + "".join(f'<li>{fmt(c)}</li>' for c in considerations) + '</ul>')
     if procedure:
         parts.append('<h5>Step-by-step procedure</h5><ol class="steps">' + "".join(f'<li>{fmt(st)}</li>' for st in procedure) + '</ol>')
     parts.append('</div>')
 
     if how_to:
-        guides_html = "".join(
-            f'<div class="lst"><h5>{fmt(g.get("title", "How to"))}</h5><ol>'
-            + "".join(f'<li>{fmt(st)}</li>' for st in (g.get("steps") or []))
-            + '</ol></div>'
-            for g in how_to
-        )
-        parts.append(f'<section class="grp role-howto"><h4>How-to recipes</h4>{guides_html}</section>')
+        gcards = []
+        for g in how_to:
+            when_h = f'<div class="howto-when"><p class="kv"><b class="k">When to use</b> <span class="v">{fmt(g.get("when_to_use"))}</span></p></div>' if g.get("when_to_use") else ''
+            cons = g.get("considerations") or []
+            if isinstance(cons, list) and cons:
+                cons_h = '<div class="howto-cons"><p class="kv"><b class="k">Before you start</b></p><ul>' + "".join(f'<li>{fmt(c)}</li>' for c in cons) + '</ul></div>'
+            elif isinstance(cons, str) and cons.strip():
+                cons_h = f'<div class="howto-cons"><p class="kv"><b class="k">Before you start</b> <span class="v">{fmt(cons)}</span></p></div>'
+            else:
+                cons_h = ''
+            steps_li = []
+            for st in (g.get("steps") or []):
+                if isinstance(st, dict):
+                    st_t = f'<strong class="howto-step-title">{fmt(st.get("title"))}</strong>' if st.get("title") else ''
+                    st_a = f'<div class="howto-step-act">{fmt(st.get("action"))}</div>' if st.get("action") else ''
+                    st_w = f'<div class="howto-step-why">{fmt(st.get("why"))}</div>' if st.get("why") else ''
+                    steps_li.append(f'<li>{st_t}{st_a}{st_w}</li>')
+                else:
+                    steps_li.append(f'<li><div class="howto-step-body">{fmt(st)}</div></li>')
+            sheet_h = f'<div class="howto-sheet"><p class="kv"><b class="k">On the exam sheet</b> <span class="v">{fmt(g.get("exam_sheet"))}</span></p></div>' if g.get("exam_sheet") else ''
+            fix_h = f'<div class="howto-fix"><p class="kv"><b class="k">Catch &amp; fix</b> <span class="v">{fmt(g.get("catch_and_fix"))}</span></p></div>' if g.get("catch_and_fix") else ''
+            gcards.append(
+                f'<div class="howto-card"><h5 class="howto-title">{fmt(g.get("title", "How to"))}</h5>'
+                f'{when_h}{cons_h}<ol class="howto-steps">{"".join(steps_li)}</ol>{sheet_h}{fix_h}</div>'
+            )
+        parts.append(f'<section class="grp role-howto"><h4>How-to recipes</h4>{"".join(gcards)}</section>')
 
     if defs:
         dl = "".join(f'<dt>{fmt(d.get("term"))}</dt><dd>{fmt(d.get("meaning"))}</dd>' for d in defs)
         parts.append(f'<section class="defs"><h4>Definitions</h4><dl>{dl}</dl></section>')
 
+    sym_ref = [sr for sr in (topic.get("symbol_reference") or []) if isinstance(sr, dict)]
+    if sym_ref:
+        rows_html = []
+        for sr in sym_ref:
+            tex_or_sym = sr.get("latex") or sr.get("symbol") or ""
+            sym_cell = fmt_math(tex_or_sym, inline=True) if tex_or_sym else _esc_u0(sr.get("symbol", ""))
+            spoken = _esc_u0(sr.get("spoken", ""))
+            meaning = fmt(sr.get("meaning", ""))
+            where = fmt(sr.get("where_seen", ""))
+            trap = fmt(sr.get("common_trap", ""))
+            cat = _esc_u0(sr.get("category", ""))
+            rows_html.append(
+                f'<tr>'
+                f'<td class="symref-sym">{sym_cell}</td>'
+                f'<td><span class="symref-spoken">{spoken}</span>{f"<span class=tag>{cat}</span>" if cat else ""}</td>'
+                f'<td>{meaning}{f"<div class=symref-where><strong>Where:</strong> {where}</div>" if where else ""}'
+                f'{f"<div class=symref-trap><strong>Trap:</strong> {trap}</div>" if trap else ""}</td>'
+                f'</tr>'
+            )
+        parts.append(
+            '<section class="grp role-symbols"><h4>Course-Book Symbols &amp; Notation Bridge</h4>'
+            '<p class="lh-small">Read each symbol aloud, check its plain meaning, where it appears in the course book, and common traps.</p>'
+            '<div class="scroll"><table class="symref-table"><thead><tr><th>Symbol</th><th>Read aloud / Topic</th><th>Meaning &amp; Trap</th></tr></thead>'
+            f'<tbody>{"".join(rows_html)}</tbody></table></div></section>'
+        )
+
     if formulas:
         fcards = []
         for f in formulas:
+            syms_html = ""
+            if isinstance(f.get("symbols"), list) and f["symbols"]:
+                srows = []
+                for sym in f["symbols"]:
+                    if not isinstance(sym, dict):
+                        continue
+                    extras_sym = "".join(
+                        f'<span class="sf"><b class="k">{_esc_u0(lbl)}</b> <span class="v">{fmt(sym[k])}</span></span>'
+                        for k, lbl in (("spoken", "Read as"), ("domain", "Domain"), ("unit", "Unit"), ("common_trap", "Watch out"))
+                        if sym.get(k)
+                    )
+                    srows.append(
+                        f'<div class="symrow"><dt><span class="sym">{fmt_math(sym.get("symbol", ""), inline=True)}</span></dt>'
+                        f'<dd><span class="sf">{fmt(sym.get("meaning", ""))}</span>{extras_sym}</dd></div>'
+                    )
+                syms_html = f'<div class="symlegend"><p class="symhead">Symbols</p><dl class="symbols">{"".join(srows)}</dl></div>'
+            extra_html = []
+            for key, label_txt in (("when_to_use", "When to use"), ("when_not_to_use", "When NOT to use"),
+                                   ("real_world_example", "Real-world example"), ("exam_clues", "Exam clues"),
+                                   ("answer_example", "Worked check"), ("common_mistake", "Watch out")):
+                if f.get(key):
+                    extra_html.append(f'<p class="kv fmeaning text"><b class="k">{_esc_u0(label_txt)}</b> <span class="v">{fmt(f[key])}</span></p>')
+            extras_wrap = f'<div class="fextras">{"".join(extra_html)}</div>' if extra_html else ''
             fcards.append(
-                f'<div class="formula fcard"><h5 class="fname subhead">{_esc_u0(f.get("name", "Formula"))}</h5>'
-                f'<div class="expr math">{fmt(f.get("expression", ""))}</div>'
-                f'<p class="kv fmeaning text">{fmt(f.get("meaning", ""))}</p></div>'
+                f'<div class="formula fcard"><h5 class="fname subhead">{fmt(f.get("name", "Formula"))}</h5>'
+                f'<div class="expr math">{fmt_math(f.get("expression", ""))}</div>'
+                f'<p class="kv fmeaning text"><b class="k">Meaning</b> <span class="v">{fmt(f.get("meaning", ""))}</span></p>'
+                f'{syms_html}{extras_wrap}</div>'
             )
         parts.append(f'<section class="grp role-formulas"><h4>Formulas</h4>{"".join(fcards)}</section>')
 
@@ -792,10 +873,10 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
     if alternatives:
         acards = []
         for a in alternatives:
-            formula_html = f'<div class="expr math">{fmt(a.get("formula", ""))}</div>' if a.get("formula") else ''
+            formula_html = f'<div class="expr math">{fmt_math(a.get("formula", ""))}</div>' if a.get("formula") else ''
             vs_html = f'<p><strong>Compared to standard:</strong> {fmt(a.get("vs_other", ""))}</p>' if a.get("vs_other") else ''
             acards.append(
-                f'<div class="lst"><h5 class="subhead">{_esc_u0(a.get("method", "Alternative method"))}</h5>'
+                f'<div class="lst"><h5 class="subhead">{fmt(a.get("method", "Alternative method"))}</h5>'
                 f'{formula_html}'
                 f'<p><strong>When to use:</strong> {fmt(a.get("when_to_use", ""))}</p>'
                 f'{vs_html}</div>'
@@ -811,34 +892,59 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
 
     if exam_guide:
         ecards = []
-        for tier in ("easy", "medium", "hard"):
+        for tier in ("easy", "medium", "hard", "tricky"):
             entry = exam_guide.get(tier)
             if not isinstance(entry, dict):
                 continue
+            heading_lbl = "Tricky (Hidden Element) exam question" if tier == "tricky" else f"{tier.capitalize()} exam question"
             ecards.append(
-                f'<div class="lst"><h5 class="subhead">{_esc_u0(tier.capitalize())} exam question</h5>'
+                f'<div class="lst"><h5 class="subhead">{_esc_u0(heading_lbl)}</h5>'
                 f'<p><strong>Sample phrasing:</strong> {fmt(entry.get("sample_phrasing", ""))}</p>'
                 f'<p><strong>What they ask:</strong> {fmt(entry.get("what_they_ask", ""))}</p>'
                 f'<p><strong>Expected steps:</strong> {fmt(entry.get("expected_steps", ""))}</p></div>'
             )
         if ecards:
-            parts.append(f'<section class="grp role-exam-phrasing"><h4>How Easy / Medium / Hard exam questions look &amp; what they ask</h4>{"".join(ecards)}</section>')
+            parts.append(f'<section class="grp role-exam-phrasing"><h4>How Easy / Medium / Hard / Tricky exam questions look &amp; what they ask</h4>{"".join(ecards)}</section>')
 
     if worked:
         wcards = []
         for ex in worked:
             steps = ex.get("steps") or []
-            steps_li = "".join(f'<li class="rstep">{fmt(st)}</li>' for st in steps)
+            steps_items = []
+            for st in steps:
+                if isinstance(st, dict):
+                    s_work = fmt_math(st.get("work", "")) if st.get("format") == "math" else fmt(st.get("work", ""))
+                    s_why = f'<div class="rwhy"><b class="k">Why</b> {fmt(st.get("reason", ""))}</div>' if st.get("reason") else ''
+                    steps_items.append(f'<li class="rstep"><div class="rwork">{s_work}</div>{s_why}</li>')
+                else:
+                    steps_items.append(f'<li class="rstep">{fmt(st)}</li>')
+            steps_li = "".join(steps_items)
+            diff_val = str(ex.get("difficulty") or "Foundation")
+            hidden_t = ex.get("hidden_element_type")
+            is_tricky = ("tricky" in diff_val.lower()) or ("hidden" in diff_val.lower()) or bool(hidden_t or ex.get("hidden_cues"))
+            tag_parts = [f'<span class="kv tag"><b class="k">Difficulty</b> <span class="v">{_esc_u0(diff_val)}</span></span>']
+            if hidden_t:
+                tag_parts.append(f'<span class="kv tag"><b class="k">Hidden element</b> <span class="v">{fmt(hidden_t)}</span></span>')
+            phrasing_html = f'<div class="exam-phrasing"><p class="kv"><b class="k">Exam phrasing</b> <span class="v">{fmt(ex.get("exam_phrasing"))}</span></p></div>' if ex.get("exam_phrasing") else ''
             knowns = ex.get("knowns") or []
             knowns_html = f'<div class="lst"><h5>Knowns</h5><ul>{"".join(f"<li class=\"item\">{fmt(k)}</li>" for k in knowns)}</ul></div>' if knowns else ''
+            cues = ex.get("hidden_cues") or []
+            cues_html = (f'<div class="lst"><h5>Hidden cues</h5><ul>{"".join(f"<li class=\"item\">{fmt(c)}</li>" for c in cues)}</ul></div>'
+                         if isinstance(cues, list) and cues else (f'<p><strong>Hidden cues</strong> {fmt(cues)}</p>' if cues else ''))
+            rev = ex.get("revealing_phrases") or []
+            rev_html = (f'<div class="lst"><h5>Revealing phrases</h5><ul>{"".join(f"<li class=\"item\">{fmt(r)}</li>" for r in rev)}</ul></div>'
+                        if isinstance(rev, list) and rev else (f'<p><strong>Revealing phrases</strong> {fmt(rev)}</p>' if rev else ''))
             plan_html = f'<p><strong>Exam plan</strong> {fmt(ex.get("exam_plan"))}</p>' if ex.get("exam_plan") else ''
+            ans_html = f'<p><strong>Answer</strong> {fmt(ex.get("answer"))}</p>' if ex.get("answer") else ''
             tip_html = f'<p><strong>Exam tip</strong> {fmt(ex.get("exam_tip"))}</p>' if ex.get("exam_tip") else ''
+            cls = "worked is-tricky" if is_tricky else "worked"
             wcards.append(
-                f'<div class="worked"><h5 class="subhead">{_esc_u0(ex.get("title", "Worked example"))}</h5>'
-                f'<p class="tags"><span class="kv tag tag"><b class="k">Difficulty</b> <span class="v">{_esc_u0(ex.get("difficulty", "Foundation"))}</span></span></p>'
+                f'<div class="{cls}"><h5 class="subhead">{fmt(ex.get("title", "Worked example"))}</h5>'
+                f'<p class="tags">{"".join(tag_parts)}</p>'
+                f'{phrasing_html}'
                 f'<p class="q question">{fmt(ex.get("question", ""))}</p>'
-                f'{knowns_html}{plan_html}'
-                f'<details class="solution"><summary>Worked solution · {len(steps)} steps</summary><ol class="reveal-steps">{steps_li}</ol></details>'
+                f'{knowns_html}{rev_html}{cues_html}{plan_html}'
+                f'<details class="solution"><summary>Worked solution · {len(steps)} steps</summary><ol class="reveal-steps">{steps_li}</ol>{ans_html}</details>'
                 f'{tip_html}</div>'
             )
         parts.append(f'<section class="grp role-worked"><h4>Worked examples</h4>{"".join(wcards)}</section>')

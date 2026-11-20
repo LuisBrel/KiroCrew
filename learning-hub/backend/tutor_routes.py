@@ -42,6 +42,7 @@ import practice
 import session_pack
 import tutor_engine
 import tutor_settings
+import voice_sessions
 from course_catalog import COURSES
 
 PRACTICE_FIELDS = ("scope", "kind", "source", "items", "title")
@@ -93,7 +94,9 @@ def handles(parts) -> bool:
     parts = list(parts or [])
     if parts and parts[0] in ("tutor", "practice"):
         return True
-    return len(parts) >= 3 and parts[0] == "courses" and parts[2] in ("weak-areas", "practice")
+    return len(parts) >= 3 and parts[0] == "courses" and parts[2] in (
+        "weak-areas", "practice", "live-recommendations", "voice-sessions"
+    )
 
 
 def dispatch_tutor(hub, method, parts, payload, query):
@@ -106,6 +109,33 @@ def dispatch_tutor(hub, method, parts, payload, query):
             raise KeyError("Unknown tutor route")
         _no_query(params)
         return tutor_engine.weak_areas(hub, course_id=course)
+    if len(parts) == 3 and parts[0] == "courses" and parts[2] == "live-recommendations":
+        course = _course(parts[1])
+        if method != "GET":
+            raise KeyError("Unknown tutor route")
+        if set(params) - {"limit"}:
+            raise ValueError("Unknown live-recommendations query field")
+        lim = int(params["limit"]) if "limit" in params else 10
+        if not 1 <= lim <= 25:
+            raise ValueError("limit must be 1..25")
+        return voice_sessions.recommend_focus(hub, course, limit=lim)
+    if len(parts) in (3, 4) and parts[0] == "courses" and parts[2] == "voice-sessions":
+        course = _course(parts[1])
+        _no_query(params)
+        if len(parts) == 3 and method == "GET":
+            return {"course_id": course, "sessions": voice_sessions.recommend_focus(hub, course)["recent_sessions"],
+                    "tutor_context": voice_sessions.recent_for_tutor(course)}
+        if len(parts) == 4 and parts[3] == "ingest" and method == "POST":
+            body = _body(payload, ("mode", "raw_text", "report_text", "chat_url"))
+            raw = body.get("raw_text") if "raw_text" in body else body.get("report_text")
+            return voice_sessions.ingest_session(
+                hub,
+                course,
+                mode=str(body.get("mode") or "auto"),
+                raw_text=raw,
+                chat_url=body.get("chat_url"),
+            )
+        raise KeyError("Unknown tutor route")
     if parts == ["tutor", "settings"]:
         _no_query(params)
         if method == "GET":

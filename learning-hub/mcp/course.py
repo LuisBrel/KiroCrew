@@ -11,6 +11,7 @@ from service import load_hub, course_id, media_job
 from media import list_media
 import practice
 import tutor_engine
+import voice_sessions
 from content import api as content_api
 from content.base import BACKENDS
 from content.scripts import KINDS as SCRIPT_KINDS
@@ -53,6 +54,8 @@ TOOLS += [
     {"name": "request_content", "description": "Render one saved script of this course on a local backend: narration, podcast, image or narrated-slides. When the backend is not ready the answer says why and how to fix it, and nothing starts. Output is a candidate until the learner reviews it; do not claim completion.", "inputSchema": schema({"script_id": ID, "backend": {"enum": RENDER_BACKENDS}}, ["script_id", "backend"])},
     {"name": "content_job_status", "description": "Read one content job of this course. Poll sparingly; completed means a candidate, not reviewed content or mastery.", "inputSchema": schema({"job_id": ID}, ["job_id"])},
     {"name": "get_course_outline", "description": "Read this course's units, section IDs, titles, and guide outline without touching the filesystem.", "inputSchema": schema()},
+    {"name": "get_study_section", "description": "Read full structured teaching content (formulas, symbol glossaries, step-by-step procedures, how-to recipes, alternative methods, comparisons, worked examples, traps, recall questions, and method cards) for one section or Unit 0 topic of this course.", "inputSchema": schema({"section_id": ID}, ["section_id"])},
+    {"name": "search_study_guide", "description": "Search formulas, definitions, procedures, how-to recipes, alternative methods, worked examples, traps, and method cards across this course's entire study guide and Unit 0 foundations.", "inputSchema": schema({"query": STR, "limit": {"type": "integer", "minimum": 1, "maximum": 20}}, ["query"])},
     {"name": "link_variant", "description": "Link an 'explain it differently' variant you saved to the artifact it re-explains, with its style: " + ", ".join(STYLES) + ". Nothing is rendered.", "inputSchema": schema({"original_id": ID, "variant_id": ID, "style": {"enum": list(STYLES)}}, ["original_id", "variant_id", "style"])},
 ]
 # Tools served by app providers (F6), not by the Learning Protocol adapter.
@@ -60,7 +63,7 @@ PROVIDER_TOOLS = {"get_weak_areas": "tutor_engine.weak_areas", "save_practice_se
                   "save_content_script": "content.save_script", "request_content": "content.request",
                   "content_job_status": "content.job_status", "link_variant": "content.link_variant"}
 BOUND_KEYS = {"course_id", "course", "root", "path", "workspace", "state_root", "protocol_root"}
-OPERATIONS = {"list_course_videos":"list_media","request_video":"create", "video_job_status":"status","close_learning_session":"close_session","resume_learning":"resume", "start_learning_session":"start_session", "save_checkpoint":"checkpoint", "record_attempt":"record_attempt", "search_course_sources":"search_sources", "read_course_source":"read_source", "save_teaching_artifact":"save_artifact","get_course_outline":"course_outline", **PROVIDER_TOOLS}
+OPERATIONS = {"list_course_videos":"list_media","request_video":"create", "video_job_status":"status","close_learning_session":"close_session","resume_learning":"resume", "start_learning_session":"start_session", "save_checkpoint":"checkpoint", "record_attempt":"record_attempt", "search_course_sources":"search_sources", "read_course_source":"read_source", "save_teaching_artifact":"save_artifact","get_course_outline":"course_outline","get_study_section":"course_study_section","search_study_guide":"search_course_guide", **PROVIDER_TOOLS}
 
 
 def validate_arguments(tool, arguments):
@@ -107,6 +110,10 @@ def invoke(hub, course, name, arguments, config=None):
     validate_arguments(tool,arguments)
     if name == "get_course_outline":
         return __import__("service").course_outline(course)
+    if name == "get_study_section":
+        return __import__("service").course_study_section(course, arguments["section_id"])
+    if name == "search_study_guide":
+        return __import__("service").search_course_guide(course, arguments["query"], arguments.get("limit", 8))
     if name == "list_course_videos":
         if config is None: raise ValueError("Owner media configuration is unavailable")
         return list_media(config, course)
@@ -117,13 +124,29 @@ def invoke(hub, course, name, arguments, config=None):
     if name in PROVIDER_TOOLS:
         return invoke_provider(hub, course, name, arguments)
     # Only the fixed map above reaches adapter methods; no course selector or owner operation.
-    return getattr(hub,OPERATIONS[name])(course,**arguments)
+    out = getattr(hub, OPERATIONS[name])(course, **arguments)
+    if name == "resume_learning" and isinstance(out, dict):
+        try:
+            vs = voice_sessions.recent_for_tutor(course, max_sessions=3)
+            if vs.get("count", 0) > 0:
+                out = {**out, "recent_voice_sessions": vs}
+        except Exception:
+            pass
+    return out
 
 
 def invoke_provider(hub, course, name, arguments):
     """F8 course-bound tools over the F6 providers; the course always comes from this server."""
     if name == "get_weak_areas":
-        return tutor_engine.weak_areas(hub, course_id=course)
+        out = tutor_engine.weak_areas(hub, course_id=course)
+        if isinstance(out, dict):
+            try:
+                vs = voice_sessions.recent_for_tutor(course, max_sessions=3)
+                if vs.get("count", 0) > 0:
+                    out = {**out, "recent_voice_sessions": vs}
+            except Exception:
+                pass
+        return out
     if name == "save_practice_set":
         return practice.save_set(course, arguments["scope"], arguments["kind"], arguments["items"], "tutor",
                                  title=arguments.get("title"))
