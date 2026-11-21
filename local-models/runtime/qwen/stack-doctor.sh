@@ -78,36 +78,38 @@ fi
 # ------------------------------------------------------- 2. expected servers
 say "== 2. model servers and their ports =="
 # port|label|process-pattern
-EXPECTED="8095|Bolt/Lightning/Solstice (oMLX)|omlx-server
-8097|Bonsai (MTPLX)|mtplx"
+EXPECTED="8095|Flint/Solstice/Occamy/Inkling/Tiel-Coder (oMLX)|omlx-server
+8096|Qwen3.8 Flash Next V3.1 MTP|qwen38-v31-unsloth-llama.cpp/bin/llama-server"
 
-while IFS='|' read -r PORT LABEL PATTERN; do
+while IFS='|' read -r PORT PORT_LABEL PATTERN; do
   [ -z "$PORT" ] && continue
   PIDS=$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | tr '\n' ' ')
   if [ -z "${PIDS// /}" ]; then
-    ok "$PORT ($LABEL): not running (fine when idle)"
+    ok "$PORT ($PORT_LABEL): not running (fine when idle)"
     continue
   fi
   for PID in $PIDS; do
     CMD=$(ps -p "$PID" -o command= 2>/dev/null | cut -c1-100)
     STAT=$(ps -p "$PID" -o stat= 2>/dev/null)
     case "$CMD" in
-      *"$PATTERN"*) ok "$PORT ($LABEL): pid=$PID looks right" ;;
-      *) warn "$PORT ($LABEL): held by pid=$PID which is NOT $PATTERN :: $CMD" ;;
+      *"$PATTERN"*) ok "$PORT ($PORT_LABEL): pid=$PID looks right" ;;
+      *) warn "$PORT ($PORT_LABEL): held by pid=$PID which is NOT $PATTERN :: $CMD" ;;
     esac
     case "$STAT" in
-      Z*) warn "$PORT ($LABEL): pid=$PID is a zombie but still holds the port" ;;
+      Z*) warn "$PORT ($PORT_LABEL): pid=$PID is a zombie but still holds the port" ;;
     esac
   done
   COUNT=$(echo $PIDS | wc -w | tr -d ' ')
-  [ "$COUNT" -gt 1 ] && warn "$PORT ($LABEL): $COUNT listeners on one port (duplicate server?)"
+  [ "$COUNT" -gt 1 ] && warn "$PORT ($PORT_LABEL): $COUNT listeners on one port (duplicate server?)"
 done <<< "$EXPECTED"
 
 # --------------------------------------------------------- 3. stale pidfiles
 say "== 3. pidfiles vs reality =="
 FOUND_PIDFILE=0
 # pidfile -> the port its server must own
-for PAIR in "bolt.pid:8095" "bonsai.pid:8097"; do
+for PAIR in \
+  "omlx.pid:8095" \
+  "qwen38-v31-mtp.pid:8096"; do
   F="$WORK/${PAIR%%:*}"
   PORT_FOR="${PAIR##*:}"
   [ -f "$F" ] || continue
@@ -140,7 +142,17 @@ done
 say "== 4. supervisor :8199 =="
 if curl -sf -m 3 "$SUP/healthz" >/dev/null 2>&1; then
   ok "healthz ok"
-  IDS="nemotron-3.5-bolt-74b-a9b nemotron-3.5-lightning-30b-a3b qwen3.8-27b-solstice-oq4e qwen3.8-27b-solstice-oq6e qwen3.6-35b-a3b-oq4e-mtp occamy-1.0-oq6e-mtp ternary-bonsai-2-27b"
+  IDS=$(curl -sS -m 5 "$SUP/v1/models" 2>/dev/null | python3 -c '
+import json, sys
+try:
+    payload = json.load(sys.stdin)
+except Exception:
+    sys.exit()
+for item in payload.get("data") or []:
+    if isinstance(item, dict) and item.get("id"):
+        print(item["id"])
+')
+  [ -z "$IDS" ] && warn "supervisor model catalog is empty or unreadable"
   for M in $IDS; do
     R=$(curl -s -m 5 -X POST "$SUP/touch" -H 'content-type: application/json' -d "{\"model\":\"$M\"}" 2>/dev/null)
     case "$R" in
@@ -194,17 +206,7 @@ fi
 say "== 7. oMLX patches and kernels =="
 KERN=$(ls /opt/homebrew/Cellar/omlx/*/libexec/lib/python*/site-packages/omlx/custom_kernels/quant_matmul/*.so 2>/dev/null | head -1)
 [ -n "$KERN" ] && ok "custom quant_matmul kernel present" || warn "custom kernels missing (brew reinstall omlx --with-custom-kernel)"
-PATCHER="$WORK/omlx-dflash-patch.py"
-if [ -f "$PATCHER" ]; then
-  if python3 "$PATCHER" --check >/dev/null 2>&1; then
-    ok "Bolt DFlash allowlist patch applied"
-  else
-    warn "Bolt DFlash patch missing (a brew upgrade removes it)"
-    if [ "$FIX" = 1 ]; then
-      python3 "$PATCHER" >/dev/null 2>&1 && did "re-applied the DFlash patch (restart oMLX to use it)" || warn "patch script failed"
-    fi
-  fi
-fi
+# Custom DFlash allowlist patch is no longer needed after Bolt removal.
 
 # Reasoning is a hard operator requirement. Keep every oMLX profile explicitly
 # enabled so the server default, direct callers and fallback paths never turn it
@@ -217,17 +219,16 @@ try:
 except Exception:
     print('MISSING'); sys.exit()
 models = d.get('models', {})
-bad = [k for k in ('nemotron-3.5-bolt-74b-a9b',
-                   'nemotron-3.5-lightning-30b-a3b-mtp',
-                   'solstice-27b-oQ4e',
+bad = [k for k in ('flint-oq6e',
                    'solstice-27b-oQ6e',
-                   'qwen3.6-35b-a3b-oq4e-mtp',
-                   'occamy-1.0-oq6e-mtp')
+                   'occamy-1.0-oq6e-mtp',
+                   'inkling-2-mini-oq4e-mtp',
+                   'tiel-coder-35b-a3b-oq6e-mtp')
        if models.get(k, {}).get('enable_thinking') is not True]
 print(','.join(bad) if bad else 'OK')
 " 2>/dev/null)
 case "$THINK" in
-  OK) ok "all six oMLX models pinned enable_thinking=true" ;;
+  OK) ok "all five oMLX thinking models pinned enable_thinking=true" ;;
   MISSING) warn "model_settings.json unreadable -- reasoning state is unknown" ;;
   "") warn "could not read the thinking pins" ;;
   *) warn "enable_thinking not pinned on for: $THINK" ;;
@@ -237,7 +238,12 @@ esac
 say "== 8. memory =="
 say "  $(memory_pressure 2>/dev/null | tail -1)"
 TOTAL=0
-for PID in $(pgrep -f "llama-server|omlx-server|mtplx" 2>/dev/null); do
+MODEL_PIDS=""
+for PORT in 8095 8096; do
+  PIDS=$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null)
+  [ -n "$PIDS" ] && MODEL_PIDS="$MODEL_PIDS $PIDS"
+done
+for PID in $MODEL_PIDS; do
   RSS=$(ps -p "$PID" -o rss= 2>/dev/null | tr -d ' ')
   [ -z "$RSS" ] && continue
   TOTAL=$((TOTAL + RSS))

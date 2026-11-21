@@ -9,22 +9,21 @@
 #
 # Usage:
 #   qwenctl status                       show model routes (state/pid/last_used/ttl)
-#   qwenctl ensure  <model|bolt|lightning|solstice|solstice-q6|qwen36|bonsai|thinklite> load a model
+#   qwenctl ensure  <model|flint|solstice|solstice-q6|occamy|inkling|tiel|qwen38> [wait_seconds] load a model
 #   qwenctl unload  <model>              unload one oMLX route
 #   qwenctl stop    <model|all>          stop owner servers
 #   qwenctl ttl                          show idle TTL + how to change it
 #   qwenctl logs   [n]                   tail the supervisor log (default 50)
 #
-# Aliases: bolt      -> nemotron-3.5-bolt-74b-a9b
-#          lightning -> nemotron-3.5-lightning-30b-a3b-mtp
-#          solstice  -> qwen3.8-27b-solstice-oq4e
+# Aliases: flint       -> flint-oq6e
+#          solstice    -> qwen3.8-27b-solstice-oq6e
 #          solstice-q6 -> qwen3.8-27b-solstice-oq6e
-#          qwen36    -> qwen3.6-35b-a3b-oq4e-mtp
-#          occamy    -> occamy-1.0-oq6e-mtp
-#          bonsai    -> ternary-bonsai-2-27b
-#          thinklite -> thinklite-27b-mlx-mtp
+#          occamy      -> occamy-1.0-oq6e-mtp
+#          inkling     -> inkling-2-mini-oq4e-mtp
+#          tiel        -> tiel-coder-35b-a3b-oq6e-mtp
+#          qwen38      -> qwen3.8-flash-next-v31-mtp
 #
-# bolt/lightning/solstice/qwen36/occamy share ONE oMLX process on :8095. `ensure`
+# flint/solstice/occamy/inkling/tiel share ONE oMLX process on :8095. `ensure`
 # starts that server and loads the exact requested route. `unload` frees just
 # that route; `stop` stops the whole :8095 server.
 set -uo pipefail
@@ -35,26 +34,22 @@ LOGFILE="${QWEN_SUPERVISOR_LOG:-$DIR/supervisor.log}"
 PLIST="$HOME/Library/LaunchAgents/com.luisbrel.kirocrew-local-models.plist"
 STOP_TIMEOUT="${QWEN_STOP_TIMEOUT_SECONDS:-360}"
 
-BOLT="nemotron-3.5-bolt-74b-a9b"
-LIGHTNING="nemotron-3.5-lightning-30b-a3b-mtp"
-SOLSTICE="qwen3.8-27b-solstice-oq4e"
+FLINT="flint-oq6e"
 SOLSTICE_Q6="qwen3.8-27b-solstice-oq6e"
-QWEN36="qwen3.6-35b-a3b-oq4e-mtp"
 OCCAMY="occamy-1.0-oq6e-mtp"
-BONSAI="ternary-bonsai-2-27b"
-THINKLITE="thinklite-27b-mlx-mtp"
+INKLING="inkling-2-mini-oq4e-mtp"
+TIEL="tiel-coder-35b-a3b-oq6e-mtp"
+QWEN38="qwen3.8-flash-next-v31-mtp"
 
 # Resolve an id or a friendly alias to a canonical model id ("" if unknown).
 alias_for() {
   case "${1:-}" in
-    bolt|nemotron-3.5-bolt-74b-a9b)                 echo "$BOLT" ;;
-    lightning|nemotron-3.5-lightning-30b-a3b|nemotron-3.5-lightning-30b-a3b-mtp) echo "$LIGHTNING" ;;
-    solstice|qwen3.8-27b-solstice-oq4e)            echo "$SOLSTICE" ;;
-    solstice-q6|qwen3.8-27b-solstice-oq6e)        echo "$SOLSTICE_Q6" ;;
-    qwen36|qwen3.6-35b-a3b|qwen3.6-35b-a3b-oq4e-mtp) echo "$QWEN36" ;;
+    flint|flint-oq6e)                               echo "$FLINT" ;;
+    solstice|solstice-q6|solstice-27b-oQ6e|qwen3.8-27b-solstice-oq6e) echo "$SOLSTICE_Q6" ;;
     occamy|occamy-q6|occamy-1.0-oq6e-mtp)          echo "$OCCAMY" ;;
-    bonsai|ternary-bonsai-2-27b)                    echo "$BONSAI" ;;
-    thinklite|thinklite-mtp|thinklite-27b-mlx-mtp)   echo "$THINKLITE" ;;
+    inkling|inkling-2-mini|inkling-2-mini-oq4e-mtp) echo "$INKLING" ;;
+    tiel|tiel-coder|tiel-coder-35b-a3b-oq6e-mtp)    echo "$TIEL" ;;
+    qwen38|flash-next|qwen3.8-flash-next-v31-mtp)    echo "$QWEN38" ;;
     *)                                              echo "" ;;
   esac
 }
@@ -102,15 +97,19 @@ for mid, m in (routes or models).items():
 }
 
 cmd_ensure() {
-  local raw="${1:-}" model wait resp code body
+  local raw="${1:-}" requested_wait="${2:-900}" model wait resp code body
   if [ -z "$raw" ]; then
-    echo "usage: qwenctl ensure <model|bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|thinklite>" >&2; return 2
+    echo "usage: qwenctl ensure <model|flint|solstice|solstice-q6|occamy|inkling|tiel|qwen38>" >&2; return 2
   fi
   model="$(alias_for "$raw")"
   if [ -z "$model" ]; then
-    echo "qwenctl: unknown model '$raw' (try: bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|thinklite)" >&2; return 2
+    echo "qwenctl: unknown model '$raw' (try: flint|solstice|solstice-q6|occamy|inkling|tiel|qwen38)" >&2; return 2
   fi
-  wait=60
+  case "$requested_wait" in
+    ''|*[!0-9]*) wait=900 ;;
+    *) wait=$requested_wait ;;
+  esac
+  wait=$((wait < 1 ? 1 : wait > 900 ? 900 : wait))
   echo "loading $model (up to ${wait}s)…"
   resp="$(curl -sS --max-time "$((wait + 10))" -w '\n%{http_code}' \
             -X POST "$SUP/ensure" -H 'Content-Type: application/json' \
@@ -141,7 +140,7 @@ print("%s: %s (%s after %.1fs)" % (
 cmd_unload() {
   local raw="${1:-}" target resp code body
   if [ -z "$raw" ]; then
-    echo "usage: qwenctl unload <model|bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|thinklite>" >&2; return 2
+    echo "usage: qwenctl unload <model|flint|solstice|solstice-q6|occamy|inkling|tiel|qwen38>" >&2; return 2
   fi
   target="$(alias_for "$raw")"
   if [ -z "$target" ]; then
@@ -161,7 +160,11 @@ cmd_unload() {
   printf '%s' "$body" | /usr/bin/python3 -c '
 import sys, json
 d = json.load(sys.stdin)
-print("%s: %s" % (d.get("model"), "unloaded" if d.get("unloaded") else "already unloaded"))
+if "stopped" in d:
+    stopped = d.get("stopped") or []
+    print("stopped: %s" % (", ".join(stopped) if stopped else "(nothing was up)"))
+else:
+    print("%s: %s" % (d.get("model"), "unloaded" if d.get("unloaded") else "already unloaded"))
 '
 }
 
@@ -175,7 +178,7 @@ cmd_stop() {
   else
     target="$(alias_for "$raw")"
     if [ -z "$target" ]; then
-      echo "qwenctl: unknown model '$raw' (try: bolt|lightning|solstice|solstice-q6|qwen36|occamy|bonsai|thinklite|all)" >&2; return 2
+      echo "qwenctl: unknown model '$raw' (try: flint|solstice|solstice-q6|occamy|inkling|tiel|qwen38|all)" >&2; return 2
     fi
   fi
   resp="$(curl -sS --max-time "$STOP_TIMEOUT" -w '\n%{http_code}' \
@@ -238,7 +241,8 @@ usage: qwenctl {status | ensure <model> | unload <model> | stop <model|all> | do
            missing oMLX patches; add --fix to repair the safe ones
   logs [n] tail the supervisor log (default 50 lines)
 
-aliases: bolt | lightning | solstice | solstice-q6 | qwen36 | occamy | bonsai  (shared oMLX routes use :8095)
+aliases: flint | solstice | solstice-q6 | occamy | inkling | tiel | qwen38
+         shared oMLX routes use :8095; Qwen3.8 V3.1 MTP uses :8096
 EOF
 }
 

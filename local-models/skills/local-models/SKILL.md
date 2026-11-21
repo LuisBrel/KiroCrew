@@ -13,15 +13,19 @@ turn has completed.
 
 - Supervisor: `127.0.0.1:8199`
 - OpenAI-compatible provider surface: `http://127.0.0.1:8199/v1`
-- Advertised routes include Bolt, Lightning, Qwen3.6 oQ4e MTP, Solstice Q4,
-  Solstice Q6, Bonsai, and Thinklite 27B MLX 4-bit with native MTP.
-- Bolt, Lightning, Qwen3.6, and both Solstice routes share the oMLX server on
-  port 8095, but each route has its own loaded/unloaded state.
-- Occamy also shares that owner. Up to two compatible routes can remain
-  resident; a third requires an idle LRU route to be released.
-- Thinklite runs in its own `mlx_vlm` process on port 8098 with its own
-  Thinklite-native MTP head. It does not replace the LM Studio GGUF route.
-- The oMLX owner is heavy; do not assume aliases are separately resident.
+- Advertised routes include Flint 40B A2.5B oQ6e, Solstice Q6 (`qwen3.8-27b-solstice-oq6e`),
+  Occamy 1.0 35B A3B oQ6e MTP, Tiel-Coder 35B A3B oQ6e MTP, Inkling 2 Mini 26B A5.4B oQ4e MTP, GLM-OCR 0.9B MLX 8-bit,
+  and Qwen3.8 Flash Next V3.1 UD-Q3_K_XL with MTP and vision (`lightning`, `thinklite-27b`,
+  `qwen3.6`, `solstice-oq4e`, and `lfm2.5-2.6b` are retired).
+- Flint, Solstice Q6, Occamy, Tiel-Coder, and Inkling 2 Mini share the oMLX server on
+  port 8095, with route-level loaded/unloaded residency and up to two
+  compatible routes resident within the memory budget.
+- Qwen3.8 Flash Next V3.1 runs in its own patched llama.cpp process on port
+  8096 with a 131,072-token context, one slot, MTP depth 1, vision, and exclusive memory.
+- Warm-load Qwen3.8 before an ACP model switch. Its bounded cold-load window is
+  15 minutes; the Claude Code model-switch request itself has a 10-second limit.
+- The oMLX owner and Qwen3.8 V3.1 are exclusive; do not assume aliases are
+  separately resident.
 - Load is complete only when the requested route reports `loaded: true`.
 - Unload model frees one route; stop all servers stops owner processes.
 - Lifecycle actions are serialized; do not retry a slow stop as if it failed.
@@ -32,10 +36,9 @@ turn has completed.
 
 1. Refresh the page and read the exact supervisor state.
 2. Load only the model the owner asked for, then wait for `ready`. Loading a
-   second different route beside an active first route is supported while both
-   fit the route and memory budgets. If active work temporarily holds the
-   remaining budget, report the queued admission and let it finish rather than
-   cancelling an active turn.
+   second different ordinary route is supported while both fit the shared
+   oMLX budget. Exclusive routes stop idle owners first and refuse an active
+   resident; let the active turn finish rather than cancelling it.
 3. Unload the route, or stop all owner servers when the owner asks to release memory.
 4. Use the doctor panel for a fault summary; use bounded logs only when a check
    fails.
@@ -45,6 +48,18 @@ Do not edit `~/.omlx/model_settings.json`, patch Homebrew packages, stop unrelat
 processes, or change KiroCrew provider configuration unless the owner explicitly
 asks for that separate maintenance action.
 
-Qwen3.8 Flash Next is an LM Studio-owned, approximately 91 GB route. It must
-run alone; the model router waits for active Local Models requests to finish,
-reserves exclusive memory, and only then releases idle oMLX owners.
+Qwen3.8 Flash Next V3.1 is a managed, approximately 82 GiB llama.cpp route. It
+must run alone. The supervisor refuses to interrupt an active owner, stops idle
+owners before loading it, and makes ordinary routes release it first.
+
+## Served model capabilities & known limitations
+
+- **`occamy-1.0-oq6e-mtp` (35B / 3B active MoE, `147–175 tok/s`, `262k` ctx):** Strongest fast co-work/tool-calling default (`174.7 tok/s` at `max_tokens=8192` on `oMLX 0.8.2`; `Terminal-Bench 2.1: 59.0%`), best used for docs, tests, bounded fixes, and audits. Always set `max_tokens >= 8192` when thinking is enabled; its vision tower was frozen during SFT (visual MTP stays OFF; not a native desktop/GUI-clicking agent), complex debugging needs `--effort high`, and raw diffs need explicit formatting contracts.
+- **`tiel-coder-35b-a3b-oq6e-mtp` (`tiel`, `claude-local-tiel-coder`, `35B / 3B active MoE + MTP + vision`, `165.0–177.7 tok/s`, `12.47 GB` RSS, `262k` ctx):** Installed `peculiar-ragdoll/Tiel-Coder-35B-A3B-MLX-oQ6e-MTP` (`Ornith-1.5` base + Sharp template + trained MTP). Locking `mtp_enabled: true` (`mtp_adaptive_max_depth: 3`) delivered a `1.606x` decode speedup (`177.73` vs `110.68 tok/s` MTP OFF) on `oMLX 0.8.2` (`temp=0.6`, `top_p=0.95`, `top_k=20`, `thinking_budget_tokens=4096`). Caveats: weak general trivia (`MMLU-Pro 73.7` at 4-bit), fewer clarifying questions, EN/ZH only, card plates measured on GGUF; never run `-MTP` MLX in LM Studio.
+- **`inkling-2-mini-oq4e-mtp` (26.4B / 3.4B unique / 5.4B compute-effective looped MoE+VLM, `47.6–67.3 tok/s`, `16.3 GB` RSS, `262k` cfg / `1M` card):** Highest-quality compact coding + native vision local specialist (`DeepSWE v1.1: 48.2%`, `SWEBench Pro v2 Hard: 77.9%`, `SWEBench Verified: 79.2%`, `Vibe Code Bench v1.1: 77.9%`, `Terminal Bench v2.1: 71.6%`, `ScreenSpot Pro: 76.5/87.7%`). ~2.6x–3.7x slower than Occamy (`3x` looped layers); enforce strict `max_tokens`/`max_steps` caps + spec/red-team gates due to card warnings on repetitive debug loops and imprecise tool calls.
+- **`flint-oq6e` (39.8B / ~2.5B active MoE, ~`100 tok/s`, `262k` ctx):** Text-only coding-agent sibling (`SWE-bench Verified: 74.2%`, `SWE-bench Pro v2: 89.7%`), `dflash_enabled=false` cleanly set in `model_settings.json` (`version: 2`).
+- **`solstice-27b-oQ6e` (Dense 27B, ~`29 tok/s`, `250k` ctx / `22.8 GB` RSS, `claude-local-solstice-q6`):** Retained uncensored 27B dense merge (`thinking_budget_tokens=4096`).
+- **`qwen3.8-flash-next-v31-mtp` (`87 GiB`, `131k` ctx, `:8096`):** Exclusive heavyweight multimodal coding route (`58.7%` DeepSWE 1.1; stops `:8095`).
+- **`glm-ocr-mlx-8bit` (`1.5 GB`, `32k` ctx, `enable_thinking=false`):** Strictly 0.9B OCR extraction (`temperature=0.0`).
+- **Retired & archived (`2026-11-21`):** `nemotron-3.5-lightning`, `thinklite-27b` (`:8098`), `Qwen3.5-9B`, dead `lfm2.5-2.6b`, and duplicate `qwen3.6`/`solstice-oq4e` symlinks (`38.33 GB` reclaimed; SHA-256 archived externally).
+

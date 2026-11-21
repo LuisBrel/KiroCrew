@@ -17,7 +17,7 @@ APP_ROOT = Path(__file__).resolve().parent.parent
 BUNDLED_RUNTIME = APP_ROOT / "runtime" / "qwen"
 SERVICE_LABEL = "com.luisbrel.kirocrew-local-models"
 LOOPBACK = "127.0.0.1"
-MAX_WAIT_SECONDS = 240
+MAX_WAIT_SECONDS = 900
 STATUS_TIMEOUT = 3
 # The supervisor waits for the stop script and then independently confirms the
 # listener is closed. A 25-second client timeout made every slow Metal teardown
@@ -25,84 +25,79 @@ STATUS_TIMEOUT = 3
 ACTION_TIMEOUT = 360
 
 MODEL_ALIASES = {
-    "bolt": "nemotron-3.5-bolt-74b-a9b",
-    "nemotron-3.5-bolt-74b-a9b": "nemotron-3.5-bolt-74b-a9b",
-    "lightning": "nemotron-3.5-lightning-30b-a3b",
-    "nemotron-3.5-lightning-30b-a3b-mtp": "nemotron-3.5-lightning-30b-a3b-mtp",
-    "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-lightning-30b-a3b",
-    "solstice": "qwen3.8-27b-solstice-oq4e",
+    "flint": "flint-oq6e",
+    "flint-oq6e": "flint-oq6e",
+    "solstice": "qwen3.8-27b-solstice-oq6e",
     "solstice-q6": "qwen3.8-27b-solstice-oq6e",
-    "qwen3.8-27b-solstice-oq4e": "qwen3.8-27b-solstice-oq4e",
+    "solstice-27b-oQ6e": "qwen3.8-27b-solstice-oq6e",
     "qwen3.8-27b-solstice-oq6e": "qwen3.8-27b-solstice-oq6e",
-    "qwen36": "qwen3.6-35b-a3b-oq4e-mtp",
-    "qwen3.6-35b-a3b": "qwen3.6-35b-a3b-oq4e-mtp",
-    "qwen3.6-35b-a3b-oq4e-mtp": "qwen3.6-35b-a3b-oq4e-mtp",
     "occamy": "occamy-1.0-oq6e-mtp",
     "occamy-q6": "occamy-1.0-oq6e-mtp",
     "occamy-1.0-oq6e-mtp": "occamy-1.0-oq6e-mtp",
-    "bonsai": "ternary-bonsai-2-27b",
-    "ternary-bonsai-2-27b": "ternary-bonsai-2-27b",
-    "thinklite": "thinklite-27b-mlx-mtp",
-    "thinklite-mtp": "thinklite-27b-mlx-mtp",
-    "thinklite-27b-mlx-mtp": "thinklite-27b-mlx-mtp",
+    "inkling": "inkling-2-mini-oq4e-mtp",
+    "inkling-2-mini": "inkling-2-mini-oq4e-mtp",
+    "inkling-2-mini-oq4e-mtp": "inkling-2-mini-oq4e-mtp",
+    "tiel": "tiel-coder-35b-a3b-oq6e-mtp",
+    "tiel-coder": "tiel-coder-35b-a3b-oq6e-mtp",
+    "tiel-coder-35b-a3b-oq6e-mtp": "tiel-coder-35b-a3b-oq6e-mtp",
+    "qwen38": "qwen3.8-flash-next-v31-mtp",
+    "flash-next": "qwen3.8-flash-next-v31-mtp",
+    "qwen3.8-flash-next-v31-mtp": "qwen3.8-flash-next-v31-mtp",
+    "glm-ocr": "glm-ocr-mlx-8bit",
+    "glm-ocr-mlx": "glm-ocr-mlx-8bit",
+    "glm-ocr-mlx-8bit": "glm-ocr-mlx-8bit",
+    "ocr": "glm-ocr-mlx-8bit",
 }
 
 ADVERTISED_MODELS = [
     {
-        "id": "nemotron-3.5-bolt-74b-a9b",
-        "label": "Nemotron 3.5 Bolt 74B",
-        "owner": "nemotron-3.5-bolt-74b-a9b",
+        "id": "flint-oq6e",
+        "label": "Text Coder · Flint 40B A2.5B oQ6e",
+        "owner": "flint-oq6e",
         "context": 262_144,
         "weight": "heavy",
     },
     {
-        "id": "nemotron-3.5-lightning-30b-a3b-mtp",
-        "label": "Nemotron 3.5 Lightning 30B",
-        "owner": "nemotron-3.5-bolt-74b-a9b",
-        "context": 1_048_576,
-        "weight": "shared-oMLX",
-    },
-    {
-        "id": "qwen3.8-27b-solstice-oq4e",
-        "label": "Qwen3.8 Solstice 27B Q4",
-        "owner": "nemotron-3.5-bolt-74b-a9b",
-        "context": 1_048_576,
-        "weight": "shared-oMLX",
-    },
-    {
         "id": "qwen3.8-27b-solstice-oq6e",
-        "label": "Qwen3.8 Solstice 27B Q6",
-        "owner": "nemotron-3.5-bolt-74b-a9b",
-        "context": 1_048_576,
-        "weight": "shared-oMLX",
-    },
-    {
-        "id": "qwen3.6-35b-a3b-oq4e-mtp",
-        "label": "Qwen3.6 35B A3B oQ4e MTP",
-        "owner": "nemotron-3.5-bolt-74b-a9b",
-        "context": 262_144,
+        "label": "Uncensored · Qwen 3.8 Solstice 27B Q6",
+        "owner": "flint-oq6e",
+        "context": 250_000,
         "weight": "shared-oMLX",
     },
     {
         "id": "occamy-1.0-oq6e-mtp",
-        "label": "Occamy 1.0 35B A3B oQ6e MTP",
-        "owner": "nemotron-3.5-bolt-74b-a9b",
+        "label": "Co-work · Occamy 1.0 35B A3B oQ6e MTP",
+        "owner": "flint-oq6e",
         "context": 262_144,
         "weight": "shared-oMLX",
     },
     {
-        "id": "ternary-bonsai-2-27b",
-        "label": "Ternary Bonsai 2 27B",
-        "owner": "ternary-bonsai-2-27b",
+        "id": "inkling-2-mini-oq4e-mtp",
+        "label": "Deep SWE · Inkling 2 Mini 26B A5.4B oQ4e MTP",
+        "owner": "flint-oq6e",
         "context": 262_144,
-        "weight": "light",
+        "weight": "shared-oMLX",
     },
     {
-        "id": "thinklite-27b-mlx-mtp",
-        "label": "Thinklite 27B MLX 4-bit + MTP",
-        "owner": "thinklite-27b-mlx-mtp",
-        "context": 65_536,
-        "weight": "dedicated-MLX",
+        "id": "tiel-coder-35b-a3b-oq6e-mtp",
+        "label": "Fast Coder · Tiel-Coder 35B A3B oQ6e MTP",
+        "owner": "flint-oq6e",
+        "context": 262_144,
+        "weight": "shared-oMLX",
+    },
+    {
+        "id": "qwen3.8-flash-next-v31-mtp",
+        "label": "Heavy SWE · Qwen3.8 Flash Next V3.1 MTP",
+        "owner": "qwen3.8-flash-next-v31-mtp",
+        "context": 131_072,
+        "weight": "exclusive-llama.cpp",
+    },
+    {
+        "id": "glm-ocr-mlx-8bit",
+        "label": "OCR · GLM-OCR 0.9B MLX 8-bit",
+        "owner": "glm-ocr-mlx-8bit",
+        "context": 32_768,
+        "weight": "light",
     },
 ]
 
@@ -141,7 +136,6 @@ def _runtime_files() -> list[Path]:
         BUNDLED_RUNTIME / "qwenctl",
         BUNDLED_RUNTIME / "stack-doctor.sh",
         BUNDLED_RUNTIME / "omlx-dflash-patch.py",
-        BUNDLED_RUNTIME / "lilicorr-drafter-patch.py",
         *launchers,
     ]
 

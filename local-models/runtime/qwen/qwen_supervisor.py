@@ -22,7 +22,10 @@ Endpoints (all JSON):
   POST /v1/responses            -> the same lifecycle/proxy contract
 
 Config env: QWEN_IDLE_TTL_SECONDS (600), QWEN_REAP_INTERVAL_SECONDS (30),
-QWEN_SUPERVISOR_PORT (8199), QWEN_SUPERVISOR_LOG (<dir>/supervisor.log).
+QWEN_SUPERVISOR_PORT (8199), QWEN_SUPERVISOR_LOG (<dir>/supervisor.log),
+QWEN_PROBE_TIMEOUT_SECONDS (15), QWEN_BUSY_HEALTH (1),
+QWEN_HEAVY_HOLD_SECONDS (120), QWEN_HEAVY_HOLD_IDLE_SECONDS (120),
+QWEN_SLOT_RESTORE_TIMEOUT_SECONDS (60).
 """
 
 from __future__ import annotations
@@ -56,7 +59,7 @@ DIR = os.path.dirname(os.path.abspath(__file__))
 #: 7 clears a resolved route-busy error when its last proxy request ends.
 #: 6 also cancels a proxy request when its downstream client disconnects during
 #: a long model prefill.
-VERSION = 11
+VERSION = 12
 LOG_MAX_BYTES = 2 * 1024 * 1024
 LOG_BACKUPS = 3
 LOOPBACK = "127.0.0.1"
@@ -75,7 +78,9 @@ def _env_num(name: str, default: float) -> float:
 
 IDLE_TTL = _env_num("QWEN_IDLE_TTL_SECONDS", 600)
 REAP_INTERVAL = _env_num("QWEN_REAP_INTERVAL_SECONDS", 30)
-OMLX_OWNER = "nemotron-3.5-bolt-74b-a9b"
+OMLX_OWNER = "flint-oq6e"
+QWEN38_OWNER = "qwen3.8-flash-next-v31-mtp"
+QWEN38_NGRAM = "qwen3.8-flash-next-v31-ngram"
 TTL_CONFIG_PATH = os.environ.get("QWEN_IDLE_TTL_CONFIG") or os.path.join(DIR, "idle_ttl.json")
 MAX_IDLE_TTL_SECONDS = 86_400
 
@@ -92,7 +97,7 @@ PER_MODEL_TTL = {
 SUPERVISOR_PORT = int(_env_num("QWEN_SUPERVISOR_PORT", 8199))
 LOG_PATH = os.environ.get("QWEN_SUPERVISOR_LOG") or os.path.join(DIR, "supervisor.log")
 # Bounded safety nets (not part of the contract surface).
-START_MAX_SECONDS = _env_num("QWEN_START_MAX_SECONDS", 240)
+START_MAX_SECONDS = _env_num("QWEN_START_MAX_SECONDS", 900)
 #: How long the stop script may run. It bounds its OWN waits at 30s SIGTERM +
 #: 60s post-SIGKILL = 90s worst case, so this must be strictly larger -- at the
 #: old value of exactly 90 the supervisor killed a legitimately slow unload at
@@ -103,7 +108,18 @@ STOP_CONFIRM_SECONDS = _env_num("QWEN_STOP_CONFIRM_SECONDS", 45)
 # close reaches every hop. Give that teardown a short bounded window before a
 # model switch treats the old route as genuinely busy.
 ROUTE_EVICTION_GRACE_SECONDS = _env_num("QWEN_ROUTE_EVICTION_GRACE_SECONDS", 3)
-PROBE_TIMEOUT = _env_num("QWEN_PROBE_TIMEOUT_SECONDS", 2.0)
+#: /health probe budget. A single-slot llama.cpp server can stall its own
+#: HTTP /health while it prefills a long prompt (a 45K-token prefill is
+#: ~100 s), so the old 2 s probe reported a healthy-but-busy engine as
+#: unhealthy, the supervisor relaunched it and the prefix cache died
+#: (2026-11-13 restart cycle: 264 reaped children in one afternoon).
+#: 15 s absorbs an ordinary prefill stall and still catches a wedged
+#: server. QWEN_PROBE_TIMEOUT_SECONDS keeps the operator override.
+PROBE_TIMEOUT = _env_num("QWEN_PROBE_TIMEOUT_SECONDS", 15.0)
+#: Fast corroboration probe used by the busy-but-alive fallback.
+BUSY_PROBE_TIMEOUT = _env_num("QWEN_BUSY_PROBE_TIMEOUT_SECONDS", 3.0)
+#: Treat a timed-out/503 /health as UP when the engine is processing.
+BUSY_HEALTH_ENABLED = _env_num("QWEN_BUSY_HEALTH", 1.0) > 0
 #: Proxy requests may wait this long for active chats to release the remaining
 #: route budget. The load itself gets the normal START_MAX_SECONDS window after
 #: admission, so a long queued request does not consume the load timeout too.
@@ -113,6 +129,35 @@ ADMISSION_MAX_SECONDS = max(
 ADMISSION_POLL_SECONDS = max(
     0.05, _env_num("QWEN_ADMISSION_POLL_SECONDS", 0.5)
 )
+#: Bounded grace granted to an actively-served resident before a competing HEAVY
+#: switch is refused. A short wait turns transient contention (the resident's
+#: request is finishing) into a successful switch instead of a hard 409 that
+#: clients surface as "503 policy ... model not changed".
+ACTIVE_SWITCH_GRACE_SECONDS = max(
+    0.0, _env_num("QWEN_ACTIVE_SWITCH_GRACE_SECONDS", 20.0)
+)
+#: Bounded wait granted to a *competing* HEAVY route (an external client
+#: asking for bolt/occamy) while the production Qwen resident is busy. The
+#: resident is never evicted for the competitor: the launch waits, then
+#: answers a clear 503 policy_hold. Set 0 to restore the hard-evict policy.
+HEAVY_HOLD_SECONDS = max(
+    0.0, _env_num("QWEN_HEAVY_HOLD_SECONDS", 120.0)
+)
+#: A resident still counts as busy while its last request finished at most
+#: this long ago. External clients alternate routes between turns, so a
+#: 1-2 s window with active_requests == 0 is NOT idleness -- evicting
+#: inside that window is exactly the 2026-11-13 production cache loss.
+HEAVY_HOLD_IDLE_SECONDS = max(
+    0.0, _env_num("QWEN_HEAVY_HOLD_IDLE_SECONDS", 120.0)
+)
+#: Prefix-cache snapshot restore budget after a cold engine start. The
+#: stop scripts write <runtime>/slots/autosave.slot; this is best effort
+#: and can never keep a healthy server from serving.
+SLOT_RESTORE_TIMEOUT = max(
+    1.0, _env_num("QWEN_SLOT_RESTORE_TIMEOUT_SECONDS", 60.0)
+)
+SLOT_DIR = os.path.join(DIR, "slots")
+SLOT_AUTOSAVE_FILENAME = "autosave.slot"
 MAX_RESIDENT = 2
 #: Independent route weights that may remain resident in the shared oMLX
 #: process. Two ordinary chat models fit this host and keep a second chat from
@@ -128,39 +173,74 @@ MAX_PROXY_BODY_BYTES = 64 * 1024 * 1024
 
 # Fixed model table (ports / launchers / stop scripts per AUTONOMY-SPEC.md).
 MODEL_TABLE = {
-    # One oMLX server serves Bolt + Lightning + Solstice on :8095. This entry
-    # owns that server's lifecycle; the individual model ids are advertised to
-    # Kiro Crew through qwen_models.py.
-    "ternary-bonsai-2-27b": {
+    # One oMLX server serves Flint + Solstice + Occamy + Inkling on :8095.
+    # This entry owns that server's lifecycle; individual model ids are
+    # advertised to Kiro Crew through qwen_models.py.
+    "glm-ocr-mlx-8bit": {
         "port": 8097,
-        "launch": ["launchers/bonsai-server.sh"],
-        "stop": ["launchers/bonsai-stop.sh"],
-        "pidfile": "bonsai.pid",
-        "stdio": "bonsai.log",
+        "launch": ["launchers/glm-ocr-mlx-server.sh"],
+        "stop": ["launchers/glm-ocr-mlx-stop.sh"],
+        "pidfile": "glm-ocr-mlx.pid",
+        "stdio": "glm-ocr-mlx.log",
         "blocking_launch": False,
         "weight": "LIGHT",
-        "weight_detail": "LIGHT(~11.4 GiB)",
+        "weight_detail": "LIGHT(~2.5 GiB)",
     },
-    "thinklite-27b-mlx-mtp": {
-        "port": 8098,
-        "launch": ["launchers/thinklite-mlx-server.sh"],
-        "stop": ["launchers/thinklite-mlx-stop.sh"],
-        "pidfile": "thinklite-mlx.pid",
-        "stdio": "thinklite-mlx.log",
+    QWEN38_OWNER: {
+        "port": 8096,
+        "launch": ["launchers/qwen38-v31-mtp-server.sh"],
+        "stop": ["launchers/qwen38-v31-mtp-stop.sh"],
+        "pidfile": "qwen38-v31-mtp.pid",
+        "stdio": "qwen38-v31-mtp.log",
         "blocking_launch": False,
-        "weight": "MEDIUM",
-        "weight_detail": "MEDIUM(~17 GiB)",
+        "exclusive": True,
+        "weight": "HEAVY",
+        "weight_detail": "HEAVY(~82 GiB)",
+        "wire_alias": "qwen3.8-flash-next-v31-mtp",
+        "slot_restore": True,
     },
-    "nemotron-3.5-bolt-74b-a9b": {
+    # Same weights, different speculator (ngram-mod instead of the MTP draft
+    # head). Only one variant can hold :8096 at a time, which is why the
+    # probe is variant-aware and the switch is a stop+start on the same port.
+    QWEN38_NGRAM: {
+        "port": 8096,
+        "launch": ["launchers/qwen38-v31-ngram-server.sh"],
+        "stop": ["launchers/qwen38-v31-ngram-stop.sh"],
+        "pidfile": "qwen38-v31-ngram.pid",
+        "stdio": "qwen38-v31-ngram.log",
+        "blocking_launch": False,
+        "exclusive": True,
+        "weight": "HEAVY",
+        "weight_detail": "HEAVY(~82 GiB, ngram-mod)",
+        "wire_alias": QWEN38_NGRAM,
+        "slot_restore": True,
+    },
+    "qwen3.8-flash-next-v31-team": {
+        # P2 agent-team lane (2026-11-14): --parallel 4 --ctx-size 262144 --kv q8_0
+        # +41.4% aggregate@4 throughput (60.15 vs 42.55 tok/s), quality gate 87.84% (+0.00pt).
+        "port": 8096,
+        "launch": ["launchers/qwen38-v31-team-server.sh"],
+        "stop": ["launchers/qwen38-v31-team-stop.sh"],
+        "pidfile": "qwen38-v31-team.pid",
+        "stdio": "qwen38-v31-team.log",
+        "blocking_launch": False,
+        "exclusive": True,
+        "weight": "HEAVY",
+        "weight_detail": "HEAVY(~82 GiB, team lane parallel=4 ctx=262144 kv=q8_0)",
+        "wire_alias": "qwen3.8-flash-next-v31-team",
+        "slot_restore": True,
+    },
+    "flint-oq6e": {
         "port": 8095,
-        "launch": ["launchers/bolt-server.sh"],
-        "stop": ["launchers/bolt-stop.sh"],
-        "pidfile": "bolt.pid",
-        "stdio": "bolt.log",
+        "launch": ["launchers/omlx-server.sh"],
+        "stop": ["launchers/omlx-stop.sh"],
+        "pidfile": "omlx.pid",
+        "stdio": "omlx.log",
         "blocking_launch": False,
         "multi_model": True,
+        "exclusive": True,
         "weight": "HEAVY",
-        "weight_detail": "HEAVY(~30 GiB)",
+        "weight_detail": "HEAVY(~31 GiB)",
     },
 }
 
@@ -215,8 +295,10 @@ def _persist_idle_ttls() -> None:
 _apply_saved_idle_ttls()
 
 
-#: The oMLX owner is the only heavy process left after the retired Flash route.
-HEAVY_EXCLUSIVE = [OMLX_OWNER]
+#: Owners that require exclusive use of the local-model memory budget.
+HEAVY_EXCLUSIVE = [
+    owner for owner, spec in MODEL_TABLE.items() if spec.get("exclusive") is True
+]
 
 #: Heavy routes inside the shared oMLX owner. They are separate resident model
 #: weights, not aliases. Keep at most OMLX_MAX_RESIDENT_ROUTES inside the
@@ -225,12 +307,11 @@ HEAVY_EXCLUSIVE = [OMLX_OWNER]
 EXCLUSIVE_ROUTES_BY_OWNER = {
     OMLX_OWNER: frozenset(
         {
-            "nemotron-3.5-bolt-74b-a9b",
-            "nemotron-3.5-lightning-30b-a3b-mtp",
-            "solstice-27b-oQ4e",
+            "flint-oq6e",
             "solstice-27b-oQ6e",
-            "qwen3.6-35b-a3b-oq4e-mtp",
             "occamy-1.0-oq6e-mtp",
+            "inkling-2-mini-oq4e-mtp",
+            "tiel-coder-35b-a3b-oq6e-mtp",
         }
     )
 }
@@ -239,24 +320,21 @@ EXCLUSIVE_ROUTES_BY_OWNER = {
 #: Advertised model ids that share ONE server with an owner entry above.
 #:
 #: oMLX (:8095) is a multi-model server that discovers every model under
-#: ``--model-dir`` and does its own LRU residency management, so Bolt,
-#: Lightning and Solstice are all served by the single ``bolt-server.sh``
-#: process. KiroCrew's ACP harness asks the supervisor's OpenAI-compatible proxy for the
-#: ADVERTISED id, which is not the owner id, so the proxy resolves it here.
+#: ``--model-dir`` and does its own LRU residency management, so Flint,
+#: Solstice Q6, Occamy, Inkling 2 Mini, and Tiel-Coder are all served by the single
+#: ``omlx-server.sh`` process. KiroCrew's ACP harness asks the supervisor's
+#: OpenAI-compatible proxy for the ADVERTISED id, which is not the owner id,
+#: so the proxy resolves it here.
 #:
 #: An alias never launches anything of its own: it resolves to the owner entry
 #: and only guarantees that owner server is up. Which of the owner's models is
 #: actually resident is oMLX's decision (LRU), not the supervisor's.
 ALIASES = {
-    "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-bolt-74b-a9b",
-    "nemotron-3.5-lightning-30b-a3b-mtp": "nemotron-3.5-bolt-74b-a9b",
-    "solstice-27b-oQ4e": "nemotron-3.5-bolt-74b-a9b",
-    "solstice-27b-oQ6e": "nemotron-3.5-bolt-74b-a9b",
-    "qwen3.8-27b-solstice-oq4e": "nemotron-3.5-bolt-74b-a9b",
-    "qwen3.8-27b-solstice-oq6e": "nemotron-3.5-bolt-74b-a9b",
-    "qwen3.6-35b-a3b-oq4e-mtp": "nemotron-3.5-bolt-74b-a9b",
-    "occamy-1.0-oq6e-mtp": "nemotron-3.5-bolt-74b-a9b",
-    "mtplx-bonsai-2-27b-optimized-speed": "ternary-bonsai-2-27b",
+    "solstice-27b-oQ6e": OMLX_OWNER,
+    "qwen3.8-27b-solstice-oq6e": OMLX_OWNER,
+    "occamy-1.0-oq6e-mtp": OMLX_OWNER,
+    "inkling-2-mini-oq4e-mtp": OMLX_OWNER,
+    "tiel-coder-35b-a3b-oq6e-mtp": OMLX_OWNER,
 }
 
 #: Advertised ids whose text differs from the id their model server accepts.
@@ -265,61 +343,52 @@ ALIASES = {
 #: carries the client-facing id. Rewriting that field before proxying keeps the
 #: aliases usable without changing the owner's own wire contract.
 WIRE_IDS = {
-    "nemotron-3.5-lightning-30b-a3b": "nemotron-3.5-lightning-30b-a3b-mtp",
-    "qwen3.8-27b-solstice-oq4e": "solstice-27b-oQ4e",
     "qwen3.8-27b-solstice-oq6e": "solstice-27b-oQ6e",
     # mlx_vlm accepts the loaded local checkpoint path; an arbitrary
     # directory basename is treated as a Hugging Face repository id.
-    "thinklite-27b-mlx-mtp": "/Users/luisbrel/Models/llm/thinklite-27b-mlx-4bit",
+    "glm-ocr-mlx-8bit": os.environ.get("GLMOCR_MLX_MODEL")
+    or os.path.join(os.path.expanduser("~"), "models", "omlx", "glm-ocr-mlx-8bit"),
 }
 
 #: OpenAI-compatible catalog served by GET /v1/models. KiroCrew advertises these
 #: same ids through its local-models provider; the supervisor resolves each to
 #: the owner process above and calls ``ensure`` before forwarding a completion.
 ADVERTISED_MODELS = {
-    "nemotron-3.5-bolt-74b-a9b": {
+    "flint-oq6e": {
         "context": 262144,
-        "name": "Nemotron 3.5 Bolt 74B",
-    },
-    "nemotron-3.5-lightning-30b-a3b-mtp": {
-        "context": 1048576,
-        "name": "Nemotron 3.5 Lightning 30B",
-    },
-    "solstice-27b-oQ4e": {
-        "context": 1048576,
-        "name": "Qwen 3.8 Solstice 27B Q4",
+        "name": "Flint 40B A2.5B oQ6e",
     },
     "solstice-27b-oQ6e": {
-        "context": 1048576,
+        "context": 250000,
         "name": "Qwen 3.8 Solstice 27B Q6",
-    },
-    "qwen3.8-27b-solstice-oq4e": {
-        "context": 1048576,
-        "name": "Qwen 3.8 Solstice 27B Q4",
     },
     "qwen3.8-27b-solstice-oq6e": {
-        "context": 1048576,
+        "context": 250000,
         "name": "Qwen 3.8 Solstice 27B Q6",
-    },
-    "qwen3.6-35b-a3b-oq4e-mtp": {
-        "context": 262144,
-        "name": "Qwen 3.6 35B A3B oQ4e MTP",
     },
     "occamy-1.0-oq6e-mtp": {
         "context": 262144,
         "name": "Occamy 1.0 35B A3B oQ6e MTP",
     },
-    "ternary-bonsai-2-27b": {
+    "inkling-2-mini-oq4e-mtp": {
         "context": 262144,
-        "name": "Ternary Bonsai 2 27B",
+        "name": "Inkling 2 Mini 26B A5.4B oQ4e MTP",
     },
-    "mtplx-bonsai-2-27b-optimized-speed": {
+    "tiel-coder-35b-a3b-oq6e-mtp": {
         "context": 262144,
-        "name": "Ternary Bonsai 2 27B",
+        "name": "Tiel-Coder 35B A3B oQ6e MTP",
     },
-    "thinklite-27b-mlx-mtp": {
-        "context": 65536,
-        "name": "Thinklite 27B MLX 4-bit + MTP",
+    "glm-ocr-mlx-8bit": {
+        "context": 32768,
+        "name": "GLM-OCR 0.9B MLX 8-bit",
+    },
+    QWEN38_OWNER: {
+        "context": 131072,
+        "name": "Qwen3.8 Flash Next V3.1 UD-Q3_K_XL MTP",
+    },
+    QWEN38_NGRAM: {
+        "context": 131072,
+        "name": "Qwen3.8 Flash Next V3.1 UD-Q3_K_XL ngram-mod",
     },
 }
 
@@ -357,6 +426,23 @@ def _num(value):
     return value
 
 
+def _model_family(model_id):
+    """First two dash-segments of a model id ("" for an empty id)."""
+    parts = str(model_id or "").split("-")
+    return "-".join(parts[:2])
+
+
+def _same_family(a, b):
+    """True when two ids are variants of the same weights family.
+
+    ``qwen3.8-flash-next-v31-mtp`` and ``qwen3.8-flash-next-v31-ngram``
+    are the same GGUF with a different speculator, so switching between
+    them is a route decision and must not take the HEAVY hold.
+    """
+    fa, fb = _model_family(a), _model_family(b)
+    return bool(fa) and fa == fb
+
+
 # --------------------------------------------------------------------------- #
 # probes
 # --------------------------------------------------------------------------- #
@@ -384,17 +470,22 @@ def _http_get(port: int, path: str, timeout: float):
         return None, ""
 
 
-def _http_post_json(port: int, path: str, timeout: float):
-    """POST an empty JSON request and return (status, decoded JSON).
+def _http_post_json(port: int, path: str, timeout: float, payload=None):
+    """POST a JSON request and return (status, decoded JSON).
+
+    ``payload`` defaults to an empty object, which is what oMLX expects. The
+    llama.cpp slot endpoints instead take the snapshot name in the body
+    (``{"filename": ...}``), so callers may pass one.
 
     ``None`` means the upstream could not be reached or did not return JSON.
     A non-success status keeps its decoded payload so callers can report the
     real oMLX refusal instead of inventing a load result.
     """
     url = "http://%s:%d%s" % (LOOPBACK, port, path)
+    body = b"{}" if payload is None else json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
         url,
-        data=b"{}",
+        data=body,
         method="POST",
         headers={"Accept": "application/json", "Content-Type": "application/json"},
     )
@@ -444,21 +535,169 @@ def _port_open(port: int, timeout: float = 0.75) -> bool:
         sock.close()
 
 
-def _healthy(port: int) -> bool:
+_BUSY_CACHE = {}
+_BUSY_CACHE_LOCK = threading.Lock()
+_BUSY_CACHE_SECONDS = 2.0
+_MODEL_IDS_CACHE = {}
+_MODEL_IDS_CACHE_LOCK = threading.Lock()
+_MODEL_IDS_CACHE_SECONDS = 2.0
+
+
+# port -> (monotonic timestamp of the last observed engine activity, metrics signature)
+_ENGINE_ACT = {}
+
+
+def _engine_recent_busy(port: int, window: float = None) -> bool:
+    """Busy *or* active within the hold window.
+
+    2026-11-14 soak finding: direct-to-engine clients have small gaps between
+    requests, and a single idle sample made the HEAVY hold clear and evict
+    production mid-session. We therefore keep a per-port activity timestamp
+    from the engine's own counters and treat "activity <= window ago" as busy.
+    """
+    if window is None:
+        window = HEAVY_HOLD_IDLE_SECONDS
+    try:
+        if _engine_busy(port):
+            return True
+    except Exception:
+        # fail closed: a probe that cannot answer must never clear a hold (2026-11-14 soak:
+        # 7 concurrent external ensures produced a probe storm; an exception became busy=False
+        # and production was evicted mid-run). Fall through to the recency check.
+        pass
+    if window <= 0:
+        return False
+    with _BUSY_CACHE_LOCK:
+        hit = _ENGINE_ACT.get(port)
+    return hit is not None and (time.monotonic() - hit[0]) <= window
+
+
+def _engine_busy(port: int, timeout: float = BUSY_PROBE_TIMEOUT) -> bool:
+    """True when a single-slot engine is actively processing a request.
+
+    llama.cpp can stall its own HTTP /health while a prefill occupies the
+    only slot, so /health alone cannot distinguish `busy` from `wedged`.
+    /metrics requests_processing and /slots is_processing are the
+    authoritative busy signals; results are cached briefly because every
+    /status poll re-probes each model.
+    """
+    now = time.monotonic()
+    with _BUSY_CACHE_LOCK:
+        hit = _BUSY_CACHE.get(port)
+        if hit is not None and now - hit[0] <= _BUSY_CACHE_SECONDS:
+            if hit[1]:
+                _ENGINE_ACT[port] = (now, hit[2] if len(hit) > 2 else None)
+            return hit[1]
+    busy = False
+    sig = None
+    code, body = _http_get(port, "/metrics", timeout)
+    if code == 200 and body:
+        vals = {}
+        for line in body.splitlines():
+            for key in ("requests_processing", "prompt_tokens_total",
+                        "tokens_predicted_total", "n_decode_total"):
+                if line.startswith("llamacpp:" + key):
+                    try:
+                        vals[key] = float(line.split()[-1])
+                    except (IndexError, ValueError):
+                        pass
+        if "requests_processing" in vals:
+            busy = vals["requests_processing"] > 0.0
+        if vals:
+            sig = tuple(sorted(vals.items()))
+    if sig is None:
+        code, body = _http_get(port, "/slots", timeout)
+        if code == 200 and body:
+            try:
+                slots = json.loads(body)
+            except ValueError:
+                slots = None
+            if isinstance(slots, list):
+                busy = any(
+                    bool(item.get("is_processing"))
+                    for item in slots
+                    if isinstance(item, dict)
+                )
+    with _BUSY_CACHE_LOCK:
+        prev = _BUSY_CACHE.get(port)
+        _BUSY_CACHE[port] = (now, busy, sig)
+        prev_sig = prev[2] if isinstance(prev, tuple) and len(prev) > 2 else None
+        if busy or (sig is not None and prev_sig is not None and sig != prev_sig):
+            _ENGINE_ACT[port] = (now, sig)
+    return busy
+
+
+def _engine_model_ids(port: int):
+    """Wire ids the engine itself advertises, or None when unreadable.
+
+    Two launchers share :8096 (draft-MTP and ngram-mod) and llama.cpp
+    ignores the request body `model` field, so the engine's own /v1/models
+    id is the only honest way to tell which variant is resident.
+    """
+    now = time.monotonic()
+    with _MODEL_IDS_CACHE_LOCK:
+        hit = _MODEL_IDS_CACHE.get(port)
+        if hit is not None and now - hit[0] <= _MODEL_IDS_CACHE_SECONDS:
+            return hit[1]
+    code, body = _http_get(port, "/v1/models", BUSY_PROBE_TIMEOUT)
+    ids = None
+    if code == 200 and body:
+        try:
+            payload = json.loads(body)
+        except ValueError:
+            payload = None
+        entries = payload.get("data") if isinstance(payload, dict) else None
+        if isinstance(entries, list):
+            ids = frozenset(
+                str(item.get("id"))
+                for item in entries
+                if isinstance(item, dict) and item.get("id")
+            )
+    with _MODEL_IDS_CACHE_LOCK:
+        _MODEL_IDS_CACHE[port] = (now, ids)
+    return ids
+
+
+def _healthy(port: int, expected_alias=None, timeout=None) -> bool:
     """Healthy == HTTP 200 with a JSON body on /health (covers llama.cpp
     `{"status":"ok"}` and mlx-lm), falling back to /v1/models for servers
-    without a /health route. Connection-refused => down."""
-    code, body = _http_get(port, "/health", PROBE_TIMEOUT)
-    if code is None:
-        return False
-    if code == 200:
-        if _is_json(body):
+    without a /health route. Connection-refused => down.
+
+    Busy tolerance (A3): when this engine is actively processing, a
+    timed-out or 503 /health is corroborated with /metrics and /slots and
+    the model stays UP. Without it a 45K prefill made the supervisor
+    relaunch a perfectly healthy server and destroy its prefix cache.
+
+    ``expected_alias`` makes the probe variant-aware for the two launchers
+    that share :8096: the engine advertises exactly one wire id, so the
+    other variant is reported down even though the port answers.
+    """
+    budget = PROBE_TIMEOUT if timeout is None else timeout
+    if expected_alias and BUSY_HEALTH_ENABLED and _engine_busy(port):
+        ids = _engine_model_ids(port)
+        if not ids or expected_alias in ids:
             return True
-        return '"status":"ok"' in body.replace(" ", "")
-    if code == 404:
-        code2, body2 = _http_get(port, "/v1/models", PROBE_TIMEOUT)
-        return code2 == 200 and _is_json(body2)
-    return False
+    code, body = _http_get(port, "/health", budget)
+    ok = False
+    if code == 200:
+        ok = _is_json(body) or '"status":"ok"' in body.replace(" ", "")
+        if not ok and BUSY_HEALTH_ENABLED:
+            ok = _engine_busy(port)
+    elif code == 404:
+        code2, body2 = _http_get(port, "/v1/models", budget)
+        ok = code2 == 200 and _is_json(body2)
+    elif code is None:
+        # Only a listening engine may be rescued by the busy fallback.
+        ok = _port_open(port) and BUSY_HEALTH_ENABLED and _engine_busy(port)
+    elif BUSY_HEALTH_ENABLED:
+        ok = _engine_busy(port)
+    if not ok:
+        return False
+    if expected_alias:
+        ids = _engine_model_ids(port)
+        if ids is not None and expected_alias not in ids:
+            return False
+    return True
 
 
 class PolicyError(Exception):
@@ -486,6 +725,13 @@ class Model:
         self.stdio = spec.get("stdio")
         self.blocking_launch = bool(spec["blocking_launch"])
         self.multi_model = bool(spec.get("multi_model", False))
+        self.exclusive = bool(spec.get("exclusive", False))
+        #: Engine-advertised wire id this entry owns. None for engines that
+        #: do not advertise ids (oMLX / mlx_vlm); used to tell apart the two
+        #: launchers that share :8096.
+        self.wire_alias = spec.get("wire_alias")
+        #: Restore <runtime>/slots/autosave.slot once the server is up.
+        self.slot_restore = bool(spec.get("slot_restore", False))
         self.weight = spec["weight"]
         self.weight_detail = spec["weight_detail"]
         self.state = "down"
@@ -608,20 +854,21 @@ class Supervisor:
     def idle_ttl_controls(self) -> dict:
         labels = {
             OMLX_OWNER: "Shared oMLX routes",
-            "ternary-bonsai-2-27b": "Ternary Bonsai 2",
-            "thinklite-27b-mlx-mtp": "Thinklite 27B MLX MTP",
+            "glm-ocr-mlx-8bit": "GLM-OCR 0.9B MLX 8-bit",
+            QWEN38_OWNER: "Qwen3.8 Flash Next V3.1 MTP",
+            QWEN38_NGRAM: "Qwen3.8 Flash Next V3.1 ngram-mod",
         }
         models = {
             OMLX_OWNER: [
-                "nemotron-3.5-bolt-74b-a9b",
-                "nemotron-3.5-lightning-30b-a3b-mtp",
-                "qwen3.8-27b-solstice-oq4e",
+                "flint-oq6e",
                 "qwen3.8-27b-solstice-oq6e",
-                "qwen3.6-35b-a3b-oq4e-mtp",
                 "occamy-1.0-oq6e-mtp",
+                "inkling-2-mini-oq4e-mtp",
+                "tiel-coder-35b-a3b-oq6e-mtp",
             ],
-            "ternary-bonsai-2-27b": ["ternary-bonsai-2-27b"],
-            "thinklite-27b-mlx-mtp": ["thinklite-27b-mlx-mtp"],
+            "glm-ocr-mlx-8bit": ["glm-ocr-mlx-8bit"],
+            QWEN38_OWNER: [QWEN38_OWNER],
+            QWEN38_NGRAM: [QWEN38_NGRAM],
         }
         advertised_owners = {
             ALIASES.get(model_id, model_id) for model_id in ADVERTISED_MODELS
@@ -676,7 +923,7 @@ class Supervisor:
         }
 
     def _refresh(self, m: Model) -> bool:
-        up = _healthy(m.port)
+        up = _healthy(m.port, m.wire_alias)
         pid = self._pid_for(m) if up else None
         with self.lock:
             if up:
@@ -711,14 +958,14 @@ class Supervisor:
 
     def _route_loaded(self, m: Model, requested: str, snapshot=None) -> bool:
         if not m.multi_model:
-            return _healthy(m.port)
+            return _healthy(m.port, m.wire_alias)
         facts = self._route_facts(m, requested, snapshot)
         return bool(facts and facts.get("loaded"))
 
     def _wait_route_loaded(self, m: Model, requested: str, deadline: float) -> bool:
         while True:
             if not m.multi_model:
-                if _healthy(m.port):
+                if _healthy(m.port, m.wire_alias):
                     return True
                 if time.time() >= deadline:
                     return False
@@ -733,7 +980,7 @@ class Supervisor:
 
     def _wait_server_healthy(self, m: Model, deadline: float) -> bool:
         while True:
-            if _healthy(m.port):
+            if _healthy(m.port, m.wire_alias):
                 return True
             if time.time() >= deadline:
                 return False
@@ -742,7 +989,7 @@ class Supervisor:
     def _load_route(self, m: Model, requested: str, deadline: float) -> tuple[bool, str]:
         """Load the exact oMLX route. A healthy owner is not a loaded model."""
         if not m.multi_model:
-            return _healthy(m.port), ""
+            return _healthy(m.port, m.wire_alias), ""
         snapshot = _omlx_status(m.port)
         if snapshot is None:
             return False, "oMLX model status is unavailable"
@@ -1045,6 +1292,26 @@ class Supervisor:
             m.route_last_used[model_id] = now
         return True
 
+    def begin_request_waiting(self, model_id, timeout: float = 120.0) -> bool:
+        """Acquire a request lease, waiting out an in-progress stop/switch.
+
+        A chat request can land precisely while another session's switch is
+        evicting this model; returning 409 "stopping" at that instant is what
+        clients surface as "503 stopping \u00b7 model not changed". Wait (bounded)
+        for the stop to clear, then retry the lease.
+        """
+        deadline = time.monotonic() + max(0.0, timeout)
+        while True:
+            if self.begin_request(model_id):
+                return True
+            m, _ = self.resolve(model_id)
+            if m is None or not m.stopping:
+                return False
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return False
+            time.sleep(min(0.25, remaining))
+
     def end_request(self, model_id, *, owner_thread=None) -> None:
         """Release one proxy lease and restart the idle clock.
 
@@ -1255,8 +1522,15 @@ class Supervisor:
 
     def _watch_start(self, m: Model, started_at: float) -> None:
         deadline = started_at + START_MAX_SECONDS
+        # A launcher can die between launch() and server_up (external lease
+        # watchdog SIGKILL, OOM, crash). Holding `starting` for the full
+        # START_MAX_SECONDS blocks every later ensure(): the launch
+        # initiator is only set while `starting` is False, so one kill
+        # became a ~15-minute recovery deadlock on 2026-11-14
+        # (STABILITY.md section 9). Detect the dead child and release it.
+        died_at = None
         while not self.stop_flag.is_set() and time.time() < deadline:
-            if _healthy(m.port):
+            if _healthy(m.port, m.wire_alias):
                 pid = self._pid_for(m)
                 with self.lock:
                     m.state = "up"
@@ -1270,9 +1544,31 @@ class Supervisor:
                     "weight=%s pid=%s load=%.1fs"
                     % (m.weight_detail, m.pid, time.time() - started_at),
                 )
+                # Prefix-cache persistence: the matching stop script saved
+                # slots/autosave.slot before SIGTERM. Restoring it turns the
+                # first post-restart cold prefill into a cache hit.
+                self._restore_slot(m)
+                return
+            if died_at is None:
+                if self._pid_for(m) is None and not _port_open(m.port):
+                    died_at = time.time()
+            elif time.time() - died_at >= 15.0:
+                with self.lock:
+                    m.starting = False
+                    m.starting_since = None
+                    m.state = "down"
+                    m.pid = None
+                    m.last_error = "launcher exited before server_up"
+                _logevent(
+                    "model_start_died",
+                    m.id,
+                    "port=%d waited=%.1fs (launcher exited; starting cleared)"
+                    % (m.port, time.time() - started_at),
+                    logging.WARNING,
+                )
                 return
             time.sleep(1.0)
-        up = _healthy(m.port)
+        up = _healthy(m.port, m.wire_alias)
         pid = self._pid_for(m) if up else None
         with self.lock:
             m.starting = False
@@ -1296,30 +1592,232 @@ class Supervisor:
         for m in self.models.values():
             if m is target:
                 continue
-            if _healthy(m.port) or m.starting:
+            if _healthy(m.port, m.wire_alias) or m.starting:
                 out.append(m)
         return out
+
+    def _busy_qwen_residents(self, exclude):
+        """Qwen-family residents that a competitor must not disturb.
+
+        Busy == a live proxy lease OR a request that finished within
+        HEAVY_HOLD_IDLE_SECONDS. External clients alternate routes between
+        turns, so active_requests == 0 for 1-2 s is not idleness.
+        """
+        now = time.time()
+        out = []
+        candidates = []
+        with self.lock:
+            for m in self.models.values():
+                if m is exclude or not _same_family(m.id, QWEN38_OWNER):
+                    continue
+                if m.active_requests > 0:
+                    out.append((m.id, m.active_requests, "active"))
+                    continue
+                if m.last_used is None:
+                    candidates.append((m, None))
+                    continue
+                idle = max(0.0, now - m.last_used)
+                if HEAVY_HOLD_IDLE_SECONDS > 0 and idle <= HEAVY_HOLD_IDLE_SECONDS:
+                    out.append((m.id, 0, "idle=%.0fs" % idle))
+                else:
+                    candidates.append((m, idle))
+        # 2026-11-14 soak finding: direct-to-engine clients (an external agent posting to :8096
+        # itself, or a benchmark harness) never create proxy leases, so last_used stays stale and
+        # the hold was blind to their in-flight work: qwen was evicted while a 43K request was in
+        # flight. Consult the engine's own /metrics requests_processing + /slots is_processing
+        # (the same busy probe used by the health path) before declaring a resident idle.
+        for m, idle in candidates:
+            try:
+                busy = _engine_recent_busy(m.port)
+            except Exception:
+                busy = False
+            if busy:
+                out.append((m.id, 0, "engine_busy(metrics%s)" % ("" if idle is None else ",idle=%.0fs" % idle)))
+        return out
+
+    def _heavy_hold_wait(self, target: Model, served, cancel_event):
+        """Bounded wait before a competing HEAVY route may evict production.
+
+        Called before any lifecycle lock is taken, so a queued heavy launch
+        can never stall a serving Qwen request. Returns None when the normal
+        policy may proceed, or an HTTP tuple (503 policy_hold) when the
+        resident stayed busy for the whole budget. It never stops anything:
+        only _enforce_policy stops models and it is not reached on refusal.
+        """
+        if not (target.exclusive or target.weight == "HEAVY"):
+            return None
+        if HEAVY_HOLD_SECONDS <= 0:
+            return None
+        same_target = _same_family(target.id, QWEN38_OWNER)
+        if same_target and not target.exclusive:
+            return None
+        start = time.monotonic()
+        deadline = start + HEAVY_HOLD_SECONDS
+        announced = False
+        while True:
+            if cancel_event is not None and cancel_event.is_set():
+                return 499, {"ok": False, "error": "cancelled", "model": served}
+            busy = self._busy_qwen_residents(exclude=target)
+            waited = time.monotonic() - start
+            summary = ",".join("%s:%s" % (mid, why) for mid, _c, why in busy) or "-"
+            if not busy:
+                if announced:
+                    _logevent(
+                        "policy_hold",
+                        target.id,
+                        "reason=cleared waited=%.1fs busy=-" % waited,
+                    )
+                return None
+            if any(_same_family(mid, target.id) for mid, _c, _why in busy):
+                # Same-family switch (-mtp <-> -ngram): route decision on the
+                # same weights, keep only the short active-request grace.
+                _logevent(
+                    "policy_hold",
+                    target.id,
+                    "reason=same_family waited=%.1fs busy=%s" % (waited, summary),
+                )
+                return None
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                detail = (
+                    "policy_hold: refusing to evict %s for %s after %.0fs "
+                    "(busy=%s)" % (summary, target.id, waited, summary)
+                )
+                with self.lock:
+                    target.last_error = detail
+                _logevent(
+                    "policy_hold",
+                    target.id,
+                    "reason=exhausted waited=%.1fs limit=%.0fs busy=%s action=refuse_503"
+                    % (waited, HEAVY_HOLD_SECONDS, summary),
+                    logging.WARNING,
+                )
+                return 503, {
+                    "ok": False,
+                    "error": "policy_hold",
+                    "model": served,
+                    "detail": detail,
+                    "hold_seconds": _num(HEAVY_HOLD_SECONDS),
+                    "waited": round(waited, 1),
+                    "busy": busy,
+                }
+            if not announced:
+                _logevent(
+                    "policy_hold",
+                    target.id,
+                    "reason=wait waited=0.0s limit=%.0fs busy=%s"
+                    % (HEAVY_HOLD_SECONDS, summary),
+                )
+                announced = True
+            time.sleep(min(0.5, max(0.01, remaining)))
+
+    def _restore_slot(self, m: Model) -> None:
+        """Restore the prefix-cache snapshot written by the stop script.
+
+        Best effort: a stale/mismatched snapshot must never keep a healthy
+        server from serving, so every failure is a log line, not an error.
+        """
+        if not getattr(m, "slot_restore", False):
+            return
+        path = os.path.join(SLOT_DIR, SLOT_AUTOSAVE_FILENAME)
+        try:
+            size = os.path.getsize(path)
+        except OSError:
+            _logevent("slot_restore_skip", m.id, "missing=%s" % path)
+            return
+        # This llama.cpp build takes the snapshot name in the JSON body: a
+        # query-string-only restore answers 500 "key 'filename' not found"
+        # (verified 2026-11-14 against build 11160 / commit a3c12db9d).
+        status, payload = _http_post_json(
+            m.port,
+            "/slots/0?action=restore",
+            timeout=SLOT_RESTORE_TIMEOUT,
+            payload={"filename": SLOT_AUTOSAVE_FILENAME},
+        )
+        if status == 200:
+            _logevent(
+                "slot_restore",
+                m.id,
+                "file=%s bytes=%d http=%s restored_tokens=%s restore_ms=%s"
+                % (
+                    SLOT_AUTOSAVE_FILENAME,
+                    size,
+                    status,
+                    payload.get("n_restored"),
+                    (payload.get("timings") or {}).get("restore_ms"),
+                ),
+            )
+        else:
+            _logevent(
+                "slot_restore_failed",
+                m.id,
+                "file=%s bytes=%d http=%s payload=%s"
+                % (SLOT_AUTOSAVE_FILENAME, size, status, str(payload)[:200]),
+                logging.WARNING,
+            )
 
     def _enforce_policy(self, target: Model) -> None:
         """Stop conflicting residents so `target` can start. Raises PolicyError
         if a required stop does not take effect. Caller holds `policy_lock`."""
         occupants = self._occupying(target)
         stops = []
-        if target.weight == "HEAVY":
-            for m in occupants:
-                if m.weight == "HEAVY":
+
+        def add_stop(model: Model) -> None:
+            if model not in stops:
+                stops.append(model)
+
+        def refuse_active(models: list[Model], reason: str) -> None:
+            """Wait (bounded) for served residents to finish, then refuse.
+
+            Model switches must never interrupt an in-flight request, but a
+            short graceful wait converts the common transient conflict into a
+            successful switch. Only if the resident is still busy after
+            ACTIVE_SWITCH_GRACE_SECONDS do we refuse the competing route.
+            """
+            deadline = time.monotonic() + ACTIVE_SWITCH_GRACE_SECONDS
+            announced = False
+            while True:
+                active = 0
+                for resident in models:
                     with self.lock:
-                        active = m.active_requests
-                    if active:
-                        # A heavy load can take a minute and a long prefill can
-                        # hold the lease much longer. Evicting it here would
-                        # kill the request, waste the load, and let two clients
-                        # alternate heavy models until both time out. Refuse the
-                        # competing route while the resident model is active.
-                        raise PolicyError(
-                            "active heavy model %s has %d request(s)" % (m.id, active)
-                        )
-                    stops.append(m)
+                        active += resident.active_requests
+                if not active:
+                    return
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise PolicyError(
+                        "active %s %s has %d request(s)"
+                        % (reason, models[0].id, active)
+                    )
+                if not announced:
+                    _logevent(
+                        "policy_wait_active",
+                        models[0].id,
+                        "reason=%s active=%d grace=%.0fs"
+                        % (reason, active, ACTIVE_SWITCH_GRACE_SECONDS),
+                        logging.INFO,
+                    )
+                    announced = True
+                time.sleep(min(0.25, remaining))
+
+        if target.exclusive:
+            # An exclusive route must be the only local model process resident.
+            refuse_active(occupants, "resident")
+            for resident in occupants:
+                add_stop(resident)
+        else:
+            exclusive_occupants = [m for m in occupants if m.exclusive]
+            refuse_active(exclusive_occupants, "exclusive model")
+            for resident in exclusive_occupants:
+                add_stop(resident)
+            if target.weight == "HEAVY":
+                heavy_occupants = [
+                    m for m in occupants if m.weight == "HEAVY"
+                ]
+                refuse_active(heavy_occupants, "heavy model")
+                for resident in heavy_occupants:
+                    add_stop(resident)
+
         remaining = [m for m in occupants if m not in stops]
         while len(remaining) + 1 > MAX_RESIDENT and remaining:
             lru = min(remaining, key=lambda x: (x.last_used if x.last_used is not None else 0.0))
@@ -1485,7 +1983,7 @@ class Supervisor:
                     }
                 m.stopping_routes.add(wire_id)
         try:
-            if not _healthy(m.port):
+            if not _healthy(m.port, m.wire_alias):
                 return 200, {"ok": True, "model": requested, "unloaded": False}
             snapshot = _omlx_status(m.port)
             if snapshot is None:
@@ -1536,6 +2034,29 @@ class Supervisor:
             self._refresh(m)
 
     # --- endpoints ---------------------------------------------------------- #
+    def _wait_while_stopping(
+        self,
+        m: "Model",
+        served: str,
+        deadline_monotonic: float,
+        cancel_event: threading.Event | None,
+    ) -> tuple[int, dict] | None:
+        """Wait (bounded) for an in-progress stop before ensuring this model.
+
+        A competing model switch is the normal source of ``stopping``: the policy
+        is evicting the previous HEAVY owner. Returning 409 immediately is what
+        clients surface as "503 stopping \u00b7 model not changed", so wait for the
+        stop to finish instead, bounded by the admission deadline.
+        """
+        while m.stopping:
+            if cancel_event is not None and cancel_event.is_set():
+                return 499, {"ok": False, "error": "cancelled", "model": served}
+            remaining = deadline_monotonic - time.monotonic()
+            if remaining <= 0:
+                return 409, {"ok": False, "error": "stopping", "model": served}
+            time.sleep(min(0.25, remaining))
+        return None
+
     def ensure(
         self,
         model_id,
@@ -1596,6 +2117,14 @@ class Supervisor:
                 "evicted_routes": evicted,
             }
 
+        # A competing HEAVY route must not evict a recently-served production
+        # resident (82 GiB reload + lost prefix cache). Bounded wait outside
+        # every lifecycle lock, then a clear 503; same-family variant switches
+        # bypass the hold inside _heavy_hold_wait.
+        hold_response = self._heavy_hold_wait(m, served, cancel_event)
+        if hold_response is not None:
+            return hold_response
+
         try:
             while True:
                 if cancel_event is not None and cancel_event.is_set():
@@ -1604,12 +2133,11 @@ class Supervisor:
                         "error": "cancelled",
                         "model": served,
                     }
-                if m.stopping:
-                    return 409, {
-                        "ok": False,
-                        "error": "stopping",
-                        "model": served,
-                    }
+                wait_result = self._wait_while_stopping(
+                    m, served, admission_deadline, cancel_event
+                )
+                if wait_result is not None:
+                    return wait_result
                 now = time.time()
                 with self.lock:
                     m.last_used = now  # ALWAYS refresh, even when already up
@@ -1618,7 +2146,7 @@ class Supervisor:
                 # Existing chats on the same route share this weight and never
                 # enter the queue. This fast path also lets a waiter observe a
                 # route another thread loaded while it was asleep.
-                if _healthy(m.port) and self._route_loaded(m, requested):
+                if _healthy(m.port, m.wire_alias) and self._route_loaded(m, requested):
                     return ready_payload()
 
                 remaining_admission = admission_deadline - time.monotonic()
@@ -1665,19 +2193,18 @@ class Supervisor:
                     continue
                 policy_wait: RouteCapacityWait | None = None
                 try:
-                    if m.stopping:
-                        return 409, {
-                            "ok": False,
-                            "error": "stopping",
-                            "model": served,
-                        }
+                    wait_result = self._wait_while_stopping(
+                        m, served, admission_deadline, cancel_event
+                    )
+                    if wait_result is not None:
+                        return wait_result
                     now = time.time()
                     with self.lock:
                         m.last_used = now
                         m.route_last_used[requested] = now
                         m.last_error = None
 
-                    if not _healthy(m.port):
+                    if not _healthy(m.port, m.wire_alias):
                         initiator = False
                         with self.lock:
                             if not m.starting:
@@ -1835,7 +2362,7 @@ class Supervisor:
         m, _requested = self.resolve(model_id)
         if m is None:
             return 404, {"ok": False, "error": "unknown_model"}
-        up = _healthy(m.port)
+        up = _healthy(m.port, m.wire_alias)
         with self.lock:
             m.last_used = time.time()  # ALWAYS refresh
             if up:
@@ -1853,14 +2380,14 @@ class Supervisor:
                 # An alias shares its owner's process: stopping either stops the
                 # whole oMLX server (the only way to actually free that RAM).
                 targets = [target]
-            before_up = {m.id for m in self.models.values() if _healthy(m.port)}
+            before_up = {m.id for m in self.models.values() if _healthy(m.port, m.wire_alias)}
             failures = []
             for m in targets:
                 if not self._stop_model(m):
                     failures.append(m.id)
             stopped = [
                 m.id for m in self.models.values()
-                if m.id in before_up and not _healthy(m.port)
+                if m.id in before_up and not _healthy(m.port, m.wire_alias)
             ]
             if failures:
                 return 503, {
@@ -1891,7 +2418,7 @@ class Supervisor:
         for m in candidates:
             if self.stop_flag.is_set():
                 return
-            if not _healthy(m.port):
+            if not _healthy(m.port, m.wire_alias):
                 continue
             with self.lock:
                 if m.active_requests:
@@ -1910,7 +2437,7 @@ class Supervisor:
                     if m.active_requests or m.starting or m.stopping:
                         continue
                     refreshed_idle = now - (m.last_used if m.last_used is not None else now)
-                if refreshed_idle <= ttl or not _healthy(m.port):
+                if refreshed_idle <= ttl or not _healthy(m.port, m.wire_alias):
                     continue
                 _logevent(
                     "reap_idle",
@@ -2271,7 +2798,7 @@ class Handler(BaseHTTPRequestHandler):
         # Lease before ensure(): a cold load plus prefill belongs to this
         # request too, and the reaper must not kill it between model_up and the
         # first upstream byte.
-        if not self.supervisor.begin_request(requested):
+        if not self.supervisor.begin_request_waiting(requested):
             self._send(
                 409,
                 {"ok": False, "error": "stopping", "model": requested},
@@ -2421,7 +2948,7 @@ def main() -> int:
     sup = Supervisor()
     for m in sup.models.values():
         _logevent(
-            "probe_init", m.id, "port=%d state=%s" % (m.port, "up" if _healthy(m.port) else "down")
+            "probe_init", m.id, "port=%d state=%s" % (m.port, "up" if _healthy(m.port, m.wire_alias) else "down")
         )
     for alias, owner in ALIASES.items():
         _logevent("alias", alias, "owner=%s" % owner)

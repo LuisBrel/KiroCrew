@@ -47,6 +47,36 @@ BACKGROUND_TASK_CLASS = "background"
 #: model, so internal maintenance never has to evict the chat model.
 LMSTUDIO_BACKGROUND_MODEL = "lfm2.5-2.6b"
 
+# Edit/rewrite turns are deterministic output, so the ngram-mod speculator
+# variant (same GGUF weights, --spec-type ngram-mod) is ~2.2x faster there
+# while costing ~11% on prose. A switch is a full engine reload because only one
+# Qwen variant can be resident, so the router switches on the first edit-class
+# request and keeps every Qwen request on the variant for a hold window after
+# the last edit-class request. Set KIROCREW_NGRAM_EDIT_ROUTE=0 in the router
+# environment to disable the route; KIROCREW_NGRAM_HOLD_SECONDS overrides the
+# hold window (0 = per-request switching, no hysteresis).
+NGRAM_EDIT_ROUTE_ENABLED = os.environ.get(
+    "KIROCREW_NGRAM_EDIT_ROUTE", "1"
+).strip().lower() not in {"0", "false", "no", "off"}
+
+
+def _env_seconds(name: str, default: float) -> float:
+    try:
+        return max(0.0, float(os.environ.get(name, default)))
+    except (TypeError, ValueError):
+        return default
+
+
+NGRAM_EDIT_HOLD_SECONDS = _env_seconds("KIROCREW_NGRAM_HOLD_SECONDS", 600.0)
+NGRAM_EDIT_ROUTE_BASE = "claude-qwen3.8-flash-next-local"
+NGRAM_EDIT_ROUTE_MODEL = "claude-qwen3.8-flash-next-ngram-local"
+NGRAM_EDIT_ROUTE_TARGET = "qwen3.8-flash-next-v31-ngram"
+NGRAM_EDIT_TASK_CLASSES = frozenset(
+    {"edit", "rewrite", "patch", "refactor", "transform"}
+)
+_NGRAM_ROUTE_LOCK = threading.Lock()
+_NGRAM_ROUTE_STATE = {"target": None, "last_edit": 0.0}
+
 _LMSTUDIO_LOAD_LOCK = threading.Lock()
 _LMSTUDIO_STATE = threading.Condition()
 _LMSTUDIO_ACTIVE_MODELS: dict[str, int] = {}
@@ -81,26 +111,12 @@ if DEEPSEEK_ROUTING not in {"direct", "openrouter"}:
 # can still disable thinking explicitly with
 # LOCAL_MODELS_REASONING_DEFAULT=off.
 LOCAL_MODELS_REASONING_DEFAULT = os.environ.get(
-    "LOCAL_MODELS_REASONING_DEFAULT", "auto"
+    "LOCAL_MODELS_REASONING_DEFAULT", "high"
 ).strip().lower()
 if LOCAL_MODELS_REASONING_DEFAULT not in {"auto", "high", "off"}:
     LOCAL_MODELS_REASONING_DEFAULT = "auto"
 
 MODELS = {
-    "claude-deepseek-v4-pro": {
-        "provider": "deepseek",
-        "targets": {"direct": "deepseek-v4-pro", "openrouter": "deepseek/deepseek-v4-pro"},
-        "display_name": "DeepSeek V4 Pro",
-        "context_length": 1_048_576,
-        "max_output_tokens": 384_000,
-    },
-    "claude-deepseek-v4-flash": {
-        "provider": "deepseek",
-        "targets": {"direct": "deepseek-flash", "openrouter": "deepseek/deepseek-v4-flash"},
-        "display_name": "DeepSeek V4 Flash",
-        "context_length": 1_048_576,
-        "max_output_tokens": 393_216,
-    },
     "z-ai/glm-5.3": {
         "provider": "openrouter",
         "target": "z-ai/glm-5.3",
@@ -122,113 +138,112 @@ MODELS = {
         "context_length": 1_048_576,
         "max_output_tokens": 32_000,
     },
-    "claude-gemma-4-12b-local": {
-        "provider": "lmstudio",
-        "target": "google/gemma-4-12b",
-        "display_name": "LM Studio · Gemma 4 12B",
-        "context_length": 262_144,
-        "max_output_tokens": 32_000,
-        "reasoning": {"kind": "toggle"},
-    },
-    "claude-lfm2.5-2.6b-local": {
-        "provider": "lmstudio",
-        "target": "lfm2.5-2.6b",
-        "display_name": "LM Studio · LFM 2.5 2.6B",
-        "context_length": 131_072,
-        "max_output_tokens": 32_000,
-        # LM Studio's streamed Anthropic adapter mis-handles explicit
-        # tool_choice for these models; tool descriptions still steer calls.
-        "omit_tool_choice": True,
-    },
-    "claude-lfm2.5-24b-a2b-local": {
-        "provider": "lmstudio",
-        "target": "lfm2.5-24b-a2b-mlx",
-        "display_name": "LM Studio · LFM 2.5 24B A2B",
-        "context_length": 131_072,
-        "max_output_tokens": 32_000,
-        "omit_tool_choice": True,
-    },
     "claude-qwen3.8-flash-next-local": {
-        "provider": "lmstudio",
-        "target": "qwen3.8-flash-next-ud@q3_k_xl",
-        "display_name": "LM Studio · Qwen3.8 Flash Next",
-        "context_length": 262_144,
-        "max_output_tokens": 32_768,
+        "provider": "local",
+        "target": "qwen3.8-flash-next-v31-mtp",
+        "display_name": "Heavy SWE · Qwen3.8 Flash Next V3.1 MTP",
+        "context_length": 131072,
+        "max_output_tokens": 16384,
         "reasoning": {"kind": "toggle"},
         "preserve_thinking": True,
-        # The 91 GB checkpoint cannot coexist with the resident oMLX weights.
-        # Refuse while a local-model request is active; otherwise release those
-        # owners before LM Studio begins its longer cold load.
-        "release_local_models": True,
-        "load_timeout_seconds": 900,
         "request_timeout_seconds": 1_200,
-        # LM Studio's native Anthropic adapter can place a late system block
-        # after assistant/tool history. Flash Next's Jinja template rejects that
-        # shape. Route through LM Studio's OpenAI endpoint instead so the normal
-        # Anthropic-to-OpenAI conversion keeps system first.
-        "openai_compatible": True,
     },
-    "claude-local-nemotron-bolt": {
+    "claude-glm-ocr-local": {
         "provider": "local",
-        "target": "nemotron-3.5-bolt-74b-a9b",
-        "display_name": "Local Models · Nemotron 3.5 Bolt 74B",
-        "context_length": 262_144,
-        "max_output_tokens": 32_000,
-        "reasoning": {"kind": "toggle"},
+        "target": "glm-ocr-mlx-8bit",
+        "display_name": "OCR · GLM-OCR 0.9B MLX 8-bit",
+        "context_length": 32768,
+        "max_output_tokens": 8192,
+        "request_timeout_seconds": 600,
     },
-    "claude-local-nemotron-lightning": {
+    "claude-local-flint": {
         "provider": "local",
-        "target": "nemotron-3.5-lightning-30b-a3b-mtp",
-        "display_name": "Local Models · Nemotron 3.5 Lightning 30B",
-        "context_length": 1_048_576,
-        "max_output_tokens": 131_072,
+        "target": "flint-oq6e",
+        "display_name": "Text Coder · Flint 40B A2.5B oQ6e",
+        "context_length": 262144,
+        "max_output_tokens": 32768,
         "reasoning": {"kind": "toggle"},
     },
     "claude-local-solstice": {
         "provider": "local",
-        "target": "qwen3.8-27b-solstice-oq4e",
-        "display_name": "Local Models · Qwen 3.8 Solstice 27B Q4",
-        "context_length": 1_048_576,
-        "max_output_tokens": 32_000,
+        "target": "solstice-27b-oQ6e",
+        "display_name": "Uncensored · Qwen 3.8 Solstice 27B Q6",
+        "context_length": 250000,
+        "max_output_tokens": 32000,
         # Solstice's own ladder: high maps to its L7 first-principles mode.
         "reasoning": {"kind": "levels", "high": "7"},
     },
     "claude-local-solstice-q6": {
         "provider": "local",
-        "target": "qwen3.8-27b-solstice-oq6e",
-        "display_name": "Local Models · Qwen 3.8 Solstice 27B Q6",
-        "context_length": 1_048_576,
-        "max_output_tokens": 32_000,
+        "target": "solstice-27b-oQ6e",
+        "display_name": "Uncensored · Qwen 3.8 Solstice 27B Q6",
+        "context_length": 250000,
+        "max_output_tokens": 32000,
         # Solstice's own ladder: high maps to its L7 first-principles mode.
         "reasoning": {"kind": "levels", "high": "7"},
-    },
-    "claude-local-qwen36": {
-        "provider": "local",
-        "target": "qwen3.6-35b-a3b-oq4e-mtp",
-        "display_name": "Local Models · Qwen 3.6 35B A3B oQ4e MTP",
-        "context_length": 262_144,
-        "max_output_tokens": 32_768,
-        "reasoning": {"kind": "toggle"},
-        "preserve_thinking": True,
     },
     "claude-local-occamy": {
         "provider": "local",
         "target": "occamy-1.0-oq6e-mtp",
-        "display_name": "Local Models · Occamy 1.0 35B A3B oQ6e MTP",
-        "context_length": 262_144,
-        "max_output_tokens": 32_768,
+        "display_name": "Co-work · Occamy 1.0 35B A3B oQ6e MTP",
+        "context_length": 262144,
+        "max_output_tokens": 32768,
         "reasoning": {"kind": "toggle"},
         "preserve_thinking": True,
     },
-    "claude-local-bonsai": {
+    "claude-local-inkling": {
         "provider": "local",
-        "target": "mtplx-bonsai-2-27b-optimized-speed",
-        "display_name": "Local Models · Ternary Bonsai 2 27B",
-        "context_length": 262_144,
-        "max_output_tokens": 32_000,
-        # Bonsai exposes low/medium/xhigh; xhigh is its closest level to high.
-        "reasoning": {"kind": "levels", "high": "xhigh"},
+        "target": "inkling-2-mini-oq4e-mtp",
+        "display_name": "Deep SWE · Inkling 2 Mini 26B A5.4B oQ4e MTP",
+        "context_length": 262144,
+        "max_output_tokens": 32768,
+        # Map router "high" profile to Inkling's effort_map "high" (0.9), capped below xhigh (0.99).
+        "reasoning": {"kind": "levels", "high": "high"},
+        "preserve_thinking": True,
     },
+    "claude-local-tiel-coder": {
+        "provider": "local",
+        "target": "tiel-coder-35b-a3b-oq6e-mtp",
+        "display_name": "Fast Coder · Tiel-Coder 35B A3B oQ6e MTP",
+        "context_length": 262144,
+        "max_output_tokens": 32768,
+        "reasoning": {"kind": "toggle"},
+        "preserve_thinking": True,
+    },
+}
+
+# Advertise the bare id (without ``[1m]``) because Claude CLI's modelPicker schema
+# drops options whose id carries ``[1m]``, causing claude-agent-acp to fall back
+# to the raw id. Keep ``[1m]`` accepted as an unadvertised compatibility alias.
+MODELS["claude-qwen3.8-flash-next-local"]["advertise"] = True
+MODELS["claude-qwen3.8-flash-next-local[1m]"] = {
+    **MODELS["claude-qwen3.8-flash-next-local"],
+    "advertise": False,
+}
+
+# Preserve compatibility Solstice alias while keeping the model picker clean.
+MODELS["claude-local-solstice"]["advertise"] = False
+
+# Edit/rewrite variant: identical GGUF weights served with "--spec-type
+# ngram-mod" (supervisor id qwen3.8-flash-next-v31-ngram). Hidden from the
+# picker like the other local routes; _ngram_edit_route() selects it for
+# edit-class traffic, and an explicit client request for this id is honoured
+# as-is (never remapped further). The [1m] spelling is accepted through the
+# usual _strip_context_suffix() alias handling.
+MODELS["claude-qwen3.8-flash-next-ngram-local"] = {
+    "provider": "local",
+    "target": "qwen3.8-flash-next-v31-ngram",
+    "display_name": "Edit Route · Qwen3.8 Flash Next V3.1 ngram-mod",
+    "context_length": 131072,
+    "max_output_tokens": 16384,
+    "reasoning": {"kind": "toggle"},
+    "preserve_thinking": True,
+    "request_timeout_seconds": 1_200,
+    "advertise": False,
+}
+MODELS["claude-qwen3.8-flash-next-ngram-local[1m]"] = {
+    **MODELS["claude-qwen3.8-flash-next-ngram-local"],
+    "advertise": False,
 }
 
 
@@ -340,15 +355,25 @@ def _lmstudio_loaded_instances() -> dict[str, list[dict[str, object]]]:
     otherwise make the router report a ready model while retaining the full
     model twice.
     """
-    request = Request(
-        LMSTUDIO_MODELS_API,
-        headers=_lmstudio_headers(),
-        method="GET",
-    )
-    try:
-        with urlopen(request, timeout=3) as response:
-            data = json.loads(response.read())
-    except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError):
+    # LM Studio answers this listing slowly while it is loading or unloading a
+    # model, so one 3s probe turned every busy moment into a failed request
+    # ("resident-model state is unavailable"). Retry with a realistic timeout;
+    # an unreachable server is still reported, just not on the first hiccup.
+    data = None
+    for attempt in range(3):
+        request = Request(
+            LMSTUDIO_MODELS_API,
+            headers=_lmstudio_headers(),
+            method="GET",
+        )
+        try:
+            with urlopen(request, timeout=10) as response:
+                data = json.loads(response.read())
+            break
+        except (HTTPError, URLError, TimeoutError, ValueError, json.JSONDecodeError):
+            if attempt < 2:
+                time.sleep(1.0 + attempt)
+    if not isinstance(data, dict):
         raise RuntimeError("LM Studio resident-model state is unavailable") from None
     loaded: dict[str, list[dict[str, object]]] = {}
     for item in data.get("models") or []:
@@ -608,6 +633,153 @@ def _ensure_lmstudio_model(
         resident = _lmstudio_loaded_instances()
         if not _lmstudio_exclusive_ready(resident, model, context_length):
             raise RuntimeError(f"LM Studio loaded {model}, but resident model/context verification failed")
+
+
+
+# --- dynamic LM Studio discovery -------------------------------------------
+# A model downloaded into LM Studio should be callable without editing MODELS.
+# Resolution accepts both "lmstudio/<key>" and the bare key, and is cached so
+# the hot path does not pay an HTTP round-trip per request.
+_LMSTUDIO_DISCOVERY = {"ts": 0.0, "models": {}}
+_LMSTUDIO_DISCOVERY_TTL = 20.0
+
+
+def _lmstudio_catalog() -> dict:
+    now = time.time()
+    cache = _LMSTUDIO_DISCOVERY
+    if now - cache["ts"] < _LMSTUDIO_DISCOVERY_TTL and cache["models"]:
+        return cache["models"]
+    found = {}
+    try:
+        with urlopen(LMSTUDIO_MODELS_API, timeout=10.0) as response:
+            payload = json.loads(response.read() or b"{}")
+        for item in payload.get("models") or []:
+            key = item.get("key")
+            if not key or item.get("type") not in (None, "llm"):
+                continue
+            found[key] = item
+    except Exception:
+        return cache["models"]
+    cache["ts"] = now
+    cache["models"] = found
+    return found
+
+
+# --- dynamic oMLX/supervisor discovery -------------------------------------
+# Models launched by the Local Models supervisor (oMLX owners + aliases) are
+# served on per-model ports and are not in MODELS. Resolve them by asking the
+# supervisor, so a newly added launcher is callable without editing the table.
+_SUPERVISOR_DISCOVERY = {"ts": 0.0, "models": {}}
+_SUPERVISOR_DISCOVERY_TTL = 20.0
+
+
+def _supervisor_catalog() -> dict:
+    now = time.time()
+    cache = _SUPERVISOR_DISCOVERY
+    if now - cache["ts"] < _SUPERVISOR_DISCOVERY_TTL and cache["models"]:
+        return cache["models"]
+    found = {}
+    try:
+        with urlopen(LOCAL_MODELS_STATUS, timeout=5.0) as response:
+            payload = json.loads(response.read() or b"{}")
+        for section in ("models", "aliases", "routes"):
+            block = payload.get(section) or {}
+            if isinstance(block, dict):
+                for name, meta in block.items():
+                    found[name] = meta if isinstance(meta, dict) else {}
+    except Exception:
+        return cache["models"]
+    cache["ts"] = now
+    cache["models"] = found
+    return found
+
+
+def _supervisor_context(name: str) -> int:
+    """Per-model context from crew config, else the supervisor default."""
+    try:
+        with open(os.path.expanduser("~/.kiro/crew/config.json"), encoding="utf-8") as fh:
+            tokens = (json.load(fh).get("agent") or {}).get("model_context_tokens") or {}
+    except Exception:
+        tokens = {}
+    for key in ("local-models/%s" % name, name):
+        value = tokens.get(key)
+        if isinstance(value, (int, float)) and value > 0:
+            return int(value)
+    return 32768
+
+
+def _dynamic_route(model_id: str):
+    """Resolve a model that is not in MODELS (e.g. a fresh LM Studio download)."""
+    candidates = [model_id]
+    if model_id.startswith("lmstudio/"):
+        candidates.insert(0, model_id.split("/", 1)[1])
+    catalog = _lmstudio_catalog()
+    for key in candidates:
+        item = catalog.get(key)
+        if item:
+            return {
+                "display_name": "LM Studio · %s" % (item.get("display_name") or key),
+                "provider": "lmstudio",
+                "target": key,
+                "context_length": int(item.get("max_context_length") or 32768),
+                "max_output_tokens": 8192,
+                "advertise": False,
+                "discovered": True,
+            }
+    supervisor = _supervisor_catalog()
+    for key in candidates:
+        if key in supervisor:
+            return {
+                "display_name": key,
+                "provider": "local",
+                "target": key,
+                "context_length": _supervisor_context(key),
+                "max_output_tokens": 8192,
+                "advertise": False,
+                "discovered": True,
+            }
+    return None
+
+
+def _ngram_edit_route(requested: str, route: dict, task_class: str) -> dict | None:
+    """Pick the ngram-speculator route for deterministic edit/rewrite turns.
+
+    Only the default Qwen3.8 local route is remapped, and never an explicitly
+    pinned route. An edit-class request switches to the variant; every Qwen
+    request stays there for NGRAM_EDIT_HOLD_SECONDS after the last edit-class
+    request so one edit burst pays at most one engine reload. If the supervisor
+    stops advertising the variant (idle-reaped, or not registered yet) the
+    helper silently falls back to production MTP instead of failing requests.
+    """
+    if not NGRAM_EDIT_ROUTE_ENABLED:
+        return None
+    if requested != NGRAM_EDIT_ROUTE_BASE or route.get("provider") != "local":
+        return None
+    now = time.monotonic()
+    with _NGRAM_ROUTE_LOCK:
+        if task_class in NGRAM_EDIT_TASK_CLASSES:
+            _NGRAM_ROUTE_STATE["last_edit"] = now
+            keep = True
+            reason = "edit-class"
+        else:
+            last_edit = _NGRAM_ROUTE_STATE["last_edit"]
+            keep = bool(last_edit) and now - last_edit <= NGRAM_EDIT_HOLD_SECONDS
+            reason = "hold=%.0fs" % NGRAM_EDIT_HOLD_SECONDS
+        if not keep:
+            _NGRAM_ROUTE_STATE["target"] = None
+            return None
+    if NGRAM_EDIT_ROUTE_TARGET not in _supervisor_catalog():
+        return None
+    with _NGRAM_ROUTE_LOCK:
+        if _NGRAM_ROUTE_STATE["target"] != NGRAM_EDIT_ROUTE_MODEL:
+            _NGRAM_ROUTE_STATE["target"] = NGRAM_EDIT_ROUTE_MODEL
+            print(
+                "model-router: ngram edit-route task_class=%s reason=%s %s -> %s"
+                % (task_class, reason, NGRAM_EDIT_ROUTE_BASE, NGRAM_EDIT_ROUTE_TARGET),
+                file=sys.stderr,
+                flush=True,
+            )
+    return MODELS[NGRAM_EDIT_ROUTE_MODEL]
 
 
 def _release_local_models_for_lmstudio(
@@ -961,12 +1133,35 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
         text_parts: list[str] = []
         reasoning_parts: list[str] = []
         tool_calls: list[dict] = []
+        image_parts: list[dict] = []
         for block in content:
             if not isinstance(block, dict):
                 continue
             btype = block.get("type")
             if btype == "text":
                 text_parts.append(block.get("text", ""))
+            elif btype == "image":
+                # Anthropic image block -> OpenAI-compatible image_url part. Local
+                # vision servers (mlx-vlm) accept both data URLs and remote URLs.
+                source = block.get("source") or {}
+                src_type = source.get("type")
+                if src_type == "base64" and source.get("data"):
+                    image_parts.append(
+                        {
+                            "type": "image_url",
+                            "image_url": {
+                                "url": "data:%s;base64,%s"
+                                % (
+                                    source.get("media_type") or "image/png",
+                                    source.get("data"),
+                                )
+                            },
+                        }
+                    )
+                elif src_type == "url" and source.get("url"):
+                    image_parts.append(
+                        {"type": "image_url", "image_url": {"url": source["url"]}}
+                    )
             elif btype == "thinking" and role == "assistant":
                 reasoning = block.get("thinking")
                 if isinstance(reasoning, str) and reasoning:
@@ -1009,6 +1204,13 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
             if reasoning_parts:
                 assistant_message["reasoning_content"] = "".join(reasoning_parts)
             messages.append(assistant_message)
+        elif image_parts:
+            blocks = []
+            joined_text = "".join(text_parts)
+            if joined_text:
+                blocks.append({"type": "text", "text": joined_text})
+            blocks.extend(image_parts)
+            messages.append({"role": role, "content": blocks})
         elif text_parts:
             assistant_message = {"role": role, "content": "".join(text_parts)}
             if reasoning_parts:
@@ -1068,6 +1270,13 @@ def _prepare_local_payload(payload: dict, route: dict) -> None:
     if route.get("omit_tool_choice"):
         payload.pop("tool_choice", None)
     reasoning = route.get("reasoning")
+    # Honor an explicit client opt-out BEFORE applying the route-profile default.
+    # Previously a client `thinking: {"type": "disabled"}` was silently upgraded to
+    # enabled for routes with a reasoning profile, so the visible chain-of-thought
+    # consumed the whole output budget and the final answer came back empty.
+    requested_thinking = payload.get("thinking")
+    if isinstance(requested_thinking, dict) and requested_thinking.get("type") == "disabled":
+        return
     if LOCAL_MODELS_REASONING_DEFAULT == "off" or not isinstance(reasoning, dict):
         payload["thinking"] = {"type": "disabled"}
         return
@@ -1077,17 +1286,109 @@ def _prepare_local_payload(payload: dict, route: dict) -> None:
         budget_tokens = min(8_192, max(2_048, requested_output // 2))
     else:
         budget_tokens = min(2_048, max(1_024, requested_output // 2))
+    explicit_cap = payload.get("max_tokens") is not None
+    if explicit_cap:
+        # A client-set max_tokens is a contract, not a hint: the reasoning
+        # budget must fit inside it, never inflate it.
+        budget_tokens = max(1, min(budget_tokens, requested_output - 1))
     payload["thinking"] = {"type": "enabled", "budget_tokens": budget_tokens}
-    payload["max_tokens"] = max(requested_output, budget_tokens + 256)
+    payload["max_tokens"] = (
+        requested_output if explicit_cap else max(requested_output, budget_tokens + 256)
+    )
     if LOCAL_MODELS_REASONING_DEFAULT == "high" and reasoning.get("kind") == "levels":
         effort = reasoning.get("high")
         if isinstance(effort, str) and effort:
             payload["output_config"] = {"effort": effort}
 
 
+_ANTHROPIC_ERROR_TYPES = {
+    400: "invalid_request_error",
+    401: "authentication_error",
+    403: "permission_error",
+    404: "not_found_error",
+    413: "request_too_large",
+    429: "rate_limit_error",
+    503: "overloaded_error",
+    529: "overloaded_error",
+}
+
+
+def _anthropic_error(status: int, body: bytes) -> tuple[int, dict]:
+    """Turn a failed OpenAI-compatible upstream reply into an Anthropic error.
+
+    ``_openai_to_anthropic`` only understands completions. Fed an error body it
+    used to fabricate a successful, empty assistant message, so a model that was
+    still loading, stopping or refused admission looked to Claude Code like a
+    model that answered with nothing. A real error status is retried by Claude
+    Code (5xx/429/529) instead of being treated as a finished turn.
+    """
+    message = ""
+    try:
+        data = json.loads(body)
+    except (ValueError, UnicodeError):
+        data = None
+        message = body[:300].decode("utf-8", errors="replace")
+    if isinstance(data, dict):
+        error = data.get("error")
+        detail = data.get("detail")
+        if isinstance(error, dict):
+            message = str(error.get("message") or error.get("detail") or "")
+        elif isinstance(error, str):
+            message = error
+        if isinstance(detail, str) and detail and detail not in message:
+            message = f"{message}: {detail}" if message else detail
+        if not message:
+            message = str(data.get("message") or "")
+    if status == 409 or status == 408:
+        # The supervisor answers 409 while a route is stopping/active; both are
+        # transient, so present them as retryable "overloaded" errors.
+        status = 503
+    if status < 400:
+        status = 502
+    return status, {
+        "type": "error",
+        "error": {
+            "type": _ANTHROPIC_ERROR_TYPES.get(status, "api_error"),
+            "message": message or f"local model backend returned HTTP {status}",
+        },
+    }
+
+
+def _anthropic_usage(usage: dict | None) -> dict:
+    """Map an OpenAI-style usage block onto Anthropic's cache-aware shape.
+
+    Anthropic bills non-cached input at full price and reports cache hits
+    separately. DeepSeek returns prompt_cache_hit_tokens / prompt_cache_miss_tokens
+    (with prompt_tokens = hit + miss); OpenRouter may return
+    prompt_tokens_details.cached_tokens. Dropping those fields made a warm prefix
+    indistinguishable from a cold one, so cache regressions were invisible.
+    """
+    usage = usage or {}
+    prompt_tokens = int(usage.get("prompt_tokens") or 0)
+    completion_tokens = int(usage.get("completion_tokens") or 0)
+    cached = usage.get("prompt_cache_hit_tokens")
+    if cached is None:
+        details = usage.get("prompt_tokens_details")
+        if isinstance(details, dict):
+            cached = details.get("cached_tokens")
+    cached = int(cached or 0)
+    miss = usage.get("prompt_cache_miss_tokens")
+    if miss is None:
+        miss = max(prompt_tokens - cached, 0)
+    return {
+        "input_tokens": int(miss),
+        "output_tokens": completion_tokens,
+        "cache_read_input_tokens": cached,
+        "cache_creation_input_tokens": 0,
+    }
+
+
 def _openai_to_anthropic(body: bytes, requested_model: str) -> tuple[int, dict]:
     """Convert a non-streaming OpenAI chat completion to an Anthropic Messages response."""
     data = json.loads(body)
+    if isinstance(data, dict) and not data.get("choices") and data.get("error"):
+        # HTTP 200 carrying an error object is still an error, not an empty turn.
+        return _anthropic_error(502, body)
     choices = data.get("choices") or [{}]
     choice = choices[0] if choices else {}
     message = choice.get("message") or {}
@@ -1135,27 +1436,134 @@ def _openai_to_anthropic(body: bytes, requested_model: str) -> tuple[int, dict]:
         "content": content,
         "stop_reason": stop_reason,
         "stop_sequence": None,
-        "usage": {
-            "input_tokens": usage.get("prompt_tokens", 0),
-            "output_tokens": usage.get("completion_tokens", 0),
-        },
+        "usage": _anthropic_usage(usage),
     }
+
+
+#: A local model can spend many minutes in prefill (a 150K-token context with a
+#: cold prompt cache runs at a few hundred tokens/s) or waiting for memory
+#: admission before it emits a single byte. Claude Code's SDK only arms its
+#: request timeout until response headers arrive, so a response that never
+#: starts is reported as "Request timed out" / "Connection lost" after ten
+#: minutes. Once a streaming local request has waited this long without an
+#: upstream byte, the router opens the SSE response itself and sends Anthropic
+#: ``ping`` events. Fast failures (load errors, admission refusals) still
+#: return a real HTTP status because they happen before this threshold.
+KEEPALIVE_START_AFTER_SECONDS = 4.0
+KEEPALIVE_INTERVAL_SECONDS = 5.0
 
 
 class RouterHandler(BaseHTTPRequestHandler):
     def handle_one_request(self) -> None:
         """Close quietly when a client resets before sending a request line."""
+        # Per-request streaming state. The handler instance is reused for
+        # keep-alive connections, so it must be reset for every request.
+        self._stream_lock = threading.RLock()
+        self._stream_started = False
+        self._keepalive = None
         try:
             super().handle_one_request()
         except ConnectionResetError:
             self.close_connection = True
+        finally:
+            self._stop_keepalive()
 
     protocol_version = "HTTP/1.1"
 
     def log_message(self, _format: str, *_args: object) -> None:
         return
 
+    def _start_keepalive(self) -> None:
+        """Begin pinging the client while upstream has produced no bytes."""
+        stop = threading.Event()
+
+        def run() -> None:
+            if stop.wait(KEEPALIVE_START_AFTER_SECONDS):
+                return
+            while not stop.is_set():
+                with self._stream_lock:
+                    if stop.is_set():
+                        return
+                    try:
+                        self._start_stream()
+                        self._write_sse("ping", {"type": "ping"})
+                    except BaseException:
+                        # The client went away. The request thread notices
+                        # through _client_disconnected and cancels upstream.
+                        return
+                if stop.wait(KEEPALIVE_INTERVAL_SECONDS):
+                    return
+
+        thread = threading.Thread(
+            target=run, name="model-router-keepalive", daemon=True
+        )
+        self._keepalive = (stop, thread)
+        thread.start()
+
+    def _signal_keepalive_stop(self) -> None:
+        """Tell the pinger to stop after its current frame, without joining.
+
+        The relay calls this the moment real upstream bytes arrive. Joining
+        here would charge up to ``KEEPALIVE_INTERVAL_SECONDS`` of the client's
+        silence budget to a thread that is merely parked in ``stop.wait``.
+        """
+        handle = getattr(self, "_keepalive", None)
+        if handle is not None:
+            handle[0].set()
+
+    def _stop_keepalive(self) -> None:
+        """Stop the pinger; idempotent. Never returns while it is mid-write."""
+        handle = getattr(self, "_keepalive", None)
+        if handle is None:
+            return
+        self._keepalive = None
+        stop, thread = handle
+        stop.set()
+        if thread is not threading.current_thread():
+            thread.join(timeout=5.0)
+
+    def _send_stream_error(self, status: int, payload: object) -> None:
+        """Report an error inside an SSE response that is already open.
+
+        Once the status line has gone out, a second HTTP response would be
+        written into the middle of the event stream and corrupt it.
+        """
+        message = ""
+        raw = payload
+        if isinstance(raw, bytes):
+            try:
+                raw = json.loads(raw)
+            except (ValueError, UnicodeError):
+                message = raw.decode("utf-8", errors="replace")[:500]
+                raw = None
+        if isinstance(raw, dict):
+            error = raw.get("error")
+            if isinstance(error, dict):
+                message = str(error.get("message") or message)
+            elif isinstance(error, str):
+                message = error
+        error_type = "overloaded_error" if status in (429, 503, 529) else "api_error"
+        try:
+            with self._stream_lock:
+                self._write_sse(
+                    "error",
+                    {
+                        "type": "error",
+                        "error": {
+                            "type": error_type,
+                            "message": message or f"local model backend returned HTTP {status}",
+                        },
+                    },
+                )
+        except BaseException:
+            pass
+        self.close_connection = True
+
     def _send(self, status: int, payload: object, content_type: str = "application/json") -> None:
+        self._stop_keepalive()
+        if getattr(self, "_stream_started", False):
+            self._send_stream_error(status, payload)
+            return
         if isinstance(payload, bytes):
             body = payload
         elif content_type == "application/json":
@@ -1163,9 +1571,18 @@ class RouterHandler(BaseHTTPRequestHandler):
         else:
             body = str(payload).encode()
         self.send_response(status)
+        if status in (429, 503, 529):
+            self.send_header("Retry-After", "15")
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if status >= 400:
+            # An error can be sent before the request body was read (or while
+            # reading it failed). On a keep-alive connection the unread body
+            # would be parsed as the next request line, which is what produced
+            # the "Request-URI Too Long" / BrokenPipe tracebacks in the log.
+            self.send_header("Connection", "close")
+            self.close_connection = True
         self.end_headers()
         self.wfile.write(body)
 
@@ -1206,21 +1623,42 @@ class RouterHandler(BaseHTTPRequestHandler):
         return body
 
     def _start_stream(self) -> None:
-        """Start an SSE response whose body ends when this connection closes."""
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Connection", "close")
-        self.end_headers()
-        self.wfile.flush()
-        # Stream writes go directly to the socket below. Non-blocking mode lets
-        # a session cancellation interrupt a client that stopped reading
-        # without closing its HTTP connection.
-        self.connection.setblocking(False)
-        self.close_connection = True
+        """Start an SSE response whose body ends when this connection closes.
+
+        Idempotent: the keepalive pinger may already have opened the stream
+        while the model was still prefilling.
+        """
+        with self._stream_lock:
+            if self._stream_started:
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.wfile.flush()
+            # Stream writes go directly to the socket below. Non-blocking mode
+            # lets a session cancellation interrupt a client that stopped
+            # reading without closing its HTTP connection.
+            self.connection.setblocking(False)
+            self.close_connection = True
+            self._stream_started = True
 
     def _write_stream_bytes(self, data: bytes) -> None:
-        """Write stream bytes while remaining responsive to cancellation."""
+        """Write stream bytes while remaining responsive to cancellation.
+
+        Holds the stream lock for the whole frame: since the keepalive pinger
+        may write while a relay is waiting for upstream bytes, two threads can
+        be inside this method at once and an unlocked write would interleave a
+        ``ping`` frame into the middle of a ``content_block_delta``. The lock is
+        re-entrant, so the pinger's own ``_start_stream``/``_write_sse`` calls
+        (which already hold it) keep working.
+        """
+        with self._stream_lock:
+            self._write_stream_bytes_locked(data)
+
+    def _write_stream_bytes_locked(self, data: bytes) -> None:
+        """Body of :meth:`_write_stream_bytes`; caller holds ``_stream_lock``."""
         remaining = memoryview(data)
         while remaining:
             if self._client_disconnected():
@@ -1248,7 +1686,14 @@ class RouterHandler(BaseHTTPRequestHandler):
     def _relay_anthropic_stream(self, response: object) -> None:
         """Relay an Anthropic SSE stream without buffering the whole turn."""
         self._start_stream()
+        first = True
         for chunk in self._iter_upstream(response):
+            if first:
+                # Upstream headers are NOT activity: a local model sends them
+                # immediately and then prefills for minutes. Only real bytes
+                # mean the silence is over, so the pinger keeps going until now.
+                self._signal_keepalive_stop()
+                first = False
             self._write_stream_bytes(chunk)
 
     def _client_disconnected(self) -> bool:
@@ -1419,11 +1864,21 @@ class RouterHandler(BaseHTTPRequestHandler):
             daemon=True,
         )
         reader.start()
+        start_t = time.time()
+        last_log = start_t
         try:
             while True:
                 try:
                     kind, value = opened.get(timeout=0.25)
                 except queue.Empty:
+                    now = time.time()
+                    if now - last_log >= 10.0:
+                        last_log = now
+                        print(
+                            f"model-router: waiting for upstream model response/load... elapsed={round(now - start_t, 1)}s",
+                            file=sys.stderr,
+                            flush=True,
+                        )
                     if self._client_disconnected():
                         sock = getattr(connection, "sock", None)
                         if sock is not None:
@@ -1474,6 +1929,7 @@ class RouterHandler(BaseHTTPRequestHandler):
         finish_reason = "stop"
         output_tokens = 0
         input_tokens = 0
+        last_usage: dict | None = None
         text_chars = 0
         reasoning_chars = 0
         tool_call_deltas = 0
@@ -1530,7 +1986,12 @@ class RouterHandler(BaseHTTPRequestHandler):
                 },
             )
 
+        first_line = True
         for raw_line in self._iter_upstream_lines(response):
+            if first_line:
+                # Same rule as the Anthropic relay: headers are not activity.
+                self._signal_keepalive_stop()
+                first_line = False
             line = raw_line.decode("utf-8", errors="replace").strip()
             if not line.startswith("data:"):
                 continue
@@ -1546,6 +2007,7 @@ class RouterHandler(BaseHTTPRequestHandler):
 
             usage = event.get("usage")
             if isinstance(usage, dict):
+                last_usage = usage
                 input_tokens = int(usage.get("prompt_tokens") or input_tokens or 0)
                 output_tokens = int(usage.get("completion_tokens") or output_tokens or 0)
 
@@ -1648,7 +2110,11 @@ class RouterHandler(BaseHTTPRequestHandler):
             {
                 "type": "message_delta",
                 "delta": {"stop_reason": stop_reason, "stop_sequence": None},
-                "usage": {"input_tokens": input_tokens, "output_tokens": output_tokens},
+                "usage": (
+                    _anthropic_usage(last_usage)
+                    if last_usage is not None
+                    else {"input_tokens": input_tokens, "output_tokens": output_tokens}
+                ),
             },
         )
         self._write_sse("message_stop", {"type": "message_stop"})
@@ -1688,6 +2154,8 @@ class RouterHandler(BaseHTTPRequestHandler):
         if path in {"/v1/models", "/models"}:
             data = []
             for model_id, item in MODELS.items():
+                if item.get("advertise") is False:
+                    continue
                 if item["provider"] == "deepseek":
                     direct = DEEPSEEK_ROUTING == "direct"
                     display = (
@@ -1708,6 +2176,23 @@ class RouterHandler(BaseHTTPRequestHandler):
                         "context_length": item["context_length"],
                         "max_context_length": item["context_length"],
                         "max_output_tokens": item["max_output_tokens"],
+                    }
+                )
+            routed_targets = {item.get("target") for item in MODELS.values()}
+            for key, item in _lmstudio_catalog().items():
+                if key in MODELS or key in routed_targets:
+                    continue
+                context = int(item.get("max_context_length") or 32768)
+                data.append(
+                    {
+                        "id": "lmstudio/%s" % key,
+                        "object": "model",
+                        "owned_by": "lmstudio",
+                        "display_name": "LM Studio · %s" % (item.get("display_name") or key),
+                        "context_length": context,
+                        "max_context_length": context,
+                        "max_output_tokens": 8192,
+                        "discovered": True,
                     }
                 )
             self._send(200, {"object": "list", "data": data})
@@ -1761,17 +2246,31 @@ class RouterHandler(BaseHTTPRequestHandler):
             requested = _strip_context_suffix(str(payload.get("model", "")))
             route = MODELS.get(requested)
             if route is None:
+                route = _dynamic_route(requested)
+            if route is None:
                 self._send(
                     400,
                     {
                         "type": "error",
                         "error": {
                             "type": "invalid_request_error",
-                            "message": f"Model '{requested}' is not available on the configured backends.",
+                            "message": (
+                                f"Model '{requested}' is not available. "
+                                "A model downloaded in LM Studio resolves as "
+                                f"'lmstudio/<key>' (or its bare key); check GET /v1/models."
+                            ),
                         },
                     },
                 )
                 return
+            # Edit/rewrite traffic takes the ngram speculator variant (same
+            # weights, deterministic edits); explicitly pinned routes are never
+            # remapped. See _ngram_edit_route().
+            task_class = self.headers.get(TASK_CLASS_HEADER, "").strip().lower()
+            ngram_route = _ngram_edit_route(requested, route, task_class)
+            if ngram_route is not None:
+                route = ngram_route
+
             if route["provider"] == "deepseek":
                 provider = DEEPSEEK_ROUTING  # "direct" or "openrouter"
                 target_id = route["targets"][provider]
@@ -1821,7 +2320,7 @@ class RouterHandler(BaseHTTPRequestHandler):
                 if not api_key:
                     raise RuntimeError("DEEPSEEK_API_KEY is not available to the gateway")
                 headers["Authorization"] = f"Bearer {api_key}"
-                body = _json_bytes(_anthropic_to_openai(payload))
+                body = _json_bytes(_anthropic_to_openai(payload, stream=wants_stream))
                 target = DEEPSEEK_CHAT
             elif provider == "local":
                 headers["Authorization"] = "Bearer local"
@@ -1855,11 +2354,10 @@ class RouterHandler(BaseHTTPRequestHandler):
             response = None
             connection = None
             cancel_token = self.headers.get("X-KiroCrew-Cancel-Token", "").strip()
-            is_background = (
-                self.headers.get(TASK_CLASS_HEADER, "").strip().lower()
-                == BACKGROUND_TASK_CLASS
-            )
+            is_background = task_class == BACKGROUND_TASK_CLASS
             try:
+                if wants_stream and provider in {"lmstudio", "local"}:
+                    self._start_keepalive()
                 cancel_lease = (
                     _local_cancel_lease(cancel_token)
                     if provider in {"lmstudio", "local"}
@@ -1889,6 +2387,11 @@ class RouterHandler(BaseHTTPRequestHandler):
                         self._background_preempt_event = preempt_event
                         self._local_cancel_event = cancel_event
                         if provider in {"lmstudio", "local"}:
+                            # Ask upstream to close after this response. The
+                            # supervisor counts open provider sockets as active
+                            # requests, so a pooled socket keeps an exclusive
+                            # model "busy" forever and blocks every switch.
+                            headers = {**headers, "Connection": "close"}
                             connection = http.client.HTTPConnection(
                                 "127.0.0.1",
                                 1234 if provider == "lmstudio" else 8199,
@@ -1913,20 +2416,45 @@ class RouterHandler(BaseHTTPRequestHandler):
                         content_type = response.headers.get("Content-Type", "application/json")
                         is_sse = "text/event-stream" in content_type.lower()
                         if is_sse and wants_stream:
-                            if provider == "local" or route.get("openai_compatible") is True:
+                            # Headers are not bytes: keep the pinger alive and
+                            # let the relay stop it when upstream actually
+                            # speaks. Stopping here was the bug — a local model
+                            # sends 200 + text/event-stream immediately and then
+                            # prefills for minutes, so the pinger died exactly
+                            # when it was needed.
+                            if (
+                                provider in {"local", "direct"}
+                                or route.get("openai_compatible") is True
+                            ):
                                 self._relay_openai_stream(response, requested)
                             else:
                                 self._relay_anthropic_stream(response)
                             return
                         response_body = response.read()
+                        upstream_status = int(getattr(response, "status", 200) or 200)
                         if (
                             route["provider"] == "deepseek" and provider == "direct"
                         ) or provider == "local" or route.get("openai_compatible") is True:
-                            status, converted = _openai_to_anthropic(response_body, requested)
+                            if upstream_status >= 400:
+                                status, converted = _anthropic_error(
+                                    upstream_status, response_body
+                                )
+                                print(
+                                    "model-router: upstream error "
+                                    f"provider={provider} model={target_id} "
+                                    f"status={upstream_status} -> {status}",
+                                    file=sys.stderr,
+                                    flush=True,
+                                )
+                            else:
+                                status, converted = _openai_to_anthropic(
+                                    response_body, requested
+                                )
                             self._send(status, converted)
                         else:
                             self._send(response.status, response_body, content_type.split("; ", 1)[0])
             finally:
+                self._stop_keepalive()
                 if response is not None:
                     response.close()
                 if connection is not None:

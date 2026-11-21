@@ -86,6 +86,51 @@ export default function LocalModels() {
     () => Object.entries(status?.ttl_controls || {}),
     [status?.ttl_controls],
   )
+  const loadedModels = useMemo(() => {
+    const residents = Array.isArray(status?.capacity?.residents) ? status.capacity.residents : []
+    const residentById = new Map(residents.map((resident) => [resident.id, resident]))
+    const items = models
+      .map((model) => {
+        const current = modelState(status, model)
+        const route = status?.routes?.[model.id]
+        const resident = residentById.get(model.id)
+        const isActive =
+          current.loaded ||
+          resident != null ||
+          current.state === 'ready' ||
+          current.state === 'starting' ||
+          current.state === 'stopping'
+        if (!isActive) return null
+        const activeRequests = resident?.active_requests ?? current.activeRequests
+        return {
+          id: model.id,
+          label: model.label,
+          state: current.state,
+          port: current.port,
+          sizeBytes: route?.actual_size_bytes ?? route?.estimated_size_bytes ?? resident?.size_bytes ?? null,
+          activeRequests,
+          lastUsed: current.lastUsed ?? resident?.last_used ?? null,
+          canUnload: current.loaded && activeRequests === 0,
+        }
+      })
+      .filter((item): item is NonNullable<typeof item> => item !== null)
+    const seen = new Set(items.map((item) => item.id))
+    for (const resident of residents) {
+      if (seen.has(resident.id)) continue
+      const route = status?.routes?.[resident.id]
+      items.push({
+        id: resident.id,
+        label: resident.id,
+        state: resident.is_loading ? 'starting' : (route?.state || 'ready'),
+        port: route?.port || 0,
+        sizeBytes: route?.actual_size_bytes ?? resident.size_bytes ?? route?.estimated_size_bytes ?? null,
+        activeRequests: resident.active_requests,
+        lastUsed: route?.last_used ?? resident.last_used ?? null,
+        canUnload: !resident.is_loading && resident.active_requests === 0,
+      })
+    }
+    return items
+  }, [models, status])
   const anyBusy = busy !== ''
 
   const act = async (kind: 'ensure' | 'unload' | 'stop', model: string) => {
@@ -288,6 +333,78 @@ export default function LocalModels() {
         </Card>
       </div>
 
+      <Card className="mb-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle className="mb-0">Currently loaded in memory</CardTitle>
+            <div className="mt-1 text-xs text-muted">
+              {loadedModels.length} model(s) active · {status?.capacity?.resident_bytes != null ? gigabytes(status.capacity.resident_bytes) : '0 GB'} total resident RAM
+            </div>
+          </div>
+          {loadedModels.length > 0 && (
+            <Btn
+              disabled={anyBusy || refreshing}
+              onClick={() => void act('stop', 'all')}
+            >
+              <Square className="lucide-inline" size={14} />
+              {busy === 'stop:all' ? 'Unloading all' : 'Unload all'}
+            </Btn>
+          )}
+        </div>
+        {loadedModels.length === 0 ? (
+          <div className="rounded-xl border border-border bg-bg-hover/30 px-4 py-3 text-sm text-muted">
+            No local models currently loaded in memory.
+          </div>
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {loadedModels.map((item) => {
+              const itemBusy = busy === `unload:${item.id}`
+              return (
+                <div key={item.id} className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-bg-hover/30 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <Cpu size={16} className="text-accent" />
+                        <div className="font-semibold text-text-strong">{item.label}</div>
+                      </div>
+                      <div className="mt-1 break-all font-mono text-xs text-muted">{item.id}</div>
+                    </div>
+                    <Badge variant={stateVariant(item.state)}>{item.state}</Badge>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="rounded-lg bg-bg-hover/60 p-2.5">
+                      <div className="uppercase tracking-[0.1em] text-muted">Memory</div>
+                      <div className="mt-1 text-text">{item.sizeBytes != null ? gigabytes(item.sizeBytes) : '—'}</div>
+                    </div>
+                    <div className="rounded-lg bg-bg-hover/60 p-2.5">
+                      <div className="uppercase tracking-[0.1em] text-muted">Port</div>
+                      <div className="mt-1 text-text">{item.port || '—'}</div>
+                    </div>
+                    <div className="rounded-lg bg-bg-hover/60 p-2.5">
+                      <div className="uppercase tracking-[0.1em] text-muted">Active requests</div>
+                      <div className="mt-1 text-text">{item.activeRequests}</div>
+                    </div>
+                    <div className="rounded-lg bg-bg-hover/60 p-2.5">
+                      <div className="uppercase tracking-[0.1em] text-muted">Last use</div>
+                      <div className="mt-1 text-text">{age(item.lastUsed)}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-end">
+                    <Btn
+                      disabled={anyBusy || refreshing || !item.canUnload || item.state === 'stopping'}
+                      onClick={() => void act('unload', item.id)}
+                    >
+                      <Square className="lucide-inline" size={14} />
+                      {itemBusy || item.state === 'stopping' ? 'Unloading' : 'Unload'}
+                    </Btn>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+      </Card>
+
       {(() => {
         const refusals = Object.entries(status?.models || {}).filter(([, m]) => m.last_error)
         const full = status?.capacity?.state === 'full'
@@ -368,13 +485,15 @@ export default function LocalModels() {
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>Advertised routes</CardTitle>
-            <p className="text-sm text-muted">Loading is on demand. Bolt, Lightning, Qwen3.6, Occamy, and Solstice share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work.</p>
+            <p className="text-sm text-muted">Loading is on demand. Flint, Solstice, Occamy, Inkling 2 Mini, and Tiel-Coder share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work.</p>
           </div>
           <Badge variant="muted">{models.length} routes</Badge>
         </div>
         <div className="grid gap-3 lg:grid-cols-2">
           {models.map((model) => {
             const current = modelState(status, model)
+            const route = status?.routes?.[model.id]
+            const sizeBytes = route?.actual_size_bytes ?? route?.estimated_size_bytes ?? null
             const thisBusy = busy === `ensure:${model.id}` || busy === `unload:${model.id}`
             const canUnload = current.loaded && current.activeRequests === 0
             return (
@@ -413,6 +532,10 @@ export default function LocalModels() {
                   <div className="rounded-lg bg-bg-hover/60 p-2.5">
                     <div className="uppercase tracking-[0.1em] text-muted">Owner</div>
                     <div className="mt-1 text-text">{current.state === 'unloaded' ? 'idle route' : 'listening'}</div>
+                  </div>
+                  <div className="col-span-2 flex items-center justify-between rounded-lg bg-bg-hover/60 p-2.5">
+                    <span className="uppercase tracking-[0.1em] text-muted">Memory footprint</span>
+                    <span className="font-mono text-text">{sizeBytes != null ? gigabytes(sizeBytes) : 'idle'}</span>
                   </div>
                 </div>
                 {!!current.capacityWaiting && (

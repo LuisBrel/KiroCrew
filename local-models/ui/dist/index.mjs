@@ -97,6 +97,44 @@ function LocalModels() {
     () => Object.entries(status?.ttl_controls || {}),
     [status?.ttl_controls]
   );
+  const loadedModels = useMemo(() => {
+    const residents = Array.isArray(status?.capacity?.residents) ? status.capacity.residents : [];
+    const residentById = new Map(residents.map((resident) => [resident.id, resident]));
+    const items = models.map((model) => {
+      const current = modelState(status, model);
+      const route = status?.routes?.[model.id];
+      const resident = residentById.get(model.id);
+      const isActive = current.loaded || resident != null || current.state === "ready" || current.state === "starting" || current.state === "stopping";
+      if (!isActive) return null;
+      const activeRequests = resident?.active_requests ?? current.activeRequests;
+      return {
+        id: model.id,
+        label: model.label,
+        state: current.state,
+        port: current.port,
+        sizeBytes: route?.actual_size_bytes ?? route?.estimated_size_bytes ?? resident?.size_bytes ?? null,
+        activeRequests,
+        lastUsed: current.lastUsed ?? resident?.last_used ?? null,
+        canUnload: current.loaded && activeRequests === 0
+      };
+    }).filter((item) => item !== null);
+    const seen = new Set(items.map((item) => item.id));
+    for (const resident of residents) {
+      if (seen.has(resident.id)) continue;
+      const route = status?.routes?.[resident.id];
+      items.push({
+        id: resident.id,
+        label: resident.id,
+        state: resident.is_loading ? "starting" : route?.state || "ready",
+        port: route?.port || 0,
+        sizeBytes: route?.actual_size_bytes ?? resident.size_bytes ?? route?.estimated_size_bytes ?? null,
+        activeRequests: resident.active_requests,
+        lastUsed: route?.last_used ?? resident.last_used ?? null,
+        canUnload: !resident.is_loading && resident.active_requests === 0
+      });
+    }
+    return items;
+  }, [models, status]);
   const anyBusy = busy !== "";
   const act = async (kind, model) => {
     if (anyBusy) return;
@@ -294,6 +332,74 @@ function LocalModels() {
         ] })
       ] })
     ] }),
+    /* @__PURE__ */ jsxs(Card, { className: "mb-4", children: [
+      /* @__PURE__ */ jsxs("div", { className: "mb-3 flex flex-wrap items-center justify-between gap-2", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx(CardTitle, { className: "mb-0", children: "Currently loaded in memory" }),
+          /* @__PURE__ */ jsxs("div", { className: "mt-1 text-xs text-muted", children: [
+            loadedModels.length,
+            " model(s) active \xB7 ",
+            status?.capacity?.resident_bytes != null ? gigabytes(status.capacity.resident_bytes) : "0 GB",
+            " total resident RAM"
+          ] })
+        ] }),
+        loadedModels.length > 0 && /* @__PURE__ */ jsxs(
+          Btn,
+          {
+            disabled: anyBusy || refreshing,
+            onClick: () => void act("stop", "all"),
+            children: [
+              /* @__PURE__ */ jsx(Square, { className: "lucide-inline", size: 14 }),
+              busy === "stop:all" ? "Unloading all" : "Unload all"
+            ]
+          }
+        )
+      ] }),
+      loadedModels.length === 0 ? /* @__PURE__ */ jsx("div", { className: "rounded-xl border border-border bg-bg-hover/30 px-4 py-3 text-sm text-muted", children: "No local models currently loaded in memory." }) : /* @__PURE__ */ jsx("div", { className: "grid gap-3 md:grid-cols-2", children: loadedModels.map((item) => {
+        const itemBusy = busy === `unload:${item.id}`;
+        return /* @__PURE__ */ jsxs("div", { className: "flex flex-col justify-between gap-3 rounded-xl border border-border bg-bg-hover/30 p-4", children: [
+          /* @__PURE__ */ jsxs("div", { className: "flex items-start justify-between gap-3", children: [
+            /* @__PURE__ */ jsxs("div", { className: "min-w-0", children: [
+              /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
+                /* @__PURE__ */ jsx(Cpu, { size: 16, className: "text-accent" }),
+                /* @__PURE__ */ jsx("div", { className: "font-semibold text-text-strong", children: item.label })
+              ] }),
+              /* @__PURE__ */ jsx("div", { className: "mt-1 break-all font-mono text-xs text-muted", children: item.id })
+            ] }),
+            /* @__PURE__ */ jsx(Badge, { variant: stateVariant(item.state), children: item.state })
+          ] }),
+          /* @__PURE__ */ jsxs("div", { className: "grid grid-cols-2 gap-2 text-xs", children: [
+            /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
+              /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Memory" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: item.sizeBytes != null ? gigabytes(item.sizeBytes) : "\u2014" })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
+              /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Port" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: item.port || "\u2014" })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
+              /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Active requests" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: item.activeRequests })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
+              /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Last use" }),
+              /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: age(item.lastUsed) })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx("div", { className: "flex items-center justify-end", children: /* @__PURE__ */ jsxs(
+            Btn,
+            {
+              disabled: anyBusy || refreshing || !item.canUnload || item.state === "stopping",
+              onClick: () => void act("unload", item.id),
+              children: [
+                /* @__PURE__ */ jsx(Square, { className: "lucide-inline", size: 14 }),
+                itemBusy || item.state === "stopping" ? "Unloading" : "Unload"
+              ]
+            }
+          ) })
+        ] }, item.id);
+      }) })
+    ] }),
     (() => {
       const refusals = Object.entries(status?.models || {}).filter(([, m]) => m.last_error);
       const full = status?.capacity?.state === "full";
@@ -363,7 +469,7 @@ function LocalModels() {
       /* @__PURE__ */ jsxs("div", { className: "mb-4 flex flex-wrap items-start justify-between gap-3", children: [
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(CardTitle, { children: "Advertised routes" }),
-          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Bolt, Lightning, Qwen3.6, Occamy, and Solstice share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work." })
+          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Flint, Solstice, Occamy, Inkling 2 Mini, and Tiel-Coder share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work." })
         ] }),
         /* @__PURE__ */ jsxs(Badge, { variant: "muted", children: [
           models.length,
@@ -372,6 +478,8 @@ function LocalModels() {
       ] }),
       /* @__PURE__ */ jsx("div", { className: "grid gap-3 lg:grid-cols-2", children: models.map((model) => {
         const current = modelState(status, model);
+        const route = status?.routes?.[model.id];
+        const sizeBytes = route?.actual_size_bytes ?? route?.estimated_size_bytes ?? null;
         const thisBusy = busy === `ensure:${model.id}` || busy === `unload:${model.id}`;
         const canUnload = current.loaded && current.activeRequests === 0;
         return /* @__PURE__ */ jsxs("div", { className: "rounded-xl border border-border bg-bg-hover/30 p-4", children: [
@@ -412,6 +520,10 @@ function LocalModels() {
             /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
               /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Owner" }),
               /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: current.state === "unloaded" ? "idle route" : "listening" })
+            ] }),
+            /* @__PURE__ */ jsxs("div", { className: "col-span-2 flex items-center justify-between rounded-lg bg-bg-hover/60 p-2.5", children: [
+              /* @__PURE__ */ jsx("span", { className: "uppercase tracking-[0.1em] text-muted", children: "Memory footprint" }),
+              /* @__PURE__ */ jsx("span", { className: "font-mono text-text", children: sizeBytes != null ? gigabytes(sizeBytes) : "idle" })
             ] })
           ] }),
           !!current.capacityWaiting && /* @__PURE__ */ jsxs("div", { className: "mt-3 rounded-lg border border-warn/40 bg-warn/10 p-2.5 text-xs text-text", children: [
