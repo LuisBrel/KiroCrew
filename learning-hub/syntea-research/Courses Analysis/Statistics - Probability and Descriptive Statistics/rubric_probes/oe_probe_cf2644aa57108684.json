@@ -1,0 +1,17 @@
+{
+  "question_id": "cf2644aa57108684",
+  "stem": "A digital marketing team is testing a new ad campaign where each ad impression results in a click with probability 0.3. Suppose that from 200 ad impressions, you compute the sample click-through rate Y (1 for a click, 0 for no click). Use Hoeffding’s inequality to find an upper bound on the probability that Y exceeds the expected rate of 0.3 by at least a positive margin δ. Explain the reasoning.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "syntea_feedback": "Thanks for being upfront that you weren't sure, and that honesty helps you spot what to review. The answer doesn't mention Hoeffding's inequality, the bound on the deviation of the sample mean from p, or how n = 200 and δ enter the result. Take another look at concentration inequalities, especially Hoeffding's inequality for bounded variables and its one-sided form.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.152440+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

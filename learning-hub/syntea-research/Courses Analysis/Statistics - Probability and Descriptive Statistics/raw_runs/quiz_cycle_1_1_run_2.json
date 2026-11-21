@@ -1,0 +1,125 @@
+{
+  "run_id": "quiz_cycle_1_1_run_2",
+  "mode": "cycle_quiz",
+  "course_name": "Statistics - Probability and Descriptive Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "started_at": "2026-11-21T13:39:56.148014+00:00",
+  "completed_at": "2026-11-21T13:39:56.148016+00:00",
+  "cycle_id": "1.1",
+  "score_pct": null,
+  "pz_before": {},
+  "pz_after": {},
+  "questions": [
+    {
+      "stem": "A bag contains seven red marbles and three blue marbles, and one marble is drawn at random. What is the probability that the marble drawn is blue?",
+      "question_type": "mcq",
+      "options": [
+        "1/2",
+        "7/10",
+        "3/10",
+        "3/7"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "Incorrect: 7/10 is the probability of drawing a red marble, i.e. the complement of the event asked for.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "3bc1fc9e7dc6e225"
+    },
+    {
+      "stem": "At a meeting of 10 people, every person shakes hands with every other person exactly once. How many handshakes take place?",
+      "question_type": "mcq",
+      "options": [
+        "100",
+        "90",
+        "45",
+        "20"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "Incorrect: 10 · 9 counts every handshake twice, because the order of the two people does not matter.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "b060350922a40b26"
+    },
+    {
+      "stem": "Four fair coins are tossed, and every outcome is equally likely. What is the probability of observing at least one head?",
+      "question_type": "mcq",
+      "options": [
+        "1/16",
+        "7/8",
+        "1/2",
+        "15/16"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "Incorrect: 7/8 is the result for three coins (sample space of 8 outcomes), not for four coins.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "da39214877175afd"
+    },
+    {
+      "stem": "A quality check classifies a produced item into exactly one of several categories. The events A (minor defect), B (major defect) and C (unusable) are mutually exclusive with P(A) = 0.10, P(B) = 0.35 and P(C) = 0.20. What is the probability that the item falls into at least one of these three categories?",
+      "question_type": "mcq",
+      "options": [
+        "1.00",
+        "0.65",
+        "0.007",
+        "0.35"
+      ],
+      "correct_answer": "1.00",
+      "selected_answer": null,
+      "explanation": "Correct: For mutually exclusive events the probability of the union is the sum of the individual probabilities: 0.10 + 0.35 + 0.20 = 0.65.",
+      "is_correct": true,
+      "points": null,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "fa62eae6f8e63aa1"
+    },
+    {
+      "stem": "A group consists of six women and four men. Three people are chosen at random, where the order of selection does not matter. What is the probability that the chosen group contains at least one man?",
+      "question_type": "mcq",
+      "options": [
+        "5/6",
+        "2/5",
+        "1/6",
+        "1/2"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "Incorrect: 4/10 is merely the share of men in the group; it would be the probability of drawing one man in a single draw, not of a three-person group containing at least one man.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "468e87377f3ed594"
+    },
+    {
+      "stem": "State the three axioms of probability that any probability measure P on a sample space Ω must satisfy.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "The sample space Omega is the set of all possible outcomes of a random experiment.",
+      "explanation": "Your definition of the sample space Ω as the set of all possible outcomes is accurate, and it is the setting in which the axioms are stated. The question asks for the three axioms, though, and none of them appears in your answer: non-negativity, additivity for mutually exclusive events, and normalisation are all missing. Take another look at Kolmogorov's axioms of probability and how each one constrains P.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "892a2fae4ff96d77"
+    }
+  ],
+  "study_loop_phases": [],
+  "notes": []
+}

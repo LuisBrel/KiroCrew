@@ -15,6 +15,7 @@ from service import load_hub, course_view, course_id, call, ConfigurationError, 
 from install_state import readiness as install_readiness
 from study_routes import dispatch_study
 import study_timer
+import study_done
 import content_routes
 import render_bridge
 import tutor_routes
@@ -64,7 +65,9 @@ def needs_hub(parts):
         return False
     if parts[:1] == ["practice"] or parts[:2] == ["tutor", "proposals"] or parts == ["tutor", "settings"]:
         return False
-    return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline", "search-guide"))
+    if len(parts) >= 3 and parts[0] == "courses" and parts[2] == "exam-prep":
+        return False
+    return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline", "search-guide", "done-sections"))
 
 
 def verify_signature(header, method, target, body, secret, now=None):
@@ -80,6 +83,44 @@ def verify_signature(header, method, target, body, secret, now=None):
     message = f"{stamp}:{method}:{target}:{hashlib.sha256(body).hexdigest()}".encode()
     expected = hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, digest)
+
+
+def _course_degree_summary(cid: str, course_title: str, degree_modules: list[dict]) -> dict | None:
+    """Resolve the primary degree module summary for *cid* from data/degree/progress.json."""
+    matches = [m for m in degree_modules if isinstance(m, dict) and m.get("learning_hub_course_id") == cid]
+    if not matches:
+        return None
+    low_course = (course_title or "").lower()
+    # Prefer the module whose title matches the course workspace (or that is already passed),
+    # rather than letting a later unstarted sequel/project module hide a finished course.
+    def _rank(m: dict) -> tuple[int, int, str]:
+        st = str(m.get("status") or "").lower()
+        title_l = str(m.get("title") or "").lower()
+        is_project = 1 if ("project:" in title_l or "advanced" in title_l or "inferential" in title_l or "linear algebra" in title_l or "cloud programming" in title_l or "object oriented" in title_l) else 0
+        title_hit = 1 if (low_course and (low_course in title_l or title_l in low_course)) else 0
+        st_rank = 3 if st == "passed" else (2 if st == "enrolled" else 1)
+        return (-st_rank, is_project - title_hit, str(m.get("code") or ""))
+
+    best = sorted(matches, key=_rank)[0]
+    return {
+        "degree_status": str(best.get("status") or ""),
+        "degree_grade": str(best.get("grade") or ""),
+        "degree_score": str(best.get("score") or ""),
+        "degree_completed_at": best.get("completed_at"),
+        "degree_module_title": str(best.get("title") or ""),
+    }
+
+
+def _read_degree_modules() -> list[dict]:
+    try:
+        p = study_timer._app_data() / "degree" / "progress.json"
+        if not p.is_file():
+            return []
+        data = json.loads(p.read_text(encoding="utf-8"))
+        mods = data.get("modules")
+        return mods if isinstance(mods, list) else []
+    except Exception:
+        return []
 
 
 def dispatch(hub, method, target, payload):
@@ -119,6 +160,7 @@ def dispatch(hub, method, target, payload):
     if parts == ["courses"] and method == "GET":
         catalog = hub.catalog()
         rows = catalog.get("courses", []) if isinstance(catalog, dict) else catalog
+        degree_modules = _read_degree_modules()
         result = []
         done_statuses = {"done", "complete", "completed", "mastered", "passed"}
         for row in rows:
@@ -130,21 +172,38 @@ def dispatch(hub, method, target, payload):
             units = outline.get("units") if isinstance(outline.get("units"), list) else []
             sec_ids = [s.get("id") for u in units if isinstance(u, dict) for s in (u.get("sections") or []) if isinstance(s, dict) and s.get("id")]
             topics_map = view.get("topics") if isinstance(view.get("topics"), dict) else {}
+            done_ticks = study_done.read_course(cid)
             if sec_ids:
                 sec_total = len(sec_ids)
-                sec_done = sum(1 for sid in sec_ids if str((topics_map.get(sid) or {}).get("status") or "").lower() in done_statuses)
+                sec_done = sum(
+                    1 for sid in sec_ids
+                    if sid in done_ticks or str((topics_map.get(sid) or {}).get("status") or "").lower() in done_statuses
+                )
             else:
                 leaf_topics = [t for t in topics_map.values() if isinstance(t, dict) and t.get("kind") != "unit"]
                 sec_total = len(leaf_topics)
-                sec_done = sum(1 for t in leaf_topics if str(t.get("status") or "").lower() in done_statuses)
-            result.append({**row, "id": cid, "checkpoint": view["checkpoint"],
+                sec_done = sum(
+                    1 for t in leaf_topics
+                    if t.get("id") in done_ticks or str(t.get("status") or "").lower() in done_statuses
+                )
+            deg = _course_degree_summary(cid, str(row.get("title") or row.get("name") or ""), degree_modules)
+            deg_status = (deg or {}).get("degree_status") or ""
+            status = "completed" if deg_status == "passed" else ("learning" if (view["sessions"] or sec_done > 0) else "not-started")
+            entry = {
+                **row,
+                "id": cid,
+                "checkpoint": view["checkpoint"],
                 "current_topic": view["progress"].get("current_topic"),
                 "sections_done": sec_done,
                 "sections_total": sec_total,
                 "study": {k: view["study"][k] for k in ("all_time_minutes", "this_week_minutes", "last_studied_at", "completed_focus_sessions", "unverified_open_sessions", "reviews_overdue")},
                 "timer_active": bool(view["study"].get("timer")),
                 "source_status": "incomplete" if any(s["status"]=="missing" for s in view["sources"]) else ("available" if any(s["status"]=="registered" for s in view["sources"]) else "not registered"),
-                "status": "learning" if view["sessions"] else "not-started"})
+                "status": status,
+            }
+            if deg:
+                entry.update(deg)
+            result.append(entry)
         return {"courses": result}
     if len(parts) < 2 or parts[0] != "courses":
         raise KeyError("Unknown route")
@@ -152,6 +211,18 @@ def dispatch(hub, method, target, payload):
     if len(parts) == 2 and method == "GET":
         return course_view(hub, cid)
     action = parts[2] if len(parts) > 2 else ""
+    if action == "done-sections" and len(parts) == 3:
+        if method == "GET":
+            if parsed.query:
+                raise ValueError("The done-sections route takes no query")
+            return {"course_id": cid, "done_sections": sorted(study_done.read_course(cid))}
+        if method == "POST":
+            body = payload or {}
+            if not isinstance(body, dict) or set(body) - {"section_ids", "done"}:
+                raise ValueError("done-sections expects {section_ids, done}")
+            updated = study_done.set_sections(cid, body.get("section_ids"), body.get("done"))
+            return {"course_id": cid, "done_sections": updated}
+        raise KeyError("Unknown route")
     if method == "GET" and action == "outline" and len(parts) == 3:
         if parsed.query:
             raise ValueError("The outline route takes no query")

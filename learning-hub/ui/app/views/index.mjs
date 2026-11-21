@@ -17,6 +17,8 @@ export const VIEWS = Object.freeze([
     blurb: 'Ask your course tutor about this section and get worked explanations.'},
   {id: 'practice', label: 'Practice', icon: 'target', module: './practice.mjs', placement: 'tab',
     blurb: 'Quizzes and flashcards for a section, a unit or the whole course.'},
+  {id: 'exam-prep', label: 'Exam prep', icon: 'target', module: './exam-prep.mjs', placement: 'tab',
+    blurb: 'Syntea-grounded unit weights, open-ended rubrics, high-frequency MCQs and hardest questions.'},
   {id: 'progress', label: 'Progress', icon: 'chart', module: './progress.mjs', placement: 'tab',
     blurb: 'Time studied, sections finished and why a topic needs another look.'},
   {id: 'library', label: 'Library', icon: 'library', module: './library.mjs', placement: 'tab',

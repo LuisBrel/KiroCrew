@@ -1,0 +1,26 @@
+{
+  "question_id": "654a17d666316ad9",
+  "stem": "What is the sample space of a random experiment, and how is it usually denoted?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "I am not completely sure, it is a basic rule in probability.",
+      "syntea_feedback": "Thanks for being honest about your uncertainty, and you're right that this is a basic idea in probability. Your answer doesn't yet say what the sample space is or how it is denoted. Take another look at the basic definitions of a random experiment and its possible outcomes.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.034496+00:00",
+      "mode": "cycle_quiz"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "I am not completely sure, it is a basic rule in probability.",
+      "syntea_feedback": "Thanks for being honest about your uncertainty, and you're right that this is a basic idea in probability. Your answer doesn't yet say what the sample space is or how it is denoted. Take another look at the basic definitions of a random experiment and its possible outcomes.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.146571+00:00",
+      "mode": "cycle_quiz"
+    }
+  ]
+}

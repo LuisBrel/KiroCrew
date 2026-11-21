@@ -1,0 +1,638 @@
+{
+  "episode": 5,
+  "file": "Introduction to Computer Vision - Episode 5 - AI generated - Seeing Images as Waves The Fourier Transform Explained.mp3",
+  "text": "AI generated. So here's a question that might sound a little strange at first. What if every image you have ever seen is secretly made of waves? I mean actual sine and cosine waves. That is the idea behind today's topic, Fourier transform and spatial frequency. Clara, great to have you back. Great to be back. And yeah, that framing is actually spot on. The whole point of the Fourier transform in image processing is to think of an image not as a grid of pixels, but as a combination of sinusoidal components. So sine and cosine elements layered on top of each other. Okay, so I want to make sure I understand that. When I look at a photo, say a picture of a cat, you are telling me that image is secretly built from waves. Exactly. I know it sounds wild, but yes, the Fourier transform takes that image, which we call the spatial domain representation, and converts it into what we call the frequency domain. And in that frequency domain, the image is described by how many sinusoidal elements are present and at what frequencies. Right. Okay, so spatial domain is basically just like the normal image. What I see on screen. Yeah, precisely. The spatial domain is just the image as we normally experience it. Pixels arranged in space. The frequency domain is a different way of representing that same information. You are describing the image by its frequency content instead of its pixel values. And the Fourier transform is the tool that moves you between those two representations. Exactly. It is a mathematical transformation. You feed in the image from the spatial domain, and you get out a representation in the frequency domain. And that representation tells you which frequencies, which patterns of oscillation make up that image. Okay, so what does frequency even mean when we are talking about an image? I mean, I get frequency in sound, like a high-pitched sound has high frequency. But in an image… That is a really good question, and it trips a lot of people up. So in an image, frequency refers to how rapidly the pixel values change as you move across the image. If you have a smooth gradient, colors changing very slowly, that is low frequency. If you have sharp edges or fine textures where the values jump quickly, that is high frequency. Oh, okay. So a blurry image would be mostly low frequency, and a very detailed sharp image would have lots of high frequency content. You got it. And that intuition is super useful when we start talking about filters. Right. Filters. So how do filters connect to all of this? So, this is where it gets really interesting. One of the main reasons we use Fourier analysis in computer vision is to understand what a filter actually does to an image. And specifically, we want to analyze how a filter responds to different frequencies. Okay, walk me through that. Like, what does that look like in practice? Sure. So imagine you have an input signal or image, which we can call S . You push that signal through some filter, which we call H , and what comes out the other side is the output O . And mathematically, you can write that as O equals H times S . So it is just multiplication. That seems, I mean, almost too simple. Right. And that simplicity is kind of the magic of the frequency domain. In the spatial domain, applying a filter involves a convolution operation, which can be computationally expensive. But in the frequency domain, that same operation becomes pointwise multiplication. Much cleaner. Oh wow. So working in the frequency domain can actually make computation easier. Exactly. That is one of the big practical reasons why Fourier analysis matters in image processing. It is not just theoretically elegant. It can actually speed things up. Okay. So now I want to go back to these different frequencies, because in the lecture there is this nice illustration with blue lines and a red line. Can you describe what is going on there? Yeah. So that illustration is really helpful for building intuition. The red line at the front represents the ground truth signal. That is your S . It is the original signal you are working with. Right. The input. Exactly. And then you have these blue lines, which represent the output O of X after going through the filter. Now the key thing is that there are multiple blue lines, each representing a different frequency component. So some blue lines are low frequency and some are high frequency. Right. The blue line at the front represents the low frequency output. It is a slow, gentle wave. Then in the back there is a blue line representing high frequency output, which is a much more rapid, tightly packed wave. And then there are medium frequency lines in between. Okay. So the illustration is basically showing how the filter treats different frequencies differently. Exactly. And that is the whole point. Different filters will pass some frequencies through and block or reduce others. A low pass filter, for example, lets through the low frequencies and suppresses the high ones, which in image terms means you keep the smooth areas but soften the edges. So that is basically what blurring does. Precisely. Blurring is a low pass filter in action. It removes high frequency content, so the fine detail and sharp edges get smoothed out. And a high pass filter would do the opposite. Keep the edges, remove the smooth stuff. Yeah. And that is what edge detection filters do. They are essentially high pass filters. They respond strongly to rapid changes in pixel values and suppress the uniform regions. That is honestly really satisfying. Like it all connects. It does, right. And that is why Fourier thinking is so powerful in computer vision. It gives you a principled way to understand and design filters based on their frequency response. Okay. So let us zoom out a little bit. We talked about spatial frequency as this measure of how many sinusoidal elements repeat in a system. Can you unpack that definition a bit more? Sure. So spatial frequency is basically a count of how many cycles, how many full repeating patterns of a sinusoid occur over a given spatial distance in an image. Think of it like, you know, how many stripes fit into a certain width. Oh, like a barcode. More lines squeezed in means higher spatial frequency. That is a great analogy, actually. Yeah. A dense barcode has high spatial frequency. A barcode with only a few wide stripes has low spatial frequency. And the Fourier transform tells you exactly how much of each spatial frequency is present in your image. So when you compute the Fourier transform of an image, you get this map of all the frequencies that make up the image. Right. You get what is called the frequency spectrum. And you can visualize that spectrum as an image itself, where the position in the spectrum tells you which frequency you are looking at, and the brightness or magnitude tells you how strongly that frequency is present. And what does that spectrum usually look like for a natural image? Natural images tend to have a lot of energy at low frequencies. So you see a bright region in the center of the spectrum, which corresponds to the overall structure and smooth gradients. The high frequency regions, toward the edges of the spectrum, are dimmer because there is less energy there, even though those frequencies capture fine detail. Interesting. So most of the information in a typical photo is actually at low frequencies. In terms of energy, yes. But that does not mean high frequencies are unimportant. Those high frequency components carry edges and texture, which are really critical for perception and recognition. If you strip them out completely, images start looking very blurry and unnatural. Right. You lose the crispness. Exactly. It is about balance. And that is why understanding the frequency content of an image is so useful. It helps you make informed decisions about how to process or filter the image without destroying important information. So the whole framework of Fourier analysis in computer vision is really about analyzing and manipulating frequency content to achieve some image processing goal. That is a really clean way to put it. Yeah. Whether you are blurring, sharpening, denoising, or detecting edges, thinking in terms of frequency gives you a unified framework. And the Fourier transform is the bridge between the spatial domain, where you see the image, and the frequency domain, where you analyze its structure. And that bridge goes both ways, right? You can go from spatial to frequency and also back again. Absolutely. There is an inverse Fourier transform that brings you back to the spatial domain. So you can manipulate the frequency spectrum and then convert back to get a modified image. That is actually a common workflow in image processing. Oh, cool. So you could like zero out certain frequencies in the spectrum and then transform back to see what the filtered image looks like. Exactly. And that is a really intuitive way to understand what different filters do. You can experiment in the frequency domain and see the effects immediately in the spatial domain when you invert. That is a really nice way to think about it. Okay, I think I want to just make sure I have the key formula straight. So O of x equals H of x times S of x. Yes. Where's of x is the input signal or image, H of x is the filter, and O of x is the filtered output. And remember, this multiplication is happening in the frequency domain. In the spatial domain, the equivalent operation would be convolution, which is more complex. Right. Convolution in spatial equals multiplication in frequency. That is a fundamental property of the Fourier transform. Yes, and it is called the convolution theorem. It is one of the most useful properties in signal processing and image analysis. The convolution theorem. Good to have a name for it. It comes up a lot. Any time you are working with filters and image processing, that theorem is lurking in the background. Okay. I think we have covered a lot of ground here. Let me try to pull it all together. Go for it. So, Fourier transform is this powerful tool that breaks an image down into its sine and cosine components. It takes us from the spatial domain, where we see the image normally, to the frequency domain, where we describe the image by its frequency content. Spatial frequency measures how many repeating sinusoidal patterns exist in the image. Low frequency means slow variation. High frequency means rapid change. Filters can be analyzed in terms of how they respond to different frequencies. And in the frequency domain, applying a filter is just multiplication. The formula is so of x equals h of x times s of x. And that whole setup helps us understand and design things like blurring filters, which are low-pass, and edge detectors, which are high-pass. Does that cover it? That is a really solid summary. You've got the core ideas. I would just add that the beauty of the Fourier framework is that it is not just for analysis. It is also for design. You can think about what you want to filter to do in frequency terms and build it accordingly. That is a very powerful engineering mindset. Love that framing. Designing in frequency space. All right, Clara, thank you so much for breaking all of this down. This is one of those topics where once you see it, you cannot unsee it. Yeah, totally. Fourier thinking really does change how you look at images. Once you start seeing frequency content everywhere, it is hard to stop. That is Radio Cintia for you. We ruin your innocent perception of images, one episode at a time. Thanks for listening, everyone. We covered Fourier transform, the frequency domain versus the spatial domain, spatial frequency, how filters work in frequency space, and the key formula O of x equals h of x times s of x. Big thanks to Clara as always, and we will catch you in the next one.",
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.38,
+      "text": "AI generated. So here's a question that might sound a little strange at first."
+    },
+    {
+      "start": 5.02,
+      "end": 11.94,
+      "text": "What if every image you have ever seen is secretly made of waves? I mean actual sine and cosine waves."
+    },
+    {
+      "start": 12.44,
+      "end": 16.6,
+      "text": "That is the idea behind today's topic, Fourier transform and spatial frequency."
+    },
+    {
+      "start": 17.14,
+      "end": 18.44,
+      "text": "Clara, great to have you back."
+    },
+    {
+      "start": 18.44,
+      "end": 24.48,
+      "text": "Great to be back. And yeah, that framing is actually spot on. The whole point of the"
+    },
+    {
+      "start": 24.48,
+      "end": 30.38,
+      "text": "Fourier transform in image processing is to think of an image not as a grid of pixels, but as a"
+    },
+    {
+      "start": 30.38,
+      "end": 36.42,
+      "text": "combination of sinusoidal components. So sine and cosine elements layered on top of each other."
+    },
+    {
+      "start": 36.6,
+      "end": 41.92,
+      "text": "Okay, so I want to make sure I understand that. When I look at a photo, say a picture of a cat,"
+    },
+    {
+      "start": 41.92,
+      "end": 45.62,
+      "text": "you are telling me that image is secretly built from waves."
+    },
+    {
+      "start": 45.9,
+      "end": 51.5,
+      "text": "Exactly. I know it sounds wild, but yes, the Fourier transform takes that image,"
+    },
+    {
+      "start": 51.5,
+      "end": 57.18,
+      "text": "which we call the spatial domain representation, and converts it into what we call the frequency"
+    },
+    {
+      "start": 57.18,
+      "end": 63.64,
+      "text": "domain. And in that frequency domain, the image is described by how many sinusoidal elements are"
+    },
+    {
+      "start": 63.64,
+      "end": 69.76,
+      "text": "present and at what frequencies. Right. Okay, so spatial domain is basically just like the normal"
+    },
+    {
+      "start": 69.76,
+      "end": 76.62,
+      "text": "image. What I see on screen. Yeah, precisely. The spatial domain is just the image as we normally"
+    },
+    {
+      "start": 76.62,
+      "end": 82.3,
+      "text": "experience it. Pixels arranged in space. The frequency domain is a different way of representing"
+    },
+    {
+      "start": 82.3,
+      "end": 88.14,
+      "text": "that same information. You are describing the image by its frequency content instead of its pixel values."
+    },
+    {
+      "start": 88.14,
+      "end": 93.18,
+      "text": "And the Fourier transform is the tool that moves you between those two representations."
+    },
+    {
+      "start": 93.18,
+      "end": 99.58,
+      "text": "Exactly. It is a mathematical transformation. You feed in the image from the spatial domain,"
+    },
+    {
+      "start": 99.58,
+      "end": 105.1,
+      "text": "and you get out a representation in the frequency domain. And that representation tells you which"
+    },
+    {
+      "start": 105.1,
+      "end": 111.66,
+      "text": "frequencies, which patterns of oscillation make up that image. Okay, so what does frequency even mean"
+    },
+    {
+      "start": 111.66,
+      "end": 117.66,
+      "text": "when we are talking about an image? I mean, I get frequency in sound, like a high-pitched sound has"
+    },
+    {
+      "start": 117.66,
+      "end": 123.98,
+      "text": "high frequency. But in an image… That is a really good question, and it trips a lot of people up."
+    },
+    {
+      "start": 123.98,
+      "end": 130.86,
+      "text": "So in an image, frequency refers to how rapidly the pixel values change as you move across the image."
+    },
+    {
+      "start": 130.86,
+      "end": 138.06,
+      "text": "If you have a smooth gradient, colors changing very slowly, that is low frequency. If you have sharp edges"
+    },
+    {
+      "start": 138.06,
+      "end": 144.86,
+      "text": "or fine textures where the values jump quickly, that is high frequency. Oh, okay. So a blurry image would"
+    },
+    {
+      "start": 144.86,
+      "end": 150.46,
+      "text": "be mostly low frequency, and a very detailed sharp image would have lots of high frequency content."
+    },
+    {
+      "start": 150.46,
+      "end": 155.42,
+      "text": "You got it. And that intuition is super useful when we start talking about filters."
+    },
+    {
+      "start": 155.42,
+      "end": 159.34,
+      "text": "Right. Filters. So how do filters connect to all of this?"
+    },
+    {
+      "start": 159.34,
+      "end": 164.38,
+      "text": "So, this is where it gets really interesting. One of the main reasons we use Fourier analysis"
+    },
+    {
+      "start": 164.38,
+      "end": 170.38,
+      "text": "in computer vision is to understand what a filter actually does to an image. And specifically,"
+    },
+    {
+      "start": 170.38,
+      "end": 174.14,
+      "text": "we want to analyze how a filter responds to different frequencies."
+    },
+    {
+      "start": 174.14,
+      "end": 177.66,
+      "text": "Okay, walk me through that. Like, what does that look like in practice?"
+    },
+    {
+      "start": 177.66,
+      "end": 184.78,
+      "text": "Sure. So imagine you have an input signal or image, which we can call S . You push that signal"
+    },
+    {
+      "start": 184.78,
+      "end": 192.06,
+      "text": "through some filter, which we call H , and what comes out the other side is the output O . And"
+    },
+    {
+      "start": 192.06,
+      "end": 199.58,
+      "text": "mathematically, you can write that as O equals H times S . So it is just multiplication."
+    },
+    {
+      "start": 199.58,
+      "end": 205.82,
+      "text": "That seems, I mean, almost too simple. Right. And that simplicity is kind of the magic of the frequency"
+    },
+    {
+      "start": 205.82,
+      "end": 212.06,
+      "text": "domain. In the spatial domain, applying a filter involves a convolution operation, which can be"
+    },
+    {
+      "start": 212.06,
+      "end": 218.3,
+      "text": "computationally expensive. But in the frequency domain, that same operation becomes pointwise"
+    },
+    {
+      "start": 218.3,
+      "end": 224.62,
+      "text": "multiplication. Much cleaner. Oh wow. So working in the frequency domain can actually make computation"
+    },
+    {
+      "start": 224.62,
+      "end": 231.34,
+      "text": "easier. Exactly. That is one of the big practical reasons why Fourier analysis matters in image processing."
+    },
+    {
+      "start": 231.34,
+      "end": 235.5,
+      "text": "It is not just theoretically elegant. It can actually speed things up."
+    },
+    {
+      "start": 235.5,
+      "end": 239.9,
+      "text": "Okay. So now I want to go back to these different frequencies, because in the lecture there is this"
+    },
+    {
+      "start": 239.9,
+      "end": 244.7,
+      "text": "nice illustration with blue lines and a red line. Can you describe what is going on there?"
+    },
+    {
+      "start": 244.7,
+      "end": 250.14,
+      "text": "Yeah. So that illustration is really helpful for building intuition. The red line at the front"
+    },
+    {
+      "start": 250.14,
+      "end": 256.14,
+      "text": "represents the ground truth signal. That is your S . It is the original signal you are working with."
+    },
+    {
+      "start": 256.14,
+      "end": 262.7,
+      "text": "Right. The input. Exactly. And then you have these blue lines, which represent the output O of X after"
+    },
+    {
+      "start": 262.7,
+      "end": 268.22,
+      "text": "going through the filter. Now the key thing is that there are multiple blue lines, each representing"
+    },
+    {
+      "start": 268.22,
+      "end": 273.82,
+      "text": "a different frequency component. So some blue lines are low frequency and some are high frequency."
+    },
+    {
+      "start": 273.82,
+      "end": 280.54,
+      "text": "Right. The blue line at the front represents the low frequency output. It is a slow, gentle wave."
+    },
+    {
+      "start": 280.54,
+      "end": 286.14,
+      "text": "Then in the back there is a blue line representing high frequency output, which is a much more rapid,"
+    },
+    {
+      "start": 286.14,
+      "end": 290.46,
+      "text": "tightly packed wave. And then there are medium frequency lines in between."
+    },
+    {
+      "start": 290.46,
+      "end": 296.06,
+      "text": "Okay. So the illustration is basically showing how the filter treats different frequencies differently."
+    },
+    {
+      "start": 296.06,
+      "end": 301.34,
+      "text": "Exactly. And that is the whole point. Different filters will pass some frequencies through"
+    },
+    {
+      "start": 301.34,
+      "end": 307.1,
+      "text": "and block or reduce others. A low pass filter, for example, lets through the low frequencies and"
+    },
+    {
+      "start": 307.1,
+      "end": 313.26,
+      "text": "suppresses the high ones, which in image terms means you keep the smooth areas but soften the edges."
+    },
+    {
+      "start": 313.26,
+      "end": 319.1,
+      "text": "So that is basically what blurring does. Precisely. Blurring is a low pass filter in action."
+    },
+    {
+      "start": 319.1,
+      "end": 324.38,
+      "text": "It removes high frequency content, so the fine detail and sharp edges get smoothed out."
+    },
+    {
+      "start": 324.38,
+      "end": 329.26,
+      "text": "And a high pass filter would do the opposite. Keep the edges, remove the smooth stuff."
+    },
+    {
+      "start": 329.26,
+      "end": 335.1,
+      "text": "Yeah. And that is what edge detection filters do. They are essentially high pass filters."
+    },
+    {
+      "start": 335.1,
+      "end": 340.7,
+      "text": "They respond strongly to rapid changes in pixel values and suppress the uniform regions."
+    },
+    {
+      "start": 340.7,
+      "end": 344.3,
+      "text": "That is honestly really satisfying. Like it all connects."
+    },
+    {
+      "start": 344.3,
+      "end": 349.34,
+      "text": "It does, right. And that is why Fourier thinking is so powerful in computer vision."
+    },
+    {
+      "start": 349.34,
+      "end": 354.78,
+      "text": "It gives you a principled way to understand and design filters based on their frequency response."
+    },
+    {
+      "start": 354.78,
+      "end": 358.94,
+      "text": "Okay. So let us zoom out a little bit. We talked about spatial frequency as this"
+    },
+    {
+      "start": 358.94,
+      "end": 364.78,
+      "text": "measure of how many sinusoidal elements repeat in a system. Can you unpack that definition a bit more?"
+    },
+    {
+      "start": 364.78,
+      "end": 371.58,
+      "text": "Sure. So spatial frequency is basically a count of how many cycles, how many full repeating patterns"
+    },
+    {
+      "start": 371.58,
+      "end": 377.58,
+      "text": "of a sinusoid occur over a given spatial distance in an image. Think of it like, you know, how many"
+    },
+    {
+      "start": 377.58,
+      "end": 384.38,
+      "text": "stripes fit into a certain width. Oh, like a barcode. More lines squeezed in means higher spatial frequency."
+    },
+    {
+      "start": 384.38,
+      "end": 390.22,
+      "text": "That is a great analogy, actually. Yeah. A dense barcode has high spatial frequency."
+    },
+    {
+      "start": 390.22,
+      "end": 396.06,
+      "text": "A barcode with only a few wide stripes has low spatial frequency. And the Fourier transform tells"
+    },
+    {
+      "start": 396.06,
+      "end": 400.62,
+      "text": "you exactly how much of each spatial frequency is present in your image."
+    },
+    {
+      "start": 400.62,
+      "end": 405.98,
+      "text": "So when you compute the Fourier transform of an image, you get this map of all the frequencies that"
+    },
+    {
+      "start": 405.98,
+      "end": 411.74,
+      "text": "make up the image. Right. You get what is called the frequency spectrum. And you can visualize that"
+    },
+    {
+      "start": 411.74,
+      "end": 417.26,
+      "text": "spectrum as an image itself, where the position in the spectrum tells you which frequency you are"
+    },
+    {
+      "start": 417.26,
+      "end": 422.62,
+      "text": "looking at, and the brightness or magnitude tells you how strongly that frequency is present."
+    },
+    {
+      "start": 422.62,
+      "end": 426.22,
+      "text": "And what does that spectrum usually look like for a natural image?"
+    },
+    {
+      "start": 426.22,
+      "end": 431.74,
+      "text": "Natural images tend to have a lot of energy at low frequencies. So you see a bright region in the"
+    },
+    {
+      "start": 431.74,
+      "end": 437.1,
+      "text": "center of the spectrum, which corresponds to the overall structure and smooth gradients."
+    },
+    {
+      "start": 437.1,
+      "end": 442.94,
+      "text": "The high frequency regions, toward the edges of the spectrum, are dimmer because there is less energy"
+    },
+    {
+      "start": 442.94,
+      "end": 449.42,
+      "text": "there, even though those frequencies capture fine detail. Interesting. So most of the information in"
+    },
+    {
+      "start": 449.42,
+      "end": 456.14,
+      "text": "a typical photo is actually at low frequencies. In terms of energy, yes. But that does not mean high"
+    },
+    {
+      "start": 456.14,
+      "end": 462.22,
+      "text": "frequencies are unimportant. Those high frequency components carry edges and texture, which are really"
+    },
+    {
+      "start": 462.22,
+      "end": 468.54,
+      "text": "critical for perception and recognition. If you strip them out completely, images start looking very blurry"
+    },
+    {
+      "start": 468.54,
+      "end": 474.78,
+      "text": "and unnatural. Right. You lose the crispness. Exactly. It is about balance. And that is why"
+    },
+    {
+      "start": 474.78,
+      "end": 480.78,
+      "text": "understanding the frequency content of an image is so useful. It helps you make informed decisions about"
+    },
+    {
+      "start": 480.78,
+      "end": 487.98,
+      "text": "how to process or filter the image without destroying important information. So the whole framework of Fourier analysis"
+    },
+    {
+      "start": 487.98,
+      "end": 494.06,
+      "text": "in computer vision is really about analyzing and manipulating frequency content to achieve some"
+    },
+    {
+      "start": 494.06,
+      "end": 500.54,
+      "text": "image processing goal. That is a really clean way to put it. Yeah. Whether you are blurring, sharpening,"
+    },
+    {
+      "start": 500.54,
+      "end": 506.78,
+      "text": "denoising, or detecting edges, thinking in terms of frequency gives you a unified framework. And the"
+    },
+    {
+      "start": 506.78,
+      "end": 512.94,
+      "text": "Fourier transform is the bridge between the spatial domain, where you see the image, and the frequency domain,"
+    },
+    {
+      "start": 512.94,
+      "end": 517.58,
+      "text": "where you analyze its structure. And that bridge goes both ways, right? You can go from spatial to"
+    },
+    {
+      "start": 517.58,
+      "end": 524.46,
+      "text": "frequency and also back again. Absolutely. There is an inverse Fourier transform that brings you back to"
+    },
+    {
+      "start": 524.46,
+      "end": 530.54,
+      "text": "the spatial domain. So you can manipulate the frequency spectrum and then convert back to get a modified image."
+    },
+    {
+      "start": 531.1,
+      "end": 536.78,
+      "text": "That is actually a common workflow in image processing. Oh, cool. So you could like zero out certain"
+    },
+    {
+      "start": 536.78,
+      "end": 542.06,
+      "text": "frequencies in the spectrum and then transform back to see what the filtered image looks like. Exactly."
+    },
+    {
+      "start": 542.06,
+      "end": 546.22,
+      "text": "And that is a really intuitive way to understand what different filters do."
+    },
+    {
+      "start": 546.78,
+      "end": 552.38,
+      "text": "You can experiment in the frequency domain and see the effects immediately in the spatial domain when you invert."
+    },
+    {
+      "start": 552.38,
+      "end": 558.06,
+      "text": "That is a really nice way to think about it. Okay, I think I want to just make sure I have the key formula straight."
+    },
+    {
+      "start": 558.38,
+      "end": 562.3,
+      "text": "So O of x equals H of x times S of x. Yes."
+    },
+    {
+      "start": 562.86,
+      "end": 570.06,
+      "text": "Where's of x is the input signal or image, H of x is the filter, and O of x is the filtered output."
+    },
+    {
+      "start": 570.06,
+      "end": 575.74,
+      "text": "And remember, this multiplication is happening in the frequency domain. In the spatial domain,"
+    },
+    {
+      "start": 575.74,
+      "end": 581.26,
+      "text": "the equivalent operation would be convolution, which is more complex. Right. Convolution in spatial"
+    },
+    {
+      "start": 581.26,
+      "end": 587.26,
+      "text": "equals multiplication in frequency. That is a fundamental property of the Fourier transform."
+    },
+    {
+      "start": 587.26,
+      "end": 592.38,
+      "text": "Yes, and it is called the convolution theorem. It is one of the most useful properties in signal"
+    },
+    {
+      "start": 592.38,
+      "end": 598.22,
+      "text": "processing and image analysis. The convolution theorem. Good to have a name for it. It comes up a lot."
+    },
+    {
+      "start": 598.22,
+      "end": 603.9,
+      "text": "Any time you are working with filters and image processing, that theorem is lurking in the background."
+    },
+    {
+      "start": 603.9,
+      "end": 609.1,
+      "text": "Okay. I think we have covered a lot of ground here. Let me try to pull it all together."
+    },
+    {
+      "start": 609.1,
+      "end": 609.9,
+      "text": "Go for it."
+    },
+    {
+      "start": 609.9,
+      "end": 616.46,
+      "text": "So, Fourier transform is this powerful tool that breaks an image down into its sine and cosine components."
+    },
+    {
+      "start": 616.46,
+      "end": 621.42,
+      "text": "It takes us from the spatial domain, where we see the image normally, to the frequency domain,"
+    },
+    {
+      "start": 621.42,
+      "end": 627.9,
+      "text": "where we describe the image by its frequency content. Spatial frequency measures how many repeating sinusoidal"
+    },
+    {
+      "start": 627.9,
+      "end": 634.78,
+      "text": "patterns exist in the image. Low frequency means slow variation. High frequency means rapid change."
+    },
+    {
+      "start": 634.78,
+      "end": 640.7,
+      "text": "Filters can be analyzed in terms of how they respond to different frequencies. And in the frequency domain,"
+    },
+    {
+      "start": 640.7,
+      "end": 648.14,
+      "text": "applying a filter is just multiplication. The formula is so of x equals h of x times s of x. And that whole"
+    },
+    {
+      "start": 648.14,
+      "end": 654.22,
+      "text": "setup helps us understand and design things like blurring filters, which are low-pass, and edge detectors,"
+    },
+    {
+      "start": 654.22,
+      "end": 659.9,
+      "text": "which are high-pass. Does that cover it? That is a really solid summary. You've got the core ideas."
+    },
+    {
+      "start": 659.9,
+      "end": 665.74,
+      "text": "I would just add that the beauty of the Fourier framework is that it is not just for analysis."
+    },
+    {
+      "start": 665.74,
+      "end": 671.26,
+      "text": "It is also for design. You can think about what you want to filter to do in frequency terms and build"
+    },
+    {
+      "start": 671.26,
+      "end": 677.9,
+      "text": "it accordingly. That is a very powerful engineering mindset. Love that framing. Designing in frequency"
+    },
+    {
+      "start": 677.9,
+      "end": 683.98,
+      "text": "space. All right, Clara, thank you so much for breaking all of this down. This is one of those topics where"
+    },
+    {
+      "start": 683.98,
+      "end": 690.3,
+      "text": "once you see it, you cannot unsee it. Yeah, totally. Fourier thinking really does change how you look"
+    },
+    {
+      "start": 690.3,
+      "end": 696.78,
+      "text": "at images. Once you start seeing frequency content everywhere, it is hard to stop. That is Radio"
+    },
+    {
+      "start": 696.78,
+      "end": 703.42,
+      "text": "Cintia for you. We ruin your innocent perception of images, one episode at a time. Thanks for listening,"
+    },
+    {
+      "start": 703.42,
+      "end": 709.1,
+      "text": "everyone. We covered Fourier transform, the frequency domain versus the spatial domain,"
+    },
+    {
+      "start": 709.1,
+      "end": 716.7,
+      "text": "spatial frequency, how filters work in frequency space, and the key formula O of x equals h of x times s of x."
+    },
+    {
+      "start": 717.26,
+      "end": 730.7,
+      "text": "Big thanks to Clara as always, and we will catch you in the next one."
+    }
+  ],
+  "seconds": 80.337
+}

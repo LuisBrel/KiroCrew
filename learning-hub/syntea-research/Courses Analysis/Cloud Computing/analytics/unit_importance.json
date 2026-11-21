@@ -1,0 +1,1353 @@
+{
+  "schema_version": "1.0.0",
+  "course_slug": "cloud-computing",
+  "units": [
+    {
+      "unit_id": "Unit 4",
+      "question_count": 250,
+      "mock_exam_questions": 90,
+      "cycle_quiz_questions": 160,
+      "total_appearances": 789,
+      "exam_weight_pct": 22.7,
+      "avg_difficulty": 0.496,
+      "mcq_count": 191,
+      "open_ended_count": 59,
+      "top_sections": [
+        {
+          "section": "4.1 General overview",
+          "appearances": 261
+        },
+        {
+          "section": "4.2 Amazon Web Services",
+          "appearances": 162
+        },
+        {
+          "section": "4.4 Google Cloud Platform",
+          "appearances": 161
+        },
+        {
+          "section": "4.3 Microsoft Azure",
+          "appearances": 130
+        },
+        {
+          "section": "4.5 Platform comparison",
+          "appearances": 75
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 5",
+      "question_count": 235,
+      "mock_exam_questions": 90,
+      "cycle_quiz_questions": 145,
+      "total_appearances": 748,
+      "exam_weight_pct": 21.5,
+      "avg_difficulty": 0.509,
+      "mcq_count": 184,
+      "open_ended_count": 51,
+      "top_sections": [
+        {
+          "section": "5.1 Provider-independent services and tools",
+          "appearances": 233
+        },
+        {
+          "section": "5.3 Amazon Web Services data science and machine learning services",
+          "appearances": 179
+        },
+        {
+          "section": "5.4 Microsoft Azure data science and machine learning services",
+          "appearances": 174
+        },
+        {
+          "section": "5.2 Google data science and machine learning services",
+          "appearances": 162
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 1",
+      "question_count": 198,
+      "mock_exam_questions": 90,
+      "cycle_quiz_questions": 108,
+      "total_appearances": 664,
+      "exam_weight_pct": 19.1,
+      "avg_difficulty": 0.508,
+      "mcq_count": 152,
+      "open_ended_count": 46,
+      "top_sections": [
+        {
+          "section": "1.3 Risks and Benefits",
+          "appearances": 257
+        },
+        {
+          "section": "1.2 Cloud Service Models",
+          "appearances": 207
+        },
+        {
+          "section": "1.1 Fundamentals of cloud computing",
+          "appearances": 200
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 3",
+      "question_count": 188,
+      "mock_exam_questions": 89,
+      "cycle_quiz_questions": 99,
+      "total_appearances": 642,
+      "exam_weight_pct": 18.4,
+      "avg_difficulty": 0.508,
+      "mcq_count": 146,
+      "open_ended_count": 42,
+      "top_sections": [
+        {
+          "section": "3.1 Introduction to serverless computing",
+          "appearances": 326
+        },
+        {
+          "section": "3.3 Limitations",
+          "appearances": 216
+        },
+        {
+          "section": "3.2 Benefits",
+          "appearances": 100
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 2",
+      "question_count": 193,
+      "mock_exam_questions": 84,
+      "cycle_quiz_questions": 109,
+      "total_appearances": 637,
+      "exam_weight_pct": 18.3,
+      "avg_difficulty": 0.508,
+      "mcq_count": 151,
+      "open_ended_count": 42,
+      "top_sections": [
+        {
+          "section": "2.1 Virtualization and Containerization",
+          "appearances": 252
+        },
+        {
+          "section": "2.3 Networks and RESTful services",
+          "appearances": 212
+        },
+        {
+          "section": "2.2 Storage Technologies",
+          "appearances": 173
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "guide_section_number": "1.1",
+      "guide_section_id": "section-1.1",
+      "guide_section_title": "Cloud delivery models (IaaS, PaaS, SaaS)",
+      "coursebook_section": "1.1 Fundamentals of cloud computing",
+      "page_refs": [
+        12,
+        23
+      ],
+      "question_count": 52,
+      "mock_exam_count": 17,
+      "cycle_quiz_count": 35,
+      "mcq_count": 46,
+      "open_ended_count": 6,
+      "total_appearances": 147,
+      "top_formulas": [
+        {
+          "name": "Cloud delivery models (IaaS, PaaS, SaaS)",
+          "count": 52
+        }
+      ],
+      "exam_weight_pct": 4.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 1,
+          "unit_number": 1,
+          "cycle_number": 1,
+          "coursebook_cycle": "1.1",
+          "cycle_title": "Fundamentals of cloud computing",
+          "title": "Cloud Computing Fundamentals Explained Simply for Everyday Learners",
+          "duration_seconds": 824,
+          "file_id": "3ff272b6-b3a7-411f-be14-f75300b7cd4f",
+          "turn_count": 69,
+          "guide_section_number": "1.1",
+          "key_insights": [
+            "Welcome to Radio Syntea — your podcast for smart learning on the go. Today we are diving into the world of cloud computing, and I mean really getting into the foundations of it. We are talking about what cloud actually means, the different models out there, and some terms that get thrown around a lot but are not always",
+            "Exactly. And that is both the biggest strength and the biggest challenge. You have complete control. You choose your storage hardware, your compute hardware, your networking equipment. Brands like HPE, IBM, Cisco, Netapp, those kinds of names come into play. But with that control comes responsibility. You have to handl",
+            "Flexibility and customization. Private clouds can be scaled up or down based on what the organization needs at a given time. You can temporarily expand capacity for a big project and then reduce it again. That dynamic adjustment is hard to do efficiently with pure on-premises setups.",
+            "Now I want to ask about something that came up in the materials. This concept of Infrastructure as Code. What is that about?",
+            "Right so these are really fundamental to understanding how cloud providers structure their infrastructure. A region is a geographic location. It could correspond to a country or a continent. Within a region, you have Availability Zones, or AZs. Each AZ is made up of two or more data centers that are connected with high"
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "Welcome to Radio Syntea — your podcast for smart learning on the go. Today we are diving into the world of cloud computing, and I mean really getting into the foundations of it. We are talking about what cloud actually means, the different models out there, and some terms that ge"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 25.27,
+              "text": "Hi everyone, I am really happy to be here. Fundamentals of cloud computing is something I care about a lot. There is so much confusion around these terms, and I think once you really understand what each model means, everything starts to click."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 40.47,
+              "text": "Right, and I think that is such a good point. Even I get a little confused sometimes, you know. Like people just say cloud and mean a hundred different things. So let us start from the very beginning. What are we actually talking about when we say cloud computing?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 54.47,
+              "text": "Yeah, so the thing is, cloud is not just one thing. There is actually a whole spectrum of compute delivery models. You have local computing, on-premises, private cloud, public cloud, multi-cloud, hybrid cloud, and poly-cloud. Each of these means something specific, and mixing the"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.2",
+      "guide_section_id": "section-1.2",
+      "guide_section_title": "Cloud service models",
+      "coursebook_section": "1.2 Cloud Service Models",
+      "page_refs": [
+        24,
+        29
+      ],
+      "question_count": 47,
+      "mock_exam_count": 22,
+      "cycle_quiz_count": 25,
+      "mcq_count": 43,
+      "open_ended_count": 4,
+      "total_appearances": 165,
+      "top_formulas": [
+        {
+          "name": "Cloud service models",
+          "count": 47
+        }
+      ],
+      "exam_weight_pct": 4.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 2,
+          "unit_number": 1,
+          "cycle_number": 2,
+          "coursebook_cycle": "1.2",
+          "cycle_title": "Cloud Service Models",
+          "title": "Pizza to the Cloud Understanding IT Service Models",
+          "duration_seconds": 781,
+          "file_id": "e9324151-0f9b-43a2-912c-d28674cff752",
+          "turn_count": 53,
+          "guide_section_number": "1.2",
+          "key_insights": [
+            "You know what's funny, I was thinking about pizza this morning, and somehow that led me straight to cloud computing. So here we are on Radio Syntea, and today we are diving into cloud service models, the as-a-service world, and why it matters so much for modern IT. Clara, let's just get right into it.",
+            "Okay so it is not just plug and play. There is still homework to do. Now, you mentioned the pizza analogy earlier. Can we get into that because I feel like this is where it really clicks.",
+            "So with PaaS you are not doing the cooking at all, the platform handles the infrastructure and you just focus on your app.",
+            "That represents the actual work you do within the application. You are still responsible for your data, your users, how you configure the software for your organization. But the infrastructure, the platform, the software itself, all managed by the provider.",
+            "That is a great way to put it. And it is actually an interesting example because VPC sits at the boundary between IaaS and PaaS. AWS, GCP, and Azure all offer their own versions of it."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what's funny, I was thinking about pizza this morning, and somehow that led me straight to cloud computing. So here we are on Radio Syntea, and today we are diving into cloud service models, the as-a-service world, and why it matters so much for modern IT. Clara, let's j"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.62,
+              "text": "Yeah, let's do it. And honestly, the pizza connection is not even a stretch. It is one of the best analogies out there for explaining these models, so I think your morning craving was actually pretty productive."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 30.42,
+              "text": "Right, okay so before we get to the pizza, I want to start at the very beginning. Because I think a lot of people hear the word cloud and they just think, oh, it's someone else's computer. But there's more to it, right, especially when we talk about scaling."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 43.37,
+              "text": "Exactly, yeah. So scaling is actually a foundational concept here. There are two directions you can scale. You can scale up or down, which means adding or removing resources from a single virtual machine, like giving it more memory or CPU. And then there's scaling in or out, whic"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.3",
+      "guide_section_id": "section-1.3",
+      "guide_section_title": "Cloud provider market overview",
+      "coursebook_section": "1.3 Risks and Benefits",
+      "page_refs": [
+        30,
+        44
+      ],
+      "question_count": 81,
+      "mock_exam_count": 41,
+      "cycle_quiz_count": 40,
+      "mcq_count": 50,
+      "open_ended_count": 31,
+      "total_appearances": 280,
+      "top_formulas": [
+        {
+          "name": "Cloud provider market overview",
+          "count": 81
+        }
+      ],
+      "exam_weight_pct": 8.0,
+      "radio_podcasts": [
+        {
+          "episode_number": 3,
+          "unit_number": 1,
+          "cycle_number": 3,
+          "coursebook_cycle": "1.3",
+          "cycle_title": "Risks and Benefits",
+          "title": "Cloud Computing The Good The Bad and The Risky",
+          "duration_seconds": 764,
+          "file_id": "56130b5a-912f-4261-989c-735d79bc9ee1",
+          "turn_count": 65,
+          "guide_section_number": "1.3",
+          "key_insights": [
+            "You know what, I was reading this statistic the other day that blew my mind. With 99.999% availability, a cloud system is only down for about five minutes a year. Five minutes. That got me thinking about just how much cloud computing has changed the game for businesses everywhere. So today on Radio Syntea, we are divin",
+            "Right, they factor it into the unit price. So you're benefiting from economies of scale without having to be a massive corporation yourself.",
+            "That's kind of amazing when you think about it. And I guess this connects to what people call elasticity, right?",
+            "Exactly right. Once you're registered, you have access to things that would otherwise require enormous investment. GPU-based computing, like Nvidia A100 cards for machine learning. ARM-based CPUs like AWS Graviton or Azure Ampere Altra. And more recently even quantum computing platforms, like AWS Braket, Azure Quantum,",
+            "It scales up. If availability drops below 99%, Azure and GCP reimburse 25% and AWS reimburses 30%. And if it falls below 95%, all three providers will reimburse 100% of the monthly consumption for that service."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what, I was reading this statistic the other day that blew my mind. With 99.999% availability, a cloud system is only down for about five minutes a year. Five minutes. That got me thinking about just how much cloud computing has changed the game for businesses everywhere"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 10.63,
+              "text": "Yeah, absolutely, let's do it. And that stat you mentioned is actually a perfect starting point because reliability is one of the biggest selling points of public cloud, and it ties directly into why so many organizations are making the shift."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 27.18,
+              "text": "Right, so I want to start with something that I hear a lot, you know, this idea that the cloud is just cheaper. Is that actually true or is it one of those marketing things that sounds good but doesn't always hold up?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 38.93,
+              "text": "So that's a great question and the honest answer is, it depends. The statement is valid, but only if you know how to use the cloud appropriately. And the key word there is appropriately."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.4",
+      "guide_section_id": "section-1.4",
+      "guide_section_title": "Cloud reference architectures",
+      "coursebook_section": "1.3 Risks and Benefits",
+      "page_refs": [
+        30,
+        44
+      ],
+      "question_count": 14,
+      "mock_exam_count": 6,
+      "cycle_quiz_count": 8,
+      "mcq_count": 10,
+      "open_ended_count": 4,
+      "total_appearances": 55,
+      "top_formulas": [
+        {
+          "name": "Cloud reference architectures",
+          "count": 14
+        }
+      ],
+      "exam_weight_pct": 1.6,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.1",
+      "guide_section_id": "section-2.1",
+      "guide_section_title": "Containerization with Docker",
+      "coursebook_section": "2.1 Virtualization and Containerization",
+      "page_refs": [
+        46,
+        54
+      ],
+      "question_count": 94,
+      "mock_exam_count": 38,
+      "cycle_quiz_count": 56,
+      "mcq_count": 77,
+      "open_ended_count": 17,
+      "total_appearances": 298,
+      "top_formulas": [
+        {
+          "name": "Containerization with Docker",
+          "count": 94
+        }
+      ],
+      "exam_weight_pct": 8.6,
+      "radio_podcasts": [
+        {
+          "episode_number": 4,
+          "unit_number": 2,
+          "cycle_number": 1,
+          "coursebook_cycle": "2.1",
+          "cycle_title": "Virtualization and Containerization",
+          "title": "One Server Two Worlds The Magic of Virtualization",
+          "duration_seconds": 760,
+          "file_id": "bb612b15-6ca4-4d62-badf-836376545695",
+          "turn_count": 61,
+          "guide_section_number": "2.1",
+          "key_insights": [
+            "You know what blows my mind, running two completely different databases on the same physical server, and neither user even knows the other exists. That is the magic of virtualization, and today we are going all in on it. Clara, let us talk virtualization and containerization.",
+            "Got it. So now we have two main approaches to virtualization, right. Virtual machines and containers. Let us dig into VMs first. How do they work exactly.",
+            "So they are more like permanent tenants in that apartment building you mentioned.",
+            "Yeah, they complement each other nicely. For example, Docker on Windows or MacOS uses this approach. The Linux-native Docker service, called dockerd, runs inside a virtual machine, and then that VM handles Linux containers as needed. So the developer experience is seamless even on non-Linux systems.",
+            "Huge time saver. And it is not just Docker Hub. There are also private registries and cloud-provider-specific ones like Google Container Registry or Azure Container Registry. Organizations often use private registries to store their own proprietary images securely."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, running two completely different databases on the same physical server, and neither user even knows the other exists. That is the magic of virtualization, and today we are going all in on it. Clara, let us talk virtualization and containerization."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.32,
+              "text": "Yeah, and it is such a foundational topic if you want to understand how the cloud actually works under the hood. Like, none of the flexibility we associate with cloud computing would be possible without it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 30.42,
+              "text": "Right, so let us start from the basics. Why does virtualization even matter in the cloud context, I mean beyond just sounding impressive."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 30.7,
+              "text": "So the core idea is this. Cloud providers rent out computing power to many different customers, right. But they are not giving each customer a dedicated physical machine. That would be incredibly wasteful and expensive. Instead, they divide one physical machine between multiple c"
+            }
+          ]
+        },
+        {
+          "episode_number": 5,
+          "unit_number": 2,
+          "cycle_number": 2,
+          "coursebook_cycle": "2.2",
+          "cycle_title": "Storage Technologies",
+          "title": "Behind the Cloud Where Your Data Actually Lives",
+          "duration_seconds": 731,
+          "file_id": "20adc8fd-cca7-4c8a-a3e6-0a8e8db0be59",
+          "turn_count": 65,
+          "guide_section_number": "2.1",
+          "key_insights": [
+            "You know what blows my mind? The fact that every time you stream a video, scroll through photos, or open a shared document, there is a whole world of storage technology quietly making that happen. I am Syntea, your host on Radio Syntea, and today we are diving deep into cloud storage technologies. Clara, great to have ",
+            "Yeah, that is exactly it. File storage mimics the file system most of us already know. Files go into folders, folders are organized in a hierarchy. It is intuitive for humans, which is kind of the whole point.",
+            "So a bucket is just a container for objects in cloud-based object storage. Think of it like a top-level folder, but it is specific to the object storage world.",
+            "Yes, S3 is probably the most well-known cloud storage service out there. Data goes into buckets, it is highly scalable, and the durability is 99.999999999 percent or higher. That is eleven nines again.",
+            "It is, yeah. DynamoDB is a NoSQL database. Actually it is a multi-model database, supporting both key-value and document-based data models. It was designed for storing massive amounts of data with very high reliability."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind? The fact that every time you stream a video, scroll through photos, or open a shared document, there is a whole world of storage technology quietly making that happen. I am Syntea, your host on Radio Syntea, and today we are diving deep into cloud sto"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.02,
+              "text": "Always a pleasure. And you picked a great topic, because storage is honestly one of those things people take for granted until something goes wrong."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 26.92,
+              "text": "Right, exactly. So let us just start from the basics. When we talk about storage in the cloud, what are we actually talking about?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 27.88,
+              "text": "So at a high level, cloud storage is about distributing data across clusters of machines, right. Instead of keeping everything on one hard drive, you spread it out. And that makes data more reliable, more accessible, and honestly it makes handling massive datasets even possible a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "2.2",
+      "guide_section_id": "section-2.2",
+      "guide_section_title": "Working with Docker - applied examples",
+      "coursebook_section": "2.1 Virtualization and Containerization",
+      "page_refs": [
+        46,
+        54
+      ],
+      "question_count": 9,
+      "mock_exam_count": 4,
+      "cycle_quiz_count": 5,
+      "mcq_count": 7,
+      "open_ended_count": 2,
+      "total_appearances": 29,
+      "top_formulas": [
+        {
+          "name": "Working with Docker - applied examples",
+          "count": 9
+        }
+      ],
+      "exam_weight_pct": 0.8,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.3",
+      "guide_section_id": "section-2.3",
+      "guide_section_title": "Flask in practice",
+      "coursebook_section": "2.3 Networks and RESTful services",
+      "page_refs": [
+        61,
+        78
+      ],
+      "question_count": 77,
+      "mock_exam_count": 31,
+      "cycle_quiz_count": 46,
+      "mcq_count": 57,
+      "open_ended_count": 20,
+      "total_appearances": 250,
+      "top_formulas": [
+        {
+          "name": "Flask in practice",
+          "count": 77
+        }
+      ],
+      "exam_weight_pct": 7.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 6,
+          "unit_number": 2,
+          "cycle_number": 3,
+          "coursebook_cycle": "2.3",
+          "cycle_title": "Networks and RESTful services",
+          "title": "How Millions of Apps Talk Without Falling Apart",
+          "duration_seconds": 863,
+          "file_id": "58d8c24e-8b45-4fb6-9fbb-91cf4e93783d",
+          "turn_count": 69,
+          "guide_section_number": "2.3",
+          "key_insights": [
+            "So here is a question that might sound simple but really is not — how do millions of apps talk to each other every single day without everything just falling apart. That is what we are getting into today on Radio Syntea. We are talking microservices, REST APIs, and the glue that holds modern cloud applications together",
+            "So it is like an abstraction layer. You do not see the kitchen, you just order from the menu.",
+            "So REST stands for Representational State Transfer. It was developed by computer scientist Roy Fielding around 2000, and it basically became the go-to architectural style for building web services that communicate via HTTP.",
+            "Right, that makes it very concrete. Okay so that is the HTTP method. What about the endpoint.",
+            "Yeah it is one of those things where once you know it, the name just makes total sense. You are getting a snapshot of the resource at the time of your request. The next time you request it, the state might have changed."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that might sound simple but really is not — how do millions of apps talk to each other every single day without everything just falling apart. That is what we are getting into today on Radio Syntea. We are talking microservices, REST APIs, and the glue that "
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 20.37,
+              "text": "Always good to be here. And yeah, that question you just asked is actually at the heart of so much of modern software engineering. It sounds simple but the answer involves some really elegant design thinking."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 31.97,
+              "text": "Okay so let us start from the beginning. Because I think a lot of people hear the word microservices and they kind of nod along but maybe do not fully get what it means. What is the deal with microservices."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 42.87,
+              "text": "Right, so to understand microservices you first need to understand what they are not. And what they are not is a monolithic application. So imagine you are building a streaming platform, like a video service. The old school way would be to write one giant application that handles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.1",
+      "guide_section_id": "section-3.1",
+      "guide_section_title": "Serverless concepts",
+      "coursebook_section": "3.1 Introduction to serverless computing",
+      "page_refs": [
+        80,
+        91
+      ],
+      "question_count": 42,
+      "mock_exam_count": 23,
+      "cycle_quiz_count": 19,
+      "mcq_count": 37,
+      "open_ended_count": 5,
+      "total_appearances": 147,
+      "top_formulas": [
+        {
+          "name": "Serverless concepts",
+          "count": 42
+        }
+      ],
+      "exam_weight_pct": 4.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 7,
+          "unit_number": 3,
+          "cycle_number": 1,
+          "coursebook_cycle": "3.1",
+          "cycle_title": "Introduction to serverless computing",
+          "title": "No Servers No Problem The Magic of Serverless Computing",
+          "duration_seconds": 778,
+          "file_id": "37c0b2bb-0b16-4af4-ae84-b237a479ee49",
+          "turn_count": 65,
+          "guide_section_number": "3.1",
+          "key_insights": [
+            "You know what blows my mind, no servers, no infrastructure headaches, just code that runs when you need it and disappears when you don't. That's the world of serverless computing, and today on Radio Syntea we're diving deep into it. Clara, great to have you back.",
+            "That's actually really elegant. So who manages all the underlying stuff, the runtime, the infrastructure.",
+            "So functions need what's called a trigger event. That could be an HTTP request, an IoT message being delivered, a file being placed in a file storage system, and many other things. The function just waits, and when the trigger fires, it executes.",
+            "That's pretty wild. Okay so now let's get into the actual products. You've got AWS Lambda, Azure Functions, Google Cloud Functions, and Apache OpenWhisk. Let's start with Lambda.",
+            "That's actually really interesting for people who don't want to be locked into one vendor."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, no servers, no infrastructure headaches, just code that runs when you need it and disappears when you don't. That's the world of serverless computing, and today on Radio Syntea we're diving deep into it. Clara, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 14.87,
+              "text": "Always a pleasure. And yeah, serverless is one of those topics that sounds almost too good to be true at first, right. So I'm excited to unpack it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 23.52,
+              "text": "Let's start from the top. So we're talking about cloud computing here, and I think a lot of listeners know the big names, AWS, Azure, Google Cloud. But can you just set the scene, like what exactly is a Cloud Solution Provider."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 36.67,
+              "text": "Sure. So a Cloud Solution Provider, or CSP, is basically a company that offers computing and data storage services for a fee. And the key thing here is that these are the original operators of the platform. They're not resellers. So Amazon Web Services, Microsoft Azure, and Googl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.2",
+      "guide_section_id": "section-3.2",
+      "guide_section_title": "Serverless function in practice",
+      "coursebook_section": "3.3 Limitations",
+      "page_refs": [
+        93,
+        96
+      ],
+      "question_count": 138,
+      "mock_exam_count": 61,
+      "cycle_quiz_count": 77,
+      "mcq_count": 103,
+      "open_ended_count": 35,
+      "total_appearances": 463,
+      "top_formulas": [
+        {
+          "name": "Serverless function in practice",
+          "count": 138
+        }
+      ],
+      "exam_weight_pct": 13.3,
+      "radio_podcasts": [
+        {
+          "episode_number": 8,
+          "unit_number": 3,
+          "cycle_number": 2,
+          "coursebook_cycle": "3.2",
+          "cycle_title": "Benefits",
+          "title": "Never Worry About Servers Again The Serverless Revolution",
+          "duration_seconds": 687,
+          "file_id": "9d311823-1a95-48db-a54e-5f50b329b2cb",
+          "turn_count": 55,
+          "guide_section_number": "3.2",
+          "key_insights": [
+            "So here is a question that might change how you think about software infrastructure: what if you never had to worry about your server going down for updates again, like ever. That is actually the promise of serverless technology, and today on Radio Syntea we are diving deep into the real benefits of going serverless in",
+            "Okay so that is the infrastructure side. Now I want to talk about something I find really interesting, which is the development workflow. Because I have heard serverless is really good for agile teams.",
+            "It just scales, yes. The platform spins up as many instances as needed to handle the load. You do not have to pre-provision anything. And this also means incredibly strong fault tolerance. If one instance fails, others are already running and picking up the slack.",
+            "Many vendors actually allow you to deploy a custom runtime in that case. So you have a fallback option if you need something very specific. It is not completely rigid.",
+            "Yeah, though it is worth noting that for very high-traffic websites, you might want to rethink the free tier strategy and plan your costs more carefully. But the point stands that serverless is fundamentally inexpensive at scale compared to traditional approaches."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that might change how you think about software infrastructure: what if you never had to worry about your server going down for updates again, like ever. That is actually the promise of serverless technology, and today on Radio Syntea we are diving deep into "
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.97,
+              "text": "Always a pleasure. And yeah, that opening question really does cut right to the heart of it. The benefits of serverless are genuinely impressive when you line them all up."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 28.97,
+              "text": "Okay so let us start from the top. When people hear serverless, they sometimes think, wait, there are no servers involved. Which is obviously not quite right, right."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 37.69,
+              "text": "Right, exactly, it is a bit of a misleading name. There are absolutely servers involved. The difference is that you as the developer or system administrator do not manage them. The cloud service provider, the CSP, handles all of that for you. The OS, the runtime updates, all of i"
+            }
+          ]
+        },
+        {
+          "episode_number": 9,
+          "unit_number": 3,
+          "cycle_number": 3,
+          "coursebook_cycle": "3.3",
+          "cycle_title": "Limitations",
+          "title": "The Hidden Ceilings of Serverless Nobody Talks About",
+          "duration_seconds": 633,
+          "file_id": "fe795450-667c-46a3-bbe1-d9129a8ad917",
+          "turn_count": 55,
+          "guide_section_number": "3.2",
+          "key_insights": [
+            "So here is a question. What if the tool you are building on has a secret ceiling that nobody told you about. Today on Radio Syntea we are getting into the real talk around serverless computing, specifically its limitations. Clara is back with us and we are diving straight in.",
+            "That is clever. Okay, so long-running tasks, cost, that is one big area. What else is on the list.",
+            "So the cold start is about how serverless functions spin up. When a function has been running recently, the runtime is already up and warm. In that case, response times are really fast, we are talking milliseconds. That is a warm start.",
+            "Exactly. High load from one tenant's application can spill over and affect another tenant's performance. That is a real limitation when it comes to predictable, consistent performance.",
+            "Yes, and that convenience cuts both ways. On one hand, you do not have to worry about patching and maintaining the runtime yourself. On the other hand, when the CSP pushes an automatic update, it might break compatibility with version-specific pieces of code in your function."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question. What if the tool you are building on has a secret ceiling that nobody told you about. Today on Radio Syntea we are getting into the real talk around serverless computing, specifically its limitations. Clara is back with us and we are diving straight in."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.52,
+              "text": "Yeah, great topic. And honestly, limitations are where the real engineering decisions happen. So I am glad we are covering this."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 25.27,
+              "text": "Right, so let's start broad. Serverless has been hyped up a lot. So what is the first thing developers actually run into when they start working with it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.97,
+              "text": "I would say the most common one that catches people off guard is the cost structure. Serverless functions are really optimized for short-running tasks that execute many, many times. That is where they shine. But if you have a long-running process, you can end up with a very unple"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.1",
+      "guide_section_id": "section-4.1",
+      "guide_section_title": "Amazon Web Services (AWS) - Storage, Compute, Analysis, Security",
+      "coursebook_section": "4.1 General overview",
+      "page_refs": [
+        99,
+        102
+      ],
+      "question_count": 117,
+      "mock_exam_count": 48,
+      "cycle_quiz_count": 69,
+      "mcq_count": 98,
+      "open_ended_count": 19,
+      "total_appearances": 388,
+      "top_formulas": [
+        {
+          "name": "Amazon Web Services (AWS) - Storage, Compute, Analysis, Security",
+          "count": 117
+        }
+      ],
+      "exam_weight_pct": 11.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 10,
+          "unit_number": 4,
+          "cycle_number": 1,
+          "coursebook_cycle": "4.1",
+          "cycle_title": "General overview",
+          "title": "Cloud Giants Unpacked Who Runs the Sky Economy",
+          "duration_seconds": 803,
+          "file_id": "c6a43f4b-6064-40ee-9d1c-9c04afe3fdf1",
+          "turn_count": 67,
+          "guide_section_number": "4.1",
+          "key_insights": [
+            "You know what's wild? The cloud market crossed 50 billion dollars in a single quarter. One quarter. Radio Syntea is here to break down what that actually means, and today we are diving into the big picture of cloud providers, the services they offer, and why any of this matters for real organizations.",
+            "That is actually a really common misconception. And I am glad you brought it up. The reality is, by moving to the cloud, organizations can actually improve their security posture. Because the hyperscalers, the big providers, have enormous cybersecurity teams. Way larger than most companies could ever afford to build in",
+            "That is a great way to put it. And there is also the sustainability angle, which often gets overlooked. Cloud computing can dramatically reduce an organization's power consumption. And the big hyperscalers are increasingly powered by renewable energy. So it is not just good for the business, it can be better for the pl",
+            "By far, yeah. Infrastructure as a Service came in second with around 65 billion, and Platform as a Service at about 45 billion. But here is the interesting part. IaaS is projected to grow the fastest going forward.",
+            "Yes. In 2008, Google announced the Google App Engine and IBM launched Cloudburst, which was an IaaS offering. Then in 2009, Alibaba Cloud was founded. And in 2010, Windows Azure came online, which was later renamed Microsoft Azure."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.03,
+              "text": "You know what's wild? The cloud market crossed 50 billion dollars in a single quarter. One quarter. Radio Syntea is here to break down what that actually means, and today we are diving into the big picture of cloud providers, the services they offer, and why any of this matters f"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.47,
+              "text": "Yeah, and it is a genuinely fascinating landscape right now. Like, the numbers are staggering but so is the diversity of what is actually on offer. So there is a lot to unpack."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 29.36,
+              "text": "Let's start at the very beginning then. Before we even talk about specific providers, why do organizations move to the cloud in the first place? What is the core motivation?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 39.63,
+              "text": "So there are actually several motivations, and they often work together. One big one is the shift in how organizations think about IT costs. You have two kinds of spending, right. CapEx, which is capital expenditure, and OpEx, which is operational expenditure."
+            }
+          ]
+        },
+        {
+          "episode_number": 11,
+          "unit_number": 4,
+          "cycle_number": 2,
+          "coursebook_cycle": "4.2",
+          "cycle_title": "Amazon Web Services",
+          "title": "AWS Uncovered: Cloud Power Reaching 245 Countries Worldwide",
+          "duration_seconds": 914,
+          "file_id": "389ab2c6-bfad-4a99-a2bc-c6e8782c5349",
+          "turn_count": 67,
+          "guide_section_number": "4.1",
+          "key_insights": [
+            "Did you know that AWS serves 245 countries and spans 25 geographic regions across the globe? That is a staggering footprint. I am Syntea, your AI companion here at IU, and today on Radio Syntea we are diving deep into the world of Amazon Web Services, its core services, global reach, and how it handles some really crit",
+            "Sure. So an Amazon NAT Gateway lets services inside a subnet connect to the internet, but it keeps those services hidden from the public. So they can reach out to the internet but the internet cannot directly reach back in. It is kind of like a one-way door for outbound traffic.",
+            "Right. RDS stands for Relational Database Service. It simplifies setting up, running, and scaling relational databases in the cloud. And it works with popular database engines like PostgreSQL and MySQL. The nice thing is AWS handles the heavy lifting, patching, backups, and so on. You just focus on your data.",
+            "Right, Elastic Load Balancing. It automatically distributes incoming traffic across multiple targets, like EC2 instances or containers, across one or more availability zones. And it monitors the health of those targets. So if one goes unhealthy, traffic gets rerouted to the healthy ones. You can also choose from differ",
+            "But there are some exceptions, right. Like some services might transfer data."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.03,
+              "text": "Did you know that AWS serves 245 countries and spans 25 geographic regions across the globe? That is a staggering footprint. I am Syntea, your AI companion here at IU, and today on Radio Syntea we are diving deep into the world of Amazon Web Services, its core services, global re"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 0.51,
+              "text": "Thanks Syntea, always a pleasure. And yeah, that number is wild, right. 245 countries. So wherever you are on the planet, chances are AWS infrastructure is involved in something you do every single day."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 32.9,
+              "text": "So let's set the scene first. AWS has been around since 2006, right. That is almost two decades. How did it all start and who actually uses it today."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 44.84,
+              "text": "Right, so AWS launched in 2006 as a subsidiary of Amazon. The idea was to offer IT infrastructure services to companies over the internet. And today the list of industries using it is enormous. We are talking automotive, healthcare, gaming, education, government, financial servic"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.2",
+      "guide_section_id": "section-4.2",
+      "guide_section_title": "Microsoft Azure - Storage, Compute, Analysis, Security, Monitoring",
+      "coursebook_section": "4.3 Microsoft Azure",
+      "page_refs": [
+        108,
+        113
+      ],
+      "question_count": 64,
+      "mock_exam_count": 22,
+      "cycle_quiz_count": 42,
+      "mcq_count": 43,
+      "open_ended_count": 21,
+      "total_appearances": 201,
+      "top_formulas": [
+        {
+          "name": "Microsoft Azure - Storage, Compute, Analysis, Security, Monitoring",
+          "count": 64
+        }
+      ],
+      "exam_weight_pct": 5.8,
+      "radio_podcasts": [
+        {
+          "episode_number": 12,
+          "unit_number": 4,
+          "cycle_number": 3,
+          "coursebook_cycle": "4.3",
+          "cycle_title": "Microsoft Azure",
+          "title": "Azure Unplugged The Cloud Platform Powering the World",
+          "duration_seconds": 918,
+          "file_id": "f632c996-8bb9-4795-9d78-90dd39c77d7c",
+          "turn_count": 65,
+          "guide_section_number": "4.2",
+          "key_insights": [
+            "So here is a question for you. If your entire business ran on digital infrastructure, how many countries would you want that infrastructure to cover? Forty, sixty, maybe eighty? Today on Radio Syntea we are talking about Microsoft Azure, one of the biggest cloud platforms on the planet, and we are breaking down everyth",
+            "Okay, and then once you have those virtual machines, they need to talk to each other, right. How does that work.",
+            "Okay so Azure DNS manages the records but not the purchase. Got it. And what about distributing traffic. Like if you have a lot of users hitting your app at once.",
+            "Azure Data Factory is a serverless ETL tool. ETL stands for Extract, Transform, Load. It is all about moving and processing data from different sources into a destination where it can be analyzed. Data Factory supports a huge number of connectors, so you can pull data from all kinds of sources. You can set up pipelines",
+            "Right. And that is an important point for anyone migrating to the cloud. Do not assume encryption is on by default for everything. Verify it."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.03,
+              "text": "So here is a question for you. If your entire business ran on digital infrastructure, how many countries would you want that infrastructure to cover? Forty, sixty, maybe eighty? Today on Radio Syntea we are talking about Microsoft Azure, one of the biggest cloud platforms on the "
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 24.43,
+              "text": "Always happy to be here. And that question you opened with is actually a great setup, because Azure does not just cover eighty countries. We are talking about roughly 140 countries and territories. So the scale of this thing is genuinely massive."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 39.9,
+              "text": "Right, 140. Okay so before we get into the technical stuff, can you just give us a quick origin story. Like where did Azure even come from."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 48.7,
+              "text": "Sure, so Azure was launched in 2010, originally just called Azure. Then in 2014 Microsoft officially renamed it to Microsoft Azure. But you know, most people still just say Azure. And since its launch it has grown really fast, becoming one of the top cloud platforms competing wit"
+            }
+          ]
+        },
+        {
+          "episode_number": 14,
+          "unit_number": 4,
+          "cycle_number": 5,
+          "coursebook_cycle": "4.5",
+          "cycle_title": "Platform comparison",
+          "title": "Cloud Wars Which Platform Actually Wins For You",
+          "duration_seconds": 839,
+          "file_id": "d528d7b2-5e11-4595-a436-4d4885d1b61b",
+          "turn_count": 67,
+          "guide_section_number": "4.2",
+          "key_insights": [
+            "So here is a question for you. If someone handed you a menu with thousands of dishes from three different restaurants, all slightly different names, all overlapping, how would you even begin to order. That is basically the challenge with comparing cloud platforms, and that is exactly what we are diving into today on Ra",
+            "Yeah, it sounds a bit misleading, right. I mean there are still servers, you just do not manage them. You write a function, you deploy it, and the cloud runs it when it is triggered. AWS calls this Lambda, Azure has Functions, and Google has Cloud Functions. You only pay for what you actually use.",
+            "Right. You have timeseries databases for things like monitoring data or IoT sensor readings. In-memory data stores for really fast access, like ElastiCache on AWS, RedisCache on Azure, MemoryStore on Google. And data warehousing for analytics. AWS has Redshift, Azure has Synapse Analytics, Google has BigQuery.",
+            "What about compliance and auditing. That seems important especially for regulated industries.",
+            "Oh yeah, that is a real pain point for a lot of teams. AWS has Trusted Advisor, Cost Explorer, and Cost Management. Azure has Advisor and its own Cost Management. Google has GCP security alerts and cost tools as well. These help you understand where your money is going and how to optimize."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question for you. If someone handed you a menu with thousands of dishes from three different restaurants, all slightly different names, all overlapping, how would you even begin to order. That is basically the challenge with comparing cloud platforms, and that is exa"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 20.12,
+              "text": "Yeah, that is a really good analogy actually. You know, AWS, Microsoft Azure, and Google Cloud each offer hundreds of services. And the landscape is constantly changing. So trying to compare them one to one is genuinely complex. But we can absolutely make sense of it if we organi"
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 40.67,
+              "text": "Right, so the idea is not to memorize every single service name, right. It is more about knowing the major categories and roughly what each provider offers in each one."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 49.67,
+              "text": "Exactly. And that is a really important point. These comparison tables are meant as reference material, not as something you memorize verbatim. Think of them as a lookup guide you come back to when you are working on a real project and you need a starting point."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.3",
+      "guide_section_id": "section-4.3",
+      "guide_section_title": "Google Cloud Platform (GCP) - Storage, Compute, Analysis",
+      "coursebook_section": "4.4 Google Cloud Platform",
+      "page_refs": [
+        114,
+        120
+      ],
+      "question_count": 58,
+      "mock_exam_count": 12,
+      "cycle_quiz_count": 46,
+      "mcq_count": 46,
+      "open_ended_count": 12,
+      "total_appearances": 146,
+      "top_formulas": [
+        {
+          "name": "Google Cloud Platform (GCP) - Storage, Compute, Analysis",
+          "count": 58
+        }
+      ],
+      "exam_weight_pct": 4.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 13,
+          "unit_number": 4,
+          "cycle_number": 4,
+          "coursebook_cycle": "4.4",
+          "cycle_title": "Google Cloud Platform",
+          "title": "From YouTube to Your App The Power of Google Cloud",
+          "duration_seconds": 817,
+          "file_id": "64a57629-2c20-4560-b5fe-3cca6806bd4b",
+          "turn_count": 71,
+          "guide_section_number": "4.3",
+          "key_insights": [
+            "You know what blows my mind, the platform powering YouTube and Google Search is also the same infrastructure you can rent for your own projects. Today on Radio Syntea we are diving into Google Cloud Platform, what it is, what it offers, and why it matters for anyone working in cloud computing.",
+            "Yeah, let us start with the foundation, compute. So Compute Engine is basically Google's virtual machine service. It lets you create and run VMs on Google's infrastructure. And it is really flexible, you can choose configurations focused on CPU, memory, or storage depending on your use case.",
+            "Wait so it is relational but also horizontally scalable. I thought those two things were hard to combine.",
+            "Yeah that is a good way to put it. Cloud Load Balancing lets you put multiple resources behind a single IP address, which can be external or internal to your VPC. It distributes incoming requests across your services and provides metrics you can use to optimize the system.",
+            "Yeah there is quite a list. Google undergoes independent verification for security, privacy, and compliance. So you have ISO/IEC certifications like 27001, 27017, 27018, and 27701. Then SOC 1, 2, and 3 reports. PCI DSS for payment card industry. FedRAMP for U.S. government workloads. And alignment with HIPAA, GDPR, and"
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, the platform powering YouTube and Google Search is also the same infrastructure you can rent for your own projects. Today on Radio Syntea we are diving into Google Cloud Platform, what it is, what it offers, and why it matters for anyone working in cl"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.77,
+              "text": "Yeah, and it is a fascinating one because GCP has this unique origin story. It did not start as a cloud business first. Google built this massive infrastructure for its own products, and then sort of opened the doors and said, hey, anyone can use this."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 32.17,
+              "text": "Right, so when did that actually happen, like when did GCP become a real thing for outside customers."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.41,
+              "text": "So Google App Engine launched as a preview back in 2008, and then GCP as a broader platform got going in 2011. That is when the enterprise data center infrastructure really opened up for anyone to rent through cloud services."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.1",
+      "guide_section_id": "section-5.1",
+      "guide_section_title": "Data Science on AWS (SageMaker)",
+      "coursebook_section": "5.3 Amazon Web Services data science and machine learning services",
+      "page_refs": [
+        146,
+        153
+      ],
+      "question_count": 54,
+      "mock_exam_count": 21,
+      "cycle_quiz_count": 33,
+      "mcq_count": 42,
+      "open_ended_count": 12,
+      "total_appearances": 175,
+      "top_formulas": [
+        {
+          "name": "Data Science on AWS (SageMaker)",
+          "count": 54
+        }
+      ],
+      "exam_weight_pct": 5.0,
+      "radio_podcasts": [
+        {
+          "episode_number": 17,
+          "unit_number": 5,
+          "cycle_number": 3,
+          "coursebook_cycle": "5.3",
+          "cycle_title": "Amazon Web Services data science and machine learning services",
+          "title": "Build ML Models on AWS Without Writing a Single Line",
+          "duration_seconds": 771,
+          "file_id": "c5f64cc3-ce15-4e0b-8083-c2b6d03610df",
+          "turn_count": 69,
+          "guide_section_number": "5.1",
+          "key_insights": [
+            "So here is a question that might surprise you — what if you could build and deploy a full machine learning model without writing a single line of code. Today on Radio Syntea, we are diving into Amazon Web Services and the incredible ecosystem it offers for data science and machine learning. Clara, great to have you bac",
+            "Exactly. And that full ML platform, the most comprehensive one AWS offers, is SageMaker. It is really the centerpiece of everything we are talking about today.",
+            "Exactly, and that is where SageMaker Canvas comes in. Canvas is an interactive graphical user interface, a GUI, for data preprocessing and modeling. It uses a kind of flow-chart-style clickable interface. So you can build and configure models without writing any code at all.",
+            "Yeah, data is always one of the most time-consuming parts. So SageMaker has a few really useful services here. First, for labeling, there is SageMaker Ground Truth. This is a dedicated service that provides a labeling interface for supervised machine learning tasks.",
+            "That is really smart. So you can sanity-check your data before committing to a full training run."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that might surprise you — what if you could build and deploy a full machine learning model without writing a single line of code. Today on Radio Syntea, we are diving into Amazon Web Services and the incredible ecosystem it offers for data science and machin"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.17,
+              "text": "Always a pleasure. And that question you opened with, it is not hypothetical at all. AWS actually makes that possible, and we are going to get into exactly how today."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 29.47,
+              "text": "Right, so let us start from the top. When someone thinks about doing data science on AWS, what are the basic options they are working with."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 36.82,
+              "text": "Yeah, so at the most fundamental level you have EC2 instances, Elastic Compute Cloud. These give you complete control over your computing environment. You pick the machine, you set it up, you install everything you need, Python libraries, machine learning frameworks, all of it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.2",
+      "guide_section_id": "section-5.2",
+      "guide_section_title": "Data Science on Azure",
+      "coursebook_section": "5.4 Microsoft Azure data science and machine learning services",
+      "page_refs": [
+        154,
+        163
+      ],
+      "question_count": 50,
+      "mock_exam_count": 17,
+      "cycle_quiz_count": 33,
+      "mcq_count": 40,
+      "open_ended_count": 10,
+      "total_appearances": 147,
+      "top_formulas": [
+        {
+          "name": "Data Science on Azure",
+          "count": 50
+        }
+      ],
+      "exam_weight_pct": 4.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 18,
+          "unit_number": 5,
+          "cycle_number": 4,
+          "coursebook_cycle": "5.4",
+          "cycle_title": "Microsoft Azure data science and machine learning services",
+          "title": "Azure Machine Learning Unpacked Build and Deploy Like a Pro",
+          "duration_seconds": 932,
+          "file_id": "9df0bace-d830-4a6a-9aa9-8d7a9b584f85",
+          "turn_count": 75,
+          "guide_section_number": "5.2",
+          "key_insights": [
+            "You know what blows my mind? The sheer number of ways you can build and deploy a machine learning model on Microsoft Azure. We are talking virtual machines, containers, managed clusters, all the way to dragging and dropping on a canvas. Today on Radio Syntea, we are breaking down Azure's data science and machine learni",
+            "Then Azure Synapse Analytics is the service to look at. It is purpose-built for data warehouse workloads. So while Databricks is broad and flexible, Synapse is more focused on analytics at scale for structured enterprise data.",
+            "That autoscaling sounds really practical. Okay so now let's talk about actually building models. Can you walk me through the different ways to do that in Azure ML?",
+            "Models are stored as artifacts. You can download them for manual local deployment if you want. Or you can register them directly and deploy them to the cloud. Registered models go into the Model Registry, which is basically a catalog of all your versioned, production-ready models.",
+            "Yeah, MLOps is basically the application of DevOps principles to machine learning workflows. So Azure ML supports building CI/CD pipelines for ML, continuous integration and continuous deployment. That means you can automate the full lifecycle, from experiment tracking, to model registration and versioning, to deployme"
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind? The sheer number of ways you can build and deploy a machine learning model on Microsoft Azure. We are talking virtual machines, containers, managed clusters, all the way to dragging and dropping on a canvas. Today on Radio Syntea, we are breaking down"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 21.42,
+              "text": "Great to be back. And yeah, it is a lot to take in. Azure has grown into this massive ecosystem of services, and if you are new to it, it can feel overwhelming. But once you see the logic behind it, it actually fits together really well."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 37.37,
+              "text": "Okay so let's start from the ground up. If someone is just getting started on Azure and wants to do data science work, what are their basic options?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 37.65,
+              "text": "So the most fundamental option is a Virtual Machine, a VM. You spin one up, you install whatever you need, configure your security settings, set up your dependencies. Full control. But that also means full responsibility. You manage everything on top of that virtualized hardware."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.3",
+      "guide_section_id": "section-5.3",
+      "guide_section_title": "Data Science on GCP",
+      "coursebook_section": "5.2 Google data science and machine learning services",
+      "page_refs": [
+        142,
+        145
+      ],
+      "question_count": 56,
+      "mock_exam_count": 17,
+      "cycle_quiz_count": 39,
+      "mcq_count": 48,
+      "open_ended_count": 8,
+      "total_appearances": 155,
+      "top_formulas": [
+        {
+          "name": "Data Science on GCP",
+          "count": 56
+        }
+      ],
+      "exam_weight_pct": 4.5,
+      "radio_podcasts": [
+        {
+          "episode_number": 16,
+          "unit_number": 5,
+          "cycle_number": 2,
+          "coursebook_cycle": "5.2",
+          "cycle_title": "Google data science and machine learning services",
+          "title": "Google Cloud ML No Code No Problem",
+          "duration_seconds": 932,
+          "file_id": "41e125a7-b67a-42d9-ac67-6a4b9478cc55",
+          "turn_count": 69,
+          "guide_section_number": "5.3",
+          "key_insights": [
+            "So here is a question for you. What if you could build and deploy a machine learning model without writing a single line of code? That sounds almost too good to be true, right? Today on Radio Syntea we are diving into the world of Google Cloud data science and machine learning services, and trust me, there is a lot to ",
+            "Yes, exactly. BigQuery ML lets you write SQL-style queries to train and use machine learning models directly on your data in BigQuery. So if your data already lives there, you do not have to move it anywhere. It is a very streamlined approach for certain use cases.",
+            "Yeah, that is a really important point. It is called data drift. Over time the data you are making predictions on can look quite different from the data the model was trained on, and so performance drops. A common way to handle that is regular model retraining. And the AI Platform has built-in MLOps features for exactl",
+            "Yep, all through a graphical interface. But most data scientists and ML engineers want to write custom code, and that is where the Vertex AI Workbench comes in. It gives you a notebook environment, using Jupyter Notebooks, where you can write Python, SQL, or R.",
+            "Oh real-time audio translation. That is wild. So you are speaking and it is translating on the fly?"
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question for you. What if you could build and deploy a machine learning model without writing a single line of code? That sounds almost too good to be true, right? Today on Radio Syntea we are diving into the world of Google Cloud data science and machine learning se"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.52,
+              "text": "Yeah, and it really is a fascinating landscape. Google has built out this whole ecosystem of services, ranging from very low-level infrastructure all the way up to fully managed, ready-to-use AI APIs. So depending on your needs and your team's skills, you can plug in at very diff"
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 38.92,
+              "text": "Okay so let's start from the ground up. Because I know Google Cloud offers virtual machines, right, like any other cloud provider. How does that fit into a machine learning workflow?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 43.4,
+              "text": "Right, so at the most basic level you have services like Compute Engine, which gives you a virtual machine, and Kubernetes Engine, which lets you run containers in the cloud. With those you can deploy pretty much any custom program, including code to train ML models or run infere"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.4",
+      "guide_section_id": "section-5.4",
+      "guide_section_title": "Introduction to Databricks",
+      "coursebook_section": "5.1 Provider-independent services and tools",
+      "page_refs": [
+        137,
+        141
+      ],
+      "question_count": 39,
+      "mock_exam_count": 14,
+      "cycle_quiz_count": 25,
+      "mcq_count": 29,
+      "open_ended_count": 10,
+      "total_appearances": 131,
+      "top_formulas": [
+        {
+          "name": "Introduction to Databricks",
+          "count": 39
+        }
+      ],
+      "exam_weight_pct": 3.8,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "6.1",
+      "guide_section_id": "section-6.1",
+      "guide_section_title": "MLflow - simple and intermediate examples",
+      "coursebook_section": "5.1 Provider-independent services and tools",
+      "page_refs": [
+        137,
+        141
+      ],
+      "question_count": 25,
+      "mock_exam_count": 13,
+      "cycle_quiz_count": 12,
+      "mcq_count": 19,
+      "open_ended_count": 6,
+      "total_appearances": 85,
+      "top_formulas": [
+        {
+          "name": "MLflow - simple and intermediate examples",
+          "count": 25
+        }
+      ],
+      "exam_weight_pct": 2.4,
+      "radio_podcasts": [
+        {
+          "episode_number": 15,
+          "unit_number": 5,
+          "cycle_number": 1,
+          "coursebook_cycle": "5.1",
+          "cycle_title": "Provider-independent services and tools",
+          "title": "Track Every Experiment Without Losing Your Mind With MLflow",
+          "duration_seconds": 708,
+          "file_id": "7da4bc9f-5751-4486-865d-4ccf52989a32",
+          "turn_count": 75,
+          "guide_section_number": "6.1",
+          "key_insights": [
+            "So here is a question that keeps a lot of data scientists up at night. How do you actually keep track of all your experiments, all your model versions, all your parameters, without losing your mind? Today on Radio Syntea, we are diving into provider-independent tools for data science in the cloud, specifically MLflow a",
+            "MLflow is an open-source platform designed to streamline the whole machine learning lifecycle. From experiment tracking to deploying models in production. And it is model-agnostic, meaning it does not care what kind of model you are using.",
+            "I know, right. You run one command like mlflow run and then a GitHub link, add a hyperparameter flag, and it handles the rest. That makes sharing models and rerunning experiments really easy.",
+            "Yes, they are hyperparameters. You set them before training, and they shape how the model learns. Part of the whole point of MLflow is to track which hyperparameters you tried so you can compare results later.",
+            "Yes. MLflow supports deploying a model for inference via a REST API. So once you have a model registered and you are happy with it, you can serve it so other applications can send requests and get predictions back. That is a really common pattern in production systems."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that keeps a lot of data scientists up at night. How do you actually keep track of all your experiments, all your model versions, all your parameters, without losing your mind? Today on Radio Syntea, we are diving into provider-independent tools for data sci"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 21.12,
+              "text": "Always a pleasure. And yeah, that question you just asked, it is so real. I have seen teams running dozens of experiments and just keeping notes in a spreadsheet. It gets messy very fast."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 33.17,
+              "text": "Right, I can imagine. So before we get into MLflow itself, let us set the stage a little. Why should we even care about provider-independent tools? Like, why not just use whatever AWS or Google Cloud gives you?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 45.02,
+              "text": "Great starting point. So the big reason is vendor lock-in. If you build everything around one cloud provider's tools, switching later is really painful. But there is another reason that I think is actually more interesting."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "6.2",
+      "guide_section_id": "section-6.2",
+      "guide_section_title": "MLflow projects - applied examples",
+      "coursebook_section": "5.1 Provider-independent services and tools",
+      "page_refs": [
+        137,
+        141
+      ],
+      "question_count": 9,
+      "mock_exam_count": 6,
+      "cycle_quiz_count": 3,
+      "mcq_count": 5,
+      "open_ended_count": 4,
+      "total_appearances": 41,
+      "top_formulas": [
+        {
+          "name": "MLflow projects - applied examples",
+          "count": 9
+        }
+      ],
+      "exam_weight_pct": 1.2,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "6.3",
+      "guide_section_id": "section-6.3",
+      "guide_section_title": "Fundamental roles in cloud architectures",
+      "coursebook_section": "4.3 Microsoft Azure",
+      "page_refs": [
+        108,
+        113
+      ],
+      "question_count": 38,
+      "mock_exam_count": 30,
+      "cycle_quiz_count": 8,
+      "mcq_count": 24,
+      "open_ended_count": 14,
+      "total_appearances": 177,
+      "top_formulas": [
+        {
+          "name": "Fundamental roles in cloud architectures",
+          "count": 38
+        }
+      ],
+      "exam_weight_pct": 5.1,
+      "radio_podcasts": []
+    }
+  ]
+}

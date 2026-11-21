@@ -1,0 +1,26 @@
+{
+  "question_id": "d68b5e353bd220d7",
+  "stem": "A telecommunications company evaluates its daily network performance using two measures. Let X be the number of network outages (which can be 0, 1, or 2) observed in a day, and let Y be the indicator variable where Y = 0 means no customer reports of disruption and Y = 1 means at least one service disruption report was filed. The joint probability mass function for (X, Y) is given in a table. If asked to determine the probability that there were no outages and no customer reports filed (i.e., P(X = 0, Y = 0)), how would you locate and identify this probability from the joint PMF table?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for giving it a try, and you're right that the joint distribution is the starting point. Your answer doesn't yet say how to find the probability in the table: you're still missing the idea of locating the cell where X = 0 and Y = 0, and that this cell's value is the probability. Take another look at how to read a joint PMF table, where each cell gives P(X = x, Y = y).",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.035711+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for giving it a try, and you're right that the joint distribution is the starting point. Your answer doesn't yet say how to find the probability in the table: you're still missing the idea of locating the cell where X = 0 and Y = 0, and that this cell's value is the probability. Take another look at how to read a joint PMF table, where each cell gives P(X = x, Y = y).",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.148733+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-whatsapp-notification-settings-app",
+  "bundleVersion": "b9260e4b3e3f7cf52d4a0ac9f11dac77ff586d59",
+  "config": null,
+  "tools": {
+    "fetchWhatsAppRegistration": {
+      "description": "\n      Fetches the WhatsApp notifications registration and displays the the WhatsApp notifications setup interface.\n  \n      It allows users to configure and activate WhatsApp notifications to receive:\n      - Learning reminders to stay on track with their studies\n      - Session feedback (coming soon)\n      - Grade alerts (coming soon)\n  \n      IMPORTANT:\n      - Only call this tool when the user explicitly asks to set up or manage WhatsApp notifications\n      - Do not use it for general notification inquiries or settings\n      - The user will need to provide their phone number and country code\n      - Don't call this tool unless the user has expressed interest in WhatsApp notifications\n      ",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  }
+}

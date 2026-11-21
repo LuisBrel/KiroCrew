@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lattice Assessment Studio</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --canvas: light-dark(#f1eee6, #101715);
+      --surface: light-dark(#fffdf8, #17211e);
+      --surface-2: light-dark(#e8f1eb, #1c2c27);
+      --ink: light-dark(#17231f, #eef7f2);
+      --muted: light-dark(#5d6d66, #a8b9b1);
+      --line: light-dark(#c7d2cc, #3d5149);
+      --accent: light-dark(#087765, #5ed8bd);
+      --accent-ink: light-dark(#f7fffc, #08221c);
+      --warm: light-dark(#f2b75b, #f3c36f);
+      --danger: light-dark(#bd3d3a, #ff8f88);
+      --success: light-dark(#14744e, #65d7a6);
+      --shadow: 0 18px 50px rgb(19 43 36 / 0.10);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 85% 10%, color-mix(in srgb, var(--warm) 24%, transparent) 0 12rem, transparent 30rem),
+        radial-gradient(circle at 12% 80%, color-mix(in srgb, var(--accent) 18%, transparent) 0 14rem, transparent 34rem),
+        var(--canvas);
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+    }
+
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 24px auto;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      min-height: calc(100vh - 48px);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+      padding: 24px 18px;
+      background:
+        linear-gradient(155deg,
+          color-mix(in srgb, var(--accent) 12%, var(--surface)) 0%,
+          color-mix(in srgb, var(--warm) 10%, var(--surface)) 100%);
+      border-right: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 6px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center;
+      color: var(--accent-ink);
+      background: var(--accent);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+    }
+    .brand strong { display: block; font-size: 18px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .course {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--surface) 78%, transparent);
+    }
+    .course strong { display: block; line-height: 1.35; }
+
+    .mode-list { display: grid; gap: 8px; }
+    .mode-button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+    }
+    .mode-button:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+    .mode-button[aria-current="page"] {
+      color: var(--accent-ink);
+      background: var(--accent);
+    }
+    .mode-button small { opacity: .72; }
+
+    .rail-note {
+      margin-top: auto;
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .main { min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 84px;
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(100deg,
+          color-mix(in srgb, var(--accent) 12%, var(--surface)),
+          color-mix(in srgb, var(--warm) 22%, var(--surface)),
+          color-mix(in srgb, var(--danger) 8%, var(--surface)));
+    }
+    .topbar h1 { margin: 0; font-size: clamp(22px, 3vw, 34px); letter-spacing: -0.04em; }
+    .session-meta { color: var(--muted); font-size: 13px; }
+
+    .score-chip {
+      flex: 0 0 auto;
+      padding: 9px 13px;
+      border-radius: 999px;
+      color: var(--accent-ink);
+      background: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .content { padding: 26px 28px 34px; }
+    .progress-row { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--line) 48%, transparent);
+    }
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transition: width .25s ease;
+    }
+    .progress-label { min-width: 120px; color: var(--muted); font-size: 12px; text-align: right; }
+
+    .question-card {
+      padding: clamp(20px, 4vw, 38px);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 12px 32px rgb(19 43 36 / 0.06);
+    }
+
+    .question-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--accent-ink);
+      background: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .meta { color: var(--muted); font-size: 12px; }
+    .question-prompt { margin: 0 0 24px; font-size: clamp(20px, 2.6vw, 30px); line-height: 1.3; letter-spacing: -0.025em; }
+
+    .answers { display: grid; gap: 12px; }
+    .answer {
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 18px;
+      color: var(--ink);
+      background: transparent;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      text-align: left;
+      transition: transform .15s ease, background .15s ease;
+    }
+    .answer:hover { transform: translateY(-1px); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+    .answer[aria-pressed="true"] {
+      color: var(--accent-ink);
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .answer.is-correct { border-color: var(--success); background: color-mix(in srgb, var(--success) 14%, var(--surface)); }
+    .answer.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
+
+    .field { display: grid; gap: 8px; margin-top: 16px; }
+    .field label { font-weight: 700; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      padding: 13px 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: 11px;
+    }
+    .field textarea { min-height: 130px; resize: vertical; }
+
+    .match-grid, .order-list { display: grid; gap: 10px; margin-top: 14px; }
+    .match-row, .order-row {
+      display: grid;
+      grid-template-columns: minmax(140px, .9fr) minmax(180px, 1.4fr);
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+    }
+    .order-row { grid-template-columns: 1fr auto auto; }
+    .icon-button {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--ink);
+      background: var(--surface);
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+      line-height: 1.6;
+    }
+    .feedback strong { display: block; margin-bottom: 5px; }
+    .feedback.correct { border-color: var(--success); }
+    .feedback.wrong { border-color: var(--danger); }
+
+    .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+    .primary, .secondary {
+      min-height: 46px;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .primary { color: var(--accent-ink); background: var(--accent); border: 1px solid var(--accent); }
+    .secondary { color: var(--ink); background: transparent; border: 1px solid var(--ink); }
+    .primary:disabled { opacity: .48; cursor: not-allowed; }
+
+    .type-switcher { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .type-switcher button {
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 12px;
+    }
+    .type-switcher button[aria-pressed="true"] {
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .result-card { text-align: center; }
+    .score-ring {
+      width: 172px;
+      height: 172px;
+      margin: 6px auto 22px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, var(--surface) 0 58%, transparent 59%),
+        conic-gradient(var(--accent) var(--score), color-mix(in srgb, var(--line) 55%, transparent) 0);
+    }
+    .score-ring strong { font-size: 38px; letter-spacing: -0.05em; }
+    .score-ring span { display: block; color: var(--muted); font-size: 12px; text-align: center; }
+    .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0; }
+    .result-grid div { padding: 14px; border-radius: 12px; background: var(--surface-2); }
+    .result-grid strong { display: block; font-size: 22px; }
+    .result-grid span { color: var(--muted); font-size: 12px; }
+
+    .truth {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 820px) {
+      .app { width: 100%; margin: 0; min-height: 100vh; grid-template-columns: 1fr; border-radius: 0; border: 0; }
+      .rail { display: block; padding: 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { margin-bottom: 14px; }
+      .course { margin-bottom: 12px; }
+      .mode-list { grid-template-columns: repeat(3, 1fr); }
+      .mode-button { justify-content: center; text-align: center; padding: 10px 8px; }
+      .mode-button small { display: none; }
+      .rail-note { display: none; }
+      .topbar { min-height: 72px; padding: 14px 18px; }
+      .content { padding: 18px; }
+      .question-card { padding: 20px; }
+      .question-head { align-items: flex-start; }
+      .match-row { grid-template-columns: 1fr; }
+      .order-row { grid-template-columns: 1fr auto auto; }
+      .result-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="brand">
+        <div class="brand-mark">L</div>
+        <div><strong>Lattice</strong><span>Assessment studio</span></div>
+      </div>
+      <div class="course">
+        <p class="eyebrow">Active course</p>
+        <strong>Computer Vision</strong>
+        <span class="meta">Unit 1 and Unit 2</span>
+      </div>
+      <nav class="mode-list" aria-label="Practice mode">
+        <button class="mode-button" data-mode="practice" aria-current="page">Practice <small>6 types</small></button>
+        <button class="mode-button" data-mode="trivia">Trivia <small>rapid recall</small></button>
+        <button class="mode-button" data-mode="exam">Exam <small>hidden key</small></button>
+      </nav>
+      <div class="rail-note">
+        Original prototype. Uses a separate visual identity and sample questions written for this research project.
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="mode-label">Practice lab</p>
+          <h1 id="session-title">Mixed-format retrieval</h1>
+        </div>
+        <div class="score-chip" id="score-chip">0 correct</div>
+      </header>
+
+      <section class="content">
+        <div class="progress-row">
+          <div class="progress-track" role="progressbar" aria-label="Question progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-label" id="progress-label">Question 1 of 6</div>
+        </div>
+        <div id="workspace"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const practice = [
+      {
+        type: "single",
+        label: "Single choice",
+        prompt: "Which description best matches how a color image is represented for common computer-vision operations?",
+        options: [
+          "A one-dimensional list of color names",
+          "A height by width by channel numerical array",
+          "A sentence generated from the image",
+          "A list of file paths to each pixel"
+        ],
+        correct: 1,
+        explanation: "The useful representation is numerical: height x width x 3 channel values. The course wording distinguishes color from the flat-array description used for grayscale."
+      },
+      {
+        type: "multiple",
+        label: "Multiple select",
+        prompt: "Which properties contribute to a filter being useful for smoothing a photograph? Select all that apply.",
+        options: [
+          "Using a local neighborhood",
+          "Applying weights to neighboring pixels",
+          "Reading only the file name",
+          "Producing a weighted sum"
+        ],
+        correct: [0, 1, 3],
+        explanation: "Smoothing derives each output from a local neighborhood, using weights and a weighted sum. File names carry no pixel information."
+      },
+      {
+        type: "matching",
+        label: "Matching",
+        prompt: "Match each filter to its primary behavior.",
+        pairs: [
+          ["Mean filter", "average"],
+          ["Median filter", "middle rank"],
+          ["Gaussian filter", "weighted local blend"]
+        ],
+        rightOptions: ["middle rank", "weighted local blend", "average"],
+        explanation: "Mean uses an average, median uses a sorted rank, and Gaussian uses distance-weighted neighbors."
+      },
+      {
+        type: "ordering",
+        label: "Ordering",
+        prompt: "Order a basic image-classification CNN path from input to decision.",
+        items: [
+          "Fully connected classification layer",
+          "Input image",
+          "Convolutional feature extraction",
+          "Pooling",
+          "Non-linear activation"
+        ],
+        correct: [
+          "Input image",
+          "Convolutional feature extraction",
+          "Non-linear activation",
+          "Pooling",
+          "Fully connected classification layer"
+        ],
+        explanation: "The exact architecture can vary, but the demonstrated sequence starts with the image and ends with a classification layer."
+      },
+      {
+        type: "numeric",
+        label: "Numeric",
+        prompt: "A 3,264 x 2,448 RGB image uses 8 bits per channel. What is its uncompressed size in mebibytes? One MiB is 1,048,576 bytes. Round to two decimals.",
+        answer: 22.86,
+        tolerance: 0.02,
+        unit: "MiB",
+        explanation: "3,264 x 2,448 = 7,990,272 pixels. Multiply by 3 channels and divide by 1,048,576."
+      },
+      {
+        type: "open",
+        label: "Open response",
+        prompt: "Explain why a median filter is often preferred for salt-and-pepper noise. Mention outlier handling and edge preservation.",
+        expected: ["outlier", "preserve", "edge", "rank"],
+        explanation: "A strong answer explains that the median ignores extreme values and preserves edges better than a linear average."
+      }
+    ];
+
+    const trivia = [
+      ["Which photoreceptors support dim-light vision?", "Rods"],
+      ["What does one MP mean?", "One million pixels"],
+      ["Which color order does OpenCV use by default?", "BGR"],
+      ["What does a low-pass filter emphasize?", "Smooth, low-frequency structure"],
+      ["Which filter is usually preferred for impulse noise?", "Median filter"],
+      ["What does the Fourier transform produce?", "A frequency-domain representation"],
+      ["What is a convolution kernel?", "A local weighting pattern"],
+      ["What does semantic segmentation predict per pixel?", "A class label"],
+      ["What does optical flow estimate?", "Apparent motion between frames"],
+      ["Name one optical-flow difficulty.", "Occlusion, illumination change, or textureless regions"]
+    ];
+
+    const exam = [
+      {
+        type: "single",
+        prompt: "Which statement best describes a color pixel in an RGB image?",
+        options: ["A single intensity", "Three channel intensities", "A file path", "A blur kernel"],
+        correct: 1
+      },
+      {
+        type: "single",
+        prompt: "Which operation computes a weighted sum in a local neighborhood?",
+        options: ["Median filter", "Convolution", "Thresholding", "Histogram equalization"],
+        correct: 1
+      },
+      {
+        type: "single",
+        prompt: "Which filter is commonly preferred for salt-and-pepper noise?",
+        options: ["Box blur", "Gaussian blur", "Median filter", "Laplacian"],
+        correct: 2
+      },
+      {
+        type: "numeric",
+        prompt: "A 128 x 128 feature map is max-pooled with a 2 x 2 window and stride 2. What is one output dimension?",
+        answer: 64,
+        tolerance: 0
+      },
+      {
+        type: "open",
+        prompt: "In two or three sentences, explain the difference between image classification and semantic segmentation.",
+        expected: ["whole", "pixel", "class"]
+      }
+    ];
+
+    const state = {
+      mode: "practice",
+      question: 0,
+      answer: null,
+      checked: false,
+      score: 0,
+      triviaIndex: 0,
+      triviaRevealed: false,
+      examStarted: false,
+      examAnswers: new Array(exam.length).fill(null),
+      examResult: null,
+      order: []
+    };
+
+    const workspace = document.getElementById("workspace");
+    const title = document.getElementById("session-title");
+    const modeLabel = document.getElementById("mode-label");
+    const scoreChip = document.getElementById("score-chip");
+    const progress = document.getElementById("progress");
+    const progressFill = document.getElementById("progress-fill");
+    const progressLabel = document.getElementById("progress-label");
+
+    const escapeHtml = (value) => String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+
+    function setProgress(now, max, label) {
+      const percent = max ? Math.round((now / max) * 100) : 0;
+      progress.setAttribute("aria-valuenow", percent);
+      progressFill.style.width = `${percent}%`;
+      progressLabel.textContent = label;
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      state.score = 0;
+      state.answer = null;
+      state.checked = false;
+      state.examResult = null;
+      document.querySelectorAll(".mode-button").forEach((button) => {
+        button.toggleAttribute("aria-current", button.dataset.mode === mode);
+        if (button.dataset.mode === mode) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
+      title.textContent = mode === "practice" ? "Mixed-format retrieval" : mode === "trivia" ? "Two-minute recall sprint" : "Exam room";
+      modeLabel.textContent = mode === "practice" ? "Practice lab" : mode === "trivia" ? "Rapid trivia" : "Exam simulation";
+      render();
+    }
+
+    function answerButtons(options, selected, multi = false) {
+      return `<div class="answers" role="${multi ? "group" : "radiogroup"}">
+        ${options.map((option, index) => {
+          const active = multi ? (selected || []).includes(index) : selected === index;
+          return `<button class="answer" type="button" data-answer="${index}" aria-pressed="${active}">${escapeHtml(option)}</button>`;
+        }).join("")}
+      </div>`;
+    }
+
+    function renderPractice() {
+      const q = practice[state.question];
+      if (q.type === "ordering" && state.order.length !== q.items.length) {
+        state.order = [...q.items];
+      }
+      let body = "";
+      let canCheck = false;
+
+      if (q.type === "single") {
+        body = answerButtons(q.options, state.answer);
+        canCheck = Number.isInteger(state.answer);
+      } else if (q.type === "multiple") {
+        body = answerButtons(q.options, state.answer || [], true);
+        canCheck = Array.isArray(state.answer) && state.answer.length > 0;
+      } else if (q.type === "matching") {
+        body = `<div class="match-grid">${q.pairs.map(([left], i) => `<div class="match-row"><strong>${escapeHtml(left)}</strong><select data-match="${i}" aria-label="Match for ${escapeHtml(left)}"><option value="">Choose</option>${q.rightOptions.map((right) => `<option value="${escapeHtml(right)}" ${state.answer?.[i] === right ? "selected" : ""}>${escapeHtml(right)}</option>`).join("")}</select></div>`).join("")}</div>`;
+        canCheck = q.pairs.every((_, i) => Boolean(state.answer?.[i]));
+      } else if (q.type === "ordering") {
+        body = `<div class="order-list" aria-live="polite">${state.order.map((item, index) => `<div class="order-row"><span>${escapeHtml(item)}</span><button class="icon-button" type="button" data-move="${index}" data-dir="-1" aria-label="Move ${escapeHtml(item)} up">↑</button><button class="icon-button" type="button" data-move="${index}" data-dir="1" aria-label="Move ${escapeHtml(item)} down">↓</button></div>`).join("")}</div>`;
+        canCheck = true;
+      } else if (q.type === "numeric") {
+        body = `<div class="field"><label for="numeric-answer">Answer in ${escapeHtml(q.unit)}</label><input id="numeric-answer" type="number" step="0.01" inputmode="decimal" value="${state.answer ?? ""}" placeholder="Enter a number"></div>`;
+        canCheck = state.answer !== null && state.answer !== "";
+      } else {
+        body = `<div class="field"><label for="open-answer">Your explanation</label><textarea id="open-answer" placeholder="Write a short, precise answer...">${escapeHtml(state.answer || "")}</textarea><span class="meta" id="word-count">0 words</span></div>`;
+        canCheck = Boolean((state.answer || "").trim());
+      }
+
+      const feedback = state.checked ? renderPracticeFeedback(q) : "";
+      workspace.innerHTML = `<article class="question-card">
+        <div class="type-switcher" aria-label="Question format">${practice.map((item, i) => `<button type="button" data-jump="${i}" aria-pressed="${i === state.question}">${escapeHtml(item.label)}</button>`).join("")}</div>
+        <div class="question-head"><span class="badge">${escapeHtml(q.label)}</span><span class="meta">Concept check</span></div>
+        <h2 class="question-prompt">${escapeHtml(q.prompt)}</h2>
+        ${body}
+        ${feedback}
+        <div class="actions">
+          <button class="secondary" type="button" id="reset-question">Reset</button>
+          <button class="primary" type="button" id="check-answer" ${canCheck && !state.checked ? "" : "disabled"}>${state.checked ? "Checked" : "Check answer"}</button>
+          ${state.checked ? `<button class="secondary" type="button" id="next-question">Next format →</button>` : ""}
+        </div>
+      </article>`;
+
+      setProgress(state.question + 1, practice.length, `Question ${state.question + 1} of ${practice.length}`);
+      scoreChip.textContent = `${state.score} correct`;
+
+      workspace.querySelectorAll("[data-jump]").forEach((button) => button.addEventListener("click", () => {
+        state.question = Number(button.dataset.jump);
+        state.answer = null;
+        state.checked = false;
+        render();
+      }));
+
+      workspace.querySelectorAll("[data-answer]").forEach((button) => button.addEventListener("click", () => {
+        if (state.checked) return;
+        const index = Number(button.dataset.answer);
+        if (q.type === "multiple") {
+          const selected = new Set(state.answer || []);
+          selected.has(index) ? selected.delete(index) : selected.add(index);
+          state.answer = [...selected].sort((a, b) => a - b);
+        } else {
+          state.answer = index;
+        }
+        render();
+      }));
+
+      workspace.querySelectorAll("[data-match]").forEach((select) => select.addEventListener("change", () => {
+        state.answer ||= [];
+        state.answer[Number(select.dataset.match)] = select.value;
+        document.getElementById("check-answer").disabled = !q.pairs.every((_, i) => Boolean(state.answer?.[i]));
+      }));
+
+      workspace.querySelectorAll("[data-move]").forEach((button) => button.addEventListener("click", () => {
+        const index = Number(button.dataset.move);
+        const next = index + Number(button.dataset.dir);
+        if (next < 0 || next >= state.order.length) return;
+        [state.order[index], state.order[next]] = [state.order[next], state.order[index]];
+        render();
+      }));
+
+      const numeric = document.getElementById("numeric-answer");
+      if (numeric) numeric.addEventListener("input", () => {
+        state.answer = numeric.value;
+        document.getElementById("check-answer").disabled = numeric.value === "";
+      });
+
+      const textarea = document.getElementById("open-answer");
+      if (textarea) {
+        const updateWords = () => {
+          state.answer = textarea.value;
+          document.getElementById("word-count").textContent = `${textarea.value.trim() ? textarea.value.trim().split(/\s+/).length : 0} words`;
+          document.getElementById("check-answer").disabled = !textarea.value.trim();
+        };
+        textarea.addEventListener("input", updateWords);
+        updateWords();
+      }
+
+      document.getElementById("reset-question").addEventListener("click", () => {
+        state.answer = null;
+        state.checked = false;
+        state.order = q.type === "ordering" ? [...q.items] : [];
+        render();
+      });
+
+      document.getElementById("check-answer").addEventListener("click", () => {
+        state.checked = true;
+        if (["single", "multiple", "matching", "ordering", "numeric"].includes(q.type) && isPracticeCorrect(q)) {
+          state.score += 1;
+        }
+        render();
+      });
+
+      document.getElementById("next-question")?.addEventListener("click", () => {
+        state.question = (state.question + 1) % practice.length;
+        state.answer = null;
+        state.checked = false;
+        state.order = [];
+        render();
+      });
+    }
+
+    function isPracticeCorrect(q) {
+      if (q.type === "single") return state.answer === q.correct;
+      if (q.type === "multiple") return JSON.stringify(state.answer || []) === JSON.stringify(q.correct);
+      if (q.type === "matching") return q.pairs.every(([left], i) => state.answer?.[i] === q.pairs.find(([name]) => name === left)[1]);
+      if (q.type === "ordering") return state.order.every((item, i) => item === q.correct[i]);
+      if (q.type === "numeric") return Math.abs(Number(state.answer) - q.answer) <= q.tolerance;
+      if (q.type === "open") return q.expected.filter((term) => String(state.answer).toLowerCase().includes(term)).length >= 2;
+      return false;
+    }
+
+    function renderPracticeFeedback(q) {
+      let correct = isPracticeCorrect(q);
+      if (q.type === "open") {
+        const hits = q.expected.filter((term) => String(state.answer).toLowerCase().includes(term)).length;
+        correct = hits >= 2;
+      }
+      return `<div class="feedback ${correct ? "correct" : "wrong"}" role="status">
+        <strong>${correct ? "That reads correctly." : "Revisit this distinction."}</strong>
+        ${escapeHtml(q.explanation)}
+      </div>`;
+    }
+
+    function renderTrivia() {
+      const item = trivia[state.triviaIndex];
+      workspace.innerHTML = `<article class="question-card">
+        <div class="question-head"><span class="badge">Rapid trivia</span><span class="meta">${state.triviaIndex + 1} of ${trivia.length}</span></div>
+        <h2 class="question-prompt">${escapeHtml(item[0])}</h2>
+        <button class="primary" type="button" id="reveal-trivia">${state.triviaRevealed ? "Hide answer" : "Reveal answer"}</button>
+        ${state.triviaRevealed ? `<div class="feedback correct" role="status"><strong>Answer</strong>${escapeHtml(item[1])}</div>` : ""}
+        <div class="actions">
+          <button class="secondary" type="button" id="trivia-missed">Need review</button>
+          <button class="secondary" type="button" id="trivia-known">Knew it</button>
+          <button class="primary" type="button" id="trivia-next">Next →</button>
+        </div>
+      </article>`;
+      setProgress(state.triviaIndex + 1, trivia.length, `Trivia ${state.triviaIndex + 1} of ${trivia.length}`);
+      scoreChip.textContent = `${state.score} recalled`;
+      document.getElementById("reveal-trivia").addEventListener("click", () => {
+        state.triviaRevealed = !state.triviaRevealed;
+        render();
+      });
+      document.getElementById("trivia-known").addEventListener("click", () => {
+        state.score += 1;
+        nextTrivia();
+      });
+      document.getElementById("trivia-missed").addEventListener("click", nextTrivia);
+      document.getElementById("trivia-next").addEventListener("click", nextTrivia);
+    }
+
+    function nextTrivia() {
+      state.triviaIndex = (state.triviaIndex + 1) % trivia.length;
+      state.triviaRevealed = false;
+      render();
+    }
+
+    function renderExam() {
+      if (state.examResult) return renderExamResult();
+      if (!state.examStarted) {
+        workspace.innerHTML = `<article class="question-card result-card">
+          <span class="badge">45 minute simulation</span>
+          <h2 class="question-prompt">One paper. Hidden answers. A useful debrief.</h2>
+          <p class="meta">Five sample items demonstrate the sequence. The timer is illustrative; this prototype does not submit to a real exam service.</p>
+          <div class="actions" style="justify-content:center"><button class="primary" type="button" id="start-exam">Start simulation</button></div>
+        </article>`;
+        document.getElementById("start-exam").addEventListener("click", () => {
+          state.examStarted = true;
+          state.question = 0;
+          state.examResult = null;
+          state.examAnswers = new Array(exam.length).fill(null);
+          render();
+        });
+        scoreChip.textContent = "Answer key hidden";
+        setProgress(0, exam.length, "Ready to start");
+        return;
+      }
+      const index = state.question;
+      const q = exam[index];
+      const selected = state.examAnswers[index];
+      const body = q.type === "numeric"
+        ? `<div class="field"><label for="exam-number">Numeric answer</label><input id="exam-number" type="number" value="${selected ?? ""}" placeholder="Enter a number"></div>`
+        : q.type === "open"
+          ? `<div class="field"><label for="exam-open">Written answer</label><textarea id="exam-open" placeholder="Write your answer...">${escapeHtml(selected || "")}</textarea></div>`
+          : answerButtons(q.options, selected);
+      workspace.innerHTML = `<article class="question-card">
+        <div class="question-head"><span class="badge">Exam · hidden key</span><span class="meta">${index + 1} of ${exam.length} · 45:00</span></div>
+        <h2 class="question-prompt">${escapeHtml(q.prompt)}</h2>
+        ${body}
+        <div class="actions">
+          <button class="secondary" type="button" id="exam-prev">Back</button>
+          ${index < exam.length - 1 ? `<button class="primary" type="button" id="exam-next">Next →</button>` : `<button class="primary" type="button" id="exam-submit">Submit exam</button>`}
+        </div>
+      </article>`;
+      scoreChip.textContent = `${state.examAnswers.filter((answer) => answer !== null && answer !== "").length} answered`;
+      setProgress(index + 1, exam.length, `Exam ${index + 1} of ${exam.length}`);
+      workspace.querySelectorAll("[data-answer]").forEach((button) => button.addEventListener("click", () => {
+        state.examAnswers[index] = Number(button.dataset.answer);
+        render();
+      }));
+      const number = document.getElementById("exam-number");
+      if (number) number.addEventListener("input", () => state.examAnswers[index] = number.value);
+      const text = document.getElementById("exam-open");
+      if (text) text.addEventListener("input", () => state.examAnswers[index] = text.value);
+      document.getElementById("exam-prev").disabled = index === 0;
+      document.getElementById("exam-prev").addEventListener("click", () => {
+        state.question = Math.max(0, index - 1);
+        render();
+      });
+      document.getElementById("exam-next")?.addEventListener("click", () => {
+        state.question += 1;
+        render();
+      });
+      document.getElementById("exam-submit")?.addEventListener("click", () => {
+        const correct = exam.reduce((total, item, i) => {
+          const answer = state.examAnswers[i];
+          if (item.type === "single") return total + (answer === item.correct ? 1 : 0);
+          if (item.type === "numeric") return total + (Math.abs(Number(answer) - item.answer) <= item.tolerance ? 1 : 0);
+          if (item.type === "open") {
+            const hits = item.expected.filter((term) => String(answer || "").toLowerCase().includes(term)).length;
+            return total + (hits >= 2 ? 1 : 0);
+          }
+          return total;
+        }, 0);
+        state.examResult = { correct, total: exam.length, percent: Math.round((correct / exam.length) * 100) };
+        render();
+      });
+    }
+
+    function renderExamResult() {
+      const result = state.examResult;
+      workspace.innerHTML = `<article class="question-card result-card">
+        <div class="score-ring" style="--score:${result.percent}%"><div><strong>${result.percent}%</strong><span>${result.correct} of ${result.total} correct</span></div></div>
+        <span class="badge">Answer key released</span>
+        <h2 class="question-prompt">${result.percent >= 70 ? "Ready for a harder set." : "Review the misses before moving on."}</h2>
+        <div class="result-grid">
+          <div><strong>${result.correct}</strong><span>Correct</span></div>
+          <div><strong>${result.total - result.correct}</strong><span>To review</span></div>
+          <div><strong>${result.percent >= 70 ? "Pass" : "Retry"}</strong><span>Prototype status</span></div>
+        </div>
+        <div class="actions" style="justify-content:center"><button class="primary" type="button" id="exam-restart">Try again</button></div>
+      </article>`;
+      scoreChip.textContent = `${result.percent}% score`;
+      setProgress(exam.length, exam.length, "Simulation complete");
+      document.getElementById("exam-restart").addEventListener("click", () => {
+        state.question = 0;
+        state.examStarted = false;
+        state.examAnswers = new Array(exam.length).fill(null);
+        state.examResult = null;
+        render();
+      });
+    }
+
+    function render() {
+      if (state.mode === "practice") renderPractice();
+      else if (state.mode === "trivia") renderTrivia();
+      else renderExam();
+    }
+
+    document.querySelectorAll(".mode-button").forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
+    render();
+  </script>
+</body>
+</html>

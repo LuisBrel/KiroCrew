@@ -1,0 +1,26 @@
+{
+  "question_id": "951f4faca2f6f005",
+  "stem": "Imagine you are designing a security system that involves a sensor which when activated returns either a Motion detected (M) or No motion (N) response. If the sensor is triggered twice, what is the sample space of possible responses?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for mentioning the sample space, since that is the right concept to focus on here. Your answer doesn't list the possible outcomes of the two sensor activations, though, and the question doesn't need a probability distribution or a formula. Take another look at how to write out every combination of outcomes for repeated trials of an experiment.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.035646+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for mentioning the sample space, since that is the right concept to focus on here. Your answer doesn't list the possible outcomes of the two sensor activations, though, and the question doesn't need a probability distribution or a formula. Take another look at how to write out every combination of outcomes for repeated trials of an experiment.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.148670+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

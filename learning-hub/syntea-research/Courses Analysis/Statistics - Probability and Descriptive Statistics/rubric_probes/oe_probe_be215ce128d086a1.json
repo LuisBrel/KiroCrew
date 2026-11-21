@@ -1,0 +1,26 @@
+{
+  "question_id": "be215ce128d086a1",
+  "stem": "A tech firm monitors the performance of its new network by measuring normalized download speeds, modeled by the cumulative distribution function F(x) = x² for x between 0 and 1 (with F(x) = 0 for x < 0 and F(x) = 1 for x > 1). Evaluate: (a) the probability that the download speed exceeds 0.8, (b) the median download speed, (c) the 25th percentile of the speeds, and (d) determine the probability density function (PDF).",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.4",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "You name the right starting point: the CDF is defined as F(x) = P(X <= x), and that is the basis for every part of this task. Your answer doesn't work out any of the four parts yet: the probability that the speed exceeds 0.8, the median, the 25th percentile, and the PDF. Take another look at how to use F(x) to find tail probabilities, solve F(x) = p for percentiles, and differentiate F to get the density.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.037058+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "You name the right starting point: the CDF is defined as F(x) = P(X <= x), and that is the basis for every part of this task. Your answer doesn't work out any of the four parts yet: the probability that the speed exceeds 0.8, the median, the 25th percentile, and the PDF. Take another look at how to use F(x) to find tail probabilities, solve F(x) = p for percentiles, and differentiate F to get the density.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.150677+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

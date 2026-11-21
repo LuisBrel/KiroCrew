@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-radio-listening-app",
+  "bundleVersion": "32b735a35aae5ac096af454216265ebbd76598d2",
+  "config": {
+    "defaultSize": "micro",
+    "supportedSizes": [
+      "micro"
+    ]
+  },
+  "tools": {
+    "open_radio_syntea": {
+      "description": "Opens the Radio Syntea audio player. Use this when the user wants to listen to Radio Syntea episodes for their course. Pass episode_id to start a specific cycle podcast or personalised unit summary right away.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "episode_id": {
+            "type": "string",
+            "description": "Optional. The id of the cycle podcast or personalised unit summary to play, as listed in the Radio Syntea instructions or context. Leave it out to just open the player."
+          }
+        },
+        "required": []
+      },
+      "options": {
+        "name": {
+          "en": "Open Radio Syntea",
+          "de": "Radio Syntea öffnen"
+        },
+        "icon": "microapp"
+      }
+    },
+    "create_unit_summaries": {
+      "description": "Creates the student's personalised unit summaries in Radio Syntea, the same way the student's create button in the player does, tailored to their study programme and career goal. Pass units to create specific units, or all: true to create every unit that has no summary yet. Without units or all, nothing is created: the player opens and the result lists the units, which already have a summary, and the student's career goal, so you can ask which unit they want.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Optional. The unit numbers to create summaries for, e.g. [3] or [1, 2]."
+          },
+          "all": {
+            "type": "boolean",
+            "description": "Optional. true creates summaries for every unit that doesn't have one yet."
+          }
+        },
+        "required": []
+      },
+      "options": {
+        "name": {
+          "en": "Create summaries",
+          "de": "Zusammenfassungen erstellen"
+        },
+        "icon": "microapp"
+      }
+    }
+  }
+}

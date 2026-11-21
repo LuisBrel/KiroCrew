@@ -78,6 +78,9 @@ console.log(JSON.stringify({
 def boot(harness):
     h = harness()
     page = h.open({'fixtures': FIXTURES}, BOOT)
+    page.wait_for_selector('#lh-panel-study .lh-reader section.practice .qa [data-part="practice-ask"]', state='attached')
+    if not page.locator('#lh-panel-study .lh-reader section.practice .qa [data-part="practice-ask"]').first.is_visible():
+        page.locator('#lh-panel-study [role="tab"]', has_text='Exercises & Recall').click()
     page.wait_for_selector('#lh-panel-study .lh-reader section.practice .qa [data-part="practice-ask"]')
     return h, page
 

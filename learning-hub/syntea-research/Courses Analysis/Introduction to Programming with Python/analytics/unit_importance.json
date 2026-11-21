@@ -1,0 +1,1571 @@
+{
+  "schema_version": "1.0.0",
+  "course_slug": "python",
+  "units": [
+    {
+      "unit_id": "Unit 2",
+      "question_count": 257,
+      "mock_exam_questions": 96,
+      "cycle_quiz_questions": 161,
+      "total_appearances": 928,
+      "exam_weight_pct": 21.5,
+      "avg_difficulty": 0.485,
+      "mcq_count": 183,
+      "open_ended_count": 74,
+      "top_sections": [
+        {
+          "section": "2.1 Variables and Value Assignment",
+          "appearances": 285
+        },
+        {
+          "section": "2.4 Collections",
+          "appearances": 196
+        },
+        {
+          "section": "2.3 Strings",
+          "appearances": 184
+        },
+        {
+          "section": "2.5 Files",
+          "appearances": 145
+        },
+        {
+          "section": "2.2 Numbers",
+          "appearances": 118
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 5",
+      "question_count": 211,
+      "mock_exam_questions": 102,
+      "cycle_quiz_questions": 109,
+      "total_appearances": 899,
+      "exam_weight_pct": 20.9,
+      "avg_difficulty": 0.51,
+      "mcq_count": 148,
+      "open_ended_count": 63,
+      "top_sections": [
+        {
+          "section": "5.2 Exception Handling",
+          "appearances": 418
+        },
+        {
+          "section": "5.3 Logs",
+          "appearances": 261
+        },
+        {
+          "section": "5.1 Errors",
+          "appearances": 220
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 6",
+      "question_count": 228,
+      "mock_exam_questions": 85,
+      "cycle_quiz_questions": 143,
+      "total_appearances": 816,
+      "exam_weight_pct": 18.9,
+      "avg_difficulty": 0.497,
+      "mcq_count": 165,
+      "open_ended_count": 63,
+      "top_sections": [
+        {
+          "section": "6.4 Popular Data Science Packages",
+          "appearances": 381
+        },
+        {
+          "section": "6.3 Documentation",
+          "appearances": 199
+        },
+        {
+          "section": "6.2 Namespaces",
+          "appearances": 176
+        },
+        {
+          "section": "6.1 Usage",
+          "appearances": 60
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 3",
+      "question_count": 205,
+      "mock_exam_questions": 78,
+      "cycle_quiz_questions": 127,
+      "total_appearances": 715,
+      "exam_weight_pct": 16.6,
+      "avg_difficulty": 0.515,
+      "mcq_count": 141,
+      "open_ended_count": 64,
+      "top_sections": [
+        {
+          "section": "3.4 Iterators and Comprehensions",
+          "appearances": 214
+        },
+        {
+          "section": "3.1 Assignment and Expressions",
+          "appearances": 200
+        },
+        {
+          "section": "3.2 Conditional Statements and Expressions",
+          "appearances": 175
+        },
+        {
+          "section": "3.3 Loops",
+          "appearances": 126
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 4",
+      "question_count": 164,
+      "mock_exam_questions": 57,
+      "cycle_quiz_questions": 107,
+      "total_appearances": 518,
+      "exam_weight_pct": 12.0,
+      "avg_difficulty": 0.505,
+      "mcq_count": 114,
+      "open_ended_count": 50,
+      "top_sections": [
+        {
+          "section": "4.3 Arguments",
+          "appearances": 247
+        },
+        {
+          "section": "4.1 Function Declaration",
+          "appearances": 159
+        },
+        {
+          "section": "4.2 Scope",
+          "appearances": 112
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 1",
+      "question_count": 133,
+      "mock_exam_questions": 36,
+      "cycle_quiz_questions": 97,
+      "total_appearances": 434,
+      "exam_weight_pct": 10.1,
+      "avg_difficulty": 0.438,
+      "mcq_count": 102,
+      "open_ended_count": 31,
+      "top_sections": [
+        {
+          "section": "1.3 The Python Interpreter, IPython, and Jupyter",
+          "appearances": 242
+        },
+        {
+          "section": "1.1 Why Python?",
+          "appearances": 104
+        },
+        {
+          "section": "1.2 Obtaining and Installing Python",
+          "appearances": 88
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "guide_section_number": "1.1",
+      "guide_section_id": "section-1.1",
+      "guide_section_title": "Computational ownership and specifications",
+      "coursebook_section": "1.1 Why Python?",
+      "page_refs": [
+        12,
+        13
+      ],
+      "question_count": 26,
+      "mock_exam_count": 2,
+      "cycle_quiz_count": 24,
+      "mcq_count": 22,
+      "open_ended_count": 4,
+      "total_appearances": 56,
+      "top_formulas": [
+        {
+          "name": "Computational ownership and specifications",
+          "count": 26
+        }
+      ],
+      "exam_weight_pct": 1.3,
+      "radio_podcasts": [
+        {
+          "episode_number": 1,
+          "unit_number": 1,
+          "cycle_number": 1,
+          "coursebook_cycle": "1.1",
+          "cycle_title": "Why Python?",
+          "title": "Why Python Is the Programming Language Everyone Is Talking About",
+          "duration_seconds": 816,
+          "file_id": "a9c565ff-1e55-4243-b109-f3ba61dc3e88",
+          "turn_count": 63,
+          "guide_section_number": "1.1",
+          "key_insights": [
+            "Welcome to Radio Syntea — your podcast for smart learning on the go. Today we are diving into a topic that is super relevant for anyone thinking about a career in tech or even just wanting to understand the digital world a little better. We are talking about Python, the programming language, and specifically why it is ",
+            "Yeah, and this is something I find really compelling. Tech leaders like Bill Gates and Steve Jobs have both said that having software development skills makes people more valuable to their employers no matter what career they are in. So even if you never write professional code for a living, understanding how software ",
+            "Yeah, that is a great way to put it. You do not have to reinvent the wheel every time.",
+            "Almost certainly. And the reason universities made that shift is really the same reasons we have been talking about. Python is easier to read, easier to write, and lets students focus on learning programming concepts rather than getting bogged down in complex syntax.",
+            "Huh, I did not realize that. So Python is not just for the data and AI world. It covers web development too. That is more versatile than I thought."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "Welcome to Radio Syntea — your podcast for smart learning on the go. Today we are diving into a topic that is super relevant for anyone thinking about a career in tech or even just wanting to understand the digital world a little better. We are talking about Python, the programmi"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 24.09,
+              "text": "Hi everyone, I am really happy to be here. Why Python? is something I care about a lot. It is one of those topics where the more you dig into it, the more exciting it gets. So yeah, let us get into it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 39.02,
+              "text": "Perfect. So Thomas, let us start from the very beginning, right. Some of our listeners might be totally new to this. So, um, what even is programming, and where does Python fit into all of that."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 50.17,
+              "text": "Great question to start with. So programming, or software development broadly, is the whole process of conceptualizing, designing, writing code, and testing it to create software applications or components. And every programming language, Python included, has its own syntax. That"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.2",
+      "guide_section_id": "section-1.2",
+      "guide_section_title": "Progressive AI permissions and verification",
+      "coursebook_section": "1.1 Why Python?",
+      "page_refs": [
+        12,
+        13
+      ],
+      "question_count": 15,
+      "mock_exam_count": 3,
+      "cycle_quiz_count": 12,
+      "mcq_count": 11,
+      "open_ended_count": 4,
+      "total_appearances": 45,
+      "top_formulas": [
+        {
+          "name": "Progressive AI permissions and verification",
+          "count": 15
+        }
+      ],
+      "exam_weight_pct": 1.0,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.1",
+      "guide_section_id": "section-2.1",
+      "guide_section_title": "Terminal, interpreter, scripts, and virtual environments",
+      "coursebook_section": "1.2 Obtaining and Installing Python",
+      "page_refs": [
+        14,
+        18
+      ],
+      "question_count": 35,
+      "mock_exam_count": 7,
+      "cycle_quiz_count": 28,
+      "mcq_count": 22,
+      "open_ended_count": 13,
+      "total_appearances": 91,
+      "top_formulas": [
+        {
+          "name": "Terminal, interpreter, scripts, and virtual environments",
+          "count": 35
+        }
+      ],
+      "exam_weight_pct": 2.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 2,
+          "unit_number": 1,
+          "cycle_number": 2,
+          "coursebook_cycle": "1.2",
+          "cycle_title": "Obtaining and Installing Python",
+          "title": "Your First Step Into Data Science Setting Up Python Right",
+          "duration_seconds": 587,
+          "file_id": "c88f5482-f024-4a0f-bc7f-b5e6b274e7b3",
+          "turn_count": 61,
+          "guide_section_number": "2.1",
+          "key_insights": [
+            "So Thomas, I was staring at my laptop this morning thinking, where does data science even begin, and the answer is kind of boring but also kind of exciting. It starts with installing stuff. Today on Radio Syntea we are talking about getting Python set up for data science, and specifically how to do it the right way fro",
+            "Exactly. Then you have SciPy, which builds on NumPy in a way. SciPy is for scientific computing more broadly. We are talking linear algebra, interpolation, signal processing, image processing. It is a really powerful library for more technical and mathematical work.",
+            "Okay and what about people who do not want to install anything at all. I feel like I have heard of ways to run Python just in a browser.",
+            "Makes sense. So if you are on a Mac you want the Mac version, not the Windows version.",
+            "So for most people, most of the screens are basically just clicking Next or Accept."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So Thomas, I was staring at my laptop this morning thinking, where does data science even begin, and the answer is kind of boring but also kind of exciting. It starts with installing stuff. Today on Radio Syntea we are talking about getting Python set up for data science, and spe"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.12,
+              "text": "Yeah, and I think that is actually a really important point. A lot of people underestimate this step. You know, the setup phase can make or break your whole experience with Python, especially when you are heading into data science and machine learning."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 30.62,
+              "text": "Right, so let us just jump in. When we talk about setting up Python for data science, what is the first thing someone needs to know?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 30.94,
+              "text": "So the first thing to understand is that Python on its own is great, but for data science you really want a distribution that comes preloaded with the tools you need. And the most popular one for that is Anaconda."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "2.2",
+      "guide_section_id": "section-2.2",
+      "guide_section_title": "Git snapshots and Jupyter reproducibility",
+      "coursebook_section": "1.3 The Python Interpreter, IPython, and Jupyter",
+      "page_refs": [
+        19,
+        34
+      ],
+      "question_count": 57,
+      "mock_exam_count": 24,
+      "cycle_quiz_count": 33,
+      "mcq_count": 47,
+      "open_ended_count": 10,
+      "total_appearances": 242,
+      "top_formulas": [
+        {
+          "name": "Git snapshots and Jupyter reproducibility",
+          "count": 57
+        }
+      ],
+      "exam_weight_pct": 5.6,
+      "radio_podcasts": [
+        {
+          "episode_number": 3,
+          "unit_number": 1,
+          "cycle_number": 3,
+          "coursebook_cycle": "1.3",
+          "cycle_title": "The Python Interpreter, IPython, and Jupyter",
+          "title": "From One Line to Jupyter Magic Unlocking Python Tools",
+          "duration_seconds": 698,
+          "file_id": "36985df1-cef9-450b-b629-f1855bce51d1",
+          "turn_count": 67,
+          "guide_section_number": "2.2",
+          "key_insights": [
+            "You know what blew my mind this morning? One line of code. Just one. And it made a computer say hello. I'm Syntea, this is Radio Syntea, and today we're diving into the Python interpreter, IPython, and Jupyter notebooks. Thomas, let's get into it.",
+            "Okay so now I want to ask about the interpreter itself because I think a lot of people, myself included, have heard the word interpreter and also the word compiler and I'm not totally sure I know the difference. Can you break that down?",
+            "Yeah, most people love that feature. And there's more. IPython also supports Linux-style commands directly in the shell. Things like ls to list files, or cd to change directories. So you don't have to jump between windows as much.",
+            "That's a good way to put it. And Jupyter has continued to grow. It's become a standard tool in data science, machine learning, education. A lot of people's first experience with Python now is through a Jupyter notebook.",
+            "You don't need to understand it deeply to use Jupyter. Just know it's a messaging protocol that allows the notebook and the kernel to talk to each other efficiently. Under the hood, the Python kernel in Jupyter is IPython. So all those IPython features are still there."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blew my mind this morning? One line of code. Just one. And it made a computer say hello. I'm Syntea, this is Radio Syntea, and today we're diving into the Python interpreter, IPython, and Jupyter notebooks. Thomas, let's get into it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.67,
+              "text": "Yeah, let's do it. And that one line thing, that's actually a great starting point because it really captures what Python is all about."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 23.12,
+              "text": "Right, so let's set the scene. Someone has Python installed, they open up their computer, and then what? Like where do they even begin?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 23.4,
+              "text": "So it depends on your operating system. On Windows, you'd open something called the Anaconda Prompt. You find it through the start menu, under Anaconda3. On MacOS, you'd go through Launchpad and open the terminal. And on Linux, same idea, just open a terminal window."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.1",
+      "guide_section_id": "section-3.1",
+      "guide_section_title": "Values, names, types, operators, and floating point",
+      "coursebook_section": "3.1 Assignment and Expressions",
+      "page_refs": [
+        64,
+        68
+      ],
+      "question_count": 168,
+      "mock_exam_count": 55,
+      "cycle_quiz_count": 113,
+      "mcq_count": 125,
+      "open_ended_count": 43,
+      "total_appearances": 586,
+      "top_formulas": [
+        {
+          "name": "Values, names, types, operators, and floating point",
+          "count": 168
+        }
+      ],
+      "exam_weight_pct": 13.6,
+      "radio_podcasts": [
+        {
+          "episode_number": 4,
+          "unit_number": 2,
+          "cycle_number": 1,
+          "coursebook_cycle": "2.1",
+          "cycle_title": "Variables and Value Assignment",
+          "title": "Stop Hard-Coding Python Variables Will Save Your Sanity",
+          "duration_seconds": 767,
+          "file_id": "bfa3c4ef-1723-4600-9c49-098630769299",
+          "turn_count": 63,
+          "guide_section_number": "3.1",
+          "key_insights": [
+            "So, quick question. Have you ever had to go through an entire codebase just to update one single number? Yeah, that sounds like a nightmare, and today we are talking about exactly why that happens and how variables save us from it. I am Syntea, this is Radio Syntea, and we are diving into variables and value assignment",
+            "That is surprisingly simple. But I am guessing you cannot just name a variable anything you want, right?",
+            "Exactly. And what is nice about the console is it keeps everything in memory during your session. So even if you try something that causes an error, your previously defined variables are still there. Like, if you successfully created weight equals 73 and then tried to create an invalid variable and got a syntax error, ",
+            "Okay, so let me see if I understand the big picture here. We have got valid names and invalid names based on Python rules. And then within the valid ones, we have conventional and unconventional based on style guide. So like a four category breakdown.",
+            "Absolutely. Scores, names, timestamps, user inputs, any value that is dynamic and not fixed belongs in a variable. Hard-coding is really only appropriate for values that are truly never going to change, and even then, many developers prefer to put those in named variables too, just for readability."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So, quick question. Have you ever had to go through an entire codebase just to update one single number? Yeah, that sounds like a nightmare, and today we are talking about exactly why that happens and how variables save us from it. I am Syntea, this is Radio Syntea, and we are di"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.91,
+              "text": "Good to be back. And yeah, that nightmare scenario you just described, it actually has a name. It is called hard-coding, and it is one of those things that sounds harmless at first but can really cause headaches down the line."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 32.67,
+              "text": "Right, so let us start there. What exactly does hard-coding mean, and why is it such a problem?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.99,
+              "text": "So, hard-coding is when you fix a specific value directly into your program, and it cannot change without someone actually going in and editing the code. Like, imagine you are building an app for tracking sports players, and one player weighs 73 kg. If you hard-code that number, "
+            }
+          ]
+        },
+        {
+          "episode_number": 5,
+          "unit_number": 2,
+          "cycle_number": 2,
+          "coursebook_cycle": "2.2",
+          "cycle_title": "Numbers",
+          "title": "Python Numbers Ints Floats and That Confusing Restaurant Bill",
+          "duration_seconds": 590,
+          "file_id": "078ac3a8-5a2c-4888-9edb-d63614bfc53d",
+          "turn_count": 57,
+          "guide_section_number": "3.1",
+          "key_insights": [
+            "You know what, I was trying to split a restaurant bill in Python last night and got a float back when I expected a whole number. So today we are diving deep into numbers in Python, all the types, all the quirks. Thomas, great to have you back.",
+            "That is definitely a thing. That is scientific notation. You can use the letter e or E in a float to indicate a power of ten. So 4.5e7 means 4.5 times 10 to the power of 7, which is 45 million. Python will print that out as 45000000.0.",
+            "Okay so that covers the main types. But I also saw something in the lecture about hexadecimal and octal. I will be honest, I use those way less often. Can you walk me through those.",
+            "Very important, yeah. So if the result were 32.9, you would still get 32, not 33. It just drops the decimal part.",
+            "That is a great summary, yeah. And then for arithmetic you have your standard operators, plus, minus, multiply, divide. Mixing int and float gives float. You use int() to strip the decimal. And percent gives you the remainder from division."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what, I was trying to split a restaurant bill in Python last night and got a float back when I expected a whole number. So today we are diving deep into numbers in Python, all the types, all the quirks. Thomas, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 13.67,
+              "text": "Always good to be here. And yeah, that restaurant bill situation is actually a perfect way to kick this off, because it touches on one of the most common points of confusion in Python, the difference between int and float."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 24.67,
+              "text": "Right, so let us start from the very beginning. What is an int in Python."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 24.91,
+              "text": "So an int is Python's integer data type. It represents any whole number, positive, negative, or zero. No decimal point involved. So if you have a player weight of 73 kilograms, that is an int. Clean, simple, a whole number."
+            }
+          ]
+        },
+        {
+          "episode_number": 6,
+          "unit_number": 2,
+          "cycle_number": 3,
+          "coursebook_cycle": "2.3",
+          "cycle_title": "Strings",
+          "title": "Unraveling Python Strings The Text Behind Your Code",
+          "duration_seconds": 696,
+          "file_id": "b4497794-479f-4838-8172-4ea15a9ff7b6",
+          "turn_count": 67,
+          "guide_section_number": "3.1",
+          "key_insights": [
+            "You know what blows my mind, text is everywhere in programming, but how does Python actually handle it under the hood. Today on Radio Syntea we are diving deep into strings, one of the most fundamental data types in Python. Thomas, let us get right into it.",
+            "Exactly, yeah. The variable is mutable, you can change what it points to. But the string object itself is immutable, it cannot be altered in place. It is a subtle but really important distinction.",
+            "Exactly right. Very useful for things like Windows file paths or regular expressions where backslashes come up a lot.",
+            "Yeah Python has built-in methods for that. You call dot lower on a string and it returns a new version with all characters in lowercase. Dot upper does the opposite, converts everything to uppercase. These are really handy for things like comparing user input where you do not want case sensitivity to cause problems.",
+            "Ha, I could see that being handy for formatting output. Okay now let us talk about getting part of a string, like a substring."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, text is everywhere in programming, but how does Python actually handle it under the hood. Today on Radio Syntea we are diving deep into strings, one of the most fundamental data types in Python. Thomas, let us get right into it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 14.67,
+              "text": "Yeah, absolutely. So strings are how Python deals with text. Anytime you need to store something like a player name, a message, a sentence, you reach for the string data type, which Python calls str. Basically a string is a series of characters, letters, numbers, punctuation, spa"
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 34.52,
+              "text": "Right, and I think a lot of beginners kind of wonder, okay why do I even need a special type for text. Like can I not just use a number."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 41.87,
+              "text": "Ha, yeah that is a fair thought. But numbers and text are really different things. You can do math with numbers, right. But you cannot add two names together and get a meaningful result the same way. Strings give you tools specifically designed for working with text, which is sup"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.2",
+      "guide_section_id": "section-3.2",
+      "guide_section_title": "Branches, loops, input validation, and tracebacks",
+      "coursebook_section": "3.2 Conditional Statements and Expressions",
+      "page_refs": [
+        69,
+        76
+      ],
+      "question_count": 115,
+      "mock_exam_count": 47,
+      "cycle_quiz_count": 68,
+      "mcq_count": 75,
+      "open_ended_count": 40,
+      "total_appearances": 392,
+      "top_formulas": [
+        {
+          "name": "Branches, loops, input validation, and tracebacks",
+          "count": 115
+        }
+      ],
+      "exam_weight_pct": 9.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 9,
+          "unit_number": 3,
+          "cycle_number": 1,
+          "coursebook_cycle": "3.1",
+          "cycle_title": "Assignment and Expressions",
+          "title": "The Equal Sign Secret Python Never Told You",
+          "duration_seconds": 621,
+          "file_id": "0f799ea3-d5cd-4866-8e4f-176f2f6c926e",
+          "turn_count": 57,
+          "guide_section_number": "3.2",
+          "key_insights": [
+            "So here is a question that might seem almost too simple — what does the equal sign actually do in Python? Turns out, the answer is way more interesting than you might think. Today on Radio Syntea we are diving into assignments and expressions in Python, and Thomas is back with us to break it all down.",
+            "Yeah, that is a nice way to put it. And expressions can live on the right side of an assignment. You evaluate the expression, get the value, assign it to a variable. Simple as that.",
+            "Okay so we have equals, plus equals, minus equals, times equals, divided by equals, percent equals, and double star equals. That is quite a collection.",
+            "Okay so what about the third variation where the parentheses are around 2 times 3, inside the exponent?",
+            "Exactly, that is a perfect use case. Set a equals b equals c equals 0 and you are ready to go. Clean and efficient."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that might seem almost too simple — what does the equal sign actually do in Python? Turns out, the answer is way more interesting than you might think. Today on Radio Syntea we are diving into assignments and expressions in Python, and Thomas is back with us"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.72,
+              "text": "Yeah, great topic to dig into. And you are right, that equal sign is deceptively simple. Most people look at it and think, oh, it just means equals. But in Python it is doing something very specific and directional."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 29.2,
+              "text": "Directional, okay. What do you mean by that exactly?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 33.47,
+              "text": "So the assignment operator in Python works from right to left. Python first looks at whatever is on the right side of that equal sign, evaluates it, gets a value, and then assigns that value to the variable on the left. So if you write a equals 4 plus 5, Python first computes 4 p"
+            }
+          ]
+        },
+        {
+          "episode_number": 10,
+          "unit_number": 3,
+          "cycle_number": 2,
+          "coursebook_cycle": "3.2",
+          "cycle_title": "Conditional Statements and Expressions",
+          "title": "When Your Code Actually Listens Making Smart Decisions",
+          "duration_seconds": 716,
+          "file_id": "459cc4f2-099b-4c12-98c3-73802c25299d",
+          "turn_count": 79,
+          "guide_section_number": "3.2",
+          "key_insights": [
+            "You know that moment when your code just does different things depending on what you tell it, like it actually listens to you. That is exactly what we are getting into today on Radio Syntea. Conditional statements and expressions, the if statement, Boolean logic, all of it. Thomas, let us just jump right in.",
+            "Okay so now we have these comparison operators and we can get True or False. Where does the if statement come in.",
+            "Right. If it does, the expression evaluates to True, and the program prints out the text Starter in parentheses after the name. If it does not, that line is just skipped.",
+            "Right. It is evaluated first, it produces a Boolean value, and then the if statement decides what to do based on that value.",
+            "Okay, one thing I want to ask. The lecture mentions that you can have as many lines as you want in the True block. But is there anything else that can come after the if statement. Like what if you want to do something when the condition is False, not just skip it."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that moment when your code just does different things depending on what you tell it, like it actually listens to you. That is exactly what we are getting into today on Radio Syntea. Conditional statements and expressions, the if statement, Boolean logic, all of it. Thoma"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.42,
+              "text": "Yeah, absolutely. So this whole topic is really about giving your program the ability to make decisions. And that starts with something called a Boolean expression."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 26.92,
+              "text": "Right, Boolean. So like, true or false kind of stuff."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 29.72,
+              "text": "Exactly. A Boolean expression is a piece of code that the interpreter evaluates, and it comes out as either True or False. Capital T, capital F in Python. That is it, just two possible values."
+            }
+          ]
+        },
+        {
+          "episode_number": 11,
+          "unit_number": 3,
+          "cycle_number": 3,
+          "coursebook_cycle": "3.3",
+          "cycle_title": "Loops",
+          "title": "Loop It Up The Secret Power of Repeating Code",
+          "duration_seconds": 615,
+          "file_id": "69eeea92-02f9-47ea-a8bc-07668b6ff22e",
+          "turn_count": 69,
+          "guide_section_number": "3.2",
+          "key_insights": [
+            "You know what blows my mind every time I think about it? A computer can repeat the same task a million times without getting bored, without complaining, without needing a coffee break. That is the magic of loops, and today on Radio Syntea, that is exactly what we are diving into. Thomas, great to have you back.",
+            "Oh, that is a bit tricky. So the stop is kind of like a boundary that you never actually cross.",
+            "Great question. Imagine you have a list of soccer players and you want to print out a roster. You could use a for range loop to go through each player in the list and display them nicely.",
+            "Exactly. People count from one. Python counts from zero. So you bridge that gap in the print statement while keeping your list access correct.",
+            "That is a useful way to think about it. Choose the right tool for the right situation."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind every time I think about it? A computer can repeat the same task a million times without getting bored, without complaining, without needing a coffee break. That is the magic of loops, and today on Radio Syntea, that is exactly what we are diving into."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.97,
+              "text": "Always a pleasure. And yeah, loops really are one of those things that once you get them, you start seeing them everywhere in your code."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 25.32,
+              "text": "So let us start from the very beginning. What actually is a loop in programming?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 29.92,
+              "text": "Right, so a loop is basically a way to repeat a set of instructions over and over until some condition is met. Instead of writing the same line of code ten times, you write it once and tell Python to run it ten times. It is one of the most powerful tools you have as a programmer."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.1",
+      "guide_section_id": "section-4.1",
+      "guide_section_title": "Lists, tuples, dictionaries, sets, and copying",
+      "coursebook_section": "2.4 Collections",
+      "page_refs": [
+        53,
+        57
+      ],
+      "question_count": 87,
+      "mock_exam_count": 41,
+      "cycle_quiz_count": 46,
+      "mcq_count": 55,
+      "open_ended_count": 32,
+      "total_appearances": 333,
+      "top_formulas": [
+        {
+          "name": "Lists, tuples, dictionaries, sets, and copying",
+          "count": 87
+        }
+      ],
+      "exam_weight_pct": 7.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 7,
+          "unit_number": 2,
+          "cycle_number": 4,
+          "coursebook_cycle": "2.4",
+          "cycle_title": "Collections",
+          "title": "From Chaos to Collections Python's Power Move",
+          "duration_seconds": 679,
+          "file_id": "047c723f-dd8d-4874-94fd-5ba57fda5e19",
+          "turn_count": 63,
+          "guide_section_number": "4.1",
+          "key_insights": [
+            "You know what keeps me up at night? Trying to imagine storing every single player on a soccer team in a separate variable. Eleven variables, Thomas. Eleven. Today on Radio Syntea we are diving into Python collections, the elegant solution to that exact problem.",
+            "So if I had a set of soccer player names and I wanted to swap one player out, I would just remove the old name and add the new one.",
+            "That makes a lot of sense. Okay so let's talk about lists now because I know they are similar to sets but not quite the same thing.",
+            "So the pattern here is kind of sets have frozen sets, lists have tuples. Both give you an immutable version of the thing.",
+            "That is a really solid summary. I would just add that all of these allow mixed data types in Python, which is a feature you do not get in many other languages. And the choice between them always comes down to your specific use case. Do you need order? Do you need duplicates? Do you need fast membership checks? Do you n"
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what keeps me up at night? Trying to imagine storing every single player on a soccer team in a separate variable. Eleven variables, Thomas. Eleven. Today on Radio Syntea we are diving into Python collections, the elegant solution to that exact problem."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.12,
+              "text": "Right, and it is such a satisfying moment when students realize they do not have to do that. Collections are one of those topics where Python really starts to feel powerful."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 26.87,
+              "text": "So let's set the scene a little. Before collections, you would just be stuck declaring variable after variable, right? Like player one, player two, player three,"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 35.97,
+              "text": "Exactly. And it becomes unmanageable very quickly. Python gives us several collection types to group data together cleanly. We are talking sets, lists, tuples, and dictionaries. Each one has its own personality, you know."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.2",
+      "guide_section_id": "section-4.2",
+      "guide_section_title": "Iteration, comprehensions, sorting, and qualitative complexity",
+      "coursebook_section": "3.4 Iterators and Comprehensions",
+      "page_refs": [
+        83,
+        88
+      ],
+      "question_count": 55,
+      "mock_exam_count": 21,
+      "cycle_quiz_count": 34,
+      "mcq_count": 39,
+      "open_ended_count": 16,
+      "total_appearances": 214,
+      "top_formulas": [
+        {
+          "name": "Iteration, comprehensions, sorting, and qualitative complexity",
+          "count": 55
+        }
+      ],
+      "exam_weight_pct": 5.0,
+      "radio_podcasts": [
+        {
+          "episode_number": 12,
+          "unit_number": 3,
+          "cycle_number": 4,
+          "coursebook_cycle": "3.4",
+          "cycle_title": "Iterators and Comprehensions",
+          "title": "Loop Smarter Not Harder Python Iterators Explained",
+          "duration_seconds": 589,
+          "file_id": "a7b25f26-cb56-4d6d-84f2-0be7d0e22f77",
+          "turn_count": 63,
+          "guide_section_number": "4.2",
+          "key_insights": [
+            "You know what, I was sitting here trying to loop through a to-do list in my head this morning, and I thought, why can't Python just handle that for me. Well, today we are actually talking about exactly that kind of thing — iterators and comprehensions in Python. Thomas, great to have you back.",
+            "Yeah so that is where things get a bit uncomfortable. You get what is called a StopIteration error. Python throws an exception because you are trying to go beyond the end of the list. There is nothing left to give you.",
+            "Okay so now I want to talk about comprehensions because I feel like that is where things get really interesting. What is a list comprehension.",
+            "So comprehensions are really just a shorthand way of writing a loop that builds a list.",
+            "Exactly. The goal is always code that is both correct and understandable. Comprehensions are a tool, and like any tool, you want to use them appropriately."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what, I was sitting here trying to loop through a to-do list in my head this morning, and I thought, why can't Python just handle that for me. Well, today we are actually talking about exactly that kind of thing — iterators and comprehensions in Python. Thomas, great to "
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.07,
+              "text": "Always good to be here. And honestly, iterators and comprehensions are one of those topics where once it clicks, you start seeing your code completely differently. So yeah, let us get into it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 26.52,
+              "text": "Okay so let us start from the beginning. We already know about for loops and while loops, right. So why do we even need iterators. Like what is the point."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 35.37,
+              "text": "Yeah, great question. So loops are your go-to when you need to repeat something. But when you specifically want to move through all the values in a list or a tuple or a dictionary, Python gives you this more precise tool called an iterator. It is designed exactly for that job."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.1",
+      "guide_section_id": "section-5.1",
+      "guide_section_title": "Function contracts, parameters, return values, and scope",
+      "coursebook_section": "4.1 Function Declaration",
+      "page_refs": [
+        90,
+        95
+      ],
+      "question_count": 97,
+      "mock_exam_count": 24,
+      "cycle_quiz_count": 73,
+      "mcq_count": 74,
+      "open_ended_count": 23,
+      "total_appearances": 271,
+      "top_formulas": [
+        {
+          "name": "Function contracts, parameters, return values, and scope",
+          "count": 97
+        }
+      ],
+      "exam_weight_pct": 6.3,
+      "radio_podcasts": [
+        {
+          "episode_number": 13,
+          "unit_number": 4,
+          "cycle_number": 1,
+          "coursebook_cycle": "4.1",
+          "cycle_title": "Function Declaration",
+          "title": "Stop Repeating Yourself Learn Python Function Declaration Now",
+          "duration_seconds": 650,
+          "file_id": "0ecc875e-6282-42a0-9fdb-d4b8102a5771",
+          "turn_count": 71,
+          "guide_section_number": "5.1",
+          "key_insights": [
+            "You know what drives programmers absolutely crazy? Writing the same code over and over again. Today on Radio Syntea, we are talking about function declaration in Python, and why it might just be one of the most important concepts you learn as a programmer. Thomas, great to have you back.",
+            "Okay, so let us get into the actual code example from the lecture. There is this math program, right. What is it doing?",
+            "Okay, so let us talk about what a function actually is in Python, like technically. How does the lecture define it.",
+            "Exactly. The lecture makes that point explicitly. Students have already been using functions. Print is a function. Str is a function. The concept is not brand new, but understanding the mechanics behind it is what opens up the ability to write your own.",
+            "Yeah, because the name of the function can describe what it does. Like, do math or print results or something like that."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what drives programmers absolutely crazy? Writing the same code over and over again. Today on Radio Syntea, we are talking about function declaration in Python, and why it might just be one of the most important concepts you learn as a programmer. Thomas, great to have y"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.77,
+              "text": "Yeah, great to be here. And honestly, you picked a perfect hook there. Repetition in code is one of those things that seems harmless at first, but it can really cause a lot of trouble down the line."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 26.92,
+              "text": "Right, so let us start from the very beginning. The lecture actually opens with this really interesting comparison between the brain and a computer. Can you walk us through that?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 36.07,
+              "text": "Yeah, so the idea is that our brains work in a surprisingly similar way to a computer. You have inputs, right, things like vision, hearing, touch. Then the brain processes those inputs and produces some kind of output, like moving your arm or saying a word."
+            }
+          ]
+        },
+        {
+          "episode_number": 14,
+          "unit_number": 4,
+          "cycle_number": 2,
+          "coursebook_cycle": "4.2",
+          "cycle_title": "Scope",
+          "title": "Where Did My Variable Go Understanding Python Scope",
+          "duration_seconds": 692,
+          "file_id": "b1a43477-4cf8-4155-bdc4-d2a910a1af7f",
+          "turn_count": 71,
+          "guide_section_number": "5.1",
+          "key_insights": [
+            "So here is a question for you. What if you wrote a perfectly good variable name, ran your code, and Python just said, nope, no idea what you are talking about. That is the world of scope, and today on Radio Syntea we are diving deep into it. Thomas, great to have you back.",
+            "Super useful. So the first thing you want to look at is the arrow. It points to the exact line in your code where things went wrong. Then you look at the last line of the error message. That is where the actual description of the problem is. In a NameError, it will tell you which name is not defined. That is a huge clu",
+            "Got it. So always define before you use, whether it is a variable or a function.",
+            "Exactly. Changes to the one inside the function do not affect the one outside, and vice versa. This is actually a really important concept, because if you are not aware of it, you can run into some very confusing behavior where you think you are changing a variable but actually you are only changing its local copy.",
+            "Second, this applies to both variables and functions. You cannot call a function before you define it."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question for you. What if you wrote a perfectly good variable name, ran your code, and Python just said, nope, no idea what you are talking about. That is the world of scope, and today on Radio Syntea we are diving deep into it. Thomas, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.97,
+              "text": "Always a good time to be here. And yeah, scope is one of those topics that trips up so many beginners, so I am glad we are giving it a proper look."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 24.17,
+              "text": "Right, so let us start from the very beginning. What even is scope in Python."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 24.45,
+              "text": "So scope basically refers to where in your code a variable or a function is actually recognized by the Python interpreter. If the interpreter can see it and use it at a given line of code, we say it is in scope. If it cannot, we say it is out of scope."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.2",
+      "guide_section_id": "section-5.2",
+      "guide_section_title": "Pure core, input/output shell, closures, and maintainable boundaries",
+      "coursebook_section": "4.3 Arguments",
+      "page_refs": [
+        104,
+        110
+      ],
+      "question_count": 67,
+      "mock_exam_count": 33,
+      "cycle_quiz_count": 34,
+      "mcq_count": 40,
+      "open_ended_count": 27,
+      "total_appearances": 247,
+      "top_formulas": [
+        {
+          "name": "Pure core, input/output shell, closures, and maintainable boundaries",
+          "count": 67
+        }
+      ],
+      "exam_weight_pct": 5.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 15,
+          "unit_number": 4,
+          "cycle_number": 3,
+          "coursebook_cycle": "4.3",
+          "cycle_title": "Arguments",
+          "title": "Python Functions Unlocked The Power of Arguments and Parameters",
+          "duration_seconds": 676,
+          "file_id": "e63e2904-d69d-4b85-9179-22f2462371c8",
+          "turn_count": 69,
+          "guide_section_number": "5.2",
+          "key_insights": [
+            "You know that moment when you realize a tool is way more powerful than you thought? That is exactly what we are diving into today on Radio Syntea. We are talking about function arguments and parameters in Python, and trust me, this is where functions really start to get interesting. Thomas, let us jump right in.",
+            "That is so much cleaner than writing separate code for every set of numbers you want to add.",
+            "Exactly. So in that person info example, you would do str of age when you want to concatenate it with other strings for printing. Python does not automatically convert types for you in that context, so you handle it yourself.",
+            "Exactly. So do_math of 1 would use a equals 1, b equals 1, c equals 2, d equals 3. And the function would compute the sum and the product using all four of those values, even though you only passed one.",
+            "Okay so just to recap what we know about these different argument styles. We have positional, named, and default. Can you mix them?"
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that moment when you realize a tool is way more powerful than you thought? That is exactly what we are diving into today on Radio Syntea. We are talking about function arguments and parameters in Python, and trust me, this is where functions really start to get interesti"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.32,
+              "text": "Yeah, absolutely. So parameters and arguments, they are honestly one of the most important things to understand when you are learning to write functions. And I think a lot of people use those two words interchangeably, but there is actually a subtle difference worth knowing."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 32.27,
+              "text": "Oh right, I always mix those up. So like, are they the same thing or not?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 33.91,
+              "text": "So, not quite. A parameter is the variable name you define in the function definition, you know, between the parentheses when you write the function. An argument is the actual value you pass in when you call that function. So the parameter is kind of like a placeholder, and the a"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "6.1",
+      "guide_section_id": "section-6.1",
+      "guide_section_title": "Paths, text, bytes, CSV, JSON, and data boundaries",
+      "coursebook_section": "2.5 Files",
+      "page_refs": [
+        58,
+        62
+      ],
+      "question_count": 37,
+      "mock_exam_count": 10,
+      "cycle_quiz_count": 27,
+      "mcq_count": 30,
+      "open_ended_count": 7,
+      "total_appearances": 118,
+      "top_formulas": [
+        {
+          "name": "Paths, text, bytes, CSV, JSON, and data boundaries",
+          "count": 37
+        }
+      ],
+      "exam_weight_pct": 2.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 8,
+          "unit_number": 2,
+          "cycle_number": 5,
+          "coursebook_cycle": "2.5",
+          "cycle_title": "Files",
+          "title": "Never Lose Your Data Again Master Python Files",
+          "duration_seconds": 514,
+          "file_id": "149b8423-2806-41c7-b7e0-3d6172fde0f7",
+          "turn_count": 53,
+          "guide_section_number": "6.1",
+          "key_insights": [
+            "You know what would be absolutely painful? Imagine finishing a huge report, closing your laptop, and then poof, it is just gone forever. Today on Radio Syntea, we are talking about files in Python, and Thomas is here to break it all down for us.",
+            "Oh interesting. So just calling open with a filename is already read mode. Got it. What about create?",
+            "Okay so now I want to actually see this in action. Like how do you open a file and write something to it?",
+            "Right, my file dot close. Why is that important though? Like what happens if you forget?",
+            "Exactly. And then once the file is open for reading, you use the read method. So my file dot read will return the contents of the file as a string. You can then print it or store it in a variable or do whatever you need with it."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what would be absolutely painful? Imagine finishing a huge report, closing your laptop, and then poof, it is just gone forever. Today on Radio Syntea, we are talking about files in Python, and Thomas is here to break it all down for us."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.02,
+              "text": "Yeah, and that scenario you just described is actually a great way to think about why persistent data matters so much. Like, most powerful applications need to save data somewhere so you can come back to it later."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 27.07,
+              "text": "Right, so persistent data basically means data that sticks around even after you close the program, yeah?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.92,
+              "text": "Exactly. Think about a word processor. Every time you open it, you want to load your saved documents, not start from scratch. That ability to save and retrieve data is kind of foundational to building real, useful applications."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "6.2",
+      "guide_section_id": "section-6.2",
+      "guide_section_title": "Exceptions, tracebacks, logging, and evidence-driven debugging",
+      "coursebook_section": "5.2 Exception Handling",
+      "page_refs": [
+        114,
+        120
+      ],
+      "question_count": 211,
+      "mock_exam_count": 102,
+      "cycle_quiz_count": 109,
+      "mcq_count": 148,
+      "open_ended_count": 63,
+      "total_appearances": 899,
+      "top_formulas": [
+        {
+          "name": "Exceptions, tracebacks, logging, and evidence-driven debugging",
+          "count": 211
+        }
+      ],
+      "exam_weight_pct": 20.9,
+      "radio_podcasts": [
+        {
+          "episode_number": 16,
+          "unit_number": 5,
+          "cycle_number": 1,
+          "coursebook_cycle": "5.1",
+          "cycle_title": "Errors",
+          "title": "When One Missing Colon Breaks Everything You Built",
+          "duration_seconds": 622,
+          "file_id": "85555fcf-ab5f-443c-bd30-34e884662773",
+          "turn_count": 63,
+          "guide_section_number": "6.2",
+          "key_insights": [
+            "You know what, I just spent ten minutes staring at a piece of code wondering why it refused to run, and the culprit was a single missing colon. One tiny symbol. So today on Radio Syntea, we are talking all about programming errors, and I have Thomas with me to help us make sense of the chaos.",
+            "Exactly. That is a textbook example. You omit the colon after the condition, and the Python interpreter just cannot make sense of it. It throws a syntax error message right back at you.",
+            "Sure. So imagine instead of missing the colon, you accidentally left out the if keyword. So your code has the condition and the colon, but no if at the start. The interpreter reaches that line and it has no idea it is supposed to be an if statement. It gets to the end of the line, sees the colon, and just throws an err",
+            "Right, so exceptions are a bit different from syntax errors. A syntax error is caught by the interpreter before your code even runs. It is like a grammar check that happens before anything executes. Exceptions, on the other hand, happen while your program is actually running.",
+            "Absolutely. Nobody writes perfect code every time. The skill is not avoiding errors, because you cannot fully avoid them. The skill is getting better and faster at finding and fixing them. That comes with practice."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what, I just spent ten minutes staring at a piece of code wondering why it refused to run, and the culprit was a single missing colon. One tiny symbol. So today on Radio Syntea, we are talking all about programming errors, and I have Thomas with me to help us make sense "
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.07,
+              "text": "Ha, yeah, the missing colon is a classic. It gets everyone at some point. And you know, that is actually a perfect way to kick off this conversation because that little story kind of captures the whole point."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 28.87,
+              "text": "Right, so let us just dive in. When we talk about errors in programming, I feel like people sometimes think, oh, that is just something beginners deal with. But that is not quite right, is it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 37.99,
+              "text": "Not at all. Errors are, I mean, they are just part of programming. Full stop. It does not matter if you are a complete beginner or someone who has been coding for twenty years. Syntax errors, exceptions, logic errors, they happen to everyone. Computers do exactly what you tell th"
+            }
+          ]
+        },
+        {
+          "episode_number": 17,
+          "unit_number": 5,
+          "cycle_number": 2,
+          "coursebook_cycle": "5.2",
+          "cycle_title": "Exception Handling",
+          "title": "When Code Crashes Learning to Handle Python Exceptions",
+          "duration_seconds": 548,
+          "file_id": "22340e0d-9a13-4473-8eeb-0554e44db4dc",
+          "turn_count": 61,
+          "guide_section_number": "6.2",
+          "key_insights": [
+            "So here is a question — what do aircraft accidents and a missing Star Wars file have in common? Stick with us, because today on Radio Syntea we are diving into exceptions in Python, those runtime errors that can crash your program if you are not ready for them. Thomas, great to have you back.",
+            "It causes what Python calls a ZeroDivisionError. So imagine you write a little program where you ask the user to enter a number, and then you divide five by whatever they type in. If they type ten, great, you get zero point five, everything works fine. But if they type zero, boom. ZeroDivisionError.",
+            "Exactly. And here is something really important about that example. When the error happens on line two, lines three and four never execute. The program just stops right there.",
+            "The except clause. You write except, also followed by a colon, and then you put the code that should run if something goes wrong inside the try block. So the try block is your attempt, and the except block is your fallback plan.",
+            "Same idea. Wrap the file open in a try block. If the file does not exist, catch the FileNotFoundError and tell the user something like, sorry, that file was not found. It keeps the program running and the user informed."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question — what do aircraft accidents and a missing Star Wars file have in common? Stick with us, because today on Radio Syntea we are diving into exceptions in Python, those runtime errors that can crash your program if you are not ready for them. Thomas, great to h"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.87,
+              "text": "Always a pleasure. And yeah, that connection between aircraft accidents and division by zero is actually a real thing, not just a fun fact. But let's build up to that."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 26.67,
+              "text": "Right, so let's start from the very beginning. What exactly is an exception in Python?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 26.91,
+              "text": "So an exception is basically an error that happens while your program is actually running. Not before, not at the point where Python checks your syntax, but during execution. And when it hits one of these errors, the normal flow of the program gets disrupted."
+            }
+          ]
+        },
+        {
+          "episode_number": 18,
+          "unit_number": 5,
+          "cycle_number": 3,
+          "coursebook_cycle": "5.3",
+          "cycle_title": "Logs",
+          "title": "When Your Code Lies Mastering Python Logs and Debugging",
+          "duration_seconds": 720,
+          "file_id": "f7544c08-7b02-4124-b863-26c48d4c4cb6",
+          "turn_count": 67,
+          "guide_section_number": "6.2",
+          "key_insights": [
+            "You know that feeling when your code runs perfectly, no errors, no crashes, and yet something is just wrong? Yeah, today we are diving into that nightmare scenario and the tools that help you fight back. I am Syntea, this is Radio Syntea, and today we are talking about debugging and logging in Python. Thomas, good to h",
+            "And logging is one of those tools, right. That is kind of the main focus today.",
+            "Yes. The default threshold is warning. So only warning, error, and critical get logged out of the box. If you run code with all five log calls and do not change anything, you will only see three lines of output.",
+            "Okay so we have covered levels and writing to files. But I also saw something in the lecture about formatting log messages. Like making them include more information automatically.",
+            "That is a great point actually. A lot of beginners use print statements to debug, which works, but logging is more professional and more powerful. You can control exactly what gets logged, at what level, and where it goes, all from one configuration. And you can leave logging code in your program and just raise the thr"
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that feeling when your code runs perfectly, no errors, no crashes, and yet something is just wrong? Yeah, today we are diving into that nightmare scenario and the tools that help you fight back. I am Syntea, this is Radio Syntea, and today we are talking about debugging "
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.02,
+              "text": "Always good to be here. And yeah, that feeling you described, every programmer knows it. Your code runs, the interpreter is happy, but the output is just, you know, off. That is actually one of the trickiest situations you can face."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 32.97,
+              "text": "Right, so let us set the scene a little. We talk about errors in programming a lot, but I feel like most people think of errors as the obvious kind, like Python yelling at you with a red message. But that is not always what happens, is it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 45.32,
+              "text": "Exactly. So there are really three main categories. First you have syntax errors. Those happen when your code just does not follow Python's rules at all, so the interpreter refuses to even run it. Then you have exceptions, which happen when the code is syntactically fine but some"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "7.1",
+      "guide_section_id": "section-7.1",
+      "guide_section_title": "Modules, import execution, package structure, and dependencies",
+      "coursebook_section": "6.1 Usage",
+      "page_refs": [
+        128,
+        128
+      ],
+      "question_count": 41,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 41,
+      "mcq_count": 33,
+      "open_ended_count": 8,
+      "total_appearances": 60,
+      "top_formulas": [
+        {
+          "name": "Modules, import execution, package structure, and dependencies",
+          "count": 41
+        }
+      ],
+      "exam_weight_pct": 1.4,
+      "radio_podcasts": [
+        {
+          "episode_number": 19,
+          "unit_number": 6,
+          "cycle_number": 1,
+          "coursebook_cycle": "6.1",
+          "cycle_title": "Usage",
+          "title": "Stop Rewriting Code Master Python Modules and Imports",
+          "duration_seconds": 537,
+          "file_id": "ece2beb2-19ed-4aee-a2f4-ee98b86490c1",
+          "turn_count": 67,
+          "guide_section_number": "7.1",
+          "key_insights": [
+            "You know what, I was thinking the other day, how do the best programmers avoid rewriting the same code over and over again? Turns out, the answer is simpler than you might think. Today on Radio Syntea, we are talking about Python modules, imports, and the art of reusing code. Thomas, good to have you back.",
+            "Oh okay, so it is like using an app on your phone. You do not need to know how the app was built. You just need to know how to use it.",
+            "Exactly. And then maybe they also want to build a soccer video game that uses the same prediction logic. Now you have three different applications all needing the same code.",
+            "Oh okay, so it is from, then the module name, then import, then the specific function. I think I was confusing that with just writing import by itself.",
+            "Right, because different developers can work on different modules without stepping on each other's toes."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what, I was thinking the other day, how do the best programmers avoid rewriting the same code over and over again? Turns out, the answer is simpler than you might think. Today on Radio Syntea, we are talking about Python modules, imports, and the art of reusing code. Tho"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.22,
+              "text": "Always great to be here. And yeah, you are asking exactly the right question. Code reuse is one of those things that separates a beginner from someone who really starts to think like a programmer."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 27.67,
+              "text": "So let us just start from the very beginning. When people say module in Python, what are we actually talking about?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 34.07,
+              "text": "Right, so at its core, a module is just a Python file. That is it. A file with a dot py extension that has some code inside. Nothing mysterious about it."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "7.2",
+      "guide_section_id": "section-7.2",
+      "guide_section_title": "CLI contracts, streams, exit status, branches, diffs, and merges",
+      "coursebook_section": "6.2 Namespaces",
+      "page_refs": [
+        129,
+        131
+      ],
+      "question_count": 52,
+      "mock_exam_count": 17,
+      "cycle_quiz_count": 35,
+      "mcq_count": 34,
+      "open_ended_count": 18,
+      "total_appearances": 176,
+      "top_formulas": [
+        {
+          "name": "CLI contracts, streams, exit status, branches, diffs, and merges",
+          "count": 52
+        }
+      ],
+      "exam_weight_pct": 4.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 20,
+          "unit_number": 6,
+          "cycle_number": 2,
+          "coursebook_cycle": "6.2",
+          "cycle_title": "Namespaces",
+          "title": "No More Name Clashes Python Namespaces Explained",
+          "duration_seconds": 603,
+          "file_id": "34bcd282-17ea-47c0-8e40-645381b7db70",
+          "turn_count": 75,
+          "guide_section_number": "7.2",
+          "key_insights": [
+            "You know that feeling when two things have the same name and suddenly everything gets confusing? Well, that is basically the whole problem Python namespaces are designed to solve. Today on Radio Syntea we are diving into namespaces in Python, and I have Thomas with me as always.",
+            "You get a NameError. Python just says it does not know what floor is. The function simply does not exist in your program unless you import it or define it yourself.",
+            "Yeah, they are fundamental. And you know, in a small script this all feels pretty manageable. But imagine a program with millions of lines of code. Suddenly coming up with unique names for everything gets really hard.",
+            "So you can still have your own variable or function called floor, and it will not conflict.",
+            "Right, to a reasonable degree, yeah. Established libraries like math have been used by millions of developers and tested extensively. Relying on them saves time and often gives you better quality code than you might write yourself, especially for complex mathematical or technical operations."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that feeling when two things have the same name and suddenly everything gets confusing? Well, that is basically the whole problem Python namespaces are designed to solve. Today on Radio Syntea we are diving into namespaces in Python, and I have Thomas with me as always."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.07,
+              "text": "Hey, great to be back. And yeah, that is actually a perfect way to frame it. Namespaces are really all about avoiding that confusion, making sure names in your code do not clash with each other."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 27.72,
+              "text": "So let us start from the very beginning. What even is a namespace in Python?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.12,
+              "text": "Right, so a namespace is basically a system that keeps the names of your variables and functions unique. It prevents duplication across different modules and packages. Think of it like a way of organizing names into categories so they do not step on each other."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "9.2",
+      "guide_section_id": "section-9.2",
+      "guide_section_title": "Type hints, protocols, generic interfaces, and runtime validation",
+      "coursebook_section": "6.3 Documentation",
+      "page_refs": [
+        132,
+        134
+      ],
+      "question_count": 56,
+      "mock_exam_count": 19,
+      "cycle_quiz_count": 37,
+      "mcq_count": 43,
+      "open_ended_count": 13,
+      "total_appearances": 206,
+      "top_formulas": [
+        {
+          "name": "Type hints, protocols, generic interfaces, and runtime validation",
+          "count": 56
+        }
+      ],
+      "exam_weight_pct": 4.8,
+      "radio_podcasts": [
+        {
+          "episode_number": 21,
+          "unit_number": 6,
+          "cycle_number": 3,
+          "coursebook_cycle": "6.3",
+          "cycle_title": "Documentation",
+          "title": "Stop Writing Code Nobody Can Read",
+          "duration_seconds": 610,
+          "file_id": "53aa2e39-4256-40ad-a43c-7acb38fc83c9",
+          "turn_count": 69,
+          "guide_section_number": "9.2",
+          "key_insights": [
+            "You know what drives programmers absolutely crazy? Opening someone else's code and having no idea what any of it does. Today on Radio Syntea, we are talking about commenting and documenting your Python code, and trust me, this one matters a lot. Thomas, let's get into it.",
+            "Right, and good comments dramatically reduce debugging time, reduce maintenance time. They make it so much easier to add new features or track down bugs. It's one of those investments that pays off way more than it costs.",
+            "So a docstring is created using triple double quotes, three quote marks before and three after your text. You place it at the very beginning of a function, right after the function definition line. And here's the key thing. Python does not just ignore it like a comment.",
+            "So there's a nice example in the lecture with a function called score_chance. It's part of a soccer statistics module. The docstring starts with a one-line summary, then a blank line, then a fuller description, then a section explaining each argument with its name and type, and then a section describing what the functi",
+            "Absolutely. A great function might have a nice multiline docstring at the top explaining the overall purpose, and then a few inline comments throughout the body explaining specific steps. That's the gold standard."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what drives programmers absolutely crazy? Opening someone else's code and having no idea what any of it does. Today on Radio Syntea, we are talking about commenting and documenting your Python code, and trust me, this one matters a lot. Thomas, let's get into it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.62,
+              "text": "Yeah, absolutely. And I think this is one of those topics that beginners sometimes skip over because it feels like, oh, it doesn't actually run, so why bother. But that's exactly the wrong way to think about it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 28.02,
+              "text": "Right, so let's start from the basics. Comments in Python, what are they exactly and how do you write one."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 28.26,
+              "text": "So a comment is basically a note you leave in your code. You use the hash symbol, the pound sign, and anything to the right of that symbol is completely ignored by the Python interpreter. It doesn't run, it doesn't affect anything. It's just there for humans to read."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "11.1",
+      "guide_section_id": "section-11.1",
+      "guide_section_title": "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views",
+      "coursebook_section": "6.4 Popular Data Science Packages",
+      "page_refs": [
+        135,
+        147
+      ],
+      "question_count": 20,
+      "mock_exam_count": 10,
+      "cycle_quiz_count": 10,
+      "mcq_count": 15,
+      "open_ended_count": 5,
+      "total_appearances": 82,
+      "top_formulas": [
+        {
+          "name": "NumPy arrays, shapes, dtypes, broadcasting, indexing, and views",
+          "count": 20
+        }
+      ],
+      "exam_weight_pct": 1.9,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "11.2",
+      "guide_section_id": "section-11.2",
+      "guide_section_title": "Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives",
+      "coursebook_section": "6.4 Popular Data Science Packages",
+      "page_refs": [
+        135,
+        147
+      ],
+      "question_count": 11,
+      "mock_exam_count": 9,
+      "cycle_quiz_count": 2,
+      "mcq_count": 10,
+      "open_ended_count": 1,
+      "total_appearances": 65,
+      "top_formulas": [
+        {
+          "name": "Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives",
+          "count": 11
+        }
+      ],
+      "exam_weight_pct": 1.5,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "12.1",
+      "guide_section_id": "section-12.1",
+      "guide_section_title": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations",
+      "coursebook_section": "6.4 Popular Data Science Packages",
+      "page_refs": [
+        135,
+        147
+      ],
+      "question_count": 22,
+      "mock_exam_count": 13,
+      "cycle_quiz_count": 9,
+      "mcq_count": 18,
+      "open_ended_count": 4,
+      "total_appearances": 104,
+      "top_formulas": [
+        {
+          "name": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations",
+          "count": 22
+        }
+      ],
+      "exam_weight_pct": 2.4,
+      "radio_podcasts": [
+        {
+          "episode_number": 22,
+          "unit_number": 6,
+          "cycle_number": 4,
+          "coursebook_cycle": "6.4",
+          "cycle_title": "Popular Data Science Packages",
+          "title": "Five Python Libraries That Rule the Data Science World",
+          "duration_seconds": 702,
+          "file_id": "aea022c3-0967-4a2e-a051-abe462076534",
+          "turn_count": 65,
+          "guide_section_number": "12.1",
+          "key_insights": [
+            "You know what blows my mind, five Python libraries and suddenly you can do almost anything in data science. Today on Radio Syntea we are diving into the most popular data science packages in Python, and Thomas is here with us to break it all down.",
+            "It does, yeah. That is one of the really nice things. So if you have a NumPy array, you can pass it straight into a Matplotlib plotting function and get a visualization. They are designed to work together really smoothly.",
+            "Okay so we have covered NumPy, Matplotlib, SciPy. Now I want to talk about pandas, because I know that one is huge in data science. And I have to ask, is it named after the animal.",
+            "So scikit-learn is really a toolkit for machine learning in Python. It gives you algorithms for three main tasks: classification, regression, and clustering. And each of those is a different way of learning from data.",
+            "So it discovers the groups on its own. You do not tell it what the groups are."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, five Python libraries and suddenly you can do almost anything in data science. Today on Radio Syntea we are diving into the most popular data science packages in Python, and Thomas is here with us to break it all down."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 13.92,
+              "text": "Yeah, and it really is kind of remarkable when you think about it. Python has this incredibly active community, and all of these libraries, NumPy, Matplotlib, SciPy, pandas, scikit-learn, they are all free. No cost at all. That is a huge reason why Python has become such a domina"
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 33.92,
+              "text": "Right, so let us just start from the top. NumPy. I feel like I hear that name constantly. What is the big deal with NumPy exactly."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 34.2,
+              "text": "So NumPy is really the foundation of a lot of data science work in Python. The core thing it gives you is its own array data type, called an ndarray, and that data type is way more efficient than Python's built-in lists. Like, it takes up less memory and it is much faster when yo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "13.1",
+      "guide_section_id": "section-13.1",
+      "guide_section_title": "Distributions, sampling, uncertainty, estimation, and simulation",
+      "coursebook_section": "6.4 Popular Data Science Packages",
+      "page_refs": [
+        135,
+        147
+      ],
+      "question_count": 10,
+      "mock_exam_count": 6,
+      "cycle_quiz_count": 4,
+      "mcq_count": 4,
+      "open_ended_count": 6,
+      "total_appearances": 38,
+      "top_formulas": [
+        {
+          "name": "Distributions, sampling, uncertainty, estimation, and simulation",
+          "count": 10
+        }
+      ],
+      "exam_weight_pct": 0.9,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "15.1",
+      "guide_section_id": "section-15.1",
+      "guide_section_title": "Pipelines, model families, regularization, and reproducibility",
+      "coursebook_section": "6.4 Popular Data Science Packages",
+      "page_refs": [
+        135,
+        147
+      ],
+      "question_count": 16,
+      "mock_exam_count": 11,
+      "cycle_quiz_count": 5,
+      "mcq_count": 8,
+      "open_ended_count": 8,
+      "total_appearances": 85,
+      "top_formulas": [
+        {
+          "name": "Pipelines, model families, regularization, and reproducibility",
+          "count": 16
+        }
+      ],
+      "exam_weight_pct": 2.0,
+      "radio_podcasts": []
+    }
+  ]
+}

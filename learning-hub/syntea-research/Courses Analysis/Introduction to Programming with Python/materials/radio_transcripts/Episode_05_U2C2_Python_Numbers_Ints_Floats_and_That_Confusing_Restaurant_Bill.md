@@ -1,0 +1,67 @@
+# Episode 5: Python Numbers Ints Floats and That Confusing Restaurant Bill (Unit 2.2 — Numbers)
+
+- **Course**: Introduction to Programming with Python (`DLBDSIPWP01`)
+- **Section / Cycle**: Unit 2, Cycle 2 (Numbers)
+- **Duration**: 9m 50s (590s)
+- **Audio File ID**: `078ac3a8-5a2c-4888-9edb-d63614bfc53d`
+- **Turns**: 57
+
+## Timed Transcript
+
+- **[00:00] Host**: You know what, I was trying to split a restaurant bill in Python last night and got a float back when I expected a whole number. So today we are diving deep into numbers in Python, all the types, all the quirks. Thomas, great to have you back.
+- **[00:13] Guest**: Always good to be here. And yeah, that restaurant bill situation is actually a perfect way to kick this off, because it touches on one of the most common points of confusion in Python, the difference between int and float.
+- **[00:24] Host**: Right, so let us start from the very beginning. What is an int in Python.
+- **[00:24] Guest**: So an int is Python's integer data type. It represents any whole number, positive, negative, or zero. No decimal point involved. So if you have a player weight of 73 kilograms, that is an int. Clean, simple, a whole number.
+- **[00:43] Host**: And I know in some other programming languages, int has like a size limit, right. Like it can only go so big.
+- **[00:49] Guest**: Exactly, yeah. In many languages, and even in Python 2, int had a minimum and maximum range. But in Python 3, the int data type has unlimited size. You can represent any integer value you want. No ceiling, no floor. That is genuinely great news for programmers.
+- **[01:08] Host**: Okay so Python 3 just removed that limitation entirely. That is pretty cool. So now, what happens when a whole number is not enough. Like what if my player weighs 73.6 kilograms.
+- **[01:20] Guest**: Then you need a float. A floating-point number, or float, is a number with a decimal point. So 73.6, 0.05, negative 15.827, those are all floats. You assign them to variables just like you would an int.
+- **[01:25] Host**: So it is really just about whether there is a decimal point or not.
+- **[01:38] Guest**: That is the core of it, yeah. If it has a decimal point, Python treats it as a float. If it does not, it is an int.
+- **[01:44] Host**: Simple enough. Now I have seen code where people write numbers with like e7 or something like that. Is that a typo or is that actually a thing.
+- **[01:49] Guest**: That is definitely a thing. That is scientific notation. You can use the letter e or E in a float to indicate a power of ten. So 4.5e7 means 4.5 times 10 to the power of 7, which is 45 million. Python will print that out as 45000000.0.
+- **[02:12] Host**: Oh interesting. So it stores it as a float but displays it expanded.
+- **[02:17] Guest**: Right. And it works the other way too. If you write 4.5e-7, that is 4.5 times 10 to the power of negative 7, a very small number. Python will actually display that one in scientific notation when you print it, because it is so tiny that expanding it would be a mess.
+- **[02:23] Host**: That makes sense. So for huge numbers, Python expands them, and for tiny numbers, it keeps the scientific notation.
+- **[02:43] Guest**: Exactly. It is just Python trying to be readable.
+- **[02:46] Host**: Okay so we have int, we have float. But I remember hearing something about imaginary numbers too. Is that actually in Python.
+- **[02:53] Guest**: It is, yeah. Python has a third numerical type called complex, for complex numbers. A complex number has two parts, a real part and an imaginary part. In Python, you write it as a plus bJ, where a and b are both floating-point numbers, and J is the square root of negative 1, which is the imaginary unit.
+- **[03:12] Host**: Wait, so the imaginary part is represented by the letter J.
+- **[03:15] Guest**: In Python, yes. In math, you often see i used. But Python uses J or j. So you might write something like 1 plus 6J, and Python stores and prints that as a complex number.
+- **[03:28] Host**: So if I print that, it shows me the whole complex number.
+- **[03:31] Guest**: Right. It prints it in parentheses, like (1+6j). And you can have negative real or imaginary parts too. Like negative 5.6 plus 8.91J. Python handles all of that cleanly.
+- **[03:44] Host**: That is honestly more than I expected Python to support natively. I kind of assumed complex numbers would need some special library.
+- **[03:52] Guest**: No, it is built right in. Which is really useful for certain fields like signal processing or electrical engineering where complex numbers come up all the time.
+- **[04:01] Host**: Okay so that covers the main types. But I also saw something in the lecture about hexadecimal and octal. I will be honest, I use those way less often. Can you walk me through those.
+- **[04:11] Guest**: Sure. So Python lets you write integer literals in bases other than base 10. Hexadecimal is base 16, and you write it with the prefix 0x followed by the hex digits. Octal is base 8, and you use the prefix 0o. So 0o71 in octal and 0x71 in hex.
+- **[04:30] Host**: Okay and what do those actually come out to.
+- **[04:33] Guest**: So 0o71 in octal equals 57 in decimal. Because in base 8, the digit 7 is worth 7 times 8, which is 56, plus 1, equals 57. And 0x71 in hexadecimal equals 113 in decimal. The 7 is worth 7 times 16, which is 112, plus 1, equals 113.
+- **[04:56] Host**: So Python just converts them to decimal when you print them.
+- **[04:59] Guest**: Exactly. Internally Python stores integers, and when you print an octal or hex literal, it shows you the base 10 value. You use those notations mainly when they are more natural for your context, like memory addresses often come in hex.
+- **[05:13] Host**: Got it. That is a nice feature to know about even if I do not use it every day. Now let us talk about actually doing math with these types. Because I think that is where a lot of people run into surprises.
+- **[05:25] Guest**: Yeah, arithmetic in Python is pretty intuitive at the surface. You use plus for addition, minus for subtraction, asterisk for multiplication, and forward slash for division. And you can mix types. Like you can multiply an int and a float together.
+- **[05:33] Host**: And what happens when you do that.
+- **[05:41] Guest**: The result is always a float. So if you do 5 times 6.5, you get 32.5, a float. Python promotes the result to the more precise type.
+- **[05:51] Host**: Okay so mixing an int with a float gives you a float. Makes sense. But what if I only want the integer part of that result.
+- **[05:56] Guest**: Then you convert it using the int keyword. You write int around the expression, like int(5 times 6.5). Python calculates 32.5 and then just takes the integer portion, so you get 32. It truncates toward zero, it does not round.
+- **[06:12] Host**: Truncates, not rounds. That is an important distinction.
+- **[06:18] Guest**: Very important, yeah. So if the result were 32.9, you would still get 32, not 33. It just drops the decimal part.
+- **[06:26] Host**: Okay and what about division specifically. Because I think that tripped me up with my restaurant bill.
+- **[06:30] Guest**: Right, so division with a single forward slash always returns a float in Python 3. Even if the numbers divide evenly. So 15 divided by 6 gives you 2.5. But if you only want the whole number part, you convert with int, and you get 2.
+- **[06:45] Host**: And what if I want just the remainder. Like how much is left over.
+- **[06:49] Guest**: That is the mod operator, the percent sign. So 15 mod 6, written as 15 percent 6, gives you 3. Because 6 goes into 15 twice, and 15 minus 12 is 3. The remainder is 3.
+- **[07:03] Host**: Oh I love the mod operator. It is so useful. Like for checking if a number is even or odd.
+- **[07:09] Guest**: Exactly. If a number mod 2 equals 0, it is even. If it equals 1, it is odd. It is a classic use case. And mod works with floats too, by the way. So 5.0 mod 20.5 can give you a float result.
+- **[07:24] Host**: Yeah I actually saw that in the examples. My int mod a float returned 5.0 as a float result.
+- **[07:30] Guest**: Right. Same rule applies. When you mix types, the result gets promoted to float. Consistent behavior throughout.
+- **[07:37] Host**: Okay let me just make sure I have the full picture here. We have int for whole numbers, unlimited size in Python 3. We have float for decimal numbers, and you can use scientific notation with e or E. We have complex for imaginary numbers using the J notation. And then for special bases you have octal with 0o and hex with 0x.
+- **[07:56] Guest**: That is a great summary, yeah. And then for arithmetic you have your standard operators, plus, minus, multiply, divide. Mixing int and float gives float. You use int() to strip the decimal. And percent gives you the remainder from division.
+- **[08:08] Host**: Perfect. One last thing, can you do arithmetic with complex numbers too.
+- **[08:09] Guest**: You can. Python supports arithmetic on complex numbers using the same operators. So you can add two complex numbers, multiply them, all of that. It follows the standard rules for complex arithmetic under the hood.
+- **[08:28] Host**: That is really powerful. I feel like a lot of people do not even know that is there.
+- **[08:33] Guest**: Yeah it is one of those features that most people never need, but when you do need it, it is incredibly convenient to have it built in rather than having to define it yourself.
+- **[08:41] Host**: Totally agree. Okay Thomas, this has been such a solid rundown. I feel like I now have a much cleaner mental model of how Python handles numbers.
+- **[08:50] Guest**: It is one of those foundational topics where getting it right early saves you a lot of confusion later. Especially that float versus int distinction in division.
+- **[08:59] Host**: For sure. Alright let me wrap up for our listeners. Today we covered Python's numerical data types. Ints for whole numbers with no size limit in Python 3. Floats for decimal numbers, including scientific notation with e or E. Complex numbers using the a plus bJ format for imaginary math. And special literal formats for octal with 0o and hexadecimal with 0x. We also talked about arithmetic, how mixing ints and floats gives floats, how to use int() to truncate, how regular division always returns a float, and how the mod operator percent gives you the remainder. Thomas, always a pleasure.
+- **[09:37] Guest**: Same here. Numbers are the foundation, get those right and everything else gets easier.
+- **[09:42] Host**: Exactly. Thanks for tuning in to Radio Syntea, keep coding, keep curious, and we will see you in the next one.

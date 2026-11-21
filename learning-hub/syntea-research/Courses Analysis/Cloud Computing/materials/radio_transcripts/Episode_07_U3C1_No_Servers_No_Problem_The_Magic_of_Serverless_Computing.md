@@ -1,0 +1,75 @@
+# Episode 7: No Servers No Problem The Magic of Serverless Computing (Unit 3.1 — Introduction to serverless computing)
+
+- **Course**: Cloud Computing (`DLBDSCC01`)
+- **Section / Cycle**: Unit 3, Cycle 1 (Introduction to serverless computing)
+- **Duration**: 12m 58s (778s)
+- **Audio File ID**: `37c0b2bb-0b16-4af4-ae84-b237a479ee49`
+- **Turns**: 65
+
+## Timed Transcript
+
+- **[00:00] Host**: You know what blows my mind, no servers, no infrastructure headaches, just code that runs when you need it and disappears when you don't. That's the world of serverless computing, and today on Radio Syntea we're diving deep into it. Clara, great to have you back.
+- **[00:14] Guest**: Always a pleasure. And yeah, serverless is one of those topics that sounds almost too good to be true at first, right. So I'm excited to unpack it.
+- **[00:23] Host**: Let's start from the top. So we're talking about cloud computing here, and I think a lot of listeners know the big names, AWS, Azure, Google Cloud. But can you just set the scene, like what exactly is a Cloud Solution Provider.
+- **[00:36] Guest**: Sure. So a Cloud Solution Provider, or CSP, is basically a company that offers computing and data storage services for a fee. And the key thing here is that these are the original operators of the platform. They're not resellers. So Amazon Web Services, Microsoft Azure, and Google Cloud Platform, those are your three big CSPs, often called the big three.
+- **[01:01] Host**: Right, the big three. And before serverless came along, how did things work, like the traditional way of running software.
+- **[01:07] Guest**: Yeah, so in the traditional on-premises world, you'd start by installing an operating system on physical server hardware. Then you'd use something called a hypervisor to run Virtual Machines on top of that host OS. And inside those VMs you'd install your actual software. It works, but it comes with a lot of maintenance overhead.
+- **[01:26] Host**: Maintenance, you mean like updates and stuff.
+- **[01:30] Guest**: Exactly. So a system administrator has to keep the hypervisor software up to date, the host operating system, and the OS running inside each VM. And this is crucial for security, you know, patching exploits, closing security loopholes that attackers might try to use. Plus you need updates to support newer features, like more modern programming language libraries.
+- **[01:36] Host**: And does moving to the cloud solve that problem.
+- **[01:55] Guest**: Partially. When you run VMs in the cloud, the physical hardware is the CSP's responsibility. But the OS and application-level patch management, that still falls on the system administrator. So you're not fully off the hook yet.
+- **[02:10] Host**: Okay so that's where serverless comes in, to take things even further.
+- **[02:13] Guest**: Exactly right. Serverless functions take that idea of breaking things down into smaller units even further. Instead of one big application running in a VM, you create individual functions for each small piece of logic. Each function serves a single, specific purpose.
+- **[02:31] Host**: Can you give me like a concrete example, just so I can picture it.
+- **[02:34] Guest**: Yeah, of course. So imagine one function whose only job is to compress a file into a zip archive. Another function might return the sender's IP address. Another one stores a file in a file storage system. Or maybe one just performs a simple mathematical operation. Each function is tiny, focused, and self-contained.
+- **[02:55] Host**: That's actually really elegant. So who manages all the underlying stuff, the runtime, the infrastructure.
+- **[03:01] Guest**: That's the beauty of it. When you deploy a serverless function, you upload your code and that's basically it. The CSP handles the runtime, the infrastructure, all of it. The responsibility shifts dramatically from the developer to the cloud provider. You don't worry about servers, you just write the code.
+- **[03:06] Host**: And I've heard serverless functions also called FaaS. Is that the same thing.
+- **[03:23] Guest**: Yeah, FaaS stands for Functions as a Service, and it's essentially the same concept. It's a relatively new addition to cloud platforms, and one thing worth noting is that software often has to be not just re-engineered but also restructured architecturally to run as serverless functions. Though general-purpose software tends to adapt more quickly because it has less library-specific baggage.
+- **[03:45] Host**: Interesting. Now I want to ask about something I find a little confusing, the stateless thing. I've heard serverless functions are stateless. What does that actually mean.
+- **[03:55] Guest**: Good question. So statelessness means a function doesn't keep any processed data in memory between invocations. So when a function runs and finishes, it doesn't remember anything from that execution the next time it's called.
+- **[04:09] Host**: Oh, so it's like it has amnesia every time it runs.
+- **[04:12] Guest**: Ha, yeah that's actually a great way to put it. And because of that, if you need data to persist between calls, you have to store it in some kind of persistent storage, like a database, and then load it again the next time the function is invoked.
+- **[04:27] Host**: Okay, and I'm guessing some people think, well, just call one function from another to get around the stateless limitation.
+- **[04:33] Guest**: Yeah, that comes up a lot. But it's actually not a great workaround. If you invoke one function from another to maintain some kind of state, the original function just sits there waiting for the second one to finish. That leads to high costs and really inefficient use of resources. So it's generally discouraged.
+- **[04:53] Host**: Makes sense. Now, what kicks a serverless function off in the first place. Like how does it know when to run.
+- **[04:59] Guest**: So functions need what's called a trigger event. That could be an HTTP request, an IoT message being delivered, a file being placed in a file storage system, and many other things. The function just waits, and when the trigger fires, it executes.
+- **[05:09] Host**: And how do they connect to other cloud services, like a database or a message queue.
+- **[05:19] Guest**: That's done through connectors. Depending on the vendor, these might be called bindings or Event Source Mappings. A connector can handle data input, output, or both. So your function can easily read from or write to other cloud-native resources without a lot of extra plumbing.
+- **[05:35] Host**: Okay that makes sense. Now let's talk money for a second. How does billing work for serverless functions.
+- **[05:42] Guest**: Right, so billing varies by vendor, but the most common model is a consumption plan, where you pay for the time your function actually runs. So if the function finishes in milliseconds, you pay for milliseconds. That makes serverless really cost-effective for small, self-contained services.
+- **[05:58] Host**: But are there other billing options too.
+- **[06:00] Guest**: Yeah. Some vendors offer reserved instances, where you get a dedicated pool of compute resources. That gives you predictability. Others offer an elastic pool where resources are shared and you don't reserve anything. The elastic option can be cheaper upfront but might lead to longer response times or queues, and if your function has to run longer as a result, your costs can actually go up. So it's a trade-off.
+- **[06:25] Host**: Hmm, so it's not always cheaper to go elastic.
+- **[06:28] Guest**: Right, not necessarily. It really depends on your usage patterns. That's why it's important to think about what you're running and how often before choosing a billing model.
+- **[06:37] Host**: Okay, let's shift gears a little. You mentioned deployment options earlier. How do you actually get your code into a serverless function.
+- **[06:45] Guest**: So there are a few ways. You can type your code directly into a web-based management portal, which is fine for quick experiments. Or you can push it through a development toolchain. But the most powerful option is using a CI/CD pipeline, which stands for Continuous Integration and Continuous Delivery or Deployment.
+- **[07:01] Host**: And what does that pipeline actually do.
+- **[07:06] Guest**: So a CI/CD pipeline automates certain stages of software delivery, like testing and deploying to production. If you have one set up, every time you push code to your repository, it can automatically be deployed to your serverless function. You can literally have multiple releases per hour that are immediately visible to end-users. It's very agile.
+- **[07:22] Host**: That's pretty wild. Okay so now let's get into the actual products. You've got AWS Lambda, Azure Functions, Google Cloud Functions, and Apache OpenWhisk. Let's start with Lambda.
+- **[07:38] Guest**: Sure. AWS Lambda is actually the oldest of the big three offerings. It was initially released in 2014. So it's had the most time to mature. Out of the box it supports Node.js, Python, Java, .NET, and Ruby. And if you need another language, you can implement a custom runtime.
+- **[07:57] Host**: And how do you actually invoke a Lambda function.
+- **[07:57] Guest**: You can invoke it synchronously or asynchronously. Synchronously means the client sends a request and waits for the actual result to come back. Asynchronously means the function gets queued and you immediately get a status response, not the result itself. Invocations can come through HTTP requests, the Lambda Console, the Lambda API, the AWS SDK, or the AWS Command Line Interface.
+- **[08:05] Host**: And what about connecting Lambda to other AWS services.
+- **[08:29] Guest**: That's done through Event Source Mappings. So for example, Lambda can connect to Amazon Simple Queue Service or DynamoDB. These mappings act as data connectors and make it easy to integrate with the broader AWS ecosystem.
+- **[08:43] Host**: Nice. What about Azure Functions. How does Microsoft's version compare.
+- **[08:44] Guest**: Azure Functions became generally available in 2016, so a couple years after Lambda. It's considered a really comprehensive implementation of the serverless functions model. Out of the box it supports .NET with C#, and Node.js, among others. And similar to Lambda, it has its own connector system, which Azure calls bindings.
+- **[08:51] Host**: So the bindings are Azure's version of the Event Source Mappings in Lambda.
+- **[09:13] Guest**: Exactly. Different terminology, same general idea. You configure a binding to connect your function to other Azure resources, whether you're reading data in or writing data out.
+- **[09:24] Host**: And then Google Cloud Functions, what's their deal.
+- **[09:24] Guest**: Google Cloud Functions is GCP's serverless offering and follows a similar pattern. It integrates well with the broader Google Cloud ecosystem. The terminology and exact feature sets differ across all three providers, and that's actually an important point. Because serverless is still relatively new, there have been a lot of product changes across the board. So the landscape keeps evolving.
+- **[09:48] Host**: And then there's Apache OpenWhisk. That one sounds different from the others.
+- **[09:53] Guest**: Yeah, OpenWhisk is a bit different because it's open source. It was originally created by IBM and is now an Apache project. So it's not tied to one specific cloud provider. You can run it on your own infrastructure or on various cloud platforms. It follows the same FaaS principles but gives you more flexibility and control.
+- **[10:12] Host**: That's actually really interesting for people who don't want to be locked into one vendor.
+- **[10:16] Guest**: Exactly, vendor lock-in is a real concern in cloud computing. Open source alternatives like OpenWhisk give you more portability.
+- **[10:25] Host**: Okay, before we wrap up, I want to ask about a couple of things you mentioned earlier in passing. Serverless databases and serverless web hosting. What are those about.
+- **[10:34] Guest**: Right, so serverless databases are an even more recent development. The core idea is separating data storage from processing power. The compute used to read from and write to the database is shared across different customers, so there's no visible or directly accessible server for the developer or administrator to manage. Hence the serverless label.
+- **[10:34] Host**: So it's kind of the same philosophy as serverless functions but applied to databases.
+- **[11:00] Guest**: Exactly. You get the same benefits, like not having to manage infrastructure, and a lot of the same scalability advantages. And then there's also serverless web hosting, which lets you host static web pages without managing a server. It's a simpler use case but follows the same principle.
+- **[11:16] Host**: Got it. And this all fits really well with the microservices approach, right. Like the idea of building apps as a bunch of small, independent pieces.
+- **[11:24] Guest**: Yeah, absolutely. Serverless functions are a natural fit for microservices architecture. Each function is a single service doing one thing. They're independently deployable, scalable across multiple machines, and they align really well with the shared responsibility model in cloud computing, where the CSP takes on more of the infrastructure burden.
+- **[11:45] Host**: That's a really clean way to tie it all together. Okay Clara, let's do a quick recap. We covered a lot today.
+- **[11:51] Guest**: Yeah, we really did. So we started with what Cloud Solution Providers are and how traditional on-premises setups work with VMs and hypervisors. Then we moved into serverless functions, which break processing into tiny, individual units and shift infrastructure management to the CSP. We talked about statelessness, trigger events, connectors, billing models, and deployment options including CI/CD pipelines. Then we looked at the main FaaS platforms, AWS Lambda, Azure Functions, Google Cloud Functions, and Apache OpenWhisk. And we touched on serverless databases and static web hosting as well.
+- **[12:28] Host**: That's a solid overview. Clara, as always, you make this stuff so much clearer. I feel like I could go write a Lambda function right now. Well, maybe. Thank you so much for being here.
+- **[12:39] Guest**: My pleasure. Serverless is genuinely exciting and it's only going to keep growing, so yeah, great topic to dig into.
+- **[12:42] Host**: And to everyone listening, if you want to explore further, check out the lecture materials linked in the course. We'll be back with more topics soon. Until then, keep curious and keep learning.

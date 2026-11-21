@@ -1,0 +1,97 @@
+{
+  "capturedAt": "2026-10-31T15:46:40.835Z",
+  "taskSpaceId": 8,
+  "results": [
+    {
+      "step": "single-choice-correct",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L01-single-choice.png",
+      "passed": true,
+      "workspace": "Single choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nSINGLE CHOICE\nConcept check\nWhich description best matches how a color image is represented for common computer-vision operations?\nA one-dimensional list of color names\nA height by width by channel numerical array\nA sentence generated from the image\nA list of file paths to each pixel\nThat reads correctly.\nThe useful representation is numerical: height x width x 3 channel values. The course wording distinguishes color from the flat-array description used for grayscale.\nReset\nChecked\nNext format →",
+      "score": "1 correct",
+      "progress": "Question 1 of 6",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\n6 types\nTrivia\nrapid recall\nExam\nhidden key\nOriginal prototype. Uses a separate visual identity and sample questions written for this research project.\n\nPRACTICE LAB\n\nMixed-format retrieval\n1 correct\nQuestion 1 of 6\nSingle choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nSINGLE CHOICE\nConcept check\nWhich description best matches how a color image is represented for common computer-vision operations?\nA one-dimensional list of color names\nA height by width by channel numerical array\nA sentence generated from the image\nA list of file paths to each pixel\nThat reads correctly.\nThe useful representation is numerical: height x width x 3 channel values. The course wording distinguishes color from the flat-array description used for grayscale.\nReset\nChecked\nNext format →"
+    },
+    {
+      "step": "multiple-select-correct",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L02-multiple-select.png",
+      "passed": true,
+      "workspace": "Single choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nMULTIPLE SELECT\nConcept check\nWhich properties contribute to a filter being useful for smoothing a photograph? Select all that apply.\nUsing a local neighborhood\nApplying weights to neighboring pixels\nReading only the file name\nProducing a weighted sum\nThat reads correctly.\nSmoothing derives each output from a local neighborhood, using weights and a weighted sum. File names carry no pixel information.\nReset\nChecked\nNext format →",
+      "score": "2 correct",
+      "progress": "Question 2 of 6",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\n6 types\nTrivia\nrapid recall\nExam\nhidden key\nOriginal prototype. Uses a separate visual identity and sample questions written for this research project.\n\nPRACTICE LAB\n\nMixed-format retrieval\n2 correct\nQuestion 2 of 6\nSingle choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nMULTIPLE SELECT\nConcept check\nWhich properties contribute to a filter being useful for smoothing a photograph? Select all that apply.\nUsing a local neighborhood\nApplying weights to neighboring pixels\nReading only the file name\nProducing a weighted sum\nThat reads correctly.\nSmoothing derives each output from a local neighborhood, using weights and a weighted sum. File names carry no pixel information.\nReset\nChecked\nNext format →"
+    },
+    {
+      "step": "matching-correct",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L03-matching.png",
+      "passed": true,
+      "workspace": "Single choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nMATCHING\nConcept check\nMatch each filter to its primary behavior.\nMean filter\nChoose\nmiddle rank\nweighted local blend\naverage\nMedian filter\nChoose\nmiddle rank\nweighted local blend\naverage\nGaussian filter\nChoose\nmiddle rank\nweighted local blend\naverage\nThat reads correctly.\nMean uses an average, median uses a sorted rank, and Gaussian uses distance-weighted neighbors.\nReset\nChecked\nNext format →",
+      "score": "3 correct",
+      "progress": "Question 3 of 6",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\n6 types\nTrivia\nrapid recall\nExam\nhidden key\nOriginal prototype. Uses a separate visual identity and sample questions written for this research project.\n\nPRACTICE LAB\n\nMixed-format retrieval\n3 correct\nQuestion 3 of 6\nSingle choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nMATCHING\nConcept check\nMatch each filter to its primary behavior.\nMean filter\nChoose\nmiddle rank\nweighted local blend\naverage\nMedian filter\nChoose\nmiddle rank\nweighted local blend\naverage\nGaussian filter\nChoose\nmiddle rank\nweighted local blend\naverage\nThat reads correctly.\nMean uses an average, median uses a sorted rank, and Gaussian uses distance-weighted neighbors.\nReset\nChecked\nNext format →"
+    },
+    {
+      "step": "ordering-keyboard-correct",
+      "keyboardOrder": [
+        "Input image",
+        "Convolutional feature extraction",
+        "Non-linear activation",
+        "Pooling",
+        "Fully connected classification layer"
+      ],
+      "orderingFeedback": "That reads correctly.\nThe exact architecture can vary, but the demonstrated sequence starts with the image and ends with a classification layer.",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L04-ordering-keyboard.png",
+      "passed": true,
+      "workspace": "Single choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nORDERING\nConcept check\nOrder a basic image-classification CNN path from input to decision.\nInput image\n↑\n↓\nConvolutional feature extraction\n↑\n↓\nNon-linear activation\n↑\n↓\nPooling\n↑\n↓\nFully connected classification layer\n↑\n↓\nThat reads correctly.\nThe exact architecture can vary, but the demonstrated sequence starts with the image and ends with a classification layer.\nReset\nChecked\nNext format →",
+      "score": "4 correct",
+      "progress": "Question 4 of 6",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\n6 types\nTrivia\nrapid recall\nExam\nhidden key\nOriginal prototype. Uses a separate visual identity and sample questions written for this research project.\n\nPRACTICE LAB\n\nMixed-format retrieval\n4 correct\nQuestion 4 of 6\nSingle choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nORDERING\nConcept check\nOrder a basic image-classification CNN path from input to decision.\nInput image\n↑\n↓\nConvolutional feature extraction\n↑\n↓\nNon-linear activation\n↑\n↓\nPooling\n↑\n↓\nFully connected classification layer\n↑\n↓\nThat reads correctly.\nThe exact architecture can vary, but the demonstrated sequence starts with the image and ends with a classification layer.\nReset\nChecked\nNext format →"
+    },
+    {
+      "step": "numeric-correct",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L05-numeric.png",
+      "passed": true,
+      "workspace": "Single choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nNUMERIC\nConcept check\nA 3,264 x 2,448 RGB image uses 8 bits per channel. What is its uncompressed size in mebibytes? One MiB is 1,048,576 bytes. Round to two decimals.\nAnswer in MiB\nThat reads correctly.\n3,264 x 2,448 = 7,990,272 pixels. Multiply by 3 channels and divide by 1,048,576.\nReset\nChecked\nNext format →",
+      "score": "5 correct",
+      "progress": "Question 5 of 6",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\n6 types\nTrivia\nrapid recall\nExam\nhidden key\nOriginal prototype. Uses a separate visual identity and sample questions written for this research project.\n\nPRACTICE LAB\n\nMixed-format retrieval\n5 correct\nQuestion 5 of 6\nSingle choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nNUMERIC\nConcept check\nA 3,264 x 2,448 RGB image uses 8 bits per channel. What is its uncompressed size in mebibytes? One MiB is 1,048,576 bytes. Round to two decimals.\nAnswer in MiB\nThat reads correctly.\n3,264 x 2,448 = 7,990,272 pixels. Multiply by 3 channels and divide by 1,048,576.\nReset\nChecked\nNext format →"
+    },
+    {
+      "step": "open-response-correct",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L06-open-response.png",
+      "passed": true,
+      "workspace": "Single choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nOPEN RESPONSE\nConcept check\nExplain why a median filter is often preferred for salt-and-pepper noise. Mention outlier handling and edge preservation.\nYour explanation\n16 words\nThat reads correctly.\nA strong answer explains that the median ignores extreme values and preserves edges better than a linear average.\nReset\nChecked\nNext format →",
+      "score": "5 correct",
+      "progress": "Question 6 of 6",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\n6 types\nTrivia\nrapid recall\nExam\nhidden key\nOriginal prototype. Uses a separate visual identity and sample questions written for this research project.\n\nPRACTICE LAB\n\nMixed-format retrieval\n5 correct\nQuestion 6 of 6\nSingle choice\nMultiple select\nMatching\nOrdering\nNumeric\nOpen response\nOPEN RESPONSE\nConcept check\nExplain why a median filter is often preferred for salt-and-pepper noise. Mention outlier handling and edge preservation.\nYour explanation\n16 words\nThat reads correctly.\nA strong answer explains that the median ignores extreme values and preserves edges better than a linear average.\nReset\nChecked\nNext format →"
+    },
+    {
+      "step": "trivia-reveal",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L07-trivia.png",
+      "passed": true,
+      "workspace": "RAPID TRIVIA\n1 of 10\nWhich photoreceptors support dim-light vision?\nHide answer\nAnswer\nRods\nNeed review\nKnew it\nNext →",
+      "score": "0 recalled",
+      "progress": "Trivia 1 of 10",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\n6 types\nTrivia\nrapid recall\nExam\nhidden key\nOriginal prototype. Uses a separate visual identity and sample questions written for this research project.\n\nRAPID TRIVIA\n\nTwo-minute recall sprint\n0 recalled\nTrivia 1 of 10\nRAPID TRIVIA\n1 of 10\nWhich photoreceptors support dim-light vision?\nHide answer\nAnswer\nRods\nNeed review\nKnew it\nNext →"
+    },
+    {
+      "step": "exam-submit-and-result",
+      "preSubmitKeyHidden": true,
+      "persistedNumeric": "64",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L08-exam-result.png",
+      "passed": true,
+      "workspace": "100%\n5 of 5 correct\nANSWER KEY RELEASED\nReady for a harder set.\n5\nCorrect\n0\nTo review\nPass\nPrototype status\nTry again",
+      "score": "100% score",
+      "progress": "Simulation complete",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\n6 types\nTrivia\nrapid recall\nExam\nhidden key\nOriginal prototype. Uses a separate visual identity and sample questions written for this research project.\n\nEXAM SIMULATION\n\nExam room\n100% score\nSimulation complete\n100%\n5 of 5 correct\nANSWER KEY RELEASED\nReady for a harder set.\n5\nCorrect\n0\nTo review\nPass\nPrototype status\nTry again"
+    },
+    {
+      "step": "mobile-exam-active",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/L09-mobile-exam.png",
+      "passed": true,
+      "workspace": "EXAM · HIDDEN KEY\n1 of 5 · 45:00\nWhich statement best describes a color pixel in an RGB image?\nA single intensity\nThree channel intensities\nA file path\nA blur kernel\nBack\nNext →",
+      "score": "0 answered",
+      "progress": "Exam 1 of 5",
+      "focused": "L\nLattice\nAssessment studio\n\nACTIVE COURSE\n\nComputer Vision\nUnit 1 and Unit 2\nPractice\nTrivia\nExam\n\nEXAM SIMULATION\n\nExam room\n0 answered\nExam 1 of 5\nEXAM · HIDDEN KEY\n1 of 5 · 45:00\nWhich statement best describes a color pixel in an RGB image?\nA single intensity\nThree channel intensities\nA file path\nA blur kernel\nBack\nNext →"
+    }
+  ]
+}

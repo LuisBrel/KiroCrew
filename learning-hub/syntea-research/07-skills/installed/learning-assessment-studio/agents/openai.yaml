@@ -1,0 +1,3 @@
+interface:
+  display_name: "Learning Assessment Studio"
+  short_description: "Build, validate, and render quizzes and exam simulations."

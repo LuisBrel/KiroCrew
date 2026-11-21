@@ -1,0 +1,26 @@
+{
+  "question_id": "e53e3ea8610abf58",
+  "stem": "A manufacturing plant monitors the operating time (in hours) of a machine before it requires maintenance. The operating time is modeled as an Exponential random variable with a mean of 10 hours. a) Use Jensen's inequality to determine an upper bound for E[ln(X + 2)], where X represents the operating time. b) Using Markov's inequality, find an upper bound for the probability that ln(X + 2) exceeds 3. c) Justify why the application of Markov's inequality is valid in this case.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "You're right that distribution and sample space matter, but the answer doesn't yet address any of the three parts. You're still missing a few important points: the Jensen bound E[ln(X+2)] ≤ ln(E[X]+2) = ln(12), the Markov bound P(ln(X+2) > 3) ≤ ln(12)/3, and the justification that ln(X+2) is non-negative because X ≥ 0. Take another look at Jensen's inequality for concave functions and the non-negativity requirement of Markov's inequality.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.035808+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "You're right that distribution and sample space matter, but the answer doesn't yet address any of the three parts. You're still missing a few important points: the Jensen bound E[ln(X+2)] ≤ ln(E[X]+2) = ln(12), the Markov bound P(ln(X+2) > 3) ≤ ln(12)/3, and the justification that ln(X+2) is non-negative because X ≥ 0. Take another look at Jensen's inequality for concave functions and the non-negativity requirement of Markov's inequality.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.148820+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

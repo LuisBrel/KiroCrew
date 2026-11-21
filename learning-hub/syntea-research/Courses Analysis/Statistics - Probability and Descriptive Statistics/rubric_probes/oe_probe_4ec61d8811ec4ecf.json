@@ -1,0 +1,26 @@
+{
+  "question_id": "4ec61d8811ec4ecf",
+  "stem": "A telecom company models the uptime of its servers with an exponential distribution that has a mean of 2,000 hours. For preventive maintenance planning, the company needs to know (a) the median uptime and (b) the 95th percentile (the time by which 95% of the servers are expected to fail). Describe the steps necessary to calculate these values using the exponential distribution's CDF.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for noting that the answer depends on the distribution, which is a reasonable starting point. Your answer doesn't yet include any of the required steps: the CDF F(x) = 1 − e^(−x/2000), setting F equal to 0.5 for the median and to 0.95 for the 95th percentile, and solving for x with the natural logarithm. Take another look at how quantiles come from the exponential CDF, and try working through both parts step by step.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.035904+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for noting that the answer depends on the distribution, which is a reasonable starting point. Your answer doesn't yet include any of the required steps: the CDF F(x) = 1 − e^(−x/2000), setting F equal to 0.5 for the median and to 0.95 for the 95th percentile, and solving for x with the natural logarithm. Take another look at how quantiles come from the exponential CDF, and try working through both parts step by step.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.148905+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

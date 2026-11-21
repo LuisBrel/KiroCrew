@@ -1,0 +1,70 @@
+{
+  "capturedAt": "2026-10-31T17:10:00Z",
+  "grade": "runtime-observed-resource-timing",
+  "limits": [
+    "Resource timing proves the browser requested these paths, not their complete server contract.",
+    "HTTP methods, schemas, and authorization rules are only known where separately observed.",
+    "User, thread, restoration-point, and audio identifiers are replaced with templates.",
+    "Query strings and credentials are intentionally omitted."
+  ],
+  "origins": {
+    "shell": "https://syntea.com",
+    "microapps": "https://microapps-cf.syntea.com",
+    "api": "https://api-syntea.iu.de",
+    "conversation": "https://streaming-api-syntea.iu.de",
+    "courseAssets": "https://contentservice-asset.iu.de"
+  },
+  "conversationService": [
+    "/conversationcoreservice/private/v1/available_applications",
+    "/conversationcoreservice/private/v1/beacons",
+    "/conversationcoreservice/private/v1/contexts",
+    "/conversationcoreservice/private/v1/feature_briefs",
+    "/conversationcoreservice/private/v1/feature_flags",
+    "/conversationcoreservice/private/v1/module_restoration_points",
+    "/conversationcoreservice/private/v1/module_restoration_points/{restorationPointId}",
+    "/conversationcoreservice/private/v1/nudges",
+    "/conversationcoreservice/private/v1/sessions",
+    "/conversationcoreservice/private/v1/threads",
+    "/conversationcoreservice/private/v1/threads/{threadId}",
+    "/conversationcoreservice/private/v1/threads/{threadId}/completions",
+    "/conversationcoreservice/private/v1/threads/{threadId}/modules",
+    "/conversationcoreservice/private/v1/threads/{threadId}/title",
+    "/conversationcoreservice/private/v1/users/current",
+    "/conversationcoreservice/private/v1/whats_new"
+  ],
+  "contentService": [
+    "/contentservice/private/courseware",
+    "/contentservice/private/courseware/file",
+    "/contentservice/private/courseware/script",
+    "/contentservice/private/v1/book/by_filter_query",
+    "/contentservice/private/v1/book/iu/{courseId}/structure"
+  ],
+  "progressAndTeaching": [
+    "/progressservice/private/v1/learning-activities",
+    "/progressservice/private/v1/progress/tenants/{tenantId}/courses/{courseId}",
+    "/teachingservice/private/v2/recommendations/{courseId}"
+  ],
+  "state": [
+    "/agentsservice/private/v1/states/domains/academic/users/{userId}/courses/{courseId}/book_reader_bookmark",
+    "/agentsservice/private/v1/states/domains/academic/users/{userId}/first_use"
+  ],
+  "radio": [
+    "/radiocontentservice/books/{courseId}/units",
+    "/radiocontentservice/career-goal",
+    "/radiocontentservice/career-suggestions",
+    "/radiocontentservice/episodes/{courseId}",
+    "/radiocontentservice/episodes/{courseId}/generate-next",
+    "/radiocontentservice/unit-summaries",
+    "/radiocontentservice/v1",
+    "/radiocontentservice/v1/audio/{episodeId}",
+    "/radiocontentservice/v1/transcript/{episodeId}"
+  ],
+  "thirdPartyOrigins": [
+    "https://app.usercentrics.eu",
+    "https://api.usercentrics.eu",
+    "https://cdn.jsdelivr.net",
+    "https://sr-client-cfg.eu.amplitude.com",
+    "https://browser-intake-datadoghq.eu",
+    "https://fonts.googleapis.com"
+  ]
+}

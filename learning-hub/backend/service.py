@@ -171,9 +171,30 @@ def _outline_units(view):
     return units
 
 
+def _merge_outline_done(course, units):
+    try:
+        import study_done
+        done_ids = study_done.read_course(course)
+    except Exception:
+        done_ids = set()
+    if not done_ids:
+        return units
+    return [
+        {
+            **u,
+            "sections": [
+                ({**s, "done": True} if (s.get("done") or s.get("id") in done_ids) else s)
+                for s in (u.get("sections") or [])
+            ],
+        }
+        for u in units
+    ]
+
+
 def _outline(course, units, source):
-    return {"course_id": course, "state": "ready", "source": source, "units": units,
-            "sections": sum(len(u["sections"]) for u in units)}
+    merged_units = _merge_outline_done(course, units)
+    return {"course_id": course, "state": "ready", "source": source, "units": merged_units,
+            "sections": sum(len(u["sections"]) for u in merged_units)}
 
 
 def _no_outline(course, detail):
@@ -208,6 +229,47 @@ def published_outline(course):
     return _outline(course, cached[1], "published")
 
 
+def _attach_syntea_outline_summary(course: str, payload: dict) -> dict:
+    try:
+        import practice
+        ep = practice.get_exam_prep_overview(course)
+        if ep.get("has_syntea_data"):
+            return {
+                **payload,
+                "syntea_exam_overview": {
+                    "counts": ep.get("counts"),
+                    "saturation": ep.get("saturation"),
+                    "pz_rules_inferred": ep.get("pz_rules_inferred"),
+                    "evaluation_and_portfolio": (ep.get("meta") or {}).get("evaluation_and_portfolio"),
+                    "units": [
+                        {
+                            "unit_id": u.get("unit_id"),
+                            "question_count": u.get("question_count"),
+                            "exam_weight_pct": u.get("exam_weight_pct"),
+                            "avg_difficulty": u.get("avg_difficulty"),
+                        }
+                        for u in (ep.get("units") or [])
+                    ],
+                    "sections": [
+                        {
+                            "guide_section_number": s.get("guide_section_number"),
+                            "guide_section_title": s.get("guide_section_title"),
+                            "coursebook_section": s.get("coursebook_section"),
+                            "page_refs": s.get("page_refs"),
+                            "question_count": s.get("question_count"),
+                            "mock_exam_count": s.get("mock_exam_count"),
+                            "cycle_quiz_count": s.get("cycle_quiz_count"),
+                            "exam_weight_pct": s.get("exam_weight_pct"),
+                        }
+                        for s in (ep.get("sections") or [])
+                    ],
+                },
+            }
+    except Exception:
+        pass
+    return payload
+
+
 def course_outline(course):
     """``GET /courses/<id>/outline``: the published guide, else the course contract.
 
@@ -216,7 +278,7 @@ def course_outline(course):
     study route cannot open."""
     published = published_outline(course)
     if published["state"] == "ready":
-        return published
+        return _attach_syntea_outline_summary(course, published)
     try:
         import render_bridge
         view, source = render_bridge.guide_view(course)
@@ -226,7 +288,7 @@ def course_outline(course):
     units = _outline_units(view) if source == "contract" and isinstance(view, dict) else []
     if not any(u["sections"] for u in units):
         return published
-    return _outline(course, units, "contract")
+    return _attach_syntea_outline_summary(course, _outline(course, units, "contract"))
 
 
 _SECTION_DROP_KEYS = frozenset({
@@ -292,6 +354,92 @@ def _method_cards_for(course: str, sec_num: str | None) -> list[dict]:
     return out
 
 
+def _syntea_section_intelligence(course: str, sec_num: str | None) -> dict | None:
+    if not sec_num:
+        return None
+    try:
+        import practice
+        qs = practice.query_exam_prep_questions(course, mode="all", section_id=sec_num, limit=250)
+        ep = practice.get_exam_prep_overview(course)
+    except Exception:
+        return None
+    if not qs:
+        return None
+
+    from collections import Counter
+    cb_sections = sorted({str(q.get("coursebook_section") or "") for q in qs if q.get("coursebook_section")})
+    pages = sorted({int(p) for q in qs for p in (q.get("page_refs") or []) if isinstance(p, int)})
+    page_range = [pages[0], pages[-1]] if len(pages) >= 2 else (pages if pages else [])
+
+    sec_row = next((s for s in (ep.get("sections") or []) if str(s.get("guide_section_number")) == str(sec_num)), None)
+    sec_weight_pct = sec_row.get("exam_weight_pct") if isinstance(sec_row, dict) else None
+    sec_podcasts = (sec_row.get("radio_podcasts") if isinstance(sec_row, dict) else None) or []
+
+    concept_counts: Counter[str] = Counter()
+    concept_appearances: Counter[str] = Counter()
+    for q in qs:
+        cname = str(q.get("guide_formula_name") or q.get("coursebook_section") or "").strip()
+        if cname:
+            concept_counts[cname] += 1
+            concept_appearances[cname] += int(q.get("appearance_count") or 1)
+
+    def _summarize_q(q: dict) -> dict:
+        item = {
+            "question_id": q.get("question_id"),
+            "question_type": q.get("question_type"),
+            "stem": q.get("stem"),
+            "options": q.get("options") if q.get("question_type") == "mcq" else [],
+            "correct_answer": q.get("correct_answer"),
+            "hint": q.get("hint"),
+            "appearance_count": q.get("appearance_count"),
+            "frequency_rate": q.get("frequency_rate"),
+            "difficulty_tier": q.get("difficulty_tier"),
+            "difficulty_score": q.get("difficulty_score"),
+            "max_points": q.get("max_points"),
+            "source_modes": q.get("source_modes"),
+            "coursebook_section": q.get("coursebook_section"),
+            "page_refs": q.get("page_refs"),
+            "where_to_find": q.get("where_to_find"),
+        }
+        rub = q.get("open_ended_rubric")
+        if isinstance(rub, dict):
+            item["open_ended_rubric"] = {
+                "answer_format_blueprint": rub.get("answer_format_blueprint"),
+                "desired_output_hint": rub.get("desired_output_hint"),
+                "what_to_include": (rub.get("what_to_include") or [])[:5],
+                "what_to_avoid": (rub.get("what_to_avoid") or [])[:4],
+                "common_fail_traps": (rub.get("common_fail_traps") or [])[:4],
+                "model_answer": rub.get("model_answer"),
+            }
+        return item
+
+    by_freq = sorted(qs, key=lambda x: (-int(x.get("appearance_count") or 0), -float(x.get("difficulty_score") or 0)))
+    by_hard = sorted(qs, key=lambda x: (-float(x.get("difficulty_score") or 0), -int(x.get("appearance_count") or 0)))
+
+    return {
+        "guide_section_number": sec_num,
+        "section_exam_weight_pct": sec_weight_pct,
+        "coursebook_sections": cb_sections,
+        "coursebook_page_range": page_range,
+        "evaluation_and_portfolio": (ep.get("meta") or {}).get("evaluation_and_portfolio"),
+        "radio_syntea_podcasts": sec_podcasts,
+        "question_counts": {
+            "total": len(qs),
+            "mock_exam": sum(1 for q in qs if "mock_exam" in (q.get("source_modes") or [])),
+            "cycle_quiz": sum(1 for q in qs if "cycle_quiz" in (q.get("source_modes") or [])),
+            "mcq": sum(1 for q in qs if q.get("question_type") == "mcq"),
+            "open_ended": sum(1 for q in qs if q.get("question_type") == "open_ended"),
+            "total_appearances": sum(int(q.get("appearance_count") or 1) for q in qs),
+        },
+        "top_tested_concepts": [
+            {"concept": k, "question_count": v, "total_appearances": concept_appearances[k]}
+            for k, v in concept_counts.most_common(6)
+        ],
+        "top_high_frequency_questions": [_summarize_q(q) for q in by_freq[:8]],
+        "hardest_questions": [_summarize_q(q) for q in by_hard[:5]],
+    }
+
+
 def course_study_section(course: str, section_id: str) -> dict:
     """Course-bound structured study content for one Unit 0 topic or guide section."""
     course_id(course)
@@ -323,7 +471,7 @@ def course_study_section(course: str, section_id: str) -> dict:
                     s_num = str(sec.get("number") or f"{ui + 1}.{si + 1}")
                     sid = "s-" + s_num.replace(".", "-")
                     if norm in (sid, s_num) or key == sec.get("id"):
-                        return {
+                        out = {
                             "course_id": course,
                             "section_id": sid,
                             "unit_title": str(unit.get("title") or ""),
@@ -331,6 +479,10 @@ def course_study_section(course: str, section_id: str) -> dict:
                             "section": _strip_meta(sec),
                             "method_cards": _method_cards_for(course, s_num),
                         }
+                        syntea_intel = _syntea_section_intelligence(course, s_num)
+                        if syntea_intel is not None:
+                            out["syntea_section_intelligence"] = syntea_intel
+                        return out
 
     view, source = render_bridge.guide_view(course)
     if isinstance(view, dict):
@@ -343,7 +495,7 @@ def course_study_section(course: str, section_id: str) -> dict:
                 if norm in (sid, s_num) or key == sid:
                     lines: list[str] = []
                     _flatten_view_blocks(sec.get("blocks"), lines)
-                    return {
+                    out = {
                         "course_id": course,
                         "section_id": sid,
                         "unit_title": str(unit.get("title") or ""),
@@ -351,6 +503,10 @@ def course_study_section(course: str, section_id: str) -> dict:
                         "section": {"id": sid, "number": s_num, "title": str(sec.get("title") or ""), "content_lines": lines[:250]},
                         "method_cards": _method_cards_for(course, s_num),
                     }
+                    syntea_intel = _syntea_section_intelligence(course, s_num)
+                    if syntea_intel is not None:
+                        out["syntea_section_intelligence"] = syntea_intel
+                    return out
     raise ValueError(f"Unknown study section: {section_id}")
 
 

@@ -1,0 +1,17 @@
+{
+  "question_id": "18ec26d60a3faef0",
+  "stem": "You are an operations analyst working for a delivery service. The number of packages processed in a day at Hub A and Hub B are represented by the discrete random variables X and Y, respectively, with a given joint PMF. Consider the following tasks: (a) Determine all possible values for the total number of packages processed (i.e., X+Y). (b) Explain how to calculate the probability that exactly a certain number of packages, say P packages, are processed in total. (c) How would you write down the PMF for the total packages processed in a day?",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "syntea_feedback": "Thanks for giving it a try, and summing over the support is a useful habit with discrete variables. Your answer doesn't address the three tasks yet, though: it doesn't say how to find the possible values of X+Y, how to get the probability of exactly P packages, or how to write the PMF of the total. Variance and expected value aren't needed here. Take another look at how the distribution of a sum of two discrete random variables is built from their joint PMF.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.153742+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

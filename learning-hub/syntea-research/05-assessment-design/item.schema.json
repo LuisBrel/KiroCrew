@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/learning-assessment-item.schema.json",
+  "title": "Learning assessment item",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "courseId",
+    "objectiveId",
+    "type",
+    "stem",
+    "difficulty",
+    "bloom",
+    "source",
+    "answer",
+    "explanation",
+    "validation"
+  ],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "version": {"type": "integer", "minimum": 1},
+    "courseId": {"type": "string", "minLength": 1},
+    "unitId": {"type": ["string", "null"]},
+    "cycleId": {"type": ["string", "null"]},
+    "objectiveId": {"type": "string", "minLength": 1},
+    "type": {
+      "enum": [
+        "single_choice",
+        "multiple_select",
+        "matching",
+        "ordering",
+        "numeric",
+        "open_response"
+      ]
+    },
+    "stem": {"type": "string", "minLength": 5},
+    "difficulty": {"enum": ["easy", "intermediate", "advanced"]},
+    "bloom": {
+      "enum": ["remember", "understand", "apply", "analyse", "evaluate", "create"]
+    },
+    "options": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 2,
+      "maxItems": 12
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [{"type": "string"}, {"type": "string"}],
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "numeric": {
+      "type": "object",
+      "properties": {
+        "answer": {"type": "number"},
+        "tolerance": {"type": "number", "minimum": 0},
+        "unit": {"type": "string"}
+      },
+      "required": ["answer", "tolerance"],
+      "additionalProperties": false
+    },
+    "rubric": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "criterion": {"type": "string"},
+          "points": {"type": "number", "minimum": 0},
+          "description": {"type": "string"}
+        },
+        "required": ["criterion", "points", "description"],
+        "additionalProperties": false
+      }
+    },
+    "answer": {},
+    "explanation": {"type": "string", "minLength": 1},
+    "source": {
+      "type": "object",
+      "properties": {
+        "documentId": {"type": "string"},
+        "page": {"type": ["integer", "null"], "minimum": 1},
+        "section": {"type": ["string", "null"]},
+        "quote": {"type": ["string", "null"], "maxLength": 500}
+      },
+      "required": ["documentId", "page", "section"],
+      "additionalProperties": false
+    },
+    "accessibility": {
+      "type": "object",
+      "properties": {
+        "keyboardPath": {"type": "boolean"},
+        "colorIndependent": {"type": "boolean"},
+        "screenReaderLabel": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "status": {"enum": ["pending", "passed", "failed", "needs_review"]},
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {"type": "string"},
+              "status": {"enum": ["pass", "fail", "unknown"]},
+              "detail": {"type": "string"}
+            },
+            "required": ["name", "status"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["status", "checks"],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
+

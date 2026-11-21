@@ -513,16 +513,21 @@ def test_b4_screenshots(harness, shots_dir, theme):
     page.wait_for_selector('#lh-panel-study .lh-reader svg')
     page.locator('.lh-seg label', has_text=theme.capitalize()).click()
     page.mouse.move(0, 0)
-    code = page.locator('#lh-panel-study .lh-reader pre code').first
-    holder = code.locator('xpath=ancestor::details[1]')
-    if holder.count():
-        holder.locator('summary').first.click()
-    for sel in ('.lh-reader math', '.lh-reader svg[role="img"]', '.lh-reader pre code'):
+    for sel in ('.lh-reader math', '.lh-reader svg[role="img"]'):
         node = page.locator(f'#lh-panel-study {sel}:visible').first
         box = node.bounding_box()
         assert node.is_visible() and box and box['height'] > 0 and box['y'] + box['height'] < 4200, f'{sel} is not visible in the study shot'
     study = shots_dir / f'b4-study-{theme}.png'
     page.screenshot(path=str(study))
+    code = page.locator('#lh-panel-study .lh-reader pre code').first
+    if code.count() and not code.is_visible():
+        page.locator('#lh-panel-study [role="tab"]', has_text='Worked examples').click()
+    holder = code.locator('xpath=ancestor::details[1]')
+    if holder.count():
+        holder.locator('summary').first.click()
+    code_node = page.locator('#lh-panel-study .lh-reader pre code:visible').first
+    code_box = code_node.bounding_box()
+    assert code_node.is_visible() and code_box and code_box['height'] > 0 and code_box['y'] + code_box['height'] < 4200, '.lh-reader pre code is not visible'
     page.set_viewport_size({'width': 1440, 'height': 1300})
     tutor = open_tutor(page)
     send(page, 'Why does 1 + 1/2 + 1/4 + ... not keep growing?')

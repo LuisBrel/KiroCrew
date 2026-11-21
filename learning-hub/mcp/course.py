@@ -57,11 +57,17 @@ TOOLS += [
     {"name": "get_study_section", "description": "Read full structured teaching content (formulas, symbol glossaries, step-by-step procedures, how-to recipes, alternative methods, comparisons, worked examples, traps, recall questions, and method cards) for one section or Unit 0 topic of this course.", "inputSchema": schema({"section_id": ID}, ["section_id"])},
     {"name": "search_study_guide", "description": "Search formulas, definitions, procedures, how-to recipes, alternative methods, worked examples, traps, and method cards across this course's entire study guide and Unit 0 foundations.", "inputSchema": schema({"query": STR, "limit": {"type": "integer", "minimum": 1, "maximum": 20}}, ["query"])},
     {"name": "link_variant", "description": "Link an 'explain it differently' variant you saved to the artifact it re-explains, with its style: " + ", ".join(STYLES) + ". Nothing is rendered.", "inputSchema": schema({"original_id": ID, "variant_id": ID, "style": {"enum": list(STYLES)}}, ["original_id", "variant_id", "style"])},
+    {"name": "get_exam_prep_overview", "description": "Read this course's Syntea exam-prep unit importance weights, PZ admission summary, and question counts.", "inputSchema": schema()},
+    {"name": "get_high_yield_questions", "description": "Read high-frequency, hardest, open-ended, or section-specific Syntea exam-prep questions (including appearance counts, frequency rates, difficulty tiers, Course Book section/page mappings, hints, and open-ended answer blueprints) for this course.", "inputSchema": schema({"mode": {"enum": ["high_frequency", "hardest", "open_ended", "all"]}, "unit_id": STR, "section_id": STR, "limit": {"type": "integer", "minimum": 1, "maximum": 100}})},
+    {"name": "get_open_ended_rubric", "description": "Read the Syntea-calibrated open-ended grading rubric (answer_format_blueprint, desired_output_hint, what_to_include, what_to_avoid, common_fail_traps, required_keywords, model_answer) for one question_id.", "inputSchema": schema({"question_id": ID}, ["question_id"])},
 ]
 # Tools served by app providers (F6), not by the Learning Protocol adapter.
 PROVIDER_TOOLS = {"get_weak_areas": "tutor_engine.weak_areas", "save_practice_set": "practice.save_set",
                   "save_content_script": "content.save_script", "request_content": "content.request",
-                  "content_job_status": "content.job_status", "link_variant": "content.link_variant"}
+                  "content_job_status": "content.job_status", "link_variant": "content.link_variant",
+                  "get_exam_prep_overview": "practice.get_exam_prep_overview",
+                  "get_high_yield_questions": "practice.query_exam_prep_questions",
+                  "get_open_ended_rubric": "practice.get_open_ended_rubric"}
 BOUND_KEYS = {"course_id", "course", "root", "path", "workspace", "state_root", "protocol_root"}
 OPERATIONS = {"list_course_videos":"list_media","request_video":"create", "video_job_status":"status","close_learning_session":"close_session","resume_learning":"resume", "start_learning_session":"start_session", "save_checkpoint":"checkpoint", "record_attempt":"record_attempt", "search_course_sources":"search_sources", "read_course_source":"read_source", "save_teaching_artifact":"save_artifact","get_course_outline":"course_outline","get_study_section":"course_study_section","search_study_guide":"search_course_guide", **PROVIDER_TOOLS}
 
@@ -132,11 +138,44 @@ def invoke(hub, course, name, arguments, config=None):
                 out = {**out, "recent_voice_sessions": vs}
         except Exception:
             pass
+        try:
+            ep = practice.get_exam_prep_overview(course)
+            if ep.get("has_syntea_data"):
+                out = {
+                    **out,
+                    "exam_prep_signals": {
+                        "counts": ep.get("counts"),
+                        "top_units": [
+                            {"unit_id": u.get("unit_id"), "exam_weight_pct": u.get("exam_weight_pct")}
+                            for u in (ep.get("units") or [])[:3]
+                        ],
+                    },
+                }
+        except Exception:
+            pass
     return out
 
 
 def invoke_provider(hub, course, name, arguments):
     """F8 course-bound tools over the F6 providers; the course always comes from this server."""
+    if name == "get_exam_prep_overview":
+        return practice.get_exam_prep_overview(course)
+    if name == "get_high_yield_questions":
+        return {
+            "course_id": course,
+            "questions": practice.query_exam_prep_questions(
+                course,
+                mode=arguments.get("mode", "high_frequency"),
+                unit_id=arguments.get("unit_id"),
+                section_id=arguments.get("section_id"),
+                limit=arguments.get("limit", 10),
+            ),
+        }
+    if name == "get_open_ended_rubric":
+        rubric = practice.get_open_ended_rubric(course, arguments["question_id"])
+        if rubric is None:
+            raise ValueError("Open-ended rubric not found for this course")
+        return rubric
     if name == "get_weak_areas":
         out = tutor_engine.weak_areas(hub, course_id=course)
         if isinstance(out, dict):

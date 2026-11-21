@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-10-31T16:45:00Z",
+  "status": {
+    "runtime-verified": [
+      "custom-element mounting",
+      "shadow DOM",
+      "tool-driven panel opening",
+      "conversation-bound restoration"
+    ],
+    "artifact-verified": [
+      "event names",
+      "state-related message types",
+      "RPC message types"
+    ],
+    "unknown": [
+      "complete payload schemas",
+      "server authorization enforcement",
+      "retry and idempotency behavior",
+      "restoration-state encryption"
+    ]
+  },
+  "hostToApp": [
+    {
+      "event": "mount",
+      "purpose": "Provide course, thread, learner, tool-call, and theme context"
+    },
+    {
+      "event": "restore",
+      "purpose": "Rehydrate a persisted panel state after opening its conversation"
+    },
+    {
+      "event": "rpc",
+      "purpose": "Ask the microapp to execute a backend/model requested procedure"
+    },
+    {
+      "event": "close",
+      "purpose": "Close the panel or dispose the mounted app"
+    }
+  ],
+  "appToHost": [
+    {
+      "event": "completion",
+      "purpose": "Send a user-visible result or progress message into the conversation"
+    },
+    {
+      "event": "track-event",
+      "purpose": "Record product analytics"
+    },
+    {
+      "event": "close-app",
+      "purpose": "Request panel closure"
+    },
+    {
+      "event": "push-state",
+      "purpose": "Create a restoration point"
+    },
+    {
+      "event": "replace-state",
+      "purpose": "Replace an existing restoration point"
+    },
+    {
+      "event": "donate-context",
+      "purpose": "Attach selected UI state to the next completion"
+    },
+    {
+      "event": "open-new-thread",
+      "purpose": "Create a related conversation"
+    },
+    {
+      "event": "switch-to-course",
+      "purpose": "Request a course-context change"
+    },
+    {
+      "event": "rpc_response",
+      "purpose": "Return the outcome of a host-requested procedure"
+    }
+  ],
+  "recommendedContract": {
+    "isolation": "sandboxed iframe with explicit capability token",
+    "validation": "schema-check every inbound and outbound message",
+    "network": "per-app allowlist and current-course/learner scope",
+    "state": "namespaced, versioned, non-secret restoration state",
+    "rpc": "unique call ID, timeout, cancellation, idempotent status",
+    "telemetry": "redact answer content and credentials"
+  }
+}

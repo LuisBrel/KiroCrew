@@ -1,0 +1,17 @@
+{
+  "question_id": "4601e70f6655d73b",
+  "stem": "A charity raffle involves 52 tickets. Out of these tickets, 13 are marked with a blue dot, and 4 feature a special signature. Two tickets are drawn sequentially without replacement. (a) What is the probability that either both drawn tickets have a blue dot or both are specially signed? (b) What is the probability that neither ticket drawn is marked with a blue dot nor carries the special signature? Justify your calculations.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "syntea_feedback": "Thanks for being upfront about your uncertainty, and conditional probability is indeed relevant to drawing without replacement. Your answer doesn't yet include any calculation for part (a) or part (b), so none of the key steps are covered. Take another look at how to multiply probabilities for sequential draws without replacement, how to combine events that can't happen together, and how the complement rule works.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.152611+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

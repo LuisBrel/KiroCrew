@@ -1,0 +1,1898 @@
+{
+  "schema_version": "1.0.0",
+  "course_slug": "statistics",
+  "units": [
+    {
+      "unit_id": "Unit 3",
+      "question_count": 245,
+      "mock_exam_questions": 98,
+      "cycle_quiz_questions": 147,
+      "total_appearances": 801,
+      "exam_weight_pct": 26.5,
+      "avg_difficulty": 0.511,
+      "mcq_count": 158,
+      "open_ended_count": 87,
+      "top_sections": [
+        {
+          "section": "3.4 Conditional Distributions",
+          "appearances": 292
+        },
+        {
+          "section": "3.3 Independent Random Variables",
+          "appearances": 213
+        },
+        {
+          "section": "3.1 Joint Distributions",
+          "appearances": 183
+        },
+        {
+          "section": "3.2 Marginal Distributions",
+          "appearances": 113
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 1",
+      "question_count": 211,
+      "mock_exam_questions": 65,
+      "cycle_quiz_questions": 146,
+      "total_appearances": 683,
+      "exam_weight_pct": 22.6,
+      "avg_difficulty": 0.488,
+      "mcq_count": 162,
+      "open_ended_count": 49,
+      "top_sections": [
+        {
+          "section": "1.2 Independent Events",
+          "appearances": 211
+        },
+        {
+          "section": "1.1 Definitions",
+          "appearances": 204
+        },
+        {
+          "section": "1.3 The Conditional Probability",
+          "appearances": 155
+        },
+        {
+          "section": "1.4 Bayesian Statistics",
+          "appearances": 113
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 5",
+      "question_count": 214,
+      "mock_exam_questions": 69,
+      "cycle_quiz_questions": 145,
+      "total_appearances": 664,
+      "exam_weight_pct": 22.0,
+      "avg_difficulty": 0.485,
+      "mcq_count": 153,
+      "open_ended_count": 61,
+      "top_sections": [
+        {
+          "section": "5.2 Inequalities and Expectations",
+          "appearances": 294
+        },
+        {
+          "section": "5.1 Probability Inequalities",
+          "appearances": 225
+        },
+        {
+          "section": "5.4 The Central Limit Theorem",
+          "appearances": 85
+        },
+        {
+          "section": "5.3 The Law of Large Numbers",
+          "appearances": 60
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 2",
+      "question_count": 192,
+      "mock_exam_questions": 35,
+      "cycle_quiz_questions": 157,
+      "total_appearances": 444,
+      "exam_weight_pct": 14.7,
+      "avg_difficulty": 0.494,
+      "mcq_count": 145,
+      "open_ended_count": 47,
+      "top_sections": [
+        {
+          "section": "2.3 Important Discrete Random Variables",
+          "appearances": 143
+        },
+        {
+          "section": "2.4 Important Continuous Random Variables",
+          "appearances": 130
+        },
+        {
+          "section": "2.2 Probability Mass Functions and Distribution Functions",
+          "appearances": 100
+        },
+        {
+          "section": "2.1 Random Variables",
+          "appearances": 71
+        }
+      ]
+    },
+    {
+      "unit_id": "Unit 4",
+      "question_count": 229,
+      "mock_exam_questions": 39,
+      "cycle_quiz_questions": 190,
+      "total_appearances": 428,
+      "exam_weight_pct": 14.2,
+      "avg_difficulty": 0.507,
+      "mcq_count": 158,
+      "open_ended_count": 71,
+      "top_sections": [
+        {
+          "section": "4.4 Central Moments",
+          "appearances": 116
+        },
+        {
+          "section": "4.2 Variance and Covariance",
+          "appearances": 95
+        },
+        {
+          "section": "4.3 Expectations and Variances of Important Probability Distributions",
+          "appearances": 75
+        },
+        {
+          "section": "4.5 Moment Generating Functions",
+          "appearances": 73
+        },
+        {
+          "section": "4.1 Expectation of a Random Variable",
+          "appearances": 69
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "guide_section_number": "1.1",
+      "guide_section_id": "section-1.1",
+      "guide_section_title": "Basic probability concepts",
+      "coursebook_section": "1.1 Definitions",
+      "page_refs": [
+        14,
+        21
+      ],
+      "question_count": 50,
+      "mock_exam_count": 13,
+      "cycle_quiz_count": 37,
+      "mcq_count": 38,
+      "open_ended_count": 12,
+      "total_appearances": 142,
+      "top_formulas": [
+        {
+          "name": "Classical probability",
+          "count": 20
+        },
+        {
+          "name": "General addition rule",
+          "count": 17
+        },
+        {
+          "name": "Complement rule",
+          "count": 10
+        },
+        {
+          "name": "Multiplication principle",
+          "count": 2
+        },
+        {
+          "name": "Kolmogorov probability axioms",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 4.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 1,
+          "unit_number": 1,
+          "cycle_number": 1,
+          "coursebook_cycle": "1.1",
+          "cycle_title": "Definitions",
+          "title": "Building Blocks of Probability Theory From the Ground Up",
+          "duration_seconds": 703,
+          "file_id": "5a80c91e-6b81-46a8-9053-fc7ee4d617fc",
+          "turn_count": 79,
+          "guide_section_number": "1.1",
+          "key_insights": [
+            "Welcome to Radio Syntea — your podcast for smart learning on the go. Today we are diving into the foundations of probability theory. We are talking sample spaces, events, set operations, and the axioms of probability. And I have Anna with me, who will guide us through all of this. Anna, so glad you are here.",
+            "Okay and I want to make sure I am getting this right. The order of things in a set does not matter, right.",
+            "That is it. No overlap, no shared outcomes. The two events are completely separate.",
+            "Sure. Let us start with the classical or frequentist approach to probability. This is the most straightforward one. You assume all outcomes are equally likely. Then the probability of an event A is just the number of outcomes in A divided by the total number of outcomes in the sample space.",
+            "So the classical approach is more about counting outcomes and the Bayesian approach is more about updating beliefs."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "Welcome to Radio Syntea — your podcast for smart learning on the go. Today we are diving into the foundations of probability theory. We are talking sample spaces, events, set operations, and the axioms of probability. And I have Anna with me, who will guide us through all of this"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.52,
+              "text": "Hi everyone, I am really happy to be here. Probability is something I care about a lot. It is one of those topics that sounds intimidating at first but once you see the logic behind it, it just clicks."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 33.12,
+              "text": "Right, and I think a lot of people have that fear. Like, probability, math, formulas. But let us start super simple. Where does it all begin."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 41.42,
+              "text": "So it all begins with something called the sample space. And honestly it is not a scary concept at all. The sample space is just the set of all possible outcomes of a random experiment. We usually write it as the Greek letter omega, so Omega. Or sometimes just S."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.2",
+      "guide_section_id": "section-1.2",
+      "guide_section_title": "Ordered and unordered samples (with/without replacement)",
+      "coursebook_section": "1.2 Independent Events",
+      "page_refs": [
+        22,
+        22
+      ],
+      "question_count": 89,
+      "mock_exam_count": 33,
+      "cycle_quiz_count": 56,
+      "mcq_count": 66,
+      "open_ended_count": 23,
+      "total_appearances": 336,
+      "top_formulas": [
+        {
+          "name": "Ordered, with replacement",
+          "count": 59
+        },
+        {
+          "name": "Unordered, without replacement",
+          "count": 21
+        },
+        {
+          "name": "Pascal's symmetry and multinomial permutation with repeats",
+          "count": 6
+        },
+        {
+          "name": "Unordered, with replacement (multiset)",
+          "count": 2
+        },
+        {
+          "name": "Ordered, without replacement",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 11.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 2,
+          "unit_number": 1,
+          "cycle_number": 2,
+          "coursebook_cycle": "1.2",
+          "cycle_title": "Independent Events",
+          "title": "Does Your First Draw Actually Change Anything",
+          "duration_seconds": 600,
+          "file_id": "b050855e-c1f1-4393-8914-424a31455d9e",
+          "turn_count": 65,
+          "guide_section_number": "1.2",
+          "key_insights": [
+            "You know what, I was shuffling a deck of cards this morning and thinking, does it actually matter what I drew first? And that question, believe it or not, is exactly what we are diving into today on Radio Syntea. We are talking about independent events in probability, and Anna is here with us again to break it all down",
+            "Yeah, so let's set the scene first. A standard deck has 52 cards, right. There are four suits, clubs, diamonds, hearts, and spades. Each suit has 13 cards numbered from one, which is the ace, all the way to 13, which is the king.",
+            "I can see why that feels intuitive, but think about it this way. If two events are mutually exclusive, that means they cannot both happen at the same time. So the probability of them both occurring, P of A intersect B, is zero.",
+            "And then the probability of at least one tail is one minus one over thirty-two, which is thirty-one over thirty-two.",
+            "Right, that involves conditional probability, which is a separate topic. But the marble example is a great preview of why we need that tool."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what, I was shuffling a deck of cards this morning and thinking, does it actually matter what I drew first? And that question, believe it or not, is exactly what we are diving into today on Radio Syntea. We are talking about independent events in probability, and Anna is"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 18.22,
+              "text": "Yeah, happy to be back. And honestly, that card question is such a perfect way into this topic. Because the whole idea of independence in probability is really about whether one event has any effect on another."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 31.32,
+              "text": "Right, so let's start from the very beginning. What does it actually mean for two events to be independent?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 31.56,
+              "text": "So formally, two events A and B are called independent if the probability of both happening at the same time, which we write as P of A intersect B, equals the product of their individual probabilities. So P of A times P of B. That's the definition."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.3",
+      "guide_section_id": "section-1.3",
+      "guide_section_title": "Tree diagrams for conditional probabilities",
+      "coursebook_section": "1.3 The Conditional Probability",
+      "page_refs": [
+        23,
+        24
+      ],
+      "question_count": 31,
+      "mock_exam_count": 10,
+      "cycle_quiz_count": 21,
+      "mcq_count": 27,
+      "open_ended_count": 4,
+      "total_appearances": 110,
+      "top_formulas": [
+        {
+          "name": "Conditional probability",
+          "count": 20
+        },
+        {
+          "name": "Multiplication rule (chain rule)",
+          "count": 8
+        },
+        {
+          "name": "Symmetric independence equivalence and 3-event mutual independence",
+          "count": 2
+        },
+        {
+          "name": "Independence test",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 3.6,
+      "radio_podcasts": [
+        {
+          "episode_number": 3,
+          "unit_number": 1,
+          "cycle_number": 3,
+          "coursebook_cycle": "1.3",
+          "cycle_title": "Constant, the random Conditional Probability",
+          "title": "When You Already Know Does the Odds Change",
+          "duration_seconds": 653,
+          "file_id": "f047261e-ba2a-4199-a002-93f4fcc756da",
+          "turn_count": 61,
+          "guide_section_number": "1.3",
+          "key_insights": [
+            "So here is a question that messes with your brain a little bit. If you already know something happened, does that change the odds of something else happening? Spoiler: yes, it absolutely does, and that is what we are getting into today on Radio Syntea. We are talking about conditional probability, and Anna is here to b",
+            "That is a really clean example. So the math behind this, is there a formula?",
+            "So less than one percent of people randomly chosen would both have cancer and test positive. That is surprisingly small.",
+            "Okay so there are thirteen spades in a deck of fifty-two cards. So the probability the first card is a spade is thirteen over fifty-two.",
+            "That is a great point. Like even informally, in daily life, we do this all the time without realizing it."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that messes with your brain a little bit. If you already know something happened, does that change the odds of something else happening? Spoiler: yes, it absolutely does, and that is what we are getting into today on Radio Syntea. We are talking about condit"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.97,
+              "text": "Yeah, conditional probability is one of those topics that sounds complicated but once it clicks, it really clicks. And it is so useful in real life, you know, from medical testing to card games to everyday decisions."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 33.27,
+              "text": "Right, so let us start from the very beginning. What even is conditional probability? Like, how is it different from just regular probability?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 41.27,
+              "text": "Good question. So regular probability, what we call unconditional probability, is just the probability of some event happening out of all possible outcomes. But conditional probability says okay, we already know something happened. Now what is the probability of this other thing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "1.4",
+      "guide_section_id": "section-1.4",
+      "guide_section_title": "Bayesian statistics",
+      "coursebook_section": "1.4 Bayesian Statistics",
+      "page_refs": [
+        25,
+        32
+      ],
+      "question_count": 41,
+      "mock_exam_count": 9,
+      "cycle_quiz_count": 32,
+      "mcq_count": 31,
+      "open_ended_count": 10,
+      "total_appearances": 95,
+      "top_formulas": [
+        {
+          "name": "Law of total probability",
+          "count": 18
+        },
+        {
+          "name": "Bayes' theorem (two-event form)",
+          "count": 13
+        },
+        {
+          "name": "Odds / likelihood-ratio form and sequential Bayesian updating",
+          "count": 8
+        },
+        {
+          "name": "Bayes' theorem (general)",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 3.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 4,
+          "unit_number": 1,
+          "cycle_number": 4,
+          "coursebook_cycle": "1.4",
+          "cycle_title": "Bayesian Statistics",
+          "title": "Why Your Positive Test Result Might Be Wrong",
+          "duration_seconds": 864,
+          "file_id": "5aad6a10-1d23-4361-a838-352b817ef240",
+          "turn_count": 71,
+          "guide_section_number": "1.4",
+          "key_insights": [
+            "So here is a question that might keep you up at night. If a cancer test says you are positive, what are the actual chances you really have cancer. Spoiler, the answer is way lower than you think, and today we are diving into the theorem that explains why. I am Syntea, this is Radio Syntea, and we are talking Bayes' the",
+            "Alright so now we are ready for the main event. Bayes' theorem. Walk us through it.",
+            "Oh. So P of B given A complement, meaning testing positive when you do not have cancer, is 0.20.",
+            "Okay so let us talk about how to make this more intuitive. Because I feel like raw probabilities can be hard to wrap your head around. Are there visual tools that help.",
+            "That makes so much sense. And I guess this has a really important practical implication too. Like for screening programs."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that might keep you up at night. If a cancer test says you are positive, what are the actual chances you really have cancer. Spoiler, the answer is way lower than you think, and today we are diving into the theorem that explains why. I am Syntea, this is Rad"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.77,
+              "text": "Yeah, and it is one of my favourite topics honestly. Because Bayes' theorem is one of those results that feels almost counterintuitive at first, but once it clicks, it completely changes how you think about probability and evidence."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 33.57,
+              "text": "Right, so let us set the scene a little. Before we even get to Bayes, there is some groundwork we need to lay, yeah. Like, what is a partition, for starters."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 42.07,
+              "text": "Good starting point. So a partition is really just a way of splitting up a space into pieces that do not overlap and together cover everything. If you have an event A, a partition of A is a collection of mutually exclusive events whose union gives you exactly A. Nothing left out,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "2.1",
+      "guide_section_id": "section-2.1",
+      "guide_section_title": "Continuous and discrete random variables",
+      "coursebook_section": "2.1 Random Variables",
+      "page_refs": [
+        34,
+        36
+      ],
+      "question_count": 27,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 27,
+      "mcq_count": 21,
+      "open_ended_count": 6,
+      "total_appearances": 45,
+      "top_formulas": [
+        {
+          "name": "Random variable as a mapping",
+          "count": 18
+        },
+        {
+          "name": "PMF defining properties",
+          "count": 4
+        },
+        {
+          "name": "CDF definition and properties",
+          "count": 3
+        },
+        {
+          "name": "Expectation and variance",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 1.5,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.2",
+      "guide_section_id": "section-2.2",
+      "guide_section_title": "Range and original image",
+      "coursebook_section": "2.2 Probability Mass Functions and Distribution Functions",
+      "page_refs": [
+        37,
+        41
+      ],
+      "question_count": 48,
+      "mock_exam_count": 5,
+      "cycle_quiz_count": 43,
+      "mcq_count": 38,
+      "open_ended_count": 10,
+      "total_appearances": 104,
+      "top_formulas": [
+        {
+          "name": "Inverse image (original image)",
+          "count": 40
+        },
+        {
+          "name": "Probability under a uniform measure",
+          "count": 5
+        },
+        {
+          "name": "Monotone continuous transformation density formula (1D Jacobian)",
+          "count": 3
+        }
+      ],
+      "exam_weight_pct": 3.4,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.3",
+      "guide_section_id": "section-2.3",
+      "guide_section_title": "Binomial distribution",
+      "coursebook_section": "2.3 Important Discrete Random Variables",
+      "page_refs": [
+        42,
+        58
+      ],
+      "question_count": 22,
+      "mock_exam_count": 3,
+      "cycle_quiz_count": 19,
+      "mcq_count": 20,
+      "open_ended_count": 2,
+      "total_appearances": 64,
+      "top_formulas": [
+        {
+          "name": "Binomial PMF",
+          "count": 11
+        },
+        {
+          "name": "Complement for at least one",
+          "count": 9
+        },
+        {
+          "name": "Binomial mean and variance",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 2.1,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.4",
+      "guide_section_id": "section-2.4",
+      "guide_section_title": "Poisson and exponential distributions",
+      "coursebook_section": "2.4 Important Continuous Random Variables",
+      "page_refs": [
+        59,
+        84
+      ],
+      "question_count": 42,
+      "mock_exam_count": 16,
+      "cycle_quiz_count": 26,
+      "mcq_count": 23,
+      "open_ended_count": 19,
+      "total_appearances": 103,
+      "top_formulas": [
+        {
+          "name": "Exponential PDF and CDF",
+          "count": 21
+        },
+        {
+          "name": "Poisson mean and variance",
+          "count": 11
+        },
+        {
+          "name": "Poisson PMF",
+          "count": 5
+        },
+        {
+          "name": "Exponential memorylessness",
+          "count": 3
+        },
+        {
+          "name": "Exponential mean and variance",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 3.4,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.5",
+      "guide_section_id": "section-2.5",
+      "guide_section_title": "Normal distribution",
+      "coursebook_section": "2.4 Important Continuous Random Variables",
+      "page_refs": [
+        59,
+        84
+      ],
+      "question_count": 17,
+      "mock_exam_count": 3,
+      "cycle_quiz_count": 14,
+      "mcq_count": 12,
+      "open_ended_count": 5,
+      "total_appearances": 27,
+      "top_formulas": [
+        {
+          "name": "Normal PDF",
+          "count": 15
+        },
+        {
+          "name": "Empirical 68-95-99.7 rule",
+          "count": 1
+        },
+        {
+          "name": "Standardization",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 0.9,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.6",
+      "guide_section_id": "section-2.6",
+      "guide_section_title": "Negative binomial distribution",
+      "coursebook_section": "2.3 Important Discrete Random Variables",
+      "page_refs": [
+        42,
+        58
+      ],
+      "question_count": 15,
+      "mock_exam_count": 6,
+      "cycle_quiz_count": 9,
+      "mcq_count": 13,
+      "open_ended_count": 2,
+      "total_appearances": 67,
+      "top_formulas": [
+        {
+          "name": "Negative binomial PMF",
+          "count": 5
+        },
+        {
+          "name": "Geometric special case",
+          "count": 4
+        },
+        {
+          "name": "Negative binomial mean and variance",
+          "count": 3
+        },
+        {
+          "name": "Total-trials Negative Binomial convention vs. Failures-before convention",
+          "count": 2
+        },
+        {
+          "name": "Geometric 1-indexed trial form and tail survival shortcut",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 2.2,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.7",
+      "guide_section_id": "section-2.7",
+      "guide_section_title": "Multinomial distribution",
+      "coursebook_section": "2.1 Random Variables",
+      "page_refs": [
+        34,
+        36
+      ],
+      "question_count": 16,
+      "mock_exam_count": 2,
+      "cycle_quiz_count": 14,
+      "mcq_count": 13,
+      "open_ended_count": 3,
+      "total_appearances": 29,
+      "top_formulas": [
+        {
+          "name": "Multinomial coefficient",
+          "count": 10
+        },
+        {
+          "name": "Marginal mean, variance and covariance",
+          "count": 6
+        }
+      ],
+      "exam_weight_pct": 1.0,
+      "radio_podcasts": [
+        {
+          "episode_number": 5,
+          "unit_number": 2,
+          "cycle_number": 1,
+          "coursebook_cycle": "2.1",
+          "cycle_title": "Random Variables",
+          "title": "Cracking the Code of Random Variables With Math",
+          "duration_seconds": 735,
+          "file_id": "a9227027-37ae-4bb9-bf2e-39915d9b26e7",
+          "turn_count": 65,
+          "guide_section_number": "2.7",
+          "key_insights": [
+            "You know that feeling when you roll dice and somehow the universe decides your fate with a single toss? Well, today on Radio Syntea we are diving into the math behind that very idea. We are talking about random variables, and I have Anna back with us to break it all down.",
+            "Yeah. But here is the cool part. You can define a totally different random variable on the same experiment. Say M gives you the maximum of the two numbers. So for a one and a two, M equals two. For a five and a two, M equals five.",
+            "So this is where it gets really useful. Say we ask, for which outcomes does X equal one in that coin toss example. We look at the table and we find three outcomes that give us X equals one. Those are H H T, H T H, and T H H. When we collect those outcomes into a set, that set is an event.",
+            "Great question. Yeah, sometimes we want to look at multiple values at once. Say we want the event that X is zero or one. We can write that as zero is less than or equal to X, which is less than or equal to one. And the inverse mapping now takes a set of values, zero and one, and maps it back to the outcomes that satisf",
+            "Yeah so the most common distinction is between discrete and continuous random variables. Discrete ones take values from a countable set, like zero, one, two, three. Our coin toss example is discrete. Continuous ones can take any value in an interval, like any real number between zero and one. For continuous variables, "
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that feeling when you roll dice and somehow the universe decides your fate with a single toss? Well, today on Radio Syntea we are diving into the math behind that very idea. We are talking about random variables, and I have Anna back with us to break it all down."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.02,
+              "text": "Great to be here. Random variables are such a foundational concept, and honestly once they click, a lot of probability theory just opens right up."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 24.77,
+              "text": "Okay so let me start with the basics. When I hear the word variable I think of algebra, like x equals something. But a random variable feels different. What actually is it?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 35.37,
+              "text": "Yeah so the informal way to think about it is this. A random variable is a rule that assigns a real number to each outcome of a random experiment. So every time something random happens, the random variable steps in and says, okay, here is your number."
+            }
+          ]
+        },
+        {
+          "episode_number": 7,
+          "unit_number": 2,
+          "cycle_number": 3,
+          "coursebook_cycle": "2.3",
+          "cycle_title": "Important Discrete Random Variables",
+          "title": "Rolling the Dice on Discrete Random Variables",
+          "duration_seconds": 669,
+          "file_id": "10a6295e-a4f9-4f37-9bab-55cd3c86bc61",
+          "turn_count": 67,
+          "guide_section_number": "2.7",
+          "key_insights": [
+            "So here is a question for you. If you roll a fair die, what are the chances you already understand the math behind it. Today on Radio Syntea, we are diving into important discrete random variables, and I have Anna with me as always.",
+            "Right. So the PMF assigns 1 over 6 to each of those six values and zero everywhere else. And if you graph it, you just get six equal-height bars. Very symmetric, very clean.",
+            "Got it. Now I am guessing things get more complex once you start repeating these trials.",
+            "Yep. The two parameters are n, the number of independent identical trials, and p, the probability of success on any single trial. And crucially, that probability stays the same across all trials.",
+            "That is so satisfying. Okay so let me make sure I understand the shape of the binomial. Like, what do these PMFs actually look like when you graph them."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question for you. If you roll a fair die, what are the chances you already understand the math behind it. Today on Radio Syntea, we are diving into important discrete random variables, and I have Anna with me as always."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 14.27,
+              "text": "Hey, great to be back. This is such a foundational topic, so I am really glad we are covering it properly."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 20.37,
+              "text": "Yeah, so let us just jump right in. Where do we even start with discrete random variables."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 20.65,
+              "text": "So the natural starting point is the discrete uniform distribution. It is probably the most intuitive one. Imagine a random variable X that can only take on a finite set of integer values, like 1, 2, up to some number K. And every single one of those values is equally likely."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "2.8",
+      "guide_section_id": "section-2.8",
+      "guide_section_title": "Erlang and gamma distributions",
+      "coursebook_section": "2.4 Important Continuous Random Variables",
+      "page_refs": [
+        59,
+        84
+      ],
+      "question_count": 5,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 5,
+      "mcq_count": 5,
+      "open_ended_count": 0,
+      "total_appearances": 5,
+      "top_formulas": [
+        {
+          "name": "Gamma PDF (rate form)",
+          "count": 4
+        },
+        {
+          "name": "Gamma scaling, Chi-Square link, and Gamma recursion identities",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 0.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 6,
+          "unit_number": 2,
+          "cycle_number": 2,
+          "coursebook_cycle": "2.2",
+          "cycle_title": "Probability Mass Functions and Distribution Functions",
+          "title": "Taming Randomness With Probability Mass and Distribution Functions",
+          "duration_seconds": 758,
+          "file_id": "7880b7bb-e8d3-4d34-8697-415080953230",
+          "turn_count": 69,
+          "guide_section_number": "2.8",
+          "key_insights": [
+            "You know what blows my mind, the idea that randomness itself can be tamed, given a function, a rule, a shape. Today on Radio Syntea we are diving into probability mass functions and cumulative distribution functions, two of the most fundamental tools in probability theory.",
+            "Sure. So imagine you toss a fair coin three times. You define a random variable X that counts the number of tails. What are the possible values of X?",
+            "Right. It is one of those constraints that, once you internalize it, becomes a very useful tool for solving problems.",
+            "I see. So the CDF does not jump when you approach from the right. But it can have jumps when you look at discrete random variables from the left, right.",
+            "Right. The height of each step equals the probability mass at that point. So the CDF staircase literally encodes the PMF in its jump sizes."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, the idea that randomness itself can be tamed, given a function, a rule, a shape. Today on Radio Syntea we are diving into probability mass functions and cumulative distribution functions, two of the most fundamental tools in probability theory."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.62,
+              "text": "Yeah, and these two concepts are really the heart of working with discrete random variables. Once you understand them, so much of statistics just starts to click."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 24.46,
+              "text": "So let us start from the beginning. We already know what a random variable is, right, it maps outcomes to real numbers. But now we want to connect those values to actual probabilities. Is that the basic idea?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 39.77,
+              "text": "Exactly. So imagine you have a sample space, all the possible outcomes of some experiment. A discrete random variable assigns a real number to each outcome, and the key word there is discrete, meaning the variable can only take a finite or countably infinite set of values."
+            }
+          ]
+        },
+        {
+          "episode_number": 8,
+          "unit_number": 2,
+          "cycle_number": 4,
+          "coursebook_cycle": "2.4",
+          "cycle_title": "Important Continuous Random Variables",
+          "title": "When Numbers Flow Continuous Random Variables Explained",
+          "duration_seconds": 913,
+          "file_id": "a1f60136-8414-49a3-a7e2-802d38412da3",
+          "turn_count": 65,
+          "guide_section_number": "2.8",
+          "key_insights": [
+            "You know what blows my mind, a baby's weight at birth could technically be any real number on a continuous scale, yet we treat so many things in life as if they only come in neat whole numbers. That tension, right there, is exactly what we are diving into today on Radio Syntea. We are talking about continuous random va",
+            "So they are two sides of the same coin. Differentiate the CDF to get the PDF, integrate the PDF to get the CDF.",
+            "So the density is completely flat. Every point in the interval is equally dense, so to speak.",
+            "Okay let me work through that. So X is less than 50 minus X divided by 2. Multiply both sides by two. Two X is less than 50 minus X. So three X is less than 50. So X is less than 50 over 3, which is about 16.67 meters.",
+            "Right, because the CDF is defined as the probability up to x, and then the PDF is derived from that. But in practice, you might just say, hey, here is my density function, and build from there."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, a baby's weight at birth could technically be any real number on a continuous scale, yet we treat so many things in life as if they only come in neat whole numbers. That tension, right there, is exactly what we are diving into today on Radio Syntea. W"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 26.67,
+              "text": "Yeah, and it is a really beautiful topic once you see how it fits together. The core idea is that some quantities in the real world just cannot be pinned down to a list of separate values. Mass, temperature, time, these things flow continuously. So we need a different mathematica"
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 48.12,
+              "text": "Right, so before we get into the new stuff, can you remind us what a CDF is, just so we are all on the same page."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 54.07,
+              "text": "Sure. The CDF, the cumulative distribution function, written as F of x, gives us the probability that a random variable X is less than or equal to some value x. So it is P of X less than or equal to x. It is always normalized, meaning it starts at zero and ends at one, it is non-"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.1",
+      "guide_section_id": "section-3.1",
+      "guide_section_title": "Joint distributions, marginals, and conditionals",
+      "coursebook_section": "3.1 Joint Distributions",
+      "page_refs": [
+        86,
+        98
+      ],
+      "question_count": 98,
+      "mock_exam_count": 37,
+      "cycle_quiz_count": 61,
+      "mcq_count": 64,
+      "open_ended_count": 34,
+      "total_appearances": 276,
+      "top_formulas": [
+        {
+          "name": "Joint independence factorization criterion",
+          "count": 57
+        },
+        {
+          "name": "Joint PMF normalisation",
+          "count": 18
+        },
+        {
+          "name": "Conditional distribution and chain rule",
+          "count": 8
+        },
+        {
+          "name": "Probability over a region (continuous)",
+          "count": 6
+        },
+        {
+          "name": "Joint PDF normalisation",
+          "count": 6
+        }
+      ],
+      "exam_weight_pct": 9.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 9,
+          "unit_number": 3,
+          "cycle_number": 1,
+          "coursebook_cycle": "3.1",
+          "cycle_title": "Joint Distributions",
+          "title": "When Two Random Variables Collide Probability Gets Interesting",
+          "duration_seconds": 653,
+          "file_id": "d0f289e0-0302-433e-ae3b-e647345966c0",
+          "turn_count": 65,
+          "guide_section_number": "3.1",
+          "key_insights": [
+            "You know that feeling when you flip a coin and also roll a die at the same time and you think, wait, how do I even calculate the probability of both outcomes together? That right there is exactly what we are diving into today. Joint distributions. Anna, great to have you back.",
+            "Right, that is a great point. We start with two sample spaces, say omega one and omega two. And we take their cross-product. So omega one cross omega two is just the set of all pairs x comma y where x comes from omega one and y comes from omega two.",
+            "Like a running total of probability as you move through the grid of values.",
+            "Okay I love that. Now let us make this concrete. There is a really nice example from the lecture. A fair die, two random variables. Can you walk us through it?",
+            "So the row for X equals zero has one third in the Y equals zero column and one third in the Y equals one column. And the row for X equals one has one sixth in both columns."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that feeling when you flip a coin and also roll a die at the same time and you think, wait, how do I even calculate the probability of both outcomes together? That right there is exactly what we are diving into today. Joint distributions. Anna, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 16.12,
+              "text": "Yeah, always good to be here. And that coin and die example is actually a perfect way to frame this. Because the moment you have two random variables and you want to talk about them together, you need a joint distribution."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 28.22,
+              "text": "So let us start from the very beginning. What exactly is a joint distribution?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.47,
+              "text": "Right, so a joint probability measure is basically a probability measure for a tuple of random variables. So instead of asking what is the probability that X equals some value, you are now asking what is the probability that X and Y together fall into some set of values."
+            }
+          ]
+        },
+        {
+          "episode_number": 10,
+          "unit_number": 3,
+          "cycle_number": 2,
+          "coursebook_cycle": "3.2",
+          "cycle_title": "Marginal Distributions",
+          "title": "Shopping Stats Unveiled The Secret World of Marginal Distributions",
+          "duration_seconds": 727,
+          "file_id": "b77307d0-9147-4212-9329-95ea146691a9",
+          "turn_count": 69,
+          "guide_section_number": "3.1",
+          "key_insights": [
+            "So here is a question for you. You are shopping, you buy something from category A and something from category B, and someone behind the scenes is calculating the probability of your exact purchase. Creepy or cool? Today on Radio Syntea we are diving into marginal distributions, and Anna is here to walk us through the ",
+            "Exactly. That is all it is. You sum the joint probabilities across all values of Y, and what you get is the marginal PMF of X.",
+            "Exactly. The marginal CDF of X is just P of X less than or equal to x, which you get by summing the marginal PMF values for all x sub i that are at most x. Same structure as any CDF, just now built from the marginal.",
+            "Right. So e to the negative x is just a constant with respect to y. We pull it out. We get e to the negative x times the integral from zero to infinity of e to the negative y dy. That integral equals one. So f sub X of x is just e to the negative x, for x greater than zero.",
+            "So both marginals are linear functions, sloping upward. That is kind of intuitive given the shape of the joint PDF."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question for you. You are shopping, you buy something from category A and something from category B, and someone behind the scenes is calculating the probability of your exact purchase. Creepy or cool? Today on Radio Syntea we are diving into marginal distributions, "
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.42,
+              "text": "Yeah, and I love this topic because it starts with something really concrete. A shopping scenario. So let us get right into it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 27.47,
+              "text": "Okay so set the scene for us. What is the setup we are working with here."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 31.67,
+              "text": "Right, so imagine a company that sells products in two categories, A and B. Some customers buy from both. Category A has three products priced at 100 dollars, 300 dollars, and 400 dollars. Category B has two products priced at 100 dollars and 250 dollars."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.2",
+      "guide_section_id": "section-3.2",
+      "guide_section_title": "Multivariate hypergeometric distribution",
+      "coursebook_section": "3.1 Joint Distributions",
+      "page_refs": [
+        86,
+        98
+      ],
+      "question_count": 4,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 4,
+      "mcq_count": 4,
+      "open_ended_count": 0,
+      "total_appearances": 7,
+      "top_formulas": [
+        {
+          "name": "Component variance and finite-population covariance",
+          "count": 2
+        },
+        {
+          "name": "Two-category (marble) case",
+          "count": 1
+        },
+        {
+          "name": "Multivariate hypergeometric PMF",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 0.2,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "3.3",
+      "guide_section_id": "section-3.3",
+      "guide_section_title": "Multivariate normal distribution",
+      "coursebook_section": "3.3 Independent Random Variables",
+      "page_refs": [
+        103,
+        108
+      ],
+      "question_count": 13,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 13,
+      "mcq_count": 11,
+      "open_ended_count": 2,
+      "total_appearances": 19,
+      "top_formulas": [
+        {
+          "name": "Covariance matrix, determinant, inverse",
+          "count": 6
+        },
+        {
+          "name": "Bivariate normal PDF",
+          "count": 3
+        },
+        {
+          "name": "Independence via diagonal covariance",
+          "count": 2
+        },
+        {
+          "name": "Conditional distribution of a bivariate normal",
+          "count": 2
+        }
+      ],
+      "exam_weight_pct": 0.6,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "3.4",
+      "guide_section_id": "section-3.4",
+      "guide_section_title": "Independence and conditional distributions",
+      "coursebook_section": "3.4 Conditional Distributions",
+      "page_refs": [
+        109,
+        116
+      ],
+      "question_count": 72,
+      "mock_exam_count": 36,
+      "cycle_quiz_count": 36,
+      "mcq_count": 44,
+      "open_ended_count": 28,
+      "total_appearances": 289,
+      "top_formulas": [
+        {
+          "name": "Conditional PMF/PDF",
+          "count": 53
+        },
+        {
+          "name": "Independence criterion",
+          "count": 13
+        },
+        {
+          "name": "Conditional independence given Z",
+          "count": 4
+        },
+        {
+          "name": "Independent product (construct joint)",
+          "count": 1
+        },
+        {
+          "name": "Conditional consistency",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 9.6,
+      "radio_podcasts": [
+        {
+          "episode_number": 12,
+          "unit_number": 3,
+          "cycle_number": 4,
+          "coursebook_cycle": "3.4",
+          "cycle_title": "Conditional Distributions",
+          "title": "When What You Know Changes Everything About Probability",
+          "duration_seconds": 821,
+          "file_id": "97960b7e-77a2-4858-83b1-650bffd093f0",
+          "turn_count": 75,
+          "guide_section_number": "3.4",
+          "key_insights": [
+            "So here is a question that might actually change how you think about probability. If you already know something happened, does that change the odds of something else? Today on Radio Syntea we are diving into conditional distributions, and I have Anna here with me as always. Let us get right into it.",
+            "Very much so. For continuous random variables X and Y, the conditional PDF of X given Y equals y is the joint PDF divided by the marginal PDF of Y, again requiring that marginal to be positive. The formula looks identical, just now we are working with density functions instead of mass functions.",
+            "Exactly. And Example 3.9 in the lecture really shows this in action for continuous variables.",
+            "Yes, Example 3.10 is great for that. So you have an ecologist watching for eagles and rabbits. The probability of seeing an eagle in an hour is 0.2, the probability of seeing a jackrabbit is 0.5, and the probability of seeing both is 0.05.",
+            "Then the probability of also seeing a rabbit drops to 0.05 over 0.2, which is 0.25. Much lower. So eagles suppress rabbit visibility, as you might expect."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question that might actually change how you think about probability. If you already know something happened, does that change the odds of something else? Today on Radio Syntea we are diving into conditional distributions, and I have Anna here with me as always. Let u"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.57,
+              "text": "Yeah, let us do it. Conditional distributions are honestly one of those topics where once it clicks, you start seeing it everywhere."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 23.37,
+              "text": "Okay so I think most people have heard of conditional probability, right. Like the basic formula. But where does this lecture actually start, and why does it matter for random variables specifically."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 27.05,
+              "text": "Right, so the starting point is exactly that classic definition you probably remember. The conditional probability of event A given event B is just the probability of both A and B happening, divided by the probability of B. And of course B has to have a nonzero probability for th"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "3.5",
+      "guide_section_id": "section-3.5",
+      "guide_section_title": "Stochastic independence and causality",
+      "coursebook_section": "3.3 Independent Random Variables",
+      "page_refs": [
+        103,
+        108
+      ],
+      "question_count": 58,
+      "mock_exam_count": 25,
+      "cycle_quiz_count": 33,
+      "mcq_count": 35,
+      "open_ended_count": 23,
+      "total_appearances": 210,
+      "top_formulas": [
+        {
+          "name": "Dependence test",
+          "count": 42
+        },
+        {
+          "name": "Independence of events",
+          "count": 14
+        },
+        {
+          "name": "Simpson's reversal diagnostic (confounding Z)",
+          "count": 1
+        },
+        {
+          "name": "Zero covariance vs. independence diagnostic",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 7.0,
+      "radio_podcasts": [
+        {
+          "episode_number": 11,
+          "unit_number": 3,
+          "cycle_number": 3,
+          "coursebook_cycle": "3.3",
+          "cycle_title": "Independent Random Variables",
+          "title": "When Two Random Variables Simply Do Not Care",
+          "duration_seconds": 801,
+          "file_id": "863ba8d1-abd9-4a2c-839f-808e89de1c95",
+          "turn_count": 69,
+          "guide_section_number": "3.5",
+          "key_insights": [
+            "You know what blows my mind, two things can be completely unrelated, and in probability theory, we can actually prove that mathematically. Today on Radio Syntea we are diving into independent random variables, and I have Anna with me as always.",
+            "Okay so the concept is unified, discrete or continuous, independence means the joint distribution factors into the product of the marginals.",
+            "Exactly. When you multiply them you get 1 over 2 pi times e to the power of negative x squared plus y minus 2 squared, all over 2. The two square roots of 2 pi multiply to give 2 pi in the denominator, and the exponentials combine by adding the exponents.",
+            "That is kind of like a logical shortcut. Disproving something is easier than proving it.",
+            "Yes, the discrete multi-noulli. It is basically a generalization of the Bernoulli distribution to more than two outcomes. For X with three categories you have three probabilities p1, p2, p3 that must sum to 1. For Y with two categories you have two probabilities that sum to 1."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, two things can be completely unrelated, and in probability theory, we can actually prove that mathematically. Today on Radio Syntea we are diving into independent random variables, and I have Anna with me as always."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 15.02,
+              "text": "Hey, yeah, great topic. Independence is one of those concepts that sounds simple but has some really elegant math behind it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 23.07,
+              "text": "Right, so let us start from the beginning. I mean, most people have heard of independent events, like two coin flips not affecting each other. But how does that connect to random variables specifically."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 33.27,
+              "text": "Yeah, so the starting point is exactly that. We already know that two events A and B are independent if the probability of both happening together equals the product of their individual probabilities. So P of A intersect B equals P of A times P of B."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.1",
+      "guide_section_id": "section-4.1",
+      "guide_section_title": "Calculation of expected values",
+      "coursebook_section": "4.3 Expectations and Variances of Important Probability Distributions",
+      "page_refs": [
+        140,
+        151
+      ],
+      "question_count": 67,
+      "mock_exam_count": 5,
+      "cycle_quiz_count": 62,
+      "mcq_count": 53,
+      "open_ended_count": 14,
+      "total_appearances": 125,
+      "top_formulas": [
+        {
+          "name": "Expected value (discrete)",
+          "count": 41
+        },
+        {
+          "name": "Linearity of expectation",
+          "count": 11
+        },
+        {
+          "name": "Conditional expectation (continuous)",
+          "count": 5
+        },
+        {
+          "name": "Expectation of a function of a random vector",
+          "count": 4
+        },
+        {
+          "name": "Expected value (continuous)",
+          "count": 4
+        }
+      ],
+      "exam_weight_pct": 4.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 13,
+          "unit_number": 4,
+          "cycle_number": 1,
+          "coursebook_cycle": "4.1",
+          "cycle_title": "Expectation of a Random Variable",
+          "title": "What to Expect When You're Expecting Random Variables",
+          "duration_seconds": 654,
+          "file_id": "576ac617-36c2-48eb-a890-584b5647af20",
+          "turn_count": 71,
+          "guide_section_number": "4.1",
+          "key_insights": [
+            "You know what, I was thinking about this the other day — if you flip a coin a thousand times, what do you actually expect to happen? That question gets right to the heart of today's topic, the expectation of a random variable. Anna, great to have you back.",
+            "Precisely. The value with the highest probability, which here is 0.5 at x equals 2, pulls the balance point closest to itself. That is why the mean sits at 2.3, fairly close to 2.",
+            "Exactly, yeah. For a uniform distribution, the mean is always the midpoint of the interval. The symmetry of the distribution guarantees that.",
+            "I love that it is called that. Okay so let us work through an example. Like E of X squared.",
+            "Exactly. The expectation of a constant is the constant itself. That follows because the probabilities always sum to one, whether you are dealing with a PMF or a PDF. So c times 1 is just c."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what, I was thinking about this the other day — if you flip a coin a thousand times, what do you actually expect to happen? That question gets right to the heart of today's topic, the expectation of a random variable. Anna, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 14.82,
+              "text": "Always a pleasure. And yeah, that coin flip intuition is actually a perfect way to ease into this. Expectation is really just the long-term average of a random variable, based on the values it can take and how likely each one is."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 28.47,
+              "text": "So it is literally the average we would expect over many, many repetitions."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 32.87,
+              "text": "Exactly. Not the average of one trial, but the average you would converge to if you ran the experiment a huge number of times. That is the core idea."
+            }
+          ]
+        },
+        {
+          "episode_number": 15,
+          "unit_number": 4,
+          "cycle_number": 3,
+          "coursebook_cycle": "4.3",
+          "cycle_title": "Expectations and Variances of Important Probability Distributions",
+          "title": "From One Coin Flip to Mastering Probability Distributions",
+          "duration_seconds": 751,
+          "file_id": "332288f6-d86f-4d15-82af-3d02551a36a1",
+          "turn_count": 67,
+          "guide_section_number": "4.1",
+          "key_insights": [
+            "You know what blows my mind, if you flip a coin once, a single flip, you can already say something precise about what to expect on average. That is the power of probability distributions, and today we are diving deep into the expectations and variances of some of the most important ones. Anna, great to have you back.",
+            "There is that multiple choice exam example I liked. Ten questions, four choices each.",
+            "Okay so we have covered the discrete distributions so far. Now let us get into Poisson. I know this one comes up a lot in real-world data.",
+            "There is that square area example. If the side of a square is uniform between 1 and 2, what is the expected area. And I got confused because area is side squared, not just side.",
+            "Yes, the normal distribution is parameterized by mu and sigma squared. Mu is the mean, sigma squared is the variance. And those are directly the parameters. So E of X equals mu and Var of X equals sigma squared."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, if you flip a coin once, a single flip, you can already say something precise about what to expect on average. That is the power of probability distributions, and today we are diving deep into the expectations and variances of some of the most importa"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 19.82,
+              "text": "Always a pleasure. And yeah, you picked a great hook there. That single coin flip, that is basically the Bernoulli distribution in a nutshell."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 27.87,
+              "text": "Right, so let us start there. The Bernoulli distribution. I mean, it sounds fancy but it is pretty simple, right."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 34.17,
+              "text": "Super simple. A Bernoulli random variable only takes two values, zero or one. Think of it as a yes or no outcome. The probability of getting a one, a success, is p. And the probability of getting a zero is one minus p."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.2",
+      "guide_section_id": "section-4.2",
+      "guide_section_title": "Covariance, moments, and moment generating function",
+      "coursebook_section": "4.2 Variance and Covariance",
+      "page_refs": [
+        133,
+        139
+      ],
+      "question_count": 109,
+      "mock_exam_count": 19,
+      "cycle_quiz_count": 90,
+      "mcq_count": 70,
+      "open_ended_count": 39,
+      "total_appearances": 187,
+      "top_formulas": [
+        {
+          "name": "Variance of a linear combination",
+          "count": 31
+        },
+        {
+          "name": "Moment generating function",
+          "count": 31
+        },
+        {
+          "name": "Difference variance (minus sign trap)",
+          "count": 21
+        },
+        {
+          "name": "Variance (computational form)",
+          "count": 12
+        },
+        {
+          "name": "MGF of a sum of independent variables",
+          "count": 7
+        }
+      ],
+      "exam_weight_pct": 6.2,
+      "radio_podcasts": [
+        {
+          "episode_number": 14,
+          "unit_number": 4,
+          "cycle_number": 2,
+          "coursebook_cycle": "4.2",
+          "cycle_title": "Variance and Covariance",
+          "title": "How Spread Out Is Your Data Variance and Covariance Explained",
+          "duration_seconds": 697,
+          "file_id": "b40c829f-14b4-429c-98c8-5382bfc44742",
+          "turn_count": 69,
+          "guide_section_number": "4.2",
+          "key_insights": [
+            "You know that feeling when you think you understand something, and then someone asks you one simple question and suddenly you are not so sure anymore. That is exactly what variance does to me. So today on Radio Syntea, we are diving deep into variance and covariance, two concepts that are absolutely everywhere in stati",
+            "Exactly. Then we need E of X squared. So we square each value first. 1 squared times 0.2, plus 4 times 0.5, plus 9 times 0.3. That comes out to 4.9.",
+            "So using our earlier example, if we compute Var of 3X plus 10, that would be 9 times 0.49.",
+            "Exactly. And the same logic extends to two random variables and their joint distribution. If you have a function g of X and Y, you use the joint PDF or joint PMF to compute the expected values, and the variance formula works the same way.",
+            "Precisely. Zero covariance is a necessary condition for independence in that context. Though it is worth noting that zero covariance does not always guarantee full statistical independence, but that is a nuance for another episode."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know that feeling when you think you understand something, and then someone asks you one simple question and suddenly you are not so sure anymore. That is exactly what variance does to me. So today on Radio Syntea, we are diving deep into variance and covariance, two concepts"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 20.87,
+              "text": "Yeah, and I think that feeling you described is actually a great starting point. Variance is all about uncertainty, about spread, about how much things wiggle around. So if it makes you a little uncertain at first, that is kind of fitting."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 34.27,
+              "text": "Ha, okay, I love that framing. So let us start from the very beginning. What actually is the variance of a random variable."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 42.62,
+              "text": "Right, so the intuition comes from something most people already know, which is sample variance for regular data. You take each data point, subtract the mean, square the difference, and average it all out. The theoretical variance of a random variable does exactly the same thing,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "4.3",
+      "guide_section_id": "section-4.3",
+      "guide_section_title": "Skewness and kurtosis",
+      "coursebook_section": "4.4 Central Moments",
+      "page_refs": [
+        152,
+        156
+      ],
+      "question_count": 53,
+      "mock_exam_count": 15,
+      "cycle_quiz_count": 38,
+      "mcq_count": 35,
+      "open_ended_count": 18,
+      "total_appearances": 116,
+      "top_formulas": [
+        {
+          "name": "Skewness",
+          "count": 35
+        },
+        {
+          "name": "Kurtosis",
+          "count": 7
+        },
+        {
+          "name": "Excess kurtosis (relative to Normal)",
+          "count": 6
+        },
+        {
+          "name": "Third central moment from raw moments",
+          "count": 4
+        },
+        {
+          "name": "Fourth central moment from raw moments",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 3.8,
+      "radio_podcasts": [
+        {
+          "episode_number": 16,
+          "unit_number": 4,
+          "cycle_number": 4,
+          "coursebook_cycle": "4.4",
+          "cycle_title": "Central Moments",
+          "title": "Beyond Variance The Secret Family of Statistical Moments",
+          "duration_seconds": 711,
+          "file_id": "4a7dd19a-9aed-4c63-b2db-4cf8a52925b1",
+          "turn_count": 73,
+          "guide_section_number": "4.3",
+          "key_insights": [
+            "You know what blows my mind? The variance we all know and love is actually just one member of a whole family of moments. I'm Syntea, this is Radio Syntea, and today we're going deep into central moments, skewness, and kurtosis.",
+            "So if skewness is positive, the distribution has a longer tail on the right. It's pulled to the right. If skewness is negative, the tail is longer on the left. And if skewness is zero, the distribution is symmetric.",
+            "And the formula for the skewness of the binomial simplifies really nicely. What does it look like in full?",
+            "And what does kurtosis actually measure? I always thought it was about the peakedness of a distribution?",
+            "Exactly. That's a huge difference. And it's directly reflected in the kurtosis values. Nine versus three."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind? The variance we all know and love is actually just one member of a whole family of moments. I'm Syntea, this is Radio Syntea, and today we're going deep into central moments, skewness, and kurtosis."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 14.32,
+              "text": "Yeah, and it's such a rich topic. Once you see that variance is just the second central moment, you start wondering what the others do, and it turns out they all tell you something genuinely useful about a distribution."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 27.17,
+              "text": "So let's build this up from scratch. What exactly is a central moment?"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 31.57,
+              "text": "Right, so a central moment of order r is just the expected value of X minus the mean of X, all raised to the power r. You're measuring average deviations from the mean, but raised to different powers."
+            }
+          ]
+        },
+        {
+          "episode_number": 17,
+          "unit_number": 4,
+          "cycle_number": 5,
+          "coursebook_cycle": "4.5",
+          "cycle_title": "Moment Generating Functions",
+          "title": "The Magic Function That Unlocks Every Distribution's Secrets",
+          "duration_seconds": 749,
+          "file_id": "08a9e1c3-67b6-40f2-9be3-a456334993c1",
+          "turn_count": 71,
+          "guide_section_number": "4.3",
+          "key_insights": [
+            "So here is a question for you. What if you never had to grind through a messy integral just to find the mean or variance of a random variable. Sounds too good to be true, right. Today on Radio Syntea we are diving into moment generating functions, and I think this one is going to change the way you think about probabil",
+            "Great question. So here is the key insight. We know from calculus that e to the z can be written as a power series. It equals 1 plus z plus z squared over 2 factorial plus z cubed over 3 factorial, and so on.",
+            "Right. And e to the zero is just 1, so the mgf simplifies to 0.1 plus 0.3 e to the t plus 0.6 e to the 2t. Clean and simple.",
+            "Then the second derivative, using the product rule, is 4 times e to the 2t squared plus 16 t squared times e to the 2t squared. At t equals zero, that simplifies to just 4. So E of X squared is 4.",
+            "That is beautiful. And you can use it to derive the moments of the normal distribution without doing any scary integrals."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "So here is a question for you. What if you never had to grind through a messy integral just to find the mean or variance of a random variable. Sounds too good to be true, right. Today on Radio Syntea we are diving into moment generating functions, and I think this one is going to"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 20.97,
+              "text": "Yeah, let us do it. So the whole idea starts with a simple observation. When we study a random variable, we often want to know things like its mean, its variance, its skewness, its kurtosis. And each of those is tied to something called a moment."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 36.47,
+              "text": "Right, so when people say moments, they mean like, um, the expected value of X to some power, yeah."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 42.12,
+              "text": "Exactly. So the first moment is just E of X, the plain old mean. The second moment is E of X squared, and that is connected to the variance. The third moment is E of X cubed, which is tied to skewness. And the fourth moment connects to kurtosis. So each moment tells you something"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.1",
+      "guide_section_id": "section-5.1",
+      "guide_section_title": "Inequalities (Markov's inequality)",
+      "coursebook_section": "5.1 Probability Inequalities",
+      "page_refs": [
+        168,
+        177
+      ],
+      "question_count": 64,
+      "mock_exam_count": 33,
+      "cycle_quiz_count": 31,
+      "mcq_count": 37,
+      "open_ended_count": 27,
+      "total_appearances": 225,
+      "top_formulas": [
+        {
+          "name": "Markov's inequality",
+          "count": 31
+        },
+        {
+          "name": "Chebyshev's inequality",
+          "count": 29
+        },
+        {
+          "name": "Markov's inequality via a strictly increasing transform (Chernoff/MGF form)",
+          "count": 3
+        },
+        {
+          "name": "Second-moment (mean-zero) Markov inequality",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 7.5,
+      "radio_podcasts": [
+        {
+          "episode_number": 18,
+          "unit_number": 5,
+          "cycle_number": 1,
+          "coursebook_cycle": "5.1",
+          "cycle_title": "Probability Inequalities",
+          "title": "How Extreme Can It Get Bounding the Unexpected",
+          "duration_seconds": 716,
+          "file_id": "3e5d38fc-4c9a-4f89-9e1a-6857e7b3ed1c",
+          "turn_count": 65,
+          "guide_section_number": "5.1",
+          "key_insights": [
+            "You know what keeps statisticians up at night? The question of just how extreme things can get. Today on Radio Syntea we are diving into probability inequalities, specifically Markov and Chebyshev, and why they matter so much when we want to bound the unexpected. Anna, let us get right into it.",
+            "Wow so the real probability is like 0.05 but Markov only guarantees it is below 0.33. That is a pretty loose bound.",
+            "And you get P of X greater than or equal to t is at most E of e to the X divided by e to the t.",
+            "Yes. P of absolute value of X minus mu greater than or equal to t is at most sigma squared over t squared. The key difference from the second-moment version is that here you are centering at the mean first, then looking at deviations.",
+            "That is a really clean summary. Yeah, you have got it. Each step adds something. More structure in the problem means a tighter or more applicable bound."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what keeps statisticians up at night? The question of just how extreme things can get. Today on Radio Syntea we are diving into probability inequalities, specifically Markov and Chebyshev, and why they matter so much when we want to bound the unexpected. Anna, let us get"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 17.12,
+              "text": "Yeah, great topic. So the whole idea starts with something called tail probabilities. These are probabilities of the form P of X greater than t, or P of the absolute value of X greater than t, for some positive t. They measure the chance of something really extreme happening."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 34.52,
+              "text": "Right, so like, how likely is it that some value shoots way out into the tail of a distribution."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 40.12,
+              "text": "Exactly. And the first tool we use to bound those is Markov's inequality. It says, if X is a non-negative random variable with a finite mean, then the probability that X is greater than or equal to t is at most the mean of X divided by t."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.2",
+      "guide_section_id": "section-5.2",
+      "guide_section_title": "The law of large numbers",
+      "coursebook_section": "5.4 The Central Limit Theorem",
+      "page_refs": [
+        188,
+        201
+      ],
+      "question_count": 38,
+      "mock_exam_count": 1,
+      "cycle_quiz_count": 37,
+      "mcq_count": 29,
+      "open_ended_count": 9,
+      "total_appearances": 62,
+      "top_formulas": [
+        {
+          "name": "Weak law of large numbers (convergence in probability)",
+          "count": 24
+        },
+        {
+          "name": "Sample mean and its moments",
+          "count": 10
+        },
+        {
+          "name": "Chebyshev bound on the sample mean (proof of WLLN)",
+          "count": 3
+        },
+        {
+          "name": "Unbiased sample variance (Bessel's n - 1 correction)",
+          "count": 1
+        }
+      ],
+      "exam_weight_pct": 2.1,
+      "radio_podcasts": [
+        {
+          "episode_number": 20,
+          "unit_number": 5,
+          "cycle_number": 3,
+          "coursebook_cycle": "5.3",
+          "cycle_title": "The Law of Large Numbers",
+          "title": "More Data More Truth The Law of Large Numbers Explained",
+          "duration_seconds": 854,
+          "file_id": "a05fefe0-b9de-400d-b0e2-2a0333752c06",
+          "turn_count": 79,
+          "guide_section_number": "5.2",
+          "key_insights": [
+            "You know what blows my mind, the bigger your data gets, the closer you creep to the truth. That idea is at the heart of today's episode on Radio Syntea, and we are diving into the Law of Large Numbers. Anna, great to have you back.",
+            "When you plot those sample means on a scatter plot, sample means on the vertical axis and sample size on the horizontal axis, you see something really striking. As the sample size increases, the cloud of sample means gets tighter and tighter around the true mean of 3.",
+            "Right so this is where the formal statement comes in. Can you walk us through that.",
+            "As n grows, that upper bound shrinks to zero. And since a probability can never be negative, if the upper bound goes to zero, the probability itself must also go to zero. The weak law of large numbers follows directly.",
+            "So Chebyshev gives you the result under slightly stronger conditions but with a very clean argument."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, the bigger your data gets, the closer you creep to the truth. That idea is at the heart of today's episode on Radio Syntea, and we are diving into the Law of Large Numbers. Anna, great to have you back."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 13.57,
+              "text": "Always good to be here. And yeah, that idea you just described, it sounds almost obvious when you say it out loud, but there is real mathematical muscle behind it."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 23.37,
+              "text": "Right, so let's start from the top. What exactly is the Law of Large Numbers saying to us."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 23.77,
+              "text": "So at its core, the weak law of large numbers says that if you take a large enough number of observations and average them, that average will be very close to the expected value. The more data you collect, the better your estimate of the true mean."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.3",
+      "guide_section_id": "section-5.3",
+      "guide_section_title": "Expectation inequalities: Cauchy–Schwarz and Jensen",
+      "coursebook_section": "5.2 Inequalities and Expectations",
+      "page_refs": [
+        178,
+        182
+      ],
+      "question_count": 68,
+      "mock_exam_count": 27,
+      "cycle_quiz_count": 41,
+      "mcq_count": 57,
+      "open_ended_count": 11,
+      "total_appearances": 294,
+      "top_formulas": [
+        {
+          "name": "Jensen for concave functions and strict equality conditions",
+          "count": 37
+        },
+        {
+          "name": "Cauchy–Schwarz",
+          "count": 23
+        },
+        {
+          "name": "Jensen for convex functions",
+          "count": 8
+        }
+      ],
+      "exam_weight_pct": 9.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 19,
+          "unit_number": 5,
+          "cycle_number": 2,
+          "coursebook_cycle": "5.2",
+          "cycle_title": "Inequalities and Expectations",
+          "title": "When Math Sets Limits on What Randomness Can Do",
+          "duration_seconds": 688,
+          "file_id": "bc036803-92ea-4edc-88c1-1ccd0e230749",
+          "turn_count": 59,
+          "guide_section_number": "5.3",
+          "key_insights": [
+            "You know what blows my mind, the idea that you can say something meaningful about a product of two random variables without even knowing the full distribution. That is what we are getting into today on Radio Syntea, and I am so glad Anna is back to help us unpack some seriously elegant mathematical tools, specifically ",
+            "Oh okay so you are building those squared expectations from what you already know.",
+            "Yeah it does, it is everywhere. And the motivation is a bit different. Sometimes instead of the raw random variable X, you want to say something about a transformed version, like g of X for some function g. Maybe you take the log of X, or you square it.",
+            "Yes, and this is a really satisfying result. Because the variance of X is E of X squared minus the square of E of X. And Jensen's inequality with g of x equals x squared tells us E of X squared is at least as big as E of X squared. So the variance is always greater than or equal to zero.",
+            "Right, and these tools let you still say something rigorous. Cauchy-Schwarz bounds the expected product, and Jensen relates the expected value of a transformed variable back to the expected value itself."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know what blows my mind, the idea that you can say something meaningful about a product of two random variables without even knowing the full distribution. That is what we are getting into today on Radio Syntea, and I am so glad Anna is back to help us unpack some seriously e"
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 21.62,
+              "text": "Yeah, and these two inequalities are honestly some of the most useful tools in probability theory. Like you said, the whole point is that sometimes you just do not have the raw data. But you might know things like the expected value or the variance, and these inequalities let you"
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 42.32,
+              "text": "Right, so let us start with Cauchy-Schwarz. Now I vaguely remember this name from a linear algebra course, something about vectors. Is this the same thing."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 50.97,
+              "text": "Exactly, and that is actually a great entry point. The probabilistic version is directly inspired by the one from linear algebra. So in two dimensions, if you have two vectors u and v, the Cauchy-Schwarz inequality says the absolute value of their scalar product is less than or e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guide_section_number": "5.4",
+      "guide_section_id": "section-5.4",
+      "guide_section_title": "The central limit theorem and sample means",
+      "coursebook_section": "5.4 The Central Limit Theorem",
+      "page_refs": [
+        188,
+        201
+      ],
+      "question_count": 44,
+      "mock_exam_count": 8,
+      "cycle_quiz_count": 36,
+      "mcq_count": 30,
+      "open_ended_count": 14,
+      "total_appearances": 83,
+      "top_formulas": [
+        {
+          "name": "Mean and variance of the average",
+          "count": 19
+        },
+        {
+          "name": "Standardized sample mean",
+          "count": 13
+        },
+        {
+          "name": "Sum version of the Central Limit Theorem",
+          "count": 8
+        },
+        {
+          "name": "Unknown variance bridge (Student's t statistic)",
+          "count": 4
+        }
+      ],
+      "exam_weight_pct": 2.7,
+      "radio_podcasts": [
+        {
+          "episode_number": 21,
+          "unit_number": 5,
+          "cycle_number": 4,
+          "coursebook_cycle": "5.4",
+          "cycle_title": "The Central Limit Theorem",
+          "title": "Why Everything in Statistics Eventually Becomes Normal",
+          "duration_seconds": 715,
+          "file_id": "dcb74da9-deb5-41a8-81dd-7405f066ad61",
+          "turn_count": 61,
+          "guide_section_number": "5.4",
+          "key_insights": [
+            "You know, there is a theorem in statistics so powerful that it basically explains why the normal distribution is called normal in the first place. Today on Radio Syntea we are diving deep into the Central Limit Theorem, and I have Anna with me to break it all down.",
+            "So when n is very small, say n equals one or two, the histogram of those standardized sample means still looks pretty flat or triangular. It reflects the shape of the original uniform distribution. But as n increases, the histogram starts to get that classic bell shape. And by the time n is reasonably large, it matches",
+            "The same thing, eventually. The difference is that with the exponential distribution you need a larger n before the sample mean distribution starts looking normal. It takes a bit longer to get there because the original distribution is more skewed. But it does get there. The histograms and QQ plots confirm it.",
+            "Because it means that even if we have no idea what distribution our data comes from, as long as we have a large enough sample, we can still make inferences about the population mean. We can build confidence intervals, run hypothesis tests, all using the normal distribution. The CLT is essentially the foundation that ma",
+            "The lecture also mentions an IQ example. Something about worldwide average IQ being 100 with a standard deviation of 15."
+          ],
+          "opening_exchange": [
+            {
+              "speaker": "Host",
+              "time_sec": 0.07,
+              "text": "You know, there is a theorem in statistics so powerful that it basically explains why the normal distribution is called normal in the first place. Today on Radio Syntea we are diving deep into the Central Limit Theorem, and I have Anna with me to break it all down."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 14.32,
+              "text": "Yeah, and it is one of those topics that sounds intimidating at first but once you see what it actually does, it is just remarkable. So I am really glad we are covering it today."
+            },
+            {
+              "speaker": "Host",
+              "time_sec": 21.96,
+              "text": "So let us just jump right in. The Central Limit Theorem, or CLT. What is the big deal, Anna. Why do statisticians get so excited about it."
+            },
+            {
+              "speaker": "Guest",
+              "time_sec": 25.85,
+              "text": "Right, so the core idea is this. Statistical inference is all about understanding some underlying distribution, some random process. And the CLT tells us something incredibly useful about what happens when you repeat that process many, many times. It says that if you take a large"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

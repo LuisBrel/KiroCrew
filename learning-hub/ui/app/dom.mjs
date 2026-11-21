@@ -16,7 +16,10 @@ export function h(tag, props = null, ...children) {
       else if (key === 'text') el.textContent = String(value);
       else if (key === 'dataset') Object.assign(el.dataset, value);
       else if (key === 'attrs') for (const [a, v] of Object.entries(value)) { if (v !== undefined && v !== null && v !== false) el.setAttribute(a, v === true ? '' : String(v)); }
-      else if (key === 'style') for (const [p, v] of Object.entries(value)) el.style.setProperty(p, String(v));
+      else if (key === 'style') {
+        if (typeof value === 'string') el.setAttribute('style', value);
+        else for (const [p, v] of Object.entries(value)) el.style.setProperty(p, String(v));
+      }
       else if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2).toLowerCase(), value);
       else if (key in el && typeof value !== 'object') el[key] = value;
       else el.setAttribute(key, value === true ? '' : String(value));
@@ -39,9 +42,10 @@ export function clear(el) { while (el && el.firstChild) el.removeChild(el.firstC
 export function replace(el, ...children) { clear(el); return append(el, children); }
 
 /** A labelled button; an icon-only button always gets aria-label and title. */
-export function button(label, {icon: name, primary = false, cls = '', onClick, title, iconOnly = false, attrs = {}} = {}) {
-  const className = iconOnly ? `lh-icon-btn ${cls}`.trim() : `lh-btn${primary ? ' primary' : ''} ${cls}`.trim();
-  const b = h('button', {type: 'button', class: className, onClick, attrs: {title: title || (iconOnly ? label : undefined), 'aria-label': iconOnly ? label : undefined, ...attrs}});
+export function button(label, {icon: name, primary = false, cls = '', class: classOpt = '', style = null, onClick, title, iconOnly = false, attrs = {}} = {}) {
+  const extraCls = `${cls} ${classOpt}`.trim();
+  const className = iconOnly ? `lh-icon-btn ${extraCls}`.trim() : `lh-btn${primary ? ' primary' : ''} ${extraCls}`.trim();
+  const b = h('button', {type: 'button', class: className, style, onClick, attrs: {title: title || (iconOnly ? label : undefined), 'aria-label': iconOnly ? label : undefined, ...attrs}});
   if (name) b.appendChild(icon(name));
   if (!iconOnly) b.appendChild(h('span', {text: label}));
   return b;

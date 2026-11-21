@@ -1,0 +1,370 @@
+{
+  "generatedAt": "2026-10-31T16:45:00Z",
+  "source": "Downloaded public microapp manifests",
+  "app_count": 9,
+  "tool_count": 18,
+  "apps": [
+    {
+      "app": "syntea-about-syntea-app",
+      "source_manifest": "evidence/manifests/syntea-about-syntea-app.manifest.json",
+      "bundle_version": "e3ab393721899177d4271b62dad9db6376375bc1",
+      "config": {
+        "defaultSize": "macro",
+        "supportedSizes": [
+          "micro",
+          "macro"
+        ]
+      },
+      "tool_count": 1,
+      "tools": [
+        {
+          "name": "open_about_syntea",
+          "parameter_names": [],
+          "required_parameters": [],
+          "label": {
+            "en": "About Syntea",
+            "de": "Über Syntea"
+          },
+          "icon": "microapp"
+        }
+      ]
+    },
+    {
+      "app": "syntea-book-reader-app",
+      "source_manifest": "evidence/manifests/syntea-book-reader-app.manifest.json",
+      "bundle_version": "6f2d18cd082e5a3b005e6412c2c431b6c3664133",
+      "config": null,
+      "tool_count": 1,
+      "tools": [
+        {
+          "name": "show_coursebook_material",
+          "parameter_names": [
+            "course_id",
+            "cycle_id",
+            "unit_id"
+          ],
+          "required_parameters": [
+            "course_id"
+          ],
+          "label": {
+            "en": "Book Reader",
+            "de": "Online Skript"
+          },
+          "icon": "microapp"
+        }
+      ]
+    },
+    {
+      "app": "syntea-file-downloader-app",
+      "source_manifest": "evidence/manifests/syntea-file-downloader-app.manifest.json",
+      "bundle_version": "9ab532ced51c12ecde3da6461d528bddc25ab9b4",
+      "config": null,
+      "tool_count": 2,
+      "tools": [
+        {
+          "name": "ShowAllAvailableFiles",
+          "parameter_names": [],
+          "required_parameters": [],
+          "label": {
+            "en": "Documents",
+            "de": "Dokumente"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "GetOpenFile",
+          "parameter_names": [],
+          "required_parameters": [],
+          "label": {
+            "en": "Documents",
+            "de": "Dokumente"
+          },
+          "icon": "microapp"
+        }
+      ]
+    },
+    {
+      "app": "syntea-progress-dashboard-app",
+      "source_manifest": "evidence/manifests/syntea-progress-dashboard-app.manifest.json",
+      "bundle_version": "1eb1eab945ac9d8019a216c4f84853b45f8f83e3",
+      "config": null,
+      "tool_count": 1,
+      "tools": [
+        {
+          "name": "fetchProgress",
+          "parameter_names": [
+            "courseId"
+          ],
+          "required_parameters": [
+            "courseId"
+          ],
+          "label": {
+            "en": "Course's Learning Progress",
+            "de": "Lernfortschritt des Kurses"
+          },
+          "icon": "microapp"
+        }
+      ]
+    },
+    {
+      "app": "syntea-radio-listening-app",
+      "source_manifest": "evidence/manifests/syntea-radio-listening-app.manifest.json",
+      "bundle_version": "32b735a35aae5ac096af454216265ebbd76598d2",
+      "config": {
+        "defaultSize": "micro",
+        "supportedSizes": [
+          "micro"
+        ]
+      },
+      "tool_count": 2,
+      "tools": [
+        {
+          "name": "open_radio_syntea",
+          "parameter_names": [
+            "episode_id"
+          ],
+          "required_parameters": [],
+          "label": {
+            "en": "Open Radio Syntea",
+            "de": "Radio Syntea öffnen"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "create_unit_summaries",
+          "parameter_names": [
+            "all",
+            "units"
+          ],
+          "required_parameters": [],
+          "label": {
+            "en": "Create summaries",
+            "de": "Zusammenfassungen erstellen"
+          },
+          "icon": "microapp"
+        }
+      ]
+    },
+    {
+      "app": "syntea-study-loop-app",
+      "source_manifest": "evidence/manifests/syntea-study-loop-app.manifest.json",
+      "bundle_version": "fa3fce885fe3f99dbc3d509bae6458ab7ad6f305",
+      "config": {
+        "defaultSize": "nano",
+        "supportedSizes": [
+          "nano"
+        ],
+        "statePersistence": {
+          "enabled": true,
+          "uri": "syntea-learning-loop-app://state"
+        }
+      },
+      "tool_count": 3,
+      "tools": [
+        {
+          "name": "open_learning_loop",
+          "parameter_names": [
+            "cycleId",
+            "unitId",
+            "warmupPairs"
+          ],
+          "required_parameters": [],
+          "label": {
+            "en": "Open Study Loop",
+            "de": "Lernschleife öffnen"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "start_learning_loop_phase",
+          "parameter_names": [
+            "cycleId",
+            "cycleName",
+            "loopId",
+            "performanceSummary",
+            "phase",
+            "unitId",
+            "unitName",
+            "warmupPairs"
+          ],
+          "required_parameters": [
+            "phase"
+          ],
+          "label": {
+            "en": "Start Study Loop Phase",
+            "de": "Lernschleifen-Phase starten"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "save_deep_dive_self_description",
+          "parameter_names": [
+            "loopId",
+            "selfDescription"
+          ],
+          "required_parameters": [
+            "selfDescription",
+            "loopId"
+          ],
+          "label": {
+            "en": "Save personalization",
+            "de": "Personalisierung speichern"
+          },
+          "icon": "microapp"
+        }
+      ]
+    },
+    {
+      "app": "syntea-trainer-hub-app",
+      "source_manifest": "evidence/manifests/syntea-trainer-hub-app.manifest.json",
+      "bundle_version": "bce84f8309a3f2b107c1c0b3adf1f696e147a725",
+      "config": null,
+      "tool_count": 6,
+      "tools": [
+        {
+          "name": "open_trainer_hub",
+          "parameter_names": [
+            "course_id"
+          ],
+          "required_parameters": [],
+          "label": {
+            "en": "Trainer Hub",
+            "de": "Trainer Hub"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "th_start_mock_exam",
+          "parameter_names": [
+            "course_id"
+          ],
+          "required_parameters": [],
+          "label": {
+            "en": "Mock Exam",
+            "de": "Musterklausur"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "th_start_quiz_round",
+          "parameter_names": [
+            "course_id",
+            "cycleId",
+            "cycleName",
+            "questions",
+            "round",
+            "totalCorrectAnsweredQuestion",
+            "totalRounds",
+            "unitId",
+            "unitName"
+          ],
+          "required_parameters": [
+            "round",
+            "totalRounds",
+            "course_id",
+            "unitId",
+            "cycleId",
+            "cycleName",
+            "unitName",
+            "totalCorrectAnsweredQuestion"
+          ],
+          "label": {
+            "en": "Trainer",
+            "de": "Trainer"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "th_get_student_answers",
+          "parameter_names": [],
+          "required_parameters": [],
+          "label": {
+            "en": "Trainer: Answer Evaluation",
+            "de": "Trainer: Antwortbewertung"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "th_submit_quiz_feedback",
+          "parameter_names": [
+            "answerResultsFromLLM",
+            "course_id",
+            "patternAnalysis",
+            "questionFeedback",
+            "totalCorrectAnsweredQuestion"
+          ],
+          "required_parameters": [
+            "course_id",
+            "questionFeedback",
+            "totalCorrectAnsweredQuestion",
+            "answerResultsFromLLM"
+          ],
+          "label": {
+            "en": "Trainer: Preparing feedback",
+            "de": "Trainer: Feedback vorbereiten"
+          },
+          "icon": "microapp"
+        },
+        {
+          "name": "th_get_quiz_state",
+          "parameter_names": [],
+          "required_parameters": [],
+          "label": {
+            "en": "Trainer: Quiz State",
+            "de": "Trainer: Quiz-Status"
+          },
+          "icon": "microapp"
+        }
+      ]
+    },
+    {
+      "app": "syntea-user-feedback-app",
+      "source_manifest": "evidence/manifests/syntea-user-feedback-app.manifest.json",
+      "bundle_version": "f4ee9c4b03c1a3f85d55565a4f6f74d81534637a",
+      "config": {
+        "defaultSize": "nano",
+        "supportedSizes": [
+          "nano"
+        ],
+        "statePersistence": {
+          "enabled": true,
+          "uri": "feedback://form-state"
+        }
+      },
+      "tool_count": 1,
+      "tools": [
+        {
+          "name": "open_feedback_form",
+          "parameter_names": [
+            "form_spec",
+            "thread_id"
+          ],
+          "required_parameters": [
+            "form_spec"
+          ],
+          "label": {
+            "en": "Feedback",
+            "de": "Feedback"
+          },
+          "icon": "microapp"
+        }
+      ]
+    },
+    {
+      "app": "syntea-whatsapp-notification-settings-app",
+      "source_manifest": "evidence/manifests/syntea-whatsapp-notification-settings-app.manifest.json",
+      "bundle_version": "b9260e4b3e3f7cf52d4a0ac9f11dac77ff586d59",
+      "config": null,
+      "tool_count": 1,
+      "tools": [
+        {
+          "name": "fetchWhatsAppRegistration",
+          "parameter_names": [],
+          "required_parameters": [],
+          "label": null,
+          "icon": null
+        }
+      ]
+    }
+  ]
+}

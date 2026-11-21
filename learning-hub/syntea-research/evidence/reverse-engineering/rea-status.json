@@ -1,0 +1,63 @@
+{
+  "capturedAt": "2026-10-31T16:50:00Z",
+  "installation": {
+    "package": "rea-agents",
+    "version": "6.8.0",
+    "command": "/Users/luisbrel/.local/share/rea-runtime/bin/rea",
+    "node": "24.22.2",
+    "skill": "reverse-engineer-anything",
+    "skillVersion": "49",
+    "codexRegistration": {
+      "path": "/Users/luisbrel/.codex/config.toml",
+      "state": "aligned"
+    },
+    "configurationBackup": {
+      "path": "/Users/luisbrel/.codex/config.toml.pre-rea-20261031T155000Z",
+      "sha256": "a11d041fd15d5059dec17f4057b1170aa3de85872755b8ab399f40e08b137e50"
+    }
+  },
+  "liveServer": {
+    "name": "rea",
+    "version": "6.8.0",
+    "startedAt": "2026-10-31T15:49:06.226Z",
+    "sdk": "2.3.1",
+    "protocol": "2025-06-18",
+    "codexClient": "0.166.0-alpha.5.1",
+    "catalog": {
+      "cliCommands": 175,
+      "mcpTools": 229,
+      "mcpPrompts": 6,
+      "toolsSha256": "a98940ba69acd9c1781d180cee362d4ddab18f77eefdd3e3216f10e1bf98e5e9"
+    }
+  },
+  "doctor": {
+    "scopedCodexHealthy": true,
+    "nodeCheck": "24.22.2 healthy when launched with the configured PATH",
+    "codexRegistrationCheck": "aligned",
+    "overallEnvironmentHealthy": false,
+    "reason": "Optional Hopper, Ghidra, IDA, JADX, and Kuna providers are absent; other-client registrations are outside this task."
+  },
+  "staticAnalysis": {
+    "target": "syntea-trainer-hub-app.main.js",
+    "artifactSha256": "62acacf78d77ab322e5b729c4416b437c481672899c8c4c41e44f4d8b45cbc20",
+    "result": "partial",
+    "error": "provider_timeout",
+    "deadlinesTriedSeconds": [
+      60,
+      300,
+      120
+    ],
+    "partialEvidenceIds": [
+      "ev_967184c4ad73277d632e04d0888d3d1c9f9dde98a1566806954359c8b488984b",
+      "ev_9a8a1908f7ecc19486372030e36c3264c688956186c622aacad3ccec9c3dbb47"
+    ],
+    "conclusion": "The minified bundle exceeded the provider's semantic-analysis deadline. Public manifests, targeted string inspection, and authenticated runtime probes were used instead. The timeout does not disprove runtime behavior already observed."
+  },
+  "securityBoundary": {
+    "tokenValuesRetained": false,
+    "cookiesRetained": false,
+    "microphoneUsed": false,
+    "fileUploadUsed": false,
+    "destructiveAccountActions": false
+  }
+}

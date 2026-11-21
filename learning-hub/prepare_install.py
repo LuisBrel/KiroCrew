@@ -35,6 +35,7 @@ EXCLUDED_PATHS = frozenset({
     "learning-protocol/examples",
     "learning-protocol/docs/history",
     "learning-protocol/docs/reports",
+    "syntea-research",
 })
 # The bundled runtime a declared ``skills/learning-protocol`` routes to; a
 # candidate that declares the skill without it would install a dangling router.

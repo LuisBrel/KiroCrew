@@ -1,0 +1,17 @@
+{
+  "question_id": "c3fdc9e5ce04fa71",
+  "stem": "As a risk analyst at a financial firm, you are assessing a risky asset whose returns have a finite variance. If company policy requires that the probability of the asset's return deviating more than three standard deviations from its mean should be below a certain threshold, how can you use Chebyshev's inequality to establish an upper bound for this probability? Describe how the derived bound can inform your investment risk strategy.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "syntea_feedback": "You're right that variance and expected value are defined through sums or integrals over the support, which is the background for Chebyshev's inequality. Your answer doesn't yet address the question, though. You're still missing the Chebyshev bound for k = 3 standard deviations (1/9, about 11.11%) and how this worst-case bound helps with risk limits, hedging and allocation decisions. Take another look at Chebyshev's inequality, P(|X - μ| ≥ kσ) ≤ 1/k², and how to apply it to risk management.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.153673+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "question_id": "6d461e819d1d4020",
+  "stem": "A quality control manager at a manufacturing plant finds that the number of defects in a batch is modeled by a Poisson distribution with an average of 5 defects per batch. To maintain quality standards, the manager wants to know the probability that the number of defects will be off by at least 6 from the mean. Use Chebyshev's inequality to provide an upper bound for this probability by first stating the key parameters of the Poisson distribution and the general form of the inequality, then applying it to the deviation of 6.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "syntea_feedback": "Thanks for giving it a go, and Bayes' rule and the law of total probability are useful tools in other contexts. This question asks about Chebyshev's inequality for a Poisson distribution, though, and your answer doesn't address it: it doesn't state the mean and variance, the form of the inequality, or the bound for a deviation of 6. Take another look at Chebyshev's inequality and the Poisson distribution's parameters.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.154525+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

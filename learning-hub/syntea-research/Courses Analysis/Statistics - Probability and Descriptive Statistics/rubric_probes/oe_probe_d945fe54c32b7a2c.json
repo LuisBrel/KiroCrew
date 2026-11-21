@@ -1,0 +1,17 @@
+{
+  "question_id": "d945fe54c32b7a2c",
+  "stem": "Imagine you are a quality control manager at a manufacturing plant. Two inspectors record the number of defects in each production batch. Their counts, X and Y, follow a known joint probability mass function. In this scenario: (a) What are the possible values for the total number of defects (X+Y) you would expect to record in a batch? (b) How would you determine the probability that there are no defects (i.e., X+Y = 0)? (c) Describe how you would construct the PMF of the total defects recorded per batch.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "syntea_feedback": "Thanks for giving it a try, and summing over the support is a useful idea in probability. Your answer doesn't address the three parts of the question yet: it doesn't say how to find the possible values of X+Y, how to get P(X+Y=0), or how to build the PMF of the total. Take another look at how a joint PMF is used to find the distribution of a sum of two discrete random variables.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.153773+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

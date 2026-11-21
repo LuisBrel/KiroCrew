@@ -1,0 +1,366 @@
+{
+  "run_id": "mock_exam_run_6",
+  "mode": "mock_exam",
+  "course_name": "Statistics - Probability and Descriptive Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "started_at": "2026-11-21T13:39:56.156100+00:00",
+  "completed_at": "2026-11-21T13:39:56.156100+00:00",
+  "cycle_id": null,
+  "score_pct": null,
+  "pz_before": {},
+  "pz_after": {},
+  "questions": [
+    {
+      "stem": "An engineering team is using three different probability models in their experiment: they use the Binomial distribution to estimate outcomes over a set number of trials, the Geometric distribution to determine the trial at which the first error occurs, and the Poisson distribution to count the number of errors occurring over a continuous timeline. Which of these distributions offers a support that is countably infinite?",
+      "question_type": "mcq",
+      "options": [
+        "Binomial and Geometric",
+        "Only Geometric",
+        "Only Poisson",
+        "Both the Geometric and Poisson distributions"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.3",
+      "question_id": "11eb0233cba0ee62"
+    },
+    {
+      "stem": "A casino game offers an expected winning of $5 per play with a variance of $25. If a player participates in 40 independent games, what is the approximate probability that the total winnings exceed $220?",
+      "question_type": "mcq",
+      "options": [
+        "Approximately 26.4%",
+        "Approximately 50%",
+        "Approximately 32.5%",
+        "Approximately 40%"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "bff83d4271cda385"
+    },
+    {
+      "stem": "In a university, two independently administered exit exams have a 15% chance of any student failing Exam A and a 10% chance of failing Exam B. What is the probability that a student fails both exams?",
+      "question_type": "mcq",
+      "options": [
+        "0.15",
+        "0.25",
+        "0.015",
+        "0.10"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.1",
+      "question_id": "9d6c6c7902529f69"
+    },
+    {
+      "stem": "Consider a quality control scenario in which the dimensions of a manufactured component are characterized by a joint PDF for length (X) and width (Y). Describe how you would find the marginal PDF for the width (Y) using the joint density function. Additionally, explain why researching the marginal distribution of width is important for ensuring product quality.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "explanation": "Thanks for giving it a try, and mentioning distribution properties shows you are thinking about the right area. Your answer doesn't yet say that you integrate the joint PDF over all values of X to get the marginal PDF of Y, and it doesn't explain why the width's marginal distribution matters for quality control, such as checking that widths meet specifications and tolerances. Take another look at how marginal densities come from joint densities, and at what that tells you about a single variable.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.2",
+      "question_id": "d3169a24b33ec124"
+    },
+    {
+      "stem": "An online retailer finds that 40% of its website visitors view a special promotion page, and independently, 70% of those visitors make a purchase. Let X = 1 if a visitor views the promotion (and 0 otherwise) and Y = 1 if a visitor makes a purchase (and 0 otherwise). Which of the following options provides the correct joint PMF for this scenario?",
+      "question_type": "mcq",
+      "options": [
+        "f(0,0)=0.18, f(1,0)=0.12, f(0,1)=0.42, f(1,1)=0.28",
+        "f(0,0)=0.12, f(1,0)=0.18, f(0,1)=0.28, f(1,1)=0.42",
+        "f(0,0)=0.28, f(1,0)=0.42, f(0,1)=0.12, f(1,1)=0.18",
+        "f(0,0)=0.42, f(1,0)=0.28, f(0,1)=0.18, f(1,1)=0.12"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "8328cf3825858762"
+    },
+    {
+      "stem": "A quality control engineer models the measurement error M in a manufacturing process as a random variable with mean 0 and variance 9. Using Chebyshev’s inequality, what is the maximum probability that the absolute error |M| exceeds 10?",
+      "question_type": "mcq",
+      "options": [
+        "9/100",
+        "1/10",
+        "1/5",
+        "1/2"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "e605f34e8df3d771"
+    },
+    {
+      "stem": "An investment firm is analyzing risk functions for portfolio optimization. They have two candidate functions over the real numbers: (i) f(x) = 4x² + 7 and (ii) g(x) = x³ + 2x + 5. Which function is convex?",
+      "question_type": "mcq",
+      "options": [
+        "(i) only",
+        "(ii) only",
+        "both (i) and (ii)",
+        "Neither (i) nor (ii)"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "123bb2d21c44f438"
+    },
+    {
+      "stem": "An online streaming platform finds that the daily streaming time per user, measured in hours, is a non-negative random variable with an average of 2 hours. Using Markov's inequality, determine the maximum probability that a user streams for at least 6 hours in one day. Also, state the minimal probability that a user streams for less than 6 hours in a day.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "explanation": "Thanks for being upfront that you didn't compute the bound. The answer doesn't use Markov's inequality, which the question asks for, and it gives neither the maximum probability of streaming at least 6 hours nor the minimum probability of streaming less than 6 hours. Normal or exponential distributions also can't be assumed here, since only the mean is given. Revisit Markov's inequality for non-negative random variables and how the complement rule turns an upper bound into a lower bound.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "5693922a1aa7ca2c"
+    },
+    {
+      "stem": "A factory uses two machines to produce items. The joint PMF for the machine used (X, where X = 0 indicates Machine A and X = 1 indicates Machine B) and the inspection outcome (Y, where Y = 1 indicates the item passed inspection and Y = 0 indicates failure) is given by: P(X = 0, Y = 1) = 0.3, P(X = 1, Y = 1) = 0.2, P(X = 0, Y = 0) = 0.1, and P(X = 1, Y = 0) = 0.4. What is the probability that an item was produced by Machine A given that it passed inspection?",
+      "question_type": "mcq",
+      "options": [
+        "3/5",
+        "1/2",
+        "2/3",
+        "3/4"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "290a49e7ca16b4b6"
+    },
+    {
+      "stem": "At a university, 10% of the students are enrolled in an advanced research course. Attendance records show that if a student is enrolled in this course, there is an 80% chance that they attend the supplementary workshop. What is the probability that a randomly chosen student is both enrolled in the course and attends the workshop?",
+      "question_type": "mcq",
+      "options": [
+        "8%",
+        "10%",
+        "80%",
+        "90%"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.3",
+      "question_id": "5cb1c181863d86fa"
+    },
+    {
+      "stem": "During a school sports event, a coach is to choose a relay team consisting of 4 players from a group of 12 students, where 7 are boys and 5 are girls. (a) Determine the total number of possible 4-member teams. (b) Determine how many of these teams contain exactly 2 boys and 2 girls. (c) Calculate the probability that a randomly selected team will consist of 2 boys and 2 girls. Provide your explanation.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "explanation": "Thanks for giving it a go, but your answer doesn't address the problem yet. It mentions normal or exponential distributions, which don't apply to counting teams, and it gives none of the three results asked for in (a), (b) and (c). Take another look at combinations (binomial coefficients) and how they work for choosing groups, and at the basic probability formula of favorable outcomes divided by total outcomes.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "31767a49464df04e"
+    },
+    {
+      "stem": "A researcher is studying household electricity consumption. The consumption is normally distributed with a mean of 120 kWh and a variance of 400. If a random sample of 25 homes is chosen, and U represents the sample mean consumption, what is the upper bound for P(|U - 120| > 10) using Chebyshev's inequality?",
+      "question_type": "mcq",
+      "options": [
+        "4/25",
+        "1/5",
+        "1/4",
+        "1/6"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "3b3aca63154003b4"
+    },
+    {
+      "stem": "A factory's machine processing time is modeled by an exponential distribution with an average of 10 seconds per item. The quality control team records 10 processing times and calculates the sample mean, X̄. Using Markov's inequality, what is the upper bound for the probability that X̄ exceeds 15 seconds?",
+      "question_type": "mcq",
+      "options": [
+        "2/3",
+        "1/2",
+        "1/3",
+        "2/5"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "694de56b6345854e"
+    },
+    {
+      "stem": "A pharmaceutical company produces bottles of a liquid medication that have an average volume of 500 ml with a standard deviation of 20 ml. A quality control engineer selects 64 bottles at random during the production run. Using Chebyshev’s inequality, determine an upper bound for the probability that the average volume of the sampled bottles differs from 500 ml by more than 5 ml.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "explanation": "Thanks for giving it a try, and for being upfront that you didn't compute a bound. Your answer doesn't use Chebyshev's inequality, which the question asks for, and it names normal or exponential distributions, which aren't needed here. It also doesn't include the variance of the sample mean (20²/64 = 6.25) or the resulting bound. Take another look at Chebyshev's inequality and at how the standard deviation of a sample mean depends on the sample size.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.4",
+      "question_id": "1f7798909d2a8f07"
+    },
+    {
+      "stem": "A manufacturing company evaluates the quality of its gadgets by assigning a quality score X that is uniformly distributed over the interval [50, 90]. For a gadget with score X = x, the inspection time Y (in minutes) is uniformly distributed over the interval [0, x − 50]. Which expression best represents the joint pdf of (X, Y)?",
+      "question_type": "mcq",
+      "options": [
+        "fX,Y(x, y) = 1/(40(x − 50)) for 50 < x < 90 and 0 ≤ y ≤ x − 50; 0 otherwise",
+        "fX,Y(x, y) = 1/40 for 50 < x < 90 and 0 ≤ y ≤ x − 50; 0 otherwise",
+        "fX,Y(x, y) = 1/(40(x − 50)) for 50 < x < 90 and 0 ≤ y ≤ x; 0 otherwise",
+        "fX,Y(x, y) = 1/(90 − 50) for 50 < x < 90 and 0 ≤ y ≤ x − 50; 0 otherwise"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "b3e02b14df600381"
+    },
+    {
+      "stem": "A quality control inspector at a manufacturing plant measures a parameter T which is uniformly distributed between 2 and 8. Given that T = t, another measurement Z is taken and is uniformly distributed over the interval [t − 2, t]. What is the correct joint probability density function f(T, Z)?",
+      "question_type": "mcq",
+      "options": [
+        "f(t, z) = (1/6) × (1/2) for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/6) × (1/t) for 2 ≤ t ≤ 8 and 0 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/12) × t for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/8) × (1/2) for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise."
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "4728515f7aefefe3"
+    },
+    {
+      "stem": "A beverage company monitors the quality of its soft drinks. Suppose the joint density function for the sugar concentration (X, measured in grams per liter) and the pH level (Y) of a drink is given by a certain continuous function f(x, y) on the appropriate support. In a quality control study, you are asked to: (a) determine the marginal density of the sugar concentration X; (b) find the conditional density of the pH Y given a specific sugar concentration X = x; (c) assess whether the sugar concentration and pH level are independent; (d) compute the probability P(Y < y0 | X = x0) for some target pH threshold y0 given that the sugar concentration is x0; and (e) derive the expression for the conditional expectation E[Y | X = x]. Explain your reasoning in each part.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "explanation": "Thanks for giving it a try, and for being open that you did not compute anything. Your answer does not yet cover any of the five parts: the marginal density f_X(x) from integrating f(x, y) over y, the conditional density f(x, y)/f_X(x), the independence check, P(Y < y0 | X = x0) and E[Y | X = x]. Naming the normal or exponential distribution does not address these steps, since the question works with a general joint density. Revisit marginal and conditional densities for continuous variables, then work through each part in order.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "684f7d2f46e89069"
+    },
+    {
+      "stem": "In a system simulation, a fair coin is tossed 10 times. What is the probability that you observe at least one tail in these tosses?",
+      "question_type": "mcq",
+      "options": [
+        "1023/1024",
+        "511/512",
+        "512/1023",
+        "1/1024"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.2",
+      "question_id": "d45e7fa0bac0e280"
+    },
+    {
+      "stem": "A traffic analyst measures the speed X of vehicles on a highway, which is uniformly distributed between 2 and 10 (in arbitrary units). Conditional on a vehicle’s speed X = x, the reaction time Y of the driver is uniformly distributed over the interval [0, x]. What is the correct joint density function for (X, Y)?",
+      "question_type": "mcq",
+      "options": [
+        "f(x, y) = (1/8) × (1/x) for 2 ≤ x ≤ 10 and 0 ≤ y ≤ x; 0 otherwise.",
+        "f(x, y) = (1/8) × (1/10) for 2 ≤ x ≤ 10 and 0 ≤ y ≤ x; 0 otherwise.",
+        "f(x, y) = (1/8) × (1/2) for 2 ≤ x ≤ 10 and 0 ≤ y ≤ x; 0 otherwise.",
+        "f(x, y) = (1/8) × (1/(y + 2)) for 2 ≤ x ≤ 10 and 0 ≤ y ≤ x; 0 otherwise."
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "a104b84d56c4ba3d"
+    },
+    {
+      "stem": "A manufacturing process produces components whose weight variations are modeled by a symmetric probability density function over a specific range. (a) Explain why you expect the skewness of this weight distribution to be zero. (b) Outline the steps to calculate the kurtosis of the distribution, and discuss what implications a high or low kurtosis might have on the quality control of the manufactured components.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "explanation": "Thanks for giving it a try, and for being open that you did not compute anything. The answer does not address the question yet: it never explains why symmetry gives zero skewness, never outlines the kurtosis steps (second moment, fourth moment, dividing by variance squared), and says nothing about what high or low kurtosis means for quality control. The exponential distribution is also not symmetric, so it does not fit this setting. Revisit skewness and kurtosis as standardized third and fourth moments, and how tail weight relates to extreme values.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 4",
+      "cycle_id": "4.4",
+      "question_id": "bc5fda12fdd11576"
+    }
+  ],
+  "study_loop_phases": [],
+  "notes": []
+}

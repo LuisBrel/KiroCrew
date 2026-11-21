@@ -104,6 +104,14 @@ def brief_data(slug: str, course_dir: Path, manifest: dict) -> dict:
                "why": s.get("note") or s.get("error") or s.get("status")} for s in content if s.get("status") not in READ]
     fill = {"slug": slug, "course_type": course_type, "kinds": ", ".join(sorted(KINDS))}
     rules = [line.format(**fill) for line in COMMON]
+    if any("syntea" in p.lower() for p in read):
+        rules.append(
+            "Syntea empirical exam signals: when sources/syntea/ is present in read_sources, use its "
+            "saturated Mock Exam and Cycle Quiz frequencies, unit weights, and open-ended grading rubrics "
+            "to ground unit.exam_priority, section.priority, section.exam_notes, assessment.where_marks_are, "
+            "and section.recall_questions (including both multiple-choice and open-ended items with clear "
+            "answer_explanation blueprints)."
+        )
     rules.append(QUALITY_RULE.format(refs=SKILL_REFS, slug=slug,
                                      playbook=PLAYBOOKS.get(course_type, PLAYBOOKS["conceptual"])))
     rules.append(BY_TYPE.get(course_type, BY_TYPE["conceptual"]).format(**fill))   # the type rule stays last

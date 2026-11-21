@@ -1,0 +1,26 @@
+{
+  "question_id": "cf3a5147550855d7",
+  "stem": "As a risk analyst, you are evaluating the joint likelihood of two rare events, A and B. Here, X indicates whether event A occurs (1) or not (0), and Y indicates whether event B occurs (1) or not (0). The joint PMF table based on historical data is partially completed as follows:       Y = 0   Y = 1 X = 0  0.5    ? X = 1   ?    ? It is given that the marginal probability of event A occurring, P(X = 1), is 0.3 and the marginal probability of event B occurring, P(Y = 1), is 0.4. Determine the missing probabilities in the table and provide a justification for your answer.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for giving it a try, and you're right that the answer rests on the joint distribution. Your answer doesn't yet give any of the missing probabilities (for X=0,Y=1; X=1,Y=0; X=1,Y=1) or a justification using the total probability rule and the marginals. Take another look at how the joint PMF sums to 1 and how marginals are sums of joint entries, then work through the table step by step.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.035764+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for giving it a try, and you're right that the answer rests on the joint distribution. Your answer doesn't yet give any of the missing probabilities (for X=0,Y=1; X=1,Y=0; X=1,Y=1) or a justification using the total probability rule and the marginals. Take another look at how the joint PMF sums to 1 and how marginals are sums of joint entries, then work through the table step by step.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.148781+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

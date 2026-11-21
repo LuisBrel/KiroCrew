@@ -1,0 +1,366 @@
+{
+  "run_id": "mock_exam_run_5",
+  "mode": "mock_exam",
+  "course_name": "Statistics - Probability and Descriptive Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "started_at": "2026-11-21T13:39:56.154628+00:00",
+  "completed_at": "2026-11-21T13:39:56.154628+00:00",
+  "cycle_id": null,
+  "score_pct": null,
+  "pz_before": {},
+  "pz_after": {},
+  "questions": [
+    {
+      "stem": "A data scientist is evaluating loss functions for a logistic regression model. Two potential functions are being considered: (i) L(β) = log(1 + e^(β)) and (ii) M(β) = β³ - 3β + 2, where β ∈ ℝ. Based on the properties of convex functions, which function is convex?",
+      "question_type": "mcq",
+      "options": [
+        "(i) only",
+        "(ii) only",
+        "both (i) and (ii)",
+        "Neither (i) nor (ii)"
+      ],
+      "correct_answer": "(i) only",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "4fbf47f4b829f959"
+    },
+    {
+      "stem": "A manufacturing facility monitors the amount of defective material S (in kilograms) produced during a shift. S is a non‐negative random variable. It is observed that using Markov's inequality, the probability that S exceeds 8 kg is less than 0.4. Based on this bound, what is the upper bound for the probability that S exceeds 10 kg?",
+      "question_type": "mcq",
+      "options": [
+        "0.32",
+        "0.4",
+        "0.2",
+        "0.8"
+      ],
+      "correct_answer": "0.32",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "f82f0ca8eb33659b"
+    },
+    {
+      "stem": "A quality control engineer is monitoring the number of defects per product using a discrete random variable. The engineer plots the cumulative distribution function (CDF) for the defect counts. Which set of properties must the plotted CDF satisfy?",
+      "question_type": "mcq",
+      "options": [
+        "It must be non-decreasing, right-continuous, and have limits of 0 as x → -∞ and 1 as x → +∞.",
+        "It must be non-decreasing, left-continuous, and have limits of 0 as x → -∞ and 1 as x → +∞.",
+        "It must be non-decreasing, continuous everywhere, and have limits of 0 as x → -∞ and 1 as x → +∞.",
+        "It must be strictly increasing, right-continuous, and have limits of 0 as x → -∞ and 1 as x → +∞."
+      ],
+      "correct_answer": "It must be non-decreasing, right-continuous, and have limits of 0 as x → -∞ and 1 as x → +∞.",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.2",
+      "question_id": "8f7e189d989fae70"
+    },
+    {
+      "stem": "A delivery service observes that the time (in minutes) it takes to deliver a package is a non-negative random variable with an expected value of 30 minutes. Using Markov's inequality, compute an upper bound on the probability that a delivery takes 90 minutes or more. What is the corresponding lower bound for the probability that the delivery is achieved in less than 90 minutes?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "explanation": "Thanks for giving it a try. Your answer talks about Bayes' rule and the law of total probability, but this question doesn't use them. It asks for Markov's inequality, and your answer gives neither the upper bound for 90 minutes or more nor the lower bound for under 90 minutes. Take another look at Markov's inequality and how it links the expected value to a tail probability.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "96335c32fb19d15c"
+    },
+    {
+      "stem": "A traffic engineer is studying the delay time X (in hours) experienced at a busy intersection. X is non‐negative. It is determined by applying Markov's inequality that the probability of a delay longer than 1 hour is less than 0.8. Using this result, what is the maximum possible value for the probability that a delay exceeds 2 hours?",
+      "question_type": "mcq",
+      "options": [
+        "0.4",
+        "0.8",
+        "1.6",
+        "0.2"
+      ],
+      "correct_answer": "0.4",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "fe547d9f5beff698"
+    },
+    {
+      "stem": "A statistician collects data on the daily number of website visits (a countable process) and computes the CDF for this discrete variable. Which of the following statements about a valid CDF in this context is true?",
+      "question_type": "mcq",
+      "options": [
+        "The CDF is non-decreasing and right-continuous; it approaches 0 as visits approach -∞ and 1 as visits approach +∞.",
+        "The CDF is non-decreasing and left-continuous; it approaches 0 as visits approach -∞ and 1 as visits approach +∞.",
+        "The CDF is strictly increasing and continuous throughout; it does not have any jumps.",
+        "The CDF is constant between observed values and left-continuous; it approaches 0 as visits approach -∞ and 1 as visits approach +∞."
+      ],
+      "correct_answer": "The CDF is non-decreasing and right-continuous; it approaches 0 as visits approach -∞ and 1 as visits approach +∞.",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.2",
+      "question_id": "88a51b501c811f74"
+    },
+    {
+      "stem": "A meteorologist studies how temperature (T), humidity (H), and atmospheric pressure (P) interact. From her data, she finds that the joint probability density function (pdf) of temperature and humidity factorizes as f_T(t) · f_H(h) and similarly, the joint pdf of humidity and pressure factorizes as f_H(h) · f_P(p). Based on this information, which of the following pairs can she conclude are independent? (i) Temperature and Humidity (ii) Humidity and Pressure (iii) Temperature and Pressure",
+      "question_type": "mcq",
+      "options": [
+        "(i) and (ii) only",
+        "(ii) only",
+        "(i) only",
+        "(iii) only"
+      ],
+      "correct_answer": "(i) and (ii) only",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "591d3368daacea5b"
+    },
+    {
+      "stem": "Consider an amusement park where the number of rides a visitor takes in one day is modeled as a random variable X that can be 1, 2, 3, or 4 with the respective probabilities 0.1, 0.2, 0.3, and 0.4. How would you calculate the expected number of rides taken by a visitor? Clearly outline your calculation steps.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "explanation": "Thanks for giving it a try, and Bayes' rule and the law of total probability are real tools in probability. They don't apply to this question, though, because it asks for an expected value and not a conditional probability. You're still missing the expected value formula E[X] = Σ x·P(X = x), the substitution of the given values, and the final result. Take another look at how to compute the expected value of a discrete random variable.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 4",
+      "cycle_id": "4.1",
+      "question_id": "9763d13ab77dfb59"
+    },
+    {
+      "stem": "An electronics company assigns quality ratings (1, 2, and 3) to components produced by two different suppliers. The joint probability mass function (PMF) is provided in a table. The probabilities corresponding to the cases where both suppliers give the same quality rating are: for (1,1) it is 0.15, for (2,2) it is 0.10, and for (3,3) it is 0.05. What is the probability that the two suppliers rate the component the same (i.e., P(X = Y))?",
+      "question_type": "mcq",
+      "options": [
+        "0.10",
+        "0.20",
+        "0.30",
+        "0.40"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.1",
+      "question_id": "4b42111980b0adcd"
+    },
+    {
+      "stem": "A behavioral economist is studying probability weighting functions to capture diminishing sensitivity in decision making. Consider the functions: (i) w(p) = p^0.8 and (ii) w(p) = 1 - (1 - p)^2, where 0 ≤ p ≤ 1. Which of these functions are concave?",
+      "question_type": "mcq",
+      "options": [
+        "Neither (i) nor (ii)",
+        "Only (i)",
+        "Only (ii)",
+        "Both (i) and (ii)"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "f54f41e3be00c2b3"
+    },
+    {
+      "stem": "A quality control manager at a manufacturing plant finds that the number of defects in a batch is modeled by a Poisson distribution with an average of 5 defects per batch. To maintain quality standards, the manager wants to know the probability that the number of defects will be off by at least 6 from the mean. Use Chebyshev's inequality to provide an upper bound for this probability by first stating the key parameters of the Poisson distribution and the general form of the inequality, then applying it to the deviation of 6.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "explanation": "Thanks for giving it a go, and Bayes' rule and the law of total probability are useful tools in other contexts. This question asks about Chebyshev's inequality for a Poisson distribution, though, and your answer doesn't address it: it doesn't state the mean and variance, the form of the inequality, or the bound for a deviation of 6. Take another look at Chebyshev's inequality and the Poisson distribution's parameters.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "6d461e819d1d4020"
+    },
+    {
+      "stem": "A biologist is studying the distribution of a rare bird species across various habitats. The joint probability mass function (PMF) of the number of birds sighted (X, where X can be 0, 1, 2, or more) and the habitat types (Y) is given in a table. To determine the chance that at least one bird is sighted in a random habitat (i.e., P(X > 0)), the biologist sums the probabilities corresponding to all outcomes where X > 0 and finds a total of 0.75. What is P(X > 0)?",
+      "question_type": "mcq",
+      "options": [
+        "0.25",
+        "0.50",
+        "0.75",
+        "1.00"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.2",
+      "question_id": "9d3050723934f16b"
+    },
+    {
+      "stem": "In a simulation study for a computer game, the time to complete a level is assumed to be uniformly distributed over the interval [0, 50] seconds. What is the probability density function (pdf) for the level completion time?",
+      "question_type": "mcq",
+      "options": [
+        "1/50 for 0 ≤ t ≤ 50",
+        "1/25 for 0 ≤ t ≤ 50",
+        "1/100 for 0 ≤ t ≤ 50",
+        "1/60 for 0 ≤ t ≤ 50"
+      ],
+      "correct_answer": "1/50 for 0 ≤ t ≤ 50",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.4",
+      "question_id": "f00b205125eb25d1"
+    },
+    {
+      "stem": "An online retailer analyzes delivery times (in days) for orders, which follow an Exponential distribution with an average delivery time of 7 days. a) Utilize Jensen's inequality to establish an upper bound for E[ln(D + 1)], where D denotes the delivery time. b) Use Markov's inequality to obtain an upper bound on the probability that ln(D + 1) is greater than 2.8. c) Explain why it is appropriate to apply Markov's inequality to ln(D + 1) in this scenario.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "explanation": "Thanks for giving it a try, but this answer is off-topic: Bayes' rule and the law of total probability don't come up in this question, so none of the key points are covered. The question asks for three things: an upper bound on E[ln(D + 1)] via Jensen's inequality, a Markov bound for P(ln(D + 1) > 2.8), and a reason Markov's inequality applies. Take another look at Jensen's inequality for concave functions and at Markov's inequality with its non-negativity condition.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "1ccff861fd9749b9"
+    },
+    {
+      "stem": "An online retailer models the delivery time (in days) of a product as an exponential random variable with a mean of 3 days. By applying Jensen's inequality to the natural logarithm function, what is the bound for E[ln(D)], where D represents the delivery time?",
+      "question_type": "mcq",
+      "options": [
+        "Upper; ln(3)",
+        "Lower; ln(3)",
+        "Upper; 3",
+        "Lower; 3"
+      ],
+      "correct_answer": "Upper; ln(3)",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "a066bd12d9af358d"
+    },
+    {
+      "stem": "A jar contains 3 red, 4 yellow, and 5 green candies. Three candies are randomly selected one after the other without replacement. What is the probability that all three candies drawn are of the same color?",
+      "question_type": "mcq",
+      "options": [
+        "3/44",
+        "5/44",
+        "1/6",
+        "2/11"
+      ],
+      "correct_answer": "3/44",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.2",
+      "question_id": "e050d34b1d7bfe7d"
+    },
+    {
+      "stem": "A university statistics department is modeling the test performance of students in two parts of an exam: a written test represented by the random variable X and an oral test represented by Y. The joint probability density function f(x, y) is specified for the domain where both scores are defined. As a data analyst, you are asked to: (a) determine the marginal distribution of the written test scores by integrating f(x, y) with respect to y; (b) compute the conditional density of the oral test scores given that a student scored x on the written test, through f(x, y)/f_X(x); (c) assess whether the written and oral scores are independent by checking if the conditional density depends on x; (d) find the probability that a student scores below 70 on the oral test given that they scored 85 on the written exam; (e) calculate the conditional expectation E[Y | X = x] by integrating y times the conditional density. Explain your method throughout.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "explanation": "You're thinking about conditional probability, which is the right area, but the answer doesn't cover the steps the task asks for. You're still missing a few important points: the marginal density f_X(x) from integrating over y, the conditional density f(x, y)/f_X(x), and the check of whether it depends on x. The calculations for P(Y < 70 | X = 85) and E[Y | X = x] are also missing, and you say you skip the independence check that part (c) requires. Take another look at marginal and conditional densities for continuous variables and work through each part with integration.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "d45497b26bf2195e"
+    },
+    {
+      "stem": "In a reliability study, the lifespan of an electronic component X is modeled as uniformly distributed over the interval [2, 8] years. For a given component with lifespan X = x, the time until the first minor fault Y is uniformly distributed over the interval [0, 0.5x]. Which of the following represents the correct joint probability density function (pdf) of (X, Y)?",
+      "question_type": "mcq",
+      "options": [
+        "fX,Y(x, y) = 1/(3x) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise",
+        "fX,Y(x, y) = 1/6 · (x/2) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise",
+        "fX,Y(x, y) = 1/4 · (1/(0.5x)) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise",
+        "fX,Y(x, y) = 1/6 · (1/(0.5x)) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise"
+      ],
+      "correct_answer": "fX,Y(x, y) = 1/(3x) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "4f1f7246ea8b626f"
+    },
+    {
+      "stem": "In a manufacturing process, sensor readings measuring material thickness are modeled by a Gamma distribution with shape 3 and scale 2. An engineer applies a logarithmic transformation to these readings and then uses Jensen’s inequality to bound E[ln(X)]. Given that ln(x) is concave, what type of bound does Jensen’s inequality provide for E[ln(X)]?",
+      "question_type": "mcq",
+      "options": [
+        "It provides an upper bound",
+        "It provides a lower bound",
+        "It gives an exact value",
+        "It provides no bound"
+      ],
+      "correct_answer": "It provides an upper bound",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "834aaf9bcb09e750"
+    },
+    {
+      "stem": "A manufacturer tests a particular industrial sensor and finds that its time to failure is exponentially distributed with a mean lifetime of 5,000 hours. To assess its reliability, the manufacturer needs to know (a) the median lifetime and (b) the 99th percentile (i.e., the time by which 99% of the sensors would have failed). Using the exponential distribution's CDF, explain how to determine these two quantities.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "explanation": "Thanks for giving it a try. Your answer talks about Bayes' rule and the law of total probability, but this question is about quantiles of an exponential distribution, so it doesn't address the CDF, the median, or the 99th percentile. Take another look at the exponential CDF and how setting F(x) equal to 0.5 and 0.99 lets you solve for the median and the percentile.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.4",
+      "question_id": "c626b489acf2ee42"
+    }
+  ],
+  "study_loop_phases": [],
+  "notes": []
+}

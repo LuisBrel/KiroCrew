@@ -1,0 +1,17 @@
+{
+  "question_id": "415e6670ec2a74a5",
+  "stem": "Imagine you are a quality control engineer at a manufacturing plant where two machines operate independently. Machine A produces parts that are either defective (0) or non-defective (1) and Machine B does the same. If the probability that Machine A produces a defective part is 0.15 and the probability that Machine B produces a defective part is 0.10, calculate the joint probability that both machines produce defective parts (i.e., find f(0,0)).",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of, and the question does involve probability. Your answer doesn't name independence, the key idea here, or give a calculation or a result for f(0,0). Conditional probability and expectation aren't what this problem needs. Take another look at joint probability for independent events and how it relates to the individual probabilities.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.152507+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

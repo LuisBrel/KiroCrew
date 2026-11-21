@@ -1,0 +1,17 @@
+{
+  "question_id": "5088a783f6fbf18a",
+  "stem": "Suppose you are designing a museum display with 6 unique artifacts and want to arrange them in a straight line. How many different arrangements can you create, and how does the multiplication principle explain your answer?",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "syntea_feedback": "Thanks for giving it a go! Your answer is about variance and expected value, which doesn't relate to arranging 6 artifacts, so I can't award points here. The question needs the number of arrangements and an explanation of how the multiplication principle gives it. Take another look at permutations and the multiplication (counting) principle.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.153592+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

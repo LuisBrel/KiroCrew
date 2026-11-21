@@ -1,0 +1,366 @@
+{
+  "run_id": "mock_exam_run_3",
+  "mode": "mock_exam",
+  "course_name": "Statistics - Probability and Descriptive Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "started_at": "2026-11-21T13:39:56.152684+00:00",
+  "completed_at": "2026-11-21T13:39:56.152685+00:00",
+  "cycle_id": null,
+  "score_pct": null,
+  "pz_before": {},
+  "pz_after": {},
+  "questions": [
+    {
+      "stem": "A weather forecast for a specific day states that the city will experience either sunny weather or rainy weather, but not both simultaneously. What best describes the relationship between these two possible weather outcomes?",
+      "question_type": "mcq",
+      "options": [
+        "Mutually exclusive events",
+        "Independent events",
+        "Concurrent events",
+        "Interdependent events"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "8549b51bb6aa7625"
+    },
+    {
+      "stem": "A market analyst is investigating the relationships among three variables: advertising spend (A), sales (S), and customer engagement (E). The joint pdf for advertising spend and sales is given by f_A(a) · f_S(s), and the joint pdf for sales and customer engagement is given by f_S(s) · f_E(e), indicating that these pairs are independent. Based on this analysis, which of the following pairs are independent? (i) Advertising Spend and Sales (ii) Sales and Customer Engagement (iii) Advertising Spend and Customer Engagement",
+      "question_type": "mcq",
+      "options": [
+        "(i) and (ii) only",
+        "(ii) only",
+        "(i) only",
+        "(iii) only"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "c3852e575e762e1d"
+    },
+    {
+      "stem": "A meteorologist is studying wind speed deviations, modeled as a random variable W with mean 0 and variance 25. Using Chebyshev’s inequality, determine the upper bound for the probability that |W| exceeds 8 m/s.",
+      "question_type": "mcq",
+      "options": [
+        "25/64",
+        "25/32",
+        "1/4",
+        "8/25"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "591043591084d888"
+    },
+    {
+      "stem": "A digital marketing team is testing a new ad campaign where each ad impression results in a click with probability 0.3. Suppose that from 200 ad impressions, you compute the sample click-through rate Y (1 for a click, 0 for no click). Use Hoeffding’s inequality to find an upper bound on the probability that Y exceeds the expected rate of 0.3 by at least a positive margin δ. Explain the reasoning.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "explanation": "Thanks for being upfront that you weren't sure, and that honesty helps you spot what to review. The answer doesn't mention Hoeffding's inequality, the bound on the deviation of the sample mean from p, or how n = 200 and δ enter the result. Take another look at concentration inequalities, especially Hoeffding's inequality for bounded variables and its one-sided form.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "cf2644aa57108684"
+    },
+    {
+      "stem": "A statistician collects data on the daily number of website visits (a countable process) and computes the CDF for this discrete variable. Which of the following statements about a valid CDF in this context is true?",
+      "question_type": "mcq",
+      "options": [
+        "The CDF is non-decreasing and right-continuous; it approaches 0 as visits approach -∞ and 1 as visits approach +∞.",
+        "The CDF is non-decreasing and left-continuous; it approaches 0 as visits approach -∞ and 1 as visits approach +∞.",
+        "The CDF is strictly increasing and continuous throughout; it does not have any jumps.",
+        "The CDF is constant between observed values and left-continuous; it approaches 0 as visits approach -∞ and 1 as visits approach +∞."
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.2",
+      "question_id": "88a51b501c811f74"
+    },
+    {
+      "stem": "An engineer is examining the behavior of a new composite material by measuring its stress (S), strain (R), and operating temperature (T). The joint pdf for stress and strain does not factorize into the product of their marginals, suggesting they are not independent. However, the joint pdf for strain and temperature does factorize as f_R(r) · f_T(t). Given this information, which of the following statements is correct? (i) Stress and Strain are independent (ii) Strain and Temperature are independent (iii) Stress and Temperature are independent",
+      "question_type": "mcq",
+      "options": [
+        "(ii) only",
+        "(i) and (ii) only",
+        "(i) only",
+        "(iii) only"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "4a5d1e455f3da382"
+    },
+    {
+      "stem": "In a marketing survey, a company asked respondents to choose one of three preferred advertisement channels: Online, Television, or Radio. The probabilities associated with each channel are modeled by a probability mass function P(x). Which of the following sets of conditions must P(x) satisfy to correctly represent the survey outcome?",
+      "question_type": "mcq",
+      "options": [
+        "All individual probabilities must be at least 0 and the total probability across all channels must sum to exactly 1.",
+        "Individual probabilities can be negative as long as the sum across channels is 1.",
+        "The probabilities need not be non-negative as long as each is less than or equal to 1.",
+        "Each probability must be positive and also less than 0.5, regardless of their sum."
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "19fce6174f01e5d2"
+    },
+    {
+      "stem": "Imagine you are a quality control engineer at a manufacturing plant where two machines operate independently. Machine A produces parts that are either defective (0) or non-defective (1) and Machine B does the same. If the probability that Machine A produces a defective part is 0.15 and the probability that Machine B produces a defective part is 0.10, calculate the joint probability that both machines produce defective parts (i.e., find f(0,0)).",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "explanation": "Thanks for being upfront about what you're unsure of, and the question does involve probability. Your answer doesn't name independence, the key idea here, or give a calculation or a result for f(0,0). Conditional probability and expectation aren't what this problem needs. Take another look at joint probability for independent events and how it relates to the individual probabilities.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "415e6670ec2a74a5"
+    },
+    {
+      "stem": "A factory uses two machines to produce items. The joint PMF for the machine used (X, where X = 0 indicates Machine A and X = 1 indicates Machine B) and the inspection outcome (Y, where Y = 1 indicates the item passed inspection and Y = 0 indicates failure) is given by: P(X = 0, Y = 1) = 0.3, P(X = 1, Y = 1) = 0.2, P(X = 0, Y = 0) = 0.1, and P(X = 1, Y = 0) = 0.4. What is the probability that an item was produced by Machine A given that it passed inspection?",
+      "question_type": "mcq",
+      "options": [
+        "3/5",
+        "1/2",
+        "2/3",
+        "3/4"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "290a49e7ca16b4b6"
+    },
+    {
+      "stem": "A company is examining the relationship between years of experience (x) and expected salary (y) using two candidate regression models. Model (i) is given by y = 50 + 10√x and Model (ii) by y = 30 + 2x, for x > 0. Which of these models is concave on the domain x > 0?",
+      "question_type": "mcq",
+      "options": [
+        "Neither (i) nor (ii)",
+        "Only (i)",
+        "Only (ii)",
+        "Both (i) and (ii)"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "f836b5954d698fe6"
+    },
+    {
+      "stem": "Imagine you are a quality control analyst at a manufacturing plant. Two tests are performed on each product: Test X (indicating if a product is non-defective (0) or defective (1)) and Test Y (indicating if the product passes (1) or fails (0) a final inspection). A joint probability mass function (PMF) table is constructed based on these tests. The partially completed table is as follows:       Y = 0   Y = 1 X = 0  0.3    ? X = 1   ?    0.4 Additionally, it is known that the total probability for X = 0 is 0.5. Using the rules that each probability must be nonnegative and the total sum equals 1, determine the missing probability values and justify your steps.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "explanation": "Thanks for being upfront about where you're unsure. Your answer doesn't yet give the missing values (P(X=0,Y=1) and P(X=1,Y=0)) or any of the steps that lead to them. This task doesn't need conditional probability or expectation, so take another look at marginal probabilities and the rule that all joint probabilities in a PMF sum to 1.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "a8ecfffd1ec3a45f"
+    },
+    {
+      "stem": "A marketing analyst is studying customer preferences between two products. Let X = 0 represent a preference for Product A and X = 1 for Product B, while Y = 1 indicates that the customer made a purchase and Y = 0 means no purchase. The joint probabilities are: P(X = 0, Y = 1) = 0.18, P(X = 1, Y = 1) = 0.42, P(X = 0, Y = 0) = 0.12, and P(X = 1, Y = 0) = 0.28. What is the probability that a customer prefers Product A, given that they made a purchase?",
+      "question_type": "mcq",
+      "options": [
+        "1/3",
+        "3/10",
+        "1/2",
+        "2/5"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "e8f55a4b9e621453"
+    },
+    {
+      "stem": "At a university, students are categorized based on their club membership into one of three distinct clubs: 'Art Club', 'Science Club', and 'Literature Club.' Each student is a member of exactly one club, ensuring that the groups form a partition of the entire student body. Which of the following statements must be true in this scenario? (i) Each student’s club membership is unique and non-overlapping with the other clubs. (ii) The combination of all club memberships accounts for the entire student body. (iii) The probability that a randomly selected student belongs to some club is the sum of the probabilities for being in each individual club.",
+      "question_type": "mcq",
+      "options": [
+        "(i), (ii) and (iii)",
+        "(ii) and (iii) only",
+        "(i) and (iii) only",
+        "(i) and (ii) only"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "317e32d658da43ba"
+    },
+    {
+      "stem": "A charity raffle involves 52 tickets. Out of these tickets, 13 are marked with a blue dot, and 4 feature a special signature. Two tickets are drawn sequentially without replacement. (a) What is the probability that either both drawn tickets have a blue dot or both are specially signed? (b) What is the probability that neither ticket drawn is marked with a blue dot nor carries the special signature? Justify your calculations.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "explanation": "Thanks for being upfront about your uncertainty, and conditional probability is indeed relevant to drawing without replacement. Your answer doesn't yet include any calculation for part (a) or part (b), so none of the key steps are covered. Take another look at how to multiply probabilities for sequential draws without replacement, how to combine events that can't happen together, and how the complement rule works.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.4",
+      "question_id": "4601e70f6655d73b"
+    },
+    {
+      "stem": "In a water resource management study, the total daily water supply X (in liters) to a rural community is uniformly distributed between 100 and 500 liters. Given that the supply is X = x, the daily water consumption by agriculture Y is uniformly distributed over the interval [0, x]. Which of the following options correctly describes the joint pdf of (X, Y)?",
+      "question_type": "mcq",
+      "options": [
+        "fX,Y(x, y) = 1/(400x) for 100 ≤ x ≤ 500 and 0 ≤ y ≤ x; 0 otherwise",
+        "fX,Y(x, y) = 1/400 for 100 ≤ x ≤ 500 and 0 ≤ y ≤ x; 0 otherwise",
+        "fX,Y(x, y) = 1/400 for 100 ≤ x ≤ 500 and 0 ≤ y ≤ 500; 0 otherwise",
+        "fX,Y(x, y) = 1/400 · (1/y) for 100 ≤ x ≤ 500 and 0 ≤ y ≤ x; 0 otherwise"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "9c556d4956dafa59"
+    },
+    {
+      "stem": "During a team-building event, every team member rolls two standard dice. A successful roll (and thus a point for the team) is one where the two dice show distinct numbers. What is the probability that any individual roll will be successful?",
+      "question_type": "mcq",
+      "options": [
+        "1/6",
+        "5/6",
+        "5/36",
+        "35/36"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.2",
+      "question_id": "67a9e959d789c777"
+    },
+    {
+      "stem": "A public health department is screening for disease Z in a community where 4% of the people are affected. The screening test correctly gives a positive result 92% of the time for infected individuals and correctly gives a negative result 85% of the time for healthy individuals. (a) What is the probability that an infected person receives a negative test result (i.e., a false negative)? (b) If a person tests negative, what is the probability that they are truly not infected? Provide your calculations.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "explanation": "Thanks for being upfront, and you're right that conditional probability is the relevant topic here. Your answer doesn't yet contain a calculation for either part: the false negative probability in (a) and the probability of being healthy given a negative test in (b) are both missing. Take another look at complementary probabilities and Bayes' theorem, and try working through the numbers step by step.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.4",
+      "question_id": "28958b2ce95bfa8a"
+    },
+    {
+      "stem": "A telecommunications company monitors the time (in minutes) between incoming calls. Suppose this waiting time is modeled by an exponential distribution with a mean of 15 minutes. Using Jensen's inequality for the concave function ln(x), what bound can be given for E[ln(T)], where T is the waiting time?",
+      "question_type": "mcq",
+      "options": [
+        "Upper; ln(15)",
+        "Lower; ln(15)",
+        "Upper; 15",
+        "Lower; 15"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "979e0054a9395517"
+    },
+    {
+      "stem": "At a hospital emergency room, the time (in minutes) a patient waits before being attended is modeled as an exponential random variable with a rate of 1/5 (implying a mean of 5 minutes). Using Jensen's inequality on ln(x), determine the bound for E[ln(T)] in this context.",
+      "question_type": "mcq",
+      "options": [
+        "Upper; ln(5)",
+        "Lower; ln(5)",
+        "Upper; 5",
+        "Lower; 5"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "9f871f4065da8bc7"
+    },
+    {
+      "stem": "A company producing LED lights finds that the lifespan of its LEDs follows an exponential distribution with an average lifespan of 10,000 hours. As part of its quality control process, the company wants to determine (a) the median lifespan and (b) the 25th percentile (the lifespan below which 25% of the lights fail). How can these values be computed using the exponential model?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "explanation": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet give the CDF of the exponential distribution, the median, or the 25th percentile, and conditional probability or expectation isn't the route to quantiles here. Take another look at how the exponential CDF is used to find a quantile by setting it equal to a given probability and solving for x.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.4",
+      "question_id": "ab9028ad35d511f6"
+    }
+  ],
+  "study_loop_phases": [],
+  "notes": []
+}

@@ -154,6 +154,11 @@ export const paths = Object.freeze({
   publicationProposals: id => `${GATEWAY_BASE}/publication/${seg(id)}/proposals`,
   publicationProposal: (id, hash) => `${GATEWAY_BASE}/publication/${seg(id)}/proposals/${seg(hash)}`,
   publicationApprove: (id, hash) => `${GATEWAY_BASE}/publication/${seg(id)}/proposals/${seg(hash)}/approve`,
+  doneSections: id => `${course(id)}/done-sections`,
+  examPrepOverview: id => `${course(id)}/exam-prep/overview`,
+  examPrepQuestions: (id, {mode = 'all', unit = '', section = '', limit = 300} = {}) =>
+    `${course(id)}/exam-prep/questions${query({mode, unit, section, limit})}`,
+  examPrepRubric: (id, qid) => `${course(id)}/exam-prep/rubrics/${seg(qid)}`,
 });
 
 const MESSAGES = Object.freeze({
@@ -260,6 +265,11 @@ export function normalizeCourses(raw) {
     if (typeof r.sections_total === 'number') item.sectionsTotal = r.sections_total;
     if (typeof r.sections_done === 'number') item.sectionsDone = r.sections_done;
     if (typeof r.status === 'string' && r.status) item.status = r.status;
+    if (typeof r.degree_status === 'string' && r.degree_status) item.degreeStatus = r.degree_status;
+    if (typeof r.degree_grade === 'string' && r.degree_grade) item.degreeGrade = r.degree_grade;
+    if (typeof r.degree_score === 'string' && r.degree_score) item.degreeScore = r.degree_score;
+    if (typeof r.degree_completed_at === 'string' && r.degree_completed_at) item.degreeCompletedAt = r.degree_completed_at;
+    if (typeof r.degree_module_title === 'string' && r.degree_module_title) item.degreeModuleTitle = r.degree_module_title;
     return item;
   });
 }

@@ -1,0 +1,366 @@
+{
+  "run_id": "mock_exam_run_4",
+  "mode": "mock_exam",
+  "course_name": "Statistics - Probability and Descriptive Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "started_at": "2026-11-21T13:39:56.153775+00:00",
+  "completed_at": "2026-11-21T13:39:56.153776+00:00",
+  "cycle_id": null,
+  "score_pct": null,
+  "pz_before": {},
+  "pz_after": {},
+  "questions": [
+    {
+      "stem": "A quality control engineer models the measurement error M in a manufacturing process as a random variable with mean 0 and variance 9. Using Chebyshev’s inequality, what is the maximum probability that the absolute error |M| exceeds 10?",
+      "question_type": "mcq",
+      "options": [
+        "9/100",
+        "1/10",
+        "1/5",
+        "1/2"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "e605f34e8df3d771"
+    },
+    {
+      "stem": "An engineer is examining the behavior of a new composite material by measuring its stress (S), strain (R), and operating temperature (T). The joint pdf for stress and strain does not factorize into the product of their marginals, suggesting they are not independent. However, the joint pdf for strain and temperature does factorize as f_R(r) · f_T(t). Given this information, which of the following statements is correct? (i) Stress and Strain are independent (ii) Strain and Temperature are independent (iii) Stress and Temperature are independent",
+      "question_type": "mcq",
+      "options": [
+        "(ii) only",
+        "(i) and (ii) only",
+        "(i) only",
+        "(iii) only"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "4a5d1e455f3da382"
+    },
+    {
+      "stem": "A weather forecast for a specific day states that the city will experience either sunny weather or rainy weather, but not both simultaneously. What best describes the relationship between these two possible weather outcomes?",
+      "question_type": "mcq",
+      "options": [
+        "Mutually exclusive events",
+        "Independent events",
+        "Concurrent events",
+        "Interdependent events"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "8549b51bb6aa7625"
+    },
+    {
+      "stem": "Suppose you are designing a museum display with 6 unique artifacts and want to arrange them in a straight line. How many different arrangements can you create, and how does the multiplication principle explain your answer?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "explanation": "Thanks for giving it a go! Your answer is about variance and expected value, which doesn't relate to arranging 6 artifacts, so I can't award points here. The question needs the number of arrangements and an explanation of how the multiplication principle gives it. Take another look at permutations and the multiplication (counting) principle.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "5088a783f6fbf18a"
+    },
+    {
+      "stem": "In a marketing survey, a company asked respondents to choose one of three preferred advertisement channels: Online, Television, or Radio. The probabilities associated with each channel are modeled by a probability mass function P(x). Which of the following sets of conditions must P(x) satisfy to correctly represent the survey outcome?",
+      "question_type": "mcq",
+      "options": [
+        "All individual probabilities must be at least 0 and the total probability across all channels must sum to exactly 1.",
+        "Individual probabilities can be negative as long as the sum across channels is 1.",
+        "The probabilities need not be non-negative as long as each is less than or equal to 1.",
+        "Each probability must be positive and also less than 0.5, regardless of their sum."
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "19fce6174f01e5d2"
+    },
+    {
+      "stem": "A pharmaceuticals firm performs quality control tests on 12 vials from a vaccine batch. Each vial has a 95% chance of passing the quality test independently of the others. Which probability distribution best describes the number of vials that succeed in the test?",
+      "question_type": "mcq",
+      "options": [
+        "Normal",
+        "Binomial",
+        "Poisson",
+        "Geometric"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.3",
+      "question_id": "ccdb169b012ef413"
+    },
+    {
+      "stem": "In a financial risk analysis, a risk factor R (representing deviations from an expected value) is modeled as a random variable with mean 0 and variance 4. Using Chebyshev’s inequality, what is the maximum probability that |R| exceeds 3?",
+      "question_type": "mcq",
+      "options": [
+        "1/3",
+        "4/9",
+        "1/2",
+        "3/4"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "11edbb4a374fb19f"
+    },
+    {
+      "stem": "Suppose a bike-sharing system monitors the time between rentals using an Exponential distribution with a rate of 5 rentals per hour. To understand the variability in waiting times, what is the variance of this distribution?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "By the definition of variance and expected value, we integrate or sum over the support. Partially Correct You're on the right track in thinking that variance comes from the definition, using expected values over the support. You're still missing a few important points: the formula Var(X) = 1/λ² for the Exponential distribution, and the final numerical value using λ = 5. Take another look at the Exponential distribution's properties and practice applying its variance formula to a given rate.",
+      "explanation": "",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 4",
+      "cycle_id": "4.3",
+      "question_id": "305bb10a3a74de9f"
+    },
+    {
+      "stem": "At a medical laboratory, two markers (X and Y) are tested and each can be either 'Abnormal' or 'Normal'. The joint PMF is as follows: P(X = Abnormal and Y = Abnormal) = 0.12, P(X = Normal and Y = Abnormal) = 0.18, P(X = Abnormal and Y = Normal) = 0.08, and P(X = Normal and Y = Normal) = 0.62. Given that a patient has an abnormal result for Marker Y, what is the probability that the result for Marker X is normal?",
+      "question_type": "mcq",
+      "options": [
+        "0.4",
+        "0.6",
+        "0.8",
+        "0.5"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "070273049f855eed"
+    },
+    {
+      "stem": "In a market research survey, consumers are divided into three exclusive groups based on their product preference: 'Brand X', 'Brand Y', and 'Brand Z.' Assuming that every consumer chooses exactly one brand, which of the following statements is necessarily true? (i) No consumer belongs to more than one brand group. (ii) All consumers are included in one of these three groups. (iii) The overall probability of a consumer’s brand choice equals the sum of the probabilities for each individual brand.",
+      "question_type": "mcq",
+      "options": [
+        "(i), (ii) and (iii)",
+        "(ii) and (iii) only",
+        "(i) and (iii) only",
+        "(i) and (ii) only"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "bef6e87d793bc2e7"
+    },
+    {
+      "stem": "As a risk analyst at a financial firm, you are assessing a risky asset whose returns have a finite variance. If company policy requires that the probability of the asset's return deviating more than three standard deviations from its mean should be below a certain threshold, how can you use Chebyshev's inequality to establish an upper bound for this probability? Describe how the derived bound can inform your investment risk strategy.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "explanation": "You're right that variance and expected value are defined through sums or integrals over the support, which is the background for Chebyshev's inequality. Your answer doesn't yet address the question, though. You're still missing the Chebyshev bound for k = 3 standard deviations (1/9, about 11.11%) and how this worst-case bound helps with risk limits, hedging and allocation decisions. Take another look at Chebyshev's inequality, P(|X - μ| ≥ kσ) ≤ 1/k², and how to apply it to risk management.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "c3fdc9e5ce04fa71"
+    },
+    {
+      "stem": "A factory uses two machines to produce items. The joint PMF for the machine used (X, where X = 0 indicates Machine A and X = 1 indicates Machine B) and the inspection outcome (Y, where Y = 1 indicates the item passed inspection and Y = 0 indicates failure) is given by: P(X = 0, Y = 1) = 0.3, P(X = 1, Y = 1) = 0.2, P(X = 0, Y = 0) = 0.1, and P(X = 1, Y = 0) = 0.4. What is the probability that an item was produced by Machine A given that it passed inspection?",
+      "question_type": "mcq",
+      "options": [
+        "3/5",
+        "1/2",
+        "2/3",
+        "3/4"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "290a49e7ca16b4b6"
+    },
+    {
+      "stem": "A quality control engineer in a manufacturing plant finds that the length of metal rods produced is uniformly distributed over the interval [150, 200] cm. If a rod is chosen at random, what is the probability that its length is less than 170 cm?",
+      "question_type": "mcq",
+      "options": [
+        "0.40",
+        "0.30",
+        "0.50",
+        "0.60"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.4",
+      "question_id": "1fee9636bdf8eb1f"
+    },
+    {
+      "stem": "A company has 10 employees, 5 of whom are managers and 5 are engineers. The management wants to form a 4-member task force. (a) How many different groups of 4 employees can be selected from the 10 employees? (b) How many of these groups contain exactly 2 managers and 2 engineers? (c) What is the probability that a randomly chosen group of 4 will consist of exactly 2 managers and 2 engineers? Explain your reasoning.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "explanation": "Thanks for giving it a try, but your answer is about variance and expected value, which doesn't connect to this question on combinations and probability. It doesn't yet cover any of the three parts: the total number of groups, the number of groups with 2 managers and 2 engineers, or the resulting probability. Take another look at combinations (binomial coefficients) and how to compute a probability as favorable outcomes divided by total outcomes.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "f0b60258a0a66f02"
+    },
+    {
+      "stem": "Consider a scenario in which the waiting time A for a bus is uniformly distributed between 0 and 4 minutes. Given that A = a, a subsequent delay B in boarding is uniformly distributed between a and 6 minutes. Which function represents the joint density f(A, B)?",
+      "question_type": "mcq",
+      "options": [
+        "f(a, b) = (1/4) × (1/(6 − a)) for 0 ≤ a ≤ 4 and a ≤ b ≤ 6; 0 otherwise.",
+        "f(a, b) = (1/4) × (1/6) for 0 ≤ a ≤ 4 and 0 ≤ b ≤ 6; 0 otherwise.",
+        "f(a, b) = (1/6) × (1/(4 − a)) for 0 ≤ a ≤ 4 and a ≤ b ≤ 6; 0 otherwise.",
+        "f(a, b) = (1/4) × (1/(b − a)) for 0 ≤ a ≤ 4 and a ≤ b ≤ 6; 0 otherwise."
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "116d38c129f234bd"
+    },
+    {
+      "stem": "A quality control inspector at a manufacturing plant measures a parameter T which is uniformly distributed between 2 and 8. Given that T = t, another measurement Z is taken and is uniformly distributed over the interval [t − 2, t]. What is the correct joint probability density function f(T, Z)?",
+      "question_type": "mcq",
+      "options": [
+        "f(t, z) = (1/6) × (1/2) for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/6) × (1/t) for 2 ≤ t ≤ 8 and 0 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/12) × t for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/8) × (1/2) for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise."
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "4728515f7aefefe3"
+    },
+    {
+      "stem": "You are an operations analyst working for a delivery service. The number of packages processed in a day at Hub A and Hub B are represented by the discrete random variables X and Y, respectively, with a given joint PMF. Consider the following tasks: (a) Determine all possible values for the total number of packages processed (i.e., X+Y). (b) Explain how to calculate the probability that exactly a certain number of packages, say P packages, are processed in total. (c) How would you write down the PMF for the total packages processed in a day?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "explanation": "Thanks for giving it a try, and summing over the support is a useful habit with discrete variables. Your answer doesn't address the three tasks yet, though: it doesn't say how to find the possible values of X+Y, how to get the probability of exactly P packages, or how to write the PMF of the total. Variance and expected value aren't needed here. Take another look at how the distribution of a sum of two discrete random variables is built from their joint PMF.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.1",
+      "question_id": "18ec26d60a3faef0"
+    },
+    {
+      "stem": "During a team-building event, every team member rolls two standard dice. A successful roll (and thus a point for the team) is one where the two dice show distinct numbers. What is the probability that any individual roll will be successful?",
+      "question_type": "mcq",
+      "options": [
+        "1/6",
+        "5/6",
+        "5/36",
+        "35/36"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.2",
+      "question_id": "67a9e959d789c777"
+    },
+    {
+      "stem": "In a reliability study, the lifespan of an electronic component X is modeled as uniformly distributed over the interval [2, 8] years. For a given component with lifespan X = x, the time until the first minor fault Y is uniformly distributed over the interval [0, 0.5x]. Which of the following represents the correct joint probability density function (pdf) of (X, Y)?",
+      "question_type": "mcq",
+      "options": [
+        "fX,Y(x, y) = 1/(3x) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise",
+        "fX,Y(x, y) = 1/6 · (x/2) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise",
+        "fX,Y(x, y) = 1/4 · (1/(0.5x)) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise",
+        "fX,Y(x, y) = 1/6 · (1/(0.5x)) for 2 < x < 8 and 0 < y < 0.5x; 0 otherwise"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "4f1f7246ea8b626f"
+    },
+    {
+      "stem": "Imagine you are a quality control manager at a manufacturing plant. Two inspectors record the number of defects in each production batch. Their counts, X and Y, follow a known joint probability mass function. In this scenario: (a) What are the possible values for the total number of defects (X+Y) you would expect to record in a batch? (b) How would you determine the probability that there are no defects (i.e., X+Y = 0)? (c) Describe how you would construct the PMF of the total defects recorded per batch.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "explanation": "Thanks for giving it a try, and summing over the support is a useful idea in probability. Your answer doesn't address the three parts of the question yet: it doesn't say how to find the possible values of X+Y, how to get P(X+Y=0), or how to build the PMF of the total. Take another look at how a joint PMF is used to find the distribution of a sum of two discrete random variables.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.1",
+      "question_id": "d945fe54c32b7a2c"
+    }
+  ],
+  "study_loop_phases": [],
+  "notes": []
+}

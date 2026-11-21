@@ -1,0 +1,17 @@
+{
+  "question_id": "5693922a1aa7ca2c",
+  "stem": "An online streaming platform finds that the daily streaming time per user, measured in hours, is a non-negative random variable with an average of 2 hours. Using Markov's inequality, determine the maximum probability that a user streams for at least 6 hours in one day. Also, state the minimal probability that a user streams for less than 6 hours in a day.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "syntea_feedback": "Thanks for being upfront that you didn't compute the bound. The answer doesn't use Markov's inequality, which the question asks for, and it gives neither the maximum probability of streaming at least 6 hours nor the minimum probability of streaming less than 6 hours. Normal or exponential distributions also can't be assumed here, since only the mean is given. Revisit Markov's inequality for non-negative random variables and how the complement rule turns an upper bound into a lower bound.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.155926+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

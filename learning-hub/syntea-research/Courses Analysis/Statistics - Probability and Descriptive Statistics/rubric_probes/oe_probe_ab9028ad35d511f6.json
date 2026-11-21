@@ -1,0 +1,17 @@
+{
+  "question_id": "ab9028ad35d511f6",
+  "stem": "A company producing LED lights finds that the lifespan of its LEDs follows an exponential distribution with an average lifespan of 10,000 hours. As part of its quality control process, the company wants to determine (a) the median lifespan and (b) the 25th percentile (the lifespan below which 25% of the lights fail). How can these values be computed using the exponential model?",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "syntea_feedback": "Thanks for being upfront about what you're unsure of. Your answer doesn't yet give the CDF of the exponential distribution, the median, or the 25th percentile, and conditional probability or expectation isn't the route to quantiles here. Take another look at how the exponential CDF is used to find a quantile by setting it equal to a given probability and solving for x.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.152682+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "question_id": "1f7798909d2a8f07",
+  "stem": "A pharmaceutical company produces bottles of a liquid medication that have an average volume of 500 ml with a standard deviation of 20 ml. A quality control engineer selects 64 bottles at random during the production run. Using Chebyshev’s inequality, determine an upper bound for the probability that the average volume of the sampled bottles differs from 500 ml by more than 5 ml.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.4",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "syntea_feedback": "Thanks for giving it a try, and for being upfront that you didn't compute a bound. Your answer doesn't use Chebyshev's inequality, which the question asks for, and it names normal or exponential distributions, which aren't needed here. It also doesn't include the variance of the sample mean (20²/64 = 6.25) or the resulting bound. Take another look at Chebyshev's inequality and at how the standard deviation of a sample mean depends on the sample size.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.156007+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

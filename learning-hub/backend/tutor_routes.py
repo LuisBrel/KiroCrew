@@ -95,7 +95,7 @@ def handles(parts) -> bool:
     if parts and parts[0] in ("tutor", "practice"):
         return True
     return len(parts) >= 3 and parts[0] == "courses" and parts[2] in (
-        "weak-areas", "practice", "live-recommendations", "voice-sessions"
+        "weak-areas", "practice", "live-recommendations", "voice-sessions", "exam-prep"
     )
 
 
@@ -103,6 +103,34 @@ def dispatch_tutor(hub, method, parts, payload, query):
     """Handle one tutor/practice request. ``parts`` excludes the leading ``api``."""
     parts = list(parts or [])
     params = _query(query)
+    if len(parts) >= 3 and parts[0] == "courses" and parts[2] == "exam-prep":
+        course = _course(parts[1])
+        if method != "GET":
+            raise KeyError("Unknown tutor route")
+        if len(parts) == 4 and parts[3] == "overview":
+            _no_query(params)
+            return practice.get_exam_prep_overview(course)
+        if len(parts) == 4 and parts[3] == "questions":
+            if set(params) - {"mode", "unit", "section", "limit"}:
+                raise ValueError("Unknown exam-prep query field")
+            lim = int(params["limit"]) if "limit" in params else 50
+            return {
+                "course_id": course,
+                "questions": practice.query_exam_prep_questions(
+                    course,
+                    mode=params.get("mode", "high_frequency"),
+                    unit_id=params.get("unit"),
+                    section_id=params.get("section"),
+                    limit=lim,
+                ),
+            }
+        if len(parts) == 5 and parts[3] == "rubrics":
+            _no_query(params)
+            rubric = practice.get_open_ended_rubric(course, parts[4])
+            if rubric is None:
+                raise KeyError("Exam-prep rubric not found")
+            return rubric
+        raise KeyError("Unknown tutor route")
     if len(parts) == 3 and parts[0] == "courses" and parts[2] == "weak-areas":
         course = _course(parts[1])
         if method != "GET":

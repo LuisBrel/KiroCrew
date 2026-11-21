@@ -1,0 +1,573 @@
+{
+  "episode": 14,
+  "file": "Introduction to Computer Vision - Episode 14 - AI generated - Unpacking the Hidden Data Behind Every Video Frame.mp3",
+  "text": "AI generated. You know what blows my mind? 60 million bits. That is how much data is packed into a single frame of HD video. Today on Radio Zuntea, we are diving into the world of video data, motion, and something called optical flow. Clara, let us get into it. Yeah, 60 million bits is a great place to start, actually. It really puts into perspective just how much information video carries compared to a still image. Right, so I guess the first thing we should sort out is, what actually is video from a technical standpoint? Because I mean, we all watch videos every day, but I never really think about what it is fundamentally. So at its core, video is visual information that also has a time dimension. We define it as temporal patterns that change over time. Basically, it is a sequence of still images, so we also call it an image sequence. Oh, okay, so it's just a bunch of photos played really fast. That is essentially it, yeah. And those images are ordered along a time axis, which is one-dimensional. The spatial intensity patterns of all those frames get arranged as a function of time into what we call a video signal, either analog or digital. Right, and I know videos used to be analog. When did things shift to digital? So early video technology was analog, but recent technology has moved entirely to digital storage and transmission. And that shift has really accelerated research in video processing. Things like tracking humans and objects, identifying motion, and predicting actions based on that motion. That is really interesting. So the digital switch basically opened the door to all kinds of applications. Exactly. The use cases are huge. We are talking security and military surveillance, robotic applications, sports analytics where you track players and their movements, medical imaging, broadcasting, movies, and honestly, a lot more. Okay, so let us talk about the building blocks of video. Like, how is video data actually structured? Sure. So video is represented in frames. Each frame is basically a still image, and each image is made up of pixels. The number of frames displayed per second is what we call FPS, frames per second. And the number of pixels in one frame gives you the resolution. Okay, so resolution is just about pixels, not about how sharp something looks visually. Well, they are connected. More pixels means more detail. So yes, higher resolution does mean a sharper image. Standard definition, SD, is usually below 720 lines. High definition, HD, is 1080 lines of pixels. And I have seen things labeled 1080p or 1080i. What is that P and I about? Good question. The P stands for progressive. In a progressive format, both the odd and even lines of pixels are displayed on the monitor at the same time. So you get the full image in one go. And the I is interlaced. Right. Interlaced means the odd lines and even lines are displayed as separate fields one after the other. So 720i or 1080i works that way. Progressive is generally considered better for fast motion because there is no splitting involved. Got it. Now each pixel has color information too, right? How does that work? So every pixel combines three colors, red, green, and blue, which we call RGB. The pixel value represents the combination of those three colors. If you need 8 bits to store each color channel, that is a color depth of 8. An HD video uses more than that. Yeah, in HD, the color depth is typically 10 or 12 bits. So if it is 10 bits per channel, you need 10 times 3, which is 30 bits per pixel. Okay, so let me do the math here. If you have a 1920 by 1080 frame at 30 bits per pixel, that is… That is 30 times 1080 times 1920, which comes out to over 62 million bits per frame. Yeah, more than 60 million bits for a single still frame of video. That is kind of staggering. And then you multiply that by however many frames per second you are watching. Exactly. Which is why video compression is such a big deal. But that is a topic for another time. The key point here is that video is not just spatially rich. It also has a temporal dimension. And that combination is what makes it so powerful. Right, so that spatial and temporal combo, there is a term for that, right? Yeah, we call it spatiotemporal. Video is more informative than a still image specifically because of motion. Motion gives us the spatiotemporal relationship between objects in a scene. Okay, so let us dig into motion then. Why is motion so important for video processing specifically? There are two big reasons. First, motion conveys a lot of information about the spatial and temporal relationships between objects. Think about traffic monitoring or security surveillance. You can track when vehicles arrive or leave or follow the movements of people in a scene. So it is not just that something moved. It is about understanding what that movement means. Exactly. And the second reason is that when motion is tracked, image properties like color and intensity stay highly correlated with the direction of motion. So for example, a car keeps the same paint color and shape across every video frame. That consistency helps you track it reliably. That makes a lot of sense. And I think as humans, we are naturally wired to notice motion, right? Even if something is partially hidden. Absolutely. Humans can recognize even very hidden moving objects just based on the motion they generate. It is a pretty fundamental aspect of how we perceive the world. And it is something video processing tries to replicate. So what are the main tasks that fall under motion in video processing? There are three main ones. Detection, estimation, and segmentation. Motion detection is considered the most straightforward of the three. Wait, I would have thought estimation was easier. Like, you just figure out how far something moved. I can see why you might think that. But detection is actually more basic. It just needs to determine which image points or regions have changed position between two moments in time. Estimation goes further by quantifying that movement. And segmentation tries to separate moving objects from each other and from the background. Okay, so detection is kind of like the first step. But is there a catch? Yeah, there is. Motion detection works best when the camera is stationary. If the camera itself is moving, everything in the frame appears to be moving. And that makes it much harder to isolate object motion. So how do you deal with a moving camera? You have to account for the camera motion first, kind of cancel it out, and then you can apply motion detection methods to the resulting data. That sounds complicated. Okay, so now I want to get into optical flow. Because I have heard that term before. But I'm not totally clear on what it means. So optical flow describes the apparent movement of brightness patterns within an image. And I want to emphasize the word apparent because it is not always the actual physical movement of objects. Wait, what do you mean by apparent? Can you give me an example? Sure. Optical flow is influenced by both the motion of the objects in the scene and the motion of the observer, meaning the camera. So if the camera pans to the right, everything in the frame appears to move to the left, even if nothing in the scene is actually moving. Oh, okay. So it is about what the camera sees, not necessarily what is physically happening. Right, and that is actually really useful. Optical flow can tell you about the spatial organization of the objects being observed and how quickly that spatial pattern is changing. So what can you actually do with optical flow in practice? One big application is image segmentation. Disruptions or inconsistencies in the flow can help you segment an image into parts that represent different objects. If one region is flowing differently from another, they are probably different objects. That is really clever. So the flow itself becomes a clue for separating things. Exactly. And this has been done using differences between consecutive image frames. You compare frame one to frame two and look at where the brightness patterns have shifted. That is the core idea. And researchers like Horn and Schunk worked on this back in 1981. So even back then, people were thinking about this. How would you describe optical flow in the simplest possible way? In the simplest terms, optical flow is an object's apparent movement from one frame to the next due to the relative motion between the object and the camera. So imagine a red circle moving across a dark background. In each frame, it is in a slightly different position. Optical flow captures those little arrows showing where each part of the image moved. Oh, like a vector field kind of thing. Yeah, exactly. Each pixel or region in the image gets an arrow showing the direction and magnitude of its movement. That is the optical flow field. That is a really nice way to visualize it. And I imagine that is super useful for things like self-driving cars or robotics. Absolutely. Anything where a system needs to understand movement in its environment. Optical flow is a foundational tool for that. Combined with what we know about motion detection and estimation, you get a pretty powerful tool kit for understanding video. Okay, I think it is time to bring things together. This has been a really packed episode. Let us do a quick recap. So video is essentially a time sequence of images and it carries both spatial and temporal information, which makes it spatial temporal. Which makes it spatial temporal. Right. And it is structured as frames per second with each frame made up of pixels. Resolution tells you how many pixels per frame. Color depth tells you how many bits per color channel. And for HD video, that adds up to over 60 million bits per frame. Then we talked about why motion matters, both for conveying information about objects and for compression and tracking. And the three motion tasks are detection, estimation, and segmentation. And detection is the most basic, but it works best with a stationary camera. And finally, optical flow describes the apparent movement of brightness patterns, which reflects both object motion and camera motion. And it is really useful for segmentation and understanding scene dynamics. That is a perfect summary, Clara. Thank you so much for walking us through all of this. Video data is something we interact with every single day. And it is kind of amazing how much is happening under the surface. For everyone listening, keep asking those questions. And we will see you in the next episode of Radio Zuntea. Take care. The next part. I hope it's really beautiful.",
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 6.98,
+      "text": "AI generated. You know what blows my mind? 60 million bits. That is how much data is packed"
+    },
+    {
+      "start": 6.98,
+      "end": 13.16,
+      "text": "into a single frame of HD video. Today on Radio Zuntea, we are diving into the world of video"
+    },
+    {
+      "start": 13.16,
+      "end": 20.32,
+      "text": "data, motion, and something called optical flow. Clara, let us get into it. Yeah, 60 million bits"
+    },
+    {
+      "start": 20.32,
+      "end": 25.74,
+      "text": "is a great place to start, actually. It really puts into perspective just how much information"
+    },
+    {
+      "start": 25.74,
+      "end": 31.3,
+      "text": "video carries compared to a still image. Right, so I guess the first thing we should sort out is,"
+    },
+    {
+      "start": 31.48,
+      "end": 37.46,
+      "text": "what actually is video from a technical standpoint? Because I mean, we all watch videos every day,"
+    },
+    {
+      "start": 37.98,
+      "end": 42.7,
+      "text": "but I never really think about what it is fundamentally. So at its core, video is visual"
+    },
+    {
+      "start": 42.7,
+      "end": 47.98,
+      "text": "information that also has a time dimension. We define it as temporal patterns that change over"
+    },
+    {
+      "start": 47.98,
+      "end": 55.24,
+      "text": "time. Basically, it is a sequence of still images, so we also call it an image sequence. Oh, okay,"
+    },
+    {
+      "start": 55.24,
+      "end": 61.62,
+      "text": "so it's just a bunch of photos played really fast. That is essentially it, yeah. And those images are"
+    },
+    {
+      "start": 61.62,
+      "end": 67.76,
+      "text": "ordered along a time axis, which is one-dimensional. The spatial intensity patterns of all those frames"
+    },
+    {
+      "start": 67.76,
+      "end": 73.8,
+      "text": "get arranged as a function of time into what we call a video signal, either analog or digital."
+    },
+    {
+      "start": 74.06,
+      "end": 78.64,
+      "text": "Right, and I know videos used to be analog. When did things shift to digital?"
+    },
+    {
+      "start": 78.94,
+      "end": 84.88,
+      "text": "So early video technology was analog, but recent technology has moved entirely to digital storage"
+    },
+    {
+      "start": 84.88,
+      "end": 90.12,
+      "text": "and transmission. And that shift has really accelerated research in video processing."
+    },
+    {
+      "start": 90.76,
+      "end": 97.16,
+      "text": "Things like tracking humans and objects, identifying motion, and predicting actions based on that motion."
+    },
+    {
+      "start": 97.4,
+      "end": 103.74,
+      "text": "That is really interesting. So the digital switch basically opened the door to all kinds of applications."
+    },
+    {
+      "start": 103.74,
+      "end": 111.1,
+      "text": "Exactly. The use cases are huge. We are talking security and military surveillance, robotic applications,"
+    },
+    {
+      "start": 111.62,
+      "end": 117.9,
+      "text": "sports analytics where you track players and their movements, medical imaging, broadcasting, movies,"
+    },
+    {
+      "start": 118.22,
+      "end": 123.46,
+      "text": "and honestly, a lot more. Okay, so let us talk about the building blocks of video."
+    },
+    {
+      "start": 123.46,
+      "end": 126.2,
+      "text": "Like, how is video data actually structured?"
+    },
+    {
+      "start": 126.6,
+      "end": 133.0,
+      "text": "Sure. So video is represented in frames. Each frame is basically a still image, and each image is made up"
+    },
+    {
+      "start": 133.0,
+      "end": 140.04,
+      "text": "of pixels. The number of frames displayed per second is what we call FPS, frames per second. And the number"
+    },
+    {
+      "start": 140.04,
+      "end": 146.52,
+      "text": "of pixels in one frame gives you the resolution. Okay, so resolution is just about pixels, not about how sharp"
+    },
+    {
+      "start": 146.52,
+      "end": 153.1,
+      "text": "something looks visually. Well, they are connected. More pixels means more detail. So yes, higher resolution"
+    },
+    {
+      "start": 153.46,
+      "end": 161.6,
+      "text": "does mean a sharper image. Standard definition, SD, is usually below 720 lines. High definition, HD,"
+    },
+    {
+      "start": 161.6,
+      "end": 169.6,
+      "text": "is 1080 lines of pixels. And I have seen things labeled 1080p or 1080i. What is that P and I about?"
+    },
+    {
+      "start": 169.6,
+      "end": 176.84,
+      "text": "Good question. The P stands for progressive. In a progressive format, both the odd and even lines"
+    },
+    {
+      "start": 176.84,
+      "end": 181.94,
+      "text": "of pixels are displayed on the monitor at the same time. So you get the full image in one go."
+    },
+    {
+      "start": 181.94,
+      "end": 188.8,
+      "text": "And the I is interlaced. Right. Interlaced means the odd lines and even lines are displayed as"
+    },
+    {
+      "start": 188.8,
+      "end": 195.4,
+      "text": "separate fields one after the other. So 720i or 1080i works that way. Progressive is generally"
+    },
+    {
+      "start": 195.4,
+      "end": 201.76,
+      "text": "considered better for fast motion because there is no splitting involved. Got it. Now each pixel has"
+    },
+    {
+      "start": 201.76,
+      "end": 208.2,
+      "text": "color information too, right? How does that work? So every pixel combines three colors, red, green,"
+    },
+    {
+      "start": 208.2,
+      "end": 213.88,
+      "text": "and blue, which we call RGB. The pixel value represents the combination of those three colors."
+    },
+    {
+      "start": 213.88,
+      "end": 218.78,
+      "text": "If you need 8 bits to store each color channel, that is a color depth of 8."
+    },
+    {
+      "start": 218.78,
+      "end": 225.06,
+      "text": "An HD video uses more than that. Yeah, in HD, the color depth is typically 10 or 12 bits."
+    },
+    {
+      "start": 225.06,
+      "end": 230.48,
+      "text": "So if it is 10 bits per channel, you need 10 times 3, which is 30 bits per pixel."
+    },
+    {
+      "start": 230.48,
+      "end": 237.34,
+      "text": "Okay, so let me do the math here. If you have a 1920 by 1080 frame at 30 bits per pixel, that is…"
+    },
+    {
+      "start": 237.34,
+      "end": 246.28,
+      "text": "That is 30 times 1080 times 1920, which comes out to over 62 million bits per frame. Yeah,"
+    },
+    {
+      "start": 246.28,
+      "end": 250.42,
+      "text": "more than 60 million bits for a single still frame of video."
+    },
+    {
+      "start": 250.68,
+      "end": 255.92,
+      "text": "That is kind of staggering. And then you multiply that by however many frames per second you are"
+    },
+    {
+      "start": 255.92,
+      "end": 261.88,
+      "text": "watching. Exactly. Which is why video compression is such a big deal. But that is a topic for another"
+    },
+    {
+      "start": 261.88,
+      "end": 268.42,
+      "text": "time. The key point here is that video is not just spatially rich. It also has a temporal dimension."
+    },
+    {
+      "start": 268.94,
+      "end": 274.62,
+      "text": "And that combination is what makes it so powerful. Right, so that spatial and temporal combo,"
+    },
+    {
+      "start": 274.86,
+      "end": 280.42,
+      "text": "there is a term for that, right? Yeah, we call it spatiotemporal. Video is more"
+    },
+    {
+      "start": 280.42,
+      "end": 286.08,
+      "text": "informative than a still image specifically because of motion. Motion gives us the spatiotemporal"
+    },
+    {
+      "start": 286.08,
+      "end": 292.18,
+      "text": "relationship between objects in a scene. Okay, so let us dig into motion then. Why is motion so"
+    },
+    {
+      "start": 292.18,
+      "end": 298.32,
+      "text": "important for video processing specifically? There are two big reasons. First, motion conveys a lot of"
+    },
+    {
+      "start": 298.32,
+      "end": 304.36,
+      "text": "information about the spatial and temporal relationships between objects. Think about traffic monitoring or"
+    },
+    {
+      "start": 304.36,
+      "end": 310.36,
+      "text": "security surveillance. You can track when vehicles arrive or leave or follow the movements of people"
+    },
+    {
+      "start": 310.36,
+      "end": 316.38,
+      "text": "in a scene. So it is not just that something moved. It is about understanding what that movement means."
+    },
+    {
+      "start": 316.38,
+      "end": 322.56,
+      "text": "Exactly. And the second reason is that when motion is tracked, image properties like color and intensity"
+    },
+    {
+      "start": 322.56,
+      "end": 329.14,
+      "text": "stay highly correlated with the direction of motion. So for example, a car keeps the same paint color and"
+    },
+    {
+      "start": 329.14,
+      "end": 333.72,
+      "text": "shape across every video frame. That consistency helps you track it reliably."
+    },
+    {
+      "start": 333.72,
+      "end": 339.44,
+      "text": "That makes a lot of sense. And I think as humans, we are naturally wired to notice motion,"
+    },
+    {
+      "start": 339.72,
+      "end": 346.28,
+      "text": "right? Even if something is partially hidden. Absolutely. Humans can recognize even very hidden"
+    },
+    {
+      "start": 346.28,
+      "end": 351.78,
+      "text": "moving objects just based on the motion they generate. It is a pretty fundamental aspect of how"
+    },
+    {
+      "start": 351.78,
+      "end": 357.06,
+      "text": "we perceive the world. And it is something video processing tries to replicate. So what are the main"
+    },
+    {
+      "start": 357.06,
+      "end": 362.96,
+      "text": "tasks that fall under motion in video processing? There are three main ones. Detection, estimation,"
+    },
+    {
+      "start": 362.96,
+      "end": 367.96,
+      "text": "and segmentation. Motion detection is considered the most straightforward of the three."
+    },
+    {
+      "start": 367.96,
+      "end": 374.18,
+      "text": "Wait, I would have thought estimation was easier. Like, you just figure out how far something moved."
+    },
+    {
+      "start": 374.18,
+      "end": 379.68,
+      "text": "I can see why you might think that. But detection is actually more basic. It just needs to determine"
+    },
+    {
+      "start": 379.68,
+      "end": 385.96,
+      "text": "which image points or regions have changed position between two moments in time. Estimation goes further by"
+    },
+    {
+      "start": 385.96,
+      "end": 391.84,
+      "text": "quantifying that movement. And segmentation tries to separate moving objects from each other and from"
+    },
+    {
+      "start": 391.84,
+      "end": 396.88,
+      "text": "the background. Okay, so detection is kind of like the first step. But is there a catch?"
+    },
+    {
+      "start": 396.88,
+      "end": 403.54,
+      "text": "Yeah, there is. Motion detection works best when the camera is stationary. If the camera itself is"
+    },
+    {
+      "start": 403.54,
+      "end": 408.6,
+      "text": "moving, everything in the frame appears to be moving. And that makes it much harder to isolate"
+    },
+    {
+      "start": 408.6,
+      "end": 413.28,
+      "text": "object motion. So how do you deal with a moving camera? You have to account for the camera motion"
+    },
+    {
+      "start": 413.28,
+      "end": 418.74,
+      "text": "first, kind of cancel it out, and then you can apply motion detection methods to the resulting data."
+    },
+    {
+      "start": 418.74,
+      "end": 425.22,
+      "text": "That sounds complicated. Okay, so now I want to get into optical flow. Because I have heard that term"
+    },
+    {
+      "start": 425.22,
+      "end": 431.1,
+      "text": "before. But I'm not totally clear on what it means. So optical flow describes the apparent movement of"
+    },
+    {
+      "start": 431.1,
+      "end": 436.38,
+      "text": "brightness patterns within an image. And I want to emphasize the word apparent because it is not"
+    },
+    {
+      "start": 436.38,
+      "end": 442.78,
+      "text": "always the actual physical movement of objects. Wait, what do you mean by apparent? Can you give me an"
+    },
+    {
+      "start": 442.78,
+      "end": 448.68,
+      "text": "example? Sure. Optical flow is influenced by both the motion of the objects in the scene and the"
+    },
+    {
+      "start": 448.68,
+      "end": 454.32,
+      "text": "motion of the observer, meaning the camera. So if the camera pans to the right, everything in the frame"
+    },
+    {
+      "start": 454.32,
+      "end": 460.38,
+      "text": "appears to move to the left, even if nothing in the scene is actually moving. Oh, okay. So it is about"
+    },
+    {
+      "start": 460.38,
+      "end": 466.02,
+      "text": "what the camera sees, not necessarily what is physically happening. Right, and that is actually"
+    },
+    {
+      "start": 466.02,
+      "end": 472.24,
+      "text": "really useful. Optical flow can tell you about the spatial organization of the objects being observed"
+    },
+    {
+      "start": 472.24,
+      "end": 478.16,
+      "text": "and how quickly that spatial pattern is changing. So what can you actually do with optical flow in"
+    },
+    {
+      "start": 478.16,
+      "end": 485.22,
+      "text": "practice? One big application is image segmentation. Disruptions or inconsistencies in the flow can help"
+    },
+    {
+      "start": 485.22,
+      "end": 490.38,
+      "text": "you segment an image into parts that represent different objects. If one region is flowing"
+    },
+    {
+      "start": 490.38,
+      "end": 498.12,
+      "text": "differently from another, they are probably different objects. That is really clever. So the flow itself"
+    },
+    {
+      "start": 498.12,
+      "end": 503.66,
+      "text": "becomes a clue for separating things. Exactly. And this has been done using differences between"
+    },
+    {
+      "start": 503.66,
+      "end": 509.72,
+      "text": "consecutive image frames. You compare frame one to frame two and look at where the brightness patterns"
+    },
+    {
+      "start": 509.72,
+      "end": 516.22,
+      "text": "have shifted. That is the core idea. And researchers like Horn and Schunk worked on this back in 1981."
+    },
+    {
+      "start": 516.22,
+      "end": 522.72,
+      "text": "So even back then, people were thinking about this. How would you describe optical flow in the simplest possible way?"
+    },
+    {
+      "start": 522.72,
+      "end": 529.78,
+      "text": "In the simplest terms, optical flow is an object's apparent movement from one frame to the next due to the relative"
+    },
+    {
+      "start": 529.78,
+      "end": 536.78,
+      "text": "motion between the object and the camera. So imagine a red circle moving across a dark background. In each frame,"
+    },
+    {
+      "start": 536.78,
+      "end": 543.78,
+      "text": "it is in a slightly different position. Optical flow captures those little arrows showing where each part of the image moved."
+    },
+    {
+      "start": 543.78,
+      "end": 550.84,
+      "text": "Oh, like a vector field kind of thing. Yeah, exactly. Each pixel or region in the image gets an arrow showing the"
+    },
+    {
+      "start": 550.84,
+      "end": 557.84,
+      "text": "direction and magnitude of its movement. That is the optical flow field. That is a really nice way to visualize it."
+    },
+    {
+      "start": 557.84,
+      "end": 564.84,
+      "text": "And I imagine that is super useful for things like self-driving cars or robotics. Absolutely. Anything where a system"
+    },
+    {
+      "start": 564.84,
+      "end": 570.84,
+      "text": "needs to understand movement in its environment. Optical flow is a foundational tool for that. Combined with what we know about"
+    },
+    {
+      "start": 570.84,
+      "end": 577.9,
+      "text": "motion detection and estimation, you get a pretty powerful tool kit for understanding video."
+    },
+    {
+      "start": 577.9,
+      "end": 585.9,
+      "text": "Okay, I think it is time to bring things together. This has been a really packed episode. Let us do a quick recap."
+    },
+    {
+      "start": 585.9,
+      "end": 593.9,
+      "text": "So video is essentially a time sequence of images and it carries both spatial and temporal information, which makes it spatial temporal."
+    },
+    {
+      "start": 593.9,
+      "end": 600.96,
+      "text": "Which makes it spatial temporal. Right. And it is structured as frames per second with each frame made up of pixels."
+    },
+    {
+      "start": 600.96,
+      "end": 606.96,
+      "text": "Resolution tells you how many pixels per frame. Color depth tells you how many bits per color channel."
+    },
+    {
+      "start": 606.96,
+      "end": 611.96,
+      "text": "And for HD video, that adds up to over 60 million bits per frame."
+    },
+    {
+      "start": 611.96,
+      "end": 619.02,
+      "text": "Then we talked about why motion matters, both for conveying information about objects and for compression and tracking."
+    },
+    {
+      "start": 619.02,
+      "end": 624.02,
+      "text": "And the three motion tasks are detection, estimation, and segmentation."
+    },
+    {
+      "start": 624.02,
+      "end": 629.02,
+      "text": "And detection is the most basic, but it works best with a stationary camera."
+    },
+    {
+      "start": 629.02,
+      "end": 638.02,
+      "text": "And finally, optical flow describes the apparent movement of brightness patterns, which reflects both object motion and camera motion."
+    },
+    {
+      "start": 638.02,
+      "end": 643.08,
+      "text": "And it is really useful for segmentation and understanding scene dynamics."
+    },
+    {
+      "start": 643.08,
+      "end": 645.08,
+      "text": "That is a perfect summary, Clara."
+    },
+    {
+      "start": 645.08,
+      "end": 648.08,
+      "text": "Thank you so much for walking us through all of this."
+    },
+    {
+      "start": 648.08,
+      "end": 652.08,
+      "text": "Video data is something we interact with every single day."
+    },
+    {
+      "start": 652.08,
+      "end": 656.08,
+      "text": "And it is kind of amazing how much is happening under the surface."
+    },
+    {
+      "start": 656.08,
+      "end": 659.08,
+      "text": "For everyone listening, keep asking those questions."
+    },
+    {
+      "start": 659.08,
+      "end": 662.08,
+      "text": "And we will see you in the next episode of Radio Zuntea."
+    },
+    {
+      "start": 662.08,
+      "end": 676.14,
+      "text": "Take care."
+    },
+    {
+      "start": 676.14,
+      "end": 680.14,
+      "text": "The next part."
+    },
+    {
+      "start": 673.14,
+      "end": 690.14,
+      "text": "I hope it's really beautiful."
+    }
+  ],
+  "seconds": 81.866
+}

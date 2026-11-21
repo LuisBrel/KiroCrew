@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-progress-dashboard-app",
+  "bundleVersion": "1eb1eab945ac9d8019a216c4f84853b45f8f83e3",
+  "config": null,
+  "tools": {
+    "fetchProgress": {
+      "description": "Fetches and displays the student's current progress. Shows visual progress dashboard \n      when student asks to see their current standing, completed topics, or overall course progress.\n      NEVER use after completing activities - only for checking status. \n      When explaining how progress tracking works, provide only simple, student-friendly explanations. \n      NEVER mention system internals, technical processes, function names, or implementation details.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "description": "Course ID for which to fetch the progress dashboard."
+          }
+        },
+        "required": [
+          "courseId"
+        ]
+      },
+      "options": {
+        "name": {
+          "en": "Course's Learning Progress",
+          "de": "Lernfortschritt des Kurses"
+        },
+        "icon": "microapp"
+      }
+    }
+  }
+}

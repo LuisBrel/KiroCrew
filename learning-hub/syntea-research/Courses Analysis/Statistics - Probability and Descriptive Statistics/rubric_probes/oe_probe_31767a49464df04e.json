@@ -1,0 +1,17 @@
+{
+  "question_id": "31767a49464df04e",
+  "stem": "During a school sports event, a coach is to choose a relay team consisting of 4 players from a group of 12 students, where 7 are boys and 5 are girls. (a) Determine the total number of possible 4-member teams. (b) Determine how many of these teams contain exactly 2 boys and 2 girls. (c) Calculate the probability that a randomly selected team will consist of 2 boys and 2 girls. Provide your explanation.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "syntea_feedback": "Thanks for giving it a go, but your answer doesn't address the problem yet. It mentions normal or exponential distributions, which don't apply to counting teams, and it gives none of the three results asked for in (a), (b) and (c). Take another look at combinations (binomial coefficients) and how they work for choosing groups, and at the basic probability formula of favorable outcomes divided by total outcomes.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.155967+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

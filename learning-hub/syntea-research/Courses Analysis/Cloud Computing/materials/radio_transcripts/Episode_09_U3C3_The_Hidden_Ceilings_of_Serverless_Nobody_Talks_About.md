@@ -1,0 +1,65 @@
+# Episode 9: The Hidden Ceilings of Serverless Nobody Talks About (Unit 3.3 — Limitations)
+
+- **Course**: Cloud Computing (`DLBDSCC01`)
+- **Section / Cycle**: Unit 3, Cycle 3 (Limitations)
+- **Duration**: 10m 33s (633s)
+- **Audio File ID**: `fe795450-667c-46a3-bbe1-d9129a8ad917`
+- **Turns**: 55
+
+## Timed Transcript
+
+- **[00:00] Host**: So here is a question. What if the tool you are building on has a secret ceiling that nobody told you about. Today on Radio Syntea we are getting into the real talk around serverless computing, specifically its limitations. Clara is back with us and we are diving straight in.
+- **[00:16] Guest**: Yeah, great topic. And honestly, limitations are where the real engineering decisions happen. So I am glad we are covering this.
+- **[00:25] Host**: Right, so let's start broad. Serverless has been hyped up a lot. So what is the first thing developers actually run into when they start working with it.
+- **[00:32] Guest**: I would say the most common one that catches people off guard is the cost structure. Serverless functions are really optimized for short-running tasks that execute many, many times. That is where they shine. But if you have a long-running process, you can end up with a very unpleasant billing surprise.
+- **[00:50] Host**: Wait, so the longer the function runs the more expensive it gets. That sounds kind of obvious in hindsight but I guess people do not always think about it upfront.
+- **[00:59] Guest**: Exactly. And it is not just the direct cost either. There is a pattern where one serverless function calls another and then waits for the result. That waiting time is also billable. So you are essentially paying for idle time, which is not great.
+- **[01:09] Host**: So what do you do if you genuinely need a long-running process. Do you just, um, avoid serverless entirely.
+- **[01:20] Guest**: That is actually a valid option. In those cases, developers and software architects should look at alternatives. Containerized applications, for example, are often a better fit. They give you more control over execution time without the same cost implications.
+- **[01:35] Host**: Okay, and I have heard about something called Durable Functions in Azure. Is that related to this problem.
+- **[01:40] Guest**: Yeah, exactly. Microsoft Azure has this extension called Durable Functions. It is designed to help manage those patterns where one function invokes another and waits. It gives you a way to handle orchestration without just leaving a function sitting there billing you for doing nothing.
+- **[01:56] Host**: That is clever. Okay, so long-running tasks, cost, that is one big area. What else is on the list.
+- **[01:58] Guest**: So another one that comes up a lot, especially for web developers, is the lack of server-side code support in serverless web hosting. Right now the supported scenario is basically static HTML with CSS and client-side code. That is it.
+- **[02:18] Host**: Wait, so if your web app needs server-side rendering or any backend logic running on the server, you cannot do that with serverless hosting.
+- **[02:25] Guest**: Correct. At least not currently. Web applications that require server-side code are limited to non-serverless backends for that part of the stack. It is a real constraint if you are trying to go fully serverless.
+- **[02:37] Host**: Hmm, that is a pretty significant gap. I mean a lot of modern web apps need some server-side logic. Okay, what about vendor lock-in. I feel like that comes up whenever cloud topics come up.
+- **[02:49] Guest**: Yeah, and for good reason. Vendor lock-in is a serious risk with serverless functions specifically because the implementations vary so much between cloud service providers, or CSPs. Each one has their own SDK, their own set of supported languages, their own way of doing things.
+- **[02:57] Host**: So code written for AWS Lambda does not just move over to Google Cloud Functions or Azure cleanly.
+- **[03:09] Guest**: Not without significant work, and sometimes not at all. If your code uses standard language features and widely adopted industry libraries, there is a decent chance it is portable. But the moment you start using a CSP-specific SDK or rely on a runtime that is not supported by another provider, you are stuck.
+- **[03:15] Host**: And switching providers could mean basically rewriting your functions.
+- **[03:37] Guest**: In some cases, yes. That is the lock-in risk. And it is something architects really need to think about early on, not after they have built everything on one platform.
+- **[03:47] Host**: Okay, let's talk about something I find really interesting, which is the cold start problem. I have heard this phrase thrown around a lot. What is actually going on there.
+- **[03:55] Guest**: So the cold start is about how serverless functions spin up. When a function has been running recently, the runtime is already up and warm. In that case, response times are really fast, we are talking milliseconds. That is a warm start.
+- **[04:10] Host**: Right, and a cold start is when the function has not been used for a while.
+- **[04:14] Guest**: Exactly. If the function has been idle, the runtime has to be launched from scratch before the function can execute. And that launch time can be significant. Depending on the CSP, it could be several seconds or in some cases even close to a minute.
+- **[04:29] Host**: A minute. That is way too long if someone is waiting on a response in a web app.
+- **[04:34] Guest**: Yeah, for user-facing applications it is a real problem. The good news is that some CSPs offer reserved computing resources. So for a fee, you can keep instances warm and avoid cold starts entirely.
+- **[04:43] Host**: So you are basically paying to keep the lights on even when nothing is happening.
+- **[04:52] Guest**: That is a good way to put it, yeah. It is a tradeoff between cost savings and performance guarantees.
+- **[04:57] Host**: Okay, now I want to get into something that sounds a bit more, I don't know, concerning. Security. Because serverless runs on shared hardware right.
+- **[05:07] Guest**: Right, and this is where the concept of tenants becomes really relevant. A tenant is basically a logical organization unit. Usually all users in a tenant belong to the same company. And the underlying hardware is shared between many tenants on the same CSP infrastructure.
+- **[05:24] Host**: So if another tenant is running a heavy workload on the same hardware as me, that could affect my performance.
+- **[05:30] Guest**: Exactly. High load from one tenant's application can spill over and affect another tenant's performance. That is a real limitation when it comes to predictable, consistent performance.
+- **[05:34] Host**: And the security angle, that sounds more serious.
+- **[05:38] Guest**: It can be. Because code from different tenants runs on the same physical hardware, there is a theoretical risk of data exposure through exploits. Things like overflow exploits or VM escapes could potentially give an attacker access to the host operating system or even other virtual machines running on the same host.
+- **[05:43] Host**: That is unsettling. So private data could theoretically be accessed by someone on the same hardware.
+- **[06:09] Guest**: In theory, yes. Now CSPs put a lot of effort into isolation and security, so this is not a frequent real-world occurrence. But it is a risk worth being aware of, especially for sensitive workloads.
+- **[06:22] Host**: Right, okay. Let's move to something more on the developer experience side. Testing and debugging. I have heard this is a pain point.
+- **[06:30] Guest**: Yeah, this one is consistently frustrating for teams working on serverless projects. The toolchain for serverless comes with its own emulator for cloud-native resources and its own debugging environment. And those tools are, let's say, not always complete or mature.
+- **[06:47] Host**: So when I am trying to test locally, the emulator might not fully replicate what happens in the cloud.
+- **[06:53] Guest**: Correct. CI and CD pipelines also need to use the cloud-native resource emulator, and there are really only a few solutions available that cover everything. And those solutions are often incomplete in terms of features.
+- **[07:05] Host**: And I guess you cannot just run everything on any laptop either.
+- **[07:08] Guest**: Right. Some cloud-native resources cannot be emulated on all client systems. So you might find yourself in a situation where a specific development machine is required for certain parts of the project. That adds friction to team onboarding and flexibility.
+- **[07:23] Host**: Yeah that does sound like a headache. Okay, and the last big area I want to cover is runtime management. Because the CSP handles that right, not the developer.
+- **[07:33] Guest**: Yes, and that convenience cuts both ways. On one hand, you do not have to worry about patching and maintaining the runtime yourself. On the other hand, when the CSP pushes an automatic update, it might break compatibility with version-specific pieces of code in your function.
+- **[07:49] Host**: So you write code for a specific version and then the ground shifts under you.
+- **[07:53] Guest**: Potentially, yeah. And it gets more complicated because each vendor has to explicitly adopt and support each runtime version. That process takes time. Some CSPs skip certain runtime versions entirely, which creates an inconsistent and confusing situation for developers trying to plan their stack.
+- **[08:12] Host**: So you might not even have access to the latest version of a language runtime on your chosen platform.
+- **[08:17] Guest**: Exactly. And language support in general is slower to keep up with current language developments. Only a handful of languages are natively supported by most CSPs. If you want to use something more niche or exotic, you are usually looking at setting up a custom language runtime, which is extra work.
+- **[08:35] Host**: Okay but I want to play devil's advocate here. Is the runtime situation really that bad in practice. I mean most codebases are not that version-sensitive are they.
+- **[08:40] Guest**: That is actually a fair point and worth stressing. Most code is not version-specific enough to cause real problems when a new runtime version is deployed. CSPs generally keep old major versions running for a reasonable time and notify developers before making changes to minor versions. So the risk exists but it is manageable for most teams.
+- **[09:07] Host**: Okay that is reassuring. So the limitations are real but not all of them are catastrophic. It is more about being informed and planning around them.
+- **[09:16] Guest**: Exactly. And that is really the key message. If you understand these limitations going in, you can mitigate most of them. They become problems mainly when you encounter them for the first time in production without any preparation.
+- **[09:30] Host**: Yeah, being surprised in production is never fun. Okay Clara, let me do a quick recap before we wrap up. We talked about the cost issue with long-running tasks, the lack of server-side code support in serverless web hosting, vendor lock-in due to different CSP implementations, cold starts and how they affect response time, performance and security risks from shared hardware across tenants, the challenges around testing and debugging with incomplete emulator tooling, and finally runtime management, including automatic updates and limited language support. Did I get everything.
+- **[10:03] Guest**: Yeah, that covers it really well. And I would just add that all of these can be handled with the right architectural decisions. Serverless is genuinely powerful. You just need to go in with eyes open.
+- **[10:05] Host**: Well said. Thank you so much Clara, this was a really solid breakdown as always. And to everyone listening, next time you are evaluating serverless for a project, maybe keep this list in mind before you commit. That is all for today on Radio Syntea, take care and we will see you in the next one.

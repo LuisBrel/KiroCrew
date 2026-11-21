@@ -1,0 +1,26 @@
+{
+  "question_id": "87ac6d0e9162aee3",
+  "stem": "Consider a retail analytics scenario where a customer’s decision to buy product A (coded as 1 for buy or 0 for not buy) and product B (coded similarly) are independent events. If the probability that a customer buys product A is 0.65 and the probability that the customer does not buy product B is 0.55, compute the joint probability f(1,0) that a customer buys product A and does not buy product B.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.3",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real concept in probability. It doesn't address this question, though: there is no use of independence, no multiplication of P(A=1) by P(B=0), and no numerical result for f(1,0). Take another look at how joint probabilities work for independent events and how to apply them to the given values.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.036861+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real concept in probability. It doesn't address this question, though: there is no use of independence, no multiplication of P(A=1) by P(B=0), and no numerical result for f(1,0). Take another look at how joint probabilities work for independent events and how to apply them to the given values.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.150498+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

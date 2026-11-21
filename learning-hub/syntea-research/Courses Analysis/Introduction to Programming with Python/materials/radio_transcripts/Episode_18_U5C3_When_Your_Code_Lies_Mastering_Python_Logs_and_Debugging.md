@@ -1,0 +1,77 @@
+# Episode 18: When Your Code Lies Mastering Python Logs and Debugging (Unit 5.3 — Logs)
+
+- **Course**: Introduction to Programming with Python (`DLBDSIPWP01`)
+- **Section / Cycle**: Unit 5, Cycle 3 (Logs)
+- **Duration**: 12m 0s (720s)
+- **Audio File ID**: `f7544c08-7b02-4124-b863-26c48d4c4cb6`
+- **Turns**: 67
+
+## Timed Transcript
+
+- **[00:00] Host**: You know that feeling when your code runs perfectly, no errors, no crashes, and yet something is just wrong? Yeah, today we are diving into that nightmare scenario and the tools that help you fight back. I am Syntea, this is Radio Syntea, and today we are talking about debugging and logging in Python. Thomas, good to have you back.
+- **[00:19] Guest**: Always good to be here. And yeah, that feeling you described, every programmer knows it. Your code runs, the interpreter is happy, but the output is just, you know, off. That is actually one of the trickiest situations you can face.
+- **[00:32] Host**: Right, so let us set the scene a little. We talk about errors in programming a lot, but I feel like most people think of errors as the obvious kind, like Python yelling at you with a red message. But that is not always what happens, is it.
+- **[00:45] Guest**: Exactly. So there are really three main categories. First you have syntax errors. Those happen when your code just does not follow Python's rules at all, so the interpreter refuses to even run it. Then you have exceptions, which happen when the code is syntactically fine but something goes wrong during execution, like dividing by zero. The program crashes and tells you where.
+- **[01:06] Host**: Okay so both of those at least give you some kind of signal. Some pointer to where the problem is.
+- **[01:12] Guest**: Right, exactly. But the third type, the logical error, gives you nothing. Your code runs fine, no crash, no complaint, but the result is wrong. And Python is not going to help you find it.
+- **[01:24] Host**: Okay, so walk me through what a logical error actually looks like. Like in practice.
+- **[01:29] Guest**: Sure, so imagine you want to add two variables, a and b. You write the code, but instead of typing a plus b, you accidentally type a minus b. That is a valid Python expression, right. Syntactically fine, no exception. But if you were expecting addition and you get subtraction, your result is just wrong.
+- **[01:32] Host**: And Python just, what, shrugs it off.
+- **[01:51] Guest**: Completely. The interpreter has no idea what you intended. It just does what you wrote. So the only way to catch this is to compare what you got to what you expected. You have to be the one who notices something is off.
+- **[02:03] Host**: That sounds, I mean, that sounds really tedious. Like how do you even start tracking down where the problem is.
+- **[02:08] Guest**: Yeah it can be really painstaking. That process, finding and fixing the cause of a logical error, is what we call debugging. And historically it meant staring at your code for a long time, running it over and over, trying to figure out where it goes wrong. But luckily there are tools that make this much more manageable.
+- **[02:12] Host**: And logging is one of those tools, right. That is kind of the main focus today.
+- **[02:30] Guest**: Exactly. Logging is basically writing data to log records as your program runs. So instead of just guessing what is happening inside your code, you can leave a trail. Like breadcrumbs. You can see what values variables have at certain points, what functions are being called, in what order things are happening.
+- **[02:47] Host**: Okay I like that, breadcrumbs. So how do you actually get started with logging in Python.
+- **[02:53] Guest**: It is really simple to set up. You just write import logging at the top of your program. One line. That gives you access to Python's built-in logging library and all its features.
+- **[02:55] Host**: Just one line, that is it.
+- **[03:03] Guest**: Just one line. And then from there you can start logging messages at different severity levels.
+- **[03:11] Host**: Oh right, severity levels. I have heard of this. So there are like different levels of how serious a log message is.
+- **[03:18] Guest**: Yes, and there are five of them in Python. From lowest to highest severity, you have debug, then info, then warning, then error, and finally critical. Each one is meant to represent a different kind of situation in your program.
+- **[03:32] Host**: So debug is like, super detailed stuff you only care about when something is wrong.
+- **[03:37] Guest**: Exactly, debug is the most verbose, the most detailed. You might log variable values or step-by-step progress there. Info is more like general milestones. Warning means something unexpected happened but the program can continue. Error means something went wrong that is more serious. And critical is the most severe, like the program might not be able to continue at all.
+- **[03:59] Host**: Okay so how do you actually write one of these log messages in code.
+- **[04:00] Guest**: You use the logging object, then a dot, then the level name, and then the message in parentheses. So for example logging dot debug, and then your message string. Or logging dot warning with a message. It is pretty intuitive once you see it.
+- **[04:07] Host**: And when you run the program, all five levels show up in the output.
+- **[04:21] Guest**: Actually, no, and this is where a lot of beginners get confused. By default, Python only logs messages at the warning level and above. So if you just write logging dot debug and logging dot info, those will be silently ignored unless you change the configuration.
+- **[04:36] Host**: Wait really. So debug and info just disappear by default.
+- **[04:40] Guest**: Yes. The default threshold is warning. So only warning, error, and critical get logged out of the box. If you run code with all five log calls and do not change anything, you will only see three lines of output.
+- **[04:52] Host**: Okay so that is a bit of a gotcha for new programmers.
+- **[04:55] Guest**: Definitely. But the good news is you can change this with a method called logging dot basicConfig. That is your main tool for customizing logging behavior.
+- **[05:04] Host**: Right, basicConfig. So what can you actually do with that.
+- **[05:07] Guest**: Quite a bit. The most basic thing is changing the log level. You pass in a level parameter and set it to something like logging dot DEBUG, all caps. And then all messages from debug level upward will be shown.
+- **[05:19] Host**: Wait, it has to be all caps. Like DEBUG in uppercase.
+- **[05:23] Guest**: Yes, and that is really important. If you write it in lowercase, Python just does not recognize it. So you have to write logging dot DEBUG in capitals when you pass it to basicConfig. The logging calls themselves, like logging dot debug, those are lowercase. But inside basicConfig you use the uppercase constant.
+- **[05:41] Host**: Good to know. And there is also a Windows specific thing here, right. Something about resetting the kernel.
+- **[05:46] Guest**: Yes, so on Windows, once you have set a logging level in basicConfig, if you want to change it during the same session, you actually need to close the Python kernel and open a new one. The configuration kind of gets locked in for that session. So keep that in mind, especially if you are working in Jupyter.
+- **[06:01] Host**: Okay that is definitely something I would have spent an hour debugging myself. So, apart from setting the level, what else can basicConfig do.
+- **[06:10] Guest**: You can also direct your logs to a file instead of the console. So instead of seeing log output in the terminal, it gets written to a file on disk. You do this by setting the filename parameter, like filename equals mylog dot log. And then filemode, which you usually set to w for write.
+- **[06:24] Host**: And when you do that, nothing shows up in the console at all.
+- **[06:31] Guest**: Right, nothing. Because the logs are going to the file, not the screen. And if there are no print statements in your code either, the console is completely empty. Which can feel weird at first, like nothing happened. But then you open the log file and all the entries are there.
+- **[06:47] Host**: That is actually kind of neat. So you can keep a persistent record of what happened during a run of your program.
+- **[06:52] Guest**: Exactly. And that is super useful for, you know, programs that run in the background or run for a long time. You can go back later and see exactly what happened, when, and in what order.
+- **[07:03] Host**: Okay so we have covered levels and writing to files. But I also saw something in the lecture about formatting log messages. Like making them include more information automatically.
+- **[07:13] Guest**: Yes, that is really powerful. In basicConfig you can set a format parameter, which is a string that defines what each log entry looks like. You use special placeholders inside that string to pull in information automatically.
+- **[07:21] Host**: Like what kind of information.
+- **[07:28] Guest**: A really common one is asctime. You write it as percent, then asctime in parentheses, then s. And that automatically inserts the date and time when that log entry was created. Then you can add message, which is the actual log message content. So you end up with entries that look like, say, 2019-10-11 16:08:59 colon My log message.
+- **[07:50] Host**: Oh that is really useful. So you can see exactly when something happened without doing anything extra.
+- **[07:56] Guest**: Right. And there are quite a few other attributes you can add to your format string. Like filename, which gives you the name of the source file. Or funcName, which tells you the name of the function where the log entry was created.
+- **[08:08] Host**: Oh interesting. So you can see, oh this log message came from this function in this file.
+- **[08:14] Guest**: Exactly. And there is also lineno, which gives you the specific line number in the code. That is incredibly helpful when you are debugging because you can pinpoint exactly where in your code a certain log message originated.
+- **[08:25] Host**: Okay that is like having a little GPS for your code.
+- **[08:28] Guest**: Ha, yeah that is a good way to put it. You also have process and processName, which give you information about the system process running your code. Useful for more advanced multi-process applications.
+- **[08:40] Host**: So let me see if I am getting this right. You could set up a format that shows the time, the file name, the function name, the line number, and then the message, all in one log entry.
+- **[08:50] Guest**: Exactly right. You just chain those placeholders together in the format string with whatever separators you want. It is very flexible. And the result is a log file that is incredibly informative when you are trying to trace a bug.
+- **[09:02] Host**: I can see why developers love this. Instead of adding a bunch of print statements everywhere, you set up logging once and you get all this structured, detailed output automatically.
+- **[09:12] Guest**: That is a great point actually. A lot of beginners use print statements to debug, which works, but logging is more professional and more powerful. You can control exactly what gets logged, at what level, and where it goes, all from one configuration. And you can leave logging code in your program and just raise the threshold so the debug messages do not show up in production.
+- **[09:32] Host**: Oh that is smart. So you do not have to strip out all your debug lines before you ship the code.
+- **[09:37] Guest**: Right. You just change the level to warning or error and suddenly all your debug and info messages are invisible to the end user, but they are still there in the code if you ever need to turn them back on.
+- **[09:48] Host**: Okay so to kind of bring it all together, logging is really a systematic way to understand what is happening inside your program, especially when there is a logical error that does not cause any obvious crash.
+- **[09:59] Guest**: Perfectly summarized. Logical errors are sneaky because Python gives you no hints. Logging lets you build a detailed picture of your program's behavior over time, which makes it much easier to spot where things go off track.
+- **[10:12] Host**: And you have five levels, debug, info, warning, error, critical, you can write to files, you can format your messages with timestamps and line numbers and function names.
+- **[10:23] Guest**: Yep. And all of it is configured through basicConfig, which you call once near the top of your program after the import statement. Simple to set up, really powerful in practice.
+- **[10:32] Host**: Thomas, this has been so helpful. I feel like logging is one of those things that sounds a bit boring on the surface but is actually super essential once you start writing real programs.
+- **[10:42] Guest**: Totally agree. Every serious Python developer uses logging. It is one of those skills that just pays off immediately the first time you have a mysterious bug and your log file tells you exactly what happened.
+- **[10:53] Host**: Alright, let us do a quick recap before we wrap up. So today we talked about the three types of errors in Python: syntax errors, exceptions, and logical errors. Logical errors are the hardest to find because Python gives you no warning. To hunt them down we use debugging, and one of the best tools for that is logging. We import the logging library with one line, we have five severity levels from debug up to critical, the default level is warning so debug and info are hidden unless you change it. We use basicConfig to customize the level, write logs to a file, and format our messages with attributes like asctime, funcName, and lineno. And remember, on Windows you need to restart the kernel if you want to change the level mid-session. Thomas, anything to add.
+- **[11:37] Guest**: Just that logging really is one of those foundational tools. Once you get comfortable with it, you will wonder how you ever debugged without it. So practice it, set it up in your projects, and get used to reading log output.
+- **[11:49] Host**: Love that. Thanks so much Thomas, always a pleasure. And thank you all for tuning in to Radio Syntea. Keep experimenting, keep learning, and we will see you in the next one.

@@ -1,0 +1,17 @@
+{
+  "question_id": "28958b2ce95bfa8a",
+  "stem": "A public health department is screening for disease Z in a community where 4% of the people are affected. The screening test correctly gives a positive result 92% of the time for infected individuals and correctly gives a negative result 85% of the time for healthy individuals. (a) What is the probability that an infected person receives a negative test result (i.e., a false negative)? (b) If a person tests negative, what is the probability that they are truly not infected? Provide your calculations.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "syntea_feedback": "Thanks for being upfront, and you're right that conditional probability is the relevant topic here. Your answer doesn't yet contain a calculation for either part: the false negative probability in (a) and the probability of being healthy given a negative test in (b) are both missing. Take another look at complementary probabilities and Bayes' theorem, and try working through the numbers step by step.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.152649+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

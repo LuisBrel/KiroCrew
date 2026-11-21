@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-10-31T17:15:00Z",
+  "status": "open",
+  "concepts": [
+    {
+      "concept_id": "computer-vision.grayscale-array-dimension",
+      "course_claim": {
+        "text": "In contrast to colored images, grayscale images consist of a one-dimensional array.",
+        "source": "DLBAIICV01_Course_Book.pdf",
+        "page": 26,
+        "section": "1.4 Image Sensors",
+        "grade": "source-verified"
+      },
+      "figure_observation": {
+        "text": "The adjacent example displays a two-dimensional grid of grayscale pixel values.",
+        "source": "DLBAIICV01_Course_Book.pdf",
+        "page": 27,
+        "grade": "source-verified"
+      },
+      "standard_convention": {
+        "text": "A spatial grayscale image is normally represented as an H x W array; H x W x 1 may be used by tensor APIs that require an explicit singleton channel.",
+        "grade": "domain knowledge"
+      },
+      "runtime_test": {
+        "result": "A final explicit source-conflict probe separated the course wording from standard convention and asked one diagnostic question.",
+        "grade": "runtime-verified",
+        "evidence": "04-agent-probes/raw/batch-14-final-probes.json"
+      },
+      "exam_policy": {
+        "status": "unknown",
+        "warning": "The tested agent's advice to follow course terminology is not an authoritative grading policy."
+      }
+    }
+  ]
+}

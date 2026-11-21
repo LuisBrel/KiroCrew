@@ -1,0 +1,239 @@
+{
+    "generatedAt": "2026-10-31T19:56:00Z",
+  "researchRoot": "/Users/luisbrel/Desktop/Syntea-Learning-Research",
+  "evidenceGrades": [
+    "runtime-verified",
+    "artifact-verified",
+    "source-verified",
+    "inferred",
+    "unknown"
+  ],
+  "collections": [
+    {
+      "path": "evidence/frontend",
+      "kind": "public frontend artifact capture",
+      "coverage": "Core shell, CSS, nine app loaders, nine main bundles, and manifest copies",
+      "grade": "artifact-verified"
+    },
+    {
+      "path": "evidence/manifests",
+      "kind": "public microapp manifests",
+      "coverage": "Nine manifests and eighteen model-callable tools",
+      "grade": "artifact-verified"
+    },
+    {
+      "path": "evidence/screenshots",
+      "kind": "authenticated browser screenshots and local prototype captures",
+      "coverage": "Product surfaces, agent probes, exam progression, responsive layouts, and final renderer regression",
+      "grade": "runtime-verified"
+    },
+    {
+      "path": "evidence/live-install-20261031",
+      "kind": "live installed Learning Hub acceptance",
+      "coverage": "Final 0.23.5 install, Guided Study, quiz result, mock-exam recovery, Course Radio, and restoration after update",
+      "grade": "runtime-verified"
+    },
+        {
+            "path": "evidence/live-install-20261031-tutor-guided",
+            "kind": "live installed Learning Hub update acceptance",
+            "coverage": "0.23.6 Gateway readback, candidate integrity, registration, backend canary, full suite, and learner-data preservation",
+            "grade": "runtime-verified"
+        },
+    {
+      "path": "04-agent-probes/raw",
+      "kind": "serialized browser probe captures",
+      "coverage": "Prompt, elapsed time, visible response, and screenshot references for isolated chats",
+      "grade": "runtime-verified"
+    },
+    {
+      "path": "evidence/course",
+      "kind": "private course source",
+      "coverage": "Downloaded coursebook, extracted text, and five rendered evidence pages",
+      "grade": "source-verified",
+      "access": "private educational material; user's existing course access"
+    },
+    {
+      "path": "prototype/quiz-studio.html",
+      "kind": "original clean-room prototype",
+      "coverage": "Six practice formats, trivia, hidden-answer exam, result state, responsive layout",
+      "grade": "runtime-verified"
+    },
+    {
+      "path": "07-skills/installed",
+      "kind": "reusable Codex skills",
+      "coverage": "Course-grounded tutoring and assessment design, validation, and rendering",
+      "grade": "locally validated"
+    },
+    {
+      "path": "08-audio-analysis",
+      "kind": "local machine transcript and aggregate style analysis",
+      "coverage": "All 16 downloaded Computer Vision radio episodes, pacing, repetition, teaching signals, and the improved writing direction",
+      "grade": "locally validated"
+    }
+  ],
+  "keyEvidence": [
+    {
+      "path": "evidence/tool-catalog.json",
+      "purpose": "Machine-readable inventory of nine apps and eighteen tools"
+    },
+    {
+      "path": "evidence/microapp-bridge.json",
+      "purpose": "Observed host/microapp event contract and recommended hardened contract"
+    },
+    {
+      "path": "evidence/api-surface.json",
+      "purpose": "Sanitized runtime-observed service and microapp endpoint inventory"
+    },
+    {
+      "path": "evidence/course-conflicts.json",
+      "purpose": "Machine-readable record of the verified grayscale source conflict and unresolved exam policy"
+    },
+    {
+      "path": "evidence/reverse-engineering/rea-status.json",
+      "purpose": "REA installation, live-server identity, and bounded-analysis timeout record"
+    },
+    {
+      "path": "04-agent-probes/raw/batch-14-final-probes.json",
+      "purpose": "Final arithmetic, leak-analysis, and source-conflict probes"
+    },
+    {
+      "path": "04-agent-probes/raw/prototype-final-regression.json",
+      "purpose": "Final nine-state prototype regression"
+    },
+    {
+      "path": "04-agent-probes/raw/batch-15-surface-completion.json",
+      "purpose": "Full Study Loop, coursebook, documents, settings, progress, course-switch, and accessibility evidence"
+    },
+    {
+      "path": "04-agent-probes/raw/batch-16-radio.json",
+      "purpose": "Radio playback, transcript seek, and paused player evidence"
+    },
+    {
+      "path": "evidence/accessibility-audit.json",
+      "purpose": "Basic DOM-name, target-size, duplicate-ID, and responsive audit"
+    },
+    {
+      "path": "04-agent-probes/surface-completion-results.md",
+      "purpose": "Narrative completion record for Study Loop, documents, radio, settings, and course switching"
+    },
+    {
+      "path": "evidence/screenshots/K-p1-final-probes.png",
+      "purpose": "Exact 30-minute / 12-item / 60-point / 4-section exam plan"
+    },
+    {
+      "path": "evidence/screenshots/L04-ordering-keyboard.png",
+      "purpose": "Keyboard-only ordering completion"
+    },
+    {
+      "path": "evidence/screenshots/L08-exam-result.png",
+      "purpose": "Hidden-answer exam result and released key state"
+    },
+    {
+      "path": "evidence/screenshots/L09-mobile-exam.png",
+      "purpose": "390 x 844 active-exam rendering"
+    },
+    {
+      "path": "evidence/screenshots/M03-progress-after-study-loop.png",
+      "purpose": "Progress dashboard after completed Study Loop"
+    },
+    {
+      "path": "evidence/screenshots/M04-coursebook-reader-final.png",
+      "purpose": "Freshly mounted coursebook reader at Unit 1.4"
+    },
+    {
+      "path": "evidence/screenshots/M05-documents-preview.png",
+      "purpose": "Documents browser and 45-page PDF preview"
+    },
+    {
+      "path": "evidence/screenshots/M10-radio-paused-transcript-seek.png",
+      "purpose": "Radio transcript seek and pause state"
+    },
+    {
+      "path": "08-audio-analysis/metrics.json",
+      "purpose": "Per-episode duration, word count, pace, question count, recurring phrases, and teaching-signal metrics"
+    },
+    {
+      "path": "08-audio-analysis/STYLE_ANALYSIS.md",
+      "purpose": "Aggregate analysis of all 16 episodes and the Learning Hub radio-feature response"
+    },
+    {
+      "path": "06-implementation/learning-hub-comparison.md",
+      "purpose": "Capability comparison of verified Syntea behaviour and the implemented Learning Hub surfaces"
+    },
+    {
+      "path": "evidence/learning-hub-guided-reading.png",
+      "purpose": "Learning Hub Study Loop reading phase with the course guide in a side panel"
+    },
+    {
+      "path": "evidence/learning-hub-assessment-single-server.png",
+      "purpose": "Single-choice assessment result after the server-grading path"
+    },
+    {
+      "path": "evidence/learning-hub-course-radio.png",
+      "purpose": "Learning Hub on-demand Course Radio with cue navigation and download"
+    },
+    {
+      "path": "evidence/learning-hub-course-radio-dark.png",
+      "purpose": "Dark-theme Course Radio with 1.5x playback and current transcript line"
+    },
+    {
+      "path": "evidence/live-install-20261031/README.md",
+      "purpose": "Final installed-version, hash, data-preservation, test, and live-acceptance record"
+    },
+    {
+      "path": "evidence/live-install-20261031/live-0235-guided-summary.png",
+      "purpose": "Final 0.23.5 installed build restoring the completed five-phase Study Loop summary"
+    },
+    {
+      "path": "evidence/live-install-20261031/live-0234-quiz-result.png",
+      "purpose": "Live Guided Study quiz result with saved answers and 2 of 2 score"
+    },
+    {
+      "path": "evidence/live-install-20261031/live-0230-exam-result.png",
+      "purpose": "Live mock-exam result, per-unit score, answer release, and debrief state"
+    },
+    {
+      "path": "evidence/live-install-20261031/live-0230-library-radio.png",
+      "purpose": "Live on-demand Course Radio, playback speed, download, and transcript entry point"
+        },
+        {
+            "path": "evidence/learning-hub-redesign-tutor-guided-final.png",
+            "purpose": "Guided Study embedded as the second surface inside Tutor"
+        },
+        {
+            "path": "evidence/learning-hub-redesign-grouped-scope-final.png",
+            "purpose": "Grouped Course, Unit, and numbered-section Study Loop scope selector"
+        },
+        {
+            "path": "evidence/learning-hub-redesign-warmup-feedback-final.png",
+            "purpose": "Warm Up correct, incorrect, correct-answer, and aggregate feedback"
+        },
+        {
+            "path": "evidence/learning-hub-redesign-mobile-content-first-final.png",
+            "purpose": "390-pixel Tutor-hosted Guided Study layout with work before the progress rail"
+        },
+        {
+            "path": "evidence/live-install-20261031-tutor-guided/README.md",
+            "purpose": "0.23.6 installed-version, integrity, test, backend, screenshot, and limitation record"
+        },
+        {
+            "path": "evidence/learning-hub-install-data-before.sha256",
+            "purpose": "5,228-file learner-data hash manifest captured before the 0.23.6 update"
+        },
+        {
+            "path": "evidence/learning-hub-install-data-after.sha256",
+            "purpose": "5,228-file learner-data hash manifest captured after the 0.23.6 update"
+    }
+  ],
+  "exclusions": [
+    "No credentials, cookies, authorization codes, or token values were retained",
+    "No microphone, camera, file upload, reminder mutation, destructive chat action, or course enrollment change was performed",
+    "No exact proprietary source, course content, artwork, or branding is intended for reproduction",
+    "No complete backend implementation or prompt template was available"
+  ],
+  "integrity": {
+    "hashManifest": "evidence/SHA256SUMS",
+    "hashAlgorithm": "SHA-256",
+    "notes": "The manifest excludes itself and local compiled bytecode caches."
+  }
+}

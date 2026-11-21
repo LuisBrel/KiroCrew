@@ -1,0 +1,17 @@
+{
+  "question_id": "a8ecfffd1ec3a45f",
+  "stem": "Imagine you are a quality control analyst at a manufacturing plant. Two tests are performed on each product: Test X (indicating if a product is non-defective (0) or defective (1)) and Test Y (indicating if the product passes (1) or fails (0) a final inspection). A joint probability mass function (PMF) table is constructed based on these tests. The partially completed table is as follows:       Y = 0   Y = 1 X = 0  0.3    ? X = 1   ?    0.4 Additionally, it is known that the total probability for X = 0 is 0.5. Using the rules that each probability must be nonnegative and the total sum equals 1, determine the missing probability values and justify your steps.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "I am not sure of the exact formula; it relates to conditional probability or expectation.",
+      "syntea_feedback": "Thanks for being upfront about where you're unsure. Your answer doesn't yet give the missing values (P(X=0,Y=1) and P(X=1,Y=0)) or any of the steps that lead to them. This task doesn't need conditional probability or expectation, so take another look at marginal probabilities and the rule that all joint probabilities in a PMF sum to 1.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.152561+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

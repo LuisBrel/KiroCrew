@@ -1,0 +1,17 @@
+{
+  "question_id": "bc5fda12fdd11576",
+  "stem": "A manufacturing process produces components whose weight variations are modeled by a symmetric probability density function over a specific range. (a) Explain why you expect the skewness of this weight distribution to be zero. (b) Outline the steps to calculate the kurtosis of the distribution, and discuss what implications a high or low kurtosis might have on the quality control of the manufactured components.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.4",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "syntea_feedback": "Thanks for giving it a try, and for being open that you did not compute anything. The answer does not address the question yet: it never explains why symmetry gives zero skewness, never outlines the kurtosis steps (second moment, fourth moment, dividing by variance squared), and says nothing about what high or low kurtosis means for quality control. The exponential distribution is also not symmetric, so it does not fit this setting. Revisit skewness and kurtosis as standardized third and fourth moments, and how tail weight relates to extreme values.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.156098+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

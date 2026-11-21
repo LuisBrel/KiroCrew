@@ -1,0 +1,17 @@
+{
+  "question_id": "f0b60258a0a66f02",
+  "stem": "A company has 10 employees, 5 of whom are managers and 5 are engineers. The management wants to form a 4-member task force. (a) How many different groups of 4 employees can be selected from the 10 employees? (b) How many of these groups contain exactly 2 managers and 2 engineers? (c) What is the probability that a randomly chosen group of 4 will consist of exactly 2 managers and 2 engineers? Explain your reasoning.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "By the definition of variance and expected value, we integrate or sum over the support.",
+      "syntea_feedback": "Thanks for giving it a try, but your answer is about variance and expected value, which doesn't connect to this question on combinations and probability. It doesn't yet cover any of the three parts: the total number of groups, the number of groups with 2 managers and 2 engineers, or the resulting probability. Take another look at combinations (binomial coefficients) and how to compute a probability as favorable outcomes divided by total outcomes.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.153707+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

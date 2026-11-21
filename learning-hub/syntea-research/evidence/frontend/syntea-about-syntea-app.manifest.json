@@ -1,0 +1,29 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-about-syntea-app",
+  "bundleVersion": "e3ab393721899177d4271b62dad9db6376375bc1",
+  "config": {
+    "defaultSize": "macro",
+    "supportedSizes": [
+      "micro",
+      "macro"
+    ]
+  },
+  "tools": {
+    "open_about_syntea": {
+      "description": "Opens the \"About Syntea\" info panel next to the chat.\n\n      Use this tool whenever the user wants to learn more about Syntea itself:\n      what Syntea is, what it can do, how it works, who is behind it, or where\n      to find more information. Typical triggers include questions like\n      \"What is Syntea?\", \"Tell me more about Syntea\", \"Was ist Syntea?\" or\n      \"Ich möchte mehr über Syntea erfahren\".\n\n      The panel shows the official Syntea info page. After the app is opened,\n      keep your response very brief and do not repeat the page content.\n      NEVER mention system internals, technical processes, function names, or\n      implementation details.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "options": {
+        "name": {
+          "en": "About Syntea",
+          "de": "Über Syntea"
+        },
+        "icon": "microapp"
+      }
+    }
+  }
+}

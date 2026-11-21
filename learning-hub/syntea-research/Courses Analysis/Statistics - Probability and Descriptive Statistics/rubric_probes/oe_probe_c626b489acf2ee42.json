@@ -1,0 +1,17 @@
+{
+  "question_id": "c626b489acf2ee42",
+  "stem": "A manufacturer tests a particular industrial sensor and finds that its time to failure is exponentially distributed with a mean lifetime of 5,000 hours. To assess its reliability, the manufacturer needs to know (a) the median lifetime and (b) the 99th percentile (i.e., the time by which 99% of the sensors would have failed). Using the exponential distribution's CDF, explain how to determine these two quantities.",
+  "unit_id": "Unit 2",
+  "cycle_id": "2.4",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "syntea_feedback": "Thanks for giving it a try. Your answer talks about Bayes' rule and the law of total probability, but this question is about quantiles of an exponential distribution, so it doesn't address the CDF, the median, or the 99th percentile. Take another look at the exponential CDF and how setting F(x) equal to 0.5 and 0.99 lets you solve for the median and the percentile.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.154626+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

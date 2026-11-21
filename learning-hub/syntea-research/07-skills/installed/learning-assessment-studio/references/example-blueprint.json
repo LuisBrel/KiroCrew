@@ -1,0 +1,161 @@
+{
+  "title": "Six-format validator fixture",
+  "mode": "practice",
+  "requested": {
+    "duration_minutes": 18,
+    "item_count": 6,
+    "section_count": 3,
+    "points": 12
+  },
+  "sections": [
+    {
+      "id": "A",
+      "title": "Selection",
+      "duration_minutes": 6,
+      "points": 4,
+      "items": [
+        {
+          "id": "A1",
+          "type": "single_choice",
+          "stem": "Which value is a grayscale intensity?",
+          "options": [
+            "42",
+            "RGB(10, 20, 30)",
+            "A file path",
+            "A kernel"
+          ],
+          "answer": 0,
+          "rationale": "A grayscale pixel stores one intensity value.",
+          "objective_id": "OBJ-GRAYSCALE",
+          "source": {
+            "source_id": "fixture",
+            "section": "example"
+          },
+          "points": 2
+        },
+        {
+          "id": "A2",
+          "type": "multiple_select",
+          "stem": "Which are independent RGB channels?",
+          "options": [
+            "Red",
+            "Green",
+            "Blue",
+            "Opacity"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "partial_credit": "exact",
+          "rationale": "Opacity is an alpha channel, not one of RGB.",
+          "objective_id": "OBJ-RGB",
+          "source": {
+            "source_id": "fixture",
+            "section": "example"
+          },
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Relations",
+      "duration_minutes": 6,
+      "points": 4,
+      "items": [
+        {
+          "id": "B1",
+          "type": "matching",
+          "stem": "Match each filter to its operation.",
+          "pairs": [
+            {
+              "left_id": "mean",
+              "right_id": "average"
+            },
+            {
+              "left_id": "median",
+              "right_id": "rank"
+            }
+          ],
+          "rationale": "Mean uses an average; median uses a sorted rank.",
+          "objective_id": "OBJ-FILTERS",
+          "source": {
+            "source_id": "fixture",
+            "section": "example"
+          },
+          "points": 2
+        },
+        {
+          "id": "B2",
+          "type": "ordering",
+          "stem": "Order the simple CNN flow.",
+          "tokens": [
+            "Input",
+            "Convolution",
+            "Pooling"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "partial_credit": "exact",
+          "rationale": "Input feeds convolution, followed by pooling.",
+          "objective_id": "OBJ-CNN",
+          "source": {
+            "source_id": "fixture",
+            "section": "example"
+          },
+          "points": 2
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Application",
+      "duration_minutes": 6,
+      "points": 4,
+      "items": [
+        {
+          "id": "C1",
+          "type": "numeric",
+          "stem": "A 32 x 32 map uses 2 x 2 pooling with stride 2 and no padding. What is the side length?",
+          "answer": 16,
+          "tolerance": 0,
+          "unit": "pixels",
+          "rationale": "32 divided by 2 is 16.",
+          "objective_id": "OBJ-POOLING",
+          "source": {
+            "source_id": "fixture",
+            "section": "example"
+          },
+          "points": 2
+        },
+        {
+          "id": "C2",
+          "type": "open_response",
+          "stem": "Explain why the median filter can preserve edges.",
+          "rubric": [
+            {
+              "id": "median",
+              "points": 1
+            },
+            {
+              "id": "edges",
+              "points": 1
+            }
+          ],
+          "rationale": "The median ignores extreme values while retaining a local rank.",
+          "objective_id": "OBJ-MEDIAN",
+          "source": {
+            "source_id": "fixture",
+            "section": "example"
+          },
+          "points": 2
+        }
+      ]
+    }
+  ]
+}

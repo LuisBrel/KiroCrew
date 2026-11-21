@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-file-downloader-app",
+  "bundleVersion": "9ab532ced51c12ecde3da6461d528bddc25ab9b4",
+  "config": null,
+  "tools": {
+    "ShowAllAvailableFiles": {
+      "description": "USE ONLY when user explicitly requests to browse, view, or download supplementary files and documents. NOT for reading the main coursebook or textbook.\n\n    Trigger ONLY when user asks for:\n        - \"Show me the files\" / \"I want to see the documents\"\n        - \"Can I browse the course materials?\" / \"Show available documents\"\n        - \"Display the file browser\" / \"Open the document viewer\"\n        - \"I need to access my files\" / \"Let me download documents\"\n\n  DO NOT trigger when:\n    - User wants to read the main coursebook/textbook\n    - User mentions files in passing or casual conversation\n    - General course discussions without specific file access requests\n    - Asking about what files exist (use get_course_files instead)\n    - Wanting file content (use get_file_content instead)\n\n   DO NOT use this tool or others from file viewer for:\n    - Reading the main course textbook/script in a structured format\n    - General questions about project topics\n    - Casual conversations about academic work\n    - when user asks something like 'let's start' 'let's explore the world with Syntea' or any other casual conversation\n\n    This tool provides access to supplementary course documents and files:\n                  - Displays a hierarchical file browser interface\n                  - Shows supplementary documents organized by sections and courses\n                  - Allows viewing and downloading of individual files (PDFs, documents, etc.)\n                  - Provides direct file preview and download capabilities\n\n    IMPORTANT: This tool opens the visual file browser interface for supplementary materials. Use this when users want to interact with additional files through the UI, not for reading the main coursebook.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "options": {
+        "name": {
+          "en": "Documents",
+          "de": "Dokumente"
+        },
+        "icon": "microapp"
+      }
+    },
+    "GetOpenFile": {
+      "description": "USE ONLY when the user refers to the file they currently have open in the viewer, e.g. \"What's in this file?\" or \"Can you explain this document?\". NOT for files that are not open.\n\nThis tool reports which file is open; it does not return the file's content:\n              - Returns courseCode, title, filename and fileUrl of the open file\n              - title is the name the student sees the document under (e.g. \"DLBSASPE01 Musterklausur\"); refer to the document by its title, since filename is often just a course code\n              - Returns an error if no file is open, or if it has not finished loading\n\nTo read the open file, call get_file_content with course_id set to courseCode and file_url set to fileUrl.\n\nDO NOT trigger when:\n- User wants to browse or access other files (use get_course_files instead)\n- File browser interface requests (use ShowAllAvailableFiles instead)",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "options": {
+        "name": {
+          "en": "Documents",
+          "de": "Dokumente"
+        },
+        "icon": "microapp"
+      }
+    }
+  }
+}

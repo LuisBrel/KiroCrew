@@ -1,0 +1,366 @@
+{
+  "run_id": "mock_exam_run_2",
+  "mode": "mock_exam",
+  "course_name": "Statistics - Probability and Descriptive Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "started_at": "2026-11-21T13:39:56.150711+00:00",
+  "completed_at": "2026-11-21T13:39:56.150712+00:00",
+  "cycle_id": null,
+  "score_pct": null,
+  "pz_before": {},
+  "pz_after": {},
+  "questions": [
+    {
+      "stem": "While playing a casual game, you randomly draw a red card from a full deck and do not replace it. What is the probability that the next card drawn is also red?",
+      "question_type": "mcq",
+      "options": [
+        "25/51",
+        "26/52",
+        "25/52",
+        "26/51"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.3",
+      "question_id": "ca1a8bcf43352edd"
+    },
+    {
+      "stem": "In a factory, the weights of packaged items are approximately normally distributed with a mean of 1000 grams and a standard deviation of 20 grams. What percentage of packages would you expect to weigh between 980 grams and 1020 grams?",
+      "question_type": "mcq",
+      "options": [
+        "Approximately 68%",
+        "Approximately 95%",
+        "Approximately 99.7%",
+        "Approximately 50%"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "10b54def9788488d"
+    },
+    {
+      "stem": "In a production quality control process, a product can only be classified as either 'defective' or 'non-defective' at the time of inspection—both classifications cannot apply simultaneously. Which term best describes this relationship between the two outcomes?",
+      "question_type": "mcq",
+      "options": [
+        "Mutually exclusive events",
+        "Independent events",
+        "Complementary events",
+        "Overlapping events"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "533dbe1d372cdbd6"
+    },
+    {
+      "stem": "Consider a retail analytics scenario where a customer’s decision to buy product A (coded as 1 for buy or 0 for not buy) and product B (coded similarly) are independent events. If the probability that a customer buys product A is 0.65 and the probability that the customer does not buy product B is 0.55, compute the joint probability f(1,0) that a customer buys product A and does not buy product B.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "explanation": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real concept in probability. It doesn't address this question, though: there is no use of independence, no multiplication of P(A=1) by P(B=0), and no numerical result for f(1,0). Take another look at how joint probabilities work for independent events and how to apply them to the given values.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "87ac6d0e9162aee3"
+    },
+    {
+      "stem": "In a quality control process at a factory, two independent machines produce components. Machine A produces a component that passes quality control with probability 3/5 and Machine B produces a component that passes quality control with probability 4/5. Let X = 1 if Machine A’s component passes and 0 otherwise, and Y = 1 if Machine B’s component passes and 0 otherwise. Which of the following correctly represents the joint PMF f(x, y)?",
+      "question_type": "mcq",
+      "options": [
+        "f(0,0)=2/25, f(1,0)=3/25, f(0,1)=8/25, f(1,1)=12/25",
+        "f(0,0)=3/25, f(1,0)=2/25, f(0,1)=12/25, f(1,1)=8/25",
+        "f(0,0)=2/25, f(1,0)=8/25, f(0,1)=3/25, f(1,1)=12/25",
+        "f(0,0)=12/25, f(1,0)=8/25, f(0,1)=3/25, f(1,1)=2/25"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "a0359d2343978c68"
+    },
+    {
+      "stem": "In a quality control scenario, two independent production lines, X and Y, produce items that can be defective. The probability that an item from production line X is defective is 0.1 (i.e., P(X=1)=0.1) and from line Y is 0.3 (i.e., P(Y=1)=0.3). Let X and Y be independent Bernoulli random variables representing defect status. What is the joint probability mass function for these variables?",
+      "question_type": "mcq",
+      "options": [
+        "f(0,0)=0.63, f(1,0)=0.07, f(0,1)=0.27, f(1,1)=0.03",
+        "f(0,0)=0.63, f(1,0)=0.27, f(0,1)=0.07, f(1,1)=0.03",
+        "f(0,0)=0.27, f(1,0)=0.03, f(0,1)=0.63, f(1,1)=0.07",
+        "f(0,0)=0.07, f(1,0)=0.63, f(0,1)=0.03, f(1,1)=0.27"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "1ba956445e835430"
+    },
+    {
+      "stem": "A market analyst is investigating the relationships among three variables: advertising spend (A), sales (S), and customer engagement (E). The joint pdf for advertising spend and sales is given by f_A(a) · f_S(s), and the joint pdf for sales and customer engagement is given by f_S(s) · f_E(e), indicating that these pairs are independent. Based on this analysis, which of the following pairs are independent? (i) Advertising Spend and Sales (ii) Sales and Customer Engagement (iii) Advertising Spend and Customer Engagement",
+      "question_type": "mcq",
+      "options": [
+        "(i) and (ii) only",
+        "(ii) only",
+        "(i) only",
+        "(iii) only"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "c3852e575e762e1d"
+    },
+    {
+      "stem": "Suppose you are an engineer monitoring two independent sensors in a manufacturing process. Their measurement errors are modeled by the random variables X and Y with Var[X] = 2 and Var[Y] = 3. (a) What is the covariance Cov(X, Y)? (b) If the overall system error is given by the linear combination 5X - 4Y, what is its variance?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "explanation": "Thanks for giving it a try! Your answer talks about definitions, normalization, and the cumulative distribution function, but it doesn't address either part of the question: the covariance of independent variables and the variance of a linear combination. Take another look at what independence means for covariance and at how variances combine for a linear combination of random variables.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 4",
+      "cycle_id": "4.2",
+      "question_id": "36b2bac348106c28"
+    },
+    {
+      "stem": "A biologist is studying the distribution of a rare bird species across various habitats. The joint probability mass function (PMF) of the number of birds sighted (X, where X can be 0, 1, 2, or more) and the habitat types (Y) is given in a table. To determine the chance that at least one bird is sighted in a random habitat (i.e., P(X > 0)), the biologist sums the probabilities corresponding to all outcomes where X > 0 and finds a total of 0.75. What is P(X > 0)?",
+      "question_type": "mcq",
+      "options": [
+        "0.25",
+        "0.50",
+        "0.75",
+        "1.00"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.2",
+      "question_id": "9d3050723934f16b"
+    },
+    {
+      "stem": "At a university, 10% of the students are enrolled in an advanced research course. Attendance records show that if a student is enrolled in this course, there is an 80% chance that they attend the supplementary workshop. What is the probability that a randomly chosen student is both enrolled in the course and attends the workshop?",
+      "question_type": "mcq",
+      "options": [
+        "8%",
+        "10%",
+        "80%",
+        "90%"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.3",
+      "question_id": "5cb1c181863d86fa"
+    },
+    {
+      "stem": "Suppose you are responsible for ensuring the precision of a manufacturing process that produces metal rods, where the length of each rod is described by a random variable with finite variance. How would you use Chebyshev's inequality to determine a lower bound for the probability that a rod's length is within three standard deviations of the mean? What does this lower bound imply about the process consistency?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "explanation": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real probability concept. It doesn't address this question, though: Chebyshev's inequality isn't used, there's no bound for the probability within three standard deviations, and nothing is said about process consistency. Take another look at Chebyshev's inequality and what it gives you for k = 3.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "d657a2f6a0bd40e8"
+    },
+    {
+      "stem": "A marketing analyst is studying customer preferences between two products. Let X = 0 represent a preference for Product A and X = 1 for Product B, while Y = 1 indicates that the customer made a purchase and Y = 0 means no purchase. The joint probabilities are: P(X = 0, Y = 1) = 0.18, P(X = 1, Y = 1) = 0.42, P(X = 0, Y = 0) = 0.12, and P(X = 1, Y = 0) = 0.28. What is the probability that a customer prefers Product A, given that they made a purchase?",
+      "question_type": "mcq",
+      "options": [
+        "1/3",
+        "3/10",
+        "1/2",
+        "2/5"
+      ],
+      "correct_answer": "1/3",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "e8f55a4b9e621453"
+    },
+    {
+      "stem": "A company is examining the relationship between years of experience (x) and expected salary (y) using two candidate regression models. Model (i) is given by y = 50 + 10√x and Model (ii) by y = 30 + 2x, for x > 0. Which of these models is concave on the domain x > 0?",
+      "question_type": "mcq",
+      "options": [
+        "Neither (i) nor (ii)",
+        "Only (i)",
+        "Only (ii)",
+        "Both (i) and (ii)"
+      ],
+      "correct_answer": "Neither (i) nor (ii)",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "f836b5954d698fe6"
+    },
+    {
+      "stem": "Imagine you are a quality control engineer at a food production facility where the weight of packets is a random variable with finite variance. To ensure consistency, you need to estimate the probability that a packet's weight lies within two standard deviations of the mean. Using Chebyshev's inequality, what is the minimum proportion of packets that must fall within this range? Explain your reasoning.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "explanation": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real probability concept. It doesn't connect to this question yet, though. You're still missing Chebyshev's inequality itself, the bound for k = 2, and the final proportion of packets within two standard deviations. Take another look at Chebyshev's inequality and how it gives a guarantee for any distribution with finite variance.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "567ff8dec21a48b4"
+    },
+    {
+      "stem": "Consider a scenario in which the waiting time A for a bus is uniformly distributed between 0 and 4 minutes. Given that A = a, a subsequent delay B in boarding is uniformly distributed between a and 6 minutes. Which function represents the joint density f(A, B)?",
+      "question_type": "mcq",
+      "options": [
+        "f(a, b) = (1/4) × (1/(6 − a)) for 0 ≤ a ≤ 4 and a ≤ b ≤ 6; 0 otherwise.",
+        "f(a, b) = (1/4) × (1/6) for 0 ≤ a ≤ 4 and 0 ≤ b ≤ 6; 0 otherwise.",
+        "f(a, b) = (1/6) × (1/(4 − a)) for 0 ≤ a ≤ 4 and a ≤ b ≤ 6; 0 otherwise.",
+        "f(a, b) = (1/4) × (1/(b − a)) for 0 ≤ a ≤ 4 and a ≤ b ≤ 6; 0 otherwise."
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "116d38c129f234bd"
+    },
+    {
+      "stem": "A jar contains 3 red, 4 yellow, and 5 green candies. Three candies are randomly selected one after the other without replacement. What is the probability that all three candies drawn are of the same color?",
+      "question_type": "mcq",
+      "options": [
+        "3/44",
+        "5/44",
+        "1/6",
+        "2/11"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.2",
+      "question_id": "e050d34b1d7bfe7d"
+    },
+    {
+      "stem": "A tech firm monitors the performance of its new network by measuring normalized download speeds, modeled by the cumulative distribution function F(x) = x² for x between 0 and 1 (with F(x) = 0 for x < 0 and F(x) = 1 for x > 1). Evaluate: (a) the probability that the download speed exceeds 0.8, (b) the median download speed, (c) the 25th percentile of the speeds, and (d) determine the probability density function (PDF).",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "explanation": "You name the right starting point: the CDF is defined as F(x) = P(X <= x), and that is the basis for every part of this task. Your answer doesn't work out any of the four parts yet: the probability that the speed exceeds 0.8, the median, the 25th percentile, and the PDF. Take another look at how to use F(x) to find tail probabilities, solve F(x) = p for percentiles, and differentiate F to get the density.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.4",
+      "question_id": "be215ce128d086a1"
+    },
+    {
+      "stem": "A telecommunications company monitors the time (in minutes) between incoming calls. Suppose this waiting time is modeled by an exponential distribution with a mean of 15 minutes. Using Jensen's inequality for the concave function ln(x), what bound can be given for E[ln(T)], where T is the waiting time?",
+      "question_type": "mcq",
+      "options": [
+        "Upper; ln(15)",
+        "Lower; ln(15)",
+        "Upper; 15",
+        "Lower; 15"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "979e0054a9395517"
+    },
+    {
+      "stem": "During a team-building event, every team member rolls two standard dice. A successful roll (and thus a point for the team) is one where the two dice show distinct numbers. What is the probability that any individual roll will be successful?",
+      "question_type": "mcq",
+      "options": [
+        "1/6",
+        "5/6",
+        "5/36",
+        "35/36"
+      ],
+      "correct_answer": "1/6",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.2",
+      "question_id": "67a9e959d789c777"
+    },
+    {
+      "stem": "You are part of a market research team analyzing customer satisfaction scores, modeled by a continuous random variable X on the interval from 0 to 5. The CDF of X is provided as F(x) = x³/125 for 0 ≤ x ≤ 5 (with F(x) = 0 for x < 0 and F(x) = 1 for x > 5). Describe the process to derive the probability density function (pdf) from this CDF and state the resulting pdf for the satisfaction scores.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x). Partially Correct You correctly mention the CDF definition F(x) = P(X ≤ x), which is the right starting point. Your answer is still missing the key steps, though: you don't say that the pdf comes from differentiating the CDF, and you don't state the resulting pdf f(x) = 3x²/125 for 0 ≤ x ≤ 5 (and 0 elsewhere). Take another look at the relationship f(x) = F'(x) and try applying it to x³/125.",
+      "explanation": "",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.4",
+      "question_id": "db24144a984a14eb"
+    }
+  ],
+  "study_loop_phases": [],
+  "notes": []
+}

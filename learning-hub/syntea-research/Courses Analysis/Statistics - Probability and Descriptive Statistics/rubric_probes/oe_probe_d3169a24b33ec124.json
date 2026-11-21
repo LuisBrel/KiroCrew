@@ -1,0 +1,17 @@
+{
+  "question_id": "d3169a24b33ec124",
+  "stem": "Consider a quality control scenario in which the dimensions of a manufactured component are characterized by a joint PDF for length (X) and width (Y). Describe how you would find the marginal PDF for the width (Y) using the joint density function. Additionally, explain why researching the marginal distribution of width is important for ensuring product quality.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.2",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "syntea_feedback": "Thanks for giving it a try, and mentioning distribution properties shows you are thinking about the right area. Your answer doesn't yet say that you integrate the joint PDF over all values of X to get the marginal PDF of Y, and it doesn't explain why the width's marginal distribution matters for quality control, such as checking that widths meet specifications and tolerances. Take another look at how marginal densities come from joint densities, and at what that tells you about a single variable.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.155869+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

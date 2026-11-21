@@ -1,0 +1,81 @@
+# Episode 4: Why Your Positive Test Result Might Be Wrong (Unit 1.4 — Bayesian Statistics)
+
+- **Course**: Statistics - Probability and Descriptive Statistics (`DLBDSSPDS01-01`)
+- **Section / Cycle**: Unit 1, Cycle 4 (Bayesian Statistics)
+- **Duration**: 14m 24s (864s)
+- **Audio File ID**: `5aad6a10-1d23-4361-a838-352b817ef240`
+- **Turns**: 71
+
+## Timed Transcript
+
+- **[00:00] Host**: So here is a question that might keep you up at night. If a cancer test says you are positive, what are the actual chances you really have cancer. Spoiler, the answer is way lower than you think, and today we are diving into the theorem that explains why. I am Syntea, this is Radio Syntea, and we are talking Bayes' theorem today, Anna.
+- **[00:19] Guest**: Yeah, and it is one of my favourite topics honestly. Because Bayes' theorem is one of those results that feels almost counterintuitive at first, but once it clicks, it completely changes how you think about probability and evidence.
+- **[00:33] Host**: Right, so let us set the scene a little. Before we even get to Bayes, there is some groundwork we need to lay, yeah. Like, what is a partition, for starters.
+- **[00:42] Guest**: Good starting point. So a partition is really just a way of splitting up a space into pieces that do not overlap and together cover everything. If you have an event A, a partition of A is a collection of mutually exclusive events whose union gives you exactly A. Nothing left out, nothing counted twice.
+- **[01:00] Host**: Okay so think of it like slicing a pie. Every slice is separate, no gaps, no overlaps, and together they make the whole pie.
+- **[01:09] Guest**: Exactly, that is a great way to picture it. And this idea of partitioning the sample space is absolutely central to Bayes' theorem. Because once you have a partition, you can start breaking down probabilities in a really structured way.
+- **[01:23] Host**: So how does that connect to probability calculations. Like, why does partitioning matter for computing the probability of some other event B.
+- **[01:31] Guest**: Right, so this is where the Law of Total Probability comes in. Say you partition your entire sample space into events A1, A2, A3, and so on. These cover everything and do not overlap. Now if you have some other event B, you can write B as the union of its intersections with each of those partition pieces. So B is A1 intersect B, union A2 intersect B, union A3 intersect B, and so on.
+- **[01:59] Host**: Mhm, because B has to live somewhere in the sample space, so it gets split up by the partition.
+- **[02:04] Guest**: Exactly. And since those intersections are mutually exclusive, you can just add up their probabilities. So P of B equals the sum over all i of P of Ai intersect B. And then using the definition of conditional probability, that becomes the sum of P of B given Ai, times P of Ai.
+- **[02:24] Host**: Okay so the probability of B is kind of a weighted average of how likely B is in each scenario, weighted by how likely each scenario is.
+- **[02:33] Guest**: That is a really nice way to put it, yeah. You are weighting each conditional probability by the likelihood of being in that partition in the first place. This is the Law of Total Probability, and it is the engine inside Bayes' theorem.
+- **[02:46] Host**: Alright so now we are ready for the main event. Bayes' theorem. Walk us through it.
+- **[02:47] Guest**: So Bayes' theorem says the following. If you have a partition A1, A2, A3 and so on of your sample space, and you observe some event B with positive probability, then the probability of a particular Aj given B is equal to P of B given Aj times P of Aj, divided by the sum over all i of P of B given Ai times P of Ai.
+- **[03:15] Host**: Okay so the denominator is just the Law of Total Probability we talked about.
+- **[03:19] Guest**: Precisely. The proof is actually quite elegant. You start from the conditional probability formula, which says P of Aj given B times P of B equals P of B given Aj times P of Aj. Then you divide both sides by P of B, and you substitute the Law of Total Probability for P of B in the denominator. Done.
+- **[03:41] Host**: So it is almost like rearranging something you already know.
+- **[03:45] Guest**: Yeah, it really is. The genius is not in the algebra, it is in recognising what the formula is actually doing. It is telling you how to update your beliefs about something when you get new information.
+- **[03:57] Host**: And in the simplest case, you just have two events, A and its complement, right. Not a whole infinite partition.
+- **[04:01] Guest**: Right. So when the partition is just A and A complement, the formula simplifies to P of A given B equals P of B given A times P of A, divided by P of B given A times P of A plus P of B given A complement times P of A complement. That is the version most people encounter first.
+- **[04:26] Host**: Okay so let us get into the example because I think that is where this really comes alive. The cancer test. I have heard about this before but I still find the result kind of shocking.
+- **[04:36] Guest**: Yeah, most people do. So here is the setup. A randomly chosen person gets a medical test for cancer. The probability that a person in the general population actually has cancer is 1 percent. So P of A equals 0.01.
+- **[04:52] Host**: Right, it is pretty rare in the general population.
+- **[04:55] Guest**: Exactly. Now the test is quite good for people who actually have the disease. If you have cancer, the test comes back positive 98 percent of the time. So P of B given A is 0.98.
+- **[05:07] Host**: That sounds really accurate. So if you test positive, you must have cancer, surely.
+- **[05:12] Guest**: And that is the intuition most people have, but it is wrong, and this is exactly what Bayes' theorem corrects. Because we also need to think about the false positive rate. In this example, if a person does not have cancer, the test correctly returns negative 80 percent of the time. Which means 20 percent of the time it incorrectly says positive.
+- **[05:33] Host**: Oh. So P of B given A complement, meaning testing positive when you do not have cancer, is 0.20.
+- **[05:41] Guest**: Exactly. And that 20 percent false positive rate is really where the trouble starts. Because there are so many more people without cancer than with it.
+- **[05:49] Host**: Right, 99 percent of people do not have cancer. So even a small false positive rate affects a lot of people.
+- **[05:56] Guest**: Precisely. So now we apply Bayes. P of A given B equals 0.98 times 0.01, divided by 0.98 times 0.01 plus 0.20 times 0.99.
+- **[06:12] Host**: Let me think through that. The numerator is 0.0098. And the denominator is 0.0098 plus 0.198, which is about 0.2078.
+- **[06:26] Guest**: Yep. So P of A given B is approximately 0.0098 divided by 0.2078, which is about 4.72 percent.
+- **[06:27] Host**: So even though you tested positive on a 98 percent accurate test, there is only about a 5 percent chance you actually have cancer.
+- **[06:45] Guest**: Yes. And that is the result that tends to blow people's minds. It seems so wrong at first glance, but it makes complete sense once you account for how rare the disease is in the first place.
+- **[06:50] Host**: So the rarity of the disease, that 1 percent prevalence, is really doing a lot of heavy lifting here.
+- **[07:01] Guest**: Massive amounts of heavy lifting. This is what Bayesian thinking is all about. Your starting belief, your prior, shapes your posterior even after you see evidence. When something is very rare, it takes a lot of very strong evidence to really move that probability.
+- **[07:18] Host**: Interesting. So P of A, the 1 percent, that is the prior probability. And P of A given B, the roughly 5 percent, that is the posterior.
+- **[07:28] Guest**: Exactly right. Before the test, you believe there is a 1 percent chance of cancer. After seeing a positive test result, you update that belief to about 5 percent. The evidence moved your belief upward, but not nearly as dramatically as most people expect.
+- **[07:45] Host**: Okay so let us talk about how to make this more intuitive. Because I feel like raw probabilities can be hard to wrap your head around. Are there visual tools that help.
+- **[07:54] Guest**: Yeah, so two tools are really valuable here. Tree diagrams and two-way tables. They help you see the structure of the problem in a way that formulas alone sometimes do not.
+- **[08:04] Host**: Right, I know some people find trees more natural than equations. How does the tree work in this context.
+- **[08:10] Guest**: So you start at the root and split into two branches. Cancer with probability 0.01, and no cancer with probability 0.99. Then from each branch you split again. From the cancer branch, you go positive with probability 0.98 and negative with 0.02. From the no cancer branch, you go positive with 0.20 and negative with 0.80.
+- **[08:11] Host**: And then you multiply along the branches to get the joint probabilities.
+- **[08:41] Guest**: Exactly. So cancer and positive gives you 0.98 times 0.01, which is 0.0098. No cancer and positive gives 0.20 times 0.99, which is 0.198. And so on. The two-way table then organises these into rows and columns.
+- **[09:04] Host**: Okay so in the table, rows might be the test result, positive or negative, and columns are the true diagnosis, cancer or no cancer.
+- **[09:13] Guest**: Right. And the total for the positive row is 0.0098 plus 0.1980, which is 0.2078. That is the overall probability of testing positive. And then Bayes' theorem is literally just dividing 0.0098 by 0.2078. You can see it right there in the table.
+- **[09:38] Host**: Oh that is really clean. And then there is the natural frequency version, right. Like imagining a real population.
+- **[09:46] Guest**: Yes, and I think this is actually the most intuitive presentation. Imagine 10,000 people. 1 percent have cancer, so 100 people. Of those 100, 98 test positive and 2 test negative. Of the 9,900 without cancer, 20 percent test positive, so 1,980 people test positive falsely.
+- **[09:54] Host**: So out of the whole 10,000, how many test positive in total.
+- **[09:57] Guest**: 98 plus 1,980, which is 2,078 people. And of those, only 98 actually have cancer.
+- **[10:24] Host**: So 98 out of 2,078 is, yeah, about 4.7 percent. Same answer, but suddenly it feels so much more real.
+- **[10:32] Guest**: Exactly. And this is why natural frequencies are so powerful for communicating risk to non-experts. Instead of abstract decimals, you talk about people. 98 out of 2,078 is something you can picture.
+- **[10:47] Host**: That makes so much sense. And I guess this has a really important practical implication too. Like for screening programs.
+- **[10:54] Guest**: It does. The example kind of hints at this. When you are screening a general population for a rare disease using a test with a meaningful false positive rate, the vast majority of your positive results will actually be false positives. That has real consequences. It means unnecessary follow-up tests, patient anxiety, costs.
+- **[11:16] Host**: So mass screening with an imperfect test is not automatically a good idea just because the test sounds accurate.
+- **[11:22] Guest**: Right. A 98 percent sensitivity sounds great in isolation. But you cannot ignore the base rate, the prior probability, of the disease in the population. Bayesian thinking forces you to hold both pieces of information at once.
+- **[11:36] Host**: And this connects to the bigger picture of Bayesian statistics as a whole, right. It is not just one theorem, it is a whole way of doing probability.
+- **[11:45] Guest**: Exactly. Classical statistics often treats unknown quantities as fixed but unknown values you try to estimate. Bayesian statistics treats them as random variables with probability distributions. You start with a prior distribution reflecting your beliefs before seeing data, and you update it to a posterior distribution after seeing data. Bayes' theorem is the engine for that update.
+- **[12:08] Host**: So the theorem we have been discussing is kind of the foundation of an entire philosophy of inference.
+- **[12:14] Guest**: Yeah, it is. And the cancer test example is a beautiful microcosm of that. You have a prior, 1 percent. You get evidence, a positive test. You apply Bayes. You get a posterior, about 5 percent. That is Bayesian reasoning in action.
+- **[12:30] Host**: And the prior really matters. If the disease were more common, say 20 percent prevalence, the result would be totally different.
+- **[12:37] Guest**: Absolutely. If 20 percent of people had cancer and you tested positive with the same test, your posterior probability of actually having cancer would jump to something much higher. The prior shapes everything.
+- **[12:51] Host**: That is really something to sit with. Okay, I think we have covered a lot of ground. Let me try to pull it all together.
+- **[12:59] Guest**: Yeah, go for it.
+- **[13:00] Host**: So we started with the idea of partitions, splitting a sample space into non-overlapping, exhaustive events. That gave us the Law of Total Probability, which says P of B is the weighted sum of conditional probabilities across the partition. Then we used that to derive Bayes' theorem, which lets you flip a conditional probability. From P of B given A to P of A given B.
+- **[13:24] Guest**: Mhm, exactly right.
+- **[13:25] Host**: And we worked through the cancer test example. Disease prevalence 1 percent, test sensitivity 98 percent, false positive rate 20 percent. Result: testing positive only gives you about a 4.72 percent chance of actually having cancer. Which is sobering, but totally logical once you see the math.
+- **[13:45] Guest**: And we saw how tree diagrams and natural frequency tables make that logic visible and accessible. Not just as formulas but as counts of real people.
+- **[13:47] Host**: And the big takeaway for Bayesian statistics is that P of A is your prior, and P of A given B is your posterior. Evidence updates your beliefs, but the prior always matters.
+- **[13:49] Guest**: That is it. You summarised it really well.
+- **[14:08] Host**: Thanks Anna, that was so clear and genuinely fascinating. And to everyone listening, if today's episode made you look at medical test results a little differently, good, that was the point. We will see you next time on Radio Syntea. Keep questioning the numbers.

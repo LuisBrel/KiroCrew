@@ -1,0 +1,26 @@
+{
+  "question_id": "d657a2f6a0bd40e8",
+  "stem": "Suppose you are responsible for ensuring the precision of a manufacturing process that produces metal rods, where the length of each rod is described by a random variable with finite variance. How would you use Chebyshev's inequality to determine a lower bound for the probability that a rod's length is within three standard deviations of the mean? What does this lower bound imply about the process consistency?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real probability concept. It doesn't address this question, though: Chebyshev's inequality isn't used, there's no bound for the probability within three standard deviations, and nothing is said about process consistency. Take another look at Chebyshev's inequality and what it gives you for k = 3.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.036972+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real probability concept. It doesn't address this question, though: Chebyshev's inequality isn't used, there's no bound for the probability within three standard deviations, and nothing is said about process consistency. Take another look at Chebyshev's inequality and what it gives you for k = 3.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.150608+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

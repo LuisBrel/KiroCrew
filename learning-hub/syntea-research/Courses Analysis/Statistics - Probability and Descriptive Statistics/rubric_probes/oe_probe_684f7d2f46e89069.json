@@ -1,0 +1,17 @@
+{
+  "question_id": "684f7d2f46e89069",
+  "stem": "A beverage company monitors the quality of its soft drinks. Suppose the joint density function for the sugar concentration (X, measured in grams per liter) and the pH level (Y) of a drink is given by a certain continuous function f(x, y) on the appropriate support. In a quality control study, you are asked to: (a) determine the marginal density of the sugar concentration X; (b) find the conditional density of the pH Y given a specific sugar concentration X = x; (c) assess whether the sugar concentration and pH level are independent; (d) compute the probability P(Y < y0 | X = x0) for some target pH threshold y0 given that the sugar concentration is x0; and (e) derive the expression for the conditional expectation E[Y | X = x]. Explain your reasoning in each part.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "Using the normal or exponential distribution properties, though I did not compute the numeric bound.",
+      "syntea_feedback": "Thanks for giving it a try, and for being open that you did not compute anything. Your answer does not yet cover any of the five parts: the marginal density f_X(x) from integrating f(x, y) over y, the conditional density f(x, y)/f_X(x), the independence check, P(Y < y0 | X = x0) and E[Y | X = x]. Naming the normal or exponential distribution does not address these steps, since the question works with a general joint density. Revisit marginal and conditional densities for continuous variables, then work through each part in order.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.156062+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

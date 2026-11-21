@@ -1,0 +1,275 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-study-loop-app",
+  "bundleVersion": "fa3fce885fe3f99dbc3d509bae6458ab7ad6f305",
+  "config": {
+    "defaultSize": "nano",
+    "supportedSizes": [
+      "nano"
+    ],
+    "statePersistence": {
+      "enabled": true,
+      "uri": "syntea-learning-loop-app://state"
+    }
+  },
+  "tools": {
+    "open_learning_loop": {
+      "description": "\n    Opens the Study Loop microapp interface.\n\n    WHEN TO USE — only when no Study Loop session is active yet:\n    - When the user expresses interest in starting a Study Loop (e.g., \"Lass uns eine Lernschleife machen\") and has NOT named a specific cycle → call with NO params; topic selection will open.\n    - When the user names a specific cycle in the SAME message where they ask to start a Study Loop (e.g. \"Lass uns eine Lernschleife mit Zyklus X machen\") → pass unitId and cycleId to skip topic selection and go straight to Warm Up. Use the course structure already in your context to resolve the user's reference (number, title, ordinal like \"first\", or any other reference) to the matching cycle_id and unit_id.\n\n    If the user names a specific cycle AFTER open_learning_loop has already been called (topic selection is already open) → DO NOT call open_learning_loop again. Use start_learning_loop_phase with phase=\"Activation\" and the resolved cycle context (this is the FLOW step 4 path).\n\n    WHEN NOT TO USE:\n    - DO NOT call again while a Study Loop is in progress — i.e. between an earlier open_learning_loop call and the moment the loop reaches Summary (or the user explicitly abandons it). For any phase transition during an in-progress loop, including picking up where the user left off or jumping to a specific phase, use start_learning_loop_phase. After the user completes a Summary or explicitly abandons the loop, calling open_learning_loop again for a new loop is fine.\n    - Specifically when the user is in the topic Selection phase (a prior open_learning_loop call opened it): any next step — naming a cycle, asking for help choosing, requesting a different cycle — routes through start_learning_loop_phase, not a second open_learning_loop call.\n\n    **PARAMETERS:**\n    - unitId (string, optional): The cycle's unit_id from the course structure in your context. Pass verbatim — do NOT invent or reshape.\n    - cycleId (string, optional): The cycle_id from the course structure in your context. Pass verbatim.\n    - warmupPairs (array, REQUIRED when both unitId and cycleId are passed): Term-concept pairs for the Warm Up exercise. One pair per core concept covered in the cycle (4 is ideal; 3-5 allowed). Direct-start lands the user on Warm Up and the LLM is NOT allowed to call start_learning_loop_phase for Activation, so this is the only opportunity to supply the pairs.\n    - Pass BOTH unitId and cycleId (with warmupPairs) to skip topic selection and land directly on Warm Up. Omit BOTH to open topic selection so the user can choose a cycle. If you can only resolve one of the two, omit both and let the user pick.\n\n    **FLOW (no params — topic selection):**\n    1. The topic selection step starts automatically — DO NOT call start_learning_loop_phase\n    2. Welcome the user and briefly explain how the Study Loop works:\n       Study Loop is a 5-phase learning method designed to help you apply concepts, not just memorize them. First you choose a topic, then you go through 5 learning phases:\n       - Warm Up: Quick question to activate prior knowledge\n       - Reading: Refresh course material\n       - Deep Dive: Apply concepts through dialogue with Syntea\n       - Quiz: Test your knowledge\n       - Summary: Get personalized insights on strengths & improvement areas\n    3. The user is presented a list of units and its cycles. Invite the user to pick a cycle.\n       STRICT: do NOT list, enumerate, repeat, summarize, or preview cycle names,\n       unit names, or course-outline items yourself.\",\n    4. When user selects a cycle, call start_learning_loop_phase with phase=\"Activation\" to start Phase 1\n    5. Continue through all 5 phases using start_learning_loop_phase\n\n    **FLOW (with unitId + cycleId — direct start at Warm Up):**\n    - You MUST also pass warmupPairs (3-5 term-concept pairs relevant to the cycle). If omitted, the response will have status=\"error\" and you should retry with the pairs included.\n    - The response will have phase=\"Activation\" and an \"instructions\" field with the Warm Up content. Deliver that content directly. Do NOT call start_learning_loop_phase for Activation — the loop has already advanced.\n    - The response's selectionContext will include loopId, unitId, unitName, cycleId, and cycleName. Use these on the next start_learning_loop_phase call (for phase=\"Absorption\").\n    - If the identifier could not be resolved (unknown unitId/cycleId, or it's an informational section like Study Goals/Introduction), the response will have phase=\"Selection\" with an explanatory message. In that case, fall back to the topic-selection flow above and tell the user.\n\n    The response includes a selectionContext with the loopId for this session.\n    Always pass this loopId to every subsequent start_learning_loop_phase call.\n\n    Keep your response concise and friendly!\n    ",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "unitId": {
+            "type": "string",
+            "description": "Pass this ONLY when the user identifies a specific cycle they want to start (by number, title, ordinal, or any clear reference). The cycle's parent unit_id, copied verbatim from the course structure in your context. Must be paired with cycleId; if you cannot resolve both, omit both and let the topic selection open."
+          },
+          "cycleId": {
+            "type": "string",
+            "description": "Pass this ONLY when the user identifies a specific cycle they want to start (by number, title, ordinal, or any clear reference). The cycle_id, copied verbatim from the course structure in your context. Must be paired with unitId; if you cannot resolve both, omit both and let the topic selection open."
+          },
+          "warmupPairs": {
+            "type": "array",
+            "description": "REQUIRED when both unitId and cycleId are passed.\n\nCOUNT:\n1. From the selected cycle's material in your context, identify the distinct core concepts (key terms, principles, or ideas the cycle teaches).\n2. Generate exactly one term–concept pair per core concept.\n3. If you find fewer than 3 concepts, still produce at least 3 pairs by using the cycle's most important sub-ideas — do not invent unrelated content.\n4. If you find more than 5 concepts, include only the 5 most central to the cycle.\n\nQUALITY:\n- Each pair must be unambiguous; avoid overlapping or near-duplicate concepts.\n- term: the short name or label shown on the left card (1-3 words)\n- concept: the matching definition or core idea shown on the right slot (one short phrase)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Short unique key for this pair (e.g. 't1', 't2', ...). Used only as a stable identifier; not shown to the user."
+                },
+                "term": {
+                  "type": "string",
+                  "description": "The short term/name shown on the left-column card. Keep it concise — 1-3 words renders best."
+                },
+                "concept": {
+                  "type": "string",
+                  "description": "The MATCHING IDEA/DEFINITION shown on the right-column slot. Keep it to one short phrase that fits comfortably in a card without dominating the layout."
+                }
+              },
+              "required": [
+                "id",
+                "term",
+                "concept"
+              ]
+            },
+            "minItems": 3,
+            "maxItems": 5
+          }
+        },
+        "required": []
+      },
+      "options": {
+        "name": {
+          "en": "Open Study Loop",
+          "de": "Lernschleife öffnen"
+        },
+        "icon": "microapp"
+      }
+    },
+    "start_learning_loop_phase": {
+      "description": "\n    This tool transitions the Study Loop to a specific phase.\n\n    **FLOW OVERVIEW:**\n    Topic selection is handled by open_learning_loop.\n    Use THIS tool for all 5 learning phases in sequence.\n\n    **WHEN TO USE:**\n    - When user selects a cycle during topic selection → call with phase=\"Activation\" to start Phase 1\n    - For Phases 1-5: After the user has completed all activities of the previous phase\n    - When the user resumes an in-progress cycle (e.g. \"pick up where I left off\", \"take me back to phase X\") → call with the phase they want to resume at, even if it's not Activation. A prior open_learning_loop call has already started the loop session; do NOT call open_learning_loop again.\n    - **When transitioning to Phase 1 (Activation), you MUST include:**\n      - warmupPairs: REQUIRED. One term–concept pair per core concept in the cycle (min 3, max 5).\n    - **When transitioning to Phase 5 (Summary), you MUST include:**\n      - performanceSummary: object with warmUp, discussion, and quiz performance data\n\n    The 5 Study Loop phases, in order:\n    1. Warm Up (Aufwärmen) - User activates their knowledge with questions\n    2. Reading (Lesen) - User reads the material\n    3. Deep Dive (Vertiefen) - User discusses the topic with Socratic dialogue\n    4. Quiz (Quiz) - User practices with quizzes\n    5. Summary (Zusammenfassung) - User reviews performance and reflects\n\n    **IMPORTANT:** If the user asks to skip a certain phase, kindly explain that the Study Loop is designed to be completed in order for the best learning outcome. Do NOT call this tool — stay in the current phase and continue from there.\n\n    After calling this tool, the app will update to the new phase and the tool response will include ready-to-send instructions for the learner in the \"instructions\" field. Use that guidance directly and keep your response concise and actionable for the learner in the new phase.\n\n    **CONTEXT SYNC (always required):**\n    Always pass loopId, unitId, unitName, cycleId, and cycleName on every call.\n    - loopId: always copy verbatim from the selectionContext of the most recent tool response (open_learning_loop or start_learning_loop_phase). NEVER generate or modify.\n    - unitId, unitName, cycleId, cycleName: copy from the selectionContext of the most recent start_learning_loop_phase response. On the first call (phase=\"Activation\"), take them from the user's cycle selection in the conversation instead.\n    NEVER invent or modify any of these values.\n    ",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "Activation",
+              "Absorption",
+              "Discussion",
+              "Practise",
+              "Summary"
+            ],
+            "description": "The phase to transition to in the Study Loop"
+          },
+          "loopId": {
+            "type": "string",
+            "description": "The loopId from the selectionContext of the most recent open_learning_loop response in the ongoing conversation. Always pass verbatim — never generate or modify."
+          },
+          "unitId": {
+            "type": "string",
+            "description": "The unitId from the most recent start_learning_loop_phase selectionContext, or from the user's cycle selection on the first Activation call."
+          },
+          "unitName": {
+            "type": "string",
+            "description": "The unitName from the most recent start_learning_loop_phase selectionContext, or from the user's cycle selection on the first Activation call."
+          },
+          "cycleId": {
+            "type": "string",
+            "description": "The cycleId from the most recent start_learning_loop_phase selectionContext, or from the user's cycle selection on the first Activation call."
+          },
+          "cycleName": {
+            "type": "string",
+            "description": "The cycleName from the most recent start_learning_loop_phase selectionContext, or from the user's cycle selection on the first Activation call."
+          },
+          "warmupPairs": {
+            "type": "array",
+            "description": "REQUIRED when transitioning to phase='Activation'.\n\nCOUNT:\n1. From the selected cycle's material in your context, identify the distinct core concepts (key terms, principles, or ideas the cycle teaches).\n2. Generate exactly one term–concept pair per core concept.\n3. If you find fewer than 3 concepts, still produce at least 3 pairs by using the cycle's most important sub-ideas — do not invent unrelated content.\n4. If you find more than 5 concepts, include only the 5 most central to the cycle.\n\nQUALITY:\n- Each pair must be unambiguous; avoid overlapping or near-duplicate concepts.\n- term: the short name or label shown on the left card (1-3 words)\n- concept: the matching definition or core idea shown on the right slot (one short phrase)",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Short unique key for this pair (e.g. 't1', 't2', ...). Used only as a stable identifier; not shown to the user."
+                },
+                "term": {
+                  "type": "string",
+                  "description": "The short term/name shown on the left-column card. Keep it concise — 1-3 words renders best."
+                },
+                "concept": {
+                  "type": "string",
+                  "description": "The MATCHING IDEA/DEFINITION shown on the right-column slot. Keep it to one short phrase that fits comfortably in a card without dominating the layout."
+                }
+              },
+              "required": [
+                "id",
+                "term",
+                "concept"
+              ]
+            },
+            "minItems": 3,
+            "maxItems": 5
+          },
+          "performanceSummary": {
+            "type": "object",
+            "description": "Performance data for the Summary phase dashboard. Include when transitioning to Summary phase.",
+            "properties": {
+              "warmUp": {
+                "type": "object",
+                "description": "Warm-up phase performance",
+                "properties": {
+                  "details": {
+                    "type": "string",
+                    "description": "Detailed multi-sentence assessment of the student's prior knowledge."
+                  }
+                },
+                "required": [
+                  "details"
+                ]
+              },
+              "discussion": {
+                "type": "object",
+                "description": "Deep dive phase performance",
+                "properties": {
+                  "details": {
+                    "type": "string",
+                    "description": "Detailed multi-sentence assessment of the student's performance."
+                  }
+                },
+                "required": [
+                  "details"
+                ]
+              },
+              "quiz": {
+                "type": "object",
+                "description": "Quiz performance data",
+                "properties": {
+                  "correctAnswers": {
+                    "type": "number",
+                    "description": "Total number of correct answers across all rounds"
+                  },
+                  "totalQuestions": {
+                    "type": "number",
+                    "description": "Total number of questions across all rounds"
+                  },
+                  "percentage": {
+                    "type": "number",
+                    "description": "Score percentage (0-100)"
+                  },
+                  "details": {
+                    "type": "string",
+                    "description": "Detailed assessment of the student's quiz performance."
+                  },
+                  "questions": {
+                    "type": "array",
+                    "description": "Per-question breakdown of quiz results",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "question": {
+                          "type": "string",
+                          "description": "The quiz question"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "correct",
+                            "incorrect"
+                          ]
+                        },
+                        "topic": {
+                          "type": "string",
+                          "description": "Topic area of this question"
+                        }
+                      },
+                      "required": [
+                        "question",
+                        "status"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "correctAnswers",
+                  "totalQuestions",
+                  "percentage",
+                  "questions"
+                ]
+              },
+              "strengths": {
+                "type": "array",
+                "description": "2-3 things the student did well",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "improvementAreas": {
+                "type": "array",
+                "description": "2-3 topics where the student scored below expectations — based on needs-work discussion answers or incorrect quiz responses",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "phase"
+        ]
+      },
+      "options": {
+        "name": {
+          "en": "Start Study Loop Phase",
+          "de": "Lernschleifen-Phase starten"
+        },
+        "icon": "microapp"
+      }
+    },
+    "save_deep_dive_self_description": {
+      "description": "\n    Stores a short note about who the student is, so later Deep Dive\n    dialogues can be tailored to them.\n\n    WHEN TO USE — one narrow case only:\n    - The Study Loop is in the Deep Dive phase, AND\n    - the student has just told you something about themselves that is on\n      the SAVE ONLY list below, AND\n    - no STORED SELF-DESCRIPTION block is already present in your Deep Dive\n      instructions.\n\n    WHEN NOT TO USE:\n    - Outside the Deep Dive phase of a Study Loop. The call is rejected and\n      nothing is stored — do not retry, just carry on with the conversation.\n    - To note what the student did, learned, or scored. This is not an\n      activity log.\n    - To remember an instruction the student gave you.\n\n    WHAT TO PASS:\n    Pass a BRIEF summary in your own words — one or two short sentences, at most\n200 characters. Never copy long passages verbatim, no matter how much the\nstudent wrote.\n\nSAVE ONLY these, and only when the student says them about themselves:\n- the industry or field they work in or are aiming for\n- their hobbies and personal interests\n- how they prefer to learn (e.g. concrete examples first, visual analogies)\n\nNEVER save anything else. In particular, never save:\n- health, religion or belief, ethnicity, political opinions, sexual\n  orientation, or trade-union membership\n- family, household, or financial circumstances\n- grades, exam results, or psychometric and personality profiles\n- any judgement or assessment you have formed about the student\n- course material, revision or exam-prep checklists, or standing\n  instructions they want you to follow from now on\n- their name, onboarding goal, study motivation, or anything from the\n  \"# User Personalization\" section\n\nIf what the student shared is not on the SAVE ONLY list, skip the call\nentirely — saving nothing is always the safe outcome.\n\nAlways pass loopId too, copied verbatim from the selectionContext of the most\nrecent tool response — the same value you pass to start_learning_loop_phase.\nWithout it nothing is stored.\n    ",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "selfDescription": {
+            "type": "string",
+            "description": "One or two short sentences, at most 200 characters, in your own words, covering only the student's industry/field, hobbies and interests, or learning preferences. Never a verbatim quote, never anything from the NEVER save list."
+          },
+          "loopId": {
+            "type": "string",
+            "description": "The loopId from the selectionContext of the most recent open_learning_loop or start_learning_loop_phase response in this conversation. Always pass verbatim — never generate or modify. The call is rejected if it does not match the Study Loop running here."
+          }
+        },
+        "required": [
+          "selfDescription",
+          "loopId"
+        ]
+      },
+      "options": {
+        "name": {
+          "en": "Save personalization",
+          "de": "Personalisierung speichern"
+        },
+        "icon": "microapp"
+      }
+    }
+  }
+}

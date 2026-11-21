@@ -1,7 +1,7 @@
 /** Learning Hub GUI entry: mountLearningHub(el, {api, host}) -> {dispose, ctx}.
  * Framework-free; the React adapter (ui/index.mjs) and the test harness both call it.
  * `api` is the host transport: {get(path), post(path, body)} returning parsed JSON. */
-import {createStore, findSection, outlineStats, readLastCourse, writeLastCourse, readCoursePlace, writeCoursePlace, writeCourseProgress} from './store.mjs';
+import {createStore, findSection, outlineStats, applyDoneTicks, readLocalStudyDone, writeLocalStudyDone, readLastCourse, writeLastCourse, readCoursePlace, writeCoursePlace, writeCourseProgress} from './store.mjs';
 import {createApi, normalizeCourses, normalizeOutline, outlineFromTopics, friendlyError} from './api.mjs';
 import {chatSession} from './chat.mjs';
 import {createRouter} from './router.mjs';
@@ -117,7 +117,22 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
       store.set({course: {id, state: 'error', detail: null, outline: null, error: friendlyError(detail.reason)}});
       return;
     }
-    const shaped = (outline.status === 'fulfilled' && normalizeOutline(outline.value)) || outlineFromTopics(detail.value) || {units: [], source: 'empty'};
+    const baseShaped = (outline.status === 'fulfilled' && normalizeOutline(outline.value)) || outlineFromTopics(detail.value) || {units: [], source: 'empty'};
+    // Merge persisted localStorage ticks + backend-persisted done sections cleanly in both directions
+    const localDone = readLocalStudyDone(appStorage, id);
+    const serverDone = new Set();
+    for (const u of baseShaped.units || []) {
+      for (const sec of u.sections || []) {
+        if (sec.done && sec.id) serverDone.add(sec.id);
+      }
+    }
+    const unsyncedLocal = Array.from(localDone).filter(sid => !serverDone.has(sid));
+    if (unsyncedLocal.length) {
+      api.post(api.paths.doneSections(id), {section_ids: unsyncedLocal, done: true}).catch(() => {});
+    }
+    const mergedDone = new Set([...serverDone, ...localDone]);
+    if (mergedDone.size) writeLocalStudyDone(appStorage, id, mergedDone);
+    const shaped = applyDoneTicks(baseShaped, mergedDone);
     writeCourseProgress(appStorage, id, outlineStats(shaped));
     store.set({course: {id, state: 'ready', detail: detail.value, outline: shaped, error: ''}});
     tidyRoute();

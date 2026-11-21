@@ -1,0 +1,366 @@
+{
+  "run_id": "mock_exam_run_1",
+  "mode": "mock_exam",
+  "course_name": "Statistics - Probability and Descriptive Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "started_at": "2026-11-21T13:39:56.148906+00:00",
+  "completed_at": "2026-11-21T13:39:56.148907+00:00",
+  "cycle_id": null,
+  "score_pct": null,
+  "pz_before": {},
+  "pz_after": {},
+  "questions": [
+    {
+      "stem": "A market analyst is investigating the relationships among three variables: advertising spend (A), sales (S), and customer engagement (E). The joint pdf for advertising spend and sales is given by f_A(a) · f_S(s), and the joint pdf for sales and customer engagement is given by f_S(s) · f_E(e), indicating that these pairs are independent. Based on this analysis, which of the following pairs are independent? (i) Advertising Spend and Sales (ii) Sales and Customer Engagement (iii) Advertising Spend and Customer Engagement",
+      "question_type": "mcq",
+      "options": [
+        "(i) and (ii) only",
+        "(ii) only",
+        "(i) only",
+        "(iii) only"
+      ],
+      "correct_answer": "(i) and (ii) only",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "c3852e575e762e1d"
+    },
+    {
+      "stem": "In a factory, the weights of packaged items are approximately normally distributed with a mean of 1000 grams and a standard deviation of 20 grams. What percentage of packages would you expect to weigh between 980 grams and 1020 grams?",
+      "question_type": "mcq",
+      "options": [
+        "Approximately 68%",
+        "Approximately 95%",
+        "Approximately 99.7%",
+        "Approximately 50%"
+      ],
+      "correct_answer": "Approximately 68%",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "10b54def9788488d"
+    },
+    {
+      "stem": "A weather forecast for a specific day states that the city will experience either sunny weather or rainy weather, but not both simultaneously. What best describes the relationship between these two possible weather outcomes?",
+      "question_type": "mcq",
+      "options": [
+        "Mutually exclusive events",
+        "Independent events",
+        "Concurrent events",
+        "Interdependent events"
+      ],
+      "correct_answer": "Mutually exclusive events",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "8549b51bb6aa7625"
+    },
+    {
+      "stem": "Imagine you are designing a security system that involves a sensor which when activated returns either a Motion detected (M) or No motion (N) response. If the sensor is triggered twice, what is the sample space of possible responses?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "explanation": "Thanks for mentioning the sample space, since that is the right concept to focus on here. Your answer doesn't list the possible outcomes of the two sensor activations, though, and the question doesn't need a probability distribution or a formula. Take another look at how to write out every combination of outcomes for repeated trials of an experiment.",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "951f4faca2f6f005"
+    },
+    {
+      "stem": "In an online advertising campaign, two independent ads, Ad A and Ad B, are displayed. The probability that a user clicks on Ad A is 0.25 (i.e., P(A=1)=0.25) and on Ad B is 0.6 (i.e., P(B=1)=0.6). Let A and B denote the Bernoulli random variables for clicks. Determine the joint PMF for the click events.",
+      "question_type": "mcq",
+      "options": [
+        "f(0,0)=0.30, f(1,0)=0.10, f(0,1)=0.45, f(1,1)=0.15",
+        "f(0,0)=0.45, f(1,0)=0.15, f(0,1)=0.30, f(1,1)=0.10",
+        "f(0,0)=0.15, f(1,0)=0.45, f(0,1)=0.10, f(1,1)=0.30",
+        "f(0,0)=0.10, f(1,0)=0.30, f(0,1)=0.15, f(1,1)=0.45"
+      ],
+      "correct_answer": "f(0,0)=0.30, f(1,0)=0.10, f(0,1)=0.45, f(1,1)=0.15",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.3",
+      "question_id": "1d393801a13084c7"
+    },
+    {
+      "stem": "During a market survey, a firm contacts 7 potential customers. Each contact independently has a 30% chance of resulting in a sale. Which probability distribution is most appropriate to model the total number of sales from these calls?",
+      "question_type": "mcq",
+      "options": [
+        "Negative Binomial",
+        "Poisson",
+        "Binomial",
+        "Exponential"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.3",
+      "question_id": "edf611a25a9e0d25"
+    },
+    {
+      "stem": "A customer service center measures the waiting time T (in minutes) of its callers. T is non‐negative. If Markov's inequality shows that the probability of waiting longer than 12 minutes is less than 0.25, what is the resulting upper bound for the probability that a caller waits more than 16 minutes?",
+      "question_type": "mcq",
+      "options": [
+        "0.1875",
+        "0.25",
+        "0.375",
+        "0.5"
+      ],
+      "correct_answer": "0.1875",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.1",
+      "question_id": "d6c0db09315a5dac"
+    },
+    {
+      "stem": "A telecommunications company evaluates its daily network performance using two measures. Let X be the number of network outages (which can be 0, 1, or 2) observed in a day, and let Y be the indicator variable where Y = 0 means no customer reports of disruption and Y = 1 means at least one service disruption report was filed. The joint probability mass function for (X, Y) is given in a table. If asked to determine the probability that there were no outages and no customer reports filed (i.e., P(X = 0, Y = 0)), how would you locate and identify this probability from the joint PMF table?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "explanation": "Thanks for giving it a try, and you're right that the joint distribution is the starting point. Your answer doesn't yet say how to find the probability in the table: you're still missing the idea of locating the cell where X = 0 and Y = 0, and that this cell's value is the probability. Take another look at how to read a joint PMF table, where each cell gives P(X = x, Y = y).",
+      "is_correct": false,
+      "points": 6.0,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.1",
+      "question_id": "d68b5e353bd220d7"
+    },
+    {
+      "stem": "At a medical laboratory, two markers (X and Y) are tested and each can be either 'Abnormal' or 'Normal'. The joint PMF is as follows: P(X = Abnormal and Y = Abnormal) = 0.12, P(X = Normal and Y = Abnormal) = 0.18, P(X = Abnormal and Y = Normal) = 0.08, and P(X = Normal and Y = Normal) = 0.62. Given that a patient has an abnormal result for Marker Y, what is the probability that the result for Marker X is normal?",
+      "question_type": "mcq",
+      "options": [
+        "0.4",
+        "0.6",
+        "0.8",
+        "0.5"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "070273049f855eed"
+    },
+    {
+      "stem": "A financial analyst is evaluating two utility functions to model investor risk preferences. The functions are: (i) U(x) = ln(x + 1) for x ≥ 0 and (ii) U(x) = √(x + 2) for x ≥ 0. Which of these utility functions is concave, indicating risk-averse behavior?",
+      "question_type": "mcq",
+      "options": [
+        "Neither (i) nor (ii)",
+        "Only (i)",
+        "Only (ii)",
+        "Both (i) and (ii)"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "11523dcfa95fef5d"
+    },
+    {
+      "stem": "As a risk analyst, you are evaluating the joint likelihood of two rare events, A and B. Here, X indicates whether event A occurs (1) or not (0), and Y indicates whether event B occurs (1) or not (0). The joint PMF table based on historical data is partially completed as follows:       Y = 0   Y = 1 X = 0  0.5    ? X = 1   ?    ? It is given that the marginal probability of event A occurring, P(X = 1), is 0.3 and the marginal probability of event B occurring, P(Y = 1), is 0.4. Determine the missing probabilities in the table and provide a justification for your answer.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "explanation": "Thanks for giving it a try, and you're right that the answer rests on the joint distribution. Your answer doesn't yet give any of the missing probabilities (for X=0,Y=1; X=1,Y=0; X=1,Y=1) or a justification using the total probability rule and the marginals. Take another look at how the joint PMF sums to 1 and how marginals are sums of joint entries, then work through the table step by step.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "cf3a5147550855d7"
+    },
+    {
+      "stem": "In a simulation study for a computer game, the time to complete a level is assumed to be uniformly distributed over the interval [0, 50] seconds. What is the probability density function (pdf) for the level completion time?",
+      "question_type": "mcq",
+      "options": [
+        "1/50 for 0 ≤ t ≤ 50",
+        "1/25 for 0 ≤ t ≤ 50",
+        "1/100 for 0 ≤ t ≤ 50",
+        "1/60 for 0 ≤ t ≤ 50"
+      ],
+      "correct_answer": "1/50 for 0 ≤ t ≤ 50",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.4",
+      "question_id": "f00b205125eb25d1"
+    },
+    {
+      "stem": "A retail store tracks daily product sales, where X represents the number of times a particular product is sold in a day and Y captures the sales channel used (for instance, online or in‐store). Given the joint PMF of (X,Y) provided in a table, what is the probability that the product is sold at least once during the day (i.e., X > 0)?",
+      "question_type": "mcq",
+      "options": [
+        "0.3",
+        "0.7",
+        "0.8",
+        "0.5"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": false,
+      "points": 3.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.2",
+      "question_id": "a35bbaad7c86d861"
+    },
+    {
+      "stem": "A manufacturing plant monitors the operating time (in hours) of a machine before it requires maintenance. The operating time is modeled as an Exponential random variable with a mean of 10 hours. a) Use Jensen's inequality to determine an upper bound for E[ln(X + 2)], where X represents the operating time. b) Using Markov's inequality, find an upper bound for the probability that ln(X + 2) exceeds 3. c) Justify why the application of Markov's inequality is valid in this case.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "explanation": "You're right that distribution and sample space matter, but the answer doesn't yet address any of the three parts. You're still missing a few important points: the Jensen bound E[ln(X+2)] ≤ ln(E[X]+2) = ln(12), the Markov bound P(ln(X+2) > 3) ≤ ln(12)/3, and the justification that ln(X+2) is non-negative because X ≥ 0. Take another look at Jensen's inequality for concave functions and the non-negativity requirement of Markov's inequality.",
+      "is_correct": false,
+      "points": 8.0,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "e53e3ea8610abf58"
+    },
+    {
+      "stem": "At a board game tournament, each participant begins their turn by rolling two fair six-sided dice. If they receive a bonus for rolling two different numbers, what is the probability that a player's roll qualifies for the bonus?",
+      "question_type": "mcq",
+      "options": [
+        "5/6",
+        "1/36",
+        "35/36",
+        "17/18"
+      ],
+      "correct_answer": "5/6",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.2",
+      "question_id": "4f7f4fa8a5bcc4b4"
+    },
+    {
+      "stem": "A chef is developing a new recipe and randomly selects the desired spice intensity X from a continuous uniform distribution on the interval [3, 7]. Given the chosen intensity X = x, the actual amount of a particular spice Y (in grams) added to the dish is uniformly distributed over the interval [0, x]. What is the joint PDF of (X, Y)?",
+      "question_type": "mcq",
+      "options": [
+        "f(x, y) = 1/(4x) for 3 ≤ x ≤ 7 and 0 ≤ y ≤ x",
+        "f(x, y) = 1/(4(7 - x)) for 3 ≤ x ≤ 7 and 0 ≤ y ≤ x",
+        "f(x, y) = 1/4 for 3 ≤ x ≤ 7 and 0 ≤ y ≤ x",
+        "f(x, y) = 1/(x - 3) for 3 ≤ x ≤ 7 and 0 ≤ y ≤ x"
+      ],
+      "correct_answer": "f(x, y) = 1/(4x) for 3 ≤ x ≤ 7 and 0 ≤ y ≤ x",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "62222130b62a0c0b"
+    },
+    {
+      "stem": "A social media company monitors the daily active user (DAU) count on its platform, which is modeled as a discrete random variable X with a PMF given by P(X = x) = d · h(x) for x = 1, 2, 3, 4, 5 (and zero otherwise), where h(x) is a specific function reflecting user engagement. The data science team is tasked with (a) finding the constant d that normalizes the PMF, (b) determining the probability that exactly 5,000 users are active on a given day if x represents thousands of users, (c) computing the expected DAU count, and (d) analyzing how occasional days with a significantly higher number of active users might affect the variance of X.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "explanation": "Thanks for giving it a try, and you're right that the PMF depends on the distribution and its sample space. Still, none of the four parts is actually answered: you're missing the normalization d = 1 / (h(1)+...+h(5)), P(X=5) = d·h(5), and E[X] = Σ x·P(X=x). Part (d) on how extreme days raise the variance is also missing. Take another look at PMF normalization, expected value and variance for discrete random variables.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 4",
+      "cycle_id": "4.4",
+      "question_id": "13158ff13f28b026"
+    },
+    {
+      "stem": "A quality control inspector at a manufacturing plant measures a parameter T which is uniformly distributed between 2 and 8. Given that T = t, another measurement Z is taken and is uniformly distributed over the interval [t − 2, t]. What is the correct joint probability density function f(T, Z)?",
+      "question_type": "mcq",
+      "options": [
+        "f(t, z) = (1/6) × (1/2) for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/6) × (1/t) for 2 ≤ t ≤ 8 and 0 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/12) × t for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise.",
+        "f(t, z) = (1/8) × (1/2) for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise."
+      ],
+      "correct_answer": "f(t, z) = (1/6) × (1/2) for 2 ≤ t ≤ 8 and t − 2 ≤ z ≤ t; 0 otherwise.",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 3",
+      "cycle_id": "3.4",
+      "question_id": "4728515f7aefefe3"
+    },
+    {
+      "stem": "In a manufacturing process, sensor readings measuring material thickness are modeled by a Gamma distribution with shape 3 and scale 2. An engineer applies a logarithmic transformation to these readings and then uses Jensen’s inequality to bound E[ln(X)]. Given that ln(x) is concave, what type of bound does Jensen’s inequality provide for E[ln(X)]?",
+      "question_type": "mcq",
+      "options": [
+        "It provides an upper bound",
+        "It provides a lower bound",
+        "It gives an exact value",
+        "It provides no bound"
+      ],
+      "correct_answer": "It provides an upper bound",
+      "selected_answer": null,
+      "explanation": "",
+      "is_correct": true,
+      "points": 3.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 5",
+      "cycle_id": "5.2",
+      "question_id": "834aaf9bcb09e750"
+    },
+    {
+      "stem": "A telecom company models the uptime of its servers with an exponential distribution that has a mean of 2,000 hours. For preventive maintenance planning, the company needs to know (a) the median uptime and (b) the 95th percentile (the time by which 95% of the servers are expected to fail). Describe the steps necessary to calculate these values using the exponential distribution's CDF.",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "explanation": "Thanks for noting that the answer depends on the distribution, which is a reasonable starting point. Your answer doesn't yet include any of the required steps: the CDF F(x) = 1 − e^(−x/2000), setting F equal to 0.5 for the median and to 0.95 for the 95th percentile, and solving for x with the natural logarithm. Take another look at how quantiles come from the exponential CDF, and try working through both parts step by step.",
+      "is_correct": false,
+      "points": 10.0,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 2",
+      "cycle_id": "2.4",
+      "question_id": "4ec61d8811ec4ecf"
+    }
+  ],
+  "study_loop_phases": [],
+  "notes": []
+}

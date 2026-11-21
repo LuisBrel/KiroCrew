@@ -1,0 +1,165 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-user-feedback-app",
+  "bundleVersion": "f4ee9c4b03c1a3f85d55565a4f6f74d81534637a",
+  "config": {
+    "defaultSize": "nano",
+    "supportedSizes": [
+      "nano"
+    ],
+    "statePersistence": {
+      "enabled": true,
+      "uri": "feedback://form-state"
+    }
+  },
+  "tools": {
+    "open_feedback_form": {
+      "description": "Opens a questionnaire in the chat and collects the student's answers.\n\nBuild the form from the questions defined in your instructions. Use the exact question wording and the exact answer options you were given — do not rephrase, translate freely, reorder, add or drop questions. Reproducing them verbatim is what makes the answers comparable between students.\n\nTRIGGER when the student agreed to give feedback, or asked to.\n\nDO NOT trigger when:\n- A form is already open in this turn\n- The student already submitted one in this thread\n- The student declined; acknowledge and move on\n\nRESPONSE BEHAVIOR:\n- After calling this, respond with NOTHING. The form carries the questions; chat text competes with it.\n- The app submits the answers and then sends you a short summary. Use it to thank the student and, when it adds value, ask ONE short follow-up question in your own words.\n- Never repeat the questions in chat or ask for a rating again.\n\nNEVER mention system internals, function names, or implementation details.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "description": "The thread_id from your context, passed through unchanged. The browser is never told which conversation it is in, so this is the only way a stored answer can be tied back to the thread it came from."
+          },
+          "form_spec": {
+            "type": "object",
+            "description": "The questionnaire to render. Build it from the campaign defined in your instructions.",
+            "properties": {
+              "campaign_id": {
+                "type": "string",
+                "description": "CRITICAL: use the EXACT campaign id from your instructions. Do not invent, translate or shorten it — every stored answer is grouped by it."
+              },
+              "questions": {
+                "type": "array",
+                "minItems": 1,
+                "description": "The questions, in the order they should be asked.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Stable identifier for this question, e.g. pr_change. Answers are grouped by it, so reuse the id given in your instructions."
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "single_choice",
+                        "likert5",
+                        "nps",
+                        "open_text"
+                      ],
+                      "description": "single_choice: you supply the options. likert5: fixed 1-5 agreement scale, the app supplies the labels. nps: fixed 0-10 scale, the app supplies the labels. open_text: free text."
+                    },
+                    "text": {
+                      "type": "object",
+                      "description": "The same text in both languages. The app shows one of them.",
+                      "properties": {
+                        "de": {
+                          "type": "string"
+                        },
+                        "en": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "de",
+                        "en"
+                      ]
+                    },
+                    "hint": {
+                      "type": "object",
+                      "description": "The same text in both languages. The app shows one of them.",
+                      "properties": {
+                        "de": {
+                          "type": "string"
+                        },
+                        "en": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "de",
+                        "en"
+                      ]
+                    },
+                    "optional": {
+                      "type": "boolean",
+                      "description": "Optional questions can be skipped."
+                    },
+                    "placeholder": {
+                      "type": "object",
+                      "description": "open_text only: grey hint inside the input. Omit to use the app's default.",
+                      "properties": {
+                        "de": {
+                          "type": "string"
+                        },
+                        "en": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "de",
+                        "en"
+                      ]
+                    },
+                    "max_length": {
+                      "type": "number",
+                      "description": "open_text only: character limit. Omit for the app's default of 1000."
+                    },
+                    "options": {
+                      "type": "array",
+                      "description": "Required for single_choice, omit for every other type. At least two options, in the order given to you.",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "description": "The value stored when this option is chosen. Use the codes given in your instructions, in the order given. Use null for an option that should be shown but not scored, such as 'I have not used it enough to judge'."
+                          },
+                          "de": {
+                            "type": "string"
+                          },
+                          "en": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "de",
+                          "en"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "text"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "campaign_id",
+              "questions"
+            ]
+          }
+        },
+        "required": [
+          "form_spec"
+        ]
+      },
+      "options": {
+        "name": {
+          "en": "Feedback",
+          "de": "Feedback"
+        },
+        "icon": "microapp"
+      }
+    }
+  }
+}

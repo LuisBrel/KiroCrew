@@ -221,13 +221,17 @@ def package_path(course, root):
     rows = catalog.get("courses", []) if isinstance(catalog, dict) else []
     row = next((r for r in rows if isinstance(r, dict) and r.get("id") == course), None)
     folder = row.get("source_folder") if isinstance(row, dict) else None
-    if not isinstance(folder, str) or not folder:
-        return None
     base = Path(root).resolve()
-    path = (base / folder / "study_package.json").resolve()
-    if base not in path.parents or not path.is_file():
-        return None
-    return path
+    candidates = []
+    if isinstance(folder, str) and folder:
+        candidates.append(folder)
+    if course == "python":
+        candidates.append("input/python_zero_to_ml_ai")
+    for cand in candidates:
+        path = (base / cand / "study_package.json").resolve()
+        if base in path.parents and path.is_file():
+            return path
+    return None
 
 
 def _ptr(parts) -> str:
@@ -1463,3 +1467,212 @@ def due_forecast(course_id, days, *, now=None, learn=None, grade=FORECAST_GRADE)
             state = sm2(state, quality, at(day))
             day = max(day + 1, offset(study_timer.parse_iso(state["due_at"])))
     return {"days": counts, "overdue": overdue, "cards": len(starts)}
+
+
+# ------------------------------------------------------------------ Syntea exam-prep bank
+
+EXAM_PREP_SCHEMA = "learning-hub.exam-prep/v1"
+
+
+def exam_prep_path(course: str) -> Path:
+    return tutor_root() / "exam_prep" / f"{check_course(course)}.json"
+
+
+def _read_exam_prep(course: str) -> dict:
+    path = exam_prep_path(course)
+    if not path.is_file():
+        return {"schema": EXAM_PREP_SCHEMA, "course_id": course, "has_syntea_data": False,
+                "meta": {}, "units": [], "sections": [], "items": {}}
+    data = read_json(path, 16 * 1024 * 1024)
+    if not isinstance(data, dict):
+        return {"schema": EXAM_PREP_SCHEMA, "course_id": course, "has_syntea_data": False,
+                "meta": {}, "units": [], "items": {}}
+    data.setdefault("items", {})
+    data.setdefault("units", [])
+    data.setdefault("meta", {})
+    return data
+
+
+def upsert_syntea_course_bank(course_id: str, items: list[dict], exam_prep_meta: dict, units: list[dict] | None = None, sections: list[dict] | None = None, *, now=None) -> dict:
+    """Idempotently upsert Syntea-extracted questions and rubrics into the course exam-prep bank."""
+    course = check_course(course_id)
+    moment = iso(as_datetime(now))
+    inserted = 0
+    updated = 0
+    preserved_progress = 0
+    rubrics_loaded = 0
+
+    with STORE_LOCK:
+        store = _read_exam_prep(course)
+        existing = store["items"]
+        for raw in items:
+            qid = str(raw.get("question_id") or "").strip()
+            if not qid:
+                continue
+            key = f"syntea:{course}:{qid}"
+            prev = existing.get(key)
+            progress = prev.get("learner_progress") if isinstance(prev, dict) else None
+            if prev is None:
+                inserted += 1
+            else:
+                updated += 1
+                if progress:
+                    preserved_progress += 1
+            rubric = raw.get("open_ended_rubric")
+            if isinstance(rubric, dict):
+                rubrics_loaded += 1
+                rubric = {
+                    "answer_format_blueprint": str(rubric.get("answer_format_blueprint") or "")[:2000],
+                    "desired_output_hint": str(rubric.get("desired_output_hint") or "")[:1200],
+                    "what_to_include": list(rubric.get("what_to_include") or [])[:12],
+                    "what_to_avoid": list(rubric.get("what_to_avoid") or [])[:12],
+                    "common_fail_traps": list(rubric.get("common_fail_traps") or [])[:12],
+                    "required_keywords": list(rubric.get("required_keywords") or [])[:20],
+                    "model_answer": str(rubric.get("model_answer") or "")[:4000],
+                }
+            record = {
+                "id": key,
+                "question_id": qid,
+                "syntea_id": str(raw.get("syntea_id") or qid),
+                "card_id": card_id_for(course, key),
+                "question_type": raw.get("question_type", "mcq"),
+                "stem": str(raw.get("stem") or ""),
+                "options": list(raw.get("options") or []),
+                "correct_answer": raw.get("correct_answer"),
+                "hint": str(raw.get("hint") or ""),
+                "explanation": str(raw.get("explanation") or ""),
+                "max_points": int(raw.get("max_points") or (6 if raw.get("question_type") == "open_ended" else 3)),
+                "source_modes": list(raw.get("source_modes") or []),
+                "appearance_count": int(raw.get("appearance_count") or 1),
+                "frequency_rate": float(raw.get("frequency_rate") or 0.0),
+                "difficulty_score": float(raw.get("difficulty_score") or 0.0),
+                "difficulty_tier": str(raw.get("difficulty_tier") or "medium"),
+                "unit_id": str(raw.get("unit_id") or "Unit 1"),
+                "cycle_id": raw.get("cycle_id"),
+                "coursebook_section": str(raw.get("coursebook_section") or ""),
+                "page_refs": list(raw.get("page_refs") or []),
+                "guide_section_id": str(raw.get("guide_section_id") or ""),
+                "guide_section_number": str(raw.get("guide_section_number") or ""),
+                "guide_section_title": str(raw.get("guide_section_title") or ""),
+                "guide_formula_name": str(raw.get("guide_formula_name") or ""),
+                "guide_formula_expression": str(raw.get("guide_formula_expression") or ""),
+                "highlight_query": str(raw.get("highlight_query") or ""),
+                "where_to_find": str(raw.get("where_to_find") or ""),
+                "open_ended_rubric": rubric,
+                "updated_at": moment,
+            }
+            if progress is not None:
+                record["learner_progress"] = progress
+            existing[key] = record
+
+        store["schema"] = EXAM_PREP_SCHEMA
+        store["course_id"] = course
+        store["has_syntea_data"] = True
+        store["updated_at"] = moment
+        store["meta"] = dict(exam_prep_meta or {})
+        if units is not None:
+            store["units"] = list(units)
+        if sections is not None:
+            store["sections"] = list(sections)
+        atomic_write_json(exam_prep_path(course), store)
+
+    return {
+        "inserted": inserted,
+        "updated": updated,
+        "preserved_progress": preserved_progress,
+        "rubrics_loaded": rubrics_loaded,
+    }
+
+
+def get_exam_prep_overview(course_id: str) -> dict:
+    """Thread-safe summary of Syntea exam-prep signals, unit weights, and PZ rules."""
+    course = check_course(course_id)
+    with STORE_LOCK:
+        store = _read_exam_prep(course)
+        items = list(store.get("items", {}).values())
+        return {
+            "course_id": course,
+            "has_syntea_data": bool(store.get("has_syntea_data")),
+            "meta": store.get("meta") or {},
+            "units": store.get("units") or [],
+            "sections": store.get("sections") or [],
+            "counts": {
+                "total": len(items),
+                "mock_exam": sum(1 for i in items if "mock_exam" in (i.get("source_modes") or [])),
+                "cycle_quiz": sum(1 for i in items if "cycle_quiz" in (i.get("source_modes") or [])),
+                "mcq": sum(1 for i in items if i.get("question_type") == "mcq"),
+                "open_ended": sum(1 for i in items if i.get("question_type") == "open_ended"),
+                "with_rubric": sum(1 for i in items if isinstance(i.get("open_ended_rubric"), dict)),
+                "hard": sum(1 for i in items if i.get("difficulty_tier") == "hard"),
+            },
+        }
+
+
+def query_exam_prep_questions(course_id: str, mode: str = "high_frequency", unit_id: str | None = None, section_id: str | None = None, limit: int = 50) -> list[dict]:
+    """Return sorted Syntea exam-prep questions filtered by mode, optional unit_id, and optional section_id."""
+    course = check_course(course_id)
+    if mode not in ("high_frequency", "hardest", "open_ended", "all"):
+        raise ValueError("mode must be high_frequency, hardest, open_ended, or all")
+    capped = max(1, min(300, int(limit)))
+    with STORE_LOCK:
+        store = _read_exam_prep(course)
+        items = list(store.get("items", {}).values())
+    if unit_id:
+        u_raw = unit_id.strip().lower()
+        u_clean = re.sub(r"^(?:unit[-\s]*|u)(?=\d)", "unit ", u_raw)
+        items = [i for i in items if (i.get("unit_id") or "").lower() in (u_raw, u_clean)]
+    if section_id:
+        sec_norm = section_id.lower().replace("section-", "").replace("s-", "").strip()
+        items = [
+            i for i in items
+            if (i.get("guide_section_number") or "").lower() == sec_norm
+            or (i.get("guide_section_id") or "").lower() == section_id.lower()
+            or (i.get("cycle_id") or "").lower() == sec_norm
+        ]
+    if mode == "open_ended":
+        items = [i for i in items if i.get("question_type") == "open_ended"]
+    if mode == "hardest":
+        items.sort(key=lambda i: (-float(i.get("difficulty_score") or 0), -int(i.get("appearance_count") or 0), i.get("question_id", "")))
+    else:
+        items.sort(key=lambda i: (
+            0 if "mock_exam" in (i.get("source_modes") or []) else 1,
+            -int(i.get("appearance_count") or 0),
+            -float(i.get("difficulty_score") or 0),
+            i.get("question_id", ""),
+        ))
+    return items[:capped]
+
+
+def get_open_ended_rubric(course_id: str, question_id: str) -> dict | None:
+    """Return sanitized open-ended rubric details for a single question_id."""
+    course = check_course(course_id)
+    qid = str(question_id or "").strip()
+    if not qid:
+        return None
+    key = qid if qid.startswith("syntea:") else f"syntea:{course}:{qid}"
+    with STORE_LOCK:
+        store = _read_exam_prep(course)
+        item = store.get("items", {}).get(key)
+    if not isinstance(item, dict):
+        return None
+    rubric = item.get("open_ended_rubric") or {}
+    return {
+        "question_id": item.get("question_id"),
+        "stem": item.get("stem"),
+        "unit_id": item.get("unit_id"),
+        "coursebook_section": item.get("coursebook_section"),
+        "guide_section_number": item.get("guide_section_number"),
+        "guide_section_title": item.get("guide_section_title"),
+        "where_to_find": item.get("where_to_find"),
+        "highlight_query": item.get("highlight_query"),
+        "difficulty_tier": item.get("difficulty_tier"),
+        "frequency_rate": item.get("frequency_rate"),
+        "appearance_count": item.get("appearance_count"),
+        "answer_format_blueprint": str(rubric.get("answer_format_blueprint") or ""),
+        "desired_output_hint": str(rubric.get("desired_output_hint") or item.get("hint") or ""),
+        "what_to_include": list(rubric.get("what_to_include") or []),
+        "what_to_avoid": list(rubric.get("what_to_avoid") or []),
+        "common_fail_traps": list(rubric.get("common_fail_traps") or []),
+        "required_keywords": list(rubric.get("required_keywords") or []),
+        "model_answer": str(rubric.get("model_answer") or ""),
+    }

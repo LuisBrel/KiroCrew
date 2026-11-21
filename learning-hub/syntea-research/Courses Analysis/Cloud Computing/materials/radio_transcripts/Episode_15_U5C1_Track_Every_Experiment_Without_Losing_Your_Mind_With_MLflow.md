@@ -1,0 +1,85 @@
+# Episode 15: Track Every Experiment Without Losing Your Mind With MLflow (Unit 5.1 — Provider-independent services and tools)
+
+- **Course**: Cloud Computing (`DLBDSCC01`)
+- **Section / Cycle**: Unit 5, Cycle 1 (Provider-independent services and tools)
+- **Duration**: 11m 48s (708s)
+- **Audio File ID**: `7da4bc9f-5751-4486-865d-4ccf52989a32`
+- **Turns**: 75
+
+## Timed Transcript
+
+- **[00:00] Host**: So here is a question that keeps a lot of data scientists up at night. How do you actually keep track of all your experiments, all your model versions, all your parameters, without losing your mind? Today on Radio Syntea, we are diving into provider-independent tools for data science in the cloud, specifically MLflow and some of the ecosystem around it. Clara, great to have you back.
+- **[00:21] Guest**: Always a pleasure. And yeah, that question you just asked, it is so real. I have seen teams running dozens of experiments and just keeping notes in a spreadsheet. It gets messy very fast.
+- **[00:33] Host**: Right, I can imagine. So before we get into MLflow itself, let us set the stage a little. Why should we even care about provider-independent tools? Like, why not just use whatever AWS or Google Cloud gives you?
+- **[00:45] Guest**: Great starting point. So the big reason is vendor lock-in. If you build everything around one cloud provider's tools, switching later is really painful. But there is another reason that I think is actually more interesting.
+- **[00:57] Host**: Oh yeah, what is that?
+- **[00:59] Guest**: The concepts. The ideas behind tools like MLflow show up everywhere. Once you understand them, you can pick up vendor-specific services much faster. It is like learning music theory before you learn a specific instrument.
+- **[01:12] Host**: Oh I like that analogy. Okay so let us talk about the environment first. I know there is a lot of stuff around virtual environments, Conda, venv, pip. Can you just give us a quick rundown of how all that fits together?
+- **[01:24] Guest**: Sure. So when you are doing a data science project, you have code, and that code depends on specific libraries. The problem is that different projects might need different versions of the same library. Virtual environments solve that.
+- **[01:25] Host**: So it is like each project gets its own little bubble.
+- **[01:41] Guest**: Exactly. A self-contained bubble with its own dependencies. You can use venv, which is built into Python, or Conda, which is popular in the data science world. And then pip is your package installer. Its main source is the official Python Package Index.
+- **[01:56] Host**: And this matters for the cloud because,
+- **[01:58] Guest**: Because portability. When you move your code to a cloud machine, you want to make sure it runs exactly the same way. Virtual environments help guarantee that.
+- **[02:03] Host**: Makes sense. So now let us get into the main event. MLflow. What actually is it?
+- **[02:11] Guest**: MLflow is an open-source platform designed to streamline the whole machine learning lifecycle. From experiment tracking to deploying models in production. And it is model-agnostic, meaning it does not care what kind of model you are using.
+- **[02:28] Host**: Okay so it is not tied to one algorithm or one library.
+- **[02:32] Guest**: Right. You could use it with scikit-learn, TensorFlow, PyTorch, whatever you want. It wraps around your workflow.
+- **[02:39] Host**: And it has multiple components, right? I think I remember reading about four of them.
+- **[02:43] Guest**: Yes, exactly four. There is MLflow Tracking, MLflow Projects, MLflow Models, and the MLflow Model Registry. Each one handles a different part of the ML workflow.
+- **[02:55] Host**: Let us go through them one by one. Start with Tracking.
+- **[02:59] Guest**: So Tracking is probably the one people use most. It is a lightweight API that lets you log parameters, metrics, and artifacts during your experiment runs. So every time you train a model, you can record what settings you used and how well it performed.
+- **[03:13] Host**: And then you can go back and compare all those runs.
+- **[03:16] Guest**: Exactly. MLflow stores all of that and gives you a nice interface to compare runs side by side. So instead of digging through notes or spreadsheets, you have everything in one place.
+- **[03:27] Host**: Okay I want to come back to the hands-on side in a minute. But first, tell me about Projects.
+- **[03:31] Guest**: MLflow Projects are about reproducibility. You package your ML code in a standardized way so anyone can run it. Or so you can run it again yourself six months later without things breaking.
+- **[03:43] Host**: How does it do that exactly?
+- **[03:43] Guest**: It uses an MLproject file. That is a text file where you define your dependencies, your entry points, and your hyperparameters. You can use Conda or Docker under the hood to handle the environment.
+- **[03:57] Host**: Oh so Conda comes back around here.
+- **[03:59] Guest**: Yeah it does. And the cool thing is you can even run an MLflow project directly from a GitHub URL. You just point MLflow at the repo and it downloads and runs it.
+- **[04:10] Host**: Wait really? That sounds almost too convenient.
+- **[04:12] Guest**: I know, right. You run one command like mlflow run and then a GitHub link, add a hyperparameter flag, and it handles the rest. That makes sharing models and rerunning experiments really easy.
+- **[04:24] Host**: Okay and what about MLflow Models?
+- **[04:25] Guest**: MLflow Models is about packaging trained models for deployment. The idea is that you want to take a model and deploy it to any platform, whether that is the cloud, a server, an API endpoint. The packaging format standardizes that so you are not rewriting deployment code every time.
+- **[04:32] Host**: And the last one, the Model Registry.
+- **[04:35] Guest**: The Model Registry is like a central catalog for your trained models. You can register models, compare them, manage versions, and promote them to production. It is the governance layer, basically.
+- **[04:58] Host**: Okay so you have got Tracking for logging experiments, Projects for reproducibility, Models for deployment packaging, and the Registry for managing versions. That is a pretty complete workflow.
+- **[05:09] Guest**: It really is. And each piece is modular. You can use just Tracking if that is all you need, or layer in the others as your project matures.
+- **[05:18] Host**: Alright, let us get practical. Walk me through an actual example. Like how would you use MLflow in a real Python project?
+- **[05:25] Guest**: Sure. So let us say you are working on a wine classification problem. scikit-learn actually has a sample wine dataset built in, which is handy for examples. You load the data, split it into training and test sets, and then you are ready to start experimenting.
+- **[05:37] Host**: And you would be using a Random Forest for this?
+- **[05:43] Guest**: In this example, yes. Random Forests are really popular for classification tasks. You have a bunch of decision trees, each one making predictions based on a hierarchy of rules, and then you combine their predictions, usually by majority vote.
+- **[05:58] Host**: Right, so no single tree is the boss, they all vote.
+- **[06:01] Guest**: Exactly. It makes the model more robust. Now, before you train, you set up an MLflow experiment. You give it a name, something like RF classification, so you know what you are experimenting with.
+- **[06:13] Host**: And then you log your parameters before training?
+- **[06:16] Guest**: Right. You log things like maximum depth of the trees and the criterion for splitting. Maximum depth controls how many decision rules each tree can have. The criterion, like Gini, determines how the best split is chosen.
+- **[06:29] Host**: Okay wait, I want to make sure I understand. Are those hyperparameters?
+- **[06:33] Guest**: Yes, they are hyperparameters. You set them before training, and they shape how the model learns. Part of the whole point of MLflow is to track which hyperparameters you tried so you can compare results later.
+- **[06:45] Host**: Got it. So you log params, train the model, and then what?
+- **[06:48] Guest**: Then you evaluate it. You predict on your test data, calculate accuracy, and log that as a metric to MLflow. Then you also save the trained model as a pickle file and log it as an artifact.
+- **[06:59] Host**: Pickle files, right. That is just a way to save a Python object to disk.
+- **[07:05] Guest**: Exactly. So you can load the model later in another session or on a completely different machine. And by attaching it as an MLflow artifact, it is linked to that specific run. You always know which model came from which experiment.
+- **[07:19] Host**: And then you end the run and do another one with different settings.
+- **[07:22] Guest**: Right. And for the second run, MLflow has this really nice feature called autologging, especially when you are using sklearn. You just call mlflow.autolog and it automatically captures parameters, metrics, and artifacts without you manually logging anything.
+- **[07:38] Host**: Oh that is convenient. So you can just focus on the modeling and let MLflow do the bookkeeping.
+- **[07:44] Guest**: Exactly. After both runs, MLflow creates a folder called mlruns in your working directory. And you can spin up the MLflow UI just by running mlflow ui in your terminal.
+- **[07:50] Host**: And that opens up like a web interface?
+- **[07:58] Guest**: Yeah, you visit localhost port 5000 in your browser and you get this nice dashboard where you can see all your runs, compare metrics, and access your saved models. It is really satisfying to see everything organized there.
+- **[08:11] Host**: I bet. It sounds way better than scrolling through a terminal log trying to remember what settings you used three runs ago.
+- **[08:18] Guest**: So much better. And you can do this not just locally but also host the MLflow server on a cloud machine, which is where it really scales.
+- **[08:19] Host**: And we mentioned deployment earlier. MLflow can also serve models as an API, right?
+- **[08:31] Guest**: Yes. MLflow supports deploying a model for inference via a REST API. So once you have a model registered and you are happy with it, you can serve it so other applications can send requests and get predictions back. That is a really common pattern in production systems.
+- **[08:47] Host**: So you do not need to build a whole separate web service from scratch. MLflow handles the serving layer.
+- **[08:53] Guest**: Exactly. You run a simple command and MLflow wraps your model in an API endpoint. It abstracts a lot of the infrastructure work.
+- **[09:02] Host**: Okay and zooming out a little. You mentioned earlier that understanding MLflow helps you with vendor-specific tools. Can you give an example of how that plays out?
+- **[09:11] Guest**: Sure. So when you look at something like Amazon SageMaker or Azure ML, they have their own experiment tracking, model registries, and deployment pipelines. But the concepts are the same. Runs, experiments, metrics, artifacts, model versions. Once you know MLflow, you recognize those patterns immediately.
+- **[09:12] Host**: So it is like MLflow is the common language and the cloud tools are just different dialects.
+- **[09:37] Guest**: That is a really good way to put it. Yeah. You are not starting from zero every time you try a new platform.
+- **[09:43] Host**: I love that. Okay, and what about the Databricks angle? You mentioned it at the start but we have not really dug into it.
+- **[09:49] Guest**: Right, so Databricks is actually the company behind MLflow. They created it and open-sourced it. Databricks as a platform builds on top of Apache Spark and offers a managed environment for big data and machine learning. MLflow is deeply integrated into it.
+- **[09:49] Host**: So if you learn MLflow, you are also getting a head start on Databricks.
+- **[10:09] Guest**: Absolutely. And Databricks is used by a lot of large enterprises. So that is practically valuable too. The provider-independent knowledge transfers directly.
+- **[10:19] Host**: Okay I think we have covered a lot of ground here. Let me try to pull it all together. So we started with why provider-independent tools matter, avoiding lock-in and building transferable knowledge. Then we talked about virtual environments, Conda, venv, pip, making your code portable and reproducible. Then we got into MLflow, its four components: Tracking for logging experiments, Projects for packaging and reproducibility, Models for deployment, and the Registry for version management. We walked through a hands-on example with a Random Forest on a wine dataset, logging params and metrics, using autologging, and spinning up the MLflow UI. And we touched on how MLflow connects to broader cloud tools and to Databricks.
+- **[11:04] Guest**: That is a really solid summary. Yeah. You have got all the key pieces.
+- **[11:09] Host**: Awesome. Clara, thank you so much for breaking all of this down. It is one of those topics where the pieces individually seem simple but seeing how they fit together is what really makes it click.
+- **[11:10] Guest**: That is exactly it. And the best way to really get it is to just run the code, try an experiment, see what MLflow captures. Hands-on time goes a long way here.
+- **[11:30] Host**: Totally agree. Alright everyone, that is a wrap for today. Whether you are just starting to think about ML workflows or you are already running experiments and drowning in spreadsheets, give MLflow a try. Until next time, keep learning, keep building, and we will see you back here on Radio Syntea.

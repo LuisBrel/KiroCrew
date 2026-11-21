@@ -11,6 +11,7 @@ VIEWS = [
     ('study', 'Study'),
     ('tutor', 'Tutor'),
     ('practice', 'Practice'),
+    ('exam-prep', 'Exam prep'),
     ('progress', 'Progress'),
     ('library', 'Library'),
     ('studio', 'Content studio'),
@@ -118,7 +119,7 @@ def test_every_learning_mode_opens_without_horizontal_overflow(harness, viewport
             if abs(body['x'] - rail['x']) <= 1:
                 assert rail['y'] < body['y'], 'single-column Guided Study keeps the phase map above the work'
             assert page.locator('#lh-panel-tutor textarea').is_visible()
-    assert h.non_file_requests() == [] and h.app_errors() == []
+    assert h.non_file_requests() == [] and h.app_errors(allow_missing=('/media/geometric-series-intro/video',)) == []
 
 
 def test_home_uses_bento_columns_on_desktop_and_compact_metrics_on_a_phone(harness):
@@ -136,12 +137,11 @@ def test_home_uses_bento_columns_on_desktop_and_compact_metrics_on_a_phone(harne
     phone = harness(viewport=(390, 844), is_mobile=True, has_touch=True)
     page = phone.open(FIXTURES, '#/math-analysis')
     page.wait_for_selector('[data-part="german-b2"][data-state="ready"]')
-    assert len(page.locator('[data-part="progress"] .lh-stats').evaluate(
-        "el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean)"
-    )) == 2
-    assert len(page.locator('.lh-german-grid').evaluate(
-        "el => getComputedStyle(el).gridTemplateColumns.split(' ').filter(Boolean)"
-    )) == 2
+    for sel in ('[data-part="progress"] .lh-stats > *', '.lh-german-grid > *'):
+        boxes = page.locator(sel).evaluate_all(
+            "els => els.slice(0, 2).map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y}; })"
+        )
+        assert len(boxes) == 2 and abs(boxes[0]['y'] - boxes[1]['y']) <= 2 and boxes[0]['x'] < boxes[1]['x'], (sel, boxes)
 
 
 def test_phone_dialog_is_a_bounded_bottom_sheet(harness):

@@ -176,6 +176,22 @@ export function readLocalStudyDone(storage, courseId) {
   } catch { return new Set(); }
 }
 
+export function writeLocalStudyDone(storage, courseId, set) {
+  if (!courseId) return false;
+  try { storage?.setItem(STUDY_DONE_PREFIX + courseId, JSON.stringify(Array.from(set).slice(0, 2000))); return true; } catch { return false; }
+}
+
+export function applyDoneTicks(outline, done) {
+  if (!outline || !done || !done.size) return outline;
+  let changed = false;
+  const units = outline.units.map(u => {
+    let touched = false;
+    const sections = u.sections.map(x => { if (done.has(x.id) && !x.done) { touched = changed = true; return {...x, done: true, local: true}; } return x; });
+    return touched ? {...u, sections} : u;
+  });
+  return changed ? {...outline, units} : outline;
+}
+
 /** Completion summary (0-100%) for a course in the course picker. */
 export function courseCompletion(course, activeCourse, storage) {
   const id = course?.id;
@@ -183,12 +199,12 @@ export function courseCompletion(course, activeCourse, storage) {
   let done = 0, total = 0;
   if (activeCourse?.state === 'ready' && activeCourse?.id === id && activeCourse?.outline) {
     const stats = outlineStats(activeCourse.outline);
-    done = stats.done;
+    done = Math.max(stats.done, Number(course?.sectionsDone) || 0, localTicks.size);
     total = stats.total;
   } else {
     const cached = readCourseProgress(storage, id);
     if (cached && cached.total > 0) {
-      done = Math.max(cached.done, localTicks.size);
+      done = Math.max(cached.done, Number(course?.sectionsDone) || 0, localTicks.size);
       total = cached.total;
     } else if (typeof course?.sectionsTotal === 'number' && course.sectionsTotal > 0) {
       total = course.sectionsTotal;
@@ -197,6 +213,24 @@ export function courseCompletion(course, activeCourse, storage) {
       done = localTicks.size;
       total = Math.max(done, Number(course?.sectionsTotal) || done);
     }
+  }
+  if (total > 0) done = Math.min(total, done);
+  const degreePassed = course?.degreeStatus === 'passed' || course?.status === 'completed';
+  if (degreePassed) {
+    const gradeMeta = [course?.degreeGrade ? `Grade ${course.degreeGrade}` : '', course?.degreeScore || ''].filter(Boolean).join(' · ');
+    const gradeSuffix = gradeMeta ? ` · ${gradeMeta}` : '';
+    const detail = total > 0
+      ? (done > 0 ? ` · ${done} of ${total} sections ticked` : ` · ${total} sections`)
+      : '';
+    return {
+      done: total > 0 ? Math.max(done, total) : done,
+      total,
+      pct: 100,
+      started: true,
+      degreePassed: true,
+      label: `100% · Passed${gradeSuffix}${detail}`,
+      shortStatus: 'Completed',
+    };
   }
   const pct = total > 0 ? percent(done, total) : 0;
   const started = done > 0 || (Number(course?.weekMinutes) || 0) > 0 || course?.status === 'learning';
@@ -221,4 +255,58 @@ export function courseCompletion(course, activeCourse, storage) {
     shortStatus = 'Not started';
   }
   return {done, total, pct, started, label, shortStatus};
+}
+
+/** Resolve any outline section reference (id `s-2-1`/`sec-2-1`/`section-2.1`, served number `2.1`, or title). */
+export function resolveSectionBySpec(outline, spec) {
+  if (!outline?.units || !spec) return null;
+  const flatStr = v => String(v ?? '').replace(/\s+/g, ' ').trim();
+  const normId = raw => flatStr(raw).replace(/^#/, '').replace(/^(?:section|sec|s)-/i, 's-').replace(/\./g, '-').toLowerCase();
+  const units = outline.units;
+  if (spec.ref) {
+    const rm = String(spec.ref).match(/\/units\/(\d+)\/sections\/(\d+)\b/);
+    if (rm) {
+      const ui = Number(rm[1]), si = Number(rm[2]);
+      const u = units[ui], s = u?.sections?.[si];
+      if (u && s) return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
+    }
+  }
+  const wantId = flatStr(spec.id || '').replace(/^#/, '');
+  const wantNorm = normId(wantId);
+  const wantNum = flatStr(spec.number || '');
+  const wantTitle = flatStr(spec.title || '').replace(/^\d+(?:\.\d+)*[.)]?\s*/, '').toLowerCase();
+  for (let ui = 0; ui < units.length; ui += 1) {
+    const u = units[ui];
+    const secs = u?.sections || [];
+    for (let si = 0; si < secs.length; si += 1) {
+      const s = secs[si];
+      const sid = flatStr(s.id || '');
+      const sNum = flatStr(s.number || `${u.number || ui + 1}.${si + 1}`);
+      if (wantId && (sid === wantId || normId(sid) === wantNorm || `s-${sNum.replace(/\./g, '-')}` === wantNorm)) {
+        return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
+      }
+      if (wantNum && (sNum === wantNum || flatStr(s.title || '').startsWith(`${wantNum} `) || normId(sid) === `s-${wantNum.replace(/\./g, '-')}`)) {
+        return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
+      }
+    }
+  }
+  if (wantTitle) {
+    for (let ui = 0; ui < units.length; ui += 1) {
+      const u = units[ui];
+      const secs = u?.sections || [];
+      for (let si = 0; si < secs.length; si += 1) {
+        const s = secs[si];
+        const sTitle = flatStr(s.title || '').replace(/^\d+(?:\.\d+)*[.)]?\s*/, '').toLowerCase();
+        if (sTitle && (sTitle === wantTitle || sTitle.includes(wantTitle) || wantTitle.includes(sTitle))) {
+          return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
+        }
+      }
+    }
+  }
+  return null;
+}
+
+export function setSynteaJump(store, synteaJump) {
+  const cur = store.get();
+  store.set({reading: {...cur.reading, synteaJump: synteaJump ? {...synteaJump, seq: Date.now()} : null}});
 }

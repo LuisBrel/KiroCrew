@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-book-reader-app",
+  "bundleVersion": "6f2d18cd082e5a3b005e6412c2c431b6c3664133",
+  "config": null,
+  "tools": {
+    "show_coursebook_material": {
+      "description": "Opens the interactive coursebook reader for structured learning content. This tool displays the main course textbook/script in a paginated, sequential format with navigation between units and cycles.\n\n    Trigger ONLY when user asks to:\n        - \"Open my coursebook\" / \"Show me my textbook\"\n        - \"I want to read my course script\" / \"Open the digital script\"\n        - \"Let me read through my study materials\" (main textbook)\n        - \"Navigate to my course content\" / \"Show my course book\"\n\n    DO NOT trigger when:\n        - User wants to browse or download files/documents\n        - User asks for supplementary materials or additional documents\n        - User mentions coursebook casually without wanting to read it\n        - General course discussions without specific reading requests\n\n    DO NOT use this tool for:\n        - Browsing files, documents, or supplementary materials\n        - Downloading or accessing individual files\n        - Viewing document collections or file browsers\n        - General questions about course topics without reading intent\n\n    Use this ONLY when the user wants to read through their main coursebook, study script, or digital textbook in a structured, page-by-page manner.\n\n    RESPONSE BEHAVIOR:\n    When using this tool, provide a confirmation that the coursebook is opening. Keep it short and sweet. Briefly let the user know that they can read the material at their own pace, but you are here to help and can provide explanations, summaries, or a deeper dive into the topic. Do NOT:\n    - List all available units or course structure\n    - Provide detailed explanations of what the user can do\n    - Describe the interface or navigation options\n    - Be verbose about the current position or available content\n",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string",
+            "description": "The ID of the course containing the material"
+          },
+          "unit_id": {
+            "type": "string",
+            "description": "CRITICAL: Use the EXACT unit_id value provided in the conversation context earlier. DO NOT modify, change, or create a new value. Units group related cycles together and provide broader learning objectives. Provide the unit_id only when the user specifically asked for a particular unit. If the user did not specify a particular unit, do not provide a unit_id."
+          },
+          "cycle_id": {
+            "type": "string",
+            "description": "CRITICAL: Use the EXACT cycle_id value provided in the conversation context earlier. DO NOT modify, change, or create a new value. Cycle is the smallest section of the course book. Provide the cycle_id only when the user specifically asked for a particular cycle. If the user did not specify a particular cycle, do not provide a cycle_id."
+          }
+        },
+        "required": [
+          "course_id"
+        ]
+      },
+      "options": {
+        "name": {
+          "en": "Book Reader",
+          "de": "Online Skript"
+        },
+        "icon": "microapp"
+      }
+    }
+  }
+}

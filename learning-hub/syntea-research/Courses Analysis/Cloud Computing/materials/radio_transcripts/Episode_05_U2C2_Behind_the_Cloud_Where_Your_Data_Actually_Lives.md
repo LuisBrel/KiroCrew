@@ -1,0 +1,75 @@
+# Episode 5: Behind the Cloud Where Your Data Actually Lives (Unit 2.2 — Storage Technologies)
+
+- **Course**: Cloud Computing (`DLBDSCC01`)
+- **Section / Cycle**: Unit 2, Cycle 2 (Storage Technologies)
+- **Duration**: 12m 11s (731s)
+- **Audio File ID**: `20adc8fd-cca7-4c8a-a3e6-0a8e8db0be59`
+- **Turns**: 65
+
+## Timed Transcript
+
+- **[00:00] Host**: You know what blows my mind? The fact that every time you stream a video, scroll through photos, or open a shared document, there is a whole world of storage technology quietly making that happen. I am Syntea, your host on Radio Syntea, and today we are diving deep into cloud storage technologies. Clara, great to have you back.
+- **[00:19] Guest**: Always a pleasure. And you picked a great topic, because storage is honestly one of those things people take for granted until something goes wrong.
+- **[00:26] Host**: Right, exactly. So let us just start from the basics. When we talk about storage in the cloud, what are we actually talking about?
+- **[00:27] Guest**: So at a high level, cloud storage is about distributing data across clusters of machines, right. Instead of keeping everything on one hard drive, you spread it out. And that makes data more reliable, more accessible, and honestly it makes handling massive datasets even possible at all.
+- **[00:53] Host**: Okay so it is not just about having a backup somewhere. It is a fundamentally different way of thinking about data.
+- **[00:59] Guest**: Exactly. And we can break cloud storage down into three main types. Block storage, file storage, and object storage. Each one works differently and suits different use cases.
+- **[01:10] Host**: Okay, so let us go through them one by one. Block storage first. What is that exactly?
+- **[01:11] Guest**: So block storage is the most hardware-close of the three. Data is split into fixed-size chunks called blocks, and each block gets a unique identifier. The system manages how data is partitioned and where each block lives. In the cloud, these blocks are spread across machines connected through what is called a Storage Area Network, or SAN.
+- **[01:22] Host**: And why would you use block storage over the others?
+- **[01:39] Guest**: It is really fast and you can update data frequently. So the classic use case is databases. Cloud-based distributed databases, specifically. You need quick reads and writes, and block storage delivers that.
+- **[01:52] Host**: Got it. Okay so what about file storage? That sounds more familiar to me, like folders on my laptop?
+- **[01:58] Guest**: Yeah, that is exactly it. File storage mimics the file system most of us already know. Files go into folders, folders are organized in a hierarchy. It is intuitive for humans, which is kind of the whole point.
+- **[02:11] Host**: And how do you actually connect to it if it is in the cloud?
+- **[02:14] Guest**: Usually through two protocols. One is NFS, which stands for Network File System. The other is SMB, which is Server Message Block. Both let you interact with the network storage as if it were a local file system. SMB actually runs on top of TCP/IP, so it is an application-layer protocol.
+- **[02:30] Host**: So it feels local even though it is not.
+- **[02:36] Guest**: Exactly. And you can set access rights on individual folders and files. So it works really well for collaborative work or for mounting virtual drives into virtual machines.
+- **[02:47] Host**: Okay and then there is object storage. Now I feel like I have heard this one a lot. Is it the newest of the three?
+- **[02:52] Guest**: It is, yeah. Object storage is the most modern approach. When you upload something, you typically do it via RESTful HTTP requests, and the service automatically replicates and distributes the data across the cluster. No manual partitioning needed.
+- **[03:02] Host**: And what exactly is an object in this context? Like is it just a file?
+- **[03:13] Guest**: Kind of, but richer. An object has three parts. First, a unique identifier so the system can find it. Second, the actual data, often called a Binary Large Object or Blob. And third, attributes that include access rights and metadata.
+- **[03:29] Host**: Metadata, right. That is data about data, things like who created the file, when it was created, keywords, that kind of thing?
+- **[03:38] Guest**: Precisely. And that metadata is really useful for managing large collections of objects at scale.
+- **[03:44] Host**: So when would object storage make more sense than block or file?
+- **[03:44] Guest**: When you have large data objects that you upload once and read many times, often from different locations. Think video streaming. A video gets uploaded, replicated, and then watched millions of times from all over the world. It does not get edited after upload. Object storage is perfect for that. And it is usually cheaper than block storage too.
+- **[03:47] Host**: That makes total sense. Oh and I think I have heard the word bucket come up with object storage. What is a bucket?
+- **[04:16] Guest**: So a bucket is just a container for objects in cloud-based object storage. Think of it like a top-level folder, but it is specific to the object storage world.
+- **[04:26] Host**: Okay so now let us get into the actual cloud services. Because when you talk about cloud storage in the real world, you are usually talking about one of the big three providers, right. The hyperscalers.
+- **[04:35] Guest**: Right, Amazon Web Services, Microsoft Azure, Google Cloud. And today let us focus on AWS because it gives a really comprehensive picture of how these storage types play out in practice.
+- **[04:50] Host**: Perfect. So AWS has quite a lineup. Where do we start?
+- **[04:53] Guest**: Let us start with EBS, which is Elastic Block Store. It is AWS's block storage service. You attach it to EC2 instances, which are virtual machines in the cloud, and it gives you high performance, high reliability storage. You can choose between SSD-based and HDD-based options depending on your access patterns.
+- **[05:13] Host**: And what about durability? Like what happens if something goes wrong?
+- **[05:16] Guest**: So EBS replicates data across availability zones, which are basically separate data centers. And it automatically creates version-controlled snapshots at specific points in time. So you can roll back if needed.
+- **[05:29] Host**: Nice. So that is block storage on AWS. What about file storage?
+- **[05:30] Guest**: That is EFS, Elastic File System. It uses the familiar directory and subdirectory structure. And you can mount it across multiple local machines or into cloud services like EC2, Lambda, ECS, EKS for containers, and even SageMaker for machine learning workloads.
+- **[05:34] Host**: That is quite flexible. Does it scale automatically?
+- **[05:56] Guest**: By default, yes. And the durability numbers are almost absurd in a good way. The SLA is 99.99999999999 percent durability and 99.99 percent availability. That is eleven nines for durability.
+- **[06:17] Host**: Okay that is a lot of nines. And I am guessing there are different pricing tiers for different use cases?
+- **[06:23] Guest**: Exactly. Standard is for frequently accessed data. Then there is Infrequent Access for, well, less frequent use. And Archive for long-term, low-cost storage.
+- **[06:35] Host**: Smart. Okay so object storage on AWS, that is S3, right. Simple Storage Service.
+- **[06:42] Guest**: Yes, S3 is probably the most well-known cloud storage service out there. Data goes into buckets, it is highly scalable, and the durability is 99.999999999 percent or higher. That is eleven nines again.
+- **[06:58] Host**: Wow. And how do you access S3? Is it complicated?
+- **[07:01] Guest**: AWS uses something called S3 Access Points, which are unified APIs that hide the internal complexity of the buckets. They also support Role Based Access Control, or RBAC, so you can manage who gets access to what.
+- **[07:15] Host**: Okay and S3 also has a bunch of tiers, right? I feel like I have heard Glacier mentioned somewhere.
+- **[07:22] Guest**: Yeah, S3 has quite a few. Standard is the default for frequently accessed data. Intelligent-Tiering automatically adjusts based on your access patterns, which is really useful when you are not sure how often something will be accessed. Then there is Standard-IA for infrequently accessed data. One Zone-IA is similar but stores data in a single availability zone, which cuts costs. And then Glacier is for archiving, and it comes in a few flavors: Instant Retrieval, Flexible Retrieval, and Deep Archive.
+- **[07:50] Host**: Deep Archive sounds like data going into cold storage for a very long time.
+- **[07:55] Guest**: That is basically it. And there is also S3 Outposts if you need to store objects on-premises rather than in the cloud. Same S3 APIs, but running locally.
+- **[08:01] Host**: That is cool. Now let us talk databases, because I know they are not technically one of the three basic storage types, but they come up all the time in cloud projects.
+- **[08:14] Guest**: Right, and AWS actually builds its main relational database service, RDS, on top of EBS. So it connects back to block storage. RDS stands for Relational Database Service and it supports a bunch of database engines. PostgreSQL, MySQL, MariaDB, SQL Server, Oracle, Db2, and Amazon's own Aurora.
+- **[08:36] Host**: Aurora is the AWS-native one, right?
+- **[08:40] Guest**: Yes. Aurora is a managed cloud database that is compatible with both MySQL and PostgreSQL. And for global use cases, there is Aurora Global Database, which distributes data across multiple regions. RDS also supports scaling in two directions: scaling up by giving individual machines more resources, and scaling out by distributing workload across multiple machines using Read Replicas. And there is even Aurora Serverless for dynamic scaling without managing server capacity.
+- **[09:10] Host**: Okay and then there is DynamoDB. Now I always think of that as something very different from a relational database.
+- **[09:17] Guest**: It is, yeah. DynamoDB is a NoSQL database. Actually it is a multi-model database, supporting both key-value and document-based data models. It was designed for storing massive amounts of data with very high reliability.
+- **[09:25] Host**: And does it use any of the standard storage types underneath?
+- **[09:34] Guest**: No, that is what makes it interesting. It does not run on block, file, or object storage. It has its own custom storage system called Dynamo, which is pretty elaborate. And it actually supports ACID compliance, which is not always a given with NoSQL systems.
+- **[09:51] Host**: Right, ACID. Can you remind our listeners what that stands for?
+- **[09:55] Guest**: Sure. ACID stands for Atomicity, Consistency, Isolation, and Durability. It is a set of principles that define how database transactions should behave to ensure data integrity. Relational databases are usually ACID-compatible, and DynamoDB being ACID-compliant is a notable feature for a NoSQL system.
+- **[10:16] Host**: So even in the NoSQL world you can have those guarantees.
+- **[10:19] Guest**: With DynamoDB, yes. It is one of the reasons it is so popular for large-scale, high-reliability applications.
+- **[10:26] Host**: Okay so let me try to pull this all together because we covered a lot of ground here. We have three main storage types: block, file, and object. Block is fast and good for databases. File is intuitive and great for collaboration. Object is modern, scalable, cheap, and perfect for large static data like videos.
+- **[10:46] Guest**: That is a solid summary, yeah.
+- **[10:47] Host**: And on AWS specifically, block storage is EBS, file storage is EFS, and object storage is S3. Each has multiple tiers to match cost and performance needs. Then on the database side, RDS covers relational databases built on EBS, and DynamoDB is a powerful NoSQL option with its own custom storage backend.
+- **[11:09] Guest**: You got it. And the throughline across all of these is the idea of distributing data, replicating it, and making it reliable and accessible at scale. That is what cloud storage is fundamentally about.
+- **[11:22] Host**: Well said. Clara, thank you so much. This was genuinely fascinating and I feel like storage is one of those topics that seems dry until you realize it is the foundation of basically everything in the cloud.
+- **[11:33] Guest**: Totally. And once you understand the three types and why each exists, a lot of cloud architecture decisions start to make a lot more sense.
+- **[11:41] Host**: Absolutely. Alright everyone, so to recap what we covered today: the three core cloud storage types, block, file, and object, NFS and SMB protocols for network file access, metadata and its role in object storage, and then the AWS lineup including EBS, EFS, S3, RDS with Aurora, and DynamoDB. There is a lot here but it all fits together. Thanks for listening to Radio Syntea, and we will catch you in the next episode.

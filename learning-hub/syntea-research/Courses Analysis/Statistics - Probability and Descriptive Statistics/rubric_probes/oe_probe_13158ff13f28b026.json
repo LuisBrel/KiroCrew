@@ -1,0 +1,26 @@
+{
+  "question_id": "13158ff13f28b026",
+  "stem": "A social media company monitors the daily active user (DAU) count on its platform, which is modeled as a discrete random variable X with a PMF given by P(X = x) = d · h(x) for x = 1, 2, 3, 4, 5 (and zero otherwise), where h(x) is a specific function reflecting user engagement. The data science team is tasked with (a) finding the constant d that normalizes the PMF, (b) determining the probability that exactly 5,000 users are active on a given day if x represents thousands of users, (c) computing the expected DAU count, and (d) analyzing how occasional days with a significantly higher number of active users might affect the variance of X.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.4",
+  "probes": [
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for giving it a try, and you're right that the PMF depends on the distribution and its sample space. Still, none of the four parts is actually answered: you're missing the normalization d = 1 / (h(1)+...+h(5)), P(X=5) = d·h(5), and E[X] = Σ x·P(X=x). Part (d) on how extreme days raise the variance is also missing. Take another look at PMF normalization, expected value and variance for discrete random variables.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.035858+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_0_fail",
+      "submitted_answer": "It depends on the probability distribution and sample space, though I am omitting the exact formula.",
+      "syntea_feedback": "Thanks for giving it a try, and you're right that the PMF depends on the distribution and its sample space. Still, none of the four parts is actually answered: you're missing the normalization d = 1 / (h(1)+...+h(5)), P(X=5) = d·h(5), and E[X] = Σ x·P(X=x). Part (d) on how extreme days raise the variance is also missing. Take another look at PMF normalization, expected value and variance for discrete random variables.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.148865+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

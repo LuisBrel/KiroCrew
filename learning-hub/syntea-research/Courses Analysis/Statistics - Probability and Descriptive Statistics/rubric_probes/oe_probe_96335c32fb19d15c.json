@@ -1,0 +1,17 @@
+{
+  "question_id": "96335c32fb19d15c",
+  "stem": "A delivery service observes that the time (in minutes) it takes to deliver a package is a non-negative random variable with an expected value of 30 minutes. Using Markov's inequality, compute an upper bound on the probability that a delivery takes 90 minutes or more. What is the corresponding lower bound for the probability that the delivery is achieved in less than 90 minutes?",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "syntea_feedback": "Thanks for giving it a try. Your answer talks about Bayes' rule and the law of total probability, but this question doesn't use them. It asks for Markov's inequality, and your answer gives neither the upper bound for 90 minutes or more nor the lower bound for under 90 minutes. Take another look at Markov's inequality and how it links the expected value to a tail probability.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.154443+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

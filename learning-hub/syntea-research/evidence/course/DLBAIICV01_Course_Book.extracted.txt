@@ -1,0 +1,2365 @@
+
+===== PDF PAGE 1 =====
+INTRODUCTION TO
+COMPUTER VISION
+DLBAIICV01
+
+===== PDF PAGE 2 =====
+
+
+===== PDF PAGE 3 =====
+INTRODUCTION TO COMPUTER
+VISION
+
+===== PDF PAGE 4 =====
+MASTHEAD
+Publisher:
+IU Internationale Hochschule GmbH
+IU International University of Applied Sciences
+Juri-Gagarin-Ring 152
+D-99084 Erfurt
+Mailing address:
+Albert-Proeller-Straße 15-19
+D-86675 Buchdorf
+media@iu.org
+www.iu.de
+DLBAIICV01
+Version No.: 001-2024-1018
+Matthias Gruber
+Cover image: Adobe Stock, 2024.
+© 2024 IU Internationale Hochschule GmbH
+This course book is protected by copyright. All rights reserved.
+This course book may not be reproduced and/or electronically edited, duplicated, or dis-
+tributed in any kind of form without written permission by the IU Internationale Hoch-
+schule GmbH (hereinafter referred to as IU).
+The authors/publishers have identified the authors and sources of all graphics to the best
+of their abilities. However, if any erroneous information has been provided, please notify
+us accordingly.
+2
+
+===== PDF PAGE 5 =====
+TABLE OF CONTENTS
+INTRODUCTION TO COMPUTER VISION
+Introduction
+Signposts Throughout the Course Book . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+Basic Reading . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+Further Reading . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+Learning Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+Unit 1
+Vision Fundamentals 11
+1.1 The Human Visual System . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+1.2 Pinhole and Lens Cameras . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+1.3 Image Sensors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+Unit 2
+Image Filtering 29
+2.1 Linear Shift Invariant Systems, Convolutions, and the Point Spread Function . . . . . . 30
+2.2 Fourier Transform and Spatial Frequency . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+2.3 Common Image Filters . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+Unit 3
+Low-Level Vision 45
+3.1 Blobs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 47
+3.2 Edges and Lines . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 50
+3.3 Corners and Points of Interest . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 56
+Unit 4
+High-Level Vision 65
+4.1 Deep Learning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 67
+4.2 Image Classification . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 74
+4.3 Semantic Segmentation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 80
+4.4 Object Recognition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 84
+Unit 5
+Video 87
+5.1 Fundamentals of Video Data, Motion, and Optical Flow . . . . . . . . . . . . . . . . . . . . . . . . . . 89
+5.2 Object Tracking . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 91
+5.3 Action Recognition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 93
+3
+
+===== PDF PAGE 6 =====
+Backmatter
+List of References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 98
+List of Tables and Figures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 104
+4
+
+===== PDF PAGE 7 =====
+INTRODUCTION
+
+===== PDF PAGE 8 =====
+WELCOME
+SIGNPOSTS THROUGHOUT THE COURSE BOOK
+This course book contains the core content for this course. Additional learning materials
+can be found on the learning platform, but this course book should form the basis for your
+learning.
+The content of this course book is divided into units, which are divided further into sec-
+tions. Each section contains only one new key concept to allow you to quickly and effi-
+ciently add new learning material to your existing knowledge.
+At the end of each section of the digital course book, you will find self-check questions.
+These questions are designed to help you check whether you have understood the con-
+cepts in each section.
+For all modules with a final exam, you must complete the knowledge tests on the learning
+platform. You will pass the knowledge test for each unit when you answer at least 80% of
+the questions correctly.
+When you have passed the knowledge tests for all the units, the course is considered fin-
+ished and you will be able to register for the final assessment. Please ensure that you com-
+plete the evaluation prior to registering for the assessment.
+Good luck!
+6
+
+===== PDF PAGE 9 =====
+BASIC READING
+Davies E. R. (2018). Computer Vision (5th ed.). Academic Press. http://search.ebscohost.co
+m.pxz.iubh.de:8080/login.aspx?direct=true&db=edsebk&AN=1204289&site=eds-live&s
+cope=site
+Forsyth, D. & Ponce, J. (2011). Computer vision: A modern approach. Pearson.
+Szeliski R. (2022). Computer Vision - Algorithms and Applications (2nd ed.). Springer. http://
+search.ebscohost.com.pxz.iubh.de:8080/login.aspx?direct=true&db=edsebk&AN=313
+4095&site=eds-live&scope=site
+7
+
+===== PDF PAGE 10 =====
+FURTHER READING
+UNIT 1
+Distante, A., & Distante, C. (2020) Handbook of image processing and computer vision: From
+energy to image. 1(1-56) Springer. http://search.ebscohost.com.pxz.iubh.de:8080/logi
+n.aspx?direct=true&db=edsebk&AN=2488662&site=eds-live&scope=site
+UNIT 2
+Deng, L. (2012). The MNIST database of handwritten digit images for machine learning
+research. IEEE Signal Processing Magazine, 29(6), 141–142. http://search.ebscohost.co
+m.pxz.iubh.de:8080/login.aspx?direct=true&db=edseee&AN=edseee.6296535&site=ed
+s-live&scope=site
+UNIT 3
+Deeplab. Semantic image segmentation with deep convolutional nets, atrous convolution,
+and fully connected CRFs. IEEE transactions on pattern analysis and machine intelli-
+gence, 40(4), 834-848. http://search.ebscohost.com.pxz.iubh.de:8080/login.aspx?direc
+t=true&db=bsu&AN=128321530&site=eds-live&scope=site
+UNIT 4
+OpenCV-Docs, García, F. I. (2022). Introduction to Support Vector Machines. OpenCV-Docs.
+Available online.
+UNIT 5
+Bovik, A. C. (2010). Handbook of image and video processing. Academic press. http://searc
+h.ebscohost.com.pxz.iubh.de:8080/login.aspx?direct=true&db=cat05114a&AN=ihb.29
+247&site=eds-live&scope=site
+8
+
+===== PDF PAGE 11 =====
+LEARNING OBJECTIVES
+Computer vision refers to the process and techniques involved in using computers to
+extract information from a picture and video. The data is used to simply determine
+objects, to recommend specific actions, and even to achieve complex actions, like driving
+cars autonomously. Giving computers this ability allows them to expand their application
+area. Autonomous cars, quality verification in production, and face recognition are just a
+few examples of what can be achieved with computer vision. Every day, more and more
+companies are discovering new ways to use computer vision to improve their products
+and expand their offerings. This makes computer vision and an attractive and exciting
+field. Introduction to Computer Vision will introduce you to the fundamental principles
+and techniques used in modern computer vision.
+This course book presents the most important facts, techniques, and key concepts sur-
+rounding image acquisition, both in humans, as well as technical systems. You will be able
+to describe the importance of filtering image processing and its practical applications.
+We’ll cover the role and function of lower-level features, such as edges and salient points
+in vision processing. You will also learn how deep learning methods can be successfully
+applied in high-level vision tasks. Finally, this course book will cover the particularities of
+video processing and show you how to solve common problems related to the interpreta-
+tion of video material.
+9
+
+===== PDF PAGE 12 =====
+
+
+===== PDF PAGE 13 =====
+UNIT 1
+VISION FUNDAMENTALS
+STUDY GOALS
+On completion of this unit, you will be able to ...
+– understand how the human visual system works.
+– describe how a camera captures a scene and converts it into an image.
+– represent a scene in a digital picture by numbers.
+
+===== PDF PAGE 14 =====
+1. VISION FUNDAMENTALS
+Case Study
+You are learning about computer vision, and you want to train your computer to recognize
+the numbers of playing cards lying on your desk. For a human, this is a simple task, but for
+a computer, this seemingly simple task involves several aspects.
+First, you will create the scene – playing cards on your desk – with numbers facing
+upwards. As a human, you recognize what you’re looking at right away, but a computer
+must be taught. Computers are super-fast at processing hundreds of millions of 0s and 1s
+per second. You probably already know that images are represented by pixels, and each
+pixel has a numeric value. For example, a 12 MP camera has 12 million pixels in total.
+Most smartphones can take colored images, and this is where you‘ll start your project.
+Using your smartphone, take a picture of the cards on your desk. Next, upload the image
+to your computer, install python, install the OpenCV-python library, and read the image
+you took on your smartphone into a variable.
+To help you understand the representation of the picture, take a close look at the variable.
+This results in a 3-dimensional array. Regardless of the colors on the cards, each dimen-
+sion represents the colors red, blue, and green. And each dimension consists of two axes, x
+and y, which represent the location of the pixel. Each pixel therefor has three numeric val-
+ues, and those values define the exact color value of that pixel.
+1.1 The Human Visual System
+The visual system of humans consists of various components. The main ones are the cor-
+nea, the lens, the retina, the optic nerves, and the pupil. Another crucial component is the
+visual cortex, which is in the brain, and processes the information obtained by the eye (Rill
+et al, 2014).
+12
+
+===== PDF PAGE 15 =====
+Figure 1: The Human Eye
+Source: Matthias Gruber, based on Erin Silversmith (2019) CC BY-SA 3.0.
+Cornea
+The hard white skin outside the eye is known as the sclera. The first transparent cover on
+the eye is the cornea, which is the extension of the sclera. This transparent cover is respon-
+sible for facilitating the continuous organization of collagen fiber layers that compose
+most of the thickness of the cornea. The outer part of the cornea, covered by a thin tear
+film, is maintained by the occasional closure of the eyelid that provides smooth refraction.
+The occurring differences in the tear film result in scattering and minor modifications in
+visual variability. The thickness of the cornea is about 0.5-0.6 mm.
+Pupil
+The pupil has two tasks within the human visual system. It limits the amount of light that
+reaches the retina. In the human eye imaging system, the pupil is responsible for altering
+the numerical apertures. Greater pupil dilation does not necessarily provide the best
+image quality because of the aberrations and diffraction in the eye. The pupil size is not
+specific, but for the capturing of necessary spatial frequencies used by a human, the usual
+size of the pupil varies between the diameter of 2- and 8-mm. Acting as an aperture stop,
+the pupil lies between the lens and cornea, which means that changing the pupil’s size
+never affects the field of view.
+13
+
+===== PDF PAGE 16 =====
+Lens
+The lens is positioned just behind the iris. The optical power of the lens is measured in
+diopters. A diopter is a unit of the magnifying power of a lens, which are proportional to
+one divided by the focal length. The fovea is the point on the retina where visual acuity is
+highest, and the focal length is the distance between the lens and the fovea. Therefore, a
+relaxed lens has the power of 20 diopters and with full accommodation, and the lens has a
+power of 30 diopters.
+Accommodation refers to whether near or far away objects are focused and sharpened by
+the eye. The lens is placed next to the zonules near equators interlinked with the ciliary
+body. The contraction of ciliary muscles results in relaxing the tension on the zonules. Due
+to this, curvatures of the lens increase, accommodating the eye to focus on closer objects.
+With the relaxation of ciliary muscles, the tension on zonules also increases, thus flatten-
+ing the lens and allowing the eye to focus on objects that are farther away. With age, the
+shape-changing ability of the lens decreases as the lens tends to harden. Thus, combining
+lenticular and extra-lenticular factors, like an increase in lens size, aging of ciliary muscles,
+and last change in location for the insertion points of the zonules, can cause a condition
+called “presbyopia,” which is a loss of accommodation.
+The lens comprises multiple layers of long lens fiber originating from the equator and are
+stretched towards the lens poles. The positioned crystalline layers in the lens have a con-
+tinuous formation and growing procedure throughout life, with the increasing age factor.
+These developed suture patterns contribute to the rise of a crystalline lens with a gradient
+refractive index.
+In the case of simpler lenses, these gradient indexes of refraction determine, with the help
+of spherical fish, the mean optical lenses. But still, the exact gradient form of the human
+eye is unknown, while the index peaks in the center at 1.415 and drops off slowly first and
+then quickly near the surface to a value of about 1.37 (Atchison & Thibos, 2016). A gradual
+decrease has been observed in the ability of lenses to accommodate different object dis-
+Accommodation tances. In humans, the accommodation ability will diminish and be lost around the time
+The accommodation the person reaches 60 years old.
+refers to the automatic
+adjustment, which allows
+the eye to seeing at differ- Other Components
+ent distances, is primarily
+achieved by changes in
+the convexity of the crys- The opaque, fibrous, and protective outer layer of the eye is known as sclera. The sclera is
+talline lens responsible for continuous and direct connection with the cornea in front and the sheath
+covering the optic nerve from behind. The light-sensitive nervous tissues in the eye are
+known as the retina. They convert images from the eye’s optical system into electrical
+pulses and send them to the brain along the optic nerves for interpretation in the form of
+vision. It is a thin membranous lining consisting of a layer with two cells: cones and rods.
+In the case of a blind spot there are no cells as the nerves leave the eye at this point. The
+light-sensitive retinal receptor cells providing the day vision and color differentiation are
+known as cones. Rods are specialized retinal receptor cells that are light-sensitive, support
+night vision, and do not provide color. Rods are important for peripheral vision and to pro-
+vide contrast.
+14
+
+===== PDF PAGE 17 =====
+1.2 Pinhole and Lens Cameras
+The word camera is derived from a Latin camera obscura, which referes to a dark chamber.
+An ancient camera obscura is a dark room with an open hole. The light passes through the
+hole and the scene is projected on the other side on a flat surface. For the expression of
+modern photographic cameras, it has been analyzed that it evolved from camera obscura.
+Pinhole Cameras
+A box with a hole on one side is known as a pinhole camera that faces a well-lit scene. The
+scene is projected upside down by inverting from top to bottom and from right to left on
+the opposite side of the box. The change of the sides is caused by light always traveling in
+the form of a straight line. The light travels from the top of the scene to the bottom line of
+the projection and from the bottom of the scene to the top of the projection Rayleigh
+(1891).
+In the twenty-first century, when we think about the word“camera,” we are probably imag-
+ining a small, convienent device. However, we don‘t have to look to far in time, before we
+encoutner cameras were large, awkward, and problematic. The technology for capturing
+reproducible and permanent images was invented in the middle of the nineteenth century
+and it was based on a surprising simple design.
+Figure 2: Pinhole Camera
+Source: Matthias Gruber (2022), based on Olaf Peters (2020). CC BY-SA 4.0
+The main advantage of a pinhole camera is its simplicity. Since pinhole cameras do not Pinhole Camera
+have lenses, they are also relatively inexpensive. They also have the advantage that they This simple camera flips
+images on both the hori-
+can cover many sizes. In their small and discreet forms, pinhole cameras can be disguised
+zontal and vertical axis.
+into a wide range of other objects like headphones, glass frames, and even pens. The
+15
+
+===== PDF PAGE 18 =====
+advantage of their shape and size flexibility has resulted in modern pinhole cameras being
+incorporated into surveillance devices. Because of their ability to be covert, pinhole cam-
+era‘s are one of the perfect devices for recording videos, and images discreetly and closely.
+The main disadvantages of using pinhole cameras are that you cannot use them to study
+moving objects, and the obtained image is usually faint. The images captured from a pin-
+hole camera cannot provide detailed information.
+Lens Cameras
+According to Szeliski (2022), cameras are optical instruments used for capturing scenes
+into images. In the basic levels, a sealed box called the camera body has a small hole
+called an aperture that allows the light to pass and capture the scene on light-sensitive
+surfaces. For the control of light falling on the light-sensitive surface, cameras have a vari-
+ety of mechanisms. These cameras can use a single lens or multiple lenses to focus the
+light of the object entering the camera. Regular lens cameras capture light from the visible
+spectrum, and specialized cameras can capture light from other portions of electromag-
+netic spectrums, for example, infrared.
+All lens cameras follow the same design: for light entering, positive/negative meniscus, or
+even biconvex and biconcave lenses are in an enclosed box that records the image on
+light-sensitive mediums called the sensor. The image below shows a combination of dif-
+ferently shaped lenses with light entering the camera from the left. On the right side of the
+image, the sensor is placed. The lenses are responsible for capturing light from objects
+and then focusing it on the sensor.
+Figure 3: Camera Objective with Different Lenses
+Source: Tamaxflex, (2010). CC BY-SA 3.0.
+16
+
+===== PDF PAGE 19 =====
+The aperture controls the brightness. As a side effect, the depth of field is influenced by
+the aperture stop. For example, the aperture f/8 represents the focal length as f and the
+aperture diameter d=f/8. Thus, it is a combination of focal length and diameter. The focal
+length f is given by the distance from the principal plane to the image sensor. The shutter
+mechanism is responsible for controlling the length of time the light is entering the cam-
+era. Many modern cameras have a viewfinder feature that can show the recorded screens
+according to the adjusted combinations of shutter speed, aperture, and focus. The ISO
+sensitivity depicts how much light is needed to capture it on the sensor. Different settings
+for the camera‘s aperture, shutter speed, and ISO yield to different images and side
+effects. The illustration below shows some of the side effects as well as an overview of
+how the different camera mechanisms influence the image produced by the camera.
+Figure 4: Camera Mechanisms and Image Influence
+Source: JeanBizHertzberg (2022). CC BY-SA 4.0.
+Photo quality depends on the design, quality, and manufacturing of the lens. In the 19th
+century, technological innovations modernized optical glass manufacturing and the crea-
+tion of lenses. With this contribution to the modern manufacturing process, a wide range
+of optical instruments, like telescopes, and microscopes, were designed and advanced.
+Camera lenses are constructed in various focal lengths, including standard and medium
+telephoto and extremely wide angles. The advantage of extremely wide angles is their
+ability to capture big objects, like mountains. The increased field of view for wide-angle
+cameras provides the ability to stand near a huge object and capture it. The choice of
+standard lenses is caused by having a wide aperture that enables them to capture docu-
+mentary and street photography. The standard lenses have the same field of view as the
+human eye, which is why they are preferred for these types of photography. Telephoto
+lenses are preferred when one wants to capture wildlife and sports images.
+17
+
+===== PDF PAGE 20 =====
+The following two graphics depict the difference between a narrow angle of view and a
+wide angle of view. The thick black stroke illustrates the image sensor in a camera and the
+point where the two thin black lines meet each other is the placement of the lens. The
+bottom part of each graphic depicts the focal length. The narrow angle of view has a long
+focal length, which makes it sensitive to shaking and motion blur in the captured images.
+The wide angle of view has a short focal length.
+Figure 5: Narrow Angle of View of a Camera
+Source: Discoboy, (2011a). CC0 1.0.
+18
+
+===== PDF PAGE 21 =====
+Figure 6: Wide Angle of View of a Camera
+Source: Discoboy (2011b). CC0 1.0.
+1.3 Image Sensors
+Digital image sensors convert photons into electrical signals. The scene is then interpreted
+with numerical values so that it can be processed by computational power. Currently, the
+two most poopluar image sensors for capturing videos and images are charge-coupled
+devices (CCD) and complementary metal oxide on silicon (CMOS). This course book
+focuses on the CMOS sensor (Szeliski 2022).
+Most digital cameras use a standard configuration. A photodetector for each pixel absorbs
+the light from the whole spectrum of colors. These colors are red, green, and blue (RGB).
+At the top of the pixel array is a 2D Bayer arrangement of RGB color filters. The Bayer frame
+interpolation – demosaicing is then applied to interpolate the three colors into one. The Demosaicing
+image below shows an example of demosaicing. The left picture shows the image before is applied to interpolate
+the three colors for each
+the demosaicing, and the right picture shows the image after demosaicing.
+pixel.
+19
+
+===== PDF PAGE 22 =====
+Figure 7: Demosaicing of a Raw Image
+Source: Matthias Gruber (2022), based on MikeRun (2019). CC BY-SA 4.0
+Along with this, there is a specific specialized filter arrangement that contains 1 quarter
+blue, 2 quarters green and 1 quarter red color filters. This arrangement was established by
+the inventor Bryce Bayer (1976) who based the concept on the fact that human day vision
+is less sensitive to blue and red details than to green ones. Therefore, green details occur
+twice as often as blue or red ones. The respective arrangement is named after a 2x2 sec-
+tion of the filter that is to say, BGGR (blue-green-green-red).
+20
+
+===== PDF PAGE 23 =====
+Figure 8: Bayern Pattern and Corresponding Filter
+Source: Cburnett (2006). CC BY-SA 3.0.
+Figure 9: Bayern Pattern and the Sensor
+Source: Welleman (2008). CC BY 2.3.
+21
+
+===== PDF PAGE 24 =====
+As light strikes the photodiode in the image sensors, the image gets converted into elec-
+tronic signals that are pushed on to several internal devices: A capacitor, an amplifier, a
+serial shift register, and an ADC. ADC stands for analog to digital converter, and this is
+where the conversion from analog to digital takes place. These transformations result in
+the modifications of voltage signals to binary values, which can be further processed and
+stored.
+Besides this, image sensors are of many types, a well-known example is the complemen-
+tary metal oxide semiconductor (CMOS) image sensor. The main advantage of this form of
+sensor is that it allows the individual readings of each pixel. In practice, this happens line
+by line. Because these image sensors can perform at tiny sizes, they are frequesntly used
+in smartphones, camcorders, and many other portable applications. Although many other
+image sensors have been created, most of them are variations of CMOS. Many innovations
+have developed this technology further, like back-illuminated aensors, which are based on
+CMOS. These sensors have enhanced image sensor performance by increasing the amount
+of light they can capture. While many many components play an essential role in the work-
+ing of the imaging system, the images sensors are generally considered the most impor-
+tant.
+In a nutshell, the image sensor receives light and converts it in numerical values. Most
+computer vision libraries work with 3-dimensional arrays for colored images. Each dimen-
+sion represents a color, namely, red, green, and blue (RGB). Each pixel has 3 numerical val-
+ues within the range of 0 to 255. The numerical value represents the intensity of the color.
+The image below illustrates the combinations of different colors in RGB codes. The first
+image shows the RGB cube with the colors and color code at its border. The second image
+shows the different sub-colors for RGB values not lying at the border. RGB cube - example
+of a black pixel is (0,0,0) - example of a white pixel is (255,255,255).
+22
+
+===== PDF PAGE 25 =====
+Figure 10: RGB Cube
+Source: Ntozis (2006). CC BY-SA 3.0.
+23
+
+===== PDF PAGE 26 =====
+Figure 11: RGB Cube - Mixture of the Different Colors
+Source: SharkD (2008). CC BY-SA 4.0.
+In contrast to colored images, grayscale images consist of a one-dimensional array. For
+simplicity, the following example is based on grayscale images. Let‘s have a closer look at
+the representation of an image in numerical values. The most famous task for computer
+vision involves the the Modified National Institute of Standards and Technology (MNIST)
+dataset (Deng, 2012), which consists of hand-drawn numbers in grayscale. The image
+below shows some samples of this dataset.
+24
+
+===== PDF PAGE 27 =====
+Figure 12: Samples of the MNIST Dataset
+Source: Josef Steppan (2017). CC BY-SA 4.0.
+Taking the grayscale number nine of the bottom right corner and focusing on the circle on
+the top part yields the following array. One can clearly see the white pixels have the value
+255 and the black pixels have the value 0. The closer the numerical value gets to 0, the
+darker the gray. Teh closer the numerical value gets to 255, the lighter the Gray. Note that
+the first image shows the pixel values of the second image.
+Figure 13: Example Array for the Circle of the Number Nine in Grayscale
+Source: Matthias Gruber (2022).
+25
+
+===== PDF PAGE 28 =====
+Figure 14: The Circle of the Number Nine in Grayscale
+Source: Matthias Gruber (2022), based on Josef Steppan (2017). CC BY-SA 4.0.
+SUMMARY
+Vision is the most fundamental and essential sense of a human being.
+Starting with the human visual system as a guide, humans developed
+first simple cameras, and later sophisitcated lens camera and engineer-
+ing sensors in order to captures scenes permanently. Hundreds of years
+of research and advances have advanced modern computers to the
+point where they can not only see and recognize objects, but also rec-
+ommend actions based on that information.
+At the fundemental level, computer vision involves transforming light
+into electrical impulses and then converting them to numerical values.
+Once a scene is captured into the array, it is no longer interpretable for
+the human eye. While cameras have existed for a long time, modern
+26
+
+===== PDF PAGE 29 =====
+computers are able to process massive amounts of numerical values.
+Computer vision consists of numerical operations, looking for similari-
+ties and differences.
+27
+
+===== PDF PAGE 30 =====
+
+
+===== PDF PAGE 31 =====
+UNIT 2
+IMAGE FILTERING
+STUDY GOALS
+On completion of this unit, you will be able to ...
+– explain why image filtering techniques are necessary for computer vision.
+– explain the basic methods for image filtering.
+– understand when to apply which filter.
+
+===== PDF PAGE 32 =====
+2. IMAGE FILTERING
+Case Study
+You are learning about computer vision, and you want to train your computer to recognize
+the numbers of playing cards lying on your desk. In order to acheive your goal, you're
+going to need to learn about image filtering.
+First, you create the scene – playing cards on your desk – with numbers facing upwards. As
+a human, you recognize what you’re looking at right away, but a computer must be
+taught. Using your smartphone, take a picture of the cards on your desk. Next, upload the
+image to your computer, install python, install the OpenCV-python library, and read the
+image into a variable.
+Take a close look at that variable. This results in a 3-dimensional array. You probably
+already know that, regardless of the colors on the cards, each dimension represents the
+colors red, blue, and green. And each dimension consists of two axes, x and y, which repre-
+sent the location of the pixel. This means that each pixel has three numeric values, and
+those values define the exact color value of the pixel.
+A computer can learn to recognize numbered cards; but first, you need to process the
+images. In order to recognize and rank of the cards, the image color and background are
+not necessary. Process your color image into a black-and-white. Now apply different filters
+and investigate their effects on your black and white image. Select a filter that makes the
+numbers on your image easier to recoginze. But be careful! Changing conditions, like the
+angle of the camera, or the lighting in the room, will yield different results. Take more pho-
+tos with varying conditions. Try the filters on several different images and study the
+results. What do you notice about the different filters? How do they affect your images?
+2.1 Linear Shift Invariant Systems,
+Convolutions, and the Point Spread
+Function
+Almost all computer vision solutions start with processing the input. Image filtering
+improves image quality. Likewise, an amplifier reduces noise for audio data; we can adjust
+blurry images with filtering techniques. There are two types of image filtering techniques:
+linear and non-linear. Filtering that was obtained by convolution is called linear. Linear fil-
+ters can be interpreted intuitively. Whereas, non-linear filters release their inputs as non-
+linear functions, thus, the results vary in how intuitive they are (Davies, 2018; Szeliski,
+2022).
+30
+
+===== PDF PAGE 33 =====
+We usually want to process the image through techniques, like image segmentation or
+edge detection. But before we can do that, we need to remove the noise, unwanted
+shades, and other anomalies. The salt and pepper noise is caused by sharp and sudden
+disturbances in the image signal. The resulting pixels are either black or white. The
+median filter is the most effective non-linear filtering algorithm to find and eliminate salt
+and pepper noise.
+A median filter works by retaining the edge of the image and removing the noise, which is
+the main reason for its wide usage. It helps preserve the image details. In this algorithm,
+noise pixels are focused. After this, we apply the based median filter only to the pixels that
+are not noisy. We need to select the right filter for a specific purpose.
+For example, if the input image has less noise while the amount of noise magnitude is
+high, we will apply the non-linear filters, but in the case of increased noise and low noise
+magnitude, a linear low-pass filter is sufficient. Linear filters are primarily used because of
+their simple and fast response. Compared to non-linear filters, linear filtering is done by
+applying the algorithms to the neighbor pixels. For identifying neighbor pixels, locations
+are identifiers relative to the input pixel. The algorithms used for linear filtering are Gaus-
+sian and box blur (Davies, 2018; Szeliski, 2022). Below are two images of Sirius the King.
+The image on the left is the original image and the image on the right one contains salt
+and pepper noise.
+Figure 15: Salt and Pepper Noise
+Source: Matthias Gruber (2022).
+31
+
+===== PDF PAGE 34 =====
+Linear Shift Invariant Systems
+Linear shift invariant systems are invariant systems according to the shifts in their inde-
+pendent variables. Linear systems take linear combinations of individual pixels as input
+Invariance and provide output as linear combinations of the input. Shift-invariance means that if we
+An invariance means that shift the input our result would be shifted by the same amount. Linearity and shift invari-
+when the input is shifted
+ance are the two important properties for these kinds of systems. This system‘s properties
+by a scalar, the output is
+shifted by the same are independent and focus on matrix multiplication via an arbitrary matrix that is not only
+amount. linear but also typically not a shift variant. Matrix multiplication will be explained in the
+next subsection.
+Besides image processing, linear shift or linear time-invariant systems have another signif-
+icant application of electrical circuits. Shift invariant systems are essential as they are rep-
+resented as linear combinations for shifted impulses. This happens in both discrete and
+continuous signals, and as a result, it gives the advantage of calculations using a superpo-
+sition known as convolution. In the example below the shift is by two between the blue
+and the red line.
+32
+
+===== PDF PAGE 35 =====
+Figure 16: A Shift Invariant Linear System
+Source: Drigban (2022). Public Domain.
+Convolution and Point Spread Function
+Convolution refers to the idea of filtering an image. It usually can be seen as a filter that
+moves typically from the upper left corner downwards to the lower right corner. It takes
+multiple pixel values as input and outputs one (Davies, 2018). The following image shows
+an illustration of a convolution. The 3x3 matrices are aggregated and downsized to one.
+For a picture, these can be seen as 9-pixel values downsized to one.
+33
+
+===== PDF PAGE 36 =====
+Figure 17: Illustration of a Convolution
+Source: Matthias Gruber (2022) based on Vincent Dumoulin, Francesco Visin (2016).
+A simple mathematical operation that can be fundamental to many commonly performed
+image processing operations is known as convolution. This provides a way of multiplying
+two arrays of numbers. In image processing, this technique is used to implement opera-
+tions with linear combinations for output pixels by specific input pixel values. Convolution
+works by pushing the kernel over the image, starting in the upper left corner and moving
+to the edge of the lower right corner of the picture.
+In this way, the location of the entire kernel is a coordinate of an output pixel whose value
+is calculated by multiplying the pixel value in the main image with the kernel value for the
+cell. Images convolution is a general method used in almost all computer vision tasks. The
+main goal is to determine the sum values of a central pixel with the weighted values of all
+its neighbors. These weights are applied for each input pixel and are determined by a term
+called convolution kernel Szeliski (2022).
+The idea of convolution is to apply a point spread function to all pixels of an
+image. The indices represent the location of each pixel within the image array.
+g f x, y
+Mathematically, it is xre, ypresented as
+34
+
+===== PDF PAGE 37 =====
+With as the convolution operator. F x, y = f x, y · g
+We ca·n reformulate the equation to
+F x, y = f x + i, y + j ℎ i, j
+A convolution iterates over each pixe∑li of∑ ajn image and outputs a new value for it based on
+the multiplications. See the image below for an illustration.
+Figure 18: Convolution of Image Pixels
+Source: Michael Plotke (2013). CC BY-SA 3.0.
+Now we see Sirius the King again, both in an original image and in a convolved image with
+the array given above. Applying the convolution filter from above results in the following
+picture.
+35
+
+===== PDF PAGE 38 =====
+Figure 19: Applying a Convolution Filter on Sirius the King
+Source: Matthias Gruber (2022).
+2.2 Fourier Transform and Spatial
+Frequency
+Fourier transform is an important image processing tool that breaks an image, for exam-
+ple breaking an impage into sine and cosine elements (Szeliski, 2022). The result of the
+conversion represents an image in the Fourier or frequency domain, while the input image
+is the same in the spatial domain. A spatial measure of the number of sinusoidal elements
+(as defined by the Fourier region) in a system that repeats itself. The idea of Fourier trans-
+formation in computer vision is to analyze the frequency characteristics of images. We are
+interested in analyzing what a filter does to specific images with different frequencies. The
+frequency can be low, as represented by the front blue line in the image below – or the
+frequency can be high, as represented by the back blue line in the image below. Medium
+frequencies are represented by the blue lines in between the high and low ones. The red
+line in the front is the ground truth which gets pushed through a filter . The blue
+lines then indicate the output , which can be represented mathematically as
+(Szeliski, 2022). s x ℎ x
+o x
+o x = ℎ x · s x
+36
+
+===== PDF PAGE 39 =====
+Figure 20: Illustration of Ground Truth
+Source: Lucas V. Barbosa (2023). Public domain.
+2.3 Common Image Filters
+Gaussian Smoothing
+A filter whose impulse response is a Gaussian function is known as Gaussian smoothing.
+An approximation to the Gaussian function is also acceptable, although an accurate Gaus-
+sian response would have an infinite impulse response (Szeliski, 2022). An infinite impulse
+response means that the output of a filter never becomes zero, in fact at the borders of the
+Gaussian distribution the values of G(x) become infinitely small but never reach zero. This
+behavior can be seen in the following graphics. Gaussian smoothing is a convolutional
+two-dimentional (2D) operator used to blur images. Thus, it is like the mean filter, but the
+difference is that it uses a different type of kernel that represents the output in the form of
+a Gaussian distribution.
+The Gaussian distribution in 1-D has the form:
+x2
+−
+G x =
+1
+2e
+2σ2
+1-D refers to having a one-dimensional input . Where2aπsσ presents the variance of the
+distribution. We can also assume that the distribution has a mean of zero as it is centered
+2
+in the line where . This distribution is repxresented in σthe following illustration where
+the Gaussian distributions with different means and variance .
+x = 0
+2
+μ σ
+37
+
+===== PDF PAGE 40 =====
+Figure 21: Illustration of Gaussian Distributions
+Source: Inductiveload (2008). Public Domain.
+For a 2-dimensional case, a Gaussian is calculated by
+x2 + y2
+G x, y =
+1
+2e
+− 2σ2
+This 2-D distribution is shown in the illustration below.
+2πσ
+38
+
+===== PDF PAGE 41 =====
+Figure 22: Illustration of the 2-Dimensional Gaussian Distribution
+Source: Dracyon (2014). CC BY-SA 3.0)
+Gaussian smoothing works on the idea of using 2D distribution as a point spreading func-
+tion with the help of convolution. Thus, the image is stored as a collection of discrete pix-
+els that we need for producing a discrete approximation for the Gaussian function. All this
+is done before performing the convolution. Theoretically, the value of Gaussian distribu-
+tion is non-zero, which means it would require infinitely greater convolution kernels (Sze-
+liski, 2022).
+39
+
+===== PDF PAGE 42 =====
+Figure 23: Application of Gaussian Filter to Salt and Pepper Noise
+Source: Matthias Gruber (2022).
+Mode Filter
+An edge-preserving smoothing filter that takes the mode of the empirical density is known
+Mode as a mode filter (Davies, 2018). Mode filters have many applications in image processing,
+refers to the most fre- as well as in image segmentation. For every input pixel, the original values are replaced
+quent point of a distribu-
+with the mode of other pixels, considering a distance.
+tion.
+The mode of an input is calculated by the most frequent point. An example of calculating
+the mode of a discrete vector is given by . The value
+67 appears two times within the vector and other values only one time. This results in a
+mode of 67 for the given vector. mode 1,2, 3,67,67,135,234,255 = 67
+The mode is the most frequent point of all the scalar values. One can always sort all values
+and then choose them. Another example would be
+mode 1,2, 3,67,135,135,234,255 = 135
+mode 1,2, 3,67,135,234,255,255,255 = 255
+40
+
+===== PDF PAGE 43 =====
+Figure 24: Mode of a Continuous Gaussian Distribution
+Source: Matthias Gruber 92022), based on: Cmglee (2015). CC BY-SA 3.0.
+Figure 25: Application of Mode Filter to Salt and Pepper Noise
+Source: Matthias Gruber (2022).
+41
+
+===== PDF PAGE 44 =====
+Rank Order and Median Filter
+A rank order filter is a type of nonlinear image processing filter in which the pixels sur-
+rounding each pixel in an image are ranked. Then, each pixel is replaced with a specific
+rank value. The rank value is usually the median, but can also be the minimum or maxi-
+mum value, or a value in between (Davies, 2018).
+According to the determination of the rank order filter, the exact value of the neighbor-
+hood pixels is the one that is the r-the smallest in the set, and r would be any integer rang-
+ing between 1 and n. The provided rank value is a fraction value that ranges from 0.0 and
+1.0. The median filter is a rank filter with a value of 0.5. The order filter classifies the
+entries according to their size based on the aggregation function. This introduces an odd-
+even merge sort algorithm used to validate the merging processes. The odd-sort merging
+algorithm converts two separate sequences and combines them into a 1-sort sequence.
+There are two combined elements, odd-merge and even-merge, and any entry with an
+odd client is an odd-merge entry. The results of each fusion group are compared with each
+other except for the first odd merger, the most significant component, and the final com-
+bined product, the minor part. The figure below shows a rank order filter with a window
+size value of nine (Davies, 2018).
+Figure 26: Illustration of a Median Filter Application with a 3x3 Size
+Source: Moein00 (2019). CC BY-SA 4.0.
+The left image shows the application area of the median filter in yellow. The resulting
+computations follow:
+Hence, the pixel value omf thede g2r5e,e1n5 1m,8a4r,k1e,d2 2o4n,e7 1is, 7s1e,t1 t5o3 8,142. 0 = 84
+Computing the rank order filter for r=0.3 yields to an output for the green pixel of 71. The
+equation is
+42
+
+===== PDF PAGE 45 =====
+rankr = 0.3 25,151,84,1, 224,71,71,153,120, 202 = 71
+With x = 25,151,84,1, 224,71,71,153,120, 202
+Whichr y=ie0ld.3s
+because 71 is the 0.3 heaviest scalar. If oynxe ,isr so=rt7in1g the input , it yields to
+x
+As we have ten numbersx in= tot1a,l,2 w5,e7 1si,m71p,8ly4 t,1a2k0e, t1h5e1 ,s1c5a3le,2r 0v2a,l2u2e4 at index, which yields 71.
+Figure 27: Application of Median Filter to Salt and Pepper Noise
+Source: Matthias Gruber (2022).
+SUMMARY
+Filter techniques are fundamental to enhancing image quality and
+detecting edges and information. It is essential to understand that com-
+puter vision algorithms have a fragile performance if the input changes
+by a high magnitude. The goal of filters is to preprocess the input to
+43
+
+===== PDF PAGE 46 =====
+reduce noise and make the input constant. Applying filters to images is
+also called blurring. Blurring is used to overcome input shifts to enhance
+constant inputs.
+Many different filter techniques exist, and their application depends on
+the situation. Choosing the right filter is often done by manual engineer-
+ing. It is often necessary to adapt these filters to suit specific conditions
+like lighting changes.
+44
+
+===== PDF PAGE 47 =====
+UNIT 3
+LOW-LEVEL VISION
+STUDY GOALS
+On completion of this unit, you will be able to ...
+– understand low-level vision.
+– define a feature within the context of computer vision.
+– decide what concepts for feature detection are necessary for a specific task.
+
+===== PDF PAGE 48 =====
+3. LOW-LEVEL VISION
+Case Study
+You are learning about computer vision, and you want to train your computer to recognize
+the numbers of playing cards lying on your desk. For a human, this is a simple task, but for
+a computer, this task involves several aspects. Let's explore what you can do with low-
+level vision.
+First, you create the scene – playing cards on your desk – with numbers facing upwards.
+Using your smartphone, take a picture of the cards on your desk. Now, upload the image
+to your computer, install python, install the OpenCV-python library, and read the image
+you took on your smartphone into a variable.
+Take a close look at the variable. This results in a 3-dimensional array. Regardless of the
+colors on the cards, each dimension represents the colors: red, blue, and green. Remem-
+ber that each dimension consists of two axes, x and y, which represent the location of the
+pixel. Each pixel has three numeric values that define the exact color value of that pixel.
+A computer can learn to recognize and rank playing cards; but first you'll need to process
+the images. For the recognition of the rank and suit of playing cards, the image color and
+background are not necessary. Process the color image into a black-and-white one. Now
+apply different filters and investigate their effects on your image. Select a filter that helps
+the numbers and suits stand out.
+Now you want to extract the number from your playing cards. You will need to crop the
+parts of the images that contain the cards. Since a typical playing card consists of four cor-
+ners, you can use those as a reference. Furthermore, the size of the cards is usually stand-
+ardized. However, you need to be careful because the camera angle will provide different
+scales. For example, a card located next to the camera will appear bigger in the image
+than a card that is far away from the camera. There are dozens of different frameworks
+that OpenCV functions can call. This process will require a lot of trial and error.
+Try to assign the four corners to one single card if there are multiple cards on the table.
+Using the corners closest to each other is a good starting point. Once you have cropped
+the single cards, you must crop the rank and suit part of the card. This is easy, as these
+features generally have the same location.
+46
+
+===== PDF PAGE 49 =====
+3.1 Blobs
+A digital image consists of different information and objects that may provide valuable
+insights. Such relevant features are extracted for further processing and information for
+high-level vision tasks. Blobs are defined as the group of pixels in the image with different Blobs
+attributes than the background, specifically, the surrounding pixels. It can be some large In computer vision, a blob
+is defined as a feature
+object or different color that is distinguishable from the background in the image.
+that can be extracted out
+of an image.
+The motivation behind detecting blobs is to provide additional information about the
+regions that wasn‘t provided by edge and corner detectors. It is used to identify regions of
+interest that are distinct from surrounding areas for further analysis. These zones could
+indicate the existence of items or parts of things in the visual domain, which could be used
+for object detection and tracking. In the case of histogram analysis, blob signifiers are
+used to detect the peak in terms of the segmentation task. The most popular algorithms
+for blob detection are Laplacian of Gaussian, the difference of Gaussian, and determinant
+of the Hessian.
+Laplacian of Gaussian (LoG)
+The most popular technique for blob detection is founded on LoG. Consider the stand-
+ard deviation; thus, the Gaussian function is given by the following equation.
+σ
+x2 + y2
+G x, y; σ =
+1
+2e
+− 2σ2
+, Gaussian scale-space representatio2nπ oσf image is given by
+L x, y; σ f x, y
+were is convolutional operatLionx., y; σ = f x, y · G x, y; σ
+Hence·, the Laplacian operator is defined as
+∇
+2 2
+2
+δ f δ f
+∇ = 2 + 2
+The equation typically yields a positive resδpxonse δfoyr dark blobs of equal size while nega-
+tive for light blobs of comparable size. A LoG blob detector‘s response is greatly influenced
+by the relation between the blob structure‘s size and the scale of the kernel. (Kong et al.,
+2013).
+It can be applied to an image‘s or the LoG operator given in the following
+equation. It can be evaluated priorly and then convolved with the image to form the LoG
+scale-space representation. L x , y ; σ
+47
+
+===== PDF PAGE 50 =====
+2 2 2 x2 + y2
+∇
+2
+G x, y =
+x + y
+4
+− 2σ
+e
+− 2σ2
+The combination of Gaussian and Laplacian eπnσhances the image by reducing noise. Also,
+Laplacian focuses on the pixels of drastic change in intensity that can be utilized to detect
+edges. If the scale of LoG is increased, the blob-like shapes meet at the local extrema
+(Kong et al., 2013).
+Difference of Gaussian
+The difference of Gaussian (DoG) method is well-known for detecting the blob features
+without changing the scale. The algorithm is designed to run the Gaussian convolutions in
+different images and subtract adjacent images from each other. Finally, the output image
+emphasizes the blob features. Moreover, all the pixels are searched at all scales to identify
+the local extrema, i.e., the pixels with the highest degree of change in intensities. Lastly,
+the unwanted features are filtered (Xiong & Choi, 2013).
+Analogous to LoG, initially, the smoothing is performed by convolution on the image by
+utilizing the Gaussian kernel of a certain width . Hereafter, another Gaussian kernel
+is used to perform the smoothing again on the original image. Hence, the DoG is
+the difference between the two smoothed images aσs given in the following equation.
+σ + ∆ σ
+2
+σ
+DoG = L x, y, σ + Δσ − L x, y, σ
+The DoG is the bandpass filter Δthσat removes high-frequency noise and some low-fre-
+quency components representing homogeneous regions. Applying two kernels with the
+same kernel width results in . By applying two kernels with differ-
+ent kernel width results in .
+2
+σ = σ + Δσ DoG = 0
+2
+Now we will applσy t≠heσ d+iffeΔreσn ce of GausDsioaGn to≠ th0e image of Sirius the King. The left image
+is the original and the right image shows the DoG applied to the original image.
+48
+
+===== PDF PAGE 51 =====
+Figure 28: Application of Difference of Gaussian
+Source: Matthias Gruber (2022).
+Determinant of the Hessian
+The Hessian matrix is a square matrix of the function‘s second partial derivatives defined
+by an image‘s local curvature. The determinant of the Hessian (DoH), like the LoG, uses
+scale-space to discover relevant spots for blob recognition, as shown in the following
+equation. (Xiong & Choi, 2013)
+2 2 2
+, and are theΔ p n a o r r t m iaDl odHerivxa,tyiv, eσs. =If aσn eLq x u x aLti y o y n− hLas x y two unknown variables
+and , one can d2erivate the equation two times to , yielding to , two times to , yield-
+Lxx Lyy Lxy x
+2
+∂ f
+ing tyo , or one time to and one time to , yieldxing to 2 . y
+∂x
+2 2 2
+∂ f ∂ f ∂ f
+2 x y +
+The int∂eyresting region is selected in the scale-space using∂ ythe fo∂llxowing function to find
+the maxima.
+2
+x, y, σ = arg max local x,y,σ ΔnormDoH
+49
+
+===== PDF PAGE 52 =====
+Operational differential geometric is utilized for describing the blob points and
+scales that provide covariant blob features concerning the rotations, rescaling, and
+translations. Under non-Euclidean affine transformations, blobs produced froxm, y scale-
+space eσxtrema of the DoH demonstrate slightly superior scale selection features than the
+typical Laplacian operator (Xiong & Choi, 2013).
+Figure 29: Characteristic Shape of Euclidean and Non-Euclidean Geometric Shapes
+Source: Cmglee (2020). CC BY-SA 4.0).
+3.2 Edges and Lines
+This section focuses on segmentation approaches that identify abrupt, local variations in
+intensity. We are particularly interested in the two image change types involving edges
+and lines. Edges are groupings of connected edge pixels, which are represented as the
+intensity of an image function that abruptly varies. A line can be considered an edge seg-
+ment where the background intensity on each side of the line is either significantly higher
+or significantly lower than the line pixel‘s intensity. Derivatives can be used to identify any
+sudden or localized changes in intensity (Davies, 2018; Szeliski, 2022). A digital function‘s
+derivatives are specified in terms of differences.
+The first-order derivative approximation consists of the following requirements:
+• It should be zero in regions with consistent intensity.
+• It must not be zero at the beginning of an intensity ramp or step.
+• At the locations along an intensity ramp, it must not be zero.
+The second order derivative approximation consists of the following requirements:
+• In areas of uniform intensity, it should be zero.
+• At the start and finish of an intensity ramp or step ramp, it should not be zero.
+• Across intensity ramps, it should be zero.
+50
+
+===== PDF PAGE 53 =====
+Per Gonzales (2009), the first-order derivative of a function is denoted as
+f x
+And the second order derivative off′ ax fun=ctfioxn + 1 i−s dfenxoted as
+f x
+Second-order derivatives hfa′′vex be=ttefr xre+sp1on−sivfenxes−s 1to −tin2yf dextails like thin lines, isolated
+spots, and noise, while first-order derivatives yield thicker lines. The sign of the second
+order derivative can be used to spot any change in an edge, whether from dark intensities
+to light intensities or vice versa (Davies, 2018; Szeliski, 2022).
+Line Detection
+The most general line detection approaches include the Hough transform and methods
+based on convolution.
+Hough Transform
+Like the Fourier transform, the Hough transform transposes an image from one domain
+with spatial information to another with distinct representations of the relevant informa-
+tion. This method is utilized to find lines in an image picture and produce a parametric
+representation of those lines. If an image space has a line, it can be modeled using the
+following equation.
+Where represents the distance ρal=onxg cao pseθrpe+nydisciunlaθr line from the origin to the line,
+denotes the angle in degrees. It is measured in a clockwise direction from the source to
+the lineρ. The procedure is illustrated in the graphic below which shows a Hough transformθ
+illustration of a line represented by its angle and the distance . (Duda & Hart, 1972)
+θ ρ
+51
+
+===== PDF PAGE 54 =====
+Figure 30: Illustration of Hough Transformation
+Source: Schha (talk) (2009). Public domain.
+Convolution-Based Technique
+In a convolution-based method, the utilized line detection operator contains a convolu-
+tion mask tailored to find the line occurrences with a specific orientation and width.
+Applying the convolution mask to the entire image and then thresholding the output
+allows us to find lines moving in the direction we are interested in. These masks can iden-
+tify vertical, horizontal, and oblique (-45 degrees and +45 degrees) lines.
+Table 1: Convolution Masks: Horizontal, Vertical, and Oblique
+a) Horizontal mask
+−1 −1 −1
+2 2 2
+−1 −1 −1
+b) Vertical mask
+−1 2 −1
+52
+
+===== PDF PAGE 55 =====
+b) Vertical mask
+−1 2 −1
+−1 2 −1
+c) Oblique (+45 degrees)
+−1 −1 2
+−1 2 −1
+2 −1 −1
+d) Oblique (-45 degrees)
+2 −1 −1
+−1 2 −1
+−1 −1 2
+Source: Matthias Gruber (2022).
+After applying the masks mentioned above, the points left have the most potent
+responses for one thick pixel line that matches most closely to the direction indicated by
+the mask.
+Edge Detection
+Edge detection is a technique utilized to segment an image into discontinuous parts. An
+edge is referred to as a group of linked pixels that form the border between two regions.
+Real-world applications of edge detection in an image include face and fingerprint recog-
+nition, autonomous traffic management systems, finding an object in satellite photos, and
+medical imaging that enables anatomical structure investigation (Davies, 2018; Szeliski,
+2022).
+Figure 31: Example of Edge Detection for Medical Imaging
+Source: Machanguillo1 (2018). CC BY-SA 4.0.
+53
+
+===== PDF PAGE 56 =====
+According to their intensity profiles, edges can be modeled as step, ramp, roof, and ridge
+edges. Step edges suddenly change an image‘s intensity from one value on one side of the
+discontinuity to the other. Ramp edges are the step edges where the intensity changes
+occur over a limited distance rather than instantly. In ridge edge, the image intensity sud-
+denly changes value yet quickly returns to its initial value. Roof edges are ridge edges
+where the intensity changes over a fixed distance rather than instantly. The basic terminol-
+ogies of the edge include
+• edge normal, which denotes a unit vector pointing in the direction of the highest inten-
+sity variation,
+• edge direction, which represents a unit vector along an edge and is perpendicular to the
+edge normal, and
+• edge magnitude, which denotes contrast in the local image along the normal.
+The first derivative‘s local maxima or minima and the second derivative‘s zero-crossings
+can be used to identify points close to an edge. There are four primary steps involved in
+edge detection.
+1. Smoothing is used to reduce noise while preserving actual edges.
+2. A sharpening filter improves the quality of the image‘s edges.
+3. Select which edge pixels should be kept and which should be eliminated as noise.
+4. Discover the edge‘s precise location.
+Operators that detect an edge in a digital image are classified into two categories. Gradi-
+ent-based operators, such as the Prewitt, Sobel, and Robert operators, compute first-order
+derivations. Whereas, Gaussian-based operators, such as Laplacian of Gaussian, and
+Canny edge detector, compute second-order derivations.
+A brief introduction of the edge detection operators is mentioned below. The Sobel opera-
+tor estimates the gradient approximation for detecting an edge in an image. The Sobel
+operator generates either the vector‘s normal or the matching gradient vector for each
+pixel of an image. Convolving two 3x3 masks with the input image yields the derivative
+approximations both horizontally and vertically.
+Table 2: Sobel Operator for Edge Detection
+MX = −1 0 1
+-2 0 2
+−1 0 1
+MY = 1 2 1
+0 0 0
+54
+
+===== PDF PAGE 57 =====
+MY = −1 -2 −1
+Source: Matthias Gruber (2022).
+The Sobel oporator is easy to use, has quick computation, and is efficient in detecting
+smooth images. However, there are several challenges, such as the inability to preserve
+diagonal edges permanently, sensitivity to noise, and low accuracy.
+The Prewitt operator also extracts an image‘s horizontal and vertical edges, much like the
+Sobel operator does. Applying masks or kernels proves to be among the most effective
+operators for determining the magnitude and orientation of an image. However, the Pre-
+witt operator also has some challenges, such as its coefficient‘s magnitude being fixed so
+that it cannot be tweaked. Also, points in a diagonal direction are not always retained.
+Table 3: Example of Prewitt Operator
+MX = 1 0 −1
+1 0 -1
+1 0 −1
+MY = 1 1 1
+0 0 0
+−1 -1 −1
+Source: Matthias Gruber (2022).
+The Robert operator is a gradient-based operator. It calculates the sum of squares of dif-
+ferences amongst pixels in an image that are diagonally adjacent using discrete differen-
+tiation, and it utilizes 2x2 masks or kernels as depicted below.
+Table 4: Example of Robert Operator
+MX = 1 0
+0 -1
+MY = 0 1
+55
+
+===== PDF PAGE 58 =====
+MY = -1 0
+Source: Matthias Gruber (2022).
+The Robert operator is relatively simple to detect edges and orientation, and diagonal
+direction points are retained. It also has limitations, such as lower accuracy in detecting
+edges and high sensitivity to noise.
+A Gaussian-based operator, called Laplacian of Gaussian (LoG), utilizes the Laplacian
+operator to determine an image‘s second derivative. It is highly beneficial when the
+change in the grey level appears abrupt. It operates using the zero-crossing technique,
+where a maximum level is determined when the second-order derivative crosses zero.
+Here, the Laplacian operator finds the sharp edges, while the Gaussian operator mini-
+mizes the noise. LoG has fixed properties in all directions and can efficiently detect edges
+and their varied orientations. It has some limitations, such being susceptible to noise, and
+it can generate false edges. At curved edges, the localization problem can get become sig-
+nificant.
+The Canny operator is a widely utilized gaussian-based edge detector that retrieves pic-
+ture features without modifying or changing them. A Canny operator utilizes three factors
+to identify edges that include a low error rate, edge points need to be located precisely,
+and only one single edge response should be permitted. This operator is less sensitive to
+noise and has effective localization. However, there it has several drawbacks, including
+time-consuming computation, false zero crossing, and complex calculations.
+3.3 Corners and Points of Interest
+A point of interest, or as it‘s more commonly refered to in computer vision, an interest
+point, can consist of several regions like lines, curves, and edges. An interest point which
+can be detected rapidly and is easy to calculate is known as a good interest point, thus
+considering it to be favorable to evaluate a feature. Hence, the interest point is considered
+a qualifier or critical point that can be used to classify a feature. Should an interest point
+whole region, it is known as a region of interest.
+A corner is a point at which two edges encounter. Alternatively, a corner is considered a
+point with two dominating and opposing edge orientations in its local surroundings. Cor-
+ners are essential to detect as they describe the features‘ angular orientation. An interest-
+ing point can be a corner, an isolated point of maximum or minimum local intensity, a ter-
+minating line, or a position where there is a local maxima curve. Most of the methods used
+for interest point detection use a Gaussian filter and a gradient operator to decrease noise
+that is increased due to the use of the gradient operator (Krig, 2014).
+56
+
+===== PDF PAGE 59 =====
+Moravec corner detection
+The Moravec corner detection technique is a primitive corner detection approach that
+compares every pixel value in the image by its neighboring pixel of the overlapping region
+(Moravec, 1980). The information is obtained from the correlation value of the two pixels
+about detecting a point or an edge. A corner is detected when the change in intensity is
+detected in all directions, while when no change is found in the edge direction, the edge is
+detected. However, if no change is observed in any direction, then flat terrain is detected.
+The sum of the squared difference is calculated between the two overlapping regions to
+find the correlation difference. If it is value is near 0, then the difference measures similar-
+ity. This method is computationally demanding. The equation for the sum of the squared
+difference is given below (Szeliski, 2020).
+2
+ESSD u = w xi I1 xi + u − I0 xi
+With weighting function, as∑ ai displacement vector, and the index iterating over
+all pixels.
+w xi u i
+Smaller Univalue Segment Assimilating Nucleus (SUSAN)
+SUSAN utilizes a non-linear filtering approach to identify the components in the image
+that are highly related to the pixels. Every pixel is connected to the neighboring pixels hav-
+ing a similar brightness. Thus, the approach depends on segmenting the features by com-
+paring similar brightness in the pixels to produce the features. These newly detected fea-
+tures minimize the small image patch and reduce noise to smooth the neighborhood. The
+developed methods are precise, noise-resistant, and quick (Smith & Brady, 1997) .
+SUSAN works by comparing neighbor pixels within a certain radius from the center
+nucleus pixel value, generating a set of pixels with similar brightness known as a USAN.
+Each USAN holds morphological data about the image, like center and size. It can be used
+to detect edges and corners. A low ratio of pixels in the circular zone compared to the cent-
+roid indicates the corner, while the higher ratio above 50 percent indicates the edge. Math-
+ematically, the response of the SUSAN operator is given by
+with being the geoRmMetric= thgre−shnolMd. if isn thMe re<giogn, oef ltsheeR mMask =an0d is the number of
+pixels within the region.
+g M n
+57
+
+===== PDF PAGE 60 =====
+Figure 32: SUSAN Illustration
+Source: Matthias Gruber (2022), based on Fonte & Gautama (2008).
+58
+
+===== PDF PAGE 61 =====
+Figure 33: Typical Outcome of the SUSAN Corner Detection Algorithm
+Source: Retardo (2006). Public domain.
+Harris Methods, Harris-Stephens, Shi-Tomasi, and Hessian-Type Detectors
+Harris or Harris-Stephen‘s corner detectors surpass the Moravec approach by introducing
+a gaussian window instead of a rectangular one. A Gaussian window can be seen as a win-
+dow which is a layer over an area of pixels and weighs these pixels which the shape of the
+Gaussian hump (Harris & Stephens, 1988; Schmid & Mohr, 1997). The Harris technique
+uses a covariance matrix to find the direction in which the larger and smaller change is
+detected. The covariance matrix gives the variance of the pixels lying next to each other;
+thus, one can determine the directions in which there are same (low covariance) and dif-
+ferent (high covariance) pixel values. The eigenvalues are evaluated to a score factor to Eigenvalues
+detect the edges, corners, and noise. The algorithm‘s structure is considered invariant to are a set of scalar values
+that correspond to a lin-
+translation, rotation, and brightness change in some formulations, like the Harris-Laplace
+ear system of equations
+method employing scale space (Mikolajczyk & Schmid, 2002). (i.e., covariance matrix).
+They are sometimes also
+known as its characteris-
+Mathematical computation works by taking an area of the image, shifting the input by a
+tic values.
+specific value within its position, and computing the weighted sum of squared differences:
+59
+
+===== PDF PAGE 62 =====
+2
+S x, y = w u, v I x + v, y + u − I v, u
+With area , the image , ∑avnd∑ suhifting .
+Many Harrius ,favmily algorithIms are computxat,iyonally efficient in implementation. The algo-
+rithm uses the idea that the two edges join at the corner, thus having an ill-defined gradi-
+ent. The gradient at the corner can be computed with two values concerning x and y, the
+underlying notion behind the Harris method.
+Features-from-Accelerated-Segment Test (FAST)
+Considering a bimodal segmentation target, the FAST techniques are derived from SUSAN
+(Rosten & Drummond, 2006). On the other hand, FAST determines a corner by circularly
+connecting a series of 16 pixels. It is known for being quick to compute and producing very
+accurate results. The FAST algorithm detects the presence of a corner by evaluating a cir-
+cular area around the potential center of the corner. If a continuous block of pixels is
+brighter than the addition of the center and the threshold or is darker than the center
+excluding a threshold, the test detects a corner. The generated description is saved as a
+continuous bit vector numbered 0 through 15. Similarly, storing the bit vector in a rota-
+tional invariant representation is easy because the pixel compares circular patterns. The
+figure below depicts the working of the FAST algorithm with the 16-element grid.
+Figure 34: FAST Detector With the 16-Element Grid
+Source: Jingjin Huang et al. (2008). CC BY 4.0.
+60
+
+===== PDF PAGE 63 =====
+Mathematically, the brightness of the center pixel gets compared to the surrounding pix-
+els 1 to 16 one by one.
+p
+If the surrounding pixel is brighter than the center pixel, then
+If the surrounding pixel has similar brisgh1t,n…es,s1 6as t=hed center pixel, then
+If the surrounding pixel is darker than sth1e, c…e,n1te6r p=ixsel, then
+Because each of the 16 pixels is assignsed1, t…o ,o1n6e o=f tbhe three values , or , we can divide
+them into three subgroups. If there is a corner, then at least three of the surrounding pixels
+must be assigned the value or . d s b
+Using the FAST algorithm adnd abpplying it to Sirius the King yields to the detection of the
+features represented in the right image. The left image shows the original one.
+Figure 35: Example of FAST Algorithm
+Source: Matthias Gruber (2022).
+61
+
+===== PDF PAGE 64 =====
+Morphological Interest Regions
+The detection of interest points can be performed by combining multiple morphological
+operations, such as thresholding along with erosion and dilation. These operations per-
+form enlargement, shrinking, and smoothing on the images. However, simple morphologi-
+cal procedures alone are insufficient; eroding left uncontrolled will diminish regions until
+they disappear. Thus, the intellect must be applied to the morphology pipeline to regulate
+the final region size and shape. Morphological procedures can be used on binary, gray-
+scale, or color channel images to produce interesting regions. Applying some preprocess-
+ing to the images is essential before applying morphology, like histogram equalization and
+pixel remapping (Krig, 2014). In this example of morphological operations, the shape of
+two people dancing in blue, its morphological dilation in green, and erosion in yellow.
+Figure 36: Example of Morphological Operations
+Source: Renato Keshet (2008). Public domain.
+62
+
+===== PDF PAGE 65 =====
+SUMMARY
+Low-level computer vision includes basic image processing techniques
+to extract the relevant features from the images. The various features
+that need to be extracted are, for example, but are not limited to boun-
+daries, lines, blobs, points, and corners. Low-level vision provides
+image-to-image transformation as the input and output are images can-
+not be processed without an understanding the features. The low-level
+vision task includes image enhancement, image restoration, and image
+compression.
+63
+
+===== PDF PAGE 66 =====
+
+
+===== PDF PAGE 67 =====
+UNIT 4
+HIGH-LEVEL VISION
+STUDY GOALS
+On completion of this unit, you will be able to ...
+– understand how deep learning models are composed.
+– explain how deep learning modes are used to make predictions.
+– describe the importance of convolutional neural networks (CNN) for computer vision.
+– apply the basics of modern deep learning frameworks for object recognition.
+
+===== PDF PAGE 68 =====
+4. HIGH-LEVEL VISION
+Case Study
+You are learning about computer vision, and you want to train your computer to recognize
+the numbers of playing cards lying on your desk. For a human, this is a simple task, but for
+a computer, this task involves several aspects and you want to explore high-level vision.
+First, you create the scene – playing cards on your desk – with numbers facing upwards. As
+a human, you recognize what you’re looking at right away, but a computer must be
+taught. Using your smartphone, take a picture of the cards on your desk. Next, upload the
+image to your computer, install python, install the OpenCV-python library, and read the
+image you took on your smartphone into a variable.
+Take a close look at the variable. This results in a 3-dimensional array. Regardless of the
+colors on the cards, each dimension represents the colors red, blue, and green. And each
+dimension consists of two axes, x and y, which represent the location of the pixel. Each
+pixel thus has three numeric values, and those values define the exact color value of each
+pixel.
+For the recognition of the rank and suit of playing cards, the image color and background
+are not necessary. Process the color image into a black-and-white one. Now apply differ-
+ent filters and investigate their effects on your image. Select a filter that lets the rank and
+suit be recognized. Remember that changing the angle of the camera or the lighting condi-
+tions in the room will lead to different results. Try the filters on several different images
+and study the results.
+Now you want to extract the rank and suit of your playing cards. You will need to crop the
+parts of the images that contain the cards. Since a typical playing card consists of four cor-
+ners, you can use those as a reference. Furthermore, the size of the cards is usually stand-
+ardized. However, you need to be careful because the camera angle will provide different
+scales. For example, a card located next to the camera will appear bigger in the image
+than a card that is far away from the camera. There are dozens of different frameworks
+that OpenCV functions can call. This process will require a lot of trial and error.
+Try to assign the four corners to one single card if there are multiple cards on the table.
+Using the corners closest to each other is a good starting point. Once you have cropped
+the single cards, you must crop the rank and suit part of the card. This is easy, as these
+features always have the exact location.
+In order to match the rank and suits for each single card, you must get references. Take
+images of all possible combinations of suits and ranks with your phone and upload them
+on your computer. Use the screenshot tool of your operating system to extract each possi-
+ble combination of rank and suits. Make sure that the size, including both length and
+66
+
+===== PDF PAGE 69 =====
+width, of the screenshots matches the extracted parts of your algorithm. The support vec-
+tor machine (SVM) (OpenCV-Docs, 2022) is a good machine learning tool because it is fast
+to train and does not require GPU utilization.
+To train an SVM classifier to identify and rank the cards, use the OpenCV implementation
+and your screenshots. Once it has finished, integrate it into your pipeline and match new
+images for their specific classes.
+4.1 Deep Learning
+Currently, most researchers focus on utilizing machine learning (ML) and deep learning Deep Learning
+(DL) for high-level vision tasks. ML is the branch of artificial intelligence (AI) that copies the This term is named for its
+numerous layers of inter-
+behavior of the human brain. It learns, acts, and makes decisions on new data based on
+connected neurons. The
+the learned data. For unstructured data like images and text, ML is performed using two number of parameters of
+steps. First, it extracts the relevant features using traditional image processing techniques, an ANN can be billions.
+that is to say, low-level vision tasks. Second, it learns learns the ML model from the
+extracted features and uses that knowledge to predict new data. Moreover, the DL is the
+subset of ML that does not require manual feature extracted steps as in the case of ML.
+Hence, DL automatically extracts features from the images and performs high-level vision
+tasks.
+The foundation of DL is based on artificial neural networks (ANN) (Shanmugamani, 2018).
+Conceptually, ANN is based on the human brain‘s name, structure, and behavior, in order
+to mimic the human brain‘s learning and decision making abilities. The basic mathemati-
+cal model of ANN is given in this section.
+Figure 37: Example of a Neuron
+Source: BrunelloN (2021). CC BY-SA 4.0.
+67
+
+===== PDF PAGE 70 =====
+The above figure depicts the operative model of ANN and consists of inputs represented
+Bias by ; weights by ; is for bias, and equals the activa-
+A systematic scalar which tion function in the network.
+determines the difference
+between the truth and x1, x2, x3, …, xn w1, w2, w3, …, wn b f …
+the prediction. The illustration assumes that the bias . Activation functions can be linear as shown
+in the illustration above or non-linear. Non-linear examples will be stated later. The output
+is given by . Therefore, the output of bth=e n0e ural network is evaluated as given in the fol-
+lowing equation. Inputs are also known as features, and the output is known as the target
+variable. y
+n
+y = xi · wi + b
+The components of the ANN are: i∑= 1
+1. Weights are the hyperparameters that get updated and learned during the training of
+ANN. Hyperparameters are the parameters within machine learning models that influ-
+ence the outcome of the model. The hyperparameters are adjusted during the learn-
+ing process. They are randomly initialized, but as the training of the ANN proceeds,
+they get altered in order to build a more accurate network. Weights are the strengths
+of the connections between the nodes. Weights represent the effect of change in the
+input to the outcome of the network. Hence, the low value of weights does not affect
+the output, while the high value affects the output.
+2. Bias is utilized to adjust the error produced by the predicted output and the intended
+output. If the bias‘s value is high, it makes more assumptions regarding the nature of
+the output, but if the value is low, it makes fewer assumptions. A neuron is activated if
+the output value of its activation function is greater than zero. In the first image this is
+the case if the integration of the signal is grater zero. For values smaller than zero the
+activation function outputs zero and the neuron stays deactivated.
+An activation function is also known as a transfer function. It is utilized in the ANN to
+transform the weighted sum of the input into an outcome from a node in the network
+layer. Although neural networks are linear, thus non-linearity in the ANN uses non-linear
+activation functions. The activation function is chosen concerning the model‘s require-
+ments. Therefore, its capacity and performance differ. It is applied to each layer of the net-
+work, and the same activation function is used across all layers. Activation functions can
+be linear, rectified linear unit (ReLU), leaky ReLU, Sigmoid, or hyperbolic tangent (tanh).
+See the two illustrations below as an example for the two most common activation func-
+tions.
+68
+
+===== PDF PAGE 71 =====
+Figure 38: Activation Function RELU
+Source: Laughsinthestocks (2015a). CC BY-SA 4.0.
+Figure 39: Activation Function Tanh
+Source: Laughsinthestocks (2015b). CC BY-SA 4.0.
+69
+
+===== PDF PAGE 72 =====
+Figure 40: The Architecture of an ANN
+Source: Mads Dyrmann (2021). BY-SA 4.0.
+There are three layers in an ANN: the input, the output, and the hidden layer.
+The input layer is the first layer of the ANN. The features are provided as input to the first
+layer to find the information and relation between them. The number of nodes in the
+input layer equals the number of input variables in the data. For example, if there are 250
+pixels, the input layer will have 250 nodes.
+The hidden layers follow the input layer. They are responsible for extracting more relevant
+hidden information from the input variables. The layers perform mathematical operations
+like scalar multiplication between the input values and the weights. It emphasizes the sig-
+nificance of the features in the input data as well. It provides input features that contribute
+more learning with a greater weight than other input features.
+As the hidden layers get more profound, more specific information is collected from the
+input features. Each hidden layer can be seen as further processing of low- and high-level
+features. The more hidden layers a models consist, the more information and features can
+be extracted.
+The output layer provides the ultimate result; hence it is the last layer in the ANN. It com-
+prises the same number of nodes as the different categories of classes available in the tar-
+get variable for the classification operation. It receives inputs from the hidden layers, that
+is to say, it receives more suitable and accurate information. It executes mathematical
+operations through its neurons or nodes, and then computes the result for each node in
+the output layer. The result will indicate if the input falls within the specified category.
+70
+
+===== PDF PAGE 73 =====
+The advanced version of the ANN is a convolutional neural network (CNN), the basic archi-
+tecture for computer vision tasks. As ANNs are not useful to deal with image data as the
+number of neurons would be very large and the training and inference time will explode.
+The architecture of CNN is given in the following figure. It mainly consists of four different
+types of layers; convolutional layer, pooling layer, dropout layer, and fully connected layer.
+The illustration is just one application example, in reality, the numbers of convolution and
+pooling layers is a hyperparameter which needs to be optimized during the training proc-
+ess. There is not a single solution which generalizes to most of the use cases. However, for
+the explanation within this course book, we will use a simple architecture of two convolu-
+tions, one pooling and one convolution, and two fully connected layers.
+Figure 41: Example of the Connection of the Different Layers in CNN
+Source: Andreas Maier (2019). CC BY 4.0.
+The first layer in the network performs a convolutional operation between the input image
+and the filter. Convolutional operation is the dot product between the filter and the part of
+the image under the filter, as depicted in the following figure. It extracts the low-level fea-
+tures of the image at the first convolutional operation. In contrast, as more convolutional
+layers are added to the network, more prominent features are extracted from the image.
+The output is the feature map that consists of the input image‘s information like lines, cor-
+ners, edges, and points.
+71
+
+===== PDF PAGE 74 =====
+Figure 42: Example of a Convolution
+Source: Trougnouf (2019). CC BY 4.0.
+Following the convolutional layer, the pooling layer is stacked. As demonstrated in the fol-
+lowing figure, the pooling layer is used to lower the feature map’s size produced by the
+convolutional layer, hence decreasing computation time. As a result, it weakens the con-
+nections between the layers. The different types of pooling operations are given below:
+• Maximum pooling chooses the most significant value.
+• Minimum pooling chooses the smallest value.
+• Average pooling performs an average of all the values.
+• Sum pooling performs the summation of all the values.
+72
+
+===== PDF PAGE 75 =====
+Figure 43: Example of Max-Pooling
+Source: Aphex34 (2015). CC BY-SA 4.0.
+The max pooling approach chooses the highest value of the corresponding region of inter-
+est: .
+The ym=inm paoxol1in,0g, a4p,6pro=ac6h chooses the minimum value of the corresponding region of
+interest: .
+The averayg=e pmoionli1n,g0 ,a4p,p6ro=ac0h chooses the average value of the corresponding region of
+interest: .
+1
+The sumy p=oolin1g +ap0p+roa4c+h c6ho=os2e.s7 5the sum of all values in the corresponding region of
+4
+interest: .
+The fullyy c=onn1e+cte0d+ la4ye+r 6is =use1d1 to perform the final task of classifying or segmenting
+images. Every node in the former layer is linked to every node in the next layer. As a result,
+the matrix multiplication is computed in conjunction with the bias effect. These layers are
+used before the output layer, and the flattened input from the preceding layers is passed
+to the fully connected layer.
+The dropout is applied to reduce the overfitting problem caused by fully connected layers
+as all the neurons in the previous layer are linked to all neurons in the following layer.
+Hence, the model will perform well on training data but poorly on test data, that is to say,
+new data. During the training phase, the dropout layer removes a few neurons from the
+ANN, reducing the model‘s size. The dropout size must be specified. For example, if the
+dropout size is 0.1, then 10% of the neurons in the ANN will be randomly eliminated.
+73
+
+===== PDF PAGE 76 =====
+Figure 44: Illustration of How Dropout Works
+Source: Mads Dyrmann (2021). CC BY-SA 4.0.
+The fundamental difference between ANN and CNN is that the ANN works in a way that is
+more similar to the human brain. If something goes wrong, it rectifies the errors by propa-
+gating it backward, which modifies the weights and improves the network. ANN requires
+data points as the input to be provided to the input layer.
+CNN consists of various layers, especially the convolutional layer, and uses filters or ker-
+nels to process the image in parts. Each part of the image is divided into a rectangular
+region having a filter and the image is processed along with the filter until the complete
+image is covered. Even the corner pixels of the image need to be covered to extract the
+features. Also, CNN does not require data points to get a first solution because it automati-
+cally extracts features by the process mentioned above. One can simply put some convo-
+lution layers together and see what happens. This is in contrast to ANN, which will never
+yield good results if the weights are implemented manually.
+Despite the difference, there are many similarities between ANN and CNN as the back-
+ground of the two approaches is nearly the same. Both work on the same principle of cal-
+culating the cost function to improve the network. Moreover, to introduce convergence,
+both the approaches are trained for several training cycles, known as epochs, to get the
+best accuracy and to find the best epoch from which the accuracy decreases and loss
+increases.
+4.2 Image Classification
+Image classification is a procedure in computer vision to classify an image based on its
+visual information. The classification process‘s purpose is to allocate each pixel in a digital
+image to one of several classes. Image classification has been an essential topic in the
+field of computer vision since discriminating between different objects is a challenging
+process.
+74
+
+===== PDF PAGE 77 =====
+Image classification is the process of categorizing images into one of several predeter-
+mined classes. As a result, image classification is defined as categorizing and identifying
+groups of pixels or vectors inside an image using specified rules. Image classification ana-
+lyzes photos using deep learning models, with results that can even outperform human-
+level accuracy for some tasks. (Davies, 2018; Szeliski, 2022).
+One of the most prominent uses of classification in computer vision is semantic image
+classification, in which we want to label an entire image (or a specified piece) with its most
+likely semantic category, such as horse, cat, or car. There are several applications of image
+processing to approach this challange. The most common applications and examples of
+their applications are highlighted below.
+Facial Recognition
+Facial recognition is classified into two types based on face representation. An appear-
+ance-based technique, which utilizes texture characteristics overall, and model-based,
+which utilizes the contour and face texture, as well as 3-D depth data. Facial recognition
+has the potential to replace boarding passes at airports. The technology recognizes pas-
+sengers‘ faces and compares them to databases to verify their identity and flight informa-
+tion.
+Logo Detection
+Image classifiers can recognize visual brand mentions by scanning photos, also known as
+visual listening. Brands can also use visual listening to calculate the performance of diffi-
+cult-to-quantify marketing activities, such as sponsoring sporting events. This technolo-
+gies is exciting as companies can better assess their growth in brand awareness through a
+particular campaign by using visual listening.
+Medical Imaging
+Classification of medical images is an essential technique in computer-aided diagnosis
+systems. Medical image classification aims to categorize medical images to assist doctors
+in diagnosing diseases. The first step is to extract helpful image features, and in the second
+step, these features are utilized to develop models that classify the medical image data-
+set.
+75
+
+===== PDF PAGE 78 =====
+Figure 45: X-ray of a Hand with Automatic Calculation of Bone Age
+Source: Setzner1337 (2020). CC0 1.0.
+Visual Search Engine
+Similar images are returned in this application when a user inputs an image into the
+search engine. Consider having a photograph of your favorite actor. Feeding this image
+into a visual search engine yields additional images of your favorite actor - in various con-
+texts and places.
+76
+
+===== PDF PAGE 79 =====
+Figure 46: Results Shown by the Image Searcher Through Example GOS
+Source: Me (2010). CC BY-SA 4.0.
+77
+
+===== PDF PAGE 80 =====
+Object Identification
+Object detection determines the presence and location of an object in images or videos. It
+categorizes individual elements and uses boundary boxes to show their location. To train
+such an algorithm, one has to take train images and label these manually.
+Figure 47: Objects Detected with OpenCV‘s Deep Neural Network Module
+Source: MTheiler (2019). CC BY-SA 4.0.
+Classification Techniques
+Different classification approaches include supervised and unsupervised, hard and soft,
+parametric and nonparametric.
+Supervised Techniques
+It is the process of classifying pixels with an unknown identity using samples from training
+sets of known informative classes. A supervised machine learning approach needs labeled
+input and output data throughout the training stage of the machine learning lifecycle. The
+model can classify previously undiscovered datasets and forecast outcomes once it has
+established the relation between the input and output data. Supervised machine learning
+highlights the fact that this approach partially involves human supervision. Supervised
+machine learning algorithms may predict outcomes from new, unforeseen data by recog-
+nizing patterns between input and output data.
+78
+
+===== PDF PAGE 81 =====
+Unsupervised Techniques
+As the name suggests, unsupervised machine learning adopts a hands-off method than
+supervised machine learning. In unsupervised classification, statistical data are presented
+without any labeled outputs. Unsupervised classification is when the results (groupings of
+pixels with similar properties) are based on software analysis of an image without the user
+giving sample classes. To classify the pixels, the computer employs methods to identify
+corresponding pixels. Unsupervised machine learning is well-suited to respond to answer
+queries regarding hidden correlations and trends within the data itself. Some unsuper-
+vised learning algorithms are anomaly detection, cluster analysis, neural networks, and
+learning latent variable models.
+Parametric Classifier
+A parametric classifier‘s performance is determined mainly by how well the data fit the
+predefined models and how precisely the model parameters were computed. For exam-
+ple, in the maximum likelihood classifier, the covariance matrix and mean vector are
+employed as parameters. This results in a classifier which takes the input and the
+parameters and predicts the outcome :
+x
+θ y
+For the maximum likelihood classifier,y t=hef coxv,aθriance matrix and mean vector are the
+parameters .
+Nonparamθe tric Classifier
+There are no data assumptions in nonparametric classification. Additionally, nonparamet-
+ric classifiers do not compute class separation using statistical parameters. For example,
+artificial neural networks (ANN), support vector machines (SVM), and decision tree classifi-
+ers like the random forest (RF) exemplify the nonparametric classifier. The SVM and deci-
+sion tree classifiers are supervised machine learning techniques. (Davies, 2018).
+Hard Classifier
+In this type of classifier, each pixel must display class membership for just one class. Hard
+classifiers target the classification decision boundary directly without creating a probabil-
+ity estimate.
+Soft Classifier
+Each pixel may belong to multiple or only a few classes in this type of classifier. Soft classi-
+fiers directly estimate the class conditional probabilities and then classify based on those
+estimates.
+79
+
+===== PDF PAGE 82 =====
+4.3 Semantic Segmentation
+Segmentation is the process of classifying each pixel of an image and assigning them
+labels. Thus, the group of pixels with the same label is segmented to form an object high-
+lighted in the image. There are two types of segmentation, i.e., semantic and instance seg-
+mentation. Semantic segmentation provides a similar label if the pixels are similar, i.e.,
+classifying each pixel that belongs to the label. For example, if there are two sheep in the
+image, then the same label will be provided for all the pixels of sheep in the image. How-
+ever, each instance is classified and labeled in the case of instance segmentation. Hence,
+two labels are provided for two different sheep (Davies, 2018; Szeliski, 2022).
+Figure 48: Example of an Image Segmentation – Original Image
+Source: Martin Thoma (2016). CC0 1.0
+80
+
+===== PDF PAGE 83 =====
+Figure 49: Example of an Image Segmentation – Segmented Image
+Source: Martin Thoma (2016). CC0 1.0.
+Self-Driving Cars
+Semantic segmentation will segment the objects on the road in real time to help the self-
+driving cars to understand which object is living and which one is a nonliving object. It can
+also segment the hurdles on the road to have safe driving. Hence, by identifying the differ-
+ent objects, it can understand which object is more important than the other and make
+driving decisions based on it considering the safety of the humans inside and outside the
+car.
+Medical Images
+In medical applications, semantic segmentation plays a significant role in segmenting the
+tumor from the normal cells. It is a widely accepted technique by most researchers and
+proved promising. It assists the doctors in extracting information about the diseases and
+highlighting the position by segmenting it for deeper analysis. Various imaging techniques
+are used for analysis like X-ray, Computed tomography (CT)-scan, and magnetic resonance
+imaging (MRI).
+State of the Art Deep Learning Architectures for Semantic Segmentation
+Researchers have developed various deep learning models for semantic segmentation.
+The most popular are U-Net (Ronneberger et al., 2015) and DeepLab (Chen et al., 2016).
+81
+
+===== PDF PAGE 84 =====
+U-Net
+U-Net is a CNN architecture designed to segment biological images. When viewed, its
+architecture resembles the letter U, therefore, the name is U-Net. Its architecture is div-
+ided into two parts: the contracting path on the left and the expansive way on the right.
+The purpose of the contracting path is to capture context, whereas the purpose of the
+expansive path is to aid in exact localization.
+Figure 50: Example Architecture of U-Net
+Source: Mehrdad Yazdani (2019). CC BY-SA 4.0.
+DeepLab
+DeepLab (Chen et al., 2017) is one of the state-of-the-art methods developed by google for
+semantic segmentation. The primary difference between U-Net and DeepLab is that U-Net
+uses regular convolutional operation while DeepLab uses an atrous convolution opera-
+tion. Regular convolution extracts sparse features while atrous convolutional operation
+extracts dense features.
+The various layers of convolutions and max pooling is used in deep CNN like U-Net. This
+has the drawback of halving the feature map‘s spatial resolution at each stage. Sparse fea-
+tures are extracted by overlaying the final feature map over the original image. The convo-
+lutional filter downsamples the input image by a factor of two. The responses only corre-
+late to one-fourth of the locations in the image, as shown by upsampling and
+superimposing the feature map on the image, known as sparse feature extraction. This
+operation is depicted in the figure below.
+Dense feature extraction is made possible by the Atrous convolution, also referred to as
+dilated convolution, which addresses this issue. A novel parameter called rate (r) allows
+for solving this problem. Simply put, atrous convolution is like regular convolution, except
+82
+
+===== PDF PAGE 85 =====
+that its kernel‘s weights are spread out over r locations instead of 1. This makes the kernel
+of dilated convolution layers sparse. Atrous convolutional with rate r=2 is depicted in the
+below figure.
+Figure 51: Atrous Convolutional with Rate r=2
+Source: Matthias Gruber (2022), based on Vincent Dumoulin, Francesco Visin (2016).
+The receptive fields, i.e., the size of the region of the input feature map from which each
+output component is derived. The convolutional layer can be freely controlled by varying
+the rate parameter. As a result, the convolutional filter can examine more significant por-
+tions of the input (receptive field) without sacrificing spatial resolution or growing the ker-
+nel size.
+83
+
+===== PDF PAGE 86 =====
+DeepLab Version 1
+Version 1 up-samples the filters (atrous) in subsequent convolutional layers to generate
+feature maps computed at a higher sampling rate by removing the down-sampling opera-
+tor from the final few max-pooling layers of DCNNs. Due to this, the features with higher
+resolution are extracted.
+DeepLab Version 2
+Version 2 solves the issue of the presence of objects at different scales. This is resolved by
+combining the numerous atrous convolutions with different sample rates applied to the
+input feature map. The objects belonging to a similar class may appear in the image at
+different scales; this process will assist in considering these differences that can increase
+accuracy. This process is known as atrous space pyramid pooling.
+DeepLab Version 3
+Version 3 resolves the issue of capturing the sharper object boundaries. This is achieved
+by implementing depth-wise separable convolutions along with an encoder-decoder net-
+work. A standard convolution is factored into a depth-wise convolution and a point-wise
+convolution (i.e., a 1x1 convolution) to achieve it. The depth-wise convolution independ-
+ently performs a spatial convolution for each input channel, while the point-wise convolu-
+tion combines the output of the depth-wise convolution.
+4.4 Object Recognition
+Object recognition is the segmentation and the labeling problem for the identified object
+models. If the system is provided with an image that contains one or more objects of inter-
+est (along with the background), along with a set of labels that correspond to a set of
+models that it is familiar with, the system should be able to correctly assign labels to
+regions or sets of regions within the image. The segmentation and object recognition
+problems are inextricably linked to one another. Segmentation cannot be performed
+unless at least some of the objects in the image are recognized, and object recognition
+cannot occur unless the image is first segmented.
+All the computer vision tasks are linked with each other. When an image is classified, it is
+assigned a label based on a set of criteria, while when an object is localized, a box is drawn
+around it. Object detection is a more complex process that combines these two tasks. It
+involves drawing a bounding box around each object of interest in an image and labeling
+it with a class. These issues are grouped under the broad definition of “object recogni-
+tion.” For this reason, object recognition is the superset of various computer vision tasks.
+84
+
+===== PDF PAGE 87 =====
+YOLO (You Only Look Once)
+Regarding object recognition, the YOLO model is among the most well-known deep convo-
+lution neural network models because it achieves high performance with minimal effort
+required during training. YOLOv1 is the name given to the first iteration of the YOLO
+model, initially proposed in 2016. Following several revisions and updates, the most
+recent version, YOLOv5, was introduced by Glenn Jocher in 2020. Python‘s PyTorch library
+was used in the development of YOLOv5. Numerous variants of YOLOv5 exist, such as
+YOLOv5n (nano), YOLOv5s (small), YOLOv5m (medium), and YOLOv5l (large). All versions
+share the same architecture, with the smallest at the first and the largest at last. The
+model‘s performance may improve as its network size grows, but this will come at the
+expense of increased processing time. As a direct consequence, the larger models are
+used to solve complex problems requiring high accuracy (Redmon et al., 2016).
+R- CNN
+The R-CNN (Region-based Convolutional Neural Network) is based on rectangular region
+proposals used to locate objects within an image (Girshick et al., 2014). The R-CNN detec-
+tion algorithm has two steps. The first step determines a subset of image regions that may
+contain an object, and the object is classified in each region in the second step. R-CNN car-
+ries out the following tasks.
+Object localization can be accomplished in various ways in any object detection proce-
+dure. One approach is using sliding filters of different sizes, referred to as an exhaustive
+search method. However, in addition to it, it works with color segmentation in the image.
+In other words, selective search is a technique for extracting individual objects from an
+image by assigning them different colors.
+The regions are wrapped into 227 x 227 x 3 size images by the basic R-CNN. Warping is nec-
+essary to prevent spending time reshaping the image on CNN because the image size
+needs to be fixed per CNN‘s capacity. The ANN always requires to have the input in the
+same shape. That’s why wrapping is necessary. The fundamental R-CNN uses an SVM clas-
+sifier to categorize various objects into their class.
+Hence, R-CNN generates multiple image proposals from a single image, and the CNN is
+then used to generate a feature vector from those proposals. Finally, each feature vector is
+classified using SVMs for each object class.
+Apart from R-CNN, there are two other region-based CNN models, Fast R-CNN (Girshick,
+2015) and Faster R-CNN (Ren et al., 2015). Fast R-CNN is inspired by the spatial Pyramid
+Pooling Network (SPPNet). CNN takes a long time to extract the feature from each region
+in basic R-CNN as 2000 regions must be calculated to complete the whole process. SPPNet
+transforms the entire image into the feature map simultaneously, rather than the 2000
+individual regions. Despite this, Faster R-CNN owns the regional proposal network, allow-
+ing it to acquire the regional proposal and thus create sets of regions. Regional proposal
+network is the name given to the additional CNN and the Faster R-CNN. That is the distinc-
+tion between the fast and faster R-CNNs.
+85
+
+===== PDF PAGE 88 =====
+SUMMARY
+High-level vision focuses on interpreting the features extracted by utiliz-
+ing low-level vision or basic image processing techniques. Interpretation
+is made concerning goals like detecting objects, classifying images, and
+recognizing objects. It is processing the image that evolves from investi-
+gating the primary image pixels to examining the structure of the exter-
+nal world that generated those images to extract useful information. The
+model used to identify objects or segment images mainly depends on
+the task.
+86
+
+===== PDF PAGE 89 =====
+UNIT 5
+VIDEO
+STUDY GOALS
+On completion of this unit, you will be able to ...
+– understand why and how videos are related to images.
+– know how to process a video within the context of computer vision.
+– explain the basics of object tracking and action classification.
+
+===== PDF PAGE 90 =====
+5. VIDEO
+Case Study
+You are learning about computer vision, and you want to train your computer to recognize
+the numbers of playing cards lying on your desk – even in videos.
+First, you create the scene – playing cards on your desk – with numbers facing upwards. As
+a human, you recognize what you’re looking at right away, but a computer must be
+taught. Using your smartphone, take a picture of the cards on your desk. Upload the
+image to your computer, install python, install the OpenCV-python library, and read the
+image you took on your smartphone into a variable.
+Take a close look at the variable. Regardless of the colors on the cards, each dimension
+represents the colors red, blue, and green. And each dimension consists of two axes, x and
+y, which represent the location of the pixel. Each pixel thus has three numeric values, and
+those values define the exact color value of the pixel.
+For the recognition of the rank and suit of playing cards, the image color and background
+are not necessary. Process the color image into a black-and-white one. Now experiment
+with different filters and study how they effect your image. Select a filter that lets the rank
+and suit be easily recognized. Try the filters on several different images and study the
+results.
+Now you want to extract the rank and suit of your playing cards. You will need to crop the
+parts of the images that contain the cards. Since a typical playing card consists of four cor-
+ners, you can use those as a reference. Furthermore, the size of the cards is usually stand-
+ardized. However, you need to be careful because the camera angle will provide different
+scales. For example, a card located next to the camera will appear bigger in the image
+than a card that is far away from the camera. There are dozens of different frameworks
+that OpenCV functions can call. This process will require a lot of trial and error, give it time
+and have fun learning.
+Try to assign the four corners to one single card. Using the corners closest to each other is
+a good starting point. Once you have cropped the single cards, you must crop the rank and
+suit part of the card. This is easy, as these features always have the same location.
+Now, you want to match the rank and suit for each card. First, you must get references.
+Take images of all possible combinations of suits and ranks with your phone and upload
+them on your computer. Use the screenshot tool of your operating system to extract each
+possible combination of rank and suits. Make sure that the size, including both length and
+width, of the screenshots matches the extracted parts of your algorithm. The support vec-
+tor machine (SVM) (OpenCV-Docs, 2022) is a good machine learning tool because it is fast
+to train and does not require GPU utilization.
+88
+
+===== PDF PAGE 91 =====
+To train an SVM classifier to identify your rank and suits, use the OpenCV implementation
+and your screenshots. Once it has finished, integrate it into your pipeline and match new
+images for their specific classes.
+Now you want to take your exercise to the next level. You will transition from image data to
+video data. OpenCV offers inline functions to call a webcam and open the video stream
+live. Connect a webcam via USB to your computer and implement the video streaming.
+You can open a live view of the camera and even classify the cards live. Start with a low
+FPS, maybe set it to 5 and slowly increase the FPS rate until your computer reaches its
+computational maximum.
+5.1 Fundamentals of Video Data, Motion,
+and Optical Flow
+Like images, video is visual information, but it consists of time information too. Videos are
+defined as temporal patterns that differs with time, and videos consist of still images that
+change with time. Hence, videos are also termed image sequences. The spatial intensity
+pattern of this time sequence of images is ordered as a function of time only into a 1D ana-
+log or digital video signal using a progressive or intertwined scanning convention. The
+time axis is one-dimensional.
+Initially, the videos were analog, and recent technology has started using digital videos.
+Recent videos are stored and transmitted digitally, which has increased the research in
+video processing for tracking humans and objects, identifying the motion, and predicting
+the action based on it. Hence, many use cases are developed nowadays depending on the
+processing of videos using state-of-the-art techniques. The various use cases of video
+processing are utilized in multiple fields like security in military applications, surveillance
+and supervision in the military, robotic applications, tracking players and their motion in
+the games, medical imaging, broadcasting, movies, and many more.
+Video data is represented in frames, and a frame consists of pixels, as in the case of
+images. Consequently, a video consists of the number of frames per second (FPS), and a
+frame consists of the number of pixels. The number of pixels in one frame is known as res-
+olution. The standard definition (SD) usually has less than 720p, while high definition (HD)
+has 1080p. The p means that it is a progressive format which displays the odd and even
+lines on the monitor at the same time. In contrast, interlaced videos are tagged by 720i
+and 1080i for example. The interlaced means that the even and odd lines are displayed as
+separate fields. Every pixel combines red, green, and blue colors, and the pixel‘s value rep-
+resents the combination of these three colors.
+89
+
+===== PDF PAGE 92 =====
+Figure 52: Example of How a Single Frame is Split into its RGB Channel
+Source: Nevit Dilmen (2012). CC BY-SA 3.0.
+If the 8 bits are required to store each color, the color depth is 8. Mostly, in HD videos, the
+color depth is 10 or 12. If the color depth is 10, the pixel value requires 10x3=30 bits to
+represent its value (Parker & Dhanani, 2012).
+Generally, the resolution is represented as 1920 x 1080. This means that there are 1080
+lines in a frame, and each line consists of 1920 pixels. Hence, as each pixel requires 30 bits
+to store information, there are 1080 lines and 1920 pixels in a line at a time. The informa-
+tion contained by a video frame is represented by 30 x 1080 x 1920 = 62,208,000 bits per
+frame, i.e., more than 60 million bits per frame.
+Motion
+Video is more informative than a still image because of the motion, which gives spatio-
+Spatiotemporal temporal relation with the objects. This is due to the capture of movements of the
+This term refers to things objects. As humans, we can recognize even the most hidden moving objects based solely
+that have both spatial
+on the registered motion they generate. There are two primary reasons why motion is
+and temporal qualities.
+essential for video processing and compression. To begin, motion conveys a great deal of
+information about the spatial and temporal relationships between the objects in an
+image. Such data can be used in traffic monitoring and security surveillance, for instance,
+to track the arrival and departure of vehicles or the motion of people or other objects on
+the scene. Second, when motion is tracked in an image, image properties like intensity
+and color maintain a high correlation with the direction of motion. For instance, a car‘s
+paint or shape remains the same in every video frame (Bovik, 2010).
+90
+
+===== PDF PAGE 93 =====
+It can be argued that motion detection is the most straightforward of the three motion-
+related tasks, namely: detection, estimation, and segmentation. To accomplish this, it
+must determine the image points or the regions of the image that have changed position
+between two distinct points in time (Szeliski, 2010). Thus, only videos shot with a station-
+ary camera can benefit from using a motion detector. When camera motion is countered,
+image data from a moving camera can also benefit from the method.
+Optical flow describes the apparent movement of various brightness patterns within an
+image. The motion of both the objects and the observer contributes to optic flow. As a
+result, optical flow can provide helpful information regarding the pattern, i.e., the spatial
+organization of the objects being observed and the rate at which this spatial pattern is
+shifting. Disruptions in the light flow can help segment an image into parts representing
+different objects. Such segmentation has been attempted using differences between con-
+secutive image frames (Horn & Schunck, 1981).
+In simpler terms, optical flow describes an object‘s apparent movement from one consec-
+utive sequence frame to the next due to the relative motion of the object and the camera.
+The image below depicts an optical flow for a red circle with a dark background.
+Figure 53: Example of Optical Flow
+Source: Dhatfield. (2008). Public domain.
+5.2 Object Tracking
+Object tracking is estimating the position of the desired object in a scene based on histori-
+cal data. Deep learning is used in object tracking, in which an algorithm follows the trajec-
+tory of a moving object. Moreover, it is the task of forecasting the positions of moving
+objects in a video, in addition to any other pertinent information about those objects. The
+object tracking process typically begins with locating the objects to be tracked. Object
+detection involves using a method of detecting and classifying objects, but using an algo-
+91
+
+===== PDF PAGE 94 =====
+rithm that generates a box around them. Next, it is important to creating a unique identi-
+fier (ID) for each object. And finally, one must keep track of the detected object as it moves
+through the frames while storing the data.
+Object tracking is different from object detection because it can estimate or predict where
+a target object will be in each frame of a video once the initial position of the target object
+has been found. By contrast, object detection refers to the action of selecting a specific
+target object from among those contained in a single video or image frame. For object
+detection to succeed, the input image must have a target. If something gets in the way of
+the target object, it won‘t be able to find it. An object tracker can be taught to follow an
+object‘s path even if it becomes obscured. There are two types of object tracking.
+Image Tracking
+Image tracking recognizes and follows images automatically. It is most used in augmented
+reality. For instance, the algorithm identifies two-dimensional planar images from a cam-
+era‘s input, which can be used to superimpose a three-dimensional graphic. After the 3D
+picture has been superimposed on top of the 2D image, the user can change the camera‘s
+direction without losing sight of the underlying surface. Various companies utilize such
+technologies to provide customers with a virtual representation of how their products will
+appear in their environments.
+Video Tracking
+Video tracking is the process of identifying and following a moving target within a video.
+The goal is to correlate or establish a connection between target objects as they appear in
+each video frame. This can be done by following the target object in each video frame. In
+other words, video tracking is looking at the video frames individually and putting
+together where the object was in the past and now by guessing and making a bounding
+box around it. The ability of video tracking to process video footage in real-time has made
+it useful in many fields, including traffic monitoring, autonomous vehicles, and security.
+The steps in object tracking are as follows:
+1. Initializing the target: The first frame of the video incorporates the procedure of draw-
+ing a bounding box around the exciting object. The tracker then has to draw the
+bounding box and predict where the object will be in the remaining frames.
+2. Appearance modeling: This involves simulating an object‘s visual appearance. When
+the object being tracked moves through different scenes, the lighting, angle, speed,
+etc., may change how the object looks, and this could cause the algorithm to get the
+wrong information or lose track of the object. It is necessary to carry out appearance
+modeling to ensure that modeling algorithms can capture the myriad of changes and
+distortions caused when the target object is moved. It is done by visual representa-
+tions, i.e., focusing on developing robust features and representations that can
+describe the object visually. Also, statistical learning techniques are employed to con-
+struct mathematical approaches for object identification effectively.
+3. Estimating motion: The predictive ability of the model to accurately predict the
+object‘s future position is typically inferred when performing motion estimation.
+92
+
+===== PDF PAGE 95 =====
+4. Positioning target: Motion estimation provides a rough estimate of the possible region
+where the object may most likely be found. Once the object‘s location is estimated, a
+visual model can pinpoint its precise coordinates.
+5. Object tracking can be classified into single object tracking and multi-object tracking,
+depending on the number of objects being tracked. Single object tracking refers to
+tracking an object of interest in one class and searching for the same object on each
+video frame. Conversely, multi-object tracking keeps track of each object of interest in
+the video. Starting with the number of objects in each frame, the tracking algorithm
+remembers their identities from one frame to the next until the point where they
+leave the frame.
+The various applications of object tracking are given below:
+1. Surveillance: Visual surveillance has a long history in computer vision, and one of its
+early primary applications was to obtain intelligence on military activities from high-
+flying aircraft or satellites (Davies, 2017). Despite this, following the introduction of
+ever more affordable video cameras, it eventually became widespread to observe traf-
+fic congestion. In more recent years, it has become almost universal to track commut-
+ers. In reality, its use has expanded far beyond this, with the ultimate goal being the
+identification of criminals or suspicious individuals. Along with safety and crime, sur-
+veillance can track other activities like monitoring crowds in cricket matches, identify-
+ing overcrowded places in case of stations and roads, controlling riots, etc.
+2. Vehicle tracking: Vehicles can be tracked by using their license plates. From the
+license plate, it is easy to identify the vehicle‘s owner. Hence tracking the license plate
+in the videos will be helpful to impose a fine on the owner if the traffic rules are not
+followed or to automate parking houses. There are three main steps in identifying
+license plates: locating the plate and segmenting it, segmenting the individual charac-
+ters, and recognizing them (Davies, 2017).
+The various deep learning (DL) algorithms like the convolutional neural networks (CNN),
+recurrent neural networks (RNN), and long short-term memory (LSTM) are widely utilized
+for object tracking.
+5.3 Action Recognition
+Automatic video indexing has emerged as one of the most formidable obstacles in com-
+puter vision. Consequently, an increasing number of researchers are concentrating on
+automatically extracting high-level information from videos to describe the semantic con-
+tent of the videos. Therefore, “event-based” and “action-based” classification methods
+are gradually replacing low-level-based ones in many applications. Both people and com-
+puter vision models must master the ability to recognize and differentiate between vari-
+ous motions to function correctly. The presence of human activity can be seen virtually
+everywhere, from personal surveillance systems to movies and television shows. As part
+of computer vision, action recognition is problematic because it needs information about
+93
+
+===== PDF PAGE 96 =====
+Action recognition the context. For example, the same motion can mean different things (e.g., starting a vehi-
+refers to the computer’s cle or locking the car). Large datasets of still images or moving videos are used to train
+ability to recognize move-
+artificial intelligence models for action recognition.
+ment from a human
+being, a robot, or any
+other object. Action classification is one aspect of action recognition, which also includes action classi-
+fication and localization. The goal of action classification is to identify the activity
+depicted in an image or video and give it the appropriate label, like dancing, reading, etc.
+However, specific action and a video are required as inputs to perform action localization.
+The goal of action localization is to pinpoint the precise position and time in the video at
+which the action is being carried out. The various applications of action recognition and
+classification are given below:
+• Security: Action recognition and classification can be used with surveillance cameras to
+help locate and separate footage of individuals engaging in suspicious behavior, partic-
+ularly in odd circumstances like late night hours or enclosed spaces. The system can
+then send notifications to the appropriate people for further investigation.
+• Media: With the help of an action recognition system, it is possible to quickly and accu-
+rately identify relevant content among vast amounts of multimedia (photos, videos,
+etc.).
+• Sports: Sports videos are fascinating because they have a lot of economic potential. Dif-
+ferent works that address this issue can be broadly classified into two groups. The first
+one tends to label actions in sports with terms with a low semantic level, and it does so
+without using prior knowledge about the sport being studied. By contrast, the second
+one uses domain knowledge to extract elevated semantic features from sport-related
+actions.
+• Healthcare: Supporting older adults with cognitive impairment who want to live inde-
+pendently at home rather than in a hospital is a problem. Creating “smart environ-
+ments” aims to aid the elderly and those with risk factors who prefer to age in place
+without moving into an assisted living facility. For a home to qualify as an intelligent
+environment, it must be able to pick up on the occupant‘s routines and respond accord-
+ingly. It should be able to identify potential dangers as well. In addition, once such a
+system has been finished and is fully operational, it ought to be able to recognize irregu-
+larities or variations in the routine of the occupant, which may be an indication of a
+decline in the occupant‘s capabilities. To get reliable results, collecting as much data as
+possible about the environment is essential so that the system can always find and fol-
+low the supervised person and detect where their limbs are and what they‘re touching.
+In analyzing human activity, there are times when the minute details, such as the direc-
+tion of the gaze or the hand gestures, can provide crucial information. Therefore, the
+person being monitored needs to be in a sophisticated setting that features technologi-
+cal amenities such as sensors, cameras with multiple views, and speakers.
+According to Zhu et al. (2020), action recognition algorithms face various challenges When
+it comes to datasets, it is not easy to define the label space for training action recognition
+models. This is because human actions are composite concepts, and their hierarchy is
+unclear. Also, the process of annotating videos for action recognition is time-consuming,
+i.e., one must watch each frame of the video and be fraught with uncertainty, e.g., it‘s
+tough to precisely determine the start and end of the action. Another issue is that certain
+well-known benchmark datasets, such as Carreira et al. (2019), only make the video links
+94
+
+===== PDF PAGE 97 =====
+available for users to download, not the videos themselves. This results in a situation in
+which different methods are judged using various sets of data. As a result, it is impossible
+to make reliable comparisons between different approaches and learn anything from
+them.
+Improved dense trajectories (Wang et al., 2013) is a popular approach that extracts trajec-
+tories and features from a compact set of interest points, encodes them in a fixed-sized
+video description and then trains a classifier like SVM on the resulting “bag of words” rep-
+resentation. In this method, each frame requires a considerable amount of preprocessing.
+However, by using DL approaches, there is no need for any preprocessing. The use of DL
+for action recognition started in 2014 with two research (Karpathy et al., 2014; Simonyan &
+Zisserman, 2014) focusing on utilizing the CNN architecture for video classification and
+action recognition, respectively.
+Deep learning algorithms like CNN, RNN, LSTM, are utilized for action recognition. Spatio-
+temporal features, such as the function of optical flow as an input, the effects on real-time
+capabilities, the concision and applicability of the learned features, are also aggregated
+using different deep architectures to enhance the predictability of the trained model.
+SUMMARY
+Video data is strongly connected to image data, as a Video is simply a
+collection of multiple images along a time axes. However, Video data
+enhances the application area of computer vision. There are thousands
+of use cases that can be solved with video stream or recordings.
+95
+
+===== PDF PAGE 98 =====
+
+
+===== PDF PAGE 99 =====
+BACKMATTER
+
+===== PDF PAGE 100 =====
+LIST OF REFERENCES
+Andreas Maier, (2019). ConvolutionAndPooling [Image]. Wikimedia Commons. https://com
+mons.wikimedia.org/wiki/File:ConvolutionAndPooling.svg
+Aphex34, (2015). Max pooling [Image]. Wikimedia. Commons. https://commons.wikimedia.
+org/wiki/File:Max_pooling.png
+Atchison, D. A., & Thibos, L. N. (2016). Optical models of the human eye. Clinical and Exper-
+imental Optometry. Optometry Australia.
+Bayer, B. E. (1976). Color imaging array [US Patent]. Patent: 3,971,065.
+Beyoglu_4671, (2012). Beyogul 4671 tricolor [Image].
+Bovik, A. C. (2010). Handbook of image and video processing. Academic press.
+Brigban. (2022, February 27). Systems of equations graph 5 [Image]. Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:System_of_equations_graph_5.png
+BrunelloN, (2021). Example of a neural network’s neural unit [Image]. Wikimedia Com-
+mons. https://commons.wikimedia.org/wiki/File:Example_of_a_neural_network%27s
+_neural_unit.png
+Carlson, B. S., (2002). Comparison of modern CCD and CMOS image sensor technologies
+and systems for low-resolution imaging (pp. 171-176). SENSORS. IEEE.
+Carreira, J., Noland, E., Hillier, C., & Zisserman, A. (2019). A short note on the kinetics-700
+human action dataset. aRXiv.
+Cburnett, (2006). Bayern pattern on sensor profile [Image]. Wikimedia Commons. https://c
+ommons.wikimedia.org/wiki/File:Bayer_pattern_on_sensor_profile.svg
+Chen, L. C., Papandreou, G., Kokkinos, I., Murphy, K., & Yuille, A. L. (2017). Deeplab: Seman-
+tic image segmentation with deep convolutional nets, atrous convolution, and fully
+connected crfs (40(4), pp. 834-848). IEEE transactions on pattern analysis and machine
+intelligence.
+Cmglee, (2015). Visualization mode median mean [Image]. Wikimedia Commons. https://co
+mmons.wikimedia.org/wiki/File:Visualisation_mode_median_mean.svg
+Cmglee, (2020). Comparison of geometries [Image]. Wikimedia Commons. https://common
+s.wikimedia.org/wiki/File:Comparison_of_geometries.svg
+Davies, E. R. (2017). Computer vision: principles, algorithms, applications, learning. Aca-
+demic Press.
+98
+
+===== PDF PAGE 101 =====
+Davies, E. R. (2018). Computer Vision (5th ed.). Academic Press.
+Deng, L. (2012). The mnist database of handwritten digit images for machine learning
+research (29(6), 141–142). IEEE Signal Processing Magazine.
+Dhatfield (talk | contribs), (2008). Optical flow example v2 [Image]. Wikimedia Commons. h
+ttps://commons.wikimedia.org/wiki/File:Optical_flow_example_v2.png
+Discboy, (2011a). Narrow angle of view of a camera [Image]. Wikimedia Commons. https://
+commons.wikimedia.org/wiki/File:Long_focal_length_narrow_angle_view.svg
+Discboy, (2011b). Wide angle of view of a camera [Image]. Wikimedia Commons. https://co
+mmons.wikimedia.org/wiki/File:Short_focal_length_wide_angle_view.svg
+Dracyon, (2014). NumeReGaussGlocke [Image]. Wikimedia Commons. https://commons.wi
+kimedia.org/wiki/File:NumeReGaussGlocke.png
+Drigban, (2022). Public domain.
+Duda, R. O., & Hart, P. E. (1972). Use of the Hough transformation to detect lines and
+curves in pictures (ACM (15)1 pp. 11–15.). Commun. https://doi.org/10.1145/361237.36
+1242
+Dumoulin, V., & Visin, F. (2016). Convolution arithmetic – No padding no strides [Gif]. Wiki-
+media Commons. https://commons.wikimedia.org/wiki/File:Convolution_arithmetic_
+-_No_padding_no_strides.gif
+Dumoulin, V., & Visin, F. (2016). Convolution arithmetic – Padding strides odd transposed
+[Gif]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Convolution_ar
+ithmetic_-_Padding_strides_odd_transposed.gif
+Fonte, M. L., Gautama, S., & Philips, W. (2020). An empirical study on corner detection to
+extract buildings in very high resolution satellite images. Department of Telecommuni-
+cations and Information Processing, Ghent University. https://www.researchgate.net/
+publication/242394724_An_Empirical_Study_on_Corner_Detection_to_Extract_Buildi
+ngs_in_Very_High_Resolution_Satellite_Images
+García, F. I, (2022) Introduction to Support Vector Machines. OpenCV-Docs. https://docs.ope
+ncv.org/4.6.0/d1/d73/tutorial_introduction_to_svm.html
+Glenn, J. (2020). ultraytics/yolov5 (accessed on 21 April 2021). https://github.com/ultralytic
+s/yolov5.
+Girshick, R., Donahue, J., Darrell, T., & Malik, J. (2014). Rich feature hierarchies for accurate
+object detection and semantic segmentation (pp. 580-587). In Proceedings of the IEEE
+conference on computer vision and pattern recognition.
+99
+
+===== PDF PAGE 102 =====
+Girshick, R. (2015). Fast r-cnn (pp. 1440-1448). In Proceedings of the IEEE international con-
+ference on computer vision .
+Gonzalez, R. C. (2009). Digital image processing. Pearson Education India.
+Harris, C., & Stephens, M. (1988). A Combined Corner and Edge Detector. Proceedings of the
+4th Alvey Vision Conference, Manchester, 31 August-2 September 1988, 147-151.
+Horn, B. K., & Schunck, B. G. (1981). Determining optical flow. Artificial Intelligence, 17(1-3),
+185-203.
+Huang, J., Zhou, G., Zhou, X., & Zhang, R. (2018). Fast corner detector [Image].
+Inductiveload, (2008). Illustration of gaussian distrubutions [image]. Public Domain.
+JeanBizHertzberg, (2020). Overview of how the different camera mechanisms influence the
+image produced by the camera [Image]. Wikimedia Commons. https://commons.wiki
+media.org/wiki/File:ExposureChoices.svg
+Josef Steppan, (2017). The circle of the number nine in grayscale. [Image].
+Josef Steppan, (2019). Samples of the MNIST dataset [Image]. Wikimedia Commons. https:/
+/commons.wikimedia.org/wiki/File:MnistExamples.png
+Karpathy, A., Toderici, G., Shetty, S., Leung, T., Sukthankar, R., & Fei-Fei, L. (2014). Large-
+scale video classification with convolutional neural networks. In Proceedings of the
+IEEE conference on computer vision and pattern recognition (pp. 1725-1732).
+Kong, H., Akakin, H. C., & Sarma, S. E. (2013). A generalized Laplacian of Gaussian filter for
+blob detection and its applications. IEEE transactions on cybernetics, 43(6), 1719-1733.
+Krig, S. (2014). Computer vision metrics: Survey, taxonomy, and analysis (p. 508). Springer
+Nature.
+Lancor, R. B. (2014). Digital pinhole camera. Research gate, vol. 52(6).
+Laughsinthestocks, (2015a). Activation rectified linear [Image]. https://en.wikipedia.org/wi
+ki/File:Activation_rectified_linear.svg
+Laughsinthestocks, (2015b). Activation tanh [Image]. https://en.wikipedia.org/wiki/File:Act
+ivation_tanh.svg]
+Lucas V. Barbosa, (2013). Fourier transform time and frequency domains [Gif]. Wikimedia
+Commons. https://commons.wikimedia.org/wiki/File:Fourier_transform_time_and_fr
+equency_domains_(small).gif
+Machanguillo1, (2018). Subpixel edge detection [Image]. Wikimedia Commons. https://com
+mons.wikimedia.org/wiki/File:Subpixel_edge_detection.png
+100
+
+===== PDF PAGE 103 =====
+Mads Dyrmann, (2021). Neural network dropout [Image]. Wikimedia Commons. https://co
+mmons.wikimedia.org/wiki/File:Neural_Network_Dropout.svg
+MartinThoma, )2016). Image-segmentation-example [Image]. Wikimedia Commons. https:/
+/commons.wikimedia.org/wiki/File:Image-segmentation-example.jpg
+Me, (2010). Imatge cercadors 1 [Image]. Wikimedia Commons. https://commons.wikimedia
+.org/wiki/File:Imatge_cercadors_1.jpg
+Mehrdad Yazdani, (2019). Example architecture of U-Net for producing k 256-by-256 image
+masks for a 256-by-256 RGB image [Image]. Wikimedia Commons. https://commons.wi
+kimedia.org/wiki/File:Example_architecture_of_U-Net_for_producing_k_256-by-256_
+image_masks_for_a_256-by-256_RGB_image.png
+Michael Plotke, (2013). 2D convolution animation [Gif]. Wikimedia Commons. https://com
+mons.wikimedia.org/wiki/File:2D_Convolution_Animation.gif
+MikeRun, (2019). Demosaicing of a raw image [Image]. Wikimedia Commons. https://com
+mons.wikimedia.org/wiki/File:Bayer-frame-interpolation.png
+Mikolajczyk, K., & Schmid, C. (2002, May). An affine invariant interest point detector. In Euro-
+pean conference on computer vision (pp. 128-142). Springer, Berlin, Heidelberg.
+Moein00, (2019). Median filter 2D [Gif]. Wikimedia Commons. https://commons.wikimedia.
+org/wiki/File:Median_filter_2D.gif
+Moravec, H. P. (1980). Obstacle avoidance and navigation in the real world by a seeing robot
+rover. Stanford University.
+MTheiler, (2019). Detected-with-YOLO—Schreibtische-mit-Objecten [Image]. Wikimedia
+Commons. https://commons.wikimedia.org/wiki/File:Detected-with-YOLO--Schreibtis
+ch-mit-Objekten.jpg
+Nevit Dilmen (2012). Examples of how a single frame is split into its RGB channels [image].
+CC BY-SA 3.0.
+Ntozis, (2006). RGB Cube [Image]. Wikimedia Commons. https://commons.wikimedia.org/
+wiki/File:RGB_cube.jpg
+Parker, M., & Dhanani, S. (2012). Digital video processing for engineers: A foundation for
+embedded systems design. Newnes.
+Peters, O. (2020). Pinhole camera. Illustration of why the picture is upside down and the
+sides get exchanged [Image]. Wikimedia Commons. https://commons.wikimedia.org/
+wiki/File:Pinhole_camera_model_technical_version_-_no_annotation.svg
+Phreneticc, (2002). RGB cube mixture of the different colors [Image]. Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:RGB_color_solid_cube.png
+101
+
+===== PDF PAGE 104 =====
+Ramesh J., Rangachar K., & Brian G. S. (1995). Machine vision. McGraw-Hill https://cse.usf.e
+du/~r1k/MachineVisionBook/MachineVision.pdf
+Rayleigh R. S. (1891). On pin-hole photography. Philosophical Magazine Series.
+Redmon, J., Divvala, S., Girshick, R., & Farhadi, A. (2016). You only look once: Unified, real-
+time object detection. In Proceedings of the IEEE conference on computer vision and
+pattern recognition (pp. 779-788).
+Ren, S., He, K., Girshick, R., & Sun, J. (2015). Faster r-cnn: Towards real-time object detection
+with region proposal networks. Advances in neural information processing systems, (p.
+28). ArXiv. https://arxiv.org/pdf/1506.01497.pdf
+Renato Keshet, (2008). DilationErosion [Image]. Wikimedia Commons. https://commons.wi
+kimedia.org/wiki/File:DilationErosion.png
+Retardo, (2006). Corner [Image]. Wikimedia Commons. https://commons.wikimedia.org/wi
+ki/File:Corner.png
+Rill, M. S., Kaschke, K., & Donnerhacke, H. (2014). Optics of the human eye. Optical devices
+in ophthalmology and optometry: Technology, design principles, and clinical applica-
+tions. Wiley-VCH Verlag
+Ronneberger, O., Fischer, P., & Brox, T. (2015, October). U-net: Convolutional networks for
+biomedical image segmentation. In International Conference on Medical image com-
+puting and computer-assisted intervention (pp. 234-241). Springer.
+Rosten, E., & Drummond, T. (2006, May). Machine learning for high-speed corner detection.
+In European conference on computer vision (pp. 430-443). Springer.
+Schmid, C., & Mohr, R. (1997). Local gray value invariants for image retrieval. IEEE transac-
+tions on pattern analysis and machine intelligence, 19(5), 530-535.
+Setzner1337, (2020). X-ray of hand, where bone age is automatically found by BoneXpert
+software [Image]. Wikipedia Commons. https://commons.wikimedia.org/wiki/File:X-ra
+y_of_hand,_where_bone_age_is_automatically_found_by_BoneXpert_software.jpg
+Shanmugamani, R. (2018). Deep learning for computer vision: Expert techniques to train
+advanced neural networks using TensorFlow and Keras. Packt Publishing Ltd.
+SharkD (2010). RGB-Cube [image]. CC BY-SA 4.0. Wikimedia Commons. https://commons.w
+ikimedia.org/wiki/File:RGB_Cube_Show_lowgamma_cutout_b.png
+Shcha (talk), (2009). R theta line [Gif]. Wikimedia Commons. https://commons.wikimedia.o
+rg/wiki/File:R_theta_line.GIF
+102
+
+===== PDF PAGE 105 =====
+Silversmith, E. (2009). Human eye cross section detached retina. [Image]. Wikimedia Com-
+mons. https://commons.wikimedia.org/wiki/File:Human_eye_cross_section_detache
+d_retina.svg
+Simonyan, K., & Zisserman, A. (2014). Two-stream convolutional networks for action rec-
+ognition in videos. Advances in Neural Information Processing Systems, 27.
+Smith, S. M., & Brady, J. M. (1997). SUSAN—a new approach to low level image processing.
+International Journal of Computer Vision, 23(1), 45-78.
+Szeliski, R. (2022). Computer vision - Algorithms and applications (2nd ed.). Springer.
+Szeliski, R. (2010). Computer vision: Algorithms and applications. Springer Science & Busi-
+ness Media.
+Tamaxflex (2010). Camera objective with different lenses [Image]. Wikimedia Commons. htt
+ps://commons.wikimedia.org/wiki/File:Sonnartele135.png
+Trougnouf, (2019). Concolution with stride=3 [Image]. Wikimedia Commons. https://comm
+ons.wikimedia.org/wiki/File:Convolution_with_stride%3D3.svg
+Wang, H., Kläser, A., Schmid, C., & Liu, C. L. (2013). Dense trajectories and motion boun-
+dary descriptors for action recognition. International Journal of Computer Vision,
+103(1), 60-79.
+Welleman, (2008). Chipincamera [Image]. Wikipedia. https://de.wikipedia.org/wiki/Datei:C
+hipincamera.jpg
+Xiong, X., & Choi, B. J. (2013). Comparative analysis of detection algorithms for corner and
+blob features in image processing. International Journal of Fuzzy Logic and Intelligent
+Systems, 13(4), 284-290.
+Zhu, Y., Li, X., Liu, C., Zolfaghari, M., Xiong, Y., Wu, C., ... & Li, M. (2020). A comprehensive
+study of deep video action recognition. arXiv. https://arxiv.org/abs/2012.06567
+103
+
+===== PDF PAGE 106 =====
+LIST OF TABLES AND
+FIGURES
+Figure 1: The Human Eye . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+Figure 2: Pinhole Camera . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+Figure 3: Camera Objective with Different Lenses . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+Figure 4: Camera Mechanisms and Image Influence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+Figure 5: Narrow Angle of View of a Camera . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+Figure 6: Wide Angle of View of a Camera . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+Figure 7: Demosaicing of a Raw Image . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+Figure 8: Bayern Pattern and Corresponding Filter . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+Figure 9: Bayern Pattern and the Sensor . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+Figure 10: RGB Cube . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+Figure 11: RGB Cube - Mixture of the Different Colors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+Figure 12: Samples of the MNIST Dataset . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+Figure 13: Example Array for the Circle of the Number Nine in Grayscale . . . . . . . . . . . . . . . 25
+Figure 14: The Circle of the Number Nine in Grayscale . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+Figure 15: Salt and Pepper Noise . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 31
+Figure 16: A Shift Invariant Linear System . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+Figure 17: Illustration of a Convolution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+Figure 18: Convolution of Image Pixels . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+Figure 19: Applying a Convolution Filter on Sirius the King . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+Figure 20: Illustration of Ground Truth . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+104
+
+===== PDF PAGE 107 =====
+Figure 21: Illustration of Gaussian Distributions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 38
+Figure 22: Illustration of the 2-Dimensional Gaussian Distribution . . . . . . . . . . . . . . . . . . . . 39
+Figure 23: Application of Gaussian Filter to Salt and Pepper Noise . . . . . . . . . . . . . . . . . . . . 40
+Figure 24: Mode of a Continuous Gaussian Distribution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 41
+Figure 25: Application of Mode Filter to Salt and Pepper Noise . . . . . . . . . . . . . . . . . . . . . . . 41
+Figure 26: Illustration of a Median Filter Application with a 3x3 Size . . . . . . . . . . . . . . . . . . . 42
+Figure 27: Application of Median Filter to Salt and Pepper Noise . . . . . . . . . . . . . . . . . . . . . . 43
+Figure 28: Application of Difference of Gaussian . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 49
+Figure 29: Characteristic Shape of Euclidean and Non-Euclidean Geometric Shapes . . . . 50
+Figure 30: Illustration of Hough Transformation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 52
+Table 1: Convolution Masks: Horizontal, Vertical, and Oblique . . . . . . . . . . . . . . . . . . . . . . . . 52
+Figure 31: Example of Edge Detection for Medical Imaging . . . . . . . . . . . . . . . . . . . . . . . . . . . 53
+Table 2: Sobel Operator for Edge Detection . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 54
+Table 3: Example of Prewitt Operator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 55
+Table 4: Example of Robert Operator . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 55
+Figure 32: SUSAN Illustration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 58
+Figure 33: Typical Outcome of the SUSAN Corner Detection Algorithm . . . . . . . . . . . . . . . . 59
+Figure 34: FAST Detector With the 16-Element Grid . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 60
+Figure 35: Example of FAST Algorithm . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 61
+Figure 36: Example of Morphological Operations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 62
+Figure 37: Example of a Neuron . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 67
+Figure 38: Activation Function RELU . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 69
+Figure 39: Activation Function Tanh . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 69
+105
+
+===== PDF PAGE 108 =====
+Figure 40: The Architecture of an ANN . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 70
+Figure 41: Example of the Connection of the Different Layers in CNN . . . . . . . . . . . . . . . . . . 71
+Figure 42: Example of a Convolution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 72
+Figure 43: Example of Max-Pooling . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 73
+Figure 44: Illustration of How Dropout Works . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 74
+Figure 45: X-ray of a Hand with Automatic Calculation of Bone Age . . . . . . . . . . . . . . . . . . . 76
+Figure 46: Results Shown by the Image Searcher Through Example GOS . . . . . . . . . . . . . . 77
+Figure 47: Objects Detected with OpenCV‘s Deep Neural Network Module . . . . . . . . . . . . . 78
+Figure 48: Example of an Image Segmentation – Original Image . . . . . . . . . . . . . . . . . . . . . . 80
+Figure 49: Example of an Image Segmentation – Segmented Image . . . . . . . . . . . . . . . . . . . 81
+Figure 50: Example Architecture of U-Net . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 82
+Figure 51: Atrous Convolutional with Rate r=2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 83
+Figure 52: Example of How a Single Frame is Split into its RGB Channel . . . . . . . . . . . . . . . 90
+Figure 53: Example of Optical Flow . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 91
+106
+
+===== PDF PAGE 109 =====
+
+
+===== PDF PAGE 110 =====
+IU Internationale Hochschule GmbH
+IU International University of Applied Sciences
+Juri-Gagarin-Ring 152
+D-99084 Erfurt
+Mailing Address
+Albert-Proeller-Straße 15-19
+D-86675 Buchdorf
+media@iu.org
+www.iu.org
+Help & Contacts (FAQ)
+On myCampus you can always find answers
+to questions concerning your studies.

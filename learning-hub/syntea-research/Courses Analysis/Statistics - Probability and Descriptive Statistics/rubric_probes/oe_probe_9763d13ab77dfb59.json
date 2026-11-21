@@ -1,0 +1,17 @@
+{
+  "question_id": "9763d13ab77dfb59",
+  "stem": "Consider an amusement park where the number of rides a visitor takes in one day is modeled as a random variable X that can be 1, 2, 3, or 4 with the respective probabilities 0.1, 0.2, 0.3, and 0.4. How would you calculate the expected number of rides taken by a visitor? Clearly outline your calculation steps.",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "syntea_feedback": "Thanks for giving it a try, and Bayes' rule and the law of total probability are real tools in probability. They don't apply to this question, though, because it asks for an expected value and not a conditional probability. You're still missing the expected value formula E[X] = Σ x·P(X = x), the substitution of the given values, and the final result. Take another look at how to compute the expected value of a discrete random variable.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.154490+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

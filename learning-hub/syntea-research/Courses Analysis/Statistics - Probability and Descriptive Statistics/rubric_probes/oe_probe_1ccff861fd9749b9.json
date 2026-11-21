@@ -1,0 +1,17 @@
+{
+  "question_id": "1ccff861fd9749b9",
+  "stem": "An online retailer analyzes delivery times (in days) for orders, which follow an Exponential distribution with an average delivery time of 7 days. a) Utilize Jensen's inequality to establish an upper bound for E[ln(D + 1)], where D denotes the delivery time. b) Use Markov's inequality to obtain an upper bound on the probability that ln(D + 1) is greater than 2.8. c) Explain why it is appropriate to apply Markov's inequality to ln(D + 1) in this scenario.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.2",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "syntea_feedback": "Thanks for giving it a try, but this answer is off-topic: Bayes' rule and the law of total probability don't come up in this question, so none of the key points are covered. The question asks for three things: an upper bound on E[ln(D + 1)] via Jensen's inequality, a Markov bound for P(ln(D + 1) > 2.8), and a reason Markov's inequality applies. Take another look at Jensen's inequality for concave functions and at Markov's inequality with its non-negativity condition.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.154558+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

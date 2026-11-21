@@ -1,0 +1,26 @@
+{
+  "question_id": "36b2bac348106c28",
+  "stem": "Suppose you are an engineer monitoring two independent sensors in a manufacturing process. Their measurement errors are modeled by the random variables X and Y with Var[X] = 2 and Var[Y] = 3. (a) What is the covariance Cov(X, Y)? (b) If the overall system error is given by the linear combination 5X - 4Y, what is its variance?",
+  "unit_id": "Unit 4",
+  "cycle_id": "4.2",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "Thanks for giving it a try! Your answer talks about definitions, normalization, and the cumulative distribution function, but it doesn't address either part of the question: the covariance of independent variables and the variance of a linear combination. Take another look at what independence means for covariance and at how variances combine for a linear combination of random variables.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.036928+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "Thanks for giving it a try! Your answer talks about definitions, normalization, and the cumulative distribution function, but it doesn't address either part of the question: the covariance of independent variables and the variance of a linear combination. Take another look at what independence means for covariance and at how variances combine for a linear combination of random variables.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.150569+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

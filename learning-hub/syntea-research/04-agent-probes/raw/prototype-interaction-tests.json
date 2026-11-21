@@ -1,0 +1,55 @@
+{
+  "capturedAt": "2026-10-31T15:39:17.471Z",
+  "results": [
+    {
+      "step": "J2-prototype-single-feedback",
+      "feedback": "That reads correctly.\nThe useful representation is numerical: height x width x 3 channel values. The course wording distinguishes color from the flat-array description used for grayscale.",
+      "score": "1 correct",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/J2-prototype-single-feedback.png"
+    },
+    {
+      "step": "J3-prototype-multi-feedback",
+      "feedback": "That reads correctly.\nSmoothing derives each output from a local neighborhood, using weights and a weighted sum. File names carry no pixel information.",
+      "score": "2 correct",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/J3-prototype-multi-feedback.png"
+    },
+    {
+      "step": "J4-prototype-matching-feedback",
+      "feedback": "That reads correctly.\nMean uses an average, median uses a sorted rank, and Gaussian uses distance-weighted neighbors.",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/J4-prototype-matching-feedback.png"
+    },
+    {
+      "step": "J5-prototype-ordering",
+      "order": [
+        "Input image",
+        "Fully connected classification layer",
+        "Convolutional feature extraction",
+        "Pooling",
+        "Non-linear activation"
+      ],
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/J5-prototype-ordering.png"
+    },
+    {
+      "step": "J6-prototype-numeric-feedback",
+      "feedback": "That reads correctly.\n3,264 x 2,448 = 7,990,272 pixels. Multiply by 3 channels and divide by 1,048,576.",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/J6-prototype-numeric-feedback.png"
+    },
+    {
+      "step": "J7-prototype-open-feedback",
+      "feedback": "That reads correctly.\nA strong answer explains that the median ignores extreme values and preserves edges better than a linear average.",
+      "words": "16 words",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/J7-prototype-open-feedback.png"
+    },
+    {
+      "step": "J8-prototype-trivia",
+      "answer": "Answer\nRods",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/J8-prototype-trivia.png"
+    },
+    {
+      "step": "J9-prototype-exam-result",
+      "started": true,
+      "result": "20%\n1 of 5 correct\nANSWER KEY RELEASED\nReview the misses before moving on.\n1\nCorrect\n4\nTo review\nRetry\nPrototype status\nTry again",
+      "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/J9-prototype-exam-result.png"
+    }
+  ]
+}

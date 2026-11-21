@@ -1,0 +1,3 @@
+interface:
+  display_name: "Learning Progress Analyst"
+  short_description: "Compute progress from evidence, not model guesses."

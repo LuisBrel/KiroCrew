@@ -1,0 +1,127 @@
+{
+  "run_id": "quiz_cycle_1_1_run_1",
+  "mode": "cycle_quiz",
+  "course_name": "Statistics - Probability and Descriptive Statistics",
+  "course_code": "DLBDSSPDS01-01",
+  "started_at": "2026-11-21T13:39:56.146954+00:00",
+  "completed_at": "2026-11-21T13:39:56.146958+00:00",
+  "cycle_id": "1.1",
+  "score_pct": null,
+  "pz_before": {},
+  "pz_after": {},
+  "questions": [
+    {
+      "stem": "Which relationship holds between the probability of an event A and the probability of its complement?",
+      "question_type": "mcq",
+      "options": [
+        "The two probabilities are always equal",
+        "Their product equals 1",
+        "The two probabilities add up to 1",
+        "The probability of the complement equals 1 minus the number of outcomes in A"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "Incorrect: They are equal only in the special case where both are 0.5; in general they differ.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "087015c4bce10fd5"
+    },
+    {
+      "stem": "In how many different ways can five distinct books be arranged in a row on a shelf?",
+      "question_type": "mcq",
+      "options": [
+        "24",
+        "25",
+        "120",
+        "10"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "Incorrect: 24 is 4!, which counts arrangements of four objects, not five.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "7db0c6a2b7bd635b"
+    },
+    {
+      "stem": "You own 7 different books and want to place 4 of them side by side on a shelf, so that the order on the shelf matters. How many arrangements are possible?",
+      "question_type": "mcq",
+      "options": [
+        "210",
+        "840",
+        "5040",
+        "35"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "Incorrect: This corresponds to 7·6·5, i.e. placing only three books instead of four.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "68bf7893688f6f3b"
+    },
+    {
+      "stem": "A pair of fair 6-sided dice is rolled and all 36 paired outcomes are equally likely. What is the probability of observing at least one 6?",
+      "question_type": "mcq",
+      "options": [
+        "11/36",
+        "25/36",
+        "1/3",
+        "1/36"
+      ],
+      "correct_answer": "11/36",
+      "selected_answer": null,
+      "explanation": "Correct: The complement is \"no 6 on either die\", which contains 5·5 = 25 of the 36 outcomes. Hence the probability of at least one 6 is 1 − 25/36 = 11/36.",
+      "is_correct": true,
+      "points": null,
+      "difficulty_label": "medium",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "5d42cdfaaee47cfd"
+    },
+    {
+      "stem": "A group consists of six women and four men. Three people are chosen at random, where the order of selection does not matter. What is the probability that the chosen group contains at least one man?",
+      "question_type": "mcq",
+      "options": [
+        "1/6",
+        "2/5",
+        "5/6",
+        "1/2"
+      ],
+      "correct_answer": null,
+      "selected_answer": null,
+      "explanation": "Incorrect: 20/120 = 1/6 is the probability of the complementary event (an all-women group); the complement rule P(A) + P(Aᶜ) = 1 still has to be applied.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "hard",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "468e87377f3ed594"
+    },
+    {
+      "stem": "What is the sample space of a random experiment, and how is it usually denoted?",
+      "question_type": "open_ended",
+      "options": [],
+      "correct_answer": null,
+      "selected_answer": "I am not completely sure, it is a basic rule in probability.",
+      "explanation": "Thanks for being honest about your uncertainty, and you're right that this is a basic idea in probability. Your answer doesn't yet say what the sample space is or how it is denoted. Take another look at the basic definitions of a random experiment and its possible outcomes.",
+      "is_correct": false,
+      "points": null,
+      "difficulty_label": "easy",
+      "unit_id": "Unit 1",
+      "cycle_id": "1.1",
+      "question_id": "654a17d666316ad9"
+    }
+  ],
+  "study_loop_phases": [],
+  "notes": [
+    "Syntea replied to PZ status query: 'I can't see your exam admission (PZ) status. I also found nothing in the FAQ that explains how it's calculated, so I won't guess at it. Your status is personal data, and you can check it yourself in myCampus.'"
+  ]
+}

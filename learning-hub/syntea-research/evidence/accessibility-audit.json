@@ -1,0 +1,93 @@
+{
+  "capturedAt": "2026-10-31T17:15:00Z",
+  "method": "DOM and open-shadow-root inspection at a 1908 x 852 desktop viewport, plus 390 x 844 and 320 x 700 viewport checks",
+  "limits": [
+    "This is a basic markup/name/target audit, not a full WCAG conformance test.",
+    "No screen reader or assistive-technology session was performed.",
+    "Internal PDF text and canvas accessibility were not exhaustively tested."
+  ],
+  "pages": [
+    {
+      "page": "Documents preview",
+      "language": "en",
+      "visibleButtons": 15,
+      "buttonsWithoutBasicName": 2,
+      "unnamedControls": [
+        "Action Hub icon button",
+        "PDF sidebar burger menu"
+      ],
+      "visibleInputs": 1,
+      "inputsWithoutBasicName": 0,
+      "duplicateIds": [
+        "paint0_linear_375_14040",
+        "paint1_linear_375_14040",
+        "paint2_linear_375_14040"
+      ]
+    },
+    {
+      "page": "Study Loop",
+      "language": "en",
+      "visibleButtons": 50,
+      "buttonsWithoutBasicName": 1,
+      "unnamedControls": [
+        "Action Hub icon button"
+      ],
+      "visibleImages": 1,
+      "imagesWithoutAlt": 1,
+      "duplicateIds": [
+        "paint0_linear_375_14040",
+        "paint1_linear_375_14040",
+        "paint2_linear_375_14040",
+        "module-{runtimeId}"
+      ]
+    },
+    {
+      "page": "Coursebook",
+      "language": "en",
+      "visibleButtons": 16,
+      "buttonsWithoutBasicName": 1,
+      "unnamedControls": [
+        "Action Hub icon button"
+      ],
+      "visibleInputs": 1,
+      "inputsWithoutBasicName": 0,
+      "duplicateIds": []
+    },
+    {
+      "page": "Radio Syntea",
+      "language": "en",
+      "visibleButtons": 43,
+      "buttonsWithoutBasicName": 11,
+      "unnamedControls": [
+        "Action Hub icon button",
+        "Nine visible episode play buttons",
+        "Episode download button"
+      ],
+      "visibleImages": 10,
+      "imagesWithoutAlt": 10,
+      "observedTouchTargets": {
+        "episodePlay": "32 x 32 px",
+        "episodeDownload": "34 x 26 px"
+      },
+      "duplicateIds": []
+    }
+  ],
+  "responsive": [
+    {
+      "viewport": "390 x 844",
+      "pageLevelHorizontalOverflow": false,
+      "notes": "Documents and coursebook panels fit; their internal document surfaces remain horizontally scrollable."
+    },
+    {
+      "viewport": "320 x 700",
+      "pageLevelHorizontalOverflow": false,
+      "notes": "Documents and coursebook panels still fit the page viewport."
+    }
+  ],
+  "interactionRisks": [
+    "The fixed chat composer can intercept pointer input over lower microapp controls; keyboard focus plus Enter worked.",
+    "Several icon-only controls have no accessible name in the tested DOM.",
+    "The radio play and download targets are below a 44 x 44 px baseline.",
+    "Repeated inline SVG gradient IDs create duplicate document IDs."
+  ]
+}

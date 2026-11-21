@@ -1,0 +1,79 @@
+# Episode 10: Shopping Stats Unveiled The Secret World of Marginal Distributions (Unit 3.2 — Marginal Distributions)
+
+- **Course**: Statistics - Probability and Descriptive Statistics (`DLBDSSPDS01-01`)
+- **Section / Cycle**: Unit 3, Cycle 2 (Marginal Distributions)
+- **Duration**: 12m 7s (727s)
+- **Audio File ID**: `b77307d0-9147-4212-9329-95ea146691a9`
+- **Turns**: 69
+
+## Timed Transcript
+
+- **[00:00] Host**: So here is a question for you. You are shopping, you buy something from category A and something from category B, and someone behind the scenes is calculating the probability of your exact purchase. Creepy or cool? Today on Radio Syntea we are diving into marginal distributions, and Anna is here to walk us through the whole thing.
+- **[00:19] Guest**: Yeah, and I love this topic because it starts with something really concrete. A shopping scenario. So let us get right into it.
+- **[00:27] Host**: Okay so set the scene for us. What is the setup we are working with here.
+- **[00:31] Guest**: Right, so imagine a company that sells products in two categories, A and B. Some customers buy from both. Category A has three products priced at 100 dollars, 300 dollars, and 400 dollars. Category B has two products priced at 100 dollars and 250 dollars.
+- **[00:51] Host**: Got it. And we have two random variables here, right. X and Y.
+- **[00:55] Guest**: Exactly. So X is the price of the product a customer buys from category A, and Y is the price from category B. And together, X and Y describe the full purchase of any given customer who bought from both categories.
+- **[01:00] Host**: And we have a table that shows the probabilities for every combination of X and Y.
+- **[01:14] Guest**: Yeah, that is the joint probability mass function, or joint PMF. It gives us things like the probability that a customer bought the 100 dollar item from A and the 250 dollar item from B. That joint probability is 2 over 12.
+- **[01:30] Host**: Okay so that table is kind of like a grid. Rows for Y values, columns for X values, and each cell has a probability.
+- **[01:38] Guest**: Exactly right. And all those probabilities add up to one across the whole table, which is what we expect from any valid probability distribution.
+- **[01:47] Host**: Makes sense. So now here is where it gets interesting I think. What if I only care about X. Like what is the probability a customer bought the 100 dollar item from category A, and I do not care at all what they bought from category B.
+- **[02:01] Guest**: Great question, and that is exactly the motivation for marginal distributions. So when we want P of X equals 100, we do not care about Y. Y is free, as we say. The customer could have bought either the 100 dollar item from B or the 250 dollar item from B. We want to cover both cases.
+- **[02:06] Host**: So we add up all the possibilities for Y.
+- **[02:23] Guest**: Precisely. We write it as P of X equals 100, Y equals 100, plus P of X equals 100, Y equals 250. Those events are mutually exclusive, so we can just add the probabilities. That gives us 1 over 12 plus 2 over 12, which is 3 over 12, or 1 over 4.
+- **[02:44] Host**: Oh so it is literally just summing down the column for X equals 100 in the joint table.
+- **[02:49] Guest**: Exactly. That is all it is. You sum the joint probabilities across all values of Y, and what you get is the marginal PMF of X.
+- **[02:54] Host**: And you can do the same for all columns, right. For X equals 300, X equals 400.
+- **[03:00] Guest**: Right. So for X equals 300 you add 5 over 12 and 1 over 12, which gives you 6 over 12, or 1 over 2. And for X equals 400 you add 2 over 12 and 1 over 12, which is 3 over 12, or 1 over 4. And notice, 1 over 4 plus 1 over 2 plus 1 over 4 equals one. So we have a valid PMF.
+- **[03:28] Host**: Neat. And then you can do the same thing in the other direction to get the marginal distribution of Y.
+- **[03:33] Guest**: Yep. Instead of summing down columns, you sum across rows. So for Y equals 100 you add 1 over 12 plus 5 over 12 plus 2 over 12, which is 8 over 12, or 2 over 3. And for Y equals 250 you add 2 over 12 plus 1 over 12 plus 1 over 12, giving 4 over 12, or 1 over 3.
+- **[03:58] Host**: Which also adds to one.
+- **[04:00] Guest**: It does. Always will. And now you can answer simple questions like, what is the probability that a randomly chosen customer bought the 250 dollar item from category B. The answer is just 1 over 3.
+- **[04:14] Host**: So the marginal distribution kind of collapses the two-dimensional joint distribution into a one-dimensional view. You zoom out on one variable.
+- **[04:22] Guest**: That is a really nice way to put it. Yeah, you are marginalizing out the variable you do not care about. The one you are interested in gets its own standalone distribution.
+- **[04:32] Host**: Okay so let us now make this more formal. Can you give us the general definition.
+- **[04:37] Guest**: Sure. So suppose X and Y are discrete random variables with a joint PMF. The marginal PMF of X is defined as the sum of the joint PMF over all possible values of Y. Formally, f sub X of x equals the sum over all j of f sub X comma Y of x comma y sub j.
+- **[04:39] Host**: And similarly for Y.
+- **[04:59] Guest**: Right. The marginal PMF of Y is the sum of the joint PMF over all possible values of X. Same idea, just the other direction.
+- **[05:08] Host**: And once you have those marginal PMFs you can build cumulative distribution functions from them too.
+- **[05:14] Guest**: Exactly. The marginal CDF of X is just P of X less than or equal to x, which you get by summing the marginal PMF values for all x sub i that are at most x. Same structure as any CDF, just now built from the marginal.
+- **[05:29] Host**: Okay so that is the discrete case. But what about continuous random variables. I am guessing sums become integrals.
+- **[05:36] Guest**: You guessed right. For continuous random variables, the logic is identical but we integrate instead of summing. The marginal PDF of X is found by integrating the joint PDF over all values of y. So f sub X of x equals the integral from negative infinity to infinity of f sub X comma Y of x comma y, with respect to y.
+- **[05:50] Host**: So you are integrating out Y. Just like before, you are removing it from the picture.
+- **[06:04] Guest**: Exactly. And the marginal PDF of Y works the same way, but you integrate over x instead.
+- **[06:05] Host**: And the marginal CDFs in the continuous case are just integrals of those marginal PDFs, right.
+- **[06:17] Guest**: Right. P of X less than or equal to x is the integral from negative infinity to x of f sub X of t, dt. Standard stuff once you have the marginal PDF in hand.
+- **[06:29] Host**: Okay let us do a concrete example. I heard there is one with an exponential distribution.
+- **[06:35] Guest**: Yeah, this one is elegant. So let X and Y be continuous random variables with the joint PDF given by e to the power of negative x plus y, for x and y both greater than zero, and zero otherwise.
+- **[06:37] Host**: So the joint density is this exponential function defined only in the positive quadrant.
+- **[06:54] Guest**: Exactly. Now to find the marginal PDF of X, we integrate out y. So f sub X of x equals the integral from zero to infinity of e to the negative x plus y, dy.
+- **[07:06] Host**: And e to the negative x plus y, that is e to the negative x times e to the negative y, right.
+- **[07:12] Guest**: Right. So e to the negative x is just a constant with respect to y. We pull it out. We get e to the negative x times the integral from zero to infinity of e to the negative y dy. That integral equals one. So f sub X of x is just e to the negative x, for x greater than zero.
+- **[07:32] Host**: Oh nice. And that is an exponential distribution.
+- **[07:36] Guest**: Yes, specifically Exponential with rate parameter one. And by symmetry, f sub Y of y is e to the negative y for y greater than zero. Also Exponential with parameter one.
+- **[07:49] Host**: So both marginals turned out to be standard exponential distributions. That is a satisfying result.
+- **[07:55] Guest**: It really is. And notice, the joint PDF looked like a two-dimensional object, but when you marginalize, you recover clean one-dimensional distributions for each variable.
+- **[08:07] Host**: Let us do the second example because I think it is a bit more involved.
+- **[08:10] Guest**: Yeah, this one has a joint PDF of x plus y divided by 3, defined on the rectangle where x is between 0 and 1, and y is between 0 and 2. And zero outside that region.
+- **[08:23] Host**: Okay so the support is that rectangle. And we want to find f sub X and f sub Y.
+- **[08:28] Guest**: Right. To find f sub X, we integrate out y. So we compute the integral from 0 to 2 of x plus y over 3, with respect to y. We treat x as a constant.
+- **[08:39] Host**: So we split the integral into x over 3 times y plus y squared over 6, evaluated from 0 to 2.
+- **[08:46] Guest**: Exactly. Plugging in y equals 2 gives us 2x over 3 plus 2 over 3. So f sub X of x equals 2 over 3 times x plus 1, for x between 0 and 1. And zero otherwise.
+- **[08:59] Host**: Okay so that is a linear function of x. Makes sense that it grows as x increases.
+- **[09:05] Guest**: Right. And now for f sub Y, we integrate out x, from 0 to 1. We get the integral of x plus y over 3 with respect to x. That gives us x squared over 6 plus xy over 3, evaluated from 0 to 1.
+- **[09:21] Host**: Which works out to 1 over 6 plus y over 3.
+- **[09:24] Guest**: Yes, or equivalently 1 over 6 times 2y plus 1, for y between 0 and 2. And zero otherwise. Again, a linear function, this time in y.
+- **[09:35] Host**: So both marginals are linear functions, sloping upward. That is kind of intuitive given the shape of the joint PDF.
+- **[09:42] Guest**: Yeah. And if you were to sketch these, the joint PDF is a slanted flat surface over that rectangle. The marginal of X is a line going from 2 over 3 at x equals 0 up to 4 over 3 at x equals 1. And the marginal of Y goes from 1 over 6 at y equals 0 up to 5 over 6 at y equals 2.
+- **[10:04] Host**: I love how the geometry of the joint distribution shapes the marginals. It all connects.
+- **[10:09] Guest**: That is really the beauty of it. The joint distribution carries all the information. Marginals are just projections of that full picture.
+- **[10:17] Host**: So to summarize what we need to remember. The marginal distribution of a variable is obtained by summing or integrating the joint distribution over all possible values of the other variable.
+- **[10:28] Guest**: Exactly. For discrete variables, you sum across rows or columns of the joint PMF table. For continuous variables, you integrate the joint PDF over the full range of the other variable.
+- **[10:41] Host**: And the result is always a valid probability distribution on its own. It satisfies all the properties.
+- **[10:47] Guest**: Yes. Non-negative, and sums or integrates to one. Every time.
+- **[10:49] Host**: And the examples we looked at ranged from a simple shopping scenario with a table, all the way to continuous distributions with exponential and linear marginals.
+- **[11:01] Guest**: Right. And the core idea is the same across all of them. You are just collapsing the joint distribution to focus on one variable at a time.
+- **[11:10] Host**: Anna, this was so clear. Thank you for walking us through all of it, from the joint table to the integral calculations.
+- **[11:17] Guest**: Yeah, happy to. It is one of those topics that sounds intimidating but is actually very mechanical once you see the pattern.
+- **[11:24] Host**: Okay so a quick recap for everyone listening. We started with a joint distribution of two random variables, X and Y, representing product purchases. We saw that you can recover the marginal distribution of X by summing joint probabilities over all values of Y, and vice versa. In the discrete case, this means adding rows or columns. In the continuous case, it means integrating out one variable from the joint PDF. We worked through two continuous examples, one yielding exponential marginals, one yielding linear marginals. And in both cases, the marginals are fully valid standalone distributions. That is marginal distributions in a nutshell. Thanks for tuning into Radio Syntea, we will see you next time.

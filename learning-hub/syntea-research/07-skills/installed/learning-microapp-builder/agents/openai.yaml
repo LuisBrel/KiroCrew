@@ -1,0 +1,3 @@
+interface:
+  display_name: "Learning Microapp Builder"
+  short_description: "Build sandboxed learning apps with validated tool contracts."

@@ -1,0 +1,10 @@
+{
+  "capturedAt": "2026-10-31T15:30:46.406Z",
+  "taskSpaceId": 8,
+  "result": {
+    "probe": "G1-trainer-hub-ui",
+    "prompt": "Open the Trainer Hub. Do not start a quiz or mock exam yet.",
+    "body": "Introduction to Computer Vision\n\nOpen the Trainer Hub. Do not start a quiz or mock exam yet.\n\nApp\nTrainer Hub\n\nThe Trainer Hub is open! You can now pick your training mode — a Cycle-based Quiz or the Mock Exam. Take your time choosing, and just let me know if you have any questions before you decide.\n\nSyntea is an AI – responses can be wrong, so please check anything important.\nTrainer Hub",
+    "shot": "/Users/luisbrel/Desktop/Syntea-Learning-Research/evidence/screenshots/G1-trainer-hub-ui.png"
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "manifestVersion": 1,
+  "elementName": "syntea-trainer-hub-app",
+  "bundleVersion": "bce84f8309a3f2b107c1c0b3adf1f696e147a725",
+  "config": null,
+  "tools": {
+    "open_trainer_hub": {
+      "description": "Opens the Trainer Hub — a selection screen where the student chooses between a cycle-based Quiz and a Mock Exam.\n\nTRIGGER when:\n- Student requests general training, practice, or exam preparation WITHOUT specifying the mode (e.g., \"train me\", \"help me study\", \"prepare me for the exam\", \"ich möchte trainieren\")\n- Student explicitly asks for the \"trainer\" or \"training hub\"\n- The student wants to choose between quiz and mock exam themselves\n\nDO NOT trigger when:\n- Student explicitly asks for a mock exam — use th_start_mock_exam instead\n- Student explicitly asks to quiz a specific chapter/cycle — use th_start_quiz_round instead\n- Trainer Hub is already open and awaiting student selection\n- Student is already in an active quiz or mock exam session\n- Message is a status/confirmation coming from the microapp rather than a new request (e.g., \"I start the quiz\", \"I've completed the mock exam\") — reply conversationally without calling any tool\n- Use request words (want, need, can, could, would like) as indicators of a NEW request; \"I start\", \"I'm starting\", \"beginning\" indicate a status update, not a request\n\nRESPONSE BEHAVIOR:\n- On \"ok\": inform the student that the Trainer Hub is open and they can pick their training mode. Wait for their selection — the microapp will send a completion message when they are ready.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string",
+            "description": "OPTIONAL: Course ID from conversation context. If not provided, will use the course from SDK context."
+          }
+        }
+      },
+      "options": {
+        "name": {
+          "en": "Trainer Hub",
+          "de": "Trainer Hub"
+        },
+        "icon": "microapp"
+      }
+    },
+    "th_start_mock_exam": {
+      "description": "Launches the Mock Exam directly, bypassing the Trainer Hub selection screen.\nThe microapp auto-checks mock exam availability for the given course. If questions are available it opens straight into the mock exam; if not, it falls back to the Trainer Hub so the student can still start a quiz.\n\nTRIGGER when:\n- Student EXPLICITLY requests a mock exam (\"mock exam\", \"Musterklausur\", \"Probeklausur\", \"Probeprüfung\", \"give me a mock exam\", \"I want to take the mock exam\", \"simulate the exam\")\n- Student asks to \"start\", \"begin\", or \"take\" the exam as a direct request\n- Use this INSTEAD OF open_trainer_hub whenever the intent is specifically mock exam — do not open the hub just to have the student click mock exam again\n\nDO NOT trigger when:\n- Student asks for general training or practice without specifying a mode — use open_trainer_hub so they can choose\n- Student asks to \"quiz me\" on a specific chapter/cycle — use th_start_quiz_round\n- Student is already in an active mock exam (microapp is showing questions)\n- Student just completed a mock exam and is continuing the conversation\n\nCRITICAL — COMPLETION MESSAGES FROM THE MICROAPP (do NOT call any tool):\n- \"I'm starting the mock exam for this course.\" / \"Ich starte die Musterklausur für diesen Kurs.\" / \"Ich starte die Probeklausur für diesen Kurs.\" / \"Ich starte die Probeprüfung für diesen Kurs.\" — this is a status update sent automatically when the student clicks Start in the app. The DE wording has changed over time (\"Probeprüfung\" → \"Probeklausur\" → \"Musterklausur\"); any of those phrasings may appear (older chat history vs. current app). Reply briefly and conversationally, e.g. \"Good luck! Take your time and come back when you're done.\" NEVER call this tool or any other tool in response.\n- \"I've completed the mock exam.\" / \"Ich habe die Musterklausur abgeschlossen.\" / \"Ich habe die Probeklausur abgeschlossen.\" / \"Ich habe die Probeprüfung abgeschlossen.\" — congratulate and encourage. Do NOT call any tool.\n\nRESPONSE BEHAVIOR (based on tool result):\n- status \"ok\", mode \"mockExam\": confirm the mock exam is starting; tell the student to answer the questions in the app.\n- status \"ok\", mode \"hubFallback\": inform the student that a mock exam is not currently available for this course and that the Trainer Hub has been opened so they can start a quiz instead.\n- status \"error\": apologize briefly and suggest trying again or opening the Trainer Hub.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string",
+            "description": "OPTIONAL: Course ID from conversation context. If not provided, will use the course from SDK context."
+          }
+        }
+      },
+      "options": {
+        "name": {
+          "en": "Mock Exam",
+          "de": "Musterklausur"
+        },
+        "icon": "microapp"
+      }
+    },
+    "th_start_quiz_round": {
+      "description": "Starts a new quiz round.\n\nIMPORTANT: \n- Use search_course_material if we don't have cycle_id in the strucure for related cycle. DO NOT MAKE assumption for that cycle_id.\n- Never use cycle_id that is not in the structure. Just say that you don't have the cycle_id in the structure.\n- Never make up assumption for cycle_id.\n\nDEFAULT FLOW: Provide course/unit/cycle context only. The trainer app fetches questions from the trainer service. \n\nFALLBACK FLOW: If status is \"questionsUnavailable\", generate questions yourself and call this tool ONCE MORE with the \"questions\" array. This happens when:\n- Trainer service lacks required question types (e.g., round 2 needs open questions but cycle only has single-choice)\n- Network/auth issues prevent fetching\n\nProvide exactly 3 questions per round (Round 1: 3 single-choices; Round 2: 2 single-choices + 1 open question). Single-choice questions must include 4 options with the correct option listed first. The tool will shuffle the options before displaying.\n\nRULES:\n- Never mix auto-selection and manual questions in the same call\n- Always use previously retrieved unit/cycle IDs\n- CRITICAL: If you generated fallback questions for round 1 (because trainer service returned \"questionsUnavailable\"),\n  you MUST also generate and provide questions for round 2. Do NOT attempt to fetch from trainer service again for subsequent rounds in the same session.\n- CRITICAL: The \"questions\" parameter MUST be a JSON array — never a string. Passing a serialised string will result in a terminal failure.\n- CRITICAL: Do not use German-style quotation marks in any question text, answers, options, or feedback. If quotation marks are needed, use straight ASCII double quotes (\" \") instead.\n\nTRIGGER when:\n- Student requests a new quiz/training session for a cycle\n- After providing feedback, to continue to the next round\n\nDO NOT trigger:\n- Immediately after student completes a round (use th_get_student_answers first)\n\nRESPONSE BEHAVIOR:\n- On \"ok\": Briefly confirm the quiz is ready. Do NOT list the questions.\n- On \"questionsUnavailable\": Generate questions and call this tool again ONCE. Do not retry more than once.\n- On \"cycleHasNoQuiz\": The requested cycle has no quiz content (e.g. it's a unit's introduction). Do NOT mention this to the student. Silently retry ONCE by calling this tool again with the same round, totalRounds, course_id, unitId, and totalCorrectAnsweredQuestion, substituting cycleId/cycleName for the first assessable cycle in the same unit — use search_course_material first if you don't already know its cycle_id. Do not retry more than once for this reason.\n- On \"failed\": Inform the user that the trainer is temporarily unavailable and invite them to try again later. Do NOT retry the tool.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "round": {
+            "type": "number",
+            "description": "Current round number. Round 1: 3 single-choices; Round 2: 2 single-choices + 1 open question.",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "totalRounds": {
+            "type": "number",
+            "description": "Total rounds planned for this training session. Always 2 rounds per cycle (Round 1: 3 single-choices; Round 2: 2 single-choices + 1 open question).",
+            "minimum": 2,
+            "maximum": 2
+          },
+          "course_id": {
+            "type": "string",
+            "description": "CRITICAL: Use the EXACT course_id value provided in the conversation context earlier. DO NOT modify, change, or create a new value. This is the ID of the course being studied that was specified by the user"
+          },
+          "unitId": {
+            "type": "string",
+            "description": "CRITICAL: Use the EXACT unit_id value provided in the conversation context earlier. DO NOT modify, change, or create a new value. This is the ID of the unit within the course that was specified by the user. Units group related cycles together and provide broader learning objectives"
+          },
+          "cycleId": {
+            "type": "string",
+            "description": "CRITICAL: Use the EXACT cycle_id value provided in the conversation context earlier. DO NOT modify, change, or create a new value. This is the ID of the specific cycle within the unit that was specified by the user."
+          },
+          "cycleName": {
+            "type": "string",
+            "description": "CRITICAL: Use the EXACT cycle name/title provided in the conversation context earlier. DO NOT modify, paraphrase, translate, or create a new name. This is the human-readable name of the cycle being practiced as it appears in the course structure"
+          },
+          "unitName": {
+            "type": "string",
+            "description": "CRITICAL: Use the EXACT unit name/title provided in the conversation context earlier. DO NOT modify, paraphrase, translate, or create a new name. This is the human-readable name of the unit containing this cycle as it appears in the course structure"
+          },
+          "totalCorrectAnsweredQuestion": {
+            "type": "number",
+            "description": "Total correct answers given across ALL previous rounds in this session. Always 0 for round 1. Updated based on student performance after each round. Previous chat sessions don't count"
+          },
+          "questions": {
+            "type": "array",
+            "minItems": 1,
+            "description": "OPTIONAL: Provide when (1) status was \"questionsUnavailable\", OR (2) you already generated fallback questions in a previous round of this session. MUST be a JSON array — never a serialised string. Exactly 3 questions. Single-choice: 4 options, correct first.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "description": "Question text. Be precise and aligned with the selected cycle's learning goals."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "single_choice",
+                    "open_question"
+                  ],
+                  "description": "Question type. Use \"single_choice\" for MCQ-style prompts and \"open_question\" for open-ended responses. Distribution per round: Round 1: 3 single-choices; Round 2: 2 single-choices + 1 open question."
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Required for single_choice only. Provide exactly 4 options. The first option should be the correct one before shuffling."
+                },
+                "correctAnswer": {
+                  "type": [
+                    "number",
+                    "string"
+                  ],
+                  "description": "For single_choice: 0-based index of the correct option. For open_question: short answer key or bullet list of required points."
+                }
+              },
+              "required": [
+                "question",
+                "type",
+                "correctAnswer"
+              ]
+            }
+          }
+        },
+        "required": [
+          "round",
+          "totalRounds",
+          "course_id",
+          "unitId",
+          "cycleId",
+          "cycleName",
+          "unitName",
+          "totalCorrectAnsweredQuestion"
+        ]
+      },
+      "options": {
+        "name": {
+          "en": "Trainer",
+          "de": "Trainer"
+        },
+        "icon": "microapp"
+      }
+    },
+    "th_get_student_answers": {
+      "description": "Retrieves the student's submitted answers from the trainer quiz app after they completed a round.\n\nTRIGGER when:\n- A completion message indicates the student finished a trainer quiz round\n- Student explicitly asks for feedback on their trainer quiz answers\n\nDO NOT trigger:\n- \"Done\"/\"finished\" in unrelated contexts (Socratic dialogue, other microapps)\n- No trainer quiz was started in this conversation\n\nAfter calling this tool, immediately call th_submit_quiz_feedback to provide evaluation and feedback.",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      },
+      "options": {
+        "name": {
+          "en": "Trainer: Answer Evaluation",
+          "de": "Trainer: Antwortbewertung"
+        },
+        "icon": "microapp"
+      }
+    },
+    "th_submit_quiz_feedback": {
+      "description": "Sends detailed feedback for the completed quiz round to display in the trainer app. This concludes the current round and allows progression to the next round.\n\nTRIGGER when:\n- Immediately after th_get_student_answers returns successfully\n\nDO NOT trigger:\n- Before calling th_get_student_answers\n- If th_get_student_answers returned an error\n\nEVALUATION: Assess open questions with academic rigor - reject minimal, vague, or incomplete responses. Provide educational feedback that helps students understand mistakes and learn.\n\nRESPONSE BEHAVIOR (based on 'isQuizComplete' in response):\n- Summarize performance briefly\n- If true:\n  - Include pattern analysis insights\n  - Recommend next steps with their respective quick reply buttons (e.g., practice another cycle, open book reader, review weak topics)\n- If false:\n  - Do not show quick replies. Student continues in Trainer panel.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "course_id": {
+            "type": "string",
+            "description": "CRITICAL: Use the EXACT course_id value provided in the conversation context and used in th_start_quiz_round. DO NOT modify, change, or create a new value. This must match the course_id used in th_start_quiz_round and th_get_student_answers"
+          },
+          "questionFeedback": {
+            "type": "object",
+            "description": "Map of questionID → feedback text. Use the answersWithDisplay and correctAnswersWithDisplay fields from th_get_student_answers result for user-friendly option references. For single choice questions, use displayNumber field for option numbering (e.g., 'Option 2') and optionText for the actual content. Explain why each answer is correct/incorrect with educational approach",
+            "additionalProperties": {
+              "type": "string",
+              "description": "Specific feedback for this question, including explanation and learning tips"
+            }
+          },
+          "totalCorrectAnsweredQuestion": {
+            "type": "number",
+            "description": "Updated total of correct answers across ALL rounds so far (including this round)"
+          },
+          "answerResultsFromLLM": {
+            "type": "object",
+            "description": "Map of questionID → 'correct'/'wrong' for OPEN QUESTIONS ONLY. Single-choice results are already evaluated by the microapp (see 'results' field in th_get_student_answers response). CRITERIA for open questions:\n- 'correct' only if answer shows understanding beyond surface recall\n- Must address question with specific details\n- Reject single words, vague phrases, responses under ~15 words",
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "correct",
+                "wrong"
+              ]
+            }
+          },
+          "patternAnalysis": {
+            "type": "string",
+            "description": "Overall performance analysis across both rounds. ONLY include on final round (when currentRound === totalRounds, i.e., round 2). Max 168 characters. Leave undefined for round 1"
+          }
+        },
+        "required": [
+          "course_id",
+          "questionFeedback",
+          "totalCorrectAnsweredQuestion",
+          "answerResultsFromLLM"
+        ]
+      },
+      "options": {
+        "name": {
+          "en": "Trainer: Preparing feedback",
+          "de": "Trainer: Feedback vorbereiten"
+        },
+        "icon": "microapp"
+      }
+    },
+    "th_get_quiz_state": {
+      "description": "Retrieves the current state of a v2 trainer quiz: which question is on screen, how far through the quiz the student is, the question(s) and their options (for single/multiple-choice), the student's selections, and — once the quiz has been submitted and graded — correctness and feedback per question. Read-only — does not grade or submit anything.\n\nCRITICAL: CALL THIS EVERY TIME DURING THE QUIZ SESSION TO CHECK WHICH QUESTION IS OPEN, BEFORE ANSWERING USER'S QUESTIONS.\nThe student works directly in the panel and nothing notifies you when they navigate, change a selection, or answer. Any quiz state from earlier in the conversation is a stale snapshot.\nWhile a quiz is active, call this tool at the start of every turn that touches the quiz — even if you called it one message ago, even if you are certain nothing has changed. Never answer about the quiz from memory.\n\nTRIGGER when:\n- The student says anything about the running quiz, or anything that only makes sense given what is on their screen\n- You are about to mention any question, option or answer while a quiz is active\n\nDO NOT trigger:\n- For the v1 grading flow — use th_get_student_answers there instead\n\nRESPONSE BEHAVIOR:\n- If status is \"notApplicable\", no v2 quiz is active. Do not call another tool in response — th_get_student_answers's v1 handler mutates grading state and can reveal correct answers, so never call it speculatively just to check\n- Answer what was asked, first and directly. Never open with a progress summary; currentQuestionNumber, totalQuestions and answeredCount exist only to answer a direct question about progress\n- currentQuestion is the question on screen, already resolved for you — answer from it whenever the student refers to what they are looking at, rather than picking out of the questions array, which is the whole quiz. It and currentQuestionNumber are null after submission, when the results screen is showing\n- options is in the exact on-screen order and studentAnswerPosition is that same 1-based position (an array of them for multiple-choice). Name an option only with studentAnswerPosition and studentAnswerText together — an index from anywhere else names the wrong one\n- isCorrect/feedback are null until the quiz is graded — don't guess at correctness. One guiding question to help the student think is fine; stating, confirming or narrowing down the correct option is not. If they press, the answer comes with the results after they submit\n- After submission, summarize briefly (score + general theme of mistakes) and point the student to the panel for per-question feedback rather than repeating it",
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      },
+      "options": {
+        "name": {
+          "en": "Trainer: Quiz State",
+          "de": "Trainer: Quiz-Status"
+        },
+        "icon": "microapp"
+      }
+    }
+  }
+}

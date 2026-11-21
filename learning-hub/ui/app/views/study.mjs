@@ -6,14 +6,14 @@
  * URLs and data attributes; the learner only ever reads titles and sentences. */
 import {h, replace, button, uid} from '../dom.mjs';
 import {icon} from '../icons.mjs';
-import {findSection, nextSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth} from '../store.mjs';
+import {findSection, nextSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth, readLocalStudyDone, writeLocalStudyDone, applyDoneTicks, outlineStats, writeCourseProgress, resolveSectionBySpec} from '../store.mjs';
 import {friendlyError} from '../api.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
 import {openGuide, createGuideDock} from '../guide.mjs';
 import {askTutor, recordReview, GRADES} from '../quiz.mjs';
 import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
+import {filterSynteaQuestions, computeDeckStats, loadSynteaRun, saveSynteaRun, createSynteaQuestionCard, openSynteaDeck, renderRichInto} from '../syntea-deck.mjs';
 
-const DONE_KEY = 'learning-hub:study-done:v1:';
 const RECALL_KEY = 'learning-hub:study-recall:v1:';
 const EXAM_EX_KEY = 'learning-hub:study-exam-ex:v1:';
 const MATH_CHIPS = ['lim', '∞', '→', '≤', '≥', '∀', '∃', '∑', '∈', 'ℝ', '≠', '√'];
@@ -25,6 +25,7 @@ const ASK_CHARS = 300;
 const flat = v => String(v ?? '').replace(/\s+/g, ' ').trim();
 const readableText = node => {
   if (!node) return '';
+  if (typeof node.cloneNode !== 'function') return flat(node.textContent || '');
   const copy = node.cloneNode(true);
   copy.querySelectorAll?.('annotation').forEach(a => a.remove());
   return flat(copy.textContent || '');
@@ -66,12 +67,8 @@ export function practiceAskText(qa, title) {
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 
 /** Sections the learner ticked on this device, per course. */
-export function readDone(storage, course) {
-  try { const v = JSON.parse(storage?.getItem(DONE_KEY + course) || '[]'); return new Set(Array.isArray(v) ? v.filter(x => typeof x === 'string') : []); } catch { return new Set(); }
-}
-export function writeDone(storage, course, set) {
-  try { storage?.setItem(DONE_KEY + course, JSON.stringify(Array.from(set).slice(0, 2000))); return true; } catch { return false; }
-}
+export const readDone = (storage, course) => readLocalStudyDone(storage, course);
+export const writeDone = (storage, course, set) => writeLocalStudyDone(storage, course, set);
 
 export function readRecallProgress(storage, course, sectionId) {
   try {
@@ -90,16 +87,7 @@ export function writeRecallProgress(storage, course, sectionId, progress) {
 }
 
 /** The outline with local ticks applied; the same object when nothing changes. */
-export function withTicks(outline, done) {
-  if (!outline || !done.size) return outline;
-  let changed = false;
-  const units = outline.units.map(u => {
-    let touched = false;
-    const sections = u.sections.map(x => { if (done.has(x.id) && !x.done) { touched = changed = true; return {...x, done: true, local: true}; } return x; });
-    return touched ? {...u, sections} : u;
-  });
-  return changed ? {...outline, units} : outline;
-}
+export const withTicks = (outline, done) => applyDoneTicks(outline, done);
 
 /** Previous and next section across units, from the outline the sidebar shows. */
 export function neighbours(outline, sectionId) {
@@ -167,6 +155,7 @@ export function mount(el, ctx, {win = window} = {}) {
   const listen = button('Listen', {attrs: {'aria-pressed': 'false', title: 'Read this section aloud with live text highlighting'}, onClick: toggleListen});
   if (!speech && isFileHarness) listen.disabled = true;
   const tick = button('Mark section as done', {icon: 'check', attrs: {'aria-pressed': 'false'}, onClick: toggleTick});
+  const tickUnit = button('Complete unit', {icon: 'check', attrs: {'aria-pressed': 'false', title: 'Mark or unmark every section in this unit as completed'}, onClick: toggleUnitTick});
   const studyWrap = h('div', {class: 'lh-study'});
 
   function sectionSpec(hit, targetId = '') {
@@ -182,65 +171,9 @@ export function mount(el, ctx, {win = window} = {}) {
     };
   }
 
-  function resolveOutlineSection(outline, spec) {
-    if (!outline?.units || !spec) return null;
-    const units = outline.units;
-    if (spec.ref) {
-      const rm = String(spec.ref).match(/\/units\/(\d+)\/sections\/(\d+)\b/);
-      if (rm) {
-        const ui = Number(rm[1]), si = Number(rm[2]);
-        const u = units[ui], s = u?.sections?.[si];
-        if (u && s) return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
-      }
-    }
-    const wantId = flat(spec.id || '').replace(/^#/, '');
-    const wantAltId = wantId ? wantId.replace(/^sec-/i, 's-') : '';
-    const wantNum = flat(spec.number || '');
-    const wantTitle = flat(spec.title || '').replace(/^\d+(?:\.\d+)*[.)]?\s*/, '').toLowerCase();
-    for (let ui = 0; ui < units.length; ui += 1) {
-      const u = units[ui];
-      const secs = u?.sections || [];
-      for (let si = 0; si < secs.length; si += 1) {
-        const s = secs[si];
-        const sid = flat(s.id || '');
-        const sAlt = sid.replace(/^sec-/i, 's-');
-        const sNum = flat(s.number || `${u.number || ui + 1}.${si + 1}`);
-        if (wantId && (sid === wantId || sAlt === wantAltId || `s-${sNum.replace(/\./g, '-')}` === wantAltId)) {
-          return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
-        }
-        if (wantNum && (sNum === wantNum || flat(s.title || '').startsWith(`${wantNum} `))) {
-          return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
-        }
-      }
-    }
-    if (wantTitle) {
-      for (let ui = 0; ui < units.length; ui += 1) {
-        const u = units[ui];
-        const secs = u?.sections || [];
-        for (let si = 0; si < secs.length; si += 1) {
-          const s = secs[si];
-          const sTitle = flat(s.title || '').replace(/^\d+(?:\.\d+)*[.)]?\s*/, '').toLowerCase();
-          if (sTitle && (sTitle === wantTitle || sTitle.includes(wantTitle) || wantTitle.includes(sTitle))) {
-            return {unit: u, section: s, unitIndex: ui, sectionIndex: si};
-          }
-        }
-      }
-    }
-    const wantUnit = flat(spec.unitId || wantId).replace(/^#/, '');
-    if (wantUnit) {
-      for (let ui = 0; ui < units.length; ui += 1) {
-        const u = units[ui];
-        if ((u.id === wantUnit || `u${ui + 1}` === wantUnit) && u.sections?.[0]) {
-          return {unit: u, section: u.sections[0], unitIndex: ui, sectionIndex: 0};
-        }
-      }
-    }
-    return null;
-  }
-
   function handleGuideSelectSection(spec) {
     const s = store.get();
-    const match = resolveOutlineSection(s.course?.outline, spec);
+    const match = resolveSectionBySpec(s.course?.outline, spec);
     if (!match) return;
     if (s.route.unit !== match.unit.id || s.route.section !== match.section.id || s.route.view !== 'study') {
       navigate({unit: match.unit.id, section: match.section.id, view: 'study'});
@@ -281,16 +214,53 @@ export function mount(el, ctx, {win = window} = {}) {
   width.sync(store.get().reading?.width);
   const meta = h('div', {class: 'lh-meta', dataset: {part: 'meta'}});
   const tabBar = h('div', {class: 'lh-study-tabs', attrs: {role: 'tablist', 'aria-label': 'Study workspace sections'}});
-  const paneLesson = h('div', {class: 'lh-study-pane', dataset: {pane: 'lesson'}});
-  const paneWorked = h('div', {class: 'lh-study-pane', dataset: {pane: 'worked'}, hidden: true});
-  const paneExercises = h('div', {class: 'lh-study-pane', dataset: {pane: 'exercises'}, hidden: true});
+  const paneLesson = h('div', {class: 'lh-study-pane', id: uid('lh-study-pane'), attrs: {role: 'tabpanel'}, dataset: {pane: 'lesson'}});
+  const paneWorked = h('div', {class: 'lh-study-pane', id: uid('lh-study-pane'), attrs: {role: 'tabpanel'}, dataset: {pane: 'worked'}, hidden: true});
+  const paneExercises = h('div', {class: 'lh-study-pane', id: uid('lh-study-pane'), attrs: {role: 'tabpanel'}, dataset: {pane: 'exercises'}, hidden: true});
+  const paneSyntea = h('div', {class: 'lh-study-pane', id: uid('lh-study-pane'), attrs: {role: 'tabpanel'}, dataset: {pane: 'syntea'}, hidden: true});
+  tabBar.addEventListener('keydown', e => {
+    const tabs = Array.from(tabBar.querySelectorAll('[role="tab"]'));
+    const cur = tabs.indexOf(e.target.closest?.('[role="tab"]'));
+    if (cur < 0) return;
+    let next = -1;
+    if (e.key === 'ArrowRight') next = (cur + 1) % tabs.length;
+    else if (e.key === 'ArrowLeft') next = (cur - 1 + tabs.length) % tabs.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = tabs.length - 1;
+    if (next >= 0) {
+      e.preventDefault();
+      tabs[next].focus();
+      setStudyTab(tabs[next].dataset.tab);
+    }
+  });
   let activeStudyTab = 'lesson';
+  let synteaSeq = 0;
+  let synteaInFlight = false;
+  let lastSynteaHit = null;
+  let lastSynteaPill = null;
+  let synteaSectionCtrl = null;
+  let resumeDeckState = null;
+  let conceptPop = null;
+  let appliedSynteaJumpSeq = 0;
+  const synteaCache = new Map(); // courseId -> {overview, byKey: Map}
+  const synteaRunsByCourse = new Map(); // courseId -> Map(qid -> state)
+  function getCourseRun(courseId) {
+    if (!courseId) return new Map();
+    if (!synteaRunsByCourse.has(courseId)) {
+      synteaRunsByCourse.set(courseId, loadSynteaRun(storage, courseId));
+    }
+    return synteaRunsByCourse.get(courseId);
+  }
+  function persistCourseRun(courseId) {
+    if (!courseId) return;
+    saveSynteaRun(storage, courseId, getCourseRun(courseId));
+  }
   const listenNote = h('p', {class: 'lh-small lh-listen-note', hidden: true, dataset: {part: 'listen-note'}});
   const reader = h('div', {class: 'lh-reader', attrs: {tabindex: '-1', 'aria-live': 'off'}, dataset: {part: 'reader'}});
   const nav = h('nav', {class: 'lh-reader-nav', attrs: {'aria-label': 'Previous and next section'}});
   const status = h('div', {attrs: {role: 'status', 'aria-live': 'polite'}, dataset: {part: 'status'}});
   const card = h('article', {class: 'lh-card', attrs: {'aria-label': 'Study'}},
-    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle), h('div', {class: 'lh-row'}, width.el, tick)), listenNote, meta, tabBar, status, reader, nav);
+    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle), h('div', {class: 'lh-row'}, width.el, tick, tickUnit)), listenNote, meta, tabBar, status, reader, nav);
   const upNext = h('div', {class: 'lh-card', dataset: {part: 'up-next'}});
   const practise = h('div', {class: 'lh-card'}, h('h2', {text: 'Practise this section'}),
     h('p', {class: 'lh-small', text: 'Questions and cards built from this section, or a question of your own for the tutor.'}),
@@ -535,17 +505,68 @@ export function mount(el, ctx, {win = window} = {}) {
     tick.setAttribute('aria-pressed', String(done));
     tick.querySelector('span').textContent = done ? 'Done' : 'Mark section as done';
     tick.disabled = !hit;
+    const unitSections = hit?.unit?.sections || [];
+    const unitDone = unitSections.length > 0 && unitSections.every(x => !!x.done);
+    tickUnit.setAttribute('aria-pressed', String(unitDone));
+    tickUnit.querySelector('span').textContent = unitDone ? 'Unit completed' : 'Complete unit';
+    tickUnit.disabled = !hit || !unitSections.length;
+  }
+  function persistDoneSections(s, sectionIds, done, doneMessage) {
+    const ids = (sectionIds || []).filter(Boolean);
+    if (!s?.course?.id || !s?.course?.outline || !ids.length) return;
+    const local = readDone(storage, s.course.id);
+    for (const id of ids) {
+      if (done) local.add(id); else local.delete(id);
+    }
+    writeDone(storage, s.course.id, local);
+    const idSet = new Set(ids);
+    const units = s.course.outline.units.map(u => {
+      const touched = u.sections.some(x => idSet.has(x.id));
+      return touched ? {...u, sections: u.sections.map(x => (idSet.has(x.id) ? {...x, done: !!done, local: true} : x))} : u;
+    });
+    const nextOutline = {...s.course.outline, units};
+    writeCourseProgress(storage, s.course.id, outlineStats(nextOutline));
+    store.set({course: {...s.course, outline: nextOutline}});
+    toast(doneMessage);
+    if (api?.post && api.paths?.doneSections) {
+      api.post(api.paths.doneSections(s.course.id), {section_ids: ids, done: !!done})
+        .then(resp => {
+          if (disposed || !resp) return;
+          const doneCount = typeof resp.sections_done === 'number'
+            ? resp.sections_done
+            : (Array.isArray(resp.done_sections) ? resp.done_sections.length : null);
+          if (doneCount === null) return;
+          const cur = store.get();
+          const list = (cur.courses?.list || []).map(c => (c.id !== s.course.id ? c : {
+            ...c,
+            sectionsDone: Number(doneCount),
+            sectionsTotal: Number(resp.sections_total ?? c.sectionsTotal ?? 0),
+            status: ((resp.sections_total ?? c.sectionsTotal) && doneCount >= (resp.sections_total ?? c.sectionsTotal)) ? 'completed' : c.status,
+          }));
+          store.set({courses: {...cur.courses, list}});
+        })
+        .catch(() => { /* local ticks are saved and synced on next load */ });
+    }
   }
   function toggleTick() {
     const s = store.get(), hit = current(s);
     if (!hit) return;
-    const local = readDone(storage, s.course.id);
-    if (hit.section.done && !local.has(hit.section.id)) { toast('This section is already done in your course record.'); return; }
-    if (local.has(hit.section.id)) local.delete(hit.section.id); else local.add(hit.section.id);
-    writeDone(storage, s.course.id, local);
-    const units = s.course.outline.units.map(u => (u.id !== hit.unit.id ? u : {...u, sections: u.sections.map(x => (x.id === hit.section.id ? {...x, done: local.has(x.id), local: true} : x))}));
-    store.set({course: {...s.course, outline: {...s.course.outline, units}}});
-    toast(local.has(hit.section.id) ? 'Section marked as done.' : 'Section marked as not done.');
+    const nextDone = !hit.section.done;
+    persistDoneSections(s, [hit.section.id], nextDone, nextDone ? 'Section marked as done.' : 'Section marked as not done.');
+  }
+  function toggleUnitTick() {
+    const s = store.get(), hit = current(s);
+    const unitSections = hit?.unit?.sections || [];
+    if (!hit || !unitSections.length) return;
+    const unitDone = unitSections.every(x => !!x.done);
+    const nextDone = !unitDone;
+    const title = hit.unit?.title || 'Unit';
+    persistDoneSections(
+      s,
+      unitSections.map(x => x.id),
+      nextDone,
+      nextDone ? `${title} marked as done.` : `${title} marked as not done.`,
+    );
   }
 
   function renderSide(s, hit) {
@@ -599,7 +620,7 @@ export function mount(el, ctx, {win = window} = {}) {
     }
     const ref = a.getAttribute('data-ref') || '';
     const numMatch = flat(a.textContent || '').match(/\b(\d+(?:\.\d+)+)\b/);
-    const match = resolveOutlineSection(store.get().course?.outline, {
+    const match = resolveSectionBySpec(store.get().course?.outline, {
       id,
       ref,
       number: numMatch ? numMatch[1] : '',
@@ -609,8 +630,84 @@ export function mount(el, ctx, {win = window} = {}) {
       navigate({unit: match.unit.id, section: match.section.id, view: 'study'});
     }
   });
-  const onKey = e => { if (e.key === 'Escape') closePop(); };
-  const onDocClick = e => { if (pop && !pop.contains(e.target) && !e.target.closest('a.gl')) closePop(); };
+  function closeConceptPop() {
+    if (conceptPop) { conceptPop.remove(); conceptPop = null; }
+  }
+  function openConceptPopover(markEl, rawQuery) {
+    closeConceptPop();
+    const query = flat(rawQuery || markEl?.dataset?.conceptQuery || markEl?.textContent || '');
+    if (!query) return;
+    const ctrl = synteaSectionCtrl;
+    const pool = ctrl?.getAllLoadedQuestions?.() || [];
+    const matched = filterSynteaQuestions(pool, {conceptQuery: query});
+    const mcqs = matched.filter(q => q.question_type === 'mcq');
+    const oes = matched.filter(q => q.question_type === 'open_ended');
+    const doc = el.ownerDocument;
+    conceptPop = h('div', {
+      class: 'lh-concept-pop',
+      attrs: {role: 'dialog', 'aria-label': `Syntea questions for ${query}`},
+      dataset: {part: 'concept-pop'},
+    },
+      h('div', {class: 'lh-row lh-between'},
+        h('strong', {text: query}),
+        button('×', {cls: 'lh-btn-sm', attrs: {'aria-label': 'Close concept popup'}, onClick: closeConceptPop})),
+      h('p', {class: 'lh-small', style: {margin: '0'},
+        text: matched.length
+          ? `${matched.length} matching Syntea questions (${mcqs.length} MCQ · ${oes.length} Open-Ended)`
+          : 'No exact concept match in this section yet — open all section/course Syntea Qs:'}),
+      h('div', {class: 'lh-row', style: {gap: '6px', flexWrap: 'wrap'}},
+        matched.length ? button(`Launch Card Deck (${matched.length})`, {
+          icon: 'sparkle', primary: true, cls: 'lh-btn-sm',
+          onClick: () => { closeConceptPop(); ctrl?.openDeck({conceptQuery: query, filterMode: 'all'}); },
+        }) : button('Open Section Card Deck', {
+          icon: 'sparkle', primary: true, cls: 'lh-btn-sm',
+          onClick: () => { closeConceptPop(); ctrl?.openDeck({filterMode: 'all'}); },
+        }),
+        oes.length ? button(`Open-Ended (${oes.length})`, {
+          cls: 'lh-btn-sm',
+          onClick: () => { closeConceptPop(); ctrl?.openDeck({conceptQuery: query, filterMode: 'open_ended'}); },
+        }) : null,
+        mcqs.length ? button(`MCQs (${mcqs.length})`, {
+          cls: 'lh-btn-sm',
+          onClick: () => { closeConceptPop(); ctrl?.openDeck({conceptQuery: query, filterMode: 'mcq'}); },
+        }) : null,
+        ctrl ? button('Open in Syntea Tab', {
+          cls: 'lh-btn-sm',
+          onClick: () => {
+            closeConceptPop();
+            ctrl.applyFilterAndOpen({conceptQuery: matched.length ? query : '', searchText: matched.length ? '' : query, filterMode: 'all'});
+          },
+        }) : null));
+    const box = card.getBoundingClientRect(), r = markEl.getBoundingClientRect();
+    card.style.position = 'relative';
+    conceptPop.style.left = `${Math.max(8, r.left - box.left)}px`;
+    conceptPop.style.top = `${r.bottom - box.top + 6}px`;
+    card.appendChild(conceptPop);
+    const popBox = conceptPop.getBoundingClientRect();
+    conceptPop.style.left = `${Math.max(8, Math.min(parseFloat(conceptPop.style.left), box.width - popBox.width - 8))}px`;
+    if (r.bottom - box.top + 6 + popBox.height > box.height - 8) {
+      conceptPop.style.top = `${Math.max(8, r.top - box.top - popBox.height - 6)}px`;
+    }
+    doc.defaultView?.requestAnimationFrame?.(() => { conceptPop?.querySelector('button')?.focus?.({preventScroll: true}); });
+  }
+  paneLesson.addEventListener('click', e => {
+    const mk = e.target.closest?.('mark.lh-concept-mark');
+    if (!mk) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openConceptPopover(mk, mk.dataset.conceptQuery || mk.textContent);
+  });
+  paneLesson.addEventListener('keydown', e => {
+    const mk = e.target.closest?.('mark.lh-concept-mark');
+    if (!mk || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    openConceptPopover(mk, mk.dataset.conceptQuery || mk.textContent);
+  });
+  const onKey = e => { if (e.key === 'Escape') { closePop(); closeConceptPop(); } };
+  const onDocClick = e => {
+    if (pop && !pop.contains(e.target) && !e.target.closest('a.gl')) closePop();
+    if (conceptPop && !conceptPop.contains(e.target) && !e.target.closest('mark.lh-concept-mark')) closeConceptPop();
+  };
   el.ownerDocument.addEventListener('keydown', onKey);
   el.ownerDocument.addEventListener('click', onDocClick);
 
@@ -627,15 +724,137 @@ export function mount(el, ctx, {win = window} = {}) {
     paneLesson.hidden = activeStudyTab !== 'lesson';
     paneWorked.hidden = activeStudyTab !== 'worked';
     paneExercises.hidden = activeStudyTab !== 'exercises';
+    paneSyntea.hidden = activeStudyTab !== 'syntea';
     for (const btn of tabBar.querySelectorAll('[role="tab"]')) {
       const sel = btn.dataset.tab === activeStudyTab;
       btn.setAttribute('aria-selected', String(sel));
+      btn.tabIndex = sel ? 0 : -1;
       btn.classList.toggle('is-active', sel);
+    }
+    if (activeStudyTab === 'syntea' && lastSynteaHit && !synteaInFlight && paneSyntea.dataset.state !== 'ready') {
+      loadSynteaSectionPane(lastSynteaHit, lastSynteaPill);
+    }
+  }
+
+  function renderLessonConceptBar(query, resumeInfo = null) {
+    const existingBar = paneLesson.querySelector('[data-part="syntea-concept-bar"]');
+    if (existingBar) existingBar.remove();
+    if (!query && !resumeInfo) return;
+    const ctrl = synteaSectionCtrl;
+    const pool = ctrl?.getAllLoadedQuestions?.() || [];
+    const matched = query ? filterSynteaQuestions(pool, {conceptQuery: query}) : [];
+    const mcqs = matched.filter(q => q.question_type === 'mcq').length;
+    const oes = matched.filter(q => q.question_type === 'open_ended').length;
+
+    const barEl = h('div', {class: 'lh-concept-bar', dataset: {part: 'syntea-concept-bar'}},
+      h('div', {class: 'lh-concept-bar-info'},
+        h('span', {class: 'lh-badge lh-tone-accent', text: `Highlighted: ${query || 'Concept'}`}),
+        matched.length
+          ? h('span', {class: 'lh-small lh-mono-num', text: `${matched.length} Syntea Qs (${mcqs} MCQ · ${oes} Open-Ended)`})
+          : h('span', {class: 'lh-small', text: 'Click any yellow highlight to inspect related Syntea questions'})),
+      h('div', {class: 'lh-row', style: {gap: '6px', flexWrap: 'wrap'}},
+        resumeInfo
+          ? button(`Resume Card Deck (${(resumeInfo.startIndex ?? 0) + 1} / ${resumeInfo.questions?.length || ''})`, {
+              icon: 'sparkle', primary: true, cls: 'lh-btn-sm',
+              onClick: () => {
+                const r = resumeInfo;
+                resumeDeckState = null;
+                ctrl?.reopenDeck(r);
+              },
+            })
+          : (matched.length ? button(`Practice ${matched.length} Qs in Deck`, {
+              icon: 'sparkle', primary: true, cls: 'lh-btn-sm',
+              onClick: () => ctrl?.openDeck({conceptQuery: query, filterMode: 'all'}),
+            }) : null),
+        oes > 0 ? button(`Open-Ended (${oes})`, {
+          cls: 'lh-btn-sm',
+          onClick: () => ctrl?.openDeck({conceptQuery: query, filterMode: 'open_ended'}),
+        }) : null,
+        ctrl && matched.length ? button('Open in Syntea Tab', {
+          cls: 'lh-btn-sm',
+          onClick: () => ctrl.applyFilterAndOpen({conceptQuery: query, filterMode: 'all'}),
+        }) : null,
+        button('Clear', {
+          cls: 'lh-btn-sm',
+          onClick: () => { resumeDeckState = null; clearSearchHighlights(); },
+        })));
+    const radar = paneLesson.querySelector('[data-part="syntea-lesson-radar"]');
+    if (radar) radar.after(barEl);
+    else paneLesson.prepend(barEl);
+  }
+
+  function highlightConceptInLesson(rawQuery, {resumeInfo = null} = {}) {
+    const q = String(rawQuery || '').trim();
+    if (!q) return;
+    if (resumeInfo) resumeDeckState = resumeInfo;
+    setStudyTab('lesson');
+    clearSearchHighlights();
+    const doc = el.ownerDocument;
+    const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    let rx = new RegExp(escaped, 'gi');
+    const walker = doc.createTreeWalker(paneLesson, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p || p.closest('script, style, svg, [data-part="syntea-lesson-radar"], [data-part="syntea-concept-bar"], .lh-lesson-bridge')) return NodeFilter.FILTER_REJECT;
+        return rx.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    // Fallback to first meaningful keyword >= 4 chars if full formula name wasn't matched verbatim
+    if (!nodes.length) {
+      const tok = (q.match(/[A-Za-z]{4,}/g) || [])[0];
+      if (!tok) {
+        renderLessonConceptBar(q, resumeInfo || resumeDeckState);
+        toast?.(`Opened Lesson tab for "${q}".`);
+        return;
+      }
+      rx = new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      const w2 = doc.createTreeWalker(paneLesson, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const p = node.parentElement;
+          if (!p || p.closest('script, style, svg, [data-part="syntea-lesson-radar"], [data-part="syntea-concept-bar"], .lh-lesson-bridge')) return NodeFilter.FILTER_REJECT;
+          return rx.test(node.nodeValue || '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        },
+      });
+      while (w2.nextNode()) nodes.push(w2.currentNode);
+    }
+    const marks = [];
+    for (const node of nodes.slice(0, 12)) {
+      const txt = node.nodeValue || '';
+      rx.lastIndex = 0;
+      const frag = doc.createDocumentFragment();
+      let pos = 0;
+      for (const m of txt.matchAll(rx)) {
+        const idx = m.index ?? 0;
+        if (idx > pos) frag.appendChild(doc.createTextNode(txt.slice(pos, idx)));
+        const mk = doc.createElement('mark');
+        mk.className = 'lh-search-hit lh-concept-mark';
+        mk.setAttribute('role', 'button');
+        mk.setAttribute('tabindex', '0');
+        mk.setAttribute('title', `Click to practice Syntea MCQs & Open-Ended Qs for "${q}"`);
+        mk.dataset.conceptQuery = q;
+        mk.textContent = m[0];
+        marks.push(mk);
+        frag.appendChild(mk);
+        pos = idx + m[0].length;
+      }
+      if (pos < txt.length) frag.appendChild(doc.createTextNode(txt.slice(pos)));
+      node.parentNode?.replaceChild(frag, node);
+    }
+    renderLessonConceptBar(q, resumeInfo || resumeDeckState);
+    if (marks[0]) {
+      let d = marks[0].closest?.('details');
+      while (d) { d.open = true; d = d.parentElement?.closest?.('details'); }
+      win?.requestAnimationFrame?.(() => { marks[0].scrollIntoView?.({behavior: 'smooth', block: 'center'}); });
     }
   }
 
   let appliedSearchSeq = 0;
   function clearSearchHighlights() {
+    closeConceptPop();
+    const barEl = paneLesson.querySelector('[data-part="syntea-concept-bar"]');
+    if (barEl) barEl.remove();
     for (const m of Array.from(reader.querySelectorAll('mark.lh-search-hit'))) {
       const parent = m.parentNode;
       if (!parent) continue;
@@ -699,7 +918,13 @@ export function mount(el, ctx, {win = window} = {}) {
         const idx = m.index ?? 0;
         if (idx > pos) frag.appendChild(doc.createTextNode(txt.slice(pos, idx)));
         const mk = doc.createElement('mark');
-        mk.className = 'lh-search-hit';
+        mk.className = targetTab === 'lesson' ? 'lh-search-hit lh-concept-mark' : 'lh-search-hit';
+        if (targetTab === 'lesson') {
+          mk.setAttribute('role', 'button');
+          mk.setAttribute('tabindex', '0');
+          mk.setAttribute('title', `Click to inspect Syntea questions matching "${jump.query}"`);
+          mk.dataset.conceptQuery = String(jump.query);
+        }
         mk.textContent = m[0];
         allMarks.push(mk);
         frag.appendChild(mk);
@@ -797,7 +1022,7 @@ export function mount(el, ctx, {win = window} = {}) {
           },
         })));
         const promptEl = h('div', {class: 'lh-exam-prompt'});
-        ctx.render.into(promptEl, ex.prompt);
+        renderRichInto(ctx, promptEl, ex.prompt);
         return h('article', {class: 'lh-exam-ex-card', dataset: {verdict: ex.verdict || ''}},
           h('div', {class: 'lh-exam-ex-head'},
             h('span', {class: 'lh-badge lh-tone-success', text: `Exercise ${idx + 1}`}),
@@ -835,8 +1060,545 @@ export function mount(el, ctx, {win = window} = {}) {
     return board;
   }
 
+  async function loadSynteaSectionPane(hit, synteaCountPill) {
+    const mySynteaSeq = ++synteaSeq;
+    synteaInFlight = true;
+    paneSyntea.dataset.state = 'loading';
+    lastSynteaHit = hit;
+    lastSynteaPill = synteaCountPill;
+    const courseId = store.get()?.course?.id;
+    const sectionId = hit?.section?.id || '';
+    const rawSecNum = String(hit?.section?.number || '').trim();
+    const titleNumMatch = String(hit?.section?.title || '').trim().match(/^(\d+\.\d+)\b/);
+    const idNum = sectionId.replace(/^section-|^sec-|^s-/i, '').replace(/-/g, '.');
+    const sectionNum = rawSecNum || (titleNumMatch ? titleNumMatch[1] : (/^\d+\.\d+$/.test(idNum) ? idNum : (`${hit?.unit?.number || (Number(hit?.unitIndex) + 1)}.${Number(hit?.sectionIndex) + 1}`)));
+    const unitNum = String(hit?.unit?.number || (sectionNum.includes('.') ? sectionNum.split('.')[0] : (Number(hit?.unitIndex) + 1))).trim();
+    const sectionTitle = hit?.section?.title || sectionNum;
+    if (!courseId || !api) {
+      synteaInFlight = false;
+      paneSyntea.dataset.state = 'error';
+      replace(paneSyntea, h('div', {class: 'lh-card'},
+        h('h3', {text: 'Syntea & Exam questions unavailable'}),
+        h('p', {class: 'lh-small', text: 'Select a course section connected to the Learning Hub backend to load Syntea Mock Exam and Cycle Quiz questions.'})));
+      return;
+    }
+
+    let cached = synteaCache.get(courseId);
+    if (!cached) {
+      cached = {overview: null, byKey: new Map()};
+      synteaCache.set(courseId, cached);
+    }
+
+    try {
+      const [overview, secResp] = await Promise.all([
+        cached.overview ? Promise.resolve(cached.overview) : api.get(api.paths.examPrepOverview(courseId)),
+        cached.byKey.has(`sec:${sectionNum}`)
+          ? Promise.resolve(cached.byKey.get(`sec:${sectionNum}`))
+          : api.get(api.paths.examPrepQuestions(courseId, {mode: 'all', section: sectionNum, limit: 250})),
+      ]);
+      cached.overview = overview;
+      let secQuestions = Array.isArray(secResp?.questions) ? secResp.questions : [];
+      cached.byKey.set(`sec:${sectionNum}`, {questions: secQuestions});
+
+      // Fallback: if this section has 0 direct matches (e.g. an advanced unit), also pre-load the unit or course pool so the tab opens with real questions immediately!
+      let defaultScope = 'section';
+      if (secQuestions.length === 0 && overview?.has_syntea_data) {
+        const uKey = `unit:Unit ${unitNum}`;
+        if (!cached.byKey.has(uKey)) {
+          const uResp = await api.get(api.paths.examPrepQuestions(courseId, {mode: 'all', unit: `Unit ${unitNum}`, limit: 300}));
+          cached.byKey.set(uKey, {questions: Array.isArray(uResp?.questions) ? uResp.questions : []});
+        }
+        const unitQs = cached.byKey.get(uKey)?.questions || [];
+        if (unitQs.length > 0) {
+          defaultScope = 'unit';
+        } else {
+          if (!cached.byKey.has('all')) {
+            const allResp = await api.get(api.paths.examPrepQuestions(courseId, {mode: 'all', limit: 300}));
+            cached.byKey.set('all', {questions: Array.isArray(allResp?.questions) ? allResp.questions : []});
+          }
+          defaultScope = 'course';
+        }
+      }
+
+      if (disposed || mySynteaSeq !== synteaSeq) return;
+
+      if (!overview?.has_syntea_data) {
+        if (synteaCountPill) synteaCountPill.hidden = true;
+        paneSyntea.dataset.state = 'ready';
+        replace(paneSyntea, h('div', {class: 'lh-card'},
+          h('h3', {text: 'No Syntea Exam-Prep Data Imported for This Course Yet'}),
+          h('p', {class: 'lh-small', text: 'Run import_syntea_analysis.py to populate deduplicated Syntea Mock Exam & Cycle Quiz questions, hints, and open-ended answer blueprints.'})));
+        return;
+      }
+
+      const displayCount = secQuestions.length > 0 ? secQuestions.length : (overview?.counts?.total || 0);
+      if (synteaCountPill) {
+        synteaCountPill.textContent = String(displayCount);
+        synteaCountPill.hidden = displayCount === 0;
+      }
+
+      // Signal section exam importance & yield badge in the top meta bar
+      const totalCourseQs = Math.max(1, Number(overview?.counts?.total || 1));
+      const secSharePct = Math.round((secQuestions.length / totalCourseQs) * 1000) / 10;
+      const oldMetaBadge = meta.querySelector('[data-part="syntea-importance-badge"]');
+      if (oldMetaBadge) oldMetaBadge.remove();
+      if (secQuestions.length > 0) {
+        const mockInSec = secQuestions.filter(q => (q.source_modes || []).includes('mock_exam')).length;
+        const yieldLabel = secQuestions.length >= 45 || mockInSec >= 15
+          ? 'High Exam Yield'
+          : (secQuestions.length >= 20 ? 'Core Exam Section' : 'Tested on Syntea');
+        const badgeEl = h('button', {
+          type: 'button',
+          class: 'lh-badge lh-tone-accent',
+          dataset: {part: 'syntea-importance-badge'},
+          style: 'cursor:pointer;border:1px solid var(--lh-accent);font-family:var(--lh-mono);',
+          title: 'Click to open Syntea Mock Exam & Cycle Quiz questions for this section',
+          onClick: () => setStudyTab('syntea'),
+          text: `🎯 ${yieldLabel}: ${secQuestions.length} Syntea Qs (${mockInSec} Mock · ${secSharePct}% of course bank)`,
+        });
+        meta.appendChild(badgeEl);
+      }
+
+      const runMap = getCourseRun(courseId);
+      const isMathCourse = /math|stat|calc|prob/i.test(String(courseId));
+      let scopeMode = defaultScope; // 'section' | 'unit' | 'course'
+      let filterMode = 'all';       // 'all' | 'mock' | 'cycle' | 'mcq' | 'open_ended' | 'unanswered' | 'hardest'
+      let conceptFilter = '';
+      let searchTxt = '';
+      let pageLimit = 20;
+      let activeQuestions = defaultScope === 'section'
+        ? secQuestions
+        : (defaultScope === 'unit'
+            ? (cached.byKey.get(`unit:Unit ${unitNum}`)?.questions || [])
+            : (cached.byKey.get('all')?.questions || []));
+
+      function getAllLoadedQuestions() {
+        const byId = new Map();
+        for (const list of [secQuestions, cached.byKey.get(`unit:Unit ${unitNum}`)?.questions || [], cached.byKey.get('all')?.questions || []]) {
+          for (const item of list) {
+            if (item?.question_id && !byId.has(item.question_id)) byId.set(item.question_id, item);
+          }
+        }
+        return byId.size ? Array.from(byId.values()) : activeQuestions;
+      }
+
+      function filteredList() {
+        return filterSynteaQuestions(activeQuestions, {
+          filterMode,
+          searchText: searchTxt,
+          conceptQuery: conceptFilter,
+          runMap,
+        });
+      }
+
+      async function ensureScopeLoaded(scope) {
+        if (scope === 'section') return secQuestions;
+        if (scope === 'unit') {
+          const uKey = `unit:Unit ${unitNum}`;
+          if (!cached.byKey.has(uKey)) {
+            const r = await api.get(api.paths.examPrepQuestions(courseId, {mode: 'all', unit: `Unit ${unitNum}`, limit: 300}));
+            cached.byKey.set(uKey, {questions: Array.isArray(r?.questions) ? r.questions : []});
+          }
+          return cached.byKey.get(uKey).questions;
+        }
+        if (!cached.byKey.has('all')) {
+          const r = await api.get(api.paths.examPrepQuestions(courseId, {mode: 'all', limit: 300}));
+          cached.byKey.set('all', {questions: Array.isArray(r?.questions) ? r.questions : []});
+        }
+        return cached.byKey.get('all').questions;
+      }
+
+      function openDeckModal({
+        conceptQuery = conceptFilter,
+        filter = 'all',
+        scope = scopeMode,
+        startQuestionId = '',
+        startIndex = null,
+        explicitQuestions = null,
+      } = {}) {
+        const pool = explicitQuestions || (conceptQuery ? getAllLoadedQuestions() : activeQuestions);
+        const scopeLabel = conceptQuery
+          ? `Concept: ${conceptQuery}`
+          : (scope === 'section' ? `Section ${sectionNum}: ${sectionTitle}` : scope === 'unit' ? `Unit ${unitNum}` : 'Whole Course');
+        openSynteaDeck(ctx, {
+          title: `Syntea Card Deck · ${scopeLabel}`,
+          questions: pool,
+          scopePools: explicitQuestions ? null : {
+            section: secQuestions,
+            unit: cached.byKey.get(`unit:Unit ${unitNum}`)?.questions || null,
+            course: cached.byKey.get('all')?.questions || null,
+          },
+          initialScope: scope,
+          initialFilter: filter,
+          conceptQuery,
+          startQuestionId,
+          startIndex,
+          courseId,
+          sectionNum,
+          runMap,
+          showMathChips: isMathCourse,
+          onSaveRun: () => {
+            persistCourseRun(courseId);
+            syncScoreAndButtons();
+          },
+          onHighlightInLesson: (query, _q, resumeInfo) => {
+            highlightConceptInLesson(query, {resumeInfo});
+          },
+        });
+      }
+
+      // 1. Add button to .lh-lesson-bridge at the bottom of Lesson
+      const bridge = paneLesson.querySelector('.lh-lesson-bridge');
+      if (bridge && !bridge.querySelector('[data-part="bridge-syntea"]')) {
+        bridge.appendChild(button(`Syntea Card Deck (${secQuestions.length})`, {
+          icon: 'sparkle',
+          attrs: {'data-part': 'bridge-syntea'},
+          onClick: () => openDeckModal({scope: defaultScope}),
+        }));
+      }
+
+      // 2. Inject "Syntea & Coursebook Knowledge Locator" radar banner at the top of Lesson
+      const oldRadar = paneLesson.querySelector('[data-part="syntea-lesson-radar"]');
+      if (oldRadar) oldRadar.remove();
+      if (secQuestions.length > 0) {
+        const mockCnt = secQuestions.filter(q => (q.source_modes || []).includes('mock_exam')).length;
+        const cycCnt = secQuestions.filter(q => (q.source_modes || []).includes('cycle_quiz')).length;
+        const oeCnt = secQuestions.filter(q => q.question_type === 'open_ended').length;
+        const cbSec = secQuestions[0]?.coursebook_section || `Section ${sectionNum}`;
+        const pages = secQuestions[0]?.page_refs || [];
+        const pageStr = pages.length === 2 ? ` (Course Book pp. ${pages[0]}–${pages[1]})` : (pages.length === 1 ? ` (Course Book p. ${pages[0]})` : '');
+        const formulaCounts = new Map();
+        for (const q of secQuestions) {
+          const fn = q.guide_formula_name;
+          const hq = q.highlight_query || fn;
+          if (fn) {
+            const cur = formulaCounts.get(fn) || {name: fn, query: hq, count: 0, mcq: 0, oe: 0, apps: 0};
+            cur.count += 1;
+            if (q.question_type === 'open_ended') cur.oe += 1;
+            else cur.mcq += 1;
+            cur.apps += Number(q.appearance_count || 1);
+            formulaCounts.set(fn, cur);
+          }
+        }
+        const topConcepts = Array.from(formulaCounts.values()).sort((a, b) => b.apps - a.apps).slice(0, 6);
+        const secMeta = (overview?.sections || []).find(s => String(s.guide_section_number) === String(sectionNum));
+        const secPodcasts = Array.isArray(secMeta?.radio_podcasts) ? secMeta.radio_podcasts : [];
+
+        const radar = h('section', {class: 'lh-card lh-syntea-radar', dataset: {part: 'syntea-lesson-radar'}},
+          h('div', {class: 'lh-syntea-radar-head'},
+            h('div', null,
+              h('strong', {text: `Syntea & Coursebook Knowledge Locator · ${cbSec}${pageStr}`}),
+              h('p', {class: 'lh-small', style: {margin: '4px 0 0 0'},
+                text: `${secQuestions.length} Syntea Qs map here (${mockCnt} Mock Exam · ${cycCnt} Cycle Quiz · ${oeCnt} Open-Ended${secMeta?.exam_weight_pct ? ` · ${secMeta.exam_weight_pct}% exam weight` : ''}). Highlight any concept or launch its Qs:`})),
+            h('div', {class: 'lh-row', style: {gap: '6px'}},
+              button(`Launch Card Deck (${secQuestions.length})`, {
+                icon: 'sparkle', primary: true,
+                onClick: () => openDeckModal({scope: 'section', explicitQuestions: secQuestions}),
+              }),
+              button('Syntea Tab', {
+                icon: 'target',
+                onClick: () => setStudyTab('syntea'),
+              }))),
+          topConcepts.length ? h('div', {class: 'lh-syntea-radar-chips'},
+            ...topConcepts.map(c => h('div', {class: 'lh-concept-split'},
+              h('button', {
+                type: 'button',
+                class: 'lh-concept-split-hl',
+                attrs: {title: `Highlight "${c.name}" in Lesson and click any mark to practice its questions`},
+                onClick: () => highlightConceptInLesson(c.query),
+                text: `🔍 ${c.name}`,
+              }),
+              h('button', {
+                type: 'button',
+                class: 'lh-concept-split-qs',
+                attrs: {title: `Practice ${c.count} Syntea Qs (${c.mcq} MCQ · ${c.oe} Open-Ended)`},
+                onClick: () => openDeckModal({conceptQuery: c.query, explicitQuestions: filterSynteaQuestions(secQuestions, {conceptQuery: c.query})}),
+                text: `${c.mcq} MCQ · ${c.oe} OE →`,
+              })))) : null,
+          secPodcasts.length ? h('details', {style: {marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--lh-border)'}},
+            h('summary', {style: {cursor: 'pointer', fontWeight: '600', fontSize: '13px'},
+              text: `Radio Syntea Podcast Transcripts & Key Insights (${secPodcasts.length} ${secPodcasts.length === 1 ? 'episode' : 'episodes'})`}),
+            h('div', {class: 'lh-stack', style: {marginTop: '8px', gap: '8px'}},
+              ...secPodcasts.map(ep => h('div', {style: {padding: '8px 10px', borderRadius: '8px', background: 'var(--lh-card)', border: '1px solid var(--lh-border)', fontSize: '13px'}},
+                h('strong', {text: `Ep. ${ep.episode_number} (Cycle ${ep.coursebook_cycle} · ${ep.cycle_title}): ${ep.title} (${Math.floor((ep.duration_seconds || 0) / 60)}m · ${ep.turn_count} turns)`}),
+                Array.isArray(ep.key_insights) && ep.key_insights.length
+                  ? h('ul', {style: {margin: '6px 0 0 18px'}}, ...ep.key_insights.map(ins => h('li', {text: ins})))
+                  : null)))) : null);
+        paneLesson.prepend(radar);
+      }
+
+      // 3. Inject Syntea Exam & Quiz launcher banner inside Exercises & Recall
+      const oldExBanner = paneExercises.querySelector('[data-part="syntea-exercises-banner"]');
+      if (oldExBanner) oldExBanner.remove();
+      if (secQuestions.length > 0) {
+        const mcqCnt = secQuestions.filter(q => q.question_type === 'mcq').length;
+        const oeCnt = secQuestions.filter(q => q.question_type === 'open_ended').length;
+        const exBanner = h('section', {class: 'lh-card lh-syntea-radar', dataset: {part: 'syntea-exercises-banner'}},
+          h('div', {class: 'lh-syntea-radar-head'},
+            h('div', null,
+              h('h4', {style: {margin: '0 0 4px 0'}, text: `Syntea Mock Exam & Cycle Quiz Bank (${secQuestions.length} Qs · Section ${sectionNum})`}),
+              h('p', {class: 'lh-small', style: {margin: '0'},
+                text: `${mcqCnt} MCQs + ${oeCnt} Open-Ended questions with 4-step answer format blueprints, fail traps, and Course Book locations.`})),
+            h('div', {class: 'lh-row', style: {gap: '6px'}},
+              button(`Launch Card Deck (${secQuestions.length})`, {
+                icon: 'sparkle', primary: true,
+                onClick: () => openDeckModal({scope: 'section', explicitQuestions: secQuestions}),
+              }),
+              button('Open Syntea Tab', {
+                onClick: () => setStudyTab('syntea'),
+              }))));
+        paneExercises.prepend(exBanner);
+      }
+
+      // 4. Mount persistent paneSyntea shell (zero full-pane teardown -> zero scroll jump & search focus loss)
+      const headingEl = h('h3', {style: {margin: '0 0 4px 0', fontFamily: 'var(--lh-serif)'}});
+      const subHeadEl = h('p', {class: 'lh-small', style: {margin: '0'}});
+      const scoreBadgeEl = h('span', {class: 'lh-badge lh-tone-accent lh-mono-num'});
+      const deckLaunchBtn = button('Launch Card Deck', {
+        icon: 'sparkle', primary: true,
+        onClick: () => openDeckModal({scope: scopeMode, filter: filterMode, conceptQuery: conceptFilter}),
+      });
+      const resetBtn = button('Reset Test Run', {
+        onClick: () => {
+          for (const q of filteredList()) runMap.delete(q.question_id);
+          persistCourseRun(courseId);
+          renderCardsList();
+          syncScoreAndButtons();
+        },
+      });
+      const scopeRow = h('div', {class: 'lh-row', style: {gap: '6px', marginTop: '10px'}});
+      const scopeBtns = [
+        ['section', `This Section (${sectionNum}) · ${secQuestions.length}`],
+        ['unit', `Unit ${unitNum}`],
+        ['course', `All Course (${overview?.counts?.total || ''})`],
+      ].map(([sid, lbl]) => button(lbl, {
+        primary: scopeMode === sid,
+        onClick: () => switchScope(sid),
+      }));
+      scopeRow.append(...scopeBtns);
+
+      const conceptChipRow = h('div', {class: 'lh-row', hidden: true, style: {gap: '6px', marginTop: '8px'}});
+      const filterRow = h('div', {class: 'lh-row', style: {gap: '6px', marginTop: '8px', alignItems: 'center'}});
+      const searchInput = h('input', {
+        type: 'search',
+        class: 'lh-syntea-search',
+        placeholder: 'Search questions or formulas…',
+        value: searchTxt,
+        onInput: e => {
+          searchTxt = e.target.value;
+          pageLimit = 20;
+          renderCardsList();
+          syncScoreAndButtons();
+        },
+      });
+      const filterDefs = [
+        ['all', 'All'],
+        ['mock', 'Mock Exam'],
+        ['cycle', 'Cycle Quiz'],
+        ['mcq', 'Multi-Choice'],
+        ['open_ended', 'Open-Ended & Blueprints'],
+        ['unanswered', 'Unanswered'],
+        ['hardest', 'Hardest First'],
+      ];
+      const filterBtns = filterDefs.map(([fid, lbl]) => button(lbl, {
+        cls: `lh-syntea-filter-pill${filterMode === fid ? ' lh-syntea-pill-on' : ''}`,
+        onClick: () => {
+          filterMode = fid;
+          pageLimit = 20;
+          syncFilterPills();
+          renderCardsList();
+          syncScoreAndButtons();
+        },
+      }));
+      filterRow.append(...filterBtns, searchInput);
+
+      const headerCard = h('section', {class: 'lh-card lh-syntea-header-card'},
+        h('div', {class: 'lh-row lh-between', style: {alignItems: 'flex-start', gap: '12px'}},
+          h('div', null, headingEl, subHeadEl),
+          h('div', {class: 'lh-row', style: {gap: '8px'}},
+            deckLaunchBtn,
+            scoreBadgeEl,
+            resetBtn)),
+        scopeRow,
+        conceptChipRow,
+        filterRow);
+      const cardsHost = h('div', {class: 'lh-syntea-cards-host'});
+      const loadMoreWrap = h('div', {class: 'lh-row', style: {justifyContent: 'center', marginTop: '6px'}});
+      const paneShell = h('div', {class: 'lh-syntea-pane-shell'}, headerCard, cardsHost, loadMoreWrap);
+
+      function syncHeaderMeta() {
+        const scopeTitle = scopeMode === 'section'
+          ? `Section ${sectionNum}: ${sectionTitle}`
+          : (scopeMode === 'unit' ? `Unit ${unitNum}` : 'Whole Course');
+        headingEl.textContent = `Syntea Exam & Quiz Bank · ${scopeTitle}`;
+        const sat = overview?.meta?.saturation;
+        if (sat && sat.mock_exam_runs) {
+          subHeadEl.textContent = `Saturated across ${sat.mock_exam_runs} Mock Exam runs (${sat.mock_exam_unique_questions || overview?.counts?.mock_exam || 0} unique Mock Qs) + ${sat.cycle_quiz_runs || overview?.meta?.total_runs?.cycle_quiz || 0} Cycle Quiz runs (${overview?.counts?.total || activeQuestions.length} deduplicated questions).`;
+        } else {
+          subHeadEl.textContent = `${overview?.counts?.total || activeQuestions.length} deduplicated Syntea questions (${overview?.counts?.mcq ?? 0} MCQ · ${overview?.counts?.open_ended ?? 0} Open-Ended · ${overview?.counts?.with_rubric ?? 0} with Blueprints).`;
+        }
+        scopeBtns.forEach((b, i) => {
+          const sid = ['section', 'unit', 'course'][i];
+          b.classList.toggle('primary', scopeMode === sid);
+        });
+        if (conceptFilter) {
+          conceptChipRow.hidden = false;
+          replace(conceptChipRow,
+            button(`Concept Filter: ${conceptFilter} ×`, {
+              cls: 'lh-btn-sm lh-deck-filter-chip is-concept-active',
+              onClick: () => { conceptFilter = ''; pageLimit = 20; syncHeaderMeta(); renderCardsList(); syncScoreAndButtons(); },
+            }),
+            button('Back to highlighted Lesson →', {
+              cls: 'lh-btn-sm',
+              onClick: () => highlightConceptInLesson(conceptFilter),
+            }));
+        } else {
+          conceptChipRow.hidden = true;
+          conceptChipRow.replaceChildren();
+        }
+      }
+
+      function syncFilterPills() {
+        filterBtns.forEach((b, i) => {
+          b.classList.toggle('lh-syntea-pill-on', filterMode === filterDefs[i][0]);
+        });
+      }
+
+      function syncScoreAndButtons() {
+        const list = filteredList();
+        const stats = computeDeckStats(list, runMap);
+        scoreBadgeEl.textContent = `Test Run: ${stats.correct} / ${stats.answered} right`;
+        resetBtn.hidden = stats.answered === 0;
+        const deckSpan = deckLaunchBtn.querySelector('span');
+        if (deckSpan) deckSpan.textContent = `Launch Card Deck (${list.length} Qs)`;
+      }
+
+      function renderCardsList() {
+        const list = filteredList();
+        const visible = list.slice(0, pageLimit);
+        const nodes = visible.map((q, idx) => createSynteaQuestionCard(q, {
+          idx,
+          ctx,
+          courseId,
+          sectionNum,
+          runMap,
+          showMathChips: isMathCourse,
+          mode: 'list',
+          onStateChange: () => {
+            persistCourseRun(courseId);
+            syncScoreAndButtons();
+          },
+          onHighlightInLesson: query => highlightConceptInLesson(query),
+          onOpenInDeck: item => openDeckModal({
+            scope: scopeMode,
+            filter: filterMode,
+            conceptQuery: conceptFilter,
+            startQuestionId: item.question_id,
+          }),
+        }));
+        replace(cardsHost, ...(nodes.length ? nodes : [h('p', {class: 'lh-small', text: 'No questions match the current filter.'})]));
+        const remaining = list.length - visible.length;
+        if (remaining > 0) {
+          replace(loadMoreWrap,
+            button(`Show ${Math.min(20, remaining)} more (${remaining} remaining)`, {
+              onClick: () => { pageLimit += 20; renderCardsList(); },
+            }),
+            button(`Practice all ${list.length} in Card Deck`, {
+              icon: 'sparkle', primary: true,
+              onClick: () => openDeckModal({scope: scopeMode, filter: filterMode, conceptQuery: conceptFilter}),
+            }));
+        } else {
+          loadMoreWrap.replaceChildren();
+        }
+      }
+
+      async function switchScope(nextScope) {
+        scopeMode = nextScope;
+        pageLimit = 20;
+        try {
+          activeQuestions = await ensureScopeLoaded(nextScope);
+          if (disposed || mySynteaSeq !== synteaSeq) return;
+          syncHeaderMeta();
+          renderCardsList();
+          syncScoreAndButtons();
+        } catch (err) {
+          if (disposed || mySynteaSeq !== synteaSeq) return;
+          paneSyntea.dataset.state = 'error';
+          replace(paneSyntea, h('div', {class: 'lh-card'},
+            h('h3', {text: 'Could not switch Syntea question scope'}),
+            h('p', {class: 'lh-small', text: friendlyError(err)}),
+            h('div', {class: 'lh-row', style: {marginTop: '8px'}},
+              button('Retry', {primary: true, onClick: () => switchScope(nextScope)}))));
+        }
+      }
+
+      synteaSectionCtrl = {
+        getAllLoadedQuestions,
+        openDeck: ({conceptQuery = '', filterMode: fm = 'all'} = {}) => openDeckModal({
+          conceptQuery,
+          filter: fm,
+          scope: conceptQuery ? scopeMode : 'section',
+        }),
+        reopenDeck: r => openSynteaDeck(ctx, {
+          ...r,
+          runMap,
+          showMathChips: isMathCourse,
+          onSaveRun: () => { persistCourseRun(courseId); syncScoreAndButtons(); },
+          onHighlightInLesson: (query, _q, resumeInfo) => highlightConceptInLesson(query, {resumeInfo}),
+        }),
+        applyFilterAndOpen: ({conceptQuery = '', searchText = '', filterMode: fm = 'all'} = {}) => {
+          conceptFilter = conceptQuery;
+          searchTxt = searchText;
+          searchInput.value = searchText;
+          filterMode = fm;
+          pageLimit = 20;
+          syncHeaderMeta();
+          syncFilterPills();
+          renderCardsList();
+          syncScoreAndButtons();
+          setStudyTab('syntea');
+        },
+      };
+
+      paneSyntea.dataset.state = 'ready';
+      syncHeaderMeta();
+      syncFilterPills();
+      renderCardsList();
+      syncScoreAndButtons();
+      replace(paneSyntea, paneShell);
+
+      // Consume pending exam-prep -> study deep link if present
+      const pendingJump = store.get()?.reading?.synteaJump;
+      if (pendingJump && pendingJump.seq !== appliedSynteaJumpSeq) {
+        appliedSynteaJumpSeq = pendingJump.seq;
+        if (pendingJump.openDeck) {
+          openDeckModal({
+            conceptQuery: pendingJump.conceptQuery || '',
+            startQuestionId: pendingJump.questionId || '',
+            scope: secQuestions.length ? 'section' : defaultScope,
+          });
+        } else if (pendingJump.query) {
+          highlightConceptInLesson(pendingJump.query);
+        }
+      }
+    } catch (err) {
+      if (disposed || mySynteaSeq !== synteaSeq) return;
+      paneSyntea.dataset.state = 'error';
+      replace(paneSyntea, h('div', {class: 'lh-card'},
+        h('h3', {text: 'Could not load Syntea & Exam questions'}),
+        h('p', {class: 'lh-small', text: friendlyError(err)}),
+        h('div', {class: 'lh-row', style: {marginTop: '8px'}},
+          button('Retry loading questions', {primary: true, onClick: () => loadSynteaSectionPane(hit, synteaCountPill)}))));
+    } finally {
+      if (mySynteaSeq === synteaSeq) synteaInFlight = false;
+    }
+  }
+
   function showSection(s, hit, result) {
     data = result;
+    synteaSectionCtrl = null;
+    resumeDeckState = null;
+    closeConceptPop();
     status.replaceChildren();
     const frag = sanitize(result.html, el.ownerDocument);
     const workedNodes = Array.from(frag.querySelectorAll('section.grp.role-worked'));
@@ -858,25 +1620,34 @@ export function mount(el, ctx, {win = window} = {}) {
       : [h('div', {class: 'lh-empty'}, h('p', {text: 'No worked examples in this section yet.'}),
           button('Open Exercises & Recall', {primary: true, onClick: () => setStudyTab('exercises')}))]));
     paneExercises.replaceChildren(buildExamBoard(hit), ...practiceNodes);
-    reader.replaceChildren(paneLesson, paneWorked, paneExercises);
+    paneSyntea.dataset.state = 'loading';
+    paneSyntea.replaceChildren(h('p', {class: 'lh-small', text: 'Loading Syntea & Exam questions for this section…'}));
+    reader.replaceChildren(paneLesson, paneWorked, paneExercises, paneSyntea);
     reader.dataset.source = result.source || '';
 
+    const synteaCountPill = h('span', {class: 'lh-tab-pill', dataset: {part: 'syntea-count-pill'}, hidden: true, text: '0'});
+    lastSynteaHit = hit;
+    lastSynteaPill = synteaCountPill;
     replace(tabBar,
-      h('button', {type: 'button', role: 'tab', class: 'lh-study-tab is-active', dataset: {tab: 'lesson'}, attrs: {'aria-selected': 'true'}, onClick: () => setStudyTab('lesson')},
+      h('button', {type: 'button', class: 'lh-study-tab is-active', dataset: {tab: 'lesson'}, attrs: {role: 'tab', 'aria-selected': 'true', 'aria-controls': paneLesson.id, tabindex: '0'}, onClick: () => setStudyTab('lesson')},
         h('span', {text: 'Lesson'})),
-      h('button', {type: 'button', role: 'tab', class: 'lh-study-tab', dataset: {tab: 'worked'}, attrs: {'aria-selected': 'false'}, onClick: () => setStudyTab('worked')},
+      h('button', {type: 'button', class: 'lh-study-tab', dataset: {tab: 'worked'}, attrs: {role: 'tab', 'aria-selected': 'false', 'aria-controls': paneWorked.id, tabindex: '-1'}, onClick: () => setStudyTab('worked')},
         h('span', {text: 'Worked examples'}),
         workedCount > 0 ? h('span', {class: 'lh-tab-pill', text: String(workedCount)}) : null),
-      h('button', {type: 'button', role: 'tab', class: 'lh-study-tab', dataset: {tab: 'exercises'}, attrs: {'aria-selected': 'false'}, onClick: () => setStudyTab('exercises')},
+      h('button', {type: 'button', class: 'lh-study-tab', dataset: {tab: 'exercises'}, attrs: {role: 'tab', 'aria-selected': 'false', 'aria-controls': paneExercises.id, tabindex: '-1'}, onClick: () => setStudyTab('exercises')},
         h('span', {text: 'Exercises & Recall'}),
-        recallCount > 0 ? h('span', {class: 'lh-tab-pill', text: String(recallCount)}) : null));
+        recallCount > 0 ? h('span', {class: 'lh-tab-pill', text: String(recallCount)}) : null),
+      h('button', {type: 'button', class: 'lh-study-tab', dataset: {tab: 'syntea'}, attrs: {role: 'tab', 'aria-selected': 'false', 'aria-controls': paneSyntea.id, tabindex: '-1'}, onClick: () => setStudyTab('syntea')},
+        h('span', {text: 'Syntea & Exam Qs'}),
+        synteaCountPill));
     setStudyTab('lesson');
-    addPracticeAsk(hit);
-    enhanceRecallSections(hit);
-    applySearchJump(s.reading?.searchJump, hit);
     replace(meta, priorityBadge(result.section?.priority),
       h('span', {class: 'lh-badge', text: `Section ${hit.sectionIndex + 1} of ${hit.unit.sections.length}`}),
       result.source === 'contract' ? h('span', {class: 'lh-badge', attrs: {title: 'Shown from the course contract until the reading guide is published'}, text: 'Draft reading view'}) : null);
+    addPracticeAsk(hit);
+    enhanceRecallSections(hit);
+    loadSynteaSectionPane(hit, synteaCountPill);
+    applySearchJump(s.reading?.searchJump, hit);
     listen.disabled = !speech && isFileHarness;
   }
 
@@ -1056,7 +1827,9 @@ export function mount(el, ctx, {win = window} = {}) {
                 renderCard();
               }}));
 
+        const keepX = win?.scrollX || 0, keepY = win?.scrollY || 0;
         replace(player, head, h('div', {class: 'lh-recall-card'}, qBox, choiceList, hintBox, revealBtn, answerStage), foot);
+        if (win?.scrollTo && keepY > 0) win.scrollTo(keepX, keepY);
       }
 
       if (heading) {
@@ -1150,13 +1923,22 @@ export function mount(el, ctx, {win = window} = {}) {
       if (s.course.outline !== prev.course?.outline) renderSide(s, hit);
       if (s.reading?.resyncSeq !== prev?.reading?.resyncSeq) guideDock.syncSection(sectionSpec(hit));
       if (s.reading?.searchJump && s.reading?.searchJump !== prev?.reading?.searchJump) applySearchJump(s.reading.searchJump, hit);
+      if (s.reading?.synteaJump && s.reading?.synteaJump !== prev?.reading?.synteaJump && s.reading.synteaJump.seq !== appliedSynteaJumpSeq) {
+        const sj = s.reading.synteaJump;
+        appliedSynteaJumpSeq = sj.seq;
+        if (sj.openDeck && synteaSectionCtrl) {
+          synteaSectionCtrl.openDeck({conceptQuery: sj.conceptQuery || '', filterMode: 'all'});
+        } else if (sj.query) {
+          highlightConceptInLesson(sj.query);
+        }
+      }
     }
     probeNarration();
   }
   const unsubscribe = store.subscribe(onState);
   onState(store.get(), null);
   return () => {
-    disposed = true; unsubscribe(); stopSpeaking({clearDone: true}); closePop(); guideDock.dispose();
+    disposed = true; unsubscribe(); stopSpeaking({clearDone: true}); closePop(); closeConceptPop(); guideDock.dispose();
     try { win.removeEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }
     el.ownerDocument.removeEventListener('keydown', onKey);
     el.ownerDocument.removeEventListener('click', onDocClick);

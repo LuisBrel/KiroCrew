@@ -1,0 +1,438 @@
+{
+  "episode": 13,
+  "file": "Introduction to Computer Vision - Episode 13 - AI generated - Can Computers Really See The World Around Them.mp3",
+  "text": "AI generated. So here's a question that might sound simple, but really is not. How does a computer actually know what it is looking at? That is exactly what we are diving into today on Radio Centia, and we are talking about object recognition, one of the most fascinating corners of computer vision. Clara, great to have you back. Great to be back. And yeah, that question is deceptively simple. Like, humans do it without thinking, right? We just look at something and we know what it is. But for a machine, that process involves a whole chain of interconnected tasks. Right. So let us start at the very beginning. What actually is object recognition, you know, at its core? So at its core, object recognition is really about two things, segmentation and labeling. You give the system an image, maybe it has one object, maybe it has several, plus a background. And the system has to figure out which regions belong to which object and then assign the correct label to each of those regions. Okay, so it is kind of like the computer is drawing borders around things and then naming them. Exactly. Yeah. And here's what makes it really interesting. Segmentation and recognition are not separate problems. They are deeply linked. You cannot properly segment an image unless you already recognize some of the objects in it. And you cannot recognize objects unless you have already done some segmentation. It is almost circular. Wait, so they depend on each other. Like neither one can happen fully without the other. That is exactly right. And it is the same story across all computer vision tasks, actually. They are all connected. Classification, localization, detection, they all feed into each other. Okay, so can you break those down a bit? Like what is the difference between classification, localization and detection? Sure. So classification is the simplest one. You give the model an image and it assigns a label. Like this is a cat. That is it. Localization goes one step further. It not only says what the object is, but it draws a box around it. A bounding box. Oh, like those rectangles you sometimes see in videos or apps that track faces? Exactly like that. And then object detection combines both. So it draws bounding boxes around every object of interest in the image and labels each one. Multiple objects, multiple boxes, multiple labels, all at once. And object recognition is kind of the umbrella term for all of this. Yes, precisely. Object recognition is the superset. It covers all of these tasks. Classification, localization, detection, they all fall under that broader definition. Got it. So now I am curious, how do modern systems actually do this? Like what models are out there? So one of the most famous models is YOLO, which stands for You Only Look Once. It is a deep convolutional neural network model and it is known for achieving really high performance without requiring a huge amount of effort during training. You only look once. I love that name. So what does that mean exactly? So the name reflects the core idea. Instead of looking at different parts of an image in multiple passes, YOLO processes the whole image in one go. One forward pass through the network. That is what makes it so fast. And when did it first appear? The first version, YOLOV 1, was proposed in 2016. And since then, it has gone through several updates. The most recent major version is YOLOV 5, which was introduced by Glenn Joker in 2020. It was built using Python's PyTorch library. And there are different sizes of YOLOV 5, right? I think I remember reading something about that. Yeah, there are multiple variants. You have YOLOV 5N, which is nano, then YOLOV 5s, which is small, YOLOV 5METRs for medium, and YOLOV 5L for large. They all share the same underlying architecture, but they differ in size. So bigger means better. Bigger means more accurate, but it also means slower. So there is a trade-off. Larger models are great for complex problems where you really need high accuracy. But if you need speed, maybe for a real-time application, you might go with a smaller variant. That makes sense. So it is not just about picking the best model. It is about picking the right model for the job. Exactly. Context matters a lot. Okay, so YOLO is one approach. But there is another family of models I want to ask you about. The RCNN family. What is going on there? Right, so RCNN stands for Region-Based Convolutional Neural Network. And unlike YOLO, it takes a region proposal approach. Meaning, it first tries to figure out which parts of the image might contain an object. And then it looks at each of those parts more carefully. So it is kind of like instead of scanning everything at once, it picks out the promising spots first. Exactly. The basic RCNN has two steps. First, it identifies a subset of regions in the image that might contain an object. Second, it classifies what is in each of those regions. Okay, so how does it find those regions in the first place? So one approach would be an exhaustive search. You basically slide filters of different sizes across the entire image. But RCNN also uses something called selective search, which is a smarter technique where you segment the image using color information, essentially grouping similar color regions together to identify individual objects. Oh, interesting. So it is using color as a clue for where objects might be. Right. And once you have those regions, RCNN wraps them into a fixed size. Specifically 227 by 227 by 3 pixels. Why that specific size? Because the convolutional neural network at the heart of the system needs a fixed input size. It cannot handle images of varying dimensions. So you warp, or resize, each region to fit that requirement. The ANN always needs input in the same shape. So warping is necessary. Okay, so after warping, what happens next? So the CNN processes each region and generates what is called a feature vector. And then those feature vectors are classified using an SVM, which is a support vector machine classifier. One SVM per object class. Wait, so from one image you get like 2000 region proposals and then you run CNN on each of those? Yes. And that is actually one of the major criticisms of the basic RCNN. It is really slow. You have around 2000 regions per image and you need to run the CNN on each one separately. That is a lot of computation. So that led to improvements, I assume. It did. The next version is called Fast RCNN and it was inspired by something called the Spatial Pyramid Pooling Network or SPPNet. The key insight there is that instead of running the CNN on each of the 2000 regions individually, you run the CNN on the whole image once and you get a single feature map for the entire image. Oh, that is clever. So you do the heavy lifting once instead of 2000 times. Exactly. You generate one feature map for the whole image simultaneously. That is much more efficient. So what makes Faster RCNN different from Fast RCNN? The name suggests it is even quicker. Right. So Faster RCNN introduces something called the Regional Proposal Network or RPN. This is actually an additional CNN added on top of the existing architecture. And its job is specifically to generate the region proposals. Wait, so in the earlier versions, the region proposals were coming from selective search or some other method outside the main network. Correct. In Basic RCNN and Fast RCNN, the region proposals are generated externally. But in Faster RCNN, the network itself learns to generate good region proposals through this dedicated regional proposal network. So the whole pipeline is more integrated and faster. So that is the key distinction. Fast RCNN speeds up the feature extraction. Faster RCNN speeds up the proposal generation too. That is a great way to put it. Yeah. And having the RPN as part of the network means the proposal generation can also learn and improve over time through training. It is not a separate fixed algorithm anymore. So just to make sure I have this right. Basic RCNN uses selective search for proposals, runs CNN on each region separately, and uses SVMs to classify. Fast RCNN processes the whole image at once for features but still uses an external method for proposals. And Faster RCNN brings the proposal generation inside the network itself. That is a perfect summary. Each version addresses the bottleneck of the previous one. It is a nice progression. And comparing all of this to YOLO, would it be fair to say YOLO and the RCNN family represent two different philosophies for object detection? Yeah, that is a good way to think about it. RCNN models are region-based. They have this two-stage approach of first finding candidate regions, then classifying them. YOLO is single-stage. It does everything in one pass. Region-based models tend to be more accurate, especially on complex scenes. Single-stage models like YOLO tend to be faster. Different tools for different needs. And both families fall under the big umbrella of object recognition. Exactly. Object recognition is the big picture goal. These are just different ways of achieving it. Clara, this has been such a great conversation. Before we wrap up, can you give us like a quick big picture summary of everything we covered today? Of course. So we started with object recognition as the overarching concept, covering segmentation, labeling, classification, localization, and detection. We talked about how segmentation and recognition depend on each other. Then we looked at YOLO, which is a fast single-stage deep learning model with multiple size variants, from nano to large. And then we went through the RCNN family, from the original RCNN with its two-step region proposal and SVM classification, to fast RCNN, which made feature extraction more efficient using the whole image at once, to faster RCNN, which integrated region proposal generation directly into the network through the regional proposal network. That is a lot of ground covered in one episode. So today we talked about what object recognition really is and why it is the superset of computer vision tasks. How segmentation and recognition are linked. The difference between classification, localization, and detection. How YOLO works and the different YOLOV5 variants. And how the RCNN family evolved from basic RCNN to fast to faster. Thank you so much, Clara. Always a pleasure having you break this stuff down. And to everyone listening, keep asking those big questions. We'll be back soon with more on Radio Centia.",
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 4.44,
+      "text": "AI generated. So here's a question that might sound simple, but really is not."
+    },
+    {
+      "start": 4.9,
+      "end": 9.98,
+      "text": "How does a computer actually know what it is looking at? That is exactly what we are diving"
+    },
+    {
+      "start": 9.98,
+      "end": 15.5,
+      "text": "into today on Radio Centia, and we are talking about object recognition, one of the most"
+    },
+    {
+      "start": 15.5,
+      "end": 20.8,
+      "text": "fascinating corners of computer vision. Clara, great to have you back. Great to be back. And"
+    },
+    {
+      "start": 20.8,
+      "end": 26.76,
+      "text": "yeah, that question is deceptively simple. Like, humans do it without thinking, right? We just look"
+    },
+    {
+      "start": 26.76,
+      "end": 32.6,
+      "text": "at something and we know what it is. But for a machine, that process involves a whole chain of"
+    },
+    {
+      "start": 32.6,
+      "end": 38.0,
+      "text": "interconnected tasks. Right. So let us start at the very beginning. What actually is object recognition,"
+    },
+    {
+      "start": 38.34,
+      "end": 44.1,
+      "text": "you know, at its core? So at its core, object recognition is really about two things,"
+    },
+    {
+      "start": 44.62,
+      "end": 50.38,
+      "text": "segmentation and labeling. You give the system an image, maybe it has one object, maybe it has several,"
+    },
+    {
+      "start": 50.78,
+      "end": 56.12,
+      "text": "plus a background. And the system has to figure out which regions belong to which object and then"
+    },
+    {
+      "start": 56.12,
+      "end": 60.94,
+      "text": "assign the correct label to each of those regions. Okay, so it is kind of like the computer is"
+    },
+    {
+      "start": 60.94,
+      "end": 66.64,
+      "text": "drawing borders around things and then naming them. Exactly. Yeah. And here's what makes it really"
+    },
+    {
+      "start": 66.64,
+      "end": 73.22,
+      "text": "interesting. Segmentation and recognition are not separate problems. They are deeply linked. You"
+    },
+    {
+      "start": 73.22,
+      "end": 79.04,
+      "text": "cannot properly segment an image unless you already recognize some of the objects in it. And you cannot"
+    },
+    {
+      "start": 79.04,
+      "end": 85.98,
+      "text": "recognize objects unless you have already done some segmentation. It is almost circular. Wait, so they depend"
+    },
+    {
+      "start": 85.98,
+      "end": 91.94,
+      "text": "on each other. Like neither one can happen fully without the other. That is exactly right. And it is the same"
+    },
+    {
+      "start": 91.94,
+      "end": 98.32,
+      "text": "story across all computer vision tasks, actually. They are all connected. Classification, localization,"
+    },
+    {
+      "start": 98.78,
+      "end": 104.8,
+      "text": "detection, they all feed into each other. Okay, so can you break those down a bit? Like what is the difference between"
+    },
+    {
+      "start": 104.8,
+      "end": 113.98,
+      "text": "classification, localization and detection? Sure. So classification is the simplest one. You give the model an image and it assigns a"
+    },
+    {
+      "start": 113.98,
+      "end": 143.94,
+      "text": "label. Like this is a cat. That is it. Localization goes one step further. It not only says what the object is, but it draws a box around it. A bounding box. Oh, like those rectangles you sometimes see in videos or apps that track faces? Exactly like that. And then object detection combines both. So it draws bounding boxes around every object of interest in the image and labels each one. Multiple objects, multiple boxes, multiple labels, all at once."
+    },
+    {
+      "start": 143.94,
+      "end": 159.28,
+      "text": "And object recognition is kind of the umbrella term for all of this. Yes, precisely. Object recognition is the superset. It covers all of these tasks. Classification, localization, detection, they all fall under that broader definition."
+    },
+    {
+      "start": 159.62,
+      "end": 166.34,
+      "text": "Got it. So now I am curious, how do modern systems actually do this? Like what models are out there?"
+    },
+    {
+      "start": 166.34,
+      "end": 181.34,
+      "text": "So one of the most famous models is YOLO, which stands for You Only Look Once. It is a deep convolutional neural network model and it is known for achieving really high performance without requiring a huge amount of effort during training."
+    },
+    {
+      "start": 181.62,
+      "end": 186.4,
+      "text": "You only look once. I love that name. So what does that mean exactly?"
+    },
+    {
+      "start": 186.4,
+      "end": 201.18,
+      "text": "So the name reflects the core idea. Instead of looking at different parts of an image in multiple passes, YOLO processes the whole image in one go. One forward pass through the network. That is what makes it so fast."
+    },
+    {
+      "start": 201.46,
+      "end": 202.82,
+      "text": "And when did it first appear?"
+    },
+    {
+      "start": 202.82,
+      "end": 219.26,
+      "text": "The first version, YOLOV 1, was proposed in 2016. And since then, it has gone through several updates. The most recent major version is YOLOV 5, which was introduced by Glenn Joker in 2020. It was built using Python's PyTorch library."
+    },
+    {
+      "start": 219.58,
+      "end": 224.22,
+      "text": "And there are different sizes of YOLOV 5, right? I think I remember reading something about that."
+    },
+    {
+      "start": 224.22,
+      "end": 238.38,
+      "text": "Yeah, there are multiple variants. You have YOLOV 5N, which is nano, then YOLOV 5s, which is small, YOLOV 5METRs for medium, and YOLOV 5L for large. They all share the same underlying architecture, but they differ in size."
+    },
+    {
+      "start": 238.56,
+      "end": 239.84,
+      "text": "So bigger means better."
+    },
+    {
+      "start": 240.1,
+      "end": 249.82,
+      "text": "Bigger means more accurate, but it also means slower. So there is a trade-off. Larger models are great for complex problems where you really need high accuracy."
+    },
+    {
+      "start": 249.82,
+      "end": 255.5,
+      "text": "But if you need speed, maybe for a real-time application, you might go with a smaller variant."
+    },
+    {
+      "start": 255.68,
+      "end": 261.82,
+      "text": "That makes sense. So it is not just about picking the best model. It is about picking the right model for the job."
+    },
+    {
+      "start": 262.0,
+      "end": 265.32,
+      "text": "Exactly. Context matters a lot."
+    },
+    {
+      "start": 265.52,
+      "end": 273.48,
+      "text": "Okay, so YOLO is one approach. But there is another family of models I want to ask you about. The RCNN family. What is going on there?"
+    },
+    {
+      "start": 273.48,
+      "end": 279.68,
+      "text": "Right, so RCNN stands for Region-Based Convolutional Neural Network. And unlike YOLO,"
+    },
+    {
+      "start": 279.82,
+      "end": 289.5,
+      "text": "it takes a region proposal approach. Meaning, it first tries to figure out which parts of the image might contain an object. And then it looks at each of those parts more carefully."
+    },
+    {
+      "start": 289.5,
+      "end": 294.46,
+      "text": "So it is kind of like instead of scanning everything at once, it picks out the promising spots first."
+    },
+    {
+      "start": 294.46,
+      "end": 307.32,
+      "text": "Exactly. The basic RCNN has two steps. First, it identifies a subset of regions in the image that might contain an object. Second, it classifies what is in each of those regions."
+    },
+    {
+      "start": 307.32,
+      "end": 310.2,
+      "text": "Okay, so how does it find those regions in the first place?"
+    },
+    {
+      "start": 310.2,
+      "end": 317.0,
+      "text": "So one approach would be an exhaustive search. You basically slide filters of different sizes across the entire image."
+    },
+    {
+      "start": 317.0,
+      "end": 330.08,
+      "text": "But RCNN also uses something called selective search, which is a smarter technique where you segment the image using color information, essentially grouping similar color regions together to identify individual objects."
+    },
+    {
+      "start": 330.08,
+      "end": 335.12,
+      "text": "Oh, interesting. So it is using color as a clue for where objects might be."
+    },
+    {
+      "start": 335.12,
+      "end": 345.12,
+      "text": "Right. And once you have those regions, RCNN wraps them into a fixed size. Specifically 227 by 227 by 3 pixels."
+    },
+    {
+      "start": 345.12,
+      "end": 346.8,
+      "text": "Why that specific size?"
+    },
+    {
+      "start": 346.8,
+      "end": 364.8,
+      "text": "Because the convolutional neural network at the heart of the system needs a fixed input size. It cannot handle images of varying dimensions. So you warp, or resize, each region to fit that requirement. The ANN always needs input in the same shape. So warping is necessary."
+    },
+    {
+      "start": 364.8,
+      "end": 367.8,
+      "text": "Okay, so after warping, what happens next?"
+    },
+    {
+      "start": 367.8,
+      "end": 380.8,
+      "text": "So the CNN processes each region and generates what is called a feature vector. And then those feature vectors are classified using an SVM, which is a support vector machine classifier. One SVM per object class."
+    },
+    {
+      "start": 380.8,
+      "end": 386.8,
+      "text": "Wait, so from one image you get like 2000 region proposals and then you run CNN on each of those?"
+    },
+    {
+      "start": 386.8,
+      "end": 402.8,
+      "text": "Yes. And that is actually one of the major criticisms of the basic RCNN. It is really slow. You have around 2000 regions per image and you need to run the CNN on each one separately. That is a lot of computation."
+    },
+    {
+      "start": 402.8,
+      "end": 404.8,
+      "text": "So that led to improvements, I assume."
+    },
+    {
+      "start": 404.8,
+      "end": 414.8,
+      "text": "It did. The next version is called Fast RCNN and it was inspired by something called the Spatial Pyramid Pooling Network or SPPNet."
+    },
+    {
+      "start": 414.8,
+      "end": 427.8,
+      "text": "The key insight there is that instead of running the CNN on each of the 2000 regions individually, you run the CNN on the whole image once and you get a single feature map for the entire image."
+    },
+    {
+      "start": 427.8,
+      "end": 432.8,
+      "text": "Oh, that is clever. So you do the heavy lifting once instead of 2000 times."
+    },
+    {
+      "start": 432.8,
+      "end": 439.8,
+      "text": "Exactly. You generate one feature map for the whole image simultaneously. That is much more efficient."
+    },
+    {
+      "start": 439.8,
+      "end": 445.8,
+      "text": "So what makes Faster RCNN different from Fast RCNN? The name suggests it is even quicker."
+    },
+    {
+      "start": 445.8,
+      "end": 452.8,
+      "text": "Right. So Faster RCNN introduces something called the Regional Proposal Network or RPN."
+    },
+    {
+      "start": 452.8,
+      "end": 460.8,
+      "text": "This is actually an additional CNN added on top of the existing architecture. And its job is specifically to generate the region proposals."
+    },
+    {
+      "start": 460.8,
+      "end": 467.8,
+      "text": "Wait, so in the earlier versions, the region proposals were coming from selective search or some other method outside the main network."
+    },
+    {
+      "start": 467.8,
+      "end": 473.8,
+      "text": "Correct. In Basic RCNN and Fast RCNN, the region proposals are generated externally."
+    },
+    {
+      "start": 473.8,
+      "end": 481.8,
+      "text": "But in Faster RCNN, the network itself learns to generate good region proposals through this dedicated regional proposal network."
+    },
+    {
+      "start": 481.8,
+      "end": 485.8,
+      "text": "So the whole pipeline is more integrated and faster."
+    },
+    {
+      "start": 485.8,
+      "end": 494.8,
+      "text": "So that is the key distinction. Fast RCNN speeds up the feature extraction. Faster RCNN speeds up the proposal generation too."
+    },
+    {
+      "start": 494.8,
+      "end": 503.8,
+      "text": "That is a great way to put it. Yeah. And having the RPN as part of the network means the proposal generation can also learn and improve over time through training."
+    },
+    {
+      "start": 503.8,
+      "end": 506.8,
+      "text": "It is not a separate fixed algorithm anymore."
+    },
+    {
+      "start": 506.8,
+      "end": 508.8,
+      "text": "So just to make sure I have this right."
+    },
+    {
+      "start": 508.8,
+      "end": 517.8,
+      "text": "Basic RCNN uses selective search for proposals, runs CNN on each region separately, and uses SVMs to classify."
+    },
+    {
+      "start": 517.8,
+      "end": 524.8,
+      "text": "Fast RCNN processes the whole image at once for features but still uses an external method for proposals."
+    },
+    {
+      "start": 524.8,
+      "end": 528.8,
+      "text": "And Faster RCNN brings the proposal generation inside the network itself."
+    },
+    {
+      "start": 528.8,
+      "end": 530.8,
+      "text": "That is a perfect summary."
+    },
+    {
+      "start": 530.8,
+      "end": 535.8,
+      "text": "Each version addresses the bottleneck of the previous one. It is a nice progression."
+    },
+    {
+      "start": 535.8,
+      "end": 544.8,
+      "text": "And comparing all of this to YOLO, would it be fair to say YOLO and the RCNN family represent two different philosophies for object detection?"
+    },
+    {
+      "start": 544.8,
+      "end": 549.8,
+      "text": "Yeah, that is a good way to think about it. RCNN models are region-based."
+    },
+    {
+      "start": 549.8,
+      "end": 554.8,
+      "text": "They have this two-stage approach of first finding candidate regions, then classifying them."
+    },
+    {
+      "start": 554.8,
+      "end": 558.8,
+      "text": "YOLO is single-stage. It does everything in one pass."
+    },
+    {
+      "start": 558.8,
+      "end": 563.8,
+      "text": "Region-based models tend to be more accurate, especially on complex scenes."
+    },
+    {
+      "start": 563.8,
+      "end": 569.8,
+      "text": "Single-stage models like YOLO tend to be faster. Different tools for different needs."
+    },
+    {
+      "start": 569.8,
+      "end": 573.8,
+      "text": "And both families fall under the big umbrella of object recognition."
+    },
+    {
+      "start": 573.8,
+      "end": 578.8,
+      "text": "Exactly. Object recognition is the big picture goal. These are just different ways of achieving it."
+    },
+    {
+      "start": 578.8,
+      "end": 586.8,
+      "text": "Clara, this has been such a great conversation. Before we wrap up, can you give us like a quick big picture summary of everything we covered today?"
+    },
+    {
+      "start": 586.8,
+      "end": 597.8,
+      "text": "Of course. So we started with object recognition as the overarching concept, covering segmentation, labeling, classification, localization, and detection."
+    },
+    {
+      "start": 597.8,
+      "end": 609.8,
+      "text": "We talked about how segmentation and recognition depend on each other. Then we looked at YOLO, which is a fast single-stage deep learning model with multiple size variants, from nano to large."
+    },
+    {
+      "start": 609.8,
+      "end": 629.8,
+      "text": "And then we went through the RCNN family, from the original RCNN with its two-step region proposal and SVM classification, to fast RCNN, which made feature extraction more efficient using the whole image at once, to faster RCNN, which integrated region proposal generation directly into the network through the regional proposal network."
+    },
+    {
+      "start": 629.8,
+      "end": 639.8,
+      "text": "That is a lot of ground covered in one episode. So today we talked about what object recognition really is and why it is the superset of computer vision tasks."
+    },
+    {
+      "start": 639.8,
+      "end": 655.8,
+      "text": "How segmentation and recognition are linked. The difference between classification, localization, and detection. How YOLO works and the different YOLOV5 variants. And how the RCNN family evolved from basic RCNN to fast to faster."
+    },
+    {
+      "start": 655.8,
+      "end": 665.8,
+      "text": "Thank you so much, Clara. Always a pleasure having you break this stuff down. And to everyone listening, keep asking those big questions. We'll be back soon with more on Radio Centia."
+    }
+  ],
+  "seconds": 51.888
+}

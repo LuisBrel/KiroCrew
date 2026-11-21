@@ -1,0 +1,26 @@
+{
+  "question_id": "892a2fae4ff96d77",
+  "stem": "State the three axioms of probability that any probability measure P on a sample space Ω must satisfy.",
+  "unit_id": "Unit 1",
+  "cycle_id": "1.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sample space Omega is the set of all possible outcomes of a random experiment.",
+      "syntea_feedback": "Your definition of the sample space Ω as the set of all possible outcomes is accurate, and it is the setting in which the axioms are stated. The question asks for the three axioms, though, and none of them appears in your answer: non-negativity, additivity for mutually exclusive events, and normalisation are all missing. Take another look at Kolmogorov's axioms of probability and how each one constrains P.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.035163+00:00",
+      "mode": "cycle_quiz"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "The sample space Omega is the set of all possible outcomes of a random experiment.",
+      "syntea_feedback": "Your definition of the sample space Ω as the set of all possible outcomes is accurate, and it is the setting in which the axioms are stated. The question asks for the three axioms, though, and none of them appears in your answer: non-negativity, additivity for mutually exclusive events, and normalisation are all missing. Take another look at Kolmogorov's axioms of probability and how each one constrains P.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.148008+00:00",
+      "mode": "cycle_quiz"
+    }
+  ]
+}

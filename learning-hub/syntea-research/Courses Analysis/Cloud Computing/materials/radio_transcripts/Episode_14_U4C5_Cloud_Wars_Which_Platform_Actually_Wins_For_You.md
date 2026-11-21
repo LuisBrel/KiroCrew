@@ -1,0 +1,77 @@
+# Episode 14: Cloud Wars Which Platform Actually Wins For You (Unit 4.5 — Platform comparison)
+
+- **Course**: Cloud Computing (`DLBDSCC01`)
+- **Section / Cycle**: Unit 4, Cycle 5 (Platform comparison)
+- **Duration**: 13m 59s (839s)
+- **Audio File ID**: `d528d7b2-5e11-4595-a436-4d4885d1b61b`
+- **Turns**: 67
+
+## Timed Transcript
+
+- **[00:00] Host**: So here is a question for you. If someone handed you a menu with thousands of dishes from three different restaurants, all slightly different names, all overlapping, how would you even begin to order. That is basically the challenge with comparing cloud platforms, and that is exactly what we are diving into today on Radio Syntea. Clara, let us get into it.
+- **[00:20] Guest**: Yeah, that is a really good analogy actually. You know, AWS, Microsoft Azure, and Google Cloud each offer hundreds of services. And the landscape is constantly changing. So trying to compare them one to one is genuinely complex. But we can absolutely make sense of it if we organize things by category.
+- **[00:40] Host**: Right, so the idea is not to memorize every single service name, right. It is more about knowing the major categories and roughly what each provider offers in each one.
+- **[00:49] Guest**: Exactly. And that is a really important point. These comparison tables are meant as reference material, not as something you memorize verbatim. Think of them as a lookup guide you come back to when you are working on a real project and you need a starting point.
+- **[01:04] Host**: Okay so let us actually walk through the categories. I think compute is the big one to start with. What are we talking about there.
+- **[01:04] Guest**: So compute is basically anything related to running your applications, your code, your workloads. And all three providers cover a lot of ground here. You have got shared web hosting, for example. AWS has Amplify, Azure has App Services, Google has Firebase. These are for simpler web applications.
+- **[01:16] Host**: And then it scales up from there.
+- **[01:31] Guest**: Yeah, exactly. You move up to virtual servers. So AWS has EC2, Azure has Virtual Machines, Google has Compute Engine. These are your classic cloud instances where you spin up a virtual machine and run whatever you need on it.
+- **[01:34] Host**: So those are kind of the workhorses of cloud computing.
+- **[01:48] Guest**: Right, very much so. And then you have bare metal servers for when you need direct hardware access without virtualization overhead. AWS has Bare Metal Instances through EC2, Azure has Bare Metal Servers, Google has Bare Metal Solution.
+- **[02:03] Host**: Okay and I have heard a lot about containers recently. How do those fit in.
+- **[02:08] Guest**: So containers are a huge part of modern cloud. Each provider has container registries, which are basically storage places for container images. And they all have container management services. AWS uses ECS or EKS, Azure has AKS, Google has Kubernetes Engine. These help you run and manage containerized applications at scale.
+- **[02:17] Host**: And then there is serverless, which I know is a big deal but I always get a little confused about what it actually means.
+- **[02:36] Guest**: Yeah, it sounds a bit misleading, right. I mean there are still servers, you just do not manage them. You write a function, you deploy it, and the cloud runs it when it is triggered. AWS calls this Lambda, Azure has Functions, and Google has Cloud Functions. You only pay for what you actually use.
+- **[02:55] Host**: Oh so it is more about not worrying about the infrastructure underneath.
+- **[03:00] Guest**: Exactly. And it works really well for event-driven computing, you know, things that run in response to something happening. All three providers support that model. There is also auto scaling across all three, which means your infrastructure can grow or shrink automatically based on demand.
+- **[03:04] Host**: That makes sense. And there is also high performance computing in the mix.
+- **[03:21] Guest**: Right. For really demanding scientific or engineering workloads. AWS has things like ParallelCluster and Elastic Fabric Adapter, Azure has High Performance Compute offerings, and Google has its own HPC services. These are for situations where you need massive computational power.
+- **[03:39] Host**: Okay let us move to storage then. I imagine each provider has a bunch of overlapping options there too.
+- **[03:45] Guest**: Yeah, storage is another big category. And again the pattern holds. Each provider has something for every major use case. So for object storage, which is your general purpose scalable storage for files and data, AWS has S3, Azure has Blob Storage, and Google has Cloud Storage.
+- **[04:02] Host**: S3 is the famous one right. I feel like everyone knows S3.
+- **[04:06] Guest**: It is very well known, yeah. And then you have virtual machine disk storage, so storage attached directly to your virtual machines. AWS uses EBS, Azure has Managed Disks or Page Blobs, and Google has Persistent Disk. Then there is file storage for shared file systems, long-term cold storage for archiving data you rarely access, and hybrid storage solutions.
+- **[04:29] Host**: Wait, what is cold storage exactly. Is that like, data you put away and forget about.
+- **[04:33] Guest**: More or less, yeah. It is for data you need to keep but do not access often. Think compliance records, backups, archival data. It is much cheaper to store there but takes longer to retrieve. AWS calls it Glacier, Azure has Archive Storage, Google has Archival Storage within Cloud Storage.
+- **[04:53] Host**: That is a useful distinction. Okay so databases, I feel like that is where it gets really complicated.
+- **[04:58] Guest**: It really does get complex here, yeah. So you have relational databases, which are your traditional structured data databases. AWS offers Aurora and RDS, Azure has SQL Database and various MySQL and PostgreSQL options, and Google has Cloud SQL and Spanner.
+- **[05:08] Host**: And Spanner I think is a pretty unique one for Google, right.
+- **[05:21] Guest**: It is, yeah. Spanner is globally distributed and strongly consistent, which is hard to pull off. It is pretty impressive technically. Then on the non-relational side, you have things like DynamoDB on AWS, CosmosDB on Azure, and Datastore or Bigtable on Google. These are for more flexible, schema-less data structures.
+- **[05:24] Host**: And then there are more specialized database types too.
+- **[05:45] Guest**: Right. You have timeseries databases for things like monitoring data or IoT sensor readings. In-memory data stores for really fast access, like ElastiCache on AWS, RedisCache on Azure, MemoryStore on Google. And data warehousing for analytics. AWS has Redshift, Azure has Synapse Analytics, Google has BigQuery.
+- **[06:07] Host**: BigQuery is another one I hear a lot in data circles.
+- **[06:10] Guest**: Yeah it is very popular for large scale analytics. All three have strong offerings in this space but they each have their own strengths.
+- **[06:18] Host**: Okay let us shift to networking and content delivery. This one feels a bit more behind the scenes but super important.
+- **[06:24] Guest**: Absolutely. Networking is the foundation of everything. So you have virtual networking, which lets you create isolated private networks in the cloud. AWS has VPC, Azure has VNet, Google has Virtual Network. These are how you control traffic flow between your resources.
+- **[06:42] Host**: And then content delivery networks, which speed up how content reaches users globally.
+- **[06:46] Guest**: Exactly. AWS has CloudFront, Azure has CDN and Front Door, Google has its CDN. These distribute your content to servers closer to your users so things load faster. Then you have DNS services, load balancing, private connectivity options like Direct Connect on AWS or ExpressRoute on Azure, and global traffic management tools.
+- **[07:09] Host**: What is load balancing in simple terms. I feel like I should know this but just to make sure.
+- **[07:14] Guest**: No totally fair question. So load balancing is about distributing incoming traffic across multiple servers so no single server gets overwhelmed. All three providers offer this. AWS calls it Elastic Load Balancing, Azure has Load Balancer, Google has Load Balancing. It is pretty fundamental for any production application.
+- **[07:35] Host**: Right, okay. And then security, which I imagine is a massive category.
+- **[07:40] Guest**: Huge category, yeah. And all three providers take it very seriously. So you start with identity and access management, IAM. This controls who can do what in your cloud environment. AWS has IAM, Azure uses Active Directory, Google has IAM and Identity Aware Proxy.
+- **[07:58] Host**: And then there are things like hardware security modules, DDoS protection, web application firewalls.
+- **[08:05] Guest**: Right. So hardware security modules, or HSMs, are physical devices that manage cryptographic keys securely. AWS has CloudHSM, Azure has Key Vault, Google has its Key Management Service. And yeah, DDoS protection is built in across all three. AWS has Shield, Azure has DDoS Protection, Google has Armor.
+- **[08:27] Host**: What about compliance and auditing. That seems important especially for regulated industries.
+- **[08:33] Guest**: Very important, yeah. AWS has Artifact for security and compliance documentation. Azure has its Security and Compliance tools. Google has Security Command Center. These help organizations demonstrate that they are meeting regulatory requirements. AWS also has Macie which is specifically for discovering and protecting sensitive data.
+- **[08:54] Host**: Interesting. And I know AWS has Organizations and Control Tower for managing multiple accounts. Do the others have equivalents.
+- **[09:03] Guest**: Azure has Management Groups for that consolidated account management. Google Cloud does not have a direct equivalent listed in the same way. So this is an example of where the providers diverge a bit. Not every service type has a clean one-to-one match.
+- **[09:17] Host**: Which actually reinforces the point that these comparisons are approximate, not perfect mappings.
+- **[09:23] Guest**: Exactly right. The categorizations are a bit fuzzy and subjective by nature. Two services might be grouped together because they serve a similar purpose even if they work differently under the hood. So you always want to go to the official documentation for the details.
+- **[09:37] Host**: Okay, management and developer tools. Let us round things out with that one.
+- **[09:42] Guest**: Yeah, this is a really rich category. So you have cloud SDKs and development tools. AWS has a whole ecosystem here, things like Cloud9, CodeCommit, CodeBuild, CodeDeploy, CodePipeline. Azure has its DevOps tools like Boards, Pipelines, Repos. Google has Source Repositories and various IDE plugins.
+- **[10:05] Host**: So these are the tools developers use to actually build and deploy things.
+- **[10:09] Guest**: Right. And then there is infrastructure as code, or IaC, which is about defining your infrastructure in configuration files rather than clicking around a console. AWS has CloudFormation, Azure has Resource Manager, Google has Deployment Manager.
+- **[10:18] Host**: That sounds like a game changer for consistency and reproducibility.
+- **[10:29] Guest**: It really is. And then logging and monitoring is critical for any production system. AWS has CloudWatch and CloudTrail, Azure has Log Analytics and Application Insights, Google has Stackdriver with Monitoring, Logging, Error Reporting, and Trace. You want to know what is happening in your system at all times.
+- **[10:31] Host**: And cost management tools too right. Because cloud costs can spiral quickly if you are not careful.
+- **[10:55] Guest**: Oh yeah, that is a real pain point for a lot of teams. AWS has Trusted Advisor, Cost Explorer, and Cost Management. Azure has Advisor and its own Cost Management. Google has GCP security alerts and cost tools as well. These help you understand where your money is going and how to optimize.
+- **[11:11] Host**: There is also automation for infrastructure, right. Like OpsWorks on AWS.
+- **[11:20] Guest**: Yeah, server automation is part of this category. AWS has OpsWorks and Service Catalog, Azure has Resource Manager and Automation, and the Google side is a bit thinner there. And all three have command line interfaces and management consoles so you can manage everything through a browser or terminal.
+- **[11:38] Host**: Right. And I know there are also third party comparison tools available online if someone wants to cross-reference.
+- **[11:44] Guest**: Yeah, sites like ZNetLive offer cloud comparison tools that can be really handy. And of course the official documentation for AWS, Azure, and Google Cloud are your best sources for accurate up-to-date information. The landscape changes so fast that any comparison can be outdated quickly.
+- **[12:02] Host**: That is such a good point. These service names and descriptions change all the time.
+- **[12:04] Guest**: They do. New services get added, old ones get renamed or deprecated. So treat any comparison as a living document, not a fixed truth. That is why the goal is to understand the categories and the concepts rather than memorizing specific service names.
+- **[12:12] Host**: So to wrap up, if someone is trying to make sense of the three big cloud providers, the smart approach is to think in categories, not in individual service names.
+- **[12:34] Guest**: Right. Compute, storage, database, networking, security, management tools. These categories exist across all three providers. Once you understand what you need to do, you can look up which specific service fits in that category and go from there.
+- **[12:50] Host**: Perfect. Okay so let me do a quick recap of everything we covered today. We walked through the major service categories across AWS, Azure, and Google Cloud. We talked about compute, covering everything from virtual servers and containers to serverless and high performance computing. Storage, including object storage, disk storage, file storage, cold storage, and hybrid options. Databases, from relational and non-relational to in-memory stores and data warehousing. Networking and content delivery, including virtual networks, DNS, load balancing, and CDNs. Security and identity, covering IAM, HSMs, DDoS protection, compliance tools. And finally management and developer tools, including SDKs, infrastructure as code, logging, monitoring, and cost management. Clara, this was such a solid overview. Thank you so much.
+- **[13:43] Guest**: Always a pleasure. Remember, use these comparisons as a starting point, not an endpoint. And always check the official docs.
+- **[13:52] Host**: Could not have said it better. That is a wrap for today on Radio Syntea. Keep exploring, keep building, and we will catch you next time.

@@ -1,0 +1,71 @@
+# Episode 2: Your First Step Into Data Science Setting Up Python Right (Unit 1.2 — Obtaining and Installing Python)
+
+- **Course**: Introduction to Programming with Python (`DLBDSIPWP01`)
+- **Section / Cycle**: Unit 1, Cycle 2 (Obtaining and Installing Python)
+- **Duration**: 9m 47s (587s)
+- **Audio File ID**: `c88f5482-f024-4a0f-bc7f-b5e6b274e7b3`
+- **Turns**: 61
+
+## Timed Transcript
+
+- **[00:00] Host**: So Thomas, I was staring at my laptop this morning thinking, where does data science even begin, and the answer is kind of boring but also kind of exciting. It starts with installing stuff. Today on Radio Syntea we are talking about getting Python set up for data science, and specifically how to do it the right way from the start.
+- **[00:19] Guest**: Yeah, and I think that is actually a really important point. A lot of people underestimate this step. You know, the setup phase can make or break your whole experience with Python, especially when you are heading into data science and machine learning.
+- **[00:30] Host**: Right, so let us just jump in. When we talk about setting up Python for data science, what is the first thing someone needs to know?
+- **[00:30] Guest**: So the first thing to understand is that Python on its own is great, but for data science you really want a distribution that comes preloaded with the tools you need. And the most popular one for that is Anaconda.
+- **[00:48] Host**: Anaconda. Okay, so is that just like a version of Python or is it something different?
+- **[00:54] Guest**: Good question. So Anaconda is a distribution of Python. Think of it as Python plus a whole collection of libraries and tools bundled together. You download one thing and you get a lot of the most important stuff already included.
+- **[01:08] Host**: Oh that sounds way more convenient than hunting down individual packages.
+- **[01:12] Guest**: Exactly. And that is kind of the whole point. When you are just starting out in data science, the last thing you want to do is spend hours figuring out which libraries to install and whether they are compatible with each other. Anaconda handles a lot of that for you.
+- **[01:25] Host**: So what exactly comes with Anaconda. Like what are the main libraries we are talking about?
+- **[01:30] Guest**: Yeah so there are three really core ones I want to highlight. The first is NumPy. NumPy is a library that is extremely efficient for computing large data sets and working with multi-dimensional arrays. It is kind of the backbone of a lot of other data science tools.
+- **[01:45] Host**: Okay so NumPy is like the foundation layer.
+- **[01:48] Guest**: Exactly. Then you have SciPy, which builds on NumPy in a way. SciPy is for scientific computing more broadly. We are talking linear algebra, interpolation, signal processing, image processing. It is a really powerful library for more technical and mathematical work.
+- **[02:05] Host**: And the third one?
+- **[02:07] Guest**: The third one is Pandas. And Pandas is probably the one you will interact with the most day to day, at least early on. It is designed for data manipulation, so working with numerical tables, time series data, that kind of thing. If you have a spreadsheet and you want to do something smart with it in Python, Pandas is your friend.
+- **[02:25] Host**: I love that. So NumPy for the heavy computation, SciPy for the science-y math stuff, and Pandas for actually wrangling your data into shape.
+- **[02:34] Guest**: Yeah that is a pretty solid summary. All three come bundled with Anaconda, which is one of the big reasons it is so popular in the data science world.
+- **[02:42] Host**: Okay so now I am curious. Are there other options. Like if someone does not want to use Anaconda, what are their choices?
+- **[02:49] Guest**: Sure, there are definitely alternatives. One approach is to just install Python directly and then add whatever libraries you want manually. So you could grab NumPy and SciPy and Pandas one by one. It gives you more control but it is more work.
+- **[03:04] Host**: Right, kind of building your own toolkit from scratch.
+- **[03:06] Guest**: Yeah. And then there are other distributions too. Python x y is one, it is focused on scientific and numeric computation. Enthought is another option, more focused on data visualization and manipulation. The Python ecosystem is huge and open source, so there are a lot of community-supported options out there.
+- **[03:25] Host**: That is kind of amazing actually. The open-source community around Python is just enormous.
+- **[03:31] Guest**: It really is. And because of that community, new tools and libraries are constantly being developed. So the options keep growing.
+- **[03:39] Host**: Okay and what about people who do not want to install anything at all. I feel like I have heard of ways to run Python just in a browser.
+- **[03:46] Guest**: Yeah absolutely. There are online platforms that let you write, run, and test Python code directly from your web browser without installing a single thing. Two popular ones are Replit and Google Colab.
+- **[03:58] Host**: Oh I have heard of Google Colab. That is the one connected to Google Drive, right?
+- **[04:00] Guest**: That is right. Google Colab is especially popular because it is free, it runs in the cloud, and it even gives you access to GPU resources for more intensive computation. Replit is also really beginner-friendly and lets you get started super quickly.
+- **[04:17] Host**: So for someone who just wants to experiment without committing to a full installation, those are great options.
+- **[04:24] Guest**: Totally. But for a full data science program where you are going to be doing serious work over a longer period, having a proper local installation is usually the better move. And that is why for this course we are going with Anaconda.
+- **[04:37] Host**: Okay so let us get into the actual installation process. Someone has decided they want Anaconda. Where do they start?
+- **[04:37] Guest**: So the first step is to visit the Anaconda website. Once you are there, you are looking for the download button. It is pretty prominent on the page.
+- **[04:51] Host**: And do they need to worry about which version to download.
+- **[04:54] Guest**: Yes, and this is important. You need to make sure you are selecting the right platform. Anaconda supports Windows, MacOS, and Linux. So before you download anything, check that the right platform is selected for your machine.
+- **[04:56] Host**: Makes sense. So if you are on a Mac you want the Mac version, not the Windows version.
+- **[05:12] Guest**: Exactly. Sounds obvious but it is easy to miss. Once you have the right platform selected, you download the latest version. As of October 2024 that would be Python 3.12.
+- **[05:23] Host**: Okay so you download it, and then what. You just click the file and it installs itself?
+- **[05:28] Guest**: Pretty much. You run the install executable that you downloaded. The process is similar across all three platforms but let me walk through what it looks like on Windows since that is the most common setup.
+- **[05:39] Host**: Yeah go for it.
+- **[05:39] Guest**: So first you get a setup screen. You just hit Next to continue. Then the next screen shows you the license agreement. You need to accept that, ideally after actually reading it.
+- **[05:49] Host**: Ha, ideally.
+- **[05:50] Guest**: Yeah I know, most people scroll straight to accept, but you know, it is good practice to at least skim it. After that, you choose the installation type. Do you want it just for your own user account, or do you want it available for all users on that machine.
+- **[06:04] Host**: Hmm, when would you choose all users versus just your own account?
+- **[06:08] Guest**: Great question. If it is your personal machine, installing it just for your account is usually fine and a bit simpler. If you are setting it up on a shared computer, like a lab machine or a work computer, then making it available to all users makes more sense. But for most students, the single-user option works great.
+- **[06:25] Host**: Got it. Okay so you pick your installation type, and then what.
+- **[06:28] Guest**: Then you choose the installation location. The installer will suggest a default folder and in most cases you can just go with that. You do not need to change it unless you have a specific reason to.
+- **[06:38] Host**: Like if your main drive is almost full or something.
+- **[06:41] Guest**: Exactly. Otherwise, just stick with the default. After that you get a screen with advanced options, and the recommendation there is also to just accept the defaults and click Install.
+- **[06:52] Host**: So for most people, most of the screens are basically just clicking Next or Accept.
+- **[06:56] Guest**: Right. The installer does most of the work. Once the installation finishes, you click Next through the remaining screens and you are done. You have successfully installed Anaconda Python on your machine.
+- **[07:08] Host**: That sounds honestly pretty painless.
+- **[07:10] Guest**: It really is. Anaconda has made the process very user-friendly. And the fact that everything you need for data science is bundled in means you can go from zero to a fully working Python data science environment in just a few minutes.
+- **[07:23] Host**: And the process is similar on Mac and Linux too, you said.
+- **[07:26] Guest**: Yeah, very similar. The steps and screens are not identical but the overall flow is the same. Select your platform, download, run the installer, accept the license, choose your install location, hit install, and you are good to go.
+- **[07:41] Host**: Okay so just to make sure I am understanding this right. After all of this, I have Python installed along with NumPy, SciPy, and Pandas, all ready to use.
+- **[07:50] Guest**: That is exactly right. And not just those three. Anaconda actually comes with a whole ecosystem of tools. There is also Jupyter Notebook, for example, which is a really popular environment for writing and running Python code interactively. But at a minimum, yes, you have NumPy, SciPy, and Pandas all ready to go.
+- **[08:08] Host**: Oh Jupyter Notebook, that is the one where you can mix code and text and graphs all in one document.
+- **[08:13] Guest**: Exactly. It is a fantastic tool for data science because you can document your thinking alongside your code. Very common in the field.
+- **[08:21] Host**: So Anaconda is kind of like a one-stop shop for getting started with Python in data science.
+- **[08:26] Guest**: Yeah that is a great way to put it. One download, one installation, and you have a complete data science environment ready to work with.
+- **[08:32] Host**: I love that. Okay Thomas, let us do a quick recap before we close out. What are the key things people should take away from today.
+- **[08:40] Guest**: Sure. So first, when setting up Python for data science, Anaconda is the recommended distribution because it bundles together all the essential libraries. Second, those core libraries are NumPy for array computation, SciPy for scientific and mathematical work, and Pandas for data manipulation. Third, there are alternatives, including installing Python and libraries manually, using other distributions like Python x y or Enthought, or going fully online with tools like Replit or Google Colab. And fourth, the Anaconda installation process is straightforward. Download from the Anaconda website, select your platform, choose the latest Python version, run the installer, follow the prompts, accept the defaults, and you are done.
+- **[09:26] Host**: Perfect. That is a really clean summary. And honestly the big message is just, do not overthink the setup. Anaconda makes it easy and gets you everything you need in one go. Thanks so much Thomas, and thanks everyone for tuning in to Radio Syntea. Now go get that Python environment set up and we will see you in the next episode.

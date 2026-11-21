@@ -1,0 +1,1788 @@
+{
+  "episodes": 16,
+  "total_minutes": 198.32,
+  "minutes": {
+    "min": 10.51,
+    "mean": 12.39,
+    "max": 14.8
+  },
+  "words": {
+    "min": 1734,
+    "mean": 2119.4,
+    "max": 2527
+  },
+  "words_per_minute": 170.8,
+  "questions": 284,
+  "average_sentence_words": 10.8,
+  "episodes_with_intro": 4,
+  "episodes_with_recap": 11,
+  "episodes_with_example": 15,
+  "signal_totals": {
+    "intro": 6,
+    "recap": 14,
+    "example": 45,
+    "conversational_cues": 1307
+  },
+  "repeated_8gram_share": 0.002,
+  "repeated_phrases": [
+    {
+      "phrase": "the most of the most of the most",
+      "count": 5
+    },
+    {
+      "phrase": "most of the most of the most of",
+      "count": 4
+    },
+    {
+      "phrase": "of the most of the most of the",
+      "count": 4
+    },
+    {
+      "phrase": "the camera lens is very sensitive to camera",
+      "count": 4
+    },
+    {
+      "phrase": "camera lens is very sensitive to camera shake",
+      "count": 4
+    },
+    {
+      "phrase": "and we will see you in the next",
+      "count": 4
+    },
+    {
+      "phrase": "we will see you in the next episode",
+      "count": 4
+    },
+    {
+      "phrase": "clara great to have you back great to",
+      "count": 3
+    },
+    {
+      "phrase": "great to have you back great to be",
+      "count": 3
+    },
+    {
+      "phrase": "that is a good way to put it",
+      "count": 3
+    },
+    {
+      "phrase": "we have covered a lot of ground today",
+      "count": 3
+    },
+    {
+      "phrase": "clara great to have you back always a",
+      "count": 3
+    },
+    {
+      "phrase": "great to have you back always a pleasure",
+      "count": 3
+    },
+    {
+      "phrase": "to have you back always a pleasure and",
+      "count": 3
+    },
+    {
+      "phrase": "have you back always a pleasure and yeah",
+      "count": 3
+    },
+    {
+      "phrase": "you back always a pleasure and yeah that",
+      "count": 3
+    },
+    {
+      "phrase": "of x equals h of x times s",
+      "count": 3
+    },
+    {
+      "phrase": "x equals h of x times s of",
+      "count": 3
+    },
+    {
+      "phrase": "equals h of x times s of x",
+      "count": 3
+    },
+    {
+      "phrase": "i think we have covered a lot of",
+      "count": 3
+    },
+    {
+      "phrase": "think we have covered a lot of ground",
+      "count": 3
+    },
+    {
+      "phrase": "thank you so much for breaking all of",
+      "count": 3
+    },
+    {
+      "phrase": "today on radio cintia we are diving into",
+      "count": 3
+    }
+  ],
+  "episodes_data": [
+    {
+      "episode": 1,
+      "title": "See the World How Your Brain Really Sees It",
+      "duration_seconds": 738.98,
+      "duration_minutes": 12.32,
+      "words": 2198,
+      "words_per_minute": 178.5,
+      "sentences": 206,
+      "average_sentence_words": 10.7,
+      "questions": 24,
+      "numbers": 10,
+      "content_word_types": 563,
+      "top_content_terms": [
+        [
+          "lens",
+          23
+        ],
+        [
+          "eye",
+          20
+        ],
+        [
+          "light",
+          20
+        ],
+        [
+          "vision",
+          16
+        ],
+        [
+          "visual",
+          15
+        ],
+        [
+          "brain",
+          14
+        ],
+        [
+          "about",
+          13
+        ],
+        [
+          "retina",
+          13
+        ],
+        [
+          "right",
+          12
+        ],
+        [
+          "cornea",
+          11
+        ],
+        [
+          "pupil",
+          11
+        ],
+        [
+          "system",
+          10
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 1,
+        "kind of": 3,
+        "sort of": 0,
+        "right": 12,
+        "okay": 6,
+        "so": 33,
+        "interesting": 2,
+        "exactly": 8,
+        "yeah": 6,
+        "wow": 2,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 1
+      },
+      "intro_signals": {
+        "welcome to": 1,
+        "so glad you are here": 1,
+        "happy to be here": 1,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 1,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 1
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 1,
+        "imagine": 0,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 17528
+    },
+    {
+      "episode": 2,
+      "title": "From Dark Rooms to Smartphones The Camera Story",
+      "duration_seconds": 762.67,
+      "duration_minutes": 12.71,
+      "words": 2399,
+      "words_per_minute": 188.7,
+      "sentences": 203,
+      "average_sentence_words": 11.8,
+      "questions": 11,
+      "numbers": 1,
+      "content_word_types": 571,
+      "top_content_terms": [
+        [
+          "camera",
+          30
+        ],
+        [
+          "light",
+          27
+        ],
+        [
+          "lens",
+          26
+        ],
+        [
+          "cameras",
+          22
+        ],
+        [
+          "lenses",
+          20
+        ],
+        [
+          "length",
+          17
+        ],
+        [
+          "focal",
+          16
+        ],
+        [
+          "en",
+          16
+        ],
+        [
+          "angle",
+          15
+        ],
+        [
+          "all",
+          13
+        ],
+        [
+          "right",
+          13
+        ],
+        [
+          "aperture",
+          13
+        ]
+      ],
+      "filler_counts": {
+        "you know": 0,
+        "i mean": 1,
+        "kind of": 5,
+        "sort of": 0,
+        "right": 13,
+        "okay": 4,
+        "so": 40,
+        "interesting": 3,
+        "exactly": 7,
+        "yeah": 7,
+        "wow": 0,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 1
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 0
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 1,
+        "imagine": 0,
+        "it is like": 2,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 19136
+    },
+    {
+      "episode": 3,
+      "title": "How Light Becomes Numbers Inside Your Camera Sensor",
+      "duration_seconds": 736.18,
+      "duration_minutes": 12.27,
+      "words": 2037,
+      "words_per_minute": 166.0,
+      "sentences": 202,
+      "average_sentence_words": 10.1,
+      "questions": 17,
+      "numbers": 27,
+      "content_word_types": 506,
+      "top_content_terms": [
+        [
+          "pixel",
+          24
+        ],
+        [
+          "color",
+          21
+        ],
+        [
+          "image",
+          18
+        ],
+        [
+          "sensor",
+          18
+        ],
+        [
+          "each",
+          18
+        ],
+        [
+          "light",
+          17
+        ],
+        [
+          "values",
+          16
+        ],
+        [
+          "right",
+          14
+        ],
+        [
+          "green",
+          14
+        ],
+        [
+          "numbers",
+          13
+        ],
+        [
+          "255",
+          13
+        ],
+        [
+          "those",
+          12
+        ]
+      ],
+      "filler_counts": {
+        "you know": 3,
+        "i mean": 0,
+        "kind of": 6,
+        "sort of": 0,
+        "right": 14,
+        "okay": 7,
+        "so": 36,
+        "interesting": 1,
+        "exactly": 8,
+        "yeah": 10,
+        "wow": 0,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 1
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 1,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 0
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 0,
+        "imagine": 2,
+        "it is like": 1,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 16240
+    },
+    {
+      "episode": 4,
+      "title": "Filtering Reality How Convolution Shapes Every Image You See",
+      "duration_seconds": 887.98,
+      "duration_minutes": 14.8,
+      "words": 2527,
+      "words_per_minute": 170.7,
+      "sentences": 215,
+      "average_sentence_words": 11.8,
+      "questions": 18,
+      "numbers": 1,
+      "content_word_types": 589,
+      "top_content_terms": [
+        [
+          "linear",
+          34
+        ],
+        [
+          "image",
+          33
+        ],
+        [
+          "convolution",
+          24
+        ],
+        [
+          "filter",
+          23
+        ],
+        [
+          "kernel",
+          23
+        ],
+        [
+          "right",
+          20
+        ],
+        [
+          "shift",
+          17
+        ],
+        [
+          "noise",
+          17
+        ],
+        [
+          "pixels",
+          16
+        ],
+        [
+          "really",
+          15
+        ],
+        [
+          "values",
+          15
+        ],
+        [
+          "pixel",
+          14
+        ]
+      ],
+      "filler_counts": {
+        "you know": 2,
+        "i mean": 0,
+        "kind of": 5,
+        "sort of": 0,
+        "right": 20,
+        "okay": 7,
+        "so": 40,
+        "interesting": 1,
+        "exactly": 10,
+        "yeah": 9,
+        "wow": 0,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 1
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 0
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 0,
+        "imagine": 0,
+        "it is like": 1,
+        "it's like": 0,
+        "analogy": 1,
+        "concrete example": 1
+      },
+      "8gram_tokens": 20160
+    },
+    {
+      "episode": 5,
+      "title": "Seeing Images as Waves The Fourier Transform Explained",
+      "duration_seconds": 721.39,
+      "duration_minutes": 12.02,
+      "words": 2065,
+      "words_per_minute": 171.8,
+      "sentences": 200,
+      "average_sentence_words": 10.3,
+      "questions": 9,
+      "numbers": 0,
+      "content_word_types": 459,
+      "top_content_terms": [
+        [
+          "frequency",
+          57
+        ],
+        [
+          "image",
+          41
+        ],
+        [
+          "domain",
+          24
+        ],
+        [
+          "spatial",
+          23
+        ],
+        [
+          "fourier",
+          17
+        ],
+        [
+          "high",
+          16
+        ],
+        [
+          "frequencies",
+          14
+        ],
+        [
+          "filter",
+          13
+        ],
+        [
+          "x",
+          13
+        ],
+        [
+          "transform",
+          12
+        ],
+        [
+          "low",
+          12
+        ],
+        [
+          "filters",
+          12
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 3,
+        "kind of": 1,
+        "sort of": 0,
+        "right": 11,
+        "okay": 10,
+        "so": 32,
+        "interesting": 2,
+        "exactly": 8,
+        "yeah": 7,
+        "wow": 1,
+        "good question": 1,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 1
+      },
+      "example_signals": {
+        "for example": 1,
+        "for instance": 0,
+        "think of": 2,
+        "imagine": 1,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 1,
+        "concrete example": 0
+      },
+      "8gram_tokens": 16464
+    },
+    {
+      "episode": 6,
+      "title": "Cleaning Up Pixels The Math Behind Image Filters",
+      "duration_seconds": 791.38,
+      "duration_minutes": 13.19,
+      "words": 2264,
+      "words_per_minute": 171.7,
+      "sentences": 198,
+      "average_sentence_words": 11.4,
+      "questions": 13,
+      "numbers": 57,
+      "content_word_types": 531,
+      "top_content_terms": [
+        [
+          "filter",
+          25
+        ],
+        [
+          "gaussian",
+          23
+        ],
+        [
+          "mode",
+          22
+        ],
+        [
+          "rank",
+          22
+        ],
+        [
+          "image",
+          17
+        ],
+        [
+          "noise",
+          16
+        ],
+        [
+          "value",
+          16
+        ],
+        [
+          "filters",
+          15
+        ],
+        [
+          "pixel",
+          15
+        ],
+        [
+          "right",
+          15
+        ],
+        [
+          "values",
+          15
+        ],
+        [
+          "0",
+          14
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 0,
+        "kind of": 4,
+        "sort of": 0,
+        "right": 15,
+        "okay": 8,
+        "so": 35,
+        "interesting": 3,
+        "exactly": 12,
+        "yeah": 9,
+        "wow": 0,
+        "good question": 1,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 1
+      },
+      "example_signals": {
+        "for example": 2,
+        "for instance": 0,
+        "think of": 0,
+        "imagine": 0,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 18056
+    },
+    {
+      "episode": 7,
+      "title": "Beyond the Blob How Machines Learn to See Shapes",
+      "duration_seconds": 740.28,
+      "duration_minutes": 12.34,
+      "words": 2091,
+      "words_per_minute": 169.5,
+      "sentences": 184,
+      "average_sentence_words": 11.4,
+      "questions": 16,
+      "numbers": 0,
+      "content_word_types": 532,
+      "top_content_terms": [
+        [
+          "blob",
+          26
+        ],
+        [
+          "blobs",
+          23
+        ],
+        [
+          "image",
+          23
+        ],
+        [
+          "log",
+          15
+        ],
+        [
+          "scale",
+          15
+        ],
+        [
+          "right",
+          13
+        ],
+        [
+          "different",
+          13
+        ],
+        [
+          "gaussian",
+          13
+        ],
+        [
+          "dog",
+          13
+        ],
+        [
+          "all",
+          10
+        ],
+        [
+          "sigma",
+          10
+        ],
+        [
+          "scales",
+          10
+        ]
+      ],
+      "filler_counts": {
+        "you know": 2,
+        "i mean": 1,
+        "kind of": 6,
+        "sort of": 0,
+        "right": 13,
+        "okay": 7,
+        "so": 31,
+        "interesting": 4,
+        "exactly": 9,
+        "yeah": 6,
+        "wow": 0,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 1,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 1,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 1
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 1,
+        "imagine": 0,
+        "it is like": 1,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 1
+      },
+      "8gram_tokens": 16672
+    },
+    {
+      "episode": 8,
+      "title": "Where Do Objects End The Math Behind Edge Detection",
+      "duration_seconds": 859.82,
+      "duration_minutes": 14.33,
+      "words": 2473,
+      "words_per_minute": 172.6,
+      "sentences": 218,
+      "average_sentence_words": 11.3,
+      "questions": 20,
+      "numbers": 2,
+      "content_word_types": 626,
+      "top_content_terms": [
+        [
+          "edge",
+          31
+        ],
+        [
+          "edges",
+          19
+        ],
+        [
+          "line",
+          18
+        ],
+        [
+          "right",
+          16
+        ],
+        [
+          "image",
+          14
+        ],
+        [
+          "pixel",
+          14
+        ],
+        [
+          "intensity",
+          14
+        ],
+        [
+          "detection",
+          14
+        ],
+        [
+          "lines",
+          12
+        ],
+        [
+          "based",
+          12
+        ],
+        [
+          "really",
+          11
+        ],
+        [
+          "order",
+          11
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 1,
+        "kind of": 4,
+        "sort of": 0,
+        "right": 16,
+        "okay": 8,
+        "so": 43,
+        "interesting": 0,
+        "exactly": 9,
+        "yeah": 8,
+        "wow": 0,
+        "good question": 1,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 1
+      },
+      "example_signals": {
+        "for example": 1,
+        "for instance": 0,
+        "think of": 1,
+        "imagine": 1,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 19728
+    },
+    {
+      "episode": 9,
+      "title": "How Computers Learn to See Corners and Key Points",
+      "duration_seconds": 782.04,
+      "duration_minutes": 13.03,
+      "words": 2213,
+      "words_per_minute": 169.8,
+      "sentences": 204,
+      "average_sentence_words": 10.8,
+      "questions": 29,
+      "numbers": 7,
+      "content_word_types": 564,
+      "top_content_terms": [
+        [
+          "pixels",
+          22
+        ],
+        [
+          "corner",
+          20
+        ],
+        [
+          "right",
+          18
+        ],
+        [
+          "interest",
+          16
+        ],
+        [
+          "point",
+          15
+        ],
+        [
+          "image",
+          15
+        ],
+        [
+          "fast",
+          14
+        ],
+        [
+          "yeah",
+          12
+        ],
+        [
+          "pixel",
+          11
+        ],
+        [
+          "center",
+          11
+        ],
+        [
+          "harris",
+          11
+        ],
+        [
+          "all",
+          10
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 1,
+        "kind of": 4,
+        "sort of": 0,
+        "right": 18,
+        "okay": 9,
+        "so": 36,
+        "interesting": 3,
+        "exactly": 8,
+        "yeah": 12,
+        "wow": 0,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 0
+      },
+      "example_signals": {
+        "for example": 1,
+        "for instance": 0,
+        "think of": 2,
+        "imagine": 0,
+        "it is like": 1,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 17648
+    },
+    {
+      "episode": 10,
+      "title": "Billions of Parameters How Deep Learning Sees the World",
+      "duration_seconds": 781.87,
+      "duration_minutes": 13.03,
+      "words": 2181,
+      "words_per_minute": 167.4,
+      "sentences": 223,
+      "average_sentence_words": 9.8,
+      "questions": 24,
+      "numbers": 2,
+      "content_word_types": 555,
+      "top_content_terms": [
+        [
+          "layers",
+          23
+        ],
+        [
+          "layer",
+          21
+        ],
+        [
+          "learning",
+          15
+        ],
+        [
+          "features",
+          14
+        ],
+        [
+          "data",
+          13
+        ],
+        [
+          "output",
+          12
+        ],
+        [
+          "input",
+          12
+        ],
+        [
+          "all",
+          11
+        ],
+        [
+          "activation",
+          11
+        ],
+        [
+          "network",
+          11
+        ],
+        [
+          "convolutional",
+          11
+        ],
+        [
+          "deep",
+          10
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 0,
+        "kind of": 4,
+        "sort of": 0,
+        "right": 10,
+        "okay": 8,
+        "so": 33,
+        "interesting": 0,
+        "exactly": 6,
+        "yeah": 6,
+        "wow": 0,
+        "good question": 1,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 2
+      },
+      "example_signals": {
+        "for example": 1,
+        "for instance": 0,
+        "think of": 1,
+        "imagine": 0,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 1,
+        "concrete example": 0
+      },
+      "8gram_tokens": 17392
+    },
+    {
+      "episode": 11,
+      "title": "How Machines Learn to See and Recognize Images",
+      "duration_seconds": 670.54,
+      "duration_minutes": 11.18,
+      "words": 1902,
+      "words_per_minute": 170.2,
+      "sentences": 170,
+      "average_sentence_words": 11.2,
+      "questions": 17,
+      "numbers": 4,
+      "content_word_types": 535,
+      "top_content_terms": [
+        [
+          "image",
+          25
+        ],
+        [
+          "classification",
+          19
+        ],
+        [
+          "data",
+          13
+        ],
+        [
+          "about",
+          12
+        ],
+        [
+          "yeah",
+          11
+        ],
+        [
+          "actually",
+          10
+        ],
+        [
+          "okay",
+          10
+        ],
+        [
+          "those",
+          10
+        ],
+        [
+          "right",
+          9
+        ],
+        [
+          "model",
+          9
+        ],
+        [
+          "exactly",
+          8
+        ],
+        [
+          "each",
+          8
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 1,
+        "kind of": 7,
+        "sort of": 0,
+        "right": 9,
+        "okay": 10,
+        "so": 33,
+        "interesting": 4,
+        "exactly": 8,
+        "yeah": 11,
+        "wow": 1,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 1,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 0
+      },
+      "example_signals": {
+        "for example": 1,
+        "for instance": 0,
+        "think of": 1,
+        "imagine": 0,
+        "it is like": 1,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 15160
+    },
+    {
+      "episode": 12,
+      "title": "Teaching Machines to See Every Pixel With Meaning",
+      "duration_seconds": 739.03,
+      "duration_minutes": 12.32,
+      "words": 2077,
+      "words_per_minute": 168.6,
+      "sentences": 219,
+      "average_sentence_words": 9.5,
+      "questions": 20,
+      "numbers": 12,
+      "content_word_types": 545,
+      "top_content_terms": [
+        [
+          "segmentation",
+          21
+        ],
+        [
+          "really",
+          14
+        ],
+        [
+          "different",
+          14
+        ],
+        [
+          "version",
+          14
+        ],
+        [
+          "convolution",
+          14
+        ],
+        [
+          "right",
+          13
+        ],
+        [
+          "same",
+          13
+        ],
+        [
+          "about",
+          12
+        ],
+        [
+          "exactly",
+          11
+        ],
+        [
+          "objects",
+          11
+        ],
+        [
+          "okay",
+          11
+        ],
+        [
+          "semantic",
+          10
+        ]
+      ],
+      "filler_counts": {
+        "you know": 0,
+        "i mean": 2,
+        "kind of": 5,
+        "sort of": 0,
+        "right": 13,
+        "okay": 11,
+        "so": 42,
+        "interesting": 0,
+        "exactly": 11,
+        "yeah": 10,
+        "wow": 0,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 0
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 1,
+        "imagine": 1,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 16560
+    },
+    {
+      "episode": 13,
+      "title": "Can Computers Really See The World Around Them",
+      "duration_seconds": 666.79,
+      "duration_minutes": 11.11,
+      "words": 1811,
+      "words_per_minute": 163.0,
+      "sentences": 184,
+      "average_sentence_words": 9.8,
+      "questions": 19,
+      "numbers": 12,
+      "content_word_types": 472,
+      "top_content_terms": [
+        [
+          "rcnn",
+          26
+        ],
+        [
+          "object",
+          18
+        ],
+        [
+          "image",
+          17
+        ],
+        [
+          "each",
+          14
+        ],
+        [
+          "region",
+          14
+        ],
+        [
+          "network",
+          13
+        ],
+        [
+          "recognition",
+          12
+        ],
+        [
+          "regions",
+          10
+        ],
+        [
+          "those",
+          10
+        ],
+        [
+          "yolo",
+          10
+        ],
+        [
+          "exactly",
+          9
+        ],
+        [
+          "about",
+          9
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 0,
+        "kind of": 3,
+        "sort of": 0,
+        "right": 9,
+        "okay": 5,
+        "so": 38,
+        "interesting": 2,
+        "exactly": 9,
+        "yeah": 5,
+        "wow": 0,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 1
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 0,
+        "imagine": 0,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 14432
+    },
+    {
+      "episode": 14,
+      "title": "Unpacking the Hidden Data Behind Every Video Frame",
+      "duration_seconds": 662.42,
+      "duration_minutes": 11.04,
+      "words": 1844,
+      "words_per_minute": 167.0,
+      "sentences": 176,
+      "average_sentence_words": 10.5,
+      "questions": 17,
+      "numbers": 22,
+      "content_word_types": 487,
+      "top_content_terms": [
+        [
+          "motion",
+          27
+        ],
+        [
+          "video",
+          24
+        ],
+        [
+          "frame",
+          16
+        ],
+        [
+          "image",
+          15
+        ],
+        [
+          "flow",
+          14
+        ],
+        [
+          "about",
+          14
+        ],
+        [
+          "optical",
+          12
+        ],
+        [
+          "bits",
+          11
+        ],
+        [
+          "objects",
+          11
+        ],
+        [
+          "per",
+          11
+        ],
+        [
+          "really",
+          10
+        ],
+        [
+          "right",
+          10
+        ]
+      ],
+      "filler_counts": {
+        "you know": 1,
+        "i mean": 1,
+        "kind of": 5,
+        "sort of": 0,
+        "right": 10,
+        "okay": 9,
+        "so": 34,
+        "interesting": 1,
+        "exactly": 5,
+        "yeah": 7,
+        "wow": 0,
+        "good question": 1,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 1,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 0
+      },
+      "example_signals": {
+        "for example": 1,
+        "for instance": 0,
+        "think of": 0,
+        "imagine": 2,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 14696
+    },
+    {
+      "episode": 15,
+      "title": "How Your Phone Tracks Faces and Everything Else",
+      "duration_seconds": 727.34,
+      "duration_minutes": 12.12,
+      "words": 2094,
+      "words_per_minute": 172.7,
+      "sentences": 201,
+      "average_sentence_words": 10.4,
+      "questions": 16,
+      "numbers": 1,
+      "content_word_types": 544,
+      "top_content_terms": [
+        [
+          "object",
+          48
+        ],
+        [
+          "tracking",
+          32
+        ],
+        [
+          "all",
+          14
+        ],
+        [
+          "frame",
+          12
+        ],
+        [
+          "about",
+          12
+        ],
+        [
+          "right",
+          11
+        ],
+        [
+          "actually",
+          10
+        ],
+        [
+          "yeah",
+          9
+        ],
+        [
+          "those",
+          9
+        ],
+        [
+          "image",
+          9
+        ],
+        [
+          "video",
+          9
+        ],
+        [
+          "exactly",
+          8
+        ]
+      ],
+      "filler_counts": {
+        "you know": 2,
+        "i mean": 0,
+        "kind of": 5,
+        "sort of": 0,
+        "right": 11,
+        "okay": 7,
+        "so": 39,
+        "interesting": 0,
+        "exactly": 8,
+        "yeah": 9,
+        "wow": 0,
+        "good question": 1,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 1
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 0
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 0,
+        "imagine": 3,
+        "it is like": 2,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 16696
+    },
+    {
+      "episode": 16,
+      "title": "When Machines Learn to Watch and Understand Human Movement",
+      "duration_seconds": 630.84,
+      "duration_minutes": 10.51,
+      "words": 1734,
+      "words_per_minute": 164.9,
+      "sentences": 151,
+      "average_sentence_words": 11.5,
+      "questions": 14,
+      "numbers": 3,
+      "content_word_types": 572,
+      "top_content_terms": [
+        [
+          "action",
+          21
+        ],
+        [
+          "video",
+          13
+        ],
+        [
+          "recognition",
+          12
+        ],
+        [
+          "actually",
+          11
+        ],
+        [
+          "really",
+          11
+        ],
+        [
+          "about",
+          10
+        ],
+        [
+          "right",
+          10
+        ],
+        [
+          "data",
+          9
+        ],
+        [
+          "exactly",
+          8
+        ],
+        [
+          "time",
+          8
+        ],
+        [
+          "all",
+          6
+        ],
+        [
+          "yeah",
+          6
+        ]
+      ],
+      "filler_counts": {
+        "you know": 2,
+        "i mean": 1,
+        "kind of": 2,
+        "sort of": 0,
+        "right": 10,
+        "okay": 3,
+        "so": 33,
+        "interesting": 2,
+        "exactly": 8,
+        "yeah": 6,
+        "wow": 1,
+        "good question": 0,
+        "that's right": 0,
+        "that is right": 0
+      },
+      "intro_signals": {
+        "welcome to": 0,
+        "so glad you are here": 0,
+        "happy to be here": 0,
+        "today we are": 0
+      },
+      "recap_signals": {
+        "let us recap": 0,
+        "let's recap": 0,
+        "quick recap": 0,
+        "to sum up": 0,
+        "in summary": 0,
+        "we covered": 1
+      },
+      "example_signals": {
+        "for example": 0,
+        "for instance": 0,
+        "think of": 0,
+        "imagine": 2,
+        "it is like": 0,
+        "it's like": 0,
+        "analogy": 0,
+        "concrete example": 0
+      },
+      "8gram_tokens": 13816
+    }
+  ],
+  "method": "Local whisper-large-v3-turbo ASR; aggregate evidence only, not publication-grade quoting."
+}

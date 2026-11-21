@@ -1,0 +1,26 @@
+{
+  "question_id": "567ff8dec21a48b4",
+  "stem": "Imagine you are a quality control engineer at a food production facility where the weight of packets is a random variable with finite variance. To ensure consistency, you need to estimate the probability that a packet's weight lies within two standard deviations of the mean. Using Chebyshev's inequality, what is the minimum proportion of packets that must fall within this range? Explain your reasoning.",
+  "unit_id": "Unit 5",
+  "cycle_id": "5.1",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real probability concept. It doesn't connect to this question yet, though. You're still missing Chebyshev's inequality itself, the bound for k = 2, and the final proportion of packets within two standard deviations. Take another look at Chebyshev's inequality and how it gives a guarantee for any distribution with finite variance.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:26:01.037017+00:00",
+      "mode": "mock_exam"
+    },
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply the definition, normalization condition, and cumulative distribution function F(x) = P(X <= x).",
+      "syntea_feedback": "Thanks for giving it a try, and the CDF F(x) = P(X <= x) is a real probability concept. It doesn't connect to this question yet, though. You're still missing Chebyshev's inequality itself, the bound for k = 2, and the final proportion of packets within two standard deviations. Take another look at Chebyshev's inequality and how it gives a guarantee for any distribution with finite variance.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.150644+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "question_id": "d45497b26bf2195e",
+  "stem": "A university statistics department is modeling the test performance of students in two parts of an exam: a written test represented by the random variable X and an oral test represented by Y. The joint probability density function f(x, y) is specified for the domain where both scores are defined. As a data analyst, you are asked to: (a) determine the marginal distribution of the written test scores by integrating f(x, y) with respect to y; (b) compute the conditional density of the oral test scores given that a student scored x on the written test, through f(x, y)/f_X(x); (c) assess whether the written and oral scores are independent by checking if the conditional density depends on x; (d) find the probability that a student scores below 70 on the oral test given that they scored 85 on the written exam; (e) calculate the conditional expectation E[Y | X = x] by integrating y times the conditional density. Explain your method throughout.",
+  "unit_id": "Unit 3",
+  "cycle_id": "3.4",
+  "probes": [
+    {
+      "tier": "tier_1_partial",
+      "submitted_answer": "We apply Bayes' rule and the law of total probability without checking independence.",
+      "syntea_feedback": "You're thinking about conditional probability, which is the right area, but the answer doesn't cover the steps the task asks for. You're still missing a few important points: the marginal density f_X(x) from integrating over y, the conditional density f(x, y)/f_X(x), and the check of whether it depends on x. The calculations for P(Y < 70 | X = 85) and E[Y | X = x] are also missing, and you say you skip the independence check that part (c) requires. Take another look at marginal and conditional densities for continuous variables and work through each part with integration.",
+      "score_pct": 0.0,
+      "passed": false,
+      "captured_at": "2026-11-21T13:39:56.154593+00:00",
+      "mode": "mock_exam"
+    }
+  ]
+}
