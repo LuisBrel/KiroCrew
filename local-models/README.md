@@ -92,8 +92,8 @@ using the Unsloth-patched runtime at
 `--load-mode mlock` so the 87 GB checkpoint stays resident instead of paging
 (without mlock decode measured ~22 tok/s; with it ~49-51 tok/s). It replaced the
 stale LM Studio `q3_k_xl` route while
-using `claude-qwen3.8-flash-next-local[1m]` as the KiroCrew-facing long-context
-selector. The unsuffixed id remains accepted for direct compatibility. A cold
+using `claude-qwen3.8-flash-next-local` as the KiroCrew-facing selector.
+The legacy `[1m]`-suffixed id (`claude-qwen3.8-flash-next-local[1m]`) and bare id remain accepted for direct compatibility. A cold
 load is bounded at 15 minutes because macOS can spend several minutes mapping
 the 87 GB model under memory pressure; ACP model switches should use a warm
 route rather than treating that cold mapping as a selector failure.

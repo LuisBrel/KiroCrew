@@ -132,7 +132,7 @@ def test_token_cancel_releases_the_proxy_lease_immediately() -> None:
 
     try:
         lease.bind_upstream(_Connection())
-        self_model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+        self_model = supervisor.models["flint-oq6e"]
         assert self_model.active_requests == 1
         assert supervisor_module._cancel_proxy_leases("cancel-token") == 1
         assert self_model.active_requests == 0
@@ -145,7 +145,7 @@ def test_token_cancel_releases_the_proxy_lease_immediately() -> None:
 
 def test_active_proxy_request_cannot_be_idle_reaped() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model = supervisor.models["flint-oq6e"]
     model.state = "up"
     model.last_used = 0.0
 
@@ -153,7 +153,7 @@ def test_active_proxy_request_cannot_be_idle_reaped() -> None:
         patch.object(supervisor_module, "_healthy", return_value=True),
         patch.object(supervisor_module.time, "time", return_value=100.0),
     ):
-        assert supervisor.begin_request("nemotron-3.5-lightning-30b-a3b-mtp")
+        assert supervisor.begin_request("occamy-1.0-oq6e-mtp")
 
     with (
         patch.object(supervisor_module, "_healthy", return_value=True),
@@ -164,7 +164,7 @@ def test_active_proxy_request_cannot_be_idle_reaped() -> None:
 
     with patch.object(supervisor_module.time, "time", return_value=200.0):
         model.last_error = "active model route solstice-27b-oQ6e has 1 request(s)"
-        supervisor.end_request("nemotron-3.5-lightning-30b-a3b-mtp")
+        supervisor.end_request("occamy-1.0-oq6e-mtp")
     assert model.last_error is None
 
     with (
@@ -215,20 +215,20 @@ def test_idle_ttl_rejects_unsafe_intervals() -> None:
     supervisor = supervisor_module.Supervisor()
     for value in (-1, 1, 86_401, True, float("nan")):
         code, payload = supervisor.set_idle_ttl(
-            "nemotron-3.5-bolt-74b-a9b", value
+            "flint-oq6e", value
         )
         assert code == 400
         assert payload["error"] == "invalid_ttl"
 
 
-def test_solstice_quantizations_resolve_to_their_own_omlx_routes() -> None:
-    assert supervisor_module.WIRE_IDS["qwen3.8-27b-solstice-oq4e"] == "solstice-27b-oQ4e"
+def test_solstice_q6_resolves_to_its_omlx_route() -> None:
     assert supervisor_module.WIRE_IDS["qwen3.8-27b-solstice-oq6e"] == "solstice-27b-oQ6e"
+    assert "qwen3.8-27b-solstice-oq4e" not in supervisor_module.WIRE_IDS
     assert "qwen3.8-27b-solstice-oq8e" not in supervisor_module.WIRE_IDS
-    assert "solstice-27b-oQ4e" in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+    assert "solstice-27b-oQ6e" in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
     ]
-    assert "solstice-27b-oQ6e" in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+    assert "solstice-27b-oQ4e" not in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
     ]
     assert "solstice-27b-oQ8e" not in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
@@ -245,22 +245,8 @@ def test_every_advertised_local_route_resolves_with_a_positive_context() -> None
         assert facts["context"] > 0
 
 
-def test_bonsai_catalog_exposes_the_app_id_and_wire_alias() -> None:
-    assert "ternary-bonsai-2-27b" in supervisor_module.ADVERTISED_MODELS
-    assert "mtplx-bonsai-2-27b-optimized-speed" in supervisor_module.ADVERTISED_MODELS
-    supervisor = supervisor_module.Supervisor()
-    for model_id in (
-        "ternary-bonsai-2-27b",
-        "mtplx-bonsai-2-27b-optimized-speed",
-    ):
-        model, requested = supervisor.resolve(model_id)
-        assert model is not None
-        assert model.id == "ternary-bonsai-2-27b"
-        assert requested == model_id
-
-
-def test_qwen36_is_an_exclusive_route_without_a_wire_alias() -> None:
-    model_id = "qwen3.6-35b-a3b-oq4e-mtp"
+def test_inkling_is_an_exclusive_route_without_a_wire_alias() -> None:
+    model_id = "inkling-2-mini-oq4e-mtp"
     assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
     assert model_id not in supervisor_module.WIRE_IDS
     assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
@@ -279,24 +265,83 @@ def test_occamy_is_an_exclusive_route_without_a_wire_alias() -> None:
     assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
 
 
-def test_thinklite_uses_a_dedicated_mlx_process_and_checkpoint_path() -> None:
-    model_id = "thinklite-27b-mlx-mtp"
+def test_tiel_coder_is_an_exclusive_route_without_a_wire_alias() -> None:
+    model_id = "tiel-coder-35b-a3b-oq6e-mtp"
+    assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
+    assert model_id not in supervisor_module.WIRE_IDS
+    assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
+        supervisor_module.OMLX_OWNER
+    ]
+    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
+
+
+def test_qwen38_v31_is_a_dedicated_exclusive_mtp_route() -> None:
+    model_id = "qwen3.8-flash-next-v31-mtp"
     supervisor = supervisor_module.Supervisor()
     model, requested = supervisor.resolve(model_id)
     assert model is not None
     assert requested == model_id
     assert model.id == model_id
-    assert model.port == 8098
+    assert model.port == 8096
     assert model.multi_model is False
-    assert supervisor_module.WIRE_IDS[model_id] == (
-        "/Users/luisbrel/Models/llm/thinklite-27b-mlx-4bit"
-    )
-    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 65_536
+    assert model.exclusive is True
+    assert model.weight == "HEAVY"
+    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 131_072
+    assert model_id in supervisor_module.HEAVY_EXCLUSIVE
+
+
+def test_exclusive_route_stops_every_idle_resident_without_duplicates() -> None:
+    supervisor = supervisor_module.Supervisor()
+    target = supervisor.models["qwen3.8-flash-next-v31-mtp"]
+    omlx = supervisor.models[supervisor_module.OMLX_OWNER]
+    ocr = supervisor.models["glm-ocr-mlx-8bit"]
+    with (
+        patch.object(
+            supervisor,
+            "_occupying",
+            return_value=[omlx, ocr, omlx],
+        ),
+        patch.object(supervisor, "_stop_model", return_value=True) as stop,
+    ):
+        supervisor._enforce_policy(target)
+
+    assert [call.args[0] for call in stop.call_args_list] == [omlx, ocr]
+
+
+def test_exclusive_route_refuses_to_interrupt_any_active_resident() -> None:
+    supervisor = supervisor_module.Supervisor()
+    target = supervisor.models["qwen3.8-flash-next-v31-mtp"]
+    ocr = supervisor.models["glm-ocr-mlx-8bit"]
+    ocr.active_requests = 1
+    with (
+        patch.object(supervisor, "_occupying", return_value=[ocr]),
+        patch.object(supervisor, "_stop_model") as stop,
+        pytest.raises(
+            supervisor_module.PolicyError,
+            match="active resident glm-ocr-mlx-8bit has 1 request",
+        ),
+    ):
+        supervisor._enforce_policy(target)
+
+    stop.assert_not_called()
+
+
+def test_ordinary_route_stops_idle_exclusive_resident_first() -> None:
+    supervisor = supervisor_module.Supervisor()
+    target = supervisor.models["glm-ocr-mlx-8bit"]
+    omlx = supervisor.models[supervisor_module.OMLX_OWNER]
+    with (
+        patch.object(supervisor, "_occupying", return_value=[omlx]),
+        patch.object(supervisor, "_stop_model", return_value=True) as stop,
+    ):
+        supervisor._enforce_policy(target)
+
+    stop.assert_called_once_with(omlx)
 
 
 def test_proxy_connection_failure_releases_the_request_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model = handler.supervisor.models["flint-oq6e"]
     model.state = "up"
 
     with (
@@ -310,7 +355,7 @@ def test_proxy_connection_failure_releases_the_request_lease() -> None:
     ):
         handler._proxy_openai(
             "/v1/chat/completions",
-            b'{"model":"nemotron-3.5-lightning-30b-a3b-mtp","messages":[]}',
+            b'{"model":"occamy-1.0-oq6e-mtp","messages":[]}',
         )
 
     assert model.active_requests == 0
@@ -318,7 +363,7 @@ def test_proxy_connection_failure_releases_the_request_lease() -> None:
 
 def test_proxy_prefill_disconnect_releases_the_request_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model = handler.supervisor.models["flint-oq6e"]
     model.state = "up"
     response = _Response()
     upstream = _Upstream()
@@ -335,7 +380,7 @@ def test_proxy_prefill_disconnect_releases_the_request_lease() -> None:
     ):
         handler._proxy_openai(
             "/v1/chat/completions",
-            b'{"model":"nemotron-3.5-lightning-30b-a3b-mtp","messages":[]}',
+            b'{"model":"occamy-1.0-oq6e-mtp","messages":[]}',
         )
 
     assert upstream.closed is True
@@ -345,7 +390,7 @@ def test_proxy_prefill_disconnect_releases_the_request_lease() -> None:
 
 def test_proxy_disconnect_while_waiting_for_model_headers_releases_the_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model = handler.supervisor.models["flint-oq6e"]
     model.state = "up"
     upstream = _BlockingUpstream()
 
@@ -356,7 +401,7 @@ def test_proxy_disconnect_while_waiting_for_model_headers_releases_the_lease() -
     ):
         handler._proxy_openai(
             "/v1/chat/completions",
-            b'{"model":"nemotron-3.5-lightning-30b-a3b-mtp","messages":[]}',
+            b'{"model":"occamy-1.0-oq6e-mtp","messages":[]}',
         )
 
     assert upstream.closed is True
@@ -398,9 +443,9 @@ def test_cancelled_upstream_teardown_error_is_not_relayed() -> None:
 
 def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model = supervisor.models["flint-oq6e"]
     model.state = "up"
-    supervisor.begin_request("nemotron-3.5-lightning-30b-a3b-mtp")
+    supervisor.begin_request("occamy-1.0-oq6e-mtp")
     completed = Mock(returncode=0, stdout="stopped", stderr="")
 
     with (
@@ -414,10 +459,10 @@ def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
 
 def test_dead_request_thread_cannot_pin_a_route_forever() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model = supervisor.models["flint-oq6e"]
 
     def lease_then_exit() -> None:
-        assert supervisor.begin_request("qwen3.8-27b-solstice-oq4e")
+        assert supervisor.begin_request("qwen3.8-27b-solstice-oq6e")
 
     worker = threading.Thread(target=lease_then_exit)
     worker.start()
@@ -434,19 +479,19 @@ def test_dead_request_thread_cannot_pin_a_route_forever() -> None:
 def test_shared_owner_does_not_claim_every_alias_is_loaded() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "nemotron-3.5-lightning-30b-a3b-mtp": {
-            "id": "nemotron-3.5-lightning-30b-a3b-mtp",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": True,
             "is_loading": False,
             "last_access": 123.0,
         },
-        "nemotron-3.5-bolt-74b-a9b": {
-            "id": "nemotron-3.5-bolt-74b-a9b",
+        "flint-oq6e": {
+            "id": "flint-oq6e",
             "loaded": False,
             "is_loading": False,
         },
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": False,
             "is_loading": False,
         },
@@ -458,29 +503,29 @@ def test_shared_owner_does_not_claim_every_alias_is_loaded() -> None:
     ):
         status = supervisor.status()
 
-    assert status["routes"]["nemotron-3.5-lightning-30b-a3b-mtp"]["state"] == "ready"
-    assert status["routes"]["nemotron-3.5-lightning-30b-a3b"]["state"] == "ready"
-    assert status["routes"]["qwen3.8-27b-solstice-oq4e"]["state"] == "unloaded"
-    assert status["routes"]["nemotron-3.5-bolt-74b-a9b"]["state"] == "unloaded"
+    assert status["routes"]["solstice-27b-oQ6e"]["state"] == "ready"
+    assert status["routes"]["qwen3.8-27b-solstice-oq6e"]["state"] == "ready"
+    assert status["routes"]["occamy-1.0-oq6e-mtp"]["state"] == "unloaded"
+    assert status["routes"]["flint-oq6e"]["state"] == "unloaded"
 
 
 def test_one_route_unload_does_not_mark_sibling_routes_stopping() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
-    model.stopping_routes.add("qwen3.8-27b-solstice-oq4e")
+    model = supervisor.models["flint-oq6e"]
+    model.stopping_routes.add("qwen3.8-27b-solstice-oq6e")
     facts = {
-        "nemotron-3.5-lightning-30b-a3b-mtp": {
-            "id": "nemotron-3.5-lightning-30b-a3b-mtp",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
         },
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": True,
             "is_loading": False,
         },
-        "nemotron-3.5-bolt-74b-a9b": {
-            "id": "nemotron-3.5-bolt-74b-a9b",
+        "flint-oq6e": {
+            "id": "flint-oq6e",
             "loaded": False,
             "is_loading": False,
         },
@@ -492,8 +537,8 @@ def test_one_route_unload_does_not_mark_sibling_routes_stopping() -> None:
     ):
         status = supervisor.status()
 
-    assert status["routes"]["qwen3.8-27b-solstice-oq4e"]["state"] == "stopping"
-    assert status["routes"]["nemotron-3.5-lightning-30b-a3b-mtp"]["state"] == "ready"
+    assert status["routes"]["qwen3.8-27b-solstice-oq6e"]["state"] == "stopping"
+    assert status["routes"]["occamy-1.0-oq6e-mtp"]["state"] == "ready"
 
 
 def test_ensure_loads_the_requested_omlx_route() -> None:
@@ -503,8 +548,8 @@ def test_ensure_loads_the_requested_omlx_route() -> None:
 
     def facts(_port):
         return {
-            "solstice-27b-oQ4e": {
-                "id": "solstice-27b-oQ4e",
+            "solstice-27b-oQ6e": {
+                "id": "solstice-27b-oQ6e",
                 "loaded": state["loaded"],
                 "is_loading": False,
             }
@@ -520,19 +565,19 @@ def test_ensure_loads_the_requested_omlx_route() -> None:
         patch.object(supervisor_module, "_omlx_status", side_effect=facts),
         patch.object(supervisor_module, "_http_post_json", side_effect=post),
     ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
     assert payload["state"] == "ready"
-    assert load_paths == ["/v1/models/solstice-27b-oQ4e/load"]
+    assert load_paths == ["/v1/models/solstice-27b-oQ6e/load"]
 
 
 def test_ensure_evicts_one_lru_route_at_capacity() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
-        "nemotron-3.5-bolt-74b-a9b": True,
-        "nemotron-3.5-lightning-30b-a3b-mtp": True,
-        "solstice-27b-oQ4e": False,
+        "flint-oq6e": True,
+        "occamy-1.0-oq6e-mtp": True,
+        "solstice-27b-oQ6e": False,
     }
     paths = []
 
@@ -542,7 +587,7 @@ def test_ensure_evicts_one_lru_route_at_capacity() -> None:
                 "id": mid,
                 "loaded": loaded,
                 "is_loading": False,
-                "last_access": 1.0 if mid == "nemotron-3.5-bolt-74b-a9b" else 2.0,
+                "last_access": 1.0 if mid == "flint-oq6e" else 2.0,
             }
             for mid, loaded in state.items()
         }
@@ -558,41 +603,41 @@ def test_ensure_evicts_one_lru_route_at_capacity() -> None:
         patch.object(supervisor_module, "_omlx_status", side_effect=facts),
         patch.object(supervisor_module, "_http_post_json", side_effect=post),
     ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
-    assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
+    assert payload["evicted_routes"] == ["flint-oq6e"]
     assert paths == [
-        "/v1/models/nemotron-3.5-bolt-74b-a9b/unload",
-        "/v1/models/solstice-27b-oQ4e/load",
+        "/v1/models/flint-oq6e/unload",
+        "/v1/models/solstice-27b-oQ6e/load",
     ]
-    assert not state["nemotron-3.5-bolt-74b-a9b"]
-    assert state["nemotron-3.5-lightning-30b-a3b-mtp"]
-    assert state["solstice-27b-oQ4e"]
+    assert not state["flint-oq6e"]
+    assert state["occamy-1.0-oq6e-mtp"]
+    assert state["solstice-27b-oQ6e"]
 
 
 def test_ensure_loads_a_second_route_beside_an_active_route() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "nemotron-3.5-bolt-74b-a9b": {
-            "id": "nemotron-3.5-bolt-74b-a9b",
+        "flint-oq6e": {
+            "id": "flint-oq6e",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 32_000_000_000,
         },
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": False,
             "is_loading": False,
             "estimated_size": 19_000_000_000,
         },
     }
     with patch.object(supervisor_module, "_healthy", return_value=True):
-        assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
+        assert supervisor.begin_request("flint-oq6e")
 
     def post(_port, path, *, timeout):
-        assert path == "/v1/models/solstice-27b-oQ4e/load"
-        facts["solstice-27b-oQ4e"]["loaded"] = True
+        assert path == "/v1/models/solstice-27b-oQ6e/load"
+        facts["solstice-27b-oQ6e"]["loaded"] = True
         return 200, {"status": "ok"}
 
     with (
@@ -601,45 +646,45 @@ def test_ensure_loads_a_second_route_beside_an_active_route() -> None:
         patch.object(supervisor_module, "_http_post_json", side_effect=post) as post_mock,
         patch.object(supervisor_module, "ROUTE_EVICTION_GRACE_SECONDS", 0),
     ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
     assert payload["evicted_routes"] == []
     post_mock.assert_called_once()
-    assert supervisor.models["nemotron-3.5-bolt-74b-a9b"].active_requests == 1
+    assert supervisor.models["flint-oq6e"].active_requests == 1
 
 
 def test_three_active_route_budget_waits_then_loads() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "nemotron-3.5-bolt-74b-a9b": {
-            "id": "nemotron-3.5-bolt-74b-a9b",
+        "flint-oq6e": {
+            "id": "flint-oq6e",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 20_000_000_000,
             "last_access": 10.0,
         },
-        "nemotron-3.5-lightning-30b-a3b-mtp": {
-            "id": "nemotron-3.5-lightning-30b-a3b-mtp",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 20_000_000_000,
             "last_access": 20.0,
         },
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": False,
             "is_loading": False,
             "estimated_size": 18_000_000_000,
         },
     }
-    assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
-    assert supervisor.begin_request("nemotron-3.5-lightning-30b-a3b-mtp")
+    assert supervisor.begin_request("flint-oq6e")
+    assert supervisor.begin_request("occamy-1.0-oq6e-mtp")
     result = {}
 
     def load_third() -> None:
         result["value"] = supervisor.ensure(
-            "qwen3.8-27b-solstice-oq4e",
+            "qwen3.8-27b-solstice-oq6e",
             2,
             admission_wait=3,
         )
@@ -666,46 +711,46 @@ def test_three_active_route_budget_waits_then_loads() -> None:
         else:
             raise AssertionError("third route never entered the capacity queue")
         assert supervisor.status()["capacity"]["state"] == "waiting"
-        supervisor.end_request("nemotron-3.5-lightning-30b-a3b-mtp")
+        supervisor.end_request("occamy-1.0-oq6e-mtp")
         worker.join(timeout=3)
         assert not worker.is_alive()
 
-    code, payload = result["value"]
-    assert code == 200
-    assert payload["admission_waited"] > 0
-    assert payload["evicted_routes"] == ["nemotron-3.5-lightning-30b-a3b-mtp"]
-    assert facts["solstice-27b-oQ4e"]["loaded"] is True
-    supervisor.end_request("nemotron-3.5-bolt-74b-a9b")
-    assert supervisor.capacity_snapshot()["queued_admissions"] == 0
+        code, payload = result["value"]
+        assert code == 200
+        assert payload["admission_waited"] > 0
+        assert payload["evicted_routes"] == ["occamy-1.0-oq6e-mtp"]
+        assert facts["solstice-27b-oQ6e"]["loaded"] is True
+        supervisor.end_request("flint-oq6e")
+        assert supervisor.capacity_snapshot()["queued_admissions"] == 0
 
 
 def test_queued_capacity_request_can_be_cancelled() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "nemotron-3.5-bolt-74b-a9b": {
-            "id": "nemotron-3.5-bolt-74b-a9b",
+        "flint-oq6e": {
+            "id": "flint-oq6e",
             "loaded": True,
             "is_loading": False,
         },
-        "nemotron-3.5-lightning-30b-a3b-mtp": {
-            "id": "nemotron-3.5-lightning-30b-a3b-mtp",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
         },
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": False,
             "is_loading": False,
         },
     }
-    assert supervisor.begin_request("nemotron-3.5-bolt-74b-a9b")
-    assert supervisor.begin_request("nemotron-3.5-lightning-30b-a3b-mtp")
+    assert supervisor.begin_request("flint-oq6e")
+    assert supervisor.begin_request("occamy-1.0-oq6e-mtp")
     cancel = threading.Event()
     result = {}
 
     def load_third() -> None:
         result["value"] = supervisor.ensure(
-            "qwen3.8-27b-solstice-oq4e",
+            "qwen3.8-27b-solstice-oq6e",
             5,
             admission_wait=5,
             cancel_event=cancel,
@@ -731,19 +776,19 @@ def test_queued_capacity_request_can_be_cancelled() -> None:
         assert not worker.is_alive()
         post.assert_not_called()
 
-    code, payload = result["value"]
-    assert code == 499
-    assert payload["error"] == "cancelled"
-    assert supervisor.capacity_snapshot()["queued_admissions"] == 0
-    supervisor.end_request("nemotron-3.5-bolt-74b-a9b")
-    supervisor.end_request("nemotron-3.5-lightning-30b-a3b-mtp")
+        code, payload = result["value"]
+        assert code == 499
+        assert payload["error"] == "cancelled"
+        assert supervisor.capacity_snapshot()["queued_admissions"] == 0
+        supervisor.end_request("flint-oq6e")
+        supervisor.end_request("occamy-1.0-oq6e-mtp")
 
 
 def test_route_larger_than_the_budget_is_an_explicit_impossible_capacity_error() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": False,
             "is_loading": False,
             "estimated_size": 100_000_000_000,
@@ -761,7 +806,7 @@ def test_route_larger_than_the_budget_is_an_explicit_impossible_capacity_error()
         ),
     ):
         code, payload = supervisor.ensure(
-            "qwen3.8-27b-solstice-oq4e",
+            "qwen3.8-27b-solstice-oq6e",
             1,
             admission_wait=1,
         )
@@ -776,22 +821,22 @@ def test_route_larger_than_the_budget_is_an_explicit_impossible_capacity_error()
 def test_memory_budget_evicts_the_least_recently_used_idle_route() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "nemotron-3.5-bolt-74b-a9b": {
-            "id": "nemotron-3.5-bolt-74b-a9b",
+        "flint-oq6e": {
+            "id": "flint-oq6e",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 25_000_000_000,
             "last_access": 10.0,
         },
-        "nemotron-3.5-lightning-30b-a3b-mtp": {
-            "id": "nemotron-3.5-lightning-30b-a3b-mtp",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 20_000_000_000,
             "last_access": 20.0,
         },
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": False,
             "is_loading": False,
             "estimated_size": 18_000_000_000,
@@ -814,21 +859,21 @@ def test_memory_budget_evicts_the_least_recently_used_idle_route() -> None:
             55_000_000_000,
         ),
     ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
-    assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
+    assert payload["evicted_routes"] == ["flint-oq6e"]
     assert paths == [
-        "/v1/models/nemotron-3.5-bolt-74b-a9b/unload",
-        "/v1/models/solstice-27b-oQ4e/load",
+        "/v1/models/flint-oq6e/unload",
+        "/v1/models/solstice-27b-oQ6e/load",
     ]
 
 
 def test_ensure_waits_for_a_cancelled_route_lease_before_evicting() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
-        "nemotron-3.5-bolt-74b-a9b": True,
-        "solstice-27b-oQ4e": False,
+        "flint-oq6e": True,
+        "solstice-27b-oQ6e": False,
     }
 
     def facts(_port):
@@ -849,17 +894,17 @@ def test_ensure_waits_for_a_cancelled_route_lease_before_evicting() -> None:
         patch.object(supervisor, "_active_on_route", side_effect=[1, 0, 0]),
         patch.object(supervisor_module, "OMLX_MAX_RESIDENT_ROUTES", 1),
     ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
-    assert payload["evicted_routes"] == ["nemotron-3.5-bolt-74b-a9b"]
+    assert payload["evicted_routes"] == ["flint-oq6e"]
 
 
 def test_ensure_keeps_an_idle_sibling_when_the_target_is_already_loaded() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
-        "nemotron-3.5-bolt-74b-a9b": True,
-        "solstice-27b-oQ4e": True,
+        "flint-oq6e": True,
+        "solstice-27b-oQ6e": True,
     }
     def facts(_port):
         return {
@@ -872,7 +917,7 @@ def test_ensure_keeps_an_idle_sibling_when_the_target_is_already_loaded() -> Non
         patch.object(supervisor_module, "_omlx_status", side_effect=facts),
         patch.object(supervisor_module, "_http_post_json") as post,
     ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 2)
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
     assert payload["evicted_routes"] == []
@@ -882,8 +927,8 @@ def test_ensure_keeps_an_idle_sibling_when_the_target_is_already_loaded() -> Non
 def test_ensure_reports_the_actual_omlx_load_refusal() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": False,
             "is_loading": False,
         }
@@ -898,7 +943,7 @@ def test_ensure_reports_the_actual_omlx_load_refusal() -> None:
             return_value=(507, {"detail": "insufficient model memory"}),
         ),
     ):
-        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq4e", 1)
+        code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 1)
 
     assert code == 503
     assert payload["error"] == "load_failed"
@@ -907,10 +952,10 @@ def test_ensure_reports_the_actual_omlx_load_refusal() -> None:
 
 def test_load_route_waits_when_omlx_is_already_loading() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["nemotron-3.5-bolt-74b-a9b"]
+    model = supervisor.models["flint-oq6e"]
     facts = {
-        "solstice-27b-oQ4e": {
-            "id": "solstice-27b-oQ4e",
+        "solstice-27b-oQ6e": {
+            "id": "solstice-27b-oQ6e",
             "loaded": False,
             "is_loading": True,
         }
@@ -923,7 +968,7 @@ def test_load_route_waits_when_omlx_is_already_loading() -> None:
     ):
         loaded, detail = supervisor._load_route(
             model,
-            "qwen3.8-27b-solstice-oq4e",
+            "qwen3.8-27b-solstice-oq6e",
             time.time() + 1,
         )
 
@@ -939,8 +984,8 @@ def test_unload_targets_one_omlx_route_without_stopping_the_owner() -> None:
 
     def facts(_port):
         return {
-            "solstice-27b-oQ4e": {
-                "id": "solstice-27b-oQ4e",
+            "solstice-27b-oQ6e": {
+                "id": "solstice-27b-oQ6e",
                 "loaded": state["loaded"],
                 "is_loading": False,
             }
@@ -958,11 +1003,11 @@ def test_unload_targets_one_omlx_route_without_stopping_the_owner() -> None:
         patch.object(supervisor_module, "_http_post_json", side_effect=post),
         patch.object(supervisor, "_stop_model") as stop_owner,
     ):
-        code, payload = supervisor.unload("qwen3.8-27b-solstice-oq4e")
+        code, payload = supervisor.unload("qwen3.8-27b-solstice-oq6e")
 
     assert code == 200
     assert payload["unloaded"] is True
-    assert unload_paths == ["/v1/models/solstice-27b-oQ4e/unload"]
+    assert unload_paths == ["/v1/models/solstice-27b-oQ6e/unload"]
     stop_owner.assert_not_called()
 
 
@@ -989,7 +1034,7 @@ def test_owner_stops_are_serialized() -> None:
         threads = [
             threading.Thread(
                 target=supervisor.stop,
-                args=("nemotron-3.5-bolt-74b-a9b",),
+                args=("flint-oq6e",),
             )
             for _ in range(2)
         ]
@@ -1007,8 +1052,8 @@ def test_stop_reports_a_failed_listener_teardown() -> None:
         patch.object(supervisor, "_stop_model", return_value=False),
         patch.object(supervisor_module, "_healthy", return_value=True),
     ):
-        code, payload = supervisor.stop("nemotron-3.5-bolt-74b-a9b")
+        code, payload = supervisor.stop("flint-oq6e")
 
     assert code == 503
     assert payload["error"] == "stop_failed"
-    assert payload["failed"] == ["nemotron-3.5-bolt-74b-a9b"]
+    assert payload["failed"] == ["flint-oq6e"]
