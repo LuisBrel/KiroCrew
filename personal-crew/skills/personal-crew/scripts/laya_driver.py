@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import argparse
+import email.utils
 import json
 import re
 import sys
 import unicodedata
+from pathlib import Path
 from typing import Any
 
 MODEL_ID = "aac6fef/laya-typed-decisions-mlx"
@@ -58,6 +60,29 @@ def normalize_text(text: str) -> str:
     return "".join(ch for ch in nfkc if unicodedata.category(ch) != "Cf")
 
 
+def _load_mail_blocklist() -> set[str]:
+    """Load lowercase blocked sender addresses from data/mail-blocklist.json."""
+    candidates = [
+        Path(__file__).resolve().parents[3] / "data" / "mail-blocklist.json",
+        Path.home() / ".kiro" / "crew" / "apps" / "personal-crew" / "data" / "mail-blocklist.json",
+    ]
+    blocked: set[str] = set()
+    for p in candidates:
+        try:
+            if not p.is_file():
+                continue
+            data = json.loads(p.read_text(encoding="utf-8"))
+            for section in ("gmail", "icloud"):
+                for addr in (data.get(section) or {}).get("blocked_addresses") or []:
+                    if isinstance(addr, str) and addr.strip():
+                        blocked.add(addr.strip().lower())
+            if blocked:
+                return blocked
+        except Exception:
+            continue
+    return blocked
+
+
 def get_laya_agent():
     """Lazy-load and cache the Laya MLX decision encoder."""
     global _AGENT_CACHE
@@ -94,6 +119,17 @@ def classify_email(
             "reason": "deterministic prompt-injection/phishing guard triggered",
             "classifier": "rule:injection_guard",
             "injection_flagged": True,
+        }
+    _, parsed_addr = email.utils.parseaddr(sender or "")
+    sender_addr = parsed_addr.strip().lower()
+    if sender_addr and sender_addr in _load_mail_blocklist():
+        return {
+            "bucket": "NOISE",
+            "recommended_action": "trash",
+            "confidence": 1.0,
+            "reason": f"user-approved mail-blocklist sender ({sender_addr})",
+            "classifier": "rule:user_blocklist",
+            "matched_blocklist_address": sender_addr,
         }
     if has_unsub and not is_sensitive and (is_bulk or "unsubscribe" in probe.lower()):
         return {

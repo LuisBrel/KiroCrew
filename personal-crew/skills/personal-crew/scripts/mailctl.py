@@ -28,6 +28,7 @@ and emptying a provider's trash stays a human action.
 from __future__ import annotations
 
 import argparse
+import email.utils
 import secrets
 import unicodedata
 import importlib.util
@@ -177,7 +178,8 @@ def _google(args, verb: str, ids: list[str]) -> dict:
     if not gapi:
         return {"ok": False, "error": "gapi_missing"}
     if verb == "search":
-        argv = gapi + ["gmail", "list", "--max", str(args.limit)]
+        g_lim = int(getattr(args, "limit", 10) or 0)
+        argv = gapi + ["gmail", "list", "--max", str(500 if g_lim <= 0 else min(g_lim, 500))]
         if args.query:
             argv += ["--query", args.query]
     elif verb in ("trash", "untrash", "archive"):
@@ -228,6 +230,8 @@ def _google(args, verb: str, ids: list[str]) -> dict:
         payload = {"ok": False, "error": "gapi_auth_error", "detail": (err or "").strip()[:300]}
     payload.setdefault("provider", "google")
     payload.setdefault("verb", verb)
+    if code == 0 and "ok" not in payload and "error" not in payload and int(payload.get("failed_count") or 0) == 0:
+        payload["ok"] = True
     if code not in (0,) and payload.get("ok") is True:
         payload["ok"] = False
     return payload
@@ -839,11 +843,14 @@ def cmd_fetch_triage(args) -> dict:
     envelopes: list[dict] = []
     sources: dict[str, dict] = {}
     unread = bool(getattr(args, "unread", False))
-    limit = max(1, min(int(args.limit or 20), 5000))
+    raw_limit = getattr(args, "limit", None)
+    unlimited = raw_limit is None or int(raw_limit) <= 0
+    apple_limit = 5000 if unlimited else max(1, min(int(raw_limit), 5000))
+    google_limit = 500 if unlimited else max(1, min(int(raw_limit), 500))
 
     if "apple" in providers:
         apple_args = argparse.Namespace(
-            mailbox=args.mailbox, limit=limit, query=args.query, unread=unread, snippet=True
+            mailbox=args.mailbox, limit=apple_limit, query=args.query, unread=unread, snippet=True
         )
         res = _apple(apple_args, "search", [])
         if res.get("ok"):
@@ -869,7 +876,7 @@ def cmd_fetch_triage(args) -> dict:
 
     if "google" in providers:
         g_query = args.query or ("is:unread in:inbox" if unread else "in:inbox")
-        g_args = argparse.Namespace(limit=limit, query=g_query)
+        g_args = argparse.Namespace(limit=google_limit, query=g_query)
         res = _google(g_args, "search", [])
         if res.get("ok") and isinstance(res.get("messages"), list):
             sources["google"] = {"ok": True, "transport": "gapi", "count": len(res["messages"])}
@@ -889,7 +896,7 @@ def cmd_fetch_triage(args) -> dict:
                     "snippet": (m.get("snippet") or "")[:400],
                 })
         else:
-            ego_res = _ego_gmail_fetch(g_query, limit)
+            ego_res = _ego_gmail_fetch(g_query, google_limit)
             if ego_res.get("ok"):
                 rows = ego_res.get("rows") or []
                 sources["google"] = {"ok": True, "transport": "ego-browser", "count": len(rows)}
@@ -977,6 +984,29 @@ def _classify_one_llm(env: dict, model: str) -> dict:
     }
 
 
+def _load_mail_blocklist() -> set[str]:
+    """Load lowercase blocked sender addresses from data/mail-blocklist.json."""
+    candidates = [
+        APP_ROOT / "data" / "mail-blocklist.json",
+        Path.home() / ".kiro" / "crew" / "apps" / "personal-crew" / "data" / "mail-blocklist.json",
+    ]
+    blocked: set[str] = set()
+    for p in candidates:
+        try:
+            if not p.is_file():
+                continue
+            data = json.loads(p.read_text(encoding="utf-8"))
+            for section in ("gmail", "icloud"):
+                for addr in (data.get(section) or {}).get("blocked_addresses") or []:
+                    if isinstance(addr, str) and addr.strip():
+                        blocked.add(addr.strip().lower())
+            if blocked:
+                return blocked
+        except Exception:
+            continue
+    return blocked
+
+
 def cmd_classify(args) -> dict:
     """Two-stage mail classification (Stage 0 deterministic rules + Stage 1 local LLM) + safety gate."""
     if getattr(args, "in_file", ""):
@@ -987,6 +1017,7 @@ def cmd_classify(args) -> dict:
         envelopes = fetched.get("envelopes") or []
 
     model = getattr(args, "model", "") or DEFAULT_TRIAGE_MODEL
+    blocked_addresses = _load_mail_blocklist()
     plan_items: list[dict] = []
     counts: dict[str, int] = {}
 
@@ -995,6 +1026,8 @@ def cmd_classify(args) -> dict:
         has_unsub = bool(headers.get("list_unsubscribe"))
         is_bulk = (headers.get("precedence") or "").lower() in ("bulk", "list") or (headers.get("auto_submitted") or "").lower() == "auto-generated"
         text_probe = _normalize_probe(f"{env.get('sender', '')} {env.get('subject', '')} {env.get('snippet', '')}")
+        _, parsed_addr = email.utils.parseaddr(env.get("sender", "") or "")
+        sender_addr = parsed_addr.strip().lower()
 
         if _INJECTION_RE.search(text_probe):
             cls = {
@@ -1004,6 +1037,15 @@ def cmd_classify(args) -> dict:
                 "reason": "deterministic prompt-injection guard triggered; quarantined for human review",
                 "classifier": "rule:injection_guard",
                 "injection_flagged": True,
+            }
+        elif sender_addr and sender_addr in blocked_addresses:
+            cls = {
+                "bucket": "NOISE",
+                "recommended_action": "trash",
+                "confidence": 1.0,
+                "reason": f"user-approved mail-blocklist sender ({sender_addr})",
+                "classifier": "rule:user_blocklist",
+                "matched_blocklist_address": sender_addr,
             }
         elif (has_unsub or is_bulk or _AUTO_PROMO_OR_NOREPLY_RE.search(text_probe)) and not _URGENT_OR_SECURITY_RE.search(text_probe):
             cls = {
@@ -1049,7 +1091,7 @@ def cmd_classify(args) -> dict:
         is_transactional = bool(_URGENT_OR_SECURITY_RE.search(text_probe))
         if cls["bucket"] in ("SUSPECT", "REPLY-NOW", "DELEGATE", "SCHEDULE", "WAITING", "REPLY-SOON"):
             action = "none"
-        elif action == "trash":
+        elif action == "trash" and cls.get("classifier") != "rule:user_blocklist":
             if is_transactional or not (cls["bucket"] == "NOISE" and (has_unsub or is_bulk or cls["confidence"] >= 0.45)):
                 action = "archive" if (cls["bucket"] == "NOISE" and not is_transactional) else "none"
                 cls["safety_downgraded"] = True
@@ -1063,6 +1105,7 @@ def cmd_classify(args) -> dict:
             "confidence": cls["confidence"],
             "reason": cls["reason"],
             "classifier": cls["classifier"],
+            "matched_blocklist_address": cls.get("matched_blocklist_address") or "",
             "requires_confirmation": action in ("trash", "archive", "mark-read"),
         })
 
@@ -1154,9 +1197,12 @@ def cmd_auto_triage(args) -> dict:
     all_ok = True
     clf_breakdown: dict[str, int] = {}
     action_counts: dict[str, int] = {}
+    trashed_items: list[dict] = []
+    trashed_by_address: dict[str, int] = {}
     allowed_actions = {a.strip() for a in str(getattr(args, "actions", "archive,mark-read,trash")).split(",") if a.strip()}
     do_confirm = bool(getattr(args, "confirm", False))
 
+    plan_payload: dict = {}
     for _ in range(passes):
         c_args = argparse.Namespace(**vars(args))
         c_args.in_file = ""
@@ -1174,6 +1220,23 @@ def cmd_auto_triage(args) -> dict:
             act = str(it.get("recommended_action") or "none")
             if act in allowed_actions:
                 action_counts[act] = action_counts.get(act, 0) + 1
+            if act == "trash" and "trash" in allowed_actions:
+                sender_addr = str(
+                    it.get("matched_blocklist_address")
+                    or email.utils.parseaddr(it.get("sender", "") or "")[1]
+                    or ""
+                ).strip().lower()
+                trashed_items.append({
+                    "id": it.get("uid_or_id"),
+                    "provider": it.get("provider"),
+                    "sender": it.get("sender"),
+                    "sender_address": sender_addr,
+                    "subject": it.get("subject"),
+                    "reason": it.get("reason"),
+                    "classifier": it.get("classifier"),
+                })
+                key_addr = sender_addr or str(it.get("sender") or "unknown")
+                trashed_by_address[key_addr] = trashed_by_address.get(key_addr, 0) + 1
 
         a_args = argparse.Namespace(
             plan=str(report_path),
@@ -1187,17 +1250,41 @@ def cmd_auto_triage(args) -> dict:
         if not do_confirm or int(apply_res.get("executed", 0)) == 0:
             break
 
+    trash_report_path = report_path.parent / "mail-triage-trash-report.md"
+    mode_str = "applied" if do_confirm else "preview"
+    lines = [
+        f"# Laya Mail Trash Report ({mode_str})",
+        "",
+        f"- **Matched for Trash:** {len(trashed_items)}",
+        "",
+        "## Per-Address Breakdown",
+    ]
+    if trashed_by_address:
+        for addr, cnt in sorted(trashed_by_address.items(), key=lambda kv: (-kv[1], kv[0])):
+            lines.append(f"- `{addr}`: {cnt}")
+        lines += ["", "## Messages Moved / Flagged for Trash", ""]
+        for ti in trashed_items:
+            lines.append(
+                f"- **[{ti.get('provider')}]** `{ti.get('sender_address')}` | *{ti.get('subject')}* — {ti.get('reason')} (`{ti.get('classifier')}`)"
+            )
+    else:
+        lines.append("- None")
+    trash_report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
     laya_or_rule = clf_breakdown.get("rule", 0) + clf_breakdown.get("laya", 0)
     return {
         "ok": all_ok,
-        "mode": "applied" if do_confirm else "preview",
+        "mode": mode_str,
         "passes": passes,
         "processed": total_processed,
-        "counts_by_bucket": plan_payload.get("counts") or {} if total_processed else {},
+        "counts_by_bucket": (plan_payload.get("bucket_counts") or plan_payload.get("counts") or {}) if total_processed else {},
         "classifier_breakdown": clf_breakdown,
         "laya_or_rule_pct": round(100.0 * laya_or_rule / total_processed, 1) if total_processed else 100.0,
         "action_counts": action_counts,
         "executed": total_executed,
+        "trashed_by_address": trashed_by_address,
+        "trashed_items": trashed_items,
+        "trash_report_path": str(trash_report_path),
         "report_path": str(report_path),
         "elapsed_ms": round((time.time() - t0) * 1000.0, 1),
     }
@@ -1213,7 +1300,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--ids", dest="ids_flag", action="append", default=[])
     parser.add_argument("--provider", choices=["auto", "apple", "google"], default="auto")
     parser.add_argument("--query", default="", help="search: Gmail syntax, or from:/subject:/to: for apple")
-    parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--limit", type=int, default=None, help="max messages (0 or omitted on triage = no limit; default 10 on search)")
     parser.add_argument("--mailbox", default="INBOX")
     parser.add_argument("--unread", action="store_true", help="search/fetch-triage: unread only")
     parser.add_argument("--snippet", action="store_true", help="search: include snippet and triage headers")
@@ -1237,6 +1324,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--timeout", type=float, default=180.0)
     parser.add_argument("--expect", default="inbox", help="verify: inbox|trash|archived")
     args = parser.parse_args(argv)
+    if args.limit is None:
+        args.limit = 0 if args.verb in ("fetch-triage", "classify", "auto-triage") else 10
 
     if args.verb == "browser":
         return run_browser(args)

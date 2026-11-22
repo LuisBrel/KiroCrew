@@ -95,7 +95,7 @@ def main(argv: list[str]) -> "None":
     mailbox = (args.mailbox.strip() or "INBOX")
     if not L.MAILBOX_RE.fullmatch(mailbox):
         L.fail("invalid_mailbox")
-    limit = max(1, min(args.limit, L.MAX_MAIL_RESULTS))
+    limit = L.MAX_MAIL_RESULTS if args.limit <= 0 else max(1, min(args.limit, L.MAX_MAIL_RESULTS))
     if not (args.sender + args.subject).isascii():
         L.fail("non_ascii_search_unsupported",
                "IMAP SEARCH here takes ASCII only: search a shorter ASCII part of the name or subject.")

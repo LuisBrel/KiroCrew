@@ -65,7 +65,7 @@ after Luis's yes to the exact diff. You never post or pretend specialist work ra
   prints `ok` / `degraded` / `missing` / `unknown` with the exact next step,
   exiting 1 when anything is missing. Run it with `--json` when you want to quote
   a line, `--offline` when the connection checks would be slow. It only reads.
-- **One mail write path.** `scripts/mailctl.py` (this skill's folder) is the
+- **One mail write path & Laya auto-cleanup.** `scripts/mailctl.py` (this skill's folder) is the
   only entry point for trashing, restoring, archiving, moving, labelling or
   marking mail. It infers apple or google from the id shape, resolves a
   `--query` into ids, previews without `--confirm`, and when the native route
@@ -73,6 +73,13 @@ after Luis's yes to the exact diff. You never post or pretend specialist work ra
   handoff: the site pack and the action id. Run its `capabilities` verb before
   explaining what mail can do. There is no permanent-delete verb anywhere, and
   emptying a provider's Trash stays a human action.
+  - **Laya scan-time blocklist & unlimited triage:** `laya_driver.py` (`classify_email`)
+    and `mailctl.py` (`classify` / `auto-triage --limit 0`) automatically load
+    `data/mail-blocklist.json`, label approved blocked senders as `rule:user_blocklist`
+    (`recommended_action: "trash"`, exempt from archival downgrades), and emit a
+    per-address report (`trashed_by_address`, `trashed_items`) saved to
+    `data/mail-triage-trash-report.md`. `--limit 0` (the `auto-triage` default) scans
+    with no artificial `50`-message cap (`5000` IMAP / `500` Gmail API per page).
 - **The dashboard page** (Apps › Personal Crew). Overview (warnings, skills, where
   data lives); Briefing: Sources (YouTube channels, registry switches, sources Luis
   added), Topics, Discover (proposals to accept), Source health; Configure: Skills
@@ -84,7 +91,9 @@ after Luis's yes to the exact diff. You never post or pretend specialist work ra
   list, source overrides, proposals, health), `data/briefs/`, `data/linkedin/`,
   `data/ego-browser/` (posting switch and audit), `data/alerts/` (opportunity
   watch configs), `data/finance/` (private ledgers, evidence and versioned
-  insights), `data/edits/` (the journal).
+  insights), `data/mail-blocklist.json` (user-approved Gmail + iCloud sender
+  blocklist), `data/mail-triage-trash-report.md` (latest Laya trash report),
+  `data/edits/` (the journal).
   The registry `skills/briefing/config/source-registry.yaml` is never changed by
   the page or by you; switches and additions go to `data/briefing/source-overrides.json`.
 
