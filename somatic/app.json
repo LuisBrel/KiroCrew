@@ -1,0 +1,90 @@
+{
+  "name": "somatic",
+  "version": "0.1.0",
+  "displayName": "SOMATIC",
+  "description": "Calm, mobile-first personal body recomposition, visceral fat eradication, habit, and adaptive emotional-wellness app grounded in clinical bioenergetics, LIPOGAIN-2 lipid routing, Xu et al. MET-minute U-curve dosing, and 16:8 eTRE.",
+  "author": "luisbrel",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.8.0",
+  "iconPath": "ui/icon.svg",
+  "iconPathDark": "ui/icon-dark.svg",
+  "tags": [
+    "health",
+    "body-recomposition",
+    "nutrition",
+    "workouts",
+    "mood",
+    "personal"
+  ],
+  "highlights": [
+    "8-head 2D parametric anatomical body centerpiece with Front/Side profiles, Goal Ghost, VAT Focus, and 24-week projection scrubber",
+    "1-tap Water & Blueprint Quick-Meal logging with Cooked vs. Dry grain disambiguation",
+    "Guided TVA Stomach Vacuum and 12-Step Crocodile Stretching modals with Web Audio chimes and Screen Wake Lock for iOS Safari",
+    "Dedicated 3x/week 35-minute home strength split (Mon/Wed/Fri) with set-by-set tracking toward 100 kg Bench Press and 25 kg DB Curl",
+    "Deterministic Diagnostic Engine filtering false glycogen-plateau alarms from true bottlenecks (SFA >15g, <12g soluble fiber, >1,420 MET-min overtraining)",
+    "Short-Sleep Defense (<6h) and compassionate Low-Mood Minimum Effective Dose (MED) Survival Mode"
+  ],
+  "platform": {
+    "os": [
+      "macos",
+      "linux"
+    ]
+  },
+  "agents": [
+    "agents/somatic-conductor.json"
+  ],
+  "skills": [
+    "setup/session-folders"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/somatic",
+        "label": "SOMATIC",
+        "icon": "Activity"
+      }
+    ],
+    "sidebar": {
+      "section": "Personal",
+      "order": 30
+    }
+  },
+  "permissions": {
+    "api": [
+      "/apps/somatic/api",
+      "/api/apps/somatic/state",
+      "/api/apps/somatic/water",
+      "/api/apps/somatic/food",
+      "/api/apps/somatic/workout",
+      "/api/apps/somatic/strength/log",
+      "/api/apps/somatic/habits",
+      "/api/apps/somatic/measurements",
+      "/api/apps/somatic/mood",
+      "/api/apps/somatic/labs",
+      "/api/apps/somatic/profile",
+      "/api/apps/somatic/plan",
+      "/api/apps/somatic/plan/log-meal",
+      "/api/apps/somatic/plan/update-meal",
+      "/api/apps/somatic/pantry/restock",
+      "/api/apps/somatic/shopping/export-reminders",
+      "/api/apps/somatic/reminders/lists",
+      "/api/apps/somatic/food/delete",
+      "/api/apps/somatic/water/delete",
+      "/api/apps/somatic/workout/delete",
+      "/api/apps/somatic/mood/delete"
+    ],
+    "events": [],
+    "network": false,
+    "spawn": false,
+    "cron": false,
+    "storage": false
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "port": "auto",
+    "healthCheck": "/health",
+    "routes": "/api/apps/somatic",
+    "type": "python"
+  }
+}

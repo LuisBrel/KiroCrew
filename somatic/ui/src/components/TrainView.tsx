@@ -1,0 +1,1589 @@
+import { useEffect, useRef, useState } from 'react'
+import { EXERCISE_CATALOG } from '../nutritionDb'
+import { SomaticState, StrengthSetDetail, formatDisplayDate } from '../types'
+import {
+  HOME_STRENGTH_DAYS,
+  PROGRAM_START_DATE,
+  STRETCH_ROUTINE_STEPS,
+  StrengthDayPlan,
+  StrengthExerciseSpec,
+} from '../workoutProgram'
+import { ALL_MUSCLE_ZONES, MUSCLE_LABELS } from './somatic/somaticTypes'
+import CommuteStepsCard from './CommuteStepsCard'
+import SomaticModal from './SomaticModal'
+import {
+  CheckIcon,
+  ChevronLeftIcon,
+  PauseIcon,
+  PlayIcon,
+  SkipNextIcon,
+  StretchIcon,
+  TimerIcon,
+  TrainNavIcon,
+  TrashIcon,
+  TrophyIcon,
+} from './SomaticIcons'
+
+interface Props {
+  state: SomaticState
+  onLogWorkout: (payload: Record<string, unknown>) => Promise<void>
+  onLogStrength: (payload: Record<string, unknown>) => Promise<void>
+  onToggleHabit: (patch: Record<string, unknown>) => Promise<void>
+  onDeleteWorkout?: (id: string) => Promise<void>
+}
+
+interface ExerciseDraft {
+  weight_kg: number
+  sets: number
+  reps: number
+  rpe: number
+  set_details: StrengthSetDetail[]
+  expanded: boolean
+}
+
+const WEEKLY_SCHEDULE: Record<number, { title: string; modality: string; dur: number; met: number; detail: string }> = {
+  1: { title: 'Mon · Day 1 Strength (Heavy Bench, Back & Arms)', modality: 'day_1', dur: 33, met: 5.4, detail: '3 supersets · Bench Press, DB Row, RDL, OHP, DB Curl, Tricep Ext' },
+  2: { title: 'Tue · Barcelona Commute Walk + Mobility', modality: 'zone2_mict', dur: 40, met: 4.5, detail: 'Rosselló 300 ↔ Pallars 196 (3.1–6.2 km) + 12-Step Crocodile Stretch' },
+  3: { title: 'Wed · Day 2 Strength (Legs, V-Taper & Forearms)', modality: 'day_2', dur: 32, met: 5.5, detail: '3 supersets · Bulgarian Split Squat, DB Row, DB Bench, Lat Raise, Hammer Curl, Calves' },
+  4: { title: 'Thu · Active Recovery Walk + TVA Core', modality: 'zone2_mict', dur: 40, met: 4.5, detail: 'Commute steps (7.5–10k) + TVA Stomach Vacuums' },
+  5: { title: 'Fri · Day 3 Strength (Bench Strength, Posterior & Arms)', modality: 'day_3', dur: 34, met: 5.5, detail: '3 supersets · Bench Press, Goblet Squat, Rear-Delt Fly, Hip Thrust, DB Curl, Plank' },
+  6: { title: 'Sat · Outdoor Zone 2 + 12k Steps', modality: 'outdoor_zone2', dur: 45, met: 4.5, detail: 'Outdoor walk, Barcelona waterfront route, or sport' },
+  0: { title: 'Sun · Parasympathetic Recovery', modality: 'mobility_recovery', dur: 20, met: 2.5, detail: 'Zero heavy fatigue: gentle crocodile mobility + 8–10k steps' },
+}
+
+const RPE_HINTS: Record<number, string> = {
+  6: 'Moderate · 4+ reps left',
+  7: 'Solid · 3 reps left',
+  8: 'Optimal · 2 reps left',
+  9: 'Hard · 1 rep left',
+  10: 'Max effort · 0 reps left',
+}
+
+const ACTIVITY_TIER_META: Record<string, { label: string; color: string; bg: string; desc: string }> = {
+  sedentary: {
+    label: 'Sedentary · Laziness Risk',
+    color: 'var(--s-rust)',
+    bg: 'rgba(163, 68, 53, 0.14)',
+    desc: 'Under 3,500 steps and no commute logged — walk Carrer de Rosselló 300 ↔ Carrer de Pallars 196 (3.1 km).',
+  },
+  light: {
+    label: 'Light Activity',
+    color: 'var(--s-amber)',
+    bg: 'rgba(196, 108, 39, 0.14)',
+    desc: 'One commute leg or light movement reached; aim for return leg or 7,500+ total daily steps.',
+  },
+  active_commuter: {
+    label: 'Active Commuter',
+    color: 'var(--s-sage)',
+    bg: 'rgba(75, 99, 68, 0.14)',
+    desc: 'Solid 6.2 km Barcelona walk or 7,000+ steps — metabolic clearance engaged.',
+  },
+  optimal: {
+    label: 'Optimal · 10k+ Cleared',
+    color: 'var(--s-sage)',
+    bg: 'rgba(75, 99, 68, 0.22)',
+    desc: 'Full 10,000+ step longevity threshold achieved today.',
+  },
+}
+
+function playTone(freq: number, ms: number) {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const ctx = new AudioCtx()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.frequency.value = freq
+    gain.gain.value = 0.12
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    setTimeout(() => {
+      osc.stop()
+      ctx.close().catch(() => {})
+    }, ms)
+  } catch {
+    // Ignore if audio context blocked before user gesture
+  }
+}
+
+function playChimeSequence(notes: number[], stepMs = 150) {
+  notes.forEach((freq, idx) => {
+    setTimeout(() => playTone(freq, 170), idx * stepMs)
+  })
+}
+
+function formatMMSS(totalSec: number): string {
+  const s = Math.max(0, Math.floor(totalSec))
+  const m = Math.floor(s / 60)
+  const r = s % 60
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
+}
+
+function buildInitialDraft(
+  ex: StrengthExerciseSpec,
+  lastByEx: SomaticState['strength_progress'] extends infer T
+    ? T extends { last_by_exercise: infer M }
+      ? M
+      : Record<string, never>
+    : Record<string, never>,
+): ExerciseDraft {
+  const prev = lastByEx?.[ex.id]
+  const weight = prev ? prev.weight_kg : ex.defaultWeightKg
+  const reps = prev ? prev.reps : ex.defaultReps
+  const sets = prev ? prev.sets_completed : ex.targetSets
+  const rpe = prev ? Math.round(prev.rpe) : 8
+  const setDetails: StrengthSetDetail[] = Array.from({ length: sets }, (_, i) => ({
+    set: i + 1,
+    weight_kg: weight,
+    reps,
+    done: false,
+  }))
+  return {
+    weight_kg: weight,
+    sets,
+    reps,
+    rpe,
+    set_details: setDetails,
+    expanded: false,
+  }
+}
+
+export default function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDeleteWorkout }: Props) {
+  const protocolWeek = state.profile.protocol_week
+  const weeklyMetMin = state.diagnostics.weekly_met_min
+  const muscleStatus = state.diagnostics.muscle_activation_map ?? {}
+  const habitToday = state.habits_14d.find((h) => h.date === state.today) ?? state.habits_14d[0]
+  const strengthProg = state.strength_progress
+
+  const dayIdx = new Date(`${state.today}T12:00:00`).getDay()
+  const resolvedDayIdx = Number.isNaN(dayIdx) ? new Date().getDay() : dayIdx
+  const todayPlan = WEEKLY_SCHEDULE[resolvedDayIdx]
+
+  // Default Strength Split Day selector (Mon=day_1, Wed=day_2, Fri=day_3)
+  const defaultSplitDay: StrengthDayPlan['id'] =
+    resolvedDayIdx === 3 ? 'day_2' : resolvedDayIdx === 5 ? 'day_3' : 'day_1'
+  const [activeDayId, setActiveDayId] = useState<StrengthDayPlan['id']>(defaultSplitDay)
+  useEffect(() => {
+    setActiveDayId(defaultSplitDay)
+  }, [defaultSplitDay])
+
+  const activeDayPlan = HOME_STRENGTH_DAYS.find((d) => d.id === activeDayId) ?? HOME_STRENGTH_DAYS[0]
+
+  // Per-exercise strength draft state seeded from last_by_exercise
+  const [drafts, setDrafts] = useState<Record<string, ExerciseDraft>>({})
+  const [loggingExId, setLoggingExId] = useState<string | null>(null)
+  const [missingArt, setMissingArt] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    const next: Record<string, ExerciseDraft> = {}
+    const lastMap = strengthProg?.last_by_exercise ?? {}
+    for (const d of HOME_STRENGTH_DAYS) {
+      for (const ss of d.supersets) {
+        for (const ex of ss.exercises) {
+          next[ex.id] = buildInitialDraft(ex, lastMap)
+        }
+      }
+    }
+    setDrafts(next)
+  }, [strengthProg?.last_by_exercise])
+
+  // 35-minute session countdown + 60s/90s rest countdown
+  const [sessionSecLeft, setSessionSecLeft] = useState(35 * 60)
+  const [sessionRunning, setSessionRunning] = useState(false)
+  const [restSecLeft, setRestSecLeft] = useState(0)
+  const [restRunning, setRestRunning] = useState(false)
+
+  // Sport / Additional Activity state
+  const [selectedExId, setSelectedExId] = useState(EXERCISE_CATALOG[0].id)
+  const [exDuration, setExDuration] = useState(EXERCISE_CATALOG[0].default_min)
+  const [stepsDraft, setStepsDraft] = useState<number>(habitToday?.steps_count ?? 0)
+  const [showStretchChecklist, setShowStretchChecklist] = useState(false)
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; title: string } | null>(null)
+
+  // Guided 12-Step Morning Stretch Modal state
+  const [stretchModalOpen, setStretchModalOpen] = useState(false)
+  const [stretchStepIdx, setStretchStepIdx] = useState(0)
+  const [stretchSecLeft, setStretchSecLeft] = useState(STRETCH_ROUTINE_STEPS[0].durationSec)
+  const [stretchRunning, setStretchRunning] = useState(false)
+  const [guidedStretchCompleted, setGuidedStretchCompleted] = useState<string[]>([])
+
+  // Guided TVA Stomach Vacuum Modal state
+  const [tvaModalOpen, setTvaModalOpen] = useState(false)
+  const [tvaRunning, setTvaRunning] = useState(false)
+  const [tvaPhase, setTvaPhase] = useState<'work' | 'rest'>('work')
+  const [tvaRound, setTvaRound] = useState(1)
+  const [tvaSecLeft, setTvaSecLeft] = useState(20)
+
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null)
+
+  useEffect(() => {
+    setStepsDraft(habitToday?.steps_count ?? 0)
+  }, [habitToday?.steps_count, state.today])
+
+  const acquireWakeLock = async () => {
+    try {
+      if ('wakeLock' in navigator && !wakeLockRef.current) {
+        wakeLockRef.current = await navigator.wakeLock.request('screen')
+      }
+    } catch {
+      // Optional on unsupported browsers
+    }
+  }
+
+  const releaseWakeLock = () => {
+    if (wakeLockRef.current) {
+      wakeLockRef.current.release().catch(() => {})
+      wakeLockRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    return () => releaseWakeLock()
+  }, [])
+
+  // 35-min Workout Session Countdown
+  useEffect(() => {
+    if (!sessionRunning) return
+    const id = setInterval(() => {
+      setSessionSecLeft((prev) => {
+        if (prev > 1) return prev - 1
+        setSessionRunning(false)
+        playChimeSequence([587, 784, 988], 160)
+        return 0
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [sessionRunning])
+
+  // 60s / 90s Rest Timer
+  useEffect(() => {
+    if (!restRunning) return
+    const id = setInterval(() => {
+      setRestSecLeft((prev) => {
+        if (prev > 1) return prev - 1
+        setRestRunning(false)
+        playChimeSequence([660, 880], 140)
+        return 0
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [restRunning])
+
+  // Guided 12-Step Morning Stretch Timer
+  useEffect(() => {
+    if (!stretchModalOpen || !stretchRunning) return
+    const id = setInterval(() => {
+      setStretchSecLeft((prev) => {
+        if (prev > 1) return prev - 1
+        const currentStep = STRETCH_ROUTINE_STEPS[stretchStepIdx]
+        if (currentStep) {
+          setGuidedStretchCompleted((list) =>
+            list.includes(currentStep.label) ? list : [...list, currentStep.label],
+          )
+        }
+        if (stretchStepIdx + 1 >= STRETCH_ROUTINE_STEPS.length) {
+          setStretchRunning(false)
+          playChimeSequence([523, 659, 784, 1046], 150)
+          onToggleHabit({
+            morning_stretch_done: 1,
+            stretch_steps: STRETCH_ROUTINE_STEPS.map((s) => s.label),
+          })
+          return 0
+        }
+        const nextIdx = stretchStepIdx + 1
+        const nextStep = STRETCH_ROUTINE_STEPS[nextIdx]
+        playChimeSequence([587, 880], 130)
+        setStretchStepIdx(nextIdx)
+        return nextStep.durationSec
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [stretchModalOpen, stretchRunning, stretchStepIdx, onToggleHabit])
+
+  const tvaHoldSec = protocolWeek >= 3 ? 35 : 20
+  const tvaRounds = protocolWeek >= 3 ? 5 : 4
+
+  // Guided TVA Timer
+  useEffect(() => {
+    if (!tvaModalOpen || !tvaRunning) return
+    const id = setInterval(() => {
+      setTvaSecLeft((prev) => {
+        if (prev > 1) return prev - 1
+        playTone(tvaPhase === 'work' ? 520 : 780, 200)
+        if (tvaPhase === 'work') {
+          setTvaPhase('rest')
+          return 20
+        }
+        if (tvaRound >= tvaRounds) {
+          setTvaRunning(false)
+          playChimeSequence([523, 784, 1046], 150)
+          onToggleHabit({ tva_vacuums_done: 1 })
+          return 0
+        }
+        setTvaRound((r) => r + 1)
+        setTvaPhase('work')
+        return tvaHoldSec
+      })
+    }, 1000)
+    return () => clearInterval(id)
+  }, [tvaModalOpen, tvaRunning, tvaPhase, tvaRound, tvaHoldSec, tvaRounds, onToggleHabit])
+
+  const openGuidedStretch = async () => {
+    setStretchStepIdx(0)
+    setStretchSecLeft(STRETCH_ROUTINE_STEPS[0].durationSec)
+    setGuidedStretchCompleted([])
+    setStretchModalOpen(true)
+    setStretchRunning(true)
+    playTone(780, 150)
+    await acquireWakeLock()
+  }
+
+  const closeGuidedStretch = () => {
+    setStretchRunning(false)
+    setStretchModalOpen(false)
+    releaseWakeLock()
+  }
+
+  const jumpStretchStep = (idx: number) => {
+    const clamped = Math.max(0, Math.min(STRETCH_ROUTINE_STEPS.length - 1, idx))
+    setStretchStepIdx(clamped)
+    setStretchSecLeft(STRETCH_ROUTINE_STEPS[clamped].durationSec)
+  }
+
+  const finishGuidedStretchNow = async () => {
+    setStretchRunning(false)
+    playChimeSequence([523, 659, 784], 140)
+    await onToggleHabit({
+      morning_stretch_done: 1,
+      stretch_steps: STRETCH_ROUTINE_STEPS.map((s) => s.label),
+    })
+    setStretchModalOpen(false)
+    releaseWakeLock()
+  }
+
+  const openTvaModal = async () => {
+    setTvaPhase('work')
+    setTvaRound(1)
+    setTvaSecLeft(tvaHoldSec)
+    setTvaModalOpen(true)
+    setTvaRunning(true)
+    playTone(780, 150)
+    await acquireWakeLock()
+  }
+
+  const closeTvaModal = () => {
+    setTvaRunning(false)
+    setTvaModalOpen(false)
+    releaseWakeLock()
+  }
+
+  const startRestTimer = async (sec: number) => {
+    setRestSecLeft(sec)
+    setRestRunning(true)
+    playTone(640, 110)
+    await acquireWakeLock()
+  }
+
+  const startSessionTimer = async () => {
+    if (sessionSecLeft === 0) setSessionSecLeft(35 * 60)
+    setSessionRunning((r) => !r)
+    await acquireWakeLock()
+  }
+
+  const updateExerciseDraft = (exId: string, updater: (cur: ExerciseDraft) => ExerciseDraft) => {
+    setDrafts((prev) => {
+      const cur = prev[exId]
+      if (!cur) return prev
+      return { ...prev, [exId]: updater(cur) }
+    })
+  }
+
+  const syncSetCount = (cur: ExerciseDraft, nextSets: number): ExerciseDraft => {
+    const count = Math.max(1, Math.min(8, nextSets))
+    const details = Array.from({ length: count }, (_, i) => {
+      const existing = cur.set_details[i]
+      return existing ?? { set: i + 1, weight_kg: cur.weight_kg, reps: cur.reps, done: false }
+    })
+    return { ...cur, sets: count, set_details: details }
+  }
+
+  const handleLogStrengthExercise = async (ex: StrengthExerciseSpec) => {
+    const draft = drafts[ex.id]
+    if (!draft) return
+    setLoggingExId(ex.id)
+    try {
+      await onLogStrength({
+        workout_day: activeDayPlan.id,
+        exercise_id: ex.id,
+        exercise_name: ex.name,
+        target_muscles: [...ex.primary_muscles, ...ex.secondary_muscles],
+        sets_completed: draft.sets,
+        reps: draft.reps,
+        weight_kg: draft.weight_kg,
+        rpe: draft.rpe,
+        set_details: draft.set_details,
+        duration_min: ex.defaultMin,
+        met_value: ex.met,
+      })
+      playTone(880, 150)
+    } finally {
+      setLoggingExId(null)
+    }
+  }
+
+  const selectedEx = EXERCISE_CATALOG.find((e) => e.id === selectedExId) ?? EXERCISE_CATALOG[0]
+  const missingMuscles = ALL_MUSCLE_ZONES.filter((z) => muscleStatus[z] === 'unworked')
+
+  const stretchStepsDone = habitToday?.stretch_steps ?? []
+  const morningStretchDone = Boolean(habitToday?.morning_stretch_done)
+  const commuteToWork = Boolean(habitToday?.commute_to_work)
+  const commuteToHome = Boolean(habitToday?.commute_to_home)
+  const commuteKm = state.diagnostics.commute_km ?? ((commuteToWork ? 3.1 : 0) + (commuteToHome ? 3.1 : 0))
+  const tierKey = state.diagnostics.activity_tier ?? 'sedentary'
+  const tierMeta = ACTIVITY_TIER_META[tierKey] ?? ACTIVITY_TIER_META.sedentary
+
+  const toggleStretchStep = async (stepLabel: string) => {
+    const nextSteps = stretchStepsDone.includes(stepLabel)
+      ? stretchStepsDone.filter((s) => s !== stepLabel)
+      : [...stretchStepsDone, stepLabel]
+    const allDone = nextSteps.length >= STRETCH_ROUTINE_STEPS.length
+    await onToggleHabit({
+      stretch_steps: nextSteps,
+      morning_stretch_done: allDone ? 1 : morningStretchDone ? 1 : 0,
+    })
+  }
+
+  const toggleFullMorningStretch = async () => {
+    const nextDone = !morningStretchDone
+    await onToggleHabit({
+      morning_stretch_done: nextDone ? 1 : 0,
+      stretch_steps: nextDone ? STRETCH_ROUTINE_STEPS.map((s) => s.label) : [],
+    })
+  }
+
+  const clampedMet = Math.min(1650, Math.max(0, weeklyMetMin))
+  const markerT = clampedMet / 1650
+  const markerX = (1 - markerT) * (1 - markerT) * 20 + 2 * (1 - markerT) * markerT * 160 + markerT * markerT * 240
+  const markerY = (1 - markerT) * (1 - markerT) * 22 + 2 * (1 - markerT) * markerT * 88 + markerT * markerT * 42
+
+  const metZoneText =
+    weeklyMetMin >= 1420
+      ? 'Overtraining Ceiling (>1,420) — scale intensity down'
+      : weeklyMetMin >= 430
+        ? 'Optimal Fat-Loss & Metabolic Zone (430–1,420)'
+        : 'Below Weekly Threshold (<430) — add Strength or Commute steps'
+
+  const benchGoal = strengthProg?.goals.bench_press ?? {
+    start_kg: 42,
+    home_cap_kg: 50,
+    target_kg: 100,
+    current_kg: 42,
+    pct: 0,
+    absolute_pct: 42,
+    home_cap_reached: false,
+  }
+  const curlGoal = strengthProg?.goals.db_bicep_curl ?? {
+    start_kg: 10,
+    target_kg: 25,
+    current_kg: 10,
+    pct: 0,
+    absolute_pct: 40,
+  }
+  const todayLoggedIds = new Set(strengthProg?.today_logged_ids ?? [])
+
+  const activeStretchStep = STRETCH_ROUTINE_STEPS[stretchStepIdx] ?? STRETCH_ROUTINE_STEPS[0]
+  const nextStretchStep = STRETCH_ROUTINE_STEPS[stretchStepIdx + 1] ?? null
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* TOP DEDICATED SECTION: 3x/Week Max 35-Min Strength & Muscle Split */}
+      <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <TrainNavIcon size={18} />
+            <div>
+              <h2 className="somatic-serif" style={{ fontSize: 20, fontWeight: 600, margin: 0 }}>
+                Home Strength &amp; Muscle Program (3× / Week · Max 35 min)
+              </h2>
+              <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2 }}>
+                Bench Press (up to 50 kg at home) + 2 Adjustable Dumbbells · Starts Mon {formatDisplayDate(PROGRAM_START_DATE)}
+              </div>
+            </div>
+          </div>
+          <span className="somatic-pill somatic-pill-sage somatic-mono" style={{ fontSize: 10 }}>
+            Mon / Wed / Fri · Superset Format
+          </span>
+        </div>
+
+        {/* Strength Goal Progress Strip: 42->100 kg Bench & 10->25 kg DB Curl (Stacks 1-col on iPhone, 2-col on desktop) */}
+        <div className="somatic-grid-responsive-2">
+          <div style={{ padding: 12, borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600 }}>
+                <TrophyIcon size={14} />
+                Bench Press Goal
+              </span>
+              <span className="somatic-mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--s-sage)' }}>
+                {benchGoal.current_kg} / 100 kg
+              </span>
+            </div>
+            <div style={{ position: 'relative', height: 8, borderRadius: 99, background: 'var(--s-surface)', border: '1px solid var(--s-border)', marginTop: 8, overflow: 'hidden' }}>
+              <div style={{ width: `${benchGoal.absolute_pct}%`, height: '100%', background: 'var(--s-sage)', borderRadius: 99 }} />
+              <div
+                title="50 kg home bench plate cap"
+                style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, width: 2, background: 'var(--s-amber)' }}
+              />
+            </div>
+            <div className="somatic-mono" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--s-muted)', marginTop: 5 }}>
+              <span>Start 42 kg</span>
+              <span style={{ color: 'var(--s-amber)' }}>50 kg Home Cap</span>
+              <span>Goal 100 kg</span>
+            </div>
+          </div>
+
+          <div style={{ padding: 12, borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 600 }}>
+                <TrophyIcon size={14} />
+                Dumbbell Curl Goal
+              </span>
+              <span className="somatic-mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--s-sage)' }}>
+                {curlGoal.current_kg} / 25 kg
+              </span>
+            </div>
+            <div style={{ position: 'relative', height: 8, borderRadius: 99, background: 'var(--s-surface)', border: '1px solid var(--s-border)', marginTop: 8, overflow: 'hidden' }}>
+              <div style={{ width: `${curlGoal.absolute_pct}%`, height: '100%', background: 'var(--s-sage)', borderRadius: 99 }} />
+            </div>
+            <div className="somatic-mono" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10, color: 'var(--s-muted)', marginTop: 5 }}>
+              <span>Start 10 kg</span>
+              <span>{curlGoal.pct}% of climb</span>
+              <span>Goal 25 kg</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Consolidated 2-Row Day Selector + 35-Min Session Countdown & Rest Timer */}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            padding: 10,
+            borderRadius: 16,
+            border: '1px solid var(--s-border)',
+            background: 'var(--s-bg)',
+          }}
+        >
+          <div className="somatic-seg-3">
+            {HOME_STRENGTH_DAYS.map((day) => {
+              const active = day.id === activeDayId
+              return (
+                <button
+                  key={day.id}
+                  type="button"
+                  onClick={() => setActiveDayId(day.id)}
+                  className={`somatic-seg-btn ${active ? 'somatic-seg-btn-active' : ''}`}
+                >
+                  {day.shortLabel}
+                </button>
+              )
+            })}
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+            {/* 35-min session timer */}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999, border: '1px solid var(--s-border)', background: 'var(--s-surface)' }}>
+              <TimerIcon size={14} />
+              <span
+                className="somatic-mono"
+                style={{
+                  fontSize: 14,
+                  fontWeight: 700,
+                  color: sessionSecLeft <= 300 && sessionRunning ? 'var(--s-amber)' : 'var(--s-ink)',
+                }}
+              >
+                {formatMMSS(sessionSecLeft)}
+              </span>
+              <button
+                type="button"
+                onClick={startSessionTimer}
+                className="somatic-chip"
+                style={{ minHeight: 28, padding: '2px 9px', fontSize: 11, color: 'var(--s-sage)', borderColor: 'var(--s-sage)', fontWeight: 600 }}
+              >
+                {sessionRunning ? <PauseIcon size={10} /> : <PlayIcon size={10} />}
+                {sessionRunning ? 'Pause' : 'Go'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSessionRunning(false)
+                  setSessionSecLeft(35 * 60)
+                }}
+                className="somatic-chip"
+                style={{ minHeight: 28, padding: '2px 8px', fontSize: 10 }}
+              >
+                Reset
+              </button>
+            </div>
+
+            {/* 60s / 90s Rest timer */}
+            {restRunning || restSecLeft > 0 ? (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 999, border: '1px solid var(--s-sage)', background: 'rgba(75, 99, 68, 0.14)' }}>
+                <span className="somatic-mono" style={{ fontSize: 13, fontWeight: 700, color: 'var(--s-sage)' }}>
+                  Rest {formatMMSS(restSecLeft)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRestRunning(false)
+                    setRestSecLeft(0)
+                  }}
+                  className="somatic-chip"
+                  style={{ minHeight: 26, padding: '2px 8px', fontSize: 10 }}
+                >
+                  Stop
+                </button>
+              </div>
+            ) : (
+              <div style={{ display: 'inline-flex', gap: 5 }}>
+                <button type="button" onClick={() => startRestTimer(60)} className="somatic-chip" style={{ minHeight: 30, fontSize: 11, color: 'var(--s-ink)' }}>
+                  60s Rest
+                </button>
+                <button type="button" onClick={() => startRestTimer(90)} className="somatic-chip" style={{ minHeight: 30, fontSize: 11, color: 'var(--s-ink)' }}>
+                  90s Rest
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+          <div style={{ fontSize: 12, color: 'var(--s-muted)', flex: 1, minWidth: 200 }}>
+            <strong style={{ color: 'var(--s-ink)' }}>{activeDayPlan.title}</strong> — {activeDayPlan.subtitle}
+          </div>
+          <button
+            type="button"
+            onClick={() => setLightboxImage({ src: activeDayPlan.posterUrl, title: activeDayPlan.title })}
+            className="somatic-chip"
+            style={{ minHeight: 32, fontSize: 11, borderColor: 'var(--s-sage)', color: 'var(--s-sage)', fontWeight: 600 }}
+          >
+            Full Day Poster
+          </button>
+        </div>
+
+        {/* 3 Supersets for Selected Day (Flat divider on mobile to maximize horizontal width) */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {activeDayPlan.supersets.map((ss) => (
+            <div key={ss.id} className="somatic-superset-box">
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                <span className="somatic-mono" style={{ fontSize: 11, fontWeight: 700, color: 'var(--s-sage)', textTransform: 'uppercase' }}>
+                  {ss.label}
+                </span>
+                <span style={{ fontSize: 11, color: 'var(--s-muted)' }}>{ss.restNote}</span>
+              </div>
+
+              <div className="somatic-two-col" style={{ gap: 12 }}>
+                {ss.exercises.map((ex, slotIdx) => {
+                  const draft = drafts[ex.id] ?? buildInitialDraft(ex, strengthProg?.last_by_exercise ?? {})
+                  const lastEntry = strengthProg?.last_by_exercise?.[ex.id]
+                  const loggedToday = todayLoggedIds.has(ex.id)
+                  const artMissing = Boolean(missingArt[ex.id])
+
+                  return (
+                    <div
+                      key={ex.id}
+                      style={{
+                        padding: 12,
+                        borderRadius: 14,
+                        border: `1px solid ${loggedToday ? 'rgba(75, 99, 68, 0.55)' : 'var(--s-border)'}`,
+                        background: loggedToday ? 'rgba(75, 99, 68, 0.06)' : 'var(--s-surface)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 9,
+                      }}
+                    >
+                      {/* Top header + Full Start->Finish Crocodile Illustration */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                          <span className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
+                            {slotIdx === 0 ? 'A' : 'B'} · {ex.equipment} · {ex.targetSets}×{ex.repRange}
+                          </span>
+                          {loggedToday && (
+                            <span className="somatic-pill somatic-pill-sage somatic-mono" style={{ fontSize: 9, padding: '2px 7px' }}>
+                              <CheckIcon size={10} />
+                              Logged
+                            </span>
+                          )}
+                        </div>
+
+                        {!artMissing ? (
+                          <button
+                            type="button"
+                            onClick={() => setLightboxImage({ src: ex.imageUrl, title: ex.name })}
+                            style={{
+                              width: '100%',
+                              borderRadius: 12,
+                              border: '1px solid var(--s-border)',
+                              padding: 0,
+                              overflow: 'hidden',
+                              cursor: 'pointer',
+                              background: '#f7f6f2',
+                            }}
+                            aria-label={`View crocodile illustration for ${ex.name}`}
+                          >
+                            <img
+                              src={ex.imageUrl}
+                              alt={`Crocodile performing ${ex.name}`}
+                              onError={() => setMissingArt((m) => ({ ...m, [ex.id]: true }))}
+                              style={{ width: '100%', maxHeight: 205, objectFit: 'contain', display: 'block', margin: '0 auto' }}
+                            />
+                          </button>
+                        ) : (
+                          <div
+                            title={`Add crocodile illustration at assets/exercises/${ex.slotFilename}`}
+                            style={{
+                              width: '100%',
+                              height: 72,
+                              borderRadius: 12,
+                              border: '1px dashed var(--s-border)',
+                              background: 'var(--s-bg)',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: 8,
+                              color: 'var(--s-muted)',
+                            }}
+                          >
+                            <TrainNavIcon size={18} />
+                            <span className="somatic-mono" style={{ fontSize: 10 }}>
+                              Croc slot: {ex.slotFilename}
+                            </span>
+                          </div>
+                        )}
+
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 700 }}>{ex.name}</div>
+                          <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2, lineHeight: 1.35 }}>
+                            {ex.cue}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Last Session Memory + Target Muscles */}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}>
+                        <span className="somatic-pill somatic-mono" style={{ fontSize: 10 }}>
+                          {lastEntry
+                            ? `Last: ${lastEntry.weight_kg}kg × ${lastEntry.reps} @ RPE ${lastEntry.rpe} (${formatDisplayDate(lastEntry.date)})`
+                            : `Start target: ${ex.defaultWeightKg > 0 ? `${ex.defaultWeightKg} kg` : 'BW'} × ${ex.defaultReps}${ex.isTimedSec ? 's' : ''}`}
+                        </span>
+                        {ex.primary_muscles.slice(0, 3).map((m) => (
+                          <span
+                            key={m}
+                            className={`somatic-pill ${muscleStatus[m] === 'worked_today' ? 'somatic-pill-sage' : ''}`}
+                            style={{ fontSize: 9, padding: '2px 7px' }}
+                          >
+                            {MUSCLE_LABELS[m]}
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* Quick Weight / Sets / Reps / RPE Inputs (Zoom-safe 16px on mobile) */}
+                      <div className="somatic-grid-3" style={{ gap: 6 }}>
+                        <label className="somatic-field-grow">
+                          <span className="somatic-field-label">Weight (kg)</span>
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            step={0.5}
+                            value={draft.weight_kg}
+                            onChange={(e) => {
+                              const w = Math.max(0, Number(e.target.value))
+                              updateExerciseDraft(ex.id, (cur) => ({
+                                ...cur,
+                                weight_kg: w,
+                                set_details: cur.set_details.map((s) => ({ ...s, weight_kg: w })),
+                              }))
+                            }}
+                            className="somatic-input somatic-mono"
+                          />
+                        </label>
+                        <label className="somatic-field-grow">
+                          <span className="somatic-field-label">Sets</span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            max={8}
+                            value={draft.sets}
+                            onChange={(e) =>
+                              updateExerciseDraft(ex.id, (cur) => syncSetCount(cur, Number(e.target.value)))
+                            }
+                            className="somatic-input somatic-mono"
+                          />
+                        </label>
+                        <label className="somatic-field-grow">
+                          <span className="somatic-field-label">{ex.isTimedSec ? 'Hold (s)' : 'Reps'}</span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={1}
+                            value={draft.reps}
+                            onChange={(e) => {
+                              const r = Math.max(1, Number(e.target.value))
+                              updateExerciseDraft(ex.id, (cur) => ({
+                                ...cur,
+                                reps: r,
+                                set_details: cur.set_details.map((s) => ({ ...s, reps: r })),
+                              }))
+                            }}
+                            className="somatic-input somatic-mono"
+                          />
+                        </label>
+                      </div>
+
+                      {/* RPE Difficulty Picker (1-10) */}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10 }}>
+                          <span style={{ color: 'var(--s-muted)' }}>Difficulty (RPE 1–10)</span>
+                          <span className="somatic-mono" style={{ fontWeight: 600, color: draft.rpe >= 9 ? 'var(--s-amber)' : 'var(--s-sage)' }}>
+                            RPE {draft.rpe} · {RPE_HINTS[draft.rpe] ?? 'Working set'}
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', gap: 4 }}>
+                          {[6, 7, 8, 9, 10].map((val) => (
+                            <button
+                              key={val}
+                              type="button"
+                              onClick={() => updateExerciseDraft(ex.id, (cur) => ({ ...cur, rpe: val }))}
+                              className={`somatic-seg-btn somatic-mono ${draft.rpe === val ? 'somatic-seg-btn-active' : ''}`}
+                              style={{ flex: 1, minHeight: 32 }}
+                            >
+                              {val}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Expandable Set-by-Set Rows (Zero horizontal overflow at 375px) */}
+                      {draft.expanded && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 6, borderTop: '1px solid var(--s-border)' }}>
+                          {draft.set_details.map((st, idx) => (
+                            <div key={st.set} className="somatic-set-row">
+                              <span className="somatic-mono" style={{ color: 'var(--s-muted)' }}>
+                                S{st.set}
+                              </span>
+                              <input
+                                type="number"
+                                inputMode="decimal"
+                                min={0}
+                                step={0.5}
+                                value={st.weight_kg}
+                                onChange={(e) => {
+                                  const w = Math.max(0, Number(e.target.value))
+                                  updateExerciseDraft(ex.id, (cur) => ({
+                                    ...cur,
+                                    set_details: cur.set_details.map((row, j) => (j === idx ? { ...row, weight_kg: w } : row)),
+                                  }))
+                                }}
+                                className="somatic-input somatic-mono"
+                              />
+                              <span style={{ fontSize: 10, color: 'var(--s-muted)' }}>kg ×</span>
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                min={1}
+                                value={st.reps}
+                                onChange={(e) => {
+                                  const r = Math.max(1, Number(e.target.value))
+                                  updateExerciseDraft(ex.id, (cur) => ({
+                                    ...cur,
+                                    set_details: cur.set_details.map((row, j) => (j === idx ? { ...row, reps: r } : row)),
+                                  }))
+                                }}
+                                className="somatic-input somatic-mono"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const nextDone = !st.done
+                                  updateExerciseDraft(ex.id, (cur) => ({
+                                    ...cur,
+                                    set_details: cur.set_details.map((row, j) => (j === idx ? { ...row, done: nextDone } : row)),
+                                  }))
+                                  if (nextDone) startRestTimer(60)
+                                }}
+                                className={`somatic-seg-btn ${st.done ? 'somatic-seg-btn-active' : ''}`}
+                                style={{ minHeight: 36, fontSize: 10 }}
+                              >
+                                {st.done ? 'Done' : 'Check'}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Action Footer */}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <button
+                          type="button"
+                          onClick={() => updateExerciseDraft(ex.id, (cur) => ({ ...cur, expanded: !cur.expanded }))}
+                          className="somatic-btn somatic-btn-compact"
+                        >
+                          {draft.expanded ? 'Hide Sets' : 'Sets'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={loggingExId === ex.id}
+                          onClick={() => handleLogStrengthExercise(ex)}
+                          className="somatic-btn-primary somatic-btn-compact"
+                          style={{ flex: 1 }}
+                        >
+                          {loggingExId === ex.id
+                            ? 'Saving…'
+                            : loggedToday
+                              ? `+ Log Again (${draft.weight_kg}kg)`
+                              : `Log ${draft.sets}×${draft.reps} @ ${draft.weight_kg}kg`}
+                        </button>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* LOWER TWO-COLUMN GRID: Morning Routine & Commute | Scheduled Plan, Additional Logger, MET Gauge */}
+      <div className="somatic-two-col" style={{ display: 'grid', gap: 16 }}>
+        {/* LEFT COLUMN: Morning Stretch, TVA Vacuum, Barcelona Commute */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <StretchIcon size={18} />
+                <h2 className="somatic-serif" style={{ fontSize: 18, fontWeight: 600, margin: 0 }}>
+                  Daily Morning Routine &amp; Commute
+                </h2>
+              </div>
+              <span className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
+                {formatDisplayDate(state.today)}
+              </span>
+            </div>
+
+            {/* A. Morning 12-Step Crocodile Stretch + Guided Popup Trigger */}
+            <div
+              style={{
+                padding: 12,
+                borderRadius: 16,
+                border: `1px solid ${morningStretchDone ? 'rgba(75, 99, 68, 0.45)' : 'rgba(196, 108, 39, 0.5)'}`,
+                background: morningStretchDone ? 'rgba(75, 99, 68, 0.08)' : 'rgba(196, 108, 39, 0.08)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>Morning 12-Step Crocodile Stretch</div>
+                  <div style={{ fontSize: 11, color: morningStretchDone ? 'var(--s-sage)' : 'var(--s-amber)', marginTop: 2 }}>
+                    {morningStretchDone
+                      ? `Completed (${stretchStepsDone.length || 12}/12) · Neck, spine & hips decompressed`
+                      : 'Not logged yet today — start the guided timer upon waking'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleFullMorningStretch}
+                  className={morningStretchDone ? 'somatic-btn-primary' : 'somatic-btn'}
+                  style={{ minHeight: 36, padding: '6px 12px', fontSize: 11, flexShrink: 0 }}
+                >
+                  {morningStretchDone ? (
+                    <>
+                      <CheckIcon size={13} />
+                      Done
+                    </>
+                  ) : (
+                    'Mark Complete'
+                  )}
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxImage({
+                      src: '/apps/somatic/api/assets/morning_stretch_croc.jpg',
+                      title: '12-Step Morning Crocodile Stretch Routine (~15 min)',
+                    })
+                  }
+                  style={{
+                    border: '1px solid var(--s-border)',
+                    borderRadius: 10,
+                    padding: 0,
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    background: 'var(--s-bg)',
+                    width: 68,
+                    height: 88,
+                    flexShrink: 0,
+                  }}
+                  aria-label="Enlarge 12-step crocodile stretching guide"
+                >
+                  <img
+                    src="/apps/somatic/api/assets/morning_stretch_croc.jpg"
+                    alt="Morning 12-step crocodile stretch chart"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                </button>
+                <div style={{ flex: 1, fontSize: 11, color: 'var(--s-muted)', lineHeight: 1.45 }}>
+                  Guided step-by-step timer shows each crocodile pose, audio chime on switch, and what&apos;s coming next.
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                    <button
+                      type="button"
+                      onClick={openGuidedStretch}
+                      className="somatic-btn-primary"
+                      style={{ minHeight: 32, padding: '5px 12px', fontSize: 11, borderRadius: 999 }}
+                    >
+                      <PlayIcon size={11} />
+                      Start Guided Stretch
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowStretchChecklist((v) => !v)}
+                      className="somatic-chip"
+                      style={{ fontSize: 10, minHeight: 28, color: 'var(--s-ink)' }}
+                    >
+                      {showStretchChecklist ? 'Hide 12 Steps' : `Checklist (${stretchStepsDone.length}/12)`}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {showStretchChecklist && (
+                <div className="somatic-grid-responsive-2" style={{ gap: 6 }}>
+                  {STRETCH_ROUTINE_STEPS.map((step) => {
+                    const checked = morningStretchDone || stretchStepsDone.includes(step.label)
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        onClick={() => toggleStretchStep(step.label)}
+                        className={`somatic-chip ${checked ? 'somatic-chip-active' : ''}`}
+                        style={{ fontSize: 11, minHeight: 32, justifyContent: 'flex-start', borderRadius: 10 }}
+                      >
+                        {step.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* B. TVA Stomach Vacuum w/ Crocodile Guide & Popup Timer */}
+            <div
+              style={{
+                padding: 12,
+                borderRadius: 16,
+                border: '1px solid var(--s-border)',
+                background: 'var(--s-bg)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>
+                    TVA Stomach Vacuum ({tvaRounds} × {tvaHoldSec}s Hold · Wk {protocolWeek})
+                  </div>
+                  <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2 }}>
+                    Deep transverse abdominis bracing against visceral distension.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onToggleHabit({ tva_vacuums_done: habitToday?.tva_vacuums_done ? 0 : 1 })}
+                  className={habitToday?.tva_vacuums_done ? 'somatic-btn-primary' : 'somatic-btn'}
+                  style={{ minHeight: 34, padding: '5px 11px', fontSize: 11, flexShrink: 0 }}
+                >
+                  {habitToday?.tva_vacuums_done ? 'Logged' : 'Mark Done'}
+                </button>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxImage({
+                      src: '/apps/somatic/api/assets/tva_vacuum_croc.png',
+                      title: 'TVA Stomach Vacuum — 4-Step Crocodile Execution Guide',
+                    })
+                  }
+                  style={{
+                    border: '1px solid var(--s-border)',
+                    borderRadius: 10,
+                    padding: 0,
+                    overflow: 'hidden',
+                    cursor: 'pointer',
+                    background: '#ffffff',
+                    width: 82,
+                    height: 82,
+                    flexShrink: 0,
+                  }}
+                  aria-label="Enlarge crocodile TVA stomach vacuum illustration"
+                >
+                  <img
+                    src="/apps/somatic/api/assets/tva_vacuum_croc.png"
+                    alt="Crocodile demonstrating 4-step TVA stomach vacuum"
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                </button>
+                <div style={{ flex: 1, fontSize: 11, color: 'var(--s-muted)', lineHeight: 1.45 }}>
+                  Exhale completely, draw navel inward toward spine without rounding back, and hold isometric tension.
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
+                    <button
+                      type="button"
+                      onClick={openTvaModal}
+                      className="somatic-btn-primary"
+                      style={{ minHeight: 32, padding: '5px 12px', fontSize: 11, borderRadius: 999 }}
+                    >
+                      <PlayIcon size={11} />
+                      Start Guided TVA
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxImage({
+                          src: '/apps/somatic/api/assets/tva_vacuum_croc.png',
+                          title: 'TVA Stomach Vacuum — 4-Step Crocodile Execution Guide',
+                        })
+                      }
+                      className="somatic-chip"
+                      style={{ fontSize: 10, minHeight: 28, color: 'var(--s-ink)' }}
+                    >
+                      Zoom Guide
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* C. Shared Barcelona Commute & Laziness / Step Monitor */}
+            <CommuteStepsCard
+              commuteToWork={commuteToWork}
+              commuteToHome={commuteToHome}
+              commuteKm={commuteKm}
+              stepsCount={stepsDraft}
+              badgeText={tierMeta.label}
+              badgeStyle={{ color: tierMeta.color, background: tierMeta.bg, borderColor: tierMeta.color }}
+              footerNote={tierMeta.desc}
+              footerColor={tierMeta.color}
+              onToggleCommute={async (patch) => {
+                await onToggleHabit(patch)
+              }}
+              onSaveSteps={async (steps) => {
+                await onToggleHabit({ steps_count: steps })
+              }}
+            />
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: Scheduled Split, Quick Sport Logger & Xu et al. U-Curve */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {/* Today's Scheduled Training Split */}
+          <div className="somatic-card">
+            <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--s-muted)' }}>
+              Today&apos;s Scheduled Plan
+            </div>
+            <h3 className="somatic-serif" style={{ fontSize: 18, fontWeight: 600, margin: '4px 0 0' }}>{todayPlan.title}</h3>
+            <p style={{ fontSize: 12, color: 'var(--s-muted)', margin: '6px 0 0', lineHeight: 1.5 }}>{todayPlan.detail}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, gap: 8 }}>
+              <span className="somatic-mono" style={{ fontSize: 12, color: 'var(--s-sage)', fontWeight: 600 }}>
+                {todayPlan.dur} min · {todayPlan.met} METs ({Math.round(todayPlan.dur * todayPlan.met)} MET-min)
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  onLogWorkout({
+                    modality: todayPlan.modality,
+                    duration_min: todayPlan.dur,
+                    met_value: todayPlan.met,
+                    completed: true,
+                  })
+                }
+                className="somatic-btn-primary"
+                style={{ borderRadius: 999, padding: '8px 16px', fontSize: 12 }}
+              >
+                Complete Session
+              </button>
+            </div>
+          </div>
+
+          {/* Additional Strength / Sport Quick Logger */}
+          <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <TrainNavIcon size={17} />
+                <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>
+                  Log Extra Strength or Sport
+                </h3>
+              </div>
+              <span className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-sage)' }}>Body Map</span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.8fr) minmax(0, 1fr)', gap: 8 }}>
+              <label className="somatic-field-grow">
+                <span className="somatic-field-label">Exercise or Sport</span>
+                <select
+                  value={selectedEx.id}
+                  onChange={(e) => {
+                    const ex = EXERCISE_CATALOG.find((x) => x.id === e.target.value)
+                    setSelectedExId(e.target.value)
+                    if (ex) setExDuration(ex.default_min)
+                  }}
+                  className="somatic-select"
+                >
+                  {EXERCISE_CATALOG.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.name} ({ex.met} METs)
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="somatic-field-grow">
+                <span className="somatic-field-label">Duration (min)</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  value={exDuration}
+                  onChange={(e) => setExDuration(Math.max(1, Number(e.target.value)))}
+                  className="somatic-input somatic-mono"
+                />
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+              {selectedEx.primary_muscles.map((m) => (
+                <span key={m} className="somatic-pill somatic-pill-sage" style={{ fontSize: 10 }}>
+                  Primary: {MUSCLE_LABELS[m]}
+                </span>
+              ))}
+              {selectedEx.secondary_muscles.map((m) => (
+                <span key={m} className="somatic-pill" style={{ fontSize: 10 }}>
+                  {MUSCLE_LABELS[m]}
+                </span>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                onLogWorkout({
+                  modality: selectedEx.category === 'core' ? 'tva_vacuum' : selectedEx.category === 'cardio_sport' ? 'outdoor_zone2' : 'rt_a',
+                  exercise_id: selectedEx.id,
+                  target_muscles: [...selectedEx.primary_muscles, ...selectedEx.secondary_muscles],
+                  duration_min: exDuration,
+                  met_value: selectedEx.met,
+                  completed: true,
+                })
+              }
+              className="somatic-btn-primary"
+              style={{ width: '100%' }}
+            >
+              Log {selectedEx.name} (+{Math.round(exDuration * selectedEx.met)} MET-min)
+            </button>
+
+            {missingMuscles.length > 0 && (
+              <div className="somatic-banner-amber" style={{ fontSize: 11, padding: '8px 10px' }}>
+                <strong>Unworked 7d Muscle Gaps ({missingMuscles.length}):</strong>{' '}
+                {missingMuscles.slice(0, 6).map((m) => MUSCLE_LABELS[m]).join(', ')}
+                {missingMuscles.length > 6 ? ` +${missingMuscles.length - 6} more` : ''}
+              </div>
+            )}
+          </div>
+
+          {/* Weekly Training Volume (Xu et al. U-Curve) */}
+          <div className="somatic-card">
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>
+                Weekly Volume Gauge (MET-Min)
+              </h3>
+              <span className="somatic-mono" style={{ fontSize: 12, fontWeight: 600, color: 'var(--s-sage)' }}>{weeklyMetMin} / 1,100</span>
+            </div>
+            <p style={{ fontSize: 11, color: 'var(--s-muted)', margin: '0 0 8px', lineHeight: 1.45 }}>
+              Tracks cumulative structured training dose (duration × intensity METs) this Mon–Sun week. Target 430–1,100 MET-min without crossing the 1,420 cortisol ceiling.
+            </p>
+            <svg viewBox="0 0 260 94" style={{ width: '100%', height: 96 }}>
+              <path d="M 20 22 Q 160 88 240 42" fill="none" stroke="var(--s-border)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="77" y1="15" x2="77" y2="76" stroke="#656b63" strokeDasharray="3 3" strokeWidth="1" />
+              <line x1="167" y1="15" x2="167" y2="76" stroke="#4b6344" strokeDasharray="3 3" strokeWidth="1.5" />
+              <line x1="209" y1="15" x2="209" y2="76" stroke="#a34435" strokeDasharray="3 3" strokeWidth="1" />
+              <circle cx={markerX} cy={markerY} r="6.5" fill={weeklyMetMin > 1420 ? '#a34435' : '#4b6344'} stroke="#ffffff" strokeWidth="1.5" />
+              <text x="77" y="89" textAnchor="middle" fontSize="8" fill="var(--s-muted)">430 Min</text>
+              <text x="167" y="89" textAnchor="middle" fontSize="8" fill="#4b6344">1,100 Peak</text>
+              <text x="209" y="89" textAnchor="middle" fontSize="8" fill="#a34435">1,420 Max</text>
+            </svg>
+            <div style={{ fontSize: 11, fontWeight: 600, color: weeklyMetMin > 1420 ? 'var(--s-rust)' : 'var(--s-sage)', marginTop: 2 }}>
+              {metZoneText}
+            </div>
+
+            {state.workouts_14d.length > 0 && (
+              <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--s-border)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--s-muted)' }}>Recent Workouts (14d)</div>
+                {state.workouts_14d.slice(0, 6).map((w) => {
+                  const ex0 = w.exercises?.[0]
+                  const label = ex0?.name
+                    ? `${ex0.name} · ${ex0.sets ?? 3}×${ex0.reps ?? 8} @ ${ex0.weight_kg ?? 0}kg`
+                    : `${w.modality} · ${w.duration_min} min`
+                  return (
+                    <div key={w.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, gap: 6 }}>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                        <span className="somatic-mono" style={{ color: 'var(--s-muted)' }}>
+                          +{Math.round(w.met_minutes)} · {formatDisplayDate(w.date)}
+                        </span>
+                        {onDeleteWorkout && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteWorkout(w.id)}
+                            aria-label={`Remove ${w.modality} workout`}
+                            className="somatic-chip"
+                            style={{ minHeight: 24, padding: '2px 6px', color: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}
+                          >
+                            <TrashIcon size={12} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* GUIDED 12-STEP MORNING CROCODILE STRETCH MODAL (Portaled + 100dvh centered) */}
+      <SomaticModal
+        open={stretchModalOpen}
+        onClose={closeGuidedStretch}
+        eyebrow={`Guided Morning Stretch · Step ${activeStretchStep.stepNumber} of ${STRETCH_ROUTINE_STEPS.length}`}
+        title={activeStretchStep.title}
+        maxWidth={520}
+        footer={
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="somatic-grid-2">
+              <button
+                type="button"
+                disabled={stretchStepIdx === 0}
+                onClick={() => jumpStretchStep(stretchStepIdx - 1)}
+                className="somatic-btn somatic-btn-compact"
+                style={{ opacity: stretchStepIdx === 0 ? 0.45 : 1 }}
+              >
+                <ChevronLeftIcon size={13} />
+                <span>Prev</span>
+              </button>
+              <button
+                type="button"
+                disabled={stretchStepIdx + 1 >= STRETCH_ROUTINE_STEPS.length}
+                onClick={() => jumpStretchStep(stretchStepIdx + 1)}
+                className="somatic-btn somatic-btn-compact"
+                style={{ opacity: stretchStepIdx + 1 >= STRETCH_ROUTINE_STEPS.length ? 0.45 : 1 }}
+              >
+                <span>Next</span>
+                <SkipNextIcon size={13} />
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={finishGuidedStretchNow}
+              className="somatic-btn-primary"
+              style={{ width: '100%' }}
+            >
+              <CheckIcon size={14} />
+              <span>Finish &amp; Mark Stretch Done</span>
+            </button>
+          </div>
+        }
+      >
+        {/* Step Progress Bar (28px touch target height) */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gap: 4 }}>
+          {STRETCH_ROUTINE_STEPS.map((st, idx) => {
+            const done = idx < stretchStepIdx || guidedStretchCompleted.includes(st.label)
+            const active = idx === stretchStepIdx
+            return (
+              <button
+                key={st.id}
+                type="button"
+                onClick={() => jumpStretchStep(idx)}
+                title={st.label}
+                aria-label={st.label}
+                style={{
+                  height: 26,
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '9px 0',
+                  background: 'transparent',
+                }}
+              >
+                <div
+                  style={{
+                    height: 7,
+                    borderRadius: 99,
+                    background: active ? 'var(--s-amber)' : done ? 'var(--s-sage)' : 'var(--s-border)',
+                  }}
+                />
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Zoomed Active Crocodile Panel */}
+        <div
+          className="somatic-stretch-panel"
+          style={{
+            width: '100%',
+            aspectRatio: '285 / 171',
+            backgroundImage: "url('/apps/somatic/api/assets/morning_stretch_croc.jpg')",
+            backgroundSize: '200% 600%',
+            backgroundPosition: `${activeStretchStep.col * 100}% ${(activeStretchStep.row / 5) * 100}%`,
+          }}
+        >
+          <span
+            className="somatic-pill somatic-mono"
+            style={{
+              position: 'absolute',
+              top: 8,
+              left: 8,
+              background: 'var(--s-sage)',
+              borderColor: 'var(--s-sage)',
+              color: '#ffffff',
+              fontSize: 10,
+              fontWeight: 700,
+            }}
+          >
+            DO NOW · {activeStretchStep.focusArea}
+          </span>
+        </div>
+
+        {/* Countdown + Cue */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '10px 12px', borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className="somatic-mono" style={{ fontSize: 36, fontWeight: 700, color: 'var(--s-sage)', lineHeight: 1 }}>
+              {formatMMSS(stretchSecLeft)}
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 5, lineHeight: 1.4 }}>{activeStretchStep.cue}</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setStretchRunning((r) => !r)}
+            className="somatic-btn-primary"
+            style={{ minHeight: 38, padding: '6px 14px', fontSize: 12, borderRadius: 999, flexShrink: 0 }}
+          >
+            {stretchRunning ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+            <span>{stretchRunning ? 'Pause' : 'Resume'}</span>
+          </button>
+        </div>
+
+        {/* Up Next Preview */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 12, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+          {nextStretchStep ? (
+            <>
+              <div
+                className="somatic-stretch-panel"
+                style={{
+                  width: 82,
+                  aspectRatio: '285 / 171',
+                  flexShrink: 0,
+                  backgroundImage: "url('/apps/somatic/api/assets/morning_stretch_croc.jpg')",
+                  backgroundSize: '200% 600%',
+                  backgroundPosition: `${nextStretchStep.col * 100}% ${(nextStretchStep.row / 5) * 100}%`,
+                }}
+              />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', textTransform: 'uppercase' }}>
+                  Up Next · {formatMMSS(nextStretchStep.durationSec)}
+                </div>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{nextStretchStep.title}</div>
+                <div style={{ fontSize: 11, color: 'var(--s-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {nextStretchStep.cue}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--s-sage)' }}>
+              Final Step (12/12) — Finish strong to mark Morning Stretch complete!
+            </div>
+          )}
+        </div>
+      </SomaticModal>
+
+      {/* GUIDED TVA STOMACH VACUUM MODAL (Portaled + 100dvh centered) */}
+      <SomaticModal
+        open={tvaModalOpen}
+        onClose={closeTvaModal}
+        eyebrow={`TVA Stomach Vacuum · Round ${tvaRound} / ${tvaRounds}`}
+        title={tvaPhase === 'work' ? 'Exhale & Draw Navel to Spine' : 'Recovery Nasal Breathing'}
+        maxWidth={460}
+        footer={
+          <div className="somatic-grid-2">
+            <button
+              type="button"
+              onClick={() => setTvaRunning((r) => !r)}
+              className="somatic-btn"
+            >
+              {tvaRunning ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
+              <span>{tvaRunning ? 'Pause' : 'Resume'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                await onToggleHabit({ tva_vacuums_done: 1 })
+                closeTvaModal()
+              }}
+              className="somatic-btn-primary"
+            >
+              <CheckIcon size={13} />
+              <span>Finish &amp; Log</span>
+            </button>
+          </div>
+        }
+      >
+        <img
+          src="/apps/somatic/api/assets/tva_vacuum_croc.png"
+          alt="Crocodile 4-step TVA stomach vacuum guide"
+          style={{ width: '100%', height: 220, objectFit: 'contain', borderRadius: 12, background: '#ffffff', border: '1px solid var(--s-border)' }}
+        />
+
+        <div style={{ textAlign: 'center', padding: '12px', borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+          <div className="somatic-mono" style={{ fontSize: 42, fontWeight: 700, color: tvaPhase === 'work' ? 'var(--s-sage)' : 'var(--s-amber)' }}>
+            {formatMMSS(tvaSecLeft)}
+          </div>
+          <div style={{ fontSize: 12, fontWeight: 600, marginTop: 4 }}>
+            {tvaPhase === 'work' ? `Hold isometric vacuum (${tvaHoldSec}s)` : 'Relax diaphragm for 20s before next round'}
+          </div>
+        </div>
+      </SomaticModal>
+
+      {/* Fullscreen Illustration Lightbox (Portaled + 100dvh centered) */}
+      <SomaticModal
+        open={lightboxImage !== null}
+        onClose={() => setLightboxImage(null)}
+        title={lightboxImage?.title ?? 'Exercise Guide'}
+        maxWidth={560}
+      >
+        {lightboxImage && (
+          <img
+            src={lightboxImage.src}
+            alt={lightboxImage.title}
+            style={{ width: '100%', height: 'auto', maxHeight: '72dvh', objectFit: 'contain', borderRadius: 12, display: 'block', margin: '0 auto' }}
+          />
+        )}
+      </SomaticModal>
+    </div>
+  )
+}
