@@ -269,3 +269,17 @@ Approval: Luis signs in with his own hands. The agent never types a password, on
   native PDF downloads succeeded; 12 selected same-origin GET responses returned
   200. No CSV export control or claim/message history was found. Power-change
   controls were visible but untouched.
+
+### pepe-energy.full-all-time-sync - Automated Laya + Ego Lite all-time scan
+Tier: T0
+Script: `scripts/pepe_energy_laya_sync.py`
+Behavior:
+- Routes via `laya_driver.py route-site` (`pepe-energy`), then runs Ego Lite locally.
+- Loops `Ver más facturas` until exhausted, expands each invoice card, downloads every
+  PDF (`DESCARGAR`, `%PDF-` verified, `0600`), scans all `Consumo` blocks (`Consumo histórico`,
+  `HORAS PUNTA`, `ANÁLISIS DE TU POTENCIA`, `COMPARATIVA`, `QUÉ CONSUME QUÉ`) and time tabs
+  (`Año`, `Mes`, `Semana`, `Día`, `Histórico`), plus `Contrato` and `Contacto`.
+- Captures all allow-listed `/api/v1.2/...` GET responses into `data/finance/raw/pepe/<stamp>/`
+  (`0700` dir, `0600` files) and prints ONLY value-free receipts (counts + SHA-256 manifest).
+- If Ego Lite shows a multiple-download permission prompt or login/2FA wall, it yields
+  control to the user; resume in the same TaskSpace with `--take-over <spaceId>`.

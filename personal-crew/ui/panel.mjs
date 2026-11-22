@@ -232,7 +232,7 @@ export function diffView(diffText) {
 
 /* ----------------------------------------------------------------- mount */
 const NAV = [
-  {heading: null, items: [{id: 'overview', label: 'Overview'}, {id: 'brief', label: 'Daily brief', child: true}]},
+  {heading: null, items: [{id: 'overview', label: 'Overview'}, {id: 'brief', label: 'Daily brief', child: true}, {id: 'portfolio', label: 'Projects & Goals'}, {id: 'finance', label: 'Finance & Energy'}]},
   {heading: 'Briefing', items: [{id: 'sources', label: 'Sources'}, {id: 'topics', label: 'Topics'}, {id: 'discover', label: 'Discover'},
     {id: 'health', label: 'Source health'}]},
   {heading: 'Configure', items: [{id: 'skills', label: 'Skills'}, {id: 'params', label: 'Parameters'}, {id: 'edits', label: 'Your edits'}]},
@@ -1506,6 +1506,341 @@ export function mountPanel(root, opts) {
             h('td', {class: 'pc-mono pc-small'}, (r.base_sha || 'new').slice(0, 8) + ' → ' + (r.new_sha || '').slice(0, 8)))))))) : null,
       h('p', {class: 'pc-small pc-muted pc-gap'}, 'Backups and records live in ', h('span', {class: 'pc-mono'}, d.dir || 'data/edits/'), ', which an app update keeps.'));
   }
+
+  VIEWS.portfolio = el => {
+    el.append(...header('Projects & Goals', 'Deterministic WIP cap, weekly time allocation, step breakdowns, and long-horizon goals synced with Life OS and Learning Hub.'));
+    let filter = 'all';
+    const redraw = () => { el.querySelectorAll(':scope > *:not(.pc-head)').forEach(n => n.remove()); draw(); };
+    const fmtMin = m => { const n = Number(m) || 0; return n >= 60 ? (n / 60).toFixed(n % 60 === 0 ? 0 : 1) + 'h' : n + 'm'; };
+
+    const openSwapDialog = async (activateProj, activeList) => {
+      let chosen = activeList[0] ? activeList[0].id : '';
+      const body = h('div', null,
+        h('p', null, 'WIP cap is ' + activeList.length + '/2 active projects. Choose which active project to pause before activating ', h('strong', null, activateProj.name), ':'),
+        h('div', {class: 'pc-pf-swap-list'}, activeList.map((ap, i) =>
+          h('label', {class: 'pc-row'},
+            h('input', {type: 'radio', name: 'pc-swap', value: ap.id, checked: i === 0, onchange: () => { chosen = ap.id; }}),
+            h('span', null, ap.name)))));
+      const ok = await dialog({title: 'Swap active project', body, ok: 'Swap & Activate'});
+      if (!ok || !chosen) return;
+      try {
+        await post('/portfolio/project/swap', {activate_id: activateProj.id, pause_id: chosen, pause_to: 'queued'});
+        toast('Activated ' + activateProj.name + '.');
+        redraw();
+      } catch (e) { toast(errMsg(e), true); }
+    };
+
+    const openNewProjectDialog = async () => {
+      const fName = h('input', {type: 'text', placeholder: 'e.g. ESP32 Voice Bridge', required: true});
+      const fCat = h('select', null, ['engineering', 'research', 'kirocrew', 'hardware', 'automation', 'career'].map(c => h('option', {value: c}, c)));
+      const fPrio = h('select', null, ['high', 'medium', 'low', 'critical'].map(p => h('option', {value: p}, p)));
+      const fBudget = h('input', {type: 'number', value: '60', min: '0', step: '15'});
+      const fEur = h('input', {type: 'number', value: '0', min: '0', step: '5'});
+      const fRepo = h('input', {type: 'text', placeholder: '~/Desktop/Coding-Repositories/...'});
+      const fNotes = h('textarea', {rows: '2', placeholder: 'Scope, links, or goal alignment...'});
+      const body = h('div', {class: 'pc-pf-form'},
+        h('label', null, 'Name', fName),
+        h('div', {class: 'pc-pf-form-row'}, h('label', null, 'Category', fCat), h('label', null, 'Priority', fPrio), h('label', null, 'Weekly min', fBudget)),
+        h('label', null, 'Money budget (€)', fEur),
+        h('label', null, 'Repo path (optional)', fRepo),
+        h('label', null, 'Notes', fNotes));
+      const ok = await dialog({title: 'New project', body, ok: 'Create project'});
+      if (!ok || !fName.value.trim()) return;
+      try {
+        await post('/portfolio/project/add', {
+          name: fName.value.trim(), category: fCat.value, priority: fPrio.value,
+          weekly_budget_min: Number(fBudget.value) || 0, budget_eur: Number(fEur.value) || 0,
+          repo_path: fRepo.value.trim(), notes: fNotes.value.trim(),
+        });
+        toast('Project added.');
+        redraw();
+      } catch (e) { toast(errMsg(e), true); }
+    };
+
+    const openNewGoalDialog = async () => {
+      const fName = h('input', {type: 'text', placeholder: 'e.g. Kubernetes CKA Exam'});
+      const fCat = h('select', null, ['certification', 'career', 'education', 'skill', 'health'].map(c => h('option', {value: c}, c)));
+      const fPrio = h('select', null, ['high', 'critical', 'medium', 'low'].map(p => h('option', {value: p}, p)));
+      const fBudget = h('input', {type: 'number', value: '90', min: '0', step: '15'});
+      const fEur = h('input', {type: 'number', value: '0', min: '0', step: '10'});
+      const fNext = h('input', {type: 'text', placeholder: 'Next concrete action...'});
+      const body = h('div', {class: 'pc-pf-form'},
+        h('label', null, 'Goal name', fName),
+        h('div', {class: 'pc-pf-form-row'}, h('label', null, 'Category', fCat), h('label', null, 'Priority', fPrio), h('label', null, 'Weekly min', fBudget)),
+        h('label', null, 'Money budget (€)', fEur),
+        h('label', null, 'Next action', fNext));
+      const ok = await dialog({title: 'New goal', body, ok: 'Create goal'});
+      if (!ok || !fName.value.trim()) return;
+      try {
+        await post('/portfolio/goal/add', {
+          name: fName.value.trim(), category: fCat.value, priority: fPrio.value,
+          weekly_budget_min: Number(fBudget.value) || 0, budget_eur: Number(fEur.value) || 0,
+          next_action: fNext.value.trim(),
+        });
+        toast('Goal added.');
+        redraw();
+      } catch (e) { toast(errMsg(e), true); }
+    };
+
+    const logCostDialog = async (id, name, kind) => {
+      const aIn = h('input', {type: 'number', min: '0.01', step: '1', placeholder: '25'});
+      const nIn = h('input', {type: 'text', placeholder: 'e.g. Exam fee, ESP32 board, API credits'});
+      const ok = await dialog({title: 'Log expense on ' + name, body: h('div', {class: 'pc-pf-form'}, h('label', null, 'Amount (€)', aIn), h('label', null, 'Note', nIn)), ok: 'Log €'});
+      if (!ok || !(Number(aIn.value) > 0)) return;
+      try {
+        await post('/portfolio/log-cost', {id, amount_eur: Number(aIn.value), kind, note: nIn.value.trim()});
+        toast('Logged €' + Number(aIn.value).toFixed(2) + '.');
+        redraw();
+      } catch (e) { toast(errMsg(e), true); }
+    };
+
+    const logTime = async (id, mins, kind, stepId) => {
+      try {
+        await post('/portfolio/log-time', {id, minutes: mins, kind, step_id: stepId || ''});
+        toast('Logged +' + mins + 'm.');
+        redraw();
+      } catch (e) { toast(errMsg(e), true); }
+    };
+
+    function draw() {
+      load(el, '/portfolio', d => {
+        const s = d.summary || {};
+        const gr = s.guardrail || {};
+        const dimSide = !!gr.dim_side_projects;
+        const wrap = h('div', {class: 'pc-pf-wrap'});
+
+        // 1. University / Life OS Guardrail Banner
+        if (gr.message) {
+          wrap.append(h('div', {class: 'pc-banner ' + (dimSide ? 'pc-pf-warn-banner' : ''), role: 'note'},
+            h('strong', null, dimSide ? 'Priority Guardrail: ' : 'Pace Check: '), gr.message));
+        }
+
+        // 2. Summary KPIs + Up Next Hero
+        const up = s.up_next;
+        const hero = h('section', {class: 'pc-card pc-pf-hero'},
+          h('div', {class: 'pc-row pc-between'},
+            h('div', null,
+              h('div', {class: 'pc-kicker'}, 'Up Next (Deterministic)'),
+              up ? h('h3', {class: 'pc-pf-hero-title'}, up.step_title) : h('h3', {class: 'pc-pf-hero-title'}, 'No unblocked step on active projects'),
+              up ? h('p', {class: 'pc-small pc-muted'}, up.project_name + (up.repo_path ? ' · ' + up.repo_path : '')) : null),
+            up ? h('div', {class: 'pc-row'},
+              [15, 30, 60].map(m => h('button', {class: 'pc-btn pc-pf-pill-btn' + (dimSide ? ' pc-pf-dim' : ''), type: 'button', onclick: () => logTime(up.project_id, m, 'project', up.step_id)}, '+' + m + 'm')),
+              h('button', {class: 'pc-btn pc-primary', type: 'button', onclick: async () => {
+                try {
+                  await post('/portfolio/step/status', {project_id: up.project_id, step_id: up.step_id, status: 'done'});
+                  toast('Completed "' + up.step_title + '".');
+                  redraw();
+                } catch (e) { toast(errMsg(e), true); }
+              }}, 'Mark done')) : null));
+        wrap.append(hero);
+
+        const statsRow = h('div', {class: 'pc-pf-stats'},
+          h('div', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'WIP Cap'),
+            h('div', {class: 'pc-pf-stat-val'}, s.wip_active + ' / ' + s.wip_cap + ' active'),
+            h('div', {class: 'pc-small pc-muted'}, (s.project_count || 0) + ' total projects')),
+          h('div', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Projects Week (' + (d.week_start || '') + ')'),
+            h('div', {class: 'pc-pf-stat-val'}, fmtMin(s.project_logged_week_min) + ' / ' + fmtMin(s.project_active_budget_min)),
+            h('div', {class: 'pc-small pc-muted'}, 'Active weekly budget')),
+          h('div', {class: 'pc-card'}, h('div', {class: 'pc-kicker'}, 'Goals Week & Money'),
+            h('div', {class: 'pc-pf-stat-val'}, fmtMin(s.goal_logged_week_min) + ' / ' + fmtMin(s.goal_budget_week_min)),
+            h('div', {class: 'pc-small pc-muted'}, (s.goal_count || 0) + ' goals · €' + (s.total_spent_eur || 0) + ' / €' + (s.total_budget_eur || 0) + ' budget')));
+        wrap.append(statsRow);
+
+        // 3. Goals Section
+        wrap.append(h('div', {class: 'pc-row pc-between pc-gap'},
+          h('h3', {style: 'margin:0'}, 'Goals (' + (d.goals || []).length + ')'),
+          h('button', {class: 'pc-btn', type: 'button', onclick: openNewGoalDialog}, '+ New goal')));
+
+        const goalGrid = h('div', {class: 'pc-pf-grid'});
+        for (const g of d.goals || []) {
+          const pct = Math.max(0, Math.min(100, Number(g.progress_pct) || 0));
+          const syncBadge = g.sync_error ? pill('warn', 'sync fallback') : pill(g.source_of_truth === 'local' ? 'info' : 'ok', g.source_of_truth);
+          goalGrid.append(h('article', {class: 'pc-card pc-pf-card'},
+            h('div', {class: 'pc-row pc-between'},
+              h('strong', null, g.name),
+              h('div', {class: 'pc-row'}, pill(g.priority === 'critical' ? 'bad' : g.priority === 'high' ? 'warn' : 'off', g.priority), syncBadge)),
+            g.next_action ? h('p', {class: 'pc-small'}, g.next_action) : null,
+            g.ects_completed != null ? h('p', {class: 'pc-small pc-mono'}, 'Degree ECTS: ' + g.ects_completed + ' / ' + g.ects_total) : null,
+            h('div', {class: 'pc-pf-bar-wrap'}, h('div', {class: 'pc-pf-bar', style: 'width:' + pct + '%'})),
+            h('div', {class: 'pc-row pc-between pc-small pc-muted'},
+              h('span', null, pct + '% · Week ' + fmtMin(g.week_logged_min) + '/' + fmtMin(g.weekly_budget_min) + (g.budget_eur || g.spent_eur ? ' · €' + g.spent_eur + '/€' + g.budget_eur : '')),
+              h('div', {class: 'pc-row'},
+                [15, 30].map(m => h('button', {class: 'pc-btn pc-pf-pill-btn', type: 'button', onclick: () => logTime(g.id, m, 'goal')}, '+' + m + 'm')),
+                h('button', {class: 'pc-btn pc-pf-pill-btn', type: 'button', onclick: () => logCostDialog(g.id, g.name, 'goal')}, '+€'),
+                h('button', {class: 'pc-btn pc-ghost', type: 'button', onclick: async () => {
+                  const pIn = h('input', {type: 'number', min: '0', max: '100', value: String(pct)});
+                  const eIn = h('input', {type: 'number', min: '0', step: '5', value: String(g.budget_eur || 0)});
+                  const nIn = h('input', {type: 'text', value: g.next_action || ''});
+                  const ok = await dialog({title: 'Update ' + g.name, body: h('div', {class: 'pc-pf-form'}, h('label', null, 'Progress %', pIn), h('label', null, 'Money budget (€)', eIn), h('label', null, 'Next action', nIn)), ok: 'Save'});
+                  if (!ok) return;
+                  try {
+                    await post('/portfolio/goal/update', {id: g.id, progress_pct: Number(pIn.value), budget_eur: Number(eIn.value) || 0, next_action: nIn.value.trim()});
+                    toast('Goal updated.'); redraw();
+                  } catch (e) { toast(errMsg(e), true); }
+                }}, 'Edit')))));
+        }
+        wrap.append(goalGrid);
+
+        // 4. Projects Section
+        const filters = ['all', 'active', 'queued', 'waiting', 'low-prio', 'done'];
+        wrap.append(h('div', {class: 'pc-row pc-between pc-gap'},
+          h('h3', {style: 'margin:0'}, 'Projects (' + (d.projects || []).length + ')'),
+          h('div', {class: 'pc-row'},
+            filters.map(f => h('button', {class: 'pc-btn' + (filter === f ? ' pc-primary' : ''), type: 'button', onclick: () => { filter = f; redraw(); }}, f)),
+            h('button', {class: 'pc-btn', type: 'button', onclick: openNewProjectDialog}, '+ New project'))));
+
+        const projList = (d.projects || []).filter(p => filter === 'all' || p.status === filter);
+        const projGrid = h('div', {class: 'pc-pf-proj-list'});
+        for (const p of projList) {
+          const isActive = p.status === 'active';
+          const statusSel = h('select', {
+            'aria-label': 'Status for ' + p.name,
+            onchange: async ev => {
+              const targetStatus = ev.target.value;
+              if (targetStatus === 'active' && !isActive && (s.wip_active >= s.wip_cap)) {
+                ev.target.value = p.status;
+                await openSwapDialog(p, s.active_projects || []);
+                return;
+              }
+              try {
+                await post('/portfolio/project/update', {id: p.id, status: targetStatus});
+                toast(p.name + ' → ' + targetStatus);
+                redraw();
+              } catch (e) { ev.target.value = p.status; toast(errMsg(e), true); }
+            },
+          }, ['active', 'queued', 'waiting', 'paused', 'low-prio', 'done'].map(st => h('option', {value: st, selected: p.status === st}, st)));
+
+          const stepInput = h('input', {type: 'text', placeholder: 'Add step...'});
+          const fuInput = h('input', {type: 'text', placeholder: 'Add follow-up...'});
+
+          const card = h('article', {class: 'pc-card pc-pf-proj' + (isActive ? ' pc-pf-proj-active' : '')},
+            h('div', {class: 'pc-row pc-between'},
+              h('div', null,
+                h('div', {class: 'pc-row'},
+                  h('strong', null, p.name),
+                  pill(isActive ? 'ok' : p.status === 'waiting' ? 'warn' : 'off', p.status),
+                  pill('info', p.category)),
+                p.repo_path ? h('div', {class: 'pc-mono pc-small pc-muted'}, p.repo_path) : null,
+                p.external_ref ? h('div', {class: 'pc-small pc-muted'}, 'Ref: ' + p.external_ref) : null),
+              h('div', {class: 'pc-row'},
+                statusSel,
+                [15, 30, 60].map(m => h('button', {class: 'pc-btn pc-pf-pill-btn' + (dimSide ? ' pc-pf-dim' : ''), type: 'button', onclick: () => logTime(p.id, m, 'project')}, '+' + m + 'm')),
+                h('button', {class: 'pc-btn pc-pf-pill-btn', type: 'button', onclick: () => logCostDialog(p.id, p.name, 'project')}, '+€'))),
+            p.notes ? h('p', {class: 'pc-small pc-muted', style: 'margin:8px 0'}, p.notes) : null,
+            h('div', {class: 'pc-small pc-mono'}, 'Steps: ' + p.steps_done + '/' + p.steps_total + ' (' + p.progress_pct + '%) · Week: ' + fmtMin(p.week_logged_min) + '/' + fmtMin(p.weekly_budget_min) + ' · Total: ' + fmtMin(p.total_logged_min) + (p.budget_eur || p.spent_eur ? ' · €' + p.spent_eur + '/€' + p.budget_eur : '')),
+            h('details', {class: 'pc-pf-details', open: isActive},
+              h('summary', {class: 'pc-small'}, 'Steps & Follow-ups (' + p.steps_total + ' steps, ' + (p.follow_ups || []).length + ' follow-ups)'),
+              h('div', {class: 'pc-pf-steps'},
+                (p.steps || []).map(st => {
+                  const done = st.status === 'done';
+                  const blk = (st.unresolved_blockers || []);
+                  return h('div', {class: 'pc-pf-step-row'},
+                    h('label', {class: 'pc-row'},
+                      h('input', {type: 'checkbox', checked: done, onchange: async () => {
+                        const nextSt = done ? 'todo' : 'done';
+                        let fuText = '';
+                        if (nextSt === 'done') {
+                          const fBox = h('input', {type: 'text', placeholder: 'Optional follow-up or next step (Enter to skip)...'});
+                          const ok = await dialog({title: 'Step done: ' + st.title, body: h('div', {class: 'pc-pf-form'}, h('label', null, 'Capture follow-up?', fBox)), ok: 'Save'});
+                          if (!ok) { redraw(); return; }
+                          fuText = fBox.value.trim();
+                        }
+                        try {
+                          await post('/portfolio/step/status', {project_id: p.id, step_id: st.id, status: nextSt, follow_up: fuText});
+                          toast('Step updated.'); redraw();
+                        } catch (e) { toast(errMsg(e), true); }
+                      }}),
+                      h('span', {class: done ? 'pc-pf-done' : ''}, st.title)),
+                    blk.length ? pill('warn', 'blocked: ' + blk.join(', ')) : null);
+                }),
+                h('form', {class: 'pc-row pc-pf-inline-form', onsubmit: async ev => {
+                  ev.preventDefault();
+                  if (!stepInput.value.trim()) return;
+                  try { await post('/portfolio/step/add', {project_id: p.id, title: stepInput.value.trim()}); toast('Step added.'); redraw(); }
+                  catch (e) { toast(errMsg(e), true); }
+                }}, stepInput, h('button', {class: 'pc-btn', type: 'submit'}, 'Add step')),
+                (p.follow_ups || []).length ? h('div', {class: 'pc-pf-fu-list'},
+                  p.follow_ups.map(fu => h('label', {class: 'pc-row pc-small'},
+                    h('input', {type: 'checkbox', checked: !!fu.done, onchange: async () => {
+                      try { await post('/portfolio/followup/toggle', {project_id: p.id, followup_id: fu.id, done: !fu.done}); redraw(); }
+                      catch (e) { toast(errMsg(e), true); }
+                    }}),
+                    h('span', {class: fu.done ? 'pc-pf-done' : ''}, fu.text)))) : null,
+                h('form', {class: 'pc-row pc-pf-inline-form', onsubmit: async ev => {
+                  ev.preventDefault();
+                  if (!fuInput.value.trim()) return;
+                  try { await post('/portfolio/followup/add', {project_id: p.id, text: fuInput.value.trim()}); toast('Follow-up added.'); redraw(); }
+                  catch (e) { toast(errMsg(e), true); }
+                }}, fuInput, h('button', {class: 'pc-btn', type: 'submit'}, 'Add follow-up')))));
+          projGrid.append(card);
+        }
+        wrap.append(projGrid);
+        return wrap;
+      }, 'Projects & Goals');
+    }
+    draw();
+  };
+
+  VIEWS.finance = el => {
+    let selectedArtifact = null;
+    function draw() {
+      el.append(...header('Finance & Energy', 'Local-only household bills, Pepe Energy consumption, and versioned HTML reports. No financial data leaves this machine.'));
+      load(el, '/finance', d => {
+        const wrap = h('div', {class: 'pc-stack'});
+        const topCard = h('section', {class: 'pc-card'});
+        const htmlItems = (d.artifacts || []).filter(a => a.kind === 'html');
+        if (!selectedArtifact && htmlItems.length) {
+          selectedArtifact = htmlItems.find(a => a.id === 'personal-finance-overview.html')?.id || htmlItems[0].id;
+        }
+        const select = h('select', {class: 'pc-input', 'aria-label': 'Versioned artifact'},
+          htmlItems.map(a => h('option', {value: a.id, selected: a.id === selectedArtifact}, `${a.id} (${a.sha256})`)));
+        select.onchange = () => { selectedArtifact = select.value; draw(); };
+        const refreshBtn = h('button', {type: 'button', class: 'pc-btn pc-btn-primary', onclick: async () => {
+          refreshBtn.disabled = true;
+          try { await post('/finance/refresh', {}); toast('Versioned artifact refreshed locally.'); draw(); }
+          catch (e) { toast(errMsg(e), true); }
+          finally { refreshBtn.disabled = false; }
+        }}, 'Refresh artifact locally');
+        topCard.append(
+          h('div', {class: 'pc-section-head'},
+            h('div', null, h('div', {class: 'pc-kicker'}, 'Private local ledger'), h('h3', null, 'Versioned Artifacts & Laya Scans')),
+            pill(d.local_only ? 'ok' : 'warn', d.local_only ? 'LOCAL ONLY' : 'CHECK')),
+          h('div', {class: 'pc-row', style: 'gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px'},
+            htmlItems.length ? select : h('span', {class: 'pc-muted'}, 'No HTML artifacts generated yet.'),
+            refreshBtn),
+        );
+        if ((d.scans || []).length) {
+          const tbl = h('table', {style: 'width:100%;margin-top:12px'},
+            h('thead', null, h('tr', null, ['Scan', 'Pack', 'PDFs', 'Months', 'API Routes', 'Status'].map(c => h('th', null, c)))),
+            h('tbody', null, d.scans.map(s => h('tr', null,
+              h('td', {class: 'pc-mono'}, s.scanned_at),
+              h('td', null, s.laya_site_pack),
+              h('td', {class: 'pc-mono'}, String(s.pdf_count)),
+              h('td', {class: 'pc-mono'}, String(s.months_visible)),
+              h('td', {class: 'pc-mono'}, String(s.api_routes)),
+              h('td', null, pill(s.ok ? 'ok' : 'warn', s.ok ? 'OK' : 'INCOMPLETE'))))));
+          topCard.append(tbl);
+        }
+        wrap.append(topCard);
+
+        if (selectedArtifact) {
+          const viewer = h('section', {class: 'pc-card'});
+          const frame = h('iframe', {
+            title: 'Personal Finance Overview',
+            sandbox: 'allow-same-origin',
+            style: 'width:100%;min-height:720px;border:1px solid var(--pc-border, #dadcd3);border-radius:8px;background:#f7f6f2'
+          });
+          viewer.append(h('div', {class: 'pc-kicker'}, 'Rendered report'), h('h3', null, selectedArtifact), frame);
+          get('/finance/artifact?id=' + encodeURIComponent(selectedArtifact))
+            .then(res => { if (state.alive && res && res.content) frame.srcdoc = res.content; })
+            .catch(e => { viewer.append(h('p', {class: 'pc-muted'}, errMsg(e))); });
+          wrap.append(viewer);
+        }
+        return wrap;
+      }, 'Finance & Energy');
+    }
+    draw();
+  };
 
   renderNav();
   go(state.view, false);

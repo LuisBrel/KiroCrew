@@ -125,6 +125,64 @@ def _ops(panel: Panel):
         b = await read_json(r, {"id", "value", "base_sha"}, {"id", "value"})
         return await t(panel.params.save, b["id"], b["value"], b.get("base_sha"))
 
+    async def pf_proj_add(r):
+        b = await read_json(r, {"name", "category", "status", "priority", "weekly_budget_min", "budget_eur",
+                                "repo_path", "external_ref", "notes", "project_id", "linked_goals"}, {"name"})
+        return await t(panel.portfolio.add_project, **b)
+
+    async def pf_proj_update(r):
+        b = await read_json(r, {"id", "name", "category", "status", "priority", "weekly_budget_min", "budget_eur",
+                                "repo_path", "external_ref", "notes"}, {"id"})
+        pid = b.pop("id")
+        return await t(panel.portfolio.update_project, pid, **b)
+
+    async def pf_proj_swap(r):
+        b = await read_json(r, {"activate_id", "pause_id", "pause_to"}, {"activate_id", "pause_id"})
+        return await t(panel.portfolio.swap_projects, b["activate_id"], b["pause_id"], b.get("pause_to", "queued"))
+
+    async def pf_step_add(r):
+        b = await read_json(r, {"project_id", "title", "step_id", "blocked_by"}, {"project_id", "title"})
+        return await t(panel.portfolio.add_step, b["project_id"], b["title"], b.get("step_id"), b.get("blocked_by"))
+
+    async def pf_step_status(r):
+        b = await read_json(r, {"project_id", "step_id", "status", "follow_up"}, {"project_id", "step_id", "status"})
+        return await t(panel.portfolio.set_step_status, b["project_id"], b["step_id"], b["status"], b.get("follow_up"))
+
+    async def pf_fu_add(r):
+        b = await read_json(r, {"project_id", "text"}, {"project_id", "text"})
+        return await t(panel.portfolio.add_followup, b["project_id"], b["text"])
+
+    async def pf_fu_toggle(r):
+        b = await read_json(r, {"project_id", "followup_id", "done"}, {"project_id", "followup_id", "done"})
+        return await t(panel.portfolio.toggle_followup, b["project_id"], b["followup_id"], b["done"])
+
+    async def pf_log_time(r):
+        b = await read_json(r, {"id", "minutes", "kind", "step_id", "note"}, {"id", "minutes"})
+        return await t(panel.portfolio.log_time, b["id"], b["minutes"], b.get("kind", "project"),
+                       b.get("step_id", ""), b.get("note", ""))
+
+    async def pf_log_cost(r):
+        b = await read_json(r, {"id", "amount_eur", "kind", "note"}, {"id", "amount_eur"})
+        return await t(panel.portfolio.log_cost, b["id"], b["amount_eur"], b.get("kind", "project"), b.get("note", ""))
+
+    async def pf_goal_add(r):
+        b = await read_json(r, {"name", "category", "priority", "weekly_budget_min", "budget_eur",
+                                "target_date", "next_action", "notes", "goal_id"}, {"name"})
+        return await t(panel.portfolio.add_goal, **b)
+
+    async def pf_goal_update(r):
+        b = await read_json(r, {"id", "name", "status", "priority", "progress_pct",
+                                "weekly_budget_min", "budget_eur", "target_date", "next_action", "notes"}, {"id"})
+        gid = b.pop("id")
+        return await t(panel.portfolio.update_goal, gid, **b)
+
+    async def pf_learn(r):
+        b = await read_json(r, {"note", "section"}, {"note"})
+        return await t(panel.portfolio.learn, b["note"], b.get("section", "Decisions"))
+
+    async def fin_artifact_get(r):
+        return await t(panel.finance.read_artifact, r.query.get("id") or None)
+
     def by_id(fn):
         async def go(r):
             b = await read_json(r, {"id"}, {"id"})
@@ -177,6 +235,22 @@ def _ops(panel: Panel):
         ("POST", "/edits/discard", by_id(panel.discard)),
         ("POST", "/edits/undo", by_path(panel.undo)),
         ("POST", "/edits/revert", by_path(panel.revert)),
+        ("GET", "/portfolio", plain(panel.portfolio.view)),
+        ("POST", "/portfolio/project/add", pf_proj_add),
+        ("POST", "/portfolio/project/update", pf_proj_update),
+        ("POST", "/portfolio/project/swap", pf_proj_swap),
+        ("POST", "/portfolio/step/add", pf_step_add),
+        ("POST", "/portfolio/step/status", pf_step_status),
+        ("POST", "/portfolio/followup/add", pf_fu_add),
+        ("POST", "/portfolio/followup/toggle", pf_fu_toggle),
+        ("POST", "/portfolio/log-time", pf_log_time),
+        ("POST", "/portfolio/log-cost", pf_log_cost),
+        ("POST", "/portfolio/goal/add", pf_goal_add),
+        ("POST", "/portfolio/goal/update", pf_goal_update),
+        ("POST", "/portfolio/learn", pf_learn),
+        ("GET", "/finance", plain(panel.finance.overview)),
+        ("GET", "/finance/artifact", fin_artifact_get),
+        ("POST", "/finance/refresh", plain(panel.finance.refresh_artifact)),
     ]
 
 

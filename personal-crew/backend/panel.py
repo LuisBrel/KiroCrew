@@ -10,8 +10,10 @@ from .brief_runner import BriefRunner
 from .channels import Channels, _key
 from .channels import parse_input as parse_channel
 from .core import APP_ROOT, PanelError, clean_rel, lock_for, resolve_inside
+from .finance import FinancePanel
 from .journal import Journal
 from .params import Params, posting_safety
+from .portfolio import Portfolio
 from .skills_fs import Skills, policy
 from .sources import FETCH_TO_KIND, Sources, dup_key, github_repo, is_youtube
 
@@ -36,6 +38,8 @@ class Panel:
         self.sources = Sources(root)
         self.brief_runner = BriefRunner(root)
         self.article_reader = ArticleReader(root)
+        self.portfolio = Portfolio(root)
+        self.finance = FinancePanel(root)
 
     # ------------------------------------------------------------- reads
     def overview(self):

@@ -166,7 +166,7 @@
     "Investigate an AWS account read-only, or plan and run a guarded AWS change with the person's explicit yes",
     "Work from an outside spec folder and report into its exchange folder (estimate, status, release notes, demo, tests summary, licences, security notes, handover), with standalone work unchanged"
   ],
-  "version": "0.14.3",
+  "version": "0.14.6",
   "ui": {
     "entry": "dist/index.mjs",
     "pages": [

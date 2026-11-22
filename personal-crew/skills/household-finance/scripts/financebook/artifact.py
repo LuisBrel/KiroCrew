@@ -8,12 +8,60 @@ import json
 import os
 import re
 import shutil
+import statistics
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
+from zoneinfo import ZoneInfo
 
 from . import core
+
+MADRID_TZ = ZoneInfo("Europe/Madrid")
+_MONTH_NAMES = (
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+)
+
+
+def _human_ts(value: object) -> str:
+    text = str(value or "").strip()
+    if not text or text == "unavailable":
+        return "unavailable"
+    try:
+        norm = text[:-1] + "+00:00" if text.endswith("Z") else text
+        dt = datetime.fromisoformat(norm)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        local = dt.astimezone(MADRID_TZ)
+        tz_abbr = local.tzname() or "CET"
+        return f"{local.day:02d} {_MONTH_NAMES[local.month - 1]} {local.year}, {local.strftime('%H:%M')} {tz_abbr}"
+    except ValueError:
+        return text
+
+
+def _human_date(value: object) -> str:
+    text = str(value or "").strip()
+    if not text or text == "unavailable":
+        return "unavailable"
+    if "T" in text:
+        return _human_ts(text)
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", text[:10])
+    if m:
+        yr, mo, dy = int(m.group(1)), int(m.group(2)), int(m.group(3))
+        if 1 <= mo <= 12:
+            return f"{dy:02d} {_MONTH_NAMES[mo - 1]} {yr}"
+    return text
+
+
+def _month_year(value: object) -> str:
+    text = str(value or "").strip()
+    m = re.match(r"^(\d{4})-(\d{2})", text)
+    if m:
+        yr, mo = int(m.group(1)), int(m.group(2))
+        if 1 <= mo <= 12:
+            return f"{_MONTH_NAMES[mo - 1]} {yr}"
+    return text or "unavailable"
 
 SLUG = "personal-finance-overview"
 NAME = "Personal Finance Overview"
@@ -63,12 +111,18 @@ def _bars(
             value = float(row.get(value_key))
         except (TypeError, ValueError):
             continue
-        clean.append((str(row.get(label_key) or ""), value))
+        raw_lbl = str(row.get(label_key) or "")
+        disp_lbl = _month_year(raw_lbl) if re.match(r"^\d{4}-\d{2}$", raw_lbl) else raw_lbl
+        clean.append((disp_lbl, value))
     if not clean:
         return '<p class="unavailable">Trend unavailable: no comparable recorded values.</p>'
     width, height = 720, 230
     left, right, top, bottom = 42, 12, 18, 42
-    peak = max((value for _, value in clean), default=0) or 1
+    vals = [v for _, v in clean]
+    peak = max(vals, default=0) or 1
+    mean_v = statistics.mean(vals) if vals else 0
+    stdev_v = statistics.pstdev(vals) if len(vals) > 2 else 0
+    outlier_cut = mean_v + 1.5 * stdev_v if stdev_v > 0 else float("inf")
     plot_w = width - left - right
     plot_h = height - top - bottom
     gap = 5
@@ -83,13 +137,15 @@ def _bars(
         bar_h = max(1.0, float(value) / peak * plot_h)
         x = left + index * (bar_w + gap)
         y = top + plot_h - bar_h
+        cls = "bar peak" if value > outlier_cut else "bar"
         pieces.append(
-            f'<rect class="bar" x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{bar_h:.1f}" rx="3">'
+            f'<rect class="{cls}" x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{bar_h:.1f}" rx="3">'
             f"<title>{_e(label)}: {_e(_metric(value, unit))}</title></rect>"
         )
-        if len(clean) <= 8 or index in {0, len(clean) - 1}:
+        if len(clean) <= 12 or index in {0, len(clean) // 2, len(clean) - 1}:
+            tick_txt = label[:8] if len(clean) > 8 else label
             pieces.append(
-                f'<text class="tick" x="{x + bar_w / 2:.1f}" y="207" text-anchor="middle">{_e(label[-7:])}</text>'
+                f'<text class="tick" x="{x + bar_w / 2:.1f}" y="207" text-anchor="middle">{_e(tick_txt)}</text>'
             )
     pieces.append("</svg>")
     return "".join(pieces)
@@ -204,25 +260,41 @@ def render_html(
 
     bill_rows = [
         [
-            row.get("period_end") or row.get("issue_date") or "unavailable",
+            _human_date(row.get("period_end") or row.get("issue_date") or "unavailable"),
             _money(row.get("amount"), row.get("currency", currency)),
             _metric(row.get("usage_kwh"), "kWh"),
             row.get("payment_status") or row.get("status") or "unavailable",
         ]
-        for row in (analysis.get("bill_history") or [])[-15:]
+        for row in (analysis.get("bill_history") or [])[-18:]
     ]
-    month_rows = [
-        [
-            row.get("month"),
-            _metric(row.get("kwh"), "kWh"),
-            _money(row.get("cost"), currency)
-            if row.get("cost") is not None
-            else "unavailable",
-        ]
-        for row in (consumption.get("months") or [])
-    ]
+    # Cross-join bill_history by YYYY-MM so Monthly consumption always shows Cost when bills exist
+    cost_by_ym: dict[str, float] = {}
+    for b in analysis.get("bill_history") or []:
+        ym = str(b.get("period_end") or b.get("period_start") or b.get("issue_date") or "")[:7]
+        if len(ym) == 7 and b.get("amount") is not None:
+            try:
+                cost_by_ym[ym] = cost_by_ym.get(ym, 0.0) + float(b["amount"])
+            except (TypeError, ValueError):
+                pass
+    raw_months = consumption.get("months") or []
+    month_kwh_vals = [float(r["kwh"]) for r in raw_months if r.get("kwh") is not None]
+    m_mean = statistics.mean(month_kwh_vals) if month_kwh_vals else 0.0
+    m_std = statistics.pstdev(month_kwh_vals) if len(month_kwh_vals) > 2 else 0.0
+    m_peak_cut = m_mean + 1.5 * m_std if m_std > 0 else float("inf")
+    month_rows = []
+    for row in raw_months:
+        ym = str(row.get("month") or "")
+        cost_val = row.get("cost") if row.get("cost") is not None else cost_by_ym.get(ym[:7])
+        kwh_val = row.get("kwh")
+        flag = "PEAK" if (kwh_val is not None and float(kwh_val) > m_peak_cut) else "Normal"
+        month_rows.append([
+            _month_year(ym),
+            _metric(kwh_val, "kWh"),
+            _money(cost_val, currency) if cost_val is not None else "unavailable",
+            flag,
+        ])
     day_rows = [
-        [row.get("date"), _metric(row.get("kwh"), "kWh")]
+        [_human_date(row.get("date")), _metric(row.get("kwh"), "kWh")]
         for row in (consumption.get("days") or [])[-31:]
     ]
     service_rows = []
@@ -316,7 +388,7 @@ def render_html(
     history_rows = [
         [
             f"v{row.get('version')}",
-            row.get("created_at"),
+            _human_ts(row.get("created_at")),
             row.get("analysis_id"),
             str(row.get("sha256") or "")[:12],
         ]
@@ -365,47 +437,86 @@ def render_html(
         ]
         for row in consumption.get("absence_periods") or []
     ]
-    generated = str(analysis.get("generated_at") or "unavailable")
+    generated = _human_ts(analysis.get("generated_at") or "unavailable")
+    latest_doc_ts = _human_ts(freshness.get("latest_document_at") or freshness.get("latest_import_at") or "unavailable")
     readiness = (
         "PARTIAL"
         if unresolved or not consumption.get("intervals")
         else "READY"
     )
+    # Identify weird / peak months & high-cost 2.0TD Punta hours
+    peak_months = [r[0] for r in month_rows if len(r) > 3 and r[3] == "PEAK"]
+    peak_hours_list = [str(h) for h in (consumption.get("peak_hours") or [])]
+    punta_hours = {"10", "11", "12", "13", "18", "19", "20", "21"}
+    llano_hours = {"08", "09", "14", "15", "16", "17", "22", "23"}
+    peak_in_punta = [h for h in peak_hours_list if h[:2].zfill(2) in punta_hours]
+    peak_in_llano = [h for h in peak_hours_list if h[:2].zfill(2) in llano_hours]
+    tariff_rows = [
+        ["Punta (P1 · Most expensive)", "Mon–Fri 10:00–14:00 & 18:00–22:00", ", ".join(peak_in_punta) or "none in top peaks", "Shift heavy appliances away from these windows"],
+        ["Llano (P2 · Medium rate)", "Mon–Fri 08:00–10:00, 14:00–18:00, 22:00–00:00", ", ".join(peak_in_llano) or "none in top peaks", "Moderate rate; check contracted P2 power headroom"],
+        ["Valle (P3 · Cheapest rate)", "Mon–Fri 00:00–08:00 + All Weekend & Holidays", "Ideal for washer, dishwasher, EV/water heater", "Lowest energy & power cost window"],
+    ]
     css = """
-    :root{color-scheme:light dark}
+    :root{
+      --bg:#f7f6f2;--card:#eeede7;--soft:#f7f6f2;--text:#242824;--muted:#656b63;
+      --border:#dadcd3;--accent:#506344;--accent-soft:#dce3d4;--peak:#9c3a2c;
+      color-scheme:light dark;
+    }
     *{box-sizing:border-box}
-    body{margin:0;background:var(--bg,#f5f7fb);color:var(--text,#172033);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    main{max-width:1120px;margin:auto;padding:20px}
-    header{padding:24px;border-radius:20px;background:var(--card,#fff);border:1px solid var(--border,#dfe5ef)}
-    h1,h2,h3{line-height:1.15;margin:0 0 10px}
-    h1{font-size:clamp(1.65rem,5vw,2.6rem)}
-    h2{font-size:clamp(1.25rem,3vw,1.65rem);margin-top:28px}
-    section{padding:20px;margin-top:16px;background:var(--card,#fff);border:1px solid var(--border,#dfe5ef);border-radius:18px}
-    .meta,.source{color:var(--muted,#59657a);font-size:.86rem}
-    .badge{display:inline-block;padding:4px 9px;border-radius:999px;border:1px solid currentColor;font-weight:700;font-size:.78rem}
-    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
-    .metric-card{padding:16px;border-radius:14px;background:var(--soft,#eef2f8)}
-    .eyebrow{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;color:var(--muted,#59657a);margin:0}
-    .metric{font-size:clamp(1.25rem,3vw,1.75rem);font-weight:800;margin:5px 0}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-    .chart{display:block;width:100%;height:auto;min-height:150px}
-    .axis{stroke:var(--border,#cbd3df);stroke-width:1}
-    .bar{fill:var(--accent,#2f6fed)}
-    .tick{fill:var(--muted,#59657a);font-size:10px}
-    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    table{width:100%;border-collapse:collapse;font-size:.9rem}
-    caption{text-align:left;font-weight:700;padding:0 0 8px}
-    th,td{padding:9px;border-bottom:1px solid var(--border,#dfe5ef);text-align:left;vertical-align:top}
-    th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Arial,Helvetica,-apple-system,sans-serif}
+    .theme-toggle{position:absolute;opacity:0;pointer-events:none}
+    .theme-toggle:checked ~ main{
+      --bg:#20251f;--card:#282e27;--soft:#20251f;--text:#f4f4e9;--muted:#b2b8ae;
+      --border:#394037;--accent:#63725b;--accent-soft:#313b2d;--peak:#d97b6c;
+    }
+    .theme-toggle:checked ~ .page-bg{background:#20251f}
+    @media(prefers-color-scheme:dark){
+      :root{
+        --bg:#20251f;--card:#282e27;--soft:#20251f;--text:#f4f4e9;--muted:#b2b8ae;
+        --border:#394037;--accent:#63725b;--accent-soft:#313b2d;--peak:#d97b6c;
+      }
+      .theme-toggle:checked ~ main{
+        --bg:#f7f6f2;--card:#eeede7;--soft:#f7f6f2;--text:#242824;--muted:#656b63;
+        --border:#dadcd3;--accent:#506344;--accent-soft:#dce3d4;--peak:#9c3a2c;
+      }
+    }
+    main{max-width:1120px;margin:auto;padding:24px;background:var(--bg);color:var(--text);min-height:100vh}
+    header{padding:24px 28px;border-radius:16px;background:var(--card);border:1px solid var(--border)}
+    .head-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .theme-btn{cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:var(--accent-soft);color:var(--text);border:1px solid var(--border);font-size:.8rem;font-weight:600}
+    h1,h2,h3{font-family:Georgia,serif;line-height:1.2;margin:0 0 10px;color:var(--text)}
+    h1{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+    h2{font-size:clamp(1.25rem,3vw,1.6rem);margin-top:6px}
+    h3{font-size:1.05rem;font-family:Arial,Helvetica,sans-serif;font-weight:700;margin-top:8px}
+    section{padding:22px 26px;margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:16px}
+    .meta,.source{color:var(--muted);font-size:.86rem}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .badge{display:inline-block;padding:3px 11px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--border);font-weight:700;font-size:.76rem}
+    .badge.peak{background:transparent;border-color:var(--peak);color:var(--peak)}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+    .metric-card{padding:16px;border-radius:12px;background:var(--soft);border:1px solid var(--border)}
+    .eyebrow{text-transform:uppercase;letter-spacing:.06em;font-size:.72rem;color:var(--muted);margin:0}
+    .metric{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(1.2rem,2.6vw,1.6rem);font-weight:700;margin:6px 0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .chart{display:block;width:100%;height:auto;min-height:150px;background:var(--soft);border:1px solid var(--border);border-radius:10px;padding:6px}
+    .axis{stroke:var(--border);stroke-width:1}
+    .bar{fill:var(--accent)}
+    .bar.peak{fill:var(--peak)}
+    .tick{fill:var(--muted);font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px}
+    table{width:100%;border-collapse:collapse;font-size:.89rem}
+    caption{text-align:left;font-weight:700;padding:0 0 8px;color:var(--text)}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+    th{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
     .actions,.evidence{list-style:none;padding:0;display:grid;gap:10px}
-    .action{display:grid;gap:3px;padding:12px;border-left:5px solid var(--border,#cbd3df);border-radius:10px;background:var(--soft,#eef2f8)}
-    .action.read{border-color:#2f855a}.action.approval{border-color:#b7791f}.action.blocked{border-color:#c53030}
+    .action{display:grid;gap:3px;padding:12px 14px;border-left:4px solid var(--border);border-radius:10px;background:var(--soft)}
+    .action.read{border-color:var(--accent)}.action.approval{border-color:#9e6b24}.action.blocked{border-color:var(--peak)}
     .label{font-size:.72rem;font-weight:800;letter-spacing:.04em}
-    .unavailable{font-style:italic;color:var(--muted,#59657a)}
-    footer{text-align:center;padding:24px 4px 40px;color:var(--muted,#59657a);font-size:.84rem}
-    @media(max-width:760px){main{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}section{padding:16px;border-radius:14px}header{padding:18px}}
+    .unavailable{font-style:italic;color:var(--muted)}
+    footer{text-align:center;padding:24px 4px 40px;color:var(--muted);font-size:.84rem}
+    @media(max-width:760px){main{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}section{padding:16px}header{padding:18px}}
     @media(max-width:430px){.metrics{grid-template-columns:1fr}th,td{padding:8px 6px}}
-    @media print{body{background:#fff}.metrics{grid-template-columns:repeat(4,1fr)}section{break-inside:avoid}}
+    @media print{body,main{background:#fff;color:#000}.metrics{grid-template-columns:repeat(4,1fr)}section{break-inside:avoid}}
     """
     return f"""<!doctype html>
 <html lang="en">
@@ -417,24 +528,29 @@ def render_html(
 <style>{css}</style>
 </head>
 <body>
+<input type="checkbox" id="lm-night" class="theme-toggle" aria-label="Toggle Pearl and Night theme">
 <main>
 <header>
-<p class="meta">Private · owner only · never publish or share</p>
-<h1>{_e(NAME)}</h1>
-<p class="meta">Version v{version} · Generated {_e(generated)} · Readiness <span class="badge">{_e(readiness)}</span></p>
+<div class="head-top">
+  <span class="badge">PRIVATE · OWNER ONLY · ZERO CLOUD LEAK</span>
+  <label for="lm-night" class="theme-btn">Pearl / Night</label>
+</div>
+<h1 style="margin-top:12px">{_e(NAME)}</h1>
+<p class="meta">Version v{version} · Generated <span class="mono">{_e(generated)}</span> · Readiness <span class="badge">{_e(readiness)}</span></p>
 <div class="metrics">{_summary_cards(analysis)}</div>
 </header>
 
 <section aria-labelledby="latest">
 <h2 id="latest">Latest bill and explanation</h2>
 <p><strong>{_money(latest.get("amount"), latest.get("currency", currency))}</strong>
-for {_e(latest.get("period_start") or "unavailable")} to {_e(latest.get("period_end") or "unavailable")}.</p>
+for <span class="mono">{_e(_human_date(latest.get("period_start") or "unavailable"))}</span> to <span class="mono">{_e(_human_date(latest.get("period_end") or "unavailable"))}</span>.</p>
 <ul>{"".join(f"<li>{_e(item)}</li>" for item in analysis.get("why_latest_bill_is_high") or ["No bill explanation is available."])}</ul>
-<p class="source">Bill source: {_e(latest.get("source") or "not recorded")} · latest document/import: {_e(freshness.get("latest_document_at") or freshness.get("latest_import_at") or "unavailable")}</p>
+<p class="source">Bill source: {_e(latest.get("source") or "not recorded")} · latest document/import: <span class="mono">{_e(latest_doc_ts)}</span></p>
 </section>
 
 <section aria-labelledby="trends">
 <h2 id="trends">Bill and consumption trends</h2>
+<p class="meta">Terracotta bars highlight unusual peak months (&gt; mean + 1.5σ).{(" Peak months flagged: " + ", ".join(peak_months) + ".") if peak_months else ""}</p>
 <div class="grid">
 <div>
 <h3>Latest bill history</h3>
@@ -446,20 +562,21 @@ for {_e(latest.get("period_start") or "unavailable")} to {_e(latest.get("period_
 </div>
 </div>
 {_table(["Bill period end","Amount","Usage","State"], bill_rows, caption="Bill history")}
-{_table(["Month","Consumption","Cost"], month_rows, caption="Monthly consumption")}
+{_table(["Month","Consumption","Cost","Pattern"], month_rows, caption="Monthly consumption")}
 {_table(["Day","Consumption"], day_rows, caption="Daily consumption (latest 31 recorded days)")}
 </section>
 
 <section aria-labelledby="patterns">
-<h2 id="patterns">Usage patterns and property protection</h2>
+<h2 id="patterns">Usage patterns, peak windows &amp; most expensive hours</h2>
 <div class="grid">
 <div><h3>Hourly average</h3>{_hour_profile(analysis.get("hourly_profiles") or [])}</div>
 <div>
-<h3>Peak hours</h3>
-<p>{_e(", ".join(consumption.get("peak_hours") or []) or "unavailable")}</p>
+<h3>Peak hours &amp; tariff sensitivity</h3>
+<p><strong>Highest recorded hours:</strong> <span class="mono">{_e(", ".join(consumption.get("peak_hours") or []) or "unavailable")}</span></p>
 <p class="source">Missing intervals are unavailable, never zero. Hourly availability: {_e("yes" if consumption.get("hourly_available") else "no")}.</p>
 </div>
 </div>
+{_table(["2.0TD Tariff Period","Schedule (Europe/Madrid)","Your Peak Hours Hit","Guidance"], tariff_rows, caption="When electricity is most expensive vs cheapest")}
 {_table(["Event","Start","End","Recorded usage","Coverage"], protection_rows, caption="Consumption while protections were off or property was empty")}
 {_table(["Absence","Start","End","Recorded usage","Coverage"], absence_rows, caption="Reported absence periods")}
 </section>

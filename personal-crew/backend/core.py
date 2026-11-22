@@ -44,6 +44,7 @@ WRITE_ALLOW = (
     ("data", "briefing", "brief-run.json"),
     ("data", "briefing", "brief-run.log"),
     ("data", "linkedin", "voice-profile.md"),
+    ("data", "projects-goals"),
     ("data", "edits"),
 )
 EDIT_EXT = {".md", ".yaml", ".yml", ".json"}
