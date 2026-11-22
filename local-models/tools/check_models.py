@@ -176,7 +176,7 @@ def main():
                     if mid not in picker:
                         errs.append(f"{mid}: missing from ~/.claude/settings.json modelPicker.options")
                 for stale in sorted((avail | picker | mset) - advertised_set):
-                    if stale.startswith("claude-"):
+                    if stale and stale != "default":
                         errs.append(f"{stale}: stale/unadvertised model in ~/.claude/settings.json")
             except Exception as exc:
                 warns.append(f"~/.claude/settings.json unreadable: {exc}")
@@ -188,7 +188,7 @@ def main():
                     if mid not in pm_cc:
                         errs.append(f"{mid}: missing from ~/.kiro/crew/provider_models.json claude_code")
                 for stale in sorted(pm_cc - advertised_set):
-                    if stale.startswith("claude-"):
+                    if stale:
                         errs.append(f"{stale}: stale/unadvertised model in ~/.kiro/crew/provider_models.json claude_code")
             except Exception as exc:
                 warns.append(f"~/.kiro/crew/provider_models.json unreadable: {exc}")
@@ -199,7 +199,7 @@ def main():
                     ("dashboard.tips_model", (cl.get("dashboard") or {}).get("tips_model", "")),
                     ("skills.judge_model", (cl.get("skills") or {}).get("judge_model", "")),
                 ]:
-                    if val and val.startswith("claude-") and val not in advertised_set:
+                    if val and val != "default" and val not in advertised_set:
                         errs.append(f"{val}: stale {label} in ~/.kiro/crew/config.local.json")
             except Exception as exc:
                 warns.append(f"~/.kiro/crew/config.local.json unreadable: {exc}")

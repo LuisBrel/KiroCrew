@@ -15,27 +15,27 @@ models:
     engine: cloud
     target: z-ai/glm-5.3-flashx
     context: 1048576
-  - id: claude-glm-ocr-local
+  - id: glm-ocr
     provider: local
     engine: omlx
     target: glm-ocr-mlx-8bit
     context: 131072
-  - id: claude-local-solstice-q6
+  - id: solstice
     provider: local
     engine: omlx
     target: solstice-27b-oQ6e
     context: 250000
-  - id: claude-local-occamy
+  - id: occamy
     provider: local
     engine: omlx
     target: occamy-1.0-oq6e-mtp
     context: 262144
-  - id: claude-local-inkling[1m]
+  - id: inkling[1m]
     provider: local
     engine: omlx
     target: inkling-2-mini-oq4e-mtp
     context: 1048576
-  - id: claude-local-tiel-coder
+  - id: tiel
     provider: local
     engine: omlx
     target: tiel-coder-35b-a3b-oq6e-mtp

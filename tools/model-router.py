@@ -138,7 +138,7 @@ MODELS = {
         "context_length": 1_048_576,
         "max_output_tokens": 32_000,
     },
-    "claude-glm-ocr-local": {
+    "glm-ocr": {
         "provider": "local",
         "target": "glm-ocr-mlx-8bit",
         "display_name": "OCR · GLM-OCR 0.9B MLX 8-bit",
@@ -146,7 +146,7 @@ MODELS = {
         "max_output_tokens": 16384,
         "request_timeout_seconds": 600,
     },
-    "claude-local-solstice": {
+    "solstice": {
         "provider": "local",
         "target": "solstice-27b-oQ6e",
         "display_name": "Uncensored · Qwen 3.8 Solstice 27B Q6",
@@ -155,16 +155,7 @@ MODELS = {
         # Solstice's own ladder: high maps to its L7 first-principles mode.
         "reasoning": {"kind": "levels", "high": "7"},
     },
-    "claude-local-solstice-q6": {
-        "provider": "local",
-        "target": "solstice-27b-oQ6e",
-        "display_name": "Uncensored · Qwen 3.8 Solstice 27B Q6",
-        "context_length": 250000,
-        "max_output_tokens": 32768,
-        # Solstice's own ladder: high maps to its L7 first-principles mode.
-        "reasoning": {"kind": "levels", "high": "7"},
-    },
-    "claude-local-occamy": {
+    "occamy": {
         "provider": "local",
         "target": "occamy-1.0-oq6e-mtp",
         "display_name": "Co-work · Occamy 1.0 35B A3B oQ6e MTP",
@@ -173,7 +164,7 @@ MODELS = {
         "reasoning": {"kind": "toggle"},
         "preserve_thinking": True,
     },
-    "claude-local-inkling[1m]": {
+    "inkling[1m]": {
         "provider": "local",
         "target": "inkling-2-mini-oq4e-mtp",
         "display_name": "Deep SWE · Inkling 2 Mini 26B A5.4B oQ4e MTP",
@@ -183,17 +174,7 @@ MODELS = {
         "reasoning": {"kind": "levels", "high": "high"},
         "preserve_thinking": True,
     },
-    "claude-local-inkling": {
-        "provider": "local",
-        "target": "inkling-2-mini-oq4e-mtp",
-        "display_name": "Deep SWE · Inkling 2 Mini 26B A5.4B oQ4e MTP",
-        "context_length": 1048576,
-        "max_output_tokens": 65536,
-        "reasoning": {"kind": "levels", "high": "high"},
-        "preserve_thinking": True,
-        "advertise": False,
-    },
-    "claude-local-tiel-coder": {
+    "tiel": {
         "provider": "local",
         "target": "tiel-coder-35b-a3b-oq6e-mtp",
         "display_name": "Fast Coder · Tiel-Coder 35B A3B oQ6e MTP",
@@ -204,8 +185,18 @@ MODELS = {
     },
 }
 
-# Preserve compatibility Solstice alias while keeping the model picker clean.
-MODELS["claude-local-solstice"]["advertise"] = False
+# Preserve compatibility aliases while keeping the advertised model picker clean.
+for _legacy_id, _canonical_id in (
+    ("claude-glm-ocr-local", "glm-ocr"),
+    ("claude-local-solstice", "solstice"),
+    ("claude-local-solstice-q6", "solstice"),
+    ("claude-local-occamy", "occamy"),
+    ("claude-local-inkling", "inkling[1m]"),
+    ("claude-local-inkling[1m]", "inkling[1m]"),
+    ("inkling", "inkling[1m]"),
+    ("claude-local-tiel-coder", "tiel"),
+):
+    MODELS[_legacy_id] = {**MODELS[_canonical_id], "advertise": False}
 
 
 def _json_bytes(value: object) -> bytes:
