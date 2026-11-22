@@ -51,28 +51,20 @@ early-alert offsets are NOT exposed by Reminders' AppleScript dictionary
 alert cannot be set apart. reorder applies to reminders, not to lists (lists
 have no order property).
 
-2026-09-23 root-cause fix (bridge stalls reported as permission errors):
-  - Measured AppleEvent cost to Reminders: ~0.2-0.4 s per property read. The
-    original find fetched 2 properties for EVERY reminder in EVERY list
-    (thousands of events) -> blew the 30 s budget on match-all queries and
-    wedged the Shortcuts service so every following bridge call failed.
-  - find/list now scan SERVER-SIDE with the single fast predicate
-    (`whose name contains q` / `whose completed is false` -- single-term
-    whose measured ~1 s) and then read properties ONLY for matched/open
-    items, index-based, capped at --limit. Do NOT compound whose predicates
-    (`completed is false and name contains q` is pathologically slow, >30 s).
-  - Do NOT bulk-read properties through a whose-specifier in Reminders
-    (`name of hits` / `name of (items 1 thru take of hits)`): compiles fine,
-    fails INSTANTLY at runtime (zero output -> misleading bridge_failed).
-    Index-iteration with per-item reads is the only runtime-safe pattern.
-  - complete completes AT MOST ONE OPEN item (first open match in the first
-    matching list). The old loop completed the first match in EVERY list -- a
-    latent over-completion bug. Pass --list to scope it.
-  - Every generated AppleScript is syntax-checked with `osacompile` BEFORE it
-    is sent through the bridge, so a bad script fails immediately with the
-    real compiler error instead of a zero-output exit. (Caught on 2026-09-23:
-    `st` is a reserved spelling locally and made the whole script fail with
-    -2741; avoid 2-letter variable names like `st`.)
+2026-11-22 root-cause fix (O(N) per-item AppleEvent bridge timeouts):
+  - Reading properties per item inside a loop (`name of r`, `due date of r`)
+    over a `whose`-filtered list costs ~2-5 s per item via Shortcuts, causing
+    any list with >=12 open items (e.g. Research & Ideas: 23, Kroko's: 18)
+    to exceed 60 s and fail with bridge_timeout.
+  - Bulk-reading property lists directly on `reminders of targetList` WITHOUT
+    a `whose`-specifier (`name of reminders of targetList`, `completed of ...`,
+    `due date of ...`, `completion date of ...`) executes in O(1) AppleEvents
+    (~2-5 s even for 57 items), with a single-item `{x}` coercion guard when
+    `class of ... is not list`. Filter and slice in AppleScript memory instead.
+  - Do NOT bulk-read properties THROUGH a `whose`-specifier (`name of hits`):
+    that compiles fine and fails at runtime with zero output.
+  - Note: keep avoiding 2-letter reserved AppleScript identifiers such as `st`
+    (`osacompile` catches syntax issues before sending).
   - bridge_failed/bridge_timeout messages no longer claim a permissions
     problem: the Shortcuts -> Reminders automation permission was verified
     working on 2026-09-23; a zero-output exit means a runtime script error or
@@ -372,55 +364,67 @@ def cmd_list_items(args) -> None:
     list_arg = _as_str(args.list_name)
     done = bool(getattr(args, "completed", False))
     done_flag = "true" if done else "false"
+    bulk_cds = (
+        "    set cds to completion date of reminders of targetList\n"
+        "    if class of cds is not list then set cds to {cds}\n"
+        if done else ""
+    )
     done_read = (
-        '      set dc to "-"\n'
-        "      try\n"
-        "        set cdte to completion date of r\n"
-        "        if cdte is not missing value then set dc to (cdte as string)\n"
-        "      end try\n"
+        '          set dc to "-"\n'
+        "          try\n"
+        "            set compDate to item i of cds\n"
+        "            if compDate is not missing value then set dc to (compDate as string)\n"
+        "          end try\n"
         if done else ""
     )
     done_out = (
-        '      set out to out & nm & " | due: " & dd & " | done: " & dc & linefeed\n'
+        '          set out to out & nm & " | due: " & dd & " | done: " & dc & linefeed\n'
         if done else
-        '      set out to out & nm & " | due: " & dd & linefeed\n'
+        '          set out to out & nm & " | due: " & dd & linefeed\n'
     )
-    # Proven primitives only (2026-09-23 E2E): the exact-list lookup loop from
-    # cmd_add, a single-predicate whose on one list, index-iteration with
-    # per-item reads. Three reads per item (name, due date, output cap).
+    # O(1) AppleEvents: bulk-read lists directly from `reminders of targetList`
+    # (without a `whose` specifier, which would fail at runtime) then filter
+    # and cap in AppleScript memory (~2-5 s total instead of ~5 s per item).
     out = run_bridge(
         f'set listName to "{list_arg}"\n'
         f'set limit to {max(1, min(args.limit, 100))}\n'
         'set out to ""\n'
         'set n to 0\n'
         'tell application "Reminders"\n'
-        "  set targetList to missing value\n"
-        "  repeat with l in lists\n"
-        '    if (name of l) is listName then set targetList to l\n'
-        "  end repeat\n"
-        "  if targetList is missing value then\n"
+        "  try\n"
+        "    set targetList to first list whose name is listName\n"
+        "  on error\n"
         '    return "ERROR: list not found: " & listName\n'
-        "  end if\n"
-        f"  set hits to (reminders of targetList whose completed is {done_flag})\n"
-        "  set hCount to count of hits\n"
-        "  repeat with i from 1 to hCount\n"
-        "    if n is greater than or equal to limit then exit repeat\n"
-        "    set r to item i of hits\n"
-        "    try\n"
-        "      set nm to name of r\n"
-        '      set dd to "-"\n'
+        "  end try\n"
+        "  set totalCount to count of reminders of targetList\n"
+        "  if totalCount is greater than 0 then\n"
+        "    set nms to name of reminders of targetList\n"
+        "    if class of nms is not list then set nms to {nms}\n"
+        "    set dns to completed of reminders of targetList\n"
+        "    if class of dns is not list then set dns to {dns}\n"
+        "    set dds to due date of reminders of targetList\n"
+        "    if class of dds is not list then set dds to {dds}\n"
+        + bulk_cds +
+        "    repeat with i from 1 to (count of nms)\n"
+        "      if n is greater than or equal to limit then exit repeat\n"
         "      try\n"
-        "        set d to due date of r\n"
-        "        if d is not missing value then set dd to (d as string)\n"
-        "      end try\n"
+        f"        if (item i of dns) is {done_flag} then\n"
+        "          set nm to item i of nms\n"
+        '          set dd to "-"\n'
+        "          try\n"
+        "            set d to item i of dds\n"
+        "            if d is not missing value then set dd to (d as string)\n"
+        "          end try\n"
         + done_read +
         done_out +
-        "      set n to n + 1\n"
-        "    end try\n"
-        "  end repeat\n"
+        "          set n to n + 1\n"
+        "        end if\n"
+        "      end try\n"
+        "    end repeat\n"
+        "  end if\n"
         "end tell\n"
         "return out\n"
-    , budget_secs=60.0  # open items x 3 reads; a 50-item list needs ~30-45 s
+    , budget_secs=60.0
     )
     lines = [ln for ln in out.splitlines() if ln.strip()]
     if lines and lines[0].startswith("ERROR:"):
@@ -432,13 +436,8 @@ def cmd_list_items(args) -> None:
 def cmd_find(args) -> None:
     q = _as_str(args.query.lower())
     list_arg = _as_str(args.list_name or "")
-    # Design (all primitives runtime-proven 2026-09-23): the SINGLE-predicate
-    # whose filter is fast natively (~1 s across all lists); COMPOUND whose
-    # predicates (`completed is false and name contains q`) are pathologically
-    # slow in Reminders' AppleScript bridge (>30 s), and bulk property reads
-    # through a whose-specifier fail instantly. So: single-predicate filter,
-    # then per-item name/completed reads on MATCHED items only, capped at
-    # --limit => at most 2 x limit AppleEvents per query.
+    # O(lists) AppleEvents: bulk-read name and completed lists directly from
+    # `reminders of l` (not through `whose`) and filter in AppleScript memory.
     out = run_bridge(
         f'set q to "{q}"\n'
         f'set limit to {max(1, min(args.limit, 100))}\n'
@@ -453,26 +452,30 @@ def cmd_find(args) -> None:
         "  end if\n"
         "  repeat with l in matchingLists\n"
         "    if n is greater than or equal to limit then exit repeat\n"
-        "    set hits to (reminders of l whose name contains q)\n"
-        "    set hCount to count of hits\n"
-        "    if hCount is greater than 0 then\n"
+        "    set totalCount to count of reminders of l\n"
+        "    if totalCount is greater than 0 then\n"
         "      set lname to (name of l)\n"
-        "      repeat with i from 1 to hCount\n"
+        "      set nms to name of reminders of l\n"
+        "      if class of nms is not list then set nms to {nms}\n"
+        "      set dns to completed of reminders of l\n"
+        "      if class of dns is not list then set dns to {dns}\n"
+        "      repeat with i from 1 to (count of nms)\n"
         "        if n is greater than or equal to limit then exit repeat\n"
-        "        set r to item i of hits\n"
         "        try\n"
-        "          set nm to name of r\n"
-        '          set stat to "open"\n'
-        '          if (completed of r) is true then set stat to "done"\n'
-        '          set out to out & nm & " | list: " & lname & " | " & stat & linefeed\n'
-        "          set n to n + 1\n"
+        "          set nm to item i of nms\n"
+        "          if nm is not missing value and nm contains q then\n"
+        '            set stat to "open"\n'
+        "            if (item i of dns) is true then set stat to \"done\"\n"
+        '            set out to out & nm & " | list: " & lname & " | " & stat & linefeed\n'
+        "            set n to n + 1\n"
+        "          end if\n"
         "        end try\n"
         "      end repeat\n"
         "    end if\n"
         "  end repeat\n"
         "end tell\n"
         "return out\n"
-    , budget_secs=60.0  # heavy scans (match-all queries) can need ~0.3 s per matched item
+    , budget_secs=60.0
     )
     lines = [ln for ln in out.splitlines() if ln.strip()]
     if lines and lines[0].startswith("ERROR:"):
