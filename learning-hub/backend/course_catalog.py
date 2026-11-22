@@ -7,6 +7,7 @@ COURSE_TITLES = {
     "german": "German",
     "python": "Python",
     "cloud-computing": "Cloud Computing",
+    "oop-functional-python": "Object Oriented and Functional Programming with Python",
     "interdisciplinary-knowledge": "Broad Interdisciplinary Knowledge",
     "communication-business": "Communication & Business Practice",
 }

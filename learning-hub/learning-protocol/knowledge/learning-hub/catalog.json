@@ -2135,6 +2135,98 @@
           "required": false
         }
       ]
+    },
+    {
+      "id": "oop-functional-python",
+      "title": "Object Oriented and Functional Programming with Python",
+      "source_folder": "input/oop_functional_python",
+      "topics": [
+        {
+          "id": "unit-1",
+          "title": "Object-Oriented Programming Foundations",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Classes, Objects, Abstraction, and Encapsulation",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Inheritance, Polymorphism, Composition, and Delegation",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "Advanced Functions and Functional Programming",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "First-Class Functions, Pure Functions, and Immutability",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Higher-Order Functions, Decorators, Generators, and Lazy Pipelines",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "Habit Tracking App Specification and Technical Design",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "Task 1 Requirements: Habit Modeling, Periodicity, and Streaks",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Persistence, Functional Analytics Module, CLI API, and Unit Tests",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "Portfolio Execution, Rubric, and Submission Compliance",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Conception, Development/Reflection, and Finalization Phases",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "Evaluation Weights, GitHub/ZIP Structure, AI Usage, and Citation Rules",
+          "parent_id": "unit-4",
+          "kind": "section"
+        }
+      ],
+      "source_status": "authored-package-needs-source-verification",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
     }
   ],
   "policy": {

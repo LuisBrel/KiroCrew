@@ -17,7 +17,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "app.json").read_text(encoding="utf-8"))
 COURSES = ("math-analysis", "computer-vision", "statistics", "artificial-intelligence",
-           "german", "python", "cloud-computing", "interdisciplinary-knowledge", "communication-business")
+           "german", "python", "cloud-computing", "oop-functional-python",
+           "interdisciplinary-knowledge", "communication-business")
 KEYS = {"name", "description", "model", "includeMcpJson", "prompt", "tools", "allowedTools", "resources"}
 WRITE_TOOLS = {"fs_write", "execute_bash", "fs_read", "use_aws", "web_fetch", "web_search", "*"}
 MARKER, END = "<!-- canonical-team-modes:v1 -->", "<!-- /canonical-team-modes:v1 -->"
@@ -140,7 +141,7 @@ def test_tutors_lost_fastmetal_and_carry_weak_areas_and_team_modes():
 def test_session_folders_declare_the_grouped_course_tree(monkeypatch):
     folders = load_module(monkeypatch, "lh_session_folders", "setup/session-folders/session_folders.py")
     decl, errors = folders.load(ROOT)
-    assert errors == [] and len(decl["folders"]) == 22
+    assert errors == [] and len(decl["folders"]) == 24
     rows = {f["path"]: f["default_agent"] for f in decl["folders"]}
     assert decl["folders"][0] == {"path": "Learning Hub", "default_agent": None}
     assert rows["Learning Hub/Conductor"] == "learning-hub-conductor"
@@ -181,7 +182,7 @@ def prepare(c):
 def test_shipped_agents_pass_the_gate_with_their_scopes_intact(real_source):
     c = real_source
     result = prepare(c)
-    assert result["course_count"] == 9 and result["app_agent_count"] == 2 and result["activated"] is False
+    assert result["course_count"] == 10 and result["app_agent_count"] == 2 and result["activated"] is False
     manifest = json.loads((c.dest / "app.json").read_text())
     assert manifest["mcpServers"]["conductor"]["args"] == [str(c.installed / "mcp/conductor.py")]
     for name in ("learning-hub-conductor", "learning-hub-study-coach"):

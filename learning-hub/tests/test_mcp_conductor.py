@@ -111,7 +111,7 @@ def test_list_courses_names_every_course_tutor_and_declared_folder(conductor):
     result = conductor.invoke("list_courses", {}, load=never_load)
     declared = {f["path"]: f["default_agent"] for f in
                 json.loads((ROOT / "setup/session-folders.json").read_text(encoding="utf-8"))["folders"]}
-    assert len(result["courses"]) == 9
+    assert len(result["courses"]) == 10
     for row in result["courses"]:
         assert declared[row["folder"]] == row["tutor"] == row["id"]
         assert declared[row["tutor_folder"]] == row["tutor"]
@@ -120,16 +120,16 @@ def test_list_courses_names_every_course_tutor_and_declared_folder(conductor):
 
 def test_session_folders_check_and_plan_use_the_vendored_planner(conductor):
     assert conductor.invoke("session_folders_check", {}, load=never_load) == \
-        {"status": "ok", "app": "learning-hub", "folders": 22}
+        {"status": "ok", "app": "learning-hub", "folders": 24}
     first = conductor.invoke("session_folders_plan", {"existing": "[]"}, load=never_load)
-    assert first["status"] == "pending" and len(first["calls"]) == 10 and first["remaining"] == 12
+    assert first["status"] == "pending" and len(first["calls"]) == 10 and first["remaining"] == 14
     assert first["calls"][0] == {"name": "Learning Hub", "parent": None, "path": "Learning Hub"}
     done = []
-    for expected_remaining in (12, 2, 0):
+    for expected_remaining in (14, 4, 0):
         batch = conductor.invoke("session_folders_plan", {"existing": json.dumps(done)}, load=never_load)
         assert batch["remaining"] == expected_remaining
         done += [c["path"] for c in batch["calls"]]
-    assert len(done) == 22
+    assert len(done) == 24
     everything = done
     assert conductor.invoke("session_folders_plan", {"existing": json.dumps(everything)},
                             load=never_load)["status"] == "complete"
@@ -173,5 +173,5 @@ def test_stdio_server_lists_tools_and_answers_a_call():
     assert [r["id"] for r in replies] == [1, 2, 3, 4]
     assert replies[0]["result"]["serverInfo"]["name"] == "learning-hub-conductor"
     assert [t["name"] for t in replies[1]["result"]["tools"]] == list(F8)
-    assert json.loads(replies[2]["result"]["content"][0]["text"])["folders"] == 22
+    assert json.loads(replies[2]["result"]["content"][0]["text"])["folders"] == 24
     assert replies[3]["result"]["isError"] is True

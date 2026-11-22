@@ -16,6 +16,7 @@ import syntea_import
 DEFAULT_COURSE_NAMES = {
     "statistics": "Statistics - Probability and Descriptive Statistics",
     "python": "Introduction to Programming with Python",
+    "oop-functional-python": "Object Oriented and Functional Programming with Python",
     "cloud-computing": "Cloud Computing",
 }
 

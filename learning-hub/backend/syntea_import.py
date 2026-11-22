@@ -21,6 +21,7 @@ COURSE_SOURCE_FOLDERS = {
     "math-analysis": "math_analysis",
     "artificial-intelligence": "artificial_intelligence",
     "python": "python_zero_to_ml_ai",
+    "oop-functional-python": "oop_functional_python",
     "cloud-computing": "cloud_computing",
     "german": "german_a1_b2_researched",
     "interdisciplinary-knowledge": "interdisciplinary-knowledge",

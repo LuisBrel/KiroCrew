@@ -324,9 +324,8 @@ def test_the_server_runs_on_the_temp_root_with_the_published_guide(stack):
     assert pathlib.Path(stack.roots['reviews']).parent == stack.tmp / 'data'
     assert stack.roots['published_from'] == 'contract'
     status, _, data = stack.call('GET', '/api/courses')
-    # The catalog is the source of truth: nine courses since cloud-computing was registered. This
-    # used to say eight; it was never updated, so the test only failed once the ninth shipped.
-    assert status == 200 and len(json.loads(data)['courses']) == 9
+    # The catalog is the source of truth: ten courses since oop-functional-python was registered.
+    assert status == 200 and len(json.loads(data)['courses']) == 10
     outline = stack.json('GET', f'/api/courses/{COURSE}/outline')
     assert outline['state'] == 'ready' and outline['source'] == 'published'
     steps = stack.json('POST', '/api/practice/steps', {'course_id': COURSE, 'section_id': SECTION})

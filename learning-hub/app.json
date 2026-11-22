@@ -21,6 +21,7 @@
     "agents/german.json",
     "agents/python.json",
     "agents/cloud-computing.json",
+    "agents/oop-functional-python.json",
     "agents/interdisciplinary-knowledge.json",
     "agents/communication-business.json"
   ],
@@ -141,6 +142,14 @@
         "mcp/course.py",
         "--course",
         "cloud-computing"
+      ]
+    },
+    "oop-functional-python": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "oop-functional-python"
       ]
     },
     "interdisciplinary-knowledge": {

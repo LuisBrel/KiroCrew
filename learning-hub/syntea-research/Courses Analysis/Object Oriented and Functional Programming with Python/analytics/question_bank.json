@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0.0",
+  "course_code": "DLBDSOOFPP01",
+  "course_name": "Object Oriented and Functional Programming with Python",
+  "assessment_type": "Portfolio",
+  "generated_at": "2026-11-22T11:20:00+00:00",
+  "total_runs": {
+    "mock_exam": 0,
+    "cycle_quiz": 0,
+    "study_loop": 0
+  },
+  "saturation": {
+    "combined_unique_questions": 0,
+    "mock_exam_saturated": true,
+    "mock_exam_runs": 0,
+    "mock_exam_unique_questions": 0,
+    "cycle_quiz_runs": 0,
+    "cycle_quiz_unique_questions": 0,
+    "note": "Portfolio-only project module (DLBDSOOFPP01): Syntea trainerservice returned 0 mock exam questions and 404 cycle quiz; radiocontentservice returned 404; courseware/script returned 404; full 10-page Portfolio Assignment extracted from book/by_filter_query."
+  },
+  "evaluation_and_portfolio": {
+    "written_exam_route": {
+      "exam_admission_pz": "Not applicable — DLBDSOOFPP01 has no written exam or Syntea PZ cycle quizzes.",
+      "exam_structure": "100% 3-Phase Portfolio assessment (no written exam)."
+    },
+    "portfolio_assessment_route": {
+      "platform": "PebblePad (submissions) + Atlas (grading & feedback within 6 weeks) + myCampus Electronic Affidavit + Public GitHub Repo + Identical ZIP Archive.",
+      "strict_sequential_rule": "Mandatory sequential order: Phase 1 (Conception) -> wait for tutor feedback -> Phase 2 (Development/Reflection) -> wait for tutor feedback -> Phase 3 (Finalization, including re-upload of Phases 1 & 2, public GitHub URL, identical ZIP archive, and 2-page A4 Abstract in both Abstract and Final Product slots).",
+      "mandatory_topic": "Task 1: Create a Habit Tracking App (Python 3.7+ CLI backend; OOP domain + Functional analytics module; json/sqlite3 persistence; 5 predefined habits with 4 weeks fixture data; pytest/unittest unit tests; GUI earns zero extra points).",
+      "phases": [
+        {
+          "phase": "Phase 1 — Conception Phase",
+          "deliverables": "1-3 DIN A4 pages PDF explaining components & user flow + >=1 UML/process diagram (uploaded as Media file: Name-FirstName_MatrNo_OOFPP_Habits_Submission_Conception.pdf)."
+        },
+        {
+          "phase": "Phase 2 — Development / Reflection Phase",
+          "deliverables": "Customer-facing composite presentation PDF (~5-10 slides) with visuals explaining tools & implementation (Name-FirstName_MatrNo_OOFPP_Habits_Submission_Development.pdf)."
+        },
+        {
+          "phase": "Phase 3 — Finalization Phase",
+          "deliverables": "Public GitHub repo + identical structured ZIP (Name-FirstName_MatrNo_OOFPP_Habits_Submission_Final.zip) + 2-page DIN A4 Abstract PDF (Arial 11/12pt, 1.5 spacing, 2cm margins, with GitHub link, uploaded to both Abstract and Final Product) + Phase 1 & Phase 2 re-uploads + myCampus Affidavit."
+        }
+      ],
+      "rubric": [
+        {
+          "criterion": "Problem Solving Techniques",
+          "weight_pct": 10,
+          "description": "Capturing the problem, clear objective, runnable setup"
+        },
+        {
+          "criterion": "Methodology / Ideas / Procedure",
+          "weight_pct": 20,
+          "description": "Sound OOP Habit model + functional analytics + justified tech choices"
+        },
+        {
+          "criterion": "Quality of implementation",
+          "weight_pct": 40,
+          "description": "Clean code, clear CLI & documentation, full Task 1 acceptance criteria"
+        },
+        {
+          "criterion": "Creativity / Correctness",
+          "weight_pct": 20,
+          "description": "Creative comprehensible design + automated pytest/unittest verification"
+        },
+        {
+          "criterion": "Formal requirements",
+          "weight_pct": 10,
+          "description": "Sequential 3-phase compliance, exact ZIP/PDF naming, Abstract format & citations"
+        }
+      ]
+    }
+  },
+  "questions": [],
+  "sections": [
+    {
+      "guide_section_number": "1.1",
+      "guide_section_title": "Classes, Objects, Abstraction, and Encapsulation",
+      "coursebook_section": "OOP Spine (Handbook pp. 55-56)",
+      "page_refs": [
+        "55-56"
+      ],
+      "question_count": 0,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 0,
+      "mcq_count": 0,
+      "open_ended_count": 0,
+      "total_appearances": 0,
+      "exam_weight_pct": 0.0,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "1.2",
+      "guide_section_title": "Inheritance, Polymorphism, Composition, and Delegation",
+      "coursebook_section": "OOP Spine (Handbook pp. 55-56)",
+      "page_refs": [
+        "55-56"
+      ],
+      "question_count": 0,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 0,
+      "mcq_count": 0,
+      "open_ended_count": 0,
+      "total_appearances": 0,
+      "exam_weight_pct": 0.0,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.1",
+      "guide_section_title": "First-Class Functions, Pure Functions, and Immutability",
+      "coursebook_section": "Functional Spine (Handbook pp. 55-56)",
+      "page_refs": [
+        "55-56"
+      ],
+      "question_count": 0,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 0,
+      "mcq_count": 0,
+      "open_ended_count": 0,
+      "total_appearances": 0,
+      "exam_weight_pct": 0.0,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "2.2",
+      "guide_section_title": "Higher-Order Functions, Decorators, Generators, and Lazy Pipelines",
+      "coursebook_section": "Functional Spine (Handbook pp. 55-56)",
+      "page_refs": [
+        "55-56"
+      ],
+      "question_count": 0,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 0,
+      "mcq_count": 0,
+      "open_ended_count": 0,
+      "total_appearances": 0,
+      "exam_weight_pct": 0.0,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "3.1",
+      "guide_section_title": "Task 1 Requirements: Habit Modeling, Periodicity, and Streaks",
+      "coursebook_section": "DLBDSOOFPP01 Assignments pp. 2-3",
+      "page_refs": [
+        "2-3"
+      ],
+      "question_count": 0,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 0,
+      "mcq_count": 0,
+      "open_ended_count": 0,
+      "total_appearances": 0,
+      "exam_weight_pct": 0.0,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "3.2",
+      "guide_section_title": "Persistence, Functional Analytics Module, CLI API, and Unit Tests",
+      "coursebook_section": "DLBDSOOFPP01 Assignments pp. 3-4",
+      "page_refs": [
+        "3-4"
+      ],
+      "question_count": 0,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 0,
+      "mcq_count": 0,
+      "open_ended_count": 0,
+      "total_appearances": 0,
+      "exam_weight_pct": 0.0,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "4.1",
+      "guide_section_title": "Conception, Development/Reflection, and Finalization Phases",
+      "coursebook_section": "DLBDSOOFPP01 Assignments pp. 4-7",
+      "page_refs": [
+        "4-7"
+      ],
+      "question_count": 0,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 0,
+      "mcq_count": 0,
+      "open_ended_count": 0,
+      "total_appearances": 0,
+      "exam_weight_pct": 0.0,
+      "radio_podcasts": []
+    },
+    {
+      "guide_section_number": "4.2",
+      "guide_section_title": "Evaluation Weights, GitHub/ZIP Structure, AI Usage, and Citation Rules",
+      "coursebook_section": "DLBDSOOFPP01 Assignments pp. 6-10",
+      "page_refs": [
+        "6-10"
+      ],
+      "question_count": 0,
+      "mock_exam_count": 0,
+      "cycle_quiz_count": 0,
+      "mcq_count": 0,
+      "open_ended_count": 0,
+      "total_appearances": 0,
+      "exam_weight_pct": 0.0,
+      "radio_podcasts": []
+    }
+  ]
+}

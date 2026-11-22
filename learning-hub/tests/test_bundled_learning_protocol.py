@@ -14,7 +14,8 @@ import pytest
 
 ROOT = Path(__file__).parents[1]
 COURSES = ('math-analysis', 'computer-vision', 'statistics', 'artificial-intelligence',
-           'german', 'python', 'cloud-computing', 'interdisciplinary-knowledge', 'communication-business')
+           'german', 'python', 'cloud-computing', 'oop-functional-python',
+           'interdisciplinary-knowledge', 'communication-business')
 BUNDLED_SKILLS = ('skills/course-tutor', 'skills/learning-protocol', 'skills/study-pack', 'skills/course-factory',
                   'setup/session-folders')
 

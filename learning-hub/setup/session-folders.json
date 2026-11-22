@@ -23,6 +23,8 @@
     {"path": "Learning Hub/Courses/Broad Interdisciplinary Knowledge", "default_agent": "interdisciplinary-knowledge"},
     {"path": "Learning Hub/Courses/Broad Interdisciplinary Knowledge/Tutor chats", "default_agent": "interdisciplinary-knowledge"},
     {"path": "Learning Hub/Courses/Communication & Business Practice", "default_agent": "communication-business"},
-    {"path": "Learning Hub/Courses/Communication & Business Practice/Tutor chats", "default_agent": "communication-business"}
+    {"path": "Learning Hub/Courses/Communication & Business Practice/Tutor chats", "default_agent": "communication-business"},
+    {"path": "Learning Hub/Courses/Object Oriented and Functional Programming with Python", "default_agent": "oop-functional-python"},
+    {"path": "Learning Hub/Courses/Object Oriented and Functional Programming with Python/Tutor chats", "default_agent": "oop-functional-python"}
   ]
 }

@@ -22,7 +22,7 @@ TUTOR_RESOURCES=['skill://~/.kiro/crew/skills/learning-hub/course-tutor/SKILL.md
 def test_eight_course_manifest_keeps_one_existing_app_and_ui_path():
  m=json.loads((ROOT/'app.json').read_text())
  assert m['name']=='learning-hub' and m['ui']['entry']=='index.mjs'
- assert set(m['mcpServers'])==set(V.COURSES)|{'conductor'} and len(m['agents'])==11
+ assert set(m['mcpServers'])==set(V.COURSES)|{'conductor'} and len(m['agents'])==12
  assert {Path(p).stem for p in m['agents']}==set(V.COURSES)|set(APP_AGENTS)
  assert m['backend']['hooks']['routes']=='backend.gateway_routes:register_routes'
  conductor=m['mcpServers']['conductor']

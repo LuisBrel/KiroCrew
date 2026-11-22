@@ -1383,7 +1383,7 @@
   background: var(--lh-bg); border: 1px solid var(--lh-border); border-left: 3px solid var(--lh-accent);
 }
 .lh-radio-hl-text { margin: 0; font-size: 13px; line-height: 1.55; color: var(--lh-text); }
-mark.lh-podcast-hl {
+.lh-podcast-hl {
   background: var(--lh-highlight-bg); color: var(--lh-highlight-text);
   padding: 0 3px; border-radius: 3px; font-weight: 600;
 }
