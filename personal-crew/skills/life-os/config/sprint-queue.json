@@ -1,26 +1,152 @@
 {
   "_note": "Order locked 2026-11-13: Computer Vision first (master parameters), then Statistics -> Analysis -> Linear Algebra -> Inferential, then the remaining core and electives. 150 ECTS remain; item 21 is the 45-ECTS thesis.",
   "queue": [
-    { "code": "DLBAIICV01",      "title": "Introduction to Computer Vision",             "ects": 5,  "format": "90-min proctored exam", "state": "active" },
-    { "code": "DLBDSSPDS01-01",  "title": "Statistics: Probability & Descriptive Statistics", "ects": 5, "format": "90-min proctored exam", "state": "next" },
-    { "code": "DLBDSMFC01",      "title": "Mathematics: Analysis",                        "ects": 5,  "format": "90-min proctored exam", "state": "queued" },
-    { "code": "DLBDSMFLA01",     "title": "Linear Algebra",                               "ects": 5,  "format": "90-min proctored exam", "state": "queued" },
-    { "code": "DLBDSSIS01",      "title": "Inferential Statistics",                       "ects": 5,  "format": "90-min proctored exam", "state": "queued" },
-    { "code": "DLBDSOOFPP01",    "title": "OOP & Functional Python",                      "ects": 5,  "format": "portfolio",             "state": "queued" },
-    { "code": "DLBSEPCP01_E",    "title": "Cloud Programming",                             "ects": 5,  "format": "portfolio",             "state": "queued" },
-    { "code": "DLBAIPCV01",      "title": "Project: Computer Vision",                     "ects": 5,  "format": "report",                "state": "queued" },
-    { "code": "DLBDSMLSL01",     "title": "Supervised Machine Learning",                  "ects": 5,  "format": "exam",                  "state": "queued" },
-    { "code": "DLBDSMLUSL01",    "title": "Unsupervised Machine Learning",                "ects": 5,  "format": "case study",            "state": "queued" },
-    { "code": "DLBDSNNDL01",     "title": "Neural Networks & Deep Learning",              "ects": 5,  "format": "oral",                  "state": "queued" },
-    { "code": "DLBAIIRL01",      "title": "Reinforcement Learning",                       "ects": 5,  "format": "exam",                  "state": "queued" },
-    { "code": "DLBAIINLP01",     "title": "Introduction to NLP",                          "ects": 5,  "format": "exam",                  "state": "queued" },
-    { "code": "DLBAIPNLP01",     "title": "Project: NLP",                                 "ects": 5,  "format": "report",                "state": "queued" },
-    { "code": "DLBCSIDPITS01",   "title": "Data Protection & Cyber Security",             "ects": 5,  "format": "exam",                  "state": "queued" },
-    { "code": "DLBDSDSSE01",     "title": "Data Science Software Engineering",            "ects": 5,  "format": "exam",                  "state": "queued" },
-    { "code": "DLBDSMTP01",      "title": "Project: Model to Production",                 "ects": 5,  "format": "report",                "state": "queued" },
-    { "code": "DLBDSSECDS01",    "title": "Seminar: Ethics in Data Science",              "ects": 5,  "format": "seminar paper",         "state": "queued" },
-    { "code": "DLFSWG",          "title": "Foreign Language German",                      "ects": 10, "format": "language assessment",   "state": "queued" },
-    { "code": "DLBAIPEAI01",     "title": "Project: Edge AI",                             "ects": 5,  "format": "report",                "state": "queued" },
-    { "code": "THESIS",          "title": "Bachelor Thesis",                              "ects": 45, "format": "thesis + defence",      "state": "queued" }
+    {
+      "code": "DLBAIICV01",
+      "title": "Introduction to Computer Vision",
+      "ects": 5,
+      "format": "90-min proctored exam",
+      "state": "passed"
+    },
+    {
+      "code": "DLBDSSPDS01-01",
+      "title": "Statistics: Probability & Descriptive Statistics",
+      "ects": 5,
+      "format": "90-min proctored exam",
+      "state": "active"
+    },
+    {
+      "code": "DLBDSMFC01",
+      "title": "Mathematics: Analysis",
+      "ects": 5,
+      "format": "90-min proctored exam",
+      "state": "next"
+    },
+    {
+      "code": "DLBDSMFLA01",
+      "title": "Linear Algebra",
+      "ects": 5,
+      "format": "90-min proctored exam",
+      "state": "queued"
+    },
+    {
+      "code": "DLBDSSIS01",
+      "title": "Inferential Statistics",
+      "ects": 5,
+      "format": "90-min proctored exam",
+      "state": "queued"
+    },
+    {
+      "code": "DLBDSOOFPP01",
+      "title": "OOP & Functional Python",
+      "ects": 5,
+      "format": "portfolio",
+      "state": "queued"
+    },
+    {
+      "code": "DLBSEPCP01_E",
+      "title": "Cloud Programming",
+      "ects": 5,
+      "format": "portfolio",
+      "state": "queued"
+    },
+    {
+      "code": "DLBAIPCV01",
+      "title": "Project: Computer Vision",
+      "ects": 5,
+      "format": "report",
+      "state": "queued"
+    },
+    {
+      "code": "DLBDSMLSL01",
+      "title": "Supervised Machine Learning",
+      "ects": 5,
+      "format": "exam",
+      "state": "queued"
+    },
+    {
+      "code": "DLBDSMLUSL01",
+      "title": "Unsupervised Machine Learning",
+      "ects": 5,
+      "format": "case study",
+      "state": "queued"
+    },
+    {
+      "code": "DLBDSNNDL01",
+      "title": "Neural Networks & Deep Learning",
+      "ects": 5,
+      "format": "oral",
+      "state": "queued"
+    },
+    {
+      "code": "DLBAIIRL01",
+      "title": "Reinforcement Learning",
+      "ects": 5,
+      "format": "exam",
+      "state": "queued"
+    },
+    {
+      "code": "DLBAIINLP01",
+      "title": "Introduction to NLP",
+      "ects": 5,
+      "format": "exam",
+      "state": "queued"
+    },
+    {
+      "code": "DLBAIPNLP01",
+      "title": "Project: NLP",
+      "ects": 5,
+      "format": "report",
+      "state": "queued"
+    },
+    {
+      "code": "DLBCSIDPITS01",
+      "title": "Data Protection & Cyber Security",
+      "ects": 5,
+      "format": "exam",
+      "state": "queued"
+    },
+    {
+      "code": "DLBDSDSSE01",
+      "title": "Data Science Software Engineering",
+      "ects": 5,
+      "format": "exam",
+      "state": "queued"
+    },
+    {
+      "code": "DLBDSMTP01",
+      "title": "Project: Model to Production",
+      "ects": 5,
+      "format": "report",
+      "state": "queued"
+    },
+    {
+      "code": "DLBDSSECDS01",
+      "title": "Seminar: Ethics in Data Science",
+      "ects": 5,
+      "format": "seminar paper",
+      "state": "queued"
+    },
+    {
+      "code": "DLFSWG",
+      "title": "Foreign Language German",
+      "ects": 10,
+      "format": "language assessment",
+      "state": "queued"
+    },
+    {
+      "code": "DLBAIPEAI01",
+      "title": "Project: Edge AI",
+      "ects": 5,
+      "format": "report",
+      "state": "queued"
+    },
+    {
+      "code": "THESIS",
+      "title": "Bachelor Thesis",
+      "ects": 45,
+      "format": "thesis + defence",
+      "state": "queued"
+    }
   ]
 }
