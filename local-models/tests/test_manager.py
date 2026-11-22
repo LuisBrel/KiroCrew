@@ -109,7 +109,7 @@ def test_advertised_occamy_uses_the_q6_mtp_checkpoint() -> None:
 def test_advertised_inkling_uses_the_shared_omlx_oq4e_mtp_checkpoint() -> None:
     advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
     model = advertised["inkling-2-mini-oq4e-mtp"]
-    assert model["context"] == 262_144
+    assert model["context"] == 1_048_576
     assert model["owner"] == "occamy-1.0-oq6e-mtp"
     assert model["weight"] == "shared-oMLX"
 
@@ -120,6 +120,14 @@ def test_advertised_tiel_coder_uses_the_shared_omlx_oq6e_mtp_checkpoint() -> Non
     assert model["context"] == 262_144
     assert model["owner"] == "occamy-1.0-oq6e-mtp"
     assert model["weight"] == "shared-oMLX"
+
+
+def test_advertised_glm_ocr_uses_native_131k_context() -> None:
+    advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
+    model = advertised["glm-ocr-mlx-8bit"]
+    assert model["context"] == 131_072
+    assert model["owner"] == "glm-ocr-mlx-8bit"
+    assert model["weight"] == "light"
 
 
 def test_stack_doctor_requires_reasoning_to_remain_enabled() -> None:

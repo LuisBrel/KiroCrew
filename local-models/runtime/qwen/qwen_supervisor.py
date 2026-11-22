@@ -365,7 +365,7 @@ ADVERTISED_MODELS = {
         "name": "Occamy 1.0 35B A3B oQ6e MTP",
     },
     "inkling-2-mini-oq4e-mtp": {
-        "context": 262144,
+        "context": 1048576,
         "name": "Inkling 2 Mini 26B A5.4B oQ4e MTP",
     },
     "tiel-coder-35b-a3b-oq6e-mtp": {
@@ -373,7 +373,7 @@ ADVERTISED_MODELS = {
         "name": "Tiel-Coder 35B A3B oQ6e MTP",
     },
     "glm-ocr-mlx-8bit": {
-        "context": 32768,
+        "context": 131072,
         "name": "GLM-OCR 0.9B MLX 8-bit",
     },
 }

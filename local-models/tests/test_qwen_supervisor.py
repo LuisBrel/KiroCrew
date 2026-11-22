@@ -252,7 +252,7 @@ def test_inkling_is_an_exclusive_route_without_a_wire_alias() -> None:
     assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
     ]
-    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
+    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 1_048_576
 
 
 def test_occamy_is_an_exclusive_route_without_a_wire_alias() -> None:
@@ -275,7 +275,12 @@ def test_tiel_coder_is_an_exclusive_route_without_a_wire_alias() -> None:
     assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 262_144
 
 
-def test_qwen38_v31_is_a_dedicated_exclusive_mtp_route() -> None:
+def test_glm_ocr_advertises_native_131k_context() -> None:
+    model_id = "glm-ocr-mlx-8bit"
+    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 131_072
+
+
+def test_qwen38_v31_is_retired_from_advertised_catalog_but_kept_as_internal_route() -> None:
     model_id = "qwen3.8-flash-next-v31-mtp"
     supervisor = supervisor_module.Supervisor()
     model, requested = supervisor.resolve(model_id)
@@ -286,7 +291,7 @@ def test_qwen38_v31_is_a_dedicated_exclusive_mtp_route() -> None:
     assert model.multi_model is False
     assert model.exclusive is True
     assert model.weight == "HEAVY"
-    assert supervisor_module.ADVERTISED_MODELS[model_id]["context"] == 131_072
+    assert model_id not in supervisor_module.ADVERTISED_MODELS
     assert model_id in supervisor_module.HEAVY_EXCLUSIVE
 
 

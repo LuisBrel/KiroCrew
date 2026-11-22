@@ -63,7 +63,7 @@ ADVERTISED_MODELS = [
         "id": "inkling-2-mini-oq4e-mtp",
         "label": "Deep SWE · Inkling 2 Mini 26B A5.4B oQ4e MTP",
         "owner": "occamy-1.0-oq6e-mtp",
-        "context": 262_144,
+        "context": 1_048_576,
         "weight": "shared-oMLX",
     },
     {
@@ -77,7 +77,7 @@ ADVERTISED_MODELS = [
         "id": "glm-ocr-mlx-8bit",
         "label": "OCR · GLM-OCR 0.9B MLX 8-bit",
         "owner": "glm-ocr-mlx-8bit",
-        "context": 32_768,
+        "context": 131_072,
         "weight": "light",
     },
 ]

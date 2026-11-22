@@ -27,8 +27,8 @@ exec "$MLX_VLM" \
   --host 127.0.0.1 \
   --port "$PORT" \
   --model "$MODEL" \
-  --max-tokens 8192 \
-  --max-kv-size 32768 \
+  --max-tokens 16384 \
+  --max-kv-size 131072 \
   --max-num-seqs 1 \
   --prefill-step-size 2048 \
   --log-progress-interval 0 \

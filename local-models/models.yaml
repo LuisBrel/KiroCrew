@@ -19,7 +19,7 @@ models:
     provider: local
     engine: omlx
     target: glm-ocr-mlx-8bit
-    context: 32768
+    context: 131072
   - id: claude-local-solstice-q6
     provider: local
     engine: omlx
@@ -34,7 +34,7 @@ models:
     provider: local
     engine: omlx
     target: inkling-2-mini-oq4e-mtp
-    context: 262144
+    context: 1048576
   - id: claude-local-tiel-coder
     provider: local
     engine: omlx
