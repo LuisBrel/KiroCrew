@@ -15,11 +15,6 @@ models:
     engine: cloud
     target: z-ai/glm-5.3-flashx
     context: 1048576
-  - id: claude-qwen3.8-flash-next-local
-    provider: local
-    engine: omlx
-    target: qwen3.8-flash-next-v31-mtp
-    context: 131072
   - id: claude-glm-ocr-local
     provider: local
     engine: omlx

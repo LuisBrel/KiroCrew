@@ -27,8 +27,6 @@ import manager  # noqa: E402
         ("inkling-2-mini", "inkling-2-mini-oq4e-mtp"),
         ("tiel", "tiel-coder-35b-a3b-oq6e-mtp"),
         ("tiel-coder", "tiel-coder-35b-a3b-oq6e-mtp"),
-        ("qwen38", "qwen3.8-flash-next-v31-mtp"),
-        ("flash-next", "qwen3.8-flash-next-v31-mtp"),
         ("glm-ocr", "glm-ocr-mlx-8bit"),
         ("glm-ocr-mlx", "glm-ocr-mlx-8bit"),
         ("glm-ocr-mlx-8bit", "glm-ocr-mlx-8bit"),
@@ -122,31 +120,6 @@ def test_advertised_tiel_coder_uses_the_shared_omlx_oq6e_mtp_checkpoint() -> Non
     assert model["context"] == 262_144
     assert model["owner"] == "occamy-1.0-oq6e-mtp"
     assert model["weight"] == "shared-oMLX"
-
-
-def test_advertised_qwen38_v31_uses_the_managed_llama_cpp_mtp_route() -> None:
-    advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
-    model = advertised["qwen3.8-flash-next-v31-mtp"]
-    assert model["context"] == 131_072
-    assert model["owner"] == "qwen3.8-flash-next-v31-mtp"
-    assert model["weight"] == "exclusive-llama.cpp"
-
-
-def test_qwen38_launcher_pins_internal_runtime_mtp_and_vision() -> None:
-    launcher = (
-        APP_ROOT / "runtime" / "qwen" / "launchers" / "qwen38-v31-mtp-server.sh"
-    ).read_text(encoding="utf-8")
-    assert "$HOME/Models/runtimes/qwen38-v31-unsloth-llama.cpp/bin/llama-server" in launcher
-    assert "--model-draft" in launcher
-    assert "--mmproj" in launcher
-    assert "--spec-type draft-mtp" in launcher
-    assert "--spec-draft-n-max \"$MTP_N_MAX\"" in launcher
-    assert "MTP_N_MAX:-1" in launcher
-    assert "--ctx-size \"$CONTEXT\"" in launcher
-    assert "CONTEXT:-131072" in launcher
-    assert "--parallel \"$PARALLEL\"" in launcher
-    assert "PARALLEL:-1" in launcher
-    assert "--alias qwen3.8-flash-next-v31-mtp" in launcher
 
 
 def test_stack_doctor_requires_reasoning_to_remain_enabled() -> None:
@@ -261,4 +234,4 @@ def test_doctor_checks_every_advertised_route_in_the_live_catalog() -> None:
     assert checks["route catalog"]["ok"] is True
     assert checks["route inventory"]["ok"] is True
     assert checks["capacity ledger"]["ok"] is True
-    assert checks["route catalog"]["detail"] == "6 advertised routes"
+    assert checks["route catalog"]["detail"] == "5 advertised routes"

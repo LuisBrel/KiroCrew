@@ -38,9 +38,6 @@ MODEL_ALIASES = {
     "tiel": "tiel-coder-35b-a3b-oq6e-mtp",
     "tiel-coder": "tiel-coder-35b-a3b-oq6e-mtp",
     "tiel-coder-35b-a3b-oq6e-mtp": "tiel-coder-35b-a3b-oq6e-mtp",
-    "qwen38": "qwen3.8-flash-next-v31-mtp",
-    "flash-next": "qwen3.8-flash-next-v31-mtp",
-    "qwen3.8-flash-next-v31-mtp": "qwen3.8-flash-next-v31-mtp",
     "glm-ocr": "glm-ocr-mlx-8bit",
     "glm-ocr-mlx": "glm-ocr-mlx-8bit",
     "glm-ocr-mlx-8bit": "glm-ocr-mlx-8bit",
@@ -75,13 +72,6 @@ ADVERTISED_MODELS = [
         "owner": "occamy-1.0-oq6e-mtp",
         "context": 262_144,
         "weight": "shared-oMLX",
-    },
-    {
-        "id": "qwen3.8-flash-next-v31-mtp",
-        "label": "Heavy SWE · Qwen3.8 Flash Next V3.1 MTP",
-        "owner": "qwen3.8-flash-next-v31-mtp",
-        "context": 131_072,
-        "weight": "exclusive-llama.cpp",
     },
     {
         "id": "glm-ocr-mlx-8bit",

@@ -376,14 +376,6 @@ ADVERTISED_MODELS = {
         "context": 32768,
         "name": "GLM-OCR 0.9B MLX 8-bit",
     },
-    QWEN38_OWNER: {
-        "context": 131072,
-        "name": "Qwen3.8 Flash Next V3.1 UD-Q3_K_XL MTP",
-    },
-    QWEN38_NGRAM: {
-        "context": 131072,
-        "name": "Qwen3.8 Flash Next V3.1 UD-Q3_K_XL ngram-mod",
-    },
 }
 
 
