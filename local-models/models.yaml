@@ -25,11 +25,6 @@ models:
     engine: omlx
     target: glm-ocr-mlx-8bit
     context: 32768
-  - id: claude-local-flint
-    provider: local
-    engine: omlx
-    target: flint-oq6e
-    context: 262144
   - id: claude-local-solstice-q6
     provider: local
     engine: omlx

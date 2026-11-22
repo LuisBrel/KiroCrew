@@ -219,8 +219,7 @@ try:
 except Exception:
     print('MISSING'); sys.exit()
 models = d.get('models', {})
-bad = [k for k in ('flint-oq6e',
-                   'solstice-27b-oQ6e',
+bad = [k for k in ('solstice-27b-oQ6e',
                    'occamy-1.0-oq6e-mtp',
                    'inkling-2-mini-oq4e-mtp',
                    'tiel-coder-35b-a3b-oq6e-mtp')

@@ -78,7 +78,7 @@ def _env_num(name: str, default: float) -> float:
 
 IDLE_TTL = _env_num("QWEN_IDLE_TTL_SECONDS", 600)
 REAP_INTERVAL = _env_num("QWEN_REAP_INTERVAL_SECONDS", 30)
-OMLX_OWNER = "flint-oq6e"
+OMLX_OWNER = "occamy-1.0-oq6e-mtp"
 QWEN38_OWNER = "qwen3.8-flash-next-v31-mtp"
 QWEN38_NGRAM = "qwen3.8-flash-next-v31-ngram"
 TTL_CONFIG_PATH = os.environ.get("QWEN_IDLE_TTL_CONFIG") or os.path.join(DIR, "idle_ttl.json")
@@ -230,7 +230,7 @@ MODEL_TABLE = {
         "wire_alias": "qwen3.8-flash-next-v31-team",
         "slot_restore": True,
     },
-    "flint-oq6e": {
+    "occamy-1.0-oq6e-mtp": {
         "port": 8095,
         "launch": ["launchers/omlx-server.sh"],
         "stop": ["launchers/omlx-stop.sh"],
@@ -240,7 +240,7 @@ MODEL_TABLE = {
         "multi_model": True,
         "exclusive": True,
         "weight": "HEAVY",
-        "weight_detail": "HEAVY(~31 GiB)",
+        "weight_detail": "HEAVY(~13 GiB)",
     },
 }
 
@@ -307,7 +307,6 @@ HEAVY_EXCLUSIVE = [
 EXCLUSIVE_ROUTES_BY_OWNER = {
     OMLX_OWNER: frozenset(
         {
-            "flint-oq6e",
             "solstice-27b-oQ6e",
             "occamy-1.0-oq6e-mtp",
             "inkling-2-mini-oq4e-mtp",
@@ -332,7 +331,6 @@ EXCLUSIVE_ROUTES_BY_OWNER = {
 ALIASES = {
     "solstice-27b-oQ6e": OMLX_OWNER,
     "qwen3.8-27b-solstice-oq6e": OMLX_OWNER,
-    "occamy-1.0-oq6e-mtp": OMLX_OWNER,
     "inkling-2-mini-oq4e-mtp": OMLX_OWNER,
     "tiel-coder-35b-a3b-oq6e-mtp": OMLX_OWNER,
 }
@@ -354,10 +352,6 @@ WIRE_IDS = {
 #: same ids through its local-models provider; the supervisor resolves each to
 #: the owner process above and calls ``ensure`` before forwarding a completion.
 ADVERTISED_MODELS = {
-    "flint-oq6e": {
-        "context": 262144,
-        "name": "Flint 40B A2.5B oQ6e",
-    },
     "solstice-27b-oQ6e": {
         "context": 250000,
         "name": "Qwen 3.8 Solstice 27B Q6",
@@ -860,7 +854,6 @@ class Supervisor:
         }
         models = {
             OMLX_OWNER: [
-                "flint-oq6e",
                 "qwen3.8-27b-solstice-oq6e",
                 "occamy-1.0-oq6e-mtp",
                 "inkling-2-mini-oq4e-mtp",

@@ -17,7 +17,6 @@ import manager  # noqa: E402
 @pytest.mark.parametrize(
     ("value", "expected"),
     [
-        ("flint", "flint-oq6e"),
         ("solstice", "qwen3.8-27b-solstice-oq6e"),
         ("solstice-27b-oQ6e", "qwen3.8-27b-solstice-oq6e"),
         ("qwen3.8-27b-solstice-oq6e", "qwen3.8-27b-solstice-oq6e"),
@@ -87,6 +86,7 @@ def test_retired_routes_are_not_advertised() -> None:
         "thinklite-27b-mlx-mtp",
         "qwen3.8-27b-solstice-oq4e",
         "lfm2.5-2.6b",
+        "flint-oq6e",
     ):
         assert retired not in ids
 
@@ -95,7 +95,7 @@ def test_advertised_solstice_uses_the_shared_omlx_oq6e_route() -> None:
     advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
     model = advertised["qwen3.8-27b-solstice-oq6e"]
     assert model["context"] == 250_000
-    assert model["owner"] == "flint-oq6e"
+    assert model["owner"] == "occamy-1.0-oq6e-mtp"
     assert model["weight"] == "shared-oMLX"
     assert "qwen3.8-27b-solstice-oq8e" not in advertised
 
@@ -104,7 +104,7 @@ def test_advertised_occamy_uses_the_q6_mtp_checkpoint() -> None:
     advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
     model = advertised["occamy-1.0-oq6e-mtp"]
     assert model["context"] == 262_144
-    assert model["owner"] == "flint-oq6e"
+    assert model["owner"] == "occamy-1.0-oq6e-mtp"
     assert model["weight"] == "shared-oMLX"
 
 
@@ -112,7 +112,7 @@ def test_advertised_inkling_uses_the_shared_omlx_oq4e_mtp_checkpoint() -> None:
     advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
     model = advertised["inkling-2-mini-oq4e-mtp"]
     assert model["context"] == 262_144
-    assert model["owner"] == "flint-oq6e"
+    assert model["owner"] == "occamy-1.0-oq6e-mtp"
     assert model["weight"] == "shared-oMLX"
 
 
@@ -120,7 +120,7 @@ def test_advertised_tiel_coder_uses_the_shared_omlx_oq6e_mtp_checkpoint() -> Non
     advertised = {model["id"]: model for model in manager.ADVERTISED_MODELS}
     model = advertised["tiel-coder-35b-a3b-oq6e-mtp"]
     assert model["context"] == 262_144
-    assert model["owner"] == "flint-oq6e"
+    assert model["owner"] == "occamy-1.0-oq6e-mtp"
     assert model["weight"] == "shared-oMLX"
 
 
@@ -261,4 +261,4 @@ def test_doctor_checks_every_advertised_route_in_the_live_catalog() -> None:
     assert checks["route catalog"]["ok"] is True
     assert checks["route inventory"]["ok"] is True
     assert checks["capacity ledger"]["ok"] is True
-    assert checks["route catalog"]["detail"] == "7 advertised routes"
+    assert checks["route catalog"]["detail"] == "6 advertised routes"

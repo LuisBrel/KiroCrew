@@ -132,7 +132,7 @@ def test_token_cancel_releases_the_proxy_lease_immediately() -> None:
 
     try:
         lease.bind_upstream(_Connection())
-        self_model = supervisor.models["flint-oq6e"]
+        self_model = supervisor.models["occamy-1.0-oq6e-mtp"]
         assert self_model.active_requests == 1
         assert supervisor_module._cancel_proxy_leases("cancel-token") == 1
         assert self_model.active_requests == 0
@@ -145,7 +145,7 @@ def test_token_cancel_releases_the_proxy_lease_immediately() -> None:
 
 def test_active_proxy_request_cannot_be_idle_reaped() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["flint-oq6e"]
+    model = supervisor.models["occamy-1.0-oq6e-mtp"]
     model.state = "up"
     model.last_used = 0.0
 
@@ -215,7 +215,7 @@ def test_idle_ttl_rejects_unsafe_intervals() -> None:
     supervisor = supervisor_module.Supervisor()
     for value in (-1, 1, 86_401, True, float("nan")):
         code, payload = supervisor.set_idle_ttl(
-            "flint-oq6e", value
+            "occamy-1.0-oq6e-mtp", value
         )
         assert code == 400
         assert payload["error"] == "invalid_ttl"
@@ -247,7 +247,7 @@ def test_every_advertised_local_route_resolves_with_a_positive_context() -> None
 
 def test_inkling_is_an_exclusive_route_without_a_wire_alias() -> None:
     model_id = "inkling-2-mini-oq4e-mtp"
-    assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
+    assert supervisor_module.ALIASES.get(model_id, model_id) == supervisor_module.OMLX_OWNER
     assert model_id not in supervisor_module.WIRE_IDS
     assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
@@ -257,7 +257,7 @@ def test_inkling_is_an_exclusive_route_without_a_wire_alias() -> None:
 
 def test_occamy_is_an_exclusive_route_without_a_wire_alias() -> None:
     model_id = "occamy-1.0-oq6e-mtp"
-    assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
+    assert supervisor_module.ALIASES.get(model_id, model_id) == supervisor_module.OMLX_OWNER
     assert model_id not in supervisor_module.WIRE_IDS
     assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
@@ -267,7 +267,7 @@ def test_occamy_is_an_exclusive_route_without_a_wire_alias() -> None:
 
 def test_tiel_coder_is_an_exclusive_route_without_a_wire_alias() -> None:
     model_id = "tiel-coder-35b-a3b-oq6e-mtp"
-    assert supervisor_module.ALIASES[model_id] == supervisor_module.OMLX_OWNER
+    assert supervisor_module.ALIASES.get(model_id, model_id) == supervisor_module.OMLX_OWNER
     assert model_id not in supervisor_module.WIRE_IDS
     assert model_id in supervisor_module.EXCLUSIVE_ROUTES_BY_OWNER[
         supervisor_module.OMLX_OWNER
@@ -341,7 +341,7 @@ def test_ordinary_route_stops_idle_exclusive_resident_first() -> None:
 
 def test_proxy_connection_failure_releases_the_request_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["flint-oq6e"]
+    model = handler.supervisor.models["occamy-1.0-oq6e-mtp"]
     model.state = "up"
 
     with (
@@ -363,7 +363,7 @@ def test_proxy_connection_failure_releases_the_request_lease() -> None:
 
 def test_proxy_prefill_disconnect_releases_the_request_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["flint-oq6e"]
+    model = handler.supervisor.models["occamy-1.0-oq6e-mtp"]
     model.state = "up"
     response = _Response()
     upstream = _Upstream()
@@ -390,7 +390,7 @@ def test_proxy_prefill_disconnect_releases_the_request_lease() -> None:
 
 def test_proxy_disconnect_while_waiting_for_model_headers_releases_the_lease() -> None:
     handler = _handler()
-    model = handler.supervisor.models["flint-oq6e"]
+    model = handler.supervisor.models["occamy-1.0-oq6e-mtp"]
     model.state = "up"
     upstream = _BlockingUpstream()
 
@@ -443,7 +443,7 @@ def test_cancelled_upstream_teardown_error_is_not_relayed() -> None:
 
 def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["flint-oq6e"]
+    model = supervisor.models["occamy-1.0-oq6e-mtp"]
     model.state = "up"
     supervisor.begin_request("occamy-1.0-oq6e-mtp")
     completed = Mock(returncode=0, stdout="stopped", stderr="")
@@ -459,7 +459,7 @@ def test_confirmed_stop_clears_leases_from_the_dead_process() -> None:
 
 def test_dead_request_thread_cannot_pin_a_route_forever() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["flint-oq6e"]
+    model = supervisor.models["occamy-1.0-oq6e-mtp"]
 
     def lease_then_exit() -> None:
         assert supervisor.begin_request("qwen3.8-27b-solstice-oq6e")
@@ -485,13 +485,13 @@ def test_shared_owner_does_not_claim_every_alias_is_loaded() -> None:
             "is_loading": False,
             "last_access": 123.0,
         },
-        "flint-oq6e": {
-            "id": "flint-oq6e",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": False,
             "is_loading": False,
         },
-        "occamy-1.0-oq6e-mtp": {
-            "id": "occamy-1.0-oq6e-mtp",
+        "tiel-coder-35b-a3b-oq6e-mtp": {
+            "id": "tiel-coder-35b-a3b-oq6e-mtp",
             "loaded": False,
             "is_loading": False,
         },
@@ -506,12 +506,12 @@ def test_shared_owner_does_not_claim_every_alias_is_loaded() -> None:
     assert status["routes"]["solstice-27b-oQ6e"]["state"] == "ready"
     assert status["routes"]["qwen3.8-27b-solstice-oq6e"]["state"] == "ready"
     assert status["routes"]["occamy-1.0-oq6e-mtp"]["state"] == "unloaded"
-    assert status["routes"]["flint-oq6e"]["state"] == "unloaded"
+    assert status["routes"]["occamy-1.0-oq6e-mtp"]["state"] == "unloaded"
 
 
 def test_one_route_unload_does_not_mark_sibling_routes_stopping() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["flint-oq6e"]
+    model = supervisor.models["occamy-1.0-oq6e-mtp"]
     model.stopping_routes.add("qwen3.8-27b-solstice-oq6e")
     facts = {
         "occamy-1.0-oq6e-mtp": {
@@ -524,8 +524,8 @@ def test_one_route_unload_does_not_mark_sibling_routes_stopping() -> None:
             "loaded": True,
             "is_loading": False,
         },
-        "flint-oq6e": {
-            "id": "flint-oq6e",
+        "tiel-coder-35b-a3b-oq6e-mtp": {
+            "id": "tiel-coder-35b-a3b-oq6e-mtp",
             "loaded": False,
             "is_loading": False,
         },
@@ -575,8 +575,8 @@ def test_ensure_loads_the_requested_omlx_route() -> None:
 def test_ensure_evicts_one_lru_route_at_capacity() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
-        "flint-oq6e": True,
         "occamy-1.0-oq6e-mtp": True,
+        "tiel-coder-35b-a3b-oq6e-mtp": True,
         "solstice-27b-oQ6e": False,
     }
     paths = []
@@ -587,7 +587,7 @@ def test_ensure_evicts_one_lru_route_at_capacity() -> None:
                 "id": mid,
                 "loaded": loaded,
                 "is_loading": False,
-                "last_access": 1.0 if mid == "flint-oq6e" else 2.0,
+                "last_access": 1.0 if mid == "occamy-1.0-oq6e-mtp" else 2.0,
             }
             for mid, loaded in state.items()
         }
@@ -606,21 +606,21 @@ def test_ensure_evicts_one_lru_route_at_capacity() -> None:
         code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
-    assert payload["evicted_routes"] == ["flint-oq6e"]
+    assert payload["evicted_routes"] == ["occamy-1.0-oq6e-mtp"]
     assert paths == [
-        "/v1/models/flint-oq6e/unload",
+        "/v1/models/occamy-1.0-oq6e-mtp/unload",
         "/v1/models/solstice-27b-oQ6e/load",
     ]
-    assert not state["flint-oq6e"]
-    assert state["occamy-1.0-oq6e-mtp"]
+    assert not state["occamy-1.0-oq6e-mtp"]
+    assert state["tiel-coder-35b-a3b-oq6e-mtp"]
     assert state["solstice-27b-oQ6e"]
 
 
 def test_ensure_loads_a_second_route_beside_an_active_route() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "flint-oq6e": {
-            "id": "flint-oq6e",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 32_000_000_000,
@@ -633,7 +633,7 @@ def test_ensure_loads_a_second_route_beside_an_active_route() -> None:
         },
     }
     with patch.object(supervisor_module, "_healthy", return_value=True):
-        assert supervisor.begin_request("flint-oq6e")
+        assert supervisor.begin_request("occamy-1.0-oq6e-mtp")
 
     def post(_port, path, *, timeout):
         assert path == "/v1/models/solstice-27b-oQ6e/load"
@@ -651,21 +651,21 @@ def test_ensure_loads_a_second_route_beside_an_active_route() -> None:
     assert code == 200
     assert payload["evicted_routes"] == []
     post_mock.assert_called_once()
-    assert supervisor.models["flint-oq6e"].active_requests == 1
+    assert supervisor.models["occamy-1.0-oq6e-mtp"].active_requests == 1
 
 
 def test_three_active_route_budget_waits_then_loads() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "flint-oq6e": {
-            "id": "flint-oq6e",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 20_000_000_000,
             "last_access": 10.0,
         },
-        "occamy-1.0-oq6e-mtp": {
-            "id": "occamy-1.0-oq6e-mtp",
+        "tiel-coder-35b-a3b-oq6e-mtp": {
+            "id": "tiel-coder-35b-a3b-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 20_000_000_000,
@@ -678,8 +678,8 @@ def test_three_active_route_budget_waits_then_loads() -> None:
             "estimated_size": 18_000_000_000,
         },
     }
-    assert supervisor.begin_request("flint-oq6e")
     assert supervisor.begin_request("occamy-1.0-oq6e-mtp")
+    assert supervisor.begin_request("tiel-coder-35b-a3b-oq6e-mtp")
     result = {}
 
     def load_third() -> None:
@@ -720,20 +720,20 @@ def test_three_active_route_budget_waits_then_loads() -> None:
         assert payload["admission_waited"] > 0
         assert payload["evicted_routes"] == ["occamy-1.0-oq6e-mtp"]
         assert facts["solstice-27b-oQ6e"]["loaded"] is True
-        supervisor.end_request("flint-oq6e")
+        supervisor.end_request("occamy-1.0-oq6e-mtp")
         assert supervisor.capacity_snapshot()["queued_admissions"] == 0
 
 
 def test_queued_capacity_request_can_be_cancelled() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "flint-oq6e": {
-            "id": "flint-oq6e",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
         },
-        "occamy-1.0-oq6e-mtp": {
-            "id": "occamy-1.0-oq6e-mtp",
+        "tiel-coder-35b-a3b-oq6e-mtp": {
+            "id": "tiel-coder-35b-a3b-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
         },
@@ -743,8 +743,8 @@ def test_queued_capacity_request_can_be_cancelled() -> None:
             "is_loading": False,
         },
     }
-    assert supervisor.begin_request("flint-oq6e")
     assert supervisor.begin_request("occamy-1.0-oq6e-mtp")
+    assert supervisor.begin_request("tiel-coder-35b-a3b-oq6e-mtp")
     cancel = threading.Event()
     result = {}
 
@@ -780,7 +780,7 @@ def test_queued_capacity_request_can_be_cancelled() -> None:
         assert code == 499
         assert payload["error"] == "cancelled"
         assert supervisor.capacity_snapshot()["queued_admissions"] == 0
-        supervisor.end_request("flint-oq6e")
+        supervisor.end_request("occamy-1.0-oq6e-mtp")
         supervisor.end_request("occamy-1.0-oq6e-mtp")
 
 
@@ -821,15 +821,15 @@ def test_route_larger_than_the_budget_is_an_explicit_impossible_capacity_error()
 def test_memory_budget_evicts_the_least_recently_used_idle_route() -> None:
     supervisor = supervisor_module.Supervisor()
     facts = {
-        "flint-oq6e": {
-            "id": "flint-oq6e",
+        "occamy-1.0-oq6e-mtp": {
+            "id": "occamy-1.0-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 25_000_000_000,
             "last_access": 10.0,
         },
-        "occamy-1.0-oq6e-mtp": {
-            "id": "occamy-1.0-oq6e-mtp",
+        "tiel-coder-35b-a3b-oq6e-mtp": {
+            "id": "tiel-coder-35b-a3b-oq6e-mtp",
             "loaded": True,
             "is_loading": False,
             "estimated_size": 20_000_000_000,
@@ -862,9 +862,9 @@ def test_memory_budget_evicts_the_least_recently_used_idle_route() -> None:
         code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
-    assert payload["evicted_routes"] == ["flint-oq6e"]
+    assert payload["evicted_routes"] == ["occamy-1.0-oq6e-mtp"]
     assert paths == [
-        "/v1/models/flint-oq6e/unload",
+        "/v1/models/occamy-1.0-oq6e-mtp/unload",
         "/v1/models/solstice-27b-oQ6e/load",
     ]
 
@@ -872,7 +872,7 @@ def test_memory_budget_evicts_the_least_recently_used_idle_route() -> None:
 def test_ensure_waits_for_a_cancelled_route_lease_before_evicting() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
-        "flint-oq6e": True,
+        "occamy-1.0-oq6e-mtp": True,
         "solstice-27b-oQ6e": False,
     }
 
@@ -897,13 +897,13 @@ def test_ensure_waits_for_a_cancelled_route_lease_before_evicting() -> None:
         code, payload = supervisor.ensure("qwen3.8-27b-solstice-oq6e", 2)
 
     assert code == 200
-    assert payload["evicted_routes"] == ["flint-oq6e"]
+    assert payload["evicted_routes"] == ["occamy-1.0-oq6e-mtp"]
 
 
 def test_ensure_keeps_an_idle_sibling_when_the_target_is_already_loaded() -> None:
     supervisor = supervisor_module.Supervisor()
     state = {
-        "flint-oq6e": True,
+        "occamy-1.0-oq6e-mtp": True,
         "solstice-27b-oQ6e": True,
     }
     def facts(_port):
@@ -952,7 +952,7 @@ def test_ensure_reports_the_actual_omlx_load_refusal() -> None:
 
 def test_load_route_waits_when_omlx_is_already_loading() -> None:
     supervisor = supervisor_module.Supervisor()
-    model = supervisor.models["flint-oq6e"]
+    model = supervisor.models["occamy-1.0-oq6e-mtp"]
     facts = {
         "solstice-27b-oQ6e": {
             "id": "solstice-27b-oQ6e",
@@ -1034,7 +1034,7 @@ def test_owner_stops_are_serialized() -> None:
         threads = [
             threading.Thread(
                 target=supervisor.stop,
-                args=("flint-oq6e",),
+                args=("occamy-1.0-oq6e-mtp",),
             )
             for _ in range(2)
         ]
@@ -1052,8 +1052,8 @@ def test_stop_reports_a_failed_listener_teardown() -> None:
         patch.object(supervisor, "_stop_model", return_value=False),
         patch.object(supervisor_module, "_healthy", return_value=True),
     ):
-        code, payload = supervisor.stop("flint-oq6e")
+        code, payload = supervisor.stop("occamy-1.0-oq6e-mtp")
 
     assert code == 503
     assert payload["error"] == "stop_failed"
-    assert payload["failed"] == ["flint-oq6e"]
+    assert payload["failed"] == ["occamy-1.0-oq6e-mtp"]

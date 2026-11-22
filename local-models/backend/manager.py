@@ -25,8 +25,6 @@ STATUS_TIMEOUT = 3
 ACTION_TIMEOUT = 360
 
 MODEL_ALIASES = {
-    "flint": "flint-oq6e",
-    "flint-oq6e": "flint-oq6e",
     "solstice": "qwen3.8-27b-solstice-oq6e",
     "solstice-q6": "qwen3.8-27b-solstice-oq6e",
     "solstice-27b-oQ6e": "qwen3.8-27b-solstice-oq6e",
@@ -51,37 +49,30 @@ MODEL_ALIASES = {
 
 ADVERTISED_MODELS = [
     {
-        "id": "flint-oq6e",
-        "label": "Text Coder · Flint 40B A2.5B oQ6e",
-        "owner": "flint-oq6e",
-        "context": 262_144,
-        "weight": "heavy",
-    },
-    {
         "id": "qwen3.8-27b-solstice-oq6e",
         "label": "Uncensored · Qwen 3.8 Solstice 27B Q6",
-        "owner": "flint-oq6e",
+        "owner": "occamy-1.0-oq6e-mtp",
         "context": 250_000,
         "weight": "shared-oMLX",
     },
     {
         "id": "occamy-1.0-oq6e-mtp",
         "label": "Co-work · Occamy 1.0 35B A3B oQ6e MTP",
-        "owner": "flint-oq6e",
+        "owner": "occamy-1.0-oq6e-mtp",
         "context": 262_144,
         "weight": "shared-oMLX",
     },
     {
         "id": "inkling-2-mini-oq4e-mtp",
         "label": "Deep SWE · Inkling 2 Mini 26B A5.4B oQ4e MTP",
-        "owner": "flint-oq6e",
+        "owner": "occamy-1.0-oq6e-mtp",
         "context": 262_144,
         "weight": "shared-oMLX",
     },
     {
         "id": "tiel-coder-35b-a3b-oq6e-mtp",
         "label": "Fast Coder · Tiel-Coder 35B A3B oQ6e MTP",
-        "owner": "flint-oq6e",
+        "owner": "occamy-1.0-oq6e-mtp",
         "context": 262_144,
         "weight": "shared-oMLX",
     },
