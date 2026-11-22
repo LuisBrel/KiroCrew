@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Upstream repository | `https://github.com/citrolabs/ego-lite`, folder `skills/ego-browser/`. The 2.1.0 copy was imported from the Ego Lite installer's canonical skill directory on 2026-10-23; the vendor file is a short bootstrap that delegates to `ego-browser skill`. |
-| Pinned commit | `unverified` (none recorded; vendor version `2.2.0`, dated 2026-10-16 in its front matter) |
-| Upstream version | `2.2.0` |
-| Vendored on | `2026-11-11` (refreshed 2.1.0 -> 2.2.0 from the installer's canonical skill directory, `~/.local/share/ego/ego-skills`) |
+| Pinned commit | `unverified` (none recorded; vendor version `2.2.1`, dated 2026-10-16 in its front matter) |
+| Upstream version | `2.2.1` |
+| Vendored on | `2026-11-22` (refreshed 2.2.0 -> 2.2.1 from the installer's canonical skill directory, `~/.local/share/ego/ego-skills`) |
 | Licence (SPDX) | `MIT` for the repository's contents, per its README and `LICENSE` ("Copyright (c) 2026 CitroLabs"), read 2026-10-01; the Ego Lite browser itself is a separate free download. The agents catalog had recorded `Proprietary-installer`; Luis decided on 2026-10-01 to record MIT (E9-D3). No `LICENSE` file ships in this folder yet: it is copied from upstream by hand on the Mac (round-11 runbook R11-G.1). |
 | Upstream copyright | `Copyright (c) 2026 CitroLabs` (upstream `LICENSE`, read 2026-10-01) |
-| Vendor `SKILL.md` sha256 | `589717e56074b50440d6c6f4da4d81a7c807f3b81ae22431df9d2c1940eb76b1` (`references/vendor-SKILL.md`) |
+| Vendor `SKILL.md` sha256 | `45784c308641ee6eedd1f853baf8041259f2474481d2ee18c5f8d649fcd7f7d4` (`references/vendor-SKILL.md`) |
 
 The folder stays under `vendor-skills/` because the Ego Lite installer, not git,
 delivers and upgrades it, and `tools/refresh_ego_browser.py` imports each upgrade.

@@ -236,7 +236,7 @@ class RefreshTests(unittest.TestCase):
         self.mod = load("refresh_ego_browser", self.skill)
         self.new = Path(self.tmp.name) / "upgraded" / "ego-browser"
         shutil.copytree(SKILL, self.new, ignore=shutil.ignore_patterns("__pycache__", "tools"))
-        vendor = VENDOR.read_text(encoding="utf-8").replace('version: "2.2.0"', 'version: "2.3.0"')
+        vendor = VENDOR.read_text(encoding="utf-8").replace('version: "2.2.1"', 'version: "2.3.0"')
         (self.new / "SKILL.md").write_bytes((vendor + "\nNew vendor paragraph.\n").encode("utf-8"))
         (self.new / "references" / "vendor-SKILL.md").unlink()
         (self.new / "UPSTREAM.md").unlink()
@@ -256,7 +256,7 @@ class RefreshTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         self.assertIn("+New vendor paragraph.", out)
         self.assertIn("DRY RUN", out)
-        self.assertIn("2.2.0 -> 2.3.0", out)
+        self.assertIn("2.2.1 -> 2.3.0", out)
 
     def test_apply_replaces_only_the_vendor_files(self) -> None:
         before = self.snapshot()
@@ -351,7 +351,7 @@ class PreflightLookupTests(unittest.TestCase):
         data = json.loads(out)
         self.assertEqual((code, data["exit"], data["status"]), (0, 0, "ready"))
         self.assertEqual(data["app_version"], "0.5.1.13")
-        self.assertEqual(data["vendor_version"], "2.2.0")
+        self.assertEqual(data["vendor_version"], "2.2.1")
 
     def test_an_unmanaged_copy_blocks_and_a_newer_vendor_names_the_refresh(self) -> None:
         stale = self.copies / "ego-browser"
