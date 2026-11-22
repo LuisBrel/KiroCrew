@@ -13,13 +13,12 @@ turn has completed.
 
 - Supervisor: `127.0.0.1:8199`
 - OpenAI-compatible provider surface: `http://127.0.0.1:8199/v1`
-- Advertised routes include Flint 40B A2.5B oQ6e, Solstice Q6 (`qwen3.8-27b-solstice-oq6e`),
-  Occamy 1.0 35B A3B oQ6e MTP, Tiel-Coder 35B A3B oQ6e MTP, Inkling 2 Mini 26B A5.4B oQ4e MTP, GLM-OCR 0.9B MLX 8-bit,
-  and Qwen3.8 Flash Next V3.1 UD-Q3_K_XL with MTP and vision (`lightning`, `thinklite-27b`,
-  `qwen3.6`, `solstice-oq4e`, and `lfm2.5-2.6b` are retired).
-- Flint, Solstice Q6, Occamy, Tiel-Coder, and Inkling 2 Mini share the oMLX server on
-  port 8095, with route-level loaded/unloaded residency and up to two
-  compatible routes resident within the memory budget.
+- Advertised routes include Solstice Q6 (`qwen3.8-27b-solstice-oq6e`),
+  Occamy 1.0 35B A3B oQ6e MTP, Tiel-Coder 35B A3B oQ6e MTP, Inkling 2 Mini 26B A5.4B oQ4e MTP, and GLM-OCR 0.9B MLX 8-bit (`flint`, `qwen3.8-flash-next`, `lightning`, `thinklite-27b`,
+  `qwen3.6`, `solstice-oq4e`, and `lfm2.5-2.6b` are retired from the advertised picker).
+- Solstice Q6, Occamy, Tiel-Coder, and Inkling 2 Mini share the oMLX server on
+  port 8095, with route-level loaded/unloaded residency and up to three
+  compatible routes resident within the 100 GB memory budget.
 - Qwen3.8 Flash Next V3.1 runs in its own patched llama.cpp process on port
   8096 with a 131,072-token context, one slot, MTP depth 1, vision, and exclusive memory.
 - Warm-load Qwen3.8 before an ACP model switch. Its bounded cold-load window is

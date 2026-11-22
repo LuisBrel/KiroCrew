@@ -138,38 +138,20 @@ MODELS = {
         "context_length": 1_048_576,
         "max_output_tokens": 32_000,
     },
-    "claude-qwen3.8-flash-next-local": {
-        "provider": "local",
-        "target": "qwen3.8-flash-next-v31-mtp",
-        "display_name": "Heavy SWE · Qwen3.8 Flash Next V3.1 MTP",
-        "context_length": 131072,
-        "max_output_tokens": 16384,
-        "reasoning": {"kind": "toggle"},
-        "preserve_thinking": True,
-        "request_timeout_seconds": 1_200,
-    },
     "claude-glm-ocr-local": {
         "provider": "local",
         "target": "glm-ocr-mlx-8bit",
         "display_name": "OCR · GLM-OCR 0.9B MLX 8-bit",
-        "context_length": 32768,
-        "max_output_tokens": 8192,
+        "context_length": 131072,
+        "max_output_tokens": 16384,
         "request_timeout_seconds": 600,
-    },
-    "claude-local-flint": {
-        "provider": "local",
-        "target": "flint-oq6e",
-        "display_name": "Text Coder · Flint 40B A2.5B oQ6e",
-        "context_length": 262144,
-        "max_output_tokens": 32768,
-        "reasoning": {"kind": "toggle"},
     },
     "claude-local-solstice": {
         "provider": "local",
         "target": "solstice-27b-oQ6e",
         "display_name": "Uncensored · Qwen 3.8 Solstice 27B Q6",
         "context_length": 250000,
-        "max_output_tokens": 32000,
+        "max_output_tokens": 32768,
         # Solstice's own ladder: high maps to its L7 first-principles mode.
         "reasoning": {"kind": "levels", "high": "7"},
     },
@@ -178,7 +160,7 @@ MODELS = {
         "target": "solstice-27b-oQ6e",
         "display_name": "Uncensored · Qwen 3.8 Solstice 27B Q6",
         "context_length": 250000,
-        "max_output_tokens": 32000,
+        "max_output_tokens": 32768,
         # Solstice's own ladder: high maps to its L7 first-principles mode.
         "reasoning": {"kind": "levels", "high": "7"},
     },
@@ -187,64 +169,43 @@ MODELS = {
         "target": "occamy-1.0-oq6e-mtp",
         "display_name": "Co-work · Occamy 1.0 35B A3B oQ6e MTP",
         "context_length": 262144,
-        "max_output_tokens": 32768,
+        "max_output_tokens": 65536,
         "reasoning": {"kind": "toggle"},
+        "preserve_thinking": True,
+    },
+    "claude-local-inkling[1m]": {
+        "provider": "local",
+        "target": "inkling-2-mini-oq4e-mtp",
+        "display_name": "Deep SWE · Inkling 2 Mini 26B A5.4B oQ4e MTP",
+        "context_length": 1048576,
+        "max_output_tokens": 65536,
+        # Map router "high" profile to Inkling's effort_map "high" (0.9), capped below xhigh (0.99).
+        "reasoning": {"kind": "levels", "high": "high"},
         "preserve_thinking": True,
     },
     "claude-local-inkling": {
         "provider": "local",
         "target": "inkling-2-mini-oq4e-mtp",
         "display_name": "Deep SWE · Inkling 2 Mini 26B A5.4B oQ4e MTP",
-        "context_length": 262144,
-        "max_output_tokens": 32768,
-        # Map router "high" profile to Inkling's effort_map "high" (0.9), capped below xhigh (0.99).
+        "context_length": 1048576,
+        "max_output_tokens": 65536,
         "reasoning": {"kind": "levels", "high": "high"},
         "preserve_thinking": True,
+        "advertise": False,
     },
     "claude-local-tiel-coder": {
         "provider": "local",
         "target": "tiel-coder-35b-a3b-oq6e-mtp",
         "display_name": "Fast Coder · Tiel-Coder 35B A3B oQ6e MTP",
         "context_length": 262144,
-        "max_output_tokens": 32768,
+        "max_output_tokens": 65536,
         "reasoning": {"kind": "toggle"},
         "preserve_thinking": True,
     },
 }
 
-# Advertise the bare id (without ``[1m]``) because Claude CLI's modelPicker schema
-# drops options whose id carries ``[1m]``, causing claude-agent-acp to fall back
-# to the raw id. Keep ``[1m]`` accepted as an unadvertised compatibility alias.
-MODELS["claude-qwen3.8-flash-next-local"]["advertise"] = True
-MODELS["claude-qwen3.8-flash-next-local[1m]"] = {
-    **MODELS["claude-qwen3.8-flash-next-local"],
-    "advertise": False,
-}
-
 # Preserve compatibility Solstice alias while keeping the model picker clean.
 MODELS["claude-local-solstice"]["advertise"] = False
-
-# Edit/rewrite variant: identical GGUF weights served with "--spec-type
-# ngram-mod" (supervisor id qwen3.8-flash-next-v31-ngram). Hidden from the
-# picker like the other local routes; _ngram_edit_route() selects it for
-# edit-class traffic, and an explicit client request for this id is honoured
-# as-is (never remapped further). The [1m] spelling is accepted through the
-# usual _strip_context_suffix() alias handling.
-MODELS["claude-qwen3.8-flash-next-ngram-local"] = {
-    "provider": "local",
-    "target": "qwen3.8-flash-next-v31-ngram",
-    "display_name": "Edit Route · Qwen3.8 Flash Next V3.1 ngram-mod",
-    "context_length": 131072,
-    "max_output_tokens": 16384,
-    "reasoning": {"kind": "toggle"},
-    "preserve_thinking": True,
-    "request_timeout_seconds": 1_200,
-    "advertise": False,
-}
-MODELS["claude-qwen3.8-flash-next-ngram-local[1m]"] = {
-    **MODELS["claude-qwen3.8-flash-next-ngram-local"],
-    "advertise": False,
-}
 
 
 def _json_bytes(value: object) -> bytes:
@@ -1057,6 +1018,168 @@ def _local_memory_snapshot() -> dict[str, object]:
     }
 
 
+import re
+
+_BILLING_HDR_RE = re.compile(r"x-anthropic-billing-header:[^\n]*\n?", re.IGNORECASE)
+
+
+def _clean_system_text(text: str) -> str:
+    """Strip per-turn volatile billing hashes (cch=...) that bust OMLX's KV prefix cache."""
+    if "x-anthropic-billing-header" in text:
+        text = _BILLING_HDR_RE.sub("", text)
+    return text.strip()
+
+
+def _compact_schema_descriptions(schema: object, max_prop_desc: int = 60) -> object:
+    """Recursively trim verbose JSON-schema prose while keeping all types, keys, enums, and required."""
+    if not isinstance(schema, dict):
+        return schema
+    out: dict = {}
+    for k, v in schema.items():
+        if k in ("$schema", "title"):
+            continue
+        if k == "description" and isinstance(v, str) and len(v) > max_prop_desc:
+            first_line = v.strip().splitlines()[0]
+            clipped = first_line[: max_prop_desc - 3].rstrip() if len(first_line) > max_prop_desc else first_line
+            out[k] = clipped + ("..." if len(v.strip()) > len(clipped) else "")
+        elif k == "properties" and isinstance(v, dict):
+            out[k] = {pk: _compact_schema_descriptions(pv, max_prop_desc) for pk, pv in v.items()}
+        elif k in ("items", "additionalProperties") and isinstance(v, dict):
+            out[k] = _compact_schema_descriptions(v, max_prop_desc)
+        else:
+            out[k] = v
+    return out
+
+
+def _compact_system_reminder(text: str) -> tuple[str, bool]:
+    """Compact static Claude Code <system-reminder> attachments; return (compacted, is_static)."""
+    if "Today's date is" in text or "<total_tokens>" in text or "You are powered by the model" in text:
+        return text, False
+    if "deferred tools are now available via ToolSearch" in text:
+        names = [ln.strip() for ln in text.splitlines() if ln.strip() and not ln.strip().startswith("<") and not ln.strip().startswith("The following")]
+        return f"<system-reminder>\nDeferred tools (load via ToolSearch): {', '.join(names)}\n</system-reminder>", True
+    if "skills are available for use with the Skill tool" in text:
+        out_lines = ["<system-reminder>", "Skills available via Skill tool (load full instructions on demand):"]
+        for ln in text.splitlines():
+            s = ln.strip()
+            if s.startswith("- ") and ":" in s:
+                k, v = s.split(":", 1)
+                v = v.strip()
+                out_lines.append(f"{k}: {v[:72].rstrip() + ('...' if len(v) > 75 else '')}")
+        out_lines.append("</system-reminder>")
+        return "\n".join(out_lines), True
+    if "# MCP Server Instructions" in text:
+        blocks = text.split("\n## ")
+        out_b = [blocks[0].strip()]
+        for b in blocks[1:]:
+            b_clean = b.strip()
+            if len(b_clean) > 320:
+                b_clean = b_clean[:317].rsplit("\n", 1)[0].rstrip() + "..."
+            out_b.append("## " + b_clean)
+        return "\n".join(out_b), True
+    if "Available agent types for the Agent tool" in text:
+        out_lines = ["<system-reminder>", "Available Agent tool types:"]
+        for ln in text.splitlines():
+            s = ln.strip()
+            if s.startswith("- ") and ":" in s:
+                k, v = s.split(":", 1)
+                v = v.strip()
+                out_lines.append(f"{k}: {v[:80].rstrip() + ('...' if len(v) > 83 else '')}")
+        out_lines.append("</system-reminder>")
+        return "\n".join(out_lines), True
+    if "Codebase and user instructions" in text or "# Environment" in text:
+        return text, True
+    return text, False
+
+
+def _compact_kirocrew_block(text: str) -> tuple[str, str]:
+    """Split KiroCrew's Turn-1 wrapper into a cacheable static prefix + compact volatile suffix.
+
+    1. Everything up to [END AGENT SYSTEM PROMPT] is static conductor rules.
+    2. [CRITICAL RULES ... [END CRITICAL RULES] and [USER PROFILE ... [End of memory]
+       are hoisted ahead of volatile [CURRENT DATE] into the static prefix.
+    3. ## Available Skills (42.9 KB) is compacted to a 1-line-per-skill index
+       and hoisted into the static prefix so OMLX caches it across new chats.
+    4. ## Recent History is capped at 2,500 chars (newest entries first).
+    """
+    marker = "[END AGENT SYSTEM PROMPT]"
+    static_part, rest = text.split(marker, 1)
+    static_part = static_part.rstrip() + "\n" + marker
+
+    skills_hdr = "## Available Skills"
+    skills_block = ""
+    learned_block = ""
+    if skills_hdr in rest:
+        before_skills, after_skills = rest.split(skills_hdr, 1)
+        end_skills_marker = "[End of skills]"
+        if end_skills_marker in after_skills:
+            skills_raw, after_end_skills = after_skills.split(end_skills_marker, 1)
+        else:
+            skills_raw, after_end_skills = after_skills, ""
+        lines = skills_raw.splitlines()
+        compact_lines: list[str] = [skills_hdr]
+        for ln in lines:
+            if ln.startswith("- **") and "**:" in ln:
+                name_part, desc_part = ln.split("**:", 1)
+                desc_clean = desc_part.strip()
+                if " -> `" in desc_clean:
+                    desc_body, _ = desc_clean.rsplit(" -> `", 1)
+                else:
+                    desc_body = desc_clean
+                if len(desc_body) > 96:
+                    desc_body = desc_body[:93].rstrip() + "..."
+                compact_lines.append(f"{name_part}**: {desc_body}")
+            elif ln.startswith("Search this agent's scope") or (not ln.strip() and len(compact_lines) < 4):
+                compact_lines.append(ln)
+        if end_skills_marker in after_skills:
+            compact_lines.append(end_skills_marker)
+        skills_block = "\n".join(compact_lines).strip()
+        learned_raw = after_end_skills.strip()
+        if len(learned_raw) > 5000:
+            learned_raw = learned_raw[:5000].rsplit("\n", 1)[0] + "\n...[older learned corrections truncated]"
+        learned_block = learned_raw
+        rest = before_skills.strip()
+
+    # Hoist static [CRITICAL RULES] and [USER PROFILE .. [End of memory] ahead of volatile [CURRENT DATE]
+    crit_end = "[END CRITICAL RULES]"
+    hoisted_crit = ""
+    if crit_end in rest:
+        c_part, rest = rest.split(crit_end, 1)
+        hoisted_crit = (c_part.rstrip() + "\n" + crit_end).strip()
+        rest = rest.strip()
+
+    prof_start = "[USER PROFILE]"
+    mem_end = "[End of memory]"
+    hoisted_mem = ""
+    if prof_start in rest and mem_end in rest:
+        p_idx = rest.find(prof_start)
+        m_idx = rest.find(mem_end, p_idx)
+        if m_idx != -1:
+            end_pos = m_idx + len(mem_end)
+            hoisted_mem = rest[p_idx:end_pos].strip()
+            if len(hoisted_mem) > 6000:
+                hoisted_mem = hoisted_mem[:6000].rsplit("\n", 1)[0] + "\n[End of memory]"
+            rest = (rest[:p_idx].rstrip() + "\n\n" + rest[end_pos:].lstrip()).strip()
+
+    hist_hdr = "## Recent History"
+    if hist_hdr in rest:
+        before_hist, after_hist = rest.split(hist_hdr, 1)
+        if len(after_hist) > 2500:
+            after_hist = after_hist[:2500].rsplit("\n", 1)[0] + "\n...[older history truncated; use memory/history files if needed]"
+        rest = (before_hist.rstrip() + "\n\n" + hist_hdr + after_hist).strip()
+
+    static_parts = [static_part]
+    if hoisted_crit:
+        static_parts.append(hoisted_crit)
+    if hoisted_mem:
+        static_parts.append(hoisted_mem)
+    if skills_block:
+        static_parts.append(skills_block)
+    if learned_block:
+        static_parts.append(learned_block)
+    return "\n\n".join(static_parts), rest.strip()
+
+
 def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
     """Convert an Anthropic Messages request to DeepSeek's OpenAI-compatible format."""
     out: dict = {"model": payload["model"], "stream": stream}
@@ -1124,6 +1247,16 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
                     system_parts.append(text)
             continue
         if isinstance(content, str):
+            if (
+                role == "user"
+                and not messages
+                and os.environ.get("KIROCREW_CONTEXT_COMPACT", "1") != "0"
+                and "[END AGENT SYSTEM PROMPT]" in content
+                and "## Available Skills" in content
+            ):
+                static_blk, volatile_blk = _compact_kirocrew_block(content)
+                system_parts.append(static_blk)
+                content = volatile_blk
             messages.append({"role": role, "content": content})
             continue
         if not isinstance(content, list):
@@ -1195,6 +1328,28 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
                     }
                 )
 
+        if (
+            role == "user"
+            and not messages
+            and text_parts
+            and os.environ.get("KIROCREW_CONTEXT_COMPACT", "1") != "0"
+        ):
+            if "[END AGENT SYSTEM PROMPT]" in text_parts[0] and "## Available Skills" in text_parts[0]:
+                static_blk, volatile_blk = _compact_kirocrew_block(text_parts[0])
+                system_parts.append(static_blk)
+                text_parts[0] = volatile_blk
+            kept_user_parts: list[str] = []
+            for tp in text_parts:
+                if "<system-reminder>" in tp:
+                    comp_sr, is_static = _compact_system_reminder(tp)
+                    if is_static:
+                        system_parts.append(comp_sr)
+                    else:
+                        kept_user_parts.append(comp_sr)
+                else:
+                    kept_user_parts.append(tp)
+            text_parts = kept_user_parts
+
         if tool_calls:
             assistant_message = {
                 "role": "assistant",
@@ -1217,8 +1372,10 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
                 assistant_message["reasoning_content"] = "".join(reasoning_parts)
             messages.append(assistant_message)
 
+    compact_on = os.environ.get("KIROCREW_CONTEXT_COMPACT", "1") != "0"
     if system_parts:
-        messages.insert(0, {"role": "system", "content": "\n\n".join(system_parts)})
+        cleaned_sys = [_clean_system_text(s) if compact_on else s for s in system_parts]
+        messages.insert(0, {"role": "system", "content": "\n\n".join(s for s in cleaned_sys if s)})
     out["messages"] = messages
     if payload.get("max_tokens") is not None:
         out["max_tokens"] = int(payload["max_tokens"])
@@ -1231,17 +1388,26 @@ def _anthropic_to_openai(payload: dict, *, stream: bool = False) -> dict:
 
     tools = [t for t in (payload.get("tools") or []) if isinstance(t, dict)]
     if tools:
-        out["tools"] = [
-            {
-                "type": "function",
-                "function": {
-                    "name": t.get("name", ""),
-                    "description": t.get("description") or "",
-                    "parameters": t.get("input_schema") or {"type": "object", "properties": {}},
-                },
-            }
-            for t in tools
-        ]
+        converted_tools = []
+        for t in tools:
+            desc = t.get("description") or ""
+            schema = t.get("input_schema") or {"type": "object", "properties": {}}
+            if compact_on:
+                if len(desc) > 120:
+                    first_p = desc.strip().split("\n\n", 1)[0].replace("\n", " ")
+                    desc = (first_p[:117].rstrip() + "...") if len(first_p) > 120 else first_p
+                schema = _compact_schema_descriptions(schema, 60)
+            converted_tools.append(
+                {
+                    "type": "function",
+                    "function": {
+                        "name": t.get("name", ""),
+                        "description": desc,
+                        "parameters": schema,
+                    },
+                }
+            )
+        out["tools"] = converted_tools
 
     tool_choice = payload.get("tool_choice")
     if isinstance(tool_choice, dict):

@@ -32,6 +32,10 @@ function stateVariant(state) {
 // src/App.tsx
 import { jsx, jsxs } from "react/jsx-runtime";
 var API = "/apps/local-models/api";
+function formatContext(context) {
+  const short = context >= 1048576 ? `${(context / 1048576).toFixed(context % 1048576 === 0 ? 0 : 1)}M` : context % 1024 === 0 ? `${context / 1024}k` : `${Math.round(context / 1e3)}k`;
+  return `${context.toLocaleString()} (${short})`;
+}
 function age(value) {
   if (!value) return "not used this boot";
   const seconds = Math.max(0, Math.floor(Date.now() / 1e3 - value));
@@ -469,7 +473,7 @@ function LocalModels() {
       /* @__PURE__ */ jsxs("div", { className: "mb-4 flex flex-wrap items-start justify-between gap-3", children: [
         /* @__PURE__ */ jsxs("div", { children: [
           /* @__PURE__ */ jsx(CardTitle, { children: "Advertised routes" }),
-          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Flint, Solstice, Occamy, Inkling 2 Mini, and Tiel-Coder share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work." })
+          /* @__PURE__ */ jsx("p", { className: "text-sm text-muted", children: "Loading is on demand. Solstice, Occamy, Inkling 2 Mini, and Tiel-Coder share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work." })
         ] }),
         /* @__PURE__ */ jsxs(Badge, { variant: "muted", children: [
           models.length,
@@ -504,10 +508,7 @@ function LocalModels() {
             ] }),
             /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
               /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Context" }),
-              /* @__PURE__ */ jsxs("div", { className: "mt-1 text-text", children: [
-                Math.round(model.context / 1024),
-                "k"
-              ] })
+              /* @__PURE__ */ jsx("div", { className: "mt-1 text-text", children: formatContext(model.context) })
             ] }),
             /* @__PURE__ */ jsxs("div", { className: "rounded-lg bg-bg-hover/60 p-2.5", children: [
               /* @__PURE__ */ jsx("div", { className: "uppercase tracking-[0.1em] text-muted", children: "Last use" }),

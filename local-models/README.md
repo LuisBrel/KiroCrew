@@ -73,9 +73,9 @@ Server health is not model readiness. Status reads oMLX's route-level residency
 data, and `ensure` blocks until the exact requested model is loaded. `unload`
 frees one oMLX route; `stop` stops owner processes. Lifecycle actions are
 serialized, so a late stop confirmation cannot kill a newer server generation.
-The shared oMLX process serves **Flint**, **Solstice Q6**, **Occamy oQ6e MTP**, **Tiel-Coder oQ6e MTP**, and
+The shared oMLX process serves **Solstice Q6**, **Occamy oQ6e MTP**, **Tiel-Coder oQ6e MTP**, and
 **Inkling 2 Mini oQ4e MTP** (plus **GLM-OCR**) on `:8095`. It keeps up to
-two compatible routes resident, subject to a 72 GB default weight budget, so
+three compatible routes resident, subject to a 100 GB default weight budget, so
 two chats can use different models without one evicting the other. A third
 route unloads only the idle least-recently-used weight. An in-flight request is
 never killed. If active routes temporarily consume the remaining budget, the

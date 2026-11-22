@@ -30,7 +30,7 @@ models:
     engine: omlx
     target: occamy-1.0-oq6e-mtp
     context: 262144
-  - id: claude-local-inkling
+  - id: claude-local-inkling[1m]
     provider: local
     engine: omlx
     target: inkling-2-mini-oq4e-mtp

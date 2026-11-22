@@ -6,6 +6,15 @@ import { modelState, stateVariant, type LocalModel, type SupervisorStatus } from
 
 const API = '/apps/local-models/api'
 
+function formatContext(context: number): string {
+  const short = context >= 1_048_576
+    ? `${(context / 1_048_576).toFixed(context % 1_048_576 === 0 ? 0 : 1)}M`
+    : context % 1024 === 0
+      ? `${context / 1024}k`
+      : `${Math.round(context / 1000)}k`
+  return `${context.toLocaleString()} (${short})`
+}
+
 function age(value?: number | null): string {
   if (!value) return 'not used this boot'
   const seconds = Math.max(0, Math.floor(Date.now() / 1000 - value))
@@ -485,7 +494,7 @@ export default function LocalModels() {
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <CardTitle>Advertised routes</CardTitle>
-            <p className="text-sm text-muted">Loading is on demand. Flint, Solstice, Occamy, Inkling 2 Mini, and Tiel-Coder share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work.</p>
+            <p className="text-sm text-muted">Loading is on demand. Solstice, Occamy, Inkling 2 Mini, and Tiel-Coder share one oMLX owner. Same-model chats run concurrently; a new model waits for route capacity instead of interrupting active work.</p>
           </div>
           <Badge variant="muted">{models.length} routes</Badge>
         </div>
@@ -519,7 +528,7 @@ export default function LocalModels() {
                   </div>
                   <div className="rounded-lg bg-bg-hover/60 p-2.5">
                     <div className="uppercase tracking-[0.1em] text-muted">Context</div>
-                    <div className="mt-1 text-text">{Math.round(model.context / 1024)}k</div>
+                    <div className="mt-1 text-text">{formatContext(model.context)}</div>
                   </div>
                   <div className="rounded-lg bg-bg-hover/60 p-2.5">
                     <div className="uppercase tracking-[0.1em] text-muted">Last use</div>
