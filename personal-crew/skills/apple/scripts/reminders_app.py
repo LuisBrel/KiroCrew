@@ -550,7 +550,7 @@ def cmd_complete(args) -> None:
             '  return "OK: completed " & hCount & " in " & (name of targetList)',
             'end tell',
         ]
-        out = run_bridge("\n".join(script) + "\n", retries=0, write=True)
+        out = run_bridge("\n".join(script) + "\n", budget_secs=60.0, retries=0, write=True)
         line = out.strip().splitlines()[0] if out.strip() else ""
         if line.startswith("ERROR"):
             raise BridgeError(line)
@@ -586,7 +586,7 @@ def cmd_complete(args) -> None:
         "end tell",
         "return out",
     ]
-    out = run_bridge("\n".join(script) + "\n", retries=0, write=True)  # a rerun would complete a SECOND item
+    out = run_bridge("\n".join(script) + "\n", budget_secs=60.0, retries=0, write=True)  # a rerun would complete a SECOND item
     done = [ln for ln in out.splitlines() if ln.strip()]
     if done and done[0].startswith("ERROR:"):
         raise BridgeError(done[0])
