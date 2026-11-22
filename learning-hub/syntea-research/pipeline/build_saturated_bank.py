@@ -739,14 +739,22 @@ def main() -> int:
         turns = ep.get("turns") or []
         full_text = " ".join(str(t.get("text") or "") for t in turns)
         g_sec = active_router(u_no, c_no, f"{ep.get('cycleTitle', '')} {ep.get('title', '')}", full_text[:600])
-        takeaways = [
-            str(t.get("text") or "").strip()
-            for t in turns
-            if len(str(t.get("text") or "").strip()) >= 75
-        ]
-        # Pick 5 well-spaced high-signal host/guest dialogue turns across the episode
-        step = max(1, len(takeaways) // 5) if takeaways else 1
-        sampled_takeaways = [takeaways[i][:320] for i in range(0, len(takeaways), step)][:5]
+        sec_info = section_stats.get(g_sec, {})
+        sec_terms = list((sec_info.get("top_formulas") or {}).keys()) + [str(sec_info.get("guide_section_title") or "")]
+        try:
+            import sys as _sys
+            _backend_dir = str(Path(__file__).resolve().parents[2] / "backend")
+            if _backend_dir not in _sys.path:
+                _sys.path.insert(0, _backend_dir)
+            from syntea_import import enrich_radio_episode as _enrich_ep
+            enriched = _enrich_ep(turns, concept_terms=sec_terms)
+            sampled_takeaways = enriched["key_insights"]
+            highlights = enriched["highlights"]
+        except Exception:
+            takeaways = [str(t.get("text") or "").strip() for t in turns if len(str(t.get("text") or "").strip()) >= 75]
+            step = max(1, len(takeaways) // 5) if takeaways else 1
+            sampled_takeaways = [takeaways[i] for i in range(0, len(takeaways), step)][:5]
+            highlights = []
         ep_summary = {
             "episode_number": ep.get("episodeNumber"),
             "unit_number": u_no,
@@ -759,8 +767,9 @@ def main() -> int:
             "turn_count": ep.get("turnCount") or len(turns),
             "guide_section_number": g_sec,
             "key_insights": sampled_takeaways,
+            "highlights": highlights,
             "opening_exchange": [
-                {"speaker": "Guest" if t.get("speaker") == "2" else "Host", "time_sec": t.get("startTime"), "text": str(t.get("text") or "")[:280]}
+                {"speaker": "Guest" if t.get("speaker") == "2" else "Host", "time_sec": t.get("startTime"), "text": str(t.get("text") or "")}
                 for t in turns[:4]
             ],
         }

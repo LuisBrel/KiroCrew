@@ -997,12 +997,24 @@
   gap: 10px;
   flex-wrap: wrap;
 }
-.lh-syntea-radar-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.lh-radar-concepts-wrap { margin-top: 10px; display: grid; gap: 7px; }
+.lh-radar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--lh-muted);
+}
+.lh-syntea-radar-chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .lh-concept-split {
   display: inline-flex;
   align-items: stretch;
+  flex-wrap: wrap;
+  max-width: 100%;
   border: 1px solid var(--lh-border);
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--lh-card);
   overflow: hidden;
   box-shadow: var(--lh-shadow-btn);
@@ -1011,15 +1023,27 @@
 .lh-concept-split-qs {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   border: 0;
   background: transparent;
   color: var(--lh-text);
-  padding: 5px 10px;
+  padding: 6px 11px;
   font-size: 12px;
   font-weight: 600;
   min-height: 34px;
+  text-align: left;
+  cursor: pointer;
 }
+.lh-concept-split-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--lh-accent);
+  background: var(--lh-soft);
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.lh-concept-split-name { min-width: 0; overflow-wrap: anywhere; }
 .lh-concept-split-hl:hover { background: var(--lh-hover); color: var(--lh-accent); }
 .lh-concept-split-qs {
   border-left: 1px solid var(--lh-border);
@@ -1027,8 +1051,9 @@
   color: var(--lh-accent);
   font-family: var(--lh-mono);
   font-size: 11.5px;
+  white-space: nowrap;
 }
-.lh-concept-split-qs:hover { filter: brightness(0.96); }
+.lh-concept-split-qs:hover { background: var(--lh-accent); color: var(--lh-on-accent); }
 
 /* Sticky Lesson Concept Highlight Bar & Popover */
 .lh-concept-bar {
@@ -1329,10 +1354,165 @@
   .lh-app .lh-deck-jump { min-height: 44px; font-size: 16px; width: 100%; max-width: none; min-width: 0; padding: 6px 24px 6px 10px; }
   .lh-syntea-search { font-size: 16px; min-height: 44px; }
   .lh-concept-bar { top: 48px; padding: 10px 12px; }
+  .lh-concept-split { border-radius: 12px; width: 100%; }
+  .lh-concept-split-hl { flex: 1 1 100%; }
+  .lh-concept-split-qs { border-left: 0; border-top: 1px solid var(--lh-border); width: 100%; justify-content: flex-end; }
+  .lh-syntea-controls-row, .lh-syntea-filter-row { flex-direction: column; align-items: stretch; }
+  .lh-syntea-seg { width: 100%; }
+  .lh-syntea-seg-btn { flex: 1 1 auto; }
+  .lh-syntea-sort-wrap { width: 100%; justify-content: space-between; }
+  .lh-app .lh-syntea-sort-select { flex: 1; max-width: none; min-height: 44px; font-size: 16px; }
+  .lh-exam-mat-item { flex-direction: column; align-items: stretch; }
 }
 @container (max-width: 620px) {
   .lh-syntea-search { font-size: 16px; min-height: 44px; }
 }
+
+/* Radio Syntea Highlights & Full Script Dialog */
+.lh-radio-drawer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--lh-border); }
+.lh-radio-drawer-summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--lh-text); }
+.lh-radio-ep-card {
+  display: grid; gap: 10px; padding: 12px 14px;
+  border-radius: var(--lh-r-md); background: var(--lh-card); border: 1px solid var(--lh-border);
+}
+.lh-radio-ep-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.lh-radio-ep-title { min-width: 0; flex: 1 1 240px; font-size: 13.5px; }
+.lh-radio-hl-list { display: grid; gap: 8px; }
+.lh-radio-hl-item {
+  padding: 9px 12px; border-radius: var(--lh-r-sm);
+  background: var(--lh-bg); border: 1px solid var(--lh-border); border-left: 3px solid var(--lh-accent);
+}
+.lh-radio-hl-text { margin: 0; font-size: 13px; line-height: 1.55; color: var(--lh-text); }
+mark.lh-podcast-hl {
+  background: var(--lh-highlight-bg); color: var(--lh-highlight-text);
+  padding: 0 3px; border-radius: 3px; font-weight: 600;
+}
+.lh-radio-dlg-toolbar { justify-content: space-between; }
+.lh-radio-dlg-stage { display: grid; gap: 10px; align-content: start; }
+.lh-radio-turn {
+  display: grid; gap: 6px; padding: 11px 14px;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card);
+  transition: box-shadow .18s ease, border-color .18s ease;
+}
+.lh-radio-turn.is-guest { background: var(--lh-bg); }
+.lh-radio-turn.is-key {
+  border-left: 4px solid var(--lh-accent);
+  background: color-mix(in srgb, var(--lh-soft) 72%, var(--lh-card));
+}
+.lh-radio-turn.is-pulse { box-shadow: 0 0 0 3px var(--lh-focus); }
+.lh-radio-turn-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.lh-radio-turn-text { margin: 0; font-size: 14px; line-height: 1.6; color: var(--lh-text); }
+
+/* Recall Reference Grid (under Start Recalling launcher) */
+.lh-recall-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.lh-app .lh-reader .practice .lh-recall-ref-grid .qa { margin: 0; height: 100%; display: grid; align-content: start; }
+
+/* Syntea Toolbar: Segmented Scope, Sort Select & Clean Filter Chips */
+.lh-syntea-controls-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; margin-top: 12px;
+}
+.lh-syntea-seg {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  background: var(--lh-bg); border: 1px solid var(--lh-border); border-radius: 10px;
+}
+.lh-app .lh-syntea-seg-btn {
+  min-height: 32px; padding: 4px 11px; border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: var(--lh-muted); font-size: 12px; font-weight: 600; box-shadow: none;
+}
+.lh-app .lh-syntea-seg-btn:hover:not(:disabled) { background: var(--lh-hover); color: var(--lh-text); border-color: transparent; box-shadow: none; }
+.lh-app .lh-syntea-seg-btn.is-active {
+  background: var(--lh-card); color: var(--lh-accent);
+  border-color: color-mix(in srgb, var(--lh-accent) 36%, var(--lh-border)); box-shadow: var(--lh-shadow-btn);
+}
+.lh-syntea-sort-wrap { display: inline-flex; align-items: center; gap: 7px; }
+.lh-syntea-sort-wrap > span { font-weight: 600; white-space: nowrap; }
+.lh-app .lh-syntea-sort-select,
+.lh-app .lh-deck-sort-select {
+  width: auto; min-width: 190px; max-width: 240px; min-height: 34px;
+  padding: 4px 28px 4px 10px; font-size: 12px; font-weight: 600; border-radius: 999px;
+}
+.lh-syntea-filter-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--lh-border);
+}
+.lh-syntea-filter-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* Exam Prep Tables, Weight Bars, Evaluation Cards & Materials Grid */
+.lh-exam-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lh-exam-table th,
+.lh-exam-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--lh-border);
+  text-align: left;
+  vertical-align: middle;
+}
+.lh-exam-table thead th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--lh-muted);
+  background: var(--lh-bg);
+  white-space: nowrap;
+}
+.lh-exam-table tbody tr:hover { background: var(--lh-hover); }
+.lh-exam-table tbody tr:last-child td { border-bottom: 0; }
+.lh-exam-table th.lh-num,
+.lh-exam-table td.lh-num { text-align: right; white-space: nowrap; }
+.lh-exam-table .lh-exam-col-act { text-align: right; white-space: nowrap; width: 1%; }
+.lh-exam-cell-title { font-weight: 600; color: var(--lh-text); line-height: 1.4; }
+.lh-exam-cell-muted { color: var(--lh-muted); line-height: 1.45; }
+.lh-exam-sec-num {
+  display: inline-block; margin-right: 7px; padding: 1px 7px; border-radius: 999px;
+  background: var(--lh-soft); color: var(--lh-accent); font: 700 11px/1.5 var(--lh-mono); white-space: nowrap;
+}
+.lh-exam-q-cell { display: inline-grid; justify-items: end; gap: 1px; }
+.lh-exam-q-sub { font-size: 11px; color: var(--lh-muted); white-space: nowrap; }
+.lh-weight-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.lh-weight-bar {
+  width: 48px; height: 6px; border-radius: 999px;
+  background: color-mix(in srgb, var(--lh-border) 75%, var(--lh-card)); overflow: hidden;
+}
+.lh-weight-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--lh-accent); }
+.lh-app .lh-exam-open-btn { white-space: nowrap; }
+
+.lh-exam-eval-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px;
+}
+.lh-exam-eval-card {
+  padding: 14px 16px; border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-accent);
+  border-radius: var(--lh-r-md); background: var(--lh-bg);
+}
+.lh-exam-phase-list { display: grid; gap: 8px; margin-top: 6px; }
+.lh-exam-phase-item {
+  display: grid; gap: 4px; justify-items: start; padding: 8px 10px;
+  border-radius: var(--lh-r-sm); background: var(--lh-card); border: 1px solid var(--lh-border);
+}
+
+.lh-exam-materials {
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--lh-border);
+  display: grid; gap: 12px;
+}
+.lh-exam-materials-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.lh-exam-mat-group { display: grid; gap: 8px; }
+.lh-exam-mat-group-title { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--lh-muted); }
+.lh-exam-mat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 10px; }
+.lh-exam-mat-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 11px 13px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-bg);
+}
+.lh-exam-mat-info { display: grid; gap: 4px; min-width: 0; }
+.lh-exam-mat-title { font-size: 13px; color: var(--lh-text); line-height: 1.35; }
+.lh-exam-mat-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.lh-exam-mat-fname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+.lh-exam-mat-actions { flex: none; gap: 6px; }
+
 @media (prefers-reduced-motion: reduce) {
   .lh-reader mark.lh-concept-mark { transition: none; }
 }

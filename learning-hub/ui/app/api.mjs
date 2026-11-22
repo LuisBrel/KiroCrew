@@ -159,6 +159,9 @@ export const paths = Object.freeze({
   examPrepQuestions: (id, {mode = 'all', unit = '', section = '', limit = 300} = {}) =>
     `${course(id)}/exam-prep/questions${query({mode, unit, section, limit})}`,
   examPrepRubric: (id, qid) => `${course(id)}/exam-prep/rubrics/${seg(qid)}`,
+  examPrepMaterials: id => `${course(id)}/exam-prep/materials`,
+  examPrepMaterialFile: (id, path) => `${course(id)}/exam-prep/materials/file${query({path})}`,
+  examPrepPodcast: (id, epNum) => `${course(id)}/exam-prep/podcasts/${seg(String(epNum))}`,
 });
 
 const MESSAGES = Object.freeze({

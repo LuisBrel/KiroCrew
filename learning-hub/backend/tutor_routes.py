@@ -124,6 +124,23 @@ def dispatch_tutor(hub, method, parts, payload, query):
                     limit=lim,
                 ),
             }
+        if len(parts) == 4 and parts[3] == "materials":
+            _no_query(params)
+            return practice.list_exam_prep_materials(course)
+        if len(parts) == 5 and parts[3] == "materials" and parts[4] == "file":
+            if set(params) - {"path"} or not params.get("path"):
+                raise ValueError("Missing material path")
+            return practice.open_exam_prep_material(course, params["path"])
+        if len(parts) == 5 and parts[3] == "podcasts":
+            _no_query(params)
+            try:
+                ep_num = int(parts[4])
+            except ValueError:
+                raise ValueError("Invalid episode number")
+            ep = practice.get_exam_prep_podcast(course, ep_num)
+            if ep is None:
+                raise KeyError("Exam-prep podcast not found")
+            return ep
         if len(parts) == 5 and parts[3] == "rubrics":
             _no_query(params)
             rubric = practice.get_open_ended_rubric(course, parts[4])

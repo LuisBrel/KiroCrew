@@ -50,7 +50,7 @@ from pathlib import Path
 SCHEMA_VERSION = 1
 LEDGER_ENTRY_SCHEMA = "learning-hub.study-ledger/v1"
 METHOD = "explicit_timer"
-APP_VERSION = "0.26.8"
+APP_VERSION = "0.26.9"
 
 #: Fixed Pomodoro presets. `custom` takes explicit focus/break minutes.
 PRESETS = {

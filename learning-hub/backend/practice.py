@@ -1590,10 +1590,21 @@ def get_exam_prep_overview(course_id: str) -> dict:
     with STORE_LOCK:
         store = _read_exam_prep(course)
         items = list(store.get("items", {}).values())
+        meta = dict(store.get("meta") or {})
+        rp = meta.get("radio_podcasts")
+        if isinstance(rp, dict) and isinstance(rp.get("episodes"), list):
+            meta["radio_podcasts"] = {
+                **rp,
+                "episodes": [
+                    {k: v for k, v in ep.items() if k != "turns"}
+                    for ep in rp["episodes"]
+                    if isinstance(ep, dict)
+                ],
+            }
         return {
             "course_id": course,
             "has_syntea_data": bool(store.get("has_syntea_data")),
-            "meta": store.get("meta") or {},
+            "meta": meta,
             "units": store.get("units") or [],
             "sections": store.get("sections") or [],
             "counts": {
@@ -1606,6 +1617,196 @@ def get_exam_prep_overview(course_id: str) -> dict:
                 "hard": sum(1 for i in items if i.get("difficulty_tier") == "hard"),
             },
         }
+
+
+def get_exam_prep_podcast(course_id: str, episode_number: int) -> dict | None:
+    """Return full Radio Syntea episode transcript, highlights, and turns for one episode."""
+    course = check_course(course_id)
+    ep_num = int(episode_number)
+    with STORE_LOCK:
+        store = _read_exam_prep(course)
+    rp_eps = ((store.get("meta") or {}).get("radio_podcasts") or {}).get("episodes") or []
+    for ep in rp_eps:
+        if isinstance(ep, dict) and int(ep.get("episode_number") or 0) == ep_num:
+            return dict(ep)
+    for sec in store.get("sections") or []:
+        for ep in (sec.get("radio_podcasts") or []):
+            if isinstance(ep, dict) and int(ep.get("episode_number") or 0) == ep_num:
+                return dict(ep)
+    return None
+
+
+_MATERIAL_MIME = {
+    ".pdf": "application/pdf",
+    ".md": "text/markdown; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
+    ".csv": "text/csv; charset=utf-8",
+    ".tsv": "text/tab-separated-values; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+}
+
+_MATERIAL_TITLES = {
+    "guidelines_portfolio.pdf": "Portfolio Guidelines (Tasks & Requirements)",
+    "user_manual_pebblepad_atlas.pdf": "PebblePad & Atlas User Manual",
+    "guideline_for_the_use_of_ai-supported_systems_in_studies.pdf": "AI-Supported Systems Guideline",
+    "general_citation_guidelines.pdf": "General Citation Guidelines",
+    "guidelines_case_study.pdf": "Case Study Guidelines",
+    "guidelines_project_report.pdf": "Project Report Guidelines",
+    "guidelines_written_assignment.pdf": "Written Assignment Guidelines",
+    "syntea_course_analysis.md": "Syntea Empirical Course Analysis",
+}
+
+_MATERIAL_CAT_ORDER = {
+    "portfolio": 0,
+    "exam": 1,
+    "course_book": 2,
+    "sessions": 3,
+    "datasets": 4,
+    "other": 5,
+}
+
+_COURSE_INPUT_FOLDERS = {
+    "statistics": "statistics",
+    "computer-vision": "introduction_to_computer_vision",
+    "math-analysis": "math_analysis",
+    "artificial-intelligence": "artificial_intelligence",
+    "python": "python_zero_to_ml_ai",
+    "cloud-computing": "cloud_computing",
+    "german": "german_a1_b2_researched",
+    "interdisciplinary-knowledge": "interdisciplinary-knowledge",
+    "communication-business": "communication-business",
+}
+
+
+def exam_prep_materials_dir(course: str) -> Path:
+    return tutor_root() / "exam_prep_materials" / check_course(course)
+
+
+def _materials_roots(course: str) -> list[Path]:
+    roots = [exam_prep_materials_dir(course)]
+    folder = _COURSE_INPUT_FOLDERS.get(course, course.replace("-", "_"))
+    src = APP_ROOT / "learning-protocol" / "input" / folder / "sources" / "syntea"
+    if src.is_dir():
+        roots.append(src)
+    return [r for r in roots if r.is_dir()]
+
+
+def _classify_material(rel_posix: str) -> tuple[str, str]:
+    low = rel_posix.lower()
+    name = Path(rel_posix).name
+    name_low = name.lower()
+    stem = Path(rel_posix).stem
+
+    if name_low in _MATERIAL_TITLES:
+        title = _MATERIAL_TITLES[name_low]
+    elif "course_book" in name_low:
+        title = "Official Course Book"
+    elif "practice_exam" in name_low:
+        title = "Official Practice Exam"
+    elif "mastersolution" in name_low:
+        title = "Practice Exam Master Solution"
+    elif "formulary" in name_low:
+        title = "Official Exam Formulary"
+    elif "review_book" in name_low:
+        title = "Official Review Book"
+    elif "slide_structure" in name_low:
+        title = "Course Slide Structure"
+    elif name_low.startswith("session_"):
+        cleaned = re.sub(r"^session_(\d+)[_-]?(?:DLBD[A-Z0-9_-]+)?", r"Session \1 — ", stem, flags=re.I)
+        title = re.sub(r"[_-]+", " ", cleaned).strip(" —-")
+    else:
+        title = re.sub(r"[_-]+", " ", stem).strip()
+
+    if "evaluation_and_portfolio/" in low or any(k in name_low for k in ("portfolio", "pebblepad", "atlas", "guideline", "citation", "written_assignment", "case_study", "project_report")):
+        cat = "portfolio"
+    elif any(k in name_low for k in ("practice_exam", "mastersolution", "formulary", "review_book")):
+        cat = "exam"
+    elif any(k in name_low for k in ("course_book", "slide_structure", "course_analysis")):
+        cat = "course_book"
+    elif low.startswith("sessions/") or name_low.startswith("session_"):
+        cat = "sessions"
+    elif low.startswith("datasets/") or Path(rel_posix).suffix.lower() in (".csv", ".tsv"):
+        cat = "datasets"
+    else:
+        cat = "other"
+    return cat, title
+
+
+def list_exam_prep_materials(course_id: str) -> dict:
+    """List downloadable course, exam, and portfolio files for *course_id*."""
+    course = check_course(course_id)
+    seen: dict[str, dict] = {}
+    for root in _materials_roots(course):
+        base = root.resolve(strict=True)
+        for path in sorted(base.rglob("*")):
+            if path.is_symlink() or not path.is_file():
+                continue
+            rel = path.relative_to(base)
+            rel_posix = rel.as_posix()
+            if any(part.startswith(".") for part in rel.parts):
+                continue
+            if rel.parts and rel.parts[0] in ("radio_transcripts", ".staging"):
+                continue
+            ext = path.suffix.lower()
+            if ext not in _MATERIAL_MIME:
+                continue
+            if rel_posix in seen:
+                continue
+            size = path.stat().st_size
+            if size <= 0:
+                continue
+            cat, title = _classify_material(rel_posix)
+            seen[rel_posix] = {
+                "relpath": rel_posix,
+                "filename": path.name,
+                "title": title,
+                "category": cat,
+                "ext": ext.lstrip(".").upper(),
+                "mime": _MATERIAL_MIME[ext],
+                "size_bytes": size,
+            }
+    files = sorted(
+        seen.values(),
+        key=lambda row: (_MATERIAL_CAT_ORDER.get(row["category"], 9), row["relpath"].lower()),
+    )
+    return {"course_id": course, "files": files}
+
+
+def open_exam_prep_material(course_id: str, relpath: str):
+    """Safely open one downloadable Syntea/course material file for inline preview or download."""
+    import content_routes
+
+    course = check_course(course_id)
+    if not isinstance(relpath, str) or not relpath or "\x00" in relpath or "\\" in relpath:
+        raise ValueError("Invalid material file path")
+    clean_rel = relpath.strip().lstrip("/")
+    rel = Path(clean_rel)
+    if rel.is_absolute() or any(part in ("", ".", "..") or part.startswith(".") for part in rel.parts):
+        raise ValueError("Invalid material file path")
+    if rel.parts[0] in ("radio_transcripts", ".staging"):
+        raise ValueError("Invalid material file path")
+    ext = rel.suffix.lower()
+    if ext not in _MATERIAL_MIME:
+        raise ValueError("Unsupported material file type")
+
+    for root in _materials_roots(course):
+        base = root.resolve(strict=True)
+        candidate = base / rel
+        if candidate.is_symlink() or not candidate.is_file():
+            continue
+        resolved = candidate.resolve(strict=True)
+        if not resolved.is_relative_to(base):
+            raise ValueError("Invalid material file path")
+        size = resolved.stat().st_size
+        if size <= 0:
+            continue
+        handle = resolved.open("rb")
+        try:
+            return content_routes.FileReply(_MATERIAL_MIME[ext], resolved.name, handle=handle, size=size)
+        except BaseException:
+            handle.close()
+            raise
+    raise KeyError("Exam-prep material file not found")
 
 
 def query_exam_prep_questions(course_id: str, mode: str = "high_frequency", unit_id: str | None = None, section_id: str | None = None, limit: int = 50) -> list[dict]:

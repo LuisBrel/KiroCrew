@@ -192,3 +192,70 @@ def test_bidirectional_lesson_highlight_and_popup_card_deck_desktop_and_mobile(h
     mpage.locator('#lh-panel-exam-prep table button', has_text='Open in Study').first.click()
     mpage.wait_for_selector('.lh-panel[data-view="study"]:not([hidden])')
     assert not hm.app_errors() and not hm.non_file_requests()
+
+
+def test_knowledge_locator_radio_script_sort_recall_popup_and_materials(harness):
+    h = harness(viewport=(1440, 900))
+    page = h.open({"fixtures": ["shell", "reader", "syntea-fixes"]}, "#/math-analysis/unit-1/sec-1-3/study")
+    page.wait_for_function(
+        "() => document.querySelector('#lh-panel-study .lh-study-pane[data-pane=\"syntea\"]')?.dataset?.state === 'ready'",
+        timeout=10000,
+    )
+
+    # 1. Knowledge Locator split pills show clear Highlight / Practice labels & legend
+    radar = page.locator('#lh-panel-study [data-part="syntea-lesson-radar"]')
+    assert "Left:" in radar.locator(".lh-radar-legend").inner_text()
+    assert "Highlight" in radar.locator("button.lh-concept-split-hl").first.inner_text()
+    assert "Practice" in radar.locator("button.lh-concept-split-qs").first.inner_text()
+
+    # 2. Radio Syntea drawer shows highlighted insights and opens full script dialog
+    radio = radar.locator("details.lh-radio-drawer")
+    radio.locator("summary").click()
+    radio.locator("mark.lh-podcast-hl").first.wait_for(state="visible")
+    assert "L = 1 is inconclusive" in radio.inner_text()
+    radio.get_by_role("button", name="Read Full Script").click()
+    rdlg = page.locator("dialog.lh-radio-dialog[open]")
+    rdlg.wait_for(state="visible")
+    assert rdlg.locator(".lh-radio-turn").count() == 4
+    rdlg.get_by_role("button", name="Important Parts Only").click()
+    assert rdlg.locator(".lh-radio-turn").count() == 2
+    page.keyboard.press("Escape")
+    assert page.locator("dialog.lh-radio-dialog[open]").count() == 0
+
+    # 3. Syntea & Exam Qs tab sorts by Most Appeared (12x) and Least Appeared (1x)
+    page.locator('#lh-panel-study [role="tab"]', has_text="Syntea & Exam Qs").click()
+    syntea_pane = page.locator('#lh-panel-study .lh-study-pane[data-pane="syntea"]')
+    sort_sel = syntea_pane.locator("select.lh-syntea-sort-select")
+    sort_sel.select_option("most_appeared")
+    assert "Appeared 12×" in syntea_pane.locator("article.lh-syntea-card").first.inner_text()
+    sort_sel.select_option("least_appeared")
+    assert "Appeared 1×" in syntea_pane.locator("article.lh-syntea-card").first.inner_text()
+
+    # 4. Exam Prep shows nicely styled .lh-exam-table + downloaded Portfolio/Exam files
+    page.get_by_role("tab", name="Exam prep", exact=True).click()
+    ep_panel = page.locator('#lh-panel-exam-prep:not([hidden])')
+    ep_panel.locator("table.lh-exam-table").first.wait_for(state="visible", timeout=10000)
+    mats = ep_panel.locator('[data-part="exam-prep-materials"]')
+    mats.wait_for(state="visible")
+    assert "Portfolio Guidelines (Tasks & Requirements)" in mats.inner_text()
+    assert mats.locator("a", has_text="Open").count() >= 2
+    assert mats.locator("a", has_text="Download").count() >= 2
+
+    # 5. Recall Start Recalling opens a within-GUI pop-up modal (sec-1-2 from reader fixture)
+    h2 = harness(viewport=(1440, 900))
+    page2 = h2.open({"fixtures": ["shell", "reader"]}, "#/math-analysis/unit-1/sec-1-2/study")
+    page2.wait_for_selector("#lh-panel-study[data-state='ready']", timeout=10000)
+    page2.locator('#lh-panel-study [role="tab"]', has_text="Exercises & Recall").click()
+    start_recall = page2.locator('#lh-panel-study [data-part="start-recall"]').first
+    start_recall.wait_for(state="visible")
+    start_recall.click()
+    recall_dlg = page2.locator("dialog.lh-recall-dialog[open]")
+    recall_dlg.wait_for(state="visible")
+    assert "Card 1 of" in recall_dlg.inner_text()
+    recall_dlg.locator('[data-part="recall-reveal"]').click()
+    recall_dlg.locator('[data-part="recall-right"]').click()
+    assert "1 right" in recall_dlg.inner_text()
+    page2.keyboard.press("Escape")
+    assert page2.locator("dialog.lh-recall-dialog[open]").count() == 0
+    assert not h.app_errors() and not h.non_file_requests()
+    assert not h2.app_errors() and not h2.non_file_requests()

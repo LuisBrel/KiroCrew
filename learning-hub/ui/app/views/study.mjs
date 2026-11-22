@@ -4,7 +4,7 @@
  * its focus box and inline hints and answers; a toolbar has Listen (the browser's own
  * voice) and the section tick; glossary terms open a definition in place. Ids stay in
  * URLs and data attributes; the learner only ever reads titles and sentences. */
-import {h, replace, button, uid} from '../dom.mjs';
+import {h, replace, button, uid, bar, focusables} from '../dom.mjs';
 import {icon} from '../icons.mjs';
 import {findSection, nextSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth, readLocalStudyDone, writeLocalStudyDone, applyDoneTicks, outlineStats, writeCourseProgress, resolveSectionBySpec} from '../store.mjs';
 import {friendlyError} from '../api.mjs';
@@ -12,7 +12,7 @@ import {sanitize, ensureStyles} from '../render-client.mjs';
 import {openGuide, createGuideDock} from '../guide.mjs';
 import {askTutor, recordReview, GRADES} from '../quiz.mjs';
 import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
-import {filterSynteaQuestions, computeDeckStats, loadSynteaRun, saveSynteaRun, createSynteaQuestionCard, openSynteaDeck, renderRichInto} from '../syntea-deck.mjs';
+import {SYNTEA_SORT_OPTIONS, filterSynteaQuestions, computeDeckStats, loadSynteaRun, saveSynteaRun, createSynteaQuestionCard, openSynteaDeck, renderRichInto} from '../syntea-deck.mjs';
 
 const RECALL_KEY = 'learning-hub:study-recall:v1:';
 const EXAM_EX_KEY = 'learning-hub:study-exam-ex:v1:';
@@ -84,6 +84,494 @@ export function writeRecallProgress(storage, course, sectionId, progress) {
     storage?.setItem(RECALL_KEY + course, JSON.stringify(updated));
     return true;
   } catch { return false; }
+}
+
+function formatClock(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function buildHighlightedTextNodes(text, terms = []) {
+  const raw = String(text ?? '');
+  const cleanTerms = Array.from(new Set(
+    (Array.isArray(terms) ? terms : [])
+      .map(t => String(t || '').trim())
+      .filter(t => t.length >= 4 || (t.length >= 2 && /^[A-Z0-9]+$/.test(t))),
+  )).sort((a, b) => b.length - a.length).slice(0, 8);
+  if (!raw || !cleanTerms.length) return [raw];
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const rx = new RegExp(`(?<!\\w)(${cleanTerms.map(esc).join('|')})(?!\\w)`, 'gi');
+  const out = [];
+  let last = 0;
+  for (const m of raw.matchAll(rx)) {
+    const idx = m.index ?? 0;
+    if (idx > last) out.push(raw.slice(last, idx));
+    out.push(h('mark', {class: 'lh-podcast-hl', text: m[0]}));
+    last = idx + m[0].length;
+  }
+  if (last < raw.length) out.push(raw.slice(last));
+  return out.length ? out : [raw];
+}
+
+function openRadioScriptDialog(ctx, {courseId, episode, initialOnlyKey = false} = {}) {
+  const doc = document;
+  const hostRoot = doc.querySelector('.lh-app') || doc.body;
+  const existing = hostRoot.querySelector('dialog.lh-radio-dialog');
+  if (existing) existing.remove();
+
+  const opener = doc.activeElement;
+  let onlyKey = Boolean(initialOnlyKey);
+  let searchTxt = '';
+  let loadedEp = episode && Array.isArray(episode.turns) && episode.turns.length ? episode : null;
+  let loadState = loadedEp ? 'ready' : 'loading';
+  let loadErr = '';
+  let keyCursor = -1;
+
+  const titleEl = h('h2', {
+    class: 'lh-deck-title',
+    id: 'lh-radio-dlg-title',
+    attrs: {tabindex: '-1'},
+    text: `Radio Syntea · Ep. ${episode?.episode_number || ''} — ${episode?.title || 'Podcast Script'}`,
+  });
+  const metaBadges = h('div', {class: 'lh-row lh-deck-header-meta'},
+    episode?.coursebook_cycle ? h('span', {class: 'lh-badge lh-tone-accent', text: `Cycle ${episode.coursebook_cycle}`}) : null,
+    episode?.duration_seconds ? h('span', {class: 'lh-badge lh-mono-num', text: `${Math.floor(episode.duration_seconds / 60)}m`}) : null,
+    h('button', {
+      type: 'button',
+      class: 'lh-icon-btn',
+      attrs: {'aria-label': 'Close Script Reader', title: 'Close (Esc)'},
+      onClick: () => closeDlg(),
+      text: '×',
+    }));
+
+  const headerZone = h('header', {class: 'lh-deck-header'},
+    h('div', {class: 'lh-deck-header-row'}, titleEl, metaBadges));
+
+  const btnAll = button('Full Script', {
+    cls: 'lh-deck-filter-chip',
+    onClick: () => { onlyKey = false; syncToolbar(); renderTurns(); },
+  });
+  const btnKey = button('Important Parts Only', {
+    cls: 'lh-deck-filter-chip',
+    onClick: () => { onlyKey = true; syncToolbar(); renderTurns(); },
+  });
+  const searchIn = h('input', {
+    type: 'search',
+    class: 'lh-syntea-search',
+    placeholder: 'Search script or concept…',
+    onInput: e => { searchTxt = e.target.value; renderTurns(); },
+  });
+  const filterZone = h('div', {class: 'lh-deck-filters lh-radio-dlg-toolbar'},
+    btnAll, btnKey, searchIn);
+  const stageZone = h('div', {class: 'lh-deck-stage lh-radio-dlg-stage'});
+  const footStatus = h('span', {class: 'lh-small', text: ''});
+  const nextKeyBtn = button('Next Key Part →', {
+    cls: 'lh-btn-sm',
+    onClick: () => {
+      const keyNodes = Array.from(stageZone.querySelectorAll('.lh-radio-turn.is-key'));
+      if (!keyNodes.length) return;
+      keyCursor = (keyCursor + 1) % keyNodes.length;
+      const target = keyNodes[keyCursor];
+      target.scrollIntoView({behavior: 'smooth', block: 'center'});
+      target.classList.add('is-pulse');
+      setTimeout(() => target.classList.remove('is-pulse'), 900);
+    },
+  });
+  const footerZone = h('footer', {class: 'lh-deck-footer'},
+    nextKeyBtn,
+    footStatus,
+    button('Close', {primary: true, onClick: () => closeDlg()}));
+
+  const dialog = h('dialog', {
+    class: 'lh-dialog lh-deck-dialog lh-radio-dialog',
+    attrs: {'aria-labelledby': 'lh-radio-dlg-title', 'aria-modal': 'true'},
+  }, headerZone, filterZone, stageZone, footerZone);
+
+  function resolvedTurns() {
+    if (loadedEp?.turns?.length) return loadedEp.turns;
+    const hls = Array.isArray(episode?.highlights) ? episode.highlights : [];
+    if (hls.length) {
+      return hls.map((hl, i) => ({
+        turn_index: hl.turn_index ?? i,
+        speaker: hl.speaker || 'Guest',
+        time_sec: hl.time_sec || 0,
+        text: hl.text || '',
+        is_key: true,
+        matched_terms: hl.matched_terms || [],
+      }));
+    }
+    return (Array.isArray(episode?.key_insights) ? episode.key_insights : []).map((txt, i) => ({
+      turn_index: i,
+      speaker: 'Guest',
+      time_sec: 0,
+      text: txt,
+      is_key: true,
+      matched_terms: [],
+    }));
+  }
+
+  function syncToolbar() {
+    const all = resolvedTurns();
+    const keyCount = all.filter(t => t.is_key).length;
+    btnAll.classList.toggle('primary', !onlyKey);
+    btnAll.setAttribute('aria-pressed', String(!onlyKey));
+    btnAll.querySelector('span').textContent = `Full Script (${all.length})`;
+    btnKey.classList.toggle('primary', onlyKey);
+    btnKey.setAttribute('aria-pressed', String(onlyKey));
+    btnKey.querySelector('span').textContent = `Important Parts Only (${keyCount})`;
+  }
+
+  function renderTurns() {
+    if (loadState === 'loading') {
+      replace(stageZone, h('p', {class: 'lh-small', text: 'Loading full Radio Syntea episode transcript…'}));
+      footStatus.textContent = '';
+      nextKeyBtn.disabled = true;
+      return;
+    }
+    const all = resolvedTurns();
+    const needle = flat(searchTxt).toLowerCase();
+    const visible = all.filter(t => {
+      if (onlyKey && !t.is_key) return false;
+      if (needle && !String(t.text || '').toLowerCase().includes(needle)
+        && !String(t.speaker || '').toLowerCase().includes(needle)) return false;
+      return true;
+    });
+    keyCursor = -1;
+    nextKeyBtn.disabled = !visible.some(t => t.is_key);
+    footStatus.textContent = loadState === 'error'
+      ? `Showing ${visible.length} key highlights (full script unavailable)`
+      : `Showing ${visible.length} of ${all.length} turns`;
+
+    if (!visible.length) {
+      replace(stageZone, h('div', {class: 'lh-card'},
+        h('p', {class: 'lh-small', text: 'No transcript turns match this filter.'}),
+        onlyKey ? button('Show Full Script', {primary: true, onClick: () => { onlyKey = false; syncToolbar(); renderTurns(); }}) : null));
+      return;
+    }
+
+    const cards = visible.map(t => {
+      const sp = String(t.speaker || 'Host');
+      const terms = Array.isArray(t.matched_terms) ? t.matched_terms : [];
+      return h('article', {
+        class: `lh-radio-turn is-${sp.toLowerCase()}${t.is_key ? ' is-key' : ''}`,
+      },
+        h('div', {class: 'lh-radio-turn-head'},
+          h('div', {class: 'lh-row', style: {gap: '6px', alignItems: 'center'}},
+            h('span', {class: `lh-badge ${sp === 'Guest' ? 'lh-tone-accent' : ''}`.trim(), text: sp}),
+            t.time_sec > 0 ? h('span', {class: 'lh-badge lh-mono-num', text: formatClock(t.time_sec)}) : null,
+            t.is_key ? h('span', {class: 'lh-badge lh-tone-success', text: 'Key Part'}) : null),
+          terms.length ? h('div', {class: 'lh-row', style: {gap: '4px'}},
+            ...terms.slice(0, 3).map(term => h('span', {class: 'lh-badge', text: term}))) : null),
+        h('p', {class: 'lh-radio-turn-text'}, ...buildHighlightedTextNodes(t.text, terms)));
+    });
+    replace(stageZone, ...(loadErr ? [h('p', {class: 'lh-small', text: loadErr})] : []), ...cards);
+  }
+
+  async function fetchFull() {
+    if (loadedEp) {
+      syncToolbar();
+      renderTurns();
+      return;
+    }
+    if (!ctx?.api || !episode?.episode_number) {
+      loadState = 'ready';
+      syncToolbar();
+      renderTurns();
+      return;
+    }
+    try {
+      const full = await ctx.api.get(ctx.api.paths.examPrepPodcast(courseId, episode.episode_number));
+      if (full && Array.isArray(full.turns) && full.turns.length) {
+        loadedEp = full;
+        loadState = 'ready';
+      } else {
+        loadState = 'ready';
+      }
+    } catch (err) {
+      loadState = 'error';
+      loadErr = friendlyError(err, 'Could not load full transcript; showing highlighted excerpts.');
+    }
+    syncToolbar();
+    renderTurns();
+  }
+
+  let closed = false;
+  function closeDlg() {
+    if (closed) return;
+    closed = true;
+    dialog.removeEventListener('keydown', onKey);
+    if (dialog.open && typeof dialog.close === 'function') dialog.close();
+    dialog.remove();
+    if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus({preventScroll: true});
+  }
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDlg(); }
+    else if (e.key === 'Tab') {
+      const items = focusables(dialog);
+      if (!items.length) { e.preventDefault(); return; }
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (doc.activeElement === first || !dialog.contains(doc.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  dialog.addEventListener('cancel', e => { e.preventDefault(); closeDlg(); });
+  dialog.addEventListener('mousedown', e => { if (e.target === dialog) closeDlg(); });
+  dialog.addEventListener('keydown', onKey);
+
+  syncToolbar();
+  renderTurns();
+  hostRoot.appendChild(dialog);
+  if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+  titleEl.focus({preventScroll: true});
+  fetchFull();
+}
+
+function openRecallDeckDialog(ctx, {
+  deck,
+  title,
+  sectionTitle,
+  courseId,
+  persistDeck,
+  markVerdict,
+  copyFn,
+  onClose,
+}) {
+  const doc = document;
+  const hostRoot = doc.querySelector('.lh-app') || doc.body;
+  const existing = hostRoot.querySelector('dialog.lh-recall-dialog');
+  if (existing) existing.remove();
+
+  const opener = doc.activeElement;
+  let filterMode = 'all';
+  let currentIdx = Math.max(0, deck.findIndex(d => d.verdict === null));
+
+  function filtered() {
+    if (filterMode === 'unanswered') return deck.filter(d => d.verdict === null);
+    if (filterMode === 'wrong') return deck.filter(d => d.verdict === 'wrong');
+    if (filterMode === 'right') return deck.filter(d => d.verdict === 'right');
+    return deck;
+  }
+
+  const titleEl = h('h2', {
+    class: 'lh-deck-title',
+    id: 'lh-recall-dlg-title',
+    dataset: {part: 'recall-dlg-heading'},
+    attrs: {tabindex: '-1'},
+    text: title,
+  });
+  const countPill = h('span', {class: 'lh-badge lh-mono-num', text: ''});
+  const rightPill = h('span', {class: 'lh-badge lh-tone-success lh-mono-num', hidden: true, text: ''});
+  const wrongPill = h('span', {class: 'lh-badge lh-tone-warning lh-mono-num', hidden: true, text: ''});
+  const closeBtn = h('button', {
+    type: 'button',
+    class: 'lh-icon-btn',
+    attrs: {'aria-label': 'Close Recall Flashcards', title: 'Close (Esc)'},
+    onClick: () => closeDlg(),
+    text: '×',
+  });
+  const progressHost = h('div', {class: 'lh-deck-progress'});
+  const headerZone = h('header', {class: 'lh-deck-header'},
+    h('div', {class: 'lh-deck-header-row'},
+      titleEl,
+      h('div', {class: 'lh-row lh-deck-header-meta'}, countPill, rightPill, wrongPill, closeBtn)),
+    progressHost);
+
+  const filterZone = h('div', {class: 'lh-deck-filters', attrs: {role: 'toolbar', 'aria-label': 'Filter recall cards'}});
+  const stageZone = h('div', {class: 'lh-deck-stage', dataset: {part: 'recall-dlg-stage'}});
+
+  const prevBtn = button('Prev', {icon: 'chevron', cls: 'lh-deck-nav-btn', onClick: () => goTo(currentIdx - 1)});
+  const jumpSelect = h('select', {
+    class: 'lh-select lh-deck-jump',
+    attrs: {'aria-label': 'Jump to recall card'},
+    onChange: e => goTo(Number(e.target.value) || 0),
+  });
+  const restartBtn = button('Restart', {
+    icon: 'retry',
+    cls: 'lh-btn-sm',
+    onClick: () => {
+      deck.forEach(d => { d.verdict = null; d.revealed = false; d.pickedChoice = -1; d.scratch = ''; });
+      persistDeck();
+      filterMode = 'all';
+      currentIdx = 0;
+      renderFilters();
+      renderStage();
+    },
+  });
+  const nextBtn = button('Next', {icon: 'arrow', primary: true, cls: 'lh-deck-nav-btn', onClick: () => goTo(currentIdx + 1)});
+  const footerZone = h('footer', {class: 'lh-deck-footer'},
+    prevBtn,
+    h('div', {class: 'lh-deck-footer-mid'}, jumpSelect, restartBtn),
+    nextBtn);
+
+  const dialog = h('dialog', {
+    class: 'lh-dialog lh-deck-dialog lh-recall-dialog',
+    attrs: {'aria-labelledby': 'lh-recall-dlg-title', 'aria-modal': 'true'},
+  }, headerZone, filterZone, stageZone, footerZone);
+
+  function renderFilters() {
+    const unans = deck.filter(d => d.verdict === null).length;
+    const wrong = deck.filter(d => d.verdict === 'wrong').length;
+    const right = deck.filter(d => d.verdict === 'right').length;
+    const chips = [
+      ['all', `All (${deck.length})`],
+      ['unanswered', `Unanswered (${unans})`],
+      ['wrong', `To Review (${wrong})`],
+      ['right', `Got Right (${right})`],
+    ].map(([id, lbl]) => button(lbl, {
+      primary: filterMode === id,
+      cls: 'lh-deck-filter-chip',
+      attrs: {'aria-pressed': String(filterMode === id)},
+      onClick: () => { filterMode = id; currentIdx = 0; renderFilters(); renderStage(); },
+    }));
+    replace(filterZone, ...chips);
+  }
+
+  function syncTopStats(list) {
+    const rightCount = deck.filter(d => d.verdict === 'right').length;
+    const wrongCount = deck.filter(d => d.verdict === 'wrong').length;
+    const total = list.length;
+    countPill.textContent = total ? `${Math.min(currentIdx + 1, total)} / ${total}` : '0 / 0';
+    rightPill.hidden = rightCount === 0;
+    rightPill.textContent = `${rightCount} right`;
+    wrongPill.hidden = wrongCount === 0;
+    wrongPill.textContent = `${wrongCount} to review`;
+    const pct = total ? Math.round(((Math.min(currentIdx + 1, total)) / total) * 100) : 0;
+    replace(progressHost, bar(pct, {label: 'Recall progress'}));
+  }
+
+  function renderStage() {
+    const list = filtered();
+    if (currentIdx >= list.length) currentIdx = Math.max(0, list.length - 1);
+    syncTopStats(list);
+
+    jumpSelect.replaceChildren();
+    list.forEach((d, i) => {
+      const opt = doc.createElement('option');
+      opt.value = String(i);
+      const statusMark = d.verdict === 'right' ? '✓ ' : (d.verdict === 'wrong' ? '✗ ' : '');
+      opt.textContent = `${statusMark}Card ${i + 1}/${list.length}${d.typeLabel ? ` · ${d.typeLabel}` : ''}`;
+      if (i === currentIdx) opt.selected = true;
+      jumpSelect.appendChild(opt);
+    });
+    jumpSelect.disabled = list.length <= 1;
+    prevBtn.disabled = currentIdx <= 0;
+    nextBtn.disabled = list.length === 0 || currentIdx >= list.length - 1;
+
+    if (!list.length) {
+      replace(stageZone, h('div', {class: 'lh-card lh-deck-empty'},
+        h('h3', {text: 'No recall cards in this filter'}),
+        h('p', {class: 'lh-small', text: 'Switch back to All to review the full recall deck.'}),
+        button('Show All Cards', {primary: true, onClick: () => { filterMode = 'all'; currentIdx = 0; renderFilters(); renderStage(); }})));
+      return;
+    }
+
+    const item = list[currentIdx];
+    const cardHead = h('div', {class: 'lh-row lh-between', style: {alignItems: 'center', gap: '8px'}},
+      h('div', {class: 'lh-row', style: {gap: '6px'}},
+        h('span', {class: 'lh-badge lh-tone-accent', text: `Card ${currentIdx + 1} of ${list.length}`}),
+        item.typeLabel ? h('span', {class: 'lh-badge', text: `Type: ${item.typeLabel}`}) : null),
+      h('div', {class: 'lh-row', style: {gap: '6px'}},
+        button('Ask tutor', {icon: 'chat', cls: 'lh-btn-sm', onClick: () => {
+          closeDlg();
+          askTutor(ctx, courseId, practiceAskText(item.qa, sectionTitle));
+        }}),
+        button('Copy', {icon: 'copy', cls: 'lh-btn-sm', onClick: () => copyFn(flat(item.qClone.textContent || ''), 'Question copied.')})));
+
+    const qBox = h('div', {class: 'lh-recall-q'}, item.qClone.cloneNode(true));
+    const choiceList = item.choices.length
+      ? h('ul', {class: 'lh-recall-choices'}, item.choices.map((cNode, cIdx) =>
+          h('li', null, h('button', {
+            type: 'button',
+            class: 'lh-recall-choice',
+            attrs: {'aria-pressed': String(item.pickedChoice === cIdx)},
+            onClick: () => { item.pickedChoice = cIdx; item.revealed = true; persistDeck(); renderStage(); },
+          }, h('strong', {text: `${String.fromCharCode(65 + cIdx)}.`}), typeof cNode === 'string' ? h('span', {text: cNode}) : cNode.cloneNode(true)))))
+      : h('textarea', {
+          class: 'lh-input lh-recall-scratch',
+          placeholder: 'Write or think through your answer before checking…',
+          value: item.scratch,
+          onInput: e => { item.scratch = e.target.value; persistDeck(); },
+        });
+
+    const hintBox = item.hintBody.length
+      ? h('details', {class: 'lh-hint'}, h('summary', {text: 'Need a hint first?'}), ...item.hintBody.map(n => n.cloneNode(true)))
+      : null;
+
+    const revealRow = !item.revealed
+      ? h('div', {class: 'lh-row', style: {gap: '8px'}},
+          button('Check answer & explanation', {icon: 'check', primary: true, attrs: {'data-part': 'recall-reveal'},
+            onClick: () => { item.revealed = true; persistDeck(); renderStage(); }}),
+          button('Ask the tutor for a hint', {icon: 'chat', attrs: {'data-part': 'recall-tutor-hint'},
+            onClick: () => { closeDlg(); askTutor(ctx, courseId, practiceAskText(item.qa, sectionTitle)); }}))
+      : null;
+
+    const answerStage = item.revealed ? h('div', {class: 'lh-recall-a', dataset: {verdict: item.verdict || 'pending'}},
+      h('div', {class: 'lh-recall-verdict-row'},
+        h('strong', {text: item.verdict === 'right' ? '✓ Marked as right — great recall!'
+          : item.verdict === 'wrong' ? '✗ Needs review — see why below or ask the tutor:'
+          : 'Did your answer match the key idea?'}),
+        h('div', {class: 'lh-row', style: {gap: '6px'}},
+          button('I got it right', {icon: 'check', primary: item.verdict === 'right', attrs: {'data-part': 'recall-right'},
+            onClick: async () => { await markVerdict(item, 'right'); renderFilters(); renderStage(); }}),
+          button('I got it wrong · Explain why', {primary: item.verdict === 'wrong', attrs: {'data-part': 'recall-wrong'},
+            onClick: async () => { await markVerdict(item, 'wrong'); renderFilters(); renderStage(); }}))),
+      h('div', {class: 'lh-recall-explain'}, ...item.ansNodes.map(n => n.cloneNode(true))),
+      h('div', {class: 'lh-row'},
+        button('Ask the tutor to explain this', {icon: 'chat', attrs: {'data-part': 'recall-tutor'},
+          onClick: () => { closeDlg(); askTutor(ctx, courseId, practiceAskText(item.qa, sectionTitle)); }}))) : null;
+
+    replace(stageZone, h('div', {class: 'lh-recall-card'}, cardHead, qBox, choiceList, hintBox, revealRow, answerStage));
+    stageZone.scrollTop = 0;
+  }
+
+  function goTo(idx) {
+    const list = filtered();
+    if (!list.length) return;
+    currentIdx = Math.max(0, Math.min(list.length - 1, idx));
+    renderStage();
+  }
+
+  let closed = false;
+  function closeDlg() {
+    if (closed) return;
+    closed = true;
+    dialog.removeEventListener('keydown', onKey);
+    if (dialog.open && typeof dialog.close === 'function') dialog.close();
+    dialog.remove();
+    if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus({preventScroll: true});
+    onClose?.();
+  }
+
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeDlg(); return; }
+    if (e.key === 'Tab') {
+      const items = focusables(dialog);
+      if (!items.length) { e.preventDefault(); return; }
+      const first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (doc.activeElement === first || !dialog.contains(doc.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    const tag = doc.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(currentIdx - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIdx + 1); }
+    else if (e.key === 'r' || e.key === 'R') {
+      const item = filtered()[currentIdx];
+      if (item) { e.preventDefault(); item.revealed = !item.revealed; persistDeck(); renderStage(); }
+    }
+  }
+
+  dialog.addEventListener('cancel', e => { e.preventDefault(); closeDlg(); });
+  dialog.addEventListener('mousedown', e => { if (e.target === dialog) closeDlg(); });
+  dialog.addEventListener('keydown', onKey);
+
+  renderFilters();
+  renderStage();
+  hostRoot.appendChild(dialog);
+  if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+  titleEl.focus({preventScroll: true});
+  return {close: closeDlg};
 }
 
 /** The outline with local ticks applied; the same object when nothing changes. */
@@ -1162,7 +1650,8 @@ export function mount(el, ctx, {win = window} = {}) {
       const runMap = getCourseRun(courseId);
       const isMathCourse = /math|stat|calc|prob/i.test(String(courseId));
       let scopeMode = defaultScope; // 'section' | 'unit' | 'course'
-      let filterMode = 'all';       // 'all' | 'mock' | 'cycle' | 'mcq' | 'open_ended' | 'unanswered' | 'hardest'
+      let filterMode = 'all';       // 'all' | 'mock' | 'cycle' | 'mcq' | 'open_ended' | 'unanswered'
+      let sortMode = 'default';     // 'default' | 'most_appeared' | 'least_appeared' | 'hardest' | 'easiest'
       let conceptFilter = '';
       let searchTxt = '';
       let pageLimit = 20;
@@ -1185,6 +1674,7 @@ export function mount(el, ctx, {win = window} = {}) {
       function filteredList() {
         return filterSynteaQuestions(activeQuestions, {
           filterMode,
+          sortMode,
           searchText: searchTxt,
           conceptQuery: conceptFilter,
           runMap,
@@ -1211,6 +1701,7 @@ export function mount(el, ctx, {win = window} = {}) {
       function openDeckModal({
         conceptQuery = conceptFilter,
         filter = 'all',
+        sort = sortMode,
         scope = scopeMode,
         startQuestionId = '',
         startIndex = null,
@@ -1230,6 +1721,7 @@ export function mount(el, ctx, {win = window} = {}) {
           },
           initialScope: scope,
           initialFilter: filter,
+          initialSort: sort,
           conceptQuery,
           startQuestionId,
           startIndex,
@@ -1284,12 +1776,42 @@ export function mount(el, ctx, {win = window} = {}) {
         const secMeta = (overview?.sections || []).find(s => String(s.guide_section_number) === String(sectionNum));
         const secPodcasts = Array.isArray(secMeta?.radio_podcasts) ? secMeta.radio_podcasts : [];
 
+        const renderPodcastCard = ep => {
+          const hls = Array.isArray(ep.highlights) && ep.highlights.length
+            ? ep.highlights
+            : (Array.isArray(ep.key_insights) ? ep.key_insights.map(ins => ({speaker: 'Guest', time_sec: 0, text: ins, matched_terms: []})) : []);
+          const mins = Math.floor((ep.duration_seconds || 0) / 60);
+          return h('article', {class: 'lh-radio-ep-card'},
+            h('div', {class: 'lh-radio-ep-head'},
+              h('div', {class: 'lh-radio-ep-title'},
+                h('div', {class: 'lh-row', style: {gap: '6px', marginBottom: '4px'}},
+                  h('span', {class: 'lh-badge lh-tone-accent', text: `Ep. ${ep.episode_number} · Cycle ${ep.coursebook_cycle}`}),
+                  h('span', {class: 'lh-badge lh-mono-num', text: `${mins}m · ${ep.turn_count || hls.length} turns`})),
+                h('strong', {text: `${ep.cycle_title}: ${ep.title}`})),
+              h('div', {class: 'lh-row', style: {gap: '6px'}},
+                button(`Read Full Script (${ep.turn_count || ''})`, {
+                  icon: 'book', primary: true, cls: 'lh-btn-sm',
+                  onClick: () => openRadioScriptDialog(ctx, {courseId, episode: ep, initialOnlyKey: false}),
+                }),
+                button('Important Parts Only', {
+                  cls: 'lh-btn-sm',
+                  onClick: () => openRadioScriptDialog(ctx, {courseId, episode: ep, initialOnlyKey: true}),
+                }))),
+            hls.length ? h('div', {class: 'lh-radio-hl-list'},
+              ...hls.map(hl => h('div', {class: 'lh-radio-hl-item'},
+                h('div', {class: 'lh-row', style: {gap: '6px', marginBottom: '3px'}},
+                  h('span', {class: `lh-badge ${hl.speaker === 'Guest' ? 'lh-tone-accent' : ''}`.trim(), text: hl.speaker || 'Guest'}),
+                  hl.time_sec > 0 ? h('span', {class: 'lh-badge lh-mono-num', text: formatClock(hl.time_sec)}) : null,
+                  ...(Array.isArray(hl.matched_terms) ? hl.matched_terms.slice(0, 3).map(t => h('span', {class: 'lh-badge lh-tone-success', text: t})) : [])),
+                h('p', {class: 'lh-radio-hl-text'}, ...buildHighlightedTextNodes(hl.text, hl.matched_terms))))) : null);
+        };
+
         const radar = h('section', {class: 'lh-card lh-syntea-radar', dataset: {part: 'syntea-lesson-radar'}},
           h('div', {class: 'lh-syntea-radar-head'},
             h('div', null,
               h('strong', {text: `Syntea & Coursebook Knowledge Locator · ${cbSec}${pageStr}`}),
               h('p', {class: 'lh-small', style: {margin: '4px 0 0 0'},
-                text: `${secQuestions.length} Syntea Qs map here (${mockCnt} Mock Exam · ${cycCnt} Cycle Quiz · ${oeCnt} Open-Ended${secMeta?.exam_weight_pct ? ` · ${secMeta.exam_weight_pct}% exam weight` : ''}). Highlight any concept or launch its Qs:`})),
+                text: `${secQuestions.length} Syntea Qs map here · ${mockCnt} Mock Exam · ${cycCnt} Cycle Quiz · ${oeCnt} Open-Ended${secMeta?.exam_weight_pct ? ` · ${secMeta.exam_weight_pct}% exam weight` : ''}`})),
             h('div', {class: 'lh-row', style: {gap: '6px'}},
               button(`Launch Card Deck (${secQuestions.length})`, {
                 icon: 'sparkle', primary: true,
@@ -1299,31 +1821,33 @@ export function mount(el, ctx, {win = window} = {}) {
                 icon: 'target',
                 onClick: () => setStudyTab('syntea'),
               }))),
-          topConcepts.length ? h('div', {class: 'lh-syntea-radar-chips'},
-            ...topConcepts.map(c => h('div', {class: 'lh-concept-split'},
-              h('button', {
-                type: 'button',
-                class: 'lh-concept-split-hl',
-                attrs: {title: `Highlight "${c.name}" in Lesson and click any mark to practice its questions`},
-                onClick: () => highlightConceptInLesson(c.query),
-                text: `🔍 ${c.name}`,
-              }),
-              h('button', {
-                type: 'button',
-                class: 'lh-concept-split-qs',
-                attrs: {title: `Practice ${c.count} Syntea Qs (${c.mcq} MCQ · ${c.oe} Open-Ended)`},
-                onClick: () => openDeckModal({conceptQuery: c.query, explicitQuestions: filterSynteaQuestions(secQuestions, {conceptQuery: c.query})}),
-                text: `${c.mcq} MCQ · ${c.oe} OE →`,
-              })))) : null,
-          secPodcasts.length ? h('details', {style: {marginTop: '10px', paddingTop: '8px', borderTop: '1px solid var(--lh-border)'}},
-            h('summary', {style: {cursor: 'pointer', fontWeight: '600', fontSize: '13px'},
-              text: `Radio Syntea Podcast Transcripts & Key Insights (${secPodcasts.length} ${secPodcasts.length === 1 ? 'episode' : 'episodes'})`}),
-            h('div', {class: 'lh-stack', style: {marginTop: '8px', gap: '8px'}},
-              ...secPodcasts.map(ep => h('div', {style: {padding: '8px 10px', borderRadius: '8px', background: 'var(--lh-card)', border: '1px solid var(--lh-border)', fontSize: '13px'}},
-                h('strong', {text: `Ep. ${ep.episode_number} (Cycle ${ep.coursebook_cycle} · ${ep.cycle_title}): ${ep.title} (${Math.floor((ep.duration_seconds || 0) / 60)}m · ${ep.turn_count} turns)`}),
-                Array.isArray(ep.key_insights) && ep.key_insights.length
-                  ? h('ul', {style: {margin: '6px 0 0 18px'}}, ...ep.key_insights.map(ins => h('li', {text: ins})))
-                  : null)))) : null);
+          topConcepts.length ? h('div', {class: 'lh-radar-concepts-wrap'},
+            h('p', {class: 'lh-radar-legend'},
+              h('span', null, h('strong', {text: 'Left:'}), ' highlight concept in this lesson'),
+              h('span', {text: '·'}),
+              h('span', null, h('strong', {text: 'Right:'}), ' practice its Syntea exam questions')),
+            h('div', {class: 'lh-syntea-radar-chips'},
+              ...topConcepts.map(c => h('div', {class: 'lh-concept-split'},
+                h('button', {
+                  type: 'button',
+                  class: 'lh-concept-split-hl',
+                  attrs: {title: `Highlight "${c.name}" in Lesson and click any mark to practice its questions`},
+                  onClick: () => highlightConceptInLesson(c.query),
+                },
+                  h('span', {class: 'lh-concept-split-tag', text: '🔍 Highlight'}),
+                  h('span', {class: 'lh-concept-split-name', text: c.name})),
+                h('button', {
+                  type: 'button',
+                  class: 'lh-concept-split-qs',
+                  attrs: {title: `Practice ${c.count} Syntea Qs (${c.mcq} MCQ · ${c.oe} Open-Ended)`},
+                  onClick: () => openDeckModal({conceptQuery: c.query, explicitQuestions: filterSynteaQuestions(secQuestions, {conceptQuery: c.query})}),
+                  text: `Practice · ${c.mcq} MCQ · ${c.oe} OE →`,
+                }))))) : null,
+          secPodcasts.length ? h('details', {class: 'lh-radio-drawer'},
+            h('summary', {class: 'lh-radio-drawer-summary'},
+              h('span', {text: `Radio Syntea Podcast · Key Highlights & Full Script (${secPodcasts.length} ${secPodcasts.length === 1 ? 'episode' : 'episodes'})`})),
+            h('div', {class: 'lh-stack', style: {marginTop: '10px', gap: '10px'}},
+              ...secPodcasts.map(renderPodcastCard))) : null);
         paneLesson.prepend(radar);
       }
 
@@ -1356,9 +1880,10 @@ export function mount(el, ctx, {win = window} = {}) {
       const scoreBadgeEl = h('span', {class: 'lh-badge lh-tone-accent lh-mono-num'});
       const deckLaunchBtn = button('Launch Card Deck', {
         icon: 'sparkle', primary: true,
-        onClick: () => openDeckModal({scope: scopeMode, filter: filterMode, conceptQuery: conceptFilter}),
+        onClick: () => openDeckModal({scope: scopeMode, filter: filterMode, sort: sortMode, conceptQuery: conceptFilter}),
       });
       const resetBtn = button('Reset Test Run', {
+        cls: 'lh-btn-sm',
         onClick: () => {
           for (const q of filteredList()) runMap.delete(q.question_id);
           persistCourseRun(courseId);
@@ -1366,19 +1891,37 @@ export function mount(el, ctx, {win = window} = {}) {
           syncScoreAndButtons();
         },
       });
-      const scopeRow = h('div', {class: 'lh-row', style: {gap: '6px', marginTop: '10px'}});
+      const scopeSeg = h('div', {class: 'lh-syntea-seg', attrs: {role: 'group', 'aria-label': 'Question scope'}});
       const scopeBtns = [
         ['section', `This Section (${sectionNum}) · ${secQuestions.length}`],
         ['unit', `Unit ${unitNum}`],
         ['course', `All Course (${overview?.counts?.total || ''})`],
       ].map(([sid, lbl]) => button(lbl, {
-        primary: scopeMode === sid,
+        cls: `lh-syntea-seg-btn${scopeMode === sid ? ' is-active' : ''}`,
         onClick: () => switchScope(sid),
       }));
-      scopeRow.append(...scopeBtns);
+      scopeSeg.append(...scopeBtns);
+
+      const sortSelect = h('select', {
+        class: 'lh-select lh-syntea-sort-select',
+        attrs: {'aria-label': 'Sort questions'},
+        onChange: e => {
+          sortMode = e.target.value || 'default';
+          pageLimit = 20;
+          renderCardsList();
+          syncScoreAndButtons();
+        },
+      }, ...SYNTEA_SORT_OPTIONS.map(([sid, slbl]) => h('option', {value: sid, text: slbl})));
+      sortSelect.value = sortMode;
+
+      const scopeAndSortRow = h('div', {class: 'lh-syntea-controls-row'},
+        scopeSeg,
+        h('label', {class: 'lh-syntea-sort-wrap'},
+          h('span', {class: 'lh-small', text: 'Sort'}),
+          sortSelect));
 
       const conceptChipRow = h('div', {class: 'lh-row', hidden: true, style: {gap: '6px', marginTop: '8px'}});
-      const filterRow = h('div', {class: 'lh-row', style: {gap: '6px', marginTop: '8px', alignItems: 'center'}});
+      const filterRow = h('div', {class: 'lh-syntea-filter-row'});
       const searchInput = h('input', {
         type: 'search',
         class: 'lh-syntea-search',
@@ -1396,9 +1939,8 @@ export function mount(el, ctx, {win = window} = {}) {
         ['mock', 'Mock Exam'],
         ['cycle', 'Cycle Quiz'],
         ['mcq', 'Multi-Choice'],
-        ['open_ended', 'Open-Ended & Blueprints'],
+        ['open_ended', 'Open-Ended'],
         ['unanswered', 'Unanswered'],
-        ['hardest', 'Hardest First'],
       ];
       const filterBtns = filterDefs.map(([fid, lbl]) => button(lbl, {
         cls: `lh-syntea-filter-pill${filterMode === fid ? ' lh-syntea-pill-on' : ''}`,
@@ -1410,16 +1952,18 @@ export function mount(el, ctx, {win = window} = {}) {
           syncScoreAndButtons();
         },
       }));
-      filterRow.append(...filterBtns, searchInput);
+      filterRow.append(
+        h('div', {class: 'lh-syntea-filter-chips'}, ...filterBtns),
+        searchInput);
 
       const headerCard = h('section', {class: 'lh-card lh-syntea-header-card'},
         h('div', {class: 'lh-row lh-between', style: {alignItems: 'flex-start', gap: '12px'}},
           h('div', null, headingEl, subHeadEl),
-          h('div', {class: 'lh-row', style: {gap: '8px'}},
-            deckLaunchBtn,
+          h('div', {class: 'lh-row', style: {gap: '8px', alignItems: 'center'}},
             scoreBadgeEl,
-            resetBtn)),
-        scopeRow,
+            resetBtn,
+            deckLaunchBtn)),
+        scopeAndSortRow,
         conceptChipRow,
         filterRow);
       const cardsHost = h('div', {class: 'lh-syntea-cards-host'});
@@ -1439,7 +1983,9 @@ export function mount(el, ctx, {win = window} = {}) {
         }
         scopeBtns.forEach((b, i) => {
           const sid = ['section', 'unit', 'course'][i];
-          b.classList.toggle('primary', scopeMode === sid);
+          const active = scopeMode === sid;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
         });
         if (conceptFilter) {
           conceptChipRow.hidden = false;
@@ -1492,6 +2038,7 @@ export function mount(el, ctx, {win = window} = {}) {
           onOpenInDeck: item => openDeckModal({
             scope: scopeMode,
             filter: filterMode,
+            sort: sortMode,
             conceptQuery: conceptFilter,
             startQuestionId: item.question_id,
           }),
@@ -1505,7 +2052,7 @@ export function mount(el, ctx, {win = window} = {}) {
             }),
             button(`Practice all ${list.length} in Card Deck`, {
               icon: 'sparkle', primary: true,
-              onClick: () => openDeckModal({scope: scopeMode, filter: filterMode, conceptQuery: conceptFilter}),
+              onClick: () => openDeckModal({scope: scopeMode, filter: filterMode, sort: sortMode, conceptQuery: conceptFilter}),
             }));
         } else {
           loadMoreWrap.replaceChildren();
@@ -1667,7 +2214,7 @@ export function mount(el, ctx, {win = window} = {}) {
     }
   }
 
-  /** Interactive "Start Recalling" flashcard/question deck for every Recall / Practice section. */
+  /** Interactive "Start Recalling" pop-up flashcard deck for every Recall / Practice section. */
   function enhanceRecallSections(hit) {
     const sectionTitle = hit?.section?.title || '';
     const sectionId = hit?.section?.id || '';
@@ -1729,116 +2276,57 @@ export function mount(el, ctx, {win = window} = {}) {
       async function markVerdict(item, verdict) {
         item.verdict = verdict;
         persistDeck();
-        renderCard();
+        syncLauncherMeta();
         if (item.cardId && ctx?.api) {
           const grade = verdict === 'right' ? GRADES.good : GRADES.again;
           try { await recordReview(ctx.api, item.cardId, grade); } catch { /* ignore offline/preview */ }
         }
       }
 
-      let currentIdx = deck.findIndex(d => d.verdict === null);
-      if (currentIdx < 0) currentIdx = 0;
+      const statusBadge = h('span', {class: 'lh-badge lh-tone-accent lh-mono-num', hidden: true, text: ''});
+      function syncLauncherMeta() {
+        const rightCount = deck.filter(d => d.verdict === 'right').length;
+        const wrongCount = deck.filter(d => d.verdict === 'wrong').length;
+        const answered = rightCount + wrongCount;
+        if (answered > 0) {
+          statusBadge.hidden = false;
+          statusBadge.textContent = `${rightCount}/${deck.length} right${wrongCount ? ` · ${wrongCount} to review` : ''}`;
+        } else {
+          statusBadge.hidden = true;
+        }
+      }
+      syncLauncherMeta();
 
-      const player = h('div', {class: 'lh-recall-player', hidden: true, dataset: {part: 'recall-player'}});
-      const startBtn = button('Start Recalling', {icon: 'cards', primary: true,
-        attrs: {'data-part': 'start-recall', 'aria-expanded': 'false'},
-        onClick: () => {
-          const opening = player.hidden;
-          player.hidden = !opening;
-          startBtn.setAttribute('aria-expanded', String(opening));
-          startBtn.querySelector('span').textContent = opening ? 'Hide Recall Cards' : 'Start Recalling';
-          if (opening) renderCard();
-        }});
+      const startBtn = button('Start Recalling', {
+        icon: 'cards',
+        primary: true,
+        attrs: {'data-part': 'start-recall', 'aria-haspopup': 'dialog'},
+        onClick: () => openRecallDeckDialog(ctx, {
+          deck,
+          title: `${headingText} Flashcards · ${sectionTitle || `${deck.length} Questions`}`,
+          sectionTitle,
+          courseId,
+          persistDeck,
+          markVerdict,
+          copyFn: copySync,
+          onClose: syncLauncherMeta,
+        }),
+      });
       const launcher = h('div', {class: 'lh-recall-launcher', dataset: {part: 'recall-launcher'}},
         h('div', {class: 'lh-recall-launcher-info'},
           h('strong', {text: `${headingText} flashcards · ${deck.length} ${deck.length === 1 ? 'question' : 'questions'}`}),
-          h('span', {class: 'lh-small', text: 'Work through each question one by one, check if you got it right or why, or ask the tutor.'})),
-        h('div', {class: 'lh-row'}, startBtn));
+          h('span', {class: 'lh-small', text: 'Open a focused pop-up flashcard deck — test yourself one card at a time, track right/review, or ask the tutor.'})),
+        h('div', {class: 'lh-row', style: {gap: '8px', alignItems: 'center'}}, statusBadge, startBtn));
 
-      function renderCard() {
-        const item = deck[currentIdx];
-        const rightCount = deck.filter(d => d.verdict === 'right').length;
-        const wrongCount = deck.filter(d => d.verdict === 'wrong').length;
-        const head = h('div', {class: 'lh-recall-head'},
-          h('div', {class: 'lh-row'},
-            h('span', {class: 'lh-badge lh-tone-accent', text: `Card ${currentIdx + 1} of ${deck.length}`}),
-            item.typeLabel ? h('span', {class: 'lh-badge', text: `Type: ${item.typeLabel}`}) : null,
-            rightCount > 0 ? h('span', {class: 'lh-badge lh-tone-success', text: `${rightCount} right`}) : null,
-            wrongCount > 0 ? h('span', {class: 'lh-badge lh-tone-warning', text: `${wrongCount} to review`}) : null),
-          button('Close', {icon: 'close', onClick: () => {
-            player.hidden = true;
-            startBtn.setAttribute('aria-expanded', 'false');
-            startBtn.querySelector('span').textContent = 'Start Recalling';
-          }}));
-
-        const qBox = h('div', {class: 'lh-recall-q'}, item.qClone.cloneNode(true));
-        const choiceList = item.choices.length
-          ? h('ul', {class: 'lh-recall-choices'}, item.choices.map((cNode, cIdx) =>
-              h('li', null, h('button', {
-                type: 'button',
-                class: 'lh-recall-choice',
-                attrs: {'aria-pressed': String(item.pickedChoice === cIdx)},
-                onClick: () => { item.pickedChoice = cIdx; item.revealed = true; persistDeck(); renderCard(); },
-              }, h('strong', {text: `${String.fromCharCode(65 + cIdx)}.`}), typeof cNode === 'string' ? h('span', {text: cNode}) : cNode.cloneNode(true)))))
-          : h('textarea', {
-              class: 'lh-input lh-recall-scratch',
-              placeholder: 'Write or think through your answer before checking…',
-              value: item.scratch,
-              onInput: e => { item.scratch = e.target.value; persistDeck(); },
-            });
-
-        const hintBox = item.hintBody.length
-          ? h('details', {class: 'lh-hint'}, h('summary', {text: 'Need a hint first?'}), ...item.hintBody.map(n => n.cloneNode(true)))
-          : null;
-
-        const revealBtn = !item.revealed
-          ? h('div', {class: 'lh-row'},
-              button('Check answer & explanation', {icon: 'check', primary: true, attrs: {'data-part': 'recall-reveal'},
-                onClick: () => { item.revealed = true; persistDeck(); renderCard(); }}),
-              button('Ask the tutor for a hint', {icon: 'chat', attrs: {'data-part': 'recall-tutor-hint'},
-                onClick: () => askTutor(ctx, store.get().course.id, practiceAskText(item.qa, sectionTitle))}))
-          : null;
-
-        const answerStage = item.revealed ? h('div', {class: 'lh-recall-a', dataset: {verdict: item.verdict || 'pending'}},
-          h('div', {class: 'lh-recall-verdict-row'},
-            h('strong', {text: item.verdict === 'right' ? '✓ Marked as right — great recall!'
-              : item.verdict === 'wrong' ? '✗ Needs review — see why below or ask the tutor:'
-              : 'Did your answer match the key idea?'}),
-            h('div', {class: 'lh-row'},
-              button('I got it right', {icon: 'check', primary: item.verdict === 'right', attrs: {'data-part': 'recall-right'},
-                onClick: () => markVerdict(item, 'right')}),
-              button('I got it wrong · Explain why', { primary: item.verdict === 'wrong', attrs: {'data-part': 'recall-wrong'},
-                onClick: () => markVerdict(item, 'wrong')}))),
-          h('div', {class: 'lh-recall-explain'},
-            ...item.ansNodes.map(n => n.cloneNode(true))),
-          h('div', {class: 'lh-row'},
-            button('Ask the tutor to explain this', {icon: 'chat', attrs: {'data-part': 'recall-tutor'},
-              onClick: () => askTutor(ctx, store.get().course.id, practiceAskText(item.qa, sectionTitle))}))) : null;
-
-        const foot = h('div', {class: 'lh-recall-foot'},
-          button('Previous question', {disabled: currentIdx === 0, onClick: () => { if (currentIdx > 0) { currentIdx -= 1; renderCard(); } }}),
-          h('span', {class: 'lh-small', text: `${deck.filter(d => d.verdict !== null).length} of ${deck.length} answered`}),
-          currentIdx + 1 < deck.length
-            ? button('Next question', {icon: 'arrow', primary: item.revealed, onClick: () => { currentIdx += 1; renderCard(); }})
-            : button('Restart deck', {icon: 'retry', onClick: () => {
-                deck.forEach(d => { d.verdict = null; d.revealed = false; d.pickedChoice = -1; d.scratch = ''; });
-                persistDeck();
-                currentIdx = 0;
-                renderCard();
-              }}));
-
-        const keepX = win?.scrollX || 0, keepY = win?.scrollY || 0;
-        replace(player, head, h('div', {class: 'lh-recall-card'}, qBox, choiceList, hintBox, revealBtn, answerStage), foot);
-        if (win?.scrollTo && keepY > 0) win.scrollTo(keepX, keepY);
-      }
-
+      const refGrid = h('div', {class: 'lh-recall-ref-grid', dataset: {part: 'recall-ref-grid'}});
       if (heading) {
         heading.after(launcher);
-        launcher.after(player);
+        launcher.after(refGrid);
       } else {
-        sec.prepend(player);
+        sec.prepend(refGrid);
         sec.prepend(launcher);
       }
+      for (const qa of qas) refGrid.appendChild(qa);
     }
   }
 

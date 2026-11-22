@@ -231,8 +231,17 @@ export function questionMatchesConcept(q, conceptQuery) {
   return tokens.length > 0 && tokens.every(t => hay.includes(t));
 }
 
+export const SYNTEA_SORT_OPTIONS = Object.freeze([
+  ['default', 'Exam priority (default)'],
+  ['most_appeared', 'Most appeared (high → low)'],
+  ['least_appeared', 'Least appeared (low → high)'],
+  ['hardest', 'Hardest first'],
+  ['easiest', 'Easiest first'],
+]);
+
 export function filterSynteaQuestions(questions, {
   filterMode = 'all',
+  sortMode = 'default',
   searchText = '',
   conceptQuery = '',
   runMap = null,
@@ -257,9 +266,6 @@ export function filterSynteaQuestions(questions, {
         ? Boolean(st.pickedOption && st.pickedOption !== q.correct_answer)
         : (st.selfGrade === 'missed' || st.selfGrade === 'partial');
     });
-  } else if (filterMode === 'hardest') {
-    list.sort((a, b) => (Number(b.difficulty_score || 0) - Number(a.difficulty_score || 0))
-      || (Number(b.appearance_count || 1) - Number(a.appearance_count || 1)));
   }
 
   const needle = flat(searchText).toLowerCase();
@@ -269,6 +275,23 @@ export function filterSynteaQuestions(questions, {
       || (q.guide_formula_name || '').toLowerCase().includes(needle)
       || (q.where_to_find || '').toLowerCase().includes(needle)
       || (q.coursebook_section || '').toLowerCase().includes(needle));
+  }
+
+  const effectiveSort = sortMode !== 'default' ? sortMode : (filterMode === 'hardest' ? 'hardest' : 'default');
+  if (effectiveSort === 'most_appeared') {
+    list.sort((a, b) => (Number(b.appearance_count || 1) - Number(a.appearance_count || 1))
+      || (Number(b.frequency_rate || 0) - Number(a.frequency_rate || 0))
+      || (Number(b.difficulty_score || 0) - Number(a.difficulty_score || 0)));
+  } else if (effectiveSort === 'least_appeared') {
+    list.sort((a, b) => (Number(a.appearance_count || 1) - Number(b.appearance_count || 1))
+      || (Number(a.frequency_rate || 0) - Number(b.frequency_rate || 0))
+      || (Number(a.difficulty_score || 0) - Number(b.difficulty_score || 0)));
+  } else if (effectiveSort === 'hardest') {
+    list.sort((a, b) => (Number(b.difficulty_score || 0) - Number(a.difficulty_score || 0))
+      || (Number(b.appearance_count || 1) - Number(a.appearance_count || 1)));
+  } else if (effectiveSort === 'easiest') {
+    list.sort((a, b) => (Number(a.difficulty_score || 0) - Number(b.difficulty_score || 0))
+      || (Number(b.appearance_count || 1) - Number(a.appearance_count || 1)));
   }
   return list;
 }
@@ -585,14 +608,15 @@ export function createSynteaQuestionCard(q, {
   const stemEl = h('div', {class: 'lh-syntea-stem'});
   renderRichInto(ctx, stemEl, q.stem);
 
+  const appCount = Number(q.appearance_count || 1);
   const cardEl = h('article', {
     class: `lh-card lh-syntea-card${mode === 'deck' ? ' is-deck-card' : ''}`,
     dataset: {qid: q.question_id || ''},
   },
     h('div', {class: 'lh-row lh-syntea-badges'},
       h('span', {class: 'lh-badge lh-tone-accent', text: `#${idx + 1} · ${isMock ? 'Mock Exam' : 'Cycle Quiz'}`}),
-      h('span', {class: 'lh-badge lh-mono-num',
-        text: `Appeared ${q.appearance_count || 1}× (${Math.round((q.frequency_rate || 0) * 100)}%)`}),
+      h('span', {class: `lh-badge lh-mono-num${appCount >= 5 ? ' lh-tone-accent' : ''}`,
+        text: `Appeared ${appCount}× (${Math.round((q.frequency_rate || 0) * 100)}%)`}),
       h('span', {class: `lh-badge lh-mono-num ${diffTone}`.trim(),
         text: `${String(q.difficulty_tier || 'medium').toUpperCase()} · ${q.max_points || (q.question_type === 'open_ended' ? 6 : 3)} pts`}),
       h('span', {class: 'lh-badge', text: q.question_type === 'open_ended' ? 'Open-Ended' : 'Multiple Choice'})),
@@ -617,6 +641,7 @@ export function openSynteaDeck(ctx, {
   scopePools = null, // optional {concept?, section?, unit?, course?}
   initialScope = 'section',
   initialFilter = 'all',
+  initialSort = 'default',
   conceptQuery = '',
   startQuestionId = '',
   startIndex = null,
@@ -637,6 +662,7 @@ export function openSynteaDeck(ctx, {
   const activeRunMap = runMap || loadSynteaRun(window.localStorage, courseId);
   let activeScope = initialScope;
   let activeFilter = initialFilter || 'all';
+  let activeSort = initialSort || 'default';
   let activeConcept = flat(conceptQuery);
   let shuffledOrder = null;
   let currentIdx = 0;
@@ -649,6 +675,7 @@ export function openSynteaDeck(ctx, {
   function filteredList() {
     let base = filterSynteaQuestions(resolvePool(), {
       filterMode: activeFilter,
+      sortMode: activeSort,
       conceptQuery: activeConcept,
       runMap: activeRunMap,
     });
@@ -765,7 +792,6 @@ export function openSynteaDeck(ctx, {
       ['mock', `Mock (${mocks})`],
       ['unanswered', 'Unanswered'],
       ['missed', 'Retry Missed'],
-      ['hardest', 'Hardest'],
     ].map(([id, lbl]) => button(lbl, {
       primary: activeFilter === id,
       cls: 'lh-deck-filter-chip',
@@ -777,6 +803,20 @@ export function openSynteaDeck(ctx, {
         renderDeckBody();
       },
     }));
+
+    const sortSelect = h('select', {
+      class: 'lh-select lh-syntea-sort-select lh-deck-sort-select',
+      attrs: {'aria-label': 'Sort questions'},
+      onChange: e => {
+        activeSort = e.target.value || 'default';
+        shuffledOrder = null;
+        shuffleBtn.setAttribute('aria-pressed', 'false');
+        currentIdx = 0;
+        renderDeckBody();
+      },
+    }, ...SYNTEA_SORT_OPTIONS.map(([sid, slabel]) =>
+      h('option', {value: sid, text: slabel, ...(activeSort === sid ? {selected: ''} : {})})));
+    sortSelect.value = activeSort;
 
     const scopeButtons = [];
     if (scopePools) {
@@ -815,7 +855,7 @@ export function openSynteaDeck(ctx, {
         })
       : null;
 
-    replace(filterZone, conceptChip, ...filterButtons, ...(scopeButtons.length ? [h('span', {class: 'lh-deck-filter-sep'}), ...scopeButtons] : []));
+    replace(filterZone, conceptChip, ...filterButtons, h('span', {class: 'lh-deck-filter-sep'}), sortSelect, ...(scopeButtons.length ? [h('span', {class: 'lh-deck-filter-sep'}), ...scopeButtons] : []));
   }
 
   function renderDeckBody() {
@@ -870,6 +910,7 @@ export function openSynteaDeck(ctx, {
               scopePools,
               initialScope: activeScope,
               initialFilter: activeFilter,
+              initialSort: activeSort,
               conceptQuery: activeConcept,
               startQuestionId: question.question_id,
               startIndex: currentIdx,

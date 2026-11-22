@@ -159,3 +159,41 @@ def test_syntea_import_idempotent_and_mcp(tmp_path: Path, monkeypatch):
     syntea_import.import_course_analysis(analysis_dir, "statistics", fake_repo, sync_materials=False)
     t.join()
     assert not errors
+
+    # Materials route + path traversal guard
+    portfolio_dir = analysis_dir / "materials" / "evaluation_and_portfolio"
+    portfolio_dir.mkdir(parents=True, exist_ok=True)
+    (portfolio_dir / "Guidelines_Portfolio.pdf").write_bytes(b"%PDF-1.4\n%portfolio\n")
+    syntea_import.import_course_analysis(analysis_dir, "statistics", fake_repo, sync_materials=True)
+    mats = tutor_routes.dispatch_tutor(None, "GET", ["courses", "statistics", "exam-prep", "materials"], None, "")
+    assert any(f["filename"] == "Guidelines_Portfolio.pdf" and f["category"] == "portfolio" for f in mats["files"])
+    reply = tutor_routes.dispatch_tutor(
+        None, "GET", ["courses", "statistics", "exam-prep", "materials", "file"], None,
+        "path=evaluation_and_portfolio/Guidelines_Portfolio.pdf",
+    )
+    with reply:
+        assert reply.content_type == "application/pdf"
+        assert b"%PDF-1.4" in b"".join(reply.chunks())
+    import pytest
+    with pytest.raises(ValueError):
+        tutor_routes.dispatch_tutor(
+            None, "GET", ["courses", "statistics", "exam-prep", "materials", "file"], None,
+            "path=../../etc/passwd",
+        )
+
+    # Radio podcast enrichment & on-demand full-script route
+    long_turn = (
+        "Bayes theorem updates prior odds P(A) into posterior probability P(A|B) using likelihood P(B|A). "
+        "A very common fail trap is confusing P(A|B) with P(B|A) when the base rate is small, so always write the full denominator."
+    )
+    enriched = syntea_import.enrich_radio_episode(
+        [
+            {"speaker": "1", "startTime": 5, "text": "Welcome to Radio Syntea."},
+            {"speaker": "2", "startTime": 42, "text": long_turn},
+        ],
+        concept_terms=["Bayes theorem", "posterior probability"],
+    )
+    assert len(enriched["turns"]) == 2
+    assert enriched["key_insights"][0] == long_turn  # zero mid-word truncation
+    assert enriched["highlights"][0]["is_key"] if "is_key" in enriched["highlights"][0] else enriched["turns"][1]["is_key"]
+    assert "Bayes theorem" in enriched["highlights"][0]["matched_terms"]

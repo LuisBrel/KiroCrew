@@ -65,7 +65,70 @@ const SYNTEA_OVERVIEW = {
       mock_exam_count: 13,
       cycle_quiz_count: 11,
       exam_weight_pct: 28.5,
-      radio_podcasts: [],
+      radio_podcasts: [
+        {
+          episode_number: 1,
+          unit_number: 1,
+          cycle_number: 3,
+          coursebook_cycle: '1.3',
+          cycle_title: 'Convergence tests',
+          title: 'Ratio and Root Tests Demystified',
+          duration_seconds: 540,
+          turn_count: 4,
+          guide_section_number: '1.3',
+          key_insights: [
+            'The Ratio Test evaluates L = lim |a_{n+1}/a_n|; if L < 1 the series converges absolutely, if L > 1 it diverges, and L = 1 is inconclusive.',
+          ],
+          highlights: [
+            {
+              turn_index: 1,
+              speaker: 'Guest',
+              time_sec: 72,
+              text: 'The Ratio Test evaluates L = lim |a_{n+1}/a_n|; if L < 1 the series converges absolutely, if L > 1 it diverges, and L = 1 is inconclusive.',
+              matched_terms: ['Ratio Test', 'converges'],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const PODCAST_EPISODE_1 = {
+  episode_number: 1,
+  coursebook_cycle: '1.3',
+  cycle_title: 'Convergence tests',
+  title: 'Ratio and Root Tests Demystified',
+  duration_seconds: 540,
+  turn_count: 4,
+  turns: [
+    {turn_index: 0, speaker: 'Host', time_sec: 12, text: 'Welcome back to Radio Syntea for Cycle 1.3.', is_key: false, matched_terms: []},
+    {turn_index: 1, speaker: 'Guest', time_sec: 72, text: 'The Ratio Test evaluates L = lim |a_{n+1}/a_n|; if L < 1 the series converges absolutely, if L > 1 it diverges, and L = 1 is inconclusive.', is_key: true, matched_terms: ['Ratio Test', 'converges']},
+    {turn_index: 2, speaker: 'Host', time_sec: 145, text: 'What happens when L = 1 for the harmonic series?', is_key: false, matched_terms: []},
+    {turn_index: 3, speaker: 'Guest', time_sec: 162, text: 'When L = 1 the Ratio Test cannot decide, so you must switch to the Comparison Test or Integral Test.', is_key: true, matched_terms: ['Ratio Test', 'Comparison Test']},
+  ],
+};
+
+const SYNTEA_MATERIALS = {
+  course_id: 'math-analysis',
+  files: [
+    {
+      relpath: 'evaluation_and_portfolio/Guidelines_Portfolio.pdf',
+      filename: 'Guidelines_Portfolio.pdf',
+      title: 'Portfolio Guidelines (Tasks & Requirements)',
+      category: 'portfolio',
+      ext: 'PDF',
+      mime: 'application/pdf',
+      size_bytes: 134748,
+    },
+    {
+      relpath: '03_Practice_Exam.pdf',
+      filename: '03_Practice_Exam.pdf',
+      title: 'Official Practice Exam',
+      category: 'exam',
+      ext: 'PDF',
+      mime: 'application/pdf',
+      size_bytes: 920410,
     },
   ],
 };
@@ -102,8 +165,8 @@ const EXTRA_SYNTEA_QUESTIONS = Array.from({length: 22}, (_, i) => {
           correct_answer: 'Converges absolutely',
           explanation: 'By comparison with a convergent geometric series..',
         }),
-    appearance_count: 2,
-    frequency_rate: 0.14,
+    appearance_count: i === 0 ? 12 : (i === 1 ? 1 : 2),
+    frequency_rate: i === 0 ? 0.86 : 0.14,
     difficulty_tier: i % 3 === 0 ? 'hard' : 'medium',
     difficulty_score: i % 3 === 0 ? 0.8 : 0.45,
     max_points: isOe ? 6 : 3,
@@ -312,5 +375,15 @@ export const routes = [
       if (unit) list = list.filter(q => String(q.unit).toLowerCase() === unit.toLowerCase());
       return {course: 'math-analysis', total: list.length, questions: list};
     },
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^${API}/courses/([^/]+)/exam-prep/podcasts/1$`),
+    handle: () => PODCAST_EPISODE_1,
+  },
+  {
+    method: 'GET',
+    pattern: new RegExp(`^${API}/courses/([^/]+)/exam-prep/materials$`),
+    handle: () => SYNTEA_MATERIALS,
   },
 ];
