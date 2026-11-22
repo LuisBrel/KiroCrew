@@ -406,6 +406,10 @@ Physical optical emulation (bi-harmonic gate weave, stepped shutter flicker on t
   `voice-profiles-list` helper action, called directly with payload `{}`: `{profiles: {...}}`.
 - `GET /studio/multiplane-tiers` (signed, no query, not gated) answers the engine's read-only
   `multiplane-tiers-list` helper action, called directly with payload `{}`: `{tiers: [...]}`.
+- `GET /studio/visemes-catalog` (signed, no query, not gated) answers the engine's read-only
+  `visemes-catalog` helper action, called directly with payload `{}`: `{visemes: {...}}`.
+- `GET /studio/episode-manifest-template` (signed, no query, not gated) answers the engine's read-only
+  `episode-manifest-template` helper action, called directly with payload `{}`: `{template: {...}}`.
 
 ### Gates and the A/V review queue (2.1.0, R31)
 
