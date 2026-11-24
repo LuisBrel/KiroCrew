@@ -1,4 +1,5 @@
 import {friendlyError} from '../api.mjs';
+import {PENDING_TUTOR_MODE, TUTOR_MODE_ITEMS} from '../chat.mjs';
 import {button, h, replace} from '../dom.mjs';
 import {mountGuidelinesBanner} from './guidelines-banner.mjs';
 import {mountOralDefenseTimer} from './oral-defense-timer.mjs';
@@ -19,8 +20,10 @@ function renderGuideline(guideline) {
   return h('details', null, h('summary', {text: guideline.title || 'Assessment guidelines'}), renderValue(rules));
 }
 
-function mountProject(el, {api, module, workspace}) {
+function mountProject(el, {api, module, workspace, openTutor}) {
   const code = module.code;
+  const mode = TUTOR_MODE_ITEMS.find(item => item.assessmentSlugs?.includes(module.guideline_slug));
+  const tutorButton = mode && button(`Open Tutor in ${mode.label} mode`, {icon: mode.icon, onClick: () => openTutor(mode.id)});
   const status = h('p', {class: 'lh-small', attrs: {role: 'status'}});
   const tracker = h('div', {class: 'lh-two'});
   const guideline = h('div');
@@ -135,7 +138,7 @@ function mountProject(el, {api, module, workspace}) {
     h('section', {class: 'lh-card lh-stack'},
       h('h3', {text: module.title}),
       h('p', {class: 'lh-small', text: `${code} · ${module.assessment_type}`}), stats, guideline,
-      h('label', null, 'Working title', title), h('div', {class: 'lh-row'}, saveTitle), status),
+      h('label', null, 'Working title', title), h('div', {class: 'lh-row'}, saveTitle, tutorButton || null), status),
     tracker,
     h('section', {class: 'lh-card lh-stack'}, h('h3', {text: 'Structure and citation check'}),
       h('label', null, 'Draft text', draft), h('div', {class: 'lh-row'}, checkDraft), findings),
@@ -150,7 +153,7 @@ function mountProject(el, {api, module, workspace}) {
 }
 
 export function mount(el, ctx) {
-  const {api} = ctx;
+  const {api, store, navigate} = ctx;
   const picker = h('select', {class: 'lh-select', attrs: {'aria-label': 'Non-exam module'}});
   const status = h('p', {class: 'lh-small', attrs: {role: 'status'}});
   const bannerHost = h('div');
@@ -174,7 +177,13 @@ export function mount(el, ctx) {
       const workspace = await api.get(api.paths.nonExamWorkspace(selected));
       if (disposed || mine !== request) return;
       banner.select(module.guideline_slug, workspace.guideline);
-      project = mountProject(projectHost, {api, module, workspace});
+      project = mountProject(projectHost, {api, module, workspace, openTutor: mode => {
+        const course = module.learning_hub_course_id;
+        const courses = store.get()?.courses?.list;
+        const target = Array.isArray(courses) && courses.some(row => row.id === course) ? {course} : {};
+        store.set({[PENDING_TUTOR_MODE]: mode, tutorIntent: null});
+        navigate({...target, view: 'tutor'});
+      }});
       status.textContent = '';
     } catch (err) {
       if (!disposed && mine === request) replace(status, friendlyError(err, 'The assessment workspace could not load.'),

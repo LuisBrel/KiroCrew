@@ -31,6 +31,11 @@ import study_timer
 from course_catalog import COURSE_TITLES, COURSES
 from practice import as_datetime, atomic_write_json, append_jsonl, iso, read_json, read_jsonl
 
+if __package__:
+    from . import tutor_modes
+else:
+    import tutor_modes
+
 SNAPSHOT_SCHEMA = "learning-hub.weak-areas/v1"
 PROPOSAL_SCHEMA = "learning-hub.tutor-proposal/v1"
 STAGES = ("recognition", "recall", "explanation", "guided-execution", "independent-execution",
@@ -65,29 +70,51 @@ _GUIDELINE_WARNINGS = {
 _GENERAL_GUIDELINES = {"academic-formatting", "citation-guidelines", "plagiarism-guidelines", "ai-usage-guidelines"}
 
 
-def iu_guideline_context(course_id: str, message: str) -> dict | None:
+def iu_guideline_context(course_id: str, message: str, *, mode: str | None = None) -> dict | None:
     """Attach guideline data for assessment turns, without reading workspace drafts."""
+    assessment_slug = tutor_modes.ASSESSMENT_MODE_TO_SLUG.get(mode or "")
     module_codes = non_exam_engine.course_assessments(course_id)
-    if not (_IU_ASSESSMENT.search(message) or any(code in message.upper() for code in module_codes)):
+    if not (assessment_slug or _IU_ASSESSMENT.search(message) or any(code in message.upper() for code in module_codes)):
         return None
     statuses = guidelines_store.check_staleness()
     assessments, relevant = [], set(_GENERAL_GUIDELINES)
     default_status = "unverified_seed"
+    matching_slugs = set()
+    rules = {}
+    if assessment_slug:
+        matching_slugs.add(assessment_slug)
+        if mode == "oral_defense":
+            matching_slugs.add("oral-project-report")
+            relevant.add("online-presentations")
+        relevant.update(matching_slugs)
     for code in module_codes:
         definition = non_exam_engine.NON_EXAM_MODULES[code]
         slug = definition["guideline_slug"]
+        if matching_slugs and slug not in matching_slugs:
+            continue
         relevant.add(slug)
         if definition["oral_timer_enabled"]:
             relevant.add("online-presentations")
-        guideline = guidelines_store.get_guideline(slug) or {}
+    if assessment_slug:
+        rules = {slug: (guidelines_store.get_guideline(slug) or {}).get("rules") for slug in sorted(relevant)}
+    for code in module_codes:
+        definition = non_exam_engine.NON_EXAM_MODULES[code]
+        slug = definition["guideline_slug"]
+        if matching_slugs and slug not in matching_slugs:
+            continue
+        module_rules = rules.get(slug) if assessment_slug else (guidelines_store.get_guideline(slug) or {}).get("rules")
         assessments.append({"module_code": code, "assessment_type": definition["assessment_type"],
                             "guideline_slug": slug, "staleness": statuses.get(slug, default_status),
-                            "rules": guideline.get("rules")})
+                            "rules": module_rules})
     warnings = {}
     for slug in sorted(relevant):
         status = statuses.get(slug, default_status)
         if status in _GUIDELINE_WARNINGS:
             warnings[slug] = {"staleness": status, "message": _GUIDELINE_WARNINGS[status]}
+        elif assessment_slug and not rules.get(slug):
+            warnings[slug] = {"staleness": status, "message": "Reviewed rules are unavailable. Check the current requirements in myCampus."}
+    if assessment_slug:
+        return {"active_assessment_mode": mode, "rules": rules, "warnings": warnings, "non_exam_assessments": assessments}
     if not warnings and not assessments:
         return None
     return {"warnings": warnings, "non_exam_assessments": assessments}

@@ -22,6 +22,18 @@ The exact task and current official IU/Syntea requirements always take precedenc
 
 Research methods and scaffolding here support, but never override, the binding requirements. Break work into short 5–20 minute actions with concrete outputs. Preserve learner ownership of question, synthesis and final argument.
 
+### Format-specific ideation and red-thread blueprint
+
+Unblock ideation with **topic → narrow, answerable question about a mechanism, comparison or boundary → why the answer matters**. Generate several candidate questions and check scope, relevance and access to verifiable sources; the learner chooses the final question. Scan reviews and primary literature for a plausible gap or disagreement and verify it in original sources. Build a concept matrix that records each source’s claim, method/evidence and limitation across analytical themes; organize the essay by themes, not one author per section.
+
+Adapt this narrative: **establish relevance and a literature gap → state question, scope, method of source selection and provisional answer → define concepts used later → synthesize evidence by theme → weigh the strongest counterargument and limits of the literature → answer the original question**. Use Given–New paragraph links and a claim-led reverse outline. Each synthesis paragraph should make a point, bring sources into conversation, explain the warrant and link back to the question.
+
+Useful phrasebank: “Although [source/group] argues …, its evidence is limited by …”; “A comparison of [studies] suggests their disagreement reflects …”; “This distinction matters for the research question because …”; “A plausible counterargument is …; however, the evidence supports the more limited conclusion that …”; “Taken together, the literature indicates …, subject to …”. Verify every source and locator.
+
+**10–20 minute micro-steps:** write topic–question–significance; verify and log a few candidate sources; add one source to the concept matrix; write one claim sentence per planned paragraph; draft one multi-source synthesis paragraph; add a counterargument or boundary; reverse-outline first sentences and check the conclusion against the opening question.
+
+**1.0–1.3 self-review signals (not a grade promise):** a narrow research question, coherent claim sequence, thematic multi-source synthesis, fair treatment of conflicting evidence, explicit limitations and a direct answer. Common weaknesses include an annotated-bibliography structure, broad or purely descriptive questions, quote strings, unsupported gap claims and new arguments in the conclusion. Source mix and proportions follow the task rubric.
+
 ### Atomic workflow
 
 1. **Parse the task (10 min):** extract topic boundaries, degree level, page range, required methods and rubric criteria. List unresolved questions for the tutor.

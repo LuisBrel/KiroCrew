@@ -190,8 +190,8 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     trigger.setAttribute('aria-expanded', 'true');
     el.dataset.open = 'true';
     const i = items.findIndex(m => m.id === value);
-    mark(i >= 0 ? i : 0);
     place();
+    mark(i >= 0 ? i : 0);
     view?.addEventListener('resize', place);
     view?.visualViewport?.addEventListener('resize', place);
     list.focus({preventScroll: true});
@@ -397,9 +397,10 @@ export const COMPOSER_CSS = `
 .lh-app .lh-model-opt-icon { width: 15px; height: 15px; flex: none; color: var(--lh-muted); }
 .lh-app .lh-model-opt[aria-selected="true"] .lh-model-opt-icon { color: var(--lh-accent); }
 .lh-app .lh-model-pop { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20; min-width: 15rem; max-width: 22rem; padding: 6px;
+  display: flex; flex-direction: column;
   border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); box-shadow: var(--lh-shadow), 0 8px 24px #0000001f; }
 .lh-app .lh-model-pop[hidden] { display: none; }
-.lh-app .lh-model-list { display: grid; gap: 2px; max-height: 16rem; overflow-y: auto; outline: none; }
+.lh-app .lh-model-list { display: grid; gap: 2px; min-height: 0; max-height: 16rem; overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .lh-app .lh-model-list:focus-visible:not([aria-activedescendant]) { outline: 2px solid var(--lh-focus); outline-offset: 2px; border-radius: var(--lh-r); }
 .lh-app .lh-model-list[aria-activedescendant]:focus-visible { outline: none; }
 .lh-app .lh-model-opt { display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 28px; border-radius: var(--lh-r); font-size: 13px; cursor: pointer; position: relative; }
@@ -408,7 +409,7 @@ export const COMPOSER_CSS = `
 .lh-app .lh-model-opt[aria-selected="true"] { font-weight: 650; color: var(--lh-accent); }
 .lh-app .lh-model-opt[aria-selected="true"]::before { content: ""; position: absolute; left: 10px; top: 50%; width: 8px; height: 4px; margin-top: -4px;
   border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
-.lh-app .lh-model-status { margin: 6px 4px 2px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--lh-border) 65%, transparent); font-size: 12px; color: var(--lh-muted); line-height: 1.4; }
+.lh-app .lh-model-status { flex: none; margin: 6px 4px 2px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--lh-border) 65%, transparent); font-size: 12px; color: var(--lh-muted); line-height: 1.4; }
 .lh-app .lh-model-status[hidden] { display: none; }
 /* The tutor mode & thinking effort pickers (same control): active choice reads as on (R17 K9). */
 .lh-app .lh-model-btn[data-part="mode"]:not([data-value="default"]):not([data-value=""]):not(:disabled),

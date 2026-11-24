@@ -143,7 +143,7 @@ def test_g2_debate_mode_frames_the_turn_and_renders_positions(harness, tmp_path)
     assert page.locator(f'{P} .lh-composer-bar button[data-part="model"]').count() == 1
     assert trigger.get_attribute('data-value') == 'default'
     trigger.click()
-    page.wait_for_function(f"document.querySelectorAll('{MODE_OPTS}').length === 5")
+    page.wait_for_function(f"document.querySelectorAll('{MODE_OPTS}').length === 10")
     opts = page.evaluate(f"Array.from(document.querySelectorAll('{MODE_OPTS}')).map(o => [o.dataset.value, o.textContent, o.getAttribute('aria-selected')])")
     assert opts == [['default', 'Normal', 'true'], ['debate', 'Debate', 'false'],
                     ['coach', 'Coach', 'false'], ['apply', 'Apply', 'false'], ['guided', 'Guided', 'false']]

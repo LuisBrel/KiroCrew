@@ -18,6 +18,7 @@ export const FOLLOW_SLACK_PX = 48;
  * brings its next slot read forward; what is shown still comes only from that read. */
 export const SLOT_ACTIVITY_EVENT = 'learning-hub:slot-activity';
 export const PUSH_MIN_GAP_MS = 250;
+export const PENDING_TUTOR_MODE = 'learning-hub:pending-tutor-mode';
 /** Tutor modes for one learner message (R17 K9, G2; backend/tutor_modes.py MODES). 'default' goes
  * on the wire as no mode at all, so a normal turn is sent exactly as before. */
 export const TUTOR_MODE_ITEMS = Object.freeze([
@@ -31,6 +32,16 @@ export const TUTOR_MODE_ITEMS = Object.freeze([
     placeholder: 'Name a concept, real-world problem, or project'},
   {id: 'guided', label: 'Guided', icon: 'mode-guided', note: 'Build one step at a time with quick checks and hints.',
     placeholder: 'Name a topic or share your answer'},
+  {id: 'case_study', label: 'Case study', icon: 'mode-case-study', assessmentSlugs: ['case-study'],
+    note: 'Compare options and justify a recommendation with evidence.', placeholder: 'Share the case, your assumptions, or a draft paragraph'},
+  {id: 'portfolio', label: 'Portfolio', icon: 'mode-portfolio', assessmentSlugs: ['portfolio'],
+    note: 'Plan your PebblePad phases and document how your work evolved.', placeholder: 'Share your portfolio phase, artifact idea, or reflection'},
+  {id: 'project_report', label: 'Project report', icon: 'mode-project-report', assessmentSlugs: ['project-report'],
+    note: 'Tie your project objectives to implementation, evidence, and reflection.', placeholder: 'Share an objective, a result, or a draft paragraph'},
+  {id: 'research_essay', label: 'Research essay', icon: 'mode-research-essay', assessmentSlugs: ['research-essay'],
+    note: 'Narrow a research question and build an argument across sources.', placeholder: 'Share your research question, sources, or a draft paragraph'},
+  {id: 'oral_defense', label: 'Oral exam', icon: 'mode-oral-defense', assessmentSlugs: ['oral-assignment', 'oral-project-report'],
+    note: 'Structure your presentation, rehearse to time, and defend your reasoning.', placeholder: 'Share your oral format, slide outline, or rehearsal answer'},
 ]);
 export const TUTOR_MODES = Object.freeze(TUTOR_MODE_ITEMS.map(item => item.id));
 /** Thinking effort levels supported by KiroCrew (kiro_crew/effort.py EFFORT_LEVELS). */

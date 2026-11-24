@@ -23,7 +23,9 @@ STYLES = ("analogy", "simpler_words", "step_by_step", "picture", "story", "quest
 
 
 def _node_checks() -> dict:
-    files = [ROOT / "ui" / "index.mjs", *sorted((ROOT / "ui" / "app" / "views").glob("*.mjs"))]
+    ui = ROOT / "ui"
+    entry = ui / "index.mjs"
+    files = [entry, *sorted(path for path in ui.rglob("*.mjs") if path != entry)]
     missing = [p.relative_to(ROOT).as_posix() for p in files if not p.is_file()]
     failures = []
     if not missing:
@@ -102,7 +104,8 @@ def verify() -> dict:
              "mode_style_contract": mode_styles and "Style Parity" in tutor_source and all(tutor_modes.is_mode(mode) for mode in tutor_modes.MODES),
              "course_agents": {c: all(style in (ROOT / "agents" / f"{c}.json").read_text(encoding="utf-8") for style in STYLES)
                                for c in COURSES}}
-    if len(modes["states"]) != 5 or not modes["mode_style_contract"] or not all(modes["course_agents"].values()):
+    if (tutor_modes.MODES != (*tutor_modes.CORE_MODES, *tutor_modes.ASSESSMENT_MODES) or len(modes["states"]) != 10
+            or not modes["mode_style_contract"] or not all(modes["course_agents"].values())):
         gaps.append("tutor teaching styles or mode contracts are not consistently wired")
 
     node = _node_checks()

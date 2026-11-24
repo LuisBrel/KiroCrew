@@ -21,7 +21,7 @@ import {icon} from '../icons.mjs';
 import {findSection} from '../store.mjs';
 import {friendlyError, plainTitle} from '../api.mjs';
 import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS, tutorTopic, historyFrom, TUTOR_MODE_ITEMS,
-  EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool} from '../chat.mjs';
+  PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool} from '../chat.mjs';
 import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
@@ -61,9 +61,27 @@ export const MODE_ITEMS = TUTOR_MODE_ITEMS;
 export const HOOKS = Object.freeze([['create', mountCreate], ['offers', mountOffers], ['pack', mountSessionPack],
                                     ['voice', mountVoice]]);
 
+const ASSESSMENT_ANGLES = {
+  case_study: 'Help me frame the decision, identify what I need to assume, and compare plausible options.',
+  portfolio: 'Help me choose a feasible artifact and a learning hypothesis I can test across the PebblePad phases.',
+  project_report: 'Help me narrow my project objective and choose a measurable success criterion and a baseline.',
+  research_essay: 'Help me narrow my topic to an answerable research question and explain why it matters.',
+  oral_defense: 'Help me turn my main question or project objective into a clear presentation angle.',
+};
+
 /** Opening prompts. They fill the box (never send by themselves) so the learner's
  * first message is always their own. */
-export function prompts(sectionTitle, course = '', hasHistory = false) {
+export function prompts(sectionTitle, course = '', hasHistory = false, mode = 'default') {
+  const assessment = MODE_ITEMS.find(item => item.id === mode && item.assessmentSlugs);
+  if (assessment) {
+    const work = assessment.id === 'oral_defense' ? 'slides' : 'draft';
+    return [
+      ['Find an angle', `${ASSESSMENT_ANGLES[mode]} Ask me for the task brief and what I have so far.`],
+      ['Connect the argument', `Check the Roter Faden in my ${work}. Ask me to share the current section and suggest specific connecting words or transitions to the next point.`],
+      ['Plan my next 20 minutes', `Break the next part of my ${work} into 10–20 minute micro-steps with one concrete output per step. Ask me where I am first.`],
+      ['Review against the IU rubric', `Ask me for my brief and an excerpt of my ${work}. Use the applicable IU rubric and its weights to identify what works and the highest-priority revision.`],
+    ];
+  }
   const topic = sectionTitle ? `“${sectionTitle}”` : 'the current topic';
   const kind = /\b(sql|database|relational)\b/i.test(sectionTitle) ? 'sql'
     : /python/.test(course) ? 'python'
@@ -955,6 +973,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     modelNote.textContent = s.model ? loading : '';
   }
 
+  let suggestionKey = '';
+  let ideasDialog = null;
+
   /** The mode picker and the box's hint follow this conversation's mode (R17 K9). */
   function renderMode(s) {
     const ready = s.phase === 'ready';
@@ -972,6 +993,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     tutorHint(modeMenu.trigger);
     input.placeholder = (MODE_ITEMS.find(item => item.id === s.tutorMode) || MODE_ITEMS[0]).placeholder;
     showFullBtn.hidden = s.tutorMode !== 'guided';
+    renderChips(store.get(), s.tutorMode);
   }
 
   /** Per-model thinking effort selector, automatically synced to the active model's KiroCrew config. */
@@ -1309,15 +1331,13 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const current = st.course.detail?.progress?.current_topic;
     return sectionTitle(st) || plainTitle(typeof current === 'string' ? current : '', '') || 'this topic';
   }
-  let suggestionKey = '';
-  let ideasDialog = null;
-  function renderChips(st) {
+  function renderChips(st, mode = session?.state().tutorMode) {
     const topic = sectionTitle(st);
     const hasHistory = (st.course.detail?.sessions || []).some(row => row.ended_at || row.checkpoints?.length);
-    const key = JSON.stringify([topic, st.course.id, hasHistory]);
+    const key = JSON.stringify([topic, st.course.id, hasHistory, mode]);
     if (key === suggestionKey) return;
     suggestionKey = key;
-    replace(chips, prompts(topic, st.course.id, hasHistory).map(([label, text]) => h('button', {
+    replace(chips, prompts(topic, st.course.id, hasHistory, mode).map(([label, text]) => h('button', {
       type: 'button', class: 'lh-suggestion', attrs: {title: text},
       onClick: () => { ideasDialog?.close(); fill(text); },
     }, h('span', {text: label}), icon('arrow'))));
@@ -1454,6 +1474,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         const root = appRoot();
         if (root && root.dataset.tutorFocus === 'true') root.dataset.tutorFocus = 'false';
       }
+    }
+    const pendingMode = st[PENDING_TUTOR_MODE];
+    if (nowVisible && session && pendingMode) {
+      if (MODE_ITEMS.some(item => item.id === pendingMode && item.assessmentSlugs)) {
+        closeGuided();
+        session.setTutorMode(pendingMode, {source: 'manual'});
+      }
+      store.set({[PENDING_TUTOR_MODE]: null});
     }
     const intent = st.tutorIntent === 'guided' || st.tutorIntent === 'chat' ? st.tutorIntent : '';
     if (nowVisible && intent) {

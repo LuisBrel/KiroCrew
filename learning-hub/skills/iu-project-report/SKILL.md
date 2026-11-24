@@ -23,6 +23,18 @@ The course-specific assignment and official requirements always take precedence 
 
 Use the methods below to help the learner meet the official requirements. These suggestions never override the assignment. Make each action atomic, concrete and 5–20 minutes long; state its completion evidence.
 
+### Format-specific ideation and red-thread blueprint
+
+Before drafting, build a project charter with objective, measurable checks, non-goals, constraints, risks and available artifacts. Identify a baseline or comparison when the task and project support one. Freeze or record the evaluated configuration, and keep measured results distinct from interpretations. Never invent missing project history or metrics.
+
+Trace the report as **mandate/objective → project process and relevant concepts → architecture and implementation decisions → evaluation setup/results/failure analysis → reflection, limitations and next iteration**. Each objective should reappear as a design constraint, an evaluation result and a conclusion. Explain technical choices that help readers understand the results; keep unrelated tutorial detail out of the argument. Follow the task’s required voice; third person is a suggested default only where consistent with Priority 1.
+
+Useful phrasebank: “This method was selected because …”; “As shown in [table/artifact], …; this indicates …”; “Compared with [baseline], …, although …”; “The result is bounded by …”; “This limitation affects the conclusion because …”. Fill each with verified project evidence and citations.
+
+**10–20 minute micro-steps:** make an objective/check/non-goal/risk table; inventory artifacts and mark gaps; record one reproducible result; sketch one architecture or milestone chain; draft one observation-versus-interpretation paragraph; write one limitation and its consequence; trace one objective through design, results and conclusion.
+
+**1.0–1.3 self-review signals (not a grade promise):** reproducible evaluation, meaningful baseline or comparison where appropriate, interpreted failure cases, traceability to objectives, candid technical and process reflection, and concise documentation of design choices. Risks include a lone metric without context, unsupported causal claims, a user-manual narrative, and omission of material deviations or limitations. The actual task rubric controls.
+
 ### Atomic workflow
 
 1. **Extract constraints (10 min):** identify degree level, text-page limit, project scope, required sections and rubric language from the assignment. Resolve ambiguity with the tutor.

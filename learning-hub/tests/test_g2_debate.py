@@ -32,12 +32,14 @@ def html_of(text, engines=None):
     return out
 
 
-def test_modes_are_default_and_debate_only():
-    assert tutor_modes.MODES == ('default', 'debate', 'coach', 'apply', 'guided') and tutor_modes.DEFAULT == 'default'
+def test_debate_stays_available_alongside_the_other_modes():
+    assert tutor_modes.CORE_MODES == ('default', 'debate', 'coach', 'apply', 'guided')
+    assert tutor_modes.MODES == (*tutor_modes.CORE_MODES, *tutor_modes.ASSESSMENT_MODES)
+    assert len(tutor_modes.MODES) == 10 and tutor_modes.DEFAULT == 'default'
     assert tutor_modes.frame('default') == ''
     framed = tutor_modes.frame('debate')
     assert tutor_modes.DEBATE_CONTRACT in framed and framed.endswith('\n')
-    for good in ('default', 'debate', 'coach', 'apply', 'guided'):
+    for good in tutor_modes.MODES:
         assert tutor_modes.is_mode(good)
     for bad in ('bogus', 'Debate', '', None, 1, ['debate'], {'mode': 'debate'}):
         assert not tutor_modes.is_mode(bad), bad

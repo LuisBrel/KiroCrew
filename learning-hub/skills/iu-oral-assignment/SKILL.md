@@ -21,6 +21,18 @@ The course task and official IU/Syntea requirements always take precedence. Chec
 
 Use these communication and research methods only to help satisfy the applicable official format and rubric. Make preparation steps atomic and 5–20 minutes long, with observable output.
 
+### Format-specific ideation and red-thread blueprint
+
+Draft the spoken narrative before building slides: **why the issue matters → guiding question or project objective → central lens/method → strongest evidence or project result → bounded conclusion**. OA and OPR have different purposes and rubrics, so keep the slide story tied to the relevant subtype. Give each slide one assertion that advances the story and one visual or evidence item that supports it. Prepare likely questions about assumptions, methods, omitted alternatives, limitations and transfer. Follow the actual task for duration, slide structure, citations, Q&A and export.
+
+Use this adaptable arc: frame question and scope; establish the conceptual tension or project context; explain method/process; develop the principal evidence; discuss limitations and alternatives; answer the question and state implications. Allocate time according to the official limit and leave enough time for the conclusion. Slides support spoken explanation; they do not replace it.
+
+Useful signposting and Q&A phrasebank: “Having established …, I will now examine …”; “This result matters because …”; “A limitation is …, which means …”; “That alternative was considered; under [condition] it may be preferable”; “I did not test that case, so I cannot report a result. I would examine it by …”. Answer directly, support the answer, state the boundary and invite a follow-up where useful.
+
+**10–20 minute micro-steps:** write the five-part story spine; storyboard assertion plus evidence/visual; build one cited visual; prepare three difficult questions and evidence-based answers; rehearse one segment with a timer; run one full timed rehearsal and mark cuts; inspect the exported PDF and citations.
+
+**1.0–1.3 self-review signals (not a grade promise):** a clear line of reasoning, readable evidence-led visuals, accurate citations, controlled timing, and calm, honest answers that connect theory to the case or project. Common weaknesses include reading text-heavy slides, losing the conclusion to an overrun, missing citations, vague deflection and bluffing about untested conditions. Follow the course’s presentation instructions rather than relying on generic slide-count advice.
+
 ### Atomic workflow
 
 1. **Extract constraints (10 min):** identify subtype, task question, audience, required evidence, course presentation tool/manual and rubric weights.

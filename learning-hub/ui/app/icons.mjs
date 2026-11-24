@@ -40,6 +40,11 @@ const SHAPES = {
   'mode-coach': [['circle', {cx: 12, cy: 12, r: 8.5}], ['polygon', {points: '15.2,8.8 13.4,13.4 8.8,15.2 10.6,10.6'}]],
   'mode-apply': [['path', {d: 'm8.5 8.5-4 3.5 4 3.5M15.5 8.5l4 3.5-4 3.5M13 6.5l-2 11'}]],
   'mode-guided': [['path', {d: 'M6.5 18.5h11'}], ['circle', {cx: 7.5, cy: 14.5, r: 1.5}], ['path', {d: 'M9 13.5l3-3.5 3 2 3-4.5'}], ['circle', {cx: 18, cy: 7.5, r: 1.5}]],
+  'mode-case-study': [['rect', {x: 3.5, y: 7, width: 17, height: 12.5, rx: 2}], ['path', {d: 'M8.5 7V5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2M4 12.5h16M10.5 12.5v2h3v-2'}]],
+  'mode-portfolio': [['path', {d: 'M3.5 18V6.5a2 2 0 0 1 2-2H9l2 2h6.5a2 2 0 0 1 2 2V10'}], ['path', {d: 'M5 10h14.5a1.5 1.5 0 0 1 1.4 2l-2 6a2 2 0 0 1-1.9 1.5H5a1.5 1.5 0 0 1-1.5-1.8l1-6.5A1.5 1.5 0 0 1 5 10z'}]],
+  'mode-project-report': [['path', {d: 'M6 3.5h8l4 4V20H6zM14 3.5v4h4M9 16.5v-2m3 2V12m3 4.5v-3'}]],
+  'mode-research-essay': [['path', {d: 'M5.5 20V4h8.5l4 4v2M14 4v4h4M8.5 9h3m-3 3.5h2M5.5 20h5'}], ['circle', {cx: 15.5, cy: 15.5, r: 3.5}], ['path', {d: 'm18 18 3 3'}]],
+  'mode-oral-defense': [['rect', {x: 3.5, y: 4.5, width: 17, height: 11, rx: 1.5}], ['path', {d: 'M12 15.5v4.5M8 20h8M7.5 12l3-3 2.5 2 3.5-3'}]],
 };
 
 export const ICON_NAMES = Object.freeze(Object.keys(SHAPES));

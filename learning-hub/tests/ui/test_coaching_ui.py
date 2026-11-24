@@ -84,7 +84,7 @@ def test_mounted_tutor_mode_controls_and_gemini_paste_bar(harness, tmp_path):
     mode_btn.click()
     page.wait_for_selector('#lh-panel-tutor [data-part="mode-pop"]:not([hidden])')
     assert page.locator('#lh-panel-tutor [data-part="mode-pop"]').get_attribute("data-placement") == "above"
-    assert page.locator('#lh-panel-tutor [data-part="mode-list"] [role="option"] svg.lh-model-opt-icon').count() == 5
+    assert page.locator('#lh-panel-tutor [data-part="mode-list"] [role="option"] svg.lh-model-opt-icon').count() == 10
 
     # Pick Coach mode and verify non-default highlight state via data-value + selected option
     page.locator('#lh-panel-tutor [data-part="mode-list"] [role="option"][data-value="coach"]').click()

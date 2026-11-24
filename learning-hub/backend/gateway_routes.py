@@ -575,13 +575,15 @@ async def send(request, ctx=None):
                     scope["recent_voice_sessions"] = voice
             except Exception:
                 pass
-        if not resource:
+        if not resource or mode in _tutor_modes.ASSESSMENT_MODES:
             try:
-                guidelines = await asyncio.to_thread(_tutor_engine.iu_guideline_context, course, message)
+                guidelines = await asyncio.to_thread(_tutor_engine.iu_guideline_context, course, message, mode=mode)
                 if guidelines:
                     scope["iu_guidelines"] = guidelines
             except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):
                 scope["iu_guidelines"] = {"status": "unknown"}
+                if mode in _tutor_modes.ASSESSMENT_MODES:
+                    scope["iu_guidelines"]["active_assessment_mode"] = mode
         context = json.dumps(scope, ensure_ascii=False).replace("<", "\\u003c")
         # Resolve configuration again immediately before dispatch. Do not queue a
         # message which could later execute under a changed course identity.

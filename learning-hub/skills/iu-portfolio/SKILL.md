@@ -23,6 +23,18 @@ The official requirements and the course-specific assignment always take precede
 
 Use research/project methods only to make the binding requirements easier to satisfy. Never let this tier change the order, deliverables, format or rubric above. Give one concrete action at a time, each taking 5–20 minutes; define what “done” looks like.
 
+### Format-specific ideation and red-thread blueprint
+
+Start from the exact PebblePad prompts. Choose an artifact that is feasible within the module and can produce observable evidence. Before building, draft a few measurable acceptance checks and a short hypothesis about what may work or fail. Keep a dated evidence log of decisions, tests, feedback and changes; do not reconstruct missing history as if it had been recorded.
+
+Connect the phases with traceable criteria: **Conception: need, objective, approach and intended checks → Development/reflection: actual iterations, evidence, feedback and theory-linked decisions → Finalization: artifact and checks against the initial intent → abstract: concise, independently written account of aim, method, result and learning**. Use only the sequence and items required by Priority 1 and the task. Distinguish process reflection from objective summary when the brief requires it.
+
+Useful transitions: “The initial objective was …”; “This iteration changed … because the observed result …”; “The feedback led to …”; “Against criterion [ID], the final artifact …”; “This conclusion is limited by …, so the next iteration would …”. These are prompts, not ready-made claims: fill them with the learner’s own verified evidence.
+
+**10–20 minute micro-steps:** copy one PebblePad prompt into a checklist; define one acceptance check; compare two feasible tools; build or test one milestone and save its evidence; write one event → evidence → interpretation → next-action log; map one pivot to an applicable course concept; verify one final artifact criterion. Mark completion evidence for each step.
+
+**1.0–1.3 self-review signals (not a grade promise):** the portfolio shows genuine iteration, explains why evidence or feedback changed a decision, links reflection to relevant theory, and checks the final artifact against the initial objective. Common grade-lowering risks include diary-style chronology without analysis, backfilled process claims, unsupported performance claims, and an abstract that simply copies informal notes. The actual rubric remains controlling.
+
 ### Atomic workflow
 
 1. **Read the brief (10 min):** copy each required deliverable, limit, tool and rubric item into a checklist. Mark anything unclear as “ask tutor”; do not guess.

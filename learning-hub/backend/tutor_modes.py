@@ -14,6 +14,15 @@ import json
 import re
 
 DEFAULT = "default"
+CORE_MODES = ("default", "debate", "coach", "apply", "guided")
+ASSESSMENT_MODES = ("case_study", "portfolio", "project_report", "research_essay", "oral_defense")
+ASSESSMENT_MODE_TO_SLUG = {
+    "case_study": "case-study",
+    "portfolio": "portfolio",
+    "project_report": "project-report",
+    "research_essay": "research-essay",
+    "oral_defense": "oral-assignment",
+}
 MODE_SWITCH_POLICIES = ("ask", "auto", "manual")
 DEFAULT_SWITCH_POLICY = "ask"
 _INVISIBLE = re.compile("[\x00-\x1f\x7f-\x9f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
@@ -63,7 +72,6 @@ ACTION_DEFAULT_LABELS = {
     "open_end_session": "End session",
 }
 ACTION_TABS = frozenset({"study", "practice", "worksheet", "progress", "studio", "tutor", "exam-prep", "degree"})
-ACTION_MODES = frozenset({"default", "debate", "coach", "apply", "guided"})
 ACTION_SCOPE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
 SAFE_ACTION_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$")
 WORKSHEET_LANGUAGES = frozenset({"python", "sql", "scratchpad"})
@@ -91,8 +99,85 @@ GUIDED_CONTRACT = """Guided mode: run a calm 5-state Socratic turn loop inferred
 5. Opt-out ("just give me the answer", "skip", "summary"): immediately drop withholding with zero pushback and give a clean structured reference plus Quick Reference table.
 If the open section lacks the requested topic, call search_study_guide across the whole course before claiming it is outside the guide. Never claim mastery from chat checks. Keep Steps 1–4 prose concise (under ~220 words)."""
 
-CONTRACTS = {"debate": DEBATE_CONTRACT, "coach": COACH_CONTRACT, "apply": APPLY_CONTRACT, "guided": GUIDED_CONTRACT}
+_IU_REQUIREMENTS = (
+    "Priority 1 — IU requirements. Enforce the applicable normalized rules in scope.iu_guidelines for the module "
+    "and assessment type. Use the exact page or time limits, submission requirements, and rubric criteria and weights. "
+    "Follow the IU APA 7th citation rules, including source locators where required, and apply the AI disclosure rules "
+    "and any task-specific conditions. Surface relevant staleness warnings before relying on the rules. If the applicable "
+    "rules are missing, stale, or uncertain, ask the learner to check the current myCampus brief before treating them as "
+    "confirmed. Keep optional writing advice separate from requirements."
+)
+_ASSESSMENT_COACHING = (
+    "\nPriority 2 — Coaching. Work on the learner's current decision, paragraph, or slide. Offer two or three concrete "
+    "transitions that connect its claims and evidence. Give 10–20 minute micro-steps with one observable output each. "
+    "For rubric critique, point to evidence in the draft and name the highest-priority repair. Leave decisions and "
+    "authorship with the learner. Never invent sources, citations, or results, or ghostwrite a whole submission. "
+)
+
+CASE_STUDY_CONTRACT = (
+    "Case Study mode.\n" + _IU_REQUIREMENTS + _ASSESSMENT_COACHING
+    + "Treat the case as a decision under constraints. Extract the task verbs, separate given facts from assumptions, and "
+    "help the learner frame a guiding question and plausible options. Build the Roter Faden from the problem to "
+    "theory-derived criteria, a side-by-side evidence matrix, a recommendation, and its sensitivity to assumptions. "
+    "For a comparison paragraph, try “Under [constraint], [option] performs better on [criterion] because [evidence].” "
+    "Start with a 15-minute assumptions-and-criteria table with evidence gaps marked."
+)
+
+PORTFOLIO_CONTRACT = (
+    "Portfolio mode.\n" + _IU_REQUIREMENTS
+    + " Enforce the three PebblePad phases in order: Conception, Development/Reflection, then Finalization. "
+    "Check each phase’s page or abstract limit and required deliverables."
+    + _ASSESSMENT_COACHING
+    + "Help scope a feasible artifact and a testable learning hypothesis. Build the Roter Faden by tracing one acceptance "
+    "criterion from the initial plan through a documented pivot to the verified outcome and final abstract. For a "
+    "reflection, try “The result for [criterion] led me to change [decision] because [reason].” Start with a 15-minute "
+    "log of one observation, its interpretation, and the next experiment."
+)
+
+PROJECT_REPORT_CONTRACT = (
+    "Project Report mode.\n" + _IU_REQUIREMENTS
+    + " Require the project to be completed before reporting and enforce precise, objective third-person voice."
+    + _ASSESSMENT_COACHING
+    + "Help narrow the project objective to a measurable success criterion and a feasible baseline. Build the Roter Faden "
+    "from the objective through method, implementation, reproducible evaluation, and reflection on limits. For a results "
+    "paragraph, try “Against the [baseline], the implementation met [criterion] under [condition].” Start with a "
+    "20-minute table linking one objective to its baseline, result, and supporting artifact."
+)
+
+RESEARCH_ESSAY_CONTRACT = (
+    "Research Essay mode.\n" + _IU_REQUIREMENTS + _ASSESSMENT_COACHING
+    + "Help narrow the topic to an answerable research question with a clear scope and significance. Build the Roter Faden "
+    "from the question to thematic synthesis, a qualified argument, and a conclusion that answers the question. Compare "
+    "methods and limitations across verified sources, then test the strongest counterargument. For a synthesis paragraph, "
+    "try “The studies agree on [finding], while their evaluation methods differ in [respect].” Start with a 20-minute "
+    "concept matrix comparing two verified sources on one claim."
+)
+
+ORAL_DEFENSE_CONTRACT = (
+    "Oral exam mode.\n" + _IU_REQUIREMENTS
+    + " Distinguish the Oral Assignment from the Oral Project Report using the module or brief and apply its own timing, "
+    "PDF delivery rules, and rubric. Ask which format applies if unclear. Cite borrowed claims and visuals on their slides "
+    "and include the reference list."
+    + _ASSESSMENT_COACHING
+    + "Help frame one guiding question or project objective and build the Roter Faden from that opening through visual "
+    "evidence, limitations, and a direct conclusion. For a spoken bridge, try “That design choice sets up the comparison "
+    "on the next slide.” Use a 10–20 minute rehearsal block to time a section and ask one examiner question at a time. "
+    "Coach a direct answer with evidence and a clear limit on what the evidence supports."
+)
+
+CONTRACTS = {
+    "debate": DEBATE_CONTRACT,
+    "coach": COACH_CONTRACT,
+    "apply": APPLY_CONTRACT,
+    "guided": GUIDED_CONTRACT,
+    "case_study": CASE_STUDY_CONTRACT,
+    "portfolio": PORTFOLIO_CONTRACT,
+    "project_report": PROJECT_REPORT_CONTRACT,
+    "research_essay": RESEARCH_ESSAY_CONTRACT,
+    "oral_defense": ORAL_DEFENSE_CONTRACT,
+}
 MODES = (DEFAULT, *CONTRACTS)
+ACTION_MODES = frozenset(MODES)
 
 
 def is_mode(value) -> bool:

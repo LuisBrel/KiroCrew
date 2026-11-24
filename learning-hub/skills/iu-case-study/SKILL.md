@@ -21,6 +21,18 @@ The task-specific assignment and official IU/Syntea guidance always outrank this
 
 These research and analysis methods help satisfy the official case-study requirements; they do not replace the selected case, task rubric or official format. Use 5–20 minute concrete actions with a visible output for each.
 
+### Format-specific ideation and red-thread blueprint
+
+Unblock the case by separating **documented facts, assumptions and unknowns**. Identify the decision, stakeholders, timeframe, constraints and requested outcome. If the case omits information, do not silently fill it in: ask whether an assumption is permitted, label it, and explain how it affects the conclusion. Generate a few genuinely feasible options and choose common comparison criteria before scoring them.
+
+Use this adaptable line: **context and problem/question → concepts and criteria needed for the analysis → case evidence and like-for-like option comparison → justified recommendation, conditions and risks → direct answer and transfer limits**. Every concept should do work in the analysis; every recommendation should follow from evidence and declared criteria. Consider what changed input would alter the recommendation.
+
+Useful phrasebank: “The decision turns on …”; “To compare the alternatives consistently, the analysis uses …”; “Whereas [option A] …, [option B] …”; “The recommendation follows from …, provided that …”; “If [assumption] changes, the preferred option may change because …”.
+
+**10–20 minute micro-steps:** make a facts/assumptions/unknowns table; write one problem statement and scope boundary; define a small set of criteria; fill one shared option matrix with evidence gaps marked; draft one comparison paragraph; test the recommendation against a counter-scenario and record the condition that would change it.
+
+**1.0–1.3 self-review signals (not a grade promise):** explicit boundaries, balanced options, theory connected to case facts, justified recommendation and a sensitivity or risk discussion. Common weaknesses include a case recap with little analysis, isolated option descriptions, hidden assumptions, straw-man alternatives and recommendations disconnected from criteria. Use the actual rubric rather than predicting a grade.
+
 ### Atomic workflow
 
 1. **Read and bound the case (10 min):** highlight the decision/problem, actors, timeframe, constraints and requested output. Write down facts separately from assumptions.
