@@ -10,18 +10,22 @@ const TEXT = {
   sql: {label: 'SQL', example: '-- Which group has the higher mean? Try filtering a group.\nCREATE TABLE study (cohort TEXT, minutes INTEGER);\nINSERT INTO study VALUES (\'A\', 12), (\'A\', 18), (\'B\', 25);\nSELECT cohort, AVG(minutes) AS mean_minutes\nFROM study\nGROUP BY cohort;'},
   statistics: {label: 'Statistics', example: '# Synthetic delivery times, in minutes. Which summary moves more after an outlier?\nfrom statistics import mean, median\nminutes = [20, 23, 24, 25, 26, 55]\nprint("Mean:", round(mean(minutes), 2))\nprint("Median:", median(minutes))'},
   math: {label: 'Math', example: '# Check candidate roots exactly. Then explain why these are the only roots.\nfrom sympy import Eq, solve, symbols\nx = symbols("x")\nequation = Eq(x**2 - 5*x + 6, 0)\nprint(solve(equation, x))'},
+  scratchpad: {label: 'Scratchpad', example: 'Goal / Claim:\n- \n\nKey reasoning / Structure:\n- \n\nSelf-check / Conclusion:\n- '},
 };
 const STARTS = new Map();
 const CORE = ['pyodide.js', 'pyodide.asm.js', 'pyodide.asm.wasm.gz', 'python_stdlib.zip', 'pyodide-lock.json'];
+const SCRATCHPAD_COURSES = new Set(['german', 'interdisciplinary-knowledge', 'communication-business']);
 
 export function worksheetLanguage(lang) {
   const name = String(lang || '').trim().toLowerCase();
   if (['py', 'python', 'python3'].includes(name)) return 'python';
   if (['sql', 'sqlite', 'sqlite3'].includes(name)) return 'sql';
+  if (['scratchpad', 'draft', 'notes', 'text'].includes(name)) return 'scratchpad';
   return null;
 }
 
 function startLanguage(course, title) {
+  if (SCRATCHPAD_COURSES.has(course)) return 'scratchpad';
   if (/\bsql\b|database/i.test(title)) return 'sql';
   if (course === 'statistics') return 'statistics';
   if (course === 'math-analysis') return 'math';
@@ -148,7 +152,10 @@ export function openWorksheet({root, win, dialog, render, api = null, course, se
   const ask = button('Ask tutor about this', {icon: 'chat', onClick: askTutor});
   const body = h('div', {class: 'lh-worksheet'}, languages, editSurface,
     h('div', {class: 'lh-row lh-worksheet-actions'}, run, stop, example, importCode, ask, time), note, output);
-  const handle = dialog({title: 'Practice worksheet', description: 'Run code locally. Each run starts fresh. Share it with your tutor when you want feedback.',
+  const CODE_DESC = 'Run code locally. Each run starts fresh. Share it with your tutor when you want feedback.';
+  const PAD_DESC = 'Draft locally. Changes are saved in this browser. Share with your tutor when you want feedback.';
+  const handle = dialog({title: initial === 'scratchpad' ? 'Writing scratchpad' : 'Practice worksheet',
+    description: initial === 'scratchpad' ? PAD_DESC : CODE_DESC,
     body, className: 'lh-worksheet-dialog', initialFocus: 'textarea'});
   let pending = null, closed = false, last = null, offeredCode = fromCode?.text?.slice(0, SIZE) || '';
   let paintTimer = 0, paintRevision = 0, clock = 0, began = 0;
@@ -171,9 +178,20 @@ export function openWorksheet({root, win, dialog, render, api = null, course, se
   }
 
   function setButtons() {
-    run.disabled = !!pending || !editor.value.trim();
+    const isPad = language === 'scratchpad';
+    body.classList.toggle('lh-worksheet-scratchpad', isPad);
+    editor.setAttribute('wrap', isPad ? 'soft' : 'off');
+    if (isPad) editor.scrollLeft = 0;
+    const dlgTitle = handle?.dialog?.querySelector('.lh-dlg-body > h2');
+    if (dlgTitle) dlgTitle.textContent = isPad ? 'Writing scratchpad' : 'Practice worksheet';
+    const dlgDesc = handle?.dialog?.querySelector('.lh-dlg-body > p.lh-small');
+    if (dlgDesc) dlgDesc.textContent = isPad ? PAD_DESC : CODE_DESC;
+    run.hidden = isPad;
+    run.disabled = isPad || !!pending || !editor.value.trim();
     stop.hidden = !pending;
     ask.disabled = !!pending || !editor.value.trim();
+    const askSpan = ask.querySelector('span');
+    if (askSpan) askSpan.textContent = isPad ? 'Send draft to Tutor' : 'Ask tutor about this';
     example.disabled = !!pending;
     importCode.disabled = !!pending;
     importCode.hidden = !offeredCode || language !== initial;
@@ -182,6 +200,10 @@ export function openWorksheet({root, win, dialog, render, api = null, course, se
       choice.setAttribute('aria-pressed', String(choice.dataset.language === language));
     }
     editor.readOnly = !!pending;
+    if (isPad) {
+      const words = editor.value.trim() ? editor.value.trim().split(/\s+/).length : 0;
+      note.textContent = `${words} words · ${editor.value.length} chars (saved locally)`;
+    }
   }
 
   function alignEditor() {
@@ -193,8 +215,13 @@ export function openWorksheet({root, win, dialog, render, api = null, course, se
   function paintCode() {
     win.clearTimeout(paintTimer);
     const revision = ++paintRevision, source = editor.value;
-    painted.textContent = source + '\n';
     gutter.textContent = source.split('\n').map((_, index) => index + 1).join('\n') + '\n';
+    if (language === 'scratchpad') {
+      painted.textContent = '';
+      alignEditor();
+      return;
+    }
+    painted.textContent = source + '\n';
     alignEditor();
     if (!source || !render) return;
     paintTimer = win.setTimeout(async () => {
@@ -243,6 +270,7 @@ export function openWorksheet({root, win, dialog, render, api = null, course, se
   }
 
   async function runCode() {
+    if (language === 'scratchpad') return;
     const code = editor.value.trim();
     if (!code || pending || closed) return;
     if (code.length > SIZE) { note.textContent = 'This worksheet is too long. Split it into smaller examples.'; return; }
@@ -290,9 +318,15 @@ export function openWorksheet({root, win, dialog, render, api = null, course, se
   }
 
   function askTutor() {
+    const code = editor.value.trim();
+    if (language === 'scratchpad') {
+      const prompt = `Review my structured draft on “${topic || 'the current topic'}” and tell me the strongest part plus one specific improvement:\n\n${code}`;
+      handle.close();
+      onAsk(prompt);
+      return;
+    }
     const codeLanguage = language === 'sql' ? 'sql' : 'python';
     const output = [last?.output, last?.error, last?.table ? JSON.stringify(last.table) : ''].filter(Boolean).join('\n').slice(0, 1200);
-    const code = editor.value.trim();
     const longest = Math.max(2, ...Array.from(code.matchAll(/`+/g), run => run[0].length));
     const fence = '`'.repeat(longest + 1);
     const prompt = `Help me understand or debug this worksheet about “${topic || 'the current topic'}”. Identify one next step I can try.\n\n${fence}${codeLanguage}\n${code}\n${fence}`

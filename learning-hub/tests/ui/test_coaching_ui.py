@@ -179,3 +179,170 @@ def test_open_quiz_renders_math_inline_in_prompt_and_choices(harness, tmp_path):
     assert out["promptMath"] >= 1
     assert out["optMath"] >= 1
     assert out["optHasP"] == 0
+
+
+def test_frontier_13_simulators_pearl_and_night(harness, tmp_path):
+    """Mount all 13 lh-sim engines under both light (Pearl) and dark (Night) themes."""
+    sims_js = (LH / "ui" / "app" / "artifacts" / "sims" / "registry.mjs").resolve().as_uri()
+    page_file = tmp_path / "sims_all13.html"
+    page_file.write_text(
+        f"<!doctype html><html><head><meta charset='utf-8'><link rel='stylesheet' href='{CSS}'></head>"
+        "<body><div class='lh-app' data-theme='light' style='padding: 20px;'></div></body></html>",
+        encoding="utf-8",
+    )
+    h = harness(viewport=(1280, 900))
+    h.page.goto(page_file.as_uri())
+
+    specs = [
+        {"version": 1, "sim_id": "bayes-explorer", "title": "Bayes", "params": {"prior": 0.01, "sensitivity": 0.9, "false_positive_rate": 0.1, "population": 1000}},
+        {"version": 1, "sim_id": "conv2d-stepper", "title": "Conv2D", "params": {"input": [[1, 0, 1], [0, 1, 0], [1, 0, 1]], "kernel": [[1, 0], [0, 1]], "stride": 1, "padding": 0}},
+        {"version": 1, "sim_id": "series-ratio-plot", "title": "Series", "params": {"preset": "geometric", "r": 0.5, "p": 2.0, "n_terms": 12}},
+        {"version": 1, "sim_id": "sql-join-explorer", "title": "SQL Join", "params": {"join_type": "LEFT", "left_rows": [{"id": 1, "name": "Ana"}], "right_rows": [{"id": 1, "cid": 1, "amt": 50}], "left_key": "id", "right_key": "cid"}},
+        {"version": 1, "sim_id": "function-shift-explorer", "title": "Shift", "params": {"preset": "quadratic", "a": 1.0, "h": 1.5}},
+        {"version": 1, "sim_id": "scope-frame-stepper", "title": "Scope", "params": {"code": "def f(x):\n  return x", "frames": [{"label": "f(1)", "scope": "local", "vars": {"x": 1}}]}},
+        {"version": 1, "sim_id": "german-syntax-builder", "title": "Satzklammer", "params": {"sentence_mode": "hauptsatz", "connector": "weil", "case_focus": "dat", "slots": {"vorfeld": "Heute", "verb1": "lerne", "mittelfeld": ["ich", "Deutsch"], "verb2": "vorbereiten"}}},
+        {"version": 1, "sim_id": "search-mdp-stepper", "title": "A* Search", "params": {"mode": "search", "algorithm": "astar", "grid": [[0, 0, 0], [0, 1, 0], [0, 0, 0]], "start": [0, 0], "goal": [2, 2]}},
+        {"version": 1, "sim_id": "cloud-sla-architecture-sim", "title": "Cloud SLA", "params": {"preset": "availability", "tiers": [{"name": "API", "sla": 0.999, "replicas": 2}]}},
+        {"version": 1, "sim_id": "argument-evidence-mapper", "title": "Toulmin", "params": {"claim": "Clear definitions matter.", "evidence": [{"id": "e1", "text": "Shared metrics align.", "strength": 4, "source_type": "study"}], "warrant": "Shared frames unite.", "rebuttal": "Unless scales differ.", "lenses": [{"name": "Data", "note": "Check units"}]}},
+        {"version": 1, "sim_id": "comm-framework-studio", "title": "4-Ears", "params": {"preset": "four-ears", "utterance": "Missing KPI numbers.", "ears": {"factual": "KPI missing.", "self_revelation": "Tense.", "relationship": "Need alignment.", "appeal": "Add KPIs."}}},
+        {"version": 1, "sim_id": "mro-dispatch-stepper", "title": "C3 MRO", "params": {"classes": [{"name": "Base", "bases": [], "methods": ["run"]}, {"name": "Child", "bases": ["Base"], "methods": []}], "target_class": "Child", "method_name": "run"}},
+        {"version": 1, "sim_id": "distribution-ci-explorer", "title": "CI Explorer", "params": {"preset": "normal_ci", "mean": 100, "sd": 15, "n": 25, "alpha": 0.05, "tails": "two", "null_mean": 95}},
+    ]
+    out = h.page.evaluate(f"""async (specs) => {{
+      const reg = await import({json.dumps(sims_js)});
+      const app = document.querySelector('.lh-app');
+      const results = [];
+      for (const theme of ['light', 'dark']) {{
+        document.documentElement.dataset.theme = theme;
+        app.dataset.theme = theme;
+        app.replaceChildren();
+        for (const spec of specs) {{
+          const host = document.createElement('section');
+          host.className = 'lh-sim lh-sim-host';
+          host.dataset.simSpec = JSON.stringify(spec);
+          app.appendChild(host);
+          reg.hydrateSimulators(app, {{onWorksheet: () => {{}}}});
+          const firstBtn = host.querySelector('button');
+          if (firstBtn) firstBtn.click();
+          results.push({{theme, id: spec.sim_id, hydrated: host.dataset.hydrated}});
+        }}
+      }}
+      return results;
+    }}""", specs)
+    assert len(out) == 26
+    assert all(r["hydrated"] == "true" for r in out), [r for r in out if r["hydrated"] != "true"]
+
+
+def test_frontier_18_actions_and_scratchpad_worksheet(harness, tmp_path, monkeypatch):
+    """Exercise native action dispatch (non-hijack, non-focus, debounce) and scratchpad worksheet."""
+    actions_payload = [
+        {"kind": "run_worked_solution", "label": "Worked solution", "params": {"topic": "Convergence"}},
+        {"kind": "open_guided_study", "label": "Guided study", "params": {}},
+    ]
+    patched_fixture = h1.CHAT_FIXTURE.replace(
+        "...(S.offers ? {offers: S.offers, extra_field: 'kept'} : {})",
+        f"...(S.offers ? {{offers: S.offers, extra_field: 'kept'}} : {{}}), actions: {json.dumps(actions_payload)}",
+    )
+    monkeypatch.setattr(h1, "CHAT_FIXTURE", patched_fixture)
+    h, page = h1.boot(harness, tmp_path)
+    ws_js = (LH / "ui" / "app" / "views" / "tutor-worksheet.mjs").resolve().as_uri()
+    assert h.page.locator("#lh-panel-tutor").count() == 1
+
+    # 1. Scratchpad worksheet behavior in German course (no Python Run button, live word count)
+    ws_out = h.page.evaluate(f"""async () => {{
+      const ws = await import({json.dumps(ws_js)});
+      let asked = '';
+      const root = document.querySelector('#lh-panel-tutor');
+      ws.openWorksheet({{
+        root,
+        win: window,
+        dialog: ({{body}}) => {{
+          root.appendChild(body);
+          return {{close: () => body.remove(), done: new Promise(() => {{}})}};
+        }},
+        render: null,
+        api: {{post: async () => ({{}})}},
+        course: 'german',
+        sessionId: 'sess-de-1',
+        sectionId: 'u1-s1',
+        topic: 'Weil & Nebensatz',
+        onAsk: (p) => {{ asked = p; }},
+      }});
+      const dlgDesc = document.body.querySelector('.lh-worksheet-scratchpad') ? null : null;
+      const wsEl = document.body.querySelector('.lh-worksheet.lh-worksheet-scratchpad');
+      const activeLang = wsEl?.querySelector('.lh-worksheet-languages button[aria-pressed="true"]')?.dataset.language;
+      const runBtn = wsEl?.querySelector('.lh-worksheet-actions button');
+      const runHidden = runBtn?.hidden;
+      const ta = wsEl?.querySelector('textarea');
+      const gutterDisplay = getComputedStyle(wsEl.querySelector('.lh-worksheet-gutter')).display;
+      const taWidth = ta.getBoundingClientRect().width;
+      ta.value = 'Heute lerne ich Deutsch, weil die Satzklammer wichtig ist.';
+      ta.dispatchEvent(new Event('input', {{bubbles: true}}));
+      const noteText = wsEl?.querySelector('p[role="status"]')?.textContent || '';
+      const askBtn = Array.from(wsEl?.querySelectorAll('.lh-worksheet-actions button') || []).find(b => b.textContent.includes('Send draft'));
+      askBtn?.click();
+      return {{activeLang, runHidden, gutterDisplay, taWidth, noteText, asked}};
+    }}""")
+    assert ws_out["activeLang"] == "scratchpad"
+    assert ws_out["runHidden"] is True
+    assert ws_out["gutterDisplay"] == "none"
+    assert ws_out["taWidth"] > 350
+    assert "words" in ws_out["noteText"]
+    assert "Heute lerne ich Deutsch" in ws_out["asked"]
+    assert "```python" not in ws_out["asked"]
+
+    # Check Scratchpad title + description update on real dialog wrapper too
+    ws_dlg = h.page.evaluate(f"""async () => {{
+      const ws = await import({json.dumps(ws_js)});
+      const root = document.querySelector('#lh-panel-tutor');
+      ws.openWorksheet({{
+        root,
+        win: window,
+        dialog: ({{title, description, body}}) => {{
+          const dlg = document.createElement('dialog');
+          const inner = document.createElement('div');
+          inner.className = 'lh-dlg-body';
+          const h2 = document.createElement('h2'); h2.textContent = title;
+          const p = document.createElement('p'); p.className = 'lh-small'; p.textContent = description;
+          inner.append(h2, p, body);
+          dlg.appendChild(inner);
+          document.body.appendChild(dlg);
+          return {{dialog: dlg, close: () => dlg.remove(), done: new Promise(() => {{}})}};
+        }},
+        render: null,
+        api: {{post: async () => ({{}})}},
+        course: 'german',
+        sessionId: 'sess-de-2',
+        sectionId: 'u1-s1',
+        topic: 'Weil & Nebensatz',
+        onAsk: () => {{}},
+      }});
+      const padTitle = document.querySelector('dialog:last-of-type h2')?.textContent || '';
+      const padDesc = document.querySelector('dialog:last-of-type .lh-dlg-body > p.lh-small')?.textContent || '';
+      document.querySelector('dialog:last-of-type [data-language="python"]')?.click();
+      const pyTitle = document.querySelector('dialog:last-of-type h2')?.textContent || '';
+      const pyDesc = document.querySelector('dialog:last-of-type .lh-dlg-body > p.lh-small')?.textContent || '';
+      document.querySelector('dialog:last-of-type')?.remove();
+      return {{padTitle, padDesc, pyTitle, pyDesc}};
+    }}""")
+    assert ws_dlg["padTitle"] == "Writing scratchpad"
+    assert "Draft locally." in ws_dlg["padDesc"]
+    assert ws_dlg["pyTitle"] == "Practice worksheet"
+    assert "Run code locally." in ws_dlg["pyDesc"]
+
+    # 2. Real mounted lh-action pills rendered by tutor.mjs + 400ms click debounce + non-hijack Worked solution
+    page.wait_for_selector('#lh-panel-tutor button.lh-action-pill[data-action-kind="run_worked_solution"]')
+    b1 = page.locator('#lh-panel-tutor button.lh-action-pill[data-action-kind="run_worked_solution"]').first
+    b2 = page.locator('#lh-panel-tutor button.lh-action-pill[data-action-kind="open_guided_study"]').first
+    sends_before = len(h1.calls(page, "POST", r"/send$"))
+    b1.click()
+    assert b1.get_attribute("data-busy") == "1"
+    box_val = page.locator("#lh-panel-tutor textarea").input_value()
+    assert "Convergence" in box_val or "worked solution" in box_val.lower()
+    # fillWithoutHijack must NOT auto-submit to /send
+    assert len(h1.calls(page, "POST", r"/send$")) == sends_before
+    # Debounce blocks rapid double-click within 400ms; wait >450ms for next distinct action button
+    page.wait_for_timeout(450)
+    b2.click()
+    assert page.locator(".lh-tutor").get_attribute("data-guided-open") == "true"
+

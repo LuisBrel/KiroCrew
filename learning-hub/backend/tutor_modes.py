@@ -19,7 +19,57 @@ DEFAULT_SWITCH_POLICY = "ask"
 _INVISIBLE = re.compile("[\x00-\x1f\x7f-\x9f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 _HTML_OR_URL = re.compile(r"(?:<|https?://|javascript:|vbscript:|data:)", re.I)
 
-DEBATE_CONTRACT = r"""Debate mode: the learner chose to debate this message with you. Teach by arguing, not by lecturing.
+ACTION_KINDS: tuple[str, ...] = (
+    # Existing 9 coaching/navigation/voice triggers
+    "open_section",
+    "open_tab",
+    "start_timer",
+    "review_flashcards",
+    "open_worksheet",
+    "copy_gemini_prompt",
+    "open_voice_import",
+    "switch_mode",
+    "draft_reminders_preview",
+    # Full toolbar & practice modal triggers (9 new)
+    "start_quiz",
+    "open_guided_study",
+    "run_worked_solution",
+    "run_exam_exercise",
+    "start_trivia",
+    "start_mixed_practice",
+    "start_mock_exam",
+    "start_exam_steps",
+    "open_end_session",
+)
+ACTION_KINDS_SET = frozenset(ACTION_KINDS)
+ACTION_DEFAULT_LABELS = {
+    "open_section": "Open section",
+    "open_tab": "Open tab",
+    "start_timer": "Start focus timer",
+    "review_flashcards": "Review flashcards",
+    "open_worksheet": "Open in Worksheet",
+    "copy_gemini_prompt": "Copy Gemini Live prompt",
+    "open_voice_import": "Import Gemini Live link",
+    "switch_mode": "Switch tutor mode",
+    "draft_reminders_preview": "Preview Apple Reminders",
+    "start_quiz": "Quiz me",
+    "open_guided_study": "Open Guided study",
+    "run_worked_solution": "Worked solution",
+    "run_exam_exercise": "Exam exercise",
+    "start_trivia": "Quick trivia",
+    "start_mixed_practice": "Mixed practice",
+    "start_mock_exam": "Start mock exam",
+    "start_exam_steps": "Exam-sheet steps",
+    "open_end_session": "End session",
+}
+ACTION_TABS = frozenset({"study", "practice", "worksheet", "progress", "studio", "tutor", "exam-prep", "degree"})
+ACTION_MODES = frozenset({"default", "debate", "coach", "apply", "guided"})
+ACTION_SCOPE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
+SAFE_ACTION_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$")
+WORKSHEET_LANGUAGES = frozenset({"python", "sql", "scratchpad"})
+GUIDED_PHASES = frozenset({"warm_up", "reading", "deep_dive", "quiz", "summary"})
+
+DEBATE_CONTRACT = r"""Debate mode: the learner chose to debate this message with you. Teach by arguing, not by lecturing. Never narrate tool lookups ('Let me check the reference...'); open sentence 1 directly with your stance.
 1. Take ONE clear position on the learner's question or claim and defend it with this course's own definitions, results and examples. When the course settles the question, take the side it supports: never defend a claim the course shows is false. If there is no meaningful dispute, choose a common misconception, an edge case or a method trade-off to test.
 2. State the strongest case for the other side fairly, as a capable student would argue it.
 3. When the learner argues back, answer their actual argument first, in prose: name the step that holds and the step that fails. Concede a point only when their reasoning earns it, and say what earned it. A clarifying question does not use up a debate round.
@@ -48,6 +98,225 @@ MODES = (DEFAULT, *CONTRACTS)
 def is_mode(value) -> bool:
     """True only for one of ``MODES`` given as that exact string."""
     return isinstance(value, str) and value in MODES
+
+
+def _clean_text(value: object, limit: int, *, single_line: bool = True) -> str | None:
+    if not isinstance(value, str):
+        return None
+    cleaned = _INVISIBLE.sub("", value) if not single_line else re.sub(r"\s+", " ", _INVISIBLE.sub("", value))
+    cleaned = cleaned.strip()
+    if not cleaned or len(cleaned) > limit or _HTML_OR_URL.search(cleaned):
+        return None
+    return cleaned
+
+
+def _safe_id(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    s = _INVISIBLE.sub("", value).strip()
+    return s if SAFE_ACTION_ID.fullmatch(s) and not _HTML_OR_URL.search(s) else None
+
+
+def validate_action_item(raw: object) -> dict | None:
+    """Validate one normalized ``lh-action`` directive across all 18 allowlisted kinds."""
+    if not isinstance(raw, dict):
+        return None
+    kind = raw.get("kind")
+    if not isinstance(kind, str) or kind not in ACTION_KINDS_SET:
+        return None
+    if not set(raw) <= {"kind", "label", "params"}:
+        return None
+    raw_params = raw.get("params", {})
+    if raw_params is None:
+        raw_params = {}
+    if not isinstance(raw_params, dict):
+        return None
+    label = _clean_text(raw["label"], 80) if "label" in raw else ACTION_DEFAULT_LABELS[kind]
+    if not label:
+        return None
+
+    clean_params: dict = {}
+    if kind == "open_section":
+        if not (set(raw_params) == {"unit_id", "section_id"} or set(raw_params) == {"section_id"}):
+            return None
+        sid = _safe_id(raw_params.get("section_id"))
+        if not sid:
+            return None
+        if "unit_id" in raw_params:
+            uid = _safe_id(raw_params.get("unit_id"))
+            if not uid:
+                return None
+            clean_params = {"unit_id": uid, "section_id": sid}
+        else:
+            clean_params = {"section_id": sid}
+    elif kind == "open_tab":
+        if set(raw_params) != {"tab"} or raw_params.get("tab") not in ACTION_TABS:
+            return None
+        clean_params = {"tab": raw_params["tab"]}
+    elif kind == "start_timer":
+        if not set(raw_params) <= {"minutes", "topic_id", "label"}:
+            return None
+        mins = raw_params.get("minutes", 25)
+        if type(mins) is not int or not 1 <= mins <= 120:
+            return None
+        clean_params = {"minutes": mins}
+        if "topic_id" in raw_params:
+            tid = _safe_id(raw_params["topic_id"])
+            if not tid:
+                return None
+            clean_params["topic_id"] = tid
+        if "label" in raw_params:
+            tlabel = _clean_text(raw_params["label"], 60)
+            if not tlabel:
+                return None
+            clean_params["label"] = tlabel
+    elif kind == "review_flashcards":
+        if not set(raw_params) <= {"scope", "set_id"}:
+            return None
+        sc = raw_params.get("scope", "course")
+        if not isinstance(sc, str) or not ACTION_SCOPE.fullmatch(sc):
+            return None
+        clean_params = {"scope": sc}
+        if "set_id" in raw_params:
+            sid = _safe_id(raw_params["set_id"])
+            if not sid:
+                return None
+            clean_params["set_id"] = sid
+    elif kind == "open_worksheet":
+        if not set(raw_params) <= {"section_id", "language", "seed_text"}:
+            return None
+        if "section_id" in raw_params:
+            sid = _safe_id(raw_params["section_id"])
+            if not sid:
+                return None
+            clean_params["section_id"] = sid
+        if "language" in raw_params:
+            lang = raw_params["language"]
+            if lang not in WORKSHEET_LANGUAGES:
+                return None
+            clean_params["language"] = lang
+        if "seed_text" in raw_params:
+            seed = _clean_text(raw_params["seed_text"], 1500, single_line=False)
+            if not seed:
+                return None
+            clean_params["seed_text"] = seed
+    elif kind == "copy_gemini_prompt":
+        if not set(raw_params) <= {"topic_id", "section_id"}:
+            return None
+        for k in ("topic_id", "section_id"):
+            if k in raw_params:
+                v = _safe_id(raw_params[k])
+                if not v:
+                    return None
+                clean_params[k] = v
+    elif kind == "open_voice_import":
+        if raw_params:
+            return None
+    elif kind == "switch_mode":
+        if set(raw_params) != {"mode"} or raw_params.get("mode") not in ACTION_MODES:
+            return None
+        clean_params = {"mode": raw_params["mode"]}
+    elif kind == "draft_reminders_preview":
+        if not set(raw_params) <= {"plan_id", "cadence", "minutes"}:
+            return None
+        if "plan_id" in raw_params:
+            pid = _safe_id(raw_params["plan_id"])
+            if not pid:
+                return None
+            clean_params["plan_id"] = pid
+        if "cadence" in raw_params:
+            cad = _clean_text(raw_params["cadence"], 64)
+            if not cad:
+                return None
+            clean_params["cadence"] = cad
+        if "minutes" in raw_params:
+            mins = raw_params["minutes"]
+            if type(mins) is not int or not 5 <= mins <= 120:
+                return None
+            clean_params["minutes"] = mins
+    elif kind in ("start_quiz", "start_trivia", "start_mixed_practice"):
+        bounds = (1, 25) if kind == "start_quiz" else ((3, 20) if kind == "start_trivia" else (3, 18))
+        allowed_keys = {"section_id", "count"} | ({"scope"} if kind == "start_quiz" else set())
+        if not set(raw_params) <= allowed_keys:
+            return None
+        if "section_id" in raw_params:
+            sid = _safe_id(raw_params["section_id"])
+            if not sid:
+                return None
+            clean_params["section_id"] = sid
+        if "scope" in raw_params:
+            sc = raw_params["scope"]
+            if not isinstance(sc, str) or not ACTION_SCOPE.fullmatch(sc):
+                return None
+            clean_params["scope"] = sc
+        if "count" in raw_params:
+            cnt = raw_params["count"]
+            if type(cnt) is not int or not bounds[0] <= cnt <= bounds[1]:
+                return None
+            clean_params["count"] = cnt
+    elif kind == "open_guided_study":
+        if not set(raw_params) <= {"section_id", "phase"}:
+            return None
+        if "section_id" in raw_params:
+            sid = _safe_id(raw_params["section_id"])
+            if not sid:
+                return None
+            clean_params["section_id"] = sid
+        if "phase" in raw_params:
+            ph = raw_params["phase"]
+            if ph not in GUIDED_PHASES:
+                return None
+            clean_params["phase"] = ph
+    elif kind in ("run_worked_solution", "run_exam_exercise", "start_exam_steps"):
+        if not set(raw_params) <= {"topic", "section_id"}:
+            return None
+        if "topic" in raw_params:
+            top = _clean_text(raw_params["topic"], 120)
+            if not top:
+                return None
+            clean_params["topic"] = top
+        if "section_id" in raw_params:
+            sid = _safe_id(raw_params["section_id"])
+            if not sid:
+                return None
+            clean_params["section_id"] = sid
+    elif kind == "start_mock_exam":
+        if not set(raw_params) <= {"unit_id", "timed"}:
+            return None
+        if "unit_id" in raw_params:
+            uid = _safe_id(raw_params["unit_id"])
+            if not uid:
+                return None
+            clean_params["unit_id"] = uid
+        if "timed" in raw_params:
+            if type(raw_params["timed"]) is not bool:
+                return None
+            clean_params["timed"] = raw_params["timed"]
+    elif kind == "open_end_session":
+        if raw_params:
+            return None
+
+    return {"kind": kind, "label": label, "params": clean_params}
+
+
+def validate_action_list(payload: object, *, max_items: int = 4) -> list[dict]:
+    """Validate and deduplicate up to ``max_items`` allowlisted ``lh-action`` items."""
+    if isinstance(payload, dict) and set(payload) == {"actions"}:
+        payload = payload["actions"]
+    if not isinstance(payload, list):
+        return []
+    out, seen = [], set()
+    for item in payload:
+        if len(out) >= max_items:
+            break
+        cleaned = validate_action_item(item)
+        if not cleaned:
+            continue
+        key = (cleaned["kind"], json.dumps(cleaned["params"], sort_keys=True))
+        if key not in seen:
+            seen.add(key)
+            out.append(cleaned)
+    return out
 
 
 def validate_mode_directive(payload) -> dict | None:
@@ -117,9 +386,11 @@ def coaching_frame(current_mode: str, policy: str, brief: dict | None = None) ->
         "(1) show where they stand in `course_roadmap` (units/sections completed + PZ%), (2) give the first 1–3 units in syllabus order starting at `next_units[0].first_section_label` (always cite human-readable titles/numbers, never internal slugs like `s-1-1`), "
         "(3) prescribe today's exact 2–3 timed blocks (Study reading + focus timer -> Tutor check/Worksheet -> Practice quiz/SRS), and "
         "(4) explain how consistency is tracked (focus timer, SRS due cards, optional Tutor settings gear -> Reminders & iMessage).\n"
+        "Style Parity: all 7 explanation styles (analogy, simpler_words, step_by_step, picture, story, questions, exam_answer) remain valid inside every mode, Exam Prep, and Voice-informed turn without breaking mode rules.\n"
         + mode_rule +
-        "Action pills: you may end with at most ONE top-level fenced `lh-action` JSON array (max 4 pills, no URLs or HTML) from allowlisted kinds "
-        "`open_section`, `open_tab`, `start_timer`, `review_flashcards`, `open_worksheet`, `copy_gemini_prompt`, `open_voice_import`, `switch_mode`, `draft_reminders_preview`.\n"
+        "Action pills: you may end with at most ONE top-level fenced `lh-action` JSON array (max 4 pills, click-only, no URLs or HTML) from allowlisted kinds `"
+        + "`, `".join(ACTION_KINDS)
+        + "`.\n"
         + json.dumps(snap, ensure_ascii=False).replace("<", "\\u003c")
         + "\n</tutor_coaching>\n"
     )

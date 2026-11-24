@@ -1753,6 +1753,20 @@
 .lh-app .lh-sim-matrix td, .lh-app .lh-sim-matrix th { border: 1px solid var(--lh-border); padding: 4px 7px; text-align: center; background: var(--lh-card); }
 .lh-app .lh-sim-matrix td.is-active { background: color-mix(in srgb, var(--lh-focus) 18%, var(--lh-card)); border-color: var(--lh-focus); font-weight: 700; }
 .lh-app .lh-sim-matrix td.is-null { color: var(--lh-rust); font-style: italic; }
+.lh-app .lh-sim-tile-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.lh-app .lh-sim-tile, .lh-app .lh-sim-node {
+  display: grid; gap: 2px; padding: 7px 10px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); background: var(--lh-card);
+}
+.lh-app .lh-sim-tile.is-accent { border-color: var(--lh-focus); background: color-mix(in srgb, var(--lh-focus) 12%, var(--lh-card)); }
+.lh-app .lh-sim-toulmin { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.lh-app .lh-sim-ev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lh-app .lh-sim-ev-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); background: var(--lh-card); }
+.lh-app .lh-sim-ev-item.is-off { opacity: 0.55; }
+.lh-app .lh-worksheet.lh-worksheet-scratchpad .lh-worksheet-editor { grid-template-columns: minmax(0, 1fr); background: var(--lh-card); font-family: inherit; }
+.lh-app .lh-worksheet-scratchpad .lh-worksheet-code-layer,
+.lh-app .lh-worksheet-scratchpad .lh-worksheet-gutter { display: none; }
+.lh-app .lh-worksheet-scratchpad textarea { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; color: var(--lh-text); background: var(--lh-card); -webkit-text-fill-color: currentColor; }
+.lh-app .lh-worksheet-scratchpad textarea::selection { color: inherit; }
 .lh-app .lh-pz-grid { display: grid; gap: 10px; }
 .lh-app .lh-pz-row { display: grid; gap: 4px; }
 .lh-app .lh-pz-bar { position: relative; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--lh-border) 75%, var(--lh-card)); overflow: visible; }

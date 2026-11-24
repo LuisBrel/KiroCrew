@@ -44,6 +44,7 @@ from urllib.parse import parse_qs
 from course_catalog import COURSES
 import render_checks
 import render_sims
+import tutor_modes
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "lh_guide_html"
@@ -70,20 +71,10 @@ MODE_LANG = "lh-mode"
 ACTION_LANG = "lh-action"
 MAX_ACTIONS = 4
 MAX_DIRECTIVE_JSON = 8_000
-ACTION_TABS = frozenset({"study", "practice", "worksheet", "progress", "studio", "tutor", "exam-prep", "degree"})
-ACTION_MODES = frozenset({"default", "debate", "coach", "apply", "guided"})
-ACTION_SCOPE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
-ACTION_DEFAULT_LABELS = {
-    "open_section": "Open section",
-    "open_tab": "Open tab",
-    "start_timer": "Start focus timer",
-    "review_flashcards": "Review flashcards",
-    "open_worksheet": "Open in Worksheet",
-    "copy_gemini_prompt": "Copy Gemini Live prompt",
-    "open_voice_import": "Import Gemini Live link",
-    "switch_mode": "Switch tutor mode",
-    "draft_reminders_preview": "Preview Apple Reminders",
-}
+ACTION_TABS = tutor_modes.ACTION_TABS
+ACTION_MODES = tutor_modes.ACTION_MODES
+ACTION_SCOPE = tutor_modes.ACTION_SCOPE
+ACTION_DEFAULT_LABELS = tutor_modes.ACTION_DEFAULT_LABELS
 
 # Defence in depth over A4's escape-first engines: a tag that could run script, load a
 # resource or post a form makes the fragment fall back to escaped text. Only real tags
@@ -385,100 +376,8 @@ def parse_mode_directive(body: str):
     return tutor_modes.validate_mode_directive(data)
 
 
-def _safe_action_id(value) -> str | None:
-    if not isinstance(value, str):
-        return None
-    s = value.strip()
-    return s if SAFE_ID.fullmatch(s) and not _DANGEROUS_TEXT.search(s) else None
-
-
 def _validate_one_action(raw) -> dict | None:
-    if not isinstance(raw, dict):
-        return None
-    kind = raw.get("kind")
-    if not isinstance(kind, str) or kind not in ACTION_DEFAULT_LABELS:
-        return None
-    allowed_top = {"kind", "label", "params"}
-    if not set(raw) <= allowed_top:
-        return None
-    raw_params = raw.get("params", {})
-    if raw_params is None:
-        raw_params = {}
-    if not isinstance(raw_params, dict):
-        return None
-    label = _offer_text(raw["label"], 80) if "label" in raw else ACTION_DEFAULT_LABELS[kind]
-    if not label or _DANGEROUS_TEXT.search(label):
-        return None
-
-    clean_params: dict = {}
-    if kind == "open_section":
-        if set(raw_params) != {"unit_id", "section_id"}:
-            return None
-        uid, sid = _safe_action_id(raw_params.get("unit_id")), _safe_action_id(raw_params.get("section_id"))
-        if not uid or not sid:
-            return None
-        clean_params = {"unit_id": uid, "section_id": sid}
-    elif kind == "open_tab":
-        if set(raw_params) != {"tab"} or raw_params.get("tab") not in ACTION_TABS:
-            return None
-        clean_params = {"tab": raw_params["tab"]}
-    elif kind == "start_timer":
-        if not set(raw_params) <= {"minutes", "topic_id"} or "minutes" not in raw_params:
-            return None
-        mins = raw_params["minutes"]
-        if type(mins) is not int or not 5 <= mins <= 90:
-            return None
-        clean_params = {"minutes": mins}
-        if "topic_id" in raw_params:
-            tid = _safe_action_id(raw_params["topic_id"])
-            if not tid:
-                return None
-            clean_params["topic_id"] = tid
-    elif kind == "review_flashcards":
-        if not set(raw_params) <= {"scope", "set_id"} or "scope" not in raw_params:
-            return None
-        sc = raw_params["scope"]
-        if not isinstance(sc, str) or not ACTION_SCOPE.fullmatch(sc):
-            return None
-        clean_params = {"scope": sc}
-        if "set_id" in raw_params:
-            sid = _safe_action_id(raw_params["set_id"])
-            if not sid:
-                return None
-            clean_params["set_id"] = sid
-    elif kind == "open_worksheet":
-        if set(raw_params) != {"section_id", "language"}:
-            return None
-        sid = _safe_action_id(raw_params.get("section_id"))
-        lang = raw_params.get("language")
-        if not sid or lang not in ("python", "sql"):
-            return None
-        clean_params = {"section_id": sid, "language": lang}
-    elif kind == "copy_gemini_prompt":
-        if not set(raw_params) <= {"topic_id", "section_id"}:
-            return None
-        for k in ("topic_id", "section_id"):
-            if k in raw_params:
-                v = _safe_action_id(raw_params[k])
-                if not v:
-                    return None
-                clean_params[k] = v
-    elif kind == "open_voice_import":
-        if raw_params:
-            return None
-    elif kind == "switch_mode":
-        if set(raw_params) != {"mode"} or raw_params.get("mode") not in ACTION_MODES:
-            return None
-        clean_params = {"mode": raw_params["mode"]}
-    elif kind == "draft_reminders_preview":
-        if not set(raw_params) <= {"plan_id"}:
-            return None
-        if "plan_id" in raw_params:
-            pid = _safe_action_id(raw_params["plan_id"])
-            if not pid:
-                return None
-            clean_params = {"plan_id": pid}
-    return {"kind": kind, "label": label, "params": clean_params}
+    return tutor_modes.validate_action_item(raw)
 
 
 def parse_actions(body: str) -> list[dict]:
@@ -489,22 +388,7 @@ def parse_actions(body: str) -> list[dict]:
         data = json.loads(body, object_pairs_hook=_unique_pairs)
     except (ValueError, RecursionError):
         return []
-    if isinstance(data, dict) and set(data) == {"actions"}:
-        data = data["actions"]
-    if not isinstance(data, list):
-        return []
-    out, seen = [], set()
-    for item in data:
-        if len(out) >= MAX_ACTIONS:
-            break
-        cleaned = _validate_one_action(item)
-        if not cleaned:
-            continue
-        key = (cleaned["kind"], json.dumps(cleaned["params"], sort_keys=True))
-        if key not in seen:
-            seen.add(key)
-            out.append(cleaned)
-    return out
+    return tutor_modes.validate_action_list(data, max_items=MAX_ACTIONS)
 
 
 def split_directives(text: str):

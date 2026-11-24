@@ -27,15 +27,29 @@ MODE_SWITCH_POLICIES = ("ask", "auto", "manual")
 MAX_SETTINGS_BYTES = 16 * 1024
 
 CODING_COURSES = frozenset({"python", "oop-functional-python", "sql-databases"})
+PYTHON_WORKSHEET_COURSES = frozenset({
+    "python", "oop-functional-python", "statistics", "math-analysis",
+    "computer-vision", "artificial-intelligence", "cloud-computing",
+})
+SCRATCHPAD_WORKSHEET_COURSES = frozenset({"german", "interdisciplinary-knowledge", "communication-business"})
 SIMULATORS_BY_COURSE = {
     "math-analysis": ["series-ratio-plot", "function-shift-explorer"],
-    "statistics": ["bayes-explorer"],
+    "statistics": ["bayes-explorer", "distribution-ci-explorer"],
     "computer-vision": ["conv2d-stepper"],
     "sql-databases": ["sql-join-explorer"],
     "python": ["scope-frame-stepper"],
-    "oop-functional-python": ["scope-frame-stepper"],
+    "oop-functional-python": ["mro-dispatch-stepper", "scope-frame-stepper"],
+    "artificial-intelligence": ["search-mdp-stepper"],
+    "german": ["german-syntax-builder"],
+    "cloud-computing": ["cloud-sla-architecture-sim"],
+    "interdisciplinary-knowledge": ["argument-evidence-mapper"],
+    "communication-business": ["comm-framework-studio"],
 }
-DEBATE_HINT_RE = re.compile(r"\b(compare|versus|vs\.?|trade-?off|converge|continuity|theorem|proof|hypothesis|fallacy)\b", re.I)
+DEBATE_HINT_RE = re.compile(
+    r"\b(compare|versus|vs\.?|trade-?off|converge|continuity|theorem|proof|hypothesis|fallacy"
+    r"|ethics|bias|scalability|availability|negotiation|stakeholder|heuristic|policy|architecture|falsif\w+)\b",
+    re.I,
+)
 
 
 def coaching_settings_path() -> Path:
@@ -157,9 +171,10 @@ def recommend_mode(
 
 
 def _course_features(course_id: str) -> dict[str, Any]:
-    lang = "sql" if course_id == "sql-databases" else ("python" if course_id in ("python", "oop-functional-python", "statistics", "math-analysis", "computer-vision") else None)
+    lang = "sql" if course_id == "sql-databases" else ("python" if course_id in PYTHON_WORKSHEET_COURSES else "scratchpad")
     return {
         "modes": list(tutor_modes.MODES),
+        "allowlisted_actions": list(tutor_modes.ACTION_KINDS),
         "simulators": SIMULATORS_BY_COURSE.get(course_id, []),
         "inline_checks": ["mcq", "numeric", "cloze"],
         "worksheet_language": lang,
@@ -209,15 +224,25 @@ def generate_timed_steps(
         })
         idx += 1
 
-    if course_id in CODING_COURSES:
+    if course_id in CODING_COURSES or course_id in PYTHON_WORKSHEET_COURSES:
         lang = "sql" if course_id == "sql-databases" else "python"
         steps.append({
             "step": idx,
             "kind": "worksheet_drill",
-            "title": f"Run one {lang.upper()} trace or fix in Worksheet",
+            "title": f"Run one {lang.upper()} trace or check in Worksheet",
             "duration_minutes": 15,
             "action": {"kind": "open_worksheet", "label": f"Open {lang.upper()} Worksheet", "params": {"section_id": section_id or "s-1-1", "language": lang}},
             "reason": "Direct execution checks whether your mental trace matches actual runtime output.",
+        })
+        idx += 1
+    elif course_id in SCRATCHPAD_WORKSHEET_COURSES and section_id:
+        steps.append({
+            "step": idx,
+            "kind": "worksheet_drill",
+            "title": f"Draft a structured response on {section_title or section_id} in Scratchpad",
+            "duration_minutes": 12,
+            "action": {"kind": "open_worksheet", "label": "Open Scratchpad", "params": {"section_id": section_id, "language": "scratchpad"}},
+            "reason": "Drafting a complete argument or clause example without hints reveals structural blind spots.",
         })
         idx += 1
 
@@ -242,8 +267,18 @@ def generate_timed_steps(
             "kind": "practice_drill",
             "title": f"Targeted drill on {top}",
             "duration_minutes": 15,
-            "action": {"kind": "open_tab", "label": "Open Practice drills", "params": {"tab": "practice"}},
+            "action": {"kind": "start_quiz", "label": "Quiz weak spot", "params": {"section_id": section_id or "s-1-1"}},
             "reason": f"{weak_topics[0].get('why') or 'Recorded misses prioritize targeted retrieval.'}",
+        })
+        idx += 1
+    elif pz_summary and (pz_summary.get("units_total") or pz_summary.get("readiness_pct") is not None) and idx <= 4:
+        steps.append({
+            "step": idx,
+            "kind": "mock_exam_drill",
+            "title": "Run a timed Mock Exam checkpoint",
+            "duration_minutes": 20,
+            "action": {"kind": "start_mock_exam", "label": "Start mock exam", "params": {"timed": True}},
+            "reason": "Timed mixed retrieval prepares you for Syntea cycle quizzes and exam admission (80% threshold).",
         })
 
     return steps[:4]

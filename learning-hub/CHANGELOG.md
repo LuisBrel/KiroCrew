@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.26.28 — 2026-11-24 · Frontier Learning Harness: 18 Native Tutor Actions, 13 Course Simulators & 11-Course Parity
+
+- Expand `backend/tutor_modes.py` and `ui/app/views/tutor.mjs` to cover all 18 native toolbar/coaching/practice `lh-action` handlers (`start_quiz`, `open_guided_study` non-focus, `run_worked_solution` / `run_exam_exercise` non-hijack `fillWithoutHijack`, `start_trivia`, `start_mixed_practice`, `start_mock_exam`, `start_exam_steps`, `open_end_session`, plus existing 9) with 400ms click debounce, anti-meta-narration `DEBATE_CONTRACT`, and explicit Teaching Style × Study Mode orthogonality.
+- Ship 7 new offline Pearl/Night DOM/SVG interactive `lh-sim` simulators (`german-syntax-builder`, `search-mdp-stepper`, `cloud-sla-architecture-sim`, `argument-evidence-mapper`, `comm-framework-studio`, `mro-dispatch-stepper` with C3/cycle rejection, and `distribution-ci-explorer` in `backend/render_sims.py` + `ui/app/artifacts/sims/`) giving 100% (11/11) course simulator coverage.
+- Extend `ui/app/views/tutor-worksheet.mjs` and `backend/coaching_engine.py` with `python` coverage for `artificial-intelligence` & `cloud-computing` plus structured non-code Writing `scratchpad` mode (live word/char counters & draft saving) for `german`, `interdisciplinary-knowledge`, and `communication-business`.
+- Standardize all 11 course `agents/*.json` prompts (fixing the `sql-databases.json` `@learning-hub:python` boundary bug, adding OOP/C3 MRO & Frontier Harness parity to `math-analysis.json` and `oop-functional-python.json`, and updating `learning-hub-conductor.json` across eleven courses) alongside `skills/course-tutor/SKILL.md` and `tests/test_frontier_harness.py`.
+
 ## 0.26.27 — 2026-11-24 · Quiz Auto-Math, Gear Settings Header, Starter Course Banks & Course-Book Onboarding
 
 - Pre-wrap bare-ASCII math shorthand (`a_(n+1)-a_n`, `(-1)^n`, `A={2,4,6}`) via `_prewrap_auto_math` (`mathdetect`) in `backend/render_bridge.py` outside code blocks, inline backticks, URLs, and explicit LaTeX delimiters, and route quiz choices, matching/ordering rows, feedback answers, and missed lists through `richInlineInto` in `ui/app/quiz.mjs`.

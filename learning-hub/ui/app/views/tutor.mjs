@@ -646,34 +646,67 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   const artifactRows = new WeakMap();
   const handledModeKeys = new Map();
+  let lastActionAt = 0;
+
+  function fillWithoutHijack(text) {
+    if (!session) return;
+    if (session.state().readOnly) { toast('Open a writable conversation to use this prompt.'); return; }
+    composer.setValue(text);
+    session.setDraft(text, {resource: false});
+    if (follower.following()) input.focus({preventScroll: true});
+    note.textContent = 'Draft ready in composer. Read or edit it, then press Send.';
+  }
+
+  function defaultActionWorksheetLang() {
+    if (courseId === 'sql-databases') return 'sql';
+    if (['german', 'interdisciplinary-knowledge', 'communication-business'].includes(courseId)) return 'scratchpad';
+    return 'python';
+  }
+
+  const LH_ACTION_HANDLERS = Object.freeze({
+    open_section: p => {
+      if (p.unit_id && p.section_id) { ctx.navigate({unit: p.unit_id, section: p.section_id, view: 'study'}); return; }
+      const outline = store.get().course.outline;
+      const u = outline?.units?.find(unit => unit.sections?.some(s => s.id === p.section_id));
+      if (u && p.section_id) ctx.navigate({unit: u.id, section: p.section_id, view: 'study'});
+      else ctx.navigate({view: 'study'});
+    },
+    open_tab: p => ctx.navigate({view: p.tab}),
+    start_timer: p => api.post(api.paths.studyTimerAction('start'), {
+      course_id: courseId,
+      topic_id: p.topic_id || topicId || undefined,
+      preset: 'custom',
+      focus_minutes: p.minutes || 25,
+    }).then(() => toast(`Started ${p.minutes || 25}-minute focus timer.`), err => toast(friendlyError(err))),
+    review_flashcards: () => practise('flashcards'),
+    open_worksheet: p => {
+      const lang = p.language === 'scratchpad' ? 'scratchpad' : (worksheetLanguage(p.language) || defaultActionWorksheetLang());
+      openPracticeWorksheet({language: lang, text: p.seed_text || ''});
+    },
+    copy_gemini_prompt: () => copyGeminiLivePrompt(ctx),
+    open_voice_import: () => copyGeminiLivePrompt(ctx, {initialView: 'ingest'}),
+    switch_mode: p => session?.setTutorMode(p.mode, {source: 'accepted'}),
+    draft_reminders_preview: () => openOutreachDialog({api, dialog, toast, courseId, initialPreview: 'reminders'}),
+    start_quiz: () => practise('quiz'),
+    open_guided_study: () => openGuided({focus: false}),
+    run_worked_solution: p => fillWithoutHijack(ACTION_TEXT.worked(p.topic || topicTitle())),
+    run_exam_exercise: p => fillWithoutHijack(ACTION_TEXT.exam(p.topic || topicTitle())),
+    start_trivia: () => practise('trivia'),
+    start_mixed_practice: () => practise('mixed'),
+    start_mock_exam: () => ctx.navigate({view: 'practice'}),
+    start_exam_steps: p => practise('steps', {sectionId: p.section_id}),
+    open_end_session: () => {
+      const endBtn = headerSlot.querySelector('button');
+      if (endBtn) endBtn.click();
+      else toast('End session is available once this conversation has activity.');
+    },
+  });
 
   function runAllowlistedAction(act) {
     const kind = act?.kind;
-    const p = act?.params || {};
-    if (kind === 'open_section') {
-      ctx.navigate({unit: p.unit_id, section: p.section_id, view: 'study'});
-    } else if (kind === 'open_tab') {
-      ctx.navigate({view: p.tab});
-    } else if (kind === 'start_timer') {
-      api.post(api.paths.studyTimerAction('start'), {
-        course_id: courseId,
-        topic_id: p.topic_id || topicId || undefined,
-        preset: 'custom',
-        focus_minutes: p.minutes,
-      }).then(() => toast(`Started ${p.minutes}-minute focus timer.`), err => toast(friendlyError(err)));
-    } else if (kind === 'review_flashcards') {
-      practise('flashcards');
-    } else if (kind === 'open_worksheet') {
-      openPracticeWorksheet({language: worksheetLanguage(p.language)});
-    } else if (kind === 'copy_gemini_prompt') {
-      copyGeminiLivePrompt(ctx);
-    } else if (kind === 'open_voice_import') {
-      copyGeminiLivePrompt(ctx, {initialView: 'ingest'});
-    } else if (kind === 'switch_mode') {
-      session?.setTutorMode(p.mode, {source: 'accepted'});
-    } else if (kind === 'draft_reminders_preview') {
-      openOutreachDialog({api, dialog, toast, courseId, initialPreview: 'reminders'});
-    }
+    const handler = kind && Object.hasOwn(LH_ACTION_HANDLERS, kind) ? LH_ACTION_HANDLERS[kind] : null;
+    if (!handler) return;
+    handler(act?.params || {});
   }
 
   function appendModeAndActions(rowKey, row, renderOut, staged) {
@@ -728,7 +761,18 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       .filter(act => !(hideModePill && act?.kind === 'switch_mode' && act?.params?.mode === hideModePill));
     if (acts.length) {
       staged.append(h('div', {class: 'lh-action-bar', dataset: {part: 'action-bar'}, attrs: {role: 'group', 'aria-label': 'Coaching actions'}},
-        ...acts.map(act => button(act.label, {cls: 'lh-btn-sm lh-action-pill', onClick: () => runAllowlistedAction(act)}))));
+        ...acts.map(act => {
+          const btn = button(act.label, {cls: 'lh-btn-sm lh-action-pill', onClick: () => {
+            const now = Date.now();
+            if (btn.dataset.busy === '1' || now - lastActionAt < 400) return;
+            lastActionAt = now;
+            btn.dataset.busy = '1';
+            win.setTimeout(() => { delete btn.dataset.busy; }, 400);
+            runAllowlistedAction(act);
+          }});
+          btn.dataset.actionKind = act.kind;
+          return btn;
+        })));
     }
   }
 
@@ -1303,13 +1347,23 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     return true;
   }
 
-  /** Quiz and flashcards: the Practice view's own model and dialogs (no copy of either). */
-  async function practise(kind) {
+  /** Quiz, flashcards, trivia, mixed practice, and steps via Practice's model inside Tutor. */
+  async function practise(kind, opts = {}) {
     const id = store.get().course.id;
     try {
       const mod = await import('./practice.mjs');
       if (!practiceModel) practiceModel = mod.createPracticeModel(ctx);
       await practiceModel.load(id, {quiet: true});
+      if (kind === 'trivia') return practiceModel.startTrivia();
+      if (kind === 'mixed') return practiceModel.startMixed();
+      if (kind === 'steps') {
+        const outline = practiceModel.entry(id)?.data?.guide?.outline || [];
+        const allSecs = outline.flatMap(u => u.sections || []);
+        const secId = opts.sectionId || store.get().route?.section || allSecs[0]?.id;
+        const hit = allSecs.find(s => s.id === secId) || allSecs[0];
+        if (!hit) { ctx.toast('Step practice starts once a section with a worked example is published.'); return null; }
+        return practiceModel.startSteps({id: hit.id, title: hit.title || ''});
+      }
       const sc = practiceModel.scopes();
       const target = [sc.section, sc.unit, sc.course].find(t => t && t[kind] > 0);
       if (target) return practiceModel.start(kind, {scope: target.scope, title: target.title});
