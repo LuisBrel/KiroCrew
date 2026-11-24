@@ -48,10 +48,10 @@ def test_every_existing_team_gets_contract_without_new_tools_or_app(repos,app):
  assert git(apps,'rev-parse','HEAD')==before
 
 
-def test_projection_is_idempotent_and_refuses_discarding_later_text():
+def test_projection_is_idempotent_and_preserves_later_text():
  once=M.project_prompt('Original',CONTRACT)
  assert once==M.project_prompt(once,CONTRACT)
- with pytest.raises(ValueError):M.project_prompt(once+'human text',CONTRACT)
+ assert M.project_prompt(once+'human text',CONTRACT)==once+'human text'
  with pytest.raises(ValueError):M.project_prompt('Original'+M.MARKER,CONTRACT)
  assert M.project_prompt('Original\n'+CONTRACT,CONTRACT).count('## Teach me')==1
 

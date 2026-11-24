@@ -33,6 +33,7 @@ EXCLUDED_PATHS = {'learning-hub': frozenset({
     'learning-protocol/examples',
     'learning-protocol/docs/history',
     'learning-protocol/docs/reports',
+    'syntea-research',
 })}
 
 
@@ -83,9 +84,8 @@ def project_prompt(prompt: str, contract: str) -> str:
     if MARKER in prompt:
         prefix, rest = prompt.split(MARKER, 1)
         _prior, suffix = rest.split(END, 1)
-        if suffix.strip():
-            raise ValueError('Do not discard user text after a projected contract')
-        prompt = prefix
+        # Keep authored course instructions following the existing mode block.
+        return prefix + MARKER + contract.rstrip() + END + (suffix if suffix.strip() else '\n')
     # Earlier authored tutors carry this exact contract without markers.
     # Upgrade only an exact suffix, never split on a coincidental heading.
     if prompt.rstrip().endswith(contract.rstrip()):
