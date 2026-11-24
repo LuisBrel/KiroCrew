@@ -19,6 +19,7 @@ import study_done
 import content_routes
 import render_bridge
 import tutor_routes
+from apple_outreach import OutreachBlocked
 import assessment
 import study_loop
 import library
@@ -74,7 +75,9 @@ def needs_hub(parts):
         return False
     if parts[:1] == ["practice"] or parts[:2] == ["tutor", "proposals"] or parts == ["tutor", "settings"]:
         return False
-    if len(parts) >= 3 and parts[0] == "courses" and parts[2] == "exam-prep":
+    if parts and parts[0] in ("guidelines", "non-exam", "study-plans"):
+        return False
+    if len(parts) >= 3 and parts[0] == "courses" and parts[2] in ("exam-prep", "booking-gate"):
         return False
     return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline", "search-guide", "done-sections"))
 
@@ -483,6 +486,8 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(409, {"error": str(exc), "status": "no_timer"})
         except ConfigurationError as exc:
             self.respond(503, {"error": str(exc), "configured": False})
+        except OutreachBlocked as exc:
+            self.respond(400, exc.as_response())
         except UnicodeError:
             # A body such as {"exact_next_action":"\ud800"} parses, then the state
             # store's UTF-8 encode raised UnicodeEncodeError, whose text reached the
@@ -507,6 +512,7 @@ class Handler(BaseHTTPRequestHandler):
 
     do_GET = handle_request
     do_POST = handle_request
+    do_PATCH = handle_request
     do_HEAD = handle_request  # same routing, no body (see handle_request)
 
 

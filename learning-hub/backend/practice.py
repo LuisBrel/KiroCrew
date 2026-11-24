@@ -227,6 +227,8 @@ def package_path(course, root):
         candidates.append(folder)
     if course == "python":
         candidates.append("input/python_zero_to_ml_ai")
+    elif course == "german":
+        candidates.append("input/german_a1_b2_researched")
     elif course in ("interdisciplinary-knowledge", "communication-business"):
         candidates.append(f"knowledge/learning-hub/programs/{course}")
     for cand in candidates:

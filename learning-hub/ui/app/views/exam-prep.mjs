@@ -4,7 +4,7 @@
  *          /courses/<id>/exam-prep/rubrics/<qid>. */
 import {h, replace, button} from '../dom.mjs';
 import {friendlyError} from '../api.mjs';
-import {renderExamReadinessCard} from './exam-readiness-card.mjs';
+import {renderBookingGate, renderExamReadinessCard} from './exam-readiness-card.mjs';
 import {resolveSectionBySpec, setSynteaJump} from '../store.mjs';
 import {askTutor} from '../quiz.mjs';
 import {
@@ -53,6 +53,8 @@ export function mount(el, ctx) {
   let selfTestMode = false;
   let loadedCourseId = null;
   let loadSeq = 0;
+  let bookingGate = null;
+  let bookingUnavailable = false;
   let state = {status: 'loading', overview: null, readiness: null, questions: [], materials: [], error: ''};
 
   function currentCourse() {
@@ -67,16 +69,21 @@ export function mount(el, ctx) {
     if (!cid) return;
     const mine = ++loadSeq;
     loadedCourseId = cid;
+    bookingGate = null;
+    bookingUnavailable = false;
     state = {status: 'loading', overview: null, readiness: null, questions: [], materials: [], error: ''};
     draw();
     try {
-      const [ovRes, qRes, matRes, pzRes] = await Promise.allSettled([
+      const [ovRes, qRes, matRes, pzRes, gateRes] = await Promise.allSettled([
         api.get(api.paths.examPrepOverview(cid)),
         api.get(api.paths.examPrepQuestions(cid, {mode: 'all', limit: 300})),
         api.get(api.paths.examPrepMaterials(cid)),
         api.get(api.paths.examPrepReadiness(cid)),
+        api.get(api.paths.bookingGate(cid)),
       ]);
       if (disposed || mine !== loadSeq) return;
+      bookingGate = gateRes.status === 'fulfilled' ? gateRes.value : null;
+      bookingUnavailable = !bookingGate?.criteria;
       if (ovRes.status === 'rejected') throw ovRes.reason;
       if (qRes.status === 'rejected') throw qRes.reason;
       state = {
@@ -507,11 +514,13 @@ export function mount(el, ctx) {
       return;
     }
     if (state.status === 'error') {
-      replace(el, h('div', {class: 'lh-banner error', text: state.error}));
+      replace(el, h('div', {class: 'lh-stack'}, renderBookingGate(bookingGate, bookingUnavailable),
+        h('div', {class: 'lh-banner error', text: state.error})));
       return;
     }
     if (!state.overview?.has_syntea_data) {
-      replace(el, emptyState(cid));
+      replace(el, h('div', {class: 'lh-stack'}, renderBookingGate(bookingGate, bookingUnavailable),
+        renderExamReadinessCard(state.readiness), emptyState(cid)));
       return;
     }
     const tabBar = h('div', {class: 'lh-row', style: {gap: '8px', marginBottom: '14px'}},
@@ -526,7 +535,7 @@ export function mount(el, ctx) {
     else if (activeTab === 'mcqs') body = renderInteractiveBankPanel(state.questions, 'mcqs');
     else body = renderInteractiveBankPanel(state.questions, 'hardest');
 
-    replace(el, h('div', {class: 'lh-stack'}, tabBar, body));
+    replace(el, h('div', {class: 'lh-stack'}, renderBookingGate(bookingGate, bookingUnavailable), tabBar, body));
   }
 
   function maybeLoad(s = store.get()) {

@@ -31,7 +31,12 @@
     "skills/learning-protocol",
     "skills/study-pack",
     "skills/course-factory",
-    "setup/session-folders"
+    "setup/session-folders",
+    "skills/iu-portfolio",
+    "skills/iu-project-report",
+    "skills/iu-case-study",
+    "skills/iu-research-essay",
+    "skills/iu-oral-assignment"
   ],
   "ui": {
     "entry": "index.mjs",

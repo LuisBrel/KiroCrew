@@ -59,6 +59,29 @@ _PREVIEW_TOKENS: dict[str, dict[str, Any]] = {}
 class OutreachBlocked(ValueError):
     """Raised when outreach is blocked by platform, opt-in settings, caps, or config."""
 
+    def __init__(self, message: str, *, fix_hint: str | None = None):
+        super().__init__(message)
+        self.fix_hint = fix_hint
+
+    def as_response(self) -> dict[str, Any]:
+        response = {"status": "blocked", "error": str(self)}
+        if self.fix_hint:
+            response["fix_hint"] = self.fix_hint
+        return response
+
+
+def _check_automation_permission(*messages, returncode=None) -> None:
+    output = "\n".join(str(message or "") for message in messages).lower()
+    if returncode == -1743 or any(marker in output for marker in (
+        "-1743", "not authorized to send apple events", "not authorised to send apple events",
+        "not permitted to send apple events",
+    )):
+        raise OutreachBlocked(
+            "macOS denied Automation access for the outreach action.",
+            fix_hint="Allow the controlling app under System Settings → Privacy & Security → Automation, "
+                     "then create a fresh preview. See docs/OUTREACH_SETUP.md.",
+        )
+
 
 def settings_path() -> Path:
     return practice.tutor_root() / "outreach-settings.json"
@@ -254,10 +277,17 @@ def _run_shortcuts_bridge(script: str, *, timeout: int = 15, runner=None) -> str
             text=True,
             timeout=timeout,
         )
-        text = out_file.read_text(encoding="utf-8", errors="replace") if out_file.is_file() else ""
-        if getattr(proc, "returncode", 1) != 0 and not text:
-            raise OutreachBlocked(f"Shortcuts bridge failed with code {getattr(proc, 'returncode', 1)}.")
-        return text.strip()
+        output = out_file.read_text(encoding="utf-8", errors="replace") if out_file.is_file() else ""
+        returncode = getattr(proc, "returncode", 1)
+        if returncode != 0:
+            _check_automation_permission(output, getattr(proc, "stderr", None), getattr(proc, "stdout", None),
+                                         returncode=returncode)
+            raise OutreachBlocked(f"Shortcuts bridge failed with code {returncode}.")
+        return output.strip()
+    except subprocess.CalledProcessError as exc:
+        if exc.returncode != 0:
+            _check_automation_permission(exc.output, exc.stderr, returncode=exc.returncode)
+        raise OutreachBlocked(f"Shortcuts bridge failed with code {exc.returncode}.") from exc
     except subprocess.TimeoutExpired:
         raise OutreachBlocked("Shortcuts bridge timed out.") from None
     finally:
@@ -382,6 +412,7 @@ def commit_reminders(
     script = _build_reminders_script(payload["list_name"], items)
     res_text = _run_shortcuts_bridge(script, runner=runner)
     if "REMINDERS_OK" not in res_text:
+        _check_automation_permission(res_text)
         metrics_store.log_outreach(
             "reminders", course_id=course_id, dedup_key=dedup_key,
             title_or_preview=res_text[:200] or "Reminders error", status="failed", now=now,
@@ -521,7 +552,15 @@ def send_imessage(
 
     delivered_via = ""
     if callable(notifier):
-        res = notifier(message_text, session="imessage")
+        try:
+            res = notifier(message_text, session="imessage")
+        except subprocess.CalledProcessError as exc:
+            _check_automation_permission(exc.output, exc.stderr, returncode=exc.returncode)
+            raise OutreachBlocked("The host notifier failed to send the iMessage.") from exc
+        if isinstance(res, dict):
+            _check_automation_permission(res.get("error"), res.get("stderr"))
+            if res.get("error"):
+                raise OutreachBlocked("The host notifier failed to send the iMessage.")
         dest = res.get("delivered_to") if isinstance(res, dict) else ""
         if not dest or dest == "imessage":
             delivered_via = "kirocrew-notify"
@@ -529,6 +568,7 @@ def send_imessage(
         script = _build_imessage_script(handle, message_text)
         res_text = _run_shortcuts_bridge(script, runner=runner)
         if "TEXT_OK" not in res_text:
+            _check_automation_permission(res_text)
             metrics_store.log_outreach(
                 "imessage", course_id=cid, dedup_key=dedup_key,
                 title_or_preview=res_text[:200] or "Messages error", status="failed", now=now,

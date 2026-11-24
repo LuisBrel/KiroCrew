@@ -1,6 +1,31 @@
 /** 80% Exam Admission (PZ) per-unit readiness card for Exam Prep. */
 import {h} from '../dom.mjs';
 
+export function renderBookingGate(gate, unavailable = false) {
+  if (!gate && !unavailable) return null;
+  const criteria = gate?.criteria || {};
+  const sections = criteria.sections_completed;
+  const pz = criteria.syntea_pz_avg;
+  const rows = [
+    ['sections_completed', 'Study-guide sections completed', sections?.total ? `${sections.completed}/${sections.total}` : 'No section evidence'],
+    ['syntea_pz_avg', 'Syntea PZ practice', pz?.percent == null ? 'No recorded average' :
+      `${pz.percent}% average · ${pz.ready_units}/${pz.total_units} units at ${pz.threshold_pct}%`],
+    ['timed_mock_exam', 'Timed mock submitted on time'],
+    ['open_ended_rubric_pass', 'Open-ended rubric passed'],
+  ];
+  return h('section', {class: 'lh-card lh-stack', dataset: {part: 'booking-gate'}},
+    h('div', {class: 'lh-row lh-between', style: {'flex-wrap': 'wrap'}},
+      h('h3', {text: 'Ready to Book IU Exam', style: {margin: '0'}}),
+      gate ? h('span', {class: `lh-badge ${gate.ready_to_book ? 'lh-tone-success' : 'lh-tone-warn'}`,
+        text: gate.ready_to_book ? 'All practice criteria met' : 'Practice criteria pending'}) : null),
+    unavailable ? h('p', {class: 'lh-small', text: 'Booking readiness evidence is unavailable.'}) :
+      h('ul', {class: 'lh-stack'}, rows.map(([key, label, value]) => h('li', {dataset: {criterion: key}},
+        h('strong', {text: label}), ` · ${criteria[key]?.passed ? 'Met' : criteria[key] ? 'Pending' : 'Unknown'}`,
+        value ? h('span', {class: 'lh-small', text: ` · ${value}`}) : null))),
+    gate?.blocking_reasons?.length ? h('ul', {class: 'lh-small'}, gate.blocking_reasons.map(text => h('li', {text}))) : null,
+    gate?.next_recommended_action ? h('p', {class: 'lh-small', text: gate.next_recommended_action}) : null);
+}
+
 const STATUS_LABEL = Object.freeze({
   READY_FOR_PZ: 'PZ Ready (>= 80%)',
   BELOW_THRESHOLD: 'Below 80%',

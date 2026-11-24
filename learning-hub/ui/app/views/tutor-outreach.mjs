@@ -8,6 +8,18 @@ export function openOutreachDialog({api, dialog, toast, courseId, initialPreview
   let support = null;
   let activePreview = null;
 
+  function showDelivery(result, success) {
+    activePreview = null;
+    renderPreview();
+    if (result?.status === 'blocked' && result.fix_hint) {
+      statusLine.textContent = `${result.error} ${result.fix_hint}`;
+    } else if (result?.status === 'sent') {
+      toast?.(success());
+    } else {
+      statusLine.textContent = 'Outreach delivery could not be confirmed.';
+    }
+  }
+
   const statusLine = h('p', {class: 'lh-small', text: 'Checking macOS Reminders & iMessage support…'});
   const remCheck = h('input', {type: 'checkbox', disabled: true});
   const msgCheck = h('input', {type: 'checkbox', disabled: true});
@@ -81,13 +93,13 @@ export function openOutreachDialog({api, dialog, toast, courseId, initialPreview
         h('div', {class: 'lh-row'},
           button('Confirm & add to Reminders', {
             primary: true,
-            disabled: !activePreview.data.reminders_enabled,
-            onClick: async () => {
+            attrs: {disabled: !activePreview.data.reminders_enabled},
+            onClick: async event => {
+              const confirm = event.currentTarget;
+              confirm.disabled = true;
               try {
                 const out = await api.post(api.paths.outreachRemindersCommit(), {preview_token: activePreview.data.preview_token});
-                toast?.(`Added ${out.added} reminder(s) to ${out.list_name}.`);
-                activePreview = null;
-                renderPreview();
+                showDelivery(out, () => `Added ${out.added} reminder(s) to ${out.list_name}.`);
               } catch (err) {
                 toast?.(friendlyError(err));
               }
@@ -109,13 +121,13 @@ export function openOutreachDialog({api, dialog, toast, courseId, initialPreview
       h('div', {class: 'lh-row'},
         button('Confirm & send iMessage', {
           primary: true,
-          disabled: !d.imessage_enabled,
-          onClick: async () => {
+          attrs: {disabled: !d.imessage_enabled},
+          onClick: async event => {
+            const confirm = event.currentTarget;
+            confirm.disabled = true;
             try {
-              await api.post(api.paths.outreachImessageSend(), {preview_token: d.preview_token, course_id: courseId || undefined});
-              toast?.('Study check-in sent via iMessage.');
-              activePreview = null;
-              renderPreview();
+              const out = await api.post(api.paths.outreachImessageSend(), {preview_token: d.preview_token, course_id: courseId || undefined});
+              showDelivery(out, () => 'Study check-in sent via iMessage.');
             } catch (err) {
               toast?.(friendlyError(err));
             }

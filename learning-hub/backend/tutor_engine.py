@@ -22,7 +22,10 @@ from __future__ import annotations
 from content import styles
 import hashlib
 import json
+import re
 
+import guidelines_store
+import non_exam_engine
 import practice
 import study_timer
 from course_catalog import COURSE_TITLES, COURSES
@@ -48,6 +51,46 @@ DEFAULT_CONFIG = {
 }
 MAX_PROPOSALS_BYTES = 8 * 1024 * 1024
 POLICY = {"writes_protocol_state": False, "mastery_automatic": False, "mastery_certified": False}
+
+_IU_ASSESSMENT = re.compile(
+    r"\b(?:iu|mycampus|pebblepad|portfolio|(?:oral |written )?project report|case study|research essay|"
+    r"oral (?:assignment|defen[cs]e|presentation)|affidavit|submission|citations?|rubric|exam admission|book(?:ing)? (?:an? )?exam)\b",
+    re.IGNORECASE,
+)
+_GUIDELINE_WARNINGS = {
+    "stale_warn": "The IU copy was checked at least 28 days ago. Verify current requirements in myCampus.",
+    "stale_expired": "The IU copy was checked at least 42 days ago. Verify the current revision before relying on it.",
+    "unverified_seed": "This copy has no verified current IU provenance. Confirm requirements in myCampus.",
+}
+_GENERAL_GUIDELINES = {"academic-formatting", "citation-guidelines", "plagiarism-guidelines", "ai-usage-guidelines"}
+
+
+def iu_guideline_context(course_id: str, message: str) -> dict | None:
+    """Attach guideline data for assessment turns, without reading workspace drafts."""
+    module_codes = non_exam_engine.course_assessments(course_id)
+    if not (_IU_ASSESSMENT.search(message) or any(code in message.upper() for code in module_codes)):
+        return None
+    statuses = guidelines_store.check_staleness()
+    assessments, relevant = [], set(_GENERAL_GUIDELINES)
+    default_status = "unverified_seed"
+    for code in module_codes:
+        definition = non_exam_engine.NON_EXAM_MODULES[code]
+        slug = definition["guideline_slug"]
+        relevant.add(slug)
+        if definition["oral_timer_enabled"]:
+            relevant.add("online-presentations")
+        guideline = guidelines_store.get_guideline(slug) or {}
+        assessments.append({"module_code": code, "assessment_type": definition["assessment_type"],
+                            "guideline_slug": slug, "staleness": statuses.get(slug, default_status),
+                            "rules": guideline.get("rules")})
+    warnings = {}
+    for slug in sorted(relevant):
+        status = statuses.get(slug, default_status)
+        if status in _GUIDELINE_WARNINGS:
+            warnings[slug] = {"staleness": status, "message": _GUIDELINE_WARNINGS[status]}
+    if not warnings and not assessments:
+        return None
+    return {"warnings": warnings, "non_exam_assessments": assessments}
 
 
 def tutor_root():

@@ -7,6 +7,7 @@
 import {h, replace, button, uid} from '../dom.mjs';
 import {friendlyError, isSafeId} from '../api.mjs';
 import {assessmentLabel, displayMoment, finite, list, loadDegree, whole} from './degree.mjs';
+import {mount as mountNonExamWorkspace} from './non-exam-workspace.mjs';
 export {assessmentLabel, displayMoment};
 
 const SEMESTERS = Object.freeze([1, 2, 3, 4, 5, 6]);
@@ -257,7 +258,13 @@ export function mount(el, ctx) {
   const openSemesters = new Set();
   const headId = uid('lh-modules-head');
   const root = h('div', {class: 'lh-stack lh-modules'});
-  el.appendChild(root);
+  const nonExamHost = h('div');
+  const nonExam = h('details', {class: 'lh-card'}, h('summary', {text: 'Non-Exam Workspaces'}), nonExamHost);
+  let disposeNonExam;
+  nonExam.addEventListener('toggle', () => {
+    if (nonExam.open && !disposeNonExam) disposeNonExam = mountNonExamWorkspace(nonExamHost, ctx);
+  });
+  el.append(h('div', {class: 'lh-stack'}, nonExam, root));
 
   async function load() {
     const mine = ++request;
@@ -338,6 +345,7 @@ export function mount(el, ctx) {
   load();
   return () => {
     disposed = true;
+    disposeNonExam?.();
     offStore();
     win.removeEventListener('focus', onWindowFocus);
   };

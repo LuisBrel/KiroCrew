@@ -8,6 +8,7 @@ import {h, replace, button, bar, uid} from '../dom.mjs';
 import {friendlyError, isSafeId} from '../api.mjs';
 import {formatMinutes} from '../store.mjs';
 import {careerRoadmapSection} from './career-roadmap.mjs';
+import {mount as mountCatchupScheduler} from './catchup-scheduler.mjs';
 
 const STATUS = Object.freeze({
   behind: {label: 'Behind pace', tone: 'danger', sentence: 'Elapsed time is moving faster than completed credit.'},
@@ -516,7 +517,13 @@ export function mount(el, ctx) {
   const headId = uid('lh-degree-head');
   const goalId = uid('lh-daily-goal');
   const root = h('div', {class: 'lh-stack lh-degree'});
-  el.appendChild(root);
+  const catchupHost = h('div');
+  const catchup = h('details', {class: 'lh-card'}, h('summary', {text: 'Degree Catch-Up Scheduler'}), catchupHost);
+  let disposeCatchup;
+  catchup.addEventListener('toggle', () => {
+    if (catchup.open && !disposeCatchup) disposeCatchup = mountCatchupScheduler(catchupHost, ctx);
+  });
+  el.append(h('div', {class: 'lh-stack'}, catchup, root));
 
   async function load() {
     const mine = ++request;
@@ -723,6 +730,7 @@ export function mount(el, ctx) {
   load();
   return () => {
     disposed = true;
+    disposeCatchup?.();
     offStore();
     win.removeEventListener('focus', onWindowFocus);
   };

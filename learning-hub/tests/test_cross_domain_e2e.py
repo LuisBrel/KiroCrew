@@ -1,0 +1,31 @@
+"""Read-only end-to-end contract checks across five Learning Hub course domains."""
+from __future__ import annotations
+
+import importlib.util
+import pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("verify_cross_domain", ROOT / "scripts" / "verify_cross_domain.py")
+VERIFY = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(VERIFY)
+
+
+def test_practice_explainer_widgets_and_tutor_styles_cover_requested_domains():
+    report = VERIFY.verify()
+    assert report["courses"] == ["german", "python", "sql-databases", "math-analysis", "statistics"]
+    assert all(row["api"] for row in report["practice"].values())
+    assert all(row["shared_step_extractor"] for row in report["explaining"].values())
+    assert all(report["widgets"].values())
+    assert len(report["tutor_pedagogy"]["states"]) == 5
+    assert report["tutor_pedagogy"]["mode_style_contract"]
+    assert all(report["tutor_pedagogy"]["course_agents"].values())
+    assert all(row["state"] == "ready" for row in report["practice"].values())
+    assert report["practice"]["german"]["units"] == 25
+    assert any("german: no course-specific explanation procedure found" in gap for gap in report["gaps"])
+
+
+def test_ui_entry_and_all_view_modules_pass_static_node_check():
+    result = VERIFY._node_checks()
+    assert result["checked"] >= 1
+    assert result["missing"] == []
+    assert result["failures"] == []

@@ -30,6 +30,7 @@ MAX_STUDY_EVENTS = 100_000
 MAX_CHECK_ATTEMPTS = 50_000
 MAX_WORKSHEET_RUNS = 50_000
 MAX_PLANS_PER_COURSE = 20
+MAX_STUDY_PLAN_DAYS = 365
 
 _DDL = """
 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -654,7 +655,7 @@ def save_study_plan(
         raise ValueError("Invalid plan status")
     stamp = _now_iso(now)
     pid = plan_id or ("plan-" + uuid.uuid4().hex[:16])
-    horizon = max(1, min(30, int(horizon_days)))
+    horizon = max(1, min(MAX_STUDY_PLAN_DAYS, int(horizon_days)))
     conn = connect(db_path)
     try:
         conn.execute(
@@ -696,11 +697,23 @@ def get_study_plan(plan_id: str, *, db_path: Path | None = None) -> dict[str, An
 def list_study_plans(course_id: str, *, limit: int = 5, db_path: Path | None = None) -> list[dict[str, Any]]:
     if course_id not in COURSES:
         raise ValueError("Unknown course")
+    return list_all_study_plans(course_id=course_id, limit=max(1, min(20, int(limit))), db_path=db_path)
+
+
+def list_all_study_plans(*, course_id: str | None = None, limit: int = 20,
+                         db_path: Path | None = None) -> list[dict[str, Any]]:
+    if course_id is not None and course_id not in COURSES:
+        raise ValueError("Unknown course")
+    if type(limit) is not int or not 1 <= limit <= MAX_PLANS_PER_COURSE * len(COURSES):
+        raise ValueError("Invalid study-plan limit")
+    where = "WHERE course_id = ?" if course_id is not None else ""
+    params = (limit,) if course_id is None else (course_id, limit)
     conn = connect(db_path)
     try:
         rows = conn.execute(
-            "SELECT id, course_id, created_at, horizon_days, plan_json, source, status FROM study_plans WHERE course_id = ? ORDER BY created_at DESC LIMIT ?",
-            (course_id, max(1, min(20, int(limit)))),
+            f"""SELECT id, course_id, created_at, horizon_days, plan_json, source, status
+                FROM study_plans {where} ORDER BY created_at DESC, rowid DESC LIMIT ?""",
+            params,
         ).fetchall()
         out = []
         for row in rows:

@@ -12,6 +12,7 @@ import hashlib
 import os
 import re
 import shutil
+import stat
 import uuid
 from pathlib import Path
 
@@ -167,6 +168,32 @@ def _copy_verified(source: Path, destination: Path) -> tuple[int, str]:
         os.fsync(dst.fileno())
     os.chmod(destination, 0o600)
     return copied, digest.hexdigest()
+
+
+def read_uploaded_pdf(upload_path: str) -> tuple[str, bytes]:
+    """Read a bounded PDF from the same authenticated upload area as Library imports."""
+    limit = 8 * 1024 * 1024
+    try:
+        source, filename, size = _verify_upload(upload_path)
+        if source.suffix.lower() != ".pdf" or size > limit:
+            raise ValueError("Choose a PDF no larger than 8 MiB")
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        fd = os.open(source, flags)
+        try:
+            opened = os.fstat(fd)
+            if not stat.S_ISREG(opened.st_mode) or opened.st_size > limit:
+                raise ValueError("Choose a regular PDF file no larger than 8 MiB")
+            if opened.st_size != size:
+                raise ValueError("The uploaded PDF changed during import")
+            with os.fdopen(fd, "rb", closefd=False) as handle:
+                content = handle.read(limit + 1)
+        finally:
+            os.close(fd)
+    except OSError:
+        raise ValueError("The uploaded PDF is unavailable") from None
+    if len(content) != size or not content.startswith(b"%PDF-"):
+        raise ValueError("The uploaded PDF is invalid or changed during import")
+    return filename, content
 
 
 def _public(record: dict) -> dict:

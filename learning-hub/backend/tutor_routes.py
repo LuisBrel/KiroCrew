@@ -34,12 +34,17 @@ backend. Course, path and workspace are bound by the route, never by the body.
 """
 from __future__ import annotations
 
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
 
 import apple_outreach
+import catchup_scheduler
 import coaching_engine
 import exam
+import guidelines_store
+import library
 import metrics_store
+import non_exam_engine
+import non_exam_store
 import plan
 import practice
 import pz_readiness
@@ -62,6 +67,9 @@ import voice_sessions
 from course_catalog import COURSES
 
 PRACTICE_FIELDS = ("scope", "kind", "source", "items", "title")
+ALLOWED_PROJECT_FIELDS = frozenset({"working_title", "status"})
+IU_GUIDELINE_HOSTS = frozenset({"mycampus-classic.iu.org", "mycampus.iu.org", "syntea.com", "iu.org", "iu.de"})
+MAX_DRAFT_CHARS = 250_000
 
 
 def _query(query) -> dict:
@@ -83,7 +91,7 @@ def _query(query) -> dict:
 
 
 def _course(value) -> str:
-    if value not in COURSES:
+    if not isinstance(value, str) or value not in COURSES:
         raise ValueError("Unknown course")
     return value
 
@@ -105,21 +113,195 @@ def _no_query(params) -> None:
         raise ValueError("This route takes no query fields")
 
 
+def _validate_strings(body, fields) -> None:
+    for field in fields:
+        if field in body and not isinstance(body[field], str):
+            raise ValueError(f"{field} must be a string")
+
+
+def _outreach_result(action, *args, **kwargs):
+    try:
+        return action(*args, **kwargs)
+    except apple_outreach.OutreachBlocked as exc:
+        if exc.fix_hint:
+            return exc.as_response()
+        raise
+
+
 def handles(parts) -> bool:
     """True when ``/api/<parts>`` is a tutor or practice route."""
     parts = list(parts or [])
-    if parts and parts[0] in ("tutor", "practice", "analytics", "outreach"):
+    if parts and parts[0] in ("tutor", "practice", "analytics", "outreach", "guidelines", "non-exam", "study-plans"):
         return True
     return len(parts) >= 3 and parts[0] == "courses" and parts[2] in (
         "weak-areas", "practice", "live-recommendations", "voice-sessions", "exam-prep",
-        "coaching-state", "coaching-plan", "checks", "worksheet", "gemini-live-prompt",
+        "coaching-state", "coaching-plan", "checks", "worksheet", "gemini-live-prompt", "booking-gate",
     )
 
 
-def dispatch_tutor(hub, method, parts, payload, query):
+def _guideline_detail(slug):
+    guidelines_store.validate_slug(slug)
+    guideline = guidelines_store.get_guideline(slug)
+    if guideline is None:
+        raise KeyError("Unknown guideline")
+    return {**guideline, "staleness": guidelines_store.check_staleness(slug)}
+
+
+def _dispatch_guidelines(method, parts, payload, params, fetcher):
+    _no_query(params)
+    if parts == ["guidelines", "status"] and method == "GET":
+        return guidelines_store.check_staleness()
+    if len(parts) == 2 and method == "GET":
+        return _guideline_detail(parts[1])
+    if parts == ["guidelines", "refresh"] and method == "POST":
+        body = _body(payload, ("slug",), ("slug",))
+        slug = body["slug"]
+        detail = _guideline_detail(slug)
+        url = guidelines_store.official_source_url(detail)
+        if fetcher is None:
+            return {"status": "browser_required", "source_url": url}
+        guidelines_store.refresh_from_url(slug, fetcher)
+        return _guideline_detail(slug)
+    if parts == ["guidelines", "import"] and method == "POST":
+        fields = ("slug", "upload_path", "source_url")
+        body = _body(payload, fields, fields)
+        guidelines_store.validate_slug(body["slug"])
+        _validate_strings(body, ("upload_path", "source_url"))
+        source_url = body["source_url"]
+        if any(ord(char) <= 32 or char == "\\" for char in source_url):
+            raise ValueError("Invalid guideline source_url")
+        try:
+            source = urlsplit(source_url)
+            port = source.port
+        except ValueError:
+            raise ValueError("Invalid guideline source_url") from None
+        if (source.scheme != "https" or source.hostname not in IU_GUIDELINE_HOSTS
+                or source.username is not None or port == 0):
+            raise ValueError("source_url must be an HTTPS URL on an allowed IU domain")
+        filename, content = library.read_uploaded_pdf(body["upload_path"])
+        guideline = guidelines_store.import_guideline_file(body["slug"], filename, content, source_url)
+        return {**guideline, "staleness": guidelines_store.check_staleness(guideline["slug"])}
+    raise KeyError("Unknown guidelines route")
+
+
+def _non_exam_workspace(definition, workspace):
+    slug = definition["guideline_slug"]
+    try:
+        guideline = _guideline_detail(slug)
+    except KeyError:
+        guideline = None
+    return {**workspace, **definition, "guideline": guideline,
+            "rubric_weights": non_exam_engine.RUBRIC_WEIGHTS[slug]}
+
+
+def _dispatch_non_exam(method, parts, payload, params):
+    _no_query(params)
+    if parts == ["non-exam", "modules"] and method == "GET":
+        return {"modules": non_exam_engine.list_non_exam_modules()}
+    if len(parts) < 2:
+        raise KeyError("Unknown non-exam route")
+    code = parts[1].upper()
+    definition = non_exam_engine.NON_EXAM_MODULES.get(code)
+    if definition is None:
+        raise KeyError("Unknown non-exam module")
+    if len(parts) == 2 and method == "GET":
+        non_exam_engine.prepare_workspace(code)
+        return _non_exam_workspace(definition, non_exam_store.get_workspace(code))
+    if method not in ("POST", "PATCH"):
+        raise KeyError("Unknown non-exam route")
+    if len(parts) == 2:
+        if not isinstance(payload, dict):
+            raise ValueError("Expected a JSON object")
+        if payload.keys() - ALLOWED_PROJECT_FIELDS:
+            raise ValueError("Only project fields can be updated")
+        _validate_strings(payload, payload)
+        non_exam_engine.prepare_workspace(code)
+        return non_exam_store.update_project(code, payload)
+    if method != "POST":
+        raise KeyError("Unknown non-exam route")
+    if len(parts) == 5 and parts[4] == "toggle":
+        if parts[2] == "milestones":
+            body = _body(payload, ("step_id",))
+            _validate_strings(body, ("step_id",))
+            non_exam_engine.prepare_workspace(code)
+            return non_exam_store.toggle_milestone(code, parts[3], **body)
+        if parts[2] == "checklist":
+            body = _body(payload, ("evidence_note",))
+            _validate_strings(body, ("evidence_note",))
+            non_exam_engine.prepare_workspace(code)
+            return non_exam_store.toggle_checklist_item(code, parts[3], **body)
+    if parts[2:] == ["check-draft"]:
+        body = _body(payload, ("draft_text",), ("draft_text",))
+        draft = body["draft_text"]
+        if not isinstance(draft, str):
+            raise ValueError("Enter draft text to check")
+        if len(draft) > MAX_DRAFT_CHARS:
+            raise ValueError("Draft text must be at most 250,000 characters")
+        if not draft.strip():
+            raise ValueError("Enter draft text to check")
+        return non_exam_engine.run_structure_citation_check(code, draft)
+    if parts[2:] == ["rubric"]:
+        body = _body(payload, ("evaluator", "criterion_scores", "feedback_md"), ("evaluator", "criterion_scores"))
+        if body["evaluator"] not in ("self", "tutor") or not isinstance(body["criterion_scores"], dict):
+            raise ValueError("Choose self or tutor and supply criterion scores")
+        _validate_strings(body, ("feedback_md",))
+        non_exam_engine.prepare_workspace(code)
+        return non_exam_engine.score_rubric(code, **body)
+    if parts[2:] == ["oral-rehearsals"] and definition["oral_timer_enabled"]:
+        body = _body(payload, ("duration_seconds", "target_seconds", "notes", "prompts", "started_at"), ("duration_seconds",))
+        duration, target = body["duration_seconds"], body.get("target_seconds", 900)
+        if type(duration) is not int or not 0 < duration <= 7200:
+            raise ValueError("duration_seconds must be an integer between 1 and 7200")
+        if type(target) is not int or target != 900:
+            raise ValueError("target_seconds must be the integer 900")
+        _validate_strings(body, ("notes", "started_at"))
+        prompts = body.get("prompts", [])
+        if not isinstance(prompts, list) or any(not isinstance(prompt, str) for prompt in prompts):
+            raise ValueError("Rehearsal prompts must be a list of strings")
+        non_exam_engine.prepare_workspace(code)
+        return non_exam_store.save_oral_rehearsal(code, **body)
+    raise KeyError("Unknown non-exam route")
+
+
+def _dispatch_study_plans(method, parts, payload, params):
+    if parts == ["study-plans"] and method == "GET":
+        if set(params) - {"course_id", "limit"}:
+            raise ValueError("Unknown study-plans query field")
+        course = _course(params["course_id"]) if "course_id" in params else None
+        return {"plans": metrics_store.list_all_study_plans(
+            course_id=course, limit=_opt_int(params.get("limit"), 20, "limit"))}
+    _no_query(params)
+    if method != "POST":
+        raise KeyError("Unknown study-plans route")
+    if parts == ["study-plans"]:
+        required = ("course_id", "module_code", "target_exam_date")
+        body = _body(payload, (*required, "weekly_hours_budget"), required)
+        _course(body["course_id"])
+        plan_data = catchup_scheduler.build_catchup_plan(**body)
+        return metrics_store.save_study_plan(plan_data["course_id"], plan_data, source="auto",
+                                             horizon_days=plan_data["horizon_days"])
+    if parts == ["study-plans", "bootstrap-bottlenecks"]:
+        body = _body(payload, ("dlbdsmfc_date", "dlbdsspds_date"))
+        return {"plans": catchup_scheduler.bootstrap_bottlenecks(**body)}
+    if len(parts) == 3 and parts[2] == "rebalance":
+        _body(payload, ())
+        return catchup_scheduler.rebalance_plan(parts[1])
+    raise KeyError("Unknown study-plans route")
+
+
+def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None):
     """Handle one tutor/practice request. ``parts`` excludes the leading ``api``."""
     parts = list(parts or [])
     params = _query(query)
+    if parts[:1] == ["guidelines"]:
+        return _dispatch_guidelines(method, parts, payload, params, guideline_fetcher)
+    if parts[:1] == ["non-exam"]:
+        return _dispatch_non_exam(method, parts, payload, params)
+    if parts[:1] == ["study-plans"]:
+        return _dispatch_study_plans(method, parts, payload, params)
+    if len(parts) == 3 and parts[0] == "courses" and parts[2] == "booking-gate" and method == "GET":
+        _no_query(params)
+        return pz_readiness.evaluate_exam_booking_gate(_course(parts[1]))
     if len(parts) >= 3 and parts[0] == "courses" and parts[2] == "exam-prep":
         course = _course(parts[1])
         if method != "GET":
@@ -310,7 +492,7 @@ def dispatch_tutor(hub, method, parts, payload, query):
             )
         if parts == ["outreach", "reminders", "commit"] and method == "POST":
             body = _body(payload, ("preview_token",), ("preview_token",))
-            return apple_outreach.commit_reminders(str(body["preview_token"]))
+            return _outreach_result(apple_outreach.commit_reminders, str(body["preview_token"]))
         if parts == ["outreach", "imessage", "preview"] and method == "POST":
             body = _body(payload, ("course_id",))
             cid = _course(body["course_id"]) if body.get("course_id") else None
@@ -318,7 +500,8 @@ def dispatch_tutor(hub, method, parts, payload, query):
         if parts == ["outreach", "imessage", "send"] and method == "POST":
             body = _body(payload, ("preview_token", "scheduled_digest", "course_id"))
             cid = _course(body["course_id"]) if body.get("course_id") else None
-            return apple_outreach.send_imessage(
+            return _outreach_result(
+                apple_outreach.send_imessage,
                 preview_token=body.get("preview_token"),
                 scheduled_digest=bool(body.get("scheduled_digest", False)),
                 course_id=cid,
