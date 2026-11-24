@@ -8,7 +8,7 @@ import {h, replace, button, uid} from '../dom.mjs';
 import {friendlyError} from '../api.mjs';
 import {createGuideDock} from '../guide.mjs';
 import {ensureC2Styles, normalizeSets, scopesFor, openQuiz} from '../quiz.mjs';
-import {createRenderClient, ensureStyles as ensureReplyStyles} from '../render-client.mjs';
+import {createRenderClient, sanitize, ensureStyles as ensureReplyStyles} from '../render-client.mjs';
 import {createCustomSelect} from '../select-menu.mjs';
 
 export const PHASES = Object.freeze([
@@ -105,6 +105,19 @@ export function phaseState(loop, phase) {
   return mine < at || loop?.phase === 'completed' ? 'done' : mine === at ? 'current' : 'upcoming';
 }
 
+export function readingSection(scope, units) {
+  if (!scope || scope === 'course') return null;
+  const [level, id] = scope.split(':');
+  for (const unit of units || []) {
+    const section = level === 'unit'
+      ? (unit.id === id ? unit.sections?.[0] : null)
+      : unit.sections?.find(row => row.id === id);
+    if (section) return {id: section.id, title: section.title, number: section.number,
+      unitId: unit.id, unitTitle: unit.title};
+  }
+  return null;
+}
+
 export function deepDivePrompt(loop, priorAnswer = '') {
   const title = text(loop?.title) || 'this topic';
   if (priorAnswer) {
@@ -127,8 +140,11 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
   let loop = null, practiceData = null, loading = true, error = '', busy = '', deepQuestion = '', deepAnswer = '', deepStatus = '';
   let pickedScope = '', pickedTitle = '', readingLoggedFor = '';
   let warmupAnswers = new Map(), warmupError = '', warmupDirty = false;
+  let revealedRecall = '';
   let practiceRequest = null;
   let session = null, offSession = null;
+  let loadSeq = 0, disposed = false;
+  const foundationSections = new Map();
   const main = h('section', {class: 'lh-journey-main', dataset: {part: 'journey-stage'}});
   const side = h('aside', {class: 'lh-journey-side', attrs: {'aria-label': 'Guided Study Loop progress'}});
   const wrap = h('div', {class: `lh-journey${embedded ? ' lh-journey-embed' : ''}`},
@@ -152,8 +168,9 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
 
   function scopeOptions() {
     const courseTitle = store.get().courses.list.find(c => c.id === store.get().course.id)?.title || 'The whole course';
-    const rows = [{scope: 'course', title: courseTitle, label: courseTitle, group: 'Course', depth: 0}];
     const guideUnits = practiceData?.guide?.outline || [];
+    const courseQuiz = guideUnits.length ? guideUnits.reduce((count, unit) => count + unit.quiz, 0) : null;
+    const rows = [{scope: 'course', title: courseTitle, label: courseTitle, group: 'Course', depth: 0, quiz: courseQuiz}];
     const units = guideUnits.length ? guideUnits : (store.get().course.outline?.units || []).map(unit => ({
       ...unit, scope: `unit:${unit.id}`, sections: (unit.sections || []).map(section => ({
         ...section, scope: `section:${section.id}`,
@@ -162,11 +179,11 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
     for (const [unitIndex, unit] of units.entries()) {
       const unitTitle = unit.title || `Unit ${unitIndex + 1}`;
       const group = `Unit ${unit.number || unitIndex + 1} · ${unitTitle}`;
-      rows.push({scope: unit.scope, title: unitTitle, label: `Entire unit · ${unitTitle}`, group, depth: 0});
+      rows.push({scope: unit.scope, title: unitTitle, label: `Entire unit · ${unitTitle}`, group, depth: 0, quiz: unit.quiz});
       for (const [sectionIndex, section] of (unit.sections || []).entries()) {
         const number = section.number || `${unitIndex + 1}.${sectionIndex + 1}`;
         const title = section.title || `Section ${number}`;
-        rows.push({scope: section.scope, title, label: `${number} · ${title}`, group, depth: 1});
+        rows.push({scope: section.scope, title, label: `${number} · ${title}`, group, depth: 1, quiz: section.quiz});
       }
     }
     return rows;
@@ -179,9 +196,11 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
   async function load({quiet = false} = {}) {
     const courseId = store.get().course.id;
     if (!courseId) return;
+    const attempt = ++loadSeq;
     if (!quiet) { loading = true; error = ''; render(); }
     const [state, practice] = await Promise.allSettled([api.get(api.paths.studyLoop(courseId)),
       api.get(api.paths.practice(courseId))]);
+    if (disposed || attempt !== loadSeq || courseId !== store.get().course.id) return;
     loading = false;
     if (state.status === 'fulfilled') {
       loop = normalizeLoop(state.value);
@@ -226,11 +245,13 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
   }
 
   async function event(name, body = {}) {
-    if (!loop) return false;
+    if (!loop || disposed) return false;
+    const {course_id: courseId, loop_id: loopId} = loop;
     busy = name;
     render();
     try {
-      const out = await api.post(api.paths.studyLoopEvent(store.get().course.id, loop.loop_id), {event: name, ...body});
+      const out = await api.post(api.paths.studyLoopEvent(courseId, loopId), {event: name, ...body});
+      if (disposed || store.get().course.id !== courseId) return false;
       loop = normalizeLoop(out);
       if (name === 'warmup.checked') warmupDirty = false;
       error = '';
@@ -249,19 +270,57 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
   function openReading() {
     const courseId = store.get().course.id;
     const s = store.get();
-    const hit = s.course.outline?.units?.flatMap(u => u.sections.map(sec => ({unit: u, section: sec})))
-      .find(row => row.section.id === s.route.section);
-    dock.open(courseId, loop?.title || s.courses.list.find(c => c.id === courseId)?.title || '',
-      hit ? {id: hit.section.id, title: hit.section.title, number: hit.section.number,
-        unitId: hit.unit.id, unitTitle: hit.unit.title} : null);
+    const section = readingSection(loop?.scope, s.course.outline?.units)
+      || readingSection(loop?.scope, practiceData?.guide?.outline);
+    if (section?.id.startsWith('P0.')) {
+      const reader = main.querySelector('[data-part="foundation-reading"]');
+      if (reader) {
+        const cached = foundationSections.get(section.id);
+        if (cached) reader.replaceChildren(sanitize(cached));
+        else api.get(api.paths.studySection(courseId, section.id)).then(result => {
+          if (result?.state !== 'ready' || typeof result.html !== 'string') throw new Error('Reading is unavailable');
+          foundationSections.set(section.id, result.html);
+          reader.replaceChildren(sanitize(result.html));
+        }).catch(() => { reader.textContent = 'The lesson could not open. Try opening it again.'; });
+      }
+    } else {
+      dock.syncSection(section);
+      dock.open(courseId, s.courses.list.find(c => c.id === courseId)?.title || '');
+    }
     if (readingLoggedFor !== loop.loop_id) {
       readingLoggedFor = loop.loop_id;
       api.post(api.paths.studyLoopEvent(courseId, loop.loop_id), {event: 'reading.opened'}).catch(() => {});
     }
   }
 
+  function renderInlineMatch(node, label) {
+    if (!/[`$\\]/.test(label)) return;
+    richRenderer.fragment(label).then(fragment => {
+      const paragraph = fragment.firstElementChild;
+      if (node.textContent !== label || fragment.childElementCount !== 1 || paragraph.localName !== 'p'
+        || paragraph.querySelector('a, button, input')) return;
+      node.replaceChildren(...paragraph.childNodes);
+    }).catch(() => {});
+  }
+
+  function recallStage(exercise) {
+    const revealed = revealedRecall === loop.loop_id;
+    const question = h('div', {class: 'lh-rich', text: exercise.left[0].text});
+    richRenderer.into(question, exercise.left[0].text).catch(() => {});
+    const answer = h('div', {class: 'lh-rich', text: exercise.right[0].text});
+    if (revealed) richRenderer.into(answer, exercise.right[0].text).catch(() => {});
+    return h('div', {class: 'lh-journey-stage'}, h('h2', {text: 'Warm up: recall one idea'}),
+      h('p', {text: 'Try answering in your own words, then compare with the guide answer.'}), question,
+      revealed ? h('div', null, h('h3', {text: 'Guide answer'}), answer) : null,
+      h('div', {class: 'lh-journey-actions'}, revealed ? [
+        button('I recalled it', {primary: true, attrs: {disabled: busy ? '' : null}, onClick: () => event('warmup.recalled', {recalled: true})}),
+        button('I needed the answer', {attrs: {disabled: busy ? '' : null}, onClick: () => event('warmup.recalled', {recalled: false})}),
+      ] : button('Reveal guide answer', {primary: true, onClick: () => { revealedRecall = loop.loop_id; render(); }})));
+  }
+
   function warmupStage() {
     const exercise = loop?.warmup?.exercise || {};
+    if (exercise.mode === 'recall') return recallStage(exercise);
     const checked = loop?.warmup?.checked === true && !warmupDirty;
     const feedback = loop?.warmup?.feedback || {};
     const rows = (exercise.left || []).map(left => {
@@ -286,7 +345,10 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
       h('option', {value: '', text: 'Choose a match…'}),
       (exercise.right || []).map(right => h('option', {value: right.id, text: right.text,
         selected: warmupAnswers.get(left.id) === right.id})));
-      const control = createCustomSelect(select, {label: `Match for ${left.text}`, part: `warmup-${left.id}`, compact: true});
+      const control = createCustomSelect(select, {label: `Match for ${left.text}`, part: `warmup-${left.id}`,
+        compact: true, renderLabel: renderInlineMatch});
+      const prompt = h('strong', {text: left.text});
+      renderInlineMatch(prompt, left.text);
       const result = checked ? feedback[left.id] : null;
       if (result) {
         resultId = uid('lh-warmup-result');
@@ -295,7 +357,7 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
         if (!result.correct) control.trigger.setAttribute('aria-invalid', 'true');
       }
       const row = h('div', {class: 'lh-match-row', dataset: {left: left.id, checked: String(checked)}},
-        h('div', {class: 'lh-match-label'}, h('strong', {text: left.text}),
+        h('div', {class: 'lh-match-label'}, prompt,
           h('label', {class: 'lh-vh', attrs: {for: id}, text: `Match for ${left.text}`})),
         h('div', {class: 'lh-match-control'}, control.el,
           result ? h('div', {id: resultId, class: `lh-warmup-result ${result.correct ? 'is-correct' : 'is-wrong'}`},
@@ -345,12 +407,16 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
   }
 
   function readingStage() {
+    const foundation = /^section:P0\.|^unit:unit-0-foundations$/.test(loop?.scope || '');
     return h('div', {class: 'lh-journey-stage'},
       h('p', {class: 'lh-kicker', text: 'Read with the guide beside you'}),
       h('h2', {text: `Read: ${loop?.title || 'this section'}`}),
-      h('p', {text: 'The coursebook is open in the side panel. Read the section, then mark it complete. The loop will wait for that explicit evidence and will not infer reading from time on the page.'}),
+      h('p', {text: foundation ? 'Read the lesson below, then mark it complete.'
+        : 'Read the coursebook in the side panel, then mark it complete.'}),
+      foundation ? h('div', {class: 'lh-reader', attrs: {'aria-label': 'Foundations lesson'},
+        dataset: {part: 'foundation-reading'}, text: 'Opening the lesson…'}) : null,
       h('div', {class: 'lh-journey-actions'},
-        button('Open guide side panel', {icon: 'book', onClick: openReading}),
+        button(foundation ? 'Open the lesson again' : 'Open guide side panel', {icon: 'book', onClick: openReading}),
         button(busy === 'reading.completed' ? 'Saving…' : 'I have finished reading', {primary: true, onClick: () => event('reading.completed')})));
   }
 
@@ -476,19 +542,11 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
       deepStatus ? h('p', {class: 'lh-small', attrs: {role: 'status'}, text: deepStatus}) : null);
   }
 
-  function quizCandidates() {
-    const sc = currentScope();
-    const scope = sc?.section?.scope || sc?.unit?.scope || 'course';
-    return (practiceData?.sets || []).filter(set => set.kind === 'quiz' && (set.scope === scope || set.scope === 'course'));
-  }
-
   async function startQuiz() {
-    const sc = currentScope();
-    const scope = sc?.section?.scope || sc?.unit?.scope || 'course';
+    const scope = loop?.scope || 'course';
     busy = 'quiz-start'; render();
     try {
-      const available = quizCandidates();
-      let set = available[0];
+      let set = (practiceData?.sets || []).find(set => set.kind === 'quiz' && set.scope === scope);
       if (!set) {
         const out = await api.post(api.paths.practice(store.get().course.id), {scope, kind: 'quiz', source: 'guide'});
         set = normalizeSets({sets: out?.set ? [out.set] : []}).sets[0];
@@ -524,7 +582,9 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
       h('div', null, h('p', {class: 'lh-kicker', text: 'Your evidence'}), h('h2', {text: 'Study Loop summary'}),
         h('p', {class: 'lh-small', text: `${summary.elapsed_minutes ?? 0} minutes from the stored phase timestamps. ${summary.limitations || ''}`})),
       h('div', {class: 'lh-journey-summary-grid'},
-        h('div', null, h('span', {class: 'lh-kicker', text: 'Warm-up'}), h('strong', {text: `${summary.warmup?.correct ?? 0} / ${summary.warmup?.total ?? 0}`})),
+        h('div', null, h('span', {class: 'lh-kicker', text: 'Warm-up'}), h('strong', {text: typeof summary.warmup?.recalled === 'boolean'
+          ? (summary.warmup.recalled ? 'Recalled' : 'Needs review')
+          : `${summary.warmup?.correct ?? 0} / ${summary.warmup?.total ?? 0}`})),
         h('div', null, h('span', {class: 'lh-kicker', text: 'Deep Dive'}), h('strong', {text: `${summary.deep_dive_turns ?? 0} exchanges`})),
         h('div', null, h('span', {class: 'lh-kicker', text: 'Quiz'}), h('strong', {text: quiz.percent == null ? 'Not counted' : `${quiz.correct} / ${quiz.total}`})),
         h('div', null, h('span', {class: 'lh-kicker', text: 'Quiz score'}), h('strong', {text: quiz.percent == null ? '–' : `${quiz.percent}%`}))),
@@ -543,7 +603,10 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
   function selectionStage() {
     const options = scopeOptions();
     if (!options.some(row => row.scope === pickedScope)) pickedScope = options[0]?.scope || 'course';
-    const where = options.find(row => row.scope === pickedScope)?.label || 'the whole course';
+    const selected = options.find(row => row.scope === pickedScope);
+    const where = selected?.label || 'the whole course';
+    const hasSavedQuiz = practiceData?.sets.some(set => set.scope === pickedScope && set.kind === 'quiz');
+    const missingQuiz = selected?.quiz === 0 && !hasSavedQuiz;
     const selectId = uid('lh-loop-scope');
     const groups = [];
     for (const row of options) {
@@ -562,9 +625,11 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
       h('p', {text: `Setup comes before the five saved phases. This loop will use ${where}: warm up, read with the coursebook beside you, talk the idea through with your tutor one question at a time, take a quiz, and receive an evidence-based summary.`}),
       h('label', {class: 'lh-label', attrs: {for: selectId}, text: 'Choose what this loop covers'}),
       control.el,
-      h('p', {class: 'lh-small', text: `Selected: ${where}`}),
+      missingQuiz ? h('p', {class: 'lh-small', attrs: {role: 'status'},
+        text: 'This part has no quiz for Guided Study yet. You can read the guide or choose another scope.'}) : null,
       h('div', {class: 'lh-journey-actions'},
-        button(busy === 'start' ? 'Starting…' : 'Start Guided Study', {primary: true, onClick: startLoop}),
+        missingQuiz ? button('Open Study', {primary: true, onClick: () => navigate({view: 'study'})})
+          : button(busy === 'start' ? 'Starting…' : 'Start Guided Study', {primary: true, onClick: startLoop}),
         button('Practise without the loop', {onClick: () => navigate({view: 'practice'})})));
   }
 
@@ -620,6 +685,7 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
   });
   load();
   return () => {
+    disposed = true;
     off();
     if (offSession) offSession();
     if (session) session.setActive(false);

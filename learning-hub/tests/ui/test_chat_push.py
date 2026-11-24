@@ -31,14 +31,14 @@ def test_adapter_feature_detects_use_app_events_and_forwards_only_the_slot_id():
     text = (UI / 'index.mjs').read_text(encoding='utf-8')
     chat = (UI / 'app' / 'chat.mjs').read_text(encoding='utf-8')
     manifest = json.loads((LH / 'app.json').read_text(encoding='utf-8'))
-    assert set(manifest['permissions']['events']) >= {'chat_chunk', 'chat_done'}
+    assert set(manifest['permissions']['events']) >= {'chat_chunk', 'chat_thinking', 'chat_done'}
     assert "import * as sdk from '@kirocrew/app-sdk';" in text
     assert "typeof sdk.useAppEvents === 'function' ? sdk.useAppEvents : null" in text
-    assert "const PUSH_EVENTS = ['chat_chunk', 'chat_done'];" in text
+    assert "const PUSH_EVENTS = ['chat_chunk', 'chat_thinking', 'chat_done'];" in text
     name = re.search(r"const SLOT_ACTIVITY_EVENT = '([^']+)';", text).group(1)
     assert name == re.search(r"export const SLOT_ACTIVITY_EVENT = '([^']+)';", chat).group(1) == 'learning-hub:slot-activity'
-    assert 'new CustomEvent(SLOT_ACTIVITY_EVENT, {detail: {slot}})' in text
-    forward = re.search(r'function forwardSlotActivity\(data\) \{(.*?)\n\}', text, re.S).group(1)
+    assert 'new CustomEvent(SLOT_ACTIVITY_EVENT, {detail: {slot, type}})' in text
+    forward = re.search(r'function forwardSlotActivity\(type, data\) \{(.*?)\n\}', text, re.S).group(1)
     assert 'content' not in forward and 'text' not in forward, 'no reply text is read or forwarded'
     for src in (text, chat):
         assert not CREDENTIAL.search(src)
@@ -123,7 +123,7 @@ def assert_no_credential_and_clean(h, pg, secret=None):
 
 def test_push_brings_one_throttled_read_forward_and_ignores_other_slots(harness):
     h, pg = open_page(harness, PUSH_PAGE)
-    assert pg.evaluate('window.__lhPush.types()') == ['chat_chunk', 'chat_done']
+    assert set(pg.evaluate('window.__lhPush.types()')) == {'chat_chunk', 'chat_thinking', 'chat_done'}
     start = reads(pg)
     assert len(start) >= 1
     t = emit(pg, 'chat_chunk', {'slot': SLOT, 'content': 'SECRET-CHUNK-TEXT'})
@@ -150,7 +150,7 @@ def test_push_brings_one_throttled_read_forward_and_ignores_other_slots(harness)
     assert len(reads(pg)) == n2, 'another slot, no slot or a malformed slot never triggers a read'
     assert pg.evaluate('performance.now() - window.__slotReads[0]') < 4900, 'all counts were taken inside the poll-free window'
     keys = pg.evaluate('window.__activity')
-    assert keys and all(k == ['slot'] for k in keys), 'the window event carries the slot id only'
+    assert keys and all(k == ['slot', 'type'] for k in keys), 'the window event carries the slot id and event type'
     assert_no_credential_and_clean(h, pg, secret='SECRET-CHUNK-TEXT')
 
 

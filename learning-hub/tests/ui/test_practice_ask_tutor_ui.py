@@ -86,7 +86,12 @@ def boot(harness):
 
 
 def draft_of(page):
-    return page.evaluate(f"localStorage.getItem({json.dumps(DRAFT_KEY)})")
+    return page.evaluate("""prefix => {
+      const exact = localStorage.getItem(prefix);
+      if (exact !== null) return exact;
+      const scoped = Object.keys(localStorage).find(k => k.startsWith(prefix + ':'));
+      return scoped ? localStorage.getItem(scoped) : null;
+    }""", DRAFT_KEY)
 
 
 def assert_clean(h):

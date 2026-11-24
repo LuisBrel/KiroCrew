@@ -34,6 +34,15 @@ RESULTS = ("pass", "partial", "fail", "not-scored")
 GUI_RESULTS = {"correct": "pass", "incorrect": "fail", "unassessed": "not-scored"}
 
 
+def check_guide_location(course, location):
+    if not isinstance(location, dict) or set(location) != {"unit", "section"}:
+        raise ValueError("Invalid guide location")
+    unit = next((item for item in course_outline(course).get("units", []) if item["id"] == location["unit"]), None)
+    if not unit or (location["section"] is not None and not any(
+            item["id"] == location["section"] for item in unit["sections"])):
+        raise ValueError("That section is not in this course")
+
+
 def attempt_payload(payload):
     """G1 server half: a GUI attempt carries a protocol result and a real stage.
 
@@ -240,11 +249,11 @@ def dispatch(hub, method, target, payload):
     if method == "POST" and action == "resume" and len(parts) == 3:
         if payload.get("mode", "learn") not in ("learn", "practice", "review"):
             raise ValueError("Unknown learning mode")
-        if set(payload)-{"mode","topic_id","session_id"}:
+        if set(payload)-{"mode","topic_id","session_id","guide_location"}:
             raise ValueError("Unsupported resume field")
         record = call(hub,cid,"resume")
         progress=record["progress"]
-        sessions=progress.get("sessions",[])
+        sessions=[row for row in progress.get("sessions",[]) if isinstance(row, dict) and not row.get("archived_at")]
         selected=payload.get("session_id")
         if "topic_id" in payload:
             hub.select_topic(cid,payload["topic_id"],"Continue the selected topic and check prerequisites before advancing.")
@@ -255,12 +264,31 @@ def dispatch(hub, method, target, payload):
             session=next((s for s in sessions if s["id"]==selected),None)
             if session is None:raise ValueError("Session does not belong to this course")
         else:
-            matching=[s for s in sessions if s["topic_id"]==topic and not s.get("ended_at")]
-            session=matching[-1] if matching else hub.start_session(cid,topic,"Continue learning")["session"]
+            location = payload.get("guide_location")
+            if location is not None:
+                check_guide_location(cid, location)
+            matching=[s for s in sessions if s["topic_id"]==topic and not s.get("ended_at")
+                      and (location is None or s.get("guide_location") in (None, location))]
+            # Tutor tools can create a learning session without a native transcript.
+            # Prefer an existing bound chat over a newer tool-only session.
+            bound = [s for s in matching if s.get("slot_key")]
+            existing = bound or matching
+            if existing:
+                session = existing[-1]
+            elif location is not None:
+                session = hub.start_session(cid, topic, "Continue learning", guide_location=location)["session"]
+            else:
+                session = hub.start_session(cid, topic, "Continue learning")["session"]
         return {"session_id":session["id"],"checkpoint":{"exact_next_action":progress.get("exact_next_action")},
                 "message":"Learning checkpoint loaded. Tutor connection requires isolation verification."}
     if method == "POST" and action == "sessions" and len(parts) == 3:
+        if "guide_location" in payload:
+            check_guide_location(cid, payload["guide_location"])
         return call(hub,cid,"start_session",payload)
+    if method == "POST" and action == "sessions" and len(parts) == 5 and parts[4] == "title":
+        if set(payload) != {"title"} or not isinstance(payload["title"], str):
+            raise ValueError("Enter a conversation title")
+        return hub.rename_tutor_session(cid, parts[3], " ".join(payload["title"].split()))
     if method == "POST" and action == "checkpoint" and len(parts) == 3:
         return call(hub,cid,"checkpoint",payload)
     if method == "POST" and action == "attempts" and len(parts) == 3:

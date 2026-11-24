@@ -109,6 +109,11 @@ def test_quiz_completion_requires_reviews_owned_by_the_linked_set(data):
                            now=NOW + timedelta(minutes=4))
     saved = practice.save_set(COURSE, "section:s-1-1", "quiz", package=PKG)["set"]
     card = saved["items"][0]["card_id"]
+    wrong_scope = practice.save_set(COURSE, "course", "quiz", package=PKG)["set"]
+    with pytest.raises(ValueError, match="does not match this Study Loop"):
+        study_loop.apply_event(COURSE, started["loop_id"], "quiz.completed", {
+            "set_id": wrong_scope["set_id"],
+        }, now=NOW + timedelta(minutes=5))
     other = practice.save_set(COURSE, "section:s-1-1", "flashcards", package=PKG)["set"]
     foreign = practice.review(other["items"][0]["card_id"], 4, set_id=other["set_id"])["event_id"]
     with pytest.raises(ValueError):
@@ -122,3 +127,31 @@ def test_restore_reads_the_latest_server_state(data):
     restored = study_loop.latest(COURSE)
     assert restored["status"] == "ready"
     assert restored["loop"]["loop_id"] == started["loop_id"]
+
+
+def test_warmup_avoids_duplicate_labels_and_accepts_identical_legacy_choices(monkeypatch):
+    items = [{'prompt': 'Name a pure operation', 'answer': 'Return a new value'},
+             {'prompt': 'Return or mutate?', 'answer': 'Return  a new value'},
+             {'prompt': 'What does a mutator do?', 'answer': 'Change existing state'}]
+    monkeypatch.setattr(practice, 'scope_items', lambda *_args: (items, {}))
+    warmup = study_loop._warmup(COURSE, 'course', {})
+    assert len(warmup['left']) == 2
+    warmup['right'].append({'id': 'legacy', 'text': 'Return  a new value'})
+    answers = {**warmup['correct'], 'l1': 'legacy'}
+    _, feedback, score = study_loop._warmup_check({'warmup': {'exercise': warmup}}, answers)
+    assert feedback['l1']['correct'] and score == 2
+
+
+def test_a_single_distinct_warmup_question_uses_a_self_check(data, monkeypatch):
+    items = [{'prompt': 'What is a sampling frame?', 'answer': 'The list used to select a sample.'}]
+    monkeypatch.setattr(practice, 'scope_items', lambda *_args: (items, {}))
+    loop = study_loop.start(COURSE, 'course', 'One idea', now=NOW)['loop']
+    assert loop['warmup']['exercise']['mode'] == 'recall'
+    with pytest.raises(ValueError):
+        study_loop.apply_event(COURSE, loop['loop_id'], 'warmup.checked', {'answers': {'l1': 'r1'}})
+    with pytest.raises(ValueError, match='whether you recalled'):
+        study_loop.apply_event(COURSE, loop['loop_id'], 'warmup.recalled', {'recalled': 'yes'})
+    current = study_loop.apply_event(COURSE, loop['loop_id'], 'warmup.recalled', {'recalled': False})['loop']
+    assert current['phase'] == 'reading'
+    assert current['warmup']['recalled'] is False
+    assert study_loop._summary(current, NOW)['warmup'] == {'recalled': False}

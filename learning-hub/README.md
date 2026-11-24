@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.26.8 ([CHANGELOG.md](CHANGELOG.md)).
+Version 0.26.19 ([CHANGELOG.md](CHANGELOG.md)).
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
@@ -11,14 +11,12 @@ The narration engine is Qwen3-TTS with its own speakers (Serena for English and 
 Serena / Ryan for the two-voice podcast); the OS voice remains the shipped fallback, and Kokoro,
 Chatterbox, Higgs and VoxCPM2 stay installed and switchable.
 
-Nine course workspaces connected to the Learning Protocol bundled in
-this app (`learning-protocol/`):
-Mathematics: Analysis, Computer Vision, Statistics, Artificial Intelligence,
-German, Python, Cloud Computing (course 9, registered in round 2 with
-`register_course.py`), Broad Interdisciplinary Knowledge and Communication & Business
-Practice. The last two are new authored starter routes, not live-admitted tutors.
-Media support depends on the separately installed course worker; this expansion
-does not add video-worker support for the two new courses.
+Ten course workspaces connect to the bundled Learning Protocol (`learning-protocol/`).
+All 11 course workspaces (including Mathematics: Analysis, Computer Vision, Statistics,
+Artificial Intelligence, German, Python, Cloud Computing, Object Oriented and Functional
+Programming with Python, SQL & Relational Databases, Broad Interdisciplinary Knowledge, and
+Communication & Business Practice) ship built-in guide sections, flashcards, quiz banks, and
+Guided Study quizzes. Media support depends on the installed course worker.
 
 **Runs executable code: trust this app alone.** It ships a backend process and in-gateway Python route hooks, which KiroCrew refuses to run for a third-party app until you trust it: add `learning-hub` to `agent.apps_trusted` (and to `agent.apps_trusted_local` when installed from a local directory). Do not set `agent.apps_allow_third_party=true`, which admits every third-party app's code (KiroCrew App Kit publishing guide, section 9).
 
@@ -71,6 +69,14 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
   with the transcript and composer still available. It is a server-persisted Warm Up →
   Reading → Deep Dive → Quiz → Summary journey, with one-question-at-a-time tutor
   dialogue, visible checked warm-up feedback and a summary derived only from recorded evidence.
+- **Course Tutor conversations**: Start a chat on a lesson with optional earlier study from that
+  course. Course history shows the study location, conversation titles and brief message previews.
+  Normal answers directly, Debate tests a claim, Coach offers help one step at a time, and Apply
+  gives a realistic practice task.
+- **Practice worksheet**: Open a Python or SQL example from a tutor reply, edit and run it locally,
+  then draft a follow-up with your result. Statistics and Math provide starters with the standard
+  library and SymPy. NumPy and pandas are bundled. Each run uses a fresh isolated browser worker.
+  The worksheet uses the tutor's code highlighting and shows elapsed time while a run is active.
 - **Six assessment formats**: single choice, multiple select, matching, ordering, numeric
   and rubric-checked open response, all graded by the server with explicit partial-credit
   policies. The course tutor can generate a mixed six-format set from approved sources;
@@ -390,3 +396,8 @@ Verified 2026-09-28 against installed Core 0.8.0: app `tests` 119 OK (4 skipped)
 the OS-confinement claim is now the host's real, currently-available sandbox rather than the removed
 V2 private-memory layout. A live turn then returned a provider quota error ("The monthly usage limit
 has been reached") from the configured model — an account/provider limit, not an app or isolation defect.
+
+## Coaching Telemetry & Opt-In macOS Outreach (v0.26.26)
+
+- Derived SQLite telemetry (`<app data>/tutor/metrics.sqlite3`, rebuilt atomically from canonical JSONL stores) tracks inline check attempts, Worksheet runs, study focus time, timed coaching steps, and outreach rate limits without creating shadow mastery authority.
+- Optional Apple Reminders & single-handle iMessage study check-ins (`backend/apple_outreach.py`) default to OFF in `Tutor settings` (`<app data>/tutor/outreach-settings.json`), operate strictly on macOS via KiroCrew config + the signed Shortcuts bridge under single-use preview confirmation tokens or KPI-only daily digests, and fail closed cleanly on Linux/Windows.

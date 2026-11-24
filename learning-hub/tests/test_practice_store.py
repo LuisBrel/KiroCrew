@@ -121,6 +121,13 @@ def test_installed_practice_uses_published_learner_view_without_the_input_contra
     assert practice.scope_for_topic(index, "section-1.1") == "section:s-1-1"
     saved = practice.save_set(COURSE, "section:s-1-1", "quiz", now=NOW)
     assert saved["status"] == "saved" and saved["set"]["count"] == 1
+    foundations = index["units"][0]
+    assert foundations["id"] == "unit-0-foundations" and len(foundations["sections"]) == 17
+    assert practice.scope_for_topic(index, "P0.5.division") == "section:P0.5.division"
+    for kind in practice.KINDS:
+        foundation_set = practice.save_set(COURSE, "section:P0.5.division", kind, now=NOW)["set"]
+        assert foundation_set["count"] >= 2
+        assert {item["topic_id"] for item in foundation_set["items"]} == {"P0.5.division"}
 
 
 def test_an_explicit_protocol_root_takes_precedence_over_a_published_view(data, monkeypatch):
@@ -274,7 +281,8 @@ def test_review_refuses_unknown_cards_and_bad_grades(data):
     assert not practice.cards_path().exists()
 
 
-def test_a_course_without_a_study_package_degrades_but_tutor_sets_still_work(data):
+def test_a_course_without_a_study_package_degrades_but_tutor_sets_still_work(data, monkeypatch):
+    monkeypatch.setattr(practice, "package_path", lambda *a: None)
     listing = practice.list_sets("communication-business")
     assert listing["guide"]["state"] == "not-available" and listing["available"] == [] and listing["sets"] == []
     with pytest.raises(ValueError):
@@ -299,3 +307,34 @@ def test_vocabulary_glossary_and_choices_from_an_inline_package(data):
     assert [c["prompt"] for c in practice.scope_items(index, "course", "flashcards")[0]][-1] == "Du"
     quiz = practice.scope_items(index, "section:s-1-1", "quiz")[0]
     assert quiz[0]["choices"] == ["Hallo", "Tisch"] and quiz[0]["correct"] == 0 and quiz[0]["origin"] == "practice"
+
+
+def test_starter_packages_contain_no_internal_spec_strings():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "learning-protocol" / "knowledge" / "learning-hub" / "programs"
+    banned = ("R22", "priority-rule.md", "clause C", "contract field")
+    for cid in ("interdisciplinary-knowledge", "communication-business"):
+        raw = (root / cid / "study_package.json").read_text(encoding="utf-8")
+        for tok in banned:
+            assert tok not in raw, f"{tok} leaked in {cid}/study_package.json"
+        data = json.loads(raw)
+        assert sum(len(s.get("recall_questions") or []) for u in data["units"] for s in u["sections"]) == 32
+
+
+def test_stale_starter_published_guide_falls_back_to_bundled_package(data, monkeypatch):
+    import json
+    import render_bridge as rb
+    import study_timer
+    monkeypatch.setattr(study_timer, "_app_data", lambda: data)
+    stale_dir = data / "guides" / "communication-business"
+    stale_dir.mkdir(parents=True)
+    stale_view = {"units": [{"id": "u1", "number": "1", "title": "Comm", "sections": [
+        {"id": "s-1-1", "number": "1.1", "title": "Clear writing", "blocks": [{"kind": "focus", "text": "Old"}]}
+    ]}]}
+    (stale_dir / "learner_view.json").write_text(json.dumps(stale_view), encoding="utf-8")
+    listing = practice.list_sets("communication-business")
+    assert listing["guide"]["outline"][0]["quiz"] == 32
+    view, src = rb.guide_view("communication-business", data_root=data)
+    assert src == "contract" and view is not None
+    assert any(b.get("kind") == "practice" for b in view["units"][0]["sections"][0]["blocks"])

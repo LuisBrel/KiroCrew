@@ -398,9 +398,9 @@ def _guide_scope(course, section_id, topic, kind):
     return None, f"The study guide has no {kind} for this part yet."
 
 
-def _deck_from_guide(course, record):
+def _deck_from_guide(course, record, explicit_scope=None):
     import practice
-    scope, problem = _guide_scope(course, record["section_id"], record["topic"], record["kind"])
+    scope, problem = (explicit_scope, None) if explicit_scope else _guide_scope(course, record["section_id"], record["topic"], record["kind"])
     if scope is None:
         return problem
     try:
@@ -522,12 +522,13 @@ def create(course, payload):
     elif kind == "explainer":
         _explain(course, record)
     else:
-        problem = _deck_from_guide(course, record) if not prompt else "focus"
+        explicit_scope = scope if "scope" in body else None
+        problem = _deck_from_guide(course, record, explicit_scope) if not prompt else "focus"
         if problem is not None:
             # A deck is saved under a practice scope, so a chosen part of the course wins over the
             # one derived from the topic -- and the derived one still fills in when nothing was chosen.
             derived, _ = _guide_scope_safe(course, section_id, topic, kind)
-            deck_scope = scope if scope != "course" else derived
+            deck_scope = explicit_scope or derived
             label, _ = scope_lines(course, deck_scope) if deck_scope else (scope_label, None)
             _wait(record, "deck", tutor_request(kind, topic, prompt, course, scope=deck_scope,
                                                 scope_label=label,

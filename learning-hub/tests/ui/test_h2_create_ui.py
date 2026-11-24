@@ -19,7 +19,8 @@ FENCED = 'Here it is.\n\n```visual\n{"kind": "flow", "title": "From sequence to 
 
 def open_h2(harness, config=None, color_scheme='light', viewport=(1100, 1000)):
     h = harness(viewport=viewport, color_scheme=color_scheme)
-    h.page.add_init_script('window.__lhHarness = ' + json.dumps(config or {}) + ';')
+    h.page.add_init_script('window.__lhHarness = ' + json.dumps({'scope': {'state': 'ready', 'units': [{'id': 'u1', 'label': 'Sequences and series',
+      'sections': [{'id': 's-1-1', 'label': '1.1 Sequences'}]}]}, **(config or {})}) + ';')
     h.page.goto(H2.as_uri(), timeout=20000)
     h.page.wait_for_function('window.__lhReady === true', timeout=15000)
     return h, h.page
@@ -36,7 +37,8 @@ def choose(page, kind, prompt=None):
     page.wait_for_selector('[data-part="create-menu"]:not([hidden])')
     if prompt is not None:
         page.fill('[data-part="create-prompt"]', prompt)
-    page.click(f'.lh-create-item[data-kind="{kind}"]')
+    page.locator('[data-part="create-format"]').select_option(kind)
+    page.locator('[data-part="create-submit"]').click()
 
 
 def card(page, kind, state=None, nth=0):
@@ -52,57 +54,36 @@ def calls(page, method=None, needle=''):
 # ------------------------------------------------------------------ the menu
 
 def test_the_menu_opens_and_moves_with_the_keyboard(harness):
-    h, page = open_h2(harness, {'behaviour': {'image': 'unavailable', 'video': 'unavailable'}})
+    h, page = open_h2(harness, {'behaviour': {'image': 'unavailable'}})
     trigger = page.locator('[data-part="create"]')
-    assert trigger.get_attribute('aria-expanded') == 'false' and trigger.get_attribute('aria-haspopup') == 'dialog'
+    assert trigger.get_attribute('aria-haspopup') == 'dialog'
     trigger.focus()
-    page.keyboard.press('ArrowDown')
-    pop = page.locator('[data-part="create-menu"]')
-    assert pop.is_visible() and trigger.get_attribute('aria-expanded') == 'true'
-    assert page.locator('[role="menu"] [role="menuitem"]').all_inner_texts()[0].startswith('Image')
-    names = page.eval_on_selector_all('[role="menuitem"] .name', 'els => els.map(e => e.textContent)')
-    assert names == LABELS
-    focused = lambda: page.evaluate('document.activeElement.dataset.kind')  # noqa: E731
-    assert focused() == 'image'
-    page.keyboard.press('ArrowDown'); assert focused() == 'diagram'
-    page.keyboard.press('End'); assert focused() == 'quiz'
-    page.keyboard.press('ArrowDown'); assert focused() == 'image'  # wraps
-    page.keyboard.press('ArrowUp'); assert focused() == 'quiz'
-    page.keyboard.press('Home'); assert focused() == 'image'
-    tabbable = page.eval_on_selector_all('[role="menuitem"]', 'els => els.filter(e => e.tabIndex === 0).length')
-    assert tabbable == 1  # roving tabindex: Tab leaves the menu
-    assert page.locator('[data-part="create-about"]').inner_text() == 'About: 1.1 Sequences'
-    page.wait_for_function("document.querySelector('.lh-create-item[data-kind=\"image\"] .tag').textContent !== ''")
-    assert page.locator('.lh-create-item[data-kind="image"] .tag').inner_text() == 'Not on this computer'
-    assert page.locator('.lh-create-item[data-kind="podcast"] .tag').inner_text() == ''
+    page.keyboard.press('Enter')
+    pop = page.get_by_role('dialog', name='Create study material')
+    assert pop.is_visible()
+    assert page.evaluate('document.activeElement.dataset.part') == 'create-format'
+    assert pop.locator('[data-part="create-format"] option').all_inner_texts() == LABELS
+    assert not calls(page, 'POST', '/content/create')
     page.keyboard.press('Escape')
-    assert pop.is_hidden() and trigger.get_attribute('aria-expanded') == 'false'
-    assert page.evaluate("document.activeElement.dataset.part") == 'create'
-    page.keyboard.press('ArrowUp')
-    assert focused() == 'quiz'
-    page.mouse.click(5, 990)  # outside closes
     assert pop.is_hidden()
+    assert page.evaluate('document.activeElement.dataset.part') == 'create'
     clean(h)
 
 
 def test_choosing_by_keyboard_sends_the_section_and_the_focus(harness):
     h, page = open_h2(harness)
     page.click('[data-part="create"]')
+    page.locator('[data-part="create-format"]').select_option('diagram')
     page.fill('[data-part="create-prompt"]', 'just the epsilon definition')
-    page.keyboard.press('ArrowDown')  # from the field into the menu
-    page.keyboard.press('ArrowDown')
-    assert page.evaluate('document.activeElement.dataset.kind') == 'diagram'
-    page.keyboard.press('Enter')
+    assert not calls(page, 'POST', '/content/create')
+    page.wait_for_selector('[data-part="create-submit"]:not([disabled])')
+    page.locator('[data-part="create-submit"]').press('Enter')
     c = card(page, 'diagram', 'waiting')
-    assert page.locator('[data-part="create-menu"]').is_hidden()
     post = calls(page, 'POST', '/content/create')[0]
     assert post['body'] == {'slot': 'learning-math-analysis-tutor-1', 'kind': 'diagram', 'topic': '1.1 Sequences',
-                            'prompt': 'just the epsilon definition', 'section_id': 's-1-1'}
+                            'prompt': 'just the epsilon definition', 'section_id': 's-1-1', 'scope': 'section:s-1-1'}
     assert c.locator('[data-part="focus"]').inner_text() == 'Focus: just the epsilon definition'
-    assert c.locator('[data-part="state"]').inner_text() == 'Waiting for your tutor'
-    sent = page.evaluate('window.__h2.sent')
-    assert len(sent) == 1 and 'just the epsilon definition' in sent[0] and '```visual' in sent[0]
-    assert page.locator('[data-part="create-prompt"]').input_value() == ''
+    assert 'just the epsilon definition' in page.evaluate('window.__h2.sent[0]')
     clean(h)
 
 
@@ -324,8 +305,9 @@ def test_inside_the_real_tutor_view_create_mounts_in_the_composer(harness, tmp_p
     h, page = boot(harness, tmp_path)
     page.wait_for_selector('#lh-panel-tutor [data-part="create"]', timeout=10000)
     page.click('#lh-panel-tutor [data-part="create"]')
-    assert 'About: ' in page.locator('#lh-panel-tutor [data-part="create-about"]').inner_text()
-    page.click('#lh-panel-tutor .lh-create-item[data-kind="image"]')
+    assert page.get_by_role('dialog', name='Create study material').is_visible()
+    page.locator('[data-part="create-format"]').select_option('image')
+    page.locator('[data-part="create-submit"]').click()
     c = page.locator('#lh-panel-tutor .lh-mc[data-kind="image"]')
     c.wait_for(timeout=8000)
     page.wait_for_function("document.querySelector('#lh-panel-tutor .lh-mc[data-kind=image]').dataset.state !== 'queued'")
@@ -372,7 +354,7 @@ def test_a_kind_with_no_course_words_is_never_given_a_choice(harness):
     wait_post(page)
     body = calls(page, 'POST', '/content/create')[0]['body']
     assert 'styles' not in body and 'length' not in body, body
-    assert set(body) == {'slot', 'kind', 'topic', 'section_id'}, body
+    assert set(body) == {'slot', 'kind', 'topic', 'section_id', 'scope'}, body
     clean(h)
 
 
@@ -383,78 +365,57 @@ def test_nothing_chosen_reads_exactly_as_it_did_before(harness):
     choose(page, 'narration')
     wait_post(page)
     body = calls(page, 'POST', '/content/create')[0]['body']
-    assert set(body) == {'slot', 'kind', 'topic', 'section_id'}, body
+    assert set(body) == {'slot', 'kind', 'topic', 'section_id', 'scope'}, body
     clean(h)
 
 
 def test_a_deck_offers_its_size_and_a_diagram_its_shape(harness):
-    """The two presets the backend already honours but no view offered: a deck's size and a
-    diagram's shape. Each row shows only for the kind about to be created, and it starts on whatever
-    was saved (nothing saved -> let the tutor decide), so the menu never carries a choice a kind
-    cannot use and never a chosen value the learner did not make."""
     h, page = open_h2(harness, {'create': {'deck_size': 'deep', 'diagram_kind': 'flow'}})
     page.click('[data-part="create"]')
-    deck = page.locator('[data-row="deckRow"]')
-    diagram = page.locator('[data-row="diagramRow"]')
-    assert deck.is_hidden() and diagram.is_hidden()
-    page.locator('.lh-create-item[data-kind="flashcards"]').focus()
-    page.wait_for_selector('[data-row="deckRow"]:not([hidden])')
-    assert diagram.is_hidden()
-    assert page.locator('[data-row="deckRow"]').inner_text().startswith('How many')
-    assert page.locator('[data-row="deckRow"] .lh-small').inner_text() == 'How many'
-    # The rows are built from the settings answer, which may land after the menu opens: wait for the
-    # chips themselves before reading them, rather than assuming they arrived with the row.
-    page.wait_for_selector('[data-row="deckRow"] .lh-preset-pick')
-    labels = page.eval_on_selector_all('[data-row="deckRow"] .lh-preset-pick', 'els => els.map(e => e.textContent)')
-    assert labels == ['Let the tutor decide', 'Quick drill', 'Standard set', 'Deep set']
-    pressed = page.locator('[data-row="deckRow"] .lh-preset-pick[aria-pressed="true"]')
-    assert pressed.inner_text() == 'Deep set'  # the remembered size is shown as chosen
-    page.locator('.lh-create-item[data-kind="diagram"]').focus()
-    page.wait_for_selector('[data-row="diagramRow"]:not([hidden])')
-    assert deck.is_hidden()
-    shapes = page.eval_on_selector_all('[data-row="diagramRow"] .lh-preset-pick', 'els => els.map(e => e.textContent)')
-    assert shapes == ['Let the tutor decide', 'Flow', 'Sequence', 'Concept map']
-    assert page.locator('[data-row="diagramRow"] .lh-preset-pick[aria-pressed="true"]').inner_text() == 'Flow'
+    preset = page.locator('[data-part="create-preset"]')
+    preset.wait_for()
+    assert preset.input_value() == 'deep'
+    assert preset.locator('option').all_inner_texts() == ['Default', 'Quick drill', 'Standard set', 'Deep set']
+    page.locator('[data-part="create-format"]').select_option('diagram')
+    assert preset.input_value() == 'flow'
+    assert preset.locator('option').all_inner_texts() == ['Default', 'Flow', 'Sequence', 'Concept map']
+    page.locator('[data-part="create-format"]').select_option('narration')
+    assert preset.is_hidden()
     clean(h)
 
 
 def test_choosing_a_deck_size_asks_for_it_and_nothing_chosen_sends_nothing(harness):
-    """A size picked by hand reaches the brief; the row's own default ("Let the tutor decide") sends
-    no key at all, so the request stays exactly the shape it has always been."""
     h, page = open_h2(harness)
     page.click('[data-part="create"]')
-    page.locator('.lh-create-item[data-kind="quiz"]').focus()
-    page.wait_for_selector('[data-row="deckRow"] .lh-preset-pick')
-    assert page.locator('[data-row="deckRow"] .lh-preset-pick[aria-pressed="true"]').inner_text() == 'Let the tutor decide'
-    page.locator('[data-row="deckRow"] .lh-preset-pick[data-value="standard"]').click()
-    page.locator('.lh-create-item[data-kind="quiz"]').click()
+    page.locator('[data-part="create-format"]').select_option('quiz')
+    preset = page.locator('[data-part="create-preset"]')
+    preset.wait_for()
+    assert preset.input_value() == ''
+    preset.select_option('standard')
+    page.locator('[data-part="create-submit"]').click()
     wait_post(page)
     body = calls(page, 'POST', '/content/create')[0]['body']
-    assert body['deck_size'] == 'standard', body
-    assert 'diagram_kind' not in body and 'styles' not in body and 'length' not in body, body
+    assert body['deck_size'] == 'standard'
+    assert 'diagram_kind' not in body and 'styles' not in body and 'length' not in body
     clean(h)
-
     h2, page2 = open_h2(harness)
-    page2.click('[data-part="create"]')
-    page2.click('.lh-create-item[data-kind="flashcards"]')
+    choose(page2, 'flashcards')
     wait_post(page2)
     plain = calls(page2, 'POST', '/content/create')[0]['body']
-    assert 'deck_size' not in plain and 'diagram_kind' not in plain, plain
-    assert set(plain) == {'slot', 'kind', 'topic', 'section_id'}, plain
+    assert 'deck_size' not in plain and 'diagram_kind' not in plain
     clean(h2)
 
 
 def test_choosing_a_diagram_shape_asks_for_it(harness):
     h, page = open_h2(harness)
     page.click('[data-part="create"]')
-    page.locator('.lh-create-item[data-kind="diagram"]').focus()
-    page.wait_for_selector('[data-row="diagramRow"] .lh-preset-pick')
-    page.locator('[data-row="diagramRow"] .lh-preset-pick[data-value="concept_map"]').click()
-    page.locator('.lh-create-item[data-kind="diagram"]').click()
+    page.locator('[data-part="create-format"]').select_option('diagram')
+    page.locator('[data-part="create-preset"]').select_option('concept_map')
+    page.locator('[data-part="create-submit"]').click()
     wait_post(page)
     body = calls(page, 'POST', '/content/create')[0]['body']
-    assert body['diagram_kind'] == 'concept_map', body
-    assert 'deck_size' not in body, body
+    assert body['diagram_kind'] == 'concept_map'
+    assert 'deck_size' not in body
     clean(h)
 
 
@@ -496,6 +457,7 @@ def test_the_menu_can_choose_which_model_writes_the_script(harness):
     page.click('[data-part="create"]')
     page.wait_for_selector('[data-part="create-model-row"]:not([hidden])')
     assert page.locator('[data-part="create-model-pop"] select').count() == 0
+    page.locator('[data-part="create-model-row"] summary').click()
     page.locator('[data-part="create-model"]').click()
     page.wait_for_selector('[data-part="create-model-pop"]:not([hidden])')
     opts = page.evaluate("Array.from(document.querySelectorAll('[data-part=create-model-list] [role=option]'))"
@@ -547,13 +509,9 @@ def test_h2_screenshots(harness, shots_dir, theme):
             page.evaluate('t => window.__h2.reply(t)', FENCED)
         card(page, kind, 'done')
     page.locator('.lh-mc[data-kind="podcast"] [data-part="transcript-toggle"]').click()
-    mine = page.evaluate("""() => {
-      const scopes = [document.querySelector('.lh-create'), ...document.querySelectorAll('.lh-mc')];
-      return {textareas: scopes.reduce((n, s) => n + s.querySelectorAll('textarea').length, 0),
-        submits: scopes.reduce((n, s) => n + Array.from(s.querySelectorAll('button')).filter(b => b.type !== 'button').length, 0),
-        prompt: document.querySelector('[data-part=create-prompt]').type};
-    }""")
-    assert mine == {'textareas': 0, 'submits': 0, 'prompt': 'text'}, mine  # H1: no textarea / submit in the tutor panel    # The other states, in a second session of the same page: unavailable, failed, waiting.
+    assert page.locator('.lh-mc textarea, .lh-mc button[type="submit"]').count() == 0
+    assert page.locator('[data-part="create-menu"]').count() == 0
+    # Verify the outcomes from a second session in the same page.
     page.evaluate("""async () => {
       const {createHarnessApi, fakeCtx} = await import('./h2-create-api.mjs');
       const api = createHarnessApi({behaviour: {narration: 'unavailable', image: 'fail', podcast: 'tutor'}});

@@ -131,11 +131,9 @@ def test_g1_explainer_builds_one_frame_per_worked_step(harness, data, tmp_path, 
     h, page = open_page(harness, tmp_path)
     page.click('[data-part="create"]')
     page.wait_for_selector('[data-part="create-menu"]:not([hidden])')
-    item = page.locator('.lh-create-item[data-kind="explainer"]')
-    page.wait_for_function("document.querySelector('.lh-create-item[data-kind=\"image\"] .tag').textContent !== ''")
-    assert page.locator('.lh-create-item[data-kind="image"] .tag').inner_text() == 'Not on this computer'
-    assert item.locator('.tag').inner_text() == ''        # needs no maker
-    item.click()
+    page.locator('[data-part="create-format"]').select_option('explainer')
+    assert 'worked example' in page.locator('[data-part="create-format-description"]').inner_text()
+    page.locator('[data-part="create-submit"]').click()
     card = page.locator('.lh-mc[data-kind="explainer"][data-state="done"]')
     card.wait_for(timeout=10000)
     assert card.locator('[data-part="state"]').inner_text() == 'Ready'
@@ -177,7 +175,8 @@ def test_g1_play_steps_on_its_own_and_the_arrow_keys_step_too(harness, data, tmp
     h, page = open_page(harness, tmp_path, clock=True)
     pace = page.evaluate("import('" + (UI / 'media-cards.mjs').resolve().as_uri() + "').then(m => m.EXPLAINER_STEP_MS)")
     page.click('[data-part="create"]')
-    page.click('.lh-create-item[data-kind="explainer"]')
+    page.locator('[data-part="create-format"]').select_option('explainer')
+    page.locator('[data-part="create-submit"]').click()
     card = page.locator('.lh-mc[data-kind="explainer"][data-state="done"]')
     card.wait_for(timeout=10000)
     label, play = card.locator('[data-part="step-label"]'), card.locator('[data-part="play"]')

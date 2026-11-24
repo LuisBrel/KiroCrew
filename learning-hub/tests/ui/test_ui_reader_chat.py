@@ -88,6 +88,7 @@ let failSend = 0;
 const api = {
   get: path => {
     if (path === '/api/chat/slots') return Promise.resolve([{key: 'learning-math-analysis-session-1', pending_approval: false, pending_approval_info: null}]);
+    if (path.includes('coaching-')) return Promise.resolve({});
     const d = deferred(); const snap = JSON.parse(JSON.stringify(server)); reads.push(() => d.resolve(snap)); return d.p;
   },
   post: async (path, body) => {

@@ -216,4 +216,29 @@ class SecurityTests(unittest.TestCase):
         self.assertNotIn("confirm_attempt",mcp.OPERATIONS.values())
         with self.assertRaises(ValueError):mcp.invoke(Mock(),"math-analysis","record_attempt",{"session_id":"s","topic_id":"P0.5","learner_output":"x","result":"pass","support_used":False})
 
+    def test_course_view_handles_uninitialized_course_gracefully(self):
+        from service import course_view
+        fake = Mock()
+        fake.catalog.return_value = {"courses": [{"id": "oop-functional-python", "title": "OOP & Functional Python", "topics": []}]}
+        fake.resume.side_effect = ValueError("Course is not initialized")
+        view = course_view(fake, "oop-functional-python")
+        self.assertEqual(view["course"]["id"], "oop-functional-python")
+        self.assertEqual(view["sessions"], [])
+
 if __name__=="__main__":unittest.main()
+
+
+def test_tutor_study_section_overview_is_bounded(monkeypatch):
+    import json
+    import service
+
+    section = {"course_id": "math-analysis", "section_id": "s-1-1",
+               "section": {"title": "Sequences", "content_lines": ["Grounded definition " * 8] * 150},
+               "method_cards": [{"title": "A method"}]}
+    monkeypatch.setattr(service, "course_study_section", lambda course, section_id: section)
+    assert mcp.invoke(None, "math-analysis", "get_study_section", {"section_id": "s-1-1"}) == section
+    overview = mcp.invoke(None, "math-analysis", "get_study_section", {"section_id": "s-1-1", "view": "overview"})
+    assert overview["section"]["title"] == "Sequences"
+    assert overview["section"]["content_lines"] == section["section"]["content_lines"][:len(overview["section"]["content_lines"])]
+    assert len(json.dumps(overview)) < 5300
+    assert overview["full_view_available"]

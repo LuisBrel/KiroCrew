@@ -505,7 +505,7 @@ def main() -> int:
         print(f"Missing library: {library} (needed for {', '.join(formats)}; {count} source(s) not read). "
               "Nothing was installed.")
     print(out)
-    return 1 if summary["errors"] or summary["missing_dependencies"] else 0
+    return 1 if summary["errors"] or (summary["partial_extractions"] and not summary["extracted"]) or summary["missing_dependencies"] else 0
 
 
 if __name__ == "__main__":

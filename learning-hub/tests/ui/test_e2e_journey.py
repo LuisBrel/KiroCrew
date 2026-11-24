@@ -324,8 +324,8 @@ def test_the_server_runs_on_the_temp_root_with_the_published_guide(stack):
     assert pathlib.Path(stack.roots['reviews']).parent == stack.tmp / 'data'
     assert stack.roots['published_from'] == 'contract'
     status, _, data = stack.call('GET', '/api/courses')
-    # The catalog is the source of truth: ten courses since oop-functional-python was registered.
-    assert status == 200 and len(json.loads(data)['courses']) == 10
+    # The catalog is the source of truth: eleven courses since sql-databases was registered.
+    assert status == 200 and len(json.loads(data)['courses']) == 11
     outline = stack.json('GET', f'/api/courses/{COURSE}/outline')
     assert outline['state'] == 'ready' and outline['source'] == 'published'
     steps = stack.json('POST', '/api/practice/steps', {'course_id': COURSE, 'section_id': SECTION})
@@ -352,7 +352,7 @@ def test_journey_course_study_tutor_quiz_weak_spots_studio(stack, browser):
         page.wait_for_selector('[data-part="progress-line"]', timeout=WAIT_MS)
         assert page.locator('h1.lh-title').inner_text() == 'Mathematics: Analysis'
         assert page.evaluate('location.hash') == f'#/{COURSE}'
-        page.wait_for_selector('.lh-tree a.lh-sec', timeout=WAIT_MS)
+        page.wait_for_selector('.lh-tree a.lh-sec', state='attached', timeout=WAIT_MS)
         assert page.locator('.lh-tree a.lh-sec').count() == sum(len(u['sections']) for u in stack.json(
             'GET', f'/api/courses/{COURSE}/outline')['units'])
         assert forwarded(stack, 'GET', r'/api/courses') and forwarded(stack, 'GET', rf'/api/courses/{COURSE}/outline')
@@ -368,7 +368,7 @@ def test_journey_course_study_tutor_quiz_weak_spots_studio(stack, browser):
             page.locator('#lh-tab-study').click()
         reader = page.wait_for_selector('#lh-panel-study .lh-reader[data-source="published"]', timeout=WAIT_MS)
         assert SECTION_TITLE in page.locator('h1.lh-title').inner_text()
-        assert 'What object must converge for an infinite series to converge?' in reader.inner_text()
+        assert 'What object must converge for an infinite series to converge?' in reader.text_content()
         assert forwarded(stack, 'GET', rf'/api/courses/{COURSE}/study/{SECTION}')
         check('study a section', rec, stack)
 

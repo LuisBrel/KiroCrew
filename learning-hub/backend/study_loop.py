@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 import uuid
 
 import practice
@@ -68,27 +69,36 @@ def latest(course_id, loop_id=None):
     return {"course_id": course, "status": "ready", "loop": _public_loop(data["loops"][ident])}
 
 
+def _match_text(value):
+    return unicodedata.normalize("NFC", " ".join(value.split()))
+
+
 def _warmup(course, scope, index):
     """A deterministic matching warm-up made from this scope's guide atoms."""
     rows = []
+    prompts, answers = set(), set()
     for kind in ("flashcards", "quiz"):
         for item in practice.scope_items(index, scope, kind)[0]:
             left = str(item.get("prompt") or "").strip()
             right = str(item.get("answer") or "").strip()
-            if left and right and len(left) <= 160 and len(right) <= 500:
+            prompt, answer = _match_text(left), _match_text(right)
+            if prompt and answer and len(left) <= 300 and len(right) <= 500 and prompt not in prompts and answer not in answers:
+                prompts.add(prompt)
+                answers.add(answer)
                 rows.append((left, right))
             if len(rows) == 4:
                 break
         if len(rows) == 4:
             break
-    if len(rows) < 2:
-        raise ValueError("This part of the course has too few recall facts to build a warm-up")
+    if not rows:
+        raise ValueError("This part of the course has no recall facts for a warm-up")
     digest = hashlib.sha256((course + "|" + scope).encode("utf-8")).hexdigest()
     left = [{"id": f"l{i + 1}", "text": pair[0]} for i, pair in enumerate(rows)]
     right = [{"id": f"r{i + 1}", "text": pair[1]} for i, pair in enumerate(rows)]
     shift = int(digest[:2], 16) % len(right)
     right = right[shift:] + right[:shift]
     return {"left": left, "right": right,
+            "mode": "recall" if len(rows) == 1 else "matching",
             "correct": {f"l{i + 1}": f"r{i + 1}" for i in range(len(rows))}}
 
 
@@ -153,12 +163,13 @@ def _warmup_check(record, answers):
         raise ValueError("Choose one valid match for every warm-up item")
     correct = exercise["correct"]
     right_text = {row["id"]: row["text"] for row in exercise.get("right", [])}
+    match_text = {ident: _match_text(value) for ident, value in right_text.items()}
     feedback = {}
     for left in exercise.get("left", []):
         left_id = left["id"]
         correct_id = correct[left_id]
         feedback[left_id] = {
-            "correct": answers[left_id] == correct_id,
+            "correct": match_text[answers[left_id]] == match_text[correct_id],
             "selected_id": answers[left_id],
             "correct_id": correct_id,
             "correct_text": right_text.get(correct_id, ""),
@@ -173,7 +184,11 @@ def _summary(record, moment):
     quiz = record["quiz"]
     percent = quiz.get("percent")
     strengths, gaps = [], []
-    if warm.get("total"):
+    if "recalled" in warm:
+        (strengths if warm["recalled"] else gaps).append(
+            "Warm up self-check: recalled before revealing the answer." if warm["recalled"]
+            else "Warm up self-check: review the answer again later.")
+    elif warm.get("total"):
         ratio = warm["correct"] / warm["total"]
         (strengths if ratio >= 0.8 else gaps).append(
             f"Warm-up recall: {warm['correct']} of {warm['total']} pairs matched.")
@@ -189,7 +204,8 @@ def _summary(record, moment):
         strengths.append("Quiz covered: " + ", ".join(topics[:5]) + ".")
     return {
         "elapsed_minutes": _elapsed_minutes(record, moment),
-        "warmup": {"correct": warm["correct"], "total": warm["total"]},
+        "warmup": ({"recalled": warm["recalled"]} if "recalled" in warm
+                   else {"correct": warm["correct"], "total": warm["total"]}),
         "deep_dive_turns": len(dive["turns"]),
         "quiz": {"set_id": quiz.get("set_id"), "correct": quiz.get("correct"),
                  "total": quiz.get("total"), "percent": percent},
@@ -254,8 +270,18 @@ def apply_event(course_id, loop_id, event, payload, *, now=None):
             raise KeyError("Unknown Study Loop")
         if record["phase"] in ("summary", "completed") and event != "summary.completed":
             raise ValueError("This Study Loop is already at its summary")
-        if event == "warmup.checked":
-            if record["phase"] != "warm_up":
+        if event == "warmup.recalled":
+            warm = record["warmup"]
+            if record["phase"] != "warm_up" or warm["exercise"].get("mode") != "recall":
+                raise ValueError("Recall self-check is not the current phase")
+            recalled = payload.get("recalled")
+            if type(recalled) is not bool:
+                raise ValueError("Choose whether you recalled the answer")
+            warm.update(completed=True, recalled=recalled)
+            _record_event(record, event, moment)
+            _move(record, "reading", moment)
+        elif event == "warmup.checked":
+            if record["phase"] != "warm_up" or record["warmup"]["exercise"].get("mode") == "recall":
                 raise ValueError("The warm-up is not the current phase")
             answers, feedback, score = _warmup_check(record, payload.get("answers"))
             record["warmup"].update(checked=True, answers=answers, feedback=feedback,
@@ -319,6 +345,8 @@ def apply_event(course_id, loop_id, event, payload, *, now=None):
                           if row.get("set_id") == set_id and row.get("kind") == "quiz"), None)
             if saved is None:
                 raise ValueError("The linked quiz does not belong to this course")
+            if saved.get("scope") != record.get("scope"):
+                raise ValueError("The linked quiz does not match this Study Loop’s scope")
             attempt_ids = payload.get("attempt_ids", [])
             correct, total, topics = _quiz_evidence(
                 course, saved, payload.get("card_ids"), attempt_ids)

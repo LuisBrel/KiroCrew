@@ -2227,6 +2227,132 @@
           "required": false
         }
       ]
+    },
+    {
+      "id": "sql-databases",
+      "title": "SQL and Relational Databases",
+      "source_folder": "input/sql_databases",
+      "topics": [
+        {
+          "id": "unit-1",
+          "title": "Relational Model, Keys, and Normal Forms",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Relations, Keys, and Integrity Constraints",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Functional Dependencies and Normalization (1NF to BCNF)",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "SELECT, Filtering, and Three-Valued NULL Logic",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Logical Query Execution Order, Filtering, and Sorting",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Three-Valued NULL Logic, IS NULL, and COALESCE",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "Joins and Set Operations",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "INNER, LEFT, RIGHT, FULL, CROSS, and Self Joins",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Set Operations (UNION, UNION ALL, INTERSECT, EXCEPT)",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "Aggregation, GROUP BY, and HAVING",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Grouping Keys, Aggregate Functions, and COUNT(*) vs COUNT(col)",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "WHERE vs HAVING Pre-Group and Post-Group Filtering",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "unit-5",
+          "title": "Subqueries, CTEs, and Window Functions",
+          "kind": "unit"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Scalar, IN/EXISTS, and Correlated Subqueries vs CTEs",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.2",
+          "title": "Window Functions (OVER, PARTITION BY, ROW_NUMBER, RANK, LAG)",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "unit-6",
+          "title": "Transactions, ACID, and Indexing",
+          "kind": "unit"
+        },
+        {
+          "id": "section-6.1",
+          "title": "Transactions, ACID Properties, and Isolation Anomalies",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "section-6.2",
+          "title": "B-Tree Indexes, Composite Key Order, and EXPLAIN QUERY PLAN",
+          "parent_id": "unit-6",
+          "kind": "section"
+        }
+      ],
+      "source_status": "authored-package-needs-source-verification",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
     }
   ],
   "policy": {

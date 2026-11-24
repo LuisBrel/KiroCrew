@@ -15,9 +15,11 @@
     const root = document.getElementById('app');
     window.addEventListener('error', e => { root.dataset.previewError = String(e.error || e.message); });
     window.addEventListener('unhandledrejection', e => { root.dataset.previewError = String(e.reason || 'rejected'); });
+    const parameters = new URLSearchParams(location.search);
+    const posted = window.__journeyRequests = [];
     const loop = {
       loop_id: 'loop-1111111111111111', course_id: 'computer-vision', scope: 'section:s-1-1',
-      title: 'Images as measurements', phase: 'warm_up', entered_at: '2026-10-31T12:00:00Z',
+      title: 'Images as measurements', phase: parameters.get('phase') || 'warm_up', entered_at: '2026-10-31T12:00:00Z',
       created_at: '2026-10-31T12:00:00Z', updated_at: '2026-10-31T12:00:00Z', events: [],
       warmup: {completed: false, checked: false, correct: 0, total: 3, answers: {}, feedback: {}, exercise: {
         left: [{id: 'l1', text: 'Pixel'}, {id: 'l2', text: 'Resolution'}, {id: 'l3', text: 'Colour channel'}],
@@ -27,11 +29,17 @@
         correct: {l1: 'r1', l2: 'r2', l3: 'r3'}}},
       reading: {}, deep_dive: {turns: []}, quiz: {}, summary: null,
     };
+    if (parameters.has('single')) {
+      loop.warmup.exercise = {mode: 'recall', left: [loop.warmup.exercise.left[0]],
+        right: [loop.warmup.exercise.right[1]]};
+      loop.warmup.total = 1;
+    }
     const state = {
-      route: {course: 'computer-vision', unit: 'unit-1', section: 'sec-1-1', view: 'tutor'},
+      route: {course: 'computer-vision', unit: 'u1', section: parameters.has('phase') ? 's-1-2' : 's-1-1', view: 'tutor'},
       courses: {list: [{id: 'computer-vision', title: 'Introduction to Computer Vision'}]},
       course: {id: 'computer-vision', state: 'ready',
-        outline: {units: [{id: 'unit-1', title: 'Image foundations', sections: [{id: 'sec-1-1', title: 'Images as measurements'}]}]}},
+        outline: {units: [{id: 'u1', title: 'Image foundations', sections: [
+          {id: 's-1-1', title: 'Images as measurements'}, {id: 's-1-2', title: 'Colour representations'}]}]}},
     };
     const store = {
       get: () => state,
@@ -39,7 +47,7 @@
       set: patch => Object.assign(state, patch),
     };
     const api = {
-      paths: {studyLoop: () => '/study-loop/computer-vision',
+      paths: {render: () => '/render', studyLoop: () => '/study-loop/computer-vision',
         studyLoopEvent: () => '/study-loop/computer-vision/loop-1111111111111111/event',
         practice: () => '/courses/computer-vision/practice',
         guide: () => '/guide/computer-vision'},
@@ -50,7 +58,13 @@
             html: '<!doctype html><html><body style="font:16px/1.6 Georgia,serif;padding:24px"><h1>Images as measurements</h1><p>A pixel is one sample in an image grid. Resolution sets how many samples fit across the image.</p><h2>Key idea</h2><p>An image is a measurement of light, not a perfect copy of the scene.</p></body></html>'}
         : {sets: [], guide: {state: 'ready', outline: [{id: 'u1', title: 'Images', scope: 'unit:u1',
           sections: [{id: 's-1-1', title: 'Images as measurements', scope: 'section:s-1-1'}]}]}},
-      post: async (_path, body = {}) => {
+      post: async (path, body = {}) => {
+        posted.push({path, body});
+        if (path.endsWith('/practice')) {
+          return {set: {set_id: 'ps-00000000000000000001', kind: 'quiz', scope: body.scope,
+            items: [{item_id: 'image-sample', card_id: 'c-00000000000000000001', prompt: 'What is a pixel?',
+              answer: 'A sample in the image grid.'}]}};
+        }
         if (body.event === 'warmup.checked' || body.event === 'warmup.completed') {
           const correct = loop.warmup.exercise.correct;
           const right = new Map(loop.warmup.exercise.right.map(row => [row.id, row.text]));
@@ -69,6 +83,9 @@
             loop.phase = 'reading';
             loop.entered_at = '2026-10-31T12:01:00Z';
           }
+        } else if (body.event === 'warmup.recalled') {
+          loop.phase = 'reading';
+          loop.warmup.recalled = body.recalled;
         } else if (body.event === 'reading.opened') {
           loop.reading.opened_at ||= '2026-10-31T12:02:00Z';
         } else if (body.event === 'reading.completed') {

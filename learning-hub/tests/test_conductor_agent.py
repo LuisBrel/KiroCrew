@@ -17,7 +17,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / "app.json").read_text(encoding="utf-8"))
 COURSES = ("math-analysis", "computer-vision", "statistics", "artificial-intelligence",
-           "german", "python", "cloud-computing", "oop-functional-python",
+           "german", "python", "cloud-computing", "oop-functional-python", "sql-databases",
            "interdisciplinary-knowledge", "communication-business")
 KEYS = {"name", "description", "model", "includeMcpJson", "prompt", "tools", "allowedTools", "resources"}
 WRITE_TOOLS = {"fs_write", "execute_bash", "fs_read", "use_aws", "web_fetch", "web_search", "*"}
@@ -122,7 +122,10 @@ def test_study_coach_only_auto_approves_its_read_and_proposal_tools(monkeypatch)
     monkeypatch.syspath_prepend(str(ROOT / "backend"))
     conductor = load_module(monkeypatch, "coach_tools", "mcp/conductor.py")
     names = [re.fullmatch(r"@learning-hub:conductor/([a-z_]+)", t).group(1) for t in spec["allowedTools"]]
-    assert names == ["list_courses", "study_summary", "get_weak_areas", "accept_proposal", "dismiss_proposal"]
+    assert names == [
+        "list_courses", "study_summary", "get_weak_areas",
+        "get_cross_course_coach_brief", "accept_proposal", "dismiss_proposal",
+    ]
     assert set(names) <= set(conductor.TOOL_NAMES)
     for forbidden in ("record_attempt", "confirm", "request_content"):
         assert forbidden not in " ".join(spec["allowedTools"])
@@ -141,7 +144,7 @@ def test_tutors_lost_fastmetal_and_carry_weak_areas_and_team_modes():
 def test_session_folders_declare_the_grouped_course_tree(monkeypatch):
     folders = load_module(monkeypatch, "lh_session_folders", "setup/session-folders/session_folders.py")
     decl, errors = folders.load(ROOT)
-    assert errors == [] and len(decl["folders"]) == 24
+    assert errors == [] and len(decl["folders"]) == 26
     rows = {f["path"]: f["default_agent"] for f in decl["folders"]}
     assert decl["folders"][0] == {"path": "Learning Hub", "default_agent": None}
     assert rows["Learning Hub/Conductor"] == "learning-hub-conductor"
@@ -182,7 +185,7 @@ def prepare(c):
 def test_shipped_agents_pass_the_gate_with_their_scopes_intact(real_source):
     c = real_source
     result = prepare(c)
-    assert result["course_count"] == 10 and result["app_agent_count"] == 2 and result["activated"] is False
+    assert result["course_count"] == 11 and result["app_agent_count"] == 2 and result["activated"] is False
     manifest = json.loads((c.dest / "app.json").read_text())
     assert manifest["mcpServers"]["conductor"]["args"] == [str(c.installed / "mcp/conductor.py")]
     for name in ("learning-hub-conductor", "learning-hub-study-coach"):

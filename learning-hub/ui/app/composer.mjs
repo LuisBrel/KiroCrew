@@ -10,6 +10,7 @@
  * Framework-free; every value reaches the page through textContent or setAttribute.
  * The stylesheet is adopted once per document and scoped to .lh-app. */
 import {h, uid} from './dom.mjs';
+import {icon} from './icons.mjs';
 
 export const MAX_LINES = 8;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -148,21 +149,31 @@ export function createComposer({win = window, label = 'Message your tutor', plac
  * kicker, part and hint let the same picker serve the tutor mode (R17 K9): data-part is
  * `${part}` on the button and `${part}-list|pop|reason|status` inside; the defaults are the model's. */
 export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker = 'Model', part = 'model',
-  hint = 'Choose the model this conversation’s tutor answers with.'} = {}) {
+  hint = 'Choose the model this conversation’s tutor answers with.', preferAbove = true, inlineNote = false} = {}) {
   ensureComposerStyles(document);
   const listId = uid('lh-models'), reasonId = uid('lh-model-why');
+  const iconSlot = h('span', {class: 'lh-model-icon', hidden: true, attrs: {'aria-hidden': 'true'}});
   const text = h('span', {class: 'lh-model-text', text: 'Model'});
   const trigger = h('button', {type: 'button', class: 'lh-model-btn', dataset: {part, value: ''},
     attrs: {'aria-haspopup': 'listbox', 'aria-expanded': 'false', 'aria-controls': listId, 'aria-describedby': reasonId}},
-  h('span', {class: 'lh-model-k', text: kicker}), text, glyph('caret'));
+  iconSlot, h('span', {class: 'lh-model-k', text: kicker}), text, glyph('caret'));
   const reason = h('span', {id: reasonId, class: 'lh-sr-only', dataset: {part: `${part}-reason`}});
   const list = h('div', {id: listId, class: 'lh-model-list', attrs: {role: 'listbox', 'aria-label': label, tabindex: '-1'}, dataset: {part: `${part}-list`}});
   const status = h('p', {class: 'lh-model-status', dataset: {part: `${part}-status`}});
   const pop = h('div', {class: 'lh-model-pop', hidden: true, dataset: {part: `${part}-pop`}}, list, status);
   const el = h('div', {class: 'lh-model-menu'}, trigger, reason, pop);
-  let items = [], value = '', active = -1, open = false, sig = '', refocus = false;
+  let items = [], value = '', active = -1, open = false, sig = '', refocus = false, baseNote = '';
 
+  const view = trigger.ownerDocument.defaultView;
+  const place = () => placePopover(trigger, pop, {preferAbove});
   const options = () => Array.from(list.querySelectorAll('[role="option"]'));
+  function syncStatusNote(index) {
+    if (!inlineNote) return;
+    const item = index >= 0 ? items[index] : null;
+    const msg = baseNote || item?.note || '';
+    status.textContent = msg;
+    status.hidden = !msg;
+  }
   function mark(i) {
     const all = options();
     if (!all.length) { active = -1; list.removeAttribute('aria-activedescendant'); return; }
@@ -170,6 +181,7 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     all.forEach((o, k) => o.classList.toggle('active', k === active));
     list.setAttribute('aria-activedescendant', all[active].id);
     all[active].scrollIntoView({block: 'nearest'});
+    syncStatusNote(active);
   }
   function onDoc(e) { if (open && !el.contains(e.target)) close(false); }
   function show() {
@@ -178,8 +190,11 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     trigger.setAttribute('aria-expanded', 'true');
     el.dataset.open = 'true';
     const i = items.findIndex(m => m.id === value);
-    list.focus({preventScroll: true});
     mark(i >= 0 ? i : 0);
+    place();
+    view?.addEventListener('resize', place);
+    view?.visualViewport?.addEventListener('resize', place);
+    list.focus({preventScroll: true});
     document.addEventListener('pointerdown', onDoc, true);
   }
   function close(refocus = true) {
@@ -187,6 +202,8 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     open = false; pop.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
     delete el.dataset.open;
+    view?.removeEventListener('resize', place);
+    view?.visualViewport?.removeEventListener('resize', place);
     document.removeEventListener('pointerdown', onDoc, true);
     if (refocus) trigger.focus({preventScroll: true});
   }
@@ -214,18 +231,37 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     else if (e.key === 'End') { e.preventDefault(); mark(n - 1); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const o = options()[active]; if (o) pick(o.dataset.value); }
   });
+  list.addEventListener('pointermove', e => {
+    const o = e.target.closest('[role="option"]');
+    if (o && list.contains(o)) {
+      const idx = options().indexOf(o);
+      if (idx >= 0 && idx !== active) mark(idx);
+    }
+  });
   list.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o && list.contains(o)) pick(o.dataset.value); });
 
   function update({items: next = [], value: v = '', disabled = false, reason: why = '', note = '', state = ''} = {}) {
-    items = next; value = v;
-    const s = next.map(m => `${m.id}=${m.label}`).join('|');
+    items = next; value = v; baseNote = note;
+    const s = next.map(m => `${m.id}=${m.label}=${m.icon || ''}=${m.note || ''}`).join('|');
     if (s !== sig) {
       sig = s;
-      list.replaceChildren(...next.map((m, i) => h('div', {id: `${listId}-${i}`, class: 'lh-model-opt', text: m.label,
-        attrs: {role: 'option', 'aria-selected': 'false', title: m.note || null}, dataset: {value: m.id}})));
+      list.replaceChildren(...next.map((m, i) => {
+        const glyphNode = m.icon ? icon(m.icon, {size: 14, className: 'lh-icon lh-model-opt-icon'}) : null;
+        return h('div', {id: `${listId}-${i}`, class: 'lh-model-opt',
+          attrs: {role: 'option', 'aria-selected': 'false', title: inlineNote ? null : (m.note || null)},
+          dataset: {value: m.id, icon: m.icon || ''}},
+        glyphNode, m.label);
+      }));
     }
     for (const o of options()) o.setAttribute('aria-selected', String(o.dataset.value === value));
     const current = next.find(m => m.id === value);
+    if (current?.icon) {
+      iconSlot.replaceChildren(icon(current.icon, {size: 14, className: 'lh-icon'}));
+      iconSlot.hidden = false;
+    } else {
+      iconSlot.replaceChildren();
+      iconSlot.hidden = true;
+    }
     text.textContent = current ? current.short || current.label : 'Course default';
     trigger.dataset.value = value;
     trigger.dataset.state = state;
@@ -241,14 +277,43 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     trigger.title = why || hint;
     trigger.setAttribute('aria-label', `${label}: ${text.textContent}`);
     reason.textContent = why;
-    status.textContent = note;
-    status.hidden = !note;
+    if (inlineNote) {
+      const selIdx = Math.max(0, next.findIndex(m => m.id === value));
+      syncStatusNote(active >= 0 ? active : selIdx);
+    } else {
+      status.textContent = note;
+      status.hidden = !note;
+    }
     if (disabled) close(false);
-    if (open) mark(Math.max(0, next.findIndex(m => m.id === value)));
+    if (open) { place(); if (document.activeElement === list && active < 0) mark(0); }
   }
 
   return {el, trigger, list, pop, update, open: show, close, isOpen: () => open,
-    destroy() { document.removeEventListener('pointerdown', onDoc, true); }};
+    destroy() { close(false); }};
+}
+
+function placePopover(trigger, panel, {preferAbove = false} = {}) {
+  const doc = panel.ownerDocument;
+  const view = doc.defaultView;
+  const viewport = view?.visualViewport;
+  const vw = doc.documentElement.clientWidth;
+  const vh = doc.documentElement.clientHeight;
+  const bottom = viewport ? viewport.offsetTop + viewport.height : vh;
+  const top = viewport?.offsetTop || 0;
+  const rect = trigger.getBoundingClientRect();
+  const above = Math.max(0, rect.top - top - 14);
+  const below = Math.max(0, bottom - rect.bottom - 14);
+  const useAbove = preferAbove
+    ? (above >= Math.min(panel.scrollHeight || 160, 120) || above >= below)
+    : (panel.scrollHeight > below && above > below);
+  const room = Math.min(520, Math.max(36, useAbove ? above : below));
+  const width = Math.min(panel.offsetWidth, vw - 16);
+  const left = Math.min(Math.max(8, rect.left), Math.max(8, vw - width - 8));
+  panel.dataset.placement = useAbove ? 'above' : 'below';
+  Object.assign(panel.style, {position: 'fixed', right: 'auto', left: `${Math.round(left)}px`,
+    top: useAbove ? 'auto' : `${Math.round(rect.bottom + 6)}px`,
+    bottom: useAbove ? `${Math.round(vh - rect.top + 6)}px` : 'auto',
+    maxHeight: `${Math.floor(room)}px`, overflowY: 'auto', overscrollBehavior: 'contain'});
 }
 
 /** A button-controlled popover panel (non-modal): Escape and an outside press close it and
@@ -262,28 +327,7 @@ export function attachPopover(buttonEl, panel, {onOpen} = {}) {
   const view = panel.ownerDocument.defaultView;
   let open = false;
   function onDoc(e) { if (open && !panel.contains(e.target) && !buttonEl.contains(e.target)) hide(false); }
-  function place() {
-    const button = buttonEl.getBoundingClientRect();
-    const root = panel.ownerDocument.documentElement;
-    const vw = root.clientWidth, vh = root.clientHeight;
-    const below = Math.max(120, vh - button.bottom - 14);
-    const above = Math.max(120, button.top - 14);
-    const useAbove = panel.scrollHeight > below && above > below;
-    const room = Math.min(520, useAbove ? above : below);
-    const width = Math.min(panel.scrollWidth || panel.offsetWidth || 320, vw - 16);
-    const viewportLeft = Math.min(Math.max(8, button.left), Math.max(8, vw - width - 8));
-    panel.dataset.placement = useAbove ? 'above' : 'below';
-    // The tutor header sits inside nested flex/containment contexts. A fixed panel is
-    // measured against the viewport itself, so it cannot escape through the left edge.
-    panel.style.position = 'fixed';
-    panel.style.right = 'auto';
-    panel.style.left = `${Math.round(viewportLeft)}px`;
-    panel.style.top = useAbove ? 'auto' : `${Math.round(button.bottom + 6)}px`;
-    panel.style.bottom = useAbove ? `${Math.round(vh - button.top + 6)}px` : 'auto';
-    panel.style.maxHeight = `${Math.floor(room)}px`;
-    panel.style.overflowY = 'auto';
-    panel.style.overscrollBehavior = 'contain';
-  }
+  const place = () => placePopover(buttonEl, panel);
   function show() {
     if (open) return;
     open = true; panel.hidden = false; buttonEl.setAttribute('aria-expanded', 'true');
@@ -346,8 +390,12 @@ export const COMPOSER_CSS = `
 .lh-app .lh-model-btn:hover:not(:disabled), .lh-app .lh-model-menu[data-open] .lh-model-btn { border-color: var(--lh-border); background: var(--lh-hover); color: var(--lh-text); }
 .lh-app .lh-model-btn:disabled { opacity: .6; }
 .lh-app .lh-model-btn .lh-model-k { font-weight: 600; }
+.lh-app .lh-model-btn .lh-model-icon { display: inline-flex; align-items: center; color: var(--lh-accent); }
+.lh-app .lh-model-btn[data-value="default"] .lh-model-icon { color: var(--lh-muted); }
 .lh-app .lh-model-btn .lh-model-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lh-text); }
 .lh-app .lh-model-btn .lh-icon { width: 14px; height: 14px; flex: none; }
+.lh-app .lh-model-opt-icon { width: 15px; height: 15px; flex: none; color: var(--lh-muted); }
+.lh-app .lh-model-opt[aria-selected="true"] .lh-model-opt-icon { color: var(--lh-accent); }
 .lh-app .lh-model-pop { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 20; min-width: 15rem; max-width: 22rem; padding: 6px;
   border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); box-shadow: var(--lh-shadow), 0 8px 24px #0000001f; }
 .lh-app .lh-model-pop[hidden] { display: none; }
@@ -360,12 +408,12 @@ export const COMPOSER_CSS = `
 .lh-app .lh-model-opt[aria-selected="true"] { font-weight: 650; color: var(--lh-accent); }
 .lh-app .lh-model-opt[aria-selected="true"]::before { content: ""; position: absolute; left: 10px; top: 50%; width: 8px; height: 4px; margin-top: -4px;
   border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
-.lh-app .lh-model-status { margin: 6px 4px 2px; font-size: 12px; color: var(--lh-muted); }
+.lh-app .lh-model-status { margin: 6px 4px 2px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--lh-border) 65%, transparent); font-size: 12px; color: var(--lh-muted); line-height: 1.4; }
 .lh-app .lh-model-status[hidden] { display: none; }
 /* The tutor mode & thinking effort pickers (same control): active choice reads as on (R17 K9). */
-.lh-app .lh-model-btn[data-part="mode"][data-value="debate"],
+.lh-app .lh-model-btn[data-part="mode"]:not([data-value="default"]):not([data-value=""]):not(:disabled),
 .lh-app .lh-model-btn[data-part="effort"]:not([data-value="__model_default__"]):not([data-value=""]):not(:disabled) { border-color: color-mix(in srgb, var(--lh-accent) 45%, var(--lh-border)); background: var(--lh-soft); }
-.lh-app .lh-model-btn[data-part="mode"][data-value="debate"] .lh-model-text,
+.lh-app .lh-model-btn[data-part="mode"]:not([data-value="default"]):not([data-value=""]):not(:disabled) .lh-model-text,
 .lh-app .lh-model-btn[data-part="effort"]:not([data-value="__model_default__"]):not([data-value=""]):not(:disabled) .lh-model-text { color: var(--lh-accent); font-weight: 650; }
 .lh-app .lh-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: min(16rem, calc(100vw - 16px)); max-width: min(24rem, calc(100vw - 16px)); padding: 12px 14px;
   border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); box-shadow: var(--lh-shadow), 0 8px 24px #0000001f; }

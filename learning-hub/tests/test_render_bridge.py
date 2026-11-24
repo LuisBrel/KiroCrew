@@ -116,13 +116,15 @@ def test_published_guide_wins_over_the_contract(eng, tmp_path):
     assert out["source"] == "published" and out["section"]["title"] == "Published title"
 
 
-def test_unknown_course_section_and_unpublished_course(eng, tmp_path):
+def test_unknown_course_section_and_unpublished_course(eng, monkeypatch, tmp_path):
     with pytest.raises(KeyError):
         rb.study_section("not-a-course", "s-1-1", data_root=tmp_path)
     with pytest.raises(KeyError):
         rb.study_section("math-analysis", "s-99-9", data_root=tmp_path)
     with pytest.raises(ValueError):
         rb.study_section("math-analysis", "../x", data_root=tmp_path)
+    import practice
+    monkeypatch.setattr(practice, "package_path", lambda *a: None)
     out = rb.study_section("communication-business", "s-1-1", data_root=tmp_path)
     assert out["state"] == "not-available" and "not published" in out["detail"]
 
@@ -195,3 +197,126 @@ def test_any_engine_submodule_edit_changes_the_engine_stamp(tmp_path, name):
         path.write_text("X = 1\n")
     os.utime(path, ns=(2_000_000_000, 2_000_000_000))
     assert rb._stamp(guide) != before
+
+
+def test_safe_fragment_allows_search_filter_and_code_attributes_while_blocking_forms():
+    assert rb.safe_fragment('<div><input type="search" class="vfilter" placeholder="Find a word"></div>')
+    assert rb.safe_fragment('<pre class="md-code"><code>parser.add_argument("--flag", action="store_true")</code></pre>')
+    assert not rb.safe_fragment('<form action="https://evil.example/post"><input type="search"></form>')
+    assert not rb.safe_fragment('<input type="text">')
+    assert not rb.safe_fragment('<a href="javascript:alert(1)">click</a>')
+
+
+def test_tutor_renders_aligned_proof_and_legacy_options_without_changing_code(eng):
+    text = r"""1. Establish the bound $a_n \le 2$.
+
+\[
+\begin{aligned}
+a_{n+1}-a_n &= \frac{2-a_n}{2} \\
+            &\ge 0
+\end{aligned}
+\]
+
+[OPTIONS: Try one problem | Show a worked example]
+
+```text
+[OPTIONS: literal | untouched]
+```
+"""
+    result = rb.render_text(text, engines=eng)["html"]
+    assert "<mtable" in result and result.count("<mtr>") >= 2
+    assert "<li>Try one problem</li>" in result and "<li>Show a worked example</li>" in result
+    assert "[OPTIONS: literal | untouched]" in result
+
+
+def test_math_bars_remain_inside_their_markdown_table_cell(eng):
+    table = r'''| Condition | Meaning |
+| --- | --- |
+| $|r| < 1$ | Converges |
+| \(|r| \ge 1\) | Diverges |
+| $5 | $10 |
+'''
+    result = rb.render_text(table, engines=eng)["html"]
+    assert result.count("<td>") == 6
+    assert result.count("<math") == 2
+    assert "<td>$5</td><td>$10</td>" in result
+
+
+def test_debate_claim_and_position_render_latex_in_json(eng):
+    source = r'''```lh-debate json
+{"claim":"**Claim:** $a_n \to 0$", "position":"$a_n=\frac{1}{n} \neq 0$", "counter":"$\lim a_n = 0$"}
+```'''
+    result = rb.render_text(source, engines=eng)["html"]
+    assert '<div class="lh-debate-claim"><p><strong>Claim:</strong> <math' in result
+    assert "<mfrac>" in result and result.count("<math") == 3
+    supported = json.dumps({"position": r"$a_n \to 0$" + "\nA second line."})
+    assert rb.parse_debate(supported)["position"] == "$a_n \\to 0$\nA second line."
+    assert rb.default_offer_label('video', 'limits') == 'Make narrated slides for limits?'
+
+
+def test_piecewise_formula_marks_case_columns_for_readable_spacing(eng):
+    formula = r"\[L = \begin{cases} 0 & |r| < 1 \\ 1 & r = 1 \end{cases}\]"
+    result = rb.render_text(formula, engines=eng)["html"]
+    assert '<mtable class="md-math-cases">' in result
+    assert result.count('<mtd style="text-align:left">') == 4
+
+
+def test_tutor_fences_render_inside_lists_and_quotes(eng):
+    text = '''1. Review the ratio test.
+
+    ```lh-offer
+    {"kind":"video", "topic":"the ratio test"}
+    ```
+
+> ```visual json
+> {"kind":"flow", "title":"Ratio test", "alt_text":"Compare L with 1", "nodes":["Find L","Compare"]}
+> ```
+
+> ```lh-debate json
+> {"position":"Use the ratio test when it applies."}
+> ```
+
+> ```lh-offer
+> {"kind":"quiz", "topic":"unfinished offer"}
+'''
+    result = rb.render_text(text, engines=eng)
+    assert '<figure class="lh-visual"' in result['html']
+    assert '<section class="lh-debate"' in result['html']
+    assert 'lh-offer' not in result['html'] and 'unfinished offer' not in result['html']
+    assert result['offers'] == [{'kind': 'video', 'topic': 'the ratio test',
+                                 'label': 'Make narrated slides for the ratio test?'}]
+
+
+def test_auto_math_prewraps_bare_subscript_shorthand_without_breaking_code_or_urls(eng):
+    text = "How can a_(n+1)-a_n establish monotony? Compare (-1)^n and `a_n`, snake_case, and https://example.com/a_b."
+    html = rb.render_text(text, engines=eng)["html"]
+    assert html.count("<math") >= 2
+    assert "<em>" not in html
+    assert "<code>a_n</code>" in html
+    assert "snake_case" in html
+    assert 'href="https://example.com/a_b"' in html
+
+
+def test_auto_math_preserves_markdown_table_columns(eng):
+    text = (
+        "| n | a_n | S_n | verdict |\n"
+        "|---|---|---|---|\n"
+        "| 1 | 1/2 | 0.5 | converges |\n"
+    )
+    html = rb.render_text(text, engines=eng)["html"]
+    assert "<table" in html and "<th" in html
+    assert html.count("<math") >= 2
+    assert "<em>" not in html
+
+
+def test_auto_math_handles_table_abs_and_avoids_chemical_version_slugs(eng):
+    table_md = (
+        "| expr | bound | note |\n"
+        "|---|---|---|\n"
+        "| $|a_n - L|$ | \\|a_n - L\\| | checked |\n"
+    )
+    table_html = rb.render_text(table_md, engines=eng)["html"]
+    assert "<table" in table_html and "<math" in table_html
+    prose = "Compare H_2O? No: check s-1-1 and v0.26.27 stay plain."
+    prose_html = rb.render_text(prose, engines=eng)["html"]
+    assert "v0.26.27" in prose_html and "s-1-1" in prose_html and "<em>" not in prose_html

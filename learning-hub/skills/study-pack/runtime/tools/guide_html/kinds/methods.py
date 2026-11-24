@@ -81,6 +81,8 @@ def _t(ctx, s) -> str:
 
 
 def _list(ctx, items, tag="ul", cls="") -> str:
+    if isinstance(items, str):
+        items = [items]
     lis = "".join(f"<li>{_t(ctx, x)}</li>" for x in items or [])
     c = f' class="{cls}"' if cls else ""
     return f"<{tag}{c}>{lis}</{tag}>" if lis else ""

@@ -624,6 +624,12 @@ class _Parser:
         if name == "underset":
             bottom, body = self._arg(), self._arg()
             return _Unit(f"<munder>{body}{bottom}</munder>")
+        if name == "underbrace":
+            body = self._arg()
+            return _Unit(f'<munder accentunder="true">{body}{_mo("\u23df", stretchy="true")}</munder>', kind="nary")
+        if name == "overbrace":
+            body = self._arg()
+            return _Unit(f'<mover accent="true">{body}{_mo("\u23de", stretchy="true")}</mover>', kind="nary")
         if name in {"xrightarrow", "xleftarrow"}:
             below = self._optional_raw()
             above = self._arg()
@@ -768,7 +774,8 @@ class _Parser:
             out.append("<mtr>" + "".join(tds) + "</mtr>")
         display = ' displaystyle="true"' if env in {"dcases", "aligned", "align", "align*",
                                                      "gathered", "gather", "gather*", "split"} else ""
-        table = f"<mtable{display}>" + "".join(out) + "</mtable>"
+        table_class = ' class="md-math-cases"' if env in {"cases", "dcases"} else ""
+        table = f"<mtable{table_class}{display}>" + "".join(out) + "</mtable>"
         if env.endswith("smallmatrix"):
             table = f'<mstyle scriptlevel="1">{table}</mstyle>'
         fences = {"pmatrix": ("(", ")"), "psmallmatrix": ("(", ")"), "bmatrix": ("[", "]"),

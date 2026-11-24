@@ -71,7 +71,7 @@ function nativeLabel(select) {
 }
 
 /** createCustomSelect(select, {label, part, compact, placeholder}) -> {el, select, trigger, refresh}. */
-export function createCustomSelect(select, {label = '', part = '', compact = false, placeholder = 'Choose an option'} = {}) {
+export function createCustomSelect(select, {label = '', part = '', compact = false, placeholder = 'Choose an option', renderLabel = null} = {}) {
   const doc = select.ownerDocument;
   ensureStyles(doc);
   select.classList.add('lh-select-native');
@@ -116,10 +116,11 @@ export function createCustomSelect(select, {label = '', part = '', compact = fal
       if (!group.items.length) continue;
       const rows = group.items.map(item => {
         const id = `${listId}-${index++}`;
-        return h('button', {id, type: 'button', class: 'lh-select-option', text: item.label,
+        const node = h('button', {id, type: 'button', class: 'lh-select-option', text: item.label,
           attrs: {role: 'option', 'aria-selected': String(item.value === select.value)},
-          dataset: {value: item.value, depth: String(item.depth)}},
-        );
+          dataset: {value: item.value, depth: String(item.depth)}});
+        renderLabel?.(node, item.label);
+        return node;
       });
       nodes.push(h('div', {class: 'lh-select-group', attrs: {role: 'group', 'aria-label': group.label || label || 'Options'}},
         group.label ? h('div', {class: 'lh-select-group-title', attrs: {'aria-hidden': 'true'}, text: group.label}) : null,
@@ -128,6 +129,7 @@ export function createCustomSelect(select, {label = '', part = '', compact = fal
     list.replaceChildren(...(nodes.length ? nodes : [h('p', {class: 'lh-select-empty', text: 'No options available.'})]));
     const selected = Array.from(select.options).find(option => option.selected) || select.options[0];
     text.textContent = selected ? selected.textContent.trim() : placeholder;
+    if (selected) renderLabel?.(text, text.textContent);
     wrapper.dataset.value = select.value;
     trigger.disabled = !!select.disabled;
     accessibleLabel.textContent = label || nativeLabel(select);

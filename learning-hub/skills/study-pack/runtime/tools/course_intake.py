@@ -17,6 +17,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.gen_utils import get_assets_dir, get_course_path, list_available_courses
+from tools.gen_utils import resolve_course_dir, default_pack_dir, pack_assets_dir
 from tools.archive_sources import GENERATED_DIRS, GENERATED_FILES, materialize_archive
 
 IGNORED_DIRS = {
@@ -321,10 +322,10 @@ def _unreadable_entry(rel: Path, error: Exception) -> dict:
 
 
 
-def build_intake(slug: str, output_dir: Path, *, pdf_backend: str = "native") -> dict:
+def build_intake(slug: str | None, output_dir: Path, *, course_dir: Path | None = None, pdf_backend: str = "native") -> dict:
     if pdf_backend not in {"native", "shared"}:
         raise ValueError("unknown_pdf_backend")
-    course_dir = Path(get_course_path(slug)).resolve()
+    course_dir = Path(course_dir).resolve() if course_dir is not None else Path(get_course_path(slug)).resolve()
     if not course_dir.is_dir():
         raise FileNotFoundError(f"Course not found: {course_dir}")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -482,6 +483,8 @@ def build_intake(slug: str, output_dir: Path, *, pdf_backend: str = "native") ->
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("course_slug", nargs="?")
+    parser.add_argument("--input-dir", type=Path,
+                        help="Explicit course folder; replaces the legacy repository slug.")
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--pdf-backend", choices=["native", "shared"], default="native",
                         help="shared uses the existing bounded Agent Core runtime; no silent fallback")
@@ -490,10 +493,15 @@ def main() -> int:
     if args.list:
         print("\n".join(list_available_courses()))
         return 0
-    if not args.course_slug:
-        parser.error("course_slug is required unless --list is used")
-    out = args.output_dir or Path(get_assets_dir(args.course_slug)) / "intake"
-    manifest = build_intake(args.course_slug, out, pdf_backend=args.pdf_backend)
+    if not args.course_slug and not args.input_dir:
+        parser.error("provide course_slug or --input-dir unless --list is used")
+    if args.input_dir:
+        course_dir = args.input_dir.expanduser().resolve()
+        out = args.output_dir or course_dir / "study_pack" / "assets" / "intake"
+        manifest = build_intake(course_dir.name, out, course_dir=course_dir, pdf_backend=args.pdf_backend)
+    else:
+        out = args.output_dir or Path(get_assets_dir(args.course_slug)) / "intake"
+        manifest = build_intake(args.course_slug, out, pdf_backend=args.pdf_backend)
     summary = manifest["summary"]
     print(f"Intake report: {summary['total_sources']} sources, "
           f"{summary['extracted']} extracted, "
@@ -505,8 +513,7 @@ def main() -> int:
         print(f"Missing library: {library} (needed for {', '.join(formats)}; {count} source(s) not read). "
               "Nothing was installed.")
     print(out)
-    return 1 if summary["errors"] or summary["missing_dependencies"] else 0
-
+    return 1 if summary["errors"] or (summary["partial_extractions"] and not summary["extracted"]) or summary["missing_dependencies"] else 0
 
 if __name__ == "__main__":
     raise SystemExit(main())

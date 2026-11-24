@@ -24,6 +24,7 @@ MAX_RECORD_BYTES = 256 * 1024
 MAX_HANDBOOK_BYTES = 256 * 1024
 MAX_MODULES = 128
 STATUSES = ("passed", "enrolled", "pending", "deferred", "unknown")
+PRIORITY_TIERS = ("Tier 1", "Tier 2", "Tier 3")
 ASSESSMENT_STATES = ("planned", "submitted", "awaiting-correction", "completed", "returned")
 _CODE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 _COURSE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
@@ -166,7 +167,7 @@ def _module(raw: dict, index: int) -> dict:
         "code", "title", "credits", "status", "semester", "grade", "score",
         "completed_at", "learning_hub_course_id", "course_codes", "workload_hours",
         "exam_type", "prerequisite_codes", "prerequisite_groups", "source_pages", "module_type",
-        "assessment",
+        "assessment", "priority_tier", "priority_rationale",
     }
     if unknown:
         raise ValueError("Unsupported module field: " + ", ".join(sorted(unknown)))
@@ -231,6 +232,14 @@ def _module(raw: dict, index: int) -> dict:
     }
     if assessment:
         result["assessment"] = assessment
+    priority_tier = _text(raw.get("priority_tier"), f"modules[{index}].priority_tier", 32, required=False)
+    if priority_tier:
+        if priority_tier not in PRIORITY_TIERS:
+            raise ValueError(f"modules[{index}].priority_tier must be one of " + ", ".join(PRIORITY_TIERS))
+        result["priority_tier"] = priority_tier
+    priority_rationale = _text(raw.get("priority_rationale"), f"modules[{index}].priority_rationale", 400, required=False)
+    if priority_rationale:
+        result["priority_rationale"] = priority_rationale
     return result
 
 

@@ -285,6 +285,10 @@ def test_full_text_body_search_highlights_and_jumps_and_gemini_live_workflow(har
 
 def test_gemini_live_and_reader_dark_mode(harness, tmp_path, shots_dir):
     h, page = _setup_page(harness, tmp_path, color_scheme='dark', hash_='#/math-analysis/unit-0-foundations/P0.10/study')
+    page.wait_for_selector('.lh-reader details.u0-fold', timeout=10000)
+    fold = page.locator('.lh-reader details.u0-fold').first
+    if fold.get_attribute('open') is None:
+        fold.locator('summary').click()
     page.wait_for_selector('.lh-reader .symref-table', timeout=10000)
     assert page.locator('.lh-reader merror').count() == 0
     # Scroll directly to Course-Book Symbols table to inspect Dark Night contrast

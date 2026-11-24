@@ -133,10 +133,22 @@ class LearningHub:
             updated = store.commit_locked(data, expected_revision=current["revision"], metadata={"adapter": "learning-hub"})
             return {**result, "revision": updated["revision"]}
 
-    def start_session(self, course_id, topic_id, title):
+    def start_session(self, course_id, topic_id, title, *, carry_context=True, guide_location=None):
         self._topic(course_id, topic_id); text(title, "title", 200)
+        if type(carry_context) is not bool:
+            raise ValueError("carry_context must be a boolean")
+        if guide_location is not None:
+            if not isinstance(guide_location, dict) or set(guide_location) != {"unit", "section"}:
+                raise ValueError("Invalid guide location")
+            require_safe_id(guide_location["unit"], "unit")
+            if guide_location["section"] is not None:
+                require_safe_id(guide_location["section"], "section")
         def apply(data):
             session = {"id": "session-" + uuid.uuid4().hex, "topic_id": topic_id, "title": title, "started_at": utc_now(), "checkpoints": []}
+            if not carry_context:
+                session["carry_context"] = False
+            if guide_location is not None:
+                session["guide_location"] = guide_location
             data["progress"]["sessions"].append(session)
             data["progress"]["active_topic_id"] = topic_id
             return {"session": session}
@@ -157,6 +169,17 @@ class LearningHub:
             if session.get("slot_key") and (session["slot_key"] != slot_key or session.get("agent") != agent):
                 raise ValueError("Session already bound to another native chat")
             session.update({"slot_key": slot_key, "agent": agent})
+            return {"session": session}
+        return self._change(course_id, apply)
+
+    def rename_tutor_session(self, course_id, session_id, title):
+        """Rename one bound conversation in the owner-facing Learning Hub."""
+        text(title, "title", 80)
+        def apply(data):
+            session = self._session(data, session_id)
+            if not session.get("slot_key") or session.get("archived_at"):
+                raise ValueError("This session has no tutor conversation")
+            session.update({"title": title, "tutor_title_edited": True})
             return {"session": session}
         return self._change(course_id, apply)
 

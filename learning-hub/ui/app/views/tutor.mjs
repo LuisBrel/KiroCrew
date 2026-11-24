@@ -20,7 +20,7 @@ import {h, replace, button, uid} from '../dom.mjs';
 import {icon} from '../icons.mjs';
 import {findSection} from '../store.mjs';
 import {friendlyError, plainTitle} from '../api.mjs';
-import {chatSession, disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS,
+import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS, tutorTopic, historyFrom, TUTOR_MODE_ITEMS,
   EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool} from '../chat.mjs';
 import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
@@ -33,6 +33,11 @@ import {mountOffers} from './tutor-offers.mjs';
 import {mountVoice} from './tutor-voice.mjs';
 import {mountSessionPack} from './tutor-pack.mjs';
 import {mount as mountJourney} from './journey.mjs';
+import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
+import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
+import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-checks.mjs';
+import {hydrateSimulators} from '../artifacts/sims/registry.mjs';
+import {openOutreachDialog} from './tutor-outreach.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 const TUTOR_SURFACE_KEY = 'learning-hub:tutor-surface:v1:';
@@ -50,12 +55,7 @@ export function fullChatHref(slot) {
     : '';
 }
 
-/** The tutor modes the composer offers (chat.mjs TUTOR_MODES, backend/tutor_modes.py MODES). */
-export const MODE_ITEMS = Object.freeze([
-  Object.freeze({id: 'default', label: 'Normal', short: 'Normal', note: 'The tutor explains and answers your questions.'}),
-  Object.freeze({id: 'debate', label: 'Debate', short: 'Debate',
-    note: 'The tutor takes a side, you argue back, it counters, then it judges your reasoning.'}),
-]);
+export const MODE_ITEMS = TUTOR_MODE_ITEMS;
 
 /** The add-ons mounted on every open conversation, in order (R16 hook contract). */
 export const HOOKS = Object.freeze([['create', mountCreate], ['offers', mountOffers], ['pack', mountSessionPack],
@@ -63,21 +63,40 @@ export const HOOKS = Object.freeze([['create', mountCreate], ['offers', mountOff
 
 /** Opening prompts. They fill the box (never send by themselves) so the learner's
  * first message is always their own. */
-export function prompts(sectionTitle) {
+export function prompts(sectionTitle, course = '', hasHistory = false) {
   const topic = sectionTitle ? `“${sectionTitle}”` : 'the current topic';
+  const kind = /\b(sql|database|relational)\b/i.test(sectionTitle) ? 'sql'
+    : /python/.test(course) ? 'python'
+    : /statistics/.test(course) ? 'statistics'
+    : /math/.test(course) ? 'math'
+    : /german/.test(course) ? 'german' : 'general';
+  const specific = {
+    sql: ['Write a query', `Give me a small SQL exercise on ${topic} with a synthetic table and expected output. Let me write the query before showing yours.`],
+    python: ['Predict the output', `Give me a small runnable Python example for ${topic} and ask me to predict its output or find a bug. Wait for my answer.`],
+    statistics: ['Interpret a result', `Give me a small synthetic dataset for ${topic}. Ask me to interpret one result in context, including one assumption.`],
+    math: ['Test a claim', `Give me one claim about ${topic} to prove or disprove. Wait for my reasoning before giving feedback.`],
+    german: ['Practise a dialogue', `Start a short, level-appropriate German dialogue using ${topic}. Give me one line to respond to, then correct one useful point.`],
+    general: ['Try a real example', `Give me one realistic scenario where ${topic} matters and a decision to make. Wait for my reasoning.`],
+  };
   return [
-    `Explain ${topic}, starting from what I already know.`,
-    `Give me one practice question on ${topic} and wait for my answer.`,
-    'Where did I go wrong last time, and what should I try next?',
-    `Show me a worked example for ${topic}, one step at a time.`,
+    ['How to study this course', `I want to learn the whole course book for ${course || 'this course'} step by step. Show me where I stand, where to start today with exact timed steps, how to stay consistent, and which mode fits best.`],
+    ['Explain the idea', `Explain ${topic} with one small example and a quick check for understanding.`],
+    specific[kind],
+    hasHistory
+      ? ['Review my progress', `Use the saved learning evidence in this course to suggest one thing to review for ${topic}. Say if there is too little evidence.`]
+      : ['Try a question', `Give me one practice question on ${topic} and wait for my answer.`],
   ];
 }
 
 /** Requests the quick actions put in the box; the learner still presses Send. */
 export const ACTION_TEXT = Object.freeze({
-  worked: t => `Give me a worked solution for “${t}” as a method card: the method in one line, when to use it, `
-    + 'numbered steps with the reason for each, one fully worked example, the most common mistake, and how to check the answer. '
-    + 'Then give me a similar problem to try on my own before you help.',
+  worked: t => `Give me a worked solution for the exercise we are discussing. If there is no open exercise, pick one for “${t}”. `
+    + 'Show what to check before starting, the main formula or method and why it applies, and numbered steps with the reason for each. '
+    + 'Then show a concise exam-sheet version and where the marks are earned. Offer one valid alternate method or equivalent formula '
+    + 'when useful and say when to choose it. End with a common mistake, a best practice, and an independent check of the answer.',
+  exam: t => `Give me two university exam-style exercises for “${t}”. Use clear command verbs, point values and any necessary assumptions. `
+    + 'Show the questions first and wait for my attempt. After I try or ask for the solution, walk through the setup, formulas and '
+    + 'reasoning step by step, then show a short exam-sheet answer, mark allocation, one valid alternative when useful, and a quick check.',
   differently: t => `Please explain “${t}” in a different way from before: start from an everyday picture or analogy, `
     + 'connect it back to the exact idea, and finish with one quick question to check that I understood.',
   weak: t => `I keep struggling with “${t}”. Ask me one question first to find where I go wrong, then help me fix it step by step.`,
@@ -100,10 +119,13 @@ export function modelBlock(s, busy) {
 }
 
 /** Why the thinking-effort picker is off, in words for its tooltip; '' when it can be used. */
-export function effortBlock(s, busy, supports) {
+export function effortBlock(s, busy, supports, modelLabel = '') {
   if (s.phase !== 'ready') return 'Thinking effort can be chosen once the tutor is connected.';
   if (!s.model) return 'This copy of Learning Hub does not report which model the tutor uses.';
-  if (!supports) return 'This model uses a fixed thinking effort and does not offer selectable effort levels.';
+  if (!supports) {
+    const who = modelLabel || s.model;
+    return `${who} manages reasoning internally; native effort controls are unavailable.`;
+  }
   if (s.effortBusy) return 'Switching thinking effort…';
   if (busy) return 'Wait for the tutor to finish answering, then change thinking effort.';
   return '';
@@ -124,6 +146,36 @@ export function composerMode(session) {
   return session.canStop() ? 'stop' : 'send';
 }
 
+/** Study-focus control text. In focus mode the tutor chat fills the whole Hub area so the
+ *  learner studies inside the Hub (no new browser window, unlike "Open in full chat").
+ *  Exported so a pure-module test can pin the labels and titles without a browser. */
+export function focusControl(expanded) {
+  const on = !!expanded;
+  return {
+    label: on ? 'Exit full screen' : 'Study full screen',
+    title: on ? 'Leave full-screen study and show the Hub again. Escape also exits.'
+      : 'Study this chat full screen inside the Hub, hiding the rest of the page.',
+    pressed: on ? 'true' : 'false',
+  };
+}
+
+/** What the focus-mode chat header shows as the topic being studied; '' falls back in the view. */
+export function focusTitle(sectionTitle) {
+  const t = typeof sectionTitle === 'string' ? sectionTitle.trim() : '';
+  return t ? `Studying: ${t}` : 'Studying with your tutor';
+}
+
+/** Whether binding a course should auto-open the Study Loop card, given the two stored flags.
+ *  A chat must behave like a chat: a fresh visit or reload never re-opens the card on its own,
+ *  so the answer is always `false` regardless of what a finished or abandoned loop left behind.
+ *  The flags carry only the learner's last explicit open/close; they must not resurrect the card.
+ *  Returns the decision plus whether a stale flag is present so the view can clear it on bind.
+ *  Exported so a pure-module test can pin it without a browser. */
+export function guidedRestoreDecision(storedOpen, storedSurface) {
+  const stale = storedOpen === 'true' || storedSurface === 'guided';
+  return {open: false, clearStale: stale};
+}
+
 export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const {api, store, dialog, toast} = ctx;
   ensureStyles(el);
@@ -132,11 +184,13 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const logId = uid('lh-log'), modelNoteId = uid('lh-model-note');
   let session = null, unsubscribe = null, items = new Map(), cards = new Map(), visible = false, courseId = null;
   let guidedOpen = false, chatExpanded = false, journeyDispose = null, guidedAlignTimer = 0, guidedAlignUntil = 0;
-  let generation = -1, practiceModel = null;
+  let generation = -1, shownDraft = null, historyDialog = null, practiceModel = null, topicId = null, guideKey = '', wantedHistory = null;
+  let worksheet = null;
   // Add-on state for the open conversation (R16 hook contract).
   let hookKey = '', hookMods = [], hookLife = null, replySubs = new Set(), replyBaseline = null, fired = new Set(), extras = [];
 
   const statusBox = h('div', {dataset: {part: 'tutor-status'}});
+  let approvalKey = '', approvalCard = null;
   /** The tutor is waiting for the learner's yes/no on one tool request. Rendered above the
    *  transcript so it cannot be missed, and answered by echoing the host's own request back
    *  (chat.mjs decideApproval). A request this app cannot answer is shown read-only — the
@@ -161,8 +215,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             button('Approve', {icon: 'check', primary: true, onClick: () => session.decideApproval('approved')}),
             button('Decline', {icon: 'close', onClick: () => session.decideApproval('rejected')}),
             !ownTool ? button('Decline & use course tools', {icon: 'swap', onClick: async () => {
-              await session.decideApproval('rejected');
-              if (session.canSend()) session.send('Do not run shell or filesystem commands. Use your @learning-hub course MCP tools (resume_learning, get_course_outline, search_course_sources, read_course_source) instead.');
+              const target = session;
+              if (!await target.decideApproval('rejected') || target !== session) return;
+              const request = 'Use the course tools to answer my question. Do not run shell or filesystem commands.';
+              fill([composer.value().trim(), request].filter(Boolean).join('\n\n'));
+              note.textContent = 'Tool declined. Review the follow-up in the message box before sending it.';
             }}) : null)
           : h('p', {class: 'lh-small', text: 'Answer this one in KiroCrew — Learning Hub can only show it.'})));
   }
@@ -173,95 +230,200 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
    *  study clock (timer.mjs): a per-second live region would be noise, so this is not aria-live. */
   const elapsed = h('p', {class: 'lh-small', hidden: true, attrs: {role: 'timer'},
     dataset: {part: 'turn-elapsed'}});
-  let elapsedTimer = 0;
-  function stopElapsed() { win.clearInterval(elapsedTimer); elapsedTimer = 0; elapsed.hidden = true; }
+  let elapsedTimer = 0, elapsedSince = 0;
+  function stopElapsed() { win.clearInterval(elapsedTimer); elapsedTimer = 0; elapsedSince = 0; elapsed.hidden = true; }
   function renderElapsed(s) {
-    stopElapsed();
     const since = Number(s.awaitSince) || 0;
-    if (!(s.awaiting || s.sending || s.running) || !since) return;
+    if (!(s.awaiting || s.sending || s.running) || !since) { stopElapsed(); return; }
+    if (elapsedTimer && since === elapsedSince) return;
+    stopElapsed();
+    elapsedSince = since;
     const paint = () => {
       const clock = formatClock(Math.max(0, Math.floor((Date.now() - since) / 1000)));
-      elapsed.textContent = `Tutor working · ${clock}`;
-      elapsed.setAttribute('aria-label', `The tutor has been working for ${clock}`);
+      elapsed.textContent = s.approval ? `Waiting for your approval · ${clock}` : `Tutor working · ${clock}`;
+      if (!s.approval && Date.now() - since >= 45000) elapsed.textContent += ' · Taking longer than usual. Stop to switch models.';
+      elapsed.setAttribute('aria-label', s.approval ? 'Waiting for your approval' : 'Tutor reply elapsed time');
     };
     paint();
     elapsed.hidden = false;
     elapsedTimer = win.setInterval(paint, 1000);
   }
   const log = h('ol', {id: logId, class: 'lh-log', attrs: {role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversation with your tutor'}});
-  const typing = h('li', {class: 'lh-typing', hidden: true, dataset: {part: 'typing'}, text: 'The tutor is thinking…'});
+  const typing = h('span', {class: 'lh-typing', hidden: true, dataset: {part: 'typing'}, attrs: {role: 'status'}});
   const jump = button('Jump to the newest message', {icon: 'arrow', cls: 'lh-jump', onClick: () => follower.toBottom()});
   jump.hidden = true;
+
+  let detectedGeminiUrl = '';
+  let skippedGeminiUrl = '';
+  const geminiBar = h('div', {class: 'lh-gemini-bar', hidden: true, dataset: {part: 'gemini-confirm-bar'}, attrs: {role: 'status'}},
+    h('span', {class: 'lh-small', text: 'Gemini Live link detected — import doubts & flashcards via Ego Lite?'}),
+    button('Import voice session with Ego Lite', {cls: 'lh-btn-sm', primary: true, onClick: () => runGeminiImport()}),
+    button('Send as normal message', {cls: 'lh-btn-sm', onClick: () => {
+      skippedGeminiUrl = detectedGeminiUrl;
+      geminiBar.hidden = true;
+      composer.submit();
+    }}));
+
+  function syncGeminiConfirmBar(rawText) {
+    const found = extractGeminiLiveUrl(rawText);
+    detectedGeminiUrl = found;
+    if (!found || found === skippedGeminiUrl) {
+      geminiBar.hidden = true;
+      return '';
+    }
+    geminiBar.hidden = false;
+    return found;
+  }
+
+  async function runGeminiImport() {
+    if (!detectedGeminiUrl || !courseId) return;
+    const urlToImport = detectedGeminiUrl;
+    geminiBar.hidden = true;
+    note.textContent = 'Scanning Gemini Live chat with Ego Lite…';
+    try {
+      const res = await api.ingestVoiceSession(courseId, {mode: 'url', chat_url: urlToImport});
+      composer.setValue('');
+      session?.setDraft('');
+      detectedGeminiUrl = '';
+      skippedGeminiUrl = '';
+      session?.refreshCoachingState?.(store.get().route?.section || '');
+      const doubts = res?.unresolved_doubts?.length || 0;
+      toast(`Imported Gemini Live session (${doubts} open doubt${doubts === 1 ? '' : 's'} tracked).`);
+      note.textContent = 'Gemini Live session imported.';
+    } catch (err) {
+      note.textContent = friendlyError(err);
+      toast(friendlyError(err));
+    }
+  }
 
   const composer = createComposer({win, label: 'Message your tutor', placeholder: 'Ask about this section',
     onSubmit: text => submitText(text), onStop: () => { if (session) session.stop(); },
     onEmpty: () => { note.textContent = 'Type a message first.'; },
-    onInput: text => { if (session) session.setDraft(text); }});
+    onInput: text => {
+      if (session) session.setDraft(text);
+      if (extractGeminiLiveUrl(text) !== skippedGeminiUrl) skippedGeminiUrl = '';
+      syncGeminiConfirmBar(text);
+    }});
   const {input, note} = composer;
-  const modelMenu = createModelMenu({label: 'Tutor model', onOpen: () => { if (session) session.loadModels(); }, onPick: id => pickModel(id)});
+  const modelMenu = createModelMenu({label: 'Tutor model', preferAbove: true, onOpen: () => { if (session) session.loadModels(); }, onPick: id => pickModel(id)});
   const effortMenu = createModelMenu({label: 'Thinking effort', kicker: 'Thinking', part: 'effort',
-    hint: 'Choose the thinking effort for this model.',
+    hint: 'Choose the thinking effort for this model.', preferAbove: true, inlineNote: true,
     onOpen: () => { if (session) session.loadModels(); },
     onPick: val => pickEffort(val)});
   const modelNote = h('p', {id: modelNoteId, class: 'lh-model-note', attrs: {'aria-live': 'polite'}, dataset: {part: 'model-note'}});
   const modeMenu = createModelMenu({label: 'Tutor mode', kicker: 'Mode', part: 'mode',
-    hint: 'Normal: the tutor explains. Debate: it takes a side, you argue back, and it judges your reasoning.',
-    onPick: id => { if (session) session.setTutorMode(id); }});
-  composer.tools.appendChild(modelMenu.el);
-  composer.tools.appendChild(effortMenu.el);
-  composer.tools.appendChild(modeMenu.el);
+    hint: 'Choose how the tutor teaches on your next message.', preferAbove: true, inlineNote: true,
+    onPick: id => { if (session) session.setTutorMode(id, {source: 'manual'}); }});
+  const composerOptions = h('div', {class: 'lh-composer-options'}, modelMenu.el, effortMenu.el, modeMenu.el);
+  const optionsBtn = button('Options', {icon: 'tools', cls: 'lh-tutor-options-button', attrs: {'aria-haspopup': 'dialog'},
+    onClick: () => {
+      const options = dialog({title: 'Reply options', body: () => composerOptions});
+      options.done.then(() => composer.tools.prepend(composerOptions));
+    }});
+  composer.tools.append(composerOptions, optionsBtn);
+  composer.form.insertBefore(geminiBar, note);
   composer.form.insertBefore(modelNote, note);
 
-  const newChat = button('New conversation', {icon: 'chat', onClick: () => session && session.startNew()});
+  const newChat = button('New conversation', {icon: 'plus', iconOnly: true, cls: 'lh-chat-expand',
+    title: 'Start a new chat for the current section', onClick: () => openNewChat()});
   newChat.dataset.part = 'new-conversation';
-  const fullChat = button('Open in full chat', {icon: 'chat', attrs: {
-    title: 'Open this conversation in KiroCrew for attachments and dictation',
-  }});
-  fullChat.dataset.part = 'full-chat';
-  fullChat.addEventListener('click', () => {
-    const target = fullChatHref(session?.state().slot);
-    if (!target) {
-      note.textContent = 'The full chat can open once this conversation is connected.';
-      return;
-    }
-    const opened = win.open(target, '_blank', 'noopener');
-    if (!opened) note.textContent = 'The browser blocked the full-chat window. Allow pop-ups for KiroCrew and try again.';
-  });
+  const fullChat = h('a', {class: 'lh-btn', dataset: {part: 'full-chat'}, attrs: {
+    target: '_blank', rel: 'noopener', title: 'Open this conversation in KiroCrew for attachments and dictation',
+  }}, icon('chat'), h('span', {text: 'Open in full chat'}));
   const headerSlot = h('div', {class: 'lh-chat-tools', dataset: {part: 'header-slot'}});
   const guidedBtn = button('Guided study', {icon: 'list', attrs: {'aria-expanded': 'false',
     title: 'Open the saved five-phase Study Loop inside this chat'}});
   guidedBtn.dataset.part = 'guided-study-button';
   guidedBtn.addEventListener('click', () => (guidedOpen ? closeGuided({focus: true}) : openGuided({focus: true})));
-  const expandBtn = button('Expand chat', {icon: 'swap', attrs: {
-    'aria-expanded': 'false', 'aria-pressed': 'false',
-    title: 'Expand or collapse the tutor chat inside this view',
-  }});
+  const expandBtn = h('button', {type: 'button', class: 'lh-chat-expand', attrs: {'aria-controls': logId}}, icon('expand'));
   expandBtn.dataset.part = 'expand-chat-button';
   expandBtn.addEventListener('click', () => setChatExpanded(!chatExpanded, {focus: true}));
   const liveVoiceBtn = button('Gemini Live prompt', {icon: 'mic', attrs: {
     title: 'Copy a live-voice study prompt for Gemini Live (tailored to this course and section)',
   }, onClick: () => copyGeminiLivePrompt(ctx)});
   liveVoiceBtn.dataset.part = 'gemini-live-prompt';
+  const POLICY_OPTS = [
+    ['ask', 'Ask first'],
+    ['auto', 'Auto + Undo'],
+    ['manual', 'Manual'],
+  ];
+  let currentPolicy = 'ask';
+  const modePolicyGroup = h('div', {
+    class: 'lh-chip-group',
+    attrs: {role: 'group', 'aria-label': 'Automatic mode switching policy'},
+    dataset: {part: 'mode-policy-group'},
+  }, ...POLICY_OPTS.map(([val, label]) => h('button', {
+    type: 'button',
+    class: 'lh-btn-sm' + (val === 'ask' ? ' is-active' : ''),
+    dataset: {policy: val},
+    attrs: {'aria-pressed': val === 'ask' ? 'true' : 'false'},
+    text: label,
+    onClick: () => { syncModePolicy(val); session?.setModeSwitchPolicy?.(val); },
+  })));
+  function syncModePolicy(val) {
+    currentPolicy = val || 'ask';
+    for (const btn of modePolicyGroup.querySelectorAll('button[data-policy]')) {
+      const active = btn.dataset.policy === currentPolicy;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+  const coachingSettingsBox = h('div', {class: 'lh-tutor-coaching-settings', dataset: {part: 'coaching-settings'}},
+    h('span', {class: 'lh-small', text: 'Tutor mode switching'}),
+    modePolicyGroup,
+    button('Reminders & iMessage', {cls: 'lh-btn-sm', onClick: () => {
+      settings.close(false);
+      openOutreachDialog({api, dialog, toast, courseId});
+    }}));
   const settingsSlot = h('div', {class: 'lh-settings-slot', dataset: {part: 'settings-slot'}});
-  const settingsBtn = button('Tutor settings', {icon: 'tools', attrs: {'aria-haspopup': 'dialog'}});
+  const settingsBtn = button('Tutor settings', {icon: 'gear', iconOnly: true, cls: 'lh-chat-expand',
+    attrs: {'aria-haspopup': 'dialog', 'aria-label': 'Tutor settings'},
+    title: 'Manage mode switching, Reminders/iMessage, resource suggestions and study packs'});
+  settingsBtn.appendChild(h('span', {class: 'lh-vh', text: 'Tutor settings'}));
   settingsBtn.dataset.part = 'tutor-settings-button';
-  const settingsPanel = h('div', {class: 'lh-pop', attrs: {role: 'dialog', 'aria-label': 'Tutor settings'}, dataset: {part: 'tutor-settings'}},
-    h('h3', {text: 'Tutor settings'}), settingsSlot, h('p', {class: 'lh-settings-empty', text: 'Nothing to set here yet.'}));
+  const settingsPanel = h('div', {id: 'lh-tutor-settings-panel', class: 'lh-pop', attrs: {role: 'dialog', 'aria-label': 'Tutor settings'}, dataset: {part: 'tutor-settings'}},
+    h('h3', {text: 'Tutor settings'}), coachingSettingsBox, settingsSlot, h('p', {class: 'lh-settings-empty', text: 'Nothing to set here yet.'}));
   const settings = attachPopover(settingsBtn, settingsPanel);
+  const settingsAnchor = h('span', {class: 'lh-pop-anchor'}, settingsBtn, settingsPanel);
+  const focusTopic = h('p', {class: 'lh-focus-topic', dataset: {part: 'focus-topic'}, hidden: true});
   const head = h('div', {class: 'lh-chat-head'},
-    h('div', null, h('h2', {text: 'Course tutor'}), h('p', {class: 'lh-small', text: 'Your tutor knows this course and your recent practice. Formulas, tables, code and diagrams are shown properly.'})),
-    h('div', {class: 'lh-chat-tools'}, headerSlot, guidedBtn, expandBtn, liveVoiceBtn,
-      h('span', {class: 'lh-pop-anchor'}, settingsBtn, settingsPanel), fullChat, newChat));
-  const actions = h('div', {class: 'lh-chat-actions', attrs: {role: 'group', 'aria-label': 'Quick actions'}, dataset: {part: 'actions'}},
-    button('Quiz me', {icon: 'target', onClick: () => practise('quiz')}),
-    button('Flashcards', {icon: 'note', onClick: () => practise('flashcards')}),
-    button('Worked solution', {icon: 'check', onClick: () => fill(ACTION_TEXT.worked(topicTitle()))}),
-    button('Exam exercise', {icon: 'sparkle', onClick: () => fill(`Give me 2 university exam-style exercises for "${topicTitle()}" phrased exactly like an exam (with points and command verbs like Prove, Determine, or Show that). Wait for my solution before revealing the answer.`)}),
-    button('Import Gemini Live session', {icon: 'mic', onClick: () => copyGeminiLivePrompt(ctx, {initialView: 'ingest'})}),
-    button('Explain it differently', {icon: 'swap', onClick: () => fill(ACTION_TEXT.differently(topicTitle()))}),
-    button('My weak areas', {icon: 'chart', onClick: () => showWeakAreas()}));
+    h('div', null, h('h2', {text: 'Course tutor'}), focusTopic),
+    h('div', {class: 'lh-chat-head-actions'}, settingsAnchor, expandBtn, newChat));
   const chips = h('div', {class: 'lh-prompts', dataset: {part: 'prompts'}});
   const history = h('ul', {class: 'lh-history', dataset: {part: 'history'}});
+  const chatsBtn = button('Chats', {icon: 'chat', cls: 'lh-tutor-chats',
+    title: 'Reopen a conversation from this course', onClick: () => openHistory()});
+  const ideasBtn = button('Suggestions', {icon: 'sparkle', cls: 'lh-tutor-chats',
+    title: 'Choose a starting point and edit it before sending', onClick: () => openIdeas()});
+  const moreBtn = button('More', {icon: 'list', attrs: {'aria-haspopup': 'dialog'},
+    title: 'Open flashcards, weak areas, voice tools and tutor help'});
+  const worksheetBtn = button('Worksheet', {icon: 'code', title: 'Write, run and check Python, SQL, statistics or math locally',
+    onClick: () => openPracticeWorksheet()});
+  const morePanel = h('div', {class: 'lh-pop', attrs: {role: 'dialog', 'aria-label': 'More tutor actions'}},
+    h('div', {class: 'lh-chat-tools'},
+      button('Flashcards', {icon: 'note', title: 'Review cards for this section and check your recall', onClick: () => practise('flashcards')}),
+      button('Explain it differently', {icon: 'swap', title: 'Draft a request for another explanation of this topic', onClick: () => fill(ACTION_TEXT.differently(topicTitle()))}),
+      button('My weak areas', {icon: 'chart', title: 'See topics to review based on saved practice', onClick: () => showWeakAreas()}),
+      liveVoiceBtn,
+      button('Import Gemini Live session', {icon: 'mic', title: 'Add a report from a Gemini Live study session to this course',
+        onClick: () => copyGeminiLivePrompt(ctx, {initialView: 'ingest'})}),
+      fullChat, headerSlot,
+      button('Tutor controls', {icon: 'book', title: 'See what the tutor controls do', onClick: () => openControlHelp()})));
+  const more = attachPopover(moreBtn, morePanel);
+  morePanel.addEventListener('click', e => { if (e.target.closest('button, a[href]')) more.close(morePanel.contains(document.activeElement)); });
+  const tools = h('div', {class: 'lh-chat-tools lh-chat-footer-tools', attrs: {role: 'group', 'aria-label': 'Conversation controls'}},
+    guidedBtn, worksheetBtn, chatsBtn, ideasBtn);
+  const showFullBtn = button('Show full answer', {icon: 'arrow', title: 'Skip Socratic steps and show the complete worked explanation now',
+    onClick: () => sendText('Show me the full explanation and worked solution now.')});
+  showFullBtn.dataset.part = 'show-full-answer';
+  showFullBtn.hidden = true;
+  const actions = h('div', {class: 'lh-chat-actions', attrs: {role: 'group', 'aria-label': 'Quick actions'}, dataset: {part: 'actions'}},
+    button('Quiz me', {icon: 'target', title: 'Open a quiz from the current section when available', onClick: () => practise('quiz')}),
+    button('Worked solution', {icon: 'check', title: 'Draft a request for a worked example and a check you can try', onClick: () => fill(ACTION_TEXT.worked(topicTitle()))}),
+    button('Exam exercise', {icon: 'sparkle', title: 'Draft exam questions with marks and a worked review after you try',
+      onClick: () => fill(ACTION_TEXT.exam(topicTitle()))}),
+    showFullBtn,
+    h('span', {class: 'lh-pop-anchor'}, moreBtn, morePanel));
   const guidedHost = h('div', {class: 'lh-tutor-guided-host', dataset: {part: 'guided-tutor'}});
   const guidedClose = button('Close', {icon: 'close', attrs: {title: 'Close Guided Study and keep this conversation'}});
   guidedClose.dataset.part = 'guided-study-close';
@@ -274,16 +436,80 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       guidedClose),
   guidedHost);
   const chatBody = h('div', {class: 'lh-chat-body', dataset: {part: 'tutor-conversation'}},
-    statusBox, log, jump);
+    statusBox, log, jump, h('div', {class: 'lh-chat-activity'}, typing, elapsed));
   const chat = h('section', {class: 'lh-card lh-chat', attrs: {'aria-label': 'Course tutor'}},
-    head, chatBody, actions, composer.form);
-  const side = h('aside', {class: 'lh-stack', attrs: {'aria-label': 'Ideas and conversations'}},
-    h('div', {class: 'lh-card'}, h('h2', {text: 'Ideas to ask'}), h('p', {class: 'lh-small', text: 'Pick one to put it in the message box. You can change it before sending.'}), chips),
-    h('div', {class: 'lh-card'}, h('h2', {text: 'Your conversations'}), h('p', {class: 'lh-small', text: 'Reopen an earlier conversation with this course’s tutor.'}), history));
+    head, chatBody, h('div', {class: 'lh-chat-controls'}, actions, tools), composer.form);
+  const historyCard = h('section', {class: 'lh-card'}, h('h2', {text: 'Your conversations'}), history);
+  const ideasCard = h('section', {class: 'lh-card lh-tutor-ideas'},
+    h('h2', {text: 'Suggestions'}), chips);
+  const side = h('aside', {class: 'lh-stack lh-tutor-side', attrs: {'aria-label': 'Suggestions and conversations'}}, ideasCard, historyCard);
+  function openHistory() {
+    historyDialog = dialog({title: 'Your conversations', body: () => history});
+    historyDialog.done.then(() => { historyCard.appendChild(history); historyDialog = null; });
+  }
+  function openIdeas() {
+    ideasDialog = dialog({title: 'Suggestions', body: () => chips});
+    ideasDialog.done.then(() => { ideasCard.appendChild(chips); ideasDialog = null; });
+  }
+  function openControlHelp() {
+    const entries = [
+      ['Expand', 'Give the conversation more room inside Learning Hub. Press Escape to return.'],
+      ['New conversation (+)', 'Start a separate chat on the selected topic and choose whether to use earlier course study.'],
+      ['Guided study', 'Work through warm-up, reading, tutor discussion, quiz and summary.'],
+      ['Quiz me', 'Use existing practice questions for the most relevant available scope.'],
+      ['Worked solution / Exam exercise', 'Put an editable prompt in the message box. You decide when to send it.'],
+      ['Model / Thinking / Mode', 'Choose who replies, how much thinking effort the model uses, and how the tutor teaches.'],
+      ['Create', 'Choose a format and course scope, then make a study resource.'],
+      ['Worksheet', 'Edit and run Python, SQL, statistics, or math. Share your attempt in the composer when you want feedback.'],
+      ['Tutor settings', 'Choose when the tutor offers resources or a session pack.'],
+    ];
+    dialog({title: 'Tutor controls', body: () => h('dl', {class: 'lh-tutor-control-help'},
+      entries.map(([label, text]) => [h('dt', {text: label}), h('dd', {text})]))});
+  }
+  function openPracticeWorksheet(fromCode) {
+    const target = session;
+    const id = target?.state().sessionId;
+    if (worksheet || !id) return;
+    const handle = openWorksheet({root: el, win, dialog, render, api, course: courseId, sessionId: id,
+      sectionId: store.get().route?.section || null, topic: topicTitle(), fromCode,
+      onAsk: prompt => {
+        const current = composer.value().trim();
+        if (target === session) fill(current ? `${current}\n\n${prompt}` : prompt);
+      }});
+    worksheet = handle;
+    handle.done.then(() => { if (worksheet === handle) worksheet = null; });
+  }
+  function openNewChat() {
+    if (!session) return;
+    const target = session;
+    const useContext = h('input', {type: 'checkbox', checked: true});
+    const choice = dialog({title: 'New conversation', description: sectionTitle(store.get()) || topicTitle(),
+      body: () => h('div', {class: 'lh-tutor-context-choice'},
+        h('label', null, useContext, h('span', {text: 'Use earlier study from this course'})),
+        h('p', {class: 'lh-small', text: 'Includes recent questions, study checkpoints and confirmed attempts when available. Turn it off to start with this topic and its materials.'})),
+      actions: [{label: 'Cancel'}, {label: 'Start conversation', value: 'start', primary: true}],
+    });
+    choice.done.then(async action => {
+      if (action === 'start' && target === session && await target.startNew({carryContext: useContext.checked}) && target === session) input.focus();
+    });
+  }
   const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false', expanded: 'false'}}, chat, side);
   el.appendChild(tutorLayout);
+  const disposeHints = mountTutorHints(el, win);
+  for (const control of el.querySelectorAll('.lh-chat-controls [title], .lh-chat-head-actions [title]')) tutorHint(control);
+  /** Escape leaves study-focus mode and returns focus to the control, matching the shell's own
+   *  focus mode. Scoped to this panel and only while focus mode is on, so it never swallows the
+   *  Escape other controls (the model list, the settings popover) rely on. */
+  const onFocusKey = event => {
+    if (event.key !== 'Escape' || !chatExpanded) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setChatExpanded(false, {focus: true});
+  };
+  el.addEventListener('keydown', onFocusKey);
   const follower = createScrollFollower(log, {onChange: following => { if (following) jump.hidden = true; }});
   const stopGuidedAutoAlign = () => { guidedAlignUntil = 0; };
+  log.addEventListener('scroll', () => log.toggleAttribute('data-scrolled', log.scrollTop > 1), {passive: true});
   log.addEventListener('pointerdown', stopGuidedAutoAlign);
   log.addEventListener('wheel', stopGuidedAutoAlign, {passive: true});
   log.addEventListener('touchstart', stopGuidedAutoAlign, {passive: true});
@@ -291,6 +517,16 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const pin = () => { if (follower.following()) log.scrollTop = log.scrollHeight; else jump.hidden = false; };
 
   const EXPANDED_KEY = 'learning-hub:tutor-expanded:v1:';
+  /** The Hub root (.lh-app). Study-focus mode sets data-tutor-focus on it so CSS can overlay
+   *  the tutor chat across the whole Hub, hiding the sidebar, top bar, header and tab strip —
+   *  all in-Hub, unlike "Open in full chat" which opens a separate KiroCrew browser window. */
+  function appRoot() { return el.closest('.lh-app') || null; }
+  function fitChat() {
+    const top = Math.max(0, appRoot()?.getBoundingClientRect().top || 0);
+    tutorLayout.style.setProperty('--lh-chat-available', `${Math.max(280, (win.visualViewport?.height || win.innerHeight) - top - 8)}px`);
+  }
+  win.addEventListener('resize', fitChat);
+  win.visualViewport?.addEventListener('resize', fitChat);
   function storedExpanded(id) {
     try { return storage?.getItem(EXPANDED_KEY + id) === 'true'; } catch { return false; }
   }
@@ -299,9 +535,18 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     tutorLayout.dataset.guidedOpen = guidedOpen ? 'true' : 'false';
     tutorLayout.dataset.expanded = chatExpanded ? 'true' : 'false';
     side.hidden = fullWidth;
-    expandBtn.setAttribute('aria-expanded', chatExpanded ? 'true' : 'false');
-    expandBtn.setAttribute('aria-pressed', chatExpanded ? 'true' : 'false');
-    expandBtn.lastChild.textContent = chatExpanded ? 'Collapse chat' : 'Expand chat';
+    const ctl = focusControl(chatExpanded);
+    expandBtn.setAttribute('aria-label', ctl.label);
+    expandBtn.setAttribute('aria-pressed', ctl.pressed);
+    tutorHint(expandBtn, ctl.title);
+    const shape = chatExpanded ? 'collapse' : 'expand';
+    if (expandBtn.firstChild.dataset.icon !== shape) expandBtn.replaceChildren(icon(shape));
+    const currentTopic = sectionTitle(store.get());
+    focusTopic.hidden = !chatExpanded && !currentTopic;
+    focusTopic.textContent = chatExpanded ? focusTitle(currentTopic) : currentTopic;
+    const root = appRoot();
+    if (root) root.dataset.tutorFocus = (chatExpanded && visible) ? 'true' : 'false';
+    if (chatExpanded && visible) fitChat();
   }
   function setChatExpanded(next, {focus = false, remember = true} = {}) {
     chatExpanded = !!next;
@@ -313,11 +558,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     }
   }
 
-  function storedGuidedOpen(id) {
+  function readGuidedFlags(id) {
     try {
-      return storage?.getItem(GUIDED_OPEN_KEY + id) === 'true'
-        || storage?.getItem(TUTOR_SURFACE_KEY + id) === 'guided';
-    } catch { return false; }
+      return guidedRestoreDecision(storage?.getItem(GUIDED_OPEN_KEY + id), storage?.getItem(TUTOR_SURFACE_KEY + id));
+    } catch { return {open: false, clearStale: false}; }
+  }
+
+  function clearGuidedFlags(id) {
+    try { storage?.removeItem(GUIDED_OPEN_KEY + id); } catch { /* storage denied */ }
+    try { storage?.removeItem(TUTOR_SURFACE_KEY + id); } catch { /* storage denied */ }
   }
 
   function disposeJourney() {
@@ -329,8 +578,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   }
 
   function placeGuided() {
-    guidedShell.remove();
-    if (guidedOpen) log.appendChild(guidedShell);
+    if (guidedOpen && log.lastChild !== guidedShell) log.appendChild(guidedShell);
+    if (!guidedOpen) guidedShell.remove();
   }
 
   function alignGuided() {
@@ -388,7 +637,6 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     syncTutorLayout();
     disposeJourney();
     guidedShell.remove();
-    if (session) session.setActive(visible);
     follower.toBottom();
     if (focus) guidedBtn.focus({preventScroll: true});
     if (remember && courseId) {
@@ -396,71 +644,235 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     }
   }
 
-  /** A bubble and a promise of its render ({render, bubble}); the learner's own text stays text. */
-  function bubbleFor(row) {
-    const bubble = h('div', {class: row.role === 'user' ? 'lh-bubble' : 'lh-bubble lh-rich'});
-    if (row.role === 'user') { bubble.textContent = row.content; return {bubble, done: Promise.resolve({render: null, bubble})}; }
-    if (row.role === 'streaming') bubble.dataset.streaming = 'true';
-    const done = render.intoResult(bubble, row.content).then(out => { enhanceCode(bubble, {win}); pin(); return {render: out.render, bubble}; });
-    return {bubble, done};
+  const artifactRows = new WeakMap();
+  const handledModeKeys = new Map();
+
+  function runAllowlistedAction(act) {
+    const kind = act?.kind;
+    const p = act?.params || {};
+    if (kind === 'open_section') {
+      ctx.navigate({unit: p.unit_id, section: p.section_id, view: 'study'});
+    } else if (kind === 'open_tab') {
+      ctx.navigate({view: p.tab});
+    } else if (kind === 'start_timer') {
+      api.post(api.paths.studyTimerAction('start'), {
+        course_id: courseId,
+        topic_id: p.topic_id || topicId || undefined,
+        preset: 'custom',
+        focus_minutes: p.minutes,
+      }).then(() => toast(`Started ${p.minutes}-minute focus timer.`), err => toast(friendlyError(err)));
+    } else if (kind === 'review_flashcards') {
+      practise('flashcards');
+    } else if (kind === 'open_worksheet') {
+      openPracticeWorksheet({language: worksheetLanguage(p.language)});
+    } else if (kind === 'copy_gemini_prompt') {
+      copyGeminiLivePrompt(ctx);
+    } else if (kind === 'open_voice_import') {
+      copyGeminiLivePrompt(ctx, {initialView: 'ingest'});
+    } else if (kind === 'switch_mode') {
+      session?.setTutorMode(p.mode, {source: 'accepted'});
+    } else if (kind === 'draft_reminders_preview') {
+      openOutreachDialog({api, dialog, toast, courseId, initialPreview: 'reminders'});
+    }
+  }
+
+  function appendModeAndActions(rowKey, row, renderOut, staged) {
+    const dir = renderOut?.mode_suggestion;
+    if (dir && dir.mode && row.role === 'assistant') {
+      let rec = handledModeKeys.get(rowKey);
+      if (!rec && session?.canProposeModeSwitch?.(dir.mode)) {
+        const s = session.state();
+        if (s.modeSwitchPolicy === 'auto' && dir.action === 'apply') {
+          const prev = s.tutorMode;
+          if (session.setTutorMode(dir.mode, {source: 'auto', reason: dir.reason})) {
+            rec = {kind: 'applied', from: prev, to: dir.mode, reason: dir.reason};
+          }
+        } else {
+          rec = {kind: 'suggested', from: s.tutorMode, to: dir.mode, reason: dir.reason};
+        }
+        if (rec) handledModeKeys.set(rowKey, rec);
+      }
+      if (rec && !rec.dismissed) {
+        const toLabel = (MODE_ITEMS.find(x => x.id === rec.to) || {}).label || rec.to;
+        const fromLabel = (MODE_ITEMS.find(x => x.id === rec.from) || {}).label || rec.from;
+        const banner = h('div', {class: 'lh-mode-banner', dataset: {part: 'mode-banner', kind: rec.kind}});
+        if (rec.kind === 'applied') {
+          banner.append(
+            h('span', {class: 'lh-small', text: `Switched next turn to ${toLabel} — ${rec.reason}`}),
+            button(`Keep ${fromLabel} instead`, {cls: 'lh-btn-sm', onClick: () => {
+              rec.dismissed = true;
+              session?.setTutorMode(rec.from, {source: 'manual'});
+              session?.dismissModeSuggestion?.(rec.to);
+              banner.remove();
+            }}));
+        } else {
+          banner.append(
+            h('span', {class: 'lh-small', text: `Suggested mode: ${toLabel} — ${rec.reason}`}),
+            button(`Switch to ${toLabel}`, {cls: 'lh-btn-sm', primary: true, onClick: () => {
+              rec.dismissed = true;
+              session?.setTutorMode(rec.to, {source: 'accepted', reason: rec.reason});
+              banner.remove();
+            }}),
+            button(`Keep ${fromLabel}`, {cls: 'lh-btn-sm', onClick: () => {
+              rec.dismissed = true;
+              session?.dismissModeSuggestion?.(rec.to);
+              banner.remove();
+            }}));
+        }
+        staged.append(banner);
+      }
+    }
+    const recBannerMode = (dir && dir.mode && row.role === 'assistant') ? handledModeKeys.get(rowKey) : null;
+    const hideModePill = recBannerMode && !recBannerMode.dismissed ? recBannerMode.to : null;
+    const acts = (Array.isArray(renderOut?.actions) ? renderOut.actions : [])
+      .filter(act => !(hideModePill && act?.kind === 'switch_mode' && act?.params?.mode === hideModePill));
+    if (acts.length) {
+      staged.append(h('div', {class: 'lh-action-bar', dataset: {part: 'action-bar'}, attrs: {role: 'group', 'aria-label': 'Coaching actions'}},
+        ...acts.map(act => button(act.label, {cls: 'lh-btn-sm lh-action-pill', onClick: () => runAllowlistedAction(act)}))));
+    }
   }
 
   function rowItem(row, key) {
+    if (row.role === 'error' || row.role === 'system' || row.role === 'notice') {
+      return {li: h('li', {class: 'lh-chat-event', dataset: {key, role: row.role, retrying: row.retrying ? 'true' : null}},
+        icon(row.role === 'error' ? (row.retrying ? 'retry' : 'alert') : 'chat'), h('span', {text: row.content})), done: null};
+    }
     if (row.role === 'stopped') {
       const marked = row.content === 'stopped-reply';
       return {li: h('li', {class: 'lh-stopped', dataset: {key, role: 'stopped', marked: marked ? 'true' : 'false'},
         text: marked ? 'Reply stopped.' : 'You stopped the reply before the tutor wrote anything.'}), done: null};
     }
     if (!SPEAKERS[row.role]) {
-      return {li: h('li', {class: 'lh-step', dataset: {key, role: row.role}},
-        h('details', null, h('summary', {text: 'A step the tutor took'}), h('pre', {text: row.content}))), done: null};
+      const summary = h('summary');
+      const output = h('pre');
+      const li = h('li', {class: 'lh-step', dataset: {key, role: row.role}}, h('details', null, summary, output));
+      const update = next => {
+        summary.textContent = next.tool || (next.role === 'thinking' ? 'Tutor activity' : 'A step the tutor took');
+        output.textContent = next.content;
+      };
+      update(row);
+      return {li, done: null, update};
     }
     const me = row.role === 'user';
-    const {bubble, done} = bubbleFor(row);
-    const state = row.pending ? h('div', {class: 'lh-state', text: 'Sending…'})
-      : row.stopped ? h('div', {class: 'lh-state', dataset: {state: 'stopped'}, text: 'Stopped: the tutor did not finish this reply.'}) : null;
-    const li = h('li', {class: `lh-msg ${me ? 'me' : 'tutor'}`, dataset: {key, role: row.role, pending: row.pending ? 'true' : 'false', stopped: row.stopped ? 'true' : 'false'}},
-      h('div', {class: 'lh-who', text: me ? 'You' : 'Tutor'}), bubble, state);
-    return {li, done};
+    const content = h('div', {class: 'lh-chat-message-content'});
+    const bubble = h('div', {class: me ? 'lh-bubble' : 'lh-bubble lh-rich'}, content);
+    const status = h('div', {class: 'lh-state', hidden: true});
+    const li = h('li', {class: `lh-msg ${me ? 'me' : 'tutor'}`, dataset: {key}},
+      h('div', {class: 'lh-who', text: me ? 'You' : 'Tutor'}), bubble, status);
+    const item = {li, bubble, done: null, update};
+    let version = 0;
+    function update(next) {
+      Object.assign(li.dataset, {role: next.role, pending: String(!!next.pending), stopped: String(!!next.stopped)});
+      bubble.dataset.streaming = String(next.role === 'streaming');
+      if (next.role !== 'streaming') delete bubble.dataset.streaming;
+      status.dataset.state = next.stopped ? 'stopped' : '';
+      status.textContent = next.pending ? 'Sending…' : next.stopped ? 'Stopped: the tutor did not finish this reply.' : '';
+      status.hidden = !status.textContent;
+      if (me) {
+        content.textContent = next.content;
+        item.done = Promise.resolve({render: null, bubble});
+        return;
+      }
+      const id = ++version;
+      const staged = h('div');
+      item.done = render.intoResult(staged, next.content).then(out => {
+        if (id === version) {
+          const wsHandler = (language, text) => openPracticeWorksheet({language: worksheetLanguage(language), text});
+          enhanceCode(staged, {win, onWorksheet: wsHandler});
+          const curState = session?.state?.();
+          hydrateChecks(staged, {
+            api,
+            courseId,
+            sessionId: curState?.sessionId || null,
+            topicId: topicId || curState?.topicId || null,
+            sectionId: store.get().route?.section || null,
+            slotKey: curState?.slot || null,
+          });
+          hydrateSimulators(staged, {onWorksheet: wsHandler});
+          enhanceQuickChips(staged, {onPick: label => {
+            if (/^here is my answer/i.test(label) || /^submit my answer/i.test(label)) {
+              fill(`${label}: `, true, {resource: false});
+            } else {
+              sendText(label);
+            }
+          }});
+          appendModeAndActions(key, next, out.render, staged);
+          content.replaceChildren(...staged.childNodes);
+          bubble.dataset.render = staged.dataset.render;
+          if (staged.dataset.truncated) bubble.dataset.truncated = staged.dataset.truncated;
+          else delete bubble.dataset.truncated;
+          pin();
+        }
+        return {render: out.render, bubble};
+      });
+    }
+    update(row);
+    return item;
   }
 
-  /** Cards an add-on placed with ctx.appendCard, kept after the row that was newest then. */
-  function placeExtras(after) { for (const x of extras) if (x.after === after) log.appendChild(x.li); }
-
-  /** Reconcile the transcript: keep unchanged rows, re-render changed ones, keep order. */
+  /** Reconcile the transcript without moving rows that are already in place. */
   function syncRows(s) {
     const {rows} = mergeTranscript(s.rows, s.pending);
     const keys = rowKeys(rows);
-    const seen = new Set();
+    const activeKeys = new Set(keys);
     follower.update(() => {
-      placeExtras(0);
+      const ordered = [];
+      const addExtras = index => { for (const x of extras) if (x.after === index) ordered.push(x.li); };
+      addExtras(0);
       rows.forEach((row, i) => {
         const key = keys[i];
-        seen.add(key);
         let item = items.get(key);
         if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
-          || !!item.row.stopped !== !!row.stopped)) { item.li.remove(); item = null; }
-        if (!item) { item = {row, ...rowItem(row, key)}; items.set(key, item); }
-        log.appendChild(item.li);
-        placeExtras(i + 1);
+          || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.tool !== row.tool ||
+          item.row.retrying !== row.retrying)) {
+          if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);
+          else item = null;
+        }
+        if (!item) { item = rowItem(row, key); items.set(key, item); }
+        item.row = row;
+        ordered.push(item.li);
+        addExtras(i + 1);
       });
-      for (const x of extras) if (x.after > rows.length) log.appendChild(x.li);
-      for (const [key, item] of items) if (!seen.has(key)) { item.li.remove(); items.delete(key); }
+      for (const x of extras) if (x.after > rows.length) ordered.push(x.li);
+      for (const key of items.keys()) if (!activeKeys.has(key)) items.delete(key);
       for (const {anchor, artifact} of s.inline) {
         let card = cards.get(artifact.id);
         if (!card) {
           card = artifactCard(artifact, {api, courseId: s.courseId, render, sessionId: s.sessionId});
           cards.set(artifact.id, card);
         }
-        const host = anchor && items.get(anchor);
-        const bubble = host ? host.li.querySelector('.lh-bubble') : null;
-        if (bubble) bubble.appendChild(card); else log.appendChild(h('li', {class: 'lh-msg tutor', dataset: {role: 'artifact'}}, card));
+        const bubble = anchor && items.get(anchor)?.bubble;
+        if (bubble) {
+          if (card.parentNode !== bubble) bubble.appendChild(card);
+        } else {
+          let wrapper = artifactRows.get(card);
+          if (!wrapper) {
+            wrapper = h('li', {class: 'lh-msg tutor', dataset: {role: 'artifact'}});
+            artifactRows.set(card, wrapper);
+          }
+          if (card.parentNode !== wrapper) wrapper.appendChild(card);
+          ordered.push(wrapper);
+        }
       }
-      const streaming = rows.length && rows[rows.length - 1].role === 'streaming';
-      typing.hidden = !(s.awaiting && !s.pending.length && !streaming);
-      placeGuided();
+      if (guidedOpen) ordered.push(guidedShell);
+      let cursor = log.firstChild;
+      for (const node of ordered) {
+        if (node === cursor) cursor = cursor.nextSibling;
+        else log.insertBefore(node, cursor);
+      }
+      while (cursor) { const next = cursor.nextSibling; cursor.remove(); cursor = next; }
+      const last = rows.at(-1);
+      const busy = s.sending || s.awaiting || s.running;
+      const activity = !busy || s.approval ? '' : s.sending ? 'Sending your message…'
+        : s.queued ? 'Waiting for the tutor to start…'
+        : last?.retrying ? last.content
+        : last?.role === 'streaming' || s.activity === 'writing' ? 'The tutor is writing…'
+        : last?.role === 'tool' && last.done === false ? (last.tool || 'The tutor is using a course tool…')
+        : s.activity === 'thinking' ? 'The tutor is thinking…'
+        : 'The tutor is working on your reply…';
+      if (typing.textContent !== activity) typing.textContent = activity;
+      typing.hidden = !activity;
       if (guidedOpen && Date.now() < guidedAlignUntil) alignGuided();
-      log.appendChild(typing);
     });
     if (!follower.following() && rows.length) jump.hidden = false;
     return {rows, keys};
@@ -468,9 +880,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   /** Draw the transcript (or its empty line); add-on cards stay in place either way. */
   function drawLog(s) {
-    if (s.everRead && !s.rows.length && !s.pending.length) {
-      follower.update(() => log.replaceChildren(h('li', {class: 'lh-small', dataset: {part: 'empty'}, text: 'No messages yet. Ask your first question below.'}),
-        ...extras.map(x => x.li)));
+    if (s.everRead && !s.rows.length && !s.pending.length && !s.running && !s.awaiting) {
+      typing.hidden = true;
+      if (!log.querySelector('[data-part="empty"]') || extras.some(entry => entry.li.parentNode !== log)) {
+        follower.update(() => log.replaceChildren(h('li', {class: 'lh-small', dataset: {part: 'empty'}, text: s.historyUnavailable
+          ? 'The saved transcript for this earlier conversation is unavailable.'
+          : s.readOnly ? 'This earlier conversation has no saved messages.' : 'No messages yet. Ask your first question below.'}),
+          ...extras.map(x => x.li)));
+      }
       placeGuided();
       if (guidedOpen && Date.now() < guidedAlignUntil) alignGuided();
       items.clear();
@@ -490,25 +907,38 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       : s.modelsState === 'unavailable' ? 'The model list could not be loaded just now. Open the list again to retry.' : '';
     modelMenu.update({items: list, value: !s.model || s.model === s.defaultModel ? DEFAULT : s.model, disabled: !!blocked, reason: blocked,
       state: !s.model ? 'unsupported' : (s.modelBusy ? 'switching' : s.modelsState), note: s.model ? loading : ''});
+    tutorHint(modelMenu.trigger);
     modelNote.textContent = s.model ? loading : '';
   }
 
   /** The mode picker and the box's hint follow this conversation's mode (R17 K9). */
   function renderMode(s) {
     const ready = s.phase === 'ready';
+    if (currentPolicy !== (s.modeSwitchPolicy || 'ask')) {
+      syncModePolicy(s.modeSwitchPolicy || 'ask');
+    }
+    const rec = s.modeRecommendation;
+    const suggest = ready && rec?.should_switch && session?.canProposeModeSwitch?.(rec.recommended_mode);
+    const recLabel = suggest ? ((MODE_ITEMS.find(i => i.id === rec.recommended_mode) || {}).label || rec.recommended_mode) : '';
+    const hintReason = !ready ? 'The mode can be chosen once the tutor is connected.'
+      : suggest ? `Recommended: ${recLabel} — ${rec.reason}` : '';
     modeMenu.update({items: MODE_ITEMS, value: s.tutorMode || 'default', disabled: !ready,
-      reason: ready ? '' : 'The mode can be chosen once the tutor is connected.'});
-    input.placeholder = s.tutorMode === 'debate' ? 'Ask a question to debate, or argue your side' : 'Ask about this section';
+      reason: hintReason, state: suggest ? 'suggest' : 'ready'});
+    modeMenu.trigger.dataset.suggest = suggest ? 'true' : 'false';
+    tutorHint(modeMenu.trigger);
+    input.placeholder = (MODE_ITEMS.find(item => item.id === s.tutorMode) || MODE_ITEMS[0]).placeholder;
+    showFullBtn.hidden = s.tutorMode !== 'guided';
   }
 
   /** Per-model thinking effort selector, automatically synced to the active model's KiroCrew config. */
   function renderEffort(s) {
     const row = s.models.find(m => m.id === s.model) || null;
-    const supports = modelSupportsEffort(s.model, row);
-    const blocked = effortBlock(s, session.busy(), supports);
+    const cap = s.effortSupported === null ? null : {effort_supported: s.effortSupported, effort_levels: s.effortLevels};
+    const supports = modelSupportsEffort(s.model, row, cap);
+    const blocked = effortBlock(s, session.busy(), supports, row?.label || s.model || '');
     if (!supports && s.model) {
       effortMenu.update({
-        items: [{id: DEFAULT_EFFORT, label: 'Standard (fixed by model)', short: 'Standard'}],
+        items: [{id: DEFAULT_EFFORT, label: 'Fixed (managed by model)', short: 'Fixed', note: blocked}],
         value: DEFAULT_EFFORT,
         disabled: true,
         reason: blocked,
@@ -516,7 +946,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       });
       return;
     }
-    const levels = modelEffortLevels(s.model, row, s.effortLevels);
+    const levels = modelEffortLevels(s.model, row, s.effortLevels, cap);
     const rec = defaultEffortForModel(s.model, row, s.defaultEffort);
     const recLabel = EFFORT_LABELS[rec] || rec || 'Default';
     const list = [
@@ -551,23 +981,121 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (session) session.setEffort(!val || val === DEFAULT_EFFORT ? '' : val).then(() => renderState(session.state()));
   }
 
+  let historyRender = [];
+  const visiblePreviews = new Map();
+  let lastPreviewRows = null;
+  function rememberVisiblePreview(s) {
+    if (s.rows === lastPreviewRows || !s.sessionId || s.running) return;
+    lastPreviewRows = s.rows;
+    const messages = s.rows.filter(row => row.role === 'user' && typeof row.content === 'string');
+    if (!messages.length) return;
+    const clip = row => row.content.replace(/\s+/g, ' ').trim().slice(0, 116);
+    const key = `${courseId}:${s.sessionId}`;
+    const next = {opening: clip(messages[0]), preview: clip(messages.at(-1))};
+    const old = visiblePreviews.get(key);
+    if (old?.opening === next.opening && old?.preview === next.preview) return;
+    visiblePreviews.set(key, next);
+    historyRender = [];
+  }
+  function historyTitle(row, fallback) {
+    if (row.titleEdited) return row.title;
+    if (row.opening) {
+      const words = row.opening.split(' ');
+      return words.length > 9 ? words.slice(0, 9).join(' ').replace(/[,.!?…]$/, '') + '…' : row.opening;
+    }
+    return row.title && !['Continue learning', 'Tutor conversation'].includes(row.title) ? row.title : fallback;
+  }
+
+  function renameChat(row, title) {
+    const target = session;
+    const field = h('input', {type: 'text', value: title, maxLength: 80, required: true, attrs: {'aria-label': 'Conversation title'}});
+    const message = h('p', {class: 'lh-small', attrs: {role: 'alert'}});
+    const save = h('button', {type: 'submit', class: 'lh-btn primary', text: 'Save title'});
+    const form = h('form', {class: 'lh-stack'}, field, message, save);
+    const rename = dialog({title: 'Rename conversation', body: () => form, actions: [{label: 'Cancel'}]});
+    field.select();
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const next = field.value.trim();
+      if (!next) { message.textContent = 'Enter a title.'; return; }
+      save.disabled = true;
+      try {
+        await target.rename(row.id, next);
+        rename.close();
+        if (target === session && (chatExpanded || guidedOpen || !side.getClientRects().length)) openHistory();
+      } catch (error) {
+        message.textContent = friendlyError(error);
+        save.disabled = false;
+      }
+    });
+  }
+
   function renderHistory(s) {
-    const rows = s.history;
-    if (!rows.length) { replace(history, h('li', {class: 'lh-small', text: 'Earlier conversations appear here.'})); return; }
-    replace(history, rows.slice(0, 30).map((r, i) => {
-      const current = r.id === s.sessionId;
-      const label = r.topic || `Conversation ${rows.length - i}`;
-      const b = h('button', {type: 'button', attrs: {'aria-current': current ? 'true' : null},
-        onClick: () => { if (!current) session.reopen(r.id); }},
-      h('span', {text: label}), h('span', {class: 'when', text: [current ? 'Open now' : '', whenText(r.started)].filter(Boolean).join(' · ')}));
-      b.disabled = !current && session.busy();
-      return h('li', null, b);
-    }));
+    const {course, route} = store.get();
+    const next = [course.detail?.sessions || s.history, course.outline, route, s.sessionId, session.busy()];
+    if (next.every((value, index) => value === historyRender[index])) return;
+    historyRender = next;
+    const rows = course.detail?.sessions ? historyFrom(course.detail) : s.history;
+    if (!rows.length) {
+      replace(history, h('li', {class: 'lh-small', text: 'Earlier conversations appear here.'}));
+      return;
+    }
+    const topics = new Map();
+    for (const unit of course.outline?.units || []) {
+      for (const section of [null, ...unit.sections]) {
+        const id = tutorTopic(course.outline, course.detail, unit.id, section?.id);
+        if (id && (!topics.has(id) || section)) topics.set(id, {unit, section});
+      }
+    }
+    const groups = new Map();
+    for (const row of rows) {
+      const saved = row.guideLocation && findSection(course.outline, row.guideLocation.unit, row.guideLocation.section);
+      const place = saved?.unit ? saved : topics.get(row.topicId);
+      const unit = place?.unit || (row.topicId.startsWith('P0.') ? {id: 'foundations', title: 'Unit 0 · Foundations'} : null);
+      const group = unit?.id || 'other';
+      if (!groups.has(group)) groups.set(group, {title: unit?.title || 'Other course topics', sections: new Map()});
+      const {sections} = groups.get(group);
+      if (!sections.has(row.topicId)) sections.set(row.topicId, {label: place?.section?.title || row.topic || 'Course conversation', rows: [], place});
+      const fallback = visiblePreviews.get(`${courseId}:${row.id}`);
+      sections.get(row.topicId).rows.push(fallback && !row.opening ? {...row, ...fallback} : row);
+    }
+    function historyEntry(row, place) {
+      const current = row.id === s.sessionId;
+      const move = place && (place.unit.id !== route.unit || (place.section?.id || null) !== route.section);
+      const date = whenText(row.started);
+      const title = historyTitle(row, place?.section?.title || row.topic || place?.unit?.title || 'Tutor conversation');
+      const meta = [current ? 'Open now' : '', row.ended ? 'Ended' : '', date].filter(Boolean);
+      const preview = row.preview && row.preview !== title ? row.preview : '';
+      return h('li', {class: 'lh-history-entry'}, h('button', {type: 'button', class: 'lh-history-open', disabled: current || (!move && session.busy()),
+        attrs: {'aria-current': current ? 'true' : null}, onClick: () => {
+          historyDialog?.close();
+          if (move) {
+            wantedHistory = row.id;
+            ctx.navigate({unit: place.unit.id, section: place.section?.id || null, view: 'tutor'});
+          } else session.reopen(row.id, {remember: row.topicId === topicId || !topicId});
+        }},
+        h('span', {class: 'lh-history-title', text: title, attrs: {title}}),
+        preview ? h('span', {class: 'lh-history-preview', text: preview, attrs: {title: preview}}) : null,
+        h('span', {class: 'when', text: meta.join(' · ')})),
+      button(`Rename ${title}`, {icon: 'edit', iconOnly: true, cls: 'lh-history-rename',
+        title: 'Rename conversation', onClick: () => {
+          historyDialog?.close();
+          renameChat(row, title);
+        }}));
+    }
+    const unitNodes = [...groups.values()].map(({title, sections}) => {
+      const sectionNodes = [...sections.values()].map(({label, rows: entries, place}) =>
+        h('div', {class: 'lh-history-section'}, h('h4', {text: label}),
+          h('ul', null, entries.map(row => historyEntry(row, place)))));
+      return h('li', {class: 'lh-history-unit'}, h('h3', {text: title}), sectionNodes);
+    });
+    replace(history, unitNodes);
   }
 
   function renderState(s) {
     if (s.generation !== generation) {
       generation = s.generation;
+      worksheet?.close();
       destroyHooks();
       for (const card of cards.values()) card.dispose();
       items = new Map(); cards = new Map(); log.replaceChildren(); follower.toBottom();
@@ -584,20 +1112,35 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       stopElapsed();
       replace(statusBox, h('p', {class: 'lh-banner', attrs: {role: 'status'}, dataset: {state: 'read-error'}}, icon('alert'), h('span', {text: s.readError})));
     } else {
-      const waiting = renderApproval(s);
+      const key = s.approval ? JSON.stringify(s.approval) : '';
+      if (key !== approvalKey) {
+        approvalKey = key;
+        approvalCard = s.approval ? renderApproval(s) : null;
+      }
       renderElapsed(s);
-      replace(statusBox, ...(waiting ? [waiting, elapsed] : [elapsed]));
+      if (statusBox.firstChild !== approvalCard) replace(statusBox, approvalCard);
     }
     const drawn = drawLog(s);
     composer.setMode(composerMode(session), {canSend: session.canSend()});
-    input.readOnly = !!s.lock;
-    newChat.disabled = session.busy() || s.phase === 'binding';
-    fullChat.disabled = s.phase !== 'ready' || !fullChatHref(s.slot);
-    note.textContent = s.notice || (s.awaiting ? 'The tutor is answering. Press Stop to end the reply, or type your next message meanwhile.' : '');
+    input.readOnly = !!s.lock || s.readOnly;
+    newChat.disabled = session.busy() || s.creating || s.phase === 'binding';
+    worksheetBtn.disabled = !s.sessionId;
+    const href = s.phase === 'ready' && fullChatHref(s.slot);
+    if (href) { fullChat.href = href; fullChat.removeAttribute('aria-disabled'); }
+    else { fullChat.removeAttribute('href'); fullChat.setAttribute('aria-disabled', 'true'); }
+    note.textContent = s.historyUnavailable ? 'Choose another conversation or start a new one.'
+      : s.readOnly ? 'This earlier chat is available to read. Choose New conversation to continue studying.'
+        : s.notice;
+    if (shownDraft !== s.sessionId) {
+      shownDraft = s.sessionId;
+      composer.setValue(s.draft);
+    } else if (s.draft && !composer.value()) composer.setValue(s.draft);
     note.dataset.tone = s.lock ? 'warning' : '';
     renderModel(s);
     renderEffort(s);
+    tutorHint(effortMenu.trigger);
     renderMode(s);
+    rememberVisiblePreview(s);
     renderHistory(s);
     syncHooks(s, drawn);
     if (guidedOpen) mountGuided();
@@ -636,7 +1179,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const message = String(text ?? '');
     if (!session || !session.canSend() || !message.trim()) return Promise.resolve(false);
     follower.toBottom();
-    return session.send(message);
+    return session.send(message, {resource: true, preserveDraft: true});
   }
 
   function buildHookCtx(s) {
@@ -646,7 +1189,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const sessionApi = Object.freeze({
       state: () => mine.state(),
       canSend: () => life.alive && mine.canSend(),
-      fill: text => { if (life.alive) fill(String(text ?? '')); },
+      fill: text => { if (life.alive) fill(String(text ?? ''), true, {resource: true}); },
       send: text => (life.alive ? sendText(text) : Promise.resolve(false)),
       // The Create card's own rows: it shows the live model and lets the learner change it, so this
       // has to carry the whole model part of the session -- `state()` for the current model, the
@@ -661,6 +1204,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     });
     return Object.freeze({
       root: el, win, api, courseId, dialog, toast,
+      get courseTitle() { return store.get().course.detail?.course?.title || ''; },
+      get unitId() { return store.get().route.unit || null; },
       get sectionId() { return store.get().route.section || null; },
       get sectionTitle() { return sectionTitle(store.get()); },
       session: sessionApi,
@@ -720,24 +1265,41 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const current = st.course.detail?.progress?.current_topic;
     return sectionTitle(st) || plainTitle(typeof current === 'string' ? current : '', '') || 'this topic';
   }
+  let suggestionKey = '';
+  let ideasDialog = null;
   function renderChips(st) {
-    replace(chips, prompts(sectionTitle(st)).map(text => h('button', {type: 'button', class: 'lh-chip', text,
-      onClick: () => fill(text, false)})));
+    const topic = sectionTitle(st);
+    const hasHistory = (st.course.detail?.sessions || []).some(row => row.ended_at || row.checkpoints?.length);
+    const key = JSON.stringify([topic, st.course.id, hasHistory]);
+    if (key === suggestionKey) return;
+    suggestionKey = key;
+    replace(chips, prompts(topic, st.course.id, hasHistory).map(([label, text]) => h('button', {
+      type: 'button', class: 'lh-suggestion', attrs: {title: text},
+      onClick: () => { ideasDialog?.close(); fill(text); },
+    }, h('span', {text: label}), icon('arrow'))));
   }
 
   /** Put a request in the box for the learner to read, edit and send (never sent here). */
-  function fill(text, announce = true) {
+  function fill(text, announce = true, options = {resource: false}) {
     if (!session) return;
-    composer.setValue(text); session.setDraft(text); input.focus();
+    if (session.state().readOnly) { toast('Open a writable conversation to use this prompt.'); return; }
+    composer.setValue(text); session.setDraft(text, options); input.focus();
     if (announce) note.textContent = 'Your request is in the box. Read it, change it if you like, then press Send.';
   }
 
   /** The composer's Send (Enter or the button): the box is cleared when this returns true. */
   function submitText(text) {
     if (!session || !session.canSend() || !String(text).trim()) return false;
+    if (syncGeminiConfirmBar(text)) {
+      note.textContent = 'Confirm importing this Gemini Live link or choose “Send as normal message”.';
+      return false;
+    }
     input.focus(); // Send turns into Stop during the turn: focus must not fall to the page
     follower.toBottom();
-    session.send(text, {mode: session.state().tutorMode}).then(() => { if (session.state().draft && !composer.value()) composer.setValue(session.state().draft); });
+    const target = session;
+    target.send(text, {mode: target.state().tutorMode, resource: target.state().resourceDraft}).then(() => {
+      if (session === target && target.state().draft && !composer.value()) composer.setValue(target.state().draft);
+    });
     return true;
   }
 
@@ -780,30 +1342,49 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (st.course.id === id && st.course.state === 'ready' && detail && typeof detail === 'object') store.set({course: {...st.course, detail}});
   }
 
-  function bindCourse(id) {
+  function bindCourse(id, nextTopic) {
+    worksheet?.close();
+    const changedCourse = courseId !== id;
     if (unsubscribe) unsubscribe();
     if (session) session.setActive(false);
     disposeJourney();
     destroyHooks();
     for (const card of cards.values()) card.dispose();
-    items = new Map(); cards = new Map(); log.replaceChildren(); courseId = id; practiceModel = null;
-    session = chatSession(api, id, {win, storage, onDetail});
+    items = new Map(); cards = new Map(); log.replaceChildren(); courseId = id; topicId = nextTopic; practiceModel = null;
+    session = ctx.chatSession(id);
+    session.setOnDetail(onDetail);
     generation = session.state().generation;
     composer.setValue(session.state().draft);
     unsubscribe = session.subscribe(renderState);
     renderState(session.state());
-    if (storedGuidedOpen(id)) openGuided({remember: false});
-    else {
-      closeGuided({remember: false});
-      follower.toBottom();
-    }
-    setChatExpanded(storedExpanded(id), {remember: false});
+    // A chat behaves like a chat: a fresh bind (visit, reload, route change) never re-opens the
+    // Study Loop card on its own. Clear any stale flag an old or abandoned loop left behind so it
+    // cannot resurrect the card; the card opens only on an explicit user action (button / Home intent).
+    const guided = readGuidedFlags(id);
+    if (guided.clearStale) clearGuidedFlags(id);
+    closeGuided({remember: false});
+    if (changedCourse) setChatExpanded(storedExpanded(id), {remember: false});
+    const requested = wantedHistory;
+    wantedHistory = null;
+    const target = session;
+    if (visible && requested) target.reopen(requested).then(opened => {
+      if (!opened && target === session && target.busy()) toast('Wait for the reply to finish before switching chats in this section.');
+    });
+    session.setActive(visible);
   }
 
   function onState(st, prev) {
     if (st.course.state !== 'ready' || st.course.id !== st.route.course) return;
     const nowVisible = st.route.view === 'tutor';
-    if (courseId !== st.course.id) { visible = nowVisible; bindCourse(st.course.id); }
+    const nextTopic = tutorTopic(st.course.outline, st.course.detail, st.route.unit, st.route.section);
+    const hit = st.route.unit ? findSection(st.course.outline, st.route.unit, st.route.section) : null;
+    const location = hit?.unit ? {unit: hit.unit.id, section: hit.section?.id || null} : null;
+    const nextGuideKey = location ? `${location.unit}:${location.section || ''}` : '';
+    if (courseId !== st.course.id || topicId !== nextTopic || guideKey !== nextGuideKey) {
+      visible = nowVisible;
+      guideKey = nextGuideKey;
+      bindCourse(st.course.id, nextTopic);
+    }
     else if (nowVisible !== visible) {
       visible = nowVisible;
       if (visible) {
@@ -811,9 +1392,13 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         if (session) session.setActive(true);
         pin();
         composer.setValue(session.state().draft);
+        syncTutorLayout();
       } else {
+        worksheet?.close();
         session.setActive(false);
         disposeJourney();
+        const root = appRoot();
+        if (root && root.dataset.tutorFocus === 'true') root.dataset.tutorFocus = 'false';
       }
     }
     const intent = st.tutorIntent === 'guided' || st.tutorIntent === 'chat' ? st.tutorIntent : '';
@@ -822,20 +1407,33 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       else { closeGuided(); input.focus(); }
       store.set({tutorIntent: null});
     }
-    if (!prev || st.route !== prev.route || st.course.outline !== prev.course?.outline) renderChips(st);
+    renderChips(st);
+    if (visible && session) renderHistory(session.state());
+    if (!prev || st.route !== prev.route || st.course.outline !== prev.course?.outline) {
+      focusTopic.textContent = focusTitle(sectionTitle(st));
+      session?.resetSectionModeState?.(st.route?.section || '');
+    }
   }
   const offStore = store.subscribe(onState);
   onState(store.get(), null);
 
   return () => {
     offStore();
+    win.removeEventListener('resize', fitChat);
+    win.visualViewport?.removeEventListener('resize', fitChat);
     stopElapsed();
+    historyDialog?.close();
+    el.removeEventListener('keydown', onFocusKey);
+    const root = appRoot();
+    if (root && root.dataset.tutorFocus) delete root.dataset.tutorFocus;
     disposeJourney();
     if (unsubscribe) unsubscribe();
     destroyHooks();
     for (const card of cards.values()) card.dispose();
     follower.dispose();
-    modelMenu.destroy(); effortMenu.destroy(); modeMenu.destroy(); settings.destroy(); composer.destroy();
+    modelMenu.destroy(); effortMenu.destroy(); modeMenu.destroy(); settings.destroy(); more.destroy(); composer.destroy();
+    worksheet?.close();
+    disposeHints();
     disposeChatSessions(api);
   };
 }

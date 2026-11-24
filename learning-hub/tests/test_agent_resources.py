@@ -21,7 +21,7 @@ MANIFEST = json.loads((ROOT / "app.json").read_text(encoding="utf-8"))
 SKILLS = {Path(entry).name: entry for entry in MANIFEST["skills"]}
 AGENTS = [(rel, json.loads((ROOT / rel).read_text(encoding="utf-8"))) for rel in MANIFEST["agents"]]
 TUTORS = ("math-analysis", "computer-vision", "statistics", "artificial-intelligence",
-          "german", "python", "cloud-computing", "oop-functional-python",
+          "german", "python", "cloud-computing", "oop-functional-python", "sql-databases",
           "interdisciplinary-knowledge", "communication-business")
 
 
@@ -35,7 +35,7 @@ def front_matter_name(path):
 def test_every_agent_file_is_declared_in_the_manifest():
     on_disk = {f"agents/{p.name}" for p in (ROOT / "agents").glob("*.json")}
     assert on_disk == set(MANIFEST["agents"])
-    assert len(MANIFEST["agents"]) == 12 == len(set(MANIFEST["agents"]))
+    assert len(MANIFEST["agents"]) == 13 == len(set(MANIFEST["agents"]))
 
 
 def test_skill_leaves_are_unique_so_each_uri_resolves_to_one_skill():
@@ -114,3 +114,11 @@ def preparer(monkeypatch):
 def test_install_gate_approves_exactly_the_shipped_resources(preparer):
     for _, spec in AGENTS:
         assert spec["resources"] == preparer.approved_resources(spec["name"]), spec["name"]
+
+
+def test_agent_prompts_contain_no_gateway_template_placeholder_collisions():
+    import re
+    pat = re.compile(r"\{[A-Z][A-Z0-9_]*\}")
+    for path, spec in AGENTS:
+        matches = pat.findall(spec.get("prompt", ""))
+        assert not matches, f"{path.name} has unresolved placeholder-like braces {matches}"

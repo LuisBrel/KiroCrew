@@ -97,7 +97,7 @@ def test_without_a_session_the_studio_shows_no_model_control(harness):
 
 
 def test_the_app_hands_a_view_the_same_session_its_tutor_would_build(harness):
-    """main.mjs's ctx.chatSession and chat.mjs's own registry must be ONE session per course, so the
+    """main.mjs's ctx.chatSession and chat.mjs's own registry must be ONE session per study topic, so the
     Studio's row switches what the tutor bar switches. Opened before any tutor visit, that session
     reports no model, so the Studio still shows no control."""
     h = harness(viewport=(1280, 1000))
@@ -108,13 +108,14 @@ def test_the_app_hands_a_view_the_same_session_its_tutor_would_build(harness):
       const first = ctx.chatSession('math-analysis');
       const again = ctx.chatSession('math-analysis');
       const chat = await import(%s);
-      const tutors = chat.chatSession(ctx.api, 'math-analysis', {});
+      const {unit, section} = ctx.store.get().route;
+      const tutors = chat.chatSession(ctx.api, 'math-analysis', {topicId: first.state().topicId, guideLocation: {unit, section: section || null}});
       const row = document.querySelector('[data-part="studio-model-row"]');
       return {one: first === again && first === tutors,
               surface: ['state', 'busy', 'loadModels', 'setModel', 'subscribe'].map(k => typeof first[k]),
               row: !!row, visible: !!row && row.offsetParent !== null, model: first.state().model};
     }""" % json.dumps(CHAT))
-    assert out['one'] is True, 'one session per course, whatever asks for it'
+    assert out['one'] is True, 'one session per topic, whatever asks for it'
     assert out['surface'] == ['function'] * 5
     assert out['row'] is True and out['visible'] is False
     assert out['model'] is None

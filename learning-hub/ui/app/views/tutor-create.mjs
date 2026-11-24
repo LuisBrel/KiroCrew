@@ -35,13 +35,13 @@
  * card is re-rendered from that answer, never told it worked from the POST alone.
  * Paths are built here (api.mjs is not this module's). */
 import {h, button, uid, createDialogs} from '../dom.mjs';
-import {icon} from '../icons.mjs';
 import {API_BASE, friendlyError} from '../api.mjs';
 import {CREATE_KINDS, KIND_WORDS, creationCard, normalizeCreation, ensureCardStyles} from '../media-cards.mjs';
 import {sanitize} from '../render-client.mjs';
 import {ensureC2Styles, normalizeSets, openQuiz} from '../quiz.mjs';
 import {openFlashcards} from '../flashcards.mjs';
 import {createModelMenu} from '../composer.mjs';
+import {tutorHint} from './tutor-hints.mjs';
 
 export {CREATE_KINDS};
 export const POLL_MS = 3000;
@@ -366,7 +366,7 @@ function makeController(ctx) {
 
 /** Create one resource for this conversation; resolves to its card (already appended). */
 export async function createResource(ctx, kind, {topic = '', prompt = '', styles = [], length = '', deckSize = '',
-                                                diagramKind = '', scope = ''} = {}) {
+                                                diagramKind = '', scope = '', sectionId = ctx?.sectionId} = {}) {
   if (!ctx) throw new TypeError('createResource needs the tutor ctx');
   ensureCardStyles(ctx.root || ctx.composerSlot || document.body);
   const ctl = controller(ctx);
@@ -391,8 +391,8 @@ export async function createResource(ctx, kind, {topic = '', prompt = '', styles
   if (kind === 'diagram' && diagramKind) body.diagram_kind = diagramKind;
   // Which part of the course it should come from. The whole course sends nothing: an absent
   // scope IS the whole course, so that request stays byte for byte the one this card always sent.
-  if (scope && scope !== 'course' && SCOPE_OK.test(scope)) body.scope = scope;
-  if (typeof ctx.sectionId === 'string' && SECTION_ID.test(ctx.sectionId)) body.section_id = ctx.sectionId;
+  if (scope && SCOPE_OK.test(scope)) body.scope = scope;
+  if (typeof sectionId === 'string' && SECTION_ID.test(sectionId)) body.section_id = sectionId;
   let view;
   ctl.inflight.n += 1;
   try { view = normalizeCreation(await ctx.api.post(createPaths.create(ctx.courseId), body)); }
@@ -406,397 +406,144 @@ export async function createResource(ctx, kind, {topic = '', prompt = '', styles
   return card;
 }
 
-const MENU_CSS = `
-.lh-app .lh-create { position: relative; display: inline-flex; }
-.lh-app .lh-create-pop { position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 30; width: min(360px, 86vw);
-  background: var(--lh-card); color: var(--lh-text); border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);
-  box-shadow: var(--lh-shadow); padding: 12px; display: grid; gap: 8px; max-height: min(70vh, 540px); overflow-y: auto; overscroll-behavior: contain; }
-.lh-app .lh-create-pop[hidden] { display: none; }
-.lh-app .lh-create-pop h3 { margin: 0; font-size: .95rem; }
-.lh-app .lh-create-about { font-size: .86rem; color: var(--lh-muted); margin: 0; overflow-wrap: anywhere; }
-.lh-app .lh-create-pop label { font-size: .84rem; font-weight: 600; }
-.lh-app .lh-create-pop input { width: 100%; padding: 6px 8px; border: 1px solid var(--lh-border); border-radius: var(--lh-r);
-  background: var(--lh-bg); color: var(--lh-text); }
-.lh-app .lh-create-menu { display: grid; gap: 2px; margin: 0; padding: 0; }
-.lh-app .lh-create-item { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; text-align: left; width: 100%;
-  padding: 7px 9px; border: 0; border-radius: var(--lh-r); background: transparent; color: var(--lh-text); }
-.lh-app .lh-create-item:hover, .lh-app .lh-create-item:focus-visible { background: var(--lh-hover); }
-.lh-app .lh-create-item:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: -2px; }
-.lh-app .lh-create-item .what { grid-column: 1 / -1; font-size: .8rem; color: var(--lh-muted); }
-.lh-app .lh-create-item .tag { font-size: .74rem; color: var(--lh-warning); align-self: center; }
-.lh-app .lh-create-presets { display: grid; gap: 6px; margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--lh-border); }
-.lh-app .lh-create-presets[hidden] { display: none; }
-.lh-app .lh-preset-row { display: none; gap: 4px; }
-/* Which preset row belongs to the kind under the pointer is decided in CSS from one attribute on the
-   dialog, so a late settings answer can never un-hide a row a later move already dismissed. */
-.lh-app .lh-create-pop[data-kind="flashcards"] [data-row="deckRow"],
-.lh-app .lh-create-pop[data-kind="quiz"] [data-row="deckRow"],
-.lh-app .lh-create-pop[data-kind="diagram"] [data-row="diagramRow"] { display: grid; }
-.lh-app .lh-preset-row > .lh-small { font-size: .78rem; font-weight: 600; color: var(--lh-muted); }
-.lh-app .lh-preset-picks { display: flex; flex-wrap: wrap; gap: 4px; }
-.lh-app .lh-preset-pick { font-size: .8rem; padding: 3px 9px; border: 1px solid var(--lh-border); border-radius: 999px;
-  background: var(--lh-bg); color: var(--lh-text); cursor: pointer; }
-.lh-app .lh-preset-pick:hover, .lh-app .lh-preset-pick:focus-visible { background: var(--lh-hover); }
-.lh-app .lh-preset-pick:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: 1px; }
-.lh-app .lh-preset-pick[aria-pressed="true"] { background: var(--lh-tone-accent-bg, var(--lh-hover)); border-color: var(--lh-focus); font-weight: 600; }
-/* Which part of the course: the same chips and the same pressed look as the presets above it,
-   with a section's chip indented under its unit so the tree reads as the guide lists it. */
-.lh-app .lh-create-scope { gap: 4px; }
-.lh-app .lh-create-scope p { margin: 0; }
-.lh-app .lh-create-scope .lh-scope-section { margin-left: 16px; }
-.lh-app .lh-create-scope .lh-scope-section::before { content: "· "; color: var(--lh-muted); }
-`;
-const MENU_STYLED = new WeakSet();
-function ensureMenuStyles(root) {
-  const doc = root.ownerDocument || document;
-  if (MENU_STYLED.has(doc)) return;
-  MENU_STYLED.add(doc);
-  try {
-    const sheet = new doc.defaultView.CSSStyleSheet();
-    sheet.replaceSync(MENU_CSS);
-    doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
-  } catch {
-    doc.head.appendChild(h('style', {dataset: {lhH2Menu: 'learning-hub'}, text: MENU_CSS}));
-  }
-}
-
-/** The Create button and its menu in ctx.composerSlot; re-renders this conversation's creations. */
+/** Creation choices stay local until the learner submits the dialog. */
 export function mountCreate(ctx) {
-  if (!ctx || !ctx.composerSlot) return {destroy() {}};
-  const slotEl = ctx.composerSlot;
-  const doc = slotEl.ownerDocument || document;
-  ensureCardStyles(ctx.root || slotEl);
-  ensureMenuStyles(ctx.root || slotEl);
+  if (!ctx?.composerSlot) return {destroy() {}};
+  const root = ctx.root || ctx.composerSlot;
+  ensureCardStyles(root);
   const ctl = controller(ctx);
-  const ids = {pop: uid('lh-create-pop'), head: uid('lh-create-h'), about: uid('lh-create-about'), input: uid('lh-create-in'), menu: uid('lh-create-menu')};
-  const trigger = button('Create', {icon: 'sparkle', attrs: {'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': ids.pop}});
+  const dialog = ctx.dialog || createDialogs(root.closest('.lh-app') || root);
+  let openDialog = null;
+  const trigger = button('Create', {icon: 'sparkle', attrs: {'aria-haspopup': 'dialog'},
+    title: 'Make a quiz, flashcards, diagram, audio or other study material', onClick: open});
   trigger.dataset.part = 'create';
-  const input = h('input', {id: ids.input, type: 'text', maxLength: MAX_PROMPT, autocomplete: 'off',
-    attrs: {placeholder: 'For example: just the definition', 'aria-describedby': ids.about}, dataset: {part: 'create-prompt'}});
-  const about = h('p', {id: ids.about, class: 'lh-create-about', dataset: {part: 'create-about'}});
-  const items = CREATE_KINDS.map((kind, i) => {
-    const tag = h('span', {class: 'tag', dataset: {part: 'tag'}});
-    const b = h('button', {type: 'button', class: 'lh-create-item', attrs: {role: 'menuitem', tabindex: i === 0 ? '0' : '-1'}, dataset: {kind}},
-      h('span', {class: 'name', text: KIND_WORDS[kind].label}), tag, h('span', {class: 'what', text: KIND_WORDS[kind].what}));
-    b.addEventListener('click', () => choose(kind));
-    b.addEventListener('focus', () => applyKind(kind));
-    return b;
-  });
-  const menu = h('div', {id: ids.menu, class: 'lh-create-menu', attrs: {role: 'menu', 'aria-label': 'What to create'}}, items);
-  // The two optional presets that the backend already honours but no view offered: how big a deck
-  // is and what shape a diagram is. A row shows only when its kind is the one about to be created,
-  // so the menu carries no choice a kind cannot use; nothing picked sends nothing (see choose()).
-  const presets = h('div', {class: 'lh-create-presets', dataset: {part: 'create-presets'}});
-  const deckRow = makePresetRow('How many', 'deckRow', 'deck_size', 'lh-deck');
-  const diagramRow = makePresetRow('Shape', 'diagramRow', 'diagram_kind', 'lh-diagram');
-  presets.append(deckRow.root, diagramRow.root);
-
-  // ---- which part of the course it comes from ----------------------------------------
-  // "Everything for Unit 1" is a real thing to look for later, so a creation has to say where it
-  // came from -- and the only outline that exists is the guide's own (GET .../content/scope: the
-  // same u1 / s-1-1 ids the practice scopes use, never a second vocabulary). The whole course is
-  // always offered, and it is the default unless the open section is one the guide actually lists.
-  // A route that cannot answer leaves the whole course alone and says why in one short line.
-  const part = {state: 'loading', units: [], detail: '', picked: '', touched: false, asked: false};
-  const partPicks = h('div', {class: 'lh-preset-picks', attrs: {role: 'group', 'aria-label': 'Which part of the course'},
-    dataset: {part: 'create-scope-picks'}});
-  const partNote = h('p', {class: 'lh-small', dataset: {part: 'create-scope-note'}});
-  const partChosen = h('p', {class: 'lh-small', dataset: {part: 'create-scope-chosen'}});
-  const partRow = h('div', {class: 'lh-create-presets lh-create-scope', dataset: {part: 'create-scope'}},
-    h('span', {class: 'lh-small', text: 'Which part of the course is this from?'}), partPicks, partNote, partChosen);
-
-  // ---- who writes it ---------------------------------------------------------
-  // The tutor bar has always been able to switch the model, but this menu could not, so a learner
-  // asking for a script had no way to say *who writes it* without leaving the menu they were in --
-  // and the script is the thing the audio and the slides are made from. This reads the session's OWN
-  // model state (loadModels / setModel / subscribe) instead of keeping a second list, so there is one
-  // switch and one truth; the composer's picker moves with it, because it is the same switch.
-  // The composer's own listbox, not a native <select>: the tutor panel is required to carry no select
-  // at all (tests/ui/test_h1_composer.py), and this picker already has the gate the job needs when
-  // KiroCrew is busy or the model list cannot be read.
-  const modelMenu = createModelMenu({kicker: 'Model', part: 'create-model',
-    label: 'The model that writes the script',
-    onOpen: () => { if (ctx.session && typeof ctx.session.loadModels === 'function') ctx.session.loadModels(); },
-    onPick: id => ctx.session.setModel(id || null).then(() => renderModel())});
-  const modelRow = h('div', {hidden: true, dataset: {part: 'create-model-row'}},
-    h('span', {class: 'lh-small', text: 'Model'}), modelMenu.el);
-  const pop = h('div', {id: ids.pop, class: 'lh-create-pop', hidden: true, attrs: {role: 'dialog', 'aria-labelledby': ids.head}, dataset: {part: 'create-menu'}},
-    h('h3', {id: ids.head, text: 'Create something to study with'}), about,
-    h('label', {attrs: {for: ids.input}, text: 'Narrow it down (optional)'}), input, modelRow, menu, partRow, presets);
-  const wrap = h('div', {class: 'lh-create'}, trigger, pop);
-  slotEl.appendChild(wrap);
-
-  // The subject is the ONE thing the learner names before anything is made, so it must never fall
-  // back to the literal "this topic" while the menu is telling them a real section. The open
-  // section still wins (that is the section they are reading); when the tutor has no open section
-  // -- the course-level tab -- the picker's own choice is the only name there is, and it is the one
-  // the menu already showed beside "This will come from:".
-  const subject = () => clip(ctx.sectionTitle, MAX_TOPIC) || clip(partName(part.picked), MAX_TOPIC) || 'this topic';
-
-  // ---- the optional presets -------------------------------------------------
-  const PRESET_KINDS = {deckRow: ['flashcards', 'quiz'], diagramRow: ['diagram']};
-  const presetPicked = {deckRow: '', diagramRow: ''};
-  let presetKind = '';
-
-  function makePresetRow(label, key, field, partName) {
-    const picked = h('div', {class: 'lh-preset-picks', dataset: {part: partName}});
-    const root = h('div', {class: 'lh-preset-row', dataset: {row: key}},
-      h('span', {class: 'lh-small', text: label}), picked);
-    return {root, picked, field};
-  }
-
-  function pickChip(label, value, blurb) {
-    const chip = button(label, {title: blurb || '', attrs: {'aria-pressed': 'false'}});
-    chip.classList.add('lh-preset-pick');
-    chip.dataset.value = value || '';
-    return chip;
-  }
-
-  function rowOf(key) { return key === 'deckRow' ? deckRow : diagramRow; }
-
-  function renderPresets() {
-    const t = choiceCache || {};
-    const decks = Object.entries((t.tables && t.tables.deck_sizes) || {});
-    const shapes = Object.entries((t.tables && t.tables.diagram_kinds) || {});
-    deckRow.picked.replaceChildren(
-      ...[['', 'Let the tutor decide'], ...decks.map(([k, r]) => [k, r.label, r.blurb])].map(([value, label, blurb]) => {
-        const c = pickChip(label, value, blurb); c.addEventListener('click', () => setPreset('deckRow', value)); return c;
-      }));
-    diagramRow.picked.replaceChildren(
-      ...[['', 'Let the tutor decide'], ...shapes.map(([k, r]) => [k, r.label, r.blurb])].map(([value, label, blurb]) => {
-        const c = pickChip(label, value, blurb); c.addEventListener('click', () => setPreset('diagramRow', value)); return c;
-      }));
-    presets.hidden = !decks.length && !shapes.length;   // the border only when there is a row to show
-    syncPicked();
-    // The tables can arrive after the learner has pointed at a kind; show the row for whatever kind
-    // is pointed at NOW, never a stale one captured when the load started.
-    applyKind(presetKind);
-  }
-
-  function setPreset(key, value) {
-    presetPicked[key] = value === presetPicked[key] ? '' : value;
-    syncPicked();
-    const chips = rowOf(key).picked.querySelectorAll('.lh-preset-pick');
-    for (const c of chips) if (c.dataset.value === presetPicked[key]) { c.focus(); break; }
-  }
-
-  function syncPicked() {
-    for (const key of Object.keys(PRESET_KINDS)) {
-      for (const c of rowOf(key).picked.querySelectorAll('.lh-preset-pick'))
-        c.setAttribute('aria-pressed', c.dataset.value === presetPicked[key] ? 'true' : 'false');
-    }
-  }
-
-  function applyKind(kind) {
-    presetKind = typeof kind === 'string' ? kind : presetKind;
-    // One attribute; the stylesheet picks the row that belongs to this kind. No per-row hidden flag
-    // to fall out of step with it.
-    if (typeof kind === 'string') pop.dataset.kind = kind;
-  }
-
-  async function loadPresets() {
-    const t = await rememberedChoices(ctx.api);
-    // The kind is read by the render, never captured here: by the time an answer arrives the learner
-    // may have pointed at another kind, and re-applying an old one would hide the row they now want.
-    // The chosen values go in first so the render's own syncPicked() marks the saved chip as chosen.
-    presetPicked.deckRow = t.deckSize || '';
-    presetPicked.diagramRow = t.diagramKind || '';
-    renderPresets();
-  }
-
-  // ---- which part of the course (its own row, its own fetch) ------------------------------
-
-  /** The scope the card would send: a value in the one vocabulary, and nothing for the whole
-   *  course (an absent scope IS the whole course, so that request is unchanged). */
-  function chosenScope() {
-    return SCOPE_OK.test(part.picked) && part.picked !== 'course' ? part.picked : '';
-  }
-
-  /** One part of the course in the learner's own words, for the line they read before sending. */
-  function partWords(value) {
-    if (!value || value === 'course') return 'the whole course';
-    for (const unit of part.units) {
-      if (`unit:${unit.id}` === value) return `the unit ${unit.label}`;
-      for (const section of unit.sections) if (`section:${section.id}` === value) return `the section ${section.label}`;
-    }
-    return 'the whole course';
-  }
-
-  /** The guide's own label for one part, or '' for the whole course or an unknown value. `partWords`
-   *  phrases this for a sentence ("the section 1.2 ..."); the brief needs the bare label, because it
-   *  is quoted inside `about "..."`. Only a value the guide really lists can name a part, so the
-   *  picker can never put a fabricated name into the brief. */
-  function partName(value) {
-    if (!value || value === 'course') return '';
-    for (const unit of part.units) {
-      if (`unit:${unit.id}` === value) return unit.label;
-      for (const section of unit.sections) if (`section:${section.id}` === value) return section.label;
-    }
-    return '';
-  }
-
-  /** The part the open section suggests, when the guide really lists it; the whole course otherwise. */
-  function suggestedScope() {
-    const id = typeof ctx.sectionId === 'string' ? ctx.sectionId : '';
-    if (!id) return '';
-    for (const unit of part.units) {
-      if (unit.sections.some(s => s.id === id)) return `section:${id}`;
-      if (unit.id === id) return `unit:${id}`;
-    }
-    return '';
-  }
-
-  function partChip(value, label, kind) {
-    const chip = button(label, {attrs: {'aria-pressed': part.picked === value ? 'true' : 'false'}});
-    chip.classList.add('lh-preset-pick');
-    if (kind === 'section') chip.classList.add('lh-scope-section');
-    chip.dataset.value = value;
-    chip.dataset.part = 'create-scope-choice';
-    chip.addEventListener('click', () => { part.picked = value; part.touched = true; renderParts(); chip.focus(); });
-    return chip;
-  }
-
-  function renderParts() {
-    const chips = [partChip('', 'The whole course', 'course')];
-    for (const unit of part.units) {
-      chips.push(partChip(`unit:${unit.id}`, `Unit: ${unit.label}`, 'unit'));
-      for (const section of unit.sections) chips.push(partChip(`section:${section.id}`, section.label, 'section'));
-    }
-    partPicks.replaceChildren(...chips);
-    // Say why when the real outline could not be read: the learner is being asked to choose, and
-    // they are owed the reason there is only one thing on offer.
-    partNote.textContent = part.state === 'unavailable' ? (part.detail || 'The course outline is not available.') : '';
-    partNote.hidden = !partNote.textContent;
-    partChosen.textContent = `This will come from: ${partWords(part.picked)}.`;
-  }
-
-  async function loadParts() {
-    let answer = null;
-    try { answer = await ctx.api.get(createPaths.scope(ctx.courseId)); } catch { answer = null; }
-    if (answer && answer.state === 'ready') {
-      part.state = 'ready';
-      part.units = normalizeParts(answer);
-      if (!part.touched) part.picked = suggestedScope();
-    } else {
-      part.state = 'unavailable';
-      part.detail = answer && typeof answer.detail === 'string' ? answer.detail : '';
-      if (!part.touched) part.picked = '';
-    }
-    if (!ctl.disposed()) renderParts();
-  }
-
-  /** The live session's own model state, or null when this copy has no session to ask. */
-  function sessionState() {
-    const s = ctx.session;
-    if (!s || typeof s.state !== 'function') return null;
-    try { return s.state(); } catch { return null; }
-  }
-
-  /** Fill the Model row from the session -- never from a list of our own. Hidden entirely when the
-   *  session cannot report a model, which is the same honesty the tutor bar's picker uses. */
-  function renderModel() {
-    const s = sessionState();
-    // The row needs the whole model part of the session: the state to draw AND the switch to work.
-    // It shipped reading the state alone, so on the running app the row showed the current model and
-    // its switch did nothing -- tutor.mjs handed the card a session without `setModel`/`loadModels`,
-    // and a control that looks live and does nothing is worse than no control. tutor.mjs now passes
-    // them; this guard is the second half of the fix, so a session that cannot switch hides the row
-    // instead of offering a dead one.
-    const canSwitch = !!ctx.session && typeof ctx.session.setModel === 'function'
-      && typeof ctx.session.loadModels === 'function';
-    if (!canSwitch || !s || !s.model || !Array.isArray(s.models)) { modelRow.hidden = true; return; }
-    modelRow.hidden = false;
-    const def = s.models.find(m => m.id === s.defaultModel) || {};
-    const items = [{id: '', short: 'Course default',
-                    label: `Course default (${def.label || s.defaultModel || 'the course’s own'})`}]
-      .concat(s.models.filter(m => m.id !== s.defaultModel)
-        .map(m => ({id: m.id, label: m.label || m.id, note: m.note || ''})));
-    const value = s.model === s.defaultModel ? '' : s.model;
-    if (value && !items.some(m => m.id === value)) items.push({id: value, label: value});
-    const busy = typeof ctx.session.busy === 'function' ? !!ctx.session.busy() : false;
-    modelMenu.update({items, value, state: s.modelsState,
-      disabled: !!s.modelBusy || busy,
-      reason: busy ? 'Wait for the tutor to finish, then change it.' : '',
-      note: s.modelBusy ? 'Switching…'
-        : s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
-          : s.modelsState === 'error' ? 'The model list could not be loaded.' : ''});
-  }
-
-  function focusItem(i) {
-    const n = items.length, j = ((i % n) + n) % n;
-    items.forEach((b, k) => b.setAttribute('tabindex', k === j ? '0' : '-1'));
-    items[j].focus();
-  }
-  function isOpen() { return !pop.hidden; }
-  function open(at = 0) {
-    about.textContent = `About: ${subject()}`;
-    pop.hidden = false;
-    trigger.setAttribute('aria-expanded', 'true');
-    applyKind(items[at] ? items[at].dataset.kind : '');
-    loadPresets();
-    renderParts();
-    if (!part.asked) { part.asked = true; loadParts(); }
-    if (ctx.session && typeof ctx.session.loadModels === 'function') ctx.session.loadModels();
-    renderModel();
-    focusItem(at);
-    ctl.backendStates().then(states => {
-      for (const b of items) {
-        const backend = BACKEND_OF[b.dataset.kind];
-        const state = backend ? states.get(backend) : null;
-        b.querySelector('.tag').textContent = state && state !== 'ready' ? 'Not on this computer' : '';
-      }
-    });
-  }
-  function close({focus = true} = {}) {
-    if (!isOpen()) return;
-    pop.hidden = true;
-    trigger.setAttribute('aria-expanded', 'false');
-    if (focus) trigger.focus();
-  }
-  async function choose(kind) {
-    const focusText = input.value;
-    input.value = '';
-    close();
-    const picked = STYLE_KINDS.has(kind) || LENGTH_KINDS.has(kind)
-      ? await rememberedChoices(ctx.api) : {styles: [], length: ''};
-    createResource(ctx, kind, {topic: subject(), prompt: focusText, styles: picked.styles, length: picked.length,
-                               deckSize: presetPicked.deckRow, diagramKind: presetPicked.diagramRow,
-                               scope: chosenScope()});
-  }
-
-  trigger.addEventListener('click', () => (isOpen() ? close() : open(0)));
-  trigger.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(e.key === 'ArrowUp' ? items.length - 1 : 0); }
-  });
-  menu.addEventListener('keydown', e => {
-    const i = items.indexOf(doc.activeElement);
-    if (i < 0) return;
-    if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(i + 1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); focusItem(i - 1); }
-    else if (e.key === 'Home') { e.preventDefault(); focusItem(0); }
-    else if (e.key === 'End') { e.preventDefault(); focusItem(items.length - 1); }
-  });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(Math.max(0, items.findIndex(b => b.getAttribute('tabindex') === '0'))); }
-    else if (e.key === 'Enter') { e.preventDefault(); focusItem(0); }
-  });
-  pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } });
-  pop.addEventListener('focusout', e => { if (isOpen() && e.relatedTarget && !wrap.contains(e.relatedTarget)) close({focus: false}); });
-  const outside = e => { if (isOpen() && !wrap.contains(e.target)) close({focus: false}); };
-  doc.addEventListener('pointerdown', outside, true);
-
+  tutorHint(trigger);
+  ctx.composerSlot.append(trigger);
   ctl.restore();
-  // The session is the one source of truth for the model: whatever switches it (this row, the
-  // composer's picker, another tab's turn finishing) the row redraws from the same state.
-  const offSession = ctx.session && typeof ctx.session.subscribe === 'function'
-    ? ctx.session.subscribe(() => { if (isOpen()) renderModel(); }) : null;
+
+  function open() {
+    if (openDialog || ctl.disposed()) return;
+    const option = (value, text) => h('option', {value, text});
+    const field = (label, control) => h('label', {class: 'lh-create-field'}, h('span', {text: label}), control);
+    const format = h('select', {dataset: {part: 'create-format'}}, CREATE_KINDS.map(kind => option(kind, KIND_WORDS[kind].label)));
+    format.value = 'flashcards';
+    const unitSelect = h('select', {dataset: {part: 'create-unit'}, disabled: true}, option('', 'Whole course'));
+    const sectionSelect = h('select', {dataset: {part: 'create-section'}});
+    const sectionRow = field('Section', sectionSelect);
+    sectionRow.hidden = true;
+    const scopeNote = h('p', {class: 'lh-small', attrs: {role: 'status'}, dataset: {part: 'create-scope-note'}});
+    const description = h('p', {class: 'lh-small', dataset: {part: 'create-format-description'}});
+    const input = h('input', {type: 'text', maxLength: MAX_PROMPT, autocomplete: 'off',
+      placeholder: 'For example, focus on the common mistakes', dataset: {part: 'create-prompt'}});
+    const submit = h('button', {type: 'submit', class: 'lh-btn primary', text: 'Create study material',
+      dataset: {part: 'create-submit'}, disabled: true});
+    const preset = h('select', {dataset: {part: 'create-preset'}});
+    const presetLabel = h('span');
+    const presetRow = h('label', {class: 'lh-create-field', hidden: true}, presetLabel, preset);
+    const model = createModelMenu({kicker: 'Model', part: 'create-model', label: 'Tutor model for this conversation',
+      onOpen: () => ctx.session?.loadModels?.(), onPick: id => ctx.session?.setModel?.(id || null)});
+    const form = h('form', {class: 'lh-create-form', dataset: {part: 'create-menu'}},
+      field('Format', format), description,
+      field('Course scope', unitSelect), sectionRow, scopeNote,
+      field('What should it focus on? (optional)', input),
+      presetRow, h('details', {class: 'lh-create-model-settings', dataset: {part: 'create-model-row'}}, h('summary', {text: 'Tutor model'}), model.el),
+      h('div', {class: 'lh-dlg-actions'}, button('Cancel', {onClick: () => handle.close()}), submit));
+    const handle = dialog({title: 'Create study material', body: () => form, actions: [],
+      className: 'lh-create-dialog', initialFocus: '[data-part="create-format"]'});
+    openDialog = handle;
+    let units = [], loaded = false, active = true, selectedPreset = '', currentPresetKind = '', outlineDetail = '';
+    let options = {};
+    let states = new Map();
+    const currentModel = ctx.session?.state?.();
+    const modelSettings = model.el.closest('details');
+    modelSettings.hidden = !currentModel?.model || typeof ctx.session?.setModel !== 'function';
+
+    function updateModel() {
+      const s = ctx.session?.state?.();
+      if (modelSettings.hidden || !s) return;
+      const available = (s.models || []).filter(item => item.id !== s.defaultModel);
+      if (s.model !== s.defaultModel && !available.some(item => item.id === s.model)) available.push({id: s.model, label: s.model});
+      const defaultLabel = (s.models || []).find(item => item.id === s.defaultModel)?.label || s.defaultModel;
+      model.update({items: [{id: '', label: `Course default (${defaultLabel})`, short: 'Course default'}, ...available], value: s.model === s.defaultModel ? '' : s.model,
+        disabled: !!ctx.session.busy?.(), reason: 'The model can be changed after the current reply.'});
+    }
+
+    function chooseUnit(sectionId = '') {
+      const unit = units.find(item => item.id === unitSelect.value);
+      sectionRow.hidden = !unit;
+      sectionSelect.replaceChildren(option('', 'Whole unit'), ...(unit?.sections || []).map(s => option(s.id, s.label)));
+      sectionSelect.value = unit?.sections.some(item => item.id === sectionId) ? sectionId : '';
+      sync();
+    }
+
+    function sync() {
+      const kind = format.value;
+      const backend = BACKEND_OF[kind];
+      const unavailable = backend && states.has(backend) && states.get(backend) !== 'ready';
+      const needsSection = kind === 'explainer' && !sectionSelect.value;
+      description.textContent = KIND_WORDS[kind].what + (unavailable ? ' This renderer is unavailable on this computer.' : '');
+      submit.disabled = !loaded || needsSection;
+      submit.title = needsSection ? 'Choose a section for the worked example.' : '';
+      if (needsSection && loaded) scopeNote.textContent = 'Choose a section for its worked example.';
+      else scopeNote.textContent = loaded && !units.length ? (outlineDetail || 'The guide outline is unavailable. Whole course is available.') : '';
+      const deck = kind === 'flashcards' || kind === 'quiz';
+      const presetKind = deck ? 'deck' : kind === 'diagram' ? 'diagram' : '';
+      const rows = options.tables?.[deck ? 'deck_sizes' : 'diagram_kinds'] || {};
+      if (presetKind !== currentPresetKind || preset.options.length !== Object.keys(rows).length + 1) {
+        currentPresetKind = presetKind;
+        preset.replaceChildren(option('', 'Default'), ...Object.entries(rows).map(([key, row]) => option(key, row.label)));
+        selectedPreset = deck ? options.deckSize : options.diagramKind;
+        preset.value = selectedPreset || '';
+      }
+      presetLabel.textContent = deck ? 'Number of questions or cards' : 'Diagram style';
+      presetRow.hidden = !presetKind || !Object.keys(rows).length;
+    }
+
+    unitSelect.addEventListener('change', () => chooseUnit());
+    sectionSelect.addEventListener('change', sync);
+    format.addEventListener('change', sync);
+    preset.addEventListener('change', () => { selectedPreset = preset.value; });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (submit.disabled || !active || ctl.disposed()) return;
+      const unit = units.find(item => item.id === unitSelect.value);
+      const section = unit?.sections.find(item => item.id === sectionSelect.value);
+      const kind = format.value;
+      const scope = section ? 'section:' + section.id : unit ? 'unit:' + unit.id : 'course';
+      const topic = section?.label || unit?.label || ctx.courseTitle || 'This course';
+      submit.disabled = true;
+      handle.close();
+      createResource(ctx, kind, {topic, prompt: input.value, scope, sectionId: section?.id || null,
+        styles: options.styles, length: options.length,
+        deckSize: currentPresetKind === 'deck' ? selectedPreset : '',
+        diagramKind: currentPresetKind === 'diagram' ? selectedPreset : ''});
+    });
+    const off = ctx.session?.subscribe?.(updateModel);
+    handle.done.then(() => { active = false; openDialog = null; off?.(); model.destroy(); });
+    updateModel();
+    sync();
+    Promise.resolve(ctx.api.get(createPaths.scope(ctx.courseId))).then(answer => {
+      if (answer?.state === 'ready') units = normalizeParts(answer);
+      else if (typeof answer?.detail === 'string') outlineDetail = answer.detail;
+    }).catch(() => {}).finally(() => {
+      if (!active) return;
+      loaded = true;
+      unitSelect.replaceChildren(option('', 'Whole course'), ...units.map(item => option(item.id, item.label)));
+      const here = units.find(item => item.id === ctx.unitId || item.sections.some(s => s.id === ctx.sectionId));
+      unitSelect.value = here?.id || '';
+      unitSelect.disabled = !units.length;
+      chooseUnit(ctx.sectionId);
+    });
+    rememberedChoices(ctx.api).then(result => { if (active) { options = result; sync(); } });
+    ctl.backendStates().then(result => { if (active) { states = result; sync(); } });
+  }
+
   return {
     destroy() {
-      if (typeof offSession === 'function') offSession();
-      doc.removeEventListener('pointerdown', outside, true);
-      wrap.remove();
+      openDialog?.close();
+      trigger.remove();
       ctl.dispose();
       CONTROLLERS.delete(ctx);
-    },
+    }
   };
 }

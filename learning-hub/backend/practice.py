@@ -59,7 +59,7 @@ TERM_KEYS = ("term", "lemma", "de", "word", "phrase")
 MEANING_KEYS = ("meaning", "definition", "en", "translation", "gloss")
 ITEM_FIELDS = {"prompt", "answer", "hint", "item_id", "topic_id", "artifact_id", "type", "choices", "correct",
                "assessment"}
-SCOPE_RE = re.compile(r"^(course|unit:u[0-9]{1,3}|section:s-[A-Za-z0-9-]{1,40})$")
+SCOPE_RE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")
 CARD_RE = re.compile(r"^c-[0-9a-f]{20}$")
 SET_RE = re.compile(r"^ps-[0-9a-f]{20}$")
@@ -163,7 +163,7 @@ def check_course(value) -> str:
 
 def check_scope(value) -> str:
     if not isinstance(value, str) or not SCOPE_RE.fullmatch(value):
-        raise ValueError("scope must be 'course', 'unit:u<n>' or 'section:s-<number>'")
+        raise ValueError("Choose a course, unit or section practice scope")
     return value
 
 
@@ -174,7 +174,7 @@ def card_id_for(course: str, item_id: str) -> str:
 # ------------------------------------------------------------- guide atoms
 
 _MODULES = {}
-_ORIGINS = {"recall_questions": "recall", "practice_problems": "practice", "practice": "practice",
+_ORIGINS = {"recall_questions": "recall", "practice_problems": "practice", "practice": "practice", "exercises": "practice",
             "questions": "practice", "unit_self_test": "self-test", "self_test": "self-test",
             "practice_exam": "practice-exam", "diagnostic": "diagnostic"}
 
@@ -227,6 +227,8 @@ def package_path(course, root):
         candidates.append(folder)
     if course == "python":
         candidates.append("input/python_zero_to_ml_ai")
+    elif course in ("interdisciplinary-knowledge", "communication-business"):
+        candidates.append(f"knowledge/learning-hub/programs/{course}")
     for cand in candidates:
         path = (base / cand / "study_package.json").resolve()
         if base in path.parents and path.is_file():
@@ -431,6 +433,26 @@ def _published_items(value, *, glossary=False):
     return quizzes, cards, glosses
 
 
+def _foundation_practice():
+    from render_bridge import UNIT0_ID, UNIT0_TITLE, _load_unit0_rich
+
+    sections = []
+    for topic_id, topic in _load_unit0_rich().items():
+        try:
+            check_scope(f"section:{topic_id}")
+        except ValueError:
+            continue
+        location = {"unit_id": UNIT0_ID, "section_id": topic_id, "topic_id": topic_id}
+        parts = ("unit-0-foundations", topic_id)
+        exercises = _qa_list(topic, ("exercises",), parts, None)
+        definitions = _term_list(topic.get("definitions"), parts + ("definitions",), None, "definition")
+        sections.append({"id": topic_id, "number": topic_id, "title": str(topic.get("title") or topic_id),
+                         "topic_id": topic_id, "quiz": _tag(exercises, **location),
+                         "cards": _tag(definitions, **location)})
+    return ({"id": UNIT0_ID, "number": "0", "title": UNIT0_TITLE, "topic_id": UNIT0_ID,
+             "sections": sections, "quiz": [], "cards": []} if sections else None)
+
+
 def published_guide(course):
     """Build Practice from the bounded learner view the guide actually publishes."""
     path = published_view_path(course)
@@ -493,6 +515,14 @@ def published_guide(course):
         item for index, node in enumerate(glossary_nodes) if index not in used_gloss
         for item in [_published_definition(node, glossary=True)] if item
     ]
+    if course in ("interdisciplinary-knowledge", "communication-business") and not any(
+        s["quiz"] for u in units for s in u["sections"]
+    ) and not any(u["quiz"] for u in units):
+        return None
+    if course == "math-analysis" and not any(unit["id"] == "unit-0-foundations" for unit in units):
+        foundations = _foundation_practice()
+        if foundations:
+            units.insert(0, foundations)
     result = {"state": "ready", "course_id": course, "source": "published",
               "learner_view": True, "units": units, "course_quiz": course_quiz,
               "course_cards": course_cards}
@@ -632,8 +662,11 @@ def scope_items(index, scope, kind):
     key = "quiz" if kind == "quiz" else "cards"
     units = index["units"]
     if scope == "course":
-        items = [i for u in units for s in u["sections"] for i in s[key]] + [i for u in units for i in u[key]]
+        # Preserve existing whole-course quiz order before the supplementary foundations.
+        main_units = [unit for unit in units if unit["id"] != "unit-0-foundations"]
+        items = [i for u in main_units for s in u["sections"] for i in s[key]] + [i for u in main_units for i in u[key]]
         items += index["course_quiz"] if kind == "quiz" else index["course_cards"]
+        items += [i for u in units if u["id"] == "unit-0-foundations" for s in u["sections"] for i in s[key]]
         return _dedupe(items), {"title": "Whole course"}
     level, ident = scope.split(":", 1)
     if level == "unit":
@@ -641,7 +674,8 @@ def scope_items(index, scope, kind):
         if unit is None:
             raise ValueError("Unknown unit for this course")
         items = [i for s in unit["sections"] for i in s[key]] + unit[key]
-        return _dedupe(items), {"title": f"Unit {unit['number'] or ident}: {unit['title']}".strip(), "topic_id": unit["topic_id"]}
+        title = unit["title"] if ident == "unit-0-foundations" else f"Unit {unit['number'] or ident}: {unit['title']}".strip()
+        return _dedupe(items), {"title": title, "topic_id": unit["topic_id"]}
     section = next((s for u in units for s in u["sections"] if s["id"] == ident), None)
     if section is None:
         raise ValueError("Unknown section for this course")

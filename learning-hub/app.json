@@ -1,6 +1,6 @@
 {
   "name": "learning-hub",
-  "version": "0.26.9",
+  "version": "0.26.27",
   "displayName": "Learning",
   "description": "Course workspaces, saved learning progress and reusable interactive lessons powered by Learning Protocol.",
   "author": "luisbrel",
@@ -22,6 +22,7 @@
     "agents/python.json",
     "agents/cloud-computing.json",
     "agents/oop-functional-python.json",
+    "agents/sql-databases.json",
     "agents/interdisciplinary-knowledge.json",
     "agents/communication-business.json"
   ],
@@ -64,6 +65,7 @@
     ],
     "events": [
       "chat_chunk",
+      "chat_thinking",
       "chat_done"
     ],
     "storage": true,
@@ -150,6 +152,14 @@
         "mcp/course.py",
         "--course",
         "oop-functional-python"
+      ]
+    },
+    "sql-databases": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "sql-databases"
       ]
     },
     "interdisciplinary-knowledge": {

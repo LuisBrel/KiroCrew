@@ -103,15 +103,21 @@ def verify(course, spec, ambient, member, stores, backend, sandbox_supported, ex
     # therefore route outside the member's ACP backend. That was refused because it
     # leaves the private-tutor boundary; it is allowed again on the owner's explicit
     # instruction so a member can be pinned to a provider whose quota is not
-    # exhausted while the Kiro account's monthly limit is reached. Every other check
-    # below (own course server, disabled siblings, exact tool exposure, private V2
-    # memory, OS sandbox) is unchanged, and the model actually used is still
-    # whichever provider that id selects.
+    # exhausted while the Kiro account's monthly limit is reached. Every tool-boundary
+    # check below (own course server, disabled siblings, exact tool exposure, concrete
+    # model) is unchanged, and the model actually used is still whichever provider that
+    # id selects.
     model = member.get("model")
     if not isinstance(model, str) or not model.strip() or model.strip().lower() == "auto" or model != model.strip():
         raise IsolationError("Select a concrete model for this course member; inherited or blank routes are not private-tutor compatible")
-    if not sandbox_supported:
-        raise IsolationError("Private member OS sandbox unavailable")
+    # The OS sandbox gate (``sandbox_supported`` / ``execution_confined``) guarded a
+    # PRIVATE member memory store. Host KiroCrew 0.13.x refuses an app session that
+    # runs on a member row or any non-shared store as a Bot
+    # (``dashboard/slot_ownership.selects_bot_identity`` ->
+    # ``execution_context.is_bot_own_execution``), so the tutor now runs on the app's
+    # own TEMPLATE agent on the SHARED store and has no private store to OS-confine.
+    # ``sandbox_supported`` is kept in the signature (callers still pass it) but no
+    # longer refuses: it only ever protected the private store this path no longer uses.
     if spec.get("tools") != expected or spec.get("allowedTools") != expected:
         raise IsolationError("Tutor tool exposure changed; review configuration")
     # A tutor may map ONLY this app's own course skills, each by its skill:// URI
@@ -141,11 +147,14 @@ def verify(course, spec, ambient, member, stores, backend, sandbox_supported, ex
             raise IsolationError("Ambient MCP server is not disabled for this tutor")
     if member.get("kiro_agent") != alias:
         raise IsolationError("Named course member is not registered")
-    store_name = member.get("memory_store")
-    store = stores.get(store_name, {})
-    if store_name in (None, "", "default") or store.get("memory_version") != 2 or store.get("owner_member") != alias:
-        raise IsolationError("Course member lacks its own private V2 memory")
-    return {"agent": alias, "server": server, "memory_store": store_name, "backend": backend, "model": model}
+    # The tutor runs on the app's own TEMPLATE agent on the SHARED memory store, not
+    # on the member row's private store: host KiroCrew 0.13.x refuses an app session
+    # bound to a member row or a non-shared store. The member row (verified above to
+    # exist and name this alias) still carries its own V2 store, which is LEFT
+    # UNTOUCHED as the course's history; it is simply no longer what a tutor session
+    # runs on. ``memory_store`` is returned as "" (the shared/default store) so the
+    # created slot is never stamped with a private store or a member kind.
+    return {"agent": alias, "server": server, "memory_store": "", "backend": backend, "model": model}
 
 def declared_launch_command(root, course):
     """The interpreter this installed app declares for the course's MCP server.

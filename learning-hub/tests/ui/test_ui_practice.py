@@ -251,7 +251,12 @@ console.log(JSON.stringify(res));
 # ---------- Chromium over file:// ----------
 
 FIXTURES = {'fixtures': ['shell', 'practice']}
-TUTOR_DRAFT = "localStorage.getItem('learning-hub:tutor-draft:v1:math-analysis') || ''"
+TUTOR_DRAFT = """(() => {
+  const exact = localStorage.getItem('learning-hub:tutor-draft:v1:math-analysis');
+  if (exact !== null) return exact;
+  const scoped = Object.keys(localStorage).find(k => k.startsWith('learning-hub:tutor-draft:v1:math-analysis:'));
+  return scoped ? (localStorage.getItem(scoped) || '') : '';
+})()"""
 
 
 def boot(harness, hash_, practice=None, **context):

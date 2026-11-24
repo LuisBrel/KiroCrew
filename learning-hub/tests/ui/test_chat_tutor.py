@@ -76,14 +76,18 @@ export function makeChat(practice) {
     {method: 'GET', pattern: new RegExp(`^${API}/courses/math-analysis$`), handle: detail},
     {method: 'POST', pattern: new RegExp(`^${API}/courses/math-analysis/resume$`), handle: (m, b) => {
       if (b.session_id && !S.sessions.some(x => x.id === b.session_id)) fail(400, 'Session does not belong to this course');
-      return {session_id: b.session_id || 'session-1', checkpoint: {}}; }},
+      const match = b.topic_id && S.sessions.find(x => x.topic_id === b.topic_id && x.slot_key);
+      return {session_id: b.session_id || match?.id || 'session-1', checkpoint: {}}; }},
     {method: 'POST', pattern: new RegExp(`^${API}/courses/math-analysis/sessions$`), handle: (m, b) => {
-      const session = {id: 'session-new', topic_id: b.topic_id, title: b.title, started_at: '2026-10-02T09:00:00Z'};
+      const session = {id: 'session-new', topic_id: b.topic_id, title: b.title, guide_location: b.guide_location, carry_context: b.carry_context, started_at: '2026-10-02T09:00:00Z'};
       S.sessions.unshift(session); return {session}; }},
+    {method: 'POST', pattern: new RegExp(`^${API}/courses/math-analysis/sessions/(session-[a-z0-9]+)/title$`), handle: (m, b) => {
+      const s = S.sessions.find(x => x.id === m[1]); if (!s) fail(400, 'Session does not belong to this course');
+      s.title = b.title; s.tutor_title_edited = true; return {session: s}; }},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/resume$`), handle: (m, b) => {
       const s = S.sessions.find(x => x.id === b.session_id); if (!s) fail(409, 'Session does not belong to this course');
       s.slot_key = `learning-math-analysis-${s.id}`; s.agent = AGENT; slot(s.slot_key);
-      const out = {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: 'ready'};
+      const out = {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: 'ready', carry_context: s.carry_context};
       if (!S.noModel) Object.assign(out, {model: S.slotModels[s.slot_key] || S.defaultModel, default_model: S.defaultModel});
       return out; }},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/send$`), handle: (m, b) => {
@@ -261,10 +265,31 @@ def test_switching_from_guided_study_back_to_tutor_keeps_the_chat_active(harness
     assert_clean(h)
 
 
-def test_restored_guided_study_opens_at_the_phase_map_not_the_summary_bottom(harness, tmp_path):
+def test_stale_stored_guided_flag_does_not_reopen_the_card_on_a_fresh_visit(harness, tmp_path):
+    # Luis's bug: a finished/abandoned Study Loop left the stored flag 'true', and the card
+    # re-opened itself inside the tutor conversation on every reload, pushing the chat down.
+    # A chat must behave like a chat: a fresh visit/reload NEVER auto-opens the card; it opens
+    # only on an explicit action. bindCourse now clears the stale flag instead of restoring it.
     h, page = boot(harness, tmp_path)
     page.evaluate("localStorage.setItem('learning-hub:tutor-guided:v1:math-analysis','true')")
+    page.evaluate("localStorage.setItem('learning-hub:tutor-surface:v1:math-analysis','guided')")
     page.reload()
+    # The tutor transcript renders (course bound) ...
+    page.wait_for_selector('#lh-panel-tutor .lh-log')
+    page.wait_for_timeout(600)
+    # ... but the Study Loop card is not present and the layout is the normal chat, not full-width.
+    assert page.locator('#lh-panel-tutor [data-part="guided-artifact"]').count() == 0
+    assert page.locator('#lh-panel-tutor [data-part="guided-tutor"]').count() == 0
+    assert page.evaluate("document.querySelector('#lh-panel-tutor .lh-tutor')?.dataset.guidedOpen") == 'false'
+    # The stale flags were cleared on bind so they cannot resurrect the card again.
+    assert page.evaluate("localStorage.getItem('learning-hub:tutor-guided:v1:math-analysis')") is None
+    assert page.evaluate("localStorage.getItem('learning-hub:tutor-surface:v1:math-analysis')") is None
+    assert page.locator('#lh-panel-tutor textarea').is_visible()
+    assert_clean(h)
+
+    # The card still opens on the explicit Guided study button, and when it does it aligns to the
+    # phase map (not the summary bottom): the restore-position behaviour is preserved for a real open.
+    page.locator('#lh-panel-tutor [data-part="guided-study-button"]').click()
     page.wait_for_selector('#lh-panel-tutor .lh-log > [data-part="guided-artifact"] [data-part="journey-stage"]')
     page.wait_for_selector('#lh-panel-tutor [data-part="guided-artifact"][data-aligned="true"]')
     page.wait_for_timeout(2600)
@@ -318,7 +343,7 @@ def test_model_picker_lists_only_host_models_and_switches_this_conversation_only
     # A routed id the host lists is now a real choice; an unlisted id and "auto" are still refused
     # before anything reaches the host.
     refused = page.evaluate(f"""import({json.dumps(chat)}).then(async m => {{
-      const s = m.chatSession(window.__lhHandle.ctx.api, 'math-analysis');
+      const s = window.__lhHandle.ctx.chatSession('math-analysis');
       return [await s.setModel('provider::other'), await s.setModel('model-unlisted'), await s.setModel('auto')];
     }})""")
     assert refused == [True, False, False], 'a routed pick is applied; unlisted and auto are not'
@@ -332,7 +357,7 @@ def test_model_picker_is_disabled_with_its_reason_when_the_gateway_reports_no_mo
     h, page = boot(harness, tmp_path, {'noModel': True})
     sel = model_select(page)
     assert sel.is_disabled()
-    assert 'does not report which model' in sel.get_attribute('title')
+    assert 'does not report which model' in sel.get_attribute('aria-description')
     assert options(page) == [['__course_default__', 'Course default']]
     page.evaluate("document.querySelector('#lh-panel-tutor button[data-part=model]').dispatchEvent(new Event('focus'))")
     page.evaluate("document.querySelector('#lh-panel-tutor button[data-part=model]').dispatchEvent(new Event('pointerdown'))")
@@ -376,10 +401,12 @@ def test_a_reply_shows_math_a_table_highlighted_code_with_copy_and_a_diagram(har
     assert reply.locator('math').count() >= 3 and reply.locator('math mfrac').count() >= 2
     assert reply.locator('table th').all_inner_texts() == ['L', 'Verdict'] and reply.locator('table tbody tr').count() == 3
     assert reply.locator('pre[data-lang="python"] .tok-kw').count() >= 2
+    assert reply.locator('.lh-code-head span').all_inner_texts() == ['PYTHON']
+    assert reply.locator('.lh-code > pre').evaluate("el => getComputedStyle(el, '::before').display") == 'none'
     assert reply.locator('figure.lh-visual figcaption').inner_text() == 'The ratio test'
     text = reply.inner_text()
     assert '```' not in text and '\\frac' not in text and '|---|' not in text and '"kind"' not in text
-    copy = reply.locator('.lh-code button.lh-copy')
+    copy = reply.locator('.lh-code button[aria-label="Copy this code"]')
     assert copy.count() == 1 and copy.get_attribute('type') == 'button'
     copy.click()
     page.wait_for_function("window.__copied !== undefined")
@@ -392,9 +419,10 @@ def test_the_reply_streams_in_place_after_a_clear_thinking_state(harness, tmp_pa
     h, page = boot(harness, tmp_path, {'reply': 'Step one. ' * 30 + 'Done: $x^2$.'})
     send(page, 'Stream please')
     page.wait_for_selector('#lh-panel-tutor [data-part="typing"]:visible', timeout=10000)
-    assert 'thinking' in page.locator('#lh-panel-tutor [data-part="typing"]').inner_text()
+    page.evaluate("window.dispatchEvent(new CustomEvent('learning-hub:slot-activity', {detail: {slot: '" + SLOT1 + "', type: 'chat_thinking'}}))")
+    page.wait_for_selector('#lh-panel-tutor [data-part="typing"]:has-text("thinking")')
     first = page.wait_for_selector('#lh-panel-tutor .lh-bubble[data-streaming="true"]', timeout=10000).inner_text()
-    assert page.locator('#lh-panel-tutor [data-part="typing"]').is_hidden(), 'no thinking line once text streams'
+    assert 'writing' in page.locator('#lh-panel-tutor [data-part="typing"]').inner_text()
     page.wait_for_function(f"(() => {{ const b = document.querySelector('#lh-panel-tutor .lh-bubble[data-streaming=\"true\"]'); return b && b.innerText.length > {len(first)}; }})()", timeout=10000)
     page.wait_for_function("(() => { const t = document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor .lh-bubble'); const b = t[t.length - 1];"
                            " return !document.querySelector('#lh-panel-tutor .lh-bubble[data-streaming]') && b && b.querySelector('math') && b.innerText.includes('Done'); })()",
@@ -409,23 +437,33 @@ def test_the_reply_streams_in_place_after_a_clear_thinking_state(harness, tmp_pa
 def test_history_lists_past_conversations_reopens_one_and_starts_a_new_one(harness, tmp_path):
     h, page = boot(harness, tmp_path)
     hist = page.locator('#lh-panel-tutor [data-part="history"]')
-    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor [data-part=history] button').length === 2")
-    labels = hist.locator('button').all_inner_texts()
-    assert labels[0].startswith('Convergence tests') and 'Open now' in labels[0]
-    assert labels[1].startswith('Sequences and limits')
-    assert 'session' not in hist.inner_text().lower() and 'learning-' not in hist.inner_text()
-    hist.locator('button').nth(1).click()
+    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor [data-part=history] button.lh-history-open').length === 2")
+    labels = hist.locator('.lh-history-open').all_inner_texts()
+    assert 'Open now' in labels[0]
+    assert hist.get_by_role('heading', name='Convergence tests').count() == 1
+    assert hist.get_by_role('heading', name='Sequences and limits').count() == 1
+    assert 'learning-' not in hist.inner_text()
+    hist.locator('.lh-history-open').nth(1).click()
     page.wait_for_selector('#lh-panel-tutor .lh-msg.me:has-text("Older question about sequences")', timeout=10000)
     assert page.locator('#lh-panel-tutor .lh-msg.me', has_text='What is the ratio test?').count() == 0
     app = [c['body'] for c in calls(page, 'POST', r'/courses/math-analysis/resume$')]
     gw = [c['body'] for c in calls(page, 'POST', r'/tutor/math-analysis/resume$')]
-    assert app[-1] == {'mode': 'learn', 'session_id': 'session-0'} and gw[-1] == {'session_id': 'session-0'}
+    assert app[-1] == {'mode': 'learn', 'session_id': 'session-0'} and gw[-1] == {'session_id': 'session-0', 'history_only': True}
+    assert page.url.endswith('/sec-1-1/tutor')
+    page.get_by_role('tab', name='Study', exact=True).click()
+    page.get_by_role('tab', name='Tutor', exact=True).click()
+    page.wait_for_selector('#lh-panel-tutor .lh-msg.me:has-text("Older question about sequences")')
+    page.reload()
+    page.wait_for_selector('#lh-panel-tutor .lh-msg.me:has-text("Older question about sequences")')
+    assert calls(page, 'POST', r'/tutor/math-analysis/resume$')[-1]['body'] == {'session_id': 'session-0', 'history_only': True}
     page.locator('#lh-panel-tutor [data-part="new-conversation"]').click()
+    page.get_by_role('button', name='Start conversation', exact=True).click()
     page.wait_for_selector('#lh-panel-tutor [data-part="empty"]', timeout=10000)
-    assert [c['body'] for c in calls(page, 'POST', r'/courses/math-analysis/sessions$')] == [{'topic_id': 'sec-1-3', 'title': 'Tutor conversation'}]
-    assert calls(page, 'POST', r'/tutor/math-analysis/resume$')[-1]['body'] == {'session_id': 'session-new'}
-    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor [data-part=history] button').length === 3")
-    assert 'Open now' in hist.locator('button').first.inner_text()
+    assert [c['body'] for c in calls(page, 'POST', r'/courses/math-analysis/sessions$')] == [{'topic_id': 'sec-1-1', 'title': 'Sequences and limits',
+                                                                 'guide_location': {'unit': 'unit-1', 'section': 'sec-1-1'}}]
+    assert calls(page, 'POST', r'/tutor/math-analysis/resume$')[-1]['body'] == {'session_id': 'session-new', 'history_only': True}
+    page.wait_for_function("document.querySelectorAll('#lh-panel-tutor [data-part=history] button.lh-history-open').length === 3")
+    assert 'Open now' in hist.locator('[aria-current="true"]').inner_text()
     send(page, 'Fresh start')
     page.wait_for_function("document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor').length === 1", timeout=15000)
     assert calls(page, 'POST', r'/tutor/math-analysis/send$')[-1]['body']['slot_key'] == 'learning-math-analysis-session-new'
@@ -442,14 +480,17 @@ def test_quick_actions_open_the_shared_dialogs_and_fill_requests_without_sending
     page.wait_for_selector('dialog[open].lh-quiz-dialog', timeout=10000)
     page.keyboard.press('Escape')
     page.wait_for_selector('dialog[open]', state='detached')
+    actions.get_by_role('button', name='More', exact=True).click()
     actions.get_by_role('button', name='Flashcards').click()
     page.wait_for_selector('dialog[open].lh-cards-dialog', timeout=10000)
     page.keyboard.press('Escape')
     page.wait_for_selector('dialog[open]', state='detached')
     actions.get_by_role('button', name='Worked solution').click()
-    assert 'method card' in box.input_value() and '“Convergence tests”' in box.input_value()
+    assert 'worked solution' in box.input_value() and '“Convergence tests”' in box.input_value()
+    actions.get_by_role('button', name='More', exact=True).click()
     actions.get_by_role('button', name='Explain it differently').click()
     assert 'in a different way' in box.input_value()
+    actions.get_by_role('button', name='More', exact=True).click()
     actions.get_by_role('button', name='My weak areas').click()
     dlg = page.wait_for_selector('dialog[open].lh-weak-dialog', timeout=10000)
     text = dlg.inner_text()
@@ -605,3 +646,179 @@ def test_the_tutors_own_course_tool_is_answered_without_a_click(harness, tmp_pat
         'action': 'approved', 'origin': 'native', 'request_id': 'req-auto', 'request_mid': 'mid-auto'}
     page.wait_for_selector('#lh-panel-tutor [data-part="approval"]', state='detached', timeout=10000)
     assert_clean(h)
+
+
+@pytest.mark.parametrize("viewport,gutter", [((1440, 900), 218), ((390, 720), 0)])
+def test_expanded_chat_stays_in_its_host_pane(harness, tmp_path, viewport, gutter):
+    h, page = boot(harness, tmp_path, viewport=viewport)
+    page.evaluate("""gutter => {
+      document.body.style.padding = `48px 0 0 ${gutter}px`;
+      document.querySelector('.lh-app').dataset.embedded = 'true';
+    }""", gutter)
+    panel = page.locator('#lh-panel-tutor')
+    expand = panel.get_by_role('button', name='Study full screen')
+    assert expand.locator('svg[data-icon=expand]').count() == 1
+    assert panel.locator('.lh-chat-head-actions > button, .lh-chat-head-actions > .lh-pop-anchor > button').count() == 3
+    assert panel.get_by_role('button', name='New conversation').locator('svg[data-icon=plus]').count() == 1
+    settings_btn = panel.locator('.lh-chat-head-actions').get_by_role('button', name='Tutor settings')
+    assert settings_btn.count() == 1
+    assert settings_btn.locator('svg[data-icon=gear]').count() == 1
+    assert panel.locator('.lh-chat-controls').get_by_role('button', name='Tutor settings').count() == 0
+    panel.get_by_role('button', name='More', exact=True).click()
+    assert panel.get_by_role('dialog', name='More tutor actions').get_by_role('button', name='End session').is_visible()
+    page.keyboard.press('Escape')
+    expand.click()
+    chat = panel.locator('.lh-chat')
+    bounds = chat.bounding_box()
+    assert bounds['x'] >= gutter and bounds['x'] + bounds['width'] <= viewport[0]
+    assert bounds['y'] >= 48 and bounds['y'] + bounds['height'] <= viewport[1]
+    composer = chat.get_by_role('textbox', name='Message your tutor').bounding_box()
+    assert composer['y'] + composer['height'] <= viewport[1]
+    close = panel.get_by_role('button', name='Exit full screen')
+    assert close.locator('svg[data-icon=collapse]').count() == 1
+    page.keyboard.press('Escape')
+    assert expand.evaluate('(el) => el === document.activeElement')
+    assert_clean(h)
+
+
+def test_provider_failure_is_visible_and_releases_the_composer(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    send(page, 'Please give me an exam exercise')
+    page.evaluate("""slot => {
+      const state = window.__g4.S.slots[slot];
+      state.turn = null;
+      state.running = false;
+      state.messages.push({role: 'error', seq: 10,
+        content: 'The model provider is throttling requests. Retry or choose another model.'});
+      window.dispatchEvent(new CustomEvent('learning-hub:slot-activity', {detail: {slot, type: 'chat_done'}}));
+    }""", SLOT1)
+    panel = page.locator('#lh-panel-tutor')
+    panel.locator('.lh-chat-event[data-role=error]').get_by_text('The model provider is throttling requests.', exact=False).wait_for()
+    assert panel.get_by_role('button', name='Tutor model').is_enabled()
+    panel.get_by_role('textbox', name='Message your tutor').fill('Two short exam questions')
+    assert panel.get_by_role('button', name='Send message', exact=True).is_enabled()
+    assert_clean(h)
+
+
+@pytest.mark.parametrize("width", [390, 430])
+def test_normal_phone_contains_composer_and_opens_chats_and_reply_options(harness, tmp_path, width):
+    h, page = boot(harness, tmp_path, viewport=(width, 844))
+    panel = page.locator('#lh-panel-tutor')
+    card = panel.locator('.lh-chat').bounding_box()
+    composer = panel.locator('.lh-composer').bounding_box()
+    send_button = panel.get_by_role('button', name='Send message').bounding_box()
+    assert composer['y'] + composer['height'] <= card['y'] + card['height']
+    assert send_button['y'] + send_button['height'] <= 844
+    assert panel.locator('.lh-log').bounding_box()['height'] >= 205
+    panel.get_by_role('button', name='Chats', exact=True).click()
+    chats = page.get_by_role('dialog', name='Your conversations')
+    assert chats.get_by_role('heading', name='Convergence tests').is_visible()
+    page.keyboard.press('Escape')
+    assert panel.get_by_role('button', name='Chats', exact=True).evaluate('(el) => el === document.activeElement')
+    panel.get_by_role('button', name='Options', exact=True).click()
+    options = page.get_by_role('dialog', name='Reply options')
+    model = options.get_by_role('button', name='Tutor model')
+    model.click()
+    popup = options.get_by_role('listbox', name='Tutor model').bounding_box()
+    assert popup['x'] >= 0 and popup['x'] + popup['width'] <= width
+    assert_clean(h)
+
+
+def test_poll_keeps_existing_rows_and_reuses_the_detached_artifact_wrapper(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    result = page.evaluate("""async () => {
+      const session = window.__lhHandle.ctx.chatSession('math-analysis');
+      const log = document.querySelector('#lh-panel-tutor .lh-log');
+      session.state().inline = [{anchor: null, artifact: {id: 'exercise-fixture', title: 'Test exercise'}}];
+      await session.poll();
+      const original = Array.from(log.children);
+      const observer = new MutationObserver(() => {});
+      observer.observe(log, {childList: true});
+      await session.poll();
+      await session.poll();
+      return {stable: original.length === log.children.length && original.every((node, i) => node === log.children[i]),
+        artifacts: log.querySelectorAll('li[data-role=artifact]').length};
+    }""")
+    assert result == {'stable': True, 'artifacts': 1}
+    assert_clean(h)
+
+
+def test_new_conversation_has_its_own_draft(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    panel = page.locator('#lh-panel-tutor')
+    field = panel.get_by_role('textbox', name='Message your tutor')
+    field.fill('Only for the original conversation')
+    panel.get_by_role('button', name='New conversation').click()
+    page.get_by_role('button', name='Start conversation', exact=True).click()
+    panel.locator('[data-part="empty"]').wait_for()
+    assert field.input_value() == ''
+    page.evaluate("window.__lhHandle.ctx.chatSession('math-analysis').reopen('session-1')")
+    assert field.input_value() == 'Only for the original conversation'
+    assert_clean(h)
+
+
+def test_decline_course_tool_follow_up_is_drafted_for_review(harness, tmp_path):
+    approval = {'origin': 'native', 'tool': 'write_file', 'tool_input': 'fixture.txt',
+                'tool_kind': 'edit', 'request_id': 'fixture', 'request_mid': 'fixture'}
+    h, page = boot(harness, tmp_path, {'approval': approval})
+    panel = page.locator('#lh-panel-tutor')
+    panel.get_by_role('button', name='Decline & use course tools').click()
+    page.wait_for_function("document.querySelector('#lh-panel-tutor textarea').value.startsWith('Use the course tools')")
+    assert page.evaluate('window.__g4.S.approvalCalls[0].body.action') == 'rejected'
+    assert not calls(page, 'POST', r'/tutor/math-analysis/send$')
+    assert_clean(h)
+
+
+def test_history_rename_and_fresh_context_choice(harness, tmp_path):
+    h, page = boot(harness, tmp_path)
+    panel = page.locator('#lh-panel-tutor')
+    history = panel.locator('[data-part="history"]')
+    history.get_by_role('button', name='Rename Sequences and limits').click()
+    page.get_by_role('textbox', name='Conversation title').fill('Sequence warm-up')
+    page.get_by_role('button', name='Save title').click()
+    history.get_by_text('Sequence warm-up', exact=True).wait_for()
+    panel.get_by_role('button', name='New conversation').focus()
+    page.locator('.lh-tutor-tooltip').get_by_text('Start a new chat for the current section').wait_for()
+    page.keyboard.press('Enter')
+    page.get_by_role('checkbox', name='Use earlier study from this course').uncheck()
+    page.get_by_role('button', name='Start conversation', exact=True).click()
+    panel.locator('[data-part="empty"]').wait_for()
+    request = calls(page, 'POST', r'/courses/math-analysis/sessions$')[-1]['body']
+    assert request['carry_context'] is False
+    assert request['guide_location']['section'] == 'sec-1-3'
+    assert_clean(h)
+
+
+def test_worksheet_editor_reuses_tutor_highlighting_and_keeps_language_drafts(harness, tmp_path):
+    h, page = boot(harness, tmp_path, viewport=(1280, 800))
+    page.get_by_role('button', name='Worksheet', exact=True).click()
+    dialog = page.get_by_role('dialog', name='Practice worksheet')
+    group = dialog.get_by_role('group', name='Worksheet language')
+    field = dialog.get_by_role('textbox', name='Worksheet code')
+    layer = dialog.locator('.lh-worksheet-code-layer')
+    group.get_by_role('button', name='Python', exact=True).click()
+    field.fill('def triple(x):\n    return x * 3')
+    layer.locator('.tok-kw', has_text='return').wait_for()
+    assert dialog.locator('.lh-worksheet-gutter').inner_text().splitlines()[:2] == ['1', '2']
+    assert field.bounding_box()['height'] >= 320
+    group.get_by_role('button', name='SQL', exact=True).press('Enter')
+    layer.locator('.tok-kw', has_text='SELECT').wait_for()
+    assert group.get_by_role('button', name='SQL', exact=True).get_attribute('aria-pressed') == 'true'
+    field.fill('SELECT 1 AS value')
+    group.get_by_role('button', name='Python', exact=True).click()
+    assert field.input_value() == 'def triple(x):\n    return x * 3'
+    page.keyboard.press('Escape')
+    assert dialog.is_hidden()
+    assert_clean(h)
+
+
+def test_exam_questions_hold_the_answer_and_worked_solutions_specify_the_method(harness, tmp_path):
+    _, page = boot(harness, tmp_path)
+    tutor = page.locator('#lh-panel-tutor')
+    draft = tutor.get_by_role('textbox', name='Message your tutor')
+    tutor.get_by_role('button', name='Exam exercise').click()
+    assert 'wait for my attempt' in draft.input_value()
+    assert 'mark allocation' in draft.input_value()
+    tutor.get_by_role('button', name='Worked solution').click()
+    assert all(phrase in draft.input_value() for phrase in ('before starting', 'numbered steps', 'exam-sheet', 'alternate method', 'independent check'))
+    assert not calls(page, 'POST', r'/tutor/math-analysis/send$')

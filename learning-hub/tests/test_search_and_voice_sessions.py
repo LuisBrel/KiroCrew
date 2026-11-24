@@ -252,3 +252,26 @@ def test_review_b_hardening_search_url_report_aliases_and_prompt_template_guard(
     for m in res_title["matches"]:
         if m["section_id"] == "s-1-1" and m["field"] != "title":
             assert any(t in m["snippet"].lower() for t in ("monoton", "sequences")), m
+
+
+def test_recommend_focus_handles_dict_shaped_tutor_engine_terms(isolated_data, monkeypatch):
+    import tutor_engine
+    hub = _FakeHub()
+    monkeypatch.setattr(tutor_engine, "weak_areas", lambda *_a, **_kw: {
+        "topics": [{
+            "topic_id": "s-1-1",
+            "title": "1.1 Sequences: Convergence and Monotony",
+            "score": 0.62,
+            "why": "2 recent misses",
+            "terms": {
+                "miss_rate": {"value": 0.5, "weight": 0.25, "detail": "1/2"},
+                "stage_gap": {"value": 0.75, "weight": 0.25, "detail": "guided"},
+                "overdue": {"value": 1.0, "weight": 0.15, "detail": "due"},
+                "low_confidence": {"value": 0.4, "weight": 0.1, "detail": "3/5"},
+                "staleness": {"value": 0.2, "weight": 0.1, "detail": "2d"},
+            },
+        }],
+    })
+    res = voice_sessions.recommend_focus(hub, "math-analysis", limit=20)
+    assert res["course_id"] == "math-analysis"
+    assert any(r["topic_id"] == "s-1-1" for r in res["recommended"]), res["recommended"]

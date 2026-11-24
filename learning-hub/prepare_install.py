@@ -60,7 +60,8 @@ APP_AGENTS = {
     "learning-hub-study-coach": {
         "tools": ("@learning-hub:conductor",),
         "allowedTools": tuple("@learning-hub:conductor/" + tool for tool in (
-            "list_courses", "study_summary", "get_weak_areas", "accept_proposal", "dismiss_proposal")),
+            "list_courses", "study_summary", "get_weak_areas",
+            "get_cross_course_coach_brief", "accept_proposal", "dismiss_proposal")),
         "skills": ("course-tutor", "learning-protocol")},
 }
 DEFAULT_PYTHON = "python3"

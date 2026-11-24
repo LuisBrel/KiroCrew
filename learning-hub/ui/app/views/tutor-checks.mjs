@@ -1,0 +1,234 @@
+/** Inline check cards (`lh-check`) and clickable quick-reply chips (`lh-options`). */
+import {h, button, replace} from '../dom.mjs';
+import {createRecorder} from '../artifacts/index.mjs';
+
+function parseJsonSafe(raw) {
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
+function normalizeAnswer(text, caseSensitive) {
+  const s = String(text ?? '').trim().replace(/\s+/g, ' ');
+  return caseSensitive ? s : s.toLowerCase();
+}
+
+export const GEMINI_URL_RE = /\bhttps:\/\/gemini\.google\.com\/(?:u\/\d+\/)?(?:app|share)\/[A-Za-z0-9_-]{8,128}\/?/i;
+
+export function extractGeminiLiveUrl(text) {
+  const m = GEMINI_URL_RE.exec(String(text || ''));
+  return m ? m[0] : '';
+}
+
+export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = null, sectionId = null, slotKey = null} = {}) {
+  for (const host of Array.from(root.querySelectorAll('.lh-check-host[data-check-spec]'))) {
+    if (host.dataset.hydrated === 'true') continue;
+    const spec = parseJsonSafe(host.dataset.checkSpec);
+    if (!spec || !spec.kind) continue;
+    host.dataset.hydrated = 'true';
+
+    const title = h('p', {class: 'lh-check-prompt', text: spec.prompt});
+    const feedbackEl = h('p', {class: 'lh-check-feedback', hidden: true, attrs: {role: 'status'}});
+    let hintUsed = false;
+    let attemptsCount = 0;
+    const logBtn = button('Save to practice log', {
+      cls: 'lh-btn-sm',
+      onClick: async () => {
+        if (!api || !courseId || lastResult === null) return;
+        const resolvedTopic = spec.unit_id || topicId;
+        if (!resolvedTopic) {
+          logStatus.textContent = 'Not linked to a topic.';
+          return;
+        }
+        logBtn.disabled = true;
+        const recorder = createRecorder(api, courseId, {topic_id: resolvedTopic}, {sessionId});
+        const res = await recorder({
+          result: lastResult ? 'pass' : 'fail',
+          stage: 'recall',
+          support: ['inline-check'],
+          output: `${spec.id}: ${lastOutput}`.slice(0, 1000),
+        });
+        logStatus.textContent = res.message;
+      },
+    });
+    logBtn.hidden = true;
+    const logStatus = h('span', {class: 'lh-small lh-check-log-status'});
+    const hintBtn = spec.hint ? button('Hint', {
+      cls: 'lh-btn-sm',
+      onClick: () => { hintEl.hidden = !hintEl.hidden; hintUsed = true; },
+    }) : null;
+    const hintEl = spec.hint ? h('p', {class: 'lh-small lh-check-hint', hidden: true, text: spec.hint}) : null;
+
+    let lastResult = null;
+    let lastOutput = '';
+    let bodyEl;
+    let checkAction;
+
+    if (spec.kind === 'mcq' && spec.mcq) {
+      let chosen = -1;
+      const optionBtns = spec.mcq.options.map((opt, idx) => h('button', {
+        type: 'button',
+        class: 'lh-check-opt',
+        attrs: {'aria-pressed': 'false'},
+        text: opt,
+        onClick: () => {
+          chosen = idx;
+          optionBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
+          checkAction.disabled = false;
+        },
+      }));
+      bodyEl = h('div', {class: 'lh-check-options'}, ...optionBtns);
+      checkAction = button('Check answer', {
+        cls: 'lh-btn-sm',
+        primary: true,
+        onClick: () => {
+          if (chosen < 0) return;
+          const ok = chosen === spec.mcq.correct_index;
+          lastResult = ok;
+          lastOutput = spec.mcq.options[chosen];
+          optionBtns.forEach((b, i) => {
+            b.dataset.state = i === spec.mcq.correct_index ? 'correct' : (i === chosen && !ok ? 'wrong' : '');
+          });
+          showFeedback(ok);
+        },
+      });
+      checkAction.disabled = true;
+    } else if (spec.kind === 'numeric' && spec.numeric) {
+      const input = h('input', {
+        type: 'text',
+        class: 'lh-check-input',
+        attrs: {placeholder: spec.numeric.unit ? `Value (${spec.numeric.unit})` : 'Enter number', 'aria-label': 'Numeric answer'},
+      });
+      bodyEl = h('div', {class: 'lh-row'}, input, spec.numeric.unit ? h('span', {class: 'lh-small', text: spec.numeric.unit}) : null);
+      checkAction = button('Check answer', {
+        cls: 'lh-btn-sm',
+        primary: true,
+        onClick: () => {
+          const val = Number(input.value.trim().replace(',', '.'));
+          if (!Number.isFinite(val)) {
+            feedbackEl.hidden = false;
+            feedbackEl.dataset.state = 'wrong';
+            feedbackEl.textContent = 'Enter a valid number.';
+            return;
+          }
+          const ok = Math.abs(val - spec.numeric.expected) <= spec.numeric.tolerance;
+          lastResult = ok;
+          lastOutput = input.value.trim();
+          showFeedback(ok);
+        },
+      });
+    } else if (spec.kind === 'cloze' && spec.cloze) {
+      const parts = spec.cloze.template.split('{{blank}}');
+      const inputs = [];
+      const row = h('p', {class: 'lh-check-cloze'});
+      parts.forEach((chunk, idx) => {
+        if (chunk) row.append(chunk);
+        if (idx < spec.cloze.blanks.length) {
+          const b = spec.cloze.blanks[idx];
+          const inp = h('input', {
+            type: 'text',
+            class: 'lh-check-blank',
+            attrs: {placeholder: b.placeholder || `blank ${idx + 1}`, 'aria-label': `Blank ${idx + 1}`},
+          });
+          inputs.push(inp);
+          row.append(inp);
+        }
+      });
+      bodyEl = row;
+      checkAction = button('Check answer', {
+        cls: 'lh-btn-sm',
+        primary: true,
+        onClick: () => {
+          const cs = !!spec.cloze.case_sensitive;
+          const ok = inputs.every((inp, idx) => {
+            const got = normalizeAnswer(inp.value, cs);
+            const match = spec.cloze.blanks[idx].accepted.some(acc => normalizeAnswer(acc, cs) === got);
+            inp.dataset.state = match ? 'correct' : 'wrong';
+            return match;
+          });
+          lastResult = ok;
+          lastOutput = inputs.map(i => i.value.trim()).join(' | ');
+          showFeedback(ok);
+        },
+      });
+    }
+
+    function showFeedback(ok) {
+      attemptsCount += 1;
+      feedbackEl.hidden = false;
+      feedbackEl.dataset.state = ok ? 'correct' : 'wrong';
+      const label = !ok && spec.feedback?.misconception_label ? `[${spec.feedback.misconception_label}] ` : '';
+      feedbackEl.textContent = ok ? spec.feedback.correct : `${label}${spec.feedback.incorrect}`;
+      if (api && courseId && (spec.unit_id || topicId)) {
+        logBtn.hidden = false;
+      }
+      const metricPath = api?.paths?.recordCheckAttempt?.(courseId);
+      if (metricPath && typeof api.post === 'function') {
+        Promise.resolve(api.post(metricPath, {
+          check_id: String(spec.id || 'q1').slice(0, 128),
+          kind: spec.kind,
+          correct: !!ok,
+          attempts_count: attemptsCount,
+          hint_used: hintUsed,
+          section_id: sectionId || spec.unit_id || undefined,
+          topic_id: spec.unit_id || topicId || undefined,
+          slot_key: slotKey || undefined,
+        })).catch(() => {});
+      }
+    }
+
+    const actions = h('div', {class: 'lh-row lh-check-actions'}, checkAction, hintBtn, logBtn, logStatus);
+    replace(
+      host,
+      h('div', {class: 'lh-check-head'}, h('span', {class: 'lh-badge', text: `Quick check · ${spec.kind.toUpperCase()}`})),
+      title,
+      bodyEl,
+      actions,
+      hintEl,
+      feedbackEl,
+    );
+  }
+}
+
+/** Turn fenced `lh-options` JSON arrays or trailing 2-4 plain action lines into clickable chips. */
+export function enhanceQuickChips(root, {onPick} = {}) {
+  if (typeof onPick !== 'function') return;
+  let labels = [];
+  for (const pre of Array.from(root.querySelectorAll('pre.md-code[data-lang="lh-options"]'))) {
+    const parsed = parseJsonSafe((pre.querySelector('code') || pre).textContent.trim());
+    if (Array.isArray(parsed)) {
+      labels.push(...parsed.map(x => String(x || '').trim()).filter(x => x && x.length <= 96));
+    }
+    const wrap = pre.closest('.lh-code') || pre;
+    wrap.remove();
+  }
+  if (!labels.length) {
+    const paras = Array.from(root.querySelectorAll(':scope > p'));
+    const tail = [];
+    for (let i = paras.length - 1; i >= 0 && tail.length < 4; i--) {
+      const p = paras[i];
+      const txt = (p.textContent || '').trim();
+      if (
+        txt.length >= 5 && txt.length <= 72 &&
+        !txt.endsWith('.') && !txt.endsWith(':') && !p.querySelector('math') &&
+        /^(here is my|show me|walk me|give me|test|explain|try|start with|check|submit)/i.test(txt)
+      ) {
+        tail.unshift({el: p, label: txt});
+      } else {
+        break;
+      }
+    }
+    if (tail.length >= 2) {
+      labels = tail.map(t => t.label);
+      tail.forEach(t => t.el.remove());
+    }
+  }
+  if (!labels.length) return;
+  const unique = [...new Set(labels)].slice(0, 4);
+  const bar = h('div', {class: 'lh-quick-chips', attrs: {role: 'group', 'aria-label': 'Suggested replies'}},
+    ...unique.map(label => h('button', {
+      type: 'button',
+      class: 'lh-chip',
+      text: label,
+      onClick: () => onPick(label),
+    })));
+  root.append(bar);
+}

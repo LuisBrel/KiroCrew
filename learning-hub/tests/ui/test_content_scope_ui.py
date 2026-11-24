@@ -69,92 +69,73 @@ def open_menu(harness, scope=None):
     return h, h.page
 
 
-def chips(page):
-    return page.eval_on_selector_all('[data-part="create-scope-choice"]',
-                                     'els => els.map(e => [e.dataset.value, e.textContent, e.getAttribute("aria-pressed")])')
+def options(page, part):
+    return page.locator(f'[data-part="create-{part}"] option').evaluate_all('rows => rows.map(row => [row.value, row.textContent])')
 
 
 def posts(page):
     return page.evaluate('window.__h2.api.calls.filter(c => c.method === "POST" && c.path.endsWith("/content/create")).map(c => c.body)')
 
 
+def submit(page, kind):
+    page.locator('[data-part="create-format"]').select_option(kind)
+    page.locator('[data-part="create-submit"]').click()
+
+
 def test_the_picker_offers_the_real_outline_and_sends_the_part_that_was_chosen(harness):
     h, page = open_menu(harness, OUTLINE)
-    page.wait_for_function("document.querySelectorAll('[data-part=\"create-scope-choice\"]').length > 1")
-    assert chips(page)[0] == ['', 'The whole course', 'false']             # the whole course, one choice among the parts
-    assert [c[0] for c in chips(page)] == ['', 'unit:u1', 'section:s-1-1', 'section:s-1-2', 'unit:u2', 'section:s-2-1']
-    assert chips(page)[1][1] == 'Unit: Sequences and Series'               # one row per unit...
-    assert chips(page)[2][1] == '1.1 Sequences: Convergence and Monotony'  # ...and per section, from the guide
-    page.locator('[data-part="create-scope-choice"][data-value="section:s-1-2"]').click()
-    assert page.locator('[data-part="create-scope-choice"][data-value="section:s-1-2"]').get_attribute('aria-pressed') == 'true'
-    assert page.locator('[data-part="create-scope-chosen"]').inner_text() == (
-        'This will come from: the section 1.2 Series: Definition and Convergence.')
-    page.click('.lh-create-item[data-kind="narration"]')
-    assert posts(page) == [{'slot': 'learning-math-analysis-tutor-1', 'kind': 'narration', 'topic': '1.1 Sequences',
-                            'section_id': 's-1-1', 'scope': 'section:s-1-2'}]
+    page.locator('[data-part="create-unit"]').select_option('u1')
+    assert [value for value, _ in options(page, 'unit')] == ['', 'u1', 'u2']
+    assert [value for value, _ in options(page, 'section')] == ['', 's-1-1', 's-1-2']
+    page.locator('[data-part="create-section"]').select_option('s-1-2')
+    assert not posts(page)
+    submit(page, 'narration')
+    assert posts(page) == [{'slot': 'learning-math-analysis-tutor-1', 'kind': 'narration',
+                            'topic': '1.2 Series: Definition and Convergence', 'section_id': 's-1-2',
+                            'scope': 'section:s-1-2'}]
     assert h.app_errors() == []
 
 
-def test_the_open_section_is_the_default_and_the_whole_course_sends_nothing(harness):
-    """The tutor context names the section being read (s-1-1) and the guide lists it, so that is
-    what the picker offers first -- and it is what the creation carries."""
+def test_the_open_section_is_the_default_and_scope_is_exact(harness):
     h, page = open_menu(harness, OUTLINE)
-    page.wait_for_function("document.querySelectorAll('[data-part=\"create-scope-choice\"]').length > 1")
-    assert chips(page)[2][0] == 'section:s-1-1' and chips(page)[2][2] == 'true'
-    assert page.locator('[data-part="create-scope-chosen"]').inner_text() == (
-        'This will come from: the section 1.1 Sequences: Convergence and Monotony.')
-    page.click('.lh-create-item[data-kind="podcast"]')
-    assert posts(page) == [{'slot': 'learning-math-analysis-tutor-1', 'kind': 'podcast', 'topic': '1.1 Sequences',
-                            'section_id': 's-1-1', 'scope': 'section:s-1-1'}]
+    page.locator('[data-part="create-section"]').wait_for()
+    assert page.locator('[data-part="create-section"]').input_value() == 's-1-1'
+    submit(page, 'podcast')
+    assert posts(page)[0]['scope'] == 'section:s-1-1'
+    assert posts(page)[0]['section_id'] == 's-1-1'
 
 
-def test_choosing_the_whole_course_leaves_the_request_exactly_as_it_was(harness):
-    """An absent scope IS the whole course, so the request stays byte for byte the old one."""
-    h, page = open_menu(harness, OUTLINE)
-    page.wait_for_function("document.querySelectorAll('[data-part=\"create-scope-choice\"]').length > 1")
-    page.locator('[data-part="create-scope-choice"][data-value=""]').click()
-    assert page.locator('[data-part="create-scope-chosen"]').inner_text() == 'This will come from: the whole course.'
-    page.click('.lh-create-item[data-kind="image"]')
-    assert posts(page) == [{'slot': 'learning-math-analysis-tutor-1', 'kind': 'image', 'topic': '1.1 Sequences',
-                            'section_id': 's-1-1'}]
+def test_changing_unit_hides_other_units_sections(harness):
+    _, page = open_menu(harness, OUTLINE)
+    page.locator('[data-part="create-unit"]').select_option('u2')
+    assert [value for value, _ in options(page, 'section')] == ['', 's-2-1']
+    submit(page, 'quiz')
+    assert posts(page)[0]['scope'] == 'unit:u2'
+    assert 'section_id' not in posts(page)[0]
 
 
-def test_a_chosen_section_names_the_topic_even_with_no_open_section(harness):
-    """The tutor's own section wins when one is open; with none open (the course-level tab) the
-    picker's choice is the only name there is, so it must reach the brief as the guide's title.
-
-    Before this, the subject came only from the open route, so a chosen unit or section produced a
-    brief that opened `about "this topic"` while the menu right above it named the real part.
-    """
-    h, page = open_menu(harness, OUTLINE)
-    page.wait_for_function("document.querySelectorAll('[data-part=\"create-scope-choice\"]').length > 1")
-    page.evaluate("() => { window.__h2.ctx.sectionTitle = ''; window.__h2.ctx.sectionId = null; }")
-    page.locator('[data-part="create-scope-choice"][data-value="section:s-1-2"]').click()
-    assert page.locator('[data-part="create-scope-chosen"]').inner_text() == (
-        'This will come from: the section 1.2 Series: Definition and Convergence.')
-    page.click('.lh-create-item[data-kind="podcast"]')
-    assert posts(page) == [{'slot': 'learning-math-analysis-tutor-1', 'kind': 'podcast',
-                            'topic': '1.2 Series: Definition and Convergence', 'scope': 'section:s-1-2'}]
-    assert h.app_errors() == []
+def test_choosing_whole_course_sends_that_scope(harness):
+    _, page = open_menu(harness, OUTLINE)
+    page.locator('[data-part="create-unit"]').select_option('')
+    assert page.locator('[data-part="create-section"]').is_hidden()
+    submit(page, 'image')
+    assert posts(page)[0]['scope'] == 'course'
+    assert 'section_id' not in posts(page)[0]
 
 
 def test_an_outline_that_cannot_be_read_says_so_and_covers_the_whole_course(harness):
-    """No scope route at all (the harness answers 404): one short line, one choice, and the
-    creation covers the whole course rather than pretending to know a part."""
-    h, page = open_menu(harness)
-    page.wait_for_selector('[data-part="create-scope-note"]:not([hidden])')
-    assert [c[0] for c in chips(page)] == ['']
-    assert page.locator('[data-part="create-scope-note"]').inner_text() == 'The course outline is not available.'
-    page.click('.lh-create-item[data-kind="narration"]')
-    assert 'scope' not in posts(page)[0]
+    _, page = open_menu(harness)
+    page.get_by_text('The guide outline is unavailable.', exact=False).wait_for()
+    assert options(page, 'unit') == [['', 'Whole course']]
+    submit(page, 'narration')
+    assert posts(page)[0]['scope'] == 'course'
 
 
 def test_an_unready_guide_says_why_in_the_guides_own_words(harness):
     detail = 'This course has no study_package.json in the configured Learning Protocol catalog.'
-    h, page = open_menu(harness, {'state': 'unavailable', 'detail': detail, 'units': []})
-    page.wait_for_selector('[data-part="create-scope-note"]:not([hidden])')
-    assert page.locator('[data-part="create-scope-note"]').inner_text() == detail
-    assert [c[0] for c in chips(page)] == [''] and chips(page)[0][2] == 'true'
+    _, page = open_menu(harness, {'state': 'unavailable', 'detail': detail, 'units': []})
+    page.get_by_text(detail, exact=True).wait_for()
+    assert options(page, 'unit') == [['', 'Whole course']]
 
 
 # ------------------------------------------------------------------ the Library groups by it (browser)

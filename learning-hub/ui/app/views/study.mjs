@@ -2347,7 +2347,9 @@ export function mount(el, ctx, {win = window} = {}) {
 
   async function load(s) {
     const hit = current(s);
+    const mine = ++seq;
     stopSpeaking({clearDone: true}); closePop();
+    side.hidden = !hit;
     if (!hit) {
       data = null; nav.replaceChildren(); upNext.replaceChildren();
       const unitFirst = s.route.unit ? findSection(s.course.outline, s.route.unit, null)?.unit?.sections?.[0] : null;
@@ -2360,7 +2362,6 @@ export function mount(el, ctx, {win = window} = {}) {
     }
     renderSide(s, hit);
     const key = `${s.course.id}/${hit.section.id}`;
-    const mine = ++seq;
     if (cache.has(key)) { showSection(s, hit, cache.get(key)); return; }
     reader.replaceChildren(); meta.replaceChildren();
     replace(status, h('div', {class: 'lh-skeleton', attrs: {'aria-label': `Opening ${hit.section.title}`}}, h('span'), h('span'), h('span')));
@@ -2402,7 +2403,7 @@ export function mount(el, ctx, {win = window} = {}) {
     renderTick(s);
     if (s.route.view !== 'study') { if (speaking && s.route !== prev?.route) stopSpeaking(); return; }
     const hit = current(s);
-    const key = hit ? `${s.course.id}/${hit.section.id}` : `${s.course.id}/-`;
+    const key = hit ? `${s.course.id}/${hit.section.id}` : `${s.course.id}/${s.route.unit || "-"}/-`;
     if (key !== shownKey) {
       shownKey = key;
       guideDock.syncSection(sectionSpec(hit));

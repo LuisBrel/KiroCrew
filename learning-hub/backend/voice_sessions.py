@@ -63,19 +63,28 @@ _REPORT_ALIASES = {
 }
 
 
-def is_valid_gemini_url(chat_url: str | None) -> bool:
+def validate_gemini_live_url(chat_url: str | None) -> str:
+    """Strict URL validator before launching Ego Lite: HTTPS gemini.google.com, no auth/port/traversal."""
     raw = str(chat_url or "").strip()
     if not raw or len(raw) > 512:
-        return False
+        raise ValueError("Gemini chat URL must be 1–512 characters.")
     try:
         parts = urlsplit(raw)
     except ValueError:
+        raise ValueError("Invalid Gemini chat URL.") from None
+    if (parts.scheme != "https" or parts.hostname != "gemini.google.com"
+            or parts.port is not None or parts.username is not None or parts.password is not None
+            or ".." in parts.path or not ALLOWED_GEMINI_PATH_RE.fullmatch(parts.path)):
+        raise ValueError("URL must be an https://gemini.google.com/app/... or /share/... chat link.")
+    return f"https://gemini.google.com{parts.path}"
+
+
+def is_valid_gemini_url(chat_url: str | None) -> bool:
+    try:
+        validate_gemini_live_url(chat_url)
+        return True
+    except ValueError:
         return False
-    if parts.scheme != "https" or parts.netloc != "gemini.google.com":
-        return False
-    if ".." in parts.path:
-        return False
-    return bool(ALLOWED_GEMINI_PATH_RE.fullmatch(parts.path))
 
 
 def _flat_str(val: Any, limit: int = 240) -> str:
@@ -624,13 +633,23 @@ def recommend_focus(hub, course_id: str, limit: int = 10) -> dict[str, Any]:
             matched_voice_keys.add(tkey)
 
         terms = w.get("terms") if isinstance(w.get("terms"), dict) else {}
-        miss_rate = float(terms.get("miss_rate") or 0.0)
-        mastery_def = min(1.0, float(terms.get("stage_gap") or (0.35 if w.get("score") else 0.25)))
+        def _term_val(key: str, default: float = 0.0) -> float:
+            raw = terms.get(key)
+            if isinstance(raw, dict):
+                raw = raw.get("value")
+            if raw is None or raw == "":
+                return default
+            try:
+                return float(raw)
+            except (TypeError, ValueError):
+                return default
+        miss_rate = _term_val("miss_rate", 0.0)
+        mastery_def = min(1.0, _term_val("stage_gap", 0.35 if w.get("score") else 0.25))
         v_raw = float(vb.get("raw") or 0.0)
         v_score = 1.0 - math.exp(-0.50 * v_raw)
-        due_term = float(terms.get("overdue") or 0.0)
-        conf_score = (5.0 - max(1.0, min(5.0, float(vb["conf"])))) / 4.0 if vb.get("conf") is not None else float(terms.get("low_confidence") or 0.35)
-        stale_term = float(terms.get("staleness") or 0.30)
+        due_term = _term_val("overdue", 0.0)
+        conf_score = (5.0 - max(1.0, min(5.0, float(vb["conf"])))) / 4.0 if vb.get("conf") is not None else _term_val("low_confidence", 0.35)
+        stale_term = _term_val("staleness", 0.30)
         boost = 0.18 if vb.get("recent_unresolved") else 0.0
         base_score = float(w.get("score") or 0.0)
 
@@ -810,6 +829,7 @@ def ingest_session(
     if mode == "url" or (mode == "auto" and url and not text):
         if not url:
             raise ValueError("chat_url is required")
+        url = validate_gemini_live_url(url)
         fn = scraper or run_ego_lite_scraper
         scraped = fn(url)
         if not isinstance(scraped, dict) or not scraped.get("ok"):
@@ -852,6 +872,11 @@ def ingest_session(
         )
 
     recs = recommend_focus(hub, course_id)
+    try:
+        import metrics_store
+        metrics_store.sync_from_canonical()
+    except Exception:
+        pass
     return {
         "ok": True,
         "ingested": ingested,

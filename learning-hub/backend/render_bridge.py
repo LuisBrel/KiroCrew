@@ -42,6 +42,8 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 from course_catalog import COURSES
+import render_checks
+import render_sims
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "lh_guide_html"
@@ -64,6 +66,24 @@ MAX_OFFERS = 3
 MAX_OFFER_JSON = 2_000
 MAX_OFFER_TOPIC = 160
 MAX_OFFER_LABEL = 120
+MODE_LANG = "lh-mode"
+ACTION_LANG = "lh-action"
+MAX_ACTIONS = 4
+MAX_DIRECTIVE_JSON = 8_000
+ACTION_TABS = frozenset({"study", "practice", "worksheet", "progress", "studio", "tutor", "exam-prep", "degree"})
+ACTION_MODES = frozenset({"default", "debate", "coach", "apply", "guided"})
+ACTION_SCOPE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
+ACTION_DEFAULT_LABELS = {
+    "open_section": "Open section",
+    "open_tab": "Open tab",
+    "start_timer": "Start focus timer",
+    "review_flashcards": "Review flashcards",
+    "open_worksheet": "Open in Worksheet",
+    "copy_gemini_prompt": "Copy Gemini Live prompt",
+    "open_voice_import": "Import Gemini Live link",
+    "switch_mode": "Switch tutor mode",
+    "draft_reminders_preview": "Preview Apple Reminders",
+}
 
 # Defence in depth over A4's escape-first engines: a tag that could run script, load a
 # resource or post a form makes the fragment fall back to escaped text. Only real tags
@@ -133,7 +153,7 @@ def _import_package(directory: Path) -> dict:
         sys.modules[PACKAGE] = module
         spec.loader.exec_module(module)
         out = {}
-        for name in ("markdown", "mathml", "codefmt", "render", "learner_view", "svg"):
+        for name in ("markdown", "mathml", "mathdetect", "codefmt", "render", "learner_view", "svg"):
             try:
                 out[name] = importlib.import_module(f"{PACKAGE}.{name}")
             except Exception:  # noqa: BLE001 - an engine that does not import is simply absent
@@ -188,8 +208,8 @@ def _style_ok(css: str) -> bool:
 
 def safe_fragment(fragment) -> bool:
     """True when an engine fragment can only display: no script, no resource load, no
-    form, links only to ``#anchor`` or http(s), the only input a checkbox, and the only
-    stylesheet A4's ``.lhv``-scoped SVG one."""
+    form, links only to ``#anchor`` or http(s), the only input a checkbox or search filter,
+    and the only stylesheet A4's ``.lhv``-scoped SVG one."""
     if not isinstance(fragment, str):
         return False
     styles = _STYLE_BLOCK.findall(fragment)
@@ -199,13 +219,15 @@ def safe_fragment(fragment) -> bool:
     for name, attrs in _TAG.findall(rest):
         if name.lower() in _DENY_TAGS or _BAD_ATTR.search(html.unescape(attrs)):
             return False
+        if not all(_SAFE_URL.match(html.unescape(m.group(2)).strip()) for m in _URL_ATTR.finditer(attrs)):
+            return False
     for attrs in _INPUT.findall(rest):
-        if not re.search(r"\btype\s*=\s*(['\"])checkbox\1", attrs, re.I):
+        if not re.search(r"\btype\s*=\s*(['\"])(?:checkbox|search)\1", attrs, re.I):
             return False
     for attrs in _BUTTON.findall(rest):
         if not re.search(r"\btype\s*=\s*(['\"])button\1", attrs, re.I):
             return False
-    return all(_SAFE_URL.match(html.unescape(m.group(2)).strip()) for m in _URL_ATTR.finditer(rest))
+    return True
 
 
 def escaped(text: str, kind: str = "text") -> str:
@@ -218,11 +240,16 @@ def escaped(text: str, kind: str = "text") -> str:
 
 # ------------------------------------------------------------------ diagrams in markdown (R15 G4)
 
-_VISUAL_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*(?:lh-)?visual[ \t]*$", re.I | re.M)
+_VISUAL_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*(?:lh-)?visual(?:[ \t]|$)", re.I | re.M)
 # The markdown engine's own fence opener (guide_html/markdown.py ``_FENCE``): any info
 # string. The splitters below must see every fence the engine sees, so a ``visual`` or
 # ``lh-offer`` line inside ANY code block (``python title=x`` too) stays code (R16 H3).
 _FENCE_OPEN = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+
+
+def _fence_language(match: re.Match) -> str:
+    info = match.group(3).split(maxsplit=1)
+    return info[0].lower() if info else ""
 
 
 def _fence_end(lines: list, i: int, fence: str) -> int:
@@ -232,6 +259,33 @@ def _fence_end(lines: list, i: int, fence: str) -> int:
     while j < len(lines) and not close.match(lines[j]):
         j += 1
     return j
+
+
+_LEGACY_OPTIONS = re.compile(r"^ {0,3}\[OPTIONS:[ \t]*(.+)\][ \t]*$")
+
+
+def _legacy_options_markdown(text: str) -> str:
+    """Display old tutor option lines as a list. Leave code samples intact."""
+    if "[OPTIONS:" not in text:
+        return text
+    lines = text.split("\n")
+    out = []
+    i = 0
+    while i < len(lines):
+        fence = _FENCE_OPEN.match(lines[i])
+        if fence:
+            end = _fence_end(lines, i, fence.group(2))
+            out.extend(lines[i:end + 1])
+            i = end + 1
+            continue
+        match = _LEGACY_OPTIONS.fullmatch(lines[i])
+        options = re.split(r"[ \t]+\|[ \t]+", match[1]) if match else []
+        if 2 <= len(options) <= 8 and all(option.strip() for option in options):
+            out.extend(["", *(f"- {option.strip()}" for option in options), ""])
+        else:
+            out.append(lines[i])
+        i += 1
+    return "\n".join(out)
 
 
 def _split_visuals(text: str):
@@ -250,7 +304,7 @@ def _split_visuals(text: str):
             i += 1
             continue
         j = _fence_end(lines, i, m.group(2))
-        if m.group(3).strip().lower() in VISUAL_LANGS and j < len(lines) and len(found) < MAX_VISUALS:
+        if _fence_language(m) in VISUAL_LANGS and j < len(lines) and len(found) < MAX_VISUALS:
             token = f"LHVIS{nonce}N{len(found)}"
             found.append((token, "\n".join(lines[i + 1:j])))
             out += ["", token, ""]
@@ -263,12 +317,14 @@ def _split_visuals(text: str):
 # ------------------------------------------------------------------ resource offers (R16 H3)
 
 _OFFER_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-offer(?:[ \t]|$)", re.I | re.M)
+_DIRECTIVE_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-(?:offer|mode|action)(?:[ \t]|$)", re.I | re.M)
+_DANGEROUS_TEXT = re.compile(r"(?:<|https?://|javascript:|vbscript:|data:)", re.I)
 # Control, zero-width and bidi-override characters: a label must read as what it says.
 _INVISIBLE = re.compile("[\x00-\x1f\x7f-\x9f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e"
                         "\u2060-\u2064\u2066-\u2069\ufeff]")
 _OFFER_ASK = {"image": "Make an image of {}?", "diagram": "Make a diagram of {}?",
               "narration": "Make a narrated explanation of {}?", "podcast": "Make a podcast on {}?",
-              "video": "Make a video explainer of {}?", "flashcards": "Make flashcards on {}?",
+              "video": "Make narrated slides for {}?", "flashcards": "Make flashcards on {}?",
               "quiz": "Make a quiz on {}?", "explainer": "Make a step-by-step explainer of {}?"}
 
 
@@ -317,18 +373,149 @@ def parse_offer(body):
     return {"kind": kind, "topic": topic, "label": label}
 
 
-def split_offers(text: str):
-    """Lift every top-level ``lh-offer`` fence out of markdown: (text, [offer]).
+def parse_mode_directive(body: str):
+    """Validate one ``lh-mode`` JSON block strictly; None when invalid or unsafe."""
+    if not isinstance(body, str) or not body.strip() or len(body) > MAX_OFFER_JSON:
+        return None
+    try:
+        data = json.loads(body, object_pairs_hook=_unique_pairs)
+    except (ValueError, RecursionError):
+        return None
+    import tutor_modes
+    return tutor_modes.validate_mode_directive(data)
 
-    Runs BEFORE markdown, over the same fences the markdown engine sees: an ``lh-offer``
-    line inside another fence stays code. Every offer fence is removed, valid or not, and
-    an unclosed one hides the rest of the text, so no offer JSON ever reaches the page.
-    The first ``MAX_OFFERS`` distinct valid offers are kept. No placeholder is left
-    behind, so there is nothing for reply text to forge."""
-    if not isinstance(text, str) or not _OFFER_FENCE.search(text):
-        return text, []
+
+def _safe_action_id(value) -> str | None:
+    if not isinstance(value, str):
+        return None
+    s = value.strip()
+    return s if SAFE_ID.fullmatch(s) and not _DANGEROUS_TEXT.search(s) else None
+
+
+def _validate_one_action(raw) -> dict | None:
+    if not isinstance(raw, dict):
+        return None
+    kind = raw.get("kind")
+    if not isinstance(kind, str) or kind not in ACTION_DEFAULT_LABELS:
+        return None
+    allowed_top = {"kind", "label", "params"}
+    if not set(raw) <= allowed_top:
+        return None
+    raw_params = raw.get("params", {})
+    if raw_params is None:
+        raw_params = {}
+    if not isinstance(raw_params, dict):
+        return None
+    label = _offer_text(raw["label"], 80) if "label" in raw else ACTION_DEFAULT_LABELS[kind]
+    if not label or _DANGEROUS_TEXT.search(label):
+        return None
+
+    clean_params: dict = {}
+    if kind == "open_section":
+        if set(raw_params) != {"unit_id", "section_id"}:
+            return None
+        uid, sid = _safe_action_id(raw_params.get("unit_id")), _safe_action_id(raw_params.get("section_id"))
+        if not uid or not sid:
+            return None
+        clean_params = {"unit_id": uid, "section_id": sid}
+    elif kind == "open_tab":
+        if set(raw_params) != {"tab"} or raw_params.get("tab") not in ACTION_TABS:
+            return None
+        clean_params = {"tab": raw_params["tab"]}
+    elif kind == "start_timer":
+        if not set(raw_params) <= {"minutes", "topic_id"} or "minutes" not in raw_params:
+            return None
+        mins = raw_params["minutes"]
+        if type(mins) is not int or not 5 <= mins <= 90:
+            return None
+        clean_params = {"minutes": mins}
+        if "topic_id" in raw_params:
+            tid = _safe_action_id(raw_params["topic_id"])
+            if not tid:
+                return None
+            clean_params["topic_id"] = tid
+    elif kind == "review_flashcards":
+        if not set(raw_params) <= {"scope", "set_id"} or "scope" not in raw_params:
+            return None
+        sc = raw_params["scope"]
+        if not isinstance(sc, str) or not ACTION_SCOPE.fullmatch(sc):
+            return None
+        clean_params = {"scope": sc}
+        if "set_id" in raw_params:
+            sid = _safe_action_id(raw_params["set_id"])
+            if not sid:
+                return None
+            clean_params["set_id"] = sid
+    elif kind == "open_worksheet":
+        if set(raw_params) != {"section_id", "language"}:
+            return None
+        sid = _safe_action_id(raw_params.get("section_id"))
+        lang = raw_params.get("language")
+        if not sid or lang not in ("python", "sql"):
+            return None
+        clean_params = {"section_id": sid, "language": lang}
+    elif kind == "copy_gemini_prompt":
+        if not set(raw_params) <= {"topic_id", "section_id"}:
+            return None
+        for k in ("topic_id", "section_id"):
+            if k in raw_params:
+                v = _safe_action_id(raw_params[k])
+                if not v:
+                    return None
+                clean_params[k] = v
+    elif kind == "open_voice_import":
+        if raw_params:
+            return None
+    elif kind == "switch_mode":
+        if set(raw_params) != {"mode"} or raw_params.get("mode") not in ACTION_MODES:
+            return None
+        clean_params = {"mode": raw_params["mode"]}
+    elif kind == "draft_reminders_preview":
+        if not set(raw_params) <= {"plan_id"}:
+            return None
+        if "plan_id" in raw_params:
+            pid = _safe_action_id(raw_params["plan_id"])
+            if not pid:
+                return None
+            clean_params = {"plan_id": pid}
+    return {"kind": kind, "label": label, "params": clean_params}
+
+
+def parse_actions(body: str) -> list[dict]:
+    """Validate one ``lh-action`` block (max 4 allowlisted actions); fail closed."""
+    if not isinstance(body, str) or not body.strip() or len(body) > MAX_DIRECTIVE_JSON:
+        return []
+    try:
+        data = json.loads(body, object_pairs_hook=_unique_pairs)
+    except (ValueError, RecursionError):
+        return []
+    if isinstance(data, dict) and set(data) == {"actions"}:
+        data = data["actions"]
+    if not isinstance(data, list):
+        return []
+    out, seen = [], set()
+    for item in data:
+        if len(out) >= MAX_ACTIONS:
+            break
+        cleaned = _validate_one_action(item)
+        if not cleaned:
+            continue
+        key = (cleaned["kind"], json.dumps(cleaned["params"], sort_keys=True))
+        if key not in seen:
+            seen.add(key)
+            out.append(cleaned)
+    return out
+
+
+def split_directives(text: str):
+    """Lift top-level ``lh-offer``, ``lh-mode``, and ``lh-action`` fences before markdown."""
+    if not isinstance(text, str) or not _DIRECTIVE_FENCE.search(text):
+        return text, [], None, []
     lines = text.split("\n")
-    out, offers, seen, i = [], [], set(), 0
+    out, offers, seen = [], [], set()
+    mode_suggestion = None
+    actions: list[dict] = []
+    i = 0
     while i < len(lines):
         m = _FENCE_OPEN.match(lines[i])
         if not m:
@@ -336,18 +523,33 @@ def split_offers(text: str):
             i += 1
             continue
         j = _fence_end(lines, i, m.group(2))
-        info = m.group(3).strip()
-        if (info.split()[0].lower() if info else "") == OFFER_LANG:
-            found = parse_offer("\n".join(lines[i + 1:j])) if j < len(lines) else None
+        lang = _fence_language(m)
+        body = "\n".join(lines[i + 1:j]) if j < len(lines) else ""
+        if lang == OFFER_LANG:
+            found = parse_offer(body) if j < len(lines) else None
             key = (found["kind"], found["topic"].casefold()) if found else None
             if found and key not in seen and len(offers) < MAX_OFFERS:
                 seen.add(key)
                 offers.append(found)
             out.append("")
+        elif lang == MODE_LANG:
+            if mode_suggestion is None and j < len(lines):
+                mode_suggestion = parse_mode_directive(body)
+            out.append("")
+        elif lang == ACTION_LANG:
+            if not actions and j < len(lines):
+                actions = parse_actions(body)
+            out.append("")
         else:
             out += lines[i:j + 1]
         i = j + 1
-    return "\n".join(out), offers
+    return "\n".join(out), offers, mode_suggestion, actions
+
+
+def split_offers(text: str):
+    """Lift every top-level ``lh-offer`` fence out of markdown: (text, [offer])."""
+    cleaned, offers, _m, _a = split_directives(text)
+    return cleaned, offers
 
 
 def _visual_html(eng: dict, body: str) -> str:
@@ -393,7 +595,7 @@ MAX_DEBATE_JSON = 16_000
 MAX_DEBATE_CLAIM = 300
 MAX_DEBATE_TEXT = 4_000
 MAX_DEBATE_TURN = 1_000
-_DEBATE_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-debate[ \t]*$", re.I | re.M)
+_DEBATE_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-debate(?:[ \t]|$)", re.I | re.M)
 # _INVISIBLE minus newline and tab: a card's Markdown keeps its paragraphs and lists.
 _DEBATE_INVISIBLE = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e"
                                "\u2060-\u2064\u2066-\u2069\ufeff]")
@@ -407,6 +609,22 @@ def _debate_text(value, limit: int):
     return text if 0 < len(text) <= limit else None
 
 
+_JSON_STRING = re.compile(r'"(?:[^"\\]|\\[\s\S])*"')
+_DEBATE_MATH = re.compile(r"(?<!\\)\$(?![\s$])[^$]+?(?<![\\\s])\$(?![\d$])")
+_LATEX_COMMAND = re.compile(r"\\\\|\\(?!u[0-9a-fA-F]{4})([A-Za-z]{2,})")
+
+
+def _escape_debate_math(body: str) -> str:
+    """Preserve single LaTeX command slashes generated inside JSON string math spans."""
+    def escape_command(match):
+        return "\\" + match[0] if match[1] else match[0]
+
+    def repair_math(match):
+        return _LATEX_COMMAND.sub(escape_command, match[0])
+
+    return _JSON_STRING.sub(lambda m: _DEBATE_MATH.sub(repair_math, m[0]), body)
+
+
 def parse_debate(body):
     """One ``lh-debate`` body -> ``{position, claim?, counter?, your_turn?, verdict?}``, or None
     when it is not exactly that: one JSON object, no other or repeated keys, bounded strings,
@@ -414,7 +632,7 @@ def parse_debate(body):
     if not isinstance(body, str) or not body.strip() or len(body) > MAX_DEBATE_JSON:
         return None
     try:
-        data = json.loads(body, object_pairs_hook=_unique_pairs)
+        data = json.loads(_escape_debate_math(body), object_pairs_hook=_unique_pairs)
     except (ValueError, RecursionError):
         return None
     if not isinstance(data, dict) or not set(data) <= DEBATE_FIELDS or "position" not in data:
@@ -456,7 +674,7 @@ def _split_debates(text: str):
             i += 1
             continue
         j = _fence_end(lines, i, m.group(2))
-        if m.group(3).strip().lower() == DEBATE_LANG and j < len(lines) and len(found) < MAX_DEBATES:
+        if _fence_language(m) == DEBATE_LANG and j < len(lines) and len(found) < MAX_DEBATES:
             token = f"LHDEB{nonce}N{len(found)}"
             found.append((token, "\n".join(lines[i + 1:j])))
             out += ["", token, ""]
@@ -483,7 +701,7 @@ def _debate_html(eng: dict, body: str) -> str:
         return ('<section class="lh-debate lh-debate-error" data-part="debate-error"><p class="lh-truncated" role="note">'
                 'This debate turn could not be laid out as cards, so the tutor\u2019s text is shown as written.</p>'
                 f'<pre class="md-code" data-lang="json"><code>{html.escape(body, quote=True)}</code></pre></section>')
-    claim = (f'<p class="lh-debate-claim"><strong>{html.escape(turn["claim"], quote=True)}</strong></p>'
+    claim = (f'<div class="lh-debate-claim">{_debate_field(eng, turn["claim"])}</div>'
              if "claim" in turn else "")
     cards = ['<article class="lh-debate-card" data-side="position"><h4 class="lh-debate-k">Tutor\u2019s position</h4>'
              f'{claim}<div class="lh-debate-body">{_debate_field(eng, turn["position"])}</div></article>']
@@ -504,21 +722,199 @@ def _debate_html(eng: dict, body: str) -> str:
     return f'<section class="lh-debate" data-part="debate" aria-label="Debate">{"".join(parts)}</section>'
 
 
+_CHECK_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-check(?:[ \t]|$)", re.I | re.M)
+_SIM_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-sim(?:[ \t]|$)", re.I | re.M)
+
+
+def _split_fence_kind(text: str, lang: str, cap: int, prefix: str):
+    lines = text.split("\n")
+    out, found, i = [], [], 0
+    nonce = secrets.token_hex(6)
+    while i < len(lines):
+        m = _FENCE_OPEN.match(lines[i])
+        if not m:
+            out.append(lines[i])
+            i += 1
+            continue
+        j = _fence_end(lines, i, m.group(2))
+        if _fence_language(m) == lang and j < len(lines) and len(found) < cap:
+            token = f"{prefix}{nonce}N{len(found)}"
+            found.append((token, "\n".join(lines[i + 1:j])))
+            out += ["", token, ""]
+        else:
+            out += lines[i:j + 1]
+        i = j + 1
+    return "\n".join(out), found
+
+
 def _debate_markdown_html(eng: dict, text: str) -> str:
-    """``_markdown_html`` with fenced ``lh-debate`` turns drawn as cards; unchanged without one."""
-    if not _DEBATE_FENCE.search(text):
+    """``_markdown_html`` with fenced ``lh-debate``, ``lh-check``, and ``lh-sim`` blocks."""
+    has_deb = bool(_DEBATE_FENCE.search(text))
+    has_chk = bool(_CHECK_FENCE.search(text))
+    has_sim = bool(_SIM_FENCE.search(text))
+    if not (has_deb or has_chk or has_sim):
         return _markdown_html(eng, text)
-    stripped, debates = _split_debates(text)
+    stripped = text
+    debates, checks, sims = [], [], []
+    if has_deb:
+        stripped, debates = _split_debates(stripped)
+    if has_chk:
+        stripped, checks = _split_fence_kind(stripped, render_checks.CHECK_LANG, render_checks.MAX_CHECKS, "LHCHK")
+    if has_sim:
+        stripped, sims = _split_fence_kind(stripped, render_sims.SIM_LANG, render_sims.MAX_SIMS, "LHSIM")
     out = _markdown_html(eng, stripped)
     for token, body in debates:
         block = _debate_html(eng, body)
         out = out.replace(f"<p>{token}</p>", block) if f"<p>{token}</p>" in out else out.replace(token, block)
+    for token, body in checks:
+        block = render_checks.check_html(body)
+        out = out.replace(f"<p>{token}</p>", block) if f"<p>{token}</p>" in out else out.replace(token, block)
+    for token, body in sims:
+        block = render_sims.sim_html(body)
+        out = out.replace(f"<p>{token}</p>", block) if f"<p>{token}</p>" in out else out.replace(token, block)
     return out
 
 
-def _engine_html(eng: dict, text: str, kind: str, lang, display: bool):
+
+_TUTOR_FENCE_HTML = re.compile(
+    r'<pre class="md-code" data-lang="(lh-offer|lh-mode|lh-action|lh-debate|lh-check|lh-sim|(?:lh-)?visual)"( data-fence-open="true")?>'
+    r'<code class="language-\1">(.*?)</code></pre>', re.I | re.S,
+)
+
+
+def _nested_tutor_fences(eng: dict, content: str, offers: list, directives: dict | None = None) -> str:
+    """Handle tutor fences the Markdown engine found under a list or blockquote."""
+    seen = {(offer["kind"], offer["topic"].casefold()) for offer in offers}
+    visuals = content.count('<figure class="lh-visual"') + content.count('<figure class="lh-visual ')
+    debates = content.count('<section class="lh-debate"') + content.count('<section class="lh-debate ')
+    checks = content.count('data-part="check-host"') + content.count('data-part="check-error"')
+    sims = content.count('data-part="sim-host"') + content.count('data-part="sim-error"')
+
+    def convert(match):
+        nonlocal visuals, debates, checks, sims
+        lang, is_open, escaped_code = match.groups()
+        lang = lang.lower()
+        body = html.unescape(escaped_code)
+        if lang == OFFER_LANG:
+            offer = parse_offer(body) if not is_open else None
+            if offer and len(offers) < MAX_OFFERS:
+                key = (offer["kind"], offer["topic"].casefold())
+                if key not in seen:
+                    seen.add(key)
+                    offers.append(offer)
+            return ""
+        if lang == MODE_LANG:
+            if not is_open and directives is not None and directives.get("mode_suggestion") is None:
+                directives["mode_suggestion"] = parse_mode_directive(body)
+            return ""
+        if lang == ACTION_LANG:
+            if not is_open and directives is not None and not directives.get("actions"):
+                directives["actions"] = parse_actions(body)
+            return ""
+        if not is_open and lang in VISUAL_LANGS and visuals < MAX_VISUALS:
+            visuals += 1
+            return _visual_html(eng, body)
+        if not is_open and lang == DEBATE_LANG and debates < MAX_DEBATES:
+            debates += 1
+            return _debate_html(eng, body)
+        if not is_open and lang == render_checks.CHECK_LANG and checks < render_checks.MAX_CHECKS:
+            checks += 1
+            return render_checks.check_html(body)
+        if not is_open and lang == render_sims.SIM_LANG and sims < render_sims.MAX_SIMS:
+            sims += 1
+            return render_sims.sim_html(body)
+        return match[0]
+
+    return _TUTOR_FENCE_HTML.sub(convert, content)
+
+_AUTO_MATH_MASK = re.compile(
+    r"(```[\s\S]*?```|~~~[\s\S]*?~~~"
+    r"|`+[^`\n]*`+"
+    r"|\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\(.*?\\\)"
+    r"|(?<!\\)\$(?!\s)(?:[^$\\]|\\.)+?(?<!\s)(?<!\\)\$"
+    r"|!?\[[^\]\n]*\]\([^)\n]+\)"
+    r"|https?://[^\s<>()]+)",
+    re.S,
+)
+
+
+def _prewrap_auto_math(eng: dict, text: str) -> str:
+    """Wrap valid bare-ASCII math shorthand (e.g. a_(n+1)-a_n) as \\(...\\) outside code/URLs/math."""
+    mdet = eng.get("mathdetect")
+    mml = eng.get("mathml")
+    if mdet is None or mml is None or not isinstance(text, str) or not text:
+        return text
+    if not any(ch in text for ch in ("_", "^", "=", "<", ">", "≤", "≥", "≠", "≈", "∈", "→", "∑", "∏", "√", "∫")):
+        return text
+
+    parts: list[str] = []
+    last = 0
+    for m in _AUTO_MATH_MASK.finditer(text):
+        if m.start() > last:
+            parts.append(_auto_math_chunk(mdet, mml, text[last:m.start()]))
+        parts.append(m.group(0))
+        last = m.end()
+    if last < len(text):
+        parts.append(_auto_math_chunk(mdet, mml, text[last:]))
+    return "".join(parts)
+
+
+_BARE_SYMBOLIC_RE = re.compile(
+    r"(?:(?<!_)[A-Za-z0-9)\]]_(?!_)[({A-Za-z0-9]|[A-Za-z0-9)\]]\^[({\-A-Za-z0-9]"
+    r"|[A-Z]\s*=\s*\{|[≤≥≠≈∈∉⊂⊆∞∏∑∫√∀∃∧∨→⇒⇔])"
+)
+
+
+_TABLE_SEP_RE = re.compile(r"^\s*\|?[\s:\-]+\|[\s:\-|]*$")
+
+
+def _auto_math_chunk_line(mdet, mml, line: str) -> str:
+    if not line or not line.strip() or _TABLE_SEP_RE.match(line):
+        return line
+    if line.lstrip().startswith("|"):
+        cells = re.split(r"(?<!\\)\|", line)
+        return "|".join(_auto_math_segment(mdet, mml, cell) for cell in cells)
+    return _auto_math_segment(mdet, mml, line)
+
+
+def _auto_math_segment(mdet, mml, text: str) -> str:
+    if not text or not text.strip():
+        return text
+    segs = mdet.merge_math_segments(
+        mdet.auto_math_segments(text, split=mdet.split_mixed_text),
+        math=("auto",),
+        keep=("tex",),
+    )
+    out: list[str] = []
+    for kind, val in segs:
+        if kind != "auto" or not _BARE_SYMBOLIC_RE.search(val):
+            out.append(val)
+            continue
+        tex = mdet.plain_tex(val)
+        try:
+            rendered = mml.latex_to_mathml(tex)
+            if isinstance(rendered, str) and rendered.startswith("<math"):
+                out.append(f"\\({tex}\\)")
+            else:
+                out.append(val)
+        except Exception:
+            out.append(val)
+    return "".join(out)
+
+
+def _auto_math_chunk(mdet, mml, chunk: str) -> str:
+    if not chunk or not chunk.strip():
+        return chunk
+    if "|" not in chunk:
+        return _auto_math_segment(mdet, mml, chunk)
+    parts = re.split(r"(\r?\n)", chunk)
+    return "".join(_auto_math_chunk_line(mdet, mml, p) if i % 2 == 0 else p for i, p in enumerate(parts))
+
+
+def _engine_html(eng: dict, text: str, kind: str, lang, display: bool, *, auto_math: bool = True):
     if kind == "markdown" and "markdown" in eng:
-        return _debate_markdown_html(eng, text), "markdown"
+        body = _prewrap_auto_math(eng, text) if auto_math else text
+        return _debate_markdown_html(eng, body), "markdown"
     if kind == "math" and "mathml" in eng:
         math = eng["mathml"].latex_to_mathml(text.strip(), display=display)
         return (f'<div class="md-math">{math}</div>' if display else math), "mathml"
@@ -529,7 +925,7 @@ def _engine_html(eng: dict, text: str, kind: str, lang, display: bool):
     return None, "escaped"
 
 
-def render_text(text, *, kind="markdown", lang=None, display=False, engines=None) -> dict:
+def render_text(text, *, kind="markdown", lang=None, display=False, engines=None, auto_math: bool = True) -> dict:
     """One text as an HTML fragment. ``kind``: markdown (default), math (LaTeX), code, text."""
     if not isinstance(text, str):
         raise ValueError("text must be a string")
@@ -542,12 +938,16 @@ def render_text(text, *, kind="markdown", lang=None, display=False, engines=None
     truncated = len(text) > MAX_TEXT
     source = text[:MAX_TEXT]
     offers = []
+    directives = {"mode_suggestion": None, "actions": []}
     if kind == "markdown":  # before markdown and before the escaped fallback (R16 H3)
-        source, offers = split_offers(source)
+        source, offers, mode_suggestion, actions = split_directives(_legacy_options_markdown(source))
+        directives = {"mode_suggestion": mode_suggestion, "actions": actions}
     eng = load_engines() if engines is None else engines
     out, used = None, "escaped"
     try:
-        out, used = _engine_html(eng, source, kind, lang, display)
+        out, used = _engine_html(eng, source, kind, lang, display, auto_math=auto_math)
+        if used == "markdown":
+            out = _nested_tutor_fences(eng, out, offers, directives)
     except Exception:  # noqa: BLE001 - any engine failure means escaped text, never an error
         out, used = None, "escaped"
     if out is None or not safe_fragment(out):
@@ -558,6 +958,10 @@ def render_text(text, *, kind="markdown", lang=None, display=False, engines=None
     result = {"html": out, "engine": used, "truncated": truncated, "chars": len(text)}
     if offers:
         result["offers"] = offers
+    if directives.get("mode_suggestion"):
+        result["mode_suggestion"] = directives["mode_suggestion"]
+    if directives.get("actions"):
+        result["actions"] = directives["actions"]
     return result
 
 
@@ -642,7 +1046,16 @@ def guide_view(course: str, *, root=None, data_root=None, engines=None):
     if published.is_file():
         view = _read_view(published)
         if isinstance(view, dict) and isinstance(view.get("units"), list):
-            return view, "published"
+            stale_starter = course in ("interdisciplinary-knowledge", "communication-business") and not any(
+                isinstance(b, dict) and b.get("kind") == "practice"
+                for u in view.get("units", [])
+                if isinstance(u, dict)
+                for s in (u.get("sections") or [])
+                if isinstance(s, dict)
+                for b in (s.get("blocks") or [])
+            )
+            if not stale_starter:
+                return view, "published"
     eng = load_engines(root) if engines is None else engines
     root = protocol_root(root)
     view = _contract_view(course, root, eng)
@@ -680,6 +1093,19 @@ def _glossary(view: dict, fragment: str) -> dict:
 UNIT0_ID = "unit-0-foundations"
 UNIT0_TITLE = "Unit 0 · Math Foundations"
 _UNIT0_CACHE = {}
+_P0_SUB_ORDER = {"division": 1, "mixed": 2}
+
+
+def _p0_sort_key(topic_id: str) -> tuple[int, int, int, str]:
+    """Sort P0.5.division and P0.5.mixed immediately after P0.5, before P0.6."""
+    m = re.fullmatch(r"P(\d+)\.(\d+)(?:\.([a-z0-9_-]+))?", str(topic_id or "").strip(), re.I)
+    if not m:
+        return (999, 999, 999, str(topic_id))
+    unit_num = int(m.group(1))
+    sec_num = int(m.group(2))
+    sub = (m.group(3) or "").lower()
+    sub_rank = _P0_SUB_ORDER.get(sub, 0 if not sub else 50)
+    return (unit_num, sec_num, sub_rank, sub)
 
 
 def _esc_u0(text: object) -> str:
@@ -767,6 +1193,14 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
         parts.append('<h5>Step-by-step procedure</h5><ol class="steps">' + "".join(f'<li>{fmt(st)}</li>' for st in procedure) + '</ol>')
     parts.append('</div>')
 
+    diagrams = [d for d in (topic.get("diagrams") or []) if isinstance(d, dict) and isinstance(d.get("svg"), str) and safe_fragment(d["svg"])]
+    if diagrams:
+        dcards = []
+        for dg in diagrams:
+            cap = f'<figcaption class="u0-figcap">{fmt(dg.get("caption"))}</figcaption>' if dg.get("caption") else ""
+            dcards.append(f'<figure class="u0-figure"><div class="u0-svg-wrap">{dg["svg"]}</div>{cap}</figure>')
+        parts.append(f'<section class="grp role-diagrams"><h4>Visual mental models</h4>{"".join(dcards)}</section>')
+
     if how_to:
         gcards = []
         for g in how_to:
@@ -819,10 +1253,10 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
                 f'</tr>'
             )
         parts.append(
-            '<section class="grp role-symbols"><h4>Course-Book Symbols &amp; Notation Bridge</h4>'
+            '<section class="grp role-symbols"><details class="u0-fold"><summary>Course-Book Symbols &amp; Notation Bridge</summary>'
             '<p class="lh-small">Read each symbol aloud, check its plain meaning, where it appears in the course book, and common traps.</p>'
             '<div class="scroll"><table class="symref-table"><thead><tr><th>Symbol</th><th>Read aloud / Topic</th><th>Meaning &amp; Trap</th></tr></thead>'
-            f'<tbody>{"".join(rows_html)}</tbody></table></div></section>'
+            f'<tbody>{"".join(rows_html)}</tbody></table></div></details></section>'
         )
 
     if formulas:
@@ -881,7 +1315,7 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
                 f'<p><strong>When to use:</strong> {fmt(a.get("when_to_use", ""))}</p>'
                 f'{vs_html}</div>'
             )
-        parts.append(f'<section class="grp role-alternatives"><h4>Alternative methods &amp; when to use</h4>{"".join(acards)}</section>')
+        parts.append(f'<section class="grp role-alternatives"><details class="u0-fold"><summary>Alternative methods &amp; when to use ({len(acards)})</summary>{"".join(acards)}</details></section>')
 
     if notes:
         parts.append(
@@ -904,7 +1338,7 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
                 f'<p><strong>Expected steps:</strong> {fmt(entry.get("expected_steps", ""))}</p></div>'
             )
         if ecards:
-            parts.append(f'<section class="grp role-exam-phrasing"><h4>How Easy / Medium / Hard / Tricky exam questions look &amp; what they ask</h4>{"".join(ecards)}</section>')
+            parts.append(f'<section class="grp role-exam-phrasing"><details class="u0-fold"><summary>How Easy / Medium / Hard / Tricky exam questions look</summary>{"".join(ecards)}</details></section>')
 
     if worked:
         wcards = []
@@ -993,7 +1427,10 @@ def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) 
         return view
     rows = catalog.get("courses", []) if isinstance(catalog, dict) else catalog
     course_row = next((c for c in rows if isinstance(c, dict) and c.get("id") == "math-analysis"), {})
-    p0_topics = [t for t in (course_row.get("topics") or []) if isinstance(t, dict) and isinstance(t.get("id"), str) and t["id"].startswith("P0.")]
+    p0_topics = sorted(
+        [t for t in (course_row.get("topics") or []) if isinstance(t, dict) and isinstance(t.get("id"), str) and t["id"].startswith("P0.")],
+        key=lambda t: _p0_sort_key(t["id"]),
+    )
     if not p0_topics:
         return view
     rich = _load_unit0_rich(root=root)

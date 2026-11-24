@@ -56,7 +56,21 @@ def load_hub(config_path=None):
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module
         spec.loader.exec_module(module)
-    return module.LearningHub(Path(config["state_root"])), config
+    state_root = Path(config["state_root"])
+    hub = module.LearningHub(state_root)
+    learner_id = config.get("learner_id")
+    if (isinstance(learner_id, str) and learner_id.strip()
+            and isinstance(getattr(hub, "courses", None), dict)
+            and any((state_root / c / ".learning-state/CURRENT.json").is_file() for c in COURSES)):
+        for c in COURSES:
+            if c in hub.courses and not (state_root / c / ".learning-state/CURRENT.json").is_file():
+                try:
+                    hub.initialize(c, learner_id)
+                    if hasattr(hub, "seed_starter_artifacts"):
+                        hub.seed_starter_artifacts(c)
+                except Exception:
+                    pass
+    return hub, config
 
 
 def course_id(value):
@@ -863,10 +877,23 @@ def search_course_guide(course: str, query: str, limit: int = 12) -> dict:
 
 def course_view(hub, course, *, now=None):
     course_id(course)
-    data = hub.resume(course)
     catalog = hub.catalog()
     rows = catalog.get("courses", []) if isinstance(catalog, dict) else catalog
     info = next((x for x in rows if x.get("id", x.get("course_id")) == course), {"id": course, "title": course})
+    try:
+        data = hub.resume(course)
+    except ValueError as exc:
+        if str(exc) != "Course is not initialized":
+            raise
+        data = {
+            "course_id": course,
+            "course": info,
+            "progress": {"course_id": course, "topics": {}, "sessions": [], "attempts": []},
+            "curriculum": {"course_id": course, "sources": {}},
+            "reviews": {"items": []},
+            "misconceptions": {"items": []},
+            "projects": {"items": []},
+        }
     progress = data.get("progress", {})
     if not isinstance(progress, dict):
         progress = {}
@@ -874,7 +901,7 @@ def course_view(hub, course, *, now=None):
     # Guarding the shape keeps a malformed record a labelled refusal (or a skipped
     # row) instead of a misleading 404/503 from a stray AttributeError/KeyError.
     sessions = progress.get("sessions")
-    sessions = sessions if isinstance(sessions, list) else []
+    sessions = [row for row in sessions if isinstance(row, dict) and not row.get("archived_at")] if isinstance(sessions, list) else []
     checkpoints = [c for session in sessions if isinstance(session, dict)
                    for c in (session.get("checkpoints") if isinstance(session.get("checkpoints"), list) else [])
                    if isinstance(c, dict)]
@@ -952,7 +979,10 @@ def course_view(hub, course, *, now=None):
         history = value.get("reported_history") if isinstance(value, dict) else None
         if isinstance(history, dict) and history.get("note"):
             reported.append(f"{tid}: {history['note']}")
-    return {"course": {**info, "id": course}, "sessions": sessions,
+    import tutor_context
+    session_previews = tutor_context.previews(course)
+    tutor_sessions = [{**row, **session_previews.get(row.get("id"), {})} for row in sessions if isinstance(row, dict)]
+    return {"course": {**info, "id": course}, "sessions": tutor_sessions,
             "sources": sources, "progress": {**progress, "next_action": next_action,
               "current_topic":topic.get("title",active),
               "confidence":(topic_states.get(active) or {}).get("confidence") if isinstance(topic_states.get(active), dict) else None,

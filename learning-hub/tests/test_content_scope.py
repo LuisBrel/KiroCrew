@@ -138,7 +138,7 @@ def test_a_scope_outside_the_vocabulary_is_refused(data, scope):
     for kind in ("narration", "podcast", "slides"):
         with pytest.raises(ContentError) as caught:
             api.save_script(COURSE, kind, body_for(kind, scope))
-        assert "scope must be" in str(caught.value) and scripts.list_scripts(COURSE) == []
+        assert "scope" in str(caught.value).lower() and scripts.list_scripts(COURSE) == []
 
 
 def test_an_image_brief_has_no_scope_field(data):

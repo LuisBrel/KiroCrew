@@ -113,12 +113,16 @@ def test_a_dialogue_podcast_is_ready_without_any_voice_pair(data, monkeypatch):
 
 
 def test_dia_probes_its_own_paths_and_never_a_voice(data, monkeypatch):
-    assert narration.engine_probe("dia-mlx-local")[0] in ("ready", "not-installed")
+    probe_state = narration.engine_probe("dia-mlx-local")[0]
+    assert probe_state in ("ready", "not-installed")
     assert "no voice setting" in narration.voice_problem("dia-mlx-local", "Serena")
     configure = {"narration": {"engine": "dia"}}
     (data / "content" / "config.json").write_text(json.dumps(configure), encoding="utf-8")
     row = Narration().status()
-    assert row["state"] == "not-configured" and "make a podcast with it" in row["detail"]
+    if probe_state == "ready":
+        assert row["state"] == "not-configured" and "make a podcast with it" in row["detail"]
+    else:
+        assert row["state"] == "not-installed"
 
 
 def test_a_single_voice_narration_with_dia_says_where_it_belongs(data, tmp_path):

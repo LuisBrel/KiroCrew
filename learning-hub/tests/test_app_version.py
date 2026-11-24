@@ -18,8 +18,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
-# This release. A version bump changes RELEASE, app.json, every carrier below and the CHANGELOG head.
-RELEASE = "0.26.9"
+# This release. Runtime consumers read it from app.json.
+RELEASE = "0.26.27"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -99,7 +99,7 @@ def test_the_release_entry_documents_what_shipped():
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = _entry(entries, RELEASE).lower()
-    for needle in ("0.26.9", "radio syntea", "recall", "most appeared", "lh-exam-table"):
+    for needle in ("0.26.27", "_prewrap_auto_math", "richinlineinto", "course_roadmap", "interdisciplinary-knowledge"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
@@ -108,6 +108,20 @@ def test_each_older_release_still_documents_its_own_work():
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     gates = {
+        "0.26.26": ("0.26.26", "metrics_store.py", "coaching_engine.py", "apple_outreach.py", "lh-mode"),
+        "0.26.25": ("0.26.25", "scope-frame-stepper.mjs", "tutor_modes.py", "priority_tiers", "degree_progress.py"),
+        "0.26.24": ("0.26.24", "render_sims.py", "scope-frame-stepper", "trailing"),
+        "0.26.23": ("0.26.23", "scope-frame-stepper", "degree_progress.py", "chat.mjs", "course_intake.py"),
+        "0.26.22": ("0.26.22", "'null'", "tutor_modes.py", "sql-join-explorer.mjs", "methods.py"),
+        "0.26.21": ("0.26.21", "lh-check", "lh-sim", "alias", "skill.md"),
+        "0.26.20": ("0.26.20", "guided", "lh-check", "lh-sim", "pz", "sql-databases"),
+        "0.26.19": ("0.26.19", "worksheet setup", "sympy", "run limit"),
+        "0.26.18": ("0.26.18", "highlighting", "timer", "exam-sheet"),
+        "0.26.17": ("0.26.17", "exact money", "expected output"),
+        "0.26.16": ("0.26.16", "worksheet", "coach", "apply", "rename"),
+        "0.26.15": ("0.26.15", "self-check", "warm-up"),
+        "0.26.14": ("0.26.14", "guided study", "math foundations", "legacy", "library videos"),
+        "0.26.9": ("0.26.9", "radio syntea", "recall", "most appeared", "lh-exam-table"),
         "0.25.10": ("neon", "spoken", "exam_phrasing", "search", "gemini live", "0.25.10"),
         "0.25.9": ("symref", "unbalanced", "semantic", "rebalanced", "method_cards", "0.25.9"),
         "0.25.8": ("mathml", "symbol_reference", "tricky", "search-guide", "voice-sessions", "0.25.8"),

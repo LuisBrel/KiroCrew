@@ -151,13 +151,14 @@ export function createRenderClient(api, {win = globalThis} = {}) {
 /** Give every code block in a rendered fragment a Copy button (R15 G4). Built from DOM
  * nodes, never markup; it copies the block's text only. Without clipboard access the
  * code is selected instead, so the learner can copy it with the keyboard. */
-export function enhanceCode(root, {win = globalThis} = {}) {
+export function enhanceCode(root, {win = globalThis, onWorksheet = null} = {}) {
   const doc = root.ownerDocument || document;
   for (const pre of Array.from(root.querySelectorAll('pre'))) {
     if (pre.parentElement && pre.parentElement.classList.contains('lh-code')) continue;
     const wrap = h('div', {class: 'lh-code'});
     pre.replaceWith(wrap);
-    wrap.appendChild(pre);
+    const header = h('div', {class: 'lh-code-head'});
+    if (pre.dataset.lang) header.appendChild(h('span', {text: pre.dataset.lang}));
     const copy = h('button', {type: 'button', class: 'lh-copy', text: 'Copy', attrs: {'aria-label': 'Copy this code', title: 'Copy this code'}});
     copy.addEventListener('click', async () => {
       const text = (pre.querySelector('code') || pre).textContent;
@@ -170,7 +171,14 @@ export function enhanceCode(root, {win = globalThis} = {}) {
       copy.dataset.state = ok ? 'copied' : 'selected';
       win.setTimeout(() => { copy.textContent = 'Copy'; delete copy.dataset.state; }, 2000);
     });
-    wrap.appendChild(copy);
+    header.appendChild(copy);
+    if (onWorksheet && /^(?:python3?|py|sql|sqlite3?)$/i.test(pre.dataset.lang || '')) {
+      const use = h('button', {type: 'button', class: 'lh-copy', text: 'Try in worksheet',
+        attrs: {title: 'Open this code for editing and running'}});
+      use.addEventListener('click', () => onWorksheet(pre.dataset.lang, (pre.querySelector('code') || pre).textContent));
+      header.append(use);
+    }
+    wrap.append(header, pre);
   }
   return root;
 }
@@ -232,6 +240,8 @@ const CSS_RICH = `
 .lh-app .lh-rich th, .lh-app .lh-rich td, .lh-app .lh-reader th, .lh-app .lh-reader td { padding: 6px 10px; border-bottom: 1px solid var(--lh-border); text-align: left; vertical-align: top; }
 .lh-app .lh-rich th, .lh-app .lh-reader th { font-weight: 650; color: var(--lh-muted); font-size: 12px; }
 .lh-app math { font-size: 1.12em; font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; line-height: 1.25; }
+.lh-app math .md-math-cases mtd { padding-block: .12em; }
+.lh-app math .md-math-cases mtd + mtd { padding-inline-start: .7em; }
 .lh-app math mfrac > * { font-size: .88em; }
 .lh-app .lh-reader .tag math { font-size: 1.02em; }
 .lh-app math msub > :last-child, .lh-app math msup > :last-child,
@@ -313,6 +323,13 @@ const CSS_RICH = `
 .lh-app .lh-reader .practice > h4::before { content: "✎ "; color: var(--lh-accent); }
 .lh-app .lh-reader .practice .qa { background: var(--lh-bg); }
 .lh-app .lh-reader .qline { font-weight: 600; }
+.lh-app .lh-reader p math, .lh-app .lh-reader li math, .lh-app .lh-reader td math { math-style: compact; font-size: .98em; vertical-align: baseline; }
+.lh-app .lh-reader .expr math, .lh-app .lh-reader .rwork math { math-style: normal; font-size: 1.08em; }
+.lh-app .lh-reader .u0-figure { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); }
+.lh-app .lh-reader .u0-svg-wrap { overflow-x: auto; color: var(--lh-text); }
+.lh-app .lh-reader .u0-svg-wrap svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+.lh-app .lh-reader .u0-figcap { margin-top: 8px; font-size: 12.5px; color: var(--lh-muted); text-align: center; }
+.lh-app .lh-reader .u0-fold > summary { font-size: 13px; padding: 6px 12px; }
 .lh-app .lh-reader details { margin: 8px 0 2px; }
 .lh-app .lh-reader details > summary { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid var(--lh-border);
   border-radius: var(--lh-r-sm); background: var(--lh-card); font-size: 12px; font-weight: 600; cursor: pointer; list-style: none; }
@@ -445,6 +462,7 @@ const CSS_VIEWS = `
 .lh-app .lh-log { display: grid; gap: 16px; align-content: start; margin: 0; padding: 4px 4px 4px 0; list-style: none; height: min(62svh, 640px); overflow-y: auto; overscroll-behavior: contain; }
 .lh-app .lh-msg { display: grid; gap: 4px; max-width: 88%; min-width: 0; }
 .lh-app .lh-msg.me { justify-self: end; }
+.lh-app .lh-msg.tutor { max-width: 100%; }
 .lh-app .lh-who { font-size: 11px; font-weight: 650; color: var(--lh-muted); }
 .lh-app .lh-msg.me .lh-who { text-align: right; }
 .lh-app .lh-bubble { min-width: 0; padding: 12px 15px; border: 1px solid var(--lh-border); border-radius: 14px; background: var(--lh-card); }
@@ -508,9 +526,12 @@ const CSS_CHAT = `
 .lh-app .lh-typing::before { content: "• • •"; letter-spacing: 2px; color: var(--lh-accent); animation: lh-pulse 1.4s ease-in-out infinite; }
 @keyframes lh-caret { to { opacity: 0; } }
 @keyframes lh-pulse { 50% { opacity: .35; } }
-.lh-app .lh-code { position: relative; }
-.lh-app .lh-code > pre { padding-right: 76px; }
-.lh-app .lh-copy { position: absolute; top: 8px; right: 8px; padding: 3px 9px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm);
+.lh-app .lh-code { min-width: 0; margin: 12px 0; overflow: hidden; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-code-bg); }
+.lh-app .lh-code-head { display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 14px; border-bottom: 1px solid var(--lh-border); }
+.lh-app .lh-code-head span { font: 650 11px/1.4 var(--lh-sans); letter-spacing: .8px; text-transform: uppercase; color: var(--lh-muted); }
+.lh-app .lh-code > pre { margin: 0; border: 0; border-radius: 0; }
+.lh-app .lh-code > pre.md-code[data-lang]::before { display: none; }
+.lh-app .lh-copy { margin-left: auto; padding: 3px 9px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm);
   background: var(--lh-card); color: var(--lh-text); font: 600 11px/1.4 var(--lh-sans); cursor: pointer; opacity: .85; }
 .lh-app .lh-copy:hover, .lh-app .lh-copy:focus-visible { opacity: 1; border-color: var(--lh-accent); }
 .lh-app .lh-copy[data-state="copied"] { color: var(--lh-success); }

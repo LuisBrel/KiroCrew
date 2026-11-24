@@ -463,9 +463,28 @@ def _split_row(line: str) -> list[str]:
     if text.endswith("|") and not text.endswith("\\|"):
         text = text[:-1]
     cells, cur, i = [], [], 0
+    dollar_closers = _dollar_closers(text) if "$" in text else []
     while i < len(text):
         ch = text[i]
+        if ch == "$" and i + 1 < len(text) and not _is_ws(text[i + 1]):
+            if text.startswith("$$", i):
+                close = text.find("$$", i + 2)
+                end = close + 2 if close > i + 2 else None
+            else:
+                k = bisect.bisect_right(dollar_closers, i + 1)
+                end = dollar_closers[k] + 1 if k < len(dollar_closers) else None
+            if end is not None:
+                cur.append(text[i:end])
+                i = end
+                continue
         if ch == "\\" and i + 1 < len(text):
+            if text[i + 1] in "([":
+                closer = "\\)" if text[i + 1] == "(" else "\\]"
+                close = text.find(closer, i + 2)
+                if close > i + 2:
+                    cur.append(text[i:close + 2])
+                    i = close + 2
+                    continue
             cur.append(text[i:i + 2])
             i += 2
             continue
@@ -531,6 +550,8 @@ def _fence_block(lines: list[str], i: int, m: re.Match):
     code = "\n".join(body)
     canonical = lang if _LANG_OK.match(lang) else ""
     attrs = f' data-lang="{_esc(canonical)}"' if canonical else ""
+    if j == len(lines) and canonical.lower() in {"lh-offer", "lh-debate", "visual", "lh-visual"}:
+        attrs += ' data-fence-open="true"'
     cls = f' class="language-{_esc(canonical)}"' if canonical else ""
     return min(j + 1, len(lines)), (f'<pre class="md-code"{attrs}><code{cls}>'
                                     f"{codefmt.highlight(code, canonical)}</code></pre>")

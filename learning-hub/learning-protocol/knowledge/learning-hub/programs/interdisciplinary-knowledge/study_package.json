@@ -1,0 +1,951 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "course_name": "Broad Interdisciplinary Knowledge",
+    "course_code": "interdisciplinary-knowledge",
+    "course_type": "conceptual",
+    "assessment_type": "no formal assessment",
+    "language": "en",
+    "source_policy": "authored-unverified starter: restated only from knowledge/learning-hub/programs/interdisciplinary-knowledge/guide.md (copied to sources/guide.md); original authored starter material, not externally certified; independent subject review still required",
+    "content_status": "authored-unverified starter",
+    "generated_from": [
+      "sources/guide.md"
+    ],
+    "excluded_sources": [
+      "output/**",
+      "study_outputs/**",
+      "Prior generated guides"
+    ]
+  },
+  "how_to_use": "Authored-unverified starter. Status: original authored starter material, not externally certified. Work one objective at a time. Do not skip missing mathematical or reading prerequisites. Record actual attempts and assistance; return for independent, transfer and delayed-retention checks.",
+  "units": [
+    {
+      "number": "1",
+      "title": "Broad Interdisciplinary Knowledge",
+      "objectives": [
+        "Name the observation, the narrower supported claim, and one further check before calling a deployment successful.",
+        "Write a fair before/after measurement plan for one task; identify two things to keep constant.",
+        "Explain the assumption in the example and show how 2 minutes of waiting changes the total.",
+        "Design a bounded comparison and name a competing explanation for a positive result.",
+        "Map the input, state, measurement, response and delay in a study or software example.",
+        "Draw a boundary around a device and describe inputs, outputs and an assumption without inventing measurements.",
+        "Explain why the two meanings of adaptation should not be substituted in an argument.",
+        "List what a fair comparison would measure and one effect that could be missed.",
+        "Define an input/output/error contract for a small everyday process.",
+        "Name two alternatives, the constraint and the evidence that would justify the choice.",
+        "Design one recognition check and one independent performance check for the same concept.",
+        "Identify the stated rule, enforcement mechanism and observable evidence for a process you use.",
+        "Write three source-evaluation questions without assuming that one perspective must be dishonest.",
+        "Name the geography, unit of analysis and missing detail in a location-based claim.",
+        "Present two defensible options, their trade-offs and the evidence or value judgment driving your choice.",
+        "Use one concept from this course in another field, state the limits, and propose a check that could show the transfer is unhelpful."
+      ],
+      "sections": [
+        {
+          "number": "1.1",
+          "title": "Claims, evidence and uncertainty",
+          "summary": "A claim says something about the world. Evidence is an observation or record that can support or challenge it. An interpretation connects evidence to a claim. Keep those three separate. A missing observation is not automatically evidence that something did not happen.",
+          "worked_example": "A website test returned HTTP 200. That supports server reachability, not that login, accessibility or security works.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Name the observation, the narrower supported claim, and one further check before calling a deployment successful.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.evidence"
+            }
+          ],
+          "priority": "HIGH",
+          "priority_rationale": "Core course-opener foundation: separating claims, evidence, and interpretations underpins every remaining unit in this course.",
+          "key_points": [
+            "A claim says something about the world; evidence can support or challenge it; an interpretation connects evidence to a claim.",
+            "Keep claim, evidence and interpretation separate.",
+            "A missing observation is not automatically evidence that something did not happen."
+          ],
+          "definitions": [
+            {
+              "term": "Claim vs. evidence vs. interpretation",
+              "definition": "A claim states something about the world, evidence is the observation or record that can support or challenge it, and an interpretation connects the two."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "A deployment check returns HTTP 200. Which conclusion is directly supported by that observation alone?",
+              "options": [
+                "The server responded to that request.",
+                "Login, security, and accessibility all work correctly.",
+                "No errors exist anywhere in the application.",
+                "Every user workflow succeeded end to end."
+              ],
+              "correct": 0,
+              "answer": "An HTTP 200 status directly supports server reachability for that request; login, security, and end-to-end workflows require separate evidence.",
+              "hint": "Separate what the record directly shows from broader interpretations."
+            },
+            {
+              "type": "recall",
+              "question": "Why is a missing observation not automatic proof that an event did not happen?",
+              "answer": "Absence of a record can reflect a missing check, blind spot, or logging gap rather than proof of non-occurrence."
+            }
+          ]
+        },
+        {
+          "number": "1.2",
+          "title": "Measurement, units and comparisons",
+          "summary": "A number needs a quantity, unit, method and context. Comparing two measurements is meaningful only when those definitions are compatible. Precision in the displayed digits is different from accuracy of the measurement.",
+          "worked_example": "A page loads in 800 milliseconds on one device and 2 seconds on another. Record the device, connection, cache and measurement before attributing the difference to a code change.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Write a fair before/after measurement plan for one task; identify two things to keep constant.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.measurement"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "A number needs a quantity, unit, method and context.",
+            "Comparing two measurements is meaningful only when those definitions are compatible.",
+            "Precision in the displayed digits is different from accuracy of the measurement."
+          ],
+          "explanation": "In the worked example, a page loads in 800 milliseconds on one device and 2 seconds on another; recording the device, connection, cache and measurement checks that the definitions are compatible before the difference is attributed to a code change.",
+          "definitions": [
+            {
+              "term": "Precision vs. accuracy",
+              "definition": "Precision refers to how fine or repeatable displayed digits are; accuracy refers to how close a measurement is to the true value in compatible context."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Before comparing page load times of 800 ms on one run and 2 s on another, what must be checked first?",
+              "options": [
+                "Whether device, network connection, cache state, and measurement method match.",
+                "Whether both numbers can be rounded to three decimal places.",
+                "Whether the slower page has more visual styling.",
+                "Whether a faster CPU always fixes caching behavior."
+              ],
+              "correct": 0,
+              "answer": "Comparing two measurements is only meaningful when quantity, unit, method, and measurement context are compatible.",
+              "hint": "Check what makes two measurements comparable."
+            },
+            {
+              "type": "recall",
+              "question": "Name the four elements every technical measurement needs to remain meaningful.",
+              "answer": "Quantity, unit, measurement method, and context."
+            }
+          ]
+        },
+        {
+          "number": "1.3",
+          "title": "Quantitative reasoning foundations",
+          "summary": "Start with counts and units before ratios or percentages. Ask what is counted, what the total includes, and which arithmetic operation answers the question. When fractions or percentages are prerequisites, revisit the Mathematics course rather than treating a formula as understood.",
+          "worked_example": "Three tasks each take 4 minutes. Total time is 3 multiplied by 4, which is 12 minutes, assuming no waiting between tasks.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Explain the assumption in the example and show how 2 minutes of waiting changes the total.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.quantitative"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Start with counts and units before ratios or percentages.",
+            "Ask what is counted, what the total includes, and which arithmetic operation answers the question.",
+            "When fractions or percentages are prerequisites, revisit the Mathematics course."
+          ],
+          "definitions": [
+            {
+              "term": "Unit-first counting",
+              "definition": "Identifying what is being counted, what the total includes, and explicit waiting/overhead assumptions before applying ratios or percentages."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Three tasks take 4 minutes each with a 2-minute wait between consecutive tasks. What assumption breaks if you report 12 minutes?",
+              "options": [
+                "Assuming zero waiting between tasks; two waits add 4 minutes for a 16-minute total.",
+                "Assuming percentage growth instead of fractions.",
+                "Assuming every task takes 6 minutes independently.",
+                "Assuming task order reverses execution cost."
+              ],
+              "correct": 0,
+              "answer": "Multiplying 3 * 4 assumes zero overhead between tasks; two gaps of 2 minutes raise the total to 16 minutes.",
+              "hint": "Count the gaps between 3 sequential tasks."
+            },
+            {
+              "type": "recall",
+              "question": "What two questions should you ask before forming a ratio or percentage?",
+              "answer": "Ask what is counted in the numerator and what the denominator total actually includes."
+            }
+          ]
+        },
+        {
+          "number": "1.4",
+          "title": "Correlation, causation and experiments",
+          "summary": "Two variables changing together does not by itself show that one causes the other. Consider a common cause, reverse direction and selection effects. A useful experiment states a prediction and a comparison before looking at its result.",
+          "worked_example": "More visitors and more sales appeared in the same week as a redesign and an advertising campaign. That comparison alone cannot isolate the redesign effect.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Design a bounded comparison and name a competing explanation for a positive result.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.causality"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Two variables changing together does not by itself show that one causes the other.",
+            "Consider a common cause, reverse direction and selection effects.",
+            "A useful experiment states a prediction and a comparison before looking at its result."
+          ],
+          "explanation": "In the worked example, more visitors and more sales appeared in the same week as a redesign and an advertising campaign, so that comparison alone cannot isolate the redesign effect.",
+          "definitions": [
+            {
+              "term": "Confounding vs. causation",
+              "definition": "Observing two variables move together may reflect a common cause, reverse direction, or selection effect rather than direct causal impact."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Visitors and sales rise in the same week that both a site redesign and an ad campaign launched. Why can't this isolate the redesign's effect?",
+              "options": [
+                "The ad campaign and redesign are confounded in the same comparison window.",
+                "Higher traffic never correlates with higher sales.",
+                "Experiments cannot measure website conversion rates.",
+                "Selection effects only occur in offline surveys."
+              ],
+              "correct": 0,
+              "answer": "Multiple simultaneous changes prevent isolating which factor caused the shift without a planned comparison or control.",
+              "hint": "Identify what else changed in the same week."
+            },
+            {
+              "type": "recall",
+              "question": "Name three alternative reasons two variables can move together without A causing B.",
+              "answer": "A common cause, reverse causation (B causing A), or selection effects."
+            }
+          ]
+        },
+        {
+          "number": "1.5",
+          "title": "Feedback and systems",
+          "summary": "A system has parts and interactions. In a feedback loop, a result changes later inputs. Stabilizing feedback counteracts a deviation; reinforcing feedback amplifies a change. Delays can make a reasonable response arrive too late.",
+          "worked_example": "An alarm detects a growing queue, extra workers reduce it, then capacity returns toward its normal level. Delayed measurements can cause too many workers to be added.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Map the input, state, measurement, response and delay in a study or software example.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.feedback"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "A system has parts and interactions; in a feedback loop, a result changes later inputs.",
+            "Stabilizing feedback counteracts a deviation; reinforcing feedback amplifies a change.",
+            "Delays can make a reasonable response arrive too late."
+          ],
+          "explanation": "The worked example is stabilizing feedback: an alarm detects a growing queue and extra workers reduce it until capacity returns toward its normal level. Delayed measurements can cause too many workers to be added.",
+          "definitions": [
+            {
+              "term": "Stabilizing vs. reinforcing feedback",
+              "definition": "Stabilizing feedback counteracts a deviation toward equilibrium; reinforcing feedback amplifies changes, and delays can cause overshoot."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "When an autoscaler reacts to queue length using delayed metrics, what is the main failure risk?",
+              "options": [
+                "Oscillation or adding too many workers after the backlog has already cleared.",
+                "Guaranteeing instant zero-latency convergence.",
+                "Turning stabilizing feedback into permanent hardware failure.",
+                "Preventing the queue from ever accepting requests."
+              ],
+              "correct": 0,
+              "answer": "Delays in sensing or response cause a controller to keep adding capacity past what is needed, producing overshoot.",
+              "hint": "Think about acting on stale measurements."
+            },
+            {
+              "type": "recall",
+              "question": "Contrast stabilizing feedback with reinforcing feedback in one sentence each.",
+              "answer": "Stabilizing feedback dampens deviations to restore target levels, whereas reinforcing feedback amplifies changes over successive cycles."
+            }
+          ]
+        },
+        {
+          "number": "1.6",
+          "title": "Matter, energy and models",
+          "summary": "A scientific model is a deliberately limited representation. Choose a model suited to the scale and question. Track what enters, leaves and changes in the system before reasoning about a balance. Everyday words such as energy need explicit scientific definitions in a technical calculation.",
+          "worked_example": "A battery-powered device has an energy source, transformations and losses. A runtime estimate needs power use and usable stored energy, not the battery label alone.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Draw a boundary around a device and describe inputs, outputs and an assumption without inventing measurements.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.physical-science"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "A scientific model is a deliberately limited representation suited to the scale and question.",
+            "Track what enters, leaves and changes in the system before reasoning about a balance.",
+            "Everyday words such as energy need explicit scientific definitions in a technical calculation."
+          ],
+          "definitions": [
+            {
+              "term": "System balance boundary",
+              "definition": "Explicitly defining what enters, leaves, transforms, and gets lost inside a chosen model boundary using precise physical quantities."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "What information is required beyond a battery capacity label to estimate a device's runtime honestly?",
+              "options": [
+                "Actual power draw, usable stored energy, and conversion losses across the boundary.",
+                "Only the external casing color and purchase date.",
+                "A verbal assumption that energy equals speed.",
+                "The device's software version number alone."
+              ],
+              "correct": 0,
+              "answer": "A balance calculation requires explicit power consumption, usable stored energy, and conversion losses rather than nominal labels alone.",
+              "hint": "Track inputs, usable energy, and losses."
+            },
+            {
+              "type": "recall",
+              "question": "Why are scientific models deliberately limited representations?",
+              "answer": "They simplify reality to match a chosen scale and question, so tracking assumptions and boundaries prevents misuse."
+            }
+          ]
+        },
+        {
+          "number": "1.7",
+          "title": "Life, variation and adaptation",
+          "summary": "Biological explanations connect mechanisms and levels: molecules, cells, organisms, populations and environments. Evolutionary adaptation concerns changes in populations across generations; an individual learning a habit is not the same process.",
+          "worked_example": "Compare an individual adapting its behavior during a cold day with inherited variation becoming more common across many generations.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Explain why the two meanings of adaptation should not be substituted in an argument.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.life-science"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Biological explanations connect mechanisms and levels: molecules, cells, organisms, populations and environments.",
+            "Evolutionary adaptation concerns changes in populations across generations; an individual learning a habit is not the same process."
+          ],
+          "definitions": [
+            {
+              "term": "Evolutionary adaptation vs. individual acclimation",
+              "definition": "Evolutionary adaptation changes inherited trait frequencies across populations over generations; individual behavior or acclimation occurs within a single lifetime."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Why is an organism learning to seek shelter on a cold day NOT an example of evolutionary adaptation?",
+              "options": [
+                "Evolutionary adaptation occurs via inherited variation shifting in populations across generations.",
+                "Individual habits always rewrite DNA immediately.",
+                "Natural selection only acts on molecules, never populations.",
+                "Cold weather prevents any biological variation."
+              ],
+              "correct": 0,
+              "answer": "Behavioral adjustment by one individual is within-lifetime plasticity, whereas evolutionary adaptation changes population genetics across generations.",
+              "hint": "Check individual lifetime vs. across-generation population change."
+            },
+            {
+              "type": "recall",
+              "question": "List the five biological levels of organization connected by biological explanations in this unit.",
+              "answer": "Molecules, cells, organisms, populations, and environments."
+            }
+          ]
+        },
+        {
+          "number": "1.8",
+          "title": "Ecosystems and environmental trade-offs",
+          "summary": "An environmental intervention can have effects beyond the immediate boundary. Identify resources, material flows, time scale and who bears each cost. A claim of improvement needs a stated comparison and evidence, not merely a favorable label.",
+          "worked_example": "A digital workflow uses less paper but also uses devices and electricity. The overall comparison depends on use and the chosen system boundary.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** List what a fair comparison would measure and one effect that could be missed.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.ecology"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "An environmental intervention can have effects beyond the immediate boundary.",
+            "Identify resources, material flows, time scale and who bears each cost.",
+            "A claim of improvement needs a stated comparison and evidence, not merely a favorable label."
+          ],
+          "definitions": [
+            {
+              "term": "Environmental system boundary",
+              "definition": "The scope enclosing resource extraction, electricity/material flows, time scale, and cost-bearers needed to fairly compare two workflows."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Why does replacing paper forms with a digital workflow not automatically prove lower environmental impact?",
+              "options": [
+                "Digital workflows consume devices, manufacturing resources, and electricity across the system boundary.",
+                "Paper has infinite zero-cost supply.",
+                "Electricity never creates downstream trade-offs.",
+                "System boundaries forbid measuring resource flows."
+              ],
+              "correct": 0,
+              "answer": "Reducing paper shifts impacts onto devices, energy use, and e-waste; a valid claim requires comparing full boundary flows.",
+              "hint": "Look beyond the immediately eliminated paper input."
+            },
+            {
+              "type": "recall",
+              "question": "What four dimensions must an environmental improvement claim specify?",
+              "answer": "Resources used, material flows, time scale, and who bears each cost across a defined boundary."
+            }
+          ]
+        },
+        {
+          "number": "1.9",
+          "title": "Information, computation and abstraction",
+          "summary": "Software represents information and transforms it according to rules. An abstraction exposes selected behavior while hiding detail. A clear interface states inputs, outputs and failures so users of a component do not need to guess its implementation.",
+          "worked_example": "An API promises a list of tasks or an error response. The client must handle both, not assume an empty list means the server failed.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Define an input/output/error contract for a small everyday process.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.computing"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Software represents information and transforms it according to rules.",
+            "An abstraction exposes selected behavior while hiding detail.",
+            "A clear interface states inputs, outputs and failures."
+          ],
+          "definitions": [
+            {
+              "term": "Interface vs. implementation",
+              "definition": "An abstraction boundary where a component promises explicit inputs, outputs, and error contracts while hiding internal mechanics."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "An API specifies it returns either a list of tasks (possibly empty) or an explicit error response. How should the client interpret `[]`?",
+              "options": [
+                "As zero tasks currently present, while checking status/error fields separately.",
+                "Always as a crashed database server.",
+                "By inspecting private server source files.",
+                "As identical to a network timeout."
+              ],
+              "correct": 0,
+              "answer": "An empty list satisfies the valid success contract; failure handling depends on explicit error states in the interface.",
+              "hint": "Distinguish an empty valid return from an error signal."
+            },
+            {
+              "type": "recall",
+              "question": "What three things should every clean software or component interface contract specify?",
+              "answer": "Expected inputs, valid outputs, and explicit failure/error cases."
+            }
+          ]
+        },
+        {
+          "number": "1.10",
+          "title": "Scarcity, opportunity cost and incentives",
+          "summary": "Choosing one use of a limited resource usually excludes another. Opportunity cost describes the value of the next-best alternative forgone, not simply the amount paid. Incentives can shape behavior in ways that differ from the stated goal.",
+          "worked_example": "An hour spent polishing a low-impact animation cannot also be spent repairing a broken signup flow.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Name two alternatives, the constraint and the evidence that would justify the choice.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.economics"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Choosing one use of a limited resource usually excludes another.",
+            "Opportunity cost is the value of the next-best alternative forgone, not simply the amount paid.",
+            "Incentives can shape behavior in ways that differ from the stated goal."
+          ],
+          "explanation": "In the worked example, an hour spent polishing a low-impact animation cannot also be spent repairing a broken signup flow: that forgone repair is the opportunity cost.",
+          "definitions": [
+            {
+              "term": "Opportunity cost",
+              "definition": "The value of the next-best alternative forgone when committing a scarce resource such as time, attention, or budget."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "If an engineer spends two hours polishing a minor animation instead of fixing a broken signup flow, what is the opportunity cost?",
+              "options": [
+                "The value of repairing the signup flow forgone during those two hours.",
+                "Only the electricity consumed by the laptop.",
+                "Zero, because no cash invoice was paid.",
+                "Double the animation's runtime in milliseconds."
+              ],
+              "correct": 0,
+              "answer": "Opportunity cost measures the forgone next-best use of the scarce resource (fixing the signup flow), not merely out-of-pocket cash.",
+              "hint": "Identify what high-value task could not be done in the same time."
+            },
+            {
+              "type": "recall",
+              "question": "Why can incentives diverge from an organization's stated goal?",
+              "answer": "People optimize what is rewarded or penalized in practice, which can differ from high-level stated goals."
+            }
+          ]
+        },
+        {
+          "number": "1.11",
+          "title": "Memory, attention and judgment",
+          "summary": "Treat explanations of behavior as hypotheses rather than diagnoses. Distinguish what you observed from what you inferred about a person. For learning, test what can be recalled or performed without help instead of inferring knowledge from familiarity.",
+          "worked_example": "Recognizing a worked solution is different evidence from solving a new problem without the solution visible.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Design one recognition check and one independent performance check for the same concept.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.psychology"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Treat explanations of behavior as hypotheses rather than diagnoses.",
+            "Distinguish what you observed from what you inferred about a person.",
+            "Test what can be recalled or performed without help instead of inferring knowledge from familiarity."
+          ],
+          "definitions": [
+            {
+              "term": "Fluency vs. independent recall",
+              "definition": "Familiarity when re-reading a worked solution differs from being able to retrieve or perform the solution without notes visible."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Which observation gives genuine evidence of learning rather than mere recognition familiarity?",
+              "options": [
+                "Solving a fresh problem accurately without looking at the worked example.",
+                "Nodding along while reading someone else's finished proof.",
+                "Highlighting key sentences in a textbook chapter.",
+                "Checking that the font size is comfortable to read."
+              ],
+              "correct": 0,
+              "answer": "Independent recall and problem solving without cues demonstrate retrieval strength beyond passive recognition.",
+              "hint": "Ask which test hides the worked solution."
+            },
+            {
+              "type": "recall",
+              "question": "Why should behavioral explanations be treated as hypotheses instead of diagnoses?",
+              "answer": "Because direct observations can have multiple underlying causes, so inference must remain distinct from observed evidence."
+            }
+          ]
+        },
+        {
+          "number": "1.12",
+          "title": "Institutions, rules and collective decisions",
+          "summary": "Institutions include rules, practices and organizations that coordinate people. Separate a rule on paper from how it is enforced and from observed outcomes. A policy discussion should state whose interests and constraints it considers.",
+          "worked_example": "A written approval policy does not prove that a deployment system enforces approvals.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Identify the stated rule, enforcement mechanism and observable evidence for a process you use.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.institutions"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Institutions include rules, practices and organizations that coordinate people.",
+            "Separate a rule on paper from how it is enforced and from observed outcomes.",
+            "A policy discussion should state whose interests and constraints it considers."
+          ],
+          "explanation": "The worked example separates a rule on paper from how it is enforced: a written approval policy does not prove that a deployment system enforces approvals.",
+          "definitions": [
+            {
+              "term": "Policy on paper vs. enforced practice",
+              "definition": "Distinguishing formal written rules from actual enforcement mechanisms and observed institutional outcomes."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "A handbook says 'Every production release requires peer approval.' What checks whether the rule actually works?",
+              "options": [
+                "Inspecting repository branch protections and deployment audit logs showing enforcement.",
+                "Printing the handbook PDF on thicker paper.",
+                "Assuming everyone remembers the rule during emergencies.",
+                "Counting how many meetings discussed the handbook."
+              ],
+              "correct": 0,
+              "answer": "Written rules do not prove enforcement; technical gates and audit logs establish whether approvals are actually enforced.",
+              "hint": "Look for enforcement mechanism and observable evidence."
+            },
+            {
+              "type": "recall",
+              "question": "Name the three layers to separate when analyzing an institution or team rule.",
+              "answer": "The stated rule on paper, the enforcement mechanism in practice, and the observed outcomes."
+            }
+          ]
+        },
+        {
+          "number": "1.13",
+          "title": "Historical sources and perspective",
+          "summary": "A source was produced by someone, for an audience, in a context. Ask when it was created, what it directly records and what it cannot establish. Compare independent sources and distinguish a later interpretation from a contemporary record.",
+          "worked_example": "A company announcement and a customer complaint describe the same launch from different perspectives; neither alone is a complete history.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Write three source-evaluation questions without assuming that one perspective must be dishonest.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.history"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "A source was produced by someone, for an audience, in a context.",
+            "Ask when it was created, what it directly records and what it cannot establish.",
+            "Compare independent sources and distinguish a later interpretation from a contemporary record."
+          ],
+          "explanation": "In the worked example, a company announcement and a customer complaint describe the same launch from different perspectives, so neither alone is a complete history.",
+          "definitions": [
+            {
+              "term": "Contemporary record vs. later interpretation",
+              "definition": "Evaluating who created a source, when, for whom, and corroborating across independent perspectives before generalizing."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "You have a vendor press release and a single angry customer post about a product launch. How should a fair historical analysis use them?",
+              "options": [
+                "Examine context, audience, and corroborate with independent logs or records because neither alone is complete.",
+                "Discard both sources as completely fabricated.",
+                "Treat the press release as an unbiased engineering benchmark.",
+                "Treat the customer post as statistical market share data."
+              ],
+              "correct": 0,
+              "answer": "Each reflects a specific perspective and audience; independent corroboration establishes what each source can and cannot prove.",
+              "hint": "Compare perspective, timing, and corroboration."
+            },
+            {
+              "type": "recall",
+              "question": "List three questions to ask of any historical source before citing it as fact.",
+              "answer": "Who produced it, when and for what audience it was created, and what it can directly establish versus omit."
+            }
+          ]
+        },
+        {
+          "number": "1.14",
+          "title": "Place, scale and spatial reasoning",
+          "summary": "A map is a selected representation, not the territory itself. Scale and category boundaries affect what patterns can be seen. Avoid transferring a regional average directly to every individual location.",
+          "worked_example": "A city-wide housing average can hide large neighborhood differences and changes in the types of homes measured.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Name the geography, unit of analysis and missing detail in a location-based claim.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.geography"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "A map is a selected representation, not the territory itself.",
+            "Scale and category boundaries affect what patterns can be seen.",
+            "Avoid transferring a regional average directly to every individual location."
+          ],
+          "explanation": "The worked example shows why: a city-wide housing average can hide large neighborhood differences and changes in the types of homes measured.",
+          "definitions": [
+            {
+              "term": "Aggregation scale effect",
+              "definition": "How regional or coarse category averages can mask sharp local variation or composition shifts across smaller spatial units."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "A city-wide average rent stayed flat while downtown rents jumped 25% and outer suburbs fell. Why can quoting the city average mislead?",
+              "options": [
+                "Spatial aggregation hides divergent neighborhood trends and changing housing composition.",
+                "Averages can never be computed from currency units.",
+                "Suburbs cannot belong to the same spatial region.",
+                "Maps always distort vertical height."
+              ],
+              "correct": 0,
+              "answer": "Coarse regional averages erase local differences; scale and unit boundaries determine which patterns remain visible.",
+              "hint": "Think about scale and local variation inside an aggregate."
+            },
+            {
+              "type": "recall",
+              "question": "Explain what 'a map is not the territory' means for data analysis.",
+              "answer": "Every map or summary table selects categories and scale, leaving out details that may matter for local decisions."
+            }
+          ]
+        },
+        {
+          "number": "1.15",
+          "title": "Logic, ethics and justified decisions",
+          "summary": "Separate whether an argument follows from its premises from whether its premises are true. In ethical decisions, identify the values, affected people and competing obligations. An analogy can suggest a question but does not prove the conclusion.",
+          "worked_example": "Efficiency may support an automation, while consent and privacy constrain how it should be implemented.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Present two defensible options, their trade-offs and the evidence or value judgment driving your choice.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.philosophy"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Separate whether an argument follows from its premises from whether its premises are true.",
+            "In ethical decisions, identify the values, affected people and competing obligations.",
+            "An analogy can suggest a question but does not prove the conclusion."
+          ],
+          "definitions": [
+            {
+              "term": "Validity vs. soundness",
+              "definition": "Logical validity means a conclusion follows from premises; sound ethical decisions also verify true premises, affected stakeholders, and competing obligations."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "An automated workflow boosts efficiency by 40%, yet collects sensitive user data without consent. Which judgment framework fits?",
+              "options": [
+                "Weigh efficiency alongside obligations like informed consent, privacy, and who bears the risk.",
+                "Approve automatically because efficiency gains settle ethical questions.",
+                "Treat any metaphor about speed as deductive proof.",
+                "Ignore affected people as long as premises follow grammar rules."
+              ],
+              "correct": 0,
+              "answer": "Ethical justification weighs values, obligations, and affected parties—efficiency alone does not override consent or privacy.",
+              "hint": "Include values, obligations, and affected stakeholders."
+            },
+            {
+              "type": "recall",
+              "question": "What is the difference between an argument being logically valid and its premises being true?",
+              "answer": "Validity checks whether the conclusion follows if the premises hold; truth checks whether those premises match reality."
+            }
+          ]
+        },
+        {
+          "number": "1.16",
+          "title": "Cross-domain synthesis and transfer",
+          "summary": "Transfer means applying an idea beyond the example in which it was learned. Name the shared structure, map its parts, and then identify where the comparison breaks. Test the proposed use rather than treating a clever analogy as a result.",
+          "worked_example": "Feedback helps discuss both a study routine and server autoscaling, but the learner is not a predictable machine and requires agency and context.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Use one concept from this course in another field, state the limits, and propose a check that could show the transfer is unhelpful.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "interdisciplinary-knowledge.synthesis"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core building block in this unit: develops everyday quantitative, causal, and systems-thinking habits applied across examples.",
+          "key_points": [
+            "Transfer means applying an idea beyond the example in which it was learned.",
+            "Name the shared structure, map its parts, and then identify where the comparison breaks.",
+            "Test the proposed use rather than treating a clever analogy as a result."
+          ],
+          "explanation": "In the worked example, feedback helps discuss both a study routine and server autoscaling, and the comparison breaks because the learner is not a predictable machine and requires agency and context.",
+          "definitions": [
+            {
+              "term": "Structure mapping & breakdown test",
+              "definition": "Transferring a model across domains by mapping shared structure explicitly, naming where the analogy breaks, and testing whether it helps."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Comparing a human study habit to server autoscaling helps visualize feedback delays. What step makes the transfer rigorous?",
+              "options": [
+                "Naming where humans differ (agency, emotion, context) and testing the study routine empirically.",
+                "Assuming learners obey fixed threshold formulas identically to servers.",
+                "Replacing pedagogical design with Kubernetes manifests.",
+                "Using the metaphor as proof without measuring study outcomes."
+              ],
+              "correct": 0,
+              "answer": "Safe cross-domain transfer maps shared feedback structure, explicitly marks breakdown boundaries, and tests results in the target domain.",
+              "hint": "Always look for where an analogy breaks and test it."
+            },
+            {
+              "type": "recall",
+              "question": "Name the three steps required for disciplined cross-domain synthesis and transfer.",
+              "answer": "Name the shared structure, state where the analogy breaks, and test whether the transferred idea works in practice."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "K7-INTERDISC-U1-CONCEPT-MAP",
+          "kind": "concept_map",
+          "title": "Broad Interdisciplinary Knowledge",
+          "purpose": "Map the sections of 'Broad Interdisciplinary Knowledge' around the unit's title.",
+          "caption": "Drawn from the section titles of unit 1; every label repeats the guide's own text.",
+          "alt_text": "Broad Interdisciplinary Knowledge: Claims, evidence and uncertainty · Measurement, units and comparisons · Quantitative reasoning foundations · Correlation, causation and experiments · Feedback and systems · Matter, energy and models · Life, variation and adaptation · Ecosystems and environmental trade-offs · Information, computation and abstraction · Scarcity, opportunity cost and incentives · Memory, attention and judgment · Institutions, rules and collective decisions · Historical sources and perspective · Place, scale and spatial reasoning · Logic, ethics and justified decisions · Cross-domain synthesis and transfer",
+          "root": "Broad Interdisciplinary Knowledge",
+          "nodes": [
+            {
+              "label": "Claims, evidence and uncertainty"
+            },
+            {
+              "label": "Measurement, units and comparisons"
+            },
+            {
+              "label": "Quantitative reasoning foundations"
+            },
+            {
+              "label": "Correlation, causation and experiments"
+            },
+            {
+              "label": "Feedback and systems"
+            },
+            {
+              "label": "Matter, energy and models"
+            },
+            {
+              "label": "Life, variation and adaptation"
+            },
+            {
+              "label": "Ecosystems and environmental trade-offs"
+            },
+            {
+              "label": "Information, computation and abstraction"
+            },
+            {
+              "label": "Scarcity, opportunity cost and incentives"
+            },
+            {
+              "label": "Memory, attention and judgment"
+            },
+            {
+              "label": "Institutions, rules and collective decisions"
+            },
+            {
+              "label": "Historical sources and perspective"
+            },
+            {
+              "label": "Place, scale and spatial reasoning"
+            },
+            {
+              "label": "Logic, ethics and justified decisions"
+            },
+            {
+              "label": "Cross-domain synthesis and transfer"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Claim",
+      "definition": "A claim says something about the world.",
+      "unit": "1"
+    },
+    {
+      "term": "Evidence",
+      "definition": "Evidence is an observation or record that can support or challenge it.",
+      "unit": "1"
+    },
+    {
+      "term": "Interpretation",
+      "definition": "An interpretation connects evidence to a claim.",
+      "unit": "1"
+    },
+    {
+      "term": "System",
+      "definition": "A system has parts and interactions.",
+      "unit": "1"
+    },
+    {
+      "term": "Feedback loop",
+      "definition": "In a feedback loop, a result changes later inputs.",
+      "unit": "1"
+    },
+    {
+      "term": "Stabilizing feedback",
+      "definition": "Stabilizing feedback counteracts a deviation; reinforcing feedback amplifies a change.",
+      "unit": "1"
+    },
+    {
+      "term": "Scientific model",
+      "definition": "A scientific model is a deliberately limited representation.",
+      "unit": "1"
+    },
+    {
+      "term": "Evolutionary adaptation",
+      "definition": "Evolutionary adaptation concerns changes in populations across generations; an individual learning a habit is not the same process.",
+      "unit": "1"
+    },
+    {
+      "term": "Abstraction",
+      "definition": "An abstraction exposes selected behavior while hiding detail.",
+      "unit": "1"
+    },
+    {
+      "term": "Clear interface",
+      "definition": "A clear interface states inputs, outputs and failures so users of a component do not need to guess its implementation.",
+      "unit": "1"
+    },
+    {
+      "term": "Opportunity cost",
+      "definition": "Opportunity cost describes the value of the next-best alternative forgone, not simply the amount paid.",
+      "unit": "1"
+    },
+    {
+      "term": "Institutions",
+      "definition": "Institutions include rules, practices and organizations that coordinate people.",
+      "unit": "1"
+    },
+    {
+      "term": "Historical source",
+      "definition": "A source was produced by someone, for an audience, in a context.",
+      "unit": "1"
+    },
+    {
+      "term": "Map",
+      "definition": "A map is a selected representation, not the territory itself.",
+      "unit": "1"
+    },
+    {
+      "term": "Transfer",
+      "definition": "Transfer means applying an idea beyond the example in which it was learned.",
+      "unit": "1"
+    }
+  ],
+  "assessment": {
+    "overview": "The source guide defines no exam or graded assessment. Record actual attempts and assistance; return for independent, transfer and delayed-retention checks.",
+    "task_types": [
+      "Knowledge check",
+      "Independent practice",
+      "Transfer",
+      "Delayed review"
+    ]
+  },
+  "source_and_evidence_boundaries": "The explanations and examples above are original teaching material. Hypothetical examples are not business results. External sources must be reviewed before claiming external verification. Domain-specific legal, medical, financial, historical or current factual questions require appropriate sources; this guide is not professional advice.",
+  "grounding": {
+    "version": "claim-evidence-v1",
+    "content_sha256": "e9ee6584667d29d651ed13b6f9079ceceae1c37b3b5de2c2131e7e4f23d8a6d2",
+    "policy": {
+      "mode": "source_only",
+      "authorization": ""
+    },
+    "coverage_claim": "partial",
+    "sources": [],
+    "claims": [],
+    "field_reviews": [],
+    "conflicts": []
+  }
+}

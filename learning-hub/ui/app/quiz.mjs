@@ -14,6 +14,7 @@ export const C2_CSS = `
 .lh-app .lh-quiz-q { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; min-width: 0; }
 .lh-app .lh-quiz-q legend { margin-bottom: 10px; padding: 0; font-weight: 650; font-size: 15px; }
 .lh-app .lh-quiz-prompt { font-size: 15px; line-height: 1.6; }
+.lh-app .lh-opt label p, .lh-app .lh-quiz-answer p, .lh-app .lh-quiz-missed li p, .lh-app .lh-order li span p, .lh-app .lh-match-row > span p { display: inline; margin: 0; }
 .lh-app .lh-opt { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
 .lh-app .lh-opt:has(input:checked) { border-color: var(--lh-accent); background: var(--lh-soft); }
 .lh-app .lh-opt.right { border-color: var(--lh-success); }
@@ -153,8 +154,8 @@ export function ensureC2Styles(root) {
 
 /* ----- practice scopes (B1: course | unit:u<n> | section:s-<n>) ----- */
 export const SCOPE_WORDS = Object.freeze({section: 'This section', unit: 'This unit', course: 'This course'});
-const SCOPE_RE = /^(course|unit:u[0-9]{1,3}|section:s-[A-Za-z0-9-]{1,40})$/;
-const SCOPE_TOKEN = /\b(?:unit:u\d+|section:s-[A-Za-z0-9-]+)\b/g;
+const SCOPE_RE = /^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$/;
+const SCOPE_TOKEN = /\b(?:unit:(?:u\d+|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]+|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))\b/g;
 export const isScope = s => typeof s === 'string' && SCOPE_RE.test(s);
 
 /** "1.2 Series: Definition" and "Series: definition" compare equal. */
@@ -427,7 +428,26 @@ export function richInto(ctx, el, value) {
   el.dataset.rich = token;
   el.textContent = value;
   if (ctx && typeof ctx.render === 'function' && value) {
-    Promise.resolve(ctx.render(value)).then(frag => { if (frag && el.isConnected && el.dataset.rich === token) el.replaceChildren(frag); }).catch(() => {});
+    Promise.resolve(ctx.render(value)).then(frag => {
+      if (frag && frag.childNodes?.length && el.isConnected && el.dataset.rich === token) el.replaceChildren(frag);
+    }).catch(() => {});
+  }
+  return el;
+}
+
+/** Inline version of richInto: unwraps a single <p> wrapper cleanly while keeping math/code rich markup. */
+export function richInlineInto(ctx, el, value) {
+  const token = String((richSeq += 1));
+  el.dataset.rich = token;
+  el.textContent = value;
+  if (ctx && typeof ctx.render === 'function' && value) {
+    Promise.resolve(ctx.render(value)).then(frag => {
+      if (!frag || !frag.childNodes?.length || !el.isConnected || el.dataset.rich !== token) return;
+      el.replaceChildren(frag);
+      if (el.children.length === 1 && el.firstElementChild?.tagName === 'P') {
+        el.replaceChildren(...el.firstElementChild.childNodes);
+      }
+    }).catch(() => {});
   }
   return el;
 }
@@ -672,7 +692,7 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
       const opts = item.assessment.options.map((choice, i) => {
         const id = uid('lh-opt');
         return h('div', {class: 'lh-opt', dataset: {choice: String(i)}},
-          h('input', {type: 'checkbox', name, id, value: String(i)}), h('label', {attrs: {for: id}, text: choice.text}));
+          h('input', {type: 'checkbox', name, id, value: String(i)}), richInlineInto(ctx, h('label', {attrs: {for: id}}), choice.text));
       });
       replace(stage, h('fieldset', {class: 'lh-quiz-q', attrs: {'aria-labelledby': promptId}}, prompt, kindLabel,
         h('p', {class: 'lh-small', text: `Select all that apply. ${item.assessment.partialCredit}.`}), opts), hint);
@@ -686,7 +706,7 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
           h('option', {value: '', text: 'Choose the match…'}),
           item.assessment.right.map(right => h('option', {value: right.id, text: right.text})));
         const control = createCustomSelect(select, {label: `Match for ${left.text}`, part: `quiz-match-${left.id}`, compact: true});
-        return h('div', {class: 'lh-match-row'}, h('span', {text: left.text}),
+        return h('div', {class: 'lh-match-row'}, richInlineInto(ctx, h('span'), left.text),
           h('label', {class: 'lh-vh', attrs: {for: id}, text: `Match for ${left.text}`}), control.el);
       });
       replace(stage, h('div', {class: 'lh-quiz-q'}, prompt, kindLabel,
@@ -704,7 +724,7 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
           const up = button('↑', {attrs: {title: 'Move up', 'aria-label': `Move item ${i + 1} up`}, onClick: () => move(i, -1)});
           const down = button('↓', {attrs: {title: 'Move down', 'aria-label': `Move item ${i + 1} down`}, onClick: () => move(i, 1)});
           up.disabled = i === 0; down.disabled = i === orderIds.length - 1;
-          return h('li', {dataset: {step: id}}, h('span', {text: byId.get(id)}), h('div', {class: 'lh-order-move'}, up, down));
+          return h('li', {dataset: {step: id}}, richInlineInto(ctx, h('span'), byId.get(id)), h('div', {class: 'lh-order-move'}, up, down));
         }));
         const target = focusId && list.querySelector(`[data-step="${focusId}"] button:enabled`);
         if (target) target.focus({preventScroll: true});
@@ -728,7 +748,7 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
       const opts = item.displayChoices.map((choice, i) => {
         const id = uid('lh-opt');
         return h('div', {class: 'lh-opt', dataset: {choice: String(i)}}, h('input', {type: 'radio', name, id, value: String(i)}),
-          h('label', {attrs: {for: id}, text: choice}));
+          richInlineInto(ctx, h('label', {attrs: {for: id}}), choice));
       });
       replace(stage, h('fieldset', {class: 'lh-quiz-q', attrs: {'aria-labelledby': promptId}}, prompt, kindLabel, opts), hint);
       primary.querySelector('span').textContent = 'Check answer';
@@ -823,7 +843,8 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
       const ok = Number(picked.value) === item.correct;
       stage.querySelector(`[data-choice="${item.correct}"]`).classList.add('right');
       if (!ok) picked.closest('.lh-opt').classList.add('wrong');
-      feedback.textContent = ok ? 'Correct.' : `Not quite. The answer is: ${item.displayChoices[item.correct]}`;
+      if (ok) feedback.textContent = 'Correct.';
+      else feedback.replaceChildren('Not quite. The answer is: ', richInlineInto(ctx, h('span', {class: 'lh-quiz-answer'}), item.displayChoices[item.correct]));
       feedback.className = `lh-feedback ${ok ? 'ok' : 'no'}`;
       const answer = reveal(item);
       if (answer) stage.append(answer);
@@ -863,7 +884,7 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
     progress.textContent = 'Round finished';
     feedback.textContent = ''; saveNote.textContent = results.some(r => !r.saved) ? 'Some answers were not saved.' : 'Your answers are saved. Weak spots update after every round.';
     replace(stage, head,
-      missed.length ? [h('p', {class: 'lh-small', text: 'Worth another look:'}), h('ul', null, missed.map(i => h('li', {text: i.prompt.length > 140 ? i.prompt.slice(0, 137) + '…' : i.prompt})))] : h('p', {text: 'Every question answered well.'}),
+      missed.length ? [h('p', {class: 'lh-small', text: 'Worth another look:'}), h('ul', {class: 'lh-quiz-missed'}, missed.map(i => richInlineInto(ctx, h('li'), i.prompt.length > 140 ? i.prompt.slice(0, 137) + '…' : i.prompt)))] : h('p', {text: 'Every question answered well.'}),
       failed.length ? h('div', {class: 'lh-banner error', dataset: {part: 'quiz-save-error'}},
         h('p', {text: `${failed.length} ${failed.length === 1 ? 'answer was' : 'answers were'} not saved. This round cannot count as complete until they are.`}),
         button('Retry saving failed answers', {primary: true, onClick: async () => {
@@ -1098,8 +1119,11 @@ function safeStorage() { try { return window.localStorage || null; } catch { ret
 export async function askTutor(ctx, courseId, text) {
   let placed = false;
   try {
-    const chat = await import('./chat.mjs');
-    const session = chat.chatSession(ctx.api, courseId, {storage: safeStorage(), win: window});
+    let session = typeof ctx.chatSession === 'function' ? ctx.chatSession(courseId) : null;
+    if (!session) {
+      const chat = await import('./chat.mjs');
+      session = chat.chatSession(ctx.api, courseId, {storage: safeStorage(), win: window});
+    }
     if (session && typeof session.setDraft === 'function') { session.setDraft(text); placed = true; }
   } catch { /* the tutor module is not available: fall back to the toast */ }
   ctx.navigate({view: 'tutor'});

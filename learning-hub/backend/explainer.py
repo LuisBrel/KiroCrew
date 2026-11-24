@@ -313,7 +313,7 @@ def _html(text, *, math=False):
         return ""
     if math:
         return render_bridge.render_text(text, kind="math", display=True)["html"]
-    return render_bridge.render_text(text, kind="markdown")["html"]
+    return render_bridge.render_text(text, kind="markdown", auto_math=False)["html"]
 
 
 def _detail(step):

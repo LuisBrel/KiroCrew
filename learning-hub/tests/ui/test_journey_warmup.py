@@ -28,3 +28,31 @@ def test_warmup_checks_each_pair_before_advancing(harness):
     page.get_by_role("button", name="Continue to Reading").click()
     page.wait_for_selector("text=Read: Images as measurements")
     assert h.app_errors() == [] and h.non_file_requests() == []
+
+
+def test_restored_loop_uses_its_saved_scope_for_reading_and_quiz(harness):
+    h = harness()
+    page = h.page
+    page.goto(PAGE.as_uri() + '?phase=reading', timeout=20000)
+    dock = page.locator('[data-part="guide-dock"]')
+    dock.wait_for()
+    assert dock.get_attribute('data-active-section') == 's-1-1'
+
+    page.goto(PAGE.as_uri() + '?phase=quiz', timeout=20000)
+    page.get_by_role('button', name='Start the quiz').click()
+    page.get_by_role('dialog', name='Study Loop quiz').wait_for()
+    assert page.evaluate('window.__journeyRequests[0].body.scope') == 'section:s-1-1'
+    assert h.app_errors() == [] and h.non_file_requests() == []
+
+
+def test_single_question_warmup_can_only_be_self_checked_after_reveal(harness):
+    h = harness()
+    page = h.page
+    page.goto(PAGE.as_uri() + '?single=1', timeout=20000)
+    page.get_by_role('heading', name='Warm up: recall one idea').wait_for()
+    assert page.get_by_text('One sample in the image grid', exact=True).count() == 0
+    page.get_by_role('button', name='Reveal guide answer').click()
+    assert page.get_by_text('One sample in the image grid', exact=True).is_visible()
+    page.get_by_role('button', name='I needed the answer').click()
+    page.wait_for_selector('text=Read: Images as measurements')
+    assert page.evaluate("window.__journeyRequests.some(row => row.body.event === 'warmup.recalled' && row.body.recalled === false)")

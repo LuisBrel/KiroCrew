@@ -96,13 +96,15 @@ async def gateway_send(body, tmp_path):
     verified = {'agent': AGENT, 'memory_store': 'math-private', 'model': PIN}
 
     def run_chat(st, sl, prompt):
+        assert "skill loader to read it again" in prompt
         prompts.append(prompt)
 
         async def turn():
             return None
         return turn()
 
-    async def bounded(coro):
+    async def bounded(coro, *, state, slot):
+        assert slot.key == SLOT1
         return await coro
 
     def module(name, **attrs):
@@ -141,9 +143,10 @@ def test_g2_debate_mode_frames_the_turn_and_renders_positions(harness, tmp_path)
     assert page.locator(f'{P} .lh-composer-bar button[data-part="model"]').count() == 1
     assert trigger.get_attribute('data-value') == 'default'
     trigger.click()
-    page.wait_for_function(f"document.querySelectorAll('{MODE_OPTS}').length === 2")
+    page.wait_for_function(f"document.querySelectorAll('{MODE_OPTS}').length === 5")
     opts = page.evaluate(f"Array.from(document.querySelectorAll('{MODE_OPTS}')).map(o => [o.dataset.value, o.textContent, o.getAttribute('aria-selected')])")
-    assert opts == [['default', 'Normal', 'true'], ['debate', 'Debate', 'false']]
+    assert opts == [['default', 'Normal', 'true'], ['debate', 'Debate', 'false'],
+                    ['coach', 'Coach', 'false'], ['apply', 'Apply', 'false'], ['guided', 'Guided', 'false']]
     page.locator(f'{MODE_OPTS}[data-value="debate"]').click()
     assert trigger.get_attribute('data-value') == 'debate' and 'Debate' in trigger.inner_text()
     assert trigger.get_attribute('aria-expanded') == 'false'

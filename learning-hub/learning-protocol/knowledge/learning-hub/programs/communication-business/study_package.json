@@ -1,0 +1,921 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "course_name": "Communication & Business Practice",
+    "course_code": "communication-business",
+    "course_type": "conceptual",
+    "assessment_type": "no formal assessment",
+    "language": "en",
+    "source_policy": "authored-unverified starter: restated only from knowledge/learning-hub/programs/communication-business/guide.md (copied to sources/guide.md); original authored starter material, not externally certified; independent subject review still required",
+    "content_status": "authored-unverified starter",
+    "generated_from": [
+      "sources/guide.md"
+    ],
+    "excluded_sources": [
+      "output/**",
+      "study_outputs/**",
+      "Prior generated guides"
+    ]
+  },
+  "how_to_use": "Authored-unverified starter. Status: original authored starter material, not externally certified. Work one objective at a time. Do not skip missing mathematical or reading prerequisites. Record actual attempts and assistance; return for independent, transfer and delayed-retention checks.",
+  "units": [
+    {
+      "number": "1",
+      "title": "Communication & Business Practice",
+      "objectives": [
+        "Write a five-sentence project update with a result, evidence, limitation and next action.",
+        "Summarize a fictional client statement, then ask one neutral clarification.",
+        "Explain deployment rollback to a nontechnical client and include one important limitation.",
+        "Rewrite three leading questions into neutral questions about a recent workflow.",
+        "Prepare a discovery brief with hypothesis, evidence needed, counterevidence and a consent-aware interview plan.",
+        "Write a user-facing requirement with a happy path, a failure path and an unauthorized path.",
+        "Write an inclusion, exclusion, dependency and change-request rule for a fictional project.",
+        "Draft one offer with audience, outcome, deliverable, evidence, limits and acceptance criteria.",
+        "Create a one-page proposal outline and mark all facts that still need confirmation.",
+        "Separate direct cost, overhead, uncertainty and a budget ceiling in a hypothetical pilot.",
+        "Prepare a three-part demo with one success, one failure/recovery and one limitation.",
+        "Write a negotiation preparation sheet with interests, alternatives, limits and unanswered questions.",
+        "Respond to a fictional concern about reliability without making a guarantee you cannot verify.",
+        "Write the same project update for an engineer and a client while preserving the same facts.",
+        "Prepare a handover checklist covering acceptance, operations, recovery, support and private information.",
+        "Design an internal experiment plan with evidence needs, a scenario budget and an explicit stop condition."
+      ],
+      "sections": [
+        {
+          "number": "1.1",
+          "title": "Clear writing and message structure",
+          "summary": "Start with the reader and the decision or action they need to take. Separate the main point, evidence and requested next step. Prefer concrete terms over impressive-sounding claims, while preserving important qualifications.",
+          "worked_example": "Replace “our innovative platform optimizes outcomes” with a specific description of the task, what it does and what has been tested.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Write a five-sentence project update with a result, evidence, limitation and next action.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.clear-writing"
+            }
+          ],
+          "priority": "HIGH",
+          "priority_rationale": "Course-opener foundation: bottom-line-first structure and audience framing improve every summary, interview, and proposal.",
+          "key_points": [
+            "Start with the reader and the decision or action they need to take.",
+            "Separate the main point, the evidence and the requested next step.",
+            "Prefer concrete terms over impressive-sounding claims, and preserve important qualifications."
+          ],
+          "explanation": "The worked example applies the rule on concrete terms: a claim that a platform optimizes outcomes is replaced with a specific description of the task, what it does and what has been tested.",
+          "definitions": [
+            {
+              "term": "Decision-first message structure",
+              "definition": "Structuring technical or business writing around the reader, main point, supporting evidence, qualifications, and next decision."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Which opening sentence best follows clear decision-first writing over vague buzzwords?",
+              "options": [
+                "'Invoice import now cuts manual entry time in half on 20 sample PDFs; approve pilot rollout by Friday.'",
+                "'Our next-gen synergistic AI ecosystem delivers transformative hyper-scale outcomes.'",
+                "'See attached files regarding recent activities and possible future synergy.'",
+                "'Engineering worked hard on multiple innovative platform modules this week.'"
+              ],
+              "correct": 0,
+              "answer": "Concrete claims state the capability, bounded evidence (20 sample PDFs), and the exact decision needed without hype.",
+              "hint": "Choose concrete evidence + clear decision over vague adjectives."
+            },
+            {
+              "type": "recall",
+              "question": "What three elements should remain clearly separated in a concise status or client message?",
+              "answer": "Main conclusion/claim, supporting evidence with qualifications, and the requested next step."
+            }
+          ]
+        },
+        {
+          "number": "1.2",
+          "title": "Listening and accurate summaries",
+          "summary": "A useful summary reflects what was actually said and marks uncertainty. Ask a check-back question before treating your interpretation as a requirement. Listening is not agreement, and a simulation is not evidence of a real customer interview.",
+          "worked_example": "“You spend time copying orders between two systems; is the main issue the time, the errors, or both?”",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Summarize a fictional client statement, then ask one neutral clarification.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.listening"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "A useful summary reflects what was actually said and marks uncertainty.",
+            "Ask a check-back question before treating your interpretation as a requirement.",
+            "Listening is not agreement, and a simulation is not evidence of a real customer interview."
+          ],
+          "definitions": [
+            {
+              "term": "Active check-back summary",
+              "definition": "Restating what the speaker actually said, marking uncertainty, and asking a clarifying question before treating it as agreed."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "A stakeholder describes copying orders between two spreadsheets. Which reply applies accurate listening?",
+              "options": [
+                "'So the copying sits between orders and billing—is the bigger pain lost time, typos, or both?'",
+                "'We already built a full ERP dashboard; sign here to deploy it tomorrow.'",
+                "'I simulated a similar customer persona yesterday so I know what you mean.'",
+                "'Agreeing with your workflow is mandatory before asking questions.'"
+              ],
+              "correct": 0,
+              "answer": "A check-back reflects observed facts back accurately and clarifies uncertainty before jumping to a solution.",
+              "hint": "Reflect what was said and verify priority without assuming."
+            },
+            {
+              "type": "recall",
+              "question": "Why is an AI persona simulation never equivalent to a real customer interview?",
+              "answer": "A simulated persona cannot supply real-world workflow facts, constraints, or authentic buyer behavior."
+            }
+          ]
+        },
+        {
+          "number": "1.3",
+          "title": "Explaining technical ideas",
+          "summary": "Choose the detail needed for the audience to make a decision. Define unfamiliar terms and use an example, then state the example’s limits. Do not remove a material risk just to make an explanation sound simpler.",
+          "worked_example": "Explain a backup as a recoverable copy, then distinguish having a copy from having tested that it restores.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Explain deployment rollback to a nontechnical client and include one important limitation.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.explain"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "Choose the detail the audience needs to make a decision.",
+            "Define unfamiliar terms, use an example, then state the example's limits.",
+            "Do not remove a material risk just to make an explanation sound simpler."
+          ],
+          "explanation": "In the worked example, a backup is first explained as a recoverable copy; the explanation then keeps the material risk by distinguishing having a copy from having tested that it restores.",
+          "definitions": [
+            {
+              "term": "Audience-calibrated explanation",
+              "definition": "Matching technical depth to the listener's decision, defining jargon, using a bounded example, and keeping material risks visible."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "When explaining database backups to a non-technical founder, what distinction must NOT be omitted for simplicity?",
+              "options": [
+                "Having daily backup files differs from having tested restoring them end to end.",
+                "Exact byte offsets of B-tree internal page headers.",
+                "Compiler flags used to compile SQLite.",
+                "That backups guarantee zero outages automatically."
+              ],
+              "correct": 0,
+              "answer": "Simplifying for a decision-maker removes implementation trivia while keeping material operational risks (untested restores) explicit.",
+              "hint": "Keep material reliability risks intact."
+            },
+            {
+              "type": "recall",
+              "question": "How do you prevent an analogy or simple example from misleading a non-technical stakeholder?",
+              "answer": "Define unfamiliar terms simply, give one concrete example, state where the example breaks, and preserve key risks."
+            }
+          ]
+        },
+        {
+          "number": "1.4",
+          "title": "Neutral questions and interview practice",
+          "summary": "Ask about concrete past behavior before asking whether someone likes a proposed feature. Avoid putting the desired answer into the question. Record evidence and interpretations separately, including cases that contradict the proposed solution.",
+          "worked_example": "“Tell me about the last time this happened” produces different evidence from “Would an AI assistant make this easier?”",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Rewrite three leading questions into neutral questions about a recent workflow.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.questions"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "Ask about concrete past behavior before asking whether someone likes a proposed feature.",
+            "Avoid putting the desired answer into the question.",
+            "Record evidence and interpretations separately, including cases that contradict the proposed solution."
+          ],
+          "definitions": [
+            {
+              "term": "Non-leading behavioral question",
+              "definition": "Asking about specific past actions and incidents before pitching features or embedding desired answers in the prompt."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Which discovery interview question produces the highest-signal, non-leading evidence?",
+              "options": [
+                "'Walk me through the last time an invoice error happened—what did you check first?'",
+                "'Wouldn't an AI assistant make invoicing 10x easier for you?'",
+                "'How much would you pay for our awesome automated workflow tool?'",
+                "'Do you agree manual spreadsheets are completely broken?'"
+              ],
+              "correct": 0,
+              "answer": "Asking about concrete past incidents reveals actual behavior and workarounds instead of polite hypothetical agreement.",
+              "hint": "Past behavior beats hypothetical compliments."
+            },
+            {
+              "type": "recall",
+              "question": "Why should interviewers keep verbatim answers separate from interpretations in discovery notes?",
+              "answer": "Separating raw quotes from hypotheses prevents confirmation bias from overwriting disconfirming evidence."
+            }
+          ]
+        },
+        {
+          "number": "1.5",
+          "title": "Customer discovery and problem evidence",
+          "summary": "Describe who experiences the problem, when it occurs, current workarounds and consequences. A problem hypothesis is not validated because an agent produces a plausible persona. Decide what observation would weaken the hypothesis.",
+          "worked_example": "A small business may need fewer copy/paste errors rather than a chatbot. The solution follows the observed workflow.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Prepare a discovery brief with hypothesis, evidence needed, counterevidence and a consent-aware interview plan.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.discovery"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "Describe who experiences the problem, when it occurs, current workarounds and consequences.",
+            "A plausible persona produced by an agent does not validate a problem hypothesis.",
+            "Decide what observation would weaken the hypothesis."
+          ],
+          "explanation": "In the worked example, a small business may need fewer copy/paste errors rather than a chatbot, so the solution follows the observed workflow rather than a plausible persona.",
+          "definitions": [
+            {
+              "term": "Falsifiable problem hypothesis",
+              "definition": "Documenting who has the problem, triggers, workarounds, costs, and what concrete observation would weaken or disprove the need."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "You hypothesize a clinic needs an AI scheduling chatbot, but interviews show staff mainly struggle with duplicate patient IDs. What follows?",
+              "options": [
+                "Pivot to fixing duplicate patient IDs based on the observed workflow evidence.",
+                "Force the chatbot build anyway because AI sounds modern.",
+                "Ask an LLM to invent five personas who want chatbots.",
+                "Avoid writing down disconfirming interview quotes."
+              ],
+              "correct": 0,
+              "answer": "The proposed solution should follow observed workflow bottlenecks and costs, not pre-selected technology.",
+              "hint": "Let observed problem evidence drive the solution."
+            },
+            {
+              "type": "recall",
+              "question": "Name the four elements of a complete problem-discovery record.",
+              "answer": "Who experiences it, when it occurs, current workarounds used, and measurable consequences."
+            }
+          ]
+        },
+        {
+          "number": "1.6",
+          "title": "Requirements and acceptance criteria",
+          "summary": "A requirement states an outcome or constraint. Acceptance criteria describe observable conditions for deciding whether it was met. Include denied and failure cases, not just successful use.",
+          "worked_example": "“A signed-out person cannot view another customer’s order” is testable in a way that “the site is secure” is not.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Write a user-facing requirement with a happy path, a failure path and an unauthorized path.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.requirements"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "A requirement states an outcome or constraint.",
+            "Acceptance criteria describe observable conditions for deciding whether it was met.",
+            "Include denied and failure cases, not just successful use."
+          ],
+          "explanation": "The worked example contrasts two statements: that a signed-out person cannot view another customer's order is a denied case that is testable, while saying that the site is secure gives no observable condition to check.",
+          "definitions": [
+            {
+              "term": "Testable acceptance criteria",
+              "definition": "Observable pass/fail conditions—including denied and error cases—that verify whether a requirement is satisfied."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Which acceptance criterion can an engineer and stakeholder unambiguously verify?",
+              "options": [
+                "'A signed-out request to GET /orders/42 receives HTTP 401 and zero order fields.'",
+                "'The platform feels secure, fast, and intuitive for users.'",
+                "'Best-in-class privacy across all modern cloud endpoints.'",
+                "'Good login experience without friction.'"
+              ],
+              "correct": 0,
+              "answer": "Testable acceptance criteria state concrete inputs, actors, and observable outputs, including denied/error cases.",
+              "hint": "Pick observable behavior over vague adjectives."
+            },
+            {
+              "type": "recall",
+              "question": "Why must acceptance criteria cover denied and failure cases alongside happy paths?",
+              "answer": "Security, validation, and reliability failures usually happen at permission boundaries and invalid-input paths."
+            }
+          ]
+        },
+        {
+          "number": "1.7",
+          "title": "Scope, exclusions and change control",
+          "summary": "State what is included, excluded, assumed and still undecided. A new request can change time, cost or risk. A change record should show the proposal and its impact before the owner agrees to it.",
+          "worked_example": "A website package includes a contact form but excludes a CRM migration unless separately scoped.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Write an inclusion, exclusion, dependency and change-request rule for a fictional project.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.scope"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "State what is included, excluded, assumed and still undecided.",
+            "A new request can change time, cost or risk.",
+            "A change record shows the proposal and its impact before the owner agrees to it."
+          ],
+          "explanation": "In the worked example, the website package includes a contact form but excludes a CRM migration unless it is separately scoped, so the exclusion is stated rather than left undecided.",
+          "definitions": [
+            {
+              "term": "Scope & change control",
+              "definition": "Explicitly listing inclusions, exclusions, assumptions, and assessing time/cost/risk impact before approving mid-project additions."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Midway through building a contracted landing-page + contact-form package, a client asks to add CRM synchronization. What is the proper step?",
+              "options": [
+                "Log a change proposal showing schedule/cost impact and get owner approval before building.",
+                "Quietly absorb three extra weeks of CRM integration with zero notice.",
+                "Refuse to write down what was excluded originally.",
+                "Delete the contact form to make room for CRM code."
+              ],
+              "correct": 0,
+              "answer": "Clear exclusions keep expectations bounded; new requests require impact analysis and explicit approval before changing scope.",
+              "hint": "Evaluate impact before committing new scope."
+            },
+            {
+              "type": "recall",
+              "question": "List the four lists every clean scope statement should include.",
+              "answer": "Included deliverables, explicit exclusions, key assumptions, and open/undecided items."
+            }
+          ]
+        },
+        {
+          "number": "1.8",
+          "title": "Service offers and product outcomes",
+          "summary": "A useful offer connects a specific customer problem to a bounded deliverable. Define what the customer receives and how it will be evaluated. Do not promise an outcome that depends on conditions you do not control.",
+          "worked_example": "A workflow assessment can promise a documented analysis and tested pilot, not a guaranteed revenue increase.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Draft one offer with audience, outcome, deliverable, evidence, limits and acceptance criteria.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.offers"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "A useful offer connects a specific customer problem to a bounded deliverable.",
+            "Define what the customer receives and how it will be evaluated.",
+            "Do not promise an outcome that depends on conditions you do not control."
+          ],
+          "explanation": "The worked example keeps the offer bounded: a workflow assessment can promise a documented analysis and tested pilot, not a guaranteed revenue increase, because that outcome depends on conditions you do not control.",
+          "definitions": [
+            {
+              "term": "Bounded service offer",
+              "definition": "Connecting a specific problem to a concrete deliverable and evaluation method without promising outcomes outside your control."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Which promise belongs in an ethical, bounded pilot offer?",
+              "options": [
+                "'A documented workflow audit and tested CSV import prototype measured against your 5-day baseline.'",
+                "'Guaranteed 300% net profit increase in 30 days regardless of market demand.'",
+                "'Unlimited free software changes forever.'",
+                "'Confidential client metrics published without approval.'"
+              ],
+              "correct": 0,
+              "answer": "You can commit to deliverables, tests, and baselines you control—not external market revenue guarantees.",
+              "hint": "Commit to controlled deliverables and evaluation criteria."
+            },
+            {
+              "type": "recall",
+              "question": "Why should an offer never promise revenue outcomes outside the team's control?",
+              "answer": "Client sales depend on market demand, execution, and pricing factors beyond a single deliverable."
+            }
+          ]
+        },
+        {
+          "number": "1.9",
+          "title": "Proposals and decision packets",
+          "summary": "A proposal should make the choice understandable: problem, options, recommendation, scope, assumptions, risks and next decision. Keep pricing assumptions and contractual commitments visibly separate from internal draft analysis.",
+          "worked_example": "Label a proposal draft “not sent; price assumption pending review” rather than presenting it as an accepted contract.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Create a one-page proposal outline and mark all facts that still need confirmation.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.proposals"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "A proposal makes the choice understandable: problem, options, recommendation, scope, assumptions, risks and next decision.",
+            "Keep pricing assumptions and contractual commitments visibly separate from internal draft analysis."
+          ],
+          "explanation": "The worked example labels a proposal draft as not sent, with its price assumption pending review, rather than presenting it as an accepted contract.",
+          "definitions": [
+            {
+              "term": "Decision packet",
+              "definition": "A proposal organizing problem, options, recommendation, scope, assumptions, risks, and next decision while keeping internal drafts clearly labeled."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "When circulating an internal pricing model inside a draft proposal packet, how should it be marked?",
+              "options": [
+                "Explicitly labeled as an unapproved internal draft with unverified price assumptions.",
+                "Formatted as a signed legal invoice to test urgency.",
+                "Omit all assumptions and risks so it looks more confident.",
+                "Send directly to external clients without owner review."
+              ],
+              "correct": 0,
+              "answer": "Keeping draft assumptions visibly separate from approved contracts prevents accidental commitments or misstatements.",
+              "hint": "Never blur draft assumptions with approved commitments."
+            },
+            {
+              "type": "recall",
+              "question": "List at least five sections a clear decision-ready proposal packet contains.",
+              "answer": "Problem, options, recommendation, scope, assumptions, risks, and the next decision needed."
+            }
+          ]
+        },
+        {
+          "number": "1.10",
+          "title": "Pricing reasoning and unit economics",
+          "summary": "Start with explicit costs and units. Revenue is not profit, and cash received is not the same as an earned margin. Use scenarios instead of pretending uncertain demand is known. Learn any missing arithmetic prerequisites first.",
+          "worked_example": "In a fictional example, a service earns 100 units and has 60 units of direct cost, leaving 40 before other expenses. Those numbers are teaching data, not a recommended price.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Separate direct cost, overhead, uncertainty and a budget ceiling in a hypothetical pilot.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.economics"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "Start with explicit costs and units.",
+            "Revenue is not profit, and cash received is not the same as an earned margin.",
+            "Use scenarios instead of pretending uncertain demand is known."
+          ],
+          "explanation": "In the fictional worked example, a service earns 100 units and has 60 units of direct cost, leaving 40 before other expenses; those numbers are teaching data, not a recommended price.",
+          "definitions": [
+            {
+              "term": "Contribution margin vs. revenue",
+              "definition": "Starting with explicit cost/unit definitions: revenue minus direct costs gives contribution margin before fixed overheads, evaluated across scenarios."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "A teaching example bills 100 EUR for a service that has 60 EUR direct delivery cost and 25 EUR fixed overhead allocation. What is the direct contribution before fixed overhead?",
+              "options": [
+                "40 EUR (100 minus 60 direct cost).",
+                "100 EUR, because cash received equals profit.",
+                "160 EUR.",
+                "60 EUR."
+              ],
+              "correct": 0,
+              "answer": "Revenue (100 EUR) minus direct delivery cost (60 EUR) equals 40 EUR before accounting for fixed overheads.",
+              "hint": "Separate gross cash revenue from direct-cost margin."
+            },
+            {
+              "type": "recall",
+              "question": "Why use low/base/high demand scenarios in unit economics rather than one point forecast?",
+              "answer": "Because future volume is uncertain, scenarios reveal sensitivity and break-even thresholds honestly."
+            }
+          ]
+        },
+        {
+          "number": "1.11",
+          "title": "Presentations and demonstrations",
+          "summary": "Demonstrate the intended task with realistic permitted data. Show what is working, what is simulated and what fails. A smooth recorded demo does not establish reliability under all conditions.",
+          "worked_example": "Show a successful form submission, then a validation error and recovery, rather than only a polished landing page.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Prepare a three-part demo with one success, one failure/recovery and one limitation.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.demo"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "Demonstrate the intended task with realistic permitted data.",
+            "Show what is working, what is simulated and what fails.",
+            "A smooth recorded demo does not establish reliability under all conditions."
+          ],
+          "explanation": "The worked example shows a successful form submission, then a validation error and recovery, so it shows what fails as well as what is working, rather than only a polished landing page.",
+          "definitions": [
+            {
+              "term": "Honest technical demo",
+              "definition": "Running the actual task on permitted realistic data while transparently showing working paths, simulated pieces, and error handling."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "What makes a product demonstration trustworthy to technical and business reviewers?",
+              "options": [
+                "Demonstrating a real task end-to-end plus one validation error/recovery, while labeling any mocked data.",
+                "Playing a heavily edited landing-page animation with hardcoded success banners.",
+                "Hiding failure paths by skipping live inputs altogether.",
+                "Using private production customer credentials on screen."
+              ],
+              "correct": 0,
+              "answer": "Trustworthy demos use permitted synthetic data, show validation/recovery behavior, and label simulated parts explicitly.",
+              "hint": "Transparency about live vs. simulated + error handling."
+            },
+            {
+              "type": "recall",
+              "question": "Why doesn't one smooth recorded walkthrough prove system reliability?",
+              "answer": "A single golden path hides concurrency, network errors, invalid input recovery, and real operational constraints."
+            }
+          ]
+        },
+        {
+          "number": "1.12",
+          "title": "Negotiation preparation",
+          "summary": "Clarify interests, constraints, alternatives and decisions you are authorized to make. Prepare questions and trade-offs instead of inventing leverage. Do not let a role-play become an external commitment.",
+          "worked_example": "A client may value a simpler deliverable earlier more than a larger feature set. Confirm the trade-off rather than assuming.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Write a negotiation preparation sheet with interests, alternatives, limits and unanswered questions.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.negotiation"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "Clarify interests, constraints, alternatives and the decisions you are authorized to make.",
+            "Prepare questions and trade-offs instead of inventing leverage.",
+            "Do not let a role-play become an external commitment."
+          ],
+          "explanation": "In the worked example, a client may value a simpler deliverable earlier more than a larger feature set; that is a trade-off to confirm with the client rather than to assume.",
+          "definitions": [
+            {
+              "term": "Authorized negotiation mandate",
+              "definition": "Preparing underlying interests, trade-offs, alternatives, and explicit approval limits before negotiating—without inventing fake leverage."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "If a client prefers receiving a simpler version two weeks earlier rather than extra features later, what does preparation allow?",
+              "options": [
+                "Offering an explicit scope-for-speed trade-off within your authorized delivery boundaries.",
+                "Inventing fake competing offers to pressure them.",
+                "Committing a role-play practice price as a binding contract.",
+                "Ignoring their timeline constraint completely."
+              ],
+              "correct": 0,
+              "answer": "Mapping interests and constraints lets you trade across dimensions (scope vs. timeline) transparently without bluffing.",
+              "hint": "Trade real constraints rather than inventing leverage."
+            },
+            {
+              "type": "recall",
+              "question": "What four elements belong on a negotiation preparation sheet?",
+              "answer": "Interests, constraints/limits, alternatives (fallback options), and open questions to clarify."
+            }
+          ]
+        },
+        {
+          "number": "1.13",
+          "title": "Responding to objections",
+          "summary": "Treat an objection as information to clarify. Acknowledge it, ask about the underlying concern, and respond with relevant evidence or a clear limitation. Avoid pressure or unsupported certainty.",
+          "worked_example": "“What does safe mean for your data in this workflow?” is more useful than declaring that an AI tool is completely safe.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Respond to a fictional concern about reliability without making a guarantee you cannot verify.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.objections"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "Treat an objection as information to clarify.",
+            "Acknowledge it, ask about the underlying concern, and respond with relevant evidence or a clear limitation.",
+            "Avoid pressure or unsupported certainty."
+          ],
+          "explanation": "The worked example asks what safe means for the data in this workflow, which clarifies the underlying concern instead of declaring that an AI tool is completely safe.",
+          "definitions": [
+            {
+              "term": "Diagnostic objection handling",
+              "definition": "Treating stakeholder pushback as signal: acknowledge, ask for the root concern, and reply with bounded evidence or limitations."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "A buyer says 'I don't think AI tools are safe for our finance workflow.' What is the strongest first response?",
+              "options": [
+                "Acknowledge the concern and ask what specific data exposure or audit control worries them most.",
+                "Declare 'AI is 100% safe and bug-free—trust us!'",
+                "Change the subject immediately to UI colors.",
+                "Promise regulatory certification you do not hold."
+              ],
+              "correct": 0,
+              "answer": "Clarifying what 'safe' means to their workflow turns vague pushback into verifiable security requirements.",
+              "hint": "Diagnose the specific risk before answering."
+            },
+            {
+              "type": "recall",
+              "question": "Why is acknowledging a real limitation stronger than claiming universal perfection?",
+              "answer": "Overpromising destroys credibility at the first failure, whereas naming controls and limits builds durable trust."
+            }
+          ]
+        },
+        {
+          "number": "1.14",
+          "title": "Stakeholder and progress communication",
+          "summary": "Different stakeholders need different detail, but facts should remain consistent. Surface blocked decisions and risks early. An update should distinguish done, verified, blocked and planned.",
+          "worked_example": "A feature is implemented in source but not deployed; report both states rather than saying it is live.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Write the same project update for an engineer and a client while preserving the same facts.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.stakeholders"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "Different stakeholders need different detail, but facts should remain consistent.",
+            "Surface blocked decisions and risks early.",
+            "An update distinguishes done, verified, blocked and planned."
+          ],
+          "explanation": "In the worked example, a feature is implemented in source but not deployed; the update reports both states rather than saying it is live.",
+          "definitions": [
+            {
+              "term": "Consistent status categories",
+              "definition": "Tailoring depth for engineers vs. executives while reporting identical facts separated into done, verified, blocked, and planned."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Code is merged to the local branch, tested locally, and awaiting deployment approval. How must your executive status update describe it?",
+              "options": [
+                "'Implemented and tested locally; deployment pending sign-off' (separate done vs. live).",
+                "'Fully launched in production for all customers!'",
+                "Tell engineers it is blocked and tell executives it is already shipping revenue.",
+                "Omit the pending deployment blocker until next month."
+              ],
+              "correct": 0,
+              "answer": "Audience level can vary, but factual truth stays consistent across done, verified, blocked, and live states.",
+              "hint": "Never call local code 'live in production'."
+            },
+            {
+              "type": "recall",
+              "question": "What four state labels prevent progress updates from exaggerating completion?",
+              "answer": "Done, verified, blocked, and planned."
+            }
+          ]
+        },
+        {
+          "number": "1.15",
+          "title": "Client delivery, handover and support",
+          "summary": "A handover includes the agreed deliverable, acceptance evidence, operation instructions, ownership and known limits. Decide who handles support and changes. Do not confuse a successful release with permanent maintenance.",
+          "worked_example": "A deployed website needs documented access custody and recovery steps; credentials should not appear in the case study.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Prepare a handover checklist covering acceptance, operations, recovery, support and private information.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.delivery"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "A handover includes the agreed deliverable, acceptance evidence, operation instructions, ownership and known limits.",
+            "Decide who handles support and changes.",
+            "Do not confuse a successful release with permanent maintenance."
+          ],
+          "explanation": "In the worked example, the handover of a deployed website includes documented access custody and recovery steps, and credentials should not appear in the case study.",
+          "definitions": [
+            {
+              "term": "Operational handover packet",
+              "definition": "Transitioning deliverables with acceptance evidence, runbooks, recovery steps, credential custody, ownership, and support boundaries."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "Why is deploying a working client website insufficient on its own for a clean handover?",
+              "options": [
+                "The owner also needs runbooks, recovery steps, clear access custody, support scope, and known limits.",
+                "Websites stop functioning once source code leaves your laptop.",
+                "All passwords should be pasted plainly inside the public case study.",
+                "Deploying automatically includes unlimited lifetime maintenance."
+              ],
+              "correct": 0,
+              "answer": "Handover transfers operational ownership safely—including recovery instructions and explicit support boundaries without exposing secrets.",
+              "hint": "Separate launch day from operational ownership & limits."
+            },
+            {
+              "type": "recall",
+              "question": "Why must secrets/credentials never be written into handover case studies?",
+              "answer": "Case studies and documentation often circulate widely; credentials belong strictly in the owner's secure custody."
+            }
+          ]
+        },
+        {
+          "number": "1.16",
+          "title": "Ethical monetization experiments",
+          "summary": "A monetization experiment tests a specific value and willingness-to-pay hypothesis within a bounded budget. Define success, failure and a stopping condition before acting. No outreach, publication, spend or commitment occurs without the relevant approval.",
+          "worked_example": "A pilot can test whether an observed workflow problem is worth solving; hypothetical survey praise is not booked revenue.",
+          "practice_tasks": "- **Knowledge check:** Explain the distinction in the lesson in your own words.\n- **Independent practice:** Design an internal experiment plan with evidence needs, a scenario budget and an explicit stop condition.\n- **Transfer:** Apply the idea to another course or real project, and state where the comparison fails.\n- **Delayed review:** Reattempt a different example later without this guide visible; record support used.",
+          "source_refs": [
+            {
+              "file": "sources/guide.md",
+              "location": "communication-business.monetization"
+            }
+          ],
+          "priority": "MEDIUM",
+          "priority_rationale": "Core practical topic in this unit: builds repeatable client communication, scoping, and decision-writing habits.",
+          "key_points": [
+            "A monetization experiment tests a specific value and willingness-to-pay hypothesis within a bounded budget.",
+            "Define success, failure and a stopping condition before acting.",
+            "No outreach, publication, spend or commitment occurs without the relevant approval."
+          ],
+          "definitions": [
+            {
+              "term": "Bounded monetization experiment",
+              "definition": "Testing willingness to pay or pilot value with explicit budget, success/failure thresholds, stop conditions, and owner approvals."
+            }
+          ],
+          "recall_questions": [
+            {
+              "type": "mcq",
+              "question": "What distinguishes a real monetization validation test from vanity survey feedback?",
+              "options": [
+                "Observing concrete pilot adoption or commitment under pre-stated success, failure, and stop criteria.",
+                "Asking friends if your landing-page slogan sounds cool.",
+                "Sending cold spam emails automatically without owner approval.",
+                "Assuming polite compliments equal signed revenue."
+              ],
+              "correct": 0,
+              "answer": "Experiments test actual behavior against pre-defined criteria and owner approvals rather than flattering survey answers.",
+              "hint": "Look for pre-stated stop rules and observed commitment."
+            },
+            {
+              "type": "recall",
+              "question": "Name three safeguards required before launching any outreach or monetization pilot.",
+              "answer": "A bounded budget, explicit stop/failure criteria, and explicit owner approval before any external action or spend."
+            }
+          ]
+        }
+      ],
+      "visuals": [
+        {
+          "id": "K7-COMBIZ-U1-CONCEPT-MAP",
+          "kind": "concept_map",
+          "title": "Communication & Business Practice",
+          "purpose": "Map the sections of 'Communication & Business Practice' around the unit's title.",
+          "caption": "Drawn from the section titles of unit 1; every label repeats the guide's own text.",
+          "alt_text": "Communication & Business Practice: Clear writing and message structure · Listening and accurate summaries · Explaining technical ideas · Neutral questions and interview practice · Customer discovery and problem evidence · Requirements and acceptance criteria · Scope, exclusions and change control · Service offers and product outcomes · Proposals and decision packets · Pricing reasoning and unit economics · Presentations and demonstrations · Negotiation preparation · Responding to objections · Stakeholder and progress communication · Client delivery, handover and support · Ethical monetization experiments",
+          "root": "Communication & Business Practice",
+          "nodes": [
+            {
+              "label": "Clear writing and message structure"
+            },
+            {
+              "label": "Listening and accurate summaries"
+            },
+            {
+              "label": "Explaining technical ideas"
+            },
+            {
+              "label": "Neutral questions and interview practice"
+            },
+            {
+              "label": "Customer discovery and problem evidence"
+            },
+            {
+              "label": "Requirements and acceptance criteria"
+            },
+            {
+              "label": "Scope, exclusions and change control"
+            },
+            {
+              "label": "Service offers and product outcomes"
+            },
+            {
+              "label": "Proposals and decision packets"
+            },
+            {
+              "label": "Pricing reasoning and unit economics"
+            },
+            {
+              "label": "Presentations and demonstrations"
+            },
+            {
+              "label": "Negotiation preparation"
+            },
+            {
+              "label": "Responding to objections"
+            },
+            {
+              "label": "Stakeholder and progress communication"
+            },
+            {
+              "label": "Client delivery, handover and support"
+            },
+            {
+              "label": "Ethical monetization experiments"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Useful summary",
+      "definition": "A useful summary reflects what was actually said and marks uncertainty.",
+      "unit": "1"
+    },
+    {
+      "term": "Requirement",
+      "definition": "A requirement states an outcome or constraint.",
+      "unit": "1"
+    },
+    {
+      "term": "Acceptance criteria",
+      "definition": "Acceptance criteria describe observable conditions for deciding whether it was met.",
+      "unit": "1"
+    },
+    {
+      "term": "Change record",
+      "definition": "A change record should show the proposal and its impact before the owner agrees to it.",
+      "unit": "1"
+    },
+    {
+      "term": "Useful offer",
+      "definition": "A useful offer connects a specific customer problem to a bounded deliverable.",
+      "unit": "1"
+    },
+    {
+      "term": "Proposal",
+      "definition": "A proposal should make the choice understandable: problem, options, recommendation, scope, assumptions, risks and next decision.",
+      "unit": "1"
+    },
+    {
+      "term": "Handover",
+      "definition": "A handover includes the agreed deliverable, acceptance evidence, operation instructions, ownership and known limits.",
+      "unit": "1"
+    },
+    {
+      "term": "Monetization experiment",
+      "definition": "A monetization experiment tests a specific value and willingness-to-pay hypothesis within a bounded budget.",
+      "unit": "1"
+    }
+  ],
+  "assessment": {
+    "overview": "The source guide defines no exam or graded assessment. Record actual attempts and assistance; return for independent, transfer and delayed-retention checks.",
+    "task_types": [
+      "Knowledge check",
+      "Independent practice",
+      "Transfer",
+      "Delayed review"
+    ]
+  },
+  "source_and_evidence_boundaries": "The explanations and examples above are original teaching material. Hypothetical examples are not business results. External sources must be reviewed before claiming external verification. Domain-specific legal, medical, financial, historical or current factual questions require appropriate sources; this guide is not professional advice.",
+  "grounding": {
+    "version": "claim-evidence-v1",
+    "content_sha256": "92cc929d6984fa5b5833895e36161b71bfd951881cbc875cd3e1c760826b9dd8",
+    "policy": {
+      "mode": "source_only",
+      "authorization": ""
+    },
+    "coverage_claim": "partial",
+    "sources": [],
+    "claims": [],
+    "field_reviews": [],
+    "conflicts": []
+  }
+}

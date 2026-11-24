@@ -3,7 +3,7 @@
  * `api` is the host transport: {get(path), post(path, body)} returning parsed JSON. */
 import {createStore, findSection, outlineStats, applyDoneTicks, readLocalStudyDone, writeLocalStudyDone, readLastCourse, writeLastCourse, readCoursePlace, writeCoursePlace, writeCourseProgress} from './store.mjs';
 import {createApi, normalizeCourses, normalizeOutline, outlineFromTopics, friendlyError} from './api.mjs';
-import {chatSession} from './chat.mjs';
+import {chatSession, tutorTopic} from './chat.mjs';
 import {createRouter} from './router.mjs';
 import {createTheme} from './theme.mjs';
 import {createDialogs, createToaster, h} from './dom.mjs';
@@ -162,12 +162,16 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
     } else tidyRoute();
   });
 
-  /** The app's ONE chat session per course, from chat.mjs's own registry (views/tutor.mjs builds it
-   *  today, and quiz.mjs's askTutor hands a request to it). Handing the same one to every view means a
-   *  view that switches the model switches the tutor's -- nothing is copied. chat.mjs keeps the FIRST
-   *  caller's options, so these are the ones its own view-facing handoff already uses
-   *  (quiz.mjs askTutor: the window and localStorage), which keeps what any view builds unchanged. */
-  const sessionFor = courseId => chatSession(api, courseId, {win, storage: safeStorage(win)});
+  // Tutor and the other views share the conversation for the current study topic.
+  const sessionFor = courseId => {
+    const {course, route} = store.get();
+    const own = course.id === courseId;
+    const topicId = own ? tutorTopic(course.outline, course.detail, route.unit, route.section) : null;
+    const hit = own && route.unit ? findSection(course.outline, route.unit, route.section) : null;
+    const guideLocation = hit?.unit ? {unit: hit.unit.id, section: hit.section?.id || null} : null;
+    return chatSession(api, courseId, {topicId, guideLocation, guideTitle: hit?.section?.title || hit?.unit?.title,
+      win, storage: appStorage});
+  };
 
   const ctx = Object.freeze({api, store, navigate: router.navigate, render, dialog, toast, chatSession: sessionFor, uploadFile});
   const actions = {

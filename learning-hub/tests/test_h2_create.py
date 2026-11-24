@@ -530,7 +530,7 @@ def test_a_part_of_the_course_that_does_not_exist_is_refused(data):
         make("narration", scope="unit:u9")
     with pytest.raises(ValueError, match="no section 's-9-9'"):
         make("podcast", scope="section:s-9-9")
-    with pytest.raises(ValueError, match="scope must be"):
+    with pytest.raises(ValueError, match="Choose a course, unit or section practice scope"):
         make("narration", scope="everything")
     assert listed() == []
 

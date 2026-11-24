@@ -204,8 +204,17 @@ def test_touch_tutor_composer_keeps_field_and_control_floor(harness, viewport):
     field = page.locator('.lh-composer-input')
     field.wait_for()
     assert field.evaluate('el => parseFloat(getComputedStyle(el).fontSize)') >= 16
-    for name in ('Tutor model: Course default', 'Tutor mode: Normal', 'Send message'):
+    for name in ('Send message', 'Study full screen'):
         box = page.get_by_role('button', name=name).bounding_box()
+        assert box and box['height'] >= 44, name
+    options = page.get_by_role('button', name='Options', exact=True)
+    controls = page
+    if options.is_visible():
+        assert options.bounding_box()['height'] >= 44
+        options.click()
+        controls = page.get_by_role('dialog', name='Reply options')
+    for name in ('Tutor model: Course default', 'Tutor mode: Normal'):
+        box = controls.get_by_role('button', name=name).bounding_box()
         assert box and box['height'] >= 44, name
     assert h.non_file_requests() == [] and h.app_errors() == []
 

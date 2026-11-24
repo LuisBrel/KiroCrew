@@ -22,7 +22,9 @@ VIDEO_POST = re.compile(r'/content/creations/(cc-[0-9a-f]{24})/video$')
 
 def open_page(harness, viewport=(1100, 1000)):
     h = harness(viewport=viewport)
-    h.page.add_init_script('window.__lhHarness = {};')
+    h.page.add_init_script('''window.__lhHarness = {scope: {state: 'ready', units: [
+        {id: 'u1', label: 'Sequences and series', sections: [{id: 's-1-1', label: '1.1 Sequences'}]}
+    ]}};''')
     h.page.goto(H2.as_uri(), timeout=20000)
     h.page.wait_for_function('window.__lhReady === true', timeout=15000)
     return h, h.page
@@ -31,7 +33,8 @@ def open_page(harness, viewport=(1100, 1000)):
 def create_explainer(page):
     page.click('[data-part="create"]')
     page.wait_for_selector('[data-part="create-menu"]:not([hidden])')
-    page.click('.lh-create-item[data-kind="explainer"]')
+    page.locator('[data-part="create-format"]').select_option('explainer')
+    page.locator('[data-part="create-submit"]').click()
     card = page.locator('.lh-mc[data-kind="explainer"][data-state="done"]')
     card.wait_for(timeout=8000)
     return card

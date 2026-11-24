@@ -2,6 +2,109 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.26.27 — 2026-11-24 · Quiz Auto-Math, Gear Settings Header, Starter Course Banks & Course-Book Onboarding
+
+- Pre-wrap bare-ASCII math shorthand (`a_(n+1)-a_n`, `(-1)^n`, `A={2,4,6}`) via `_prewrap_auto_math` (`mathdetect`) in `backend/render_bridge.py` outside code blocks, inline backticks, URLs, and explicit LaTeX delimiters, and route quiz choices, matching/ordering rows, feedback answers, and missed lists through `richInlineInto` in `ui/app/quiz.mjs`.
+- Move `Tutor settings` (`data-part="tutor-settings-button"`) into `.lh-chat-head-actions` immediately before `Expand` as a 24×24 SVG `gear` icon (`ui/app/icons.mjs`, `ui/app/views/tutor.mjs`, `ui/app/lh.css`) while keeping accessible label and mobile viewport containment intact.
+- Add `course_roadmap` (`next_units`, `cadence`, `onboarding_trigger`) in `backend/coaching_engine.py`, `tutor_modes.py`, and a `"How to study this course"` suggestion chip in `ui/app/views/tutor.mjs`, plus clearer `+ New conversation` guidance in `ui/app/chat.mjs` when switching back to `occamy` from a cloud slot returns host `400`.
+- Ship tracked 16-section `study_package.json` question banks (32 MCQ/recall items + flashcards each) and rebuilt HTML guides for `interdisciplinary-knowledge` and `communication-business` via `knowledge/learning-hub/programs/<id>/` and `backend/practice.py:package_path()`, and expand the collapsed `.u0-fold` accordion in `tests/ui/test_search_and_gemini_live.py::test_gemini_live_and_reader_dark_mode`.
+
+## 0.26.26 — 2026-11-24 · Proactive Coaching, Mode Icons, Effort Fix, SQLite Metrics & Opt-In Outreach
+
+- Fix `ui/app/composer.mjs` popover placement (`preferAbove: true`) so `Model`, `Thinking`, and `Mode` menus open upward above the composer without overflowing below the card, add 5 crisp mode SVG glyphs (`ui/app/icons.mjs`), inline option notes inside `.lh-model-status`, and active styling for all non-default modes (`Debate`, `Coach`, `Apply`, `Guided`).
+- Align Thinking effort detection with `kiro_crew/effort.py` (`ui/app/chat.mjs`, `backend/gateway_routes.py`, `ui/app/views/tutor.mjs`): enable `claude-haiku-5.5+`, query live `/api/chat/slots/{slot}/selection-capabilities`, enforce `_slot_effort_capabilities` on `resume`/`send`/`effort`, show `Fixed (managed by model)` cleanly when unsupported, and sync `TUTOR_TOOL_NAMES`.
+- Add derived SQLite telemetry store (`backend/metrics_store.py`, `<app data>/tutor/metrics.sqlite3`), 6-tier deterministic mode recommender with anti-oscillation hysteresis (`backend/coaching_engine.py`), `get_learning_coach_brief` / `get_cross_course_coach_brief` MCP tools, `lh-mode` & strict allowlisted `lh-action` fence support (`backend/tutor_modes.py`, `backend/render_bridge.py`), inline check/Worksheet metrics capture (`tutor-checks.mjs`, `tutor-worksheet.mjs`), and Gemini Live URL paste confirmation before Ego Lite ingestion (`backend/voice_sessions.py`).
+- Add opt-in macOS Apple Reminders & single-handle iMessage study outreach (`backend/apple_outreach.py`, `ui/app/views/tutor-outreach.mjs`), OFF by default and gated by single-use preview tokens, KPI-only digest templates, and zero-`shell=True` Shortcuts bridge execution.
+
+## 0.26.25 — 2026-11-24 · Gemini Audit Polish, Mode Parity & Full Suite Sign-Off
+
+- Harden `ui/app/artifacts/sims/scope-frame-stepper.mjs` (`Array.isArray` guard, `scopeName` fallback, object JSON `fmtVal`, semantic `lh-sim-code`), document `"caption"`, `"worksheet_seed"`, and `"global"` vs `"enclosing"` scope rules in `skills/course-tutor/SKILL.md`.
+- Align `backend/tutor_modes.py` (`5-state Socratic turn loop`, `lh-options` in step 3, zero-meta-narration rule in `COACH_CONTRACT` and `APPLY_CONTRACT`, clearer `Unknown tutor mode` error) and add `PRIORITY_TIERS` allowlist validation in `backend/degree_progress.py`.
+
+## 0.26.24 — 2026-11-24 · Balanced-Brace JSON Recovery for Nested Simulators
+
+- Safely recover a single omitted trailing closing brace (`}` when `count("{") - count("}") == 1`) in `backend/render_sims.py` while keeping all schema bounds, duplicate-key guards, and strict allowlists intact, eliminating the `Occamy` `scope-frame-stepper` drop observed live.
+
+## 0.26.23 — 2026-11-24 · Python Scope Frame Stepper, Degree Fix, Clean Chat & Green Suite
+
+- Add the 6th offline pure-DOM simulator `scope-frame-stepper` (`backend/render_sims.py`, `ui/app/artifacts/sims/scope-frame-stepper.mjs`, `registry.mjs`, `skills/course-tutor/SKILL.md`, `agents/python.json`, `agents/oop-functional-python.json`) for interactive LEGB scope, closure cell, and OOP frame stepping with `Open in Worksheet` handoff.
+- Accept `priority_tier` and `priority_rationale` in `backend/degree_progress.py` so `GET /api/study/degree` and the `Degree` / `Modules` views load `data/degree/progress.json` cleanly (`200 OK`) alongside `tests/ui/test_e2e_journey.py`.
+- Suppress the non-actionable host `kiro-cli telemetry is off` system notice in `ui/app/chat.mjs` (`normalizeRows`) while preserving all error and status messages.
+- Restore `--input-dir` portable CLI parity and partial-extraction nonzero exit codes in `skills/study-pack/runtime/tools/course_intake.py` + `learning-protocol/tools/course_intake.py` (`sync_portable_visuals`), and realign `tests/test_content_scope.py`, `tests/test_g2_debate.py`, `tests/test_h3_offers.py`, and `tests/test_podcast_dialogue.py` so every backend and UI test passes.
+
+## 0.26.22 — 2026-11-24 · Zero-Null DOM Polish, Guided Dual-Widget Fix & Study Guide Cleanup
+
+- Fix literal `'null'` text node insertion across `ui/app/views/tutor-checks.mjs` and all 5 `ui/app/artifacts/sims/*.mjs` widgets by routing mounts/updates through `dom.mjs` `replace()`, and add spatial output formula readout (`⌊(W-K+2P)/S⌋+1`) in `conv2d-stepper.mjs` plus runnable `CREATE TEMP TABLE` SQLite seed generation in `sql-join-explorer.mjs`.
+- Remove the accidental `"never both"` ban from `backend/tutor_modes.py` (`guided`) so models (`occamy`, `claude-haiku-5.5`) can pair an interactive `lh-check` with `lh-sim`, ban pre/post tool-lookup meta-narration in `skills/course-tutor/SKILL.md` + `tutor_modes.py`, and strengthen `backend/pz_readiness.py` + `backend/render_checks.py` unit/cloze normalization.
+- Fix string-vs-list `"sheet"` coercion in `learning-protocol/tools/guide_html/kinds/methods.py` (`sync_portable_visuals`) and regenerate `sql_databases` and `oop_functional_python` (`13/13 QUALITY OK`, zero character-by-character exam-sheet lists).
+
+## 0.26.21 — 2026-11-24 · Tutor Widget Schema Parity & Alias Resilience
+
+- Document exact `lh-check` (`mcq`, `numeric`, `cloze`) and all 5 `lh-sim` parameter schemas inside `skills/course-tutor/SKILL.md` and all 11 course tutor prompts (`agents/*.json`).
+- Add defensive alias normalization in `backend/render_checks.py` and `backend/render_sims.py` (while preserving strict bounds, finite numeric validation, allowlisted simulators, and XSS-safe escaping), plus `_norm_unit_id` Syntea/guide deduplication test coverage in `tests/test_p0_p1_upgrades.py`.
+
+## 0.26.20 — 2026-11-24 · Guided Mode, Interactive Checks & Simulators, Unit 0 Repair, PZ Gate & SQL Course
+
+- Add `guided` Socratic 5th tutor mode (`backend/tutor_modes.py`), contextual `Show full answer` opt-out button (`ui/app/views/tutor.mjs`), and clickable `lh-options` quick-reply chips.
+- Add validated offline interactive inline checks (`lh-check`, `backend/render_checks.py`, `ui/app/views/tutor-checks.mjs`) with explicit opt-in practice logging and XSS-safe attribute encoding.
+- Add 5 offline pure-DOM/SVG parameterized simulators (`lh-sim`, `backend/render_sims.py`, `ui/app/artifacts/sims/*`: Bayes Explorer, Conv2D Stepper, Series Ratio Plot, SQL JOIN Explorer with Worksheet launch, and Function Shift Explorer).
+- Fix Unit 0 Math Foundations (`setup/unit0-math-foundations.json`, `backend/render_bridge.py`, `learning-protocol/tools/guide_html/mathml.py`, `ui/app/render-client.mjs`): sort `P0.5.division` and `P0.5.mixed` immediately after `P0.5`, fix 8 misaligned intuitive explanations, add all 17/17 SVG mental models, compact inline prose fractions, fold secondary reference cards, and compile `\underbrace`/`\overbrace` to MathML.
+- Add 80% Exam Admission (PZ) per-unit readiness tracker (`backend/pz_readiness.py`, `GET /courses/<id>/exam-prep/readiness`, `ui/app/views/exam-readiness-card.mjs`).
+- Build and register `sql-databases` (SQL and Relational Databases, 11th course, 13/13 `QUALITY OK`), upgrade all 11 course tutors with interactive widget/chip/MathML formatting rules, and prioritize pending modules in `data/degree/progress.json`.
+
+## 0.26.19 — 2026-11-24 · Worksheet library startup
+
+- Load bundled libraries such as SymPy during worksheet setup so their startup time does not consume the learner's run limit.
+
+## 0.26.18 — 2026-11-24 · Worksheet layout and exam walkthroughs
+
+- Give the worksheet a larger editor, in-app language controls, line numbers, code highlighting, and an elapsed timer.
+- Ask the tutor for a worked solution with setup, justified steps, exam-sheet wording, marks, alternatives, common mistakes, and a check. Keep exam questions available to attempt first.
+
+## 0.26.17 — 2026-11-24 · Tutor exercise checks
+
+- Use exact money representations and tolerances for approximate floating-point comparisons in tutor exercises. Check the expected output against the supplied inputs and intended correction.
+
+## 0.26.16 — 2026-11-24 · Course Tutor workspace
+
+- Put New conversation beside Expand. Add control hints, section-aware suggestions, chat titles and previews, and rename.
+- Add Coach and Apply modes. Use bounded earlier study from the current course when enabled for a conversation.
+- Give Create explicit format, course scope, and submit controls.
+- Run Python, SQL, statistics, and symbolic math in the offline worksheet. Open tutor code for editing and send worksheets back for feedback.
+
+## 0.26.15 — 2026-11-23 · Guided Study recall coverage
+
+- Keep longer authored questions available for matching. When only one distinct question is available, use a recall self-check and record it as self-reported instead of a scored match.
+- Keep all 266 assessed sections eligible for a Guided Study warm-up.
+
+## 0.26.14 — 2026-11-23 · Cross-course study and tutor fixes
+
+- Open tutors when a legacy user-owned folder prevents KiroCrew from filing a chat. The conversation remains available in its course history.
+- Use the saved Guided Study scope for reading and quizzes. Remove ambiguous warm-up matches and explain when a scope has no quiz.
+- Connect all 17 Math Foundations sections to keyed practice, flashcards and Guided Study using the existing lessons and answers.
+- Match reply length and exercise count across course tutors. Give OOP and Functional Python its own subject guidance. Load Library videos when played.
+
+## 0.26.13 — 2026-11-23 · Tutor rendering follow-up
+
+- Align the expanded chat controls and composer with the transcript and show when older text is above the visible area.
+- Separate cases in piecewise formulas and show one code-language label beside Copy. Render resource offers, diagrams, and debate cards inside lists and quotes.
+
+## 0.26.12 — 2026-11-23 · Tutor layout, reply activity and math rendering
+
+- Group secondary actions beside the composer. On narrow screens, open chat history and reply settings from compact controls.
+- Restore message drafts by conversation, keep tool activity and attached resources steady while replies update, and provide a course-tools continuation after a capability is declined.
+- Match Mathematics Analysis replies to the requested depth and exercise count. Render math in tables and debate claims, give code blocks their full available width, and format historical tutor options as lists.
+
+## 0.26.11 — 2026-11-23 · Tutor startup approvals
+
+- Use the course guidance already included in the tutor's instructions. Keep approval controls in place during transcript updates and label approval waits separately.
+
+## 0.26.10 — 2026-11-23 · Tutor workspace and reply recovery
+
+- Expand Tutor inside the Learning pane from its top-right icon. Conversation controls sit next to the composer.
+- Keep the open conversation for each topic across navigation and reload. Show earlier chats by unit and section, with read-only access for legacy chats.
+- Show thinking, streamed replies, retries and provider errors. Ground turns in the open chat's topic and use compact study references for focused questions.
+
 ## 0.26.9 — 2026-11-22: Clearer Knowledge Locator, Full Radio Syntea Scripts & Highlights, Recall Pop-Up Modal, Appearance-Count Sorting & Exam Prep Files
 
 - **Knowledge Locator Split-Pill Clarity (`ui/app/views/study.mjs`, `ui/app/lh.css`).** Added an explicit inline Concept Radar legend (`Left: highlight concept in this lesson · Right: practice its Syntea exam questions`) and labelled split-pill buttons (`🔍 Highlight <concept>` | `Practice · X MCQ · Y OE →`).

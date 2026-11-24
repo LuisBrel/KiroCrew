@@ -142,9 +142,12 @@ def test_an_offer_fence_inside_another_fence_stays_code():
 
 def test_mentions_inline_code_and_look_alike_fences_are_not_offers():
     for text in ("Write `lh-offer` blocks like ```lh-offer {\"kind\": \"quiz\"}``` inline.",
-                 fence(offer(), lang="lh-offerx"), fence(offer(), lang="offer"), "> " + fence(offer()).replace("\n", "\n> ")):
+                 fence(offer(), lang="lh-offerx"), fence(offer(), lang="offer")):
         out = rb.render_text(reply(text))
         assert out.get("offers", []) == [], text
+    # Blockquoted lh-offer fences are extracted safely by _nested_tutor_fences without leaking JSON
+    quoted = rb.render_text(reply("> " + fence(offer()).replace("\n", "\n> ")))
+    assert len(quoted.get("offers", [])) == 1 and not shown(quoted["html"])
 
 
 def test_an_offer_inside_a_visual_body_is_not_an_offer_and_the_visual_still_draws():

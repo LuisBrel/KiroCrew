@@ -52,7 +52,7 @@ class ChoiceStore(unittest.TestCase):
         self.assertEqual(json.loads(self.path.read_text(encoding="utf-8")), {"version": 2, "slots": {}})
 
     def test_with_model_choice_keeps_the_member_pin_as_default(self):
-        verified = {"agent": AGENT, "memory_store": "math-private", "model": PIN}
+        verified = {"agent": AGENT, "memory_store": "", "model": PIN}
         self.assertEqual(m.with_model_choice(verified, SLOT), {**verified, "default_model": PIN})
         m.write_model_choice(COURSE, SLOT, "fast-model")
         out = m.with_model_choice(verified, SLOT)
@@ -90,7 +90,7 @@ class ModelRoute(unittest.IsolatedAsyncioTestCase):
         self.slot = types.SimpleNamespace(key=SLOT, running=False, model="fast-model")
         self.hub = types.SimpleNamespace(resume=lambda course: {"progress": {"sessions": [
             {"id": "session-1", "slot_key": SLOT, "agent": AGENT}, {"id": "session-2", "slot_key": OTHER, "agent": AGENT}]}})
-        self.verified = {"agent": AGENT, "memory_store": "math-private", "model": PIN}
+        self.verified = {"agent": AGENT, "memory_store": "", "model": PIN}
         self.patches = [patch.object(m, "_choice_path", return_value=self.path),
                         patch.object(m, "_admit", AsyncMock(return_value=(COURSE, self.verified))),
                         patch.object(m, "load_hub", return_value=(self.hub, {})),
@@ -198,18 +198,18 @@ class ResumeReportsTheModel(unittest.IsolatedAsyncioTestCase):
             path = Path(tmp) / "model-choice.json"
             hub = types.SimpleNamespace(resume=lambda c: {"progress": {"sessions": [{"id": "session-1"}]}},
                                         bind_session=lambda *a: None)
-            slot = types.SimpleNamespace(key=SLOT, model="fast-model")
+            slot = types.SimpleNamespace(key=SLOT, model="fast-model", agent_kind="template")
             seen = {}
 
             async def fake_slot(req, course, verified, key, *, create):
                 seen.update(verified=dict(verified), key=key)
                 return object(), slot
             with patch.object(m, "_choice_path", return_value=path), \
-                 patch.object(m, "_admit", AsyncMock(return_value=(COURSE, {"agent": AGENT, "memory_store": "s", "model": PIN}))), \
-                 patch.object(m, "_require_private_binding_contract", lambda: None), \
+                 patch.object(m, "_admit", AsyncMock(return_value=(COURSE, {"agent": AGENT, "memory_store": "", "model": PIN}))), \
                  patch.object(m, "load_hub", return_value=(hub, {})), patch.object(m, "_slot", AsyncMock(side_effect=fake_slot)):
                 m.write_model_choice(COURSE, SLOT, "fast-model")
-                response = await m.resume(types.SimpleNamespace(can_read_body=False))
+                response = await m.resume(types.SimpleNamespace(
+                    can_read_body=False, app={"state": types.SimpleNamespace(get_slot=lambda key: slot)}))
         body = json.loads(response.text)
         self.assertEqual(response.status, 200)
         self.assertEqual((body["model"], body["default_model"], body["slot_key"]), ("fast-model", PIN, SLOT))
@@ -240,27 +240,30 @@ class EffortRouteAndStore(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.tmp = TemporaryDirectory()
         self.path = Path(self.tmp.name) / "tutor" / "effort-choice.json"
-        self.slot = types.SimpleNamespace(key=SLOT, running=False, model=PIN, reasoning_effort="")
+        self.slot = types.SimpleNamespace(key=SLOT, running=False, model=PIN, reasoning_effort="", agent_kind="template")
         self.hub = types.SimpleNamespace(
             resume=lambda course: {"progress": {"sessions": [{"id": "session-1", "slot_key": SLOT, "agent": AGENT}]}},
             bind_session=lambda *a: None,
         )
-        self.verified = {"agent": AGENT, "memory_store": "math-private", "model": PIN, "reasoning_effort": "high"}
+        self.verified = {"agent": AGENT, "memory_store": "", "model": PIN, "reasoning_effort": "high"}
         chat_persistence = types.ModuleType("kiro_crew.dashboard.chat_persistence")
         chat_persistence.save_slot_off_loop = AsyncMock()
         dashboard_mod = types.ModuleType("kiro_crew.dashboard")
         dashboard_mod.chat_persistence = chat_persistence
+        effort_mod = types.ModuleType("kiro_crew.effort")
+        effort_mod.model_supports_effort = lambda mid: mid == PIN
         kiro_mod = types.ModuleType("kiro_crew")
         kiro_mod.dashboard = dashboard_mod
+        kiro_mod.effort = effort_mod
         self.patches = [
             patch.dict(sys.modules, {
                 "kiro_crew": kiro_mod,
                 "kiro_crew.dashboard": dashboard_mod,
                 "kiro_crew.dashboard.chat_persistence": chat_persistence,
+                "kiro_crew.effort": effort_mod,
             }),
             patch.object(m, "_effort_choice_path", return_value=self.path),
             patch.object(m, "_admit", AsyncMock(return_value=(COURSE, self.verified))),
-            patch.object(m, "_require_private_binding_contract", lambda: None),
             patch.object(m, "load_hub", return_value=(self.hub, {})),
             patch.object(m, "_slot", AsyncMock(return_value=(object(), self.slot))),
         ]
@@ -283,7 +286,8 @@ class EffortRouteAndStore(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(m.read_effort_choice(OTHER))
 
         self.slot.reasoning_effort = ""
-        resumed = await m.resume(types.SimpleNamespace(can_read_body=False))
+        resumed = await m.resume(types.SimpleNamespace(
+                    can_read_body=False, app={"state": types.SimpleNamespace(get_slot=lambda key: self.slot)}))
         rbody = json.loads(resumed.text)
         self.assertEqual(rbody["reasoning_effort"], "xhigh")
         self.assertEqual(self.slot.reasoning_effort, "xhigh")

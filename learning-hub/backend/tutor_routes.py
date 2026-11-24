@@ -36,11 +36,27 @@ from __future__ import annotations
 
 from urllib.parse import parse_qs
 
+import apple_outreach
+import coaching_engine
 import exam
+import metrics_store
 import plan
 import practice
+import pz_readiness
+
+
+def _opt_int(value, default: int, field: str) -> int:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        raise ValueError(f"{field} must be an integer")
+    try:
+        return int(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{field} must be an integer") from exc
 import session_pack
 import tutor_engine
+import tutor_modes
 import tutor_settings
 import voice_sessions
 from course_catalog import COURSES
@@ -92,10 +108,11 @@ def _no_query(params) -> None:
 def handles(parts) -> bool:
     """True when ``/api/<parts>`` is a tutor or practice route."""
     parts = list(parts or [])
-    if parts and parts[0] in ("tutor", "practice"):
+    if parts and parts[0] in ("tutor", "practice", "analytics", "outreach"):
         return True
     return len(parts) >= 3 and parts[0] == "courses" and parts[2] in (
-        "weak-areas", "practice", "live-recommendations", "voice-sessions", "exam-prep"
+        "weak-areas", "practice", "live-recommendations", "voice-sessions", "exam-prep",
+        "coaching-state", "coaching-plan", "checks", "worksheet", "gemini-live-prompt",
     )
 
 
@@ -110,6 +127,9 @@ def dispatch_tutor(hub, method, parts, payload, query):
         if len(parts) == 4 and parts[3] == "overview":
             _no_query(params)
             return practice.get_exam_prep_overview(course)
+        if len(parts) == 4 and parts[3] == "readiness":
+            _no_query(params)
+            return pz_readiness.unit_readiness(course)
         if len(parts) == 4 and parts[3] == "questions":
             if set(params) - {"mode", "unit", "section", "limit"}:
                 raise ValueError("Unknown exam-prep query field")
@@ -188,6 +208,123 @@ def dispatch_tutor(hub, method, parts, payload, query):
         if method == "POST":
             return tutor_settings.update(payload)
         raise KeyError("Unknown tutor route")
+    if parts == ["tutor", "coaching-settings"]:
+        _no_query(params)
+        if method == "GET":
+            return coaching_engine.read_coaching_settings()
+        if method == "POST":
+            return coaching_engine.update_coaching_settings(payload)
+        raise KeyError("Unknown tutor route")
+    if parts == ["analytics", "overview"]:
+        if method != "GET":
+            raise KeyError("Unknown tutor route")
+        _no_query(params)
+        return coaching_engine.build_cross_course_brief(hub)
+    if len(parts) == 3 and parts[0] == "courses" and parts[2] == "coaching-state":
+        course = _course(parts[1])
+        if method != "GET":
+            raise KeyError("Unknown tutor route")
+        if set(params) - {"section_id", "mode"}:
+            raise ValueError("Unknown coaching-state query field")
+        cur_mode = params.get("mode", "default")
+        if not tutor_modes.is_mode(cur_mode):
+            cur_mode = "default"
+        return coaching_engine.build_course_brief(hub, course, section_id=params.get("section_id"), current_mode=cur_mode)
+    if len(parts) == 3 and parts[0] == "courses" and parts[2] == "coaching-plan":
+        course = _course(parts[1])
+        _no_query(params)
+        if method == "GET":
+            return {"course_id": course, "plans": metrics_store.list_study_plans(course)}
+        if method == "POST":
+            body = _body(payload, ("section_id", "horizon_days", "source"))
+            brief = coaching_engine.build_course_brief(hub, course, section_id=body.get("section_id"))
+            plan_obj = {"section_id": body.get("section_id"), "steps": brief.get("timed_steps") or [], "recommended_mode": brief.get("recommended_mode")}
+            return metrics_store.save_study_plan(
+                course, plan_obj, source=body.get("source", "coach"), horizon_days=_opt_int(body.get("horizon_days"), 1, "horizon_days")
+            )
+        raise KeyError("Unknown tutor route")
+    if len(parts) == 4 and parts[0] == "courses" and parts[2] == "checks" and parts[3] == "attempt":
+        course = _course(parts[1])
+        if method != "POST":
+            raise KeyError("Unknown tutor route")
+        _no_query(params)
+        body = _body(payload, ("check_id", "kind", "correct", "attempts_count", "hint_used", "section_id", "topic_id", "slot_key", "concept_tag"), ("check_id", "kind", "correct"))
+        if type(body["correct"]) is not bool:
+            raise ValueError("correct must be a boolean")
+        return metrics_store.record_check_attempt(
+            course,
+            check_id=str(body["check_id"]),
+            kind=str(body["kind"]),
+            correct=body["correct"],
+            attempts_count=_opt_int(body.get("attempts_count"), 1, "attempts_count"),
+            hint_used=bool(body.get("hint_used", False)),
+            section_id=body.get("section_id"),
+            topic_id=body.get("topic_id"),
+            slot_key=body.get("slot_key"),
+            concept_tag=body.get("concept_tag"),
+        )
+    if len(parts) == 4 and parts[0] == "courses" and parts[2] == "worksheet" and parts[3] == "run":
+        course = _course(parts[1])
+        if method != "POST":
+            raise KeyError("Unknown tutor route")
+        _no_query(params)
+        body = _body(payload, ("language", "ok", "duration_ms", "section_id", "error_kind"), ("language", "ok"))
+        if type(body["ok"]) is not bool:
+            raise ValueError("ok must be a boolean")
+        return metrics_store.record_worksheet_run(
+            course,
+            language=str(body["language"]),
+            ok=body["ok"],
+            duration_ms=_opt_int(body.get("duration_ms"), 0, "duration_ms"),
+            section_id=body.get("section_id"),
+            error_kind=body.get("error_kind"),
+        )
+    if len(parts) == 3 and parts[0] == "courses" and parts[2] == "gemini-live-prompt":
+        course = _course(parts[1])
+        if method != "GET":
+            raise KeyError("Unknown tutor route")
+        if set(params) - {"section_id", "topic_id"}:
+            raise ValueError("Unknown gemini-live-prompt query field")
+        brief = coaching_engine.build_course_brief(hub, course, section_id=params.get("section_id"))
+        sec_title = brief.get("section_title") or params.get("section_id") or brief["course_title"]
+        doubts = "; ".join(brief["voice_signals"].get("unresolved_doubts") or []) or "none recorded yet"
+        prompt = (
+            f"Practice {brief['course_title']} ({sec_title}) orally for 10-15 minutes. "
+            f"Unresolved voice doubts: {doubts}. Ask me one diagnostic question at a time, wait for my spoken answer, "
+            "and end with the <<<LEARNING_HUB_SESSION_REPORT_START>>> JSON report."
+        )
+        return {"course_id": course, "section_id": params.get("section_id"), "prompt": prompt}
+    if parts and parts[0] == "outreach":
+        _no_query(params)
+        if parts == ["outreach", "status"] and method == "GET":
+            return {**apple_outreach.check_support(), "settings": apple_outreach.load_settings()}
+        if parts == ["outreach", "settings"]:
+            if method == "GET":
+                return apple_outreach.load_settings()
+            if method == "POST":
+                return apple_outreach.save_settings(payload)
+        if parts == ["outreach", "reminders", "preview"] and method == "POST":
+            body = _body(payload, ("course_id", "plan_id", "list_name"), ("course_id",))
+            return apple_outreach.create_reminders_preview(
+                _course(body["course_id"]), plan_id=body.get("plan_id"), list_name=body.get("list_name")
+            )
+        if parts == ["outreach", "reminders", "commit"] and method == "POST":
+            body = _body(payload, ("preview_token",), ("preview_token",))
+            return apple_outreach.commit_reminders(str(body["preview_token"]))
+        if parts == ["outreach", "imessage", "preview"] and method == "POST":
+            body = _body(payload, ("course_id",))
+            cid = _course(body["course_id"]) if body.get("course_id") else None
+            return apple_outreach.create_imessage_preview(hub=hub, course_id=cid)
+        if parts == ["outreach", "imessage", "send"] and method == "POST":
+            body = _body(payload, ("preview_token", "scheduled_digest", "course_id"))
+            cid = _course(body["course_id"]) if body.get("course_id") else None
+            return apple_outreach.send_imessage(
+                preview_token=body.get("preview_token"),
+                scheduled_digest=bool(body.get("scheduled_digest", False)),
+                course_id=cid,
+                hub=hub,
+            )
+        raise KeyError("Unknown outreach route")
     if len(parts) in (4, 5) and parts[0] == "courses" and parts[2] == "practice" and parts[3] == "pack":
         course = _course(parts[1])
         if method != "POST" or (len(parts) == 5 and parts[4] != "save"):

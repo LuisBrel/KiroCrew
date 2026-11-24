@@ -79,7 +79,7 @@ class AdapterIntegration(unittest.TestCase):
         self.assertTrue(view["progress"]["attempts"][0]["confirmed"])
         self.assertFalse(view["progress"]["evidence"][0]["mastery_certified"])
         self.assertEqual(course_view(reloaded,"german")["progress"]["attempts"],[])
-        self.assertEqual(len(dispatch(reloaded,"GET","/api/courses",{})["courses"]),10)  # 8 source courses (incl. oop-functional-python) + 2 admitted curriculum families
+        self.assertEqual(len(dispatch(reloaded,"GET","/api/courses",{})["courses"]),11)  # 9 source courses (incl. sql-databases) + 2 admitted curriculum families
 
     def test_selected_topic_does_not_resume_another_topic(self):
         first=dispatch(self.hub,"POST","/api/courses/math-analysis/resume",{})

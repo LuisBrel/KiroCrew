@@ -6,26 +6,25 @@ import React, {useEffect, useRef} from 'react';
 import * as sdk from '@kirocrew/app-sdk';
 import {mountLearningHub} from './app/main.mjs';
 
-/* Host push (R15 G7). The SDK's useAppEvents delivers chat_chunk / chat_done for this app's own slots.
- * Only the slot id is passed on, as a window event (the same name as SLOT_ACTIVITY_EVENT in
- * ./app/chat.mjs); the tutor session that owns that slot then reads it sooner. No reply text and no
- * credential is forwarded. A host SDK without useAppEvents leaves the 1.5 s polling exactly as it was. */
+/* The SDK delivers activity for this app's own slots. Pass the slot id and event type
+ * to the tutor session so it can update its status and refresh the transcript sooner.
+ * Hosts without useAppEvents continue to use polling. */
 const SLOT_ACTIVITY_EVENT = 'learning-hub:slot-activity';
-const PUSH_EVENTS = ['chat_chunk', 'chat_done'];
+const PUSH_EVENTS = ['chat_chunk', 'chat_thinking', 'chat_done'];
 const useAppEvents = typeof sdk.useAppEvents === 'function' ? sdk.useAppEvents : null;
 const SLOT_ID = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 
-function forwardSlotActivity(data) {
+function forwardSlotActivity(type, data) {
   const slot = data && typeof data === 'object' ? (data.slot ?? data.slot_key) : null;
   if (typeof slot !== 'string' || !SLOT_ID.test(slot) || typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(SLOT_ACTIVITY_EVENT, {detail: {slot}}));
+  window.dispatchEvent(new CustomEvent(SLOT_ACTIVITY_EVENT, {detail: {slot, type}}));
 }
 
 export default function LearningHub() {
   const node = useRef(null);
   const api = sdk.useAppApi();
   const theme = sdk.useTheme();
-  if (useAppEvents) for (const type of PUSH_EVENTS) useAppEvents(type, forwardSlotActivity);
+  if (useAppEvents) for (const type of PUSH_EVENTS) useAppEvents(type, data => forwardSlotActivity(type, data));
   const apiRef = useRef(api);
   apiRef.current = api;
   useEffect(() => {

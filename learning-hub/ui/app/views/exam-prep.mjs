@@ -4,6 +4,7 @@
  *          /courses/<id>/exam-prep/rubrics/<qid>. */
 import {h, replace, button} from '../dom.mjs';
 import {friendlyError} from '../api.mjs';
+import {renderExamReadinessCard} from './exam-readiness-card.mjs';
 import {resolveSectionBySpec, setSynteaJump} from '../store.mjs';
 import {askTutor} from '../quiz.mjs';
 import {
@@ -52,7 +53,7 @@ export function mount(el, ctx) {
   let selfTestMode = false;
   let loadedCourseId = null;
   let loadSeq = 0;
-  let state = {status: 'loading', overview: null, questions: [], materials: [], error: ''};
+  let state = {status: 'loading', overview: null, readiness: null, questions: [], materials: [], error: ''};
 
   function currentCourse() {
     return store.get()?.course?.id || null;
@@ -66,13 +67,14 @@ export function mount(el, ctx) {
     if (!cid) return;
     const mine = ++loadSeq;
     loadedCourseId = cid;
-    state = {status: 'loading', overview: null, questions: [], materials: [], error: ''};
+    state = {status: 'loading', overview: null, readiness: null, questions: [], materials: [], error: ''};
     draw();
     try {
-      const [ovRes, qRes, matRes] = await Promise.allSettled([
+      const [ovRes, qRes, matRes, pzRes] = await Promise.allSettled([
         api.get(api.paths.examPrepOverview(cid)),
         api.get(api.paths.examPrepQuestions(cid, {mode: 'all', limit: 300})),
         api.get(api.paths.examPrepMaterials(cid)),
+        api.get(api.paths.examPrepReadiness(cid)),
       ]);
       if (disposed || mine !== loadSeq) return;
       if (ovRes.status === 'rejected') throw ovRes.reason;
@@ -80,13 +82,14 @@ export function mount(el, ctx) {
       state = {
         status: 'ready',
         overview: ovRes.value,
+        readiness: pzRes.status === 'fulfilled' ? pzRes.value : null,
         questions: Array.isArray(qRes.value?.questions) ? qRes.value.questions : [],
         materials: matRes.status === 'fulfilled' && Array.isArray(matRes.value?.files) ? matRes.value.files : [],
         error: '',
       };
     } catch (err) {
       if (disposed || mine !== loadSeq) return;
-      state = {status: 'error', overview: null, questions: [], materials: [], error: friendlyError(err)};
+      state = {status: 'error', overview: null, readiness: null, questions: [], materials: [], error: friendlyError(err)};
     }
     draw();
   }
@@ -202,6 +205,7 @@ export function mount(el, ctx) {
       : `Cycle Quiz Pool: ${overview?.counts?.cycle_quiz ?? 0}`;
 
     return h('div', {class: 'lh-stack'},
+      renderExamReadinessCard(state.readiness),
       h('section', {class: 'lh-card'},
         h('div', {class: 'lh-row lh-between', style: {marginBottom: '10px'}},
           h('div', {class: 'lh-row', style: {gap: '8px'}},

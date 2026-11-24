@@ -36,6 +36,7 @@ PLANNER = "setup/session-folders/session_folders.py"
 PROVIDERS = {
     "tutor": ("backend/tutor_engine.py", "tutor_engine"),
     "content": ("backend/content/api.py", "content.api"),
+    "coach": ("backend/coaching_engine.py", "coaching_engine"),
 }
 ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
 
@@ -79,6 +80,8 @@ TOOLS = [
     {"name": "session_folders_plan", "description": "Plan the chat_folder_create calls still missing. existing is the chat_folder_tree output pasted verbatim, or a JSON list of folder paths. Creates only, at most budget (1-10) calls, parents first.",
      "inputSchema": schema({"existing": {"type": "string", "maxLength": 120000},
                             "budget": {"type": "integer", "minimum": 1, "maximum": 10}}, ["existing"])},
+    {"name": "get_cross_course_coach_brief", "description": "Read a cross-course coaching brief combining SQLite focus metrics, check pass rates, Worksheet runs, SM-2 due cards, unresolved Gemini Live voice doubts, weak topics, and urgency rankings. Read only.",
+     "inputSchema": schema()},
 ]
 TOOL_NAMES = tuple(tool["name"] for tool in TOOLS)
 
@@ -200,6 +203,9 @@ def invoke(name, arguments, load=None, root=None):
     if name == "get_weak_areas":
         function, missing = _function("tutor", "weak_areas", root)
         return missing or function(load(), course_id=arguments.get("course_id"))
+    if name == "get_cross_course_coach_brief":
+        function, missing = _function("coach", "build_cross_course_brief", root)
+        return missing or function(load())
     if name in DECISIONS:
         function, missing = _function("tutor", "decide", root)
         return missing or function(arguments["proposal_id"], DECISIONS[name])

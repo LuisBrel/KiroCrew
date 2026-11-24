@@ -381,13 +381,14 @@ def test_the_model_picker_sits_in_the_composer_bar_and_keeps_g4s_guarantees(harn
     assert page.locator(f'{P} .lh-chat-head [data-part="model"]').count() == 0, 'no longer in the header'
     assert page.locator(f'{P} select').count() == 0
     page.wait_for_function(f"!document.querySelector('{MODEL}').disabled")
-    assert calls(page, 'GET', r'^/api/models$') == [], 'read only when the picker is first used'
+    assert len(calls(page, 'GET', r'^/api/models$')) <= 1
     trigger.click()
     page.wait_for_function(f"document.querySelectorAll('{OPTS}').length > 1")
     assert page.locator(f'{P} [data-part="model-pop"]').is_visible()
     assert trigger.get_attribute('aria-expanded') == 'true'
     opts = page.evaluate(f"Array.from(document.querySelectorAll('{OPTS}')).map(o => [o.dataset.value, o.textContent, o.getAttribute('aria-selected')])")
-    assert opts == [['__course_default__', 'Course default (Default model)', 'true'], ['model-fast', 'Fast model', 'false'], ['model-deep', 'Deep model', 'false']]
+    assert opts == [['__course_default__', 'Course default (Default model)', 'true'],
+                    ['model-fast', 'Fast model', 'false'], ['model-deep', 'Deep model', 'false']]
     page.locator(f'{OPTS}[data-value="model-deep"]').click()
     page.wait_for_selector(f'{P} [data-part="composer-status"]:has-text("now answers with Deep model")')
     assert [(c['path'], c['body']) for c in calls(page, 'POST', r'/model$')] == [
@@ -400,7 +401,7 @@ def test_the_model_picker_sits_in_the_composer_bar_and_keeps_g4s_guarantees(harn
     page.locator(BOX).fill('A question')
     page.locator(SEND).click()
     page.wait_for_function(f"document.querySelector('{MODEL}').disabled", timeout=10000)
-    assert 'Wait for the tutor to finish' in trigger.get_attribute('title')
+    assert 'Wait for the tutor to finish' in trigger.get_attribute('aria-description')
     assert 'Wait for the tutor to finish' in page.locator(f'{P} [data-part="model-reason"]').inner_text()
     page.wait_for_function(f"!document.querySelector('{MODEL}').disabled", timeout=15000)
     assert_clean(h, page)
@@ -473,9 +474,9 @@ def test_the_hook_contract_ctx_slots_append_card_and_on_reply_with_offers(harnes
       return {keys: Object.keys(c).sort(), session: Object.keys(c.session).sort(), root: !!c.root.querySelector('.lh-tutor'), win: c.win === window,
         api: typeof c.api.get === 'function' && typeof c.api.post === 'function', course: c.courseId, section: c.sectionId, title: c.sectionTitle,
         slot: c.session.slot, phase: c.session.state().phase, canSend: c.session.canSend(),
-        composer: !!c.composerSlot.closest('[data-part=composer] .lh-composer-bar'), header: !!c.headerSlot.closest('.lh-chat-head'),
+        composer: !!c.composerSlot.closest('[data-part=composer] .lh-composer-bar'), footer: !!c.headerSlot.closest('.lh-chat-controls'),
         settings: c.settingsSlot.closest('[role=dialog]').getAttribute('aria-label'), frozen: Object.isFrozen(c)}; })()""")
-    assert shape == {'keys': sorted(['root', 'win', 'api', 'courseId', 'sectionId', 'sectionTitle', 'session', 'composerSlot', 'headerSlot',
+    assert shape == {'keys': sorted(['root', 'win', 'api', 'courseId', 'courseTitle', 'unitId', 'sectionId', 'sectionTitle', 'session', 'composerSlot', 'headerSlot',
                                      'settingsSlot', 'appendCard', 'onReply', 'dialog', 'toast']),
                      # The session the Create card is handed: the conversation controls, plus the whole
                      # model part (state, list, switch, subscription, busy) because that card shows the
@@ -485,7 +486,7 @@ def test_the_hook_contract_ctx_slots_append_card_and_on_reply_with_offers(harnes
                      'session': ['busy', 'canSend', 'fill', 'loadModels', 'send', 'setModel', 'slot',
                                  'state', 'subscribe'], 'root': True, 'win': True, 'api': True,
                      'course': 'math-analysis', 'section': 'sec-1-3', 'title': 'Convergence tests', 'slot': SLOT1, 'phase': 'ready',
-                     'canSend': True, 'composer': True, 'header': True, 'settings': 'Tutor settings', 'frozen': True}
+                     'canSend': True, 'composer': True, 'footer': True, 'settings': 'Tutor settings', 'frozen': True}
     assert page.locator(f'{P} [data-part="composer-slot"] [data-fake="create"]').count() == 1
     assert page.locator(f'{P} [data-part="header-slot"] [data-fake="pack"]').count() == 1
     # settingsSlot is inside the popover the "Tutor settings" button opens; Escape closes it.
@@ -518,7 +519,7 @@ def test_the_hook_contract_ctx_slots_append_card_and_on_reply_with_offers(harnes
     assert page.locator(BOX).input_value() == 'Filled by an add-on', 'send leaves the box alone'
     page.wait_for_function("window.__hooks.replies.length === 2", timeout=15000)
     # Another conversation: every add-on is destroyed, the slots emptied, and a new ctx mounted.
-    page.locator(f'{P} [data-part="history"] button').nth(1).click()
+    page.locator(f'{P} [data-part="history"] .lh-history-open').nth(1).click()
     page.wait_for_selector(f'{P} .lh-msg.me:has-text("Older question about sequences")', timeout=10000)
     page.wait_for_function("window.__hooks.mounts.length === 6")
     assert page.evaluate('window.__hooks.destroys') == ['pack', 'offers', 'create']

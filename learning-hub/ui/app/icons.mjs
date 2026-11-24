@@ -15,6 +15,7 @@ const SHAPES = {
   note: [['path', {d: 'M6 3.5h9l3.5 3.5v13.5H6z'}], ['path', {d: 'M15 3.5V7h3.5'}], ['path', {d: 'M9 12h6M9 15.5h6'}]],
   file: [['path', {d: 'M7 3.5h7l4 4v13H7z'}], ['path', {d: 'M14 3.5v4h4'}], ['circle', {cx: 11.5, cy: 14, r: 2.5}], ['path', {d: 'm13.4 15.8 1.8 1.8'}]],
   tools: [['path', {d: 'M14.5 6.5a3.5 3.5 0 0 0 4.6 4.6L20 12l-8 8-3.5-3.5 8-8z'}], ['path', {d: 'M4 20l4.5-4.5'}], ['path', {d: 'M4 4l5 5'}]],
+  gear: [['circle', {cx: 12, cy: 12, r: 3.2}], ['path', {d: 'M12 2.8v2.1M12 19.1v2.1M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M2.8 12h2.1M19.1 12h2.1M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5'}], ['circle', {cx: 12, cy: 12, r: 7.2, 'stroke-dasharray': '2.4 2.4'}]],
   menu: [['path', {d: 'M4 7h16M4 12h16M4 17h16'}]],
   search: [['circle', {cx: 11, cy: 11, r: 7}], ['path', {d: 'm20 20-3.5-3.5'}]],
   sun: [['circle', {cx: 12, cy: 12, r: 4}], ['path', {d: 'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'}]],
@@ -26,9 +27,19 @@ const SHAPES = {
   retry: [['path', {d: 'M4.5 12a7.5 7.5 0 1 0 2.2-5.3'}], ['path', {d: 'M4.5 4.5v3.8h3.8'}]],
   alert: [['circle', {cx: 12, cy: 12, r: 8.5}], ['path', {d: 'M12 7.5v5.5'}], ['path', {d: 'M12 16.2v.3'}]],
   close: [['path', {d: 'M6 6l12 12M18 6 6 18'}]],
+  plus: [['path', {d: 'M12 5v14M5 12h14'}]],
+  edit: [['path', {d: 'm14.5 5.5 4 4M5 19l4.5-1L20 7.5 16.5 4 6 14.5z'}]],
+  code: [['path', {d: 'm8 7-5 5 5 5m8-10 5 5-5 5m-3.5-12-3 14'}]],
+  expand: [['path', {d: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5'}]],
+  collapse: [['path', {d: 'M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5'}]],
   swap: [['path', {d: 'M7 7h12l-3.5-3.5'}], ['path', {d: 'M17 17H5l3.5 3.5'}]],
   mic: [['rect', {x: 9, y: 3.5, width: 6, height: 10, rx: 3}], ['path', {d: 'M6 10.5a6 6 0 0 0 12 0'}], ['path', {d: 'M12 16.5v4M9 20.5h6'}]],
   copy: [['rect', {x: 9, y: 9, width: 11, height: 11, rx: 2}], ['path', {d: 'M5 15H4a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 4 2.5h9.5A1.5 1.5 0 0 1 15 4v1'}]],
+  'mode-normal': [['path', {d: 'M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v7.5A1.5 1.5 0 0 1 19 16H9l-4 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z'}], ['path', {d: 'M8.5 10.5h7'}]],
+  'mode-debate': [['path', {d: 'M12 4v16M6 20h12M4.5 8h15'}], ['path', {d: 'm4.5 8-2.2 5h4.4z'}], ['path', {d: 'm19.5 8-2.2 5h4.4z'}]],
+  'mode-coach': [['circle', {cx: 12, cy: 12, r: 8.5}], ['polygon', {points: '15.2,8.8 13.4,13.4 8.8,15.2 10.6,10.6'}]],
+  'mode-apply': [['path', {d: 'm8.5 8.5-4 3.5 4 3.5M15.5 8.5l4 3.5-4 3.5M13 6.5l-2 11'}]],
+  'mode-guided': [['path', {d: 'M6.5 18.5h11'}], ['circle', {cx: 7.5, cy: 14.5, r: 1.5}], ['path', {d: 'M9 13.5l3-3.5 3 2 3-4.5'}], ['circle', {cx: 18, cy: 7.5, r: 1.5}]],
 };
 
 export const ICON_NAMES = Object.freeze(Object.keys(SHAPES));
