@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import sqlite3
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 BANNED_FOOD_TERMS = (
     "fruit", "fruta", "apple", "manzana", "banana", "plátano", "platano",
@@ -20,11 +21,22 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+COMPOUND_BANNED_PATTERNS = (
+    ("berry", r"(?:blue|straw|rasp|black|cran)?berr(?:y|ies)\b"),
+    ("flax", r"\bflax(?:seed)?s?\b"),
+    ("fruit", r"(?:grape|passion|jack|star)?fruits?\b"),
+    ("apple", r"(?:pine)?apples?\b"),
+)
+
+
 def validate_food_allowed(name: str, ingredients_text: str = "") -> tuple[bool, str | None]:
     """Reject foods matching user dietary exclusions."""
     haystack = f"{name} {ingredients_text}".lower()
+    for label, pat in COMPOUND_BANNED_PATTERNS:
+        if re.search(pat, haystack):
+            return False, f"Excluded food term '{label}' detected in '{name}'."
     for term in BANNED_FOOD_TERMS:
-        if term in haystack:
+        if re.search(rf"\b{re.escape(term)}(?:e?s)?\b", haystack):
             return False, f"Excluded food term '{term}' detected in '{name}'."
     return True, None
 
@@ -264,6 +276,90 @@ DEFAULT_FOOD_CATALOG: list[dict] = [
         "100% cold-pressed extra virgin olive oil", [], 2, 1000, 8.90, "Hacendado",
     ),
     _cat(
+        "brussels_sprouts_roasted", "Brussels Sprouts (Roasted)", "veg", "Lidl",
+        45, 3.4, 9.0, 0.5, 0.1, 2.2, 0.0, "2.2g natural", 25, 3.8, 1.9, 0,
+        {"magnesium_mg": 23, "potassium_mg": 389, "iron_mg": 1.4, "zinc_mg": 0.42, "folate_mcg": 61, "vitamin_b12_mcg": 0, "choline_mg": 40.6, "vitamin_c_mg": 62.0, "vitamin_d_mcg": 0, "calcium_mg": 42, "selenium_mcg": 1.6},
+        "100% fresh Brussels sprouts", [], 1, 500, 1.49, "Lidl Fresh",
+    ),
+    _cat(
+        "quinoa_dry", "Quinoa (Dry Raw)", "carb", "Mercadona",
+        368, 14.1, 64.2, 6.1, 0.71, 0.0, 0.0, "0g sugar", 5, 7.0, 1.5, 0,
+        {"magnesium_mg": 197, "potassium_mg": 563, "iron_mg": 4.57, "zinc_mg": 3.1, "folate_mcg": 184, "vitamin_b12_mcg": 0, "choline_mg": 70.2, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 47, "selenium_mcg": 8.5},
+        "100% dry white quinoa", [], 1, 500, 1.85, "Hacendado",
+    ),
+    _cat(
+        "steel_cut_oats_cooked", "Steel-Cut / Rolled Oats (Cooked)", "carb", "Mercadona",
+        71, 2.5, 12.0, 1.5, 0.27, 0.3, 0.0, "0.3g natural", 2, 1.7, 0.85, 0,
+        {"magnesium_mg": 27, "potassium_mg": 70, "iron_mg": 0.9, "zinc_mg": 0.6, "folate_mcg": 6, "vitamin_b12_mcg": 0, "choline_mg": 7.4, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 9, "selenium_mcg": 5.4},
+        "100% whole grain oats", [], 1, 500, 0.95, "Hacendado",
+    ),
+    _cat(
+        "steel_cut_oats_dry", "Steel-Cut / Rolled Oats (Dry)", "carb", "Mercadona",
+        379, 13.2, 67.7, 6.5, 1.11, 1.0, 0.0, "1.0g natural", 6, 10.1, 5.0, 0,
+        {"magnesium_mg": 138, "potassium_mg": 362, "iron_mg": 4.25, "zinc_mg": 3.64, "folate_mcg": 32, "vitamin_b12_mcg": 0, "choline_mg": 32.0, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 52, "selenium_mcg": 28.9},
+        "100% whole grain oats", [], 1, 500, 0.95, "Hacendado",
+    ),
+    _cat(
+        "brown_rice_cooked", "Brown Rice (Cooked)", "carb", "Mercadona",
+        112, 2.3, 23.5, 0.8, 0.18, 0.2, 0.0, "0.2g natural", 4, 1.8, 0.4, 0,
+        {"magnesium_mg": 43, "potassium_mg": 79, "iron_mg": 0.56, "zinc_mg": 0.62, "folate_mcg": 4, "vitamin_b12_mcg": 0, "choline_mg": 9.2, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 10, "selenium_mcg": 9.8},
+        "100% brown rice", [], 1, 1000, 1.65, "Hacendado",
+    ),
+    _cat(
+        "brown_rice_dry", "Brown Rice (Dry Raw)", "carb", "Mercadona",
+        367, 7.5, 76.2, 3.2, 0.64, 0.7, 0.0, "0.7g natural", 5, 3.6, 0.8, 0,
+        {"magnesium_mg": 116, "potassium_mg": 250, "iron_mg": 1.29, "zinc_mg": 2.13, "folate_mcg": 23, "vitamin_b12_mcg": 0, "choline_mg": 24.0, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 9, "selenium_mcg": 23.4},
+        "100% dry brown rice", [], 1, 1000, 1.65, "Hacendado",
+    ),
+    _cat(
+        "egg_whites_cooked", "Egg Whites (Cooked)", "protein", "Mercadona",
+        52, 10.9, 0.7, 0.17, 0.0, 0.7, 0.0, "0.7g natural", 166, 0.0, 0.0, 0,
+        {"magnesium_mg": 11, "potassium_mg": 163, "iron_mg": 0.08, "zinc_mg": 0.03, "folate_mcg": 4, "vitamin_b12_mcg": 0.09, "choline_mg": 1.1, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 7, "selenium_mcg": 20.0},
+        "100% pasteurized egg whites", [], 1, 1000, 2.20, "Hacendado",
+    ),
+    _cat(
+        "greek_yogurt_0pct", "0% Fat Greek Yogurt", "protein", "Lidl",
+        59, 10.2, 3.6, 0.39, 0.12, 3.6, 0.0, "3.6g natural lactose", 36, 0.0, 0.0, 0,
+        {"magnesium_mg": 11, "potassium_mg": 141, "iron_mg": 0.07, "zinc_mg": 0.52, "folate_mcg": 7, "vitamin_b12_mcg": 0.75, "choline_mg": 15.1, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 110, "selenium_mcg": 9.7},
+        "Skimmed pasteurized milk, lactic cultures", [], 1, 1000, 2.15, "Milbona",
+    ),
+    _cat(
+        "cottage_cheese_lowfat", "Low-Fat Cottage Cheese (1%)", "protein", "Lidl",
+        72, 12.4, 2.7, 1.0, 0.65, 2.7, 0.0, "2.7g natural lactose", 330, 0.0, 0.0, 0,
+        {"magnesium_mg": 5, "potassium_mg": 86, "iron_mg": 0.14, "zinc_mg": 0.38, "folate_mcg": 12, "vitamin_b12_mcg": 0.63, "choline_mg": 18.4, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 61, "selenium_mcg": 9.0},
+        "Skimmed milk, cream, salt, microbial rennet, lactic cultures", [], 2, 200, 1.15, "Milbona",
+    ),
+    _cat(
+        "black_beans_cooked", "Black Beans (Cooked)", "carb", "Mercadona",
+        132, 8.9, 23.7, 0.54, 0.14, 0.3, 0.0, "0.3g natural", 180, 8.7, 2.4, 0,
+        {"magnesium_mg": 70, "potassium_mg": 355, "iron_mg": 2.1, "zinc_mg": 1.12, "folate_mcg": 149, "vitamin_b12_mcg": 0, "choline_mg": 32.6, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 27, "selenium_mcg": 1.2},
+        "Cooked black beans, water, salt", [], 1, 400, 0.85, "Hacendado",
+    ),
+    _cat(
+        "avocado_raw", "Avocado (Hass, Raw)", "fat", "Mercadona",
+        160, 2.0, 8.5, 14.7, 2.13, 0.7, 0.0, "0.7g natural", 7, 6.7, 2.0, 0,
+        {"magnesium_mg": 29, "potassium_mg": 485, "iron_mg": 0.55, "zinc_mg": 0.64, "folate_mcg": 81, "vitamin_b12_mcg": 0, "choline_mg": 14.2, "vitamin_c_mg": 10.0, "vitamin_d_mcg": 0, "calcium_mg": 12, "selenium_mcg": 0.4},
+        "100% fresh Hass avocado", [], 1, 400, 2.10, "Fresh Produce",
+    ),
+    _cat(
+        "walnuts_raw", "Walnuts (Raw)", "fat", "Mercadona",
+        654, 15.2, 13.7, 65.2, 6.13, 2.6, 0.0, "2.6g natural", 2, 6.7, 1.1, 0,
+        {"magnesium_mg": 158, "potassium_mg": 441, "iron_mg": 2.91, "zinc_mg": 3.09, "folate_mcg": 98, "vitamin_b12_mcg": 0, "choline_mg": 39.2, "vitamin_c_mg": 1.3, "vitamin_d_mcg": 0, "calcium_mg": 98, "selenium_mcg": 4.9},
+        "100% raw shelled walnuts", [], 1, 200, 2.25, "Hacendado",
+    ),
+    _cat(
+        "psyllium_husk", "Psyllium Husk Powder", "supplement", "Amazon ES",
+        180, 2.0, 88.0, 0.0, 0.0, 0.0, 0.0, "0g sugar", 40, 80.0, 70.0, 0,
+        {"magnesium_mg": 12, "potassium_mg": 780, "iron_mg": 18.0, "zinc_mg": 0.5, "folate_mcg": 0, "vitamin_b12_mcg": 0, "choline_mg": 0, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 160, "selenium_mcg": 0},
+        "100% pure Plantago ovata psyllium husk", [], 2, 500, 12.90, "Pure Husk",
+    ),
+    _cat(
+        "whey_protein_isolate", "Whey Protein Isolate", "supplement", "Amazon ES",
+        372, 88.0, 2.5, 1.0, 0.5, 1.5, 0.0, "1.5g natural", 180, 0.0, 0.0, 0,
+        {"magnesium_mg": 60, "potassium_mg": 450, "iron_mg": 0.8, "zinc_mg": 1.2, "folate_mcg": 10, "vitamin_b12_mcg": 1.5, "choline_mg": 70, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 400, "selenium_mcg": 25.0},
+        "Whey protein isolate (milk), soy lecithin (E322)", [{"code": "E322", "name": "Soy Lecithin", "risk": "low"}], 3, 1000, 29.00, "Isolate",
+    ),
+    _cat(
         "fish_oil_epa_dha", "Concentrated EPA/DHA Fish Oil (60% rTG)", "supplement", "Amazon ES",
         900, 0.0, 0.0, 100.0, 6.0, 0.0, 0.0, "0g sugar", 0, 0.0, 0.0, 60000,
         {"magnesium_mg": 0, "potassium_mg": 0, "iron_mg": 0, "zinc_mg": 0, "folate_mcg": 0, "vitamin_b12_mcg": 0, "choline_mg": 0, "vitamin_c_mg": 0, "vitamin_d_mcg": 0, "calcium_mg": 0, "selenium_mcg": 0},
@@ -476,7 +572,12 @@ def deduct_pantry_for_items(
             (fid, round(-deduct, 2), round(shortfall, 2), ref_id, idem, now),
         )
         if shortfall > 0.1:
-            shortfalls.append({"food_id": fid, "shortfall_grams": round(shortfall, 1)})
+            cat_row = conn.execute("SELECT name FROM food_catalog WHERE id = ?", (fid,)).fetchone()
+            shortfalls.append({
+                "food_id": fid,
+                "name": cat_row["name"] if cat_row else fid,
+                "shortfall_grams": round(shortfall, 1),
+            })
     return shortfalls
 
 
@@ -629,7 +730,6 @@ def log_planned_meal(
         ),
     )
     shortfalls = deduct_pantry_for_items(conn, snapshot_items, ref_id=food_log_id, idempotency_prefix=idempotency_key)
-    conn.commit()
     return {"food_log_id": food_log_id, "shortfalls": shortfalls}
 
 
@@ -680,7 +780,6 @@ def update_meal_plan_entry(
                 "INSERT INTO meal_plan_items (meal_entry_id, food_id, planned_grams) VALUES (?, ?, ?)",
                 (tid, fid, g),
             )
-    conn.commit()
     return {"updated_entries": len(target_ids)}
 
 
@@ -699,8 +798,7 @@ def batch_restock_pantry(
             return {"deduplicated": True, "updated": 0}
 
     now = _utc_now()
-    updated = 0
-    for idx, it in enumerate(items):
+    for it in items:
         fid = str(it.get("food_id") or "").strip()
         name = str(it.get("name") or fid or "Custom Grocery").strip()
         ingredients = str(it.get("ingredients_text") or "")
@@ -708,6 +806,12 @@ def batch_restock_pantry(
             ok, reason = validate_food_allowed(name, ingredients)
             if not ok:
                 raise ValueError(reason or "Excluded food")
+
+    updated = 0
+    for idx, it in enumerate(items):
+        fid = str(it.get("food_id") or "").strip()
+        name = str(it.get("name") or fid or "Custom Grocery").strip()
+        ingredients = str(it.get("ingredients_text") or "")
 
         if not fid:
             fid = "custom_" + "".join(ch if ch.isalnum() else "_" for ch in name.lower()).strip("_")[:32]
@@ -793,7 +897,6 @@ def batch_restock_pantry(
             (fid, round(delta, 2), reason, idem, it.get("store"), it.get("price_eur"), now),
         )
         updated += 1
-    conn.commit()
     return {"deduplicated": False, "updated": updated}
 
 
@@ -945,6 +1048,16 @@ def compute_week_plan_and_shopping(
             (target_date,),
         ).fetchall()
     }
+    target_dt = date.fromisoformat(target_date)
+    iso_week_start = (target_dt - timedelta(days=target_dt.weekday())).isoformat()
+    iso_week_end = (target_dt + timedelta(days=6 - target_dt.weekday())).isoformat()
+    logged_week_entry_ids = {
+        int(r["meal_entry_id"])
+        for r in conn.execute(
+            "SELECT DISTINCT meal_entry_id FROM food_logs WHERE date >= ? AND date <= ? AND meal_entry_id IS NOT NULL",
+            (iso_week_start, iso_week_end),
+        ).fetchall()
+    }
 
     entries = conn.execute(
         """
@@ -965,10 +1078,12 @@ def compute_week_plan_and_shopping(
         ).fetchall()
         items_out = []
         m_kcal = m_p = m_sfa = 0.0
+        is_logged_week = int(e["id"]) in logged_week_entry_ids
         for mi in m_items:
             fid = mi["food_id"]
             g = float(mi["planned_grams"])
-            weekly_need[fid] = weekly_need.get(fid, 0.0) + g
+            if not is_logged_week:
+                weekly_need[fid] = weekly_need.get(fid, 0.0) + g
             cat = catalog.get(fid)
             stock_g = float(inv_rows.get(fid, {}).get("stock_grams", 0.0))
             if cat:

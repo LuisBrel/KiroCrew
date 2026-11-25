@@ -561,3 +561,111 @@ def test_no_hiit_in_backend_or_rules(tmp_path: Path):
         assert "hiit" not in ins["message"].lower()
 
 
+def test_dietary_exclusions_and_phase3_telemetry(tmp_path: Path):
+    banned = (
+        "turkey", "sardine", "trout", "trucha", "white_beans", "white bean",
+        "edamame", "chia", "flax", "kiwi", "orange", "banana", "apple", "blueberr",
+    )
+    for key, spec in DAILY_MICRONUTRIENT_TARGETS.items():
+        swap_l = spec["swap"].lower()
+        for term in banned:
+            assert term not in swap_l, f"{term} found in {key}.swap"
+        for alt in spec.get("alternatives", []):
+            blob = f"{alt['food_id']} {alt['label']}".lower()
+            for term in banned:
+                assert term not in blob, f"{term} found in {key}.alternatives ({alt['food_id']})"
+
+    conn = _make_db(tmp_path, "2026-11-22")
+    conn.execute(
+        "INSERT INTO water_logs (id, timestamp, date, amount_ml, beverage_type, source, created_at) "
+        "VALUES ('w1', '2026-11-22T20:00:00Z', '2026-11-22', 1000, 'water', 'quick_preset', '2026-11-22T20:00:00Z')"
+    )
+    conn.commit()
+    diag = evaluate_diagnostics(fetch_state(conn, "2026-11-22"))
+    assert diag["avg_water_7d_l"] == 1.0
+    assert diag["late_water_pct"] == 100.0
+    assert diag["days_until_leptin_refeed"] == 42
+
+
+def test_word_boundary_ban_filter_and_logged_meal_shopping(tmp_path: Path):
+    ok_molino, _ = validate_food_allowed("Pan Integral de Molino")
+    ok_linoleic, _ = validate_food_allowed("Aceite Rico en Ácido Linoleico")
+    bad_lino, _ = validate_food_allowed("Semillas de Lino Molidas")
+    bad_blue, _ = validate_food_allowed("Wild Blueberries")
+    bad_flax, _ = validate_food_allowed("Ground Flaxseed")
+    assert ok_molino is True
+    assert ok_linoleic is True
+    assert bad_lino is False
+    assert bad_blue is False
+    assert bad_flax is False
+
+    conn = _make_db(tmp_path, "2026-11-23")
+    plan_before = compute_week_plan_and_shopping(conn, 1, "2026-11-23")
+    mon_meal = plan_before["days"][0]["meals"][0]
+    first_fid = mon_meal["items"][0]["food_id"]
+    need_before = next(p["weekly_need_grams"] for p in plan_before["pantry"] if p["food_id"] == first_fid)
+
+    log_planned_meal(conn, mon_meal["id"], "2026-11-23")
+    conn.commit()
+    plan_after = compute_week_plan_and_shopping(conn, 1, "2026-11-23")
+    need_after = next(p["weekly_need_grams"] for p in plan_after["pantry"] if p["food_id"] == first_fid)
+    assert need_after < need_before
+
+
+def test_server_idempotency_retry_profile_clamp_and_strength_relog(tmp_path: Path):
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    from server import create_handler
+
+    conn = _make_db(tmp_path, "2026-11-23")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), create_handler(conn))
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+
+    def _req(path: str, payload: dict):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}{path}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            return err.code, json.loads(err.read().decode("utf-8"))
+
+    try:
+        # 1. Failed 400 validation must NOT poison mutation_id for valid retry
+        code1, _ = _req("/api/apps/somatic/strength/log", {"date": "2026-11-23", "mutation_id": "mut_retry_1"})
+        assert code1 == 400
+        code2, st2 = _req("/api/apps/somatic/strength/log", {
+            "date": "2026-11-23", "mutation_id": "mut_retry_1",
+            "workout_day": "day_1", "exercise_id": "bench_press", "exercise_name": "Bench Press",
+            "sets_completed": 3, "reps": 8, "weight_kg": 45.0, "duration_min": 6, "met_value": 5.0,
+        })
+        assert code2 == 200
+        assert st2.get("deduplicated") is not True
+
+        # 2. Re-logging same exercise on same day must NOT double-count MET-min
+        code3, st3 = _req("/api/apps/somatic/strength/log", {
+            "date": "2026-11-23", "mutation_id": "mut_relog_2",
+            "workout_day": "day_1", "exercise_id": "bench_press", "exercise_name": "Bench Press",
+            "sets_completed": 3, "reps": 9, "weight_kg": 46.0, "duration_min": 6, "met_value": 5.0,
+        })
+        assert code3 == 200
+        assert st3["diagnostics"]["weekly_met_min"] == 30.0
+
+        # 3. POST /profile clamps protocol_week to 1..24
+        code4, st4 = _req("/api/apps/somatic/profile", {"protocol_week": 99})
+        assert code4 == 200
+        assert st4["profile"]["protocol_week"] == 24
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+

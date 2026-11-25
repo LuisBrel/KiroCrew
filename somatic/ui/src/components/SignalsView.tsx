@@ -318,9 +318,77 @@ export default function SignalsView({
           </div>
         )}
 
-        {/* Sunday Fasted Anthropometrics */}
+        {/* Sunday Fasted Anthropometrics & Weight / Waist Trend */}
         <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Sunday Fasted Anthropometrics</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Weight &amp; L4-L5 Waist Trend</h3>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              <span className="somatic-pill somatic-mono" style={{ fontSize: 10 }}>
+                ΔStart {( (latestMeas?.weight_kg ?? 104) - state.profile.baseline_weight_kg ).toFixed(1)} kg
+              </span>
+              <span className="somatic-pill somatic-mono" style={{ fontSize: 10, color: 'var(--s-sage)', borderColor: 'var(--s-sage)' }}>
+                Waist {( (latestMeas?.waist_cm ?? 101) - state.profile.baseline_waist_cm ).toFixed(1)} cm
+              </span>
+            </div>
+          </div>
+
+          {(() => {
+            const pts = [...state.measurements].reverse().slice(-12)
+            const wMin = Math.min(86, ...pts.map((p) => p.waist_cm))
+            const wMax = Math.max(103, ...pts.map((p) => p.waist_cm))
+            const wtMin = Math.min(88, ...pts.map((p) => p.weight_kg))
+            const wtMax = Math.max(106, ...pts.map((p) => p.weight_kg))
+            const yWaist = (v: number) => 66 - ((v - wMin) / Math.max(1, wMax - wMin)) * 54
+            const yWeight = (v: number) => 66 - ((v - wtMin) / Math.max(1, wtMax - wtMin)) * 54
+            const xAt = (i: number) => (pts.length <= 1 ? 140 : 12 + (i / (pts.length - 1)) * 256)
+            const waistPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yWaist(p.waist_cm).toFixed(1)}`).join(' ')
+            const weightPath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yWeight(p.weight_kg).toFixed(1)}`).join(' ')
+            return (
+              <svg viewBox="0 0 280 76" style={{ width: '100%', height: 76, display: 'block', background: 'var(--s-bg)', borderRadius: 12, border: '1px solid var(--s-border)' }}>
+                <line x1={12} y1={yWaist(96)} x2={268} y2={yWaist(96)} stroke="#c46c27" strokeWidth={1} strokeDasharray="3 3" opacity={0.65} />
+                <line x1={12} y1={yWaist(88)} x2={268} y2={yWaist(88)} stroke="#4b6344" strokeWidth={1} strokeDasharray="3 3" opacity={0.65} />
+                {pts.length >= 2 && <path d={weightPath} fill="none" stroke="var(--s-muted)" strokeWidth={1.6} strokeLinecap="round" />}
+                {pts.length >= 2 && <path d={waistPath} fill="none" stroke="var(--s-sage)" strokeWidth={2.2} strokeLinecap="round" />}
+                {pts.map((p, i) => (
+                  <g key={p.id}>
+                    <circle cx={xAt(i)} cy={yWeight(p.weight_kg)} r={2.2} fill="var(--s-muted)" />
+                    <circle cx={xAt(i)} cy={yWaist(p.waist_cm)} r={2.8} fill="var(--s-sage)" />
+                  </g>
+                ))}
+                <text x={14} y={Math.max(10, yWaist(96) - 2)} fontSize={7} fill="#c46c27">96cm clinical</text>
+                <text x={212} y={Math.min(72, yWaist(88) + 8)} fontSize={7} fill="#4b6344">88cm goal</text>
+              </svg>
+            )
+          })()}
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, fontSize: 10, color: 'var(--s-muted)' }} className="somatic-mono">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 8, height: 8, borderRadius: 99, background: 'var(--s-sage)' }} />
+              Waist ({(latestMeas?.waist_cm ?? 101).toFixed(1)} cm)
+            </span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 8, height: 8, borderRadius: 99, background: 'var(--s-muted)' }} />
+              Weight ({(latestMeas?.weight_kg ?? 104).toFixed(1)} kg)
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            <span className="somatic-pill somatic-mono" style={{ fontSize: 10 }}>
+              7d Water: {(state.diagnostics.avg_water_7d_l ?? 0).toFixed(2)} L/d ({Math.round(state.diagnostics.late_water_pct ?? 0)}% &gt;18h)
+            </span>
+            <span className="somatic-pill somatic-mono" style={{ fontSize: 10 }}>
+              Leptin Refeed: {state.diagnostics.days_until_leptin_refeed === 0 ? 'Active Window' : `in ${state.diagnostics.days_until_leptin_refeed ?? 42}d`}
+            </span>
+          </div>
+
+          {state.diagnostics.hydration_blocks && (
+            <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', display: 'flex', justifyContent: 'space-between', gap: 6, padding: '6px 9px', borderRadius: 10, background: 'var(--s-bg)', border: '1px solid var(--s-border)' }}>
+              <span>AM &lt;12h: {(state.diagnostics.hydration_blocks.morning_ml / 1000).toFixed(2)}L</span>
+              <span>PM 12–18h: {(state.diagnostics.hydration_blocks.afternoon_ml / 1000).toFixed(2)}L</span>
+              <span>Eve &gt;18h: {(state.diagnostics.hydration_blocks.evening_ml / 1000).toFixed(2)}L</span>
+            </div>
+          )}
+
           <div className="somatic-grid-3">
             <label style={{ fontSize: 11 }}>
               <span style={{ color: 'var(--s-muted)' }}>Weight (kg)</span>
@@ -508,6 +576,18 @@ export default function SignalsView({
         {/* Clinical Blood Panel */}
         <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: 0 }}>Clinical Blood Panel (Baseline / Wk 12)</h3>
+          {state.labs.length > 0 && (() => {
+            const baseline = state.labs[0]
+            const latest = state.labs[state.labs.length - 1]
+            return (
+              <div className="somatic-mono" style={{ fontSize: 11, padding: '8px 10px', borderRadius: 10, background: 'var(--s-bg)', border: '1px solid var(--s-border)', display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <span>Latest ({latest.phase}):</span>
+                <span>ALT {latest.alt_u_l ?? '—'}{state.labs.length > 1 && latest.alt_u_l != null && baseline.alt_u_l != null ? ` (${latest.alt_u_l - baseline.alt_u_l >= 0 ? '+' : ''}${latest.alt_u_l - baseline.alt_u_l})` : ''}</span>
+                <span>TG {latest.fasting_triglycerides_mg_dl ?? '—'}{state.labs.length > 1 && latest.fasting_triglycerides_mg_dl != null && baseline.fasting_triglycerides_mg_dl != null ? ` (${latest.fasting_triglycerides_mg_dl - baseline.fasting_triglycerides_mg_dl >= 0 ? '+' : ''}${latest.fasting_triglycerides_mg_dl - baseline.fasting_triglycerides_mg_dl})` : ''}</span>
+                <span>HbA1c {latest.hba1c_pct ?? '—'}%</span>
+              </div>
+            )
+          })()}
           <div className="somatic-grid-3">
             <label className="somatic-field-grow">
               <span className="somatic-field-label">ALT (U/L)</span>

@@ -600,7 +600,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                     Voice note captured · {String(Math.floor(recSeconds / 60)).padStart(2, '0')}:{String(recSeconds % 60).padStart(2, '0')}
                   </span>
                 </div>
-                <audio controls src={voicePreviewUrl} style={{ width: '100%', height: 38 }} />
+                <audio controls src={voicePreviewUrl} style={{ width: '100%', minHeight: 48 }} />
               </div>
             )}
 
@@ -718,6 +718,18 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                     {analytics.physio_correlations.avg_steps_positive?.toLocaleString() ?? '—'} vs {analytics.physio_correlations.avg_steps_challenging?.toLocaleString() ?? '—'}
                   </div>
                 </div>
+                <div>
+                  <span style={{ color: 'var(--s-muted)' }}>Avg Water (Positive vs Heavy):</span>
+                  <div className="somatic-mono" style={{ fontWeight: 600, marginTop: 2 }}>
+                    {analytics.physio_correlations.avg_water_positive_l ?? '—'}L vs {analytics.physio_correlations.avg_water_challenging_l ?? '—'}L
+                  </div>
+                </div>
+                <div>
+                  <span style={{ color: 'var(--s-muted)' }}>Training Days (Pos vs Heavy):</span>
+                  <div className="somatic-mono" style={{ fontWeight: 600, marginTop: 2 }}>
+                    {analytics.physio_correlations.workout_day_positive_pct ?? '—'}% vs {analytics.physio_correlations.workout_day_challenging_pct ?? '—'}%
+                  </div>
+                </div>
               </div>
             </>
           )}
@@ -760,7 +772,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                         onClick={() => onDeleteMood(m.id)}
                         aria-label="Remove check-in"
                         className="somatic-chip"
-                        style={{ minHeight: 24, padding: '2px 6px', color: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}
+                        style={{ minHeight: 36, padding: '4px 10px', color: 'var(--s-rust)', borderColor: 'var(--s-rust)' }}
                       >
                         <TrashIcon size={12} />
                       </button>
@@ -788,7 +800,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                       controls
                       preload="metadata"
                       src={`/apps/somatic/api/voice/${m.voice_filename}`}
-                      style={{ width: '100%', height: 36 }}
+                      style={{ width: '100%', minHeight: 48 }}
                     />
                   )}
 

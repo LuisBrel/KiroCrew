@@ -7,6 +7,7 @@ import json
 import mimetypes
 import os
 import sys
+import threading
 import uuid
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,13 +21,14 @@ if str(BACKEND_DIR) not in sys.path:
 
 from db import (
     APP_LAUNCH_DATE,
-    check_and_record_mutation,
     compute_navy_bf_pct,
     ensure_habit_row,
     fetch_history_summary,
     fetch_state,
     get_connection,
     init_db,
+    is_mutation_applied,
+    record_mutation,
     utc_now_iso,
 )
 from nutrition import EXERCISE_MUSCLES
@@ -107,8 +109,85 @@ def _file_response(handler: BaseHTTPRequestHandler, path: Path) -> None:
     handler.wfile.write(data)
 
 
+def _clamp_req_date(req_date: str | None) -> str | None:
+    if not req_date:
+        return None
+    today_iso = date.today().isoformat()
+    if req_date < APP_LAUNCH_DATE:
+        return APP_LAUNCH_DATE
+    if req_date > today_iso:
+        return today_iso
+    return req_date
+
+
+def _delete_workout_or_strength(conn, row_id: str) -> None:
+    """Delete either a whole workout_sessions row (wrk_*) or a single strength_set_logs row (str_*)."""
+    if row_id.startswith("str_"):
+        s_row = conn.execute(
+            "SELECT workout_id, exercise_id FROM strength_set_logs WHERE id = ?",
+            (row_id,),
+        ).fetchone()
+        conn.execute("DELETE FROM strength_set_logs WHERE id = ?", (row_id,))
+        if s_row and s_row["workout_id"]:
+            parent = conn.execute(
+                "SELECT id, exercises_json, met_value FROM workout_sessions WHERE id = ?",
+                (s_row["workout_id"],),
+            ).fetchone()
+            if parent:
+                prev_exs = json.loads(parent["exercises_json"] or "[]")
+                sibling = conn.execute(
+                    """
+                    SELECT exercise_id, exercise_name, sets_completed, reps, weight_kg, rpe
+                    FROM strength_set_logs
+                    WHERE workout_id = ? AND exercise_id = ?
+                    ORDER BY created_at DESC LIMIT 1
+                    """,
+                    (parent["id"], s_row["exercise_id"]),
+                ).fetchone()
+                if sibling:
+                    remaining_exs = []
+                    for e in prev_exs:
+                        if isinstance(e, dict) and e.get("id") == s_row["exercise_id"]:
+                            remaining_exs.append({
+                                **e,
+                                "name": sibling["exercise_name"],
+                                "sets": sibling["sets_completed"],
+                                "reps": sibling["reps"],
+                                "weight_kg": sibling["weight_kg"],
+                                "rpe": sibling["rpe"],
+                            })
+                        else:
+                            remaining_exs.append(e)
+                else:
+                    remaining_exs = [
+                        e for e in prev_exs
+                        if not (isinstance(e, dict) and e.get("id") == s_row["exercise_id"])
+                    ]
+                if not remaining_exs:
+                    conn.execute("DELETE FROM workout_sessions WHERE id = ?", (parent["id"],))
+                else:
+                    new_dur = sum(int(e.get("duration_min") or 0) for e in remaining_exs)
+                    new_met = round(sum(float(e.get("met_minutes") or 0.0) for e in remaining_exs), 1)
+                    merged_muscles = list(
+                        dict.fromkeys(m for e in remaining_exs for m in EXERCISE_MUSCLES.get(str(e.get("id") or ""), ()))
+                    )
+                    first_ex_id = str(remaining_exs[0].get("id") or "")
+                    conn.execute(
+                        """
+                        UPDATE workout_sessions
+                        SET exercise_id = ?, target_muscles_json = ?, duration_min = ?, met_minutes = ?, exercises_json = ?
+                        WHERE id = ?
+                        """,
+                        (first_ex_id or None, json.dumps(merged_muscles), new_dur, new_met, json.dumps(remaining_exs), parent["id"]),
+                    )
+        return
+    conn.execute("DELETE FROM strength_set_logs WHERE workout_id = ?", (row_id,))
+    conn.execute("DELETE FROM workout_sessions WHERE id = ?", (row_id,))
+
+
 def create_handler(conn):
     """Build a request handler bound to the given SQLite connection."""
+    db_lock = threading.RLock()
 
     class SomaticHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args) -> None:  # noqa: A002
@@ -172,23 +251,32 @@ def create_handler(conn):
             leaf = self._route_leaf(parsed.path)
             qs = parse_qs(parsed.query)
             if leaf == "/state":
-                req_date = (qs.get("date") or [None])[0]
-                today_iso = date.today().isoformat()
-                if req_date:
-                    if req_date < APP_LAUNCH_DATE:
-                        req_date = APP_LAUNCH_DATE
-                    elif req_date > today_iso:
-                        req_date = today_iso
-                _json_response(self, 200, self._state_payload(req_date))
+                req_date = _clamp_req_date((qs.get("date") or [None])[0])
+                with db_lock:
+                    payload = self._state_payload(req_date)
+                _json_response(self, 200, payload)
                 return
             if leaf == "/history":
-                days = int((qs.get("days") or ["90"])[0])
-                _json_response(self, 200, fetch_history_summary(conn, days=max(1, min(365, days))))
+                try:
+                    days = int((qs.get("days") or ["90"])[0])
+                except (ValueError, TypeError):
+                    _json_response(self, 400, {"error": "invalid_days"})
+                    return
+                with db_lock:
+                    payload = fetch_history_summary(conn, days=max(1, min(365, days)))
+                _json_response(self, 200, payload)
                 return
             if leaf == "/plan":
-                req_date = (qs.get("date") or [None])[0]
-                req_week = (qs.get("week") or [None])[0]
-                _json_response(self, 200, self._plan_payload(int(req_week) if req_week else None, req_date))
+                req_date = _clamp_req_date((qs.get("date") or [None])[0])
+                req_week_raw = (qs.get("week") or [None])[0]
+                try:
+                    req_week = int(req_week_raw) if req_week_raw else None
+                except (ValueError, TypeError):
+                    _json_response(self, 400, {"error": "invalid_week"})
+                    return
+                with db_lock:
+                    payload = self._plan_payload(req_week, req_date)
+                _json_response(self, 200, payload)
                 return
             if leaf == "/reminders/lists":
                 _json_response(self, 200, list_reminder_lists())
@@ -221,6 +309,14 @@ def create_handler(conn):
             _json_response(self, 404, {"error": "not_found"})
 
         def do_POST(self) -> None:  # noqa: N802
+            with db_lock:
+                try:
+                    self._do_post_inner()
+                except Exception:
+                    conn.rollback()
+                    raise
+
+        def _do_post_inner(self) -> None:
             parsed = urlparse(self.path)
             data, body = self._read_json()
             if not self._authorize("POST", self.path, body):
@@ -232,12 +328,20 @@ def create_handler(conn):
 
             today = data.get("date") or date.today().isoformat()
             mutation_id = data.get("mutation_id")
-            if not check_and_record_mutation(conn, mutation_id):
-                _json_response(self, 200, {"deduplicated": True, **self._state_payload(today)})
-                return
-
             now = utc_now_iso()
             leaf = self._route_leaf(parsed.path)
+
+            if is_mutation_applied(conn, mutation_id):
+                if leaf in ("/plan/log-meal", "/plan/update-meal", "/pantry/restock"):
+                    wk = int(data.get("week_number") or 1)
+                    _json_response(
+                        self,
+                        200,
+                        {"deduplicated": True, "state": self._state_payload(today), "plan": self._plan_payload(wk, today)},
+                    )
+                else:
+                    _json_response(self, 200, {"deduplicated": True, **self._state_payload(today)})
+                return
 
             if leaf == "/water":
                 conn.execute(
@@ -375,8 +479,8 @@ def create_handler(conn):
             elif leaf in ("/workout", "/strength/log"):
                 if data.get("action") == "delete":
                     row_id = str(data.get("id") or "")
-                    conn.execute("DELETE FROM strength_set_logs WHERE workout_id = ?", (row_id,))
-                    conn.execute("DELETE FROM workout_sessions WHERE id = ?", (row_id,))
+                    with db_lock:
+                        _delete_workout_or_strength(conn, row_id)
                 elif leaf == "/strength/log" or data.get("is_strength_log") or data.get("workout_day") or data.get("weight_kg") is not None:
                     workout_day = str(data.get("workout_day") or data.get("modality") or "day_1")
                     exercise_id = str(data.get("exercise_id") or "").strip()
@@ -393,31 +497,76 @@ def create_handler(conn):
                     met = max(1.0, float(data.get("met_value") or 5.2))
                     met_min = round(dur * met, 1)
                     muscles = list(data.get("target_muscles") or EXERCISE_MUSCLES.get(exercise_id, ()))
-                    wrk_id = f"wrk_{uuid.uuid4().hex[:10]}"
-                    conn.execute(
+                    ex_entry = {
+                        "id": exercise_id,
+                        "name": exercise_name,
+                        "sets": sets_completed,
+                        "reps": reps,
+                        "weight_kg": weight_kg,
+                        "rpe": rpe,
+                        "duration_min": dur,
+                        "met_minutes": met_min,
+                    }
+                    existing_parent = conn.execute(
                         """
-                        INSERT INTO workout_sessions (
-                            id, date, modality, exercise_id, target_muscles_json,
-                            duration_min, met_value, met_minutes,
-                            steps, exercises_json, rpe, completed, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        SELECT id, target_muscles_json, duration_min, met_minutes, exercises_json
+                        FROM workout_sessions
+                        WHERE date = ? AND modality = ? AND exercise_id IS NOT NULL
+                        ORDER BY created_at DESC LIMIT 1
                         """,
-                        (
-                            wrk_id,
-                            today,
-                            workout_day,
-                            exercise_id,
-                            json.dumps(muscles),
-                            dur,
-                            met,
-                            met_min,
-                            None,
-                            json.dumps([{"id": exercise_id, "name": exercise_name, "sets": sets_completed, "reps": reps, "weight_kg": weight_kg, "rpe": rpe}]),
-                            int(round(rpe)),
-                            1,
-                            now,
-                        ),
-                    )
+                        (today, workout_day),
+                    ).fetchone()
+                    if existing_parent is not None:
+                        wrk_id = existing_parent["id"]
+                        prev_muscles = json.loads(existing_parent["target_muscles_json"] or "[]")
+                        merged_muscles = list(dict.fromkeys([*prev_muscles, *muscles]))
+                        prev_exs = json.loads(existing_parent["exercises_json"] or "[]")
+                        merged_exs = [e for e in prev_exs if not (isinstance(e, dict) and e.get("id") == exercise_id)]
+                        merged_exs.append(ex_entry)
+                        new_dur = sum(int(e.get("duration_min") or 0) for e in merged_exs) or dur
+                        new_met_min = round(sum(float(e.get("met_minutes") or 0.0) for e in merged_exs) or met_min, 1)
+                        conn.execute(
+                            """
+                            UPDATE workout_sessions
+                            SET target_muscles_json = ?, duration_min = ?, met_minutes = ?,
+                                exercises_json = ?, rpe = ?
+                            WHERE id = ?
+                            """,
+                            (
+                                json.dumps(merged_muscles),
+                                new_dur,
+                                new_met_min,
+                                json.dumps(merged_exs),
+                                int(round(rpe)),
+                                wrk_id,
+                            ),
+                        )
+                    else:
+                        wrk_id = f"wrk_{uuid.uuid4().hex[:10]}"
+                        conn.execute(
+                            """
+                            INSERT INTO workout_sessions (
+                                id, date, modality, exercise_id, target_muscles_json,
+                                duration_min, met_value, met_minutes,
+                                steps, exercises_json, rpe, completed, created_at
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                wrk_id,
+                                today,
+                                workout_day,
+                                exercise_id,
+                                json.dumps(muscles),
+                                dur,
+                                met,
+                                met_min,
+                                None,
+                                json.dumps([ex_entry]),
+                                int(round(rpe)),
+                                1,
+                                now,
+                            ),
+                        )
                     conn.execute(
                         """
                         INSERT INTO strength_set_logs (
@@ -544,10 +693,15 @@ def create_handler(conn):
                     ),
                 )
             elif leaf == "/measurements":
-                profile = dict(conn.execute("SELECT height_cm FROM user_profile LIMIT 1").fetchone())
-                height_cm = float(profile["height_cm"])
-                waist_cm = float(data["waist_cm"])
-                neck_cm = float(data.get("neck_cm") or 41.0)
+                try:
+                    profile = dict(conn.execute("SELECT height_cm FROM user_profile LIMIT 1").fetchone())
+                    height_cm = float(profile["height_cm"])
+                    waist_cm = float(data["waist_cm"])
+                    weight_kg = float(data["weight_kg"])
+                    neck_cm = float(data.get("neck_cm") or 41.0)
+                except (KeyError, TypeError, ValueError):
+                    _json_response(self, 400, {"error": "invalid_measurement_payload"})
+                    return
                 navy = compute_navy_bf_pct(waist_cm, neck_cm, height_cm)
                 conn.execute(
                     """
@@ -559,7 +713,7 @@ def create_handler(conn):
                     (
                         f"meas_{uuid.uuid4().hex[:10]}",
                         today,
-                        float(data["weight_kg"]),
+                        weight_kg,
                         waist_cm,
                         round(waist_cm / height_cm, 3),
                         neck_cm,
@@ -617,9 +771,12 @@ def create_handler(conn):
             elif leaf == "/plan/log-meal":
                 try:
                     res = log_planned_meal(conn, int(data["meal_entry_id"]), today, idempotency_key=mutation_id)
+                    record_mutation(conn, mutation_id)
+                    conn.commit()
                     wk = int(data.get("week_number") or 1)
                     _json_response(self, 200, {"state": self._state_payload(today), "plan": self._plan_payload(wk, today), **res})
-                except ValueError as exc:
+                except (ValueError, KeyError, TypeError) as exc:
+                    conn.rollback()
                     _json_response(self, 400, {"error": str(exc)})
                 return
             elif leaf == "/plan/update-meal":
@@ -631,9 +788,12 @@ def create_handler(conn):
                         title=data.get("title"),
                         apply_to_future_weeks=bool(data.get("apply_to_future_weeks", False)),
                     )
+                    record_mutation(conn, mutation_id)
+                    conn.commit()
                     wk = int(data.get("week_number") or 1)
                     _json_response(self, 200, {"state": self._state_payload(today), "plan": self._plan_payload(wk, today), **res})
-                except ValueError as exc:
+                except (ValueError, KeyError, TypeError) as exc:
+                    conn.rollback()
                     _json_response(self, 422, {"error": str(exc)})
                 return
             elif leaf == "/pantry/restock":
@@ -644,9 +804,12 @@ def create_handler(conn):
                         mode=str(data.get("mode") or "add"),
                         idempotency_key=mutation_id,
                     )
+                    record_mutation(conn, mutation_id)
+                    conn.commit()
                     wk = int(data.get("week_number") or 1)
                     _json_response(self, 200, {"state": self._state_payload(today), "plan": self._plan_payload(wk, today), **res})
-                except ValueError as exc:
+                except (ValueError, KeyError, TypeError) as exc:
+                    conn.rollback()
                     _json_response(self, 422, {"error": str(exc)})
                 return
             elif leaf == "/shopping/export-reminders":
@@ -662,8 +825,8 @@ def create_handler(conn):
                 conn.execute("DELETE FROM water_logs WHERE id = ?", (row_id,))
             elif leaf == "/workout/delete":
                 row_id = str(data.get("id") or "")
-                conn.execute("DELETE FROM strength_set_logs WHERE workout_id = ?", (row_id,))
-                conn.execute("DELETE FROM workout_sessions WHERE id = ?", (row_id,))
+                with db_lock:
+                    _delete_workout_or_strength(conn, row_id)
             elif leaf == "/mood/delete":
                 row_id = str(data.get("id") or "")
                 row = conn.execute("SELECT voice_filename FROM mood_checkins WHERE id = ?", (row_id,)).fetchone()
@@ -696,10 +859,20 @@ def create_handler(conn):
                         now,
                     ),
                 )
+            elif leaf == "/profile":
+                if "bmr_floor_kcal" in data and int(data["bmr_floor_kcal"]) < BMR_HARD_FLOOR_KCAL:
+                    _json_response(self, 400, {"error": "bmr_floor_violation", "min_kcal": BMR_HARD_FLOOR_KCAL})
+                    return
+                if "protocol_week" in data:
+                    conn.execute(
+                        "UPDATE user_profile SET protocol_week = ?, updated_at = ? WHERE id = 'primary'",
+                        (max(1, min(24, int(data["protocol_week"]))), utc_now_iso()),
+                    )
             else:
                 _json_response(self, 404, {"error": "not_found"})
                 return
 
+            record_mutation(conn, mutation_id)
             conn.commit()
             _json_response(self, 200, self._state_payload(today))
 
@@ -716,13 +889,15 @@ def create_handler(conn):
                 if "bmr_floor_kcal" in data and int(data["bmr_floor_kcal"]) < BMR_HARD_FLOOR_KCAL:
                     _json_response(self, 400, {"error": "bmr_floor_violation", "min_kcal": BMR_HARD_FLOOR_KCAL})
                     return
-                if "protocol_week" in data:
-                    conn.execute(
-                        "UPDATE user_profile SET protocol_week = ?, updated_at = ? WHERE id = 'primary'",
-                        (max(1, int(data["protocol_week"])), utc_now_iso()),
-                    )
-                    conn.commit()
-                _json_response(self, 200, self._state_payload())
+                with db_lock:
+                    if "protocol_week" in data:
+                        conn.execute(
+                            "UPDATE user_profile SET protocol_week = ?, updated_at = ? WHERE id = 'primary'",
+                            (max(1, min(24, int(data["protocol_week"]))), utc_now_iso()),
+                        )
+                        conn.commit()
+                    payload = self._state_payload()
+                _json_response(self, 200, payload)
                 return
             _json_response(self, 404, {"error": "not_found"})
 

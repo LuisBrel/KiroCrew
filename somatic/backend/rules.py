@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+MADRID_TZ = ZoneInfo("Europe/Madrid")
 
 from nutrition import (
     DAILY_MICRONUTRIENT_TARGETS,
@@ -26,9 +29,14 @@ def _iso_week_start(today: date) -> date:
 
 def _parse_hour(ts: str) -> int | None:
     try:
-        # Handle ISO strings with Z or offset or plain HH:MM
+        if not ts:
+            return None
         if "T" in ts:
-            return int(ts.split("T", 1)[1][:2])
+            norm = ts.replace("Z", "+00:00")
+            dt = datetime.fromisoformat(norm)
+            if dt.tzinfo is not None:
+                return dt.astimezone(MADRID_TZ).hour
+            return dt.hour
         return None
     except (ValueError, IndexError):
         return None
@@ -169,7 +177,10 @@ def evaluate_diagnostics(state: dict) -> dict:
             ref_m = oldest_window[0]
             weight_delta = latest_m["weight_kg"] - ref_m["weight_kg"]
             waist_delta = latest_m["waist_cm"] - ref_m["waist_cm"]
-            rt_sessions = [w for w in workouts_14d if w["modality"].startswith("rt_") and w["completed"]]
+            rt_sessions = [
+                w for w in workouts_14d
+                if (w["modality"].startswith("rt_") or w["modality"] in ("day_1", "day_2", "day_3")) and w["completed"]
+            ]
             if weight_delta >= -0.15 and (waist_delta <= -0.5 or len(rt_sessions) >= 3):
                 insights.append(
                     _build_insight(
@@ -204,7 +215,7 @@ def evaluate_diagnostics(state: dict) -> dict:
                         title="LIPOGAIN-2 Saturated Fat Cap Exceeded",
                         message=(
                             f"SFA averaged {avg_sfa:.1f} g/day (cap <15 g/day). "
-                            "Swap butter/processed fats for wild salmon, walnuts, ground flax, or EVOO to protect liver fat clearance."
+                            "Swap butter/processed fats for wild salmon, walnuts, pumpkin seeds, or EVOO to protect liver fat clearance."
                         ),
                     )
                 )
@@ -224,19 +235,21 @@ def evaluate_diagnostics(state: dict) -> dict:
     # 8. Hydration Pacing & Evening Skew
     water_7d = [w for w in water_14d if date.fromisoformat(w["date"]) >= cutoff_7d]
     water_days = {w["date"] for w in water_7d}
-    if water_days and not med_survival_active:
+    avg_water_7d_l = 0.0
+    late_water_pct = 0.0
+    if water_days:
         total_7d_ml = sum(w["amount_ml"] for w in water_7d)
-        avg_water_l = (total_7d_ml / len(water_days)) / 1000.0
+        avg_water_7d_l = round((total_7d_ml / len(water_days)) / 1000.0, 2)
         late_ml = sum(w["amount_ml"] for w in water_7d if (_parse_hour(w["timestamp"]) or 0) >= 18)
-        late_pct = (late_ml / total_7d_ml * 100.0) if total_7d_ml > 0 else 0.0
-        if avg_water_l < 3.5 and (len(water_days) >= 2 or late_pct > 45.0):
+        late_water_pct = round((late_ml / total_7d_ml * 100.0) if total_7d_ml > 0 else 0.0, 1)
+        if not med_survival_active and avg_water_7d_l < 3.5 and (len(water_days) >= 2 or late_water_pct > 45.0):
             insights.append(
                 _build_insight(
                     category="hydration",
                     severity="warning",
                     title="Hydration Pacing & Evening Skew",
                     message=(
-                        f"Hydration averaged {avg_water_l:.2f} L/day (target 3.5–4.0 L) with {late_pct:.0f}% after 18:00. "
+                        f"Hydration averaged {avg_water_7d_l:.2f} L/day (target 3.5–4.0 L) with {late_water_pct:.0f}% after 18:00. "
                         "Front-load 500 ml at 07:00 and taper 90 min before 23:00 sleep."
                     ),
                 )
@@ -286,6 +299,16 @@ def evaluate_diagnostics(state: dict) -> dict:
     water_today_ml = sum(int(w.get("amount_ml", 0) or 0) for w in water_today)
     hydration_pct = round(min(100.0, (water_today_ml / 3750.0) * 100.0), 1)
     hydration_critical = hydration_pct < 40.0
+    hydration_blocks = {"morning_ml": 0, "afternoon_ml": 0, "evening_ml": 0}
+    for w in water_today:
+        hr = _parse_hour(str(w.get("timestamp") or ""))
+        amt = int(w.get("amount_ml", 0) or 0)
+        if hr is None or hr < 12:
+            hydration_blocks["morning_ml"] += amt
+        elif hr < 18:
+            hydration_blocks["afternoon_ml"] += amt
+        else:
+            hydration_blocks["evening_ml"] += amt
 
     steps_today = int(habit_today["steps_count"]) if habit_today else 0
     commute_to_work = bool(habit_today.get("commute_to_work")) if habit_today else False
@@ -429,4 +452,8 @@ def evaluate_diagnostics(state: dict) -> dict:
         "commute_km": commute_km,
         "activity_tier": activity_tier,
         "muscle_activation_map": muscle_activation_map,
+        "avg_water_7d_l": avg_water_7d_l,
+        "late_water_pct": late_water_pct,
+        "days_until_leptin_refeed": 0 if in_leptin_refeed else (42 - (days_on_diet % 42)),
+        "hydration_blocks": hydration_blocks,
     }

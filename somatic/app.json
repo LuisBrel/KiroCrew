@@ -17,7 +17,7 @@
     "personal"
   ],
   "highlights": [
-    "8-head 2D parametric anatomical body centerpiece with Front/Side profiles, Goal Ghost, VAT Focus, and 24-week projection scrubber",
+    "8-head 2D parametric anatomical body centerpiece with 8-angle 360° turntable, Goal Ghost, VAT Focus, and 24-week projection scrubber",
     "1-tap Water & Blueprint Quick-Meal logging with Cooked vs. Dry grain disambiguation",
     "Guided TVA Stomach Vacuum and 12-Step Crocodile Stretching modals with Web Audio chimes and Screen Wake Lock for iOS Safari",
     "Dedicated 3x/week 35-minute home strength split (Mon/Wed/Fri) with set-by-set tracking toward 100 kg Bench Press and 25 kg DB Curl",
@@ -72,7 +72,12 @@
       "/api/apps/somatic/food/delete",
       "/api/apps/somatic/water/delete",
       "/api/apps/somatic/workout/delete",
-      "/api/apps/somatic/mood/delete"
+      "/api/apps/somatic/mood/delete",
+      "/api/apps/somatic/history",
+      "/api/apps/somatic/labels/upload",
+      "/api/apps/somatic/assets",
+      "/api/apps/somatic/uploads",
+      "/api/apps/somatic/voice"
     ],
     "events": [],
     "network": false,

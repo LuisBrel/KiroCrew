@@ -61,8 +61,11 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('body')
   const [dark, setDark] = useState(false)
   const [fabOpen, setFabOpen] = useState(false)
+  const [fabInitialTab, setFabInitialTab] = useState<'water' | 'blueprint' | 'manual'>('manual')
   const [prefillFoodId, setPrefillFoodId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [planError, setPlanError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const clampDate = useCallback(
     (iso: string) => {
@@ -73,10 +76,15 @@ export default function App() {
     [todayIso],
   )
 
-  const openWeighPlate = useCallback((foodId: string) => {
+  const openQuickSheet = useCallback((initialTab: 'water' | 'blueprint' | 'manual', foodId: string | null = null) => {
+    setFabInitialTab(initialTab)
     setPrefillFoodId(foodId)
     setFabOpen(true)
   }, [])
+
+  const openWeighPlate = useCallback((foodId: string) => {
+    openQuickSheet('manual', foodId)
+  }, [openQuickSheet])
 
   const refreshHistory = useCallback(async () => {
     try {
@@ -85,18 +93,18 @@ export default function App() {
         hist = await api.get<HistoryDaySummary[] | { days?: HistoryDaySummary[] }>(`${API_BASE}/history?days=90`)
       } else {
         const res = await fetch(`${API_BASE}/history?days=90`)
-        if (!res.ok) return
+        if (!res.ok) throw new Error(`History HTTP ${res.status}`)
         hist = (await res.json()) as HistoryDaySummary[] | { days?: HistoryDaySummary[] }
       }
       const list = Array.isArray(hist) ? hist : Array.isArray(hist?.days) ? hist.days : []
       setHistoryDays(list)
-    } catch {
-      // Non-blocking history summary refresh
+    } catch (err) {
+      setPlanError((prev) => prev || (err instanceof Error ? err.message : 'Could not load history'))
     }
   }, [api])
 
   const refreshPlan = useCallback(
-    async (wk: number = weekNumber, targetDate: string = selectedDate) => {
+    async (wk: number, targetDate: string = selectedDate) => {
       try {
         const url = `${API_BASE}/plan?week=${wk}&date=${encodeURIComponent(targetDate)}`
         let json: PlanPayload
@@ -104,15 +112,16 @@ export default function App() {
           json = await api.get<PlanPayload>(url)
         } else {
           const res = await fetch(url)
-          if (!res.ok) return
+          if (!res.ok) throw new Error(`Plan HTTP ${res.status}`)
           json = (await res.json()) as PlanPayload
         }
         setPlan(json)
-      } catch {
-        // Non-blocking plan refresh
+        setPlanError(null)
+      } catch (err) {
+        setPlanError(err instanceof Error ? err.message : 'Could not load meal plan')
       }
     },
-    [api, selectedDate, weekNumber],
+    [api, selectedDate],
   )
 
   const refresh = useCallback(
@@ -129,7 +138,7 @@ export default function App() {
         }
         setState(json)
         setError(null)
-        const wk = json.profile?.protocol_week ?? weekNumber
+        const wk = json.profile?.protocol_week ?? 1
         setWeekNumber(wk)
         refreshHistory()
         refreshPlan(wk, targetDate)
@@ -143,7 +152,7 @@ export default function App() {
         setError(msg)
       }
     },
-    [api, refreshHistory, refreshPlan, selectedDate, weekNumber],
+    [api, refreshHistory, refreshPlan, selectedDate],
   )
 
   useEffect(() => {
@@ -201,6 +210,13 @@ export default function App() {
       }
       if (json.state) setState(json.state)
       if (json.plan) setPlan(json.plan)
+      if (Array.isArray(json.shortfalls) && json.shortfalls.length > 0) {
+        const names = (json.shortfalls as Array<{ food_id?: string; name?: string; shortfall_grams?: number }>)
+          .map((s) => `${s.name || s.food_id || 'Item'}${s.shortfall_grams ? ` (-${s.shortfall_grams}g)` : ''}`)
+          .slice(0, 3)
+          .join(', ')
+        setNotice(`Pantry low after logging: ${names || 'check Plan → Pantry'}`)
+      }
       refreshHistory()
       return json
     },
@@ -210,18 +226,14 @@ export default function App() {
   const handleChangeWeek = useCallback(
     async (wk: number) => {
       setWeekNumber(wk)
-      await refreshPlan(wk, selectedDate)
       try {
-        await fetch(`${API_BASE}/profile`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ protocol_week: wk }),
-        })
+        await postMutation('profile', { protocol_week: wk })
       } catch {
         // Non-blocking profile week persistence
       }
+      await refreshPlan(wk, selectedDate)
     },
-    [refreshPlan, selectedDate],
+    [postMutation, refreshPlan, selectedDate],
   )
 
   const quickLogWalk = useCallback(async () => {
@@ -260,8 +272,64 @@ export default function App() {
   ]
 
   const workoutsToday = state ? state.workouts_14d.filter((w) => w.date === state.today) : []
+  const selectedIsoDow = (() => {
+    const d = new Date(`${selectedDate}T12:00:00`)
+    return Number.isNaN(d.getTime()) ? 1 : ((d.getDay() + 6) % 7) + 1
+  })()
+  const plannedMealsToday = plan?.days?.find((d) => d.day_of_week === selectedIsoDow)?.meals ?? []
+  const nextUnloggedMeal = plannedMealsToday.find((m) => !m.logged_today)
   const canStepBack = selectedDate > APP_LAUNCH_DATE
   const canStepForward = selectedDate < todayIso
+
+  const nextAction = (() => {
+    if (!state) return null
+    if (!habitToday?.morning_stretch_done) {
+      return {
+        label: 'Morning Mobility (12-Step Crocodile)',
+        detail: 'Decompress cervical, lumbar, and hip flexors before work.',
+        cta: 'Open Stretch',
+        onRun: () => setTab('train'),
+      }
+    }
+    if (state.diagnostics.effective_day_mode === 'training' && workoutsToday.length === 0) {
+      return {
+        label: '35-Min Strength Split Due Today',
+        detail: 'Mon / Wed / Fri superset session (target 1,100 MET-min/wk).',
+        cta: 'Start Train',
+        onRun: () => setTab('train'),
+      }
+    }
+    if (waterMl < 2000) {
+      return {
+        label: `Front-Load Hydration (${(waterMl / 1000).toFixed(2)} / 3.75 L)`,
+        detail: 'Stay ahead of evening skew before 18:00.',
+        cta: '+500 ml Water',
+        onRun: () => postMutation('water', { amount_ml: 500, beverage_type: 'water' }),
+      }
+    }
+    if (nextUnloggedMeal) {
+      return {
+        label: `Next Meal: ${nextUnloggedMeal.title}`,
+        detail: `${Math.round(nextUnloggedMeal.kcal)} kcal · ${Math.round(nextUnloggedMeal.protein_g)}g P`,
+        cta: '1-Tap Log',
+        onRun: () => postPlanAction('plan/log-meal', { meal_entry_id: nextUnloggedMeal.id }),
+      }
+    }
+    if (proteinToday < targets.protein_g - 25) {
+      return {
+        label: `Close Protein Gap (${Math.round(targets.protein_g - proteinToday)}g left)`,
+        detail: 'Anchor lean protein before 19:30 kitchen close.',
+        cta: 'Quick Log',
+        onRun: () => openQuickSheet('blueprint'),
+      }
+    }
+    return {
+      label: 'Daily Protocol On Track',
+      detail: `${Math.round(kcalToday)}/${targets.kcal} kcal · ${(waterMl / 1000).toFixed(2)} L · ${(habitToday?.steps_count ?? 0).toLocaleString()} steps`,
+      cta: 'Review Signals',
+      onRun: () => setTab('signals'),
+    }
+  })()
 
   return (
     <SomaticThemeContext.Provider value={dark}>
@@ -279,7 +347,7 @@ export default function App() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   <button
                     type="button"
-                    onClick={() => setFabOpen(true)}
+                    onClick={() => openQuickSheet('manual')}
                     className="somatic-btn-primary somatic-desktop-cta"
                     style={{ borderRadius: 999, padding: '8px 16px', minHeight: 38 }}
                   >
@@ -318,8 +386,8 @@ export default function App() {
                     aria-label="Previous day"
                     className="somatic-chip"
                     style={{
-                      minHeight: 28,
-                      padding: '3px 7px',
+                      minHeight: 36,
+                      padding: '4px 10px',
                       color: 'var(--s-ink)',
                       opacity: canStepBack ? 1 : 0.35,
                       cursor: canStepBack ? 'pointer' : 'not-allowed',
@@ -327,7 +395,7 @@ export default function App() {
                   >
                     <ChevronLeftIcon size={13} />
                   </button>
-                  <span className="somatic-pill somatic-mono" style={{ minHeight: 28, fontSize: 10, fontWeight: 600, padding: '3px 9px' }}>
+                  <span className="somatic-pill somatic-mono" style={{ minHeight: 36, fontSize: 10, fontWeight: 600, padding: '4px 10px' }}>
                     <CalendarIcon size={11} />
                     {formatDisplayDate(selectedDate)}
                   </span>
@@ -338,8 +406,8 @@ export default function App() {
                     aria-label="Next day"
                     className="somatic-chip"
                     style={{
-                      minHeight: 28,
-                      padding: '3px 7px',
+                      minHeight: 36,
+                      padding: '4px 10px',
                       color: 'var(--s-ink)',
                       opacity: canStepForward ? 1 : 0.35,
                       cursor: canStepForward ? 'pointer' : 'not-allowed',
@@ -352,7 +420,7 @@ export default function App() {
                       type="button"
                       onClick={() => setSelectedDate(todayIso)}
                       className="somatic-chip somatic-chip-active"
-                      style={{ minHeight: 28, fontSize: 10, padding: '3px 8px' }}
+                      style={{ minHeight: 36, fontSize: 10, padding: '4px 10px' }}
                     >
                       Today
                     </button>
@@ -383,6 +451,22 @@ export default function App() {
           </header>
 
         {error && <div className="somatic-banner-rust" style={{ marginBottom: 12 }}>{error}</div>}
+        {planError && (
+          <div className="somatic-banner-amber" style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span>{planError}</span>
+            <button type="button" onClick={() => refreshPlan(weekNumber, selectedDate)} className="somatic-chip" style={{ minHeight: 36 }}>
+              Retry
+            </button>
+          </div>
+        )}
+        {notice && (
+          <div className="somatic-banner-sage" style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span>{notice}</span>
+            <button type="button" onClick={() => setNotice(null)} className="somatic-chip" style={{ minHeight: 36 }}>
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {state && (
           <>
@@ -420,9 +504,29 @@ export default function App() {
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {nextAction && (
+                    <div className="somatic-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '12px 14px', borderColor: 'rgba(75, 99, 68, 0.4)' }}>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', color: 'var(--s-sage)', fontWeight: 600 }}>
+                          Next Up Today
+                        </div>
+                        <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>{nextAction.label}</div>
+                        <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2 }}>{nextAction.detail}</div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={nextAction.onRun}
+                        className="somatic-btn-primary"
+                        style={{ minHeight: 40, padding: '6px 12px', fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 }}
+                      >
+                        {nextAction.cta}
+                      </button>
+                    </div>
+                  )}
+
                   {/* Consolidated 5-Pill HUD */}
                   <div className="somatic-grid-2">
-                  <button type="button" onClick={() => setFabOpen(true)} className="somatic-card-btn">
+                  <button type="button" onClick={() => openQuickSheet('blueprint')} className="somatic-card-btn">
                     <div style={{ fontSize: 11, color: 'var(--s-muted)' }}>Energy &amp; Protein</div>
                     <div className="somatic-mono" style={{ fontSize: 15, fontWeight: 600, marginTop: 4 }}>
                       {Math.round(kcalToday)} / {targets.kcal} kcal
@@ -450,7 +554,7 @@ export default function App() {
                     </div>
                   </button>
 
-                  <button type="button" onClick={() => setFabOpen(true)} className="somatic-card-btn">
+                  <button type="button" onClick={() => openQuickSheet('water')} className="somatic-card-btn">
                     <div style={{ fontSize: 11, color: 'var(--s-muted)' }}>Hydration (3.5–4.0 L)</div>
                     <div className="somatic-mono" style={{ fontSize: 15, fontWeight: 600, marginTop: 4 }}>
                       {(waterMl / 1000).toFixed(2)} / 3.75 L
@@ -551,7 +655,7 @@ export default function App() {
                                 onClick={() => postMutation('food/delete', { id: f.id })}
                                 aria-label="Remove food entry"
                                 className="somatic-icon-btn somatic-icon-btn-danger"
-                                style={{ width: 32, height: 32 }}
+                                style={{ width: 36, height: 36 }}
                               >
                                 <TrashIcon size={13} />
                               </button>
@@ -585,7 +689,7 @@ export default function App() {
                               onClick={() => postMutation('water/delete', { id: w.id })}
                               aria-label="Remove water entry"
                               className="somatic-icon-btn somatic-icon-btn-danger"
-                              style={{ width: 32, height: 32 }}
+                              style={{ width: 36, height: 36 }}
                             >
                               <TrashIcon size={13} />
                             </button>
@@ -593,10 +697,13 @@ export default function App() {
                         ))}
 
                         {workoutsToday.map((wk) => {
-                          const ex0 = wk.exercises?.[0]
-                          const label = ex0?.name
-                            ? `${ex0.name} · ${ex0.sets ?? 3}×${ex0.reps ?? 8} @ ${ex0.weight_kg ?? 0}kg${ex0.rpe ? ` (RPE ${ex0.rpe})` : ''}`
-                            : `Workout: ${wk.modality} · ${wk.duration_min}m`
+                          const exList = wk.exercises ?? []
+                          const ex0 = exList[0]
+                          const label = exList.length > 1
+                            ? `${wk.modality.replace('_', ' ').toUpperCase()} · ${exList.length} exercises (${exList.map((e) => e.name).filter(Boolean).slice(0, 2).join(', ')})`
+                            : ex0?.name
+                              ? `${ex0.name} · ${ex0.sets ?? 3}×${ex0.reps ?? 8} @ ${ex0.weight_kg ?? 0}kg${ex0.rpe ? ` (RPE ${ex0.rpe})` : ''}`
+                              : `Workout: ${wk.modality} · ${wk.duration_min}m`
                           return (
                             <div
                               key={wk.id}
@@ -623,7 +730,7 @@ export default function App() {
                                 onClick={() => postMutation('workout/delete', { id: wk.id })}
                                 aria-label="Remove workout entry"
                                 className="somatic-icon-btn somatic-icon-btn-danger"
-                                style={{ width: 32, height: 32 }}
+                                style={{ width: 36, height: 36 }}
                               >
                                 <TrashIcon size={13} />
                               </button>
@@ -720,7 +827,7 @@ export default function App() {
             </button>
           ))}
 
-          <button type="button" onClick={() => setFabOpen(true)} aria-label="Quick Capture" className="somatic-fab">
+          <button type="button" onClick={() => openQuickSheet('manual')} aria-label="Quick Capture" className="somatic-fab">
             <CameraUploadIcon size={22} />
           </button>
 
@@ -741,6 +848,11 @@ export default function App() {
       <CameraQuickSheet
         open={fabOpen}
         initialFoodId={prefillFoodId}
+        initialTab={fabInitialTab}
+        plannedMealsToday={plannedMealsToday}
+        onLogPlannedMeal={async (mealEntryId) => {
+          await postPlanAction('plan/log-meal', { meal_entry_id: mealEntryId })
+        }}
         onClose={() => {
           setFabOpen(false)
           setPrefillFoodId(null)

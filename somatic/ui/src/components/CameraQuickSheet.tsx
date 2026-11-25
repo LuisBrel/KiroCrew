@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { BLUEPRINT_MEALS, BlueprintMeal } from '../types'
+import { BLUEPRINT_MEALS, BlueprintMeal, PlanMealEntry } from '../types'
 import { FOOD_DATABASE, FoodCategory, ScaledFoodItem, scaleFoodEntry } from '../nutritionDb'
 import SomaticModal from './SomaticModal'
 import {
@@ -15,6 +15,8 @@ interface Props {
   open: boolean
   initialFoodId?: string | null
   initialTab?: 'water' | 'blueprint' | 'manual'
+  plannedMealsToday?: PlanMealEntry[]
+  onLogPlannedMeal?: (mealEntryId: number) => Promise<void>
   onClose: () => void
   onLogWater: (amountMl: number, beverageType: string) => Promise<void>
   onLogFood: (payload: Record<string, unknown>) => Promise<void>
@@ -26,7 +28,7 @@ const CATEGORIES: Array<{ id: FoodCategory | 'all'; label: string }> = [
   { id: 'grains_tubers', label: 'Tubers/Grains' },
   { id: 'proteins', label: 'Proteins' },
   { id: 'legumes_dips', label: 'Legumes/Dips' },
-  { id: 'vegetables_fruits', label: 'Veg/Fruit' },
+  { id: 'vegetables', label: 'Vegetables' },
   { id: 'fats_seeds', label: 'Fats/Seeds' },
   { id: 'supplements', label: 'Supps' },
 ]
@@ -46,6 +48,8 @@ export default function CameraQuickSheet({
   open,
   initialFoodId,
   initialTab = 'manual',
+  plannedMealsToday = [],
+  onLogPlannedMeal,
   onClose,
   onLogWater,
   onLogFood,
@@ -227,7 +231,7 @@ export default function CameraQuickSheet({
         total_soluble_fiber_g: m.soluble_fiber_g,
         total_epa_dha_mg: m.epa_dha_mg,
         micronutrients: m.micronutrients ?? {},
-        items: [{ name: m.title, grams: 600, kcal: m.kcal }],
+        items: m.items && m.items.length > 0 ? m.items : [{ name: m.title, grams: 600, kcal: m.kcal }],
       })
       onClose()
     } finally {
@@ -485,6 +489,49 @@ export default function CameraQuickSheet({
 
       {tab === 'blueprint' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {plannedMealsToday.length > 0 && onLogPlannedMeal && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', color: 'var(--s-sage)', fontWeight: 600 }}>
+                Today&apos;s Scheduled Plan (1-Tap Log &amp; Deduct)
+              </div>
+              {plannedMealsToday.map((pm) => (
+                <button
+                  key={pm.id}
+                  type="button"
+                  disabled={busy || pm.logged_today}
+                  onClick={async () => {
+                    setBusy(true)
+                    try {
+                      await onLogPlannedMeal(pm.id)
+                      onClose()
+                    } finally {
+                      setBusy(false)
+                    }
+                  }}
+                  className="somatic-card-btn"
+                  style={{
+                    minHeight: 'auto',
+                    padding: 12,
+                    borderColor: pm.logged_today ? 'var(--s-sage)' : undefined,
+                    opacity: pm.logged_today ? 0.7 : 1,
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <span style={{ fontSize: 13, fontWeight: 600 }}>{pm.title}</span>
+                    <span className="somatic-mono" style={{ fontSize: 10, color: pm.logged_today ? 'var(--s-sage)' : 'var(--s-muted)', fontWeight: 600 }}>
+                      {pm.logged_today ? 'Logged ✓' : 'Log & Deduct →'}
+                    </span>
+                  </div>
+                  <div className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-sage)', marginTop: 4, fontWeight: 600 }}>
+                    {Math.round(pm.kcal)} kcal · {Math.round(pm.protein_g)}g P · {pm.sfa_g.toFixed(1)}g SFA
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', color: 'var(--s-muted)', fontWeight: 600 }}>
+            Protocol Blueprints
+          </div>
           {BLUEPRINT_MEALS.map((m) => (
             <button
               key={m.id}
@@ -536,7 +583,7 @@ export default function CameraQuickSheet({
                     type="button"
                     onClick={() => selectFood(q.id)}
                     className={`somatic-chip ${selectedFood.id === q.id || selectedFood.pair_id === q.id ? 'somatic-chip-active' : ''}`}
-                    style={{ fontSize: 11, minHeight: 28, padding: '3px 9px' }}
+                    style={{ fontSize: 11, minHeight: 36, padding: '4px 10px' }}
                   >
                     {q.label}
                   </button>
@@ -560,9 +607,9 @@ export default function CameraQuickSheet({
                     onClick={() => setCategory(c.id)}
                     className="somatic-chip"
                     style={{
-                      fontSize: 10,
-                      minHeight: 26,
-                      padding: '2px 8px',
+                      fontSize: 11,
+                      minHeight: 36,
+                      padding: '4px 10px',
                       ...(category === c.id ? { borderColor: 'var(--s-sage)', color: 'var(--s-sage)', fontWeight: 600 } : {}),
                     }}
                   >
@@ -847,7 +894,7 @@ export default function CameraQuickSheet({
                       setLabelFileName('')
                     }}
                     className="somatic-chip"
-                    style={{ fontSize: 10, minHeight: 26 }}
+                    style={{ fontSize: 11, minHeight: 36, padding: '4px 10px' }}
                   >
                     Remove
                   </button>

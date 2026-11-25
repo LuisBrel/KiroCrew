@@ -197,20 +197,34 @@ def ensure_habit_row(conn: sqlite3.Connection, target_date: str) -> dict:
     return res
 
 
-def check_and_record_mutation(conn: sqlite3.Connection, mutation_id: str | None) -> bool:
-    """Return True if mutation_id is new (and record it), False if already applied."""
+def is_mutation_applied(conn: sqlite3.Connection, mutation_id: str | None) -> bool:
+    """Return True if mutation_id has already been committed."""
     if not mutation_id:
-        return True
+        return False
     existing = conn.execute(
         "SELECT mutation_id FROM sync_applied_mutations WHERE mutation_id = ?",
         (mutation_id,),
     ).fetchone()
-    if existing is not None:
-        return False
+    return existing is not None
+
+
+def record_mutation(conn: sqlite3.Connection, mutation_id: str | None) -> None:
+    """Record mutation_id immediately before commit."""
+    if not mutation_id:
+        return
     conn.execute(
-        "INSERT INTO sync_applied_mutations (mutation_id, applied_at) VALUES (?, ?)",
+        "INSERT OR IGNORE INTO sync_applied_mutations (mutation_id, applied_at) VALUES (?, ?)",
         (mutation_id, utc_now_iso()),
     )
+
+
+def check_and_record_mutation(conn: sqlite3.Connection, mutation_id: str | None) -> bool:
+    """Return True if mutation_id is new (and record it), False if already applied."""
+    if not mutation_id:
+        return True
+    if is_mutation_applied(conn, mutation_id):
+        return False
+    record_mutation(conn, mutation_id)
     return True
 
 
@@ -434,7 +448,9 @@ def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_
     rows = conn.execute(
         """
         SELECT m.mood, m.context_tags_json, m.voice_filename, m.date,
-               h.sleep_hours, h.steps_count
+               h.sleep_hours, h.steps_count,
+               COALESCE((SELECT SUM(w.amount_ml) FROM water_logs w WHERE w.date = m.date), 0) AS water_ml,
+               COALESCE((SELECT COUNT(*) FROM workout_sessions ws WHERE ws.date = m.date AND ws.completed = 1), 0) AS workouts_cnt
         FROM mood_checkins m
         LEFT JOIN habit_logs h ON h.date = m.date
         WHERE m.date >= ?
@@ -456,6 +472,10 @@ def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_
                 "avg_sleep_challenging": None,
                 "avg_steps_positive": None,
                 "avg_steps_challenging": None,
+                "avg_water_positive_l": None,
+                "avg_water_challenging_l": None,
+                "workout_day_positive_pct": None,
+                "workout_day_challenging_pct": None,
             },
         }
 
@@ -466,6 +486,10 @@ def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_
     chal_sleeps: list[float] = []
     pos_steps: list[int] = []
     chal_steps: list[int] = []
+    pos_water_l: list[float] = []
+    chal_water_l: list[float] = []
+    pos_workout_days = 0
+    chal_workout_days = 0
 
     for r in rows:
         mood = r["mood"]
@@ -480,12 +504,20 @@ def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_
                 pos_sleeps.append(float(r["sleep_hours"]))
             if r["steps_count"] is not None:
                 pos_steps.append(int(r["steps_count"]))
+            if r["water_ml"]:
+                pos_water_l.append(float(r["water_ml"]) / 1000.0)
+            if int(r["workouts_cnt"] or 0) > 0:
+                pos_workout_days += 1
         elif is_chal:
             chal += 1
             if r["sleep_hours"] is not None:
                 chal_sleeps.append(float(r["sleep_hours"]))
             if r["steps_count"] is not None:
                 chal_steps.append(int(r["steps_count"]))
+            if r["water_ml"]:
+                chal_water_l.append(float(r["water_ml"]) / 1000.0)
+            if int(r["workouts_cnt"] or 0) > 0:
+                chal_workout_days += 1
         else:
             neu += 1
 
@@ -521,6 +553,10 @@ def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_
             "avg_sleep_challenging": round(sum(chal_sleeps) / len(chal_sleeps), 1) if chal_sleeps else None,
             "avg_steps_positive": round(sum(pos_steps) / len(pos_steps)) if pos_steps else None,
             "avg_steps_challenging": round(sum(chal_steps) / len(chal_steps)) if chal_steps else None,
+            "avg_water_positive_l": round(sum(pos_water_l) / len(pos_water_l), 2) if pos_water_l else None,
+            "avg_water_challenging_l": round(sum(chal_water_l) / len(chal_water_l), 2) if chal_water_l else None,
+            "workout_day_positive_pct": round(pos_workout_days * 100.0 / pos) if pos else None,
+            "workout_day_challenging_pct": round(chal_workout_days * 100.0 / chal) if chal else None,
         },
     }
 

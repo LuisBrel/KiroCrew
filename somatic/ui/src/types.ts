@@ -34,6 +34,10 @@ export interface MoodAnalytics {
     avg_sleep_challenging: number | null
     avg_steps_positive: number | null
     avg_steps_challenging: number | null
+    avg_water_positive_l?: number | null
+    avg_water_challenging_l?: number | null
+    workout_day_positive_pct?: number | null
+    workout_day_challenging_pct?: number | null
   }
 }
 
@@ -268,6 +272,14 @@ export interface SomaticState {
     commute_km?: number
     activity_tier?: 'sedentary' | 'light' | 'active_commuter' | 'optimal'
     muscle_activation_map?: MuscleStatusMap
+    avg_water_7d_l?: number
+    late_water_pct?: number
+    days_until_leptin_refeed?: number
+    hydration_blocks?: {
+      morning_ml: number
+      afternoon_ml: number
+      evening_ml: number
+    }
   }
 }
 
@@ -301,6 +313,7 @@ export interface BlueprintMeal {
   soluble_fiber_g: number
   epa_dha_mg: number
   micronutrients?: Record<string, number>
+  items?: Array<{ food_id: string; name: string; grams: number }>
 }
 
 export const BLUEPRINT_MEALS: BlueprintMeal[] = [
@@ -317,6 +330,12 @@ export const BLUEPRINT_MEALS: BlueprintMeal[] = [
     fiber_g: 10.9,
     soluble_fiber_g: 4.6,
     epa_dha_mg: 44,
+    items: [
+      { food_id: 'eggs_whole_cooked', name: 'Whole Eggs (2)', grams: 120 },
+      { food_id: 'baby_tomatoes', name: 'Baby Tomatoes', grams: 150 },
+      { food_id: 'potato_oven_190c', name: 'Oven Baby Potatoes', grams: 250 },
+      { food_id: 'lidl_hummus_clasico', name: 'Lidl Hummus Clásico', grams: 80 },
+    ],
     micronutrients: {
       magnesium_mg: 148.1,
       potassium_mg: 2012,
@@ -344,6 +363,12 @@ export const BLUEPRINT_MEALS: BlueprintMeal[] = [
     fiber_g: 10.1,
     soluble_fiber_g: 4.2,
     epa_dha_mg: 88,
+    items: [
+      { food_id: 'eggs_whole_cooked', name: 'Whole Eggs (4)', grams: 240 },
+      { food_id: 'baby_tomatoes', name: 'Baby Tomatoes', grams: 150 },
+      { food_id: 'potato_oven_190c', name: 'Oven Baby Potatoes', grams: 250 },
+      { food_id: 'lidl_hummus_clasico', name: 'Lidl Hummus Clásico', grams: 60 },
+    ],
     micronutrients: {
       magnesium_mg: 148.0,
       potassium_mg: 2145,

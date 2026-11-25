@@ -155,8 +155,8 @@ export const SOMATIC_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   border: 1px solid var(--s-border);
   background: var(--s-bg);
@@ -176,8 +176,8 @@ export const SOMATIC_CSS = `
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 32px;
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid var(--s-border);
   background: var(--s-bg);
@@ -402,9 +402,8 @@ export const SOMATIC_CSS = `
 .somatic-modal-backdrop {
   position: fixed;
   inset: 0;
-  width: 100vw;
+  width: 100%;
   height: 100dvh;
-  min-height: 100svh;
   z-index: 2147483000;
   background: rgba(20, 24, 20, 0.64);
   -webkit-backdrop-filter: blur(6px);
