@@ -24,7 +24,9 @@ def test_practice_explainer_widgets_and_tutor_styles_cover_requested_domains():
     assert all(report["tutor_pedagogy"]["course_agents"].values())
     assert all(row["state"] == "ready" for row in report["practice"].values())
     assert report["practice"]["german"]["units"] == 25
-    assert any("german: no course-specific explanation procedure found" in gap for gap in report["gaps"])
+    assert all(row["course_spec"] for row in report["explaining"].values())
+    assert report["gaps"] == []
+    assert report["ok"] is True
 
 
 def test_all_ui_modules_pass_static_node_check():

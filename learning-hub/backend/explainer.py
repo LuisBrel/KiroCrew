@@ -298,6 +298,14 @@ def section_steps(course, section_id=None, topic="", prompt=""):
     here = parts + ("procedure",)
     steps = ordered_steps(section.get("procedure"), texts=texts, pointer=here)
     if not steps:
+        key_points = [kp for kp in (section.get("key_points") or []) if isinstance(kp, str) and kp.strip()]
+        if key_points:
+            here = parts + ("key_points",)
+            cando = section.get("cando")
+            reason_hint = cando[0].strip() if isinstance(cando, list) and cando and isinstance(cando[0], str) else ""
+            raw_steps = [{"work": kp.strip(), "reason": reason_hint if idx == 0 else ""} for idx, kp in enumerate(key_points[:MAX_STEPS])]
+            steps = ordered_steps(raw_steps, texts=None, pointer=here)
+    if not steps:
         return None
     return {**base, "source": "procedure", "pointer": section.get("_procedure_pointer") or _pointer(here),
             "title": f"How to solve it: {title}".strip(),
