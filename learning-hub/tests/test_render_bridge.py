@@ -320,3 +320,24 @@ def test_auto_math_handles_table_abs_and_avoids_chemical_version_slugs(eng):
     prose = "Compare H_2O? No: check s-1-1 and v0.26.27 stay plain."
     prose_html = rb.render_text(prose, engines=eng)["html"]
     assert "v0.26.27" in prose_html and "s-1-1" in prose_html and "<em>" not in prose_html
+
+
+def test_inline_math_steering_strip_and_all_24_unit0_topics_render_safely(eng):
+    for sample in (
+        "What is the place value of the digit 7 in $4732$?",
+        "Expand $6(10+2)$ using the distributive property.",
+        "Check $$8+3=3+8$$ inline.",
+        "[STEERING steer-123: hidden note]\nCalculate $3 + 4 \\times 2$.",
+    ):
+        html = rb.render_text(sample, engines=eng)["html"]
+        assert "<math" in html
+        assert "md-math" not in html
+        assert "STEERING" not in html
+
+    topics = json.loads((Path(__file__).resolve().parents[1] / "setup" / "unit0-math-foundations.json").read_text(encoding="utf-8"))["topics"]
+    assert len(topics) == 24
+    for idx, topic in enumerate(topics):
+        frag = rb._render_unit0_fragment(topic, idx + 1, len(topics), eng=eng)
+        assert rb.safe_fragment(frag), f"{topic['id']} failed safe_fragment"
+        assert "md-math-error" not in frag, f"{topic['id']} had md-math-error"
+        assert "$$" not in frag, f"{topic['id']} had raw $$"

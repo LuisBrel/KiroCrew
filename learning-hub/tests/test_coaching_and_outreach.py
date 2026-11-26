@@ -347,3 +347,40 @@ def test_course_roadmap_onboarding_and_starter_banks(isolated_data):
         quiz_count = sum(len(u["quiz"]) + sum(len(s["quiz"]) for s in u["sections"]) for u in g["units"])
         card_count = sum(len(u["cards"]) + sum(len(s["cards"]) for s in u["sections"]) for u in g["units"])
         assert quiz_count >= 32 and card_count >= 16
+
+
+def test_coaching_frame_three_way_onboarding_guard():
+    import tutor_modes
+
+    # 1. Cold start -> COLD START diagnostic-first + partial-answer rule
+    cold = tutor_modes.coaching_frame(
+        "default",
+        "ask",
+        {"course_roadmap": {"onboarding_trigger": True, "completed_sections": 0}},
+    )
+    assert "COLD START" in cold
+    assert "Partial-answer rule" in cold
+    assert "Returning Learner" not in cold
+
+    # 2. Returning learner -> Returning Learner branch (no level-0 reset)
+    returning = tutor_modes.coaching_frame(
+        "default",
+        "ask",
+        {"course_roadmap": {"onboarding_trigger": False, "completed_sections": 3}},
+    )
+    assert "Returning Learner" in returning
+    assert "COLD START" not in returning
+
+    # 3. Neutral fallback -> zero progress without onboarding_trigger or empty roadmap
+    neutral_zero = tutor_modes.coaching_frame(
+        "default",
+        "ask",
+        {"course_roadmap": {"onboarding_trigger": False, "completed_sections": 0}},
+    )
+    assert "Returning Learner" not in neutral_zero
+    assert "COLD START" not in neutral_zero
+    assert "check `course_roadmap` before assuming prior progress" in neutral_zero
+
+    neutral_empty = tutor_modes.coaching_frame("default", "ask", {})
+    assert "Returning Learner" not in neutral_empty
+    assert "COLD START" not in neutral_empty

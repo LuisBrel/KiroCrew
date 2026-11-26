@@ -121,4 +121,30 @@ def test_agent_prompts_contain_no_gateway_template_placeholder_collisions():
     pat = re.compile(r"\{[A-Z][A-Z0-9_]*\}")
     for path, spec in AGENTS:
         matches = pat.findall(spec.get("prompt", ""))
-        assert not matches, f"{path.name} has unresolved placeholder-like braces {matches}"
+        assert not matches, f"{path} has unresolved placeholder-like braces {matches}"
+
+
+def test_every_course_agent_ships_foundational_pedagogy_and_traps():
+    checked = []
+    trap_blocks = {}
+    for path, spec in AGENTS:
+        name = spec.get("name", "")
+        if name.startswith("learning-hub-"):
+            continue
+        prompt = spec.get("prompt", "")
+        assert "<!-- foundational-pedagogy:v1 -->" in prompt, f"{path} missing foundational-pedagogy block"
+        assert "Phase 0" in prompt and "Diagnostic" in prompt, f"{path} missing roadmap or diagnostic ladder"
+        assert (
+            "High-Yield Foundational Traps & Progressive Guard" in prompt
+            or "Prerequisite Order & Formulary Awareness" in prompt
+        ), f"{path} missing course-specific foundational trap guard"
+        marker = (
+            "High-Yield Foundational Traps & Progressive Guard"
+            if "High-Yield Foundational Traps & Progressive Guard" in prompt
+            else "Prerequisite Order & Formulary Awareness"
+        )
+        tail = prompt.split(marker, 1)[1].strip()
+        assert tail not in trap_blocks, f"{path} duplicates trap guard from {trap_blocks[tail]} (untailored template)"
+        trap_blocks[tail] = path
+        checked.append(path)
+    assert len(checked) >= 11, f"Expected at least 11 course agents, checked {len(checked)}"

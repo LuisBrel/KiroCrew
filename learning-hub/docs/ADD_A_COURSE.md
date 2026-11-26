@@ -135,6 +135,15 @@ Cloud Computing was registered this way in round 2 (course 9). Curriculum famili
 (`interdisciplinary-knowledge`, `communication-business`) are admitted through
 `knowledge/learning-hub/curriculum-families.v1.json` instead.
 
+### Tailor the new course's foundations (required)
+
+Every course agent (`agents/<id>.json`) inherits the shared `<!-- foundational-pedagogy:v1 -->` block from its template. Before deploying the new course with `prepare_install.py` and `kirocrew app update learning-hub --source <candidate>`:
+
+1. Replace the template's **Course Roadmap & Diagnostic Ladder (`<id>`)** with the new course's own **Phase 0 (Foundations) -> Phase 1 (Bridge) -> Phase 2 (Official Units) -> Phase 3 (Exam/Assessment Prep) -> Phase 4 (Future Courses)** and a **6–8 item level-0 diagnostic ladder**.
+2. Replace **High-Yield Foundational Traps & Progressive Guard (`<id>`)** with the 4–5 most common beginner traps and the exact progressive-teaching guard for that subject.
+3. If the official course book assumes prerequisites far above level 0 (like `math-analysis` Unit 0 `P0.1`–`P0.22`), add a dedicated foundation unit directly inside the new course's `study_package.json` before Unit 1 (note: `render_bridge.augment_course_view` is a `math-analysis`-only hook and does not auto-inject a Unit 0 for other courses).
+4. Run `pytest -q tests/test_agent_resources.py` to verify the foundational block, trap guard, and zero `{UPPER}` template brace collisions, then package through `prepare_install.py` (never install directly from raw source).
+
 ## Tried on
 
 `tests/test_course_factory_e2e.py` runs a synthetic hybrid course, Field Ecology Methods

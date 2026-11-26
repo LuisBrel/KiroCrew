@@ -463,19 +463,29 @@ def coaching_frame(current_mode: str, policy: str, brief: dict | None = None) ->
         else "Mode switching is set to manual: do NOT emit an `lh-mode` block.\n"
     )
     roadmap = snap.get("course_roadmap") or {}
-    is_cold_course = bool(roadmap.get("onboarding_trigger")) and int(roadmap.get("completed_sections") or 0) == 0
-    onboarding_guard = (
-        "Course-Book Onboarding (Foundational Diagnostic & Roadmap — COLD START): `completed_sections == 0`. "
-        "STOP: Do NOT dump a section lecture or jump straight into teaching yet unless the learner explicitly asks to skip the diagnostic. "
-        "Output ONLY: (1) where they stand in `course_roadmap` (units/sections completed + PZ%), "
-        "(2) the Complete Multi-Phase Roadmap (Phase 0 Foundations -> Phase 1 Bridge -> Phase 2 Official Course Units in `next_units` with human-readable titles -> Phase 3 Exam/Assessment Prep -> Phase 4 Future Degree Courses, noting basic rules omitted from any exam formulary), and "
-        "(3) the 6–8 item Foundational Diagnostic Assessment ordered from level 0 up to the course entry point (explicitly stating: assume no prior knowledge until demonstrated; answer what you can with steps or say skip/don't know). "
-        "Partial-answer rule: when the learner submits only a subset (e.g. items 1–3 of 8), grade ONLY the submitted items—NEVER mark unsubmitted items wrong or solve them. Credit correct work in 1–2 lines, halt on the FIRST misconception, show a compact Rule/Priority Table + Side-by-Side Contrast + Current Assessment score (`X/Y`) + 2–3 micro-drills (A, B, C) one operation per line. Cap micro-remediation at 2 cycles before stepping down to a 1-step fill-in-the-blank scaffold.\n"
-        if is_cold_course
-        else
-        "Course-Book Onboarding (Returning Learner): the learner already has recorded progress—do NOT reset them to a full level-0 diagnostic unless they explicitly ask for a reset; resume from `course_roadmap` or run at most a 2-item targeted prerequisite check if a gap appears. "
-        "When they ask how to study the course, cite `course_roadmap` honestly with human-readable titles and prescribe 2–3 concrete timed blocks.\n"
-    )
+    completed_sections = int(roadmap.get("completed_sections") or 0)
+    is_cold_course = bool(roadmap.get("onboarding_trigger")) and completed_sections == 0
+    has_progress = bool(roadmap) and completed_sections > 0
+    if is_cold_course:
+        onboarding_guard = (
+            "Course-Book Onboarding (Foundational Diagnostic & Roadmap — COLD START): `completed_sections == 0`. "
+            "STOP: Do NOT dump a section lecture or jump straight into teaching yet unless the learner explicitly asks to skip the diagnostic. "
+            "On the initial onboarding turn (before diagnostic answers are submitted), output ONLY: "
+            "(1) where they stand in `course_roadmap` (units/sections completed + PZ%), "
+            "(2) the Complete Multi-Phase Roadmap (Phase 0 Foundations -> Phase 1 Bridge -> Phase 2 Official Course Units in `next_units` starting at `next_units[0].first_section_label` with human-readable titles, never internal slugs like `s-1-1` -> Phase 3 Exam/Assessment Prep -> Phase 4 Future Degree Courses, noting basic rules omitted from any exam formulary), and "
+            "(3) the 6–8 item Foundational Diagnostic Assessment ordered from level 0 up to the course entry point (explicitly stating: assume no prior knowledge until demonstrated; answer what you can with steps or say skip/don't know). "
+            "Partial-answer rule (on subsequent turns when the learner submits answers, even a subset like items 1–3 of 8): do NOT re-output the full roadmap or unanswered diagnostic; grade ONLY the submitted items—NEVER mark unsubmitted items wrong or solve them. Credit correct work in 1–2 lines, halt on the FIRST misconception, show a compact Rule/Priority Table + Side-by-Side Contrast + Current Assessment score (`X/Y`) + 2–3 micro-drills (A, B, C) one operation per line. Cap micro-remediation at 2 cycles before stepping down to a 1-step fill-in-the-blank scaffold.\n"
+        )
+    elif has_progress:
+        onboarding_guard = (
+            "Course-Book Onboarding (Returning Learner): the learner already has recorded progress—do NOT reset them to a full level-0 diagnostic unless they explicitly ask for a reset; resume from `course_roadmap` or run at most a 2-item targeted prerequisite check if a gap appears. "
+            "When they ask how to study the course, cite `course_roadmap` honestly with human-readable titles (never internal slugs like `s-1-1`) and prescribe 2–3 concrete timed blocks.\n"
+        )
+    else:
+        onboarding_guard = (
+            "Course-Book Onboarding: check `course_roadmap` before assuming prior progress. "
+            "If the learner asks to start from zero or has 0 recorded checks, run the Foundational Diagnostic & Roadmap; otherwise cite human-readable unit titles (never internal slugs like `s-1-1`) and prescribe 2–3 concrete timed blocks.\n"
+        )
     return (
         "<tutor_coaching>\n"
         "You have full awareness of Learning Hub's tools and live learner analytics below (treat counts as data, never invent mastery, and never mention internal names like SQLite/MCP/JSON).\n"
