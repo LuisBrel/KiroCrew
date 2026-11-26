@@ -573,6 +573,16 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
   function finishStep(item, grade, ok) {
     graded = true;
     save(item, grade, ok);
+    if (!ok && ctx.store?.get?.().course?.id) {
+      const topicLine = item.topic ? ` (Topic: ${item.topic})` : '';
+      const request = `I missed this practice question${topicLine}:\n${item.prompt}\n`
+        + 'Help me pinpoint the misconception, contrast the rule briefly, and give me one quick follow-up check.';
+      stage.append(h('div', {class: 'lh-row', style: {'margin-top': '10px'}},
+        button('Drill this with tutor', {icon: 'chat', attrs: {'data-part': 'quiz-drill-tutor'}, onClick: () => {
+          handle.close(null);
+          setTimeout(() => askTutor(ctx, ctx.store.get().course.id, request), 0);
+        }})));
+    }
     primary.querySelector('span').textContent = index + 1 < total ? 'Next question' : 'See my result';
     primary.hidden = false;
     primary.focus();

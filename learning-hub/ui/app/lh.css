@@ -1832,3 +1832,8 @@
   .lh-app .lh-step[data-status="running"] .lh-step-icon { animation-duration: 3s; }
   .lh-app .lh-msg, .lh-app .lh-step, .lh-app .lh-step pre { animation: none; }
 }
+.lh-app .lh-sim-predict { margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: color-mix(in srgb, var(--lh-accent) 5%, var(--lh-card)); }
+.lh-app .lh-sim-predict[data-locked="true"] { border-color: var(--lh-accent); }
+.lh-app .lh-sim-predict-prompt { font-size: 12px; color: var(--lh-muted); margin-bottom: 6px; }
+.lh-app .lh-sim-predict-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lh-app .lh-sim-predict-input { flex: 1 1 200px; min-width: 0; }
