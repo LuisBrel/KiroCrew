@@ -51,7 +51,7 @@ export function renderExamReadinessCard(readiness) {
     h('div', {class: 'lh-row lh-between', style: {marginBottom: '10px', alignItems: 'center'}},
       h('div', null,
         h('h3', {style: {fontFamily: 'var(--lh-serif)', margin: '0'}, text: 'Exam Admission (PZ) Unit Readiness'}),
-        h('p', {class: 'lh-small', style: {margin: '2px 0 0'}, text: 'Based on recorded practice quiz grades only (never auto-claimed mastery).'})),
+        h('p', {class: 'lh-small', style: {margin: '2px 0 0'}, text: 'Internal study readiness from recorded practice grades only (not an official IU exam-office eligibility check).'})),
       h('span', {
         class: `lh-badge lh-mono-num ${eligible ? 'lh-tone-success' : 'lh-tone-warn'}`,
         text: gateText,
