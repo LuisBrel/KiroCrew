@@ -1,0 +1,85 @@
+export const API = '/apps/bender-bench/api'
+
+export type Json = Record<string, any>
+
+export interface WorkerState {
+  state: 'online' | 'offline'
+  port: number
+  host: string
+  pid: number | null
+  mlx_python: string | null
+  mlx_python_exists: boolean
+}
+
+export interface ProjectSummary {
+  id: string
+  name: string
+  base_architecture: string
+  parameters: string
+  scorecards_count: number
+}
+
+export interface GenerationRow {
+  generation: string | number
+  target_suite: string
+  winning_candidate: string
+  winning_cohort: string
+  baseline_score: number | null
+  champion_score: number | null
+  promoted: boolean
+}
+
+export interface OverviewPayload {
+  ok: boolean
+  engine_exists: boolean
+  engine_root: string
+  config_source: string
+  active_project: string
+  projects: ProjectSummary[]
+  project: ProjectSummary | Json
+  generations: GenerationRow[]
+  runs_count: number
+  recent_runs: Json[]
+  worker: WorkerState
+  live_swarm: {
+    telemetry_available: boolean
+    is_running: boolean
+    status: string
+    current_generation: number | null
+    total_generations: number | null
+    active_suite: string | null
+    current_step_name: string | null
+    progress_percent: number | null
+    current_sample_idx: number | null
+    total_samples_in_batch: number | null
+    tokens_processed: number | null
+    tokens_per_second: number | null
+    current_elo: number | null
+    champions_crowned_count: number | null
+    m4_max_watts: number | null
+    peak_memory_mb: number | null
+    formatted_eta: string | null
+  }
+  logs: string[]
+}
+
+export function fmtNum(val: number | null | undefined, digits = 1): string {
+  if (val == null || Number.isNaN(Number(val))) return 'unknown'
+  return Number(val).toFixed(digits)
+}
+
+export function fmtPct(val: number | null | undefined, digits = 1): string {
+  if (val == null || Number.isNaN(Number(val))) return 'unknown'
+  const n = Number(val)
+  const scaled = n <= 1.0 && n >= 0 ? n * 100 : n
+  return `${scaled.toFixed(digits)}%`
+}
+
+export function fmtBytes(bytes: number | null | undefined): string {
+  if (bytes == null || Number.isNaN(Number(bytes))) return 'unknown'
+  const b = Number(bytes)
+  if (b >= 1_000_000_000) return `${(b / 1_000_000_000).toFixed(2)} GB`
+  if (b >= 1_000_000) return `${(b / 1_000_000).toFixed(1)} MB`
+  if (b >= 1_000) return `${(b / 1_000).toFixed(1)} KB`
+  return `${b} B`
+}

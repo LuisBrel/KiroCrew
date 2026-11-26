@@ -46,6 +46,10 @@ EXCLUDED = (
     # Preserved app state and app-managed dependency trees are runtime data,
     # not installable source. They can contain third-party metadata verbatim.
     "personal-crew/data/",
+    # Consolidated Bender-Bench engine checkout (gitignored, carries its own
+    # git history and local runtime/config artifacts).
+    "bender-bench/engine/",
+    "bender-bench/data/config.json",
     ".build/sessions/",
     ".build/worktrees/",
     # Install/update rollback snapshots are generated recovery data and may

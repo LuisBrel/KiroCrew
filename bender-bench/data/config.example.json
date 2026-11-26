@@ -1,0 +1,7 @@
+{
+  "engine_root": "./engine",
+  "mlx_python": "",
+  "base_model_path": "",
+  "worker_host": "127.0.0.1",
+  "worker_port": 8437
+}

@@ -1,0 +1,295 @@
+import { useAppApi } from '@kirocrew/app-sdk'
+import { Badge, Btn, Card, CardTitle, EmptyState, SegmentedControl } from '@kirocrew/app-sdk/ui'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { API, fmtPct, type Json } from '../api'
+
+interface Props {
+  activeProject: string
+  workerOnline: boolean
+}
+
+type SubView = 'matrix' | 'runner' | 'traces'
+
+export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
+  const api = useAppApi()
+  const apiRef = useRef(api)
+  apiRef.current = api
+  const [sub, setSub] = useState<SubView>('matrix')
+  const [comparison, setComparison] = useState<Json | null>(null)
+  const [suites, setSuites] = useState<Json[]>([])
+  const [traces, setTraces] = useState<Json[]>([])
+  const [pelican, setPelican] = useState<Json | null>(null)
+  const [suite, setSuite] = useState('gsm8k')
+  const [candidate, setCandidate] = useState('jimmy_zero_regression_champion')
+  const [limit, setLimit] = useState(10)
+  const [liveEval, setLiveEval] = useState(false)
+  const [running, setRunning] = useState(false)
+  const [runResult, setRunResult] = useState<Json | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      const client = apiRef.current
+      const [comp, s15, tr, pel] = await Promise.all([
+        client.get(`${API}/benchmarks/comparison?project=${encodeURIComponent(activeProject)}`),
+        client.get(`${API}/benchmarks/15`),
+        client.get(`${API}/benchmarks/traces?limit=30`),
+        client.get(`${API}/pelican`),
+      ])
+      setComparison(comp)
+      setSuites(s15?.suites ?? [])
+      setTraces(tr?.traces ?? [])
+      setPelican(pel)
+      setError(null)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }, [activeProject])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  async function runFlight() {
+    setRunning(true)
+    setError(null)
+    try {
+      const res = await api.post(`${API}/benchmarks/run`, {
+        suite,
+        candidate,
+        limit,
+        live: liveEval && workerOnline,
+      })
+      setRunResult(res)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setRunning(false)
+    }
+  }
+
+  const rows: Json[] = comparison?.rows ?? []
+  const pelicanModels: Json[] = pelican?.models ?? []
+
+  return (
+    <div style={{ display: 'grid', gap: 14 }}>
+      <div className="bb-between">
+        <SegmentedControl
+          value={sub}
+          onChange={(v) => setSub(v as SubView)}
+          segments={[
+            { key: 'matrix', label: 'Scorecard Matrix' },
+            { key: 'runner', label: `15-Suite Runner (${suites.length})` },
+            { key: 'traces', label: `Traces (${traces.length}) & Pelican` },
+          ]}
+        />
+        <Btn onClick={() => void load()}>Refresh</Btn>
+      </div>
+
+      {error && (
+        <Card>
+          <Badge variant="warn">error</Badge> {error}
+        </Card>
+      )}
+
+      {sub === 'matrix' && (
+        <Card>
+          <div className="bb-between" style={{ marginBottom: 10 }}>
+            <div>
+              <CardTitle>Scorecard Matrix · {activeProject}</CardTitle>
+              <div className="bb-muted">
+                n/suite: {comparison?.n_per_suite ?? 'unknown'} · Baseline: {comparison?.has_baseline ? 'present' : 'absent'} · Head-to-Head: {comparison?.has_head_to_head ? 'present' : 'absent'}
+              </div>
+            </div>
+          </div>
+          {rows.length === 0 ? (
+            <EmptyState title="No comparison scorecard on disk for this project" />
+          ) : (
+            <div className="bb-table-wrap">
+              <table className="bb-table">
+                <thead>
+                  <tr>
+                    <th>Suite</th>
+                    <th>Category</th>
+                    <th>Base</th>
+                    <th>Champion</th>
+                    <th>Delta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.suite}>
+                      <td>{r.suite}</td>
+                      <td className="bb-mono">{r.category}</td>
+                      <td className="bb-mono">{fmtPct(r.base)}</td>
+                      <td className="bb-mono">{fmtPct(r.champion)}</td>
+                      <td className="bb-mono">
+                        {r.delta != null ? `${Number(r.delta) >= 0 ? '+' : ''}${Number(r.delta).toFixed(1)}%` : 'unknown'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+      )}
+
+      {sub === 'runner' && (
+        <div className="bb-split">
+          <Card>
+            <CardTitle>Ground-Truth Flight Runner</CardTitle>
+            <div className="bb-muted" style={{ marginBottom: 12 }}>
+              Requires the MLX Worker online. Uncached suites return explicit cache_miss (zero synthetic samples).
+            </div>
+            <div style={{ display: 'grid', gap: 10 }}>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                Candidate
+                <select className="bb-select" value={candidate} onChange={(e) => setCandidate(e.target.value)}>
+                  <option value="jimmy_zero_regression_champion">Jimmy Zero-Regression Champion</option>
+                  <option value="proto_nemotron">Proto Nemotron 3.5</option>
+                  <option value="gemma4_base">Gemma-4 Base</option>
+                  <option value="qwen2-0.5b-abliterated">Qwen2-0.5B-Abliterated</option>
+                </select>
+              </label>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                Benchmark Suite
+                <select className="bb-select" value={suite} onChange={(e) => setSuite(e.target.value)}>
+                  {suites.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.category})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+                Sample Limit
+                <input
+                  className="bb-input bb-mono"
+                  type="number"
+                  min={1}
+                  max={200}
+                  value={limit}
+                  onChange={(e) => setLimit(Number(e.target.value) || 10)}
+                />
+              </label>
+              <label className="bb-row" style={{ fontSize: 12 }}>
+                <input
+                  type="checkbox"
+                  checked={liveEval}
+                  disabled={!workerOnline}
+                  onChange={(e) => setLiveEval(e.target.checked)}
+                />
+                Force live MLX inference {!workerOnline ? '(worker offline)' : ''}
+              </label>
+              <Btn primary disabled={running || !workerOnline} onClick={() => void runFlight()}>
+                {running ? 'Evaluating…' : workerOnline ? 'Run Verification Flight' : 'Start MLX Worker in Overview'}
+              </Btn>
+            </div>
+            {runResult && (
+              <div style={{ marginTop: 12 }}>
+                <Badge variant={runResult.status === 'ok' ? 'ok' : 'warn'}>{runResult.status}</Badge>
+                <div className="bb-mono" style={{ marginTop: 6, fontSize: 12 }}>
+                  {runResult.status === 'ok'
+                    ? `${fmtPct(runResult.accuracy)} (${runResult.passed_samples}/${runResult.evaluated_samples})`
+                    : runResult.message || runResult.error || 'No cached samples'}
+                </div>
+              </div>
+            )}
+          </Card>
+
+          <Card>
+            <CardTitle>15 Integrated Evaluation Suites</CardTitle>
+            <div className="bb-grid-4" style={{ marginTop: 10 }}>
+              {suites.map((s) => (
+                <div
+                  key={s.id}
+                  style={{
+                    border: '1px solid var(--border, rgba(128,128,128,0.22))',
+                    borderRadius: 10,
+                    padding: 10,
+                    display: 'grid',
+                    gap: 4,
+                  }}
+                >
+                  <div className="bb-between">
+                    <strong style={{ fontSize: 13 }}>{s.name}</strong>
+                    <Badge variant="muted">{s.default_samples}n</Badge>
+                  </div>
+                  <div className="bb-muted">{s.category}</div>
+                  <Btn onClick={() => setSuite(s.id)}>Select</Btn>
+                </div>
+              ))}
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {sub === 'traces' && (
+        <div className="bb-grid-2">
+          <Card>
+            <CardTitle>Raw .jsonl Evaluation Traces ({traces.length})</CardTitle>
+            {traces.length === 0 ? (
+              <EmptyState title="No .jsonl sample traces found" />
+            ) : (
+              <div className="bb-table-wrap" style={{ marginTop: 10 }}>
+                <table className="bb-table">
+                  <thead>
+                    <tr>
+                      <th>Suite</th>
+                      <th>Prompt</th>
+                      <th>Expected</th>
+                      <th>Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {traces.slice(0, 25).map((t, i) => (
+                      <tr key={i}>
+                        <td className="bb-mono">{t.suite || 'unknown'}</td>
+                        <td>{String(t.prompt || '').slice(0, 90)}</td>
+                        <td className="bb-mono">{String(t.expected || '').slice(0, 30)}</td>
+                        <td>
+                          <Badge variant={t.passed ? 'ok' : 'warn'}>{t.passed ? 'PASS' : 'FAIL'}</Badge>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+
+          <Card>
+            <CardTitle>Pelican Spatial Geometry Showcase</CardTitle>
+            {pelicanModels.length === 0 ? (
+              <EmptyState title="No Pelican showcase reports found" />
+            ) : (
+              <div className="bb-table-wrap" style={{ marginTop: 10 }}>
+                <table className="bb-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Structural</th>
+                      <th>Perceptual</th>
+                      <th>Rigor</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {pelicanModels.map((m, i) => (
+                      <tr key={i}>
+                        <td>{m.model || m.model_name || `Model ${i + 1}`}</td>
+                        <td className="bb-mono">{m.structural_score ?? 'unknown'}</td>
+                        <td className="bb-mono">{m.perceptual_score ?? 'unknown'}</td>
+                        <td className="bb-mono">{m.visual_rigor_score ?? 'unknown'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
+    </div>
+  )
+}

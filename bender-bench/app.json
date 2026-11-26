@@ -68,7 +68,8 @@
     ]
   },
   "configuration": [
-    "Connects to the loopback Bender-Bench Cockpit daemon at http://127.0.0.1:8420.",
+    "Serves disk-backed telemetry, benchmarks, papers, and storage metrics directly from the bundled engine/ directory (or data/config.json engine_root override).",
+    "Bridges live Apple Silicon MLX surgical kernels and worker lifecycle to the loopback MLX Worker at http://127.0.0.1:8437 (Python 3.13 mtplx venv).",
     "Supports KiroCrew tunnel access via signed principal proxy verification."
   ]
 }

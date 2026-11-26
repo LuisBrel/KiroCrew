@@ -77,7 +77,7 @@ def _seed_projects_doc(now_iso: str) -> dict[str, Any]:
         "schema_version": 1,
         "projects": [
             p("rsi-loops-bender-bench", "RSI Loops (Bender-Bench)", "research", "active", "high", 180,
-              repo="~/Desktop/Research AI/bender-bench",
+              repo="~/Desktop/kirocrew_apps/bender-bench/engine",
               notes="Researching, benchmarking, consolidating, and publishing weight-space skill compilation & RSI results.",
               goals=["university-finish", "python-roadmap"],
               steps=[
@@ -112,7 +112,7 @@ def _seed_projects_doc(now_iso: str) -> dict[str, Any]:
                   s("daily-study-use", "Run active IU Computer Vision module study inside Learning Hub", "todo"),
               ]),
             p("ai-research", "AI Research (Local Models)", "research", "queued", "medium", 90,
-              repo="~/Desktop/Research AI",
+              repo="~/Desktop/kirocrew_apps/bender-bench",
               ext="Gemini AI Research Hub notebook",
               notes="Testing and improving local model performance on Apple Silicon MLX; linked to Bender-Bench.",
               goals=["university-finish"],

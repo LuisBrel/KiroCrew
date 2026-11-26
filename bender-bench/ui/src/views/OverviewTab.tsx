@@ -1,0 +1,181 @@
+import { Badge, Btn, Card, CardTitle, EmptyState, StatCard } from '@kirocrew/app-sdk/ui'
+import { useState } from 'react'
+import { fmtNum, fmtPct, type OverviewPayload } from '../api'
+
+interface Props {
+  data: OverviewPayload
+  busy: string
+  onSelectProject: (id: string) => void
+  onWorkerAction: (action: 'start' | 'stop') => void
+  onSwarmAction: (action: 'start' | 'stop') => void
+}
+
+export default function OverviewTab({ data, busy, onSelectProject, onWorkerAction, onSwarmAction }: Props) {
+  const [showLogs, setShowLogs] = useState(true)
+  const swarm = data.live_swarm
+  const workerOnline = data.worker.state === 'online'
+
+  const genVal =
+    swarm.current_generation != null && swarm.total_generations != null
+      ? `${swarm.current_generation} / ${swarm.total_generations}`
+      : `${data.generations.length} logged`
+
+  const tokVal =
+    swarm.tokens_processed != null
+      ? `${Number(swarm.tokens_processed).toLocaleString()} (${fmtNum(swarm.tokens_per_second)} tok/s)`
+      : 'unknown'
+
+  const hwVal =
+    swarm.m4_max_watts != null || swarm.peak_memory_mb != null
+      ? `${fmtNum(swarm.m4_max_watts)} W · ${swarm.peak_memory_mb != null ? (swarm.peak_memory_mb / 1024).toFixed(1) : 'unknown'} GB`
+      : 'unknown'
+
+  return (
+    <div style={{ display: 'grid', gap: 14 }}>
+      <Card>
+        <div className="bb-between">
+          <div>
+            <CardTitle>Campaign &amp; MLX Worker Controls</CardTitle>
+            <div className="bb-muted">
+              Active architecture: {(data.project as any)?.base_architecture || 'unknown'}
+            </div>
+          </div>
+          <div className="bb-row">
+            <select
+              className="bb-select"
+              aria-label="Select campaign project"
+              value={data.active_project}
+              onChange={(e) => onSelectProject(e.target.value)}
+              disabled={!!busy}
+            >
+              {data.projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} ({p.scorecards_count} scorecards)
+                </option>
+              ))}
+            </select>
+            {workerOnline ? (
+              <Btn disabled={!!busy} onClick={() => onWorkerAction('stop')}>
+                {busy === 'worker:stop' ? 'Stopping…' : 'Stop MLX Worker'}
+              </Btn>
+            ) : (
+              <Btn primary disabled={!!busy || !data.worker.mlx_python_exists} onClick={() => onWorkerAction('start')}>
+                {busy === 'worker:start' ? 'Starting…' : 'Start MLX Worker'}
+              </Btn>
+            )}
+            {workerOnline && (
+              swarm.is_running ? (
+                <Btn disabled={!!busy} onClick={() => onSwarmAction('stop')}>Pause Swarm</Btn>
+              ) : (
+                <Btn disabled={!!busy} onClick={() => onSwarmAction('start')}>Launch Swarm</Btn>
+              )
+            )}
+          </div>
+        </div>
+      </Card>
+
+      <div className="bb-grid-4">
+        <StatCard label="Generations" value={genVal} accent />
+        <StatCard label="MLX Worker" value={`${data.worker.state} · :${data.worker.port}`} />
+        <StatCard label="Swarm Telemetry" value={swarm.telemetry_available ? tokVal : 'unknown'} />
+        <StatCard label="Silicon / Runs" value={`${hwVal} · ${data.runs_count} runs`} />
+      </div>
+
+      <Card>
+        <div className="bb-between" style={{ marginBottom: 10 }}>
+          <div>
+            <CardTitle>Tournament Generation Ledger</CardTitle>
+            <div className="bb-muted">Disk-verified scorecards from outputs/{data.active_project}/02_findings_and_evaluations/</div>
+          </div>
+          <Badge variant="muted">{data.generations.length} generations</Badge>
+        </div>
+        {data.generations.length === 0 ? (
+          <EmptyState title="No generation scorecards found" description="Select another campaign or run an evaluation." />
+        ) : (
+          <div className="bb-table-wrap">
+            <table className="bb-table">
+              <thead>
+                <tr>
+                  <th>Gen</th>
+                  <th>Suite</th>
+                  <th>Candidate</th>
+                  <th>Cohort</th>
+                  <th>Base → Champ</th>
+                  <th>Gate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.generations.map((g) => (
+                  <tr key={String(g.generation)}>
+                    <td className="bb-mono">Gen {g.generation}</td>
+                    <td className="bb-mono">{String(g.target_suite).toUpperCase()}</td>
+                    <td>{g.winning_candidate}</td>
+                    <td className="bb-mono">{g.winning_cohort}</td>
+                    <td className="bb-mono">{fmtPct(g.baseline_score)} → {fmtPct(g.champion_score)}</td>
+                    <td>
+                      <Badge variant={g.promoted ? 'ok' : 'muted'}>
+                        {g.promoted ? 'crowned' : 'shielded'}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+
+      <div className="bb-grid-2">
+        <Card>
+          <div className="bb-between" style={{ marginBottom: 10 }}>
+            <CardTitle>Verified Flight Runs ({data.runs_count})</CardTitle>
+            <Badge variant="muted">SQLite + Ledger</Badge>
+          </div>
+          {data.recent_runs.length === 0 ? (
+            <EmptyState title="No recorded flight runs" />
+          ) : (
+            <div className="bb-table-wrap">
+              <table className="bb-table">
+                <thead>
+                  <tr>
+                    <th>Run</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.recent_runs.map((r) => (
+                    <tr key={String(r.run_id)}>
+                      <td>
+                        <div>{r.name || r.run_id}</div>
+                        <div className="bb-mono bb-muted">{r.run_id}</div>
+                      </td>
+                      <td className="bb-mono">{r.type || 'unknown'}</td>
+                      <td>
+                        <Badge variant={r.status === 'COMPLETED' || r.status === 'PROMOTED' ? 'ok' : 'muted'}>
+                          {r.status || 'unknown'}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
+
+        <Card>
+          <div className="bb-between" style={{ marginBottom: 10 }}>
+            <CardTitle>Live Activity Log</CardTitle>
+            <Btn onClick={() => setShowLogs((v) => !v)}>{showLogs ? 'Hide' : 'Show'}</Btn>
+          </div>
+          {showLogs && (
+            <pre className="bb-pre">
+              {data.logs.length > 0 ? data.logs.slice(-40).join('\n') : 'No active log lines recorded.'}
+            </pre>
+          )}
+        </Card>
+      </div>
+    </div>
+  )
+}
