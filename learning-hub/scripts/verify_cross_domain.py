@@ -11,13 +11,44 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-COURSES = ("german", "python", "sql-databases", "math-analysis", "statistics")
+COURSES = (
+    "german",
+    "python",
+    "sql-databases",
+    "math-analysis",
+    "statistics",
+    "oop-functional-python",
+    "computer-vision",
+    "artificial-intelligence",
+    "cloud-computing",
+    "communication-business",
+    "interdisciplinary-knowledge",
+)
 SIMS = {
     "german": "german-syntax-builder",
     "python": "scope-frame-stepper",
     "sql-databases": "sql-join-explorer",
     "math-analysis": "series-ratio-plot",
     "statistics": "distribution-ci-explorer",
+    "oop-functional-python": "mro-dispatch-stepper",
+    "computer-vision": "conv2d-stepper",
+    "artificial-intelligence": "search-mdp-stepper",
+    "cloud-computing": "cloud-sla-architecture-sim",
+    "communication-business": "comm-framework-studio",
+    "interdisciplinary-knowledge": "argument-evidence-mapper",
+}
+TURN2_BINDING_PROBES = {
+    "german": "Why does heute invert verb position?",
+    "python": "Why does mutable aliasing happen in a closure?",
+    "sql-databases": "Why did my left join duplicate row count?",
+    "math-analysis": "Does this geometric series converge?",
+    "statistics": "How does a confidence interval change with variance?",
+    "oop-functional-python": "How does C3 MRO resolve super in diamond inheritance?",
+    "computer-vision": "What is the output size of a 2D conv kernel with stride 2?",
+    "artificial-intelligence": "How does A* heuristic differ from BFS frontier?",
+    "cloud-computing": "How do replicas affect SLA availability?",
+    "communication-business": "How does the 4-ears model apply to feedback?",
+    "interdisciplinary-knowledge": "How do claim, evidence, and warrant connect?",
 }
 STYLES = ("analogy", "simpler_words", "step_by_step", "picture", "story", "questions", "exam_answer")
 
@@ -100,13 +131,22 @@ def verify() -> dict:
         gaps.append("interactive widgets missing: " + ", ".join(missing_widgets))
 
     mode_styles = all(style in style_source for style in STYLES)
+    turn1_ok = tutor_modes.resolve_turn1_mode("Let's start", 1, "default") == "guided_onboarding"
+    turn1_diag_ok = tutor_modes.resolve_turn1_mode("diagnostic", 1, "default") == "diagnostic"
+    bindings_ok = {
+        c: tutor_modes.match_artifact_binding(c, TURN2_BINDING_PROBES[c]) == f"lh-sim:{SIMS[c]}"
+        for c in COURSES
+    }
     modes = {"states": list(tutor_modes.MODES), "teaching_styles": list(STYLES),
              "mode_style_contract": mode_styles and "Style Parity" in tutor_source and all(tutor_modes.is_mode(mode) for mode in tutor_modes.MODES),
+             "turn1_routing": turn1_ok and turn1_diag_ok,
+             "turn2_bindings": bindings_ok,
              "course_agents": {c: all(style in (ROOT / "agents" / f"{c}.json").read_text(encoding="utf-8") for style in STYLES)
                                for c in COURSES}}
     if (tutor_modes.MODES != (*tutor_modes.CORE_MODES, *tutor_modes.ASSESSMENT_MODES) or len(modes["states"]) != 10
-            or not modes["mode_style_contract"] or not all(modes["course_agents"].values())):
-        gaps.append("tutor teaching styles or mode contracts are not consistently wired")
+            or not modes["mode_style_contract"] or not modes["turn1_routing"]
+            or not all(modes["turn2_bindings"].values()) or not all(modes["course_agents"].values())):
+        gaps.append("tutor teaching styles, Turn-1/Turn-2 routing, or mode contracts are not consistently wired")
 
     node = _node_checks()
     if node["missing"] or node["failures"]:
