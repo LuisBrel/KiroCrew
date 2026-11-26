@@ -441,7 +441,65 @@ def frame(mode: str) -> str:
     return f'<tutor_mode name="{mode}">\n{CONTRACTS[mode]}\n</tutor_mode>\n'
 
 
-def coaching_frame(current_mode: str, policy: str, brief: dict | None = None) -> str:
+EXPLICIT_DIAGNOSTIC_RE = re.compile(
+    r"\b(diagnostic|test me|quiz me|full roadmap|full plan|syllabus|assess my level)\b",
+    re.IGNORECASE,
+)
+
+ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
+    "math-analysis": [
+        (re.compile(r"\b(shift|transform|domain|asymptote|limit|quadratic|parabola)\b", re.I), "lh-sim:function-shift-explorer"),
+        (re.compile(r"\b(series|ratio|geometric|harmonic|converge|sum)\b", re.I), "lh-sim:series-ratio-plot"),
+        (re.compile(r"\b(derivative|tangent|slope|secant|pemdas|order of operations)\b", re.I), "visual:svg-step-diagram"),
+    ],
+    "python": [
+        (re.compile(r"\b(scope|shadow|local|global|mutable|aliasing|closure|frame|legb)\b", re.I), "lh-sim:scope-frame-stepper"),
+        (re.compile(r"\b(variable|loop|function|syntax|print|return|floor|//|list)\b", re.I), "worksheet:python-starter"),
+    ],
+    "sql-databases": [
+        (re.compile(r"\b(join|left join|inner join|null|is null|fan-out|duplicate|row count)\b", re.I), "lh-sim:sql-join-explorer"),
+        (re.compile(r"\b(select|where|group by|having|count|query)\b", re.I), "worksheet:sql-starter"),
+    ],
+    "german": [
+        (re.compile(r"\b(v2|verb position|inversion|word order|nebensatz|weil|dass|heute)\b", re.I), "lh-sim:german-syntax-builder"),
+        (re.compile(r"\b(umlaut|ä|ö|ü|ß|pronunciation|ei|ie|ch|sch|sie|du)\b", re.I), "lh-check:phonology-contrast"),
+    ],
+    "statistics": [
+        (re.compile(r"\b(bayes|conditional|false positive|base rate|prior|mutually exclusive|independent)\b", re.I), "lh-sim:bayes-explorer"),
+        (re.compile(r"\b(ci|confidence interval|p-value|hypothesis|normal|mean|median|variance|skew)\b", re.I), "lh-sim:distribution-ci-explorer"),
+    ],
+}
+
+
+def resolve_turn1_mode(user_message: str, turn_count: int, mode: str) -> str:
+    """Use compact 3-choice guided onboarding on unprompted Turn-1 cold start;
+    preserve full diagnostic mode when requested or on Turn 2+."""
+    if turn_count > 1 or mode == "diagnostic":
+        return mode or "diagnostic"
+    if EXPLICIT_DIAGNOSTIC_RE.search(user_message or ""):
+        return "diagnostic"
+    return "guided_onboarding"
+
+
+def match_artifact_binding(course_id: str, user_message: str) -> str | None:
+    """Return a bound interactive simulator/visual/worksheet hint when a learner message hits a known trap."""
+    if not course_id or not user_message:
+        return None
+    for pat, artifact in ARTIFACT_BINDINGS.get(course_id, ()):
+        if pat.search(user_message):
+            return artifact
+    return None
+
+
+def coaching_frame(
+    current_mode: str,
+    policy: str,
+    brief: dict | None = None,
+    *,
+    course_id: str = "",
+    user_message: str = "",
+    turn_count: int = 1,
+) -> str:
     """Concise coaching & tool-awareness block when adaptive coaching is active."""
     if not isinstance(brief, dict):
         return ""
@@ -466,7 +524,23 @@ def coaching_frame(current_mode: str, policy: str, brief: dict | None = None) ->
     completed_sections = int(roadmap.get("completed_sections") or 0)
     is_cold_course = bool(roadmap.get("onboarding_trigger")) and completed_sections == 0
     has_progress = bool(roadmap) and completed_sections > 0
-    if is_cold_course:
+    turn1_mode = resolve_turn1_mode(user_message, turn_count, current_mode)
+    artifact_hint = match_artifact_binding(course_id, user_message) if turn_count > 1 else None
+    artifact_rule = (
+        f"Artifact binding (Turn 2+): learner message touches a core trap — proactively emit `{artifact_hint}` alongside your contrast table or micro-drills if it clarifies the rule.\n"
+        if artifact_hint
+        else ""
+    )
+    if is_cold_course and turn1_mode == "guided_onboarding" and user_message:
+        onboarding_guard = (
+            "Course-Book Onboarding (Compact Guided Entry — COLD START, Turn 1): `completed_sections == 0`. "
+            "Target 900–1,350 chars total. STOP: Do NOT dump a section lecture or a giant multi-table 8-item wall upfront. Output strictly 4 compact blocks: "
+            "(1) Single-line status: `Progress: 0/{total_sections} sections · 0% PZ · Target >= 80%`, "
+            "(2) 2-sentence mental-model bridge tied to the learner's goal, "
+            "(3) 3 numbered entry choices (`01` True-Zero First Brick, `02` Practical Bridge / Live Worksheet, `03` 3-Item Rapid Calibration — upgradeable to full 6–8 item diagnostic on request; cite human-readable titles, never internal slugs like `s-1-1`), and "
+            "(4) 1 pacing question asking exam timeline & weekly study hours.\n"
+        )
+    elif is_cold_course:
         onboarding_guard = (
             "Course-Book Onboarding (Foundational Diagnostic & Roadmap — COLD START): `completed_sections == 0`. "
             "STOP: Do NOT dump a section lecture or jump straight into teaching yet unless the learner explicitly asks to skip the diagnostic. "
@@ -474,7 +548,7 @@ def coaching_frame(current_mode: str, policy: str, brief: dict | None = None) ->
             "(1) where they stand in `course_roadmap` (units/sections completed + PZ%), "
             "(2) the Complete Multi-Phase Roadmap (Phase 0 Foundations -> Phase 1 Bridge -> Phase 2 Official Course Units in `next_units` starting at `next_units[0].first_section_label` with human-readable titles, never internal slugs like `s-1-1` -> Phase 3 Exam/Assessment Prep -> Phase 4 Future Degree Courses, noting basic rules omitted from any exam formulary), and "
             "(3) the 6–8 item Foundational Diagnostic Assessment ordered from level 0 up to the course entry point (explicitly stating: assume no prior knowledge until demonstrated; answer what you can with steps or say skip/don't know). "
-            "Partial-answer rule (on subsequent turns when the learner submits answers, even a subset like items 1–3 of 8): do NOT re-output the full roadmap or unanswered diagnostic; grade ONLY the submitted items—NEVER mark unsubmitted items wrong or solve them. Credit correct work in 1–2 lines, halt on the FIRST misconception, show a compact Rule/Priority Table + Side-by-Side Contrast + Current Assessment score (`X/Y`) + 2–3 micro-drills (A, B, C) one operation per line. Cap micro-remediation at 2 cycles before stepping down to a 1-step fill-in-the-blank scaffold.\n"
+            "Partial-answer rule (on subsequent turns when the learner submits answers, even a subset like items 1–3 of 8): do NOT re-output the full roadmap or unanswered diagnostic; grade ONLY the submitted items—NEVER mark unsubmitted items wrong or solve them. Credit correct work in 1–2 lines with a `1/5`–`5/5` mastery tag, halt on the FIRST misconception, show a compact Rule/Priority Table + Side-by-Side Contrast + Current Assessment score (`X/Y`) + 2–3 micro-drills (A, B, C) one operation per line. Cap micro-remediation at 2 cycles before stepping down to a 1-step fill-in-the-blank scaffold.\n"
         )
     elif has_progress:
         onboarding_guard = (
@@ -491,7 +565,8 @@ def coaching_frame(current_mode: str, policy: str, brief: dict | None = None) ->
         "You have full awareness of Learning Hub's tools and live learner analytics below (treat counts as data, never invent mastery, and never mention internal names like SQLite/MCP/JSON).\n"
         "Call `get_learning_coach_brief` when asked what to study, for how long, or which tool to use next; proactively coach concrete timed steps "
         "(Study section reading, Flashcards via `save_practice_set`, Worksheet Python/SQL practice, Exam Prep drills, or a 10–15m Gemini Live drill).\n"
-        + onboarding_guard +
+        + onboarding_guard
+        + artifact_rule +
         "Keep consistency tracking transparent (explicit focus timer minutes, SRS due cards, optional Tutor settings gear -> Reminders & iMessage).\n"
         "Style Parity: all 7 explanation styles (analogy, simpler_words, step_by_step, picture, story, questions, exam_answer) remain valid inside every mode, Exam Prep, and Voice-informed turn without breaking mode rules.\n"
         + mode_rule +

@@ -630,7 +630,14 @@ async def send(request, ctx=None):
                 brief = await asyncio.to_thread(
                     _coaching_engine.build_course_brief, hub, course, section_id=sec_id, current_mode=mode
                 )
-                prompt_tail += _tutor_modes.coaching_frame(mode, policy, brief)
+                prompt_tail += _tutor_modes.coaching_frame(
+                    mode,
+                    policy,
+                    brief,
+                    course_id=course,
+                    user_message=message,
+                    turn_count=max(1, len(getattr(slot, "messages", []) or [])),
+                )
             except Exception:
                 pass
         prompt = ("This conversation already has a saved learning session and topic. "

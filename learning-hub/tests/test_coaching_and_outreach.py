@@ -384,3 +384,36 @@ def test_coaching_frame_three_way_onboarding_guard():
     neutral_empty = tutor_modes.coaching_frame("default", "ask", {})
     assert "Returning Learner" not in neutral_empty
     assert "COLD START" not in neutral_empty
+
+
+def test_turn1_guided_onboarding_vs_diagnostic_and_artifact_bindings():
+    import tutor_modes
+
+    assert tutor_modes.resolve_turn1_mode("I want to learn German from zero", 1, "default") == "guided_onboarding"
+    assert tutor_modes.resolve_turn1_mode("Give me a diagnostic and full roadmap", 1, "default") == "diagnostic"
+    assert tutor_modes.resolve_turn1_mode("1) der Mann", 2, "default") == "default"
+
+    cold_guided = tutor_modes.coaching_frame(
+        "default",
+        "ask",
+        {"course_roadmap": {"onboarding_trigger": True, "completed_sections": 0}},
+        course_id="german",
+        user_message="Hello I want to learn German from scratch",
+        turn_count=1,
+    )
+    assert "Compact Guided Entry" in cold_guided
+    assert "900–1,350 chars" in cold_guided
+
+    turn2_v2 = tutor_modes.coaching_frame(
+        "default",
+        "ask",
+        {"course_roadmap": {"onboarding_trigger": True, "completed_sections": 0}},
+        course_id="german",
+        user_message="Heute ich lerne Deutsch",
+        turn_count=2,
+    )
+    assert "lh-sim:german-syntax-builder" in turn2_v2
+    assert tutor_modes.match_artifact_binding("sql-databases", "WHERE amount = NULL") == "lh-sim:sql-join-explorer"
+    assert tutor_modes.match_artifact_binding("python", "mutable list aliasing") == "lh-sim:scope-frame-stepper"
+    assert tutor_modes.match_artifact_binding("statistics", "conditional Bayes prior") == "lh-sim:bayes-explorer"
+    assert tutor_modes.match_artifact_binding("math-analysis", "function shift domain") == "lh-sim:function-shift-explorer"

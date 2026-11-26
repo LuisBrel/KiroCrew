@@ -191,9 +191,10 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
 function isBlockedQuickChip(label) {
   return (
     /\bA\s*=.*\bB\s*=/i.test(label) ||
+    /\bA\b.*\breturns\b.*\bB\b.*\breturns\b/i.test(label) ||
     /^\s*(?:A|1)\s*[=:).].*\b(?:B|2)\s*[=:).]/i.test(label) ||
     /\b(?:give|show)\s+(?:me\s+)?(?:the|all)\s+answers?\b/i.test(label) ||
-    /^\s*(?:here\s+(?:is|are)\s+)?my\s+(?:diagnostic\s+|initial\s+)?(?:[A-C,\s&]+\s+)?answers?(?:\s+(?:to|for)\s+.*)?$/i.test(label)
+    /^\s*(?:here\s+(?:is|are)\s+)?my\s+(?:diagnostic\s+|initial\s+|calibration\s+)?(?:[A-C,\s&]+\s+)?answers?(?:\s+(?:to|for)\s+.*)?$/i.test(label)
   );
 }
 

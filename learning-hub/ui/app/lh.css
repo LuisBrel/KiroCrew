@@ -752,7 +752,7 @@
   display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
   gap: 6px; min-width: 0; min-height: 0;
 }
-.lh-app .lh-chat-body > .lh-log { height: auto; min-height: 0; min-width: 0; }
+.lh-app .lh-chat-body > .lh-log { height: auto; min-height: 0; min-width: 0; padding-bottom: 18px; }
 .lh-app .lh-chat-body > .lh-log[data-scrolled] { mask-image: linear-gradient(to bottom, transparent, #000 12px); }
 .lh-app .lh-chat-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
 .lh-app .lh-chat-activity { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }

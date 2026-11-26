@@ -1,4 +1,11 @@
 
+## 2026-11-26T12:12+01:00 — 3-Way Synthesis (Learning Hub vs. Gemini Guided Learning vs. ChatGPT University)
+- **Summary:**
+  1. Benchmarked **Gemini Web Guided Learning** across Math, Python, SQL, German, and Statistics and synthesized the best of all three systems via **Gemini Web `Neon High`**.
+  2. Added `resolve_turn1_mode()` (`guided_onboarding` 900–1,350-char 3-choice Turn-1 entry with pacing intake vs explicit `diagnostic`), `ARTIFACT_BINDINGS` & `match_artifact_binding()` (Turn 2+ proactive `lh-sim` / `visual` / worksheet triggers) in `backend/tutor_modes.py`, wired `course_id`/`user_message`/`turn_count` in `backend/gateway_routes.py`, updated `skills/course-tutor/SKILL.md` + `agents/{german,math-analysis,python,sql-databases,statistics}.json`, added anti-occlusion scroll padding in `ui/app/lh.css`, and tightened `isBlockedQuickChip()` in `ui/app/views/tutor-checks.mjs`.
+  3. **Live Verification:** Confirmed German Turn 1 (`1,361` chars, 3-choice entry) and German Turn 2 (`lh-sim:german-syntax-builder` triggered on V2 error), plus SQL Turn 1 (`1,399` chars) and Turn 2 (`Show the join visually`), then cleared all test sessions (`0` remaining).
+- **Verification:** `pytest -rs` across 10 suites (**142 passed, 9 skipped**), `verify_cross_domain.py --json` (`"ok": true`, **73** JS modules, `"gaps": []`).
+
 ## 2026-11-26T04:50+01:00 — Unit 0 Complete (24 Topics P0.1–P0.22), Gemini Neon High Audit Fixes & Live Tutor Verification
 - **Summary:**
   1. **Unit 0 + Precalculus Bridge (`P0.16`–`P0.22`):** Added 7 rich topics (`P0.16` Quadratic Equations, `P0.17` Inequalities & Absolute Value, `P0.18` 2×2 Linear Systems, `P0.19` Number Types/Ratios/Proportions, `P0.20` Factorization & Binomial Formulas, `P0.21` Precalculus Bridge I, `P0.22` Precalculus Bridge II) to `setup/unit0-math-foundations.json` and `learning-protocol/knowledge/learning-hub/catalog.json` (total **24** Unit 0 topics / **42** Math Analysis sections).
