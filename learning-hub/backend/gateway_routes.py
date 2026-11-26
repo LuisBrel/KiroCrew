@@ -396,6 +396,14 @@ async def _slot(request, course, verified, key, *, create):
         slot.model = verified["model"]
         if not await save_slot_off_loop(state, slot, force=True, best_effort=False):
             raise IsolationError("Course model pin could not be saved")
+    if create and not slot.running and not getattr(slot, "folder_id", ""):
+        try:
+            repaired_folder = await _course_folder(request, state, course, verified["agent"])
+        except FolderOwnershipError:
+            repaired_folder = ""
+        if repaired_folder:
+            slot.folder_id = repaired_folder
+            await save_slot_off_loop(state, slot, force=True, best_effort=False)
     check_slot(slot, course, verified, project)
     return state, slot
 
