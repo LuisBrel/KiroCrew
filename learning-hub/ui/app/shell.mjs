@@ -115,7 +115,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     });
   }
 
-  const searchInput = h('input', {id: uid('lh-search'), type: 'search', placeholder: 'Search units, formulas, examples…', autocomplete: 'off',
+  const searchInput = h('input', {id: uid('lh-search'), type: 'search', placeholder: 'Search units, topics, examples…', autocomplete: 'off',
     attrs: {'aria-describedby': searchStatusId, 'aria-expanded': 'false', 'aria-autocomplete': 'list'},
     onInput: () => applySearch(searchInput.value),
     onFocus: () => { if (filtering && searchPanel.children.length) setSearchPanelOpen(true); },

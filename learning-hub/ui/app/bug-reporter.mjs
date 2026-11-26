@@ -110,13 +110,22 @@ export function installBugReporter({root, api, store, dialog, toast, chatSession
         toast?.(`Bug report could not be sent: ${safeText(error?.message || 'request failed', 180)}`);
       }
     }});
+    const cancel = button('Cancel', {onClick: () => handle.close('cancel')});
     const body = h('div', {class: 'lh-bug-report'},
       h('div', {class: 'lh-bug-context'}, h('span', {text: `Route: ${context.route}`}), h('span', {text: `Course: ${context.course}`}), h('span', {text: `Mode: ${context.mode}`})),
       preview,
       h('label', {class: 'lh-label', text: 'What happened?'}), description,
       h('details', {class: 'lh-bug-logs'}, h('summary', {text: `Captured diagnostics (${entries.length} total)`}), h('pre', {text: summary})),
-      h('div', {class: 'lh-row lh-bug-actions'}, submit));
-    const handle = dialog({title: 'Report a bug', description: 'A screenshot and recent diagnostics will be included with your description.', body: () => body, actions: [{label: 'Cancel'}], className: 'lh-bug-dialog'});
+      h('div', {class: 'lh-row lh-bug-actions'}, cancel, submit));
+    const handle = dialog({
+      title: 'Report a bug',
+      description: png
+        ? 'A screenshot and recent diagnostics will be included with your description.'
+        : 'Current screen context and recent diagnostics will be included with your description.',
+      body: () => body,
+      actions: [],
+      className: 'lh-bug-dialog',
+    });
   }
 
   const trigger = h('button', {type: 'button', class: 'lh-bug-btn', attrs: {title: 'Report a bug', 'aria-label': 'Report a bug'}, onClick: open}, icon('bug', {className: 'lh-icon'}));

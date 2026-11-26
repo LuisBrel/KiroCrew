@@ -415,13 +415,20 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     title: 'Choose a starting point and edit it before sending', onClick: () => openIdeas()});
   const moreBtn = button('More', {icon: 'list', attrs: {'aria-haspopup': 'dialog'},
     title: 'Open flashcards, weak areas, voice tools and tutor help'});
-  const isWritingCourse = ['german', 'communication-business', 'interdisciplinary-knowledge'].includes(courseId);
-  const worksheetBtn = button(isWritingCourse ? 'Scratchpad' : 'Worksheet', {
-    icon: isWritingCourse ? 'book' : 'code',
-    title: isWritingCourse
-      ? 'Draft and review short writing or language exercises locally'
-      : 'Write, run and check Python, SQL, statistics or math locally',
+  const worksheetBtn = button('Worksheet', {
+    icon: 'code',
+    title: 'Write, run and check Python, SQL, statistics or math locally',
     onClick: () => openPracticeWorksheet()});
+  function syncWorksheetButton(id) {
+    const writing = ['german', 'communication-business', 'interdisciplinary-knowledge'].includes(id);
+    const span = worksheetBtn.querySelector('span');
+    if (span) span.textContent = writing ? 'Scratchpad' : 'Worksheet';
+    worksheetBtn.title = writing
+      ? 'Draft and review short writing or language exercises locally'
+      : 'Write, run and check Python, SQL, statistics or math locally';
+    const prevIcon = worksheetBtn.querySelector('svg');
+    if (prevIcon) prevIcon.replaceWith(icon(writing ? 'book' : 'code'));
+  }
   const morePanel = h('div', {class: 'lh-pop', attrs: {role: 'dialog', 'aria-label': 'More tutor actions'}},
     h('div', {class: 'lh-chat-tools'},
       button('Flashcards', {icon: 'note', title: 'Review cards for this section and check your recall', onClick: () => practise('flashcards')}),
@@ -1464,6 +1471,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     destroyHooks();
     for (const card of cards.values()) card.dispose();
     items = new Map(); cards = new Map(); log.replaceChildren(); courseId = id; topicId = nextTopic; practiceModel = null;
+    syncWorksheetButton(id);
     session = ctx.chatSession(id);
     session.setOnDetail(onDetail);
     generation = session.state().generation;
