@@ -745,7 +745,7 @@
 .lh-app .lh-tutor[data-expanded="true"] { grid-template-columns: minmax(0, 1fr); }
 .lh-app .lh-tutor .lh-chat {
   grid-template: auto minmax(160px, 1fr) auto auto / minmax(0, 1fr);
-  height: clamp(620px, 74svh, 860px);
+  height: clamp(500px, calc(100svh - var(--lh-embed-offset) - 245px), 840px);
   min-width: 0;
 }
 .lh-app .lh-chat-body {

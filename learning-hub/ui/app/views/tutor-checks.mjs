@@ -97,7 +97,6 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
         class: 'lh-check-input',
         attrs: {placeholder: spec.numeric.unit ? `Value (${spec.numeric.unit})` : 'Enter number', 'aria-label': 'Numeric answer'},
       });
-      bodyEl = h('div', {class: 'lh-row'}, input, spec.numeric.unit ? h('span', {class: 'lh-small', text: spec.numeric.unit}) : null);
       checkAction = button('Check answer', {
         cls: 'lh-btn-sm',
         primary: true,
@@ -115,6 +114,7 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
           showFeedback(ok);
         },
       });
+      bodyEl = h('div', {class: 'lh-row lh-check-inline'}, input, spec.numeric.unit ? h('span', {class: 'lh-small', text: spec.numeric.unit}) : null, checkAction);
     } else if (spec.kind === 'cloze' && spec.cloze) {
       const parts = spec.cloze.template.split('{{blank}}');
       const inputs = [];
@@ -175,7 +175,7 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
       }
     }
 
-    const actions = h('div', {class: 'lh-row lh-check-actions'}, checkAction, hintBtn, logBtn, logStatus);
+    const actions = h('div', {class: 'lh-row lh-check-actions'}, spec.kind === 'numeric' ? null : checkAction, hintBtn, logBtn, logStatus);
     replace(
       host,
       h('div', {class: 'lh-check-head'}, h('span', {class: 'lh-badge', text: `Quick check · ${spec.kind.toUpperCase()}`})),

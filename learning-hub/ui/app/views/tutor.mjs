@@ -415,7 +415,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     title: 'Choose a starting point and edit it before sending', onClick: () => openIdeas()});
   const moreBtn = button('More', {icon: 'list', attrs: {'aria-haspopup': 'dialog'},
     title: 'Open flashcards, weak areas, voice tools and tutor help'});
-  const worksheetBtn = button('Worksheet', {icon: 'code', title: 'Write, run and check Python, SQL, statistics or math locally',
+  const isWritingCourse = ['german', 'communication-business', 'interdisciplinary-knowledge'].includes(courseId);
+  const worksheetBtn = button(isWritingCourse ? 'Scratchpad' : 'Worksheet', {
+    icon: isWritingCourse ? 'book' : 'code',
+    title: isWritingCourse
+      ? 'Draft and review short writing or language exercises locally'
+      : 'Write, run and check Python, SQL, statistics or math locally',
     onClick: () => openPracticeWorksheet()});
   const morePanel = h('div', {class: 'lh-pop', attrs: {role: 'dialog', 'aria-label': 'More tutor actions'}},
     h('div', {class: 'lh-chat-tools'},
@@ -1146,13 +1151,17 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     for (const row of rows) {
       const saved = row.guideLocation && findSection(course.outline, row.guideLocation.unit, row.guideLocation.section);
       const place = saved?.unit ? saved : topics.get(row.topicId);
-      const unit = place?.unit || (row.topicId.startsWith('P0.') ? {id: 'foundations', title: 'Unit 0 · Foundations'} : null);
+      const isColdOnboarding = !saved?.unit && (!row.topicId || row.topicId === 'course-onboarding');
+      const unit = place?.unit || (row.topicId.startsWith('P0.') ? {id: 'foundations', title: 'Unit 0 · Foundations'} : (isColdOnboarding ? {id: 'onboarding', title: 'Course onboarding'} : null));
       const group = unit?.id || 'other';
       if (!groups.has(group)) groups.set(group, {title: unit?.title || 'Other course topics', sections: new Map()});
       const {sections} = groups.get(group);
-      if (!sections.has(row.topicId)) sections.set(row.topicId, {label: place?.section?.title || row.topic || 'Course conversation', rows: [], place});
+      const secKey = isColdOnboarding ? 'course-onboarding' : row.topicId;
+      const rawLabel = place?.section?.title || row.topic || 'Course conversation';
+      const label = isColdOnboarding ? 'Onboarding & diagnostic' : (rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1));
+      if (!sections.has(secKey)) sections.set(secKey, {label, rows: [], place});
       const fallback = visiblePreviews.get(`${courseId}:${row.id}`);
-      sections.get(row.topicId).rows.push(fallback && !row.opening ? {...row, ...fallback} : row);
+      sections.get(secKey).rows.push(fallback && !row.opening ? {...row, ...fallback} : row);
     }
     function historyEntry(row, place) {
       const current = row.id === s.sessionId;
