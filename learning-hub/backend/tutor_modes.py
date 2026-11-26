@@ -468,6 +468,27 @@ ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
         (re.compile(r"\b(bayes|conditional|false positive|base rate|prior|mutually exclusive|independent)\b", re.I), "lh-sim:bayes-explorer"),
         (re.compile(r"\b(ci|confidence interval|p-value|hypothesis|normal|mean|median|variance|skew)\b", re.I), "lh-sim:distribution-ci-explorer"),
     ],
+    "oop-functional-python": [
+        (re.compile(r"\b(mro|super|inheritance|mixin|diamond|c3|class attribute|override)\b", re.I), "lh-sim:mro-dispatch-stepper"),
+        (re.compile(r"\b(closure|decorator|generator|immutable|pure|lambda|shallow|deep copy)\b", re.I), "lh-sim:scope-frame-stepper"),
+    ],
+    "computer-vision": [
+        (re.compile(r"\b(conv|kernel|filter|stride|padding|edge|sobel|output size|pixel)\b", re.I), "lh-sim:conv2d-stepper"),
+    ],
+    "artificial-intelligence": [
+        (re.compile(r"\b(bfs|dfs|a\*|astar|heuristic|search|frontier|mdp|bellman|gamma|markov)\b", re.I), "lh-sim:search-mdp-stepper"),
+        (re.compile(r"\b(bayes|prior|conditional|posterior|uncertainty)\b", re.I), "lh-sim:bayes-explorer"),
+    ],
+    "cloud-computing": [
+        (re.compile(r"\b(sla|availability|redundan|replica|tier|scaling|throughput|rps|cap)\b", re.I), "lh-sim:cloud-sla-architecture-sim"),
+    ],
+    "communication-business": [
+        (re.compile(r"\b(4-ears|four ears|appeal|relationship|batna|zopa|negotiat|feedback|i-message)\b", re.I), "lh-sim:comm-framework-studio"),
+        (re.compile(r"\b(claim|evidence|warrant|rebuttal|toulmin|argument)\b", re.I), "lh-sim:argument-evidence-mapper"),
+    ],
+    "interdisciplinary-knowledge": [
+        (re.compile(r"\b(claim|evidence|warrant|rebuttal|thesis|synthesis|correlation|causation|source)\b", re.I), "lh-sim:argument-evidence-mapper"),
+    ],
 }
 
 
