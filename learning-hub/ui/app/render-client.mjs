@@ -218,7 +218,9 @@ const CSS_RICH = `
 .lh-app .lh-rich h1, .lh-app .lh-rich h2 { font: 400 20px/1.35 var(--lh-serif); }
 .lh-app .lh-rich h3 { font-size: 15px; font-weight: 650; }
 .lh-app .lh-rich h4, .lh-app .lh-rich h5, .lh-app .lh-rich h6 { font-size: 14px; font-weight: 650; }
-.lh-app .lh-rich ul, .lh-app .lh-rich ol { margin: 0 0 10px; padding-left: 22px; }
+.lh-app .lh-rich ul { margin: 0 0 10px; padding-left: 22px; list-style: disc; }
+.lh-app .lh-rich ol { margin: 0 0 10px; padding-left: 22px; list-style: decimal; }
+.lh-app .lh-rich li { margin: 8px 0; line-height: 1.75; }
 .lh-app .lh-rich li > p { margin: 0 0 4px; }
 .lh-app .lh-rich blockquote { margin: 10px 0; padding: 4px 14px; border-left: 3px solid var(--lh-border); color: var(--lh-muted); }
 .lh-app .lh-rich a, .lh-app .lh-reader a { color: var(--lh-accent); text-underline-offset: 2px; }
@@ -250,8 +252,8 @@ const CSS_RICH = `
 .lh-app annotation { display: none; }
 .lh-app .md-math, .lh-app .lh-reader .expr { margin: 12px 0; padding: 12px 16px; overflow-x: auto; border: 1px solid var(--lh-border);
   border-radius: var(--lh-r-md); background: var(--lh-bg); max-width: 100%; box-sizing: border-box; }
-.lh-app math[display="block"], .lh-app .md-math > math, .lh-app .lh-reader .expr math { display: block; overflow-x: auto; font-size: 1.28em; padding: 2px 0; }
-.lh-app .lh-rich p math:not([display="block"]), .lh-app .lh-rich li math:not([display="block"]) { display: inline; overflow: visible; font-size: inherit; padding: 0; }
+.lh-app math[display="block"], .lh-app .md-math > math, .lh-app .lh-reader .expr math { display: block math; overflow-x: auto; font-size: 1.24em; padding: 2px 0; }
+.lh-app .lh-rich math:not([display="block"]) { display: math; math-style: compact; overflow: visible; font-size: 1.04em; padding: 0 1px; vertical-align: baseline; }
 .lh-app .md-math-error { color: var(--lh-text); }
 .lh-app .lh-rich mark, .lh-app .lh-reader mark { background: var(--lh-mark-bg); color: var(--lh-mark-fg); padding: 0 2px; border-radius: 3px; }
 .lh-app .lh-reader mark.lh-search-hit { background: #ffe37a; color: #1d2321; box-shadow: 0 0 0 1px color-mix(in srgb, var(--lh-accent) 45%, transparent); font-weight: 600; }
@@ -528,10 +530,10 @@ const CSS_CHAT = `
 @keyframes lh-pulse { 50% { opacity: .35; } }
 .lh-app .lh-code { min-width: 0; margin: 12px 0; overflow: hidden; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-code-bg); }
 .lh-app .lh-code-head { display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 14px; border-bottom: 1px solid var(--lh-border); }
-.lh-app .lh-code-head span { font: 650 11px/1.4 var(--lh-sans); letter-spacing: .8px; text-transform: uppercase; color: var(--lh-muted); }
+.lh-app .lh-code-head span { margin-right: auto; font: 650 11px/1.4 var(--lh-sans); letter-spacing: .8px; text-transform: uppercase; color: var(--lh-muted); }
 .lh-app .lh-code > pre { margin: 0; border: 0; border-radius: 0; }
 .lh-app .lh-code > pre.md-code[data-lang]::before { display: none; }
-.lh-app .lh-copy { margin-left: auto; padding: 3px 9px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm);
+.lh-app .lh-copy { padding: 3px 9px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm);
   background: var(--lh-card); color: var(--lh-text); font: 600 11px/1.4 var(--lh-sans); cursor: pointer; opacity: .85; }
 .lh-app .lh-copy:hover, .lh-app .lh-copy:focus-visible { opacity: 1; border-color: var(--lh-accent); }
 .lh-app .lh-copy[data-state="copied"] { color: var(--lh-success); }
