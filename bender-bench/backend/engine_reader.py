@@ -571,8 +571,14 @@ def read_storage_breakdown(cfg: RuntimeConfig) -> dict[str, Any]:
     }
 
 
+ALLOWED_PRUNE_TARGETS = frozenset({"caches", "patches", "tmp"})
+
+
 def prune_storage(cfg: RuntimeConfig, targets: list[str], dry_run: bool = True) -> dict[str, Any]:
     """Allowlisted safe pruning for caches/patches only; never deletes models, papers, ledger, or docs."""
+    invalid = [t for t in targets if t not in ALLOWED_PRUNE_TARGETS]
+    if invalid:
+        raise ValueError(f"unsupported prune targets: {invalid}")
     candidates: list[Path] = []
     for t in targets:
         if t == "caches":

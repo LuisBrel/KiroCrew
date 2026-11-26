@@ -37,7 +37,7 @@ export default function OverviewTab({ data, busy, onSelectProject, onWorkerActio
           <div>
             <CardTitle>Campaign &amp; MLX Worker Controls</CardTitle>
             <div className="bb-muted">
-              Active architecture: {(data.project as any)?.base_architecture || 'unknown'}
+              Architecture: {(data.project as any)?.base_architecture || 'unknown'} · Disk views run offline; start MLX Worker (:{data.worker.port}) for live Metal kernels &amp; swarm runs.
             </div>
           </div>
           <div className="bb-row">
@@ -65,7 +65,7 @@ export default function OverviewTab({ data, busy, onSelectProject, onWorkerActio
             )}
             {workerOnline && (
               swarm.is_running ? (
-                <Btn disabled={!!busy} onClick={() => onSwarmAction('stop')}>Pause Swarm</Btn>
+                <Btn disabled={!!busy} onClick={() => onSwarmAction('stop')}>Stop Swarm</Btn>
               ) : (
                 <Btn disabled={!!busy} onClick={() => onSwarmAction('start')}>Launch Swarm</Btn>
               )
@@ -85,7 +85,9 @@ export default function OverviewTab({ data, busy, onSelectProject, onWorkerActio
         <div className="bb-between" style={{ marginBottom: 10 }}>
           <div>
             <CardTitle>Tournament Generation Ledger</CardTitle>
-            <div className="bb-muted">Disk-verified scorecards from outputs/{data.active_project}/02_findings_and_evaluations/</div>
+            <div className="bb-muted">
+              Disk-verified scorecards from outputs/{data.active_project}/02_findings_and_evaluations/ · Gate: crowned = promoted, shielded = baseline retained (0.0% regression)
+            </div>
           </div>
           <Badge variant="muted">{data.generations.length} generations</Badge>
         </div>

@@ -180,7 +180,7 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
                   disabled={!workerOnline}
                   onChange={(e) => setLiveEval(e.target.checked)}
                 />
-                Force live MLX inference {!workerOnline ? '(worker offline)' : ''}
+                Run live on MLX worker (requires online) {!workerOnline ? '— worker offline' : ''}
               </label>
               <Btn primary disabled={running || !workerOnline} onClick={() => void runFlight()}>
                 {running ? 'Evaluating…' : workerOnline ? 'Run Verification Flight' : 'Start MLX Worker in Overview'}
@@ -191,7 +191,7 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
                 <Badge variant={runResult.status === 'ok' ? 'ok' : 'warn'}>{runResult.status}</Badge>
                 <div className="bb-mono" style={{ marginTop: 6, fontSize: 12 }}>
                   {runResult.status === 'ok'
-                    ? `${fmtPct(runResult.accuracy)} (${runResult.passed_samples}/${runResult.evaluated_samples})`
+                    ? `${fmtPct(runResult.accuracy)} (${runResult.passed_samples}/${runResult.evaluated_samples})${runResult.latency_ms != null ? ` · ${runResult.latency_ms} ms` : ''}${runResult.source ? ` · ${runResult.source}` : ''}`
                     : runResult.message || runResult.error || 'No cached samples'}
                 </div>
               </div>

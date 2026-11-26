@@ -18,6 +18,7 @@ export default function BenderBench() {
   const { openChat } = useChatLauncher()
   const [tab, setTab] = useState<Tab>('overview')
   const [overview, setOverview] = useState<OverviewPayload | null>(null)
+  const [lastSynced, setLastSynced] = useState<string>('')
   const [busy, setBusy] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -25,6 +26,7 @@ export default function BenderBench() {
     try {
       const next = await apiRef.current.get<OverviewPayload>(`${API}/overview`)
       setOverview(next)
+      setLastSynced(new Date().toLocaleTimeString([], { hour12: false }))
       setError(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -33,7 +35,9 @@ export default function BenderBench() {
 
   useEffect(() => {
     void refresh()
-    const timer = window.setInterval(() => void refresh(), 5000)
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refresh()
+    }, 5000)
     return () => window.clearInterval(timer)
   }, [refresh])
 
@@ -89,6 +93,7 @@ export default function BenderBench() {
             <Badge variant={workerOnline ? 'ok' : 'muted'}>
               {workerOnline ? `MLX Worker :${overview?.worker?.port}` : 'MLX Worker offline (disk mode)'}
             </Badge>
+            {lastSynced && <span className="bb-mono bb-muted">Synced {lastSynced}</span>}
             <Btn onClick={() => void refresh()} disabled={!!busy}>Refresh</Btn>
             <Btn
               primary

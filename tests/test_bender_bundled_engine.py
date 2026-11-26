@@ -120,6 +120,9 @@ def test_engine_reader_fixture_zero_fabrication_and_traversal_guard(tmp_path: Pa
     bad_status, _ = engine_reader.read_report_content(cfg, "../../etc/passwd")
     assert bad_status in (400, 403, 404)
 
+    with pytest.raises(ValueError, match="unsupported prune targets"):
+        engine_reader.prune_storage(cfg, ["models"], dry_run=True)
+
 
 def test_worker_status_offline_on_unused_port(tmp_path: Path) -> None:
     cfg = runtime_config.RuntimeConfig(

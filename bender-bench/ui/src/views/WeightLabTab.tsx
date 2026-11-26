@@ -7,6 +7,13 @@ interface Props {
   workerOnline: boolean
 }
 
+const COHORT_HINTS: Record<string, string> = {
+  pure_svd: 'Truncates the plastic tail of the SVD spectrum with Smooth Tanh windowing.',
+  pure_dual: 'Bilinear Procrustes (Q = U V^T) alignment across attention and MLP circuits.',
+  pure_graft: '128-neuron Sinkhorn Optimal Transport skill graft onto the target basis.',
+  hybrid: 'Nullspace-projected hybrid crossover preserving anchor orthogonal directions.',
+}
+
 export default function WeightLabTab({ workerOnline }: Props) {
   const api = useAppApi()
   const apiRef = useRef(api)
@@ -110,6 +117,13 @@ export default function WeightLabTab({ workerOnline }: Props) {
               Target Weight Source
               <select className="bb-select" value={project} onChange={(e) => setProject(e.target.value)}>
                 <option value="qwen2">qwen2-0.5b-abliterated (Local BF16)</option>
+                {models
+                  .filter((m) => m.id !== 'qwen2-0.5b-abliterated')
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.id} ({m.weights_status})
+                    </option>
+                  ))}
                 <option value="proto">Proto Nemotron 3.5</option>
                 <option value="jimmy">Jimmy Gemma-4</option>
               </select>
@@ -122,6 +136,7 @@ export default function WeightLabTab({ workerOnline }: Props) {
                 <option value="pure_graft">Cohort 3: Optimal Transport Graft</option>
                 <option value="hybrid">Cohort 4: Hybrid Nullspace</option>
               </select>
+              <span className="bb-muted">{COHORT_HINTS[cohort]}</span>
             </label>
             <div className="bb-row">
               <label style={{ display: 'grid', gap: 4, fontSize: 12, flex: 1 }}>
@@ -130,7 +145,7 @@ export default function WeightLabTab({ workerOnline }: Props) {
                   className="bb-input bb-mono"
                   type="number"
                   min={0}
-                  max={51}
+                  max={Math.max(0, Number(models.find((m) => project.includes(String(m.id).split('-')[0]))?.num_hidden_layers ?? 52) - 1)}
                   value={layer}
                   onChange={(e) => setLayer(Number(e.target.value) || 0)}
                 />
@@ -166,6 +181,11 @@ export default function WeightLabTab({ workerOnline }: Props) {
                 value={alpha}
                 onChange={(e) => setAlpha(Number(e.target.value))}
               />
+              <div className="bb-row">
+                <Btn onClick={() => setAlpha(0.0005)}>0.0005 Conservative</Btn>
+                <Btn onClick={() => setAlpha(0.002)}>0.002 Balanced</Btn>
+                <Btn onClick={() => setAlpha(0.008)}>0.008 Aggressive</Btn>
+              </div>
             </label>
             <label className="bb-row" style={{ fontSize: 12 }}>
               <input type="checkbox" checked={nullspace} onChange={(e) => setNullspace(e.target.checked)} />

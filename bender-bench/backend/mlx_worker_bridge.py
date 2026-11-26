@@ -146,6 +146,18 @@ def stop_worker(cfg: RuntimeConfig) -> dict[str, Any]:
         cmd = ps.stdout.strip()
         if "bender_bench.web.server" in cmd:
             os.kill(pid, signal.SIGTERM)
+            deadline = time.monotonic() + 4.0
+            while time.monotonic() < deadline:
+                try:
+                    os.kill(pid, 0)
+                    time.sleep(0.15)
+                except OSError:
+                    break
+            else:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
             pf.unlink(missing_ok=True)
             return {"ok": True, "status": "stopped", "pid": pid}
     except Exception:
@@ -171,7 +183,8 @@ def proxy_json(
     if raw is not None:
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=raw, headers=headers, method=method)
-    lock_ctx = _KERNEL_LOCK if path_and_query.startswith("/api/action/simulate_steering") else None
+    needs_lock = path_and_query.startswith("/api/action/") or path_and_query.startswith("/api/jimmy/")
+    lock_ctx = _KERNEL_LOCK if needs_lock else None
     if lock_ctx is not None:
         lock_ctx.acquire()
     try:

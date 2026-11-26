@@ -124,6 +124,7 @@ export default function StorageTab() {
                 <div><strong>MLX Python:</strong> <span className="bb-mono">{diag.mlx_python || 'unknown'}</span> ({diag.mlx_python_exists ? 'ok' : 'missing'})</div>
                 <div><strong>Worker target:</strong> <span className="bb-mono">{diag.worker_host}:{diag.worker_port}</span></div>
                 <div><strong>Config source:</strong> <span className="bb-mono">{diag.config_source}</span></div>
+                <div className="bb-muted">Precedence: env vars &gt; data/config.json &gt; ~/.config/bender-bench/config.json &gt; bundled ./engine</div>
               </div>
             )}
           </Card>

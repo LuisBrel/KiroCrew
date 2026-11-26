@@ -318,14 +318,14 @@ function BenchmarksTab({ activeProject, workerOnline }) {
                 onChange: (e) => setLiveEval(e.target.checked)
               }
             ),
-            "Force live MLX inference ",
-            !workerOnline ? "(worker offline)" : ""
+            "Run live on MLX worker (requires online) ",
+            !workerOnline ? "\u2014 worker offline" : ""
           ] }),
           /* @__PURE__ */ jsx(Btn, { primary: true, disabled: running || !workerOnline, onClick: () => void runFlight(), children: running ? "Evaluating\u2026" : workerOnline ? "Run Verification Flight" : "Start MLX Worker in Overview" })
         ] }),
         runResult && /* @__PURE__ */ jsxs("div", { style: { marginTop: 12 }, children: [
           /* @__PURE__ */ jsx(Badge, { variant: runResult.status === "ok" ? "ok" : "warn", children: runResult.status }),
-          /* @__PURE__ */ jsx("div", { className: "bb-mono", style: { marginTop: 6, fontSize: 12 }, children: runResult.status === "ok" ? `${fmtPct(runResult.accuracy)} (${runResult.passed_samples}/${runResult.evaluated_samples})` : runResult.message || runResult.error || "No cached samples" })
+          /* @__PURE__ */ jsx("div", { className: "bb-mono", style: { marginTop: 6, fontSize: 12 }, children: runResult.status === "ok" ? `${fmtPct(runResult.accuracy)} (${runResult.passed_samples}/${runResult.evaluated_samples})${runResult.latency_ms != null ? ` \xB7 ${runResult.latency_ms} ms` : ""}${runResult.source ? ` \xB7 ${runResult.source}` : ""}` : runResult.message || runResult.error || "No cached samples" })
         ] })
       ] }),
       /* @__PURE__ */ jsxs(Card, { children: [
@@ -569,8 +569,11 @@ function OverviewTab({ data, busy, onSelectProject, onWorkerAction, onSwarmActio
       /* @__PURE__ */ jsxs3("div", { children: [
         /* @__PURE__ */ jsx3(CardTitle3, { children: "Campaign & MLX Worker Controls" }),
         /* @__PURE__ */ jsxs3("div", { className: "bb-muted", children: [
-          "Active architecture: ",
-          data.project?.base_architecture || "unknown"
+          "Architecture: ",
+          data.project?.base_architecture || "unknown",
+          " \xB7 Disk views run offline; start MLX Worker (:",
+          data.worker.port,
+          ") for live Metal kernels & swarm runs."
         ] })
       ] }),
       /* @__PURE__ */ jsxs3("div", { className: "bb-row", children: [
@@ -591,7 +594,7 @@ function OverviewTab({ data, busy, onSelectProject, onWorkerAction, onSwarmActio
           }
         ),
         workerOnline ? /* @__PURE__ */ jsx3(Btn3, { disabled: !!busy, onClick: () => onWorkerAction("stop"), children: busy === "worker:stop" ? "Stopping\u2026" : "Stop MLX Worker" }) : /* @__PURE__ */ jsx3(Btn3, { primary: true, disabled: !!busy || !data.worker.mlx_python_exists, onClick: () => onWorkerAction("start"), children: busy === "worker:start" ? "Starting\u2026" : "Start MLX Worker" }),
-        workerOnline && (swarm.is_running ? /* @__PURE__ */ jsx3(Btn3, { disabled: !!busy, onClick: () => onSwarmAction("stop"), children: "Pause Swarm" }) : /* @__PURE__ */ jsx3(Btn3, { disabled: !!busy, onClick: () => onSwarmAction("start"), children: "Launch Swarm" }))
+        workerOnline && (swarm.is_running ? /* @__PURE__ */ jsx3(Btn3, { disabled: !!busy, onClick: () => onSwarmAction("stop"), children: "Stop Swarm" }) : /* @__PURE__ */ jsx3(Btn3, { disabled: !!busy, onClick: () => onSwarmAction("start"), children: "Launch Swarm" }))
       ] })
     ] }) }),
     /* @__PURE__ */ jsxs3("div", { className: "bb-grid-4", children: [
@@ -607,7 +610,7 @@ function OverviewTab({ data, busy, onSelectProject, onWorkerAction, onSwarmActio
           /* @__PURE__ */ jsxs3("div", { className: "bb-muted", children: [
             "Disk-verified scorecards from outputs/",
             data.active_project,
-            "/02_findings_and_evaluations/"
+            "/02_findings_and_evaluations/ \xB7 Gate: crowned = promoted, shielded = baseline retained (0.0% regression)"
           ] })
         ] }),
         /* @__PURE__ */ jsxs3(Badge3, { variant: "muted", children: [
@@ -816,7 +819,8 @@ function StorageTab() {
               /* @__PURE__ */ jsx4("strong", { children: "Config source:" }),
               " ",
               /* @__PURE__ */ jsx4("span", { className: "bb-mono", children: diag.config_source })
-            ] })
+            ] }),
+            /* @__PURE__ */ jsx4("div", { className: "bb-muted", children: "Precedence: env vars > data/config.json > ~/.config/bender-bench/config.json > bundled ./engine" })
           ] })
         ] })
       ] })
@@ -829,6 +833,12 @@ import { useAppApi as useAppApi4 } from "@kirocrew/app-sdk";
 import { Badge as Badge5, Btn as Btn5, Card as Card5, CardTitle as CardTitle5, EmptyState as EmptyState5 } from "@kirocrew/app-sdk/ui";
 import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef4, useState as useState5 } from "react";
 import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
+var COHORT_HINTS = {
+  pure_svd: "Truncates the plastic tail of the SVD spectrum with Smooth Tanh windowing.",
+  pure_dual: "Bilinear Procrustes (Q = U V^T) alignment across attention and MLP circuits.",
+  pure_graft: "128-neuron Sinkhorn Optimal Transport skill graft onto the target basis.",
+  hybrid: "Nullspace-projected hybrid crossover preserving anchor orthogonal directions."
+};
 function WeightLabTab({ workerOnline }) {
   const api = useAppApi4();
   const apiRef = useRef4(api);
@@ -927,6 +937,12 @@ function WeightLabTab({ workerOnline }) {
             "Target Weight Source",
             /* @__PURE__ */ jsxs5("select", { className: "bb-select", value: project, onChange: (e) => setProject(e.target.value), children: [
               /* @__PURE__ */ jsx5("option", { value: "qwen2", children: "qwen2-0.5b-abliterated (Local BF16)" }),
+              models.filter((m) => m.id !== "qwen2-0.5b-abliterated").map((m) => /* @__PURE__ */ jsxs5("option", { value: m.id, children: [
+                m.id,
+                " (",
+                m.weights_status,
+                ")"
+              ] }, m.id)),
               /* @__PURE__ */ jsx5("option", { value: "proto", children: "Proto Nemotron 3.5" }),
               /* @__PURE__ */ jsx5("option", { value: "jimmy", children: "Jimmy Gemma-4" })
             ] })
@@ -938,7 +954,8 @@ function WeightLabTab({ workerOnline }) {
               /* @__PURE__ */ jsx5("option", { value: "pure_dual", children: "Cohort 2: Bilinear Procrustes" }),
               /* @__PURE__ */ jsx5("option", { value: "pure_graft", children: "Cohort 3: Optimal Transport Graft" }),
               /* @__PURE__ */ jsx5("option", { value: "hybrid", children: "Cohort 4: Hybrid Nullspace" })
-            ] })
+            ] }),
+            /* @__PURE__ */ jsx5("span", { className: "bb-muted", children: COHORT_HINTS[cohort] })
           ] }),
           /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
             /* @__PURE__ */ jsxs5("label", { style: { display: "grid", gap: 4, fontSize: 12, flex: 1 }, children: [
@@ -949,7 +966,7 @@ function WeightLabTab({ workerOnline }) {
                   className: "bb-input bb-mono",
                   type: "number",
                   min: 0,
-                  max: 51,
+                  max: Math.max(0, Number(models.find((m) => project.includes(String(m.id).split("-")[0]))?.num_hidden_layers ?? 52) - 1),
                   value: layer,
                   onChange: (e) => setLayer(Number(e.target.value) || 0)
                 }
@@ -993,7 +1010,12 @@ function WeightLabTab({ workerOnline }) {
                 value: alpha,
                 onChange: (e) => setAlpha(Number(e.target.value))
               }
-            )
+            ),
+            /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
+              /* @__PURE__ */ jsx5(Btn5, { onClick: () => setAlpha(5e-4), children: "0.0005 Conservative" }),
+              /* @__PURE__ */ jsx5(Btn5, { onClick: () => setAlpha(2e-3), children: "0.002 Balanced" }),
+              /* @__PURE__ */ jsx5(Btn5, { onClick: () => setAlpha(8e-3), children: "0.008 Aggressive" })
+            ] })
           ] }),
           /* @__PURE__ */ jsxs5("label", { className: "bb-row", style: { fontSize: 12 }, children: [
             /* @__PURE__ */ jsx5("input", { type: "checkbox", checked: nullspace, onChange: (e) => setNullspace(e.target.checked) }),
@@ -1061,12 +1083,14 @@ function BenderBench() {
   const { openChat } = useChatLauncher();
   const [tab, setTab] = useState6("overview");
   const [overview, setOverview] = useState6(null);
+  const [lastSynced, setLastSynced] = useState6("");
   const [busy, setBusy] = useState6("");
   const [error, setError] = useState6(null);
   const refresh = useCallback5(async () => {
     try {
       const next = await apiRef.current.get(`${API}/overview`);
       setOverview(next);
+      setLastSynced((/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour12: false }));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -1074,7 +1098,9 @@ function BenderBench() {
   }, []);
   useEffect5(() => {
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 5e3);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void refresh();
+    }, 5e3);
     return () => window.clearInterval(timer);
   }, [refresh]);
   async function selectProject(projectId) {
@@ -1123,6 +1149,10 @@ function BenderBench() {
         subtitle: "Apple Silicon MLX Weight-Space Programming, 15-Suite Ground-Truth Evaluator & Dossier Vault",
         actions: /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
           /* @__PURE__ */ jsx6(Badge6, { variant: workerOnline ? "ok" : "muted", children: workerOnline ? `MLX Worker :${overview?.worker?.port}` : "MLX Worker offline (disk mode)" }),
+          lastSynced && /* @__PURE__ */ jsxs6("span", { className: "bb-mono bb-muted", children: [
+            "Synced ",
+            lastSynced
+          ] }),
           /* @__PURE__ */ jsx6(Btn6, { onClick: () => void refresh(), disabled: !!busy, children: "Refresh" }),
           /* @__PURE__ */ jsx6(
             Btn6,

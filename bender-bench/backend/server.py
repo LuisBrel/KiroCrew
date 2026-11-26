@@ -238,7 +238,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(400, {"error": "targets must be a list"})
                 return
             dry_run = bool(payload.get("dry_run", True))
-            self._json(200, engine_reader.prune_storage(CFG, [str(t) for t in targets], dry_run=dry_run))
+            try:
+                self._json(200, engine_reader.prune_storage(CFG, [str(t) for t in targets], dry_run=dry_run))
+            except ValueError as exc:
+                self._json(400, {"error": str(exc)})
             return
 
         if route in ("/mlx/spectrum", "/simulate_steering"):
