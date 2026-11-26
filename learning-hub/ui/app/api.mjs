@@ -186,6 +186,7 @@ export const paths = Object.freeze({
   recordWorksheetRun: id => `${course(id)}/worksheet/run`,
   geminiLivePrompt: (id, {sectionId = '', topicId = ''} = {}) => `${course(id)}/gemini-live-prompt${query({section_id: sectionId, topic_id: topicId})}`,
   analyticsOverview: () => `${API_BASE}/analytics/overview`,
+  bugReports: () => `${API_BASE}/bug-reports`,
   outreachStatus: () => `${API_BASE}/outreach/status`,
   outreachSettings: () => `${API_BASE}/outreach/settings`,
   outreachRemindersPreview: () => `${API_BASE}/outreach/reminders/preview`,
@@ -242,7 +243,17 @@ export function createApi(transport, {timeoutMs = 30000, win = globalThis} = {})
     try {
       const call = method === 'GET' ? transport.get(path) : transport.post(path, body ?? {});
       return await withTimeout(Promise.resolve(call));
-    } catch (err) { throw classify(err); }
+    } catch (err) {
+      const classified = classify(err);
+      try {
+        const EventCtor = win?.CustomEvent || globalThis.CustomEvent;
+        if (typeof win?.dispatchEvent === 'function' && EventCtor) win.dispatchEvent(new EventCtor('learning-hub:api-error', {detail: {
+          method, path: String(path).split('?')[0].slice(0, 300), status: classified.status || 0,
+          message: String(err?.message || classified.kind).slice(0, 300),
+        }}));
+      } catch { /* diagnostics must never change request behavior */ }
+      throw classified;
+    }
   }
   return {
     paths,

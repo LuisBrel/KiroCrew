@@ -805,11 +805,19 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         text: marked ? 'Reply stopped.' : 'You stopped the reply before the tutor wrote anything.'}), done: null};
     }
     if (!SPEAKERS[row.role]) {
-      const summary = h('summary');
+      let toolIcon = icon('tool-spinner', {className: 'lh-icon lh-step-icon'});
+      const stepTitle = h('span', {dataset: {part: 'step-title'}});
+      const summary = h('summary', null, toolIcon, stepTitle);
       const output = h('pre');
-      const li = h('li', {class: 'lh-step', dataset: {key, role: row.role}}, h('details', null, summary, output));
+      const details = h('details', null, summary, output);
+      const li = h('li', {class: 'lh-step', dataset: {key, role: row.role}}, details);
       const update = next => {
-        summary.textContent = next.tool || (next.role === 'thinking' ? 'Tutor activity' : 'A step the tutor took');
+        const status = next.role === 'error' || next.error ? 'error'
+          : next.role === 'tool' && next.done === false ? 'running' : 'done';
+        li.dataset.status = status;
+        toolIcon = icon(status === 'running' ? 'tool-spinner' : status === 'error' ? 'tool-alert' : 'tool-check', {className: 'lh-icon lh-step-icon'});
+        summary.replaceChildren(toolIcon, stepTitle);
+        stepTitle.textContent = next.tool || (next.role === 'thinking' ? 'Tutor activity' : 'A step the tutor took');
         output.textContent = next.content;
       };
       update(row);
@@ -822,7 +830,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const li = h('li', {class: `lh-msg ${me ? 'me' : 'tutor'}`, dataset: {key}},
       h('div', {class: 'lh-who', text: me ? 'You' : 'Tutor'}), bubble, status);
     const item = {li, bubble, done: null, update};
-    let version = 0;
+    let version = 0, lastRenderAt = 0, renderTimer = 0, pendingRender = null;
     function update(next) {
       Object.assign(li.dataset, {role: next.role, pending: String(!!next.pending), stopped: String(!!next.stopped)});
       bubble.dataset.streaming = String(next.role === 'streaming');
@@ -835,30 +843,51 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         item.done = Promise.resolve({render: null, bubble});
         return;
       }
+      const streaming = next.role === 'streaming';
+      const now = Date.now();
+      if (streaming && lastRenderAt && now - lastRenderAt < 250) {
+        version += 1;
+        pendingRender = next;
+        if (!renderTimer) renderTimer = win.setTimeout(() => {
+          renderTimer = 0;
+          const latest = pendingRender; pendingRender = null;
+          if (latest) renderMessage(latest, false);
+        }, Math.max(0, 250 - (now - lastRenderAt)));
+        return;
+      }
+      if (!streaming) {
+        win.clearTimeout(renderTimer); renderTimer = 0; pendingRender = null;
+      }
+      renderMessage(next, !streaming);
+    }
+    function renderMessage(next, hydrate) {
+      lastRenderAt = Date.now();
       const id = ++version;
       const staged = h('div');
       item.done = render.intoResult(staged, next.content).then(out => {
         if (id === version) {
-          const wsHandler = (language, text) => openPracticeWorksheet({language: worksheetLanguage(language), text});
-          enhanceCode(staged, {win, onWorksheet: wsHandler});
-          const curState = session?.state?.();
-          hydrateChecks(staged, {
-            api,
-            courseId,
-            sessionId: curState?.sessionId || null,
-            topicId: topicId || curState?.topicId || null,
-            sectionId: store.get().route?.section || null,
-            slotKey: curState?.slot || null,
-          });
-          hydrateSimulators(staged, {onWorksheet: wsHandler});
-          enhanceQuickChips(staged, {onPick: label => {
-            if (/^here is my answer/i.test(label) || /^submit my answer/i.test(label)) {
-              fill(`${label}: `, true, {resource: false});
-            } else {
-              sendText(label);
-            }
-          }});
-          appendModeAndActions(key, next, out.render, staged);
+          if (hydrate) {
+            const wsHandler = (language, text) => openPracticeWorksheet({language: worksheetLanguage(language), text});
+            enhanceCode(staged, {win, onWorksheet: wsHandler});
+            const curState = session?.state?.();
+            hydrateChecks(staged, {
+              api,
+              courseId,
+              sessionId: curState?.sessionId || null,
+              topicId: topicId || curState?.topicId || null,
+              sectionId: store.get().route?.section || null,
+              slotKey: curState?.slot || null,
+            });
+            hydrateSimulators(staged, {onWorksheet: wsHandler});
+            enhanceQuickChips(staged, {onPick: label => {
+              if (/^here is my answer/i.test(label) || /^submit my answer/i.test(label)) {
+                fill(`${label}: `, true, {resource: false});
+              } else {
+                sendText(label);
+              }
+            }});
+            appendModeAndActions(key, next, out.render, staged);
+          }
           content.replaceChildren(...staged.childNodes);
           bubble.dataset.render = staged.dataset.render;
           if (staged.dataset.truncated) bubble.dataset.truncated = staged.dataset.truncated;
@@ -885,7 +914,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         const key = keys[i];
         let item = items.get(key);
         if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
-          || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.tool !== row.tool ||
+          || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.error !== row.error || item.row.tool !== row.tool ||
           item.row.retrying !== row.retrying)) {
           if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);
           else item = null;
@@ -1161,6 +1190,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   function renderState(s) {
     if (s.generation !== generation) {
       generation = s.generation;
+      handledModeKeys.clear();
       worksheet?.close();
       destroyHooks();
       for (const card of cards.values()) card.dispose();

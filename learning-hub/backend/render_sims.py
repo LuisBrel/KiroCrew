@@ -656,7 +656,7 @@ def parse_sim(body: str) -> dict | None:
         if not isinstance(ws, dict) or set(ws) - {"language", "code"}:
             return None
         lang = ws.get("language")
-        code = _str(ws.get("code"), 2000)
+        code = _str(ws.get("code"), 2000, check_safe=False)
         if lang not in ("python", "sql", "scratchpad") or not code:
             return None
         spec["worksheet_seed"] = {"language": lang, "code": code}

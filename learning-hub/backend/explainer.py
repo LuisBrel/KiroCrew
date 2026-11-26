@@ -1,7 +1,7 @@
 """The step-by-step explainer: a Create kind made here, offline (R17 K8, gap G1).
 
-One guide section's worked example -- or, when the section has none, its exam procedure --
-becomes one frame per step. Nothing is generated and no maker is involved: the steps are the
+One guide section's worked example, exam procedure, or key points become one frame per step.
+Nothing is generated and no maker is involved: the steps are the
 study package's own (``study_package.json`` found through B1's catalog resolver, read only),
 the words are the learner view's stale-fixed atom texts when ``learner_view.py`` is present,
 maths is A4's MathML and each frame's road map is A4's SVG engine, both through the render
@@ -144,12 +144,14 @@ def _published_sections(course):
         for si, section in enumerate(unit.get("sections") or []):
             if not isinstance(section, dict) or not isinstance(section.get("id"), str):
                 continue
+            blocks = section.get("blocks") or []
+            base_pointer = section.get("ptr") or f"/units/{ui}/sections/{si}"
             worked = []
-            for node in practice._walk_view(section.get("blocks") or []):
+            for node in practice._walk_view(blocks):
                 if node.get("kind") != "worked" or not isinstance(node.get("data"), dict):
                     continue
                 data = node["data"]
-                base = f"/units/{ui}/sections/{si}/worked_examples/{len(worked)}"
+                base = f"{base_pointer}/worked_examples/{len(worked)}"
                 steps = []
                 for ri, cells in enumerate(data.get("steps") or []):
                     if not isinstance(cells, list) or not cells:
@@ -181,8 +183,8 @@ def _published_sections(course):
                     "steps": steps, "pointer": base,
                 })
             procedure = []
-            procedure_pointer = f"/units/{ui}/sections/{si}/procedure"
-            for node in practice._walk_view(section.get("blocks") or []):
+            procedure_pointer = f"{base_pointer}/procedure"
+            for node in practice._walk_view(blocks):
                 data = node.get("data") if isinstance(node.get("data"), dict) else {}
                 if node.get("kind") != "table" or str(data.get("title", "")).lower() != "procedure":
                     continue
@@ -192,12 +194,24 @@ def _published_sections(course):
                     step_text, step_atom, _ = _view_cell(cells[0])
                     action = _view_cell(cells[1])[0]
                     write, write_atom, _ = _view_cell(cells[2])
+                    if not (action or write):
+                        continue
                     atom = write_atom or step_atom
                     pointer = atom.rsplit("/", 1)[0] if atom else f"{procedure_pointer}/{ri}"
                     procedure.append({"step": step_text, "action": action, "write": write, "pointer": pointer})
-            rows.append((section["id"], practice._view_text(section.get("title")), (),
-                         {"worked_examples": worked, "procedure": procedure,
-                          "_procedure_pointer": procedure_pointer}))
+            material = {"worked_examples": worked, "procedure": procedure,
+                        "_procedure_pointer": procedure_pointer}
+            if not worked and not procedure:
+                atoms = {atom: text for node in practice._walk_view(blocks)
+                         if (atom := practice._view_atom(node)) and (text := practice._view_text(node))}
+                for field in ("key_points", "cando"):
+                    pointer = f"{base_pointer}/{field}"
+                    entries = [(atom, text) for atom, text in atoms.items() if atom.startswith(pointer + "/")]
+                    material[field] = [text for _, text in entries]
+                    if field == "key_points":
+                        material["_key_points_pointer"] = pointer
+                        material["_key_point_atoms"] = [atom for atom, _ in entries]
+            rows.append((section["id"], practice._view_text(section.get("title")), (), material))
     return rows
 
 
@@ -268,7 +282,7 @@ def section_steps(course, section_id=None, topic="", prompt=""):
     whose title is ``topic``. Of its worked examples with steps, the one that best matches
     the learner's focus (``prompt``, or ``topic`` when it is not just the section title) is
     walked; with no focus, the one with the most steps (the fullest procedure; the earliest
-    on a tie). With no worked example, the section's ``procedure`` is walked instead.
+    on a tie). With no worked example, use the section's ``procedure`` or key points.
     Raises ``ValueError`` when the course has no guide or the section cannot be found."""
     rows, texts = _sections(course)
     found = _find(rows, section_id, topic)
@@ -297,6 +311,7 @@ def section_steps(course, section_id=None, topic="", prompt=""):
                 "steps": steps}
     here = parts + ("procedure",)
     steps = ordered_steps(section.get("procedure"), texts=texts, pointer=here)
+    pointer = section.get("_procedure_pointer") or _pointer(here)
     if not steps:
         key_points = [kp for kp in (section.get("key_points") or []) if isinstance(kp, str) and kp.strip()]
         if key_points:
@@ -304,10 +319,13 @@ def section_steps(course, section_id=None, topic="", prompt=""):
             cando = section.get("cando")
             reason_hint = cando[0].strip() if isinstance(cando, list) and cando and isinstance(cando[0], str) else ""
             raw_steps = [{"work": kp.strip(), "reason": reason_hint if idx == 0 else ""} for idx, kp in enumerate(key_points[:MAX_STEPS])]
+            pointer = section.get("_key_points_pointer") or _pointer(here)
+            for step, atom in zip(raw_steps, section.get("_key_point_atoms", [])):
+                step["pointer"] = atom
             steps = ordered_steps(raw_steps, texts=None, pointer=here)
     if not steps:
         return None
-    return {**base, "source": "procedure", "pointer": section.get("_procedure_pointer") or _pointer(here),
+    return {**base, "source": "procedure", "pointer": pointer,
             "title": f"How to solve it: {title}".strip(),
             "question": "", "knowns": [], "answer": "", "exam_tip": "", "steps": steps}
 

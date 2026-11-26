@@ -250,7 +250,8 @@ const CSS_RICH = `
 .lh-app annotation { display: none; }
 .lh-app .md-math, .lh-app .lh-reader .expr { margin: 12px 0; padding: 12px 16px; overflow-x: auto; border: 1px solid var(--lh-border);
   border-radius: var(--lh-r-md); background: var(--lh-bg); max-width: 100%; box-sizing: border-box; }
-.lh-app math[display="block"], .lh-app .md-math math, .lh-app .lh-reader .expr math { display: block; overflow-x: auto; font-size: 1.28em; padding: 2px 0; }
+.lh-app math[display="block"], .lh-app .md-math > math, .lh-app .lh-reader .expr math { display: block; overflow-x: auto; font-size: 1.28em; padding: 2px 0; }
+.lh-app .lh-rich p math:not([display="block"]), .lh-app .lh-rich li math:not([display="block"]) { display: inline; overflow: visible; font-size: inherit; padding: 0; }
 .lh-app .md-math-error { color: var(--lh-text); }
 .lh-app .lh-rich mark, .lh-app .lh-reader mark { background: var(--lh-mark-bg); color: var(--lh-mark-fg); padding: 0 2px; border-radius: 3px; }
 .lh-app .lh-reader mark.lh-search-hit { background: #ffe37a; color: #1d2321; box-shadow: 0 0 0 1px color-mix(in srgb, var(--lh-accent) 45%, transparent); font-weight: 600; }
@@ -471,7 +472,6 @@ const CSS_VIEWS = `
 .lh-app .lh-msg[data-pending="true"] .lh-bubble { opacity: .82; }
 .lh-app .lh-msg .lh-state { font-size: 11px; color: var(--lh-muted); }
 .lh-app .lh-step { justify-self: start; max-width: 88%; font-size: 12px; color: var(--lh-muted); }
-.lh-app .lh-step summary { cursor: pointer; }
 .lh-app .lh-step pre { margin: 6px 0 0; padding: 8px 10px; overflow-x: auto; border-radius: var(--lh-r); background: var(--lh-code-bg); font: 12px/1.5 var(--lh-mono); white-space: pre-wrap; }
 .lh-app .lh-typing { justify-self: start; font-size: 12px; color: var(--lh-muted); }
 .lh-app .lh-jump { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 5; border-radius: var(--lh-r-pill); box-shadow: var(--lh-shadow); }

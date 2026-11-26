@@ -37,6 +37,7 @@ from __future__ import annotations
 from urllib.parse import parse_qs, urlsplit
 
 import apple_outreach
+import bug_reports
 import catchup_scheduler
 import coaching_engine
 import exam
@@ -131,7 +132,7 @@ def _outreach_result(action, *args, **kwargs):
 def handles(parts) -> bool:
     """True when ``/api/<parts>`` is a tutor or practice route."""
     parts = list(parts or [])
-    if parts and parts[0] in ("tutor", "practice", "analytics", "outreach", "guidelines", "non-exam", "study-plans"):
+    if parts and parts[0] in ("tutor", "practice", "analytics", "outreach", "guidelines", "non-exam", "study-plans", "bug-reports"):
         return True
     return len(parts) >= 3 and parts[0] == "courses" and parts[2] in (
         "weak-areas", "practice", "live-recommendations", "voice-sessions", "exam-prep",
@@ -293,6 +294,16 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
     """Handle one tutor/practice request. ``parts`` excludes the leading ``api``."""
     parts = list(parts or [])
     params = _query(query)
+    if parts[:1] == ["bug-reports"]:
+        _no_query(params)
+        if len(parts) == 1 and method == "GET":
+            return {"reports": bug_reports.list_bug_reports()}
+        if len(parts) == 1 and method == "POST":
+            return bug_reports.save_bug_report(payload)
+        if len(parts) == 2 and method == "PATCH":
+            body = _body(payload, ("status",), ("status",))
+            return bug_reports.update_bug_report_status(parts[1], body["status"])
+        raise KeyError("Unknown bug report route")
     if parts[:1] == ["guidelines"]:
         return _dispatch_guidelines(method, parts, payload, params, guideline_fetcher)
     if parts[:1] == ["non-exam"]:

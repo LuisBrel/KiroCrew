@@ -23,6 +23,9 @@ MAX_AMBIENT = 1024 * 1024
 IGNORED = frozenset({"data", "output", ".team-candidates", "node_modules", ".git",
                      ".venv", "__pycache__", ".pytest_cache", ".playwright-cli", "preview",
                      ".build", ".DS_Store"})
+IU_GUIDELINES = "data/guidelines/iu"
+GUIDELINE_DIRS = frozenset({"data", "data/guidelines", IU_GUIDELINES,
+                            f"{IU_GUIDELINES}/normalized", f"{IU_GUIDELINES}/raw"})
 # App-relative paths left out of the install candidate. The bundled Learning
 # Protocol's owner-authoring inputs and its audit journal are needed only in a
 # source checkout (course builds, migrations), never by the installed runtime;
@@ -153,22 +156,33 @@ def _snapshot(source):
         if not stat.S_ISDIR(directory.lstat().st_mode):
             raise ValueError("Source directory changed or is a symlink")
         for path in directory.iterdir():
-            if path.name in IGNORED or path.name == ".env" or path.name.startswith(".env."):
+            relative = path.relative_to(source).as_posix()
+            if relative not in GUIDELINE_DIRS and (
+                    path.name in IGNORED or path.name == ".env" or path.name.startswith(".env.")):
                 continue
-            if path.relative_to(source).as_posix() in EXCLUDED_PATHS:
+            if relative in EXCLUDED_PATHS:
                 continue
+            guideline_file = False
+            if relative.startswith("data/") and relative not in GUIDELINE_DIRS:
+                parent = path.parent.relative_to(source).as_posix()
+                guideline_file = relative == f"{IU_GUIDELINES}/manifest.json" or (
+                    parent == f"{IU_GUIDELINES}/normalized" and path.suffix == ".json") or (
+                    parent == f"{IU_GUIDELINES}/raw" and path.suffix == ".pdf")
+                if not guideline_file:
+                    continue
             entries += 1
             if entries > MAX_ENTRIES:
                 raise ValueError("Source tree exceeds its entry bound")
             info = path.lstat()
-            if stat.S_ISDIR(info.st_mode):
+            if relative in GUIDELINE_DIRS and not stat.S_ISDIR(info.st_mode):
+                raise ValueError("Source guideline directory must be a real directory")
+            if stat.S_ISDIR(info.st_mode) and not guideline_file:
                 pending.append(path)
             else:
                 raw, info = _read(path, MAX_FILE)
                 total += len(raw)
                 if total > MAX_TOTAL:
                     raise ValueError("Source tree exceeds its byte bound")
-                relative = path.relative_to(source).as_posix()
                 files[relative], stamps[relative] = raw, _stamp(info)
                 modes[relative] = stat.S_IMODE(info.st_mode) & 0o777
     for relative, expected in stamps.items():

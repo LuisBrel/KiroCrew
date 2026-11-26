@@ -348,6 +348,8 @@ async def _slot(request, course, verified, key, *, create):
         slot = state.get_or_create_slot(name=key, agent=verified["agent"], app=APP)
         if slot._app != APP or slot.agent != verified["agent"] or getattr(slot, "linked_session_key", ""):
             raise IsolationError("Refusing a concurrently created foreign session")
+        if slot.running:
+            raise IsolationError("Wait for the current tutor response before creating its workspace")
         if state.conversation_log is None:
             raise IsolationError("Durable conversation storage unavailable")
         # Run on the app's own TEMPLATE agent (agent_kind "template") on the SHARED
@@ -363,10 +365,12 @@ async def _slot(request, course, verified, key, *, create):
         slot.memory_store = verified["memory_store"]
         slot.model = verified["model"]
         slot.title = "Learning — " + course.replace("-", " ").title()
+        check_slot(slot, course, verified, project)
         slot.folder_id = folder_id
-        saved = await save_slot_off_loop(state, slot, force=True, best_effort=False)
-        if not saved:
+        if not await save_slot_off_loop(state, slot, force=True, best_effort=False):
             raise IsolationError("Course session could not be saved")
+        check_slot(slot, course, verified, project)
+        return state, slot
     elif not create and _slot_is_legacy(slot):
         # send() path: an EXISTING legacy (member-bound) slot. The host refuses every
         # turn on it and check_slot would refuse to adopt it; fail closed here with a
@@ -396,14 +400,28 @@ async def _slot(request, course, verified, key, *, create):
         slot.model = verified["model"]
         if not await save_slot_off_loop(state, slot, force=True, best_effort=False):
             raise IsolationError("Course model pin could not be saved")
-    if create and not slot.running and not getattr(slot, "folder_id", ""):
-        try:
-            repaired_folder = await _course_folder(request, state, course, verified["agent"])
-        except FolderOwnershipError:
-            repaired_folder = ""
-        if repaired_folder:
-            slot.folder_id = repaired_folder
-            await save_slot_off_loop(state, slot, force=True, best_effort=False)
+    check_slot(slot, course, verified, project)
+    if create and not slot.running:
+        folder_id = getattr(slot, "folder_id", "")
+        folder_exists = folder_id and await state.read_folders(
+            lambda rows: any(row.get("id") == folder_id for row in rows)
+        )
+        if not folder_exists and not slot.running:
+            try:
+                repaired_folder = await _course_folder(request, state, course, verified["agent"])
+            except FolderOwnershipError:
+                repaired_folder = ""
+            check_slot(slot, course, verified, project)
+            if repaired_folder and not slot.running and getattr(slot, "folder_id", "") == folder_id:
+                slot.folder_id = repaired_folder
+                saved = False
+                try:
+                    saved = await save_slot_off_loop(state, slot, force=True, best_effort=False)
+                finally:
+                    if not saved and getattr(slot, "folder_id", "") == repaired_folder:
+                        slot.folder_id = folder_id
+                if not saved:
+                    raise IsolationError("Course folder repair could not be saved")
     check_slot(slot, course, verified, project)
     return state, slot
 
@@ -603,18 +621,18 @@ async def send(request, ctx=None):
         from kiro_crew.dashboard.turn_dispatch import bounded_chat_turn
         slot.append("user", message)
         prompt_tail = _tutor_modes.frame(mode)
-        try:
-            from . import coaching_engine as _coaching_engine
-            c_settings = await asyncio.to_thread(_coaching_engine.read_coaching_settings)
-            policy = c_settings.get("mode_switching", "ask")
-            if not resource:
+        if not resource and mode not in _tutor_modes.ASSESSMENT_MODES:
+            try:
+                from . import coaching_engine as _coaching_engine
+                c_settings = await asyncio.to_thread(_coaching_engine.read_coaching_settings)
+                policy = c_settings.get("mode_switching", "ask")
                 sec_id = (location.get("section") if isinstance(location, dict) else None) or topic_id
                 brief = await asyncio.to_thread(
                     _coaching_engine.build_course_brief, hub, course, section_id=sec_id, current_mode=mode
                 )
                 prompt_tail += _tutor_modes.coaching_frame(mode, policy, brief)
-        except Exception:
-            pass
+            except Exception:
+                pass
         prompt = ("This conversation already has a saved learning session and topic. "
                   "Use its session_id and topic for this turn, even if another topic was studied more recently. "
                   "The course tutor guidance is already in your instructions. Do not call the host's "

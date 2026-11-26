@@ -10,14 +10,14 @@ import {paths, friendlyError, ApiError, isSafeId, isSelectableModelId, ROUTED_MO
 /** The native slot read the SDK's own embed uses (host route, not an app route). */
 export const SLOT_PATH = '/api/chat/slots/';
 export const TRANSCRIPT_LIMIT = 200;
-export const POLL_ACTIVE_MS = 1500;
+export const POLL_ACTIVE_MS = 450;
 export const POLL_IDLE_MS = 5000;
 export const FOLLOW_SLACK_PX = 48;
 /** Host push (R15 G7): ui/index.mjs turns the SDK's chat_chunk / chat_done for this app's own slots
  * into this window event, carrying the slot id ONLY (never reply text). A session that owns that slot
  * brings its next slot read forward; what is shown still comes only from that read. */
 export const SLOT_ACTIVITY_EVENT = 'learning-hub:slot-activity';
-export const PUSH_MIN_GAP_MS = 250;
+export const PUSH_MIN_GAP_MS = 80;
 export const PENDING_TUTOR_MODE = 'learning-hub:pending-tutor-mode';
 /** Tutor modes for one learner message (R17 K9, G2; backend/tutor_modes.py MODES). 'default' goes
  * on the wire as no mode at all, so a normal turn is sent exactly as before. */
@@ -141,6 +141,14 @@ export function contentText(content) {
   return '';
 }
 
+/** Hide internal steering annotations from learner-visible tutor messages. */
+export function displayText(content) {
+  return contentText(content)
+    .replace(/^\s*\[STEERING\b[^\]]*\]\s*$/gim, '')
+    .replace(/\[STEERING\b[^\]]*\]/gi, '')
+    .replace(/\n{3,}/g, '\n\n').trim();
+}
+
 /** Wire rows -> displayable rows. Speaker rows keep their text; other roles become steps.
  * A host stop card (role system, meta.kind 'stop_event'; chat_handlers.py _open_stop_event_card)
  * becomes one 'stopped' row, and the reply it cut short is marked stopped (R16 H1). */
@@ -158,7 +166,8 @@ export function normalizeRows(data) {
       out.push({role: 'stopped', content: marked ? 'stopped-reply' : 'stopped-early', seq, cls: ''});
       continue;
     }
-    const row = {role: String(m.role || 'step'), content: contentText(m.content), seq, cls: m.cls || ''};
+    const role = String(m.role || 'step');
+    const row = {role, content: ['assistant', 'streaming'].includes(role) ? displayText(m.content) : contentText(m.content), seq, cls: m.cls || ''};
     if ((row.role === 'system' || row.role === 'notice' || row.role === 'info')
         && /^ℹ?\s*Your kiro-cli telemetry is off\b/i.test(row.content.trim())) {
       continue;
@@ -168,6 +177,7 @@ export function normalizeRows(data) {
       || (!m.meta?.notice && /^⟳.*(?:retrying|resuming)/i.test(row.content));
     if (row.role === 'tool') {
       row.tool = m.meta?.purpose || m.meta?.title || m.meta?.tool || m.meta?.name || '';
+      row.error = !!(m.meta?.error || m.meta?.is_error || m.meta?.status === 'error');
       if (!row.tool && typeof m.meta?.mcp_server === 'string' && m.meta.mcp_server.startsWith('learning-hub:')) {
         row.tool = m.meta.done ? 'Course reference retrieved' : 'Looking up a course reference…';
       }
@@ -500,12 +510,12 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       saveDraft();
     }
     let ended = false;
-    if ((s.awaiting || wasRunning || s.stopping) && !s.sending && !s.pending.length && turnFinished(rows, running)) {
+    if ((s.awaiting || wasRunning || s.stopping) && !s.sending && !s.pending.length && !s.approval && turnFinished(rows, running)) {
       s.awaiting = false; s.activity = ''; ended = true;
       s.stoppedTurn = turnStopped(rows);
       s.notice = s.stoppedTurn ? 'You stopped the reply. What the tutor had written so far is kept above.'
         : (s.stopping ? 'The tutor had already finished its reply.' : '');
-    } else if (s.awaiting && !running && !s.sending && (s.doneSignal || now() - s.awaitSince > MAX_WAIT_MS)) {
+    } else if (s.awaiting && !running && !s.sending && !s.approval && (s.doneSignal || now() - s.awaitSince > MAX_WAIT_MS)) {
       if (s.pending.length && !s.draft) {
         const newest = s.pending.at(-1);
         if (!newest.preserveDraft) {
@@ -539,7 +549,11 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     if (s.approval && isOwnCourseTool(s.approval.tool)) {
       if (approvalKey && !s.autoApproved.has(approvalKey)) {
         s.autoApproved.add(approvalKey);
-        queueMicrotask(() => { decideApproval('approved').catch(() => {}); });
+        queueMicrotask(() => {
+          Promise.resolve(decideApproval('approved')).then(ok => {
+            if (!ok) s.autoApproved.delete(approvalKey);
+          }, () => s.autoApproved.delete(approvalKey));
+        });
       }
     }
   }
@@ -579,9 +593,12 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   function pushRead() {
     pushTimer = 0;
     if (disposed || !s.slot) return;
+    win.clearTimeout(timer);
+    timer = 0;
     if (readingEpoch === epoch) { pushTimer = win.setTimeout(pushRead, PUSH_MIN_GAP_MS); return; }
     lastPush = now();
     poll();
+    schedule();
   }
   function onSlotActivity(ev) {
     const slot = ev && ev.detail ? ev.detail.slot : null;
@@ -776,6 +793,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       awaiting: false, lock: null, notice: '', draft: '', resourceDraft: false, everRead: false, readError: '', known: null, inline: [],
       model: null, defaultModel: null, reasoningEffort: '', defaultEffort: '', effortSupported: null, effortBusy: false, readOnly: false, historyUnavailable: false, activity: '', queued: false, doneSignal: false,
       stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false,
+      autoApproved: new Set(), resolvedApprovals: new Set(),
       modeRecommendation: null,
       modeSwitchState: {turnsSinceSwitch: 99, manualPinTurns: 0, dismissed: {}, lastSectionId: guideLocation?.section || ''},
       generation: s.generation + 1});

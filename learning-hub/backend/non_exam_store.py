@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from datetime import datetime, timezone
 from typing import Any
 
@@ -42,6 +43,9 @@ CREATE TABLE IF NOT EXISTS oral_rehearsal_sessions (
 CREATE INDEX IF NOT EXISTS idx_oral_rehearsal_module ON oral_rehearsal_sessions(module_code,started_at);
 """
 
+_DDL_LOCK = threading.RLock()
+_DDL_PATHS: set[str] = set()
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
@@ -49,8 +53,17 @@ def _now() -> str:
 
 def _connect(db_path=None) -> sqlite3.Connection:
     conn = metrics_store.connect(db_path)
-    conn.executescript(_DDL)
-    conn.commit()
+    try:
+        path = str(conn.execute("PRAGMA database_list").fetchone()[2])
+        key = path or str(db_path or "<default>")
+        with _DDL_LOCK:
+            if key not in _DDL_PATHS:
+                conn.executescript(_DDL)
+                conn.commit()
+                _DDL_PATHS.add(key)
+    except Exception:
+        conn.close()
+        raise
     return conn
 
 
@@ -61,6 +74,7 @@ def ensure_project_initialized(module_code: str, *, db_path=None) -> dict[str, A
     now = _now()
     conn = _connect(db_path)
     try:
+        conn.execute("BEGIN IMMEDIATE")
         conn.execute("INSERT OR IGNORE INTO non_exam_projects(module_code,created_at,updated_at,data_json) VALUES(?,?,?,'{}')", (code, now, now))
         # Seed a usable default workflow once. Portfolio order is an explicit gate.
         existing = conn.execute("SELECT COUNT(*) FROM non_exam_milestones WHERE module_code=?", (code,)).fetchone()[0]
@@ -74,11 +88,11 @@ def ensure_project_initialized(module_code: str, *, db_path=None) -> dict[str, A
                 milestones = [("phase_1", "Conception phase", 1), ("phase_2", "Development/reflection phase", 2), ("phase_3", "Finalization phase", 3)]
             else:
                 milestones = [("plan", "Plan and requirements", 1), ("draft", "Create and review draft", 2), ("final", "Finalize and submit", 3)]
-            conn.executemany("INSERT INTO non_exam_milestones(module_code,milestone_id,title,position,updated_at) VALUES(?,?,?,?,?)", [(code, mid, title, pos, now) for mid, title, pos in milestones])
+            conn.executemany("INSERT OR IGNORE INTO non_exam_milestones(module_code,milestone_id,title,position,updated_at) VALUES(?,?,?,?,?)", [(code, mid, title, pos, now) for mid, title, pos in milestones])
         checklist_count = conn.execute("SELECT COUNT(*) FROM non_exam_checklist_items WHERE module_code=?", (code,)).fetchone()[0]
         if not checklist_count:
             checklist = [("assignment_reviewed", "Confirm module assignment-specific requirements"), ("citations_checked", "Check citations and reference list"), ("affidavit_ready", "Complete IU electronic Affidavit in myCampus before submission")]
-            conn.executemany("INSERT INTO non_exam_checklist_items(module_code,item_id,title,updated_at) VALUES(?,?,?,?)", [(code, iid, title, now) for iid, title in checklist])
+            conn.executemany("INSERT OR IGNORE INTO non_exam_checklist_items(module_code,item_id,title,updated_at) VALUES(?,?,?,?)", [(code, iid, title, now) for iid, title in checklist])
         conn.commit()
     finally:
         conn.close()
@@ -100,16 +114,17 @@ def get_workspace(module_code: str, *, db_path=None) -> dict[str, Any]:
         rubric_count = conn.execute("SELECT COUNT(*) FROM non_exam_rubric_evaluations WHERE module_code=?", (code,)).fetchone()[0]
         oral_count = conn.execute("SELECT COUNT(*) FROM oral_rehearsal_sessions WHERE module_code=?", (code,)).fetchone()[0]
         parents = [row for row in milestones if not row["step_id"]]
-        return {"module_code": code, **data, "created_at": project["created_at"], "updated_at": project["updated_at"], "milestones": milestones, "checklist_items": checklist, "stats": {"milestone_count": len(parents), "completed_milestones": sum(r["completed"] for r in parents), "checklist_count": len(checklist), "completed_checklist_items": sum(r["completed"] for r in checklist), "rubric_evaluations": rubric_count, "oral_rehearsal_sessions": oral_count}}
+        return {**data, "module_code": code, "created_at": project["created_at"], "updated_at": project["updated_at"], "milestones": milestones, "checklist_items": checklist, "stats": {"milestone_count": len(parents), "completed_milestones": sum(r["completed"] for r in parents), "checklist_count": len(checklist), "completed_checklist_items": sum(r["completed"] for r in checklist), "rubric_evaluations": rubric_count, "oral_rehearsal_sessions": oral_count}}
     finally:
         try: conn.close()
         except Exception: pass
 
 
 def ensure_milestone_steps(module_code: str, steps: dict, *, db_path=None) -> None:
-    workspace = get_workspace(module_code, db_path=db_path)
+    code = str(module_code).strip().upper()
+    workspace = get_workspace(code, db_path=db_path)
     existing = {(row["milestone_id"], row["step_id"]) for row in workspace["milestones"]}
-    pending = [(module_code, parent["milestone_id"], step_id, title, parent["position"], _now())
+    pending = [(code, parent["milestone_id"], step_id, title, parent["position"], _now())
                for parent in workspace["milestones"] if not parent["step_id"]
                for step_id, title in steps.get(parent["milestone_id"], ())
                if (parent["milestone_id"], step_id) not in existing]

@@ -117,7 +117,7 @@ def run_structure_citation_check(module_code: str, draft_text: str) -> dict[str,
         findings.append({"severity": "warning", "code": "below_length", "message": f"Estimated {page_estimate:.1f} text pages ({word_count} words); IU guideline is {min_pages}–{max_pages} pages."})
     elif max_pages is not None and page_estimate > max_pages:
         findings.append({"severity": "warning", "code": "above_length", "message": f"Estimated {page_estimate:.1f} text pages ({word_count} words); IU guideline is {min_pages}–{max_pages} pages."})
-    citations = set(re.findall(r"\(([A-Z][A-Za-z'’\-]+(?:\s+(?:&|and)\s+[A-Z][A-Za-z'’\-]+)?),\s*(\d{4})[a-z]?\)|\[(\d+)\]", text))
+    citations = set(re.findall(r"\(([A-Z][A-Za-z'’\-]+(?:\s+(?:&|and)\s+[A-Z][A-Za-z'’\-]+)?),\s*(\d{4})[a-z]?\)|\[(\d+)\]", body_text))
     refs_match = re.search(r"(?:^|\n)\s*(?:references|reference list|literature)\s*\n(.*)", text, flags=re.I | re.S)
     refs = refs_match.group(1) if refs_match else ""
     citation_labels = {f"{a}, {b}" for a, b, _ in citations if a}

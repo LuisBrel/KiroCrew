@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -78,6 +78,10 @@ def test_oral_context_identifies_mapped_format_and_warns_about_missing_rules(mon
 def test_gateway_frames_the_assessment_and_passes_iu_rules_to_the_turn(monkeypatch, tmp_path):
     monkeypatch.syspath_prepend(str(ROOT))
     gateway = importlib.import_module("backend.gateway_routes")
+    coaching = importlib.import_module("backend.coaching_engine")
+    monkeypatch.setattr(coaching, "read_coaching_settings", lambda: {"mode_switching": "auto"})
+    brief = Mock(return_value={})
+    monkeypatch.setattr(coaching, "build_course_brief", brief)
     course, key, session_id = "math-analysis", "slot-1", "session-1"
     verified = {"agent": "learning-hub--math-analysis"}
     selected = {"id": session_id, "slot_key": key, "agent": verified["agent"], "carry_context": False}
@@ -123,6 +127,8 @@ def test_gateway_frames_the_assessment_and_passes_iu_rules_to_the_turn(monkeypat
     assert transcript == [("user", message)]
     assert len(prompts) == 1
     assert '<tutor_mode name="portfolio">' in prompts[0]
+    assert "<tutor_coaching>" not in prompts[0]
+    brief.assert_not_called()
     scope = json.loads(prompts[0].split("<course_record>\n", 1)[1].split("\n</course_record>", 1)[0])
     assert scope["iu_guidelines"]["active_assessment_mode"] == "portfolio"
     assert scope["iu_guidelines"]["rules"]["portfolio"]["phase_order_required"] is True

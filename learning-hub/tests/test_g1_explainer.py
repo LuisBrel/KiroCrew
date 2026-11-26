@@ -105,6 +105,28 @@ def test_ordered_steps_is_capped():
     assert len(explainer.ordered_steps({"steps": [f"step {i}" for i in range(50)]})) == explainer.MAX_STEPS
 
 
+def test_published_key_points_make_frames_with_the_can_do_goal(data, monkeypatch):
+    path = data / "guides" / COURSE / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    ptr = "/units/0/sections/2"
+    points = [{"kind": "item", "atom": ptr + "/key_points/1", "text": "Compare the two terms."},
+              {"kind": "item", "atom": ptr + "/key_points/3", "text": "Give a reason for the comparison."}]
+    section = {"id": SECTION_ID, "title": TITLE, "ptr": ptr, "blocks": [
+        {"kind": "focus", "data": {"children": [{"kind": "list", "data": {"items": points}}]}},
+        {"kind": "list", "data": {"items": [
+            {"kind": "item", "atom": ptr + "/cando/0", "text": "Explain the comparison."},
+        ]}},
+    ]}
+    path.write_text(json.dumps({"units": [{"sections": [section]}]}), encoding="utf-8")
+    monkeypatch.setattr(practice, "_load_contract", lambda *args: (None, None, None))
+
+    spec = explainer.section_steps(COURSE, SECTION_ID)
+    assert spec["pointer"] == ptr + "/key_points"
+    assert [step["pointer"] for step in spec["steps"]] == [point["atom"] for point in points]
+    assert [step["work"] for step in spec["steps"]] == [point["text"] for point in points]
+    assert spec["steps"][0]["reason"] == "Explain the comparison."
+
+
 # ------------------------------------------------------------------ the Create kind
 
 def test_an_explainer_is_made_offline_with_one_frame_per_step(data):

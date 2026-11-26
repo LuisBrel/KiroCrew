@@ -253,12 +253,9 @@ def test_oral_rehearsal_accepts_duration_boundaries(duration):
     assert rehearsal["prompts"] == ["Question?"]
 
 
-@pytest.mark.parametrize("method", ["POST", "PATCH"])
-@pytest.mark.parametrize("body", [b'{"working_title": "Signed edit"}', b"{", b"[]"])
-def test_http_project_write_parses_signed_json(method, body, monkeypatch):
+def _signed_json_request(monkeypatch, method, target, body):
     secret = "test-only"
     monkeypatch.setenv("KIROCREW_PROXY_SECRET", secret)
-    target = f"/api/non-exam/{PORTFOLIO}"
     stamp = int(time.time())
     signed = f"{stamp}:{method}:{target}:{hashlib.sha256(body).hexdigest()}".encode()
     signature = hmac.new(secret.encode(), signed, hashlib.sha256).hexdigest()
@@ -268,11 +265,47 @@ def test_http_project_write_parses_signed_json(method, body, monkeypatch):
                               respond=lambda status, value: replies.append((status, value)),
                               reply=lambda value: replies.append((200, value)))
     getattr(server.Handler, f"do_{method}")(handler)
-    status, value = replies[0]
+    return replies[0]
+
+
+@pytest.mark.parametrize("method", ["POST", "PATCH"])
+@pytest.mark.parametrize("body", [b'{"working_title": "Signed edit"}', b"{", b"[]"])
+def test_http_project_write_parses_signed_json(method, body, monkeypatch):
+    status, value = _signed_json_request(monkeypatch, method, f"/api/non-exam/{PORTFOLIO}", body)
     if body.startswith(b'{"'):
         assert status == 200 and value["working_title"] == "Signed edit"
     else:
         assert status == 400 and "JSON" in value["error"]
+
+
+def test_max_length_multibyte_draft_reaches_checker(monkeypatch):
+    draft = "📚" * tutor_routes.MAX_DRAFT_CHARS
+    monkeypatch.setattr(non_exam_engine, "run_structure_citation_check",
+                        lambda code, text: {"module": code, "characters": len(text)})
+    body = json.dumps({"draft_text": draft}, ensure_ascii=False).encode("utf-8")
+    assert len(body) > server.MAX_BODY
+    assert _signed_json_request(monkeypatch, "POST", f"/api/non-exam/{PORTFOLIO}/check-draft", body) == (
+        200, {"module": PORTFOLIO, "characters": tutor_routes.MAX_DRAFT_CHARS})
+
+
+def test_protocol_is_loaded_only_for_the_routes_that_need_it():
+    for path in ("practice/mixed", "practice/exam", "practice/exam/id", "practice/plan/math-analysis"):
+        assert server.needs_hub(path.split("/")), path
+    for path in ("tutor/coaching-settings", "outreach/settings", "courses/python/checks/attempt",
+                 "courses/python/worksheet/run", "bug-reports", "bug-reports/id"):
+        assert not server.needs_hub(path.split("/")), path
+
+
+def test_degree_summary_prioritizes_remaining_modules_in_a_shared_workspace():
+    course = "oop-functional-python"
+    title = "Object Oriented and Functional Programming with Python"
+    modules = [{"code": code, "title": name, "status": status, "learning_hub_course_id": course}
+               for code, name, status in [("A", "Python Programming", "passed"),
+                                          ("B", "Functional Programming", "pending"),
+                                          ("C", "Programming Elective", "enrolled"),
+                                          ("D", title, "enrolled")]]
+    assert server._course_degree_summary(course, title, modules[:2])["degree_status"] == "pending"
+    assert server._course_degree_summary(course, title, modules)["degree_module_title"] == title
 
 
 def test_catchup_plans_generate_list_bootstrap_and_rebalance():

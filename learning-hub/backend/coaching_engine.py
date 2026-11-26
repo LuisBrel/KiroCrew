@@ -185,6 +185,32 @@ def _course_features(course_id: str) -> dict[str, Any]:
     }
 
 
+def _normalized_pz_summary(pz: dict[str, Any] | None) -> dict[str, Any]:
+    """Normalize unit_readiness's public shape and older summary-wrapped responses."""
+    if not isinstance(pz, dict):
+        return {}
+    summary = pz.get("summary")
+    if isinstance(summary, dict) and summary:
+        out = dict(summary)
+    else:
+        out = {}
+        for key in ("ready_units", "total_units", "eligible_for_exam", "units", "pass_threshold_pct", "min_questions_per_unit"):
+            if key in pz:
+                out[key] = pz[key]
+    units = out.get("units")
+    if isinstance(units, list):
+        scored = [row.get("unit_avg_pct") for row in units
+                  if isinstance(row, dict) and int(row.get("answered_count") or 0) > 0
+                  and isinstance(row.get("unit_avg_pct"), (int, float))]
+        if scored:
+            out["avg_pct"] = round(sum(scored) / len(scored), 1)
+    total = out.get("total_units")
+    ready = out.get("ready_units")
+    if isinstance(total, (int, float)) and total > 0 and isinstance(ready, (int, float)):
+        out["readiness_pct"] = round((ready / total) * 100.0, 1)
+    return out
+
+
 def generate_timed_steps(
     course_id: str,
     metrics: dict[str, Any],
@@ -199,6 +225,7 @@ def generate_timed_steps(
     """Build deterministic time-boxed study steps tailored to the learner's live evidence."""
     steps: list[dict[str, Any]] = []
     idx = 1
+    pz_summary = _normalized_pz_summary(pz_summary)
 
     if due_cards > 0:
         mins = max(5, min(15, round(due_cards * 0.6)))
@@ -310,7 +337,7 @@ def _build_course_roadmap(
                 "first_section_label": sec_label,
                 "recommended_mode": default_mode,
             })
-    pz_summary = (pz or {}).get("summary") or {}
+    pz_summary = _normalized_pz_summary(pz)
     pz_pct = pz_summary.get("readiness_pct")
     if pz_pct is None and isinstance(pz_summary.get("avg_pct"), (int, float)):
         pz_pct = pz_summary.get("avg_pct")
@@ -408,7 +435,7 @@ def build_course_brief(
         "metrics": metrics,
         "due_flashcards": due_cards,
         "exam_date": exam_date,
-        "pz_summary": pz.get("summary") or {},
+        "pz_summary": _normalized_pz_summary(pz),
         "weak_topics": [
             {"topic_id": t.get("topic_id"), "title": t.get("title"), "label": t.get("label"), "score": t.get("score"), "why": t.get("why")}
             for t in (weak.get("topics") or [])[:4] if isinstance(t, dict)

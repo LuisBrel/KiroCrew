@@ -82,6 +82,33 @@ def test_metrics_store_sync_rebuild_and_corrupt_recovery(isolated_data):
     assert m4["focus_minutes_30d"] == 25.0
 
 
+def test_card_review_timestamp_replays_an_existing_watermark(isolated_data):
+    reviewed = "2026-11-23T10:00:00Z"
+    legacy = "2026-11-24T10:00:00Z"
+    cards = [{"course_id": "python", "card_id": "c1", "reviewed_at": reviewed, "at": legacy, "grade": 2},
+             {"course_id": "python", "card_id": "c2", "at": legacy, "grade": 5}]
+    practice.cards_path().write_text("".join(json.dumps(row) + "\n" for row in cards), encoding="utf-8")
+    metrics_store.record_worksheet_run("python", language="python", ok=True)
+    metrics_store.sync_from_canonical()
+    conn = metrics_store.connect()
+    try:
+        conn.execute("DELETE FROM schema_meta WHERE key = 'cards_reviewed_at'")
+        conn.execute("UPDATE study_events SET ts = ? WHERE event_type = 'card_review'", (legacy,))
+        conn.commit()
+    finally:
+        conn.close()
+
+    for _ in range(2):
+        metrics_store.sync_from_canonical()
+    conn = metrics_store.connect()
+    try:
+        assert [row["ts"] for row in conn.execute(
+            "SELECT ts FROM study_events WHERE event_type = 'card_review' ORDER BY ts")] == [reviewed, legacy]
+        assert conn.execute("SELECT count(*) FROM worksheet_runs").fetchone()[0] == 1
+    finally:
+        conn.close()
+
+
 def test_coaching_engine_priority_and_hysteresis(isolated_data):
     # 1. Acute 2 misses -> recommends coach
     rec = coaching_engine.recommend_mode(

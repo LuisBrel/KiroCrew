@@ -28,7 +28,8 @@ from tutor_engine import STAGES
 from media import delete_media, list_jobs, list_media, review_media, video_bytes, video_file
 from reviews import list_reviews, record_review
 
-MAX_BODY = 128 * 1024
+MAX_BODY = 512 * 1024
+MAX_LARGE_BODY = 2 * 1024 * 1024
 # The Learning Protocol's own assessment vocabulary (tutor_handoff.RESULTS).
 RESULTS = ("pass", "partial", "fail", "not-scored")
 # What the retired GUI sent (a4 G1); named in the refusal so a stale client is told the fix.
@@ -67,17 +68,21 @@ def render_route(parts):
 
 
 def needs_hub(parts):
-    """False for the F7 routes that never read the Learning Protocol, so the guide,
-    practice and content studio answer before the protocol is configured."""
+    """Whether the route requires a configured Learning Protocol."""
     if not parts:
         return False
     if content_routes.handles(parts) or library.handles(parts) or render_route(parts) or (parts and parts[0] == "study-loop"):
         return False
-    if parts[:1] == ["practice"] or parts[:2] == ["tutor", "proposals"] or parts == ["tutor", "settings"]:
+    if parts[0] == "practice":
+        return parts == ["practice", "mixed"] or parts[:2] == ["practice", "exam"] or (
+            len(parts) >= 3 and parts[:2] == ["practice", "plan"])
+    if parts[:2] == ["tutor", "proposals"] or parts in (["tutor", "settings"], ["tutor", "coaching-settings"]):
         return False
-    if parts and parts[0] in ("guidelines", "non-exam", "study-plans"):
+    if parts[0] in ("guidelines", "non-exam", "study-plans", "outreach", "bug-reports"):
         return False
     if len(parts) >= 3 and parts[0] == "courses" and parts[2] in ("exam-prep", "booking-gate"):
+        return False
+    if parts[0] == "courses" and parts[2:] in (["checks", "attempt"], ["worksheet", "run"]):
         return False
     return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline", "search-guide", "done-sections"))
 
@@ -103,14 +108,14 @@ def _course_degree_summary(cid: str, course_title: str, degree_modules: list[dic
     if not matches:
         return None
     low_course = (course_title or "").lower()
-    # Prefer the module whose title matches the course workspace (or that is already passed),
-    # rather than letting a later unstarted sequel/project module hide a finished course.
+    # Active and remaining modules take priority in a shared course workspace.
     def _rank(m: dict) -> tuple[int, int, str]:
         st = str(m.get("status") or "").lower()
         title_l = str(m.get("title") or "").lower()
-        is_project = 1 if ("project:" in title_l or "advanced" in title_l or "inferential" in title_l or "linear algebra" in title_l or "cloud programming" in title_l or "object oriented" in title_l) else 0
+        is_project = any(keyword in title_l for keyword in (
+            "project:", "advanced", "inferential", "linear algebra", "cloud programming"))
         title_hit = 1 if (low_course and (low_course in title_l or title_l in low_course)) else 0
-        st_rank = 3 if st == "passed" else (2 if st == "enrolled" else 1)
+        st_rank = {"enrolled": 3, "pending": 2, "passed": 1}.get(st, 0)
         return (-st_rank, is_project - title_hit, str(m.get("code") or ""))
 
     best = sorted(matches, key=_rank)[0]
@@ -419,8 +424,13 @@ class Handler(BaseHTTPRequestHandler):
                                "tutor_install": install_readiness(Path(__file__).resolve().parents[1])})
             return
         try:
+            parts = [unquote(x) for x in urlsplit(self.path).path.split("/") if x]
+            if parts and parts[0] == "api": parts.pop(0)
+            large_body = method == "POST" and (parts == ["bug-reports"] or (
+                parts[:1] == ["non-exam"] and parts[2:] == ["check-draft"]))
+            body_limit = MAX_LARGE_BODY if large_body else MAX_BODY
             length = int(self.headers.get("Content-Length", "0"))
-            if length < 0 or length > MAX_BODY or self.headers.get("Transfer-Encoding"):
+            if length < 0 or length > body_limit or self.headers.get("Transfer-Encoding"):
                 self.respond(413, {"error": "Request too large or unsupported encoding"}); return
             body = self.rfile.read(length)
             if not verify_signature(self.headers.get("X-KiroCrew-Proxy"), self.command, self.path,
@@ -434,8 +444,6 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("The request body is not valid JSON.") from None
             if not isinstance(payload, dict):
                 raise ValueError("Expected a JSON object")
-            parts = [unquote(x) for x in urlsplit(self.path).path.split("/") if x]
-            if parts and parts[0] == "api": parts.pop(0)
             if not needs_hub(parts):
                 self.reply(dispatch(None, method, self.path, payload)); return
             hub, config = load_hub()

@@ -1802,3 +1802,33 @@
 }
 .lh-app .lh-outreach-items { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
 .lh-app .lh-outreach-msg { margin: 0; padding: 8px 10px; border-radius: var(--lh-r-sm); background: var(--lh-card); border: 1px solid var(--lh-border); font-size: 13px; }
+
+/* In-app bug reporting */
+.lh-app .lh-step details { border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); overflow: clip; transition: border-color .18s ease, background-color .18s ease; }
+.lh-app .lh-step summary { display: flex; align-items: center; gap: 7px; padding: 7px 10px; cursor: pointer; list-style: none; }
+.lh-app .lh-step summary::-webkit-details-marker { display: none; }
+.lh-app .lh-step summary::before { content: '›'; display: inline-block; transition: transform .18s ease; }
+.lh-app .lh-step details[open] summary::before { transform: rotate(90deg); }
+.lh-app .lh-step-icon { width: 15px; height: 15px; flex: none; }
+.lh-app .lh-step[data-status="running"] .lh-step-icon { animation: lh-spin .9s linear infinite; }
+.lh-app .lh-step[data-status="done"] .lh-step-icon { color: var(--lh-success); }
+.lh-app .lh-step[data-status="error"] .lh-step-icon { color: var(--lh-danger); }
+.lh-app .lh-step pre { margin: 0; padding: 8px 10px; overflow-x: auto; border-top: 1px solid var(--lh-border); border-radius: 0 0 var(--lh-r) var(--lh-r); background: var(--lh-code-bg); font: 12px/1.5 var(--lh-mono); white-space: pre-wrap; animation: lh-fade-up .18s ease both; }
+.lh-app .lh-msg, .lh-app .lh-step { animation: lh-fade-up .2s ease both; }
+@keyframes lh-spin { to { transform: rotate(360deg); } }
+@keyframes lh-fade-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.lh-app .lh-bug-btn { display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid color-mix(in srgb, var(--lh-danger) 32%, var(--lh-border)); border-radius: var(--lh-r); background: color-mix(in srgb, var(--lh-danger) 8%, var(--lh-card)); color: var(--lh-danger); cursor: pointer; }
+.lh-app .lh-bug-btn:hover { background: color-mix(in srgb, var(--lh-danger) 15%, var(--lh-card)); }
+.lh-app .lh-bug-btn:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: 2px; }
+.lh-app .lh-bug-btn .lh-icon { width: 18px; height: 18px; }
+.lh-app .lh-bug-dialog { width: min(760px, calc(100vw - 32px)); }
+.lh-app .lh-bug-report { display: grid; gap: 12px; }
+.lh-app .lh-bug-context { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--lh-muted); font-size: 12px; }
+.lh-app .lh-bug-preview { width: 100%; max-height: 32vh; object-fit: contain; object-position: top; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
+.lh-app .lh-bug-description { width: 100%; min-height: 110px; resize: vertical; }
+.lh-app .lh-bug-logs pre { max-height: 180px; overflow: auto; padding: 10px; border-radius: var(--lh-r); background: var(--lh-code-bg); font: 11px/1.5 var(--lh-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lh-app .lh-bug-actions { justify-content: flex-end; }
+@media (prefers-reduced-motion: reduce) {
+  .lh-app .lh-step[data-status="running"] .lh-step-icon { animation-duration: 3s; }
+  .lh-app .lh-msg, .lh-app .lh-step, .lh-app .lh-step pre { animation: none; }
+}

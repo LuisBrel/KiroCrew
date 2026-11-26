@@ -109,6 +109,27 @@ def test_candidate_ships_skills_and_runtime_but_not_authoring_or_learner_output(
     assert result['python_command'] == 'python3'
 
 
+def test_candidate_stages_only_allowlisted_guideline_data(context):
+    c = context
+    included = {
+        'data/guidelines/iu/manifest.json': b'{}',
+        'data/guidelines/iu/normalized/portfolio.json': b'{"rules": {}}',
+        'data/guidelines/iu/raw/portfolio.pdf': b'%PDF-1.4\n%%EOF',
+    }
+    excluded = ('data/learner.json', 'data/bug-reports/index.json',
+                'data/guidelines/iu/raw/upload.json', 'data/guidelines/iu/normalized/draft/portfolio.json')
+    for rel, content in {**included, **dict.fromkeys(excluded, b'private')}.items():
+        path = c.src / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+
+    prepare(c)
+    receipt = json.loads((c.dest/'install-candidate-provenance.json').read_text())
+    assert {p for p in receipt['output_hashes'] if p.startswith('data/')} == set(included)
+    for rel, content in included.items():
+        assert (c.dest/rel).read_bytes() == content
+
+
 def test_declared_skill_without_skill_md_refuses_before_output(context):
     c = context
     (c.src/'skills/study-pack/SKILL.md').unlink()
@@ -164,8 +185,9 @@ def test_real_source_tree_fits_the_candidate_bounds(monkeypatch):
     files, _modes = module._snapshot(ROOT.resolve())
     assert sum(len(raw) for raw in files.values()) <= module.MAX_TOTAL
     assert len(files) < module.MAX_ENTRIES
-    assert not any(p.startswith(('learning-protocol/input/', 'learning-protocol/output/', 'data/'))
+    assert not any(p.startswith(('learning-protocol/input/', 'learning-protocol/output/'))
                    for p in files)
+    assert all(p.startswith('data/guidelines/iu/') for p in files if p.startswith('data/'))
     for skill in BUNDLED_SKILLS:
         assert skill + '/SKILL.md' in files
     assert all(p in files for p in module.BUNDLED_PROTOCOL)

@@ -4,6 +4,7 @@
  * and state across switches (fixes U15). */
 import {h, append, replace, button, bar, createTabs, uid} from './dom.mjs';
 import {icon} from './icons.mjs';
+import {installBugReporter} from './bug-reporter.mjs';
 import {VIEWS, viewById, mountView} from './views/index.mjs';
 import {outlineStats, findSection, percent, formatMinutes, readReadingWidth, writeReadingWidth, readCoursePlace, courseCompletion} from './store.mjs';
 
@@ -147,11 +148,12 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     }));
   const focusToggle = button('Focus mode', {icon: 'target', iconOnly: true, cls: 'lh-focus-toggle',
     attrs: {'aria-pressed': 'false'}, onClick: () => setFocus(shell.dataset.focus !== 'true')});
+  const bugReporter = installBugReporter({root, api: ctx.api, store, dialog: ctx.dialog, toast: ctx.toast, chatSession: ctx.chatSession, win});
   const topbar = h('header', {class: 'lh-topbar'},
     h('div', {class: 'lh-topbar-start'}, toggle, h('nav', {class: 'lh-breadcrumb', attrs: {'aria-label': 'Breadcrumb'}}, crumbs)),
     h('div', {class: 'lh-top-tools'},
       searchWrap,
-      seg, focusToggle));
+      seg, bugReporter, focusToggle));
   const statusSlot = h('div', {class: 'lh-status-slot'});
   const kicker = h('p', {class: 'lh-kicker'});
   const title = h('h1', {class: 'lh-title', attrs: {tabindex: '-1'}});
@@ -658,6 +660,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
 
   return {
     dispose() {
+      bugReporter.dispose();
       for (const fn of disposers) fn();
       for (const {dispose} of panels.values()) dispose();
       panels.clear();

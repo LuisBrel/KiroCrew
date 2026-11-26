@@ -172,6 +172,10 @@ def init_db(conn: sqlite3.Connection) -> None:
         "INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)",
         ("schema_version", SCHEMA_VERSION),
     )
+    # Replay only card reviews once. Older readers indexed them under ingestion time.
+    if conn.execute("INSERT OR IGNORE INTO schema_meta(key, value) VALUES ('cards_reviewed_at', '1')").rowcount:
+        conn.execute("DELETE FROM study_events WHERE event_type = 'card_review'")
+        conn.execute("DELETE FROM schema_meta WHERE key = 'watermark:cards'")
     conn.commit()
 
 
@@ -293,7 +297,7 @@ def _ingest_cards(conn: sqlite3.Connection, path: Path, offset: int) -> None:
         course = str(row.get("course_id") or "").strip()
         if course not in COURSES:
             continue
-        ts = str(row.get("at") or _now_iso())
+        ts = str(row.get("reviewed_at") or row.get("at") or _now_iso())
         card_id = str(row.get("card_id") or "")
         grade = row.get("grade")
         uid = _uid("card", card_id, ts, grade, row.get("topic_id"), offset + idx)

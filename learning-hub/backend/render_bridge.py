@@ -30,6 +30,7 @@ the Learning Protocol package is imported without writing bytecode.
 from __future__ import annotations
 
 import html
+from html.parser import HTMLParser
 import importlib
 import importlib.util
 import json
@@ -83,11 +84,6 @@ _DENY_TAGS = {"script", "style", "link", "iframe", "frame", "frameset", "object"
               "image", "picture", "video", "audio", "source", "track", "base", "meta", "form",
               "textarea", "select", "option", "foreignobject", "use", "animate", "animatemotion",
               "animatetransform", "set", "portal", "template", "noscript", "svg:script"}
-_TAG = re.compile(r"<\s*/?\s*([A-Za-z][A-Za-z0-9:-]*)([^>]*)>")
-_BAD_ATTR = re.compile(r"(?:^|\s)on[a-z]+\s*=|javascript:|vbscript:|data:|url\s*\(|expression\s*\(", re.I)
-_INPUT = re.compile(r"<\s*input\b([^>]*)>", re.I)
-_BUTTON = re.compile(r"<\s*button\b([^>]*)>", re.I)  # allowed only as type="button": no form can exist
-_URL_ATTR = re.compile(r"\s(?:href|xlink:href|src|srcset|action|formaction|poster|background)\s*=\s*(['\"])(.*?)\1", re.I | re.S)
 _SAFE_URL = re.compile(r"^(?:#[A-Za-z0-9_.:-]{1,128}|https?://[^\s\"'<>]{1,2000})$", re.I)
 _GLOSS_REF = re.compile(r"href=\"#(g-[A-Za-z0-9-]{1,120})\"")
 
@@ -189,6 +185,7 @@ _LOCAL_URL = re.compile(r"url\(\s*#[A-Za-z0-9_.:-]{1,128}\s*\)", re.I)
 
 def _style_ok(css: str) -> bool:
     """A4's SVG stylesheet: every rule scoped to ``.lhv``; nothing that can load or escape."""
+    css = _LOCAL_URL.sub("", css)
     if re.search(r"[@<\\]|url\s*\(|expression|behavior", css, re.I):
         return False
     selectors = re.findall(r"([^{}]+)\{[^{}]*\}", css)
@@ -203,22 +200,98 @@ def safe_fragment(fragment) -> bool:
     and the only stylesheet A4's ``.lhv``-scoped SVG one."""
     if not isinstance(fragment, str):
         return False
-    styles = _STYLE_BLOCK.findall(fragment)
-    if not all(_style_ok(css) for css in styles):
+    class _FragmentParser(HTMLParser):
+        URL_ATTRS = {"href", "xlink:href", "src", "srcset", "action", "formaction", "poster", "background"}
+
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.ok = True
+            self.style_depth = 0
+            self.style_text = []
+
+        def handle_starttag(self, tag, attrs):
+            self._tag(tag, attrs, False)
+
+        def handle_startendtag(self, tag, attrs):
+            self._tag(tag, attrs, True)
+
+        def _tag(self, tag, attrs, self_closing):
+            tag = tag.lower()
+            if not re.fullmatch(r"[a-z][a-z0-9:-]*", tag):
+                self.ok = False
+                return
+            if tag in _DENY_TAGS - {"style"}:
+                self.ok = False
+            names = [name.lower() for name, _ in attrs if name]
+            if len(names) != len(set(names)):
+                self.ok = False
+            values = {name.lower(): value for name, value in attrs if name}
+            for name, value in attrs:
+                name = (name or "").lower()
+                if name.startswith("on") or name in {"srcdoc", "formaction"}:
+                    self.ok = False
+                if name == "style":
+                    declarations = [part.strip().lower() for part in (value or "").split(";") if part.strip()]
+                    safe_styles = {
+                        "text-align": {"left", "right", "center", "justify"},
+                        "max-width": {"100%"},
+                        "height": {"auto"},
+                    }
+                    if not declarations or any(
+                        ":" not in declaration
+                        or declaration.split(":", 1)[0].strip() not in safe_styles
+                        or declaration.split(":", 1)[1].strip() not in safe_styles[declaration.split(":", 1)[0].strip()]
+                        for declaration in declarations
+                    ):
+                        self.ok = False
+                if name in self.URL_ATTRS:
+                    decoded = html.unescape(value or "")
+                    # Browsers discard ASCII controls/whitespace while parsing schemes.
+                    compact = re.sub(r"[\x00-\x20\x7f]", "", decoded).lower()
+                    if compact.startswith(("javascript:", "vbscript:", "data:")) or not _SAFE_URL.fullmatch((value or "").strip()):
+                        self.ok = False
+            if tag == "input" and values.get("type", "").lower() not in {"checkbox", "search"}:
+                self.ok = False
+            if tag == "button" and values.get("type", "").lower() != "button":
+                self.ok = False
+            if tag == "style":
+                if self_closing or self.style_depth:
+                    self.ok = False
+                self.style_depth += 1
+
+        def handle_endtag(self, tag):
+            tag = tag.lower()
+            if not re.fullmatch(r"[a-z][a-z0-9:-]*", tag):
+                self.ok = False
+            if tag == "style":
+                if self.style_depth != 1 or not _style_ok("".join(self.style_text)):
+                    self.ok = False
+                self.style_depth = 0
+                self.style_text = []
+            elif tag in _DENY_TAGS - {"style"}:
+                self.ok = False
+
+        def handle_data(self, data):
+            if self.style_depth:
+                self.style_text.append(data)
+
+        def handle_comment(self, data):
+            if "--" in data:
+                self.ok = False
+
+        def handle_decl(self, decl):
+            self.ok = False
+
+        def unknown_decl(self, data):
+            self.ok = False
+
+    parser = _FragmentParser()
+    try:
+        parser.feed(fragment)
+        parser.close()
+    except Exception:
         return False
-    rest = _LOCAL_URL.sub("", _STYLE_BLOCK.sub("", fragment))
-    for name, attrs in _TAG.findall(rest):
-        if name.lower() in _DENY_TAGS or _BAD_ATTR.search(html.unescape(attrs)):
-            return False
-        if not all(_SAFE_URL.match(html.unescape(m.group(2)).strip()) for m in _URL_ATTR.finditer(attrs)):
-            return False
-    for attrs in _INPUT.findall(rest):
-        if not re.search(r"\btype\s*=\s*(['\"])(?:checkbox|search)\1", attrs, re.I):
-            return False
-    for attrs in _BUTTON.findall(rest):
-        if not re.search(r"\btype\s*=\s*(['\"])button\1", attrs, re.I):
-            return False
-    return True
+    return parser.ok and parser.style_depth == 0
 
 
 def escaped(text: str, kind: str = "text") -> str:
@@ -715,7 +788,7 @@ _AUTO_MATH_MASK = re.compile(
     r"(```[\s\S]*?```|~~~[\s\S]*?~~~"
     r"|`+[^`\n]*`+"
     r"|\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\(.*?\\\)"
-    r"|(?<!\\)\$(?!\s)(?:[^$\\]|\\.)+?(?<!\s)(?<!\\)\$"
+    r"|(?<!\\)\$(?!\s)(?:[^$\n\\]|\\[^\n])+?(?<!\s)(?<!\\)\$"
     r"|!?\[[^\]\n]*\]\([^)\n]+\)"
     r"|https?://[^\s<>()]+)",
     re.S,
@@ -809,6 +882,38 @@ def _engine_html(eng: dict, text: str, kind: str, lang, display: bool, *, auto_m
     return None, "escaped"
 
 
+_STEERING_LINE = re.compile(r"(?im)^\s*\[STEERING\b[^\]\n]*\]\s*(?:\n|$)")
+_STEERING_MARKER = re.compile(r"\[STEERING\b[^\]\n]*\]", re.I)
+_INLINE_DOLLAR_MATH = re.compile(r"(?<!\\)\$\$(?=\S)(.{1,240}?)(?<=\S)\$\$")
+_INLINE_BRACKET_MATH = re.compile(r"\\\[(?=\S)(.{1,240}?)(?<=\S)\\\]")
+
+
+def _strip_steering(text: str) -> str:
+    """Remove internal steering directives before any user-visible rendering."""
+    text = _STEERING_LINE.sub("", text)
+    return _STEERING_MARKER.sub("", text)
+
+
+def _normalize_inline_math(text: str) -> str:
+    """Treat short, same-line math surrounded by prose as inline TeX."""
+    lines = text.splitlines(keepends=True)
+    out = []
+    for line in lines:
+        body = line.rstrip("\r\n")
+        ending = line[len(body):]
+
+        def inline(match):
+            before, after = body[:match.start()], body[match.end():]
+            if before.strip() and after.strip():
+                return r"\(" + match.group(1) + r"\)"
+            return match.group(0)
+
+        body = _INLINE_DOLLAR_MATH.sub(inline, body)
+        body = _INLINE_BRACKET_MATH.sub(inline, body)
+        out.append(body + ending)
+    return "".join(out)
+
+
 def render_text(text, *, kind="markdown", lang=None, display=False, engines=None, auto_math: bool = True) -> dict:
     """One text as an HTML fragment. ``kind``: markdown (default), math (LaTeX), code, text."""
     if not isinstance(text, str):
@@ -824,6 +929,8 @@ def render_text(text, *, kind="markdown", lang=None, display=False, engines=None
     offers = []
     directives = {"mode_suggestion": None, "actions": []}
     if kind == "markdown":  # before markdown and before the escaped fallback (R16 H3)
+        source = _strip_steering(source)
+        source = _normalize_inline_math(source)
         source, offers, mode_suggestion, actions = split_directives(_legacy_options_markdown(source))
         directives = {"mode_suggestion": mode_suggestion, "actions": actions}
     eng = load_engines() if engines is None else engines
@@ -1005,13 +1112,15 @@ def _load_unit0_rich(root=None) -> dict:
     try:
         st = path.stat()
         key = (str(path), st.st_mtime_ns, st.st_size)
-        cached = _UNIT0_CACHE.get(key)
-        if cached is not None:
-            return cached
+        with _LOCK:
+            cached = _UNIT0_CACHE.get(key)
+            if cached is not None:
+                return cached
         data = json.loads(path.read_text(encoding="utf-8"))
         out = {row["id"]: row for row in (data.get("topics") or []) if isinstance(row, dict) and row.get("id")}
-        _UNIT0_CACHE.clear()
-        _UNIT0_CACHE[key] = out
+        with _LOCK:
+            _UNIT0_CACHE.clear()
+            _UNIT0_CACHE[key] = out
         return out
     except (OSError, ValueError):
         return {}

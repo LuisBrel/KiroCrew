@@ -244,7 +244,7 @@ def _consume_preview_token(kind: str, token: str | None) -> dict[str, Any]:
 
 
 def _as_literal(text: str) -> str:
-    lines = str(text or "").replace("\r\n", "\n").split("\n")
+    lines = str(text or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
     parts = []
     for line in lines:
         safe = line.replace("\\", "\\\\").replace('"', '\\"')
@@ -483,6 +483,7 @@ def create_imessage_preview(hub=None, *, course_id: str | None = None, config_pa
 
 
 def _build_imessage_script(handle: str, body: str) -> str:
+    handle = str(handle or "").replace("\r", "").replace("\n", "")
     h_lit = handle.replace("\\", "\\\\").replace('"', '\\"')
     b_lit = _as_literal(body)
     return "\n".join([

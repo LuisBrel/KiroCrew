@@ -143,6 +143,41 @@ class NativeBindingTests(unittest.IsolatedAsyncioTestCase):
         save.assert_awaited_once_with(state, slot, force=True, best_effort=False)
 
     @needs_kiro_crew
+    async def test_existing_slot_folder_repair_verifies_ownership_idleness_and_save(self):
+        course = "math-analysis"
+        verified = {"agent": "learning-hub--math-analysis", "memory_store": "", "model": "model-1"}
+        with tempfile.TemporaryDirectory() as home:
+            project = str(Path(home).resolve() / "tutor-workspaces" / course)
+            for case in ("orphaned", "valid", "foreign", "starts-running", "save-fails"):
+                with self.subTest(case=case):
+                    slot = types.SimpleNamespace(_app="other" if case == "foreign" else m.APP,
+                                                 agent=verified["agent"], agent_kind="template", project=project,
+                                                 memory_store="", model="model-1", running=False, folder_id="old")
+
+                    async def read_folders(read):
+                        return read([{"id": "old"}] if case == "valid" else [])
+
+                    async def repair(*args):
+                        slot.running = case == "starts-running"
+                        return "new"
+
+                    request = types.SimpleNamespace(app={"state": types.SimpleNamespace(
+                        get_slot=lambda key: slot, read_folders=read_folders)})
+                    save = AsyncMock(return_value=case != "save-fails")
+                    with patch("kiro_crew.dashboard.chat_persistence.save_slot_off_loop", save), \
+                         patch.object(m, "_course_folder", AsyncMock(side_effect=repair)) as folder, \
+                         patch.object(m, "load_hub", return_value=(None, {"state_root": home})):
+                        if case in ("foreign", "save-fails"):
+                            with self.assertRaises(m.IsolationError):
+                                await m._slot(request, course, verified, "slot-key", create=True)
+                        else:
+                            await m._slot(request, course, verified, "slot-key", create=True)
+
+                    self.assertEqual(slot.folder_id, "new" if case == "orphaned" else "old")
+                    self.assertEqual(save.await_count, int(case in ("orphaned", "save-fails")))
+                    self.assertEqual(folder.await_count, int(case not in ("valid", "foreign")))
+
+    @needs_kiro_crew
     async def test_host_does_not_refuse_template_shared_bindings_as_bot(self):
         # (a) The host's OWN selects_bot_identity() must return False for the bindings
         # a template-stamped, shared-store course slot resolves to. Imported from the
@@ -175,7 +210,10 @@ class WorkspaceMigrationTests(unittest.IsolatedAsyncioTestCase):
         verified = {"agent": "learning-hub--math-analysis", "memory_store": "", "model": "claude-sonnet-5"}
         slot = types.SimpleNamespace(key="learning-math-analysis-session-123", _app=app, agent=verified["agent"], agent_kind=agent_kind, linked_session_key="", executor="", messages=[], running=running, project=project or legacy, memory_store=memory_store, model=verified["model"])
         self.last_slot = slot
-        state = types.SimpleNamespace(get_slot=lambda key: slot)
+        slot.folder_id = "folder-id"
+        async def read_folders(read):
+            return read([{"id": slot.folder_id}])
+        state = types.SimpleNamespace(get_slot=lambda key: slot, read_folders=read_folders)
         request = types.SimpleNamespace(app={"state": state})
         self.saved = AsyncMock(return_value=True)
         def mkdir(*args, **kwargs):

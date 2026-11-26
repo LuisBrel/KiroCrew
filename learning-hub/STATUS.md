@@ -1,4 +1,14 @@
 
+## 2026-11-26T04:15+01:00 — Audit Fixes, Inline Math, Tool Animations, Bug Reporter & Test-Chat Cleanup
+- **Harness / Tier:** Antigravity IDE (`Gemini 4 Hydrogen Medium` orchestrator) + Gemini Web `Neon High` (`primary` Turn 1 & Turn 2 full audit) + Codex (`gpt-6.2-sol` high / `gpt-6-luna` high) + Local `Inkling` (`medium` diff red-team)
+- **Branch / Base:** `main` @ `b346c03`
+- **Summary:**
+  1. **Turn 1 & Turn 2 P0/P1 Fixes:** Fixed `metrics_store.py` (`reviewed_at` watermark reset), `gateway_routes.py` (`_slot` `check_slot` order, `<tutor_coaching>` suppression in `ASSESSMENT_MODES`), `server.py` (`needs_hub`, `MAX_BODY`/`MAX_LARGE_BODY`, `_course_degree_summary` rank), `explainer.py` (`key_points` extraction), `prepare_install.py` (stage `data/guidelines/iu/`), `render_bridge.py` (`HTMLParser` XSS hardening, `[STEERING ...]` stripping, inline math normalization, `_UNIT0_CACHE` lock, `_AUTO_MATH_MASK`), `apple_outreach.py` (CRLF injection fix), `coaching_engine.py` (`unit_readiness()` normalization), `non_exam_store.py` (per-path DDL cache, `BEGIN IMMEDIATE`, `module_code` normalization), `non_exam_engine.py` (`body_text` citations), `render_sims.py` (`check_safe=False` for worksheet seed).
+  2. **UI & Tutor UX:** Fixed inline `<math>` CSS (`render-client.mjs`), faster streaming polling/throttling (`POLL_ACTIVE_MS = 450`, `PUSH_MIN_GAP_MS = 80`, deferred hydration until final render), `handledModeKeys.clear()`, `autoApproved`/`resolvedApprovals` tracking, and animated SVG tool-call status pills (`tool-spinner`, `tool-check`, `tool-alert` in `icons.mjs`, `tutor.mjs`, `lh.css`).
+  3. **In-App Bug Reporter:** Added `backend/bug_reports.py`, `/api/bug-reports` routes in `backend/tutor_routes.py`, `ui/app/bug-reporter.mjs`, red Bug Report SVG trigger after `Auto` in `ui/app/shell.mjs`, and `tests/test_bug_reports.py`.
+  4. **Test Chat Cleanup:** Pruned 84 old test sessions (`2026-10-10`–`2026-11-24`) across all 11 courses via `StateStore.commit` (keeping today's `P0.1` session) and archived 142 `dashboard_learning-*` files to `~/.kiro/crew/trash/learning-hub-test-sessions-20261126`.
+- **Verification:** `pytest` (301 passed, 9 skipped, 39 subtests passed), `node --check` (73 JS modules OK), `verify_cross_domain.py --json` (`"ok": true`, `"gaps": []`), Local `Inkling` red-team review.
+
 ## 2026-11-24T22:18+01:00 — Milestone Complete (Objectives 1–4)
 - **Harness / Tier:** Antigravity IDE (`Gemini 4 Hydrogen Medium` orchestrator) + Gemini Web `Neon High` (`overflow` spec, `primary` diff audit) + Local `Inkling` (`high` spec/diff red-team) + Codex (`gpt-6.2-sol` high / `gpt-6-luna` high)
 - **Account:** `primary` (`luismachadoesp@gmail.com`) / `overflow` (`luisbrel35@gmail.com`)
