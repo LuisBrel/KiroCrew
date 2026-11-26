@@ -14,10 +14,11 @@ import service
 EXPECTED_P0 = [
     "P0.1", "P0.2", "P0.3", "P0.4", "P0.5", "P0.5.division", "P0.5.mixed",
     "P0.6", "P0.7", "P0.8", "P0.9", "P0.10", "P0.11", "P0.12", "P0.13", "P0.14", "P0.15",
+    "P0.16", "P0.17", "P0.18", "P0.19", "P0.20", "P0.21", "P0.22",
 ]
 
 
-def test_unit0_rich_json_covers_all_17_topics():
+def test_unit0_rich_json_covers_all_24_topics():
     data = json.loads((ROOT / "setup" / "unit0-math-foundations.json").read_text(encoding="utf-8"))
     topics = {t["id"]: t for t in data["topics"]}
     assert list(topics) == EXPECTED_P0
@@ -44,13 +45,12 @@ def test_math_analysis_outline_has_unit0_and_units_1_to_5():
     units = outline["units"]
     assert units[0]["id"] == "unit-0-foundations"
     assert units[0]["number"] == 0
-    assert set(s["id"] for s in units[0]["sections"]) == set(EXPECTED_P0)
-    assert len(units[0]["sections"]) == 17
+    assert [s["id"] for s in units[0]["sections"]] == EXPECTED_P0
     assert units[1]["id"] == "u1"
     assert len(units) == 6
 
 
-def test_all_17_unit0_sections_render_with_mathml_worked_and_recall():
+def test_all_24_unit0_sections_render_with_mathml_worked_and_recall():
     eng = render_bridge.load_engines()
     for tid in EXPECTED_P0:
         res = render_bridge.study_section("math-analysis", tid, engines=eng)

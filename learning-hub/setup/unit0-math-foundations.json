@@ -7482,6 +7482,2283 @@
           "svg": "<svg role=\"img\" viewBox=\"0 0 640 120\" xmlns=\"http://www.w3.org/2000/svg\"><title>Sequence ratio pipeline</title><rect x=\"20\" y=\"24\" width=\"175\" height=\"68\" rx=\"10\" fill=\"none\" stroke=\"#1f5a8a\" stroke-width=\"1.8\"/><text x=\"107\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1f5a8a\">1. Index Shift</text><text x=\"107\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">n → (n + 1) in parens</text><line x1=\"195\" y1=\"58\" x2=\"230\" y2=\"58\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"230\" y=\"24\" width=\"180\" height=\"68\" rx=\"10\" fill=\"none\" stroke=\"#306344\" stroke-width=\"1.8\"/><text x=\"320\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#306344\">2. Split Powers</text><text x=\"320\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">b^(n+1) = b^n · b</text><line x1=\"410\" y1=\"58\" x2=\"445\" y2=\"58\" stroke=\"currentColor\" stroke-width=\"2\"/><rect x=\"445\" y=\"24\" width=\"175\" height=\"68\" rx=\"10\" fill=\"none\" stroke=\"#b8623b\" stroke-width=\"1.8\"/><text x=\"532\" y=\"50\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#b8623b\">3. Group &amp; Cancel</text><text x=\"532\" y=\"72\" text-anchor=\"middle\" font-size=\"12\" fill=\"currentColor\">Cancel common factors</text></svg>"
         }
       ]
+    },
+    {
+      "id": "P0.16",
+      "title": "Quadratic Equations (Factoring, Completing the Square, pq- and abc-Formulas)",
+      "summary": "Solve $ax^2+bx+c=0$ over $\\mathbb{R}$ by choosing between factoring, completing the square, and the $pq$- or $abc$-formula. The discriminant predicts how many real solutions to report, including the repeated-root case.",
+      "key_points": [
+        "Put the equation in standard form with zero on one side before applying the zero-product property.",
+        "For a monic trinomial, find two numbers with sum $p$ and product $q$.",
+        "Completing the square adds the square of half the linear coefficient after normalization.",
+        "Use $p=b/a$ and $q=c/a$ in the $pq$-formula, or read $a,b,c$ directly for the $abc$-formula.",
+        "$\\Delta>0$ gives two distinct real roots, $\\Delta=0$ gives one double root, and $\\Delta<0$ gives no real roots."
+      ],
+      "definitions": [
+        {
+          "term": "Quadratic equation",
+          "meaning": "An equation that reduces to $ax^2+bx+c=0$ with $a\\ne 0$."
+        },
+        {
+          "term": "Monic quadratic",
+          "meaning": "A quadratic with leading coefficient $1$, written $x^2+px+q$."
+        },
+        {
+          "term": "Double root",
+          "meaning": "A root $r$ whose factor occurs twice, as in $a(x-r)^2$. The real solution set contains $r$ once."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Zero-product property",
+          "expression": "$AB=0\\iff A=0\\text{ or }B=0$",
+          "meaning": "A zero product yields one equation per factor.",
+          "when_to_use": "The expression is a factored product equal to zero.",
+          "when_not_to_use": "First bring a nonzero right-hand side to zero.",
+          "real_world_example": "Find the times when a quadratic height model reaches ground level.",
+          "exam_clues": "Solve by factoring."
+        },
+        {
+          "name": "Monic factorization",
+          "expression": "$x^2+px+q=(x+r)(x+s),\\quad r+s=p,\\quad rs=q$",
+          "meaning": "The middle coefficient comes from the cross terms.",
+          "when_to_use": "An integer factor pair for the constant is easy to test.",
+          "when_not_to_use": "Extract a common factor or normalize first if the leading coefficient differs from one.",
+          "real_world_example": "Recover two dimensions from their sum and product.",
+          "exam_clues": "Factor the trinomial."
+        },
+        {
+          "name": "Complete the square",
+          "expression": "$x^2+px+\\left(\\frac p2\\right)^2=\\left(x+\\frac p2\\right)^2$",
+          "meaning": "The added constant turns the linear and quadratic terms into one square.",
+          "when_to_use": "You need a square equation or the vertex form.",
+          "when_not_to_use": "Halve the linear coefficient only after making the leading coefficient one.",
+          "real_world_example": "Locate the minimum of a quadratic cost.",
+          "exam_clues": "Solve by completing the square."
+        },
+        {
+          "name": "$pq$-formula",
+          "expression": "$x=-\\frac p2\\pm\\sqrt{\\left(\\frac p2\\right)^2-q}$",
+          "meaning": "The formula solves $x^2+px+q=0$ over the reals when the radicand is nonnegative.",
+          "when_to_use": "The equation is monic or can be normalized easily.",
+          "when_not_to_use": "Use both branches for a positive radicand.",
+          "real_world_example": "Find the input values at which a monic quadratic reaches a target.",
+          "exam_clues": "Use the $pq$-formula and give exact roots."
+        },
+        {
+          "name": "$abc$-formula and discriminant",
+          "expression": "$\\Delta=b^2-4ac,\\quad x=\\frac{-b\\pm\\sqrt{\\Delta}}{2a}\\quad (a\\ne0,\\ \\Delta\\ge0)$",
+          "meaning": "The sign of $\\Delta$ classifies the real roots before you calculate them.",
+          "when_to_use": "The coefficients are in standard form.",
+          "when_not_to_use": "If $\\Delta<0$, stop at the empty real solution set.",
+          "real_world_example": "Find the intersections of a quadratic trajectory with a target height.",
+          "exam_clues": "State the number of real solutions or solve using the quadratic formula."
+        }
+      ],
+      "procedure": [
+        "Collect all terms on one side and identify $a$, $b$, and $c$ with their signs.",
+        "Look for a common factor, an obvious factor pair, or a square.",
+        "For a monic equation, use completing the square or the $pq$-formula. For general coefficients, the $abc$-formula works directly.",
+        "Classify the radicand, then calculate and report every distinct real root.",
+        "Check the roots in the original equation or verify the factors by expansion."
+      ],
+      "worked_examples": [
+        {
+          "title": "Factor a monic trinomial",
+          "difficulty": "Easy",
+          "question": "Solve $x^2-x-12=0$ by factoring.",
+          "knowns": [
+            "The factors of $-12$ must add to $-1$."
+          ],
+          "exam_plan": "Use the sum and product to find a factor pair.",
+          "steps": [
+            "Choose the pair $r=-4$ and $s=3$.",
+            "$(x-4)(x+3)=0$",
+            "$x-4=0$ or $x+3=0$",
+            "From the first factor, $x=4$.",
+            "From the second factor, $x=-3$.",
+            "$S=\\{-3,4\\}$"
+          ],
+          "exam_tip": "A quick expansion confirms the sign of the middle term.",
+          "exam_phrasing": "Solve $x^2-x-12=0$ by factoring."
+        },
+        {
+          "title": "Keep the zero root",
+          "difficulty": "Easy",
+          "question": "Solve $x^2=5x$.",
+          "knowns": [
+            "Both terms contain $x$."
+          ],
+          "exam_plan": "Factor out $x$ after putting zero on the right.",
+          "steps": [
+            "$x^2-5x=0$",
+            "$x(x-5)=0$",
+            "$x=0$ or $x-5=0$",
+            "From the second factor, $x=5$.",
+            "$S=\\{0,5\\}$"
+          ],
+          "exam_tip": "Substitution of $x=0$ into the original equation gives $0=0$.",
+          "exam_phrasing": "Solve $x^2=5x$."
+        },
+        {
+          "title": "Complete the square",
+          "difficulty": "Medium",
+          "question": "Solve $x^2+6x-2=0$ by completing the square.",
+          "knowns": [
+            "Half of $6$ is $3$."
+          ],
+          "exam_plan": "Isolate the variable terms, create a square, and take both roots.",
+          "steps": [
+            "$x^2+6x=2$",
+            "$x^2+6x+9=2+9$",
+            "$(x+3)^2=2+9$",
+            "$(x+3)^2=11$",
+            "$x+3=\\pm\\sqrt{11}$",
+            "$x=-3\\pm\\sqrt{11}$"
+          ],
+          "exam_tip": "The square-root symbol gives the principal root. The equation $u^2=11$ allows both signs for $u$.",
+          "exam_phrasing": "Solve $x^2+6x-2=0$ by completing the square."
+        },
+        {
+          "title": "Normalize before using the $pq$-formula",
+          "difficulty": "Medium",
+          "question": "Solve $2x^2-8x+6=0$ using the $pq$-formula.",
+          "knowns": [
+            "The leading coefficient is $2$."
+          ],
+          "exam_plan": "Divide the equation by the leading coefficient before reading the parameters.",
+          "steps": [
+            "$x^2-4x+3=0$",
+            "Read $p=-4$ and $q=3$.",
+            "$x=-\\frac{-4}{2}\\pm\\sqrt{\\left(\\frac{-4}{2}\\right)^2-3}$",
+            "$x=2\\pm\\sqrt{\\left(\\frac{-4}{2}\\right)^2-3}$",
+            "$x=2\\pm\\sqrt{(-2)^2-3}$",
+            "$x=2\\pm\\sqrt{4-3}$",
+            "$x=2\\pm\\sqrt{1}$",
+            "$x=2\\pm1$",
+            "$S=\\{1,3\\}$"
+          ],
+          "exam_tip": "Divide the constant term by $2$ as well.",
+          "exam_phrasing": "Solve $2x^2-8x+6=0$ using the $pq$-formula."
+        },
+        {
+          "title": "Use the $abc$-formula for a double root",
+          "difficulty": "Hard",
+          "question": "Solve $4x^2-12x+9=0$ using the $abc$-formula.",
+          "knowns": [
+            "$a=4$, $b=-12$, and $c=9$."
+          ],
+          "exam_plan": "Compute the discriminant first, then use the repeated-root branch.",
+          "steps": [
+            "$\\Delta=(-12)^2-4(4)(9)$",
+            "$\\Delta=144-4(4)(9)$",
+            "$\\Delta=144-144$",
+            "$\\Delta=0$",
+            "$x=\\frac{-(-12)}{2(4)}$",
+            "$x=\\frac{12}{2(4)}$",
+            "$x=\\frac{12}{8}$",
+            "$x=\\frac32$"
+          ],
+          "exam_tip": "The root $3/2$ has multiplicity two and is the sole element of the solution set.",
+          "exam_phrasing": "Solve $4x^2-12x+9=0$ using the $abc$-formula."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Keeping only the positive branch after $(x+3)^2=11$.",
+          "fix": "Write $x+3=\\pm\\sqrt{11}$ and evaluate both branches."
+        },
+        {
+          "mistake": "Dividing $x^2=5x$ by $x$ and losing $x=0$.",
+          "fix": "Factor $x(x-5)=0$ and solve both factor equations."
+        },
+        {
+          "mistake": "Using $p=b$ and $q=c$ in the $pq$-formula when $a\\ne1$.",
+          "fix": "Normalize the entire equation and use $p=b/a$ and $q=c/a$."
+        },
+        {
+          "mistake": "Reading $(-12)^2$ as $-144$.",
+          "fix": "Put a negative coefficient in parentheses before squaring it."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "compute",
+          "question": "Solve $x^2+2x-15=0$ by factoring.",
+          "hint": "Find a pair with product $-15$ and sum $2$.",
+          "answer": "$(x+5)(x-3)=0$, so $S=\\{-5,3\\}$."
+        },
+        {
+          "type": "trap-check",
+          "question": "Solve $3x^2+12x=0$ and explain how you preserved the zero root.",
+          "hint": "Extract the common factor $3x$.",
+          "answer": "$3x(x+4)=0$ gives $S=\\{-4,0\\}$. The factor $x$ supplies the zero root."
+        },
+        {
+          "type": "compute",
+          "question": "Solve $x^2-4x-1=0$ by completing the square.",
+          "hint": "Add $4$ after moving the constant.",
+          "answer": "$(x-2)^2=5$, so $x=2\\pm\\sqrt5$."
+        },
+        {
+          "type": "compute",
+          "question": "Solve $3x^2+12x+3=0$ using the $pq$-formula.",
+          "hint": "Normalize first and read $p$ and $q$.",
+          "answer": "$p=4$, $q=1$, and $x=-2\\pm\\sqrt3$."
+        },
+        {
+          "type": "compute",
+          "question": "Determine the number of real roots of $2x^2+2x+5=0$.",
+          "hint": "Compute the discriminant.",
+          "answer": "$\\Delta=4-40=-36$, so there are no real roots."
+        },
+        {
+          "type": "exam-bridge",
+          "question": "For which real values of $k$ does $2x^2+4x+k=0$ have two distinct, one double, or no real roots?",
+          "hint": "Find where $\\Delta=16-8k$ changes sign.",
+          "answer": "Two distinct roots for $k<2$, one double root $x=-1$ for $k=2$, and no real roots for $k>2$."
+        }
+      ],
+      "intuitive_explanation": "Solving a quadratic is finding where its parabola meets the horizontal axis. Factoring reads those intersections from the factors. Completing the square centers the parabola at its turning point, so the two square-root branches correspond to equal distances on either side.",
+      "how_to_guides": [
+        {
+          "title": "Choose a factoring route",
+          "steps": [
+            {
+              "title": "Extract the common factor",
+              "action": "Factor out any coefficient or variable shared by all terms.",
+              "why": "A variable factor may already supply a root."
+            },
+            {
+              "title": "Factor the remaining expression",
+              "action": "For a monic trinomial, match the sum and product.",
+              "why": "Matching both checks the middle and constant coefficients."
+            },
+            {
+              "title": "Solve the factors",
+              "action": "Set each factor equal to zero and list the distinct roots.",
+              "why": "The zero-product property accounts for every root."
+            }
+          ],
+          "when_to_use": "A common factor or a small integer factor pair is visible.",
+          "considerations": [
+            "Put zero on the right first."
+          ],
+          "exam_sheet": "Show the factored equation before listing $S$.",
+          "catch_and_fix": "If a root seems missing, look for a variable factor dropped during division."
+        },
+        {
+          "title": "Start with the discriminant",
+          "steps": [
+            {
+              "title": "Compute the discriminant",
+              "action": "Substitute signed coefficients into $b^2-4ac$.",
+              "why": "Its sign determines the real-root count."
+            },
+            {
+              "title": "Use the indicated branch",
+              "action": "Use both signs for $\\Delta>0$ and the single repeated root for $\\Delta=0$.",
+              "why": "This gives the full real solution set."
+            }
+          ],
+          "when_to_use": "The question asks for a root count or the coefficients do not factor readily.",
+          "considerations": [
+            "Read $a,b,c$ from standard form."
+          ],
+          "exam_sheet": "For a classification question, the sign of $\\Delta$ is sufficient.",
+          "catch_and_fix": "If $\\Delta<0$, write $S=\\varnothing$ over $\\mathbb{R}$."
+        }
+      ],
+      "recognition_signals": [
+        {
+          "clue": "The instruction says use $pq$.",
+          "meaning": "The monic quadratic formula is required.",
+          "action": "Divide every term by the leading coefficient first."
+        },
+        {
+          "clue": "How many distinct real solutions?",
+          "meaning": "Classify the discriminant.",
+          "action": "State its sign and the corresponding count."
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Read the vertex form",
+          "formula": "$a(x-h)^2+k=0\\iff (x-h)^2=-\\frac{k}{a}\\quad(a\\ne0)$",
+          "when_to_use": "The quadratic is already in vertex form.",
+          "vs_other": "The sign of the isolated square determines the root count immediately."
+        }
+      ],
+      "notes": [
+        "With $p=b/a$ and $q=c/a$, the $pq$ radicand equals $\\Delta/(4a^2)$, so both formulas give the same root count."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Solve $x^2-9=0$.",
+          "what_they_ask": "Recognize a difference of squares.",
+          "expected_steps": "Factor as $(x-3)(x+3)$ and obtain $x=\\pm3$."
+        },
+        "medium": {
+          "sample_phrasing": "Find exact roots of $3x^2-6x-2=0$ using $abc$.",
+          "what_they_ask": "Apply the formula to signed coefficients.",
+          "expected_steps": "Compute $\\Delta=60$ and report $x=1\\pm\\frac{\\sqrt{15}}3$."
+        },
+        "hard": {
+          "sample_phrasing": "For which real $t$ does $x^2+tx+4=0$ have two distinct real roots?",
+          "what_they_ask": "Solve a strict discriminant condition.",
+          "expected_steps": "$t^2-16>0$ gives $t<-4$ or $t>4$."
+        },
+        "tricky": {
+          "sample_phrasing": "Solve $x(x-4)=x$.",
+          "what_they_ask": "Retain the variable factor while moving all terms to one side.",
+          "expected_steps": "$x(x-5)=0$ gives $S=\\{0,5\\}$."
+        }
+      },
+      "considerations": [
+        "If the leading coefficient depends on a parameter, handle $a=0$ separately as a lower-degree equation.",
+        "Give exact radicals unless the question requests a decimal approximation."
+      ],
+      "priority": "high",
+      "prerequisite_for": [
+        "2.1",
+        "3.4",
+        "4.1",
+        "5.2"
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "P0.17",
+      "title": "Inequalities, Interval Notation, and Absolute Value Inequalities",
+      "summary": "Solve linear and absolute-value inequalities and express their solution sets as intervals. The rule for $|x-a|<\\varepsilon$ turns a distance tolerance into the two bounds used in Unit 1 $\\varepsilon$-$N$ proofs.",
+      "key_points": [
+        "Adding or subtracting the same quantity preserves order. Multiplying or dividing by a negative reverses order.",
+        "Parentheses exclude an endpoint and brackets include it. Infinity always takes a parenthesis.",
+        "For positive radius, $|x-a|<\\varepsilon$ selects the interior of a band and $|x-a|\\ge c$ selects both outer rays with their endpoints.",
+        "Intersect conditions joined by “and” and take the union of cases joined by “or”."
+      ],
+      "definitions": [
+        {
+          "term": "Open and closed intervals",
+          "meaning": "For $a<b$, $(a,b)$ excludes both endpoints and $[a,b]$ includes both."
+        },
+        {
+          "term": "Half-open interval and ray",
+          "meaning": "$[a,b)$ includes $a$ and excludes $b$. The ray $(-\\infty,a]$ includes every real number at most $a$."
+        },
+        {
+          "term": "Absolute distance",
+          "meaning": "$|x-a|$ is the distance from $x$ to the center $a$ on the number line."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Sign reversal",
+          "expression": "$u<v\\iff ku>kv\\quad (k<0)$",
+          "meaning": "The corresponding rule for $u\\le v$ yields $ku\\ge kv$.",
+          "when_to_use": "Scaling by a known negative number.",
+          "when_not_to_use": "If the multiplier has unknown sign, split into cases or avoid multiplying by it.",
+          "real_world_example": "Rearrange a constraint with a negative coefficient.",
+          "exam_clues": "Solve the inequality and show the direction change."
+        },
+        {
+          "name": "Inside a tolerance band",
+          "expression": "$|x-a|<\\varepsilon\\iff a-\\varepsilon<x<a+\\varepsilon\\quad(\\varepsilon>0)$",
+          "meaning": "Both bounds hold simultaneously.",
+          "when_to_use": "A distance or error must be below a positive tolerance.",
+          "when_not_to_use": "A nonpositive tolerance makes the strict inequality impossible.",
+          "real_world_example": "Bound the error of a sequence term in Unit 1.",
+          "exam_clues": "Write as an interval or determine the tolerance band."
+        },
+        {
+          "name": "Outside a distance band",
+          "expression": "$|x-a|\\ge c\\iff x\\le a-c\\text{ or }x\\ge a+c\\quad(c>0)$",
+          "meaning": "Both boundary values are included in the union of rays.",
+          "when_to_use": "An input must be at least a specified distance from the center.",
+          "when_not_to_use": "For $c\\le0$, all real inputs satisfy the inequality in this form.",
+          "real_world_example": "Find readings at least five units from a nominal measurement.",
+          "exam_clues": "Give the solution as a union of intervals."
+        },
+        {
+          "name": "Half-open endpoint rule",
+          "expression": "$x\\in[a,b)\\iff a\\le x<b$",
+          "meaning": "Each endpoint is treated according to its own inequality.",
+          "when_to_use": "Exactly one finite boundary is included.",
+          "when_not_to_use": "An infinite endpoint never takes a bracket.",
+          "real_world_example": "Select measurements in a half-open histogram bin.",
+          "exam_clues": "Convert a compound inequality into interval notation."
+        }
+      ],
+      "procedure": [
+        "Record the original domain and isolate the variable expression or the absolute value.",
+        "Track the sign of any divisor or multiplier. Reverse the inequality when the number is negative.",
+        "For absolute values, check the bound against zero before using an inside or outside rule.",
+        "Solve all branches and write the result using intersections or unions as needed.",
+        "Check finite endpoints in the original inequality and test one interior point per candidate interval."
+      ],
+      "worked_examples": [
+        {
+          "title": "Divide by a negative",
+          "difficulty": "Easy",
+          "question": "Solve $5-3x\\le11$ and give the interval.",
+          "knowns": [
+            "The coefficient of $x$ is $-3$."
+          ],
+          "exam_plan": "Isolate the variable term and reverse the inequality on division.",
+          "steps": [
+            "$-3x\\le6$",
+            "$x\\ge-2$",
+            "$S=[-2,\\infty)$"
+          ],
+          "exam_tip": "At $x=-2$ the original left side equals $11$, so the endpoint is included.",
+          "exam_phrasing": "Solve $5-3x\\le11$ and give the interval."
+        },
+        {
+          "title": "Solve a strict absolute-value band",
+          "difficulty": "Medium",
+          "question": "Solve $|2x-6|<4$.",
+          "knowns": [
+            "The bound $4$ is positive."
+          ],
+          "exam_plan": "Write a compound inequality and apply each operation to all three parts.",
+          "steps": [
+            "$-4<2x-6<4$",
+            "$2<2x<10$",
+            "$1<x<5$",
+            "$S=(1,5)$"
+          ],
+          "exam_tip": "At either boundary the distance equals $4$, which fails the strict comparison.",
+          "exam_phrasing": "Solve $|2x-6|<4$."
+        },
+        {
+          "title": "Solve an outside-distance inequality",
+          "difficulty": "Medium",
+          "question": "Solve $|x-3|\\ge2$ in interval notation.",
+          "knowns": [
+            "The center is $3$ and the radius is $2$."
+          ],
+          "exam_plan": "Solve the left and right branches separately, then take their union.",
+          "steps": [
+            "$x-3\\le-2$ or $x-3\\ge2$",
+            "Left branch gives $x\\le1$.",
+            "Right branch gives $x\\ge5$.",
+            "$S=(-\\infty,1]\\cup[5,\\infty)$"
+          ],
+          "exam_tip": "The center $x=3$ fails the inequality and should be absent from the union.",
+          "exam_phrasing": "Solve $|x-3|\\ge2$ in interval notation."
+        },
+        {
+          "title": "Find an integer threshold for a sequence error",
+          "difficulty": "Hard",
+          "question": "Find a positive integer $N$ such that $|2/n|<0.1$ for every integer $n\\ge N$.",
+          "knowns": [
+            "$n$ is positive, so multiplying by $n$ preserves the inequality."
+          ],
+          "exam_plan": "Use positivity to remove the absolute value and solve the strict bound before choosing an integer.",
+          "steps": [
+            "$\\frac{2}{n}<0.1$",
+            "$2<0.1n$",
+            "$20<n$",
+            "Choose $N=21$."
+          ],
+          "exam_tip": "Every $n\\ge21$ is greater than $20$. At $n=20$ the error is exactly $0.1$.",
+          "exam_phrasing": "Find a positive integer $N$ such that $|2/n|<0.1$ for every integer $n\\ge N$."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Keeping the original direction after dividing by a negative.",
+          "fix": "Write the signed divisor beside the operation and reverse the inequality."
+        },
+        {
+          "mistake": "Multiplying $1/x>2$ by $x$ without checking its sign.",
+          "fix": "Exclude $x=0$ and split into $x>0$ and $x<0$, or use a sign chart."
+        },
+        {
+          "mistake": "Reading $|x-a|\\ge c$ as one bounded interval.",
+          "fix": "Solve the two outside branches and join them with a union."
+        },
+        {
+          "mistake": "Using a bracket at infinity.",
+          "fix": "Use brackets only at finite included endpoints."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "compute",
+          "question": "Solve $4-2x>10$.",
+          "hint": "Subtract the constant before dividing by the negative coefficient.",
+          "answer": "$x<-3$, so $S=(-\\infty,-3)$."
+        },
+        {
+          "type": "compute",
+          "question": "Write $-1\\le x<4$ in interval notation and list its included finite endpoints.",
+          "hint": "Each comparison governs one endpoint.",
+          "answer": "$[-1,4)$ includes $-1$ and excludes $4$."
+        },
+        {
+          "type": "compute",
+          "question": "Solve $|3x+2|\\le7$.",
+          "hint": "Put the inner expression between the negative and positive bounds.",
+          "answer": "$-7\\le3x+2\\le7$ gives $S=[-3,5/3]$."
+        },
+        {
+          "type": "compute",
+          "question": "Solve $|2x-5|\\ge3$.",
+          "hint": "Use a union of two linear branches.",
+          "answer": "$2x-5\\le-3$ or $2x-5\\ge3$, so $S=(-\\infty,1]\\cup[4,\\infty)$."
+        },
+        {
+          "type": "trap-check",
+          "question": "Solve $1/x>2$ over the reals and justify your treatment of the multiplier.",
+          "hint": "For $x<0$, the left side is already negative.",
+          "answer": "For $x>0$, multiplication gives $1>2x$. The $x<0$ branch has no solutions and $x=0$ is excluded, so $S=(0,1/2)$."
+        },
+        {
+          "type": "exam-bridge",
+          "question": "For $\\varepsilon>0$, give a positive integer $N(\\varepsilon)$ such that $|3/(n+1)|<\\varepsilon$ for every integer $n\\ge N(\\varepsilon)$.",
+          "hint": "Use the positive denominator and choose an integer strictly above $3/\\varepsilon-1$.",
+          "answer": "$N(\\varepsilon)=\\lfloor3/\\varepsilon\\rfloor+1$ works. For $n\\ge N(\\varepsilon)$, $n+1>3/\\varepsilon$, which gives the strict error bound."
+        }
+      ],
+      "intuitive_explanation": "A negative scale reflects the number line, so the smaller number becomes the larger one. Absolute value measures distance from a center. A strict upper bound keeps the points inside the band, while a lower bound keeps the points far enough away on either side.",
+      "how_to_guides": [
+        {
+          "title": "Check an interval endpoint",
+          "steps": [
+            {
+              "title": "Substitute the boundary",
+              "action": "Check whether the original expression is defined and the comparison holds.",
+              "why": "A simplified expression may hide an excluded point."
+            },
+            {
+              "title": "Write its marker",
+              "action": "Use a bracket for an included finite endpoint and a parenthesis otherwise.",
+              "why": "The interval records membership precisely."
+            }
+          ],
+          "when_to_use": "You need to choose a bracket or parenthesis.",
+          "considerations": [
+            "Start from the original inequality and domain."
+          ],
+          "exam_sheet": "Write the solved comparison first and the interval on the next line.",
+          "catch_and_fix": "At infinity use a parenthesis because it is an unbounded direction."
+        },
+        {
+          "title": "Turn an error tolerance into a threshold",
+          "steps": [
+            {
+              "title": "Isolate the index",
+              "action": "Use positive denominators to simplify the inequality.",
+              "why": "This yields a bound on how far into the sequence to go."
+            },
+            {
+              "title": "Choose and verify the cutoff",
+              "action": "Select an integer $N$ satisfying the strict bound and check every $n\\ge N$.",
+              "why": "The limit condition concerns the entire tail."
+            }
+          ],
+          "when_to_use": "A sequence error must stay below a positive tolerance.",
+          "considerations": [
+            "Assume $\\varepsilon>0$ and note the allowed indices."
+          ],
+          "exam_sheet": "Write the check beginning with an arbitrary integer $n\\ge N$.",
+          "catch_and_fix": "If the real threshold is an integer, move to the next integer to satisfy a strict lower bound."
+        }
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Within a positive distance of a target",
+          "meaning": "A tolerance band gives two simultaneous bounds.",
+          "action": "Write a chained inequality."
+        },
+        {
+          "clue": "At least a positive distance from a target",
+          "meaning": "Two exterior regions qualify.",
+          "action": "Solve both rays and take their union."
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Use a quotient sign chart",
+          "formula": "$\\frac{u(x)}{v(x)}>0\\iff u(x),v(x)\\text{ have the same nonzero sign}$",
+          "when_to_use": "The unknown occurs in a denominator.",
+          "vs_other": "The chart tracks sign changes without multiplying by an unsigned expression."
+        }
+      ],
+      "notes": [
+        "If $\\varepsilon=0$, the strict condition $|x-a|<\\varepsilon$ has no solution.",
+        "In a limit proof the goal has the form $|a_n-L|<\\varepsilon$ for all sufficiently large $n$."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Solve $-4x\\ge12$.",
+          "what_they_ask": "Reverse the comparison on division.",
+          "expected_steps": "$x\\le-3$ gives $(-\\infty,-3]$."
+        },
+        "medium": {
+          "sample_phrasing": "Give the solution of $|x+1|<3$ in interval notation.",
+          "what_they_ask": "Use the inside band.",
+          "expected_steps": "$-3<x+1<3$ gives $(-4,2)$."
+        },
+        "hard": {
+          "sample_phrasing": "Solve $|3x-1|\\ge8$.",
+          "what_they_ask": "Solve both outside branches and retain equality.",
+          "expected_steps": "$x\\le-7/3$ or $x\\ge3$ gives $(-\\infty,-7/3]\\cup[3,\\infty)$."
+        },
+        "tricky": {
+          "sample_phrasing": "Solve $|x-2|\\ge-1$.",
+          "what_they_ask": "Check the sign of the bound first.",
+          "expected_steps": "Absolute value is nonnegative, so the solution set is $\\mathbb{R}$."
+        }
+      },
+      "considerations": [
+        "Multiplying by zero destroys information about the original inequality.",
+        "If a positive power or root is used to transform an inequality, check where that operation is increasing."
+      ],
+      "priority": "high",
+      "prerequisite_for": [
+        "1.1",
+        "1.3",
+        "2.1",
+        "3.4"
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "P0.18",
+      "title": "Systems of Linear Equations (2×2 Substitution and Elimination)",
+      "summary": "Solve two linear equations in two unknowns by substitution or Gaussian elimination. Classify the system from its reduced equations and verify solutions in both originals. The same coefficient matching and elimination appear in Unit 4 partial fractions and in linear algebra.",
+      "key_points": [
+        "A solution is an ordered pair satisfying both equations simultaneously.",
+        "Substitution replaces a variable with an equal expression from the other equation.",
+        "Gaussian elimination replaces one equation by itself plus a multiple of another, keeping the other equation.",
+        "A consistent reduced system has a unique solution with two pivots or infinitely many with a free variable. A row $0=c$ with $c\\ne0$ makes it inconsistent."
+      ],
+      "definitions": [
+        {
+          "term": "Pivot",
+          "meaning": "A leading nonzero coefficient in a reduced equation used to solve for its variable."
+        },
+        {
+          "term": "Inconsistent system",
+          "meaning": "A system with no simultaneous solution, signaled by a reduced equation such as $0=3$."
+        },
+        {
+          "term": "Dependent equations",
+          "meaning": "Equations that impose the same constraint, leaving a free variable in a consistent system of rank one."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Substitution",
+          "expression": "$x=g(y),\\quad ax+by=c\\quad\\Longrightarrow\\quad ag(y)+by=c$",
+          "meaning": "Solve the equation in $y$ and recover $x$ from $x=g(y)$.",
+          "when_to_use": "One variable is already isolated or has a coefficient of one.",
+          "when_not_to_use": "When isolating a variable, first confirm its coefficient is nonzero.",
+          "real_world_example": "Recover two prices from a difference and a total.",
+          "exam_clues": "Solve by substitution."
+        },
+        {
+          "name": "Elimination row operation",
+          "expression": "$R_2\\leftarrow R_2-kR_1$",
+          "meaning": "Replace the entire second equation, including its right-hand side, and retain the first.",
+          "when_to_use": "A multiple of the first row cancels a coefficient in the second.",
+          "when_not_to_use": "Do not discard the retained equation.",
+          "real_world_example": "Eliminate a partial-fraction coefficient after matching powers.",
+          "exam_clues": "Reduce the system by elimination."
+        },
+        {
+          "name": "Determinant check",
+          "expression": "$D=a_1b_2-a_2b_1\\quad\\text{for rows }(a_1,b_1),(a_2,b_2)$",
+          "meaning": "$D\\ne0$ guarantees two pivots and a unique solution.",
+          "when_to_use": "You want to check uniqueness from the coefficient matrix.",
+          "when_not_to_use": "$D=0$ alone cannot establish consistency.",
+          "real_world_example": "Check whether two calibration equations determine both unknown parameters.",
+          "exam_clues": "Determine whether the system has a unique solution."
+        }
+      ],
+      "procedure": [
+        "Align coefficients of the same variables and write the constants on the right.",
+        "Isolate a convenient variable for substitution, or eliminate a variable by a row operation.",
+        "Read the reduced equation and classify the system. For a unique solution, back-substitute to recover the other variable.",
+        "For a consistent system with free variables, state the full solution family. Verify the pair or family in both original equations."
+      ],
+      "worked_examples": [
+        {
+          "title": "Solve by substitution",
+          "difficulty": "Easy",
+          "question": "Solve $x=y+1$ and $2x+y=7$.",
+          "knowns": [
+            "The first equation already gives $x$ in terms of $y$."
+          ],
+          "exam_plan": "Substitute into the second equation, then check both originals.",
+          "steps": [
+            "$2(y+1)+y=7$",
+            "$2y+2+y=7$",
+            "$3y+2=7$",
+            "$3y=5$",
+            "$y=\\frac53$",
+            "$x=\\frac53+1$",
+            "$x=\\frac83$",
+            "Check the first equation with $\\frac83=\\frac53+1$.",
+            "Check the second with $2\\cdot\\frac83+\\frac53=7$."
+          ],
+          "exam_tip": "Report the ordered pair $(8/3,5/3)$ with $x$ first.",
+          "exam_phrasing": "Solve $x=y+1$ and $2x+y=7$."
+        },
+        {
+          "title": "Eliminate and back-substitute",
+          "difficulty": "Medium",
+          "question": "Solve $2x+y=7$ and $4x-y=5$ by Gaussian elimination.",
+          "knowns": [
+            "The first row can serve as the pivot row."
+          ],
+          "exam_plan": "Use $R_2\\leftarrow R_2-2R_1$ and then solve the triangular system.",
+          "steps": [
+            "Replace row two with $(4x-y)-2(2x+y)=5-2(7)$.",
+            "$4x-y-4x-2y=5-2(7)$",
+            "$-3y=5-2(7)$",
+            "$-3y=-9$",
+            "$y=3$",
+            "$2x+3=7$",
+            "$2x=4$",
+            "$x=2$",
+            "Check row one with $2(2)+3=7$.",
+            "Check row two with $4(2)-3=5$."
+          ],
+          "exam_tip": "Keep the first row available for back-substitution.",
+          "exam_phrasing": "Solve $2x+y=7$ and $4x-y=5$ by Gaussian elimination."
+        },
+        {
+          "title": "Recognize an inconsistent row",
+          "difficulty": "Medium",
+          "question": "Classify $x-2y=1$ and $2x-4y=5$.",
+          "knowns": [
+            "The second left side is twice the first."
+          ],
+          "exam_plan": "Subtract twice the first equation from the second.",
+          "steps": [
+            "Replace row two with $(2x-4y)-2(x-2y)=5-2(1)$.",
+            "$2x-4y-2x+4y=5-2(1)$",
+            "$0=5-2(1)$",
+            "$0=3$",
+            "$S=\\varnothing$"
+          ],
+          "exam_tip": "A contradictory reduced row rules out every ordered pair.",
+          "exam_phrasing": "Classify $x-2y=1$ and $2x-4y=5$."
+        },
+        {
+          "title": "Parameterize dependent equations",
+          "difficulty": "Hard",
+          "question": "Classify $2x-3y=6$ and $4x-6y=12$ and give the complete solution set.",
+          "knowns": [
+            "The second equation is a multiple of the first."
+          ],
+          "exam_plan": "Reduce and express the pivot variable in terms of the free variable.",
+          "steps": [
+            "Replace row two with $(4x-6y)-2(2x-3y)=12-2(6)$.",
+            "$4x-6y-4x+6y=12-2(6)$",
+            "$0=12-2(6)$",
+            "$0=0$",
+            "Choose $y=t$ for arbitrary $t\\in\\mathbb{R}$.",
+            "$2x-3t=6$",
+            "$2x=6+3t$",
+            "$x=3+\\frac32t$",
+            "Check row one with $2(3+\\frac32t)-3t=6$.",
+            "Check row two with $4(3+\\frac32t)-6t=12$."
+          ],
+          "exam_tip": "The solutions are $(3+\\frac32t,t)$ for all real $t$.",
+          "exam_phrasing": "Classify $2x-3y=6$ and $4x-6y=12$ and give the complete solution set."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Subtracting only the first term of an equation or keeping the wrong sign on a negative term.",
+          "fix": "Put the entire scaled equation in parentheses and apply subtraction to every term and the right-hand side."
+        },
+        {
+          "mistake": "Checking the pair in just one original equation.",
+          "fix": "Substitute it into each original equation on its own line."
+        },
+        {
+          "mistake": "Treating $0=0$ and $0=3$ as the same outcome.",
+          "fix": "$0=0$ contributes no constraint. $0=3$ makes the system impossible."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "compute",
+          "question": "Solve $y=2x+1$ and $x+y=10$.",
+          "hint": "Replace the second equation's $y$ with its expression.",
+          "answer": "$3x+1=10$, so $(x,y)=(3,7)$. The originals give $7=2(3)+1$ and $3+7=10$."
+        },
+        {
+          "type": "compute",
+          "question": "Solve $3x+2y=12$ and $3x-y=3$ by elimination.",
+          "hint": "Subtract the second equation from the first.",
+          "answer": "$3y=9$, so $(x,y)=(2,3)$. The two left sides give $12$ and $3$."
+        },
+        {
+          "type": "compute",
+          "question": "Classify $2x+y=1$ and $4x+2y=7$.",
+          "hint": "Compare the second equation with twice the first.",
+          "answer": "Elimination gives $0=5$, so the system is inconsistent."
+        },
+        {
+          "type": "compute",
+          "question": "Classify $x+4y=8$ and $-2x-8y=-16$. Give all solutions.",
+          "hint": "A zero row leaves one relation.",
+          "answer": "The system is dependent with $(x,y)=(8-4t,t)$, $t\\in\\mathbb{R}$. Both originals hold for every $t$."
+        },
+        {
+          "type": "exam-bridge",
+          "question": "Find $A,B$ if $3x+1=A(x+1)+B(x-1)$ for every real $x$. Check both coefficients.",
+          "hint": "Match the coefficients of $x$ and the constant term.",
+          "answer": "$A+B=3$ and $A-B=1$ give $A=2$, $B=1$. The coefficient checks are $2+1=3$ and $2-1=1$."
+        },
+        {
+          "type": "exam-bridge",
+          "question": "Classify $x+y=2$ and $2x+ky=h$ for all real $k,h$.",
+          "hint": "Eliminate $x$ and check when the remaining coefficient vanishes.",
+          "answer": "$(k-2)y=h-4$. For $k\\ne2$ the solution is unique with $y=(h-4)/(k-2)$ and $x=2-y$. For $k=2$, the system is dependent if $h=4$ and inconsistent otherwise."
+        }
+      ],
+      "intuitive_explanation": "Each nontrivial equation describes a line. Two lines can cross at one point, be parallel and disjoint, or coincide. Elimination rewrites the conditions without moving their common solutions, making those three outcomes visible in the final row.",
+      "how_to_guides": [
+        {
+          "title": "Choose substitution",
+          "steps": [
+            {
+              "title": "Isolate one variable",
+              "action": "Express it in terms of the other variable.",
+              "why": "This gives a replacement of equal value."
+            },
+            {
+              "title": "Substitute and solve",
+              "action": "Insert the expression into the other equation using parentheses.",
+              "why": "Only one unknown remains."
+            },
+            {
+              "title": "Recover and check",
+              "action": "Use the isolated equation and verify both originals.",
+              "why": "An ordered pair must satisfy both constraints."
+            }
+          ],
+          "when_to_use": "A variable is isolated or its coefficient makes isolation easy.",
+          "considerations": [
+            "Keep the isolated equation available for recovery."
+          ],
+          "exam_sheet": "Give the substitution line and both verification lines.",
+          "catch_and_fix": "If the isolated expression has several terms, enclose it in parentheses before multiplying."
+        },
+        {
+          "title": "Read a reduced system",
+          "steps": [
+            {
+              "title": "Check for contradiction",
+              "action": "Look for a row $0=c$ with $c\\ne0$.",
+              "why": "That row rules out all solutions."
+            },
+            {
+              "title": "Count the remaining pivots",
+              "action": "Back-substitute when both variables have pivots, or introduce a real parameter for a free variable.",
+              "why": "This accounts for all consistent solutions."
+            }
+          ],
+          "when_to_use": "Elimination gives a one-variable equation or a zero left side.",
+          "considerations": [
+            "Retain the pivot row when replacing the other row."
+          ],
+          "exam_sheet": "State the classification together with the solution set.",
+          "catch_and_fix": "If both reduced rows say $0=0$, both variables are free."
+        }
+      ],
+      "recognition_signals": [
+        {
+          "clue": "One equation gives y explicitly",
+          "meaning": "Substitution can start immediately.",
+          "action": "Replace every occurrence of that variable in the other equation."
+        },
+        {
+          "clue": "Proportional coefficient rows",
+          "meaning": "The system may be dependent or inconsistent.",
+          "action": "Check the right-hand sides with the same scaling."
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Compare graph intersections",
+          "formula": "",
+          "when_to_use": "The equations are easy to graph or the question asks for a geometric interpretation.",
+          "vs_other": "A sketch identifies the relation between the lines. Algebra gives the exact coordinates."
+        }
+      ],
+      "notes": [
+        "In Unit 4 partial fractions, clear the denominators and match coefficients to form a linear system.",
+        "In linear algebra, write the constants as an augmented column and carry that column through every row operation."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Solve $x=y+2$ and $x+y=8$.",
+          "what_they_ask": "Substitute the isolated expression.",
+          "expected_steps": "$2y+2=8$ gives $(x,y)=(5,3)$. Both original equations hold."
+        },
+        "medium": {
+          "sample_phrasing": "Eliminate one variable in $2x+3y=13$, $4x-y=5$.",
+          "what_they_ask": "Apply a full row operation and back-substitute.",
+          "expected_steps": "$R_2-2R_1$ gives $-7y=-21$, then $(x,y)=(2,3)$. Verify $4+9=13$ and $8-3=5$."
+        },
+        "hard": {
+          "sample_phrasing": "Classify $x+2y=3$ and $2x+ky=6$ for all real $k$.",
+          "what_they_ask": "Handle the zero pivot separately.",
+          "expected_steps": "$(k-4)y=0$. For $k\\ne4$ the only pair is $(3,0)$. For $k=4$, the solutions are $(3-2t,t)$ for real $t$."
+        },
+        "tricky": {
+          "sample_phrasing": "Does $(3,1)$ solve $x+y=4$ and $x-y=1$?",
+          "what_they_ask": "Check the simultaneous conditions.",
+          "expected_steps": "The first gives $4=4$. The second gives $2\\ne1$, so the pair is excluded."
+        }
+      },
+      "considerations": [
+        "With a parameter-dependent pivot, only divide in the case where it is nonzero.",
+        "A free variable requires a parameterized family of ordered pairs, each satisfying both equations."
+      ],
+      "priority": "high",
+      "prerequisite_for": [
+        "4.1",
+        "5.2"
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "P0.19",
+      "title": "Number Types (ℕ, ℤ, ℚ, ℝ), Ratios, and Proportions",
+      "summary": "Classify exact numbers, describe allowed sets by a rule or by exclusions, and choose a direct or inverse proportion from the quantities in a problem. State the denominator and rate assumptions before computing.",
+      "key_points": [
+        "Use $\\mathbb{N}=\\{1,2,3,\\ldots\\}$ and $\\mathbb{N}_0=\\{0,1,2,\\ldots\\}$ in this unit.",
+        "The sets are nested as $\\mathbb{N}\\subsetneq\\mathbb{N}_0\\subsetneq\\mathbb{Z}\\subsetneq\\mathbb{Q}\\subsetneq\\mathbb{R}$.",
+        "Terminating and eventually repeating decimals are rational. The exact numbers $\\sqrt{2}$, $\\pi$, and $e$ are irrational.",
+        "The ratio $a:b$ compares quantities in order and represents $a/b$ when $b\\ne0$. Convert to compatible units when comparing like quantities.",
+        "Direct proportion keeps a quotient constant. Inverse proportion keeps a product constant."
+      ],
+      "definitions": [
+        {
+          "term": "Integers $\\mathbb{Z}$",
+          "meaning": "The whole numbers together with their negatives, $\\{\\ldots,-2,-1,0,1,2,\\ldots\\}$."
+        },
+        {
+          "term": "Rational numbers $\\mathbb{Q}$",
+          "meaning": "All numbers expressible as $m/n$ for integers $m,n$ with $n\\ne0$."
+        },
+        {
+          "term": "Real numbers $\\mathbb{R}$",
+          "meaning": "All points on the number line, including the rational numbers and the irrationals $\\mathbb{R}\\setminus\\mathbb{Q}$."
+        },
+        {
+          "term": "Set exclusion",
+          "meaning": "$\\mathbb{R}\\setminus\\{0\\}=\\{x\\in\\mathbb{R}\\mid x\\ne0\\}$ reads “all real $x$ such that $x$ is nonzero.”"
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Equivalent ratios",
+          "expression": "$\\frac ab=\\frac cd\\iff ad=bc\\quad(b\\ne0,\\ d\\ne0)$",
+          "meaning": "Multiply both sides by the product of the denominators.",
+          "when_to_use": "Two ratios are known to be equal.",
+          "when_not_to_use": "Check both denominators before cross-multiplication.",
+          "real_world_example": "Scale all ingredients in a recipe by the same factor.",
+          "exam_clues": "Solve the proportion."
+        },
+        {
+          "name": "Direct proportion",
+          "expression": "$y=kx,\\quad \\frac yx=k\\quad(x\\ne0\\text{ for the quotient})$",
+          "meaning": "Scaling $x$ by a factor scales $y$ by the same factor.",
+          "when_to_use": "The quantity per unit is constant.",
+          "when_not_to_use": "Check for a fixed charge or offset before applying the model.",
+          "real_world_example": "Find total cost at a constant price per kilogram.",
+          "exam_clues": "At the same unit price or rate per item."
+        },
+        {
+          "name": "Inverse proportion",
+          "expression": "$y=\\frac kx,\\quad xy=k\\quad(x\\ne0)$",
+          "meaning": "For positive quantities, scaling $x$ by a factor divides $y$ by that factor.",
+          "when_to_use": "The total stays fixed, such as the number of machine-hours for one job.",
+          "when_not_to_use": "Check that the workload and per-machine rate are constant.",
+          "real_world_example": "Find travel time for a fixed distance at a new speed.",
+          "exam_clues": "For the same distance or the same job."
+        }
+      ],
+      "procedure": [
+        "Simplify an exact number before assigning its smallest set in the displayed chain.",
+        "For a set or domain, state the ambient set and the condition every member must satisfy.",
+        "In a proportion problem, define each quantity with units and identify what stays constant.",
+        "Set up equal quotients or products, solve under the stated restrictions, and check the direction and units of the answer."
+      ],
+      "worked_examples": [
+        {
+          "title": "Identify the smallest number set",
+          "difficulty": "Easy",
+          "question": "Give the smallest set in the chain containing $\\frac{-12}{3}$ and $\\sqrt2$.",
+          "knowns": [
+            "$\\sqrt2$ is irrational."
+          ],
+          "exam_plan": "Simplify the fraction, then classify each exact value.",
+          "steps": [
+            "$\\frac{-12}{3}=-4$",
+            "$-4\\in\\mathbb{Z}\\setminus\\mathbb{N}_0$",
+            "$\\sqrt2\\in\\mathbb{R}\\setminus\\mathbb{Q}$"
+          ],
+          "exam_tip": "An integer also belongs to all the larger sets in the chain.",
+          "exam_phrasing": "Give the smallest set in the chain containing $\\frac{-12}{3}$ and $\\sqrt2$."
+        },
+        {
+          "title": "Scale a ratio by cross-multiplication",
+          "difficulty": "Easy",
+          "question": "A recipe uses $3$ cups of flour for $8$ servings. Find the amount $x$ for $20$ servings.",
+          "knowns": [
+            "The amount of flour per serving is constant."
+          ],
+          "exam_plan": "Write both ratios as cups per serving.",
+          "steps": [
+            "$\\frac{3}{8}=\\frac{x}{20}$",
+            "$3(20)=8x$",
+            "$60=8x$",
+            "$x=\\frac{60}{8}$",
+            "$x=\\frac{15}{2}$ cups."
+          ],
+          "exam_tip": "The serving count grew by a factor of $20/8$, so the flour amount must grow by that factor.",
+          "exam_phrasing": "A recipe uses $3$ cups of flour for $8$ servings. Find the amount $x$ for $20$ servings."
+        },
+        {
+          "title": "Use a fixed workload",
+          "difficulty": "Medium",
+          "question": "Six identical machines finish a job in $10$ hours. How long do eight machines take at the same per-machine rate?",
+          "knowns": [
+            "All eight machines can work in parallel without rate changes."
+          ],
+          "exam_plan": "Equate machine-hours for the same job.",
+          "steps": [
+            "$8t=6(10)$",
+            "$8t=60$",
+            "$t=\\frac{60}{8}$",
+            "$t=\\frac{15}{2}$ hours."
+          ],
+          "exam_tip": "More machines shorten the time under the given assumptions.",
+          "exam_phrasing": "Six identical machines finish a job in $10$ hours. How long do eight machines take at the same per-machine rate?"
+        },
+        {
+          "title": "Translate denominator restrictions into a set",
+          "difficulty": "Hard",
+          "question": "Describe the allowed real values in $\\frac{2}{x+1}=\\frac{3}{x-2}$, then solve.",
+          "knowns": [
+            "Both denominators must be nonzero."
+          ],
+          "exam_plan": "Write the excluded set, then cross-multiply on the allowed domain.",
+          "steps": [
+            "$x+1=0$ has the excluded root $x=-1$.",
+            "$x-2=0$ has the excluded root $x=2$.",
+            "$D=\\mathbb{R}\\setminus\\{-1,2\\}$",
+            "$2(x-2)=3(x+1)$",
+            "$2x-4=3x+3$",
+            "$-4=x+3$",
+            "$x=-7$",
+            "$-7\\in D$"
+          ],
+          "exam_tip": "Both original fractions equal $-1/3$ at $x=-7$.",
+          "exam_phrasing": "Describe the allowed real values in $\\frac{2}{x+1}=\\frac{3}{x-2}$, then solve."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Treating a rounded value such as $1.414$ as proof that $\\sqrt2$ is rational.",
+          "fix": "The decimal $1.414$ is rational and only approximates $\\sqrt2$. The exact square root is irrational."
+        },
+        {
+          "mistake": "Using direct proportion for time when speed changes at fixed distance.",
+          "fix": "Fix the product $vt=d$ and solve for the new time."
+        },
+        {
+          "mistake": "Switching the order of one ratio only.",
+          "fix": "Label both fractions with the same units in their numerators and denominators."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "compute",
+          "question": "Give the smallest set in the chain for $0$, $-5$, $7/3$, $\\sqrt{25}$, and $\\pi$.",
+          "hint": "Simplify the square root first.",
+          "answer": "In order, $\\mathbb{N}_0$, $\\mathbb{Z}$, $\\mathbb{Q}$, $\\mathbb{N}$, and $\\mathbb{R}$."
+        },
+        {
+          "type": "compute",
+          "question": "Write the nonzero integers as a set difference and in set-builder form.",
+          "hint": "Use the integers as the ambient set.",
+          "answer": "$\\mathbb{Z}\\setminus\\{0\\}=\\{n\\in\\mathbb{Z}\\mid n\\ne0\\}$."
+        },
+        {
+          "type": "compute",
+          "question": "At a constant rate, $4$ kg cost $11$ euros. Find the cost of $7$ kg.",
+          "hint": "Keep the price per kilogram constant.",
+          "answer": "$x/7=11/4$, so the cost is $19.25$ euros."
+        },
+        {
+          "type": "compute",
+          "question": "A trip takes $3$ hours at $80$ km/h. How long does it take at $120$ km/h over the same distance?",
+          "hint": "Use the fixed product of speed and time.",
+          "answer": "$120t=80(3)$, so $t=2$ hours."
+        },
+        {
+          "type": "trap-check",
+          "question": "Solve $\\frac{x+1}{x-2}=\\frac{3}{x-2}$ over the reals.",
+          "hint": "Record $x\\ne2$ before clearing the denominator.",
+          "answer": "Clearing the denominator yields $x+1=3$. The only candidate $x=2$ is excluded, giving $S=\\varnothing$."
+        },
+        {
+          "type": "exam-bridge",
+          "question": "Explain why $\\sqrt2$ cannot be a ratio of integers.",
+          "hint": "Assume $\\sqrt2=m/n$ in lowest terms and use parity after squaring.",
+          "answer": "$m^2=2n^2$ forces $m$ even. Substituting $m=2k$ gives $n^2=2k^2$, so $n$ is even as well. This contradicts lowest terms."
+        }
+      ],
+      "intuitive_explanation": "The number sets tell you what kinds of values you may use. Proportion tells you what stays the same when you change an input. Doubling the servings doubles the flour per batch, while doubling the speed halves the time at a fixed distance.",
+      "how_to_guides": [
+        {
+          "title": "Identify the smallest number set",
+          "steps": [
+            {
+              "title": "Evaluate exactly",
+              "action": "Simplify roots and fractions before classifying.",
+              "why": "The written form can hide a whole number."
+            },
+            {
+              "title": "Report the first containing set",
+              "action": "Read the inclusion chain from smallest to largest.",
+              "why": "Every subsequent set also contains the value."
+            }
+          ],
+          "when_to_use": "A question asks where an exact number belongs.",
+          "considerations": [
+            "Check the course convention for the natural numbers."
+          ],
+          "exam_sheet": "State the exact value with its set membership.",
+          "catch_and_fix": "Some texts include $0$ in $\\mathbb{N}$. Use the convention stated in the question."
+        },
+        {
+          "title": "Choose a proportion model",
+          "steps": [
+            {
+              "title": "Identify the invariant",
+              "action": "Decide whether a per-unit quotient or a total product is constant.",
+              "why": "This determines the equation to solve."
+            },
+            {
+              "title": "Predict the direction",
+              "action": "Decide whether the unknown should rise or fall.",
+              "why": "A direction check catches a swapped model."
+            }
+          ],
+          "when_to_use": "Two quantities change under fixed conditions.",
+          "considerations": [
+            "Identify the units and state the fixed rate or workload."
+          ],
+          "exam_sheet": "Write the invariant equation and label the units of the result.",
+          "catch_and_fix": "A change in unit rate or workload requires a revised model."
+        }
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Same cost per unit",
+          "meaning": "The quotient stays fixed.",
+          "action": "Use direct proportion."
+        },
+        {
+          "clue": "Same distance at a different speed",
+          "meaning": "The product of speed and time stays fixed.",
+          "action": "Use inverse proportion."
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Find the unit rate first",
+          "formula": "$k=\\frac yx,\\quad y_{\\mathrm{new}}=kx_{\\mathrm{new}}\\quad(x\\ne0)$",
+          "when_to_use": "A direct-proportion question can use the per-unit rate again later.",
+          "vs_other": "The rate keeps its units visible and can be reused for several targets."
+        }
+      ],
+      "notes": [
+        "Use $\\mid$ for “such that” in set-builder notation. A set difference removes specified elements from the ambient set.",
+        "A decimal approximation can be used for estimation while an exact value determines set membership."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Classify $\\sqrt{49}$.",
+          "what_they_ask": "Evaluate before using the set hierarchy.",
+          "expected_steps": "$\\sqrt{49}=7\\in\\mathbb{N}$."
+        },
+        "medium": {
+          "sample_phrasing": "Solve $\\frac{5}{12}=\\frac{x}{18}$.",
+          "what_they_ask": "Write equivalent cross-products.",
+          "expected_steps": "$5(18)=12x$ gives $x=15/2$."
+        },
+        "hard": {
+          "sample_phrasing": "Five workers take $12$ hours at fixed productivity. Find the time for eight workers doing the same job.",
+          "what_they_ask": "Justify the invariant with worker-hours.",
+          "expected_steps": "$8t=5(12)$ gives $t=15/2$ hours."
+        },
+        "tricky": {
+          "sample_phrasing": "Is the exact number $\\pi$ rational because $22/7$ is rational?",
+          "what_they_ask": "Distinguish exact equality from an approximation.",
+          "expected_steps": "$22/7$ approximates $\\pi$, which belongs to $\\mathbb{R}\\setminus\\mathbb{Q}$."
+        }
+      },
+      "considerations": [
+        "For ratios of the same kind of quantity, convert to the same unit before simplifying.",
+        "For rates with different numerator and denominator units, keep those units visible throughout the calculation."
+      ],
+      "priority": "high",
+      "prerequisite_for": [
+        "1.1",
+        "1.2",
+        "2.2"
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "P0.20",
+      "title": "Factorization and Binomial Formulas",
+      "summary": "Turn sums into products using a greatest common factor, the three binomial identities, and monic trinomial factoring. In a rational expression, cancellation applies to common nonzero factors on the original domain.",
+      "key_points": [
+        "Extract the greatest common factor first, then inspect the reduced expression for another factoring pattern.",
+        "Both square identities have a middle term whose sign comes from the binomial.",
+        "A difference of squares produces conjugate factors. A monic trinomial factors via a sum-and-product match.",
+        "Write restrictions before simplifying a fraction and keep them with the result."
+      ],
+      "definitions": [
+        {
+          "term": "Greatest common factor (GCF)",
+          "meaning": "The product of the greatest common numerical divisor and the lowest shared powers of any variables, for terms with integer coefficients."
+        },
+        {
+          "term": "Conjugate binomials",
+          "meaning": "Expressions of the form $a+b$ and $a-b$ whose product is a difference of squares."
+        },
+        {
+          "term": "Factor and addend",
+          "meaning": "A factor is a part of a product, such as $x$ in $x(x+2)$. An addend is a part of a sum, such as $x$ in $x+2$."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Square of a sum",
+          "expression": "$(a+b)^2=a^2+2ab+b^2$",
+          "meaning": "The two cross products contribute the middle term.",
+          "when_to_use": "Expand a sum squared or factor a perfect-square trinomial.",
+          "when_not_to_use": "Check the middle term before identifying a perfect square.",
+          "real_world_example": "Expand the area of a square when both sides increase.",
+          "exam_clues": "Expand and collect like terms."
+        },
+        {
+          "name": "Square of a difference",
+          "expression": "$(a-b)^2=a^2-2ab+b^2$",
+          "meaning": "The middle term changes sign and the last term remains $b^2$.",
+          "when_to_use": "Expand a difference squared or recognize a square with a negative cross term.",
+          "when_not_to_use": "Squaring a difference requires multiplying two copies of the entire difference.",
+          "real_world_example": "Expand squared deviations from a reference value.",
+          "exam_clues": "Write as the square of a binomial."
+        },
+        {
+          "name": "Difference of squares",
+          "expression": "$(a+b)(a-b)=a^2-b^2$",
+          "meaning": "The cross products cancel in a product of conjugates.",
+          "when_to_use": "The terms are two squares separated by subtraction.",
+          "when_not_to_use": "This real factoring identity applies to a difference of squares.",
+          "real_world_example": "Rationalize a difference of radicals with its conjugate.",
+          "exam_clues": "Factor fully or rationalize."
+        },
+        {
+          "name": "Monic trinomial factors",
+          "expression": "$x^2+px+q=(x+r)(x+s)\\quad\\text{if }r+s=p,\\ rs=q$",
+          "meaning": "The product matches $q$ and the sum matches $p$.",
+          "when_to_use": "Try signed factor pairs of an integer constant.",
+          "when_not_to_use": "A trial pair must satisfy both conditions.",
+          "real_world_example": "Identify the zeros of a factored quadratic function.",
+          "exam_clues": "Factor the monic polynomial."
+        },
+        {
+          "name": "Common-factor cancellation",
+          "expression": "$\\frac{FA}{FB}=\\frac AB\\quad(F\\ne0,\\ B\\ne0)$",
+          "meaning": "Cancel a nonzero factor $F$ from both products.",
+          "when_to_use": "The numerator and denominator share a full factor.",
+          "when_not_to_use": "Cancellation across an addition sign is invalid.",
+          "real_world_example": "Simplify a difference quotient on its restricted domain.",
+          "exam_clues": "Simplify and state excluded inputs."
+        }
+      ],
+      "procedure": [
+        "Record original denominator restrictions if the expression is a fraction.",
+        "Extract the common numerical and variable factor from every term.",
+        "Match the remaining terms to a binomial identity or a sum-and-product pair.",
+        "Expand to check the factors. In a fraction, cancel common factors only and carry forward the original restrictions."
+      ],
+      "worked_examples": [
+        {
+          "title": "Factor out the GCF first",
+          "difficulty": "Easy",
+          "question": "Factor $6x^3-24x$ fully over the integers.",
+          "knowns": [
+            "Both terms contain $6x$."
+          ],
+          "exam_plan": "Extract the GCF and factor the difference of squares.",
+          "steps": [
+            "$6x^3-24x=6x(x^2-4)$",
+            "$6x(x^2-4)=6x(x^2-2^2)$",
+            "$6x(x^2-2^2)=6x(x-2)(x+2)$"
+          ],
+          "exam_tip": "Check that the constant inside the first parentheses was divided by the numerical GCF.",
+          "exam_phrasing": "Factor $6x^3-24x$ fully over the integers."
+        },
+        {
+          "title": "Expand a binomial square",
+          "difficulty": "Easy",
+          "question": "Expand $(2x-3)^2$.",
+          "knowns": [
+            "The binomial terms are $2x$ and $3$ in the square-of-a-difference identity."
+          ],
+          "exam_plan": "Write the full identity before simplifying the terms.",
+          "steps": [
+            "$(2x-3)^2=(2x)^2-2(2x)(3)+3^2$",
+            "$=4x^2-2(2x)(3)+3^2$",
+            "$=4x^2-12x+3^2$",
+            "$=4x^2-12x+9$"
+          ],
+          "exam_tip": "The final constant is positive because it is $3^2$.",
+          "exam_phrasing": "Expand $(2x-3)^2$."
+        },
+        {
+          "title": "Factor a monic trinomial",
+          "difficulty": "Medium",
+          "question": "Factor $x^2+2x-15$.",
+          "knowns": [
+            "The constant is negative, so the two integer constants have opposite signs."
+          ],
+          "exam_plan": "Check the product and sum before writing the factors.",
+          "steps": [
+            "Test $r=5$ and $s=-3$.",
+            "$5(-3)=-15$",
+            "$5+(-3)=2$",
+            "$x^2+2x-15=(x+5)(x-3)$"
+          ],
+          "exam_tip": "The signs of the binomial constants are opposite to the signs of their respective zeros.",
+          "exam_phrasing": "Factor $x^2+2x-15$."
+        },
+        {
+          "title": "Cancel only a shared factor",
+          "difficulty": "Hard",
+          "question": "Simplify $\\frac{x^2+x-6}{x^2-4}$ and state its original domain.",
+          "knowns": [
+            "The denominator has roots $-2$ and $2$."
+          ],
+          "exam_plan": "State the domain, factor each part, then cancel on that domain.",
+          "steps": [
+            "$D=\\mathbb{R}\\setminus\\{-2,2\\}$",
+            "$\\frac{x^2+x-6}{x^2-4}=\\frac{(x+3)(x-2)}{x^2-4}$",
+            "$=\\frac{(x+3)(x-2)}{(x-2)(x+2)}$",
+            "$=\\frac{x+3}{x+2}\\quad(x\\in D)$"
+          ],
+          "exam_tip": "The final denominator still excludes $-2$. The original domain also excludes $2$.",
+          "exam_phrasing": "Simplify $\\frac{x^2+x-6}{x^2-4}$ and state its original domain."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Writing $(a+b)^2=a^2+b^2$ (the “Freshman's Dream”).",
+          "fix": "Multiply $(a+b)(a+b)$ and collect the two cross terms to get $2ab$."
+        },
+        {
+          "mistake": "Cancelling the addend $x$ in $\\frac{x+2}{x}$.",
+          "fix": "The numerator is a sum. Splitting it gives $1+\\frac2x$ for $x\\ne0$."
+        },
+        {
+          "mistake": "Forgetting to factor what remains after extracting the GCF.",
+          "fix": "Inspect the reduced polynomial for a square, a difference of squares, or a trinomial factor pair."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "compute",
+          "question": "Expand $(x+5)^2$.",
+          "hint": "Include both cross products.",
+          "answer": "$x^2+10x+25$."
+        },
+        {
+          "type": "compute",
+          "question": "Factor $8x^3-18x$ fully over the integers.",
+          "hint": "Extract $2x$ before using the difference of squares.",
+          "answer": "$2x(2x-3)(2x+3)$."
+        },
+        {
+          "type": "compute",
+          "question": "Factor $x^2-7x+12$.",
+          "hint": "Test signed pairs with product $12$.",
+          "answer": "$(x-3)(x-4)$."
+        },
+        {
+          "type": "trap-check",
+          "question": "Rewrite $\\frac{x+2}{x}$ as a sum and state its domain.",
+          "hint": "Split the numerator across the common denominator.",
+          "answer": "$1+\\frac2x$ for $x\\in\\mathbb{R}\\setminus\\{0\\}$."
+        },
+        {
+          "type": "compute",
+          "question": "Simplify $\\frac{x^2-6x+9}{x^2-9}$ and preserve all exclusions.",
+          "hint": "Recognize a square in the numerator and a difference of squares in the denominator.",
+          "answer": "$\\frac{x-3}{x+3}$ for $x\\ne-3$ and $x\\ne3$."
+        },
+        {
+          "type": "exam-bridge",
+          "question": "Simplify $\\frac{(x+h)^2-x^2}{h}$ for $h\\ne0$ and explain the cancellation.",
+          "hint": "Expand the square, collect terms, and factor out $h$.",
+          "answer": "The numerator is $2xh+h^2=h(2x+h)$, so the quotient is $2x+h$ for $h\\ne0$."
+        }
+      ],
+      "intuitive_explanation": "Expansion exposes the individual terms of a product. Factoring rebuilds the product so that you can see what makes it zero or what cancels in a fraction. The middle term of a square records the two ways the binomials contribute one copy of each term.",
+      "how_to_guides": [
+        {
+          "title": "Choose a factoring pattern",
+          "steps": [
+            {
+              "title": "Recognize the structure",
+              "action": "Check two terms for a difference of squares. For three terms, check for a perfect square or a monic factor pair.",
+              "why": "The number and signs of terms narrow the choices."
+            },
+            {
+              "title": "Expand as a check",
+              "action": "Multiply the factors back together.",
+              "why": "Every coefficient, including the middle term, must match."
+            }
+          ],
+          "when_to_use": "A polynomial has two or three terms.",
+          "considerations": [
+            "Remove the greatest common factor before checking patterns."
+          ],
+          "exam_sheet": "Carry the extracted factor through every subsequent line.",
+          "catch_and_fix": "For a trinomial, test both the sum and the product."
+        },
+        {
+          "title": "Cancel safely in a rational expression",
+          "steps": [
+            {
+              "title": "Factor both polynomials",
+              "action": "Write the numerator and denominator as products.",
+              "why": "Shared factors become visible."
+            },
+            {
+              "title": "Cancel within the original domain",
+              "action": "Remove only matching factors and keep the exclusions.",
+              "why": "Cancellation requires the cancelled factor to be nonzero."
+            }
+          ],
+          "when_to_use": "A polynomial fraction may contain a common factor.",
+          "considerations": [
+            "Find the zeros of the original denominator."
+          ],
+          "exam_sheet": "Give the simplified expression together with the original domain.",
+          "catch_and_fix": "An excluded value stays excluded even when it no longer appears in a denominator."
+        }
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Two square terms with subtraction",
+          "meaning": "A difference of squares factors into conjugates.",
+          "action": "Take the square roots of the two terms to form the binomials."
+        },
+        {
+          "clue": "Three terms and the first and last are squares",
+          "meaning": "A perfect square is possible.",
+          "action": "Check that the middle term is twice the product of the binomial terms, with the correct sign."
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Factor from known real roots",
+          "formula": "$ax^2+bx+c=a(x-r)(x-s)$",
+          "when_to_use": "The quadratic has known real roots $r$ and $s$, counted with multiplicity.",
+          "vs_other": "Using roots from the quadratic formula also works when there is no integer factor pair."
+        }
+      ],
+      "notes": [
+        "Use $\\sqrt{u^2}=|u|$ if you take a square root of a squared real expression.",
+        "Recognizing a common factor prepares you for removable discontinuities and difference quotients."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Expand $(x-4)^2$.",
+          "what_they_ask": "Use the square of a difference.",
+          "expected_steps": "$x^2-8x+16$."
+        },
+        "medium": {
+          "sample_phrasing": "Factor $3x^3-27x$ completely.",
+          "what_they_ask": "Extract the GCF, then factor a difference of squares.",
+          "expected_steps": "$3x(x-3)(x+3)$."
+        },
+        "hard": {
+          "sample_phrasing": "Simplify $\\frac{x^2-4x+4}{x^2-5x+6}$.",
+          "what_they_ask": "Factor both parts and preserve the exclusions.",
+          "expected_steps": "$\\frac{x-2}{x-3}$ for $x\\ne2,3$."
+        },
+        "tricky": {
+          "sample_phrasing": "Is $\\frac{x+2}{x}=2$ for every $x\\ne0$?",
+          "what_they_ask": "Check a proposed cancellation of an addend.",
+          "expected_steps": "No. For instance $x=1$ gives $3$. The valid rewrite is $1+2/x$."
+        }
+      },
+      "considerations": [
+        "Specify the coefficient set if a problem asks whether a polynomial is fully factorized.",
+        "When solving an equation, apply the zero-product property after factoring an expression equal to zero."
+      ],
+      "priority": "high",
+      "prerequisite_for": [
+        "1.1",
+        "2.1",
+        "3.1",
+        "4.1"
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "P0.21",
+      "title": "Precalculus Bridge I: Slopes, Linear Graphs, Domain/Range, Polynomial & Rational Functions",
+      "summary": "Find a line from two points, determine the allowed inputs and attainable outputs of a function, and use dominant terms to describe end behavior. For rational graphs, distinguish poles from removable holes using the original domain and the reduced formula.",
+      "key_points": [
+        "Slope is vertical change divided by horizontal change. Use the same point order in both differences.",
+        "The maximal real domain is the intersection of all input restrictions. Denominators are nonzero, even-root radicands are nonnegative, and logarithm arguments are positive.",
+        "The range consists of the outputs attained on that domain. To test a candidate output, solve for an allowed input that produces it.",
+        "For a nonconstant polynomial, degree parity tells whether the ends go in opposite directions or the same direction. The leading coefficient sets the direction on the right.",
+        "For a reduced rational function, a remaining denominator zero gives a vertical asymptote. An original exclusion where the reduced function is defined gives a hole.",
+        "Compare the degrees at infinity for a horizontal asymptote. A lower numerator degree gives zero, equal degrees give the ratio of leading coefficients, and a higher numerator degree gives no horizontal asymptote."
+      ],
+      "definitions": [
+        {
+          "term": "Maximal real domain",
+          "meaning": "The set of all real inputs for which every part of the original formula is defined."
+        },
+        {
+          "term": "Range",
+          "meaning": "The set $\\{f(x)\\mid x\\in D\\}$ of attained outputs for a function with domain $D$."
+        },
+        {
+          "term": "Degree and leading coefficient",
+          "meaning": "For a nonzero polynomial, the degree is the highest exponent with nonzero coefficient. That coefficient is the leading coefficient."
+        },
+        {
+          "term": "Asymptote and hole",
+          "meaning": "A vertical asymptote occurs where at least one one-sided limit is infinite. A horizontal asymptote is a line $y=L$ approached as $x\\to\\infty$ or $x\\to-\\infty$. A removable hole has a finite limiting height at an excluded input."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Slope between two points",
+          "expression": "$m=\\frac{y_2-y_1}{x_2-x_1}\\quad(x_2\\ne x_1)$",
+          "meaning": "Measures change in output per unit change in input.",
+          "when_to_use": "Two distinct points have different horizontal coordinates.",
+          "when_not_to_use": "If $x_2=x_1$ for distinct points, the line is vertical and its slope is undefined.",
+          "real_world_example": "Find the constant rate in a distance-versus-time graph.",
+          "exam_clues": "Find the slope or rate of change."
+        },
+        {
+          "name": "Two forms for a line",
+          "expression": "$y-y_1=m(x-x_1),\\qquad y=mx+b$",
+          "meaning": "Point-slope form uses a point on the line. Slope-intercept form shows the intercept directly.",
+          "when_to_use": "A nonvertical line is known by a slope and a point or intercept.",
+          "when_not_to_use": "A vertical line has equation $x=x_1$.",
+          "real_world_example": "Write a linear pricing rule from a known rate and one observed bill.",
+          "exam_clues": "Find a line through a given point."
+        },
+        {
+          "name": "Real-domain restrictions",
+          "expression": "$B(x)\\ne0,\\quad R(x)\\ge0,\\quad L(x)>0$",
+          "meaning": "Apply these to a denominator $B(x)$, an even radicand $R(x)$, and a logarithm argument $L(x)$, respectively.",
+          "when_to_use": "The formula combines quotients, even roots, or logarithms.",
+          "when_not_to_use": "If an even root itself is in a denominator, require its radicand to be strictly positive.",
+          "real_world_example": "Identify feasible inputs for a log-transformed rate formula.",
+          "exam_clues": "Find the maximal real domain."
+        },
+        {
+          "name": "Dominant polynomial term",
+          "expression": "$\\lim_{x\\to\\pm\\infty}\\frac{P(x)}{a_nx^n}=1\\quad(a_n\\ne0)$",
+          "meaning": "For large $|x|$, the sign and growth of $P$ come from $a_nx^n$.",
+          "when_to_use": "Find the left and right ends of a polynomial graph.",
+          "when_not_to_use": "First simplify so the displayed leading coefficient is nonzero.",
+          "real_world_example": "Estimate large-input growth in a polynomial model.",
+          "exam_clues": "Describe the end behavior."
+        },
+        {
+          "name": "Horizontal asymptote of a rational function",
+          "expression": "$y=0\\quad(\\deg P<\\deg Q),\\qquad y=\\frac{a}{b}\\quad(\\deg P=\\deg Q)$",
+          "meaning": "$a$ and $b$ are the leading coefficients of the nonzero polynomials $P$ and $Q$.",
+          "when_to_use": "Use the ratio $P/Q$ to study behavior as $x\\to\\pm\\infty$.",
+          "when_not_to_use": "A higher numerator degree gives no horizontal asymptote.",
+          "real_world_example": "Find the limiting output level of a rational response model.",
+          "exam_clues": "Find all horizontal asymptotes."
+        }
+      ],
+      "procedure": [
+        "For a line, find the slope and use one point to build the equation. Verify it with the second point.",
+        "For a domain question, list each restriction from the original formula and intersect the allowed sets.",
+        "For the range, use a known graph shape with its endpoint and attainment checks, or solve for an input from a proposed output.",
+        "For a polynomial, use the actual leading term. For a rational function, classify original exclusions after cancelling and compare degrees at infinity."
+      ],
+      "worked_examples": [
+        {
+          "title": "Find a line through two points",
+          "difficulty": "Easy",
+          "question": "Find both line forms through $(1,4)$ and $(3,0)$.",
+          "knowns": [
+            "The horizontal coordinates differ."
+          ],
+          "exam_plan": "Find the slope, write point-slope form, then isolate the output.",
+          "steps": [
+            "$m=\\frac{0-4}{3-1}$",
+            "$m=\\frac{-4}{3-1}$",
+            "$m=\\frac{-4}{2}$",
+            "$m=-2$",
+            "$y-4=-2(x-1)$",
+            "$y-4=-2x+2$",
+            "$y=-2x+6$"
+          ],
+          "exam_tip": "Substitute $x=3$ to confirm the second point has output $0$.",
+          "exam_phrasing": "Find both line forms through $(1,4)$ and $(3,0)$."
+        },
+        {
+          "title": "Intersect domain restrictions",
+          "difficulty": "Medium",
+          "question": "Find the maximal real domain of $f(x)=\\frac{\\sqrt{5-x}}{\\ln(x-1)}$.",
+          "knowns": [
+            "The square root is in the numerator and the logarithm is in the denominator."
+          ],
+          "exam_plan": "Find each allowed set and then take the intersection.",
+          "steps": [
+            "The even root requires $5-x\\ge0$.",
+            "Solving the root condition gives $x\\le5$.",
+            "The logarithm requires $x-1>0$.",
+            "Solving the logarithm condition gives $x>1$.",
+            "The denominator excludes solutions of $\\ln(x-1)=0$.",
+            "$x-1=1$",
+            "The excluded value is $x=2$.",
+            "The intersection gives $D=(1,2)\\cup(2,5]$."
+          ],
+          "exam_tip": "At $x=5$ the numerator is zero and the denominator is defined and nonzero.",
+          "exam_phrasing": "Find the maximal real domain of $f(x)=\\frac{\\sqrt{5-x}}{\\ln(x-1)}$."
+        },
+        {
+          "title": "Find the range of a shifted square",
+          "difficulty": "Medium",
+          "question": "Find the range of $g(x)=3-(x-2)^2$ on $\\mathbb{R}$.",
+          "knowns": [
+            "A real square is nonnegative."
+          ],
+          "exam_plan": "Find the upper bound and show every proposed output at or below it is attained.",
+          "steps": [
+            "$(x-2)^2\\ge0$",
+            "$-(x-2)^2\\le0$",
+            "$3-(x-2)^2\\le3$",
+            "Take any proposed output $y\\le3$.",
+            "Set $(x-2)^2=3-y$.",
+            "Choose $x-2=\\sqrt{3-y}$.",
+            "$x=2+\\sqrt{3-y}$",
+            "$\\operatorname{range}(g)=(-\\infty,3]$"
+          ],
+          "exam_tip": "The choice $y=3$ gives the valid input $x=2$. One allowed input per output is sufficient.",
+          "exam_phrasing": "Find the range of $g(x)=3-(x-2)^2$ on $\\mathbb{R}$."
+        },
+        {
+          "title": "Read polynomial end behavior",
+          "difficulty": "Medium",
+          "question": "State the degree and both ends of $P(x)=-2x^5+7x^2-1$.",
+          "knowns": [
+            "The degree of the highest nonzero term is $5$."
+          ],
+          "exam_plan": "Use the sign of the leading term on each end.",
+          "steps": [
+            "The leading term is $-2x^5$.",
+            "As $x\\to\\infty$, $-2x^5\\to-\\infty$.",
+            "Therefore $P(x)\\to-\\infty$ as $x\\to\\infty$.",
+            "As $x\\to-\\infty$, $-2x^5\\to\\infty$.",
+            "Therefore $P(x)\\to\\infty$ as $x\\to-\\infty$."
+          ],
+          "exam_tip": "A positive even power has the same sign at both ends. An odd power changes sign.",
+          "exam_phrasing": "State the degree and both ends of $P(x)=-2x^5+7x^2-1$."
+        },
+        {
+          "title": "Distinguish a hole from a pole",
+          "difficulty": "Hard",
+          "question": "Find the hole, vertical asymptote, and horizontal asymptote of $f(x)=\\frac{(x-2)(2x+1)}{(x-2)(x+1)}$.",
+          "knowns": [
+            "The original denominator vanishes at $2$ and $-1$."
+          ],
+          "exam_plan": "Keep the exclusions, cancel the common factor, and classify both excluded points.",
+          "steps": [
+            "$D=\\mathbb{R}\\setminus\\{-1,2\\}$",
+            "$f(x)=\\frac{2x+1}{x+1}\\quad(x\\in D)$",
+            "At $x=2$ the reduced formula has value $\\frac{2(2)+1}{2+1}$.",
+            "The hole is at $(2,5/3)$.",
+            "At $x=-1$ the reduced denominator is zero and the numerator equals $-1$.",
+            "The vertical asymptote is $x=-1$.",
+            "$f(x)=2-\\frac{1}{x+1}\\quad(x\\in D)$",
+            "As $x\\to\\pm\\infty$, $\\frac{1}{x+1}\\to0$.",
+            "The horizontal asymptote is $y=2$."
+          ],
+          "exam_tip": "A denominator zero in the original formula must be classified using the reduced formula.",
+          "exam_phrasing": "Find the hole, vertical asymptote, and horizontal asymptote of $f(x)=\\frac{(x-2)(2x+1)}{(x-2)(x+1)}$."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Using $\\Delta x/\\Delta y$ as slope.",
+          "fix": "Write units of output per unit of input and use $\\Delta y/\\Delta x$."
+        },
+        {
+          "mistake": "Restoring a cancelled input to the domain.",
+          "fix": "Record original exclusions before cancellation and retain the excluded input at a removable hole."
+        },
+        {
+          "mistake": "Using the same endpoint rule for logarithms and even roots.",
+          "fix": "A logarithm argument is strictly positive. An even root may have radicand zero unless another restriction excludes it."
+        },
+        {
+          "mistake": "Reporting a bound as the whole range without checking attainability.",
+          "fix": "Show that each claimed output is produced by an input from the original domain."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "compute",
+          "question": "Find the slope-intercept equation through $(-1,2)$ and $(3,10)$.",
+          "hint": "Find the rise and run in the same point order.",
+          "answer": "$m=2$ and $y=2x+4$."
+        },
+        {
+          "type": "compute",
+          "question": "Find the maximal real domain of $\\frac{\\sqrt{x+2}}{x-1}$.",
+          "hint": "Intersect the root condition with the denominator exclusion.",
+          "answer": "$[-2,1)\\cup(1,\\infty)$."
+        },
+        {
+          "type": "compute",
+          "question": "Find the range of $(x+3)^2-4$ on $\\mathbb{R}$.",
+          "hint": "Identify the minimum and consider all possible square values.",
+          "answer": "$[-4,\\infty)$. Each $y\\ge-4$ is attained by $x=-3+\\sqrt{y+4}$."
+        },
+        {
+          "type": "compute",
+          "question": "State the degree and end behavior of $-x^4+6x^3-1$.",
+          "hint": "Identify the highest nonzero term.",
+          "answer": "The degree is $4$. The polynomial tends to $-\\infty$ as $x\\to\\infty$ and as $x\\to-\\infty$."
+        },
+        {
+          "type": "trap-check",
+          "question": "Find the domain, hole, and any vertical and horizontal asymptotes of $\\frac{x^2-4}{x-2}$.",
+          "hint": "Cancel only after stating the original restriction.",
+          "answer": "The domain is $\\mathbb{R}\\setminus\\{2\\}$ and the hole is $(2,4)$. The graph agrees with $y=x+2$ on its domain and has no vertical or horizontal asymptotes."
+        },
+        {
+          "type": "exam-bridge",
+          "question": "Find the vertical and horizontal asymptotes and the range of $f(x)=\\frac{2x+3}{x-1}$.",
+          "hint": "Rewrite as a constant plus a reciprocal and solve for $x$ in terms of $y$.",
+          "answer": "$f(x)=2+\\frac5{x-1}$ has asymptotes $x=1$ and $y=2$. For any $y\\ne2$, $x=1+\\frac5{y-2}$ is allowed and gives that output. The range is $\\mathbb{R}\\setminus\\{2\\}$."
+        }
+      ],
+      "intuitive_explanation": "A graph pairs horizontal inputs with vertical outputs. Project its occupied points onto the horizontal axis to picture the domain and onto the vertical axis to picture the range. A missing point can remove an input while its height may still be reached at a different input.",
+      "how_to_guides": [
+        {
+          "title": "Intersect input conditions",
+          "steps": [
+            {
+              "title": "List each constraint",
+              "action": "Write a separate inequality or exclusion for each denominator, even root, and logarithm.",
+              "why": "Each operation imposes its own condition."
+            },
+            {
+              "title": "Intersect and test endpoints",
+              "action": "Keep only inputs satisfying every constraint and verify the finite boundaries.",
+              "why": "One failed condition makes the whole formula undefined."
+            }
+          ],
+          "when_to_use": "The formula has multiple domain restrictions.",
+          "considerations": [
+            "Start from the original expression."
+          ],
+          "exam_sheet": "Write each condition on a separate line and give the final set.",
+          "catch_and_fix": "If a root is in a denominator, combine its nonnegative condition with the requirement that it be nonzero."
+        },
+        {
+          "title": "Classify rational graph features",
+          "steps": [
+            {
+              "title": "Fully reduce the fraction",
+              "action": "Cancel common factors while preserving all exclusions.",
+              "why": "The reduced denominator separates poles from removable holes."
+            },
+            {
+              "title": "Check each exclusion",
+              "action": "Evaluate the reduced formula where it is defined, and identify poles at its remaining denominator zeros.",
+              "why": "This gives the hole heights and vertical asymptotes."
+            },
+            {
+              "title": "Compare the degrees",
+              "action": "Use the leading terms to find any horizontal asymptote.",
+              "why": "These terms govern the behavior at infinity."
+            }
+          ],
+          "when_to_use": "A rational graph asks for holes or asymptotes.",
+          "considerations": [
+            "Write the zero set of the original denominator."
+          ],
+          "exam_sheet": "Give each hole as a point and each asymptote as an equation of a line.",
+          "catch_and_fix": "If a factor only partly cancels, inspect the reduced denominator before calling its zero a hole."
+        }
+      ],
+      "recognition_signals": [
+        {
+          "clue": "Line through two points",
+          "meaning": "Compute a rate of change and use one point to anchor the equation.",
+          "action": "Use point-slope form if the run is nonzero."
+        },
+        {
+          "clue": "Find which output values occur",
+          "meaning": "This asks for range.",
+          "action": "Solve for an allowed input from a proposed output and check boundary values."
+        },
+        {
+          "clue": "A rational expression has a common factor",
+          "meaning": "An excluded input may be removable.",
+          "action": "Classify it after reduction and retain the original exclusion."
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Use polynomial division",
+          "formula": "$\\frac{P}{Q}=S+\\frac{R}{Q}\\quad(\\deg R<\\deg Q\\text{ or }R=0)$",
+          "when_to_use": "The numerator degree is at least the denominator degree.",
+          "vs_other": "The quotient shows the polynomial part and the remaining fraction tends to zero at both ends."
+        }
+      ],
+      "notes": [
+        "A vertical line $x=c$ is a valid graph of a relation, but it fails the vertical-line test for a function of $x$.",
+        "A rational graph can cross a horizontal asymptote at an ordinary input. The asymptote describes behavior at infinity."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Find the slope of the line through $(0,-1)$ and $(2,5)$.",
+          "what_they_ask": "Compute rise over run.",
+          "expected_steps": "$m=(5-(-1))/(2-0)=3$."
+        },
+        "medium": {
+          "sample_phrasing": "Find the real domain of $\\ln(2-x)$.",
+          "what_they_ask": "Require a positive logarithm argument.",
+          "expected_steps": "$2-x>0$ gives $(-\\infty,2)$."
+        },
+        "hard": {
+          "sample_phrasing": "Classify the exclusions of $\\frac{x-1}{(x-1)^2(x+2)}$.",
+          "what_they_ask": "Cancel one copy and check the remaining denominator.",
+          "expected_steps": "$x=1$ and $x=-2$ are both vertical asymptotes of the reduced reciprocal."
+        },
+        "tricky": {
+          "sample_phrasing": "Find the range of $\\frac{x^2-1}{x-1}$ on its maximal real domain.",
+          "what_they_ask": "Map the removed input through the reduced line.",
+          "expected_steps": "The rule is $x+1$ for $x\\ne1$. Only $x=1$ would give $y=2$, so the range excludes $2$."
+        }
+      },
+      "considerations": [
+        "State whether each end approaches a finite height or diverges in a specified direction.",
+        "When checking a range algebraically, reject any recovered input that violates an original restriction."
+      ],
+      "priority": "high",
+      "prerequisite_for": [
+        "2.1",
+        "2.2",
+        "3.1",
+        "3.4",
+        "4.1"
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "P0.22",
+      "title": "Precalculus Bridge II: Exponentials, Logarithms, Trigonometry, and Summation Notation (∑)",
+      "summary": "Undo exponentials with logarithms, read exact sine and cosine values from the unit circle, and expand, combine, or reindex finite sums. These tools prepare you for Unit 1 sequences and series and for sums of observations and probabilities in Statistics.",
+      "key_points": [
+        "For real logarithms use bases $a>0$ with $a\\ne1$ and positive arguments. An exponential with such a base has positive outputs.",
+        "Logarithms turn products into sums and powers into multiples. Use change of base to evaluate a logarithm with $\\ln$ or another fixed valid base.",
+        "On the unit circle, cosine is the horizontal coordinate and sine is the vertical coordinate. Use radians unless the question specifies degrees.",
+        "Read both limits of $\\sum_{k=m}^{n}$ inclusively. Reindexing preserves the list of terms and changes the dummy index, its bounds, and the expression together.",
+        "Linearity lets you split a sum of expressions over the same bounds and pull out constants independent of the index."
+      ],
+      "definitions": [
+        {
+          "term": "Exponential and logarithmic inverses",
+          "meaning": "$a^t$ gives the result of exponentiation, while $\\log_a x$ gives the exponent needed to produce the positive number $x$."
+        },
+        {
+          "term": "Radian",
+          "meaning": "An angle with measure $\\theta$ radians cuts off an arc of signed length $\\theta$ on the unit circle. A half-turn is $\\pi$ radians or $180^\\circ$."
+        },
+        {
+          "term": "Summand and index",
+          "meaning": "In $\\sum_{k=m}^n a_k$, $a_k$ is the summand and $k$ counts from $m$ through $n$. The upper limit names the final index."
+        }
+      ],
+      "formulas": [
+        {
+          "name": "Inverse rules",
+          "expression": "$a^{\\log_a x}=x\\ (x>0),\\qquad \\log_a(a^t)=t\\ (t\\in\\mathbb{R}),\\qquad \\ln(e^t)=t$",
+          "meaning": "Here $a>0$ and $a\\ne1$. The natural logarithm has base $e$.",
+          "when_to_use": "Undo an exponential or rewrite a logarithmic equation.",
+          "when_not_to_use": "Check the positive argument condition before inverting a logarithm.",
+          "real_world_example": "Find elapsed time in an exponential growth model.",
+          "exam_clues": "Solve for an exponent or simplify a composition."
+        },
+        {
+          "name": "Logarithm laws",
+          "expression": "$\\log_a(xy)=\\log_a x+\\log_a y,\\qquad \\log_a(x^k)=k\\log_a x\\quad(x,y>0,\\ k\\in\\mathbb{R})$",
+          "meaning": "Multiplication adds exponents and raising a power multiplies exponents.",
+          "when_to_use": "Expand the log of a product or power or combine logarithms with the same base.",
+          "when_not_to_use": "A sum inside a logarithm has no corresponding split.",
+          "real_world_example": "Convert multiplicative growth factors to additive log returns.",
+          "exam_clues": "Expand or condense the logarithms."
+        },
+        {
+          "name": "Change of base",
+          "expression": "$\\log_a x=\\frac{\\ln x}{\\ln a}\\quad(x>0,\\ a>0,\\ a\\ne1)$",
+          "meaning": "The ratio of natural logs gives a logarithm to base a.",
+          "when_to_use": "The given base differs from the base on your calculator.",
+          "when_not_to_use": "The same log base must be used in numerator and denominator.",
+          "real_world_example": "Calculate how many doubling periods reach a given population.",
+          "exam_clues": "Give the exact logarithmic value in terms of natural logs."
+        },
+        {
+          "name": "Unit-circle coordinates and identity",
+          "expression": "$(x,y)=(\\cos\\theta,\\sin\\theta),\\qquad \\sin^2\\theta+\\cos^2\\theta=1$",
+          "meaning": "The coordinate pair lies one unit from the origin.",
+          "when_to_use": "Read exact values or recover a coordinate from the other and the quadrant.",
+          "when_not_to_use": "The square determines magnitude. Use the quadrant to determine the sign.",
+          "real_world_example": "Resolve a unit direction into horizontal and vertical components.",
+          "exam_clues": "Find an exact trigonometric value or verify the identity."
+        },
+        {
+          "name": "Finite summation and term count",
+          "expression": "$\\sum_{k=m}^n a_k=a_m+a_{m+1}+\\cdots+a_n,\\qquad \\text{terms: }n-m+1\\quad(m\\le n)$",
+          "meaning": "Both integer endpoints occur. For $m=n$, the sum contains the single term $a_m$.",
+          "when_to_use": "Expand a finite sum or count repeated constants.",
+          "when_not_to_use": "The upper limit equals the term count only when the lower limit is one.",
+          "real_world_example": "Total observations from a selected block of rows.",
+          "exam_clues": "Expand the sum or state how many terms it contains."
+        },
+        {
+          "name": "Linearity of a finite sum",
+          "expression": "$\\sum_{k=m}^n(\\alpha a_k+\\beta b_k)=\\alpha\\sum_{k=m}^n a_k+\\beta\\sum_{k=m}^n b_k$",
+          "meaning": "The coefficients $\\alpha,\\beta$ are independent of $k$.",
+          "when_to_use": "Combine two sums over the same index range or separate simpler components.",
+          "when_not_to_use": "A factor depending on the index stays inside the sum.",
+          "real_world_example": "Compute the total of rescaled and shifted observations.",
+          "exam_clues": "Separate the sum into standard sums."
+        },
+        {
+          "name": "Index shift",
+          "expression": "$\\sum_{k=m}^n a_k=\\sum_{j=m-r}^{n-r}a_{j+r}\\quad(j=k-r)$",
+          "meaning": "An integer shift replaces each index with its new label and preserves the term sequence.",
+          "when_to_use": "You need a lower bound of zero or one, or matching bounds across sums.",
+          "when_not_to_use": "Changing only the bounds changes the terms in general.",
+          "real_world_example": "Align two partial sums before comparing their terms.",
+          "exam_clues": "Reindex the sum or start the sum at zero."
+        },
+        {
+          "name": "Gauss sum",
+          "expression": "$\\sum_{k=1}^n k=\\frac{n(n+1)}{2}\\quad(n\\in\\mathbb{N})$",
+          "meaning": "Pair a forward and reverse copy to get $n$ pairs of value $n+1$, then halve the total.",
+          "when_to_use": "Sum consecutive integers starting from one, or subtract two such prefix sums.",
+          "when_not_to_use": "For a different lower bound, first adjust the interval or subtract a prefix.",
+          "real_world_example": "Total a sequence of workloads increasing by one unit per stage.",
+          "exam_clues": "Evaluate a consecutive-integer sum without expanding all terms."
+        }
+      ],
+      "procedure": [
+        "For a logarithm problem, write all positive-argument conditions and check the base.",
+        "Use inverse operations or a valid logarithm law, then check any candidate in the original domain.",
+        "For exact trig values, identify the angle unit, reference angle, and quadrant before choosing the sine or cosine coordinate.",
+        "For a sum, write the first term, last term, and number of terms. When shifting, translate each endpoint and substitute into the summand.",
+        "Apply linearity or the Gauss formula as appropriate and verify the result against a short expansion where practical."
+      ],
+      "worked_examples": [
+        {
+          "title": "Undo a base-two exponential",
+          "difficulty": "Easy",
+          "question": "Solve $2^{x-1}=7$ exactly.",
+          "knowns": [
+            "The exponential base is $2$ and the target $7$ is positive."
+          ],
+          "exam_plan": "Take a logarithm to isolate the exponent.",
+          "steps": [
+            "$\\log_2(2^{x-1})=\\log_2 7$",
+            "$x-1=\\log_2 7$",
+            "$x=1+\\log_2 7$",
+            "$x=1+\\frac{\\ln 7}{\\ln 2}$"
+          ],
+          "exam_tip": "Change of base keeps the result exact.",
+          "exam_phrasing": "Solve $2^{x-1}=7$ exactly."
+        },
+        {
+          "title": "Combine logs while preserving the domain",
+          "difficulty": "Medium",
+          "question": "Solve $\\ln x+\\ln(x-2)=\\ln3$.",
+          "knowns": [
+            "Both arguments must be positive, giving $x>2$."
+          ],
+          "exam_plan": "Combine the logs, invert, and screen the roots.",
+          "steps": [
+            "$\\ln(x(x-2))=\\ln3$",
+            "$x(x-2)=3$",
+            "$x^2-2x=3$",
+            "$x^2-2x-3=0$",
+            "$(x-3)(x+1)=0$",
+            "$x-3=0$ or $x+1=0$",
+            "First candidate is $x=3$.",
+            "Second candidate is $x=-1$.",
+            "The condition $x>2$ leaves $S=\\{3\\}$."
+          ],
+          "exam_tip": "Keep the domain of each original logarithm when combining them.",
+          "exam_phrasing": "Solve $\\ln x+\\ln(x-2)=\\ln3$."
+        },
+        {
+          "title": "Recover an exact cosine",
+          "difficulty": "Medium",
+          "question": "Use the unit circle and the Pythagorean identity to find $\\cos(5\\pi/6)$.",
+          "knowns": [
+            "The angle is in quadrant II, with reference angle $\\pi/6$."
+          ],
+          "exam_plan": "Find the sine from the reference angle and choose the negative cosine branch.",
+          "steps": [
+            "$\\sin(5\\pi/6)=\\frac12$",
+            "$\\sin^2(5\\pi/6)=\\frac14$",
+            "$\\cos^2(5\\pi/6)=1-\\frac14$",
+            "$\\cos^2(5\\pi/6)=\\frac34$",
+            "$\\cos(5\\pi/6)=-\\sqrt{\\frac34}$",
+            "$\\cos(5\\pi/6)=-\\frac{\\sqrt3}{2}$"
+          ],
+          "exam_tip": "Quadrant II has a negative horizontal coordinate.",
+          "exam_phrasing": "Use the unit circle and the Pythagorean identity to find $\\cos(5\\pi/6)$."
+        },
+        {
+          "title": "Shift an index without changing the terms",
+          "difficulty": "Medium",
+          "question": "Rewrite $\\sum_{k=3}^{6}(2k-1)$ with a lower bound of zero, then evaluate.",
+          "knowns": [
+            "The original indices are $3,4,5,6$."
+          ],
+          "exam_plan": "Translate the index, both bounds, and the summand.",
+          "steps": [
+            "Choose $j=k-3$.",
+            "The old lower bound $k=3$ maps to $j=0$.",
+            "The old upper bound $k=6$ maps to $j=3$.",
+            "$\\sum_{k=3}^{6}(2k-1)=\\sum_{j=0}^{3}(2(j+3)-1)$",
+            "$=\\sum_{j=0}^{3}(2j+6-1)$",
+            "$=\\sum_{j=0}^{3}(2j+5)$",
+            "$=5+7+9+11$",
+            "$=32$"
+          ],
+          "exam_tip": "Check the first term is $5$ and the last is $11$ in both indexings.",
+          "exam_phrasing": "Rewrite $\\sum_{k=3}^{6}(2k-1)$ with a lower bound of zero, then evaluate."
+        },
+        {
+          "title": "Use linearity and the Gauss sum",
+          "difficulty": "Hard",
+          "question": "For $n\\ge2$, simplify $\\sum_{k=2}^n(3k-2)$.",
+          "knowns": [
+            "There are $n-1$ terms from $2$ through $n$."
+          ],
+          "exam_plan": "Separate the constant and subtract the missing first term from the Gauss sum.",
+          "steps": [
+            "$\\sum_{k=2}^n(3k-2)=3\\sum_{k=2}^n k-2\\sum_{k=2}^n 1$",
+            "$=3\\sum_{k=2}^n k-2(n-1)$",
+            "$=3\\left(\\sum_{k=1}^n k-1\\right)-2(n-1)$",
+            "$=3\\left(\\frac{n(n+1)}2-1\\right)-2(n-1)$",
+            "$=\\frac{3n(n+1)}2-3-2(n-1)$",
+            "$=\\frac{3n(n+1)}2-3-2n+2$",
+            "$=\\frac{3n(n+1)}2-2n-1$"
+          ],
+          "exam_tip": "Check $n=2$. The original sum has one term equal to $4$, which the formula returns.",
+          "exam_phrasing": "For $n\\ge2$, simplify $\\sum_{k=2}^n(3k-2)$."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Writing $\\log(x+y)=\\log x+\\log y$ as a general identity.",
+          "fix": "Use the product law for positive factors. A sum inside the logarithm stays together."
+        },
+        {
+          "mistake": "Typing $\\pi/6$ into a calculator set to degrees.",
+          "fix": "Use radians for $\\pi/6$, or convert it to $30^\\circ$ in degree mode."
+        },
+        {
+          "mistake": "Counting $n-m$ terms in $\\sum_{k=m}^n$.",
+          "fix": "Both endpoints occur, so the count is $n-m+1$. The case $n=m$ gives one term."
+        },
+        {
+          "mistake": "Changing a summation bound while keeping the old input in the summand.",
+          "fix": "Write the old index in terms of the new one and check the first and last terms."
+        }
+      ],
+      "exercises": [
+        {
+          "type": "compute",
+          "question": "Simplify $e^{\\ln 7}$ and $\\ln(e^{-3})$.",
+          "hint": "Read each as a composition of inverse functions.",
+          "answer": "The results are $7$ and $-3$."
+        },
+        {
+          "type": "compute",
+          "question": "Give the exact values of $\\sin(\\pi/3)$ and $\\cos(\\pi/4)$.",
+          "hint": "Use the vertical and horizontal unit-circle coordinates, respectively.",
+          "answer": "$\\sin(\\pi/3)=\\sqrt3/2$ and $\\cos(\\pi/4)=\\sqrt2/2$."
+        },
+        {
+          "type": "compute",
+          "question": "Expand $\\log_2(8x^3)$ for $x>0$.",
+          "hint": "Apply the product rule before the power rule.",
+          "answer": "$3+3\\log_2 x$."
+        },
+        {
+          "type": "trap-check",
+          "question": "How many terms occur in $\\sum_{k=4}^{9} k$? Rewrite it starting at $j=1$ and evaluate it.",
+          "hint": "Use $j=k-3$ and check the endpoints.",
+          "answer": "There are $6$ terms. The new sum is $\\sum_{j=1}^{6}(j+3)=21+18=39$."
+        },
+        {
+          "type": "compute",
+          "question": "Solve $\\ln(x-1)+\\ln(x+1)=\\ln8$ over the reals.",
+          "hint": "State $x>1$ before combining logs.",
+          "answer": "$x^2-1=8$ gives candidates $\\pm3$. The only allowed solution is $x=3$."
+        },
+        {
+          "type": "exam-bridge",
+          "question": "For $a_k=2k+1$, find a formula for the mean $\\frac1n\\sum_{k=1}^n a_k$ for $n\\ge1$.",
+          "hint": "Use linearity and the Gauss sum, then divide by the number of observations.",
+          "answer": "The total is $n(n+1)+n=n(n+2)$. The mean is $n+2$."
+        }
+      ],
+      "intuitive_explanation": "An exponential answers what a repeated scale produces, and a logarithm asks which exponent produced it. The unit circle encodes angle through the height and horizontal position of one point. A finite sum is a list of terms with an instruction to add them, so relabeling the terms leaves the total unchanged.",
+      "how_to_guides": [
+        {
+          "title": "Solve an equation with logarithms",
+          "steps": [
+            {
+              "title": "Combine terms with a common base",
+              "action": "Use the product or power law when all arguments meet their constraints.",
+              "why": "A single logarithm can be inverted."
+            },
+            {
+              "title": "Invert and verify",
+              "action": "Remove the log using its inverse, then test each algebraic candidate in the original domain.",
+              "why": "Inversion is valid only where the original logs exist."
+            }
+          ],
+          "when_to_use": "The unknown occurs inside real logarithm arguments.",
+          "considerations": [
+            "List the original argument conditions before using a law."
+          ],
+          "exam_sheet": "State the domain, show the inverse step, and list the allowed roots.",
+          "catch_and_fix": "If algebra produces two candidates, test both before reporting a solution set."
+        },
+        {
+          "title": "Reindex a finite sum",
+          "steps": [
+            {
+              "title": "Choose the shifted index",
+              "action": "Solve the shift for the old index and translate both endpoint labels.",
+              "why": "The new bounds must point to the same terms."
+            },
+            {
+              "title": "Rewrite the summand",
+              "action": "Replace every instance of the old index with its expression in the new one.",
+              "why": "The first term, last term, and count should agree."
+            }
+          ],
+          "when_to_use": "The bounds need to start at a specified index or match another sum.",
+          "considerations": [
+            "Write the old first and last terms before moving anything."
+          ],
+          "exam_sheet": "Show the index substitution and the entire new summation expression.",
+          "catch_and_fix": "If the endpoint terms differ, compare the old and new labels before evaluating."
+        }
+      ],
+      "recognition_signals": [
+        {
+          "clue": "The unknown is an exponent",
+          "meaning": "A logarithm recovers the exponent.",
+          "action": "Check the target is positive and take a log of both sides."
+        },
+        {
+          "clue": "An exact unit-circle value is requested",
+          "meaning": "The reference angle gives the magnitude and the quadrant gives the sign.",
+          "action": "Choose the horizontal coordinate for cosine or the vertical one for sine."
+        },
+        {
+          "clue": "The question asks for a partial sum or a mean",
+          "meaning": "A sum is finite and uses inclusive bounds.",
+          "action": "Write the term count and use linearity before applying a sum formula."
+        }
+      ],
+      "alternative_methods": [
+        {
+          "method": "Add first and last arithmetic terms",
+          "formula": "$\\sum_{k=m}^n a_k=(n-m+1)\\frac{a_m+a_n}{2}\\quad(m\\le n)$",
+          "when_to_use": "The terms have a constant difference.",
+          "vs_other": "The endpoint-average method computes the same total as shifting and applying the Gauss sum."
+        }
+      ],
+      "notes": [
+        "For angles $0,\\pi/6,\\pi/4,\\pi/3,\\pi/2$, the sine values are $0,1/2,\\sqrt2/2,\\sqrt3/2,1$ in that order. The cosine values are the same list in reverse order.",
+        "Unit 1 uses $S_n=\\sum_{k=1}^n a_k$ for a partial sum and then studies its behavior as $n\\to\\infty$.",
+        "Statistics uses $\\bar x=\\frac1n\\sum_{i=1}^n x_i$ to average observations and sums probabilities across disjoint outcomes."
+      ],
+      "exam_phrasing_guide": {
+        "easy": {
+          "sample_phrasing": "Evaluate $\\sin(\\pi/6)$ and $\\cos(\\pi/2)$.",
+          "what_they_ask": "Identify the corresponding coordinates.",
+          "expected_steps": "$\\sin(\\pi/6)=1/2$ and $\\cos(\\pi/2)=0$."
+        },
+        "medium": {
+          "sample_phrasing": "Solve $3^{2x}=5$.",
+          "what_they_ask": "Undo the exponential and isolate the variable.",
+          "expected_steps": "$2x=\\log_3 5$, hence $x=\\frac{\\ln5}{2\\ln3}$."
+        },
+        "hard": {
+          "sample_phrasing": "Evaluate $\\sum_{k=5}^{12}(2k+1)$.",
+          "what_they_ask": "Use a difference of prefix sums and count the constants.",
+          "expected_steps": "$2(78-10)+8=144$."
+        },
+        "tricky": {
+          "sample_phrasing": "Is $\\ln(x^2)=2\\ln x$ for every $x\\ne0$?",
+          "what_they_ask": "Check the domains of both expressions.",
+          "expected_steps": "For $x<0$, the right side is undefined. The identity on $x\\ne0$ is $\\ln(x^2)=2\\ln|x|$."
+        }
+      },
+      "considerations": [
+        "Treat finite summation identities separately from any later convergence question about an infinite series.",
+        "Use exact radicals or logarithms unless the question requests a numerical approximation."
+      ],
+      "priority": "high",
+      "prerequisite_for": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "2.2",
+        "2.3",
+        "3.1",
+        "4.1"
+      ],
+      "diagrams": []
     }
   ]
 }

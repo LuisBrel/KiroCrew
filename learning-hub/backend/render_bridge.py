@@ -1404,7 +1404,7 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
 
 
 def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) -> dict | None:
-    """Prepend Unit 0 (17 P0.* foundation topics) to math-analysis from catalog.json + setup/unit0-math-foundations.json."""
+    """Prepend Unit 0 to math-analysis from the catalog and rich topic data."""
     if course != "math-analysis" or not isinstance(view, dict):
         return view
     units = list(view.get("units") or [])

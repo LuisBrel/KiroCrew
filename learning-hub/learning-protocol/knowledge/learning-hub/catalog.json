@@ -94,6 +94,41 @@
           "kind": "foundation"
         },
         {
+          "id": "P0.16",
+          "title": "Quadratic Equations (Factoring, Completing the Square, pq- and abc-Formulas)",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.17",
+          "title": "Inequalities, Interval Notation, and Absolute Value Inequalities",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.18",
+          "title": "Systems of Linear Equations (2×2 Substitution and Elimination)",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.19",
+          "title": "Number Types (ℕ, ℤ, ℚ, ℝ), Ratios, and Proportions",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.20",
+          "title": "Factorization and Binomial Formulas",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.21",
+          "title": "Precalculus Bridge I: Slopes, Linear Graphs, Domain/Range, Polynomial & Rational Functions",
+          "kind": "foundation"
+        },
+        {
+          "id": "P0.22",
+          "title": "Precalculus Bridge II: Exponentials, Logarithms, Trigonometry, and Summation Notation (∑)",
+          "kind": "foundation"
+        },
+        {
           "id": "unit-1",
           "title": "Sequences and Series",
           "kind": "unit"

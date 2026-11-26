@@ -122,12 +122,14 @@ def test_installed_practice_uses_published_learner_view_without_the_input_contra
     saved = practice.save_set(COURSE, "section:s-1-1", "quiz", now=NOW)
     assert saved["status"] == "saved" and saved["set"]["count"] == 1
     foundations = index["units"][0]
-    assert foundations["id"] == "unit-0-foundations" and len(foundations["sections"]) == 17
-    assert practice.scope_for_topic(index, "P0.5.division") == "section:P0.5.division"
-    for kind in practice.KINDS:
-        foundation_set = practice.save_set(COURSE, "section:P0.5.division", kind, now=NOW)["set"]
-        assert foundation_set["count"] >= 2
-        assert {item["topic_id"] for item in foundation_set["items"]} == {"P0.5.division"}
+    assert foundations["id"] == "unit-0-foundations" and len(foundations["sections"]) == 24
+    for topic_id in ("P0.5.division", "P0.22"):
+        scope = f"section:{topic_id}"
+        assert practice.scope_for_topic(index, topic_id) == scope
+        for kind in practice.KINDS:
+            foundation_set = practice.save_set(COURSE, scope, kind, now=NOW)["set"]
+            assert foundation_set["count"] >= 2
+            assert {item["topic_id"] for item in foundation_set["items"]} == {topic_id}
 
 
 def test_an_explicit_protocol_root_takes_precedence_over_a_published_view(data, monkeypatch):

@@ -198,7 +198,8 @@ def test_unit0_order_diagrams_and_underbrace_mathml():
     p0_ids = [s["id"] for s in outline["units"][0]["sections"]]
     assert p0_ids.index("P0.5.division") == p0_ids.index("P0.5") + 1
     assert p0_ids.index("P0.5.mixed") == p0_ids.index("P0.5") + 2
-    assert p0_ids[-1] == "P0.15"
+    assert p0_ids[-7:] == [f"P0.{number}" for number in range(16, 23)]
+    assert len(p0_ids) == 24
 
     eng = render_bridge.load_engines()
     sec_div = render_bridge.study_section("math-analysis", "P0.5.division", engines=eng)
