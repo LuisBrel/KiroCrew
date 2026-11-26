@@ -328,11 +328,14 @@ def test_inline_math_steering_strip_and_all_24_unit0_topics_render_safely(eng):
         "Expand $6(10+2)$ using the distributive property.",
         "Check $$8+3=3+8$$ inline.",
         "[STEERING steer-123: hidden note]\nCalculate $3 + 4 \\times 2$.",
+        r"Two events satisfy $P(A \cap B) = \rule{1cm}{0.15mm}$.",
     ):
         html = rb.render_text(sample, engines=eng)["html"]
         assert "<math" in html
         assert "md-math" not in html
         assert "STEERING" not in html
+        assert "\\rule" not in html
+        assert "md-math-error" not in html
 
     topics = json.loads((Path(__file__).resolve().parents[1] / "setup" / "unit0-math-foundations.json").read_text(encoding="utf-8"))["topics"]
     assert len(topics) == 24

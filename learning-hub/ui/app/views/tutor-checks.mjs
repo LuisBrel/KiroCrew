@@ -188,6 +188,15 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
   }
 }
 
+function isBlockedQuickChip(label) {
+  return (
+    /\bA\s*=.*\bB\s*=/i.test(label) ||
+    /^\s*(?:A|1)\s*[=:).].*\b(?:B|2)\s*[=:).]/i.test(label) ||
+    /\b(?:give|show)\s+(?:me\s+)?(?:the|all)\s+answers?\b/i.test(label) ||
+    /^\s*(?:here\s+(?:is|are)\s+)?my\s+(?:diagnostic\s+|initial\s+)?(?:[A-C,\s&]+\s+)?answers?(?:\s+(?:to|for)\s+.*)?$/i.test(label)
+  );
+}
+
 /** Turn fenced `lh-options` JSON arrays or trailing 2-4 plain action lines into clickable chips. */
 export function enhanceQuickChips(root, {onPick} = {}) {
   if (typeof onPick !== 'function') return;
@@ -221,8 +230,8 @@ export function enhanceQuickChips(root, {onPick} = {}) {
       tail.forEach(t => t.el.remove());
     }
   }
-  if (!labels.length) return;
-  const unique = [...new Set(labels)].slice(0, 4);
+  const unique = [...new Set(labels.filter(label => !isBlockedQuickChip(label)))].slice(0, 4);
+  if (!unique.length) return;
   const bar = h('div', {class: 'lh-quick-chips', attrs: {role: 'group', 'aria-label': 'Suggested replies'}},
     ...unique.map(label => h('button', {
       type: 'button',

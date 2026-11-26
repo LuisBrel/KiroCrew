@@ -896,6 +896,7 @@ def _strip_steering(text: str) -> str:
 
 def _normalize_inline_math(text: str) -> str:
     """Treat short, same-line math surrounded by prose as inline TeX."""
+    text = re.sub(r"\\rule(?:\[[^\]]*\])?\{[^}]*\}\{[^}]*\}", r"\\underline{\\quad}", text)
     lines = text.splitlines(keepends=True)
     out = []
     for line in lines:

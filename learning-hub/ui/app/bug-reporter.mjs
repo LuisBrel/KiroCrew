@@ -80,10 +80,11 @@ export function installBugReporter({root, api, store, dialog, toast, chatSession
         if (typeof candidate === 'string' && /^[a-z_]+$/.test(candidate)) tutorMode = candidate;
       } catch { /* a mode is optional when the tutor session is not mounted */ }
     }
+    const modeLabel = safeText(tutorMode || 'normal');
     const context = {
       route: safeText([route.view, route.unit, route.section].filter(Boolean).join(' / ') || win.location?.pathname || 'unknown'),
       course: safeText(course?.title || route.course || 'none'),
-      mode: safeText(tutorMode ? `${route.view} · ${tutorMode}` : route.view || 'unknown'),
+      mode: modeLabel,
     };
     const summary = entries.slice(-12).map(item => `[${item.at}] ${item.kind}${item.status ? ` (${item.status})` : ''}: ${item.message}`).join('\n') || 'No errors captured in this session.';
     const preview = png
@@ -91,7 +92,7 @@ export function installBugReporter({root, api, store, dialog, toast, chatSession
       : h('p', {class: 'lh-small', text: 'Screenshot preview is unavailable in this browser.'});
     const description = h('textarea', {class: 'lh-input lh-bug-description', rows: 5, maxlength: 4000,
       placeholder: 'What happened, and what did you expect?', attrs: {'aria-label': 'Describe the issue', required: true}});
-    const submit = button('Send bug report', {icon: 'arrow', primary: true, cls: 'lh-bug-submit', onClick: async () => {
+    const submit = button('Send bug report', {icon: 'arrow', primary: true, cls: 'lh-bug-submit', disabled: true, onClick: async () => {
       if (!description.value.trim()) { description.focus(); return; }
       submit.disabled = true;
       submit.querySelector('span')?.replaceChildren(win.document.createTextNode('Sending…'));
@@ -105,11 +106,12 @@ export function installBugReporter({root, api, store, dialog, toast, chatSession
         handle.close('sent');
         toast?.('Bug report sent. Thank you.');
       } catch (error) {
-        submit.disabled = false;
+        submit.disabled = !description.value.trim();
         submit.querySelector('span').textContent = 'Try again';
         toast?.(`Bug report could not be sent: ${safeText(error?.message || 'request failed', 180)}`);
       }
     }});
+    description.addEventListener('input', () => { submit.disabled = !description.value.trim(); });
     const cancel = button('Cancel', {onClick: () => handle.close('cancel')});
     const body = h('div', {class: 'lh-bug-report'},
       h('div', {class: 'lh-bug-context'}, h('span', {text: `Route: ${context.route}`}), h('span', {text: `Course: ${context.course}`}), h('span', {text: `Mode: ${context.mode}`})),

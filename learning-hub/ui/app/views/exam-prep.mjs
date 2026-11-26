@@ -39,7 +39,7 @@ function emptyState(courseId) {
     h('p', {class: 'lh-small', text: 'Run the offline Syntea Courses Analysis importer to populate unit weights, high-frequency MCQs, and open-ended grading rubrics for this course:'}),
     h('pre', {
       style: {background: 'var(--lh-code-bg)', padding: '10px 12px', borderRadius: '8px', fontFamily: 'var(--lh-mono)', fontSize: '12px', overflow: 'auto'},
-      text: `python3 import_syntea_analysis.py --source "~/Desktop/Research AI/Syntea-Learning-Research/Courses Analysis/<Course>" --course ${courseId}`,
+      text: `python3 import_syntea_analysis.py --source "~/Desktop/kirocrew_apps/learning-hub/syntea-research/Courses Analysis/<Course>" --course ${courseId}`,
     }));
 }
 

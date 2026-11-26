@@ -26,6 +26,6 @@ Each analyzed course lives under `Courses Analysis/<Course Name>/`:
    ```bash
    cd ~/Desktop/kirocrew_apps/learning-hub
    python3 import_syntea_analysis.py \
-     --source "/Users/luisbrel/Desktop/Research AI/Syntea-Learning-Research/Courses Analysis/Statistics - Probability and Descriptive Statistics" \
+     --source "~/Desktop/kirocrew_apps/learning-hub/syntea-research/Courses Analysis/Statistics - Probability and Descriptive Statistics" \
      --course statistics --json
    ```

@@ -253,7 +253,7 @@ const CSS_RICH = `
 .lh-app .md-math, .lh-app .lh-reader .expr { margin: 12px 0; padding: 12px 16px; overflow-x: auto; border: 1px solid var(--lh-border);
   border-radius: var(--lh-r-md); background: var(--lh-bg); max-width: 100%; box-sizing: border-box; }
 .lh-app math[display="block"], .lh-app .md-math > math, .lh-app .lh-reader .expr math { display: block math; overflow-x: auto; font-size: 1.24em; padding: 2px 0; }
-.lh-app .lh-rich math:not([display="block"]) { display: math; math-style: compact; overflow: visible; font-size: 1.04em; padding: 0 1px; vertical-align: baseline; }
+.lh-app .lh-rich math:not([display="block"]) { display: math; math-style: compact; overflow: visible; font-size: 1.04em; padding: 0; vertical-align: baseline; }
 .lh-app .md-math-error { color: var(--lh-text); }
 .lh-app .lh-rich mark, .lh-app .lh-reader mark { background: var(--lh-mark-bg); color: var(--lh-mark-fg); padding: 0 2px; border-radius: 3px; }
 .lh-app .lh-reader mark.lh-search-hit { background: #ffe37a; color: #1d2321; box-shadow: 0 0 0 1px color-mix(in srgb, var(--lh-accent) 45%, transparent); font-weight: 600; }
