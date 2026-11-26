@@ -1,4 +1,8 @@
 
+## 2026-11-26T04:20+01:00 — Zero-Assumption Foundational Diagnostic & Multi-Phase Roadmap (All 11 Courses)
+- **Summary:** Audited the University GPT reference conversation via Ego Lite and upgraded `backend/tutor_modes.py`, `skills/course-tutor/SKILL.md`, and all 11 course agent prompts (`agents/*.json`) so cold-start / "from zero" learners receive a **Complete Multi-Phase Roadmap** (Phase 0 Foundations -> Phase 1 Bridge -> Phase 2 Official IU Units -> Phase 3 Exam Prep -> Phase 4 Future Degree Courses) + a **6–8 item Foundational Diagnostic Ladder** *before* lecturing any section, followed by partial-answer grading, rule/contrast tables, 2–3 targeted micro-drills, and one-operation-per-line worked examples.
+- **Verification:** `pytest -q tests/test_agent_resources.py tests/test_gateway_routes.py tests/test_coaching_and_outreach.py tests/test_non_exam_modes.py tests/test_cross_domain_e2e.py` (**65 passed, 9 skipped, 26 subtests passed**); `verify_cross_domain.py --json` (`"ok": true`, `"gaps": []`).
+
 ## 2026-11-26T04:15+01:00 — Audit Fixes, Inline Math, Tool Animations, Bug Reporter & Test-Chat Cleanup
 - **Harness / Tier:** Antigravity IDE (`Gemini 4 Hydrogen Medium` orchestrator) + Gemini Web `Neon High` (`primary` Turn 1 & Turn 2 full audit) + Codex (`gpt-6.2-sol` high / `gpt-6-luna` high) + Local `Inkling` (`medium` diff red-team)
 - **Branch / Base:** `main` @ `b346c03`
