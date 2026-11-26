@@ -552,6 +552,15 @@ def coaching_frame(
         if artifact_hint
         else ""
     )
+    due_count = int(snap.get("due_flashcards") or 0)
+    weak_list = snap.get("weak_topics") or []
+    recall_rule = (
+        f"Due-for-Recall Warmup: the learner has {due_count} SRS card(s) due"
+        + (f" (weak spots: {', '.join(weak_list)})" if weak_list else "")
+        + ". Offer a quick 3–5 minute recall warmup (1–2 targeted retrieval checks or an `lh-action` review pill) before advancing to new material.\n"
+        if due_count > 0
+        else ""
+    )
     if is_cold_course and turn1_mode == "guided_onboarding" and user_message:
         onboarding_guard = (
             "Course-Book Onboarding (Compact Guided Entry — COLD START, Turn 1): `completed_sections == 0`. "
@@ -587,6 +596,7 @@ def coaching_frame(
         "Call `get_learning_coach_brief` when asked what to study, for how long, or which tool to use next; proactively coach concrete timed steps "
         "(Study section reading, Flashcards via `save_practice_set`, Worksheet Python/SQL practice, Exam Prep drills, or a 10–15m Gemini Live drill).\n"
         + onboarding_guard
+        + recall_rule
         + artifact_rule +
         "Keep consistency tracking transparent (explicit focus timer minutes, SRS due cards, optional Tutor settings gear -> Reminders & iMessage).\n"
         "Style Parity: all 7 explanation styles (analogy, simpler_words, step_by_step, picture, story, questions, exam_answer) remain valid inside every mode, Exam Prep, and Voice-informed turn without breaking mode rules.\n"

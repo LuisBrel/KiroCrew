@@ -48,3 +48,20 @@ def test_all_ui_modules_pass_static_node_check():
     assert result["checked"] >= 1
     assert result["missing"] == []
     assert result["failures"] == []
+
+
+def test_coaching_frame_surfaces_due_for_recall_warmup():
+    import sys
+    sys.path.insert(0, str(ROOT / "backend"))
+    import tutor_modes
+    frame = tutor_modes.coaching_frame(
+        "default",
+        "suggest",
+        {"due_flashcards": 4, "weak_topics": [{"title": "V2 Word Order"}], "course_roadmap": {"completed_sections": 2}},
+        course_id="german",
+        user_message="Let's continue",
+        turn_count=1,
+    )
+    assert "Due-for-Recall Warmup" in frame
+    assert "4 SRS card(s) due" in frame
+    assert "V2 Word Order" in frame
