@@ -164,6 +164,22 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Für den Erfolg war die Datenqualität ausschlaggebend."
+            },
+            {
+              "id": "dec1.c1.793778814d",
+              "term": "der Wandel",
+              "meaning": "transformation, shift, change",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der demografische Wandel stellt die Rentensysteme vor enorme Herausforderungen."
+            },
+            {
+              "id": "dec1.c1.e6ebd592e2",
+              "term": "zurückführen auf + Akk.",
+              "meaning": "to attribute to, trace back to (führte zurück, hat zurückgeführt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Ökonomen führen den Produktivitätsrückgang vor allem auf mangelnde Investitionen zurück."
             }
           ],
           "knowledge_gate": [
@@ -305,6 +321,22 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Dies widerspricht der gängigen Lehrmeinung."
+            },
+            {
+              "id": "dec1.c1.abee6a37f4",
+              "term": "die Auswirkung, -en",
+              "meaning": "impact, repercussion, effect",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die langfristigen Auswirkungen der Reform lassen sich erst nach Jahren bewerten."
+            },
+            {
+              "id": "dec1.c1.75733449e6",
+              "term": "absehen von + Dat.",
+              "meaning": "to refrain from, dispense with (sah ab, hat abgesehen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Angesichts der geringen Schuld sah die Staatsanwaltschaft von einer Anklageerhebung ab."
             }
           ],
           "knowledge_gate": [
@@ -423,6 +455,22 @@
               "pos": "preposition",
               "level": "C1",
               "example": "Anhand der Kurve lässt sich der Rückgang ablesen."
+            },
+            {
+              "id": "dec1.c1.afff74d0dc",
+              "term": "das Ausmaß, -e",
+              "meaning": "extent, scale, magnitude",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Das volle Ausmaß des Schadens wurde erst nach Abschluss der Untersuchung sichtbar."
+            },
+            {
+              "id": "dec1.c1.1aed20c211",
+              "term": "beitragen zu + Dat.",
+              "meaning": "to contribute to (trug bei, hat beigetragen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Transparente Kommunikation trägt maßgeblich zum Vertrauensaufbau innerhalb eines Teams bei."
             }
           ],
           "knowledge_gate": [
@@ -563,6 +611,22 @@
               "pos": "idiom",
               "level": "C1",
               "example": "Viele Studierende brachten ihre Zweifel zum Ausdruck."
+            },
+            {
+              "id": "dec1.c1.03e9a6856d",
+              "term": "die Voraussetzung, -en",
+              "meaning": "prerequisite, precondition",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Eine fundierte Datenanalyse ist die Grundvoraussetzung für tragfähige Entscheidungen."
+            },
+            {
+              "id": "dec1.c1.4c052a45b3",
+              "term": "hinweisen auf + Akk.",
+              "meaning": "to point out, draw attention to (wies hin, hat hingewiesen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Zahlreiche Fachleute haben wiederholt auf die Verwundbarkeit kritischer Infrastrukturen hingewiesen."
             }
           ],
           "knowledge_gate": [
@@ -672,6 +736,22 @@
               "pos": "idiom",
               "level": "C1",
               "example": "Der Entwurf trägt den neuen Anforderungen Rechnung."
+            },
+            {
+              "id": "dec1.c1.1db899c241",
+              "term": "der Ansatz, ¨-e",
+              "meaning": "approach, methodology, starting point",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Dieser interdisziplinäre Ansatz eröffnet völlig neue Perspektiven in der Klimaforschung."
+            },
+            {
+              "id": "dec1.c1.b2754033e3",
+              "term": "voraussetzen",
+              "meaning": "to presuppose, require (setzte voraus, hat vorausgesetzt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Ein belastbarer Konsens setzt die Bereitschaft aller Parteien zu schmerzhaften Zugeständnissen voraus."
             }
           ],
           "knowledge_gate": [
@@ -773,6 +853,22 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Überlange Nominalketten wirken oft schwerfällig."
+            },
+            {
+              "id": "dec1.c1.cbd8b9fb2f",
+              "term": "die Maßnahme, -n",
+              "meaning": "measure, intervention, countermeasure",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Ohne flankierende Maßnahmen wird das Gesetz seine erhoffte Wirkung verfehlen."
+            },
+            {
+              "id": "dec1.c1.ecdd37c1ff",
+              "term": "anknüpfen an + Akk.",
+              "meaning": "to build upon, tie into (knüpfte an, hat angeknüpft)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Das aktuelle Forschungsprojekt knüpft unmittelbar an die Ergebnisse der Vorgängerstudie an."
             }
           ],
           "knowledge_gate": [
@@ -929,6 +1025,22 @@
               "pos": "noun",
               "level": "C1",
               "example": "Stabile Rahmenbedingungen fördern Innovationen."
+            },
+            {
+              "id": "dec1.c1.06f9e893d7",
+              "term": "der Spielraum, ¨-e",
+              "meaning": "leeway, margin, scope",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der finanzielle Spielraum der Kommunen hat sich infolge der Inflation stark verengt."
+            },
+            {
+              "id": "dec1.c1.4c4294a6fb",
+              "term": "ausschöpfen",
+              "meaning": "to exhaust, fully utilize (schöpfte aus, hat ausgeschöpft)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Bislang hat die Region ihr Potenzial im Bereich der erneuerbaren Energien kaum ausgeschöpft."
             }
           ],
           "knowledge_gate": [
@@ -1046,6 +1158,22 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Ein Datenleck hätte gravierende Folgen."
+            },
+            {
+              "id": "dec1.c1.3f4453ad50",
+              "term": "die Gegebenheit, -en",
+              "meaning": "given circumstance, local condition",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Bei der Umsetzung des Konzepts müssen die regionalen Gegebenheiten berücksichtigt werden."
+            },
+            {
+              "id": "dec1.c1.7ec9bb49fb",
+              "term": "unerlässlich",
+              "meaning": "indispensable, essential",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Für den Erfolg klinischer Studien ist eine lückenlose Dokumentation unerlässlich."
             }
           ],
           "knowledge_gate": [
@@ -1148,6 +1276,22 @@
               "pos": "conjunction",
               "level": "C1",
               "example": "Die Kosten variieren, je nachdem, welches Verfahren man wählt."
+            },
+            {
+              "id": "dec1.c1.55bc80e603",
+              "term": "die Zielsetzung, -en",
+              "meaning": "objective, strategic aim",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die ursprüngliche Zielsetzung des Projekts musste angesichts knapper Mittel revidiert werden."
+            },
+            {
+              "id": "dec1.c1.4f866ab642",
+              "term": "unhaltbar",
+              "meaning": "untenable, indefensible, intolerable",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Angesichts der neuen Beweislage erwies sich die bisherige Position des Unternehmens als unhaltbar."
             }
           ],
           "knowledge_gate": [
@@ -1288,6 +1432,22 @@
               "pos": "preposition",
               "level": "C1",
               "example": "Das Verfahren wurde mangels Beweisen eingestellt."
+            },
+            {
+              "id": "dec1.c1.f2e43cd85e",
+              "term": "das Gefälle, -",
+              "meaning": "disparity, gradient, gap",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Das wirtschaftliche Gefälle zwischen urbanen Zentren und ländlichen Regionen nimmt weiter zu."
+            },
+            {
+              "id": "dec1.c1.5d2a5f8e30",
+              "term": "geringfügig",
+              "meaning": "minor, negligible, marginal",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Die jüngste Anpassung der Zinsen führte lediglich zu geringfügigen Schwankungen an der Börse."
             }
           ],
           "knowledge_gate": [
@@ -1389,6 +1549,22 @@
               "pos": "verb",
               "level": "C1",
               "example": "Der Autor behauptet, die Daten seien vollständig."
+            },
+            {
+              "id": "dec1.c1.9538deb051",
+              "term": "die Befugnis, -se",
+              "meaning": "authority, competence, mandate",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der Ausschuss überschritt bei der Datenerhebung eindeutig seine gesetzlichen Befugnisse."
+            },
+            {
+              "id": "dec1.c1.6de0e81c54",
+              "term": "weitreichend",
+              "meaning": "far-reaching, extensive",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Der Beschluss hat weitreichende Konsequenzen für die gesamte europäische Handelspolitik."
             }
           ],
           "knowledge_gate": [
@@ -1499,6 +1675,22 @@
               "pos": "conjunction",
               "level": "C1",
               "example": "Der Schritt ist sinnvoll, zumal die Kosten sinken."
+            },
+            {
+              "id": "dec1.c1.528f519515",
+              "term": "der Vorbehalt, -e",
+              "meaning": "reservation, caveat, proviso",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der Vertrag wurde lediglich unter dem Vorbehalt der Zustimmung des Aufsichtsrats unterzeichnet."
+            },
+            {
+              "id": "dec1.c1.69c42a0f85",
+              "term": "fundiert",
+              "meaning": "well-founded, thorough, sound",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Eine fundierte Kritik setzt voraus, dass man die zugrunde liegenden Quellen sorgfältig geprüft hat."
             }
           ],
           "knowledge_gate": [
@@ -1623,6 +1815,22 @@
               "pos": "adverb",
               "level": "C1",
               "example": "Wir werden Ihr Anliegen umgehend prüfen."
+            },
+            {
+              "id": "dec1.c1.11b28bb785",
+              "term": "die Bestrebung, -en",
+              "meaning": "endeavor, aspiration, effort",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Trotz intensiver diplomatischer Bestrebungen konnte kein dauerhafter Kompromiss erzielt werden."
+            },
+            {
+              "id": "dec1.c1.d42662f2f8",
+              "term": "absehbar",
+              "meaning": "foreseeable, predictable",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "In absehbarer Zeit ist kaum mit einer spürbaren Entspannung auf dem Arbeitsmarkt zu rechnen."
             }
           ],
           "knowledge_gate": [
@@ -1716,6 +1924,22 @@
               "pos": "adverb",
               "level": "C1",
               "example": "Schließlich geht es um die langfristige Qualität."
+            },
+            {
+              "id": "dec1.c1.c8dab2cdf9",
+              "term": "das Erfordernis, -se",
+              "meaning": "requirement, exigency, necessity",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Das Konzept wird den vielfältigen Erfordernissen einer altersgerechten Stadtplanung gerecht."
+            },
+            {
+              "id": "dec1.c1.c82000dd10",
+              "term": "insofern ..., als",
+              "meaning": "insofar as, to the extent that",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Das Urteil ist insofern wegweisend, als es erstmals klare Grenzen für algorithmische Entscheidungen zieht."
             }
           ],
           "knowledge_gate": [
@@ -1818,6 +2042,22 @@
               "pos": "verb",
               "level": "C1",
               "example": "Die Moderatorin vermittelte geschickt zwischen den Seiten."
+            },
+            {
+              "id": "dec1.c1.1c7fbcf261",
+              "term": "die Tragweite",
+              "meaning": "reach, far-reaching consequence, gravity",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Vielen Beteiligten war die politische Tragweite dieser Entscheidung zunächst nicht bewusst."
+            },
+            {
+              "id": "dec1.c1.e41cb46394",
+              "term": "wohingegen",
+              "meaning": "whereas, while on the other hand",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Die Exporte nach Asien stiegen spürbar an, wohingegen die Nachfrage im Inland stagnierte."
             }
           ],
           "knowledge_gate": [
@@ -1949,6 +2189,22 @@
               "pos": "noun",
               "level": "C1",
               "example": "Medienkompetenz nimmt heute einen hohen Stellenwert ein."
+            },
+            {
+              "id": "dec1.c1.da8c6da597",
+              "term": "der Umbruch, ¨-e",
+              "meaning": "upheaval, radical transition",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die gesamte Automobilbranche befindet sich derzeit in einem tiefgreifenden strukturellen Umbruch."
+            },
+            {
+              "id": "dec1.c1.a6d4f02bfe",
+              "term": "angesichts + Gen.",
+              "meaning": "in view of, given, in light of",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Angesichts der angespannten Haushaltslage wurden mehrere geplante Subventionen gestrichen."
             }
           ],
           "knowledge_gate": [
@@ -2050,6 +2306,22 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Eine ausgewogene Rezension nennt Stärken und Schwächen."
+            },
+            {
+              "id": "dec1.c1.9b967209f3",
+              "term": "die Abweichung, -en",
+              "meaning": "deviation, discrepancy, variance",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Selbst geringfügige Abweichungen vom Messprotokoll können das Endergebnis verfälschen."
+            },
+            {
+              "id": "dec1.c1.0f98bb9504",
+              "term": "infolge + Gen.",
+              "meaning": "as a result of, owing to",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Infolge anhaltender Lieferengpässe verzögerte sich die Fertigstellung des Bauprojekts um Monate."
             }
           ],
           "knowledge_gate": [
@@ -2143,6 +2415,22 @@
               "pos": "verb (separable)",
               "level": "C1",
               "example": "Geben Sie fremde Positionen stets neutral wieder."
+            },
+            {
+              "id": "dec1.c1.8d11b748a5",
+              "term": "der Einwand, ¨-e",
+              "meaning": "objection, counterargument",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die Gutachterin entkräftete sämtliche fachlichen Einwände mit überzeugenden empirischen Belegen."
+            },
+            {
+              "id": "dec1.c1.5a1f70be70",
+              "term": "ungeachtet + Gen.",
+              "meaning": "regardless of, notwithstanding",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Ungeachtet massiver Proteste aus der Bevölkerung hielt die Regierung an ihrem Kurs fest."
             }
           ],
           "knowledge_gate": [
@@ -2266,6 +2554,22 @@
               "pos": "verb",
               "level": "C1",
               "example": "Die Kundin beanstandete die verspätete Lieferung."
+            },
+            {
+              "id": "dec1.c1.a610bd26fc",
+              "term": "die Schnittstelle, -n",
+              "meaning": "interface, intersection",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Ihre Position liegt genau an der Schnittstelle zwischen Forschung und industrieller Anwendung."
+            },
+            {
+              "id": "dec1.c1.b73f90b1cd",
+              "term": "anhand + Gen.",
+              "meaning": "by means of, on the basis of",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Anhand konkreter Fallbeispiele lässt sich die theoretische Argumentation deutlich besser nachvollziehen."
             }
           ],
           "knowledge_gate": [
@@ -2367,6 +2671,22 @@
               "pos": "adverb",
               "level": "C1",
               "example": "Die Nachfrage brach ein; infolgedessen sanken die Preise."
+            },
+            {
+              "id": "dec1.c1.445242a86c",
+              "term": "das Versäumnis, -se",
+              "meaning": "omission, failure, oversight",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die verspätete Modernisierung der Infrastruktur offenbart gravierende politische Versäumnisse der vergangenen Jahrzehnte."
+            },
+            {
+              "id": "dec1.c1.1762d0742d",
+              "term": "in Erwägung ziehen",
+              "meaning": "to take into consideration, contemplate",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Aufgrund der steigenden Energiekosten ziehen viele Betriebe eine Verlagerung einzelner Standorte in Erwägung."
             }
           ],
           "knowledge_gate": [
@@ -2452,6 +2772,22 @@
               "pos": "verb (separable)",
               "level": "C1",
               "example": "Bekannte Begriffe lassen sich im Vorfeld voranstellen."
+            },
+            {
+              "id": "dec1.c1.6b5242d9e9",
+              "term": "die Zumutung, -en",
+              "meaning": "imposition, unreasonable demand",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Für viele Pendler stellen die wiederholten Zugausfälle eine unhaltbare Zumutung dar."
+            },
+            {
+              "id": "dec1.c1.e63925f39f",
+              "term": "in Anspruch nehmen",
+              "meaning": "to make use of; to take up (time)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Die gründliche Auswertung der Rohdaten nahm deutlich mehr Zeit in Anspruch als ursprünglich veranschlagt."
             }
           ],
           "knowledge_gate": [
@@ -2600,6 +2936,22 @@
               "pos": "idiom",
               "level": "C1",
               "example": "In der Debatte kommt der soziale Aspekt oft zu kurz."
+            },
+            {
+              "id": "dec1.c1.c9925d3d6e",
+              "term": "der Rückschluss, ¨-e",
+              "meaning": "inference, conclusion",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Eine zu kleine Stichprobe lässt keine verlässlichen Rückschlüsse auf die Gesamtbevölkerung zu."
+            },
+            {
+              "id": "dec1.c1.7679943d88",
+              "term": "Rechnung tragen + Dat.",
+              "meaning": "to take into account, accommodate",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Der überarbeitete Lehrplan trägt den veränderten Anforderungen der digitalen Arbeitswelt Rechnung."
             }
           ],
           "knowledge_gate": [
@@ -2685,6 +3037,22 @@
               "pos": "verb (separable)",
               "level": "C1",
               "example": "Fassen Sie die Kernthese in eigenen Worten zusammen."
+            },
+            {
+              "id": "dec1.c1.63892a1946",
+              "term": "die Bewältigung",
+              "meaning": "coping, management, overcoming",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die Bewältigung der Energiekrise erfordert sowohl technologische Innovation als auch gesellschaftlichen Konsens."
+            },
+            {
+              "id": "dec1.c1.dcc5440420",
+              "term": "in Kauf nehmen",
+              "meaning": "to accept as a trade-off, put up with",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Wer rasches Wachstum anstrebt, muss mitunter erhebliche finanzielle Risiken in Kauf nehmen."
             }
           ],
           "knowledge_gate": [
@@ -2773,6 +3141,22 @@
               "pos": "verb",
               "level": "C1",
               "example": "So lassen sich typische Kasusfehler rechtzeitig ausmerzen."
+            },
+            {
+              "id": "dec1.c1.573460218b",
+              "term": "sich auswirken auf + Akk.",
+              "meaning": "to have an effect or impact on (wirkte sich aus, hat sich ausgewirkt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die anhaltende Dürre wirkt sich gravierend auf die landwirtschaftlichen Erträge aus."
+            },
+            {
+              "id": "dec1.c1.a821e05385",
+              "term": "den Rahmen sprengen",
+              "meaning": "to go beyond the scope, exceed the bounds",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Eine detaillierte Analyse sämtlicher historischer Vorläufer würde den Rahmen dieses Aufsatzes sprengen."
             }
           ],
           "knowledge_gate": [
@@ -2896,6 +3280,14 @@
               "pos": "idiom",
               "level": "C1",
               "example": "Im zweiten Abschnitt nehmen wir die Ursachen unter die Lupe."
+            },
+            {
+              "id": "dec1.c1.dd0de8e528",
+              "term": "vorweisen",
+              "meaning": "to demonstrate, exhibit, produce (wies vor, hat vorgewiesen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die Bewerberin kann eine langjährige Führungserfahrung im internationalen Umfeld vorweisen."
             }
           ],
           "knowledge_gate": [
@@ -2990,6 +3382,14 @@
               "pos": "verb",
               "level": "C1",
               "example": "Diese Debatte prägte die Politik nachhaltig."
+            },
+            {
+              "id": "dec1.c1.2cb17a9f10",
+              "term": "erörtern",
+              "meaning": "to discuss in depth, deliberate (erörterte, hat erörtert)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Im Rahmen der Podiumsdiskussion wurden ethische Grenzen der Gentechnik ausführlich erörtert."
             }
           ],
           "knowledge_gate": [
@@ -3075,6 +3475,14 @@
               "pos": "preposition",
               "level": "C1",
               "example": "Im Unterschied zum Vorjahr stiegen die Exporte."
+            },
+            {
+              "id": "dec1.c1.39fa8c9559",
+              "term": "unterbinden",
+              "meaning": "to curb, put a stop to, prevent (unterband, hat unterbunden)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Durch gezielte Kontrollen sollen illegale Finanzströme künftig wirksam unterbunden werden."
             }
           ],
           "knowledge_gate": [
@@ -3206,6 +3614,14 @@
               "pos": "noun",
               "level": "C1",
               "example": "Für das Seminar muss ich ein Referat und eine Hausarbeit abgeben."
+            },
+            {
+              "id": "dec1.c1.43bde20c65",
+              "term": "sich belaufen auf + Akk.",
+              "meaning": "to amount to (belief sich, hat sich belaufen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die voraussichtlichen Gesamtkosten der Sanierung belaufen sich auf rund zwölf Millionen Euro."
             }
           ],
           "knowledge_gate": [
@@ -3306,6 +3722,14 @@
               "pos": "noun",
               "level": "C1",
               "example": "Die Fristverlängerung muss beim Prüfungsamt beantragt werden."
+            },
+            {
+              "id": "dec1.c1.58924fdbd7",
+              "term": "sich auseinandersetzen mit + Dat.",
+              "meaning": "to engage critically with, confront (setzte sich auseinander, hat sich auseinandergesetzt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die Studie setzt sich differenziert mit den sozialen Folgen der Automatisierung auseinander."
             }
           ],
           "knowledge_gate": [
@@ -3383,6 +3807,14 @@
               "pos": "verb",
               "level": "C1",
               "example": "Kurze geplante Pausen wirken besser als nervöses Stocken."
+            },
+            {
+              "id": "dec1.c1.08705bfa3d",
+              "term": "sich berufen auf + Akk.",
+              "meaning": "to invoke, appeal to, cite (berief sich, hat sich berufen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "In ihrer Begründung berief sich die Verteidigung auf ein Grundsatzurteil des Bundesverfassungsgerichts."
             }
           ],
           "knowledge_gate": [
@@ -3498,6 +3930,14 @@
               "pos": "noun",
               "level": "C1",
               "example": "Lesen Sie die Aufgabenstellung vor dem Schreiben genau."
+            },
+            {
+              "id": "dec1.c1.7de173a3d6",
+              "term": "sich widmen + Dat.",
+              "meaning": "to devote oneself to, address (widmete sich, hat sich gewidmet)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Das dritte Kapitel widmet sich ausschließlich den methodischen Einschränkungen der Erhebung."
             }
           ],
           "knowledge_gate": [
@@ -3582,6 +4022,14 @@
               "pos": "verb (separable)",
               "level": "C1",
               "example": "Zwei Optionen lassen sich sofort sicher ausschließen."
+            },
+            {
+              "id": "dec1.c1.75e101acd1",
+              "term": "sich entziehen + Dat.",
+              "meaning": "to evade, elude, shirk (entzog sich, hat sich entzogen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Bestimmte subtile Kommunikationsmuster entziehen sich einer rein quantitativen Messung."
             }
           ],
           "knowledge_gate": [
@@ -3659,6 +4107,14 @@
               "pos": "verb (separable)",
               "level": "C1",
               "example": "Planen Sie fünf Minuten ein, um gezielt nachzubessern."
+            },
+            {
+              "id": "dec1.c1.f090646163",
+              "term": "verweisen auf + Akk.",
+              "meaning": "to refer to, point to (verwies, hat verwiesen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die Ministerin verwies in ihrer Stellungnahme ausdrücklich auf die geltende Rechtslage."
             }
           ],
           "knowledge_gate": [
@@ -4484,6 +4940,291 @@
       "term": "das Prüfungsamt / das Tutorium",
       "definition": "examination office / tutorial session (Hochschulalltag)",
       "unit": "C1"
+    },
+    {
+      "term": "der Wandel",
+      "definition": "transformation, shift, change",
+      "unit": "C1"
+    },
+    {
+      "term": "die Auswirkung, -en",
+      "definition": "impact, repercussion, effect",
+      "unit": "C1"
+    },
+    {
+      "term": "das Ausmaß, -e",
+      "definition": "extent, scale, magnitude",
+      "unit": "C1"
+    },
+    {
+      "term": "die Voraussetzung, -en",
+      "definition": "prerequisite, precondition",
+      "unit": "C1"
+    },
+    {
+      "term": "der Ansatz, ¨-e",
+      "definition": "approach, methodology, starting point",
+      "unit": "C1"
+    },
+    {
+      "term": "die Maßnahme, -n",
+      "definition": "measure, intervention, countermeasure",
+      "unit": "C1"
+    },
+    {
+      "term": "der Spielraum, ¨-e",
+      "definition": "leeway, margin, scope",
+      "unit": "C1"
+    },
+    {
+      "term": "die Gegebenheit, -en",
+      "definition": "given circumstance, local condition",
+      "unit": "C1"
+    },
+    {
+      "term": "die Zielsetzung, -en",
+      "definition": "objective, strategic aim",
+      "unit": "C1"
+    },
+    {
+      "term": "das Gefälle, -",
+      "definition": "disparity, gradient, gap",
+      "unit": "C1"
+    },
+    {
+      "term": "die Befugnis, -se",
+      "definition": "authority, competence, mandate",
+      "unit": "C1"
+    },
+    {
+      "term": "der Vorbehalt, -e",
+      "definition": "reservation, caveat, proviso",
+      "unit": "C1"
+    },
+    {
+      "term": "die Bestrebung, -en",
+      "definition": "endeavor, aspiration, effort",
+      "unit": "C1"
+    },
+    {
+      "term": "das Erfordernis, -se",
+      "definition": "requirement, exigency, necessity",
+      "unit": "C1"
+    },
+    {
+      "term": "die Tragweite",
+      "definition": "reach, far-reaching consequence, gravity",
+      "unit": "C1"
+    },
+    {
+      "term": "der Umbruch, ¨-e",
+      "definition": "upheaval, radical transition",
+      "unit": "C1"
+    },
+    {
+      "term": "die Abweichung, -en",
+      "definition": "deviation, discrepancy, variance",
+      "unit": "C1"
+    },
+    {
+      "term": "der Einwand, ¨-e",
+      "definition": "objection, counterargument",
+      "unit": "C1"
+    },
+    {
+      "term": "die Schnittstelle, -n",
+      "definition": "interface, intersection",
+      "unit": "C1"
+    },
+    {
+      "term": "das Versäumnis, -se",
+      "definition": "omission, failure, oversight",
+      "unit": "C1"
+    },
+    {
+      "term": "die Zumutung, -en",
+      "definition": "imposition, unreasonable demand",
+      "unit": "C1"
+    },
+    {
+      "term": "der Rückschluss, ¨-e",
+      "definition": "inference, conclusion",
+      "unit": "C1"
+    },
+    {
+      "term": "die Bewältigung",
+      "definition": "coping, management, overcoming",
+      "unit": "C1"
+    },
+    {
+      "term": "sich auswirken auf + Akk.",
+      "definition": "to have an effect or impact on (wirkte sich aus, hat sich ausgewirkt)",
+      "unit": "C1"
+    },
+    {
+      "term": "vorweisen",
+      "definition": "to demonstrate, exhibit, produce (wies vor, hat vorgewiesen)",
+      "unit": "C1"
+    },
+    {
+      "term": "erörtern",
+      "definition": "to discuss in depth, deliberate (erörterte, hat erörtert)",
+      "unit": "C1"
+    },
+    {
+      "term": "unterbinden",
+      "definition": "to curb, put a stop to, prevent (unterband, hat unterbunden)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich belaufen auf + Akk.",
+      "definition": "to amount to (belief sich, hat sich belaufen)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich auseinandersetzen mit + Dat.",
+      "definition": "to engage critically with, confront (setzte sich auseinander, hat sich auseinandergesetzt)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich berufen auf + Akk.",
+      "definition": "to invoke, appeal to, cite (berief sich, hat sich berufen)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich widmen + Dat.",
+      "definition": "to devote oneself to, address (widmete sich, hat sich gewidmet)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich entziehen + Dat.",
+      "definition": "to evade, elude, shirk (entzog sich, hat sich entzogen)",
+      "unit": "C1"
+    },
+    {
+      "term": "verweisen auf + Akk.",
+      "definition": "to refer to, point to (verwies, hat verwiesen)",
+      "unit": "C1"
+    },
+    {
+      "term": "zurückführen auf + Akk.",
+      "definition": "to attribute to, trace back to (führte zurück, hat zurückgeführt)",
+      "unit": "C1"
+    },
+    {
+      "term": "absehen von + Dat.",
+      "definition": "to refrain from, dispense with (sah ab, hat abgesehen)",
+      "unit": "C1"
+    },
+    {
+      "term": "beitragen zu + Dat.",
+      "definition": "to contribute to (trug bei, hat beigetragen)",
+      "unit": "C1"
+    },
+    {
+      "term": "hinweisen auf + Akk.",
+      "definition": "to point out, draw attention to (wies hin, hat hingewiesen)",
+      "unit": "C1"
+    },
+    {
+      "term": "voraussetzen",
+      "definition": "to presuppose, require (setzte voraus, hat vorausgesetzt)",
+      "unit": "C1"
+    },
+    {
+      "term": "anknüpfen an + Akk.",
+      "definition": "to build upon, tie into (knüpfte an, hat angeknüpft)",
+      "unit": "C1"
+    },
+    {
+      "term": "ausschöpfen",
+      "definition": "to exhaust, fully utilize (schöpfte aus, hat ausgeschöpft)",
+      "unit": "C1"
+    },
+    {
+      "term": "unerlässlich",
+      "definition": "indispensable, essential",
+      "unit": "C1"
+    },
+    {
+      "term": "unhaltbar",
+      "definition": "untenable, indefensible, intolerable",
+      "unit": "C1"
+    },
+    {
+      "term": "geringfügig",
+      "definition": "minor, negligible, marginal",
+      "unit": "C1"
+    },
+    {
+      "term": "weitreichend",
+      "definition": "far-reaching, extensive",
+      "unit": "C1"
+    },
+    {
+      "term": "fundiert",
+      "definition": "well-founded, thorough, sound",
+      "unit": "C1"
+    },
+    {
+      "term": "absehbar",
+      "definition": "foreseeable, predictable",
+      "unit": "C1"
+    },
+    {
+      "term": "insofern ..., als",
+      "definition": "insofar as, to the extent that",
+      "unit": "C1"
+    },
+    {
+      "term": "wohingegen",
+      "definition": "whereas, while on the other hand",
+      "unit": "C1"
+    },
+    {
+      "term": "angesichts + Gen.",
+      "definition": "in view of, given, in light of",
+      "unit": "C1"
+    },
+    {
+      "term": "infolge + Gen.",
+      "definition": "as a result of, owing to",
+      "unit": "C1"
+    },
+    {
+      "term": "ungeachtet + Gen.",
+      "definition": "regardless of, notwithstanding",
+      "unit": "C1"
+    },
+    {
+      "term": "anhand + Gen.",
+      "definition": "by means of, on the basis of",
+      "unit": "C1"
+    },
+    {
+      "term": "in Erwägung ziehen",
+      "definition": "to take into consideration, contemplate",
+      "unit": "C1"
+    },
+    {
+      "term": "in Anspruch nehmen",
+      "definition": "to make use of; to take up (time)",
+      "unit": "C1"
+    },
+    {
+      "term": "Rechnung tragen + Dat.",
+      "definition": "to take into account, accommodate",
+      "unit": "C1"
+    },
+    {
+      "term": "in Kauf nehmen",
+      "definition": "to accept as a trade-off, put up with",
+      "unit": "C1"
+    },
+    {
+      "term": "den Rahmen sprengen",
+      "definition": "to go beyond the scope, exceed the bounds",
+      "unit": "C1"
     }
   ],
   "assessment": {
@@ -4581,6 +5322,22 @@
           "example": "Für den Erfolg war die Datenqualität ausschlaggebend."
         },
         {
+          "id": "dec1.c1.793778814d",
+          "term": "der Wandel",
+          "meaning": "transformation, shift, change",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der demografische Wandel stellt die Rentensysteme vor enorme Herausforderungen."
+        },
+        {
+          "id": "dec1.c1.e6ebd592e2",
+          "term": "zurückführen auf + Akk.",
+          "meaning": "to attribute to, trace back to (führte zurück, hat zurückgeführt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Ökonomen führen den Produktivitätsrückgang vor allem auf mangelnde Investitionen zurück."
+        },
+        {
           "id": "dec1.c1.c33d72c303",
           "term": "darlegen",
           "meaning": "to lay out, explain systematically",
@@ -4653,6 +5410,22 @@
           "example": "Dies widerspricht der gängigen Lehrmeinung."
         },
         {
+          "id": "dec1.c1.abee6a37f4",
+          "term": "die Auswirkung, -en",
+          "meaning": "impact, repercussion, effect",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die langfristigen Auswirkungen der Reform lassen sich erst nach Jahren bewerten."
+        },
+        {
+          "id": "dec1.c1.75733449e6",
+          "term": "absehen von + Dat.",
+          "meaning": "to refrain from, dispense with (sah ab, hat abgesehen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Angesichts der geringen Schuld sah die Staatsanwaltschaft von einer Anklageerhebung ab."
+        },
+        {
           "id": "dec1.c1.5c8277b7cb",
           "term": "sich abzeichnen",
           "meaning": "to begin to emerge",
@@ -4709,6 +5482,22 @@
           "example": "Anhand der Kurve lässt sich der Rückgang ablesen."
         },
         {
+          "id": "dec1.c1.afff74d0dc",
+          "term": "das Ausmaß, -e",
+          "meaning": "extent, scale, magnitude",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Das volle Ausmaß des Schadens wurde erst nach Abschluss der Untersuchung sichtbar."
+        },
+        {
+          "id": "dec1.c1.1aed20c211",
+          "term": "beitragen zu + Dat.",
+          "meaning": "to contribute to (trug bei, hat beigetragen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Transparente Kommunikation trägt maßgeblich zum Vertrauensaufbau innerhalb eines Teams bei."
+        },
+        {
           "id": "dec1.c1.f7c2cf1c49",
           "term": "in Kraft treten",
           "meaning": "to come into force (inchoative FVG)",
@@ -4757,6 +5546,22 @@
           "example": "Viele Studierende brachten ihre Zweifel zum Ausdruck."
         },
         {
+          "id": "dec1.c1.03e9a6856d",
+          "term": "die Voraussetzung, -en",
+          "meaning": "prerequisite, precondition",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Eine fundierte Datenanalyse ist die Grundvoraussetzung für tragfähige Entscheidungen."
+        },
+        {
+          "id": "dec1.c1.4c052a45b3",
+          "term": "hinweisen auf + Akk.",
+          "meaning": "to point out, draw attention to (wies hin, hat hingewiesen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Zahlreiche Fachleute haben wiederholt auf die Verwundbarkeit kritischer Infrastrukturen hingewiesen."
+        },
+        {
           "id": "dec1.c1.ade655c213",
           "term": "in Frage stellen",
           "meaning": "to call into question",
@@ -4797,6 +5602,22 @@
           "example": "Der Entwurf trägt den neuen Anforderungen Rechnung."
         },
         {
+          "id": "dec1.c1.1db899c241",
+          "term": "der Ansatz, ¨-e",
+          "meaning": "approach, methodology, starting point",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Dieser interdisziplinäre Ansatz eröffnet völlig neue Perspektiven in der Klimaforschung."
+        },
+        {
+          "id": "dec1.c1.b2754033e3",
+          "term": "voraussetzen",
+          "meaning": "to presuppose, require (setzte voraus, hat vorausgesetzt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Ein belastbarer Konsens setzt die Bereitschaft aller Parteien zu schmerzhaften Zugeständnissen voraus."
+        },
+        {
           "id": "dec1.c1.2ba26f40b1",
           "term": "unabdingbar",
           "meaning": "indispensable, essential",
@@ -4827,6 +5648,22 @@
           "pos": "adjective",
           "level": "C1",
           "example": "Überlange Nominalketten wirken oft schwerfällig."
+        },
+        {
+          "id": "dec1.c1.cbd8b9fb2f",
+          "term": "die Maßnahme, -n",
+          "meaning": "measure, intervention, countermeasure",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Ohne flankierende Maßnahmen wird das Gesetz seine erhoffte Wirkung verfehlen."
+        },
+        {
+          "id": "dec1.c1.ecdd37c1ff",
+          "term": "anknüpfen an + Akk.",
+          "meaning": "to build upon, tie into (knüpfte an, hat angeknüpft)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Das aktuelle Forschungsprojekt knüpft unmittelbar an die Ergebnisse der Vorgängerstudie an."
         },
         {
           "id": "dec1.c1.c1c905f833",
@@ -4893,6 +5730,22 @@
           "example": "Stabile Rahmenbedingungen fördern Innovationen."
         },
         {
+          "id": "dec1.c1.06f9e893d7",
+          "term": "der Spielraum, ¨-e",
+          "meaning": "leeway, margin, scope",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der finanzielle Spielraum der Kommunen hat sich infolge der Inflation stark verengt."
+        },
+        {
+          "id": "dec1.c1.4c4294a6fb",
+          "term": "ausschöpfen",
+          "meaning": "to exhaust, fully utilize (schöpfte aus, hat ausgeschöpft)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Bislang hat die Region ihr Potenzial im Bereich der erneuerbaren Energien kaum ausgeschöpft."
+        },
+        {
           "id": "dec1.c1.3495924243",
           "term": "gewährleisten",
           "meaning": "to guarantee, ensure",
@@ -4949,6 +5802,22 @@
           "example": "Ein Datenleck hätte gravierende Folgen."
         },
         {
+          "id": "dec1.c1.3f4453ad50",
+          "term": "die Gegebenheit, -en",
+          "meaning": "given circumstance, local condition",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Bei der Umsetzung des Konzepts müssen die regionalen Gegebenheiten berücksichtigt werden."
+        },
+        {
+          "id": "dec1.c1.7ec9bb49fb",
+          "term": "unerlässlich",
+          "meaning": "indispensable, essential",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Für den Erfolg klinischer Studien ist eine lückenlose Dokumentation unerlässlich."
+        },
+        {
           "id": "dec1.c1.f84f9ef827",
           "term": "sofern",
           "meaning": "provided that (subordinating, verb-final)",
@@ -4987,6 +5856,22 @@
           "pos": "conjunction",
           "level": "C1",
           "example": "Die Kosten variieren, je nachdem, welches Verfahren man wählt."
+        },
+        {
+          "id": "dec1.c1.55bc80e603",
+          "term": "die Zielsetzung, -en",
+          "meaning": "objective, strategic aim",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die ursprüngliche Zielsetzung des Projekts musste angesichts knapper Mittel revidiert werden."
+        },
+        {
+          "id": "dec1.c1.4f866ab642",
+          "term": "unhaltbar",
+          "meaning": "untenable, indefensible, intolerable",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Angesichts der neuen Beweislage erwies sich die bisherige Position des Unternehmens als unhaltbar."
         },
         {
           "id": "dec1.c1.d58a52be22",
@@ -5037,6 +5922,22 @@
           "example": "Das Verfahren wurde mangels Beweisen eingestellt."
         },
         {
+          "id": "dec1.c1.f2e43cd85e",
+          "term": "das Gefälle, -",
+          "meaning": "disparity, gradient, gap",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Das wirtschaftliche Gefälle zwischen urbanen Zentren und ländlichen Regionen nimmt weiter zu."
+        },
+        {
+          "id": "dec1.c1.5d2a5f8e30",
+          "term": "geringfügig",
+          "meaning": "minor, negligible, marginal",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Die jüngste Anpassung der Zinsen führte lediglich zu geringfügigen Schwankungen an der Börse."
+        },
+        {
           "id": "dec1.c1.5cbc10ef86",
           "term": "sich berufen auf",
           "meaning": "to invoke, appeal to (+ Akk.)",
@@ -5067,6 +5968,22 @@
           "pos": "verb",
           "level": "C1",
           "example": "Der Autor behauptet, die Daten seien vollständig."
+        },
+        {
+          "id": "dec1.c1.9538deb051",
+          "term": "die Befugnis, -se",
+          "meaning": "authority, competence, mandate",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der Ausschuss überschritt bei der Datenerhebung eindeutig seine gesetzlichen Befugnisse."
+        },
+        {
+          "id": "dec1.c1.6de0e81c54",
+          "term": "weitreichend",
+          "meaning": "far-reaching, extensive",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Der Beschluss hat weitreichende Konsequenzen für die gesamte europäische Handelspolitik."
         },
         {
           "id": "dec1.c1.85e707eb11",
@@ -5117,6 +6034,22 @@
           "example": "Der Schritt ist sinnvoll, zumal die Kosten sinken."
         },
         {
+          "id": "dec1.c1.528f519515",
+          "term": "der Vorbehalt, -e",
+          "meaning": "reservation, caveat, proviso",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der Vertrag wurde lediglich unter dem Vorbehalt der Zustimmung des Aufsichtsrats unterzeichnet."
+        },
+        {
+          "id": "dec1.c1.69c42a0f85",
+          "term": "fundiert",
+          "meaning": "well-founded, thorough, sound",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Eine fundierte Kritik setzt voraus, dass man die zugrunde liegenden Quellen sorgfältig geprüft hat."
+        },
+        {
           "id": "dec1.c1.5605aebc31",
           "term": "sich auseinandersetzen mit",
           "meaning": "to engage critically with (+ Dat.)",
@@ -5149,6 +6082,22 @@
           "example": "Wir werden Ihr Anliegen umgehend prüfen."
         },
         {
+          "id": "dec1.c1.11b28bb785",
+          "term": "die Bestrebung, -en",
+          "meaning": "endeavor, aspiration, effort",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Trotz intensiver diplomatischer Bestrebungen konnte kein dauerhafter Kompromiss erzielt werden."
+        },
+        {
+          "id": "dec1.c1.d42662f2f8",
+          "term": "absehbar",
+          "meaning": "foreseeable, predictable",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "In absehbarer Zeit ist kaum mit einer spürbaren Entspannung auf dem Arbeitsmarkt zu rechnen."
+        },
+        {
           "id": "dec1.c1.1c263d4f60",
           "term": "fragwürdig",
           "meaning": "questionable, dubious",
@@ -5179,6 +6128,22 @@
           "pos": "adverb",
           "level": "C1",
           "example": "Schließlich geht es um die langfristige Qualität."
+        },
+        {
+          "id": "dec1.c1.c8dab2cdf9",
+          "term": "das Erfordernis, -se",
+          "meaning": "requirement, exigency, necessity",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Das Konzept wird den vielfältigen Erfordernissen einer altersgerechten Stadtplanung gerecht."
+        },
+        {
+          "id": "dec1.c1.c82000dd10",
+          "term": "insofern ..., als",
+          "meaning": "insofar as, to the extent that",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Das Urteil ist insofern wegweisend, als es erstmals klare Grenzen für algorithmische Entscheidungen zieht."
         },
         {
           "id": "dec1.c1.84c280351c",
@@ -5221,6 +6186,22 @@
           "example": "Die Moderatorin vermittelte geschickt zwischen den Seiten."
         },
         {
+          "id": "dec1.c1.1c7fbcf261",
+          "term": "die Tragweite",
+          "meaning": "reach, far-reaching consequence, gravity",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Vielen Beteiligten war die politische Tragweite dieser Entscheidung zunächst nicht bewusst."
+        },
+        {
+          "id": "dec1.c1.e41cb46394",
+          "term": "wohingegen",
+          "meaning": "whereas, while on the other hand",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Die Exporte nach Asien stiegen spürbar an, wohingegen die Nachfrage im Inland stagnierte."
+        },
+        {
           "id": "dec1.c1.6659df074d",
           "term": "entkräften",
           "meaning": "to refute, weaken",
@@ -5259,6 +6240,22 @@
           "pos": "noun",
           "level": "C1",
           "example": "Medienkompetenz nimmt heute einen hohen Stellenwert ein."
+        },
+        {
+          "id": "dec1.c1.da8c6da597",
+          "term": "der Umbruch, ¨-e",
+          "meaning": "upheaval, radical transition",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die gesamte Automobilbranche befindet sich derzeit in einem tiefgreifenden strukturellen Umbruch."
+        },
+        {
+          "id": "dec1.c1.a6d4f02bfe",
+          "term": "angesichts + Gen.",
+          "meaning": "in view of, given, in light of",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Angesichts der angespannten Haushaltslage wurden mehrere geplante Subventionen gestrichen."
         },
         {
           "id": "dec1.c1.81180aa250",
@@ -5301,6 +6298,22 @@
           "example": "Eine ausgewogene Rezension nennt Stärken und Schwächen."
         },
         {
+          "id": "dec1.c1.9b967209f3",
+          "term": "die Abweichung, -en",
+          "meaning": "deviation, discrepancy, variance",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Selbst geringfügige Abweichungen vom Messprotokoll können das Endergebnis verfälschen."
+        },
+        {
+          "id": "dec1.c1.0f98bb9504",
+          "term": "infolge + Gen.",
+          "meaning": "as a result of, owing to",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Infolge anhaltender Lieferengpässe verzögerte sich die Fertigstellung des Bauprojekts um Monate."
+        },
+        {
           "id": "dec1.c1.acb8a91ed6",
           "term": "veranschaulichen",
           "meaning": "to illustrate, make concrete",
@@ -5333,6 +6346,22 @@
           "example": "Geben Sie fremde Positionen stets neutral wieder."
         },
         {
+          "id": "dec1.c1.8d11b748a5",
+          "term": "der Einwand, ¨-e",
+          "meaning": "objection, counterargument",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die Gutachterin entkräftete sämtliche fachlichen Einwände mit überzeugenden empirischen Belegen."
+        },
+        {
+          "id": "dec1.c1.5a1f70be70",
+          "term": "ungeachtet + Gen.",
+          "meaning": "regardless of, notwithstanding",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Ungeachtet massiver Proteste aus der Bevölkerung hielt die Regierung an ihrem Kurs fest."
+        },
+        {
           "id": "dec1.c1.cb12a24139",
           "term": "anführen",
           "meaning": "to cite, adduce",
@@ -5363,6 +6392,22 @@
           "pos": "verb",
           "level": "C1",
           "example": "Die Kundin beanstandete die verspätete Lieferung."
+        },
+        {
+          "id": "dec1.c1.a610bd26fc",
+          "term": "die Schnittstelle, -n",
+          "meaning": "interface, intersection",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Ihre Position liegt genau an der Schnittstelle zwischen Forschung und industrieller Anwendung."
+        },
+        {
+          "id": "dec1.c1.b73f90b1cd",
+          "term": "anhand + Gen.",
+          "meaning": "by means of, on the basis of",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Anhand konkreter Fallbeispiele lässt sich die theoretische Argumentation deutlich besser nachvollziehen."
         },
         {
           "id": "dec1.c1.5824e800bd",
@@ -5405,6 +6450,22 @@
           "example": "Die Nachfrage brach ein; infolgedessen sanken die Preise."
         },
         {
+          "id": "dec1.c1.445242a86c",
+          "term": "das Versäumnis, -se",
+          "meaning": "omission, failure, oversight",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die verspätete Modernisierung der Infrastruktur offenbart gravierende politische Versäumnisse der vergangenen Jahrzehnte."
+        },
+        {
+          "id": "dec1.c1.1762d0742d",
+          "term": "in Erwägung ziehen",
+          "meaning": "to take into consideration, contemplate",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Aufgrund der steigenden Energiekosten ziehen viele Betriebe eine Verlagerung einzelner Standorte in Erwägung."
+        },
+        {
           "id": "dec1.c1.ede60efc18",
           "term": "hingegen",
           "meaning": "in contrast, however",
@@ -5427,6 +6488,22 @@
           "pos": "verb (separable)",
           "level": "C1",
           "example": "Bekannte Begriffe lassen sich im Vorfeld voranstellen."
+        },
+        {
+          "id": "dec1.c1.6b5242d9e9",
+          "term": "die Zumutung, -en",
+          "meaning": "imposition, unreasonable demand",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Für viele Pendler stellen die wiederholten Zugausfälle eine unhaltbare Zumutung dar."
+        },
+        {
+          "id": "dec1.c1.e63925f39f",
+          "term": "in Anspruch nehmen",
+          "meaning": "to make use of; to take up (time)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Die gründliche Auswertung der Rohdaten nahm deutlich mehr Zeit in Anspruch als ursprünglich veranschlagt."
         },
         {
           "id": "dec1.c1.4b8194ec6c",
@@ -5477,6 +6554,22 @@
           "example": "In der Debatte kommt der soziale Aspekt oft zu kurz."
         },
         {
+          "id": "dec1.c1.c9925d3d6e",
+          "term": "der Rückschluss, ¨-e",
+          "meaning": "inference, conclusion",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Eine zu kleine Stichprobe lässt keine verlässlichen Rückschlüsse auf die Gesamtbevölkerung zu."
+        },
+        {
+          "id": "dec1.c1.7679943d88",
+          "term": "Rechnung tragen + Dat.",
+          "meaning": "to take into account, accommodate",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Der überarbeitete Lehrplan trägt den veränderten Anforderungen der digitalen Arbeitswelt Rechnung."
+        },
+        {
           "id": "dec1.c1.cf27f3f013",
           "term": "zurückführen auf",
           "meaning": "to trace back to (+ Akk.)",
@@ -5501,6 +6594,22 @@
           "example": "Fassen Sie die Kernthese in eigenen Worten zusammen."
         },
         {
+          "id": "dec1.c1.63892a1946",
+          "term": "die Bewältigung",
+          "meaning": "coping, management, overcoming",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die Bewältigung der Energiekrise erfordert sowohl technologische Innovation als auch gesellschaftlichen Konsens."
+        },
+        {
+          "id": "dec1.c1.dcc5440420",
+          "term": "in Kauf nehmen",
+          "meaning": "to accept as a trade-off, put up with",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Wer rasches Wachstum anstrebt, muss mitunter erhebliche finanzielle Risiken in Kauf nehmen."
+        },
+        {
           "id": "dec1.c1.089875cc52",
           "term": "nachvollziehen",
           "meaning": "to trace, comprehend reasoning",
@@ -5523,6 +6632,22 @@
           "pos": "verb",
           "level": "C1",
           "example": "So lassen sich typische Kasusfehler rechtzeitig ausmerzen."
+        },
+        {
+          "id": "dec1.c1.573460218b",
+          "term": "sich auswirken auf + Akk.",
+          "meaning": "to have an effect or impact on (wirkte sich aus, hat sich ausgewirkt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die anhaltende Dürre wirkt sich gravierend auf die landwirtschaftlichen Erträge aus."
+        },
+        {
+          "id": "dec1.c1.a821e05385",
+          "term": "den Rahmen sprengen",
+          "meaning": "to go beyond the scope, exceed the bounds",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Eine detaillierte Analyse sämtlicher historischer Vorläufer würde den Rahmen dieses Aufsatzes sprengen."
         },
         {
           "id": "dec1.c1.79e4732fbe",
@@ -5557,6 +6682,14 @@
           "example": "Im zweiten Abschnitt nehmen wir die Ursachen unter die Lupe."
         },
         {
+          "id": "dec1.c1.dd0de8e528",
+          "term": "vorweisen",
+          "meaning": "to demonstrate, exhibit, produce (wies vor, hat vorgewiesen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die Bewerberin kann eine langjährige Führungserfahrung im internationalen Umfeld vorweisen."
+        },
+        {
           "id": "dec1.c1.6c5db1837c",
           "term": "maßgeblich",
           "meaning": "decisive, authoritative",
@@ -5589,6 +6722,14 @@
           "example": "Diese Debatte prägte die Politik nachhaltig."
         },
         {
+          "id": "dec1.c1.2cb17a9f10",
+          "term": "erörtern",
+          "meaning": "to discuss in depth, deliberate (erörterte, hat erörtert)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Im Rahmen der Podiumsdiskussion wurden ethische Grenzen der Gentechnik ausführlich erörtert."
+        },
+        {
           "id": "dec1.c1.2175bffc09",
           "term": "im Hinblick auf",
           "meaning": "with a view to, regarding (+ Akk.)",
@@ -5611,6 +6752,14 @@
           "pos": "preposition",
           "level": "C1",
           "example": "Im Unterschied zum Vorjahr stiegen die Exporte."
+        },
+        {
+          "id": "dec1.c1.39fa8c9559",
+          "term": "unterbinden",
+          "meaning": "to curb, put a stop to, prevent (unterband, hat unterbunden)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Durch gezielte Kontrollen sollen illegale Finanzströme künftig wirksam unterbunden werden."
         },
         {
           "id": "dec1.c1.f469abd7d4",
@@ -5653,6 +6802,14 @@
           "example": "Für das Seminar muss ich ein Referat und eine Hausarbeit abgeben."
         },
         {
+          "id": "dec1.c1.43bde20c65",
+          "term": "sich belaufen auf + Akk.",
+          "meaning": "to amount to (belief sich, hat sich belaufen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die voraussichtlichen Gesamtkosten der Sanierung belaufen sich auf rund zwölf Millionen Euro."
+        },
+        {
           "id": "dec1.c1.ee5d291e93",
           "term": "tragfähig",
           "meaning": "viable, durable",
@@ -5685,6 +6842,14 @@
           "example": "Die Fristverlängerung muss beim Prüfungsamt beantragt werden."
         },
         {
+          "id": "dec1.c1.58924fdbd7",
+          "term": "sich auseinandersetzen mit + Dat.",
+          "meaning": "to engage critically with, confront (setzte sich auseinander, hat sich auseinandergesetzt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die Studie setzt sich differenziert mit den sozialen Folgen der Automatisierung auseinander."
+        },
+        {
           "id": "dec1.c1.d19b4da25e",
           "term": "die Betonung, -en",
           "meaning": "stress, emphasis",
@@ -5699,6 +6864,14 @@
           "pos": "verb",
           "level": "C1",
           "example": "Kurze geplante Pausen wirken besser als nervöses Stocken."
+        },
+        {
+          "id": "dec1.c1.08705bfa3d",
+          "term": "sich berufen auf + Akk.",
+          "meaning": "to invoke, appeal to, cite (berief sich, hat sich berufen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "In ihrer Begründung berief sich die Verteidigung auf ein Grundsatzurteil des Bundesverfassungsgerichts."
         },
         {
           "id": "dec1.c1.89e502b744",
@@ -5725,6 +6898,14 @@
           "example": "Lesen Sie die Aufgabenstellung vor dem Schreiben genau."
         },
         {
+          "id": "dec1.c1.7de173a3d6",
+          "term": "sich widmen + Dat.",
+          "meaning": "to devote oneself to, address (widmete sich, hat sich gewidmet)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Das dritte Kapitel widmet sich ausschließlich den methodischen Einschränkungen der Erhebung."
+        },
+        {
           "id": "dec1.c1.758da873b5",
           "term": "der Distraktor, -en",
           "meaning": "distractor (wrong MCQ option)",
@@ -5741,6 +6922,14 @@
           "example": "Zwei Optionen lassen sich sofort sicher ausschließen."
         },
         {
+          "id": "dec1.c1.75e101acd1",
+          "term": "sich entziehen + Dat.",
+          "meaning": "to evade, elude, shirk (entzog sich, hat sich entzogen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Bestimmte subtile Kommunikationsmuster entziehen sich einer rein quantitativen Messung."
+        },
+        {
           "id": "dec1.c1.0f8190e598",
           "term": "die Zeitplanung",
           "meaning": "time management",
@@ -5755,6 +6944,14 @@
           "pos": "verb (separable)",
           "level": "C1",
           "example": "Planen Sie fünf Minuten ein, um gezielt nachzubessern."
+        },
+        {
+          "id": "dec1.c1.f090646163",
+          "term": "verweisen auf + Akk.",
+          "meaning": "to refer to, point to (verwies, hat verwiesen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die Ministerin verwies in ihrer Stellungnahme ausdrücklich auf die geltende Rechtslage."
         }
       ]
     }
@@ -5762,7 +6959,7 @@
   "orientation_visual": {},
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "1bf6264a979e542778bdd040df14b3edb3789900f2868f1dd03aea939cf77b36",
+    "content_sha256": "9db50f67e861a6b943b7b4e664c0891da4223cc261503e8fd30b4909ad3f921b",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested comprehensive German B2-C1 curriculum on 2026-11-27."

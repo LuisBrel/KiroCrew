@@ -126,6 +126,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "No tengo mucho tiempo hoy, pero hace buen tiempo."
+            },
+            {
+              "id": "es.a1.754b031382",
+              "term": "la calle",
+              "meaning": "street",
+              "pos": "noun",
+              "level": "A1",
+              "example": "Vivo en la calle principal cerca del metro."
             }
           ],
           "knowledge_gate": [
@@ -220,6 +228,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "Mi trabajo empieza a las nueve."
+            },
+            {
+              "id": "es.a1.d69dfa74f8",
+              "term": "la mano",
+              "meaning": "hand (irregular feminine ending in -o)",
+              "pos": "noun",
+              "level": "A1",
+              "example": "Lávate la mano antes de preparar la cena."
             }
           ],
           "knowledge_gate": [
@@ -321,6 +337,14 @@
               "pos": "connector",
               "level": "A1",
               "example": "¿Por qué estudias español? Porque me gusta mucho."
+            },
+            {
+              "id": "es.a1.81f2c35fbc",
+              "term": "la comida",
+              "meaning": "food / meal",
+              "pos": "noun",
+              "level": "A1",
+              "example": "La comida de este restaurante es muy barata."
             }
           ],
           "knowledge_gate": [
@@ -437,6 +461,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "Vivo en el primer piso."
+            },
+            {
+              "id": "es.a1.c831331950",
+              "term": "listo",
+              "meaning": "clever (ser) / ready (estar)",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "Estoy listo para salir en cinco minutos."
             }
           ],
           "knowledge_gate": [
@@ -515,6 +547,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "Estudio por la mañana."
+            },
+            {
+              "id": "es.a1.087920c88c",
+              "term": "aburrido",
+              "meaning": "boring (ser) / bored (estar)",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "La película es aburrida, así que estoy aburrido."
             }
           ],
           "knowledge_gate": [
@@ -593,6 +633,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "Tengo cita el jueves a las diez."
+            },
+            {
+              "id": "es.a1.6f27656a96",
+              "term": "bueno",
+              "meaning": "good (ser) / tasty or well (estar); opp. malo",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "Esta sopa está muy buena hoy."
             }
           ],
           "knowledge_gate": [
@@ -709,6 +757,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "Tengo un hermano menor."
+            },
+            {
+              "id": "es.a1.80357a8246",
+              "term": "grande",
+              "meaning": "big / large (opp. pequeño)",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "Mi apartamento no es grande, pero tiene mucha luz."
             }
           ],
           "knowledge_gate": [
@@ -803,6 +859,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "Es un buen libro y hace mal tiempo."
+            },
+            {
+              "id": "es.a1.6ea08e96f4",
+              "term": "caro",
+              "meaning": "expensive (opp. barato)",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "El alquiler en el centro es demasiado caro."
             }
           ],
           "knowledge_gate": [
@@ -889,6 +953,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "La gente aquí es muy amable."
+            },
+            {
+              "id": "es.a1.2a072d5705",
+              "term": "siempre",
+              "meaning": "always (opp. nunca)",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Siempre desayuno pan con tomate y aceite."
             }
           ],
           "knowledge_gate": [
@@ -1020,6 +1092,14 @@
               "pos": "verb (periphrasis)",
               "level": "A1",
               "example": "Ahora mismo estoy repasando los verbos."
+            },
+            {
+              "id": "es.a1.2b0f2002d2",
+              "term": "todavía",
+              "meaning": "still / yet",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Todavía estoy en la oficina terminando un correo."
             }
           ],
           "knowledge_gate": [
@@ -1098,6 +1178,14 @@
               "pos": "adverb",
               "level": "A1",
               "example": "A veces estudio por la noche."
+            },
+            {
+              "id": "es.a1.3eb4027bf3",
+              "term": "porque",
+              "meaning": "because",
+              "pos": "connector",
+              "level": "A1",
+              "example": "Llevo paraguas porque va a llover esta tarde."
             }
           ],
           "knowledge_gate": [
@@ -1176,6 +1264,14 @@
               "pos": "verb",
               "level": "A1",
               "example": "Toca el piano desde niño."
+            },
+            {
+              "id": "es.a1.92a0073177",
+              "term": "pero",
+              "meaning": "but",
+              "pos": "connector",
+              "level": "A1",
+              "example": "Hablo un poco de español, pero quiero practicar más."
             }
           ],
           "knowledge_gate": [
@@ -1300,6 +1396,14 @@
               "pos": "idiom",
               "level": "A1",
               "example": "Tengo muchas ganas de viajar a España."
+            },
+            {
+              "id": "es.a1.1aad9ec78a",
+              "term": "tener prisa",
+              "meaning": "to be in a hurry",
+              "pos": "idiom",
+              "level": "A1",
+              "example": "Perdona, tengo mucha prisa y pierdo el tren."
             }
           ],
           "knowledge_gate": [
@@ -2418,6 +2522,14 @@
               "pos": "adverb",
               "level": "A2",
               "example": "Todavía no he terminado el ejercicio."
+            },
+            {
+              "id": "es.a2.e0bd7ddf90",
+              "term": "el barrio",
+              "meaning": "neighborhood",
+              "pos": "noun",
+              "level": "A2",
+              "example": "Mi barrio es tranquilo y tiene varios parques."
             }
           ],
           "knowledge_gate": [
@@ -2496,6 +2608,14 @@
               "pos": "adverb",
               "level": "A2",
               "example": "Ayer estudié toda la tarde."
+            },
+            {
+              "id": "es.a2.fa2613271b",
+              "term": "el alquiler",
+              "meaning": "rent",
+              "pos": "noun",
+              "level": "A2",
+              "example": "Pagamos el alquiler el primer día de cada mes."
             }
           ],
           "knowledge_gate": [
@@ -2581,6 +2701,14 @@
               "pos": "connector",
               "level": "A2",
               "example": "Llegué tarde y entonces perdí el tren."
+            },
+            {
+              "id": "es.a2.7ea0ccfa7e",
+              "term": "dormir",
+              "meaning": "to sleep (o to ue / o to u stem-changing)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Anoche no dormí bien por el ruido de la calle."
             }
           ],
           "knowledge_gate": [
@@ -2697,6 +2825,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Tuve un problema técnico, pero ya está resuelto."
+            },
+            {
+              "id": "es.a2.3547678e46",
+              "term": "ponerse",
+              "meaning": "to put on / become (reflexive, irregular: pongo)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Me pongo el abrigo porque hace bastante viento."
             }
           ],
           "knowledge_gate": [
@@ -2775,6 +2911,14 @@
               "pos": "verb (stem-change)",
               "level": "A2",
               "example": "Empecé el curso en octubre."
+            },
+            {
+              "id": "es.a2.4b3ee9f4ab",
+              "term": "seguro",
+              "meaning": "safe (ser) / sure (estar); opp. peligroso",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "No estoy seguro de la hora exacta del vuelo."
             }
           ],
           "knowledge_gate": [
@@ -2845,6 +2989,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Hice la maleta anoche."
+            },
+            {
+              "id": "es.a2.098cea9cec",
+              "term": "rico",
+              "meaning": "rich (ser) / delicious (estar); opp. pobre",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "La paella de tu abuela está riquísima."
             }
           ],
           "knowledge_gate": [
@@ -2961,6 +3113,14 @@
               "pos": "verb (stem-change)",
               "level": "A2",
               "example": "Cuando era niño me encontraba muy cómodo allí."
+            },
+            {
+              "id": "es.a2.f1e9fd76b0",
+              "term": "libre",
+              "meaning": "independent (ser) / available (estar); opp. ocupado",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "¿Esta mesa está libre o está reservada?"
             }
           ],
           "knowledge_gate": [
@@ -3047,6 +3207,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Mi asignatura favorita era matemáticas."
+            },
+            {
+              "id": "es.a2.c4e7c4ec0f",
+              "term": "despierto",
+              "meaning": "sharp or bright (ser) / awake (estar); opp. dormido",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "Todavía estoy despierto porque tomé café tarde."
             }
           ],
           "knowledge_gate": [
@@ -3117,6 +3285,14 @@
               "pos": "connector",
               "level": "A2",
               "example": "Mientras cocinaba, sonó el timbre."
+            },
+            {
+              "id": "es.a2.e11fbabeac",
+              "term": "cómodo",
+              "meaning": "comfortable (opp. incómodo)",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "Estos zapatos son muy cómodos para caminar todo el día."
             }
           ],
           "knowledge_gate": [
@@ -3233,6 +3409,14 @@
               "pos": "verb (irregular)",
               "level": "A2",
               "example": "Quedamos a las seis; esta camisa me queda bien."
+            },
+            {
+              "id": "es.a2.3811c5f315",
+              "term": "enseguida",
+              "meaning": "right away / immediately",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Espérame un segundo, bajo enseguida."
             }
           ],
           "knowledge_gate": [
@@ -3319,6 +3503,14 @@
               "pos": "verb (reflexive)",
               "level": "A2",
               "example": "Me di cuenta de que había olvidado las llaves."
+            },
+            {
+              "id": "es.a2.389ee0a321",
+              "term": "apenas",
+              "meaning": "barely / hardly",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Apenas tengo tiempo para leer entre semana."
             }
           ],
           "knowledge_gate": [
@@ -3389,6 +3581,14 @@
               "pos": "verb (reflexive)",
               "level": "A2",
               "example": "Hoy me siento mucho más tranquilo."
+            },
+            {
+              "id": "es.a2.36338f9c4b",
+              "term": "por eso",
+              "meaning": "therefore / that is why",
+              "pos": "connector",
+              "level": "A2",
+              "example": "Estaba lloviendo fuerte, por eso tomamos un taxi."
             }
           ],
           "knowledge_gate": [
@@ -3497,6 +3697,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Lo leí en cuanto recibí el mensaje."
+            },
+            {
+              "id": "es.a2.7f18a15632",
+              "term": "echar de menos",
+              "meaning": "to miss someone or something",
+              "pos": "idiom",
+              "level": "A2",
+              "example": "Echo mucho de menos la comida de mi país."
             }
           ],
           "knowledge_gate": [
@@ -4529,6 +4737,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "No conocía el verdadero motivo."
+            },
+            {
+              "id": "es.b1.973975a1df",
+              "term": "el plazo",
+              "meaning": "deadline / term",
+              "pos": "noun",
+              "level": "B1",
+              "example": "El plazo para entregar la solicitud termina el viernes."
             }
           ],
           "knowledge_gate": [
@@ -4607,6 +4823,14 @@
               "pos": "verb (reflexive)",
               "level": "B1",
               "example": "Se negó a aceptar las condiciones."
+            },
+            {
+              "id": "es.b1.de6f0c3d96",
+              "term": "la ventaja",
+              "meaning": "advantage (opp. la desventaja)",
+              "pos": "noun",
+              "level": "B1",
+              "example": "La mayor ventaja del teletrabajo es ahorrar tiempo de transporte."
             }
           ],
           "knowledge_gate": [
@@ -4677,6 +4901,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "Ya había previsto las consecuencias."
+            },
+            {
+              "id": "es.b1.354f53311d",
+              "term": "la duda",
+              "meaning": "doubt / question",
+              "pos": "noun",
+              "level": "B1",
+              "example": "Si tienes alguna duda sobre el contrato, avísame."
             }
           ],
           "knowledge_gate": [
@@ -4793,6 +5025,14 @@
               "pos": "verb (IOP)",
               "level": "B1",
               "example": "Espero que no falte ningún documento."
+            },
+            {
+              "id": "es.b1.69b0192811",
+              "term": "el logro",
+              "meaning": "achievement / accomplishment",
+              "pos": "noun",
+              "level": "B1",
+              "example": "Terminar la carrera mientras trabajaba fue un gran logro."
             }
           ],
           "knowledge_gate": [
@@ -4871,6 +5111,14 @@
               "pos": "verb",
               "level": "B1",
               "example": "Te aconsejo que leas en voz alta."
+            },
+            {
+              "id": "es.b1.b7348fc865",
+              "term": "la conducta",
+              "meaning": "behavior / conduct",
+              "pos": "noun",
+              "level": "B1",
+              "example": "Su conducta cambió por completo después de la reunión."
             }
           ],
           "knowledge_gate": [
@@ -4956,6 +5204,14 @@
               "pos": "adverb",
               "level": "B1",
               "example": "Ojalá tengamos buen tiempo mañana."
+            },
+            {
+              "id": "es.b1.799238f7b5",
+              "term": "sugerir",
+              "meaning": "to suggest (e to ie / e to i stem-changing)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Te sugiero que revises el informe antes de enviarlo."
             }
           ],
           "knowledge_gate": [
@@ -5072,6 +5328,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "Tomarán medidas en cuanto aprueben el plan."
+            },
+            {
+              "id": "es.b1.909de33e19",
+              "term": "traducir",
+              "meaning": "to translate (irregular: traduzco, traduje)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Traduje el documento oficial al español en dos horas."
             }
           ],
           "knowledge_gate": [
@@ -5150,6 +5414,14 @@
               "pos": "connector",
               "level": "B1",
               "example": "Revísalo antes de que envíes el correo."
+            },
+            {
+              "id": "es.b1.32da00f3e3",
+              "term": "arrepentirse",
+              "meaning": "to regret (reflexive, e to ie / e to i stem-changing)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "No me arrepiento de haber cambiado de trabajo el año pasado."
             }
           ],
           "knowledge_gate": [
@@ -5220,6 +5492,14 @@
               "pos": "connector",
               "level": "B1",
               "example": "A pesar de la lluvia, salimos a caminar."
+            },
+            {
+              "id": "es.b1.069dfa2f03",
+              "term": "quejarse",
+              "meaning": "to complain (reflexive)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Los vecinos se quejaron del ruido durante las obras."
             }
           ],
           "knowledge_gate": [
@@ -5336,6 +5616,14 @@
               "pos": "idiom",
               "level": "B1",
               "example": "Ten en cuenta todos los detalles antes de decidir."
+            },
+            {
+              "id": "es.b1.35963ba101",
+              "term": "darse cuenta",
+              "meaning": "to realize (reflexive, irregular: doy, di)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Me di cuenta del error justo antes de publicar el artículo."
             }
           ],
           "knowledge_gate": [
@@ -5406,6 +5694,14 @@
               "pos": "verb (stem-change)",
               "level": "B1",
               "example": "Atiende a las instrucciones con calma."
+            },
+            {
+              "id": "es.b1.e99540bf91",
+              "term": "acostumbrarse",
+              "meaning": "to get used to (reflexive)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Me costó unos meses acostumbrarme al horario local."
             }
           ],
           "knowledge_gate": [
@@ -5476,6 +5772,14 @@
               "pos": "verb (IOP)",
               "level": "B1",
               "example": "¿Te importaría hablar más alto?"
+            },
+            {
+              "id": "es.b1.e0c3dc098b",
+              "term": "atento",
+              "meaning": "polite (ser) / paying attention (estar); opp. distraído",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "El personal fue muy atento, así que estate atento a sus consejos."
             }
           ],
           "knowledge_gate": [
@@ -5592,6 +5896,14 @@
               "pos": "adjective",
               "level": "B1",
               "example": "En la vida cotidiana usaría frases más breves."
+            },
+            {
+              "id": "es.b1.aaf8bf7f9e",
+              "term": "orgulloso",
+              "meaning": "arrogant (ser) / proud (estar); opp. humilde",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "Estamos muy orgullosos del esfuerzo de todo el equipo."
             }
           ],
           "knowledge_gate": [
@@ -5662,6 +5974,14 @@
               "pos": "verb",
               "level": "B1",
               "example": "Prometió que enviaría el resumen."
+            },
+            {
+              "id": "es.b1.c1a842abaf",
+              "term": "verde",
+              "meaning": "green (ser) / unripe or inexperienced (estar); opp. maduro",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "Estos plátanos todavía están verdes para comerlos hoy."
             }
           ],
           "knowledge_gate": [
@@ -5739,6 +6059,14 @@
               "pos": "verb (irregular)",
               "level": "B1",
               "example": "Supongo que estará en la oficina."
+            },
+            {
+              "id": "es.b1.fd92d9a6c7",
+              "term": "escaso",
+              "meaning": "scarce / limited (opp. abundante)",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "El presupuesto para nuevos proyectos es bastante escaso este año."
             }
           ],
           "knowledge_gate": [
@@ -5854,6 +6182,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "Una ciudad cuya ventaja es el transporte."
+            },
+            {
+              "id": "es.b1.e255f553a2",
+              "term": "sumamente",
+              "meaning": "extremely / highly",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "La conferencia sobre energía limpia resultó sumamente interesante."
             }
           ],
           "knowledge_gate": [
@@ -5924,6 +6260,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "Es la herramienta con la que trabajamos."
+            },
+            {
+              "id": "es.b1.ce294be39d",
+              "term": "de repente",
+              "meaning": "suddenly",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "De repente se fue la luz en todo el edificio."
             }
           ],
           "knowledge_gate": [
@@ -5994,6 +6338,14 @@
               "pos": "adjective",
               "level": "B1",
               "example": "Necesitamos una fuente que sea fiable."
+            },
+            {
+              "id": "es.b1.dd000c8513",
+              "term": "a pesar de que",
+              "meaning": "even though / despite the fact that",
+              "pos": "connector",
+              "level": "B1",
+              "example": "Salimos a caminar a pesar de que hacía bastante frío."
             }
           ],
           "knowledge_gate": [
@@ -6102,6 +6454,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "Te mandé el enlace por correo."
+            },
+            {
+              "id": "es.b1.d734c8098f",
+              "term": "importar un pepino",
+              "meaning": "to not care at all",
+              "pos": "idiom",
+              "level": "B1",
+              "example": "A Marta le importa un pepino lo que opinen los demás."
             }
           ],
           "knowledge_gate": [
@@ -6172,6 +6532,14 @@
               "pos": "adjective",
               "level": "B1",
               "example": "Para ser un curso inicial, es exigente."
+            },
+            {
+              "id": "es.b1.12d9498485",
+              "term": "tomar el pelo",
+              "meaning": "to pull someone's leg / tease",
+              "pos": "idiom",
+              "level": "B1",
+              "example": "No me tomes el pelo, sé que no ganaste la lotería."
             }
           ],
           "knowledge_gate": [
@@ -6629,6 +6997,14 @@
               "pos": "connector",
               "level": "B2",
               "example": "Habla como si conociera el proyecto desde hace años."
+            },
+            {
+              "id": "es.b2.139830c99e",
+              "term": "la huella",
+              "meaning": "footprint / trace / mark",
+              "pos": "noun",
+              "level": "B2",
+              "example": "Buscamos reducir la huella de carbono de nuestra fábrica."
             }
           ],
           "knowledge_gate": [
@@ -6707,6 +7083,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Ojalá hubiéramos detectado ese sesgo antes."
+            },
+            {
+              "id": "es.b2.16cfbfc0ec",
+              "term": "el desenlace",
+              "meaning": "outcome / resolution",
+              "pos": "noun",
+              "level": "B2",
+              "example": "Nadie esperaba un desenlace tan sorprendente en la negociación."
             }
           ],
           "knowledge_gate": [
@@ -6777,6 +7161,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Le pedí que cuidara los matices."
+            },
+            {
+              "id": "es.b2.47357a3ec9",
+              "term": "el rasgo",
+              "meaning": "trait / feature",
+              "pos": "noun",
+              "level": "B2",
+              "example": "La empatía es un rasgo fundamental en cualquier líder."
             }
           ],
           "knowledge_gate": [
@@ -6893,6 +7285,14 @@
               "pos": "verb (irregular)",
               "level": "B2",
               "example": "No cabe duda de que habría sido mejor avisar."
+            },
+            {
+              "id": "es.b2.9c55fe05e2",
+              "term": "la coyuntura",
+              "meaning": "juncture / current situation",
+              "pos": "noun",
+              "level": "B2",
+              "example": "Dada la coyuntura económica actual, conviene actuar con prudencia."
             }
           ],
           "knowledge_gate": [
@@ -6963,6 +7363,14 @@
               "pos": "adjective",
               "level": "B2",
               "example": "Sin financiación, el proyecto sería inviable."
+            },
+            {
+              "id": "es.b2.723467bea1",
+              "term": "el alcance",
+              "meaning": "scope / reach",
+              "pos": "noun",
+              "level": "B2",
+              "example": "Todavía desconocemos el verdadero alcance de la reforma legal."
             }
           ],
           "knowledge_gate": [
@@ -7041,6 +7449,14 @@
               "pos": "connector",
               "level": "B2",
               "example": "Saldremos a tiempo a menos que haya retrasos."
+            },
+            {
+              "id": "es.b2.5d07c8f594",
+              "term": "atenerse",
+              "meaning": "to abide by / stick to (reflexive, irregular like tener)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "Debemos atenernos a las normas establecidas en el reglamento."
             }
           ],
           "knowledge_gate": [
@@ -7157,6 +7573,14 @@
               "pos": "idiom",
               "level": "B2",
               "example": "La auditoría fue llevada a cabo por un equipo externo."
+            },
+            {
+              "id": "es.b2.ab4862035c",
+              "term": "deshacerse",
+              "meaning": "to get rid of / undo (reflexive, irregular like hacer)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "Me deshice de todos los apuntes viejos al mudarme."
             }
           ],
           "knowledge_gate": [
@@ -7235,6 +7659,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Se buscan soluciones ante la escasez de agua."
+            },
+            {
+              "id": "es.b2.0fa364b9c0",
+              "term": "prever",
+              "meaning": "to foresee / anticipate (irregular like ver: preveo, preví)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "No previmos un aumento tan rápido de la demanda."
             }
           ],
           "knowledge_gate": [
@@ -7305,6 +7737,14 @@
               "pos": "verb (reflexive)",
               "level": "B2",
               "example": "Se nos estropeó el ordenador ayer."
+            },
+            {
+              "id": "es.b2.ba0e3e1f4b",
+              "term": "abstenerse",
+              "meaning": "to abstain / refrain (reflexive, irregular like tener)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "Dos miembros del jurado se abstuvieron durante la votación final."
             }
           ],
           "knowledge_gate": [
@@ -7413,6 +7853,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "Afirmó que habían refutado la tesis."
+            },
+            {
+              "id": "es.b2.8947037d39",
+              "term": "imponer",
+              "meaning": "to impose / enforce (irregular like poner: impongo, impuse)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "El ayuntamiento impuso nuevas restricciones al tráfico urbano."
             }
           ],
           "knowledge_gate": [
@@ -7485,6 +7933,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "La directora me encargó que revisara las cifras."
+            },
+            {
+              "id": "es.b2.e91ef90db9",
+              "term": "grave",
+              "meaning": "serious (ser) / critically ill (estar); opp. leve",
+              "pos": "adjective",
+              "level": "B2",
+              "example": "El paciente estuvo grave, pero ya evoluciona favorablemente."
             }
           ],
           "knowledge_gate": [
@@ -7563,6 +8019,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "Le reprochó que no hubiera avisado."
+            },
+            {
+              "id": "es.b2.54c406251f",
+              "term": "vivo",
+              "meaning": "clever or lively (ser) / alive (estar); opp. muerto",
+              "pos": "adjective",
+              "level": "B2",
+              "example": "Aquella tradición sigue viva gracias a las generaciones jóvenes."
             }
           ],
           "knowledge_gate": [
@@ -7671,6 +8135,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "Llevan meses mitigando el impacto."
+            },
+            {
+              "id": "es.b2.2738c406e4",
+              "term": "molesto",
+              "meaning": "annoying (ser) / annoyed (estar); opp. agradable",
+              "pos": "adjective",
+              "level": "B2",
+              "example": "Estoy molesto porque no nos avisaron del cambio de horario."
             }
           ],
           "knowledge_gate": [
@@ -7741,6 +8213,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "Debemos prescindir de pasos superfluos."
+            },
+            {
+              "id": "es.b2.394096195e",
+              "term": "viable",
+              "meaning": "feasible / viable (opp. inviable)",
+              "pos": "adjective",
+              "level": "B2",
+              "example": "El plan solo será viable si conseguimos financiación externa."
             }
           ],
           "knowledge_gate": [
@@ -7819,6 +8299,14 @@
               "pos": "verb (reflexive)",
               "level": "B2",
               "example": "Se puso nervioso, pero no se volvió pesimista."
+            },
+            {
+              "id": "es.b2.b3a378319c",
+              "term": "riguroso",
+              "meaning": "rigorous / strict (opp. laxo)",
+              "pos": "adjective",
+              "level": "B2",
+              "example": "El comité realizó un análisis riguroso antes de aprobar el estudio."
             }
           ],
           "knowledge_gate": [
@@ -7935,6 +8423,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Si bien el entorno es competitivo, hay oportunidades."
+            },
+            {
+              "id": "es.b2.0efb743033",
+              "term": "paulatinamente",
+              "meaning": "gradually / progressively",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "La empresa está incorporando la automatización paulatinamente."
             }
           ],
           "knowledge_gate": [
@@ -8013,6 +8509,14 @@
               "pos": "connector",
               "level": "B2",
               "example": "Faltan pruebas; por consiguiente, esperamos."
+            },
+            {
+              "id": "es.b2.a6d2536dc0",
+              "term": "indudablemente",
+              "meaning": "undoubtedly",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Indudablemente, la práctica diaria acelera el dominio del idioma."
             }
           ],
           "knowledge_gate": [
@@ -8091,6 +8595,14 @@
               "pos": "connector",
               "level": "B2",
               "example": "El plan es sólido; no obstante, requiere ajustes."
+            },
+            {
+              "id": "es.b2.0ec0239f85",
+              "term": "con tal de que",
+              "meaning": "provided that / as long as (triggers subjunctive)",
+              "pos": "connector",
+              "level": "B2",
+              "example": "Acepto el trato con tal de que firmemos hoy mismo."
             }
           ],
           "knowledge_gate": [
@@ -8207,6 +8719,14 @@
               "pos": "adjective",
               "level": "B2",
               "example": "Ese factor es completamente ajeno al problema central."
+            },
+            {
+              "id": "es.b2.6328bd21a3",
+              "term": "dar en el clavo",
+              "meaning": "to hit the nail on the head",
+              "pos": "idiom",
+              "level": "B2",
+              "example": "Con ese diagnóstico sobre el cuello de botella diste en el clavo."
             }
           ],
           "knowledge_gate": [
@@ -8277,6 +8797,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Solicito una indemnización por el retraso."
+            },
+            {
+              "id": "es.b2.b0e29b3254",
+              "term": "hacerse el sueco",
+              "meaning": "to play dumb / pretend not to notice",
+              "pos": "idiom",
+              "level": "B2",
+              "example": "Cuando preguntaron quién rompió la cafetera, todos se hicieron los suecos."
             }
           ],
           "knowledge_gate": [
@@ -9714,6 +10242,336 @@
       "term": "el porcentaje / repuntar / descender",
       "definition": "percentage / to rebound / to drop (DELE EIE chart literacy)",
       "unit": "B2"
+    },
+    {
+      "term": "la calle",
+      "definition": "street",
+      "unit": "A1"
+    },
+    {
+      "term": "la mano",
+      "definition": "hand (irregular feminine ending in -o)",
+      "unit": "A1"
+    },
+    {
+      "term": "la comida",
+      "definition": "food / meal",
+      "unit": "A1"
+    },
+    {
+      "term": "listo",
+      "definition": "clever (ser) / ready (estar)",
+      "unit": "A1"
+    },
+    {
+      "term": "aburrido",
+      "definition": "boring (ser) / bored (estar)",
+      "unit": "A1"
+    },
+    {
+      "term": "bueno",
+      "definition": "good (ser) / tasty or well (estar); opp. malo",
+      "unit": "A1"
+    },
+    {
+      "term": "grande",
+      "definition": "big / large (opp. pequeño)",
+      "unit": "A1"
+    },
+    {
+      "term": "caro",
+      "definition": "expensive (opp. barato)",
+      "unit": "A1"
+    },
+    {
+      "term": "siempre",
+      "definition": "always (opp. nunca)",
+      "unit": "A1"
+    },
+    {
+      "term": "todavía",
+      "definition": "still / yet",
+      "unit": "A1"
+    },
+    {
+      "term": "porque",
+      "definition": "because",
+      "unit": "A1"
+    },
+    {
+      "term": "pero",
+      "definition": "but",
+      "unit": "A1"
+    },
+    {
+      "term": "tener prisa",
+      "definition": "to be in a hurry",
+      "unit": "A1"
+    },
+    {
+      "term": "el barrio",
+      "definition": "neighborhood",
+      "unit": "A2"
+    },
+    {
+      "term": "el alquiler",
+      "definition": "rent",
+      "unit": "A2"
+    },
+    {
+      "term": "dormir",
+      "definition": "to sleep (o to ue / o to u stem-changing)",
+      "unit": "A2"
+    },
+    {
+      "term": "ponerse",
+      "definition": "to put on / become (reflexive, irregular: pongo)",
+      "unit": "A2"
+    },
+    {
+      "term": "seguro",
+      "definition": "safe (ser) / sure (estar); opp. peligroso",
+      "unit": "A2"
+    },
+    {
+      "term": "rico",
+      "definition": "rich (ser) / delicious (estar); opp. pobre",
+      "unit": "A2"
+    },
+    {
+      "term": "libre",
+      "definition": "independent (ser) / available (estar); opp. ocupado",
+      "unit": "A2"
+    },
+    {
+      "term": "despierto",
+      "definition": "sharp or bright (ser) / awake (estar); opp. dormido",
+      "unit": "A2"
+    },
+    {
+      "term": "cómodo",
+      "definition": "comfortable (opp. incómodo)",
+      "unit": "A2"
+    },
+    {
+      "term": "enseguida",
+      "definition": "right away / immediately",
+      "unit": "A2"
+    },
+    {
+      "term": "apenas",
+      "definition": "barely / hardly",
+      "unit": "A2"
+    },
+    {
+      "term": "por eso",
+      "definition": "therefore / that is why",
+      "unit": "A2"
+    },
+    {
+      "term": "echar de menos",
+      "definition": "to miss someone or something",
+      "unit": "A2"
+    },
+    {
+      "term": "el plazo",
+      "definition": "deadline / term",
+      "unit": "B1"
+    },
+    {
+      "term": "la ventaja",
+      "definition": "advantage (opp. la desventaja)",
+      "unit": "B1"
+    },
+    {
+      "term": "la duda",
+      "definition": "doubt / question",
+      "unit": "B1"
+    },
+    {
+      "term": "el logro",
+      "definition": "achievement / accomplishment",
+      "unit": "B1"
+    },
+    {
+      "term": "la conducta",
+      "definition": "behavior / conduct",
+      "unit": "B1"
+    },
+    {
+      "term": "sugerir",
+      "definition": "to suggest (e to ie / e to i stem-changing)",
+      "unit": "B1"
+    },
+    {
+      "term": "traducir",
+      "definition": "to translate (irregular: traduzco, traduje)",
+      "unit": "B1"
+    },
+    {
+      "term": "arrepentirse",
+      "definition": "to regret (reflexive, e to ie / e to i stem-changing)",
+      "unit": "B1"
+    },
+    {
+      "term": "quejarse",
+      "definition": "to complain (reflexive)",
+      "unit": "B1"
+    },
+    {
+      "term": "darse cuenta",
+      "definition": "to realize (reflexive, irregular: doy, di)",
+      "unit": "B1"
+    },
+    {
+      "term": "acostumbrarse",
+      "definition": "to get used to (reflexive)",
+      "unit": "B1"
+    },
+    {
+      "term": "atento",
+      "definition": "polite (ser) / paying attention (estar); opp. distraído",
+      "unit": "B1"
+    },
+    {
+      "term": "orgulloso",
+      "definition": "arrogant (ser) / proud (estar); opp. humilde",
+      "unit": "B1"
+    },
+    {
+      "term": "verde",
+      "definition": "green (ser) / unripe or inexperienced (estar); opp. maduro",
+      "unit": "B1"
+    },
+    {
+      "term": "escaso",
+      "definition": "scarce / limited (opp. abundante)",
+      "unit": "B1"
+    },
+    {
+      "term": "sumamente",
+      "definition": "extremely / highly",
+      "unit": "B1"
+    },
+    {
+      "term": "de repente",
+      "definition": "suddenly",
+      "unit": "B1"
+    },
+    {
+      "term": "a pesar de que",
+      "definition": "even though / despite the fact that",
+      "unit": "B1"
+    },
+    {
+      "term": "importar un pepino",
+      "definition": "to not care at all",
+      "unit": "B1"
+    },
+    {
+      "term": "tomar el pelo",
+      "definition": "to pull someone's leg / tease",
+      "unit": "B1"
+    },
+    {
+      "term": "la huella",
+      "definition": "footprint / trace / mark",
+      "unit": "B2"
+    },
+    {
+      "term": "el desenlace",
+      "definition": "outcome / resolution",
+      "unit": "B2"
+    },
+    {
+      "term": "el rasgo",
+      "definition": "trait / feature",
+      "unit": "B2"
+    },
+    {
+      "term": "la coyuntura",
+      "definition": "juncture / current situation",
+      "unit": "B2"
+    },
+    {
+      "term": "el alcance",
+      "definition": "scope / reach",
+      "unit": "B2"
+    },
+    {
+      "term": "atenerse",
+      "definition": "to abide by / stick to (reflexive, irregular like tener)",
+      "unit": "B2"
+    },
+    {
+      "term": "deshacerse",
+      "definition": "to get rid of / undo (reflexive, irregular like hacer)",
+      "unit": "B2"
+    },
+    {
+      "term": "prever",
+      "definition": "to foresee / anticipate (irregular like ver: preveo, preví)",
+      "unit": "B2"
+    },
+    {
+      "term": "abstenerse",
+      "definition": "to abstain / refrain (reflexive, irregular like tener)",
+      "unit": "B2"
+    },
+    {
+      "term": "imponer",
+      "definition": "to impose / enforce (irregular like poner: impongo, impuse)",
+      "unit": "B2"
+    },
+    {
+      "term": "grave",
+      "definition": "serious (ser) / critically ill (estar); opp. leve",
+      "unit": "B2"
+    },
+    {
+      "term": "vivo",
+      "definition": "clever or lively (ser) / alive (estar); opp. muerto",
+      "unit": "B2"
+    },
+    {
+      "term": "molesto",
+      "definition": "annoying (ser) / annoyed (estar); opp. agradable",
+      "unit": "B2"
+    },
+    {
+      "term": "viable",
+      "definition": "feasible / viable (opp. inviable)",
+      "unit": "B2"
+    },
+    {
+      "term": "riguroso",
+      "definition": "rigorous / strict (opp. laxo)",
+      "unit": "B2"
+    },
+    {
+      "term": "paulatinamente",
+      "definition": "gradually / progressively",
+      "unit": "B2"
+    },
+    {
+      "term": "indudablemente",
+      "definition": "undoubtedly",
+      "unit": "B2"
+    },
+    {
+      "term": "con tal de que",
+      "definition": "provided that / as long as (triggers subjunctive)",
+      "unit": "B2"
+    },
+    {
+      "term": "dar en el clavo",
+      "definition": "to hit the nail on the head",
+      "unit": "B2"
+    },
+    {
+      "term": "hacerse el sueco",
+      "definition": "to play dumb / pretend not to notice",
+      "unit": "B2"
     }
   ],
   "assessment": {
@@ -9771,6 +10629,14 @@
           "example": "No tengo mucho tiempo hoy, pero hace buen tiempo."
         },
         {
+          "id": "es.a1.754b031382",
+          "term": "la calle",
+          "meaning": "street",
+          "pos": "noun",
+          "level": "A1",
+          "example": "Vivo en la calle principal cerca del metro."
+        },
+        {
           "id": "es.a1.7dd3debafe",
           "term": "ser",
           "meaning": "to be (identity, origin, profession, time)",
@@ -9801,6 +10667,14 @@
           "pos": "noun",
           "level": "A1",
           "example": "Mi trabajo empieza a las nueve."
+        },
+        {
+          "id": "es.a1.d69dfa74f8",
+          "term": "la mano",
+          "meaning": "hand (irregular feminine ending in -o)",
+          "pos": "noun",
+          "level": "A1",
+          "example": "Lávate la mano antes de preparar la cena."
         },
         {
           "id": "es.a1.0e5434aeb5",
@@ -9835,6 +10709,14 @@
           "example": "¿Por qué estudias español? Porque me gusta mucho."
         },
         {
+          "id": "es.a1.81f2c35fbc",
+          "term": "la comida",
+          "meaning": "food / meal",
+          "pos": "noun",
+          "level": "A1",
+          "example": "La comida de este restaurante es muy barata."
+        },
+        {
           "id": "es.a1.c481883261",
           "term": "el día",
           "meaning": "day (masculine exception!)",
@@ -9859,6 +10741,14 @@
           "example": "Vivo en el primer piso."
         },
         {
+          "id": "es.a1.c831331950",
+          "term": "listo",
+          "meaning": "clever (ser) / ready (estar)",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "Estoy listo para salir en cinco minutos."
+        },
+        {
           "id": "es.a1.df1467b7f8",
           "term": "la hora",
           "meaning": "hour, time",
@@ -9875,6 +10765,14 @@
           "example": "Estudio por la mañana."
         },
         {
+          "id": "es.a1.087920c88c",
+          "term": "aburrido",
+          "meaning": "boring (ser) / bored (estar)",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "La película es aburrida, así que estoy aburrido."
+        },
+        {
           "id": "es.a1.4609c71098",
           "term": "la semana",
           "meaning": "week",
@@ -9889,6 +10787,14 @@
           "pos": "noun",
           "level": "A1",
           "example": "Tengo cita el jueves a las diez."
+        },
+        {
+          "id": "es.a1.6f27656a96",
+          "term": "bueno",
+          "meaning": "good (ser) / tasty or well (estar); opp. malo",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "Esta sopa está muy buena hoy."
         },
         {
           "id": "es.a1.081e0fa619",
@@ -9913,6 +10819,14 @@
           "pos": "noun",
           "level": "A1",
           "example": "Tengo un hermano menor."
+        },
+        {
+          "id": "es.a1.80357a8246",
+          "term": "grande",
+          "meaning": "big / large (opp. pequeño)",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "Mi apartamento no es grande, pero tiene mucha luz."
         },
         {
           "id": "es.a1.2a6a64255f",
@@ -9947,6 +10861,14 @@
           "example": "Es un buen libro y hace mal tiempo."
         },
         {
+          "id": "es.a1.6ea08e96f4",
+          "term": "caro",
+          "meaning": "expensive (opp. barato)",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "El alquiler en el centro es demasiado caro."
+        },
+        {
           "id": "es.a1.5318cafa44",
           "term": "la ropa",
           "meaning": "clothes (singular in Spanish!)",
@@ -9969,6 +10891,14 @@
           "pos": "noun",
           "level": "A1",
           "example": "La gente aquí es muy amable."
+        },
+        {
+          "id": "es.a1.2a072d5705",
+          "term": "siempre",
+          "meaning": "always (opp. nunca)",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Siempre desayuno pan con tomate y aceite."
         },
         {
           "id": "es.a1.384b1f69ab",
@@ -10003,6 +10933,14 @@
           "example": "Ahora mismo estoy repasando los verbos."
         },
         {
+          "id": "es.a1.2b0f2002d2",
+          "term": "todavía",
+          "meaning": "still / yet",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Todavía estoy en la oficina terminando un correo."
+        },
+        {
           "id": "es.a1.8ba675a3d1",
           "term": "siempre / nunca",
           "meaning": "always / never",
@@ -10019,6 +10957,14 @@
           "example": "A veces estudio por la noche."
         },
         {
+          "id": "es.a1.3eb4027bf3",
+          "term": "porque",
+          "meaning": "because",
+          "pos": "connector",
+          "level": "A1",
+          "example": "Llevo paraguas porque va a llover esta tarde."
+        },
+        {
           "id": "es.a1.ebcd4a5210",
           "term": "jugar",
           "meaning": "to play a sport/game (u→ue, + a)",
@@ -10033,6 +10979,14 @@
           "pos": "verb",
           "level": "A1",
           "example": "Toca el piano desde niño."
+        },
+        {
+          "id": "es.a1.92a0073177",
+          "term": "pero",
+          "meaning": "but",
+          "pos": "connector",
+          "level": "A1",
+          "example": "Hablo un poco de español, pero quiero practicar más."
         },
         {
           "id": "es.a1.d54dacd3ca",
@@ -10065,6 +11019,14 @@
           "pos": "idiom",
           "level": "A1",
           "example": "Tengo muchas ganas de viajar a España."
+        },
+        {
+          "id": "es.a1.1aad9ec78a",
+          "term": "tener prisa",
+          "meaning": "to be in a hurry",
+          "pos": "idiom",
+          "level": "A1",
+          "example": "Perdona, tengo mucha prisa y pierdo el tren."
         },
         {
           "id": "es.a1.42d753f08e",
@@ -10307,6 +11269,14 @@
           "example": "Todavía no he terminado el ejercicio."
         },
         {
+          "id": "es.a2.e0bd7ddf90",
+          "term": "el barrio",
+          "meaning": "neighborhood",
+          "pos": "noun",
+          "level": "A2",
+          "example": "Mi barrio es tranquilo y tiene varios parques."
+        },
+        {
           "id": "es.a2.a43f769175",
           "term": "el vuelo",
           "meaning": "flight",
@@ -10323,6 +11293,14 @@
           "example": "Ayer estudié toda la tarde."
         },
         {
+          "id": "es.a2.fa2613271b",
+          "term": "el alquiler",
+          "meaning": "rent",
+          "pos": "noun",
+          "level": "A2",
+          "example": "Pagamos el alquiler el primer día de cada mes."
+        },
+        {
           "id": "es.a2.d938e5d051",
           "term": "la experiencia",
           "meaning": "experience",
@@ -10337,6 +11315,14 @@
           "pos": "connector",
           "level": "A2",
           "example": "Llegué tarde y entonces perdí el tren."
+        },
+        {
+          "id": "es.a2.7ea0ccfa7e",
+          "term": "dormir",
+          "meaning": "to sleep (o to ue / o to u stem-changing)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Anoche no dormí bien por el ruido de la calle."
         },
         {
           "id": "es.a2.2ae54e5cef",
@@ -10363,6 +11349,14 @@
           "example": "Tuve un problema técnico, pero ya está resuelto."
         },
         {
+          "id": "es.a2.3547678e46",
+          "term": "ponerse",
+          "meaning": "to put on / become (reflexive, irregular: pongo)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Me pongo el abrigo porque hace bastante viento."
+        },
+        {
           "id": "es.a2.0559b38e6d",
           "term": "conseguir",
           "meaning": "to achieve, get (e→i)",
@@ -10379,12 +11373,28 @@
           "example": "Empecé el curso en octubre."
         },
         {
+          "id": "es.a2.4b3ee9f4ab",
+          "term": "seguro",
+          "meaning": "safe (ser) / sure (estar); opp. peligroso",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "No estoy seguro de la hora exacta del vuelo."
+        },
+        {
           "id": "es.a2.92d9eaddbf",
           "term": "el equipaje / la maleta",
           "meaning": "luggage / suitcase",
           "pos": "noun",
           "level": "A2",
           "example": "Hice la maleta anoche."
+        },
+        {
+          "id": "es.a2.098cea9cec",
+          "term": "rico",
+          "meaning": "rich (ser) / delicious (estar); opp. pobre",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "La paella de tu abuela está riquísima."
         },
         {
           "id": "es.a2.878c4decb4",
@@ -10411,6 +11421,14 @@
           "example": "Cuando era niño me encontraba muy cómodo allí."
         },
         {
+          "id": "es.a2.f1e9fd76b0",
+          "term": "libre",
+          "meaning": "independent (ser) / available (estar); opp. ocupado",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "¿Esta mesa está libre o está reservada?"
+        },
+        {
           "id": "es.a2.0bbb4f989c",
           "term": "soler",
           "meaning": "to usually do (o→ue, defective)",
@@ -10435,12 +11453,28 @@
           "example": "Mi asignatura favorita era matemáticas."
         },
         {
+          "id": "es.a2.c4e7c4ec0f",
+          "term": "despierto",
+          "meaning": "sharp or bright (ser) / awake (estar); opp. dormido",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "Todavía estoy despierto porque tomé café tarde."
+        },
+        {
           "id": "es.a2.e1caa720de",
           "term": "mientras",
           "meaning": "while",
           "pos": "connector",
           "level": "A2",
           "example": "Mientras cocinaba, sonó el timbre."
+        },
+        {
+          "id": "es.a2.e11fbabeac",
+          "term": "cómodo",
+          "meaning": "comfortable (opp. incómodo)",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "Estos zapatos son muy cómodos para caminar todo el día."
         },
         {
           "id": "es.a2.3b919a7995",
@@ -10467,6 +11501,14 @@
           "example": "Quedamos a las seis; esta camisa me queda bien."
         },
         {
+          "id": "es.a2.3811c5f315",
+          "term": "enseguida",
+          "meaning": "right away / immediately",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Espérame un segundo, bajo enseguida."
+        },
+        {
           "id": "es.a2.283e1e5960",
           "term": "quedarse",
           "meaning": "to stay, remain (reflexive)",
@@ -10491,12 +11533,28 @@
           "example": "Me di cuenta de que había olvidado las llaves."
         },
         {
+          "id": "es.a2.389ee0a321",
+          "term": "apenas",
+          "meaning": "barely / hardly",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Apenas tengo tiempo para leer entre semana."
+        },
+        {
           "id": "es.a2.55402a316d",
           "term": "sentirse",
           "meaning": "to feel (e→ie/e→i, refl.)",
           "pos": "verb (reflexive)",
           "level": "A2",
           "example": "Hoy me siento mucho más tranquilo."
+        },
+        {
+          "id": "es.a2.36338f9c4b",
+          "term": "por eso",
+          "meaning": "therefore / that is why",
+          "pos": "connector",
+          "level": "A2",
+          "example": "Estaba lloviendo fuerte, por eso tomamos un taxi."
         },
         {
           "id": "es.a2.58da92a465",
@@ -10513,6 +11571,14 @@
           "pos": "noun",
           "level": "A2",
           "example": "Lo leí en cuanto recibí el mensaje."
+        },
+        {
+          "id": "es.a2.7f18a15632",
+          "term": "echar de menos",
+          "meaning": "to miss someone or something",
+          "pos": "idiom",
+          "level": "A2",
+          "example": "Echo mucho de menos la comida de mi país."
         },
         {
           "id": "es.a2.b34f013ae1",
@@ -10683,6 +11749,14 @@
           "example": "No conocía el verdadero motivo."
         },
         {
+          "id": "es.b1.973975a1df",
+          "term": "el plazo",
+          "meaning": "deadline / term",
+          "pos": "noun",
+          "level": "B1",
+          "example": "El plazo para entregar la solicitud termina el viernes."
+        },
+        {
           "id": "es.b1.3ba047e544",
           "term": "saber (supo vs sabía)",
           "meaning": "to find out (indef.) vs know (imp.)",
@@ -10699,12 +11773,28 @@
           "example": "Se negó a aceptar las condiciones."
         },
         {
+          "id": "es.b1.de6f0c3d96",
+          "term": "la ventaja",
+          "meaning": "advantage (opp. la desventaja)",
+          "pos": "noun",
+          "level": "B1",
+          "example": "La mayor ventaja del teletrabajo es ahorrar tiempo de transporte."
+        },
+        {
           "id": "es.b1.bac9a7d856",
           "term": "la consecuencia",
           "meaning": "consequence",
           "pos": "noun",
           "level": "B1",
           "example": "Ya había previsto las consecuencias."
+        },
+        {
+          "id": "es.b1.354f53311d",
+          "term": "la duda",
+          "meaning": "doubt / question",
+          "pos": "noun",
+          "level": "B1",
+          "example": "Si tienes alguna duda sobre el contrato, avísame."
         },
         {
           "id": "es.b1.dd5649d2df",
@@ -10731,6 +11821,14 @@
           "example": "Espero que no falte ningún documento."
         },
         {
+          "id": "es.b1.69b0192811",
+          "term": "el logro",
+          "meaning": "achievement / accomplishment",
+          "pos": "noun",
+          "level": "B1",
+          "example": "Terminar la carrera mientras trabajaba fue un gran logro."
+        },
+        {
           "id": "es.b1.00307bcc94",
           "term": "recomendar",
           "meaning": "to recommend (e→ie)",
@@ -10747,6 +11845,14 @@
           "example": "Te aconsejo que leas en voz alta."
         },
         {
+          "id": "es.b1.b7348fc865",
+          "term": "la conducta",
+          "meaning": "behavior / conduct",
+          "pos": "noun",
+          "level": "B1",
+          "example": "Su conducta cambió por completo después de la reunión."
+        },
+        {
           "id": "es.b1.1f2304aff1",
           "term": "dudar",
           "meaning": "to doubt (+ subj. in aff.)",
@@ -10761,6 +11867,14 @@
           "pos": "adverb",
           "level": "B1",
           "example": "Ojalá tengamos buen tiempo mañana."
+        },
+        {
+          "id": "es.b1.799238f7b5",
+          "term": "sugerir",
+          "meaning": "to suggest (e to ie / e to i stem-changing)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Te sugiero que revises el informe antes de enviarlo."
         },
         {
           "id": "es.b1.5be216b11b",
@@ -10787,6 +11901,14 @@
           "example": "Tomarán medidas en cuanto aprueben el plan."
         },
         {
+          "id": "es.b1.909de33e19",
+          "term": "traducir",
+          "meaning": "to translate (irregular: traduzco, traduje)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Traduje el documento oficial al español en dos horas."
+        },
+        {
           "id": "es.b1.197488ab22",
           "term": "para que",
           "meaning": "so that (+ subj.)",
@@ -10803,12 +11925,28 @@
           "example": "Revísalo antes de que envíes el correo."
         },
         {
+          "id": "es.b1.32da00f3e3",
+          "term": "arrepentirse",
+          "meaning": "to regret (reflexive, e to ie / e to i stem-changing)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "No me arrepiento de haber cambiado de trabajo el año pasado."
+        },
+        {
           "id": "es.b1.23d5f68146",
           "term": "a pesar de",
           "meaning": "despite (+ noun / infinitive)",
           "pos": "connector",
           "level": "B1",
           "example": "A pesar de la lluvia, salimos a caminar."
+        },
+        {
+          "id": "es.b1.069dfa2f03",
+          "term": "quejarse",
+          "meaning": "to complain (reflexive)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Los vecinos se quejaron del ruido durante las obras."
         },
         {
           "id": "es.b1.e1cce0fb62",
@@ -10835,6 +11973,14 @@
           "example": "Ten en cuenta todos los detalles antes de decidir."
         },
         {
+          "id": "es.b1.35963ba101",
+          "term": "darse cuenta",
+          "meaning": "to realize (reflexive, irregular: doy, di)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Me di cuenta del error justo antes de publicar el artículo."
+        },
+        {
           "id": "es.b1.45dc6ca37f",
           "term": "atender",
           "meaning": "to attend to, pay attention (e→ie)",
@@ -10843,12 +11989,28 @@
           "example": "Atiende a las instrucciones con calma."
         },
         {
+          "id": "es.b1.e99540bf91",
+          "term": "acostumbrarse",
+          "meaning": "to get used to (reflexive)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Me costó unos meses acostumbrarme al horario local."
+        },
+        {
           "id": "es.b1.a4bec99e9f",
           "term": "importar",
           "meaning": "to matter, mind (IOP)",
           "pos": "verb (IOP)",
           "level": "B1",
           "example": "¿Te importaría hablar más alto?"
+        },
+        {
+          "id": "es.b1.e0c3dc098b",
+          "term": "atento",
+          "meaning": "polite (ser) / paying attention (estar); opp. distraído",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "El personal fue muy atento, así que estate atento a sus consejos."
         },
         {
           "id": "es.b1.935baa3ee8",
@@ -10875,6 +12037,14 @@
           "example": "En la vida cotidiana usaría frases más breves."
         },
         {
+          "id": "es.b1.aaf8bf7f9e",
+          "term": "orgulloso",
+          "meaning": "arrogant (ser) / proud (estar); opp. humilde",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "Estamos muy orgullosos del esfuerzo de todo el equipo."
+        },
+        {
           "id": "es.b1.1b8803af01",
           "term": "prometer",
           "meaning": "to promise",
@@ -10883,12 +12053,28 @@
           "example": "Prometió que enviaría el resumen."
         },
         {
+          "id": "es.b1.c1a842abaf",
+          "term": "verde",
+          "meaning": "green (ser) / unripe or inexperienced (estar); opp. maduro",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "Estos plátanos todavía están verdes para comerlos hoy."
+        },
+        {
           "id": "es.b1.fe0f6657d0",
           "term": "suponer",
           "meaning": "to suppose, assume (like poner)",
           "pos": "verb (irregular)",
           "level": "B1",
           "example": "Supongo que estará en la oficina."
+        },
+        {
+          "id": "es.b1.fd92d9a6c7",
+          "term": "escaso",
+          "meaning": "scarce / limited (opp. abundante)",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "El presupuesto para nuevos proyectos es bastante escaso este año."
         },
         {
           "id": "es.b1.8e8935ddfe",
@@ -10907,6 +12093,14 @@
           "example": "Una ciudad cuya ventaja es el transporte."
         },
         {
+          "id": "es.b1.e255f553a2",
+          "term": "sumamente",
+          "meaning": "extremely / highly",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "La conferencia sobre energía limpia resultó sumamente interesante."
+        },
+        {
           "id": "es.b1.2dfe16fad7",
           "term": "la herramienta",
           "meaning": "tool",
@@ -10915,12 +12109,28 @@
           "example": "Es la herramienta con la que trabajamos."
         },
         {
+          "id": "es.b1.ce294be39d",
+          "term": "de repente",
+          "meaning": "suddenly",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "De repente se fue la luz en todo el edificio."
+        },
+        {
           "id": "es.b1.628d7a6be1",
           "term": "fiable",
           "meaning": "reliable",
           "pos": "adjective",
           "level": "B1",
           "example": "Necesitamos una fuente que sea fiable."
+        },
+        {
+          "id": "es.b1.dd000c8513",
+          "term": "a pesar de que",
+          "meaning": "even though / despite the fact that",
+          "pos": "connector",
+          "level": "B1",
+          "example": "Salimos a caminar a pesar de que hacía bastante frío."
         },
         {
           "id": "es.b1.c3f7fc2c92",
@@ -10939,12 +12149,28 @@
           "example": "Te mandé el enlace por correo."
         },
         {
+          "id": "es.b1.d734c8098f",
+          "term": "importar un pepino",
+          "meaning": "to not care at all",
+          "pos": "idiom",
+          "level": "B1",
+          "example": "A Marta le importa un pepino lo que opinen los demás."
+        },
+        {
           "id": "es.b1.34e55b0dd7",
           "term": "exigente",
           "meaning": "demanding",
           "pos": "adjective",
           "level": "B1",
           "example": "Para ser un curso inicial, es exigente."
+        },
+        {
+          "id": "es.b1.12d9498485",
+          "term": "tomar el pelo",
+          "meaning": "to pull someone's leg / tease",
+          "pos": "idiom",
+          "level": "B1",
+          "example": "No me tomes el pelo, sé que no ganaste la lotería."
         },
         {
           "id": "es.b1.0abc418630",
@@ -11027,6 +12253,14 @@
           "example": "Habla como si conociera el proyecto desde hace años."
         },
         {
+          "id": "es.b2.139830c99e",
+          "term": "la huella",
+          "meaning": "footprint / trace / mark",
+          "pos": "noun",
+          "level": "B2",
+          "example": "Buscamos reducir la huella de carbono de nuestra fábrica."
+        },
+        {
           "id": "es.b2.06a883f85a",
           "term": "arrepentirse de",
           "meaning": "to regret (e→ie/e→i, reflexive)",
@@ -11043,12 +12277,28 @@
           "example": "Ojalá hubiéramos detectado ese sesgo antes."
         },
         {
+          "id": "es.b2.16cfbfc0ec",
+          "term": "el desenlace",
+          "meaning": "outcome / resolution",
+          "pos": "noun",
+          "level": "B2",
+          "example": "Nadie esperaba un desenlace tan sorprendente en la negociación."
+        },
+        {
           "id": "es.b2.beb978f3e9",
           "term": "el matiz",
           "meaning": "nuance (pl. los matices)",
           "pos": "noun",
           "level": "B2",
           "example": "Le pedí que cuidara los matices."
+        },
+        {
+          "id": "es.b2.47357a3ec9",
+          "term": "el rasgo",
+          "meaning": "trait / feature",
+          "pos": "noun",
+          "level": "B2",
+          "example": "La empatía es un rasgo fundamental en cualquier líder."
         },
         {
           "id": "es.b2.205f217ebf",
@@ -11075,12 +12325,28 @@
           "example": "No cabe duda de que habría sido mejor avisar."
         },
         {
+          "id": "es.b2.9c55fe05e2",
+          "term": "la coyuntura",
+          "meaning": "juncture / current situation",
+          "pos": "noun",
+          "level": "B2",
+          "example": "Dada la coyuntura económica actual, conviene actuar con prudencia."
+        },
+        {
           "id": "es.b2.b4f6b37653",
           "term": "viable / inviable",
           "meaning": "viable / unviable",
           "pos": "adjective",
           "level": "B2",
           "example": "Sin financiación, el proyecto sería inviable."
+        },
+        {
+          "id": "es.b2.723467bea1",
+          "term": "el alcance",
+          "meaning": "scope / reach",
+          "pos": "noun",
+          "level": "B2",
+          "example": "Todavía desconocemos el verdadero alcance de la reforma legal."
         },
         {
           "id": "es.b2.67f77a651a",
@@ -11097,6 +12363,14 @@
           "pos": "connector",
           "level": "B2",
           "example": "Saldremos a tiempo a menos que haya retrasos."
+        },
+        {
+          "id": "es.b2.5d07c8f594",
+          "term": "atenerse",
+          "meaning": "to abide by / stick to (reflexive, irregular like tener)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "Debemos atenernos a las normas establecidas en el reglamento."
         },
         {
           "id": "es.b2.ceeef8e3ab",
@@ -11123,6 +12397,14 @@
           "example": "La auditoría fue llevada a cabo por un equipo externo."
         },
         {
+          "id": "es.b2.ab4862035c",
+          "term": "deshacerse",
+          "meaning": "to get rid of / undo (reflexive, irregular like hacer)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "Me deshice de todos los apuntes viejos al mudarme."
+        },
+        {
           "id": "es.b2.5b4034a735",
           "term": "conllevar",
           "meaning": "to entail, involve",
@@ -11139,12 +12421,28 @@
           "example": "Se buscan soluciones ante la escasez de agua."
         },
         {
+          "id": "es.b2.0fa364b9c0",
+          "term": "prever",
+          "meaning": "to foresee / anticipate (irregular like ver: preveo, preví)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "No previmos un aumento tan rápido de la demanda."
+        },
+        {
           "id": "es.b2.57f51f14ab",
           "term": "estropearse",
           "meaning": "to break down, spoil (refl.)",
           "pos": "verb (reflexive)",
           "level": "B2",
           "example": "Se nos estropeó el ordenador ayer."
+        },
+        {
+          "id": "es.b2.ba0e3e1f4b",
+          "term": "abstenerse",
+          "meaning": "to abstain / refrain (reflexive, irregular like tener)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "Dos miembros del jurado se abstuvieron durante la votación final."
         },
         {
           "id": "es.b2.9a04edd7ae",
@@ -11163,6 +12461,14 @@
           "example": "Afirmó que habían refutado la tesis."
         },
         {
+          "id": "es.b2.8947037d39",
+          "term": "imponer",
+          "meaning": "to impose / enforce (irregular like poner: impongo, impuse)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "El ayuntamiento impuso nuevas restricciones al tráfico urbano."
+        },
+        {
           "id": "es.b2.8fad0859ae",
           "term": "rogar / suplicar / ordenar",
           "meaning": "to request / beg / order (+ que + imp. subj.)",
@@ -11177,6 +12483,14 @@
           "pos": "verb",
           "level": "B2",
           "example": "La directora me encargó que revisara las cifras."
+        },
+        {
+          "id": "es.b2.e91ef90db9",
+          "term": "grave",
+          "meaning": "serious (ser) / critically ill (estar); opp. leve",
+          "pos": "adjective",
+          "level": "B2",
+          "example": "El paciente estuvo grave, pero ya evoluciona favorablemente."
         },
         {
           "id": "es.b2.70719cd8a5",
@@ -11195,6 +12509,14 @@
           "example": "Le reprochó que no hubiera avisado."
         },
         {
+          "id": "es.b2.54c406251f",
+          "term": "vivo",
+          "meaning": "clever or lively (ser) / alive (estar); opp. muerto",
+          "pos": "adjective",
+          "level": "B2",
+          "example": "Aquella tradición sigue viva gracias a las generaciones jóvenes."
+        },
+        {
           "id": "es.b2.5f48c9e5db",
           "term": "fomentar",
           "meaning": "to foster, promote",
@@ -11211,12 +12533,28 @@
           "example": "Llevan meses mitigando el impacto."
         },
         {
+          "id": "es.b2.2738c406e4",
+          "term": "molesto",
+          "meaning": "annoying (ser) / annoyed (estar); opp. agradable",
+          "pos": "adjective",
+          "level": "B2",
+          "example": "Estoy molesto porque no nos avisaron del cambio de horario."
+        },
+        {
           "id": "es.b2.ebd9f33869",
           "term": "prescindir de",
           "meaning": "to do without",
           "pos": "verb",
           "level": "B2",
           "example": "Debemos prescindir de pasos superfluos."
+        },
+        {
+          "id": "es.b2.394096195e",
+          "term": "viable",
+          "meaning": "feasible / viable (opp. inviable)",
+          "pos": "adjective",
+          "level": "B2",
+          "example": "El plan solo será viable si conseguimos financiación externa."
         },
         {
           "id": "es.b2.42d7a3f624",
@@ -11233,6 +12571,14 @@
           "pos": "verb (reflexive)",
           "level": "B2",
           "example": "Se puso nervioso, pero no se volvió pesimista."
+        },
+        {
+          "id": "es.b2.b3a378319c",
+          "term": "riguroso",
+          "meaning": "rigorous / strict (opp. laxo)",
+          "pos": "adjective",
+          "level": "B2",
+          "example": "El comité realizó un análisis riguroso antes de aprobar el estudio."
         },
         {
           "id": "es.b2.8c4ffcc194",
@@ -11259,6 +12605,14 @@
           "example": "Si bien el entorno es competitivo, hay oportunidades."
         },
         {
+          "id": "es.b2.0efb743033",
+          "term": "paulatinamente",
+          "meaning": "gradually / progressively",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "La empresa está incorporando la automatización paulatinamente."
+        },
+        {
           "id": "es.b2.1047109b31",
           "term": "de ahí que",
           "meaning": "hence, that is why (+ subj.)",
@@ -11275,6 +12629,14 @@
           "example": "Faltan pruebas; por consiguiente, esperamos."
         },
         {
+          "id": "es.b2.a6d2536dc0",
+          "term": "indudablemente",
+          "meaning": "undoubtedly",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Indudablemente, la práctica diaria acelera el dominio del idioma."
+        },
+        {
           "id": "es.b2.1a20e4eafc",
           "term": "ahora bien",
           "meaning": "now then, however",
@@ -11289,6 +12651,14 @@
           "pos": "connector",
           "level": "B2",
           "example": "El plan es sólido; no obstante, requiere ajustes."
+        },
+        {
+          "id": "es.b2.0ec0239f85",
+          "term": "con tal de que",
+          "meaning": "provided that / as long as (triggers subjunctive)",
+          "pos": "connector",
+          "level": "B2",
+          "example": "Acepto el trato con tal de que firmemos hoy mismo."
         },
         {
           "id": "es.b2.e790165c09",
@@ -11315,12 +12685,28 @@
           "example": "Ese factor es completamente ajeno al problema central."
         },
         {
+          "id": "es.b2.6328bd21a3",
+          "term": "dar en el clavo",
+          "meaning": "to hit the nail on the head",
+          "pos": "idiom",
+          "level": "B2",
+          "example": "Con ese diagnóstico sobre el cuello de botella diste en el clavo."
+        },
+        {
           "id": "es.b2.f81f65771c",
           "term": "la indemnización",
           "meaning": "compensation, indemnity",
           "pos": "noun",
           "level": "B2",
           "example": "Solicito una indemnización por el retraso."
+        },
+        {
+          "id": "es.b2.b0e29b3254",
+          "term": "hacerse el sueco",
+          "meaning": "to play dumb / pretend not to notice",
+          "pos": "idiom",
+          "level": "B2",
+          "example": "Cuando preguntaron quién rompió la cafetera, todos se hicieron los suecos."
         },
         {
           "id": "es.b2.9c2a7eb789",
@@ -11400,7 +12786,7 @@
   "orientation_visual": {},
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "97d37b498305507d4ba6b9cda55f7fc4419a8248cd954244187f053be659dcd7",
+    "content_sha256": "b0412b8c740c9934201634eda41af9632d5de509312f426e0e8bf75057c9803a",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested comprehensive German B2-C1 curriculum on 2026-11-27."
