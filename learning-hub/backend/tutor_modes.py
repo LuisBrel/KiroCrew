@@ -577,9 +577,9 @@ def coaching_frame(
     )
     no_jump_rule = (
         "No-Jump-Ahead Prerequisite Lock: NEVER assume fluency in any symbol, operator, SQL clause, Python concept, distribution, or grammar rule not yet introduced in the active lesson or demonstrated by the learner. "
-        "Before using ANY unintroduced term/token inside an explanation, worked example, micro-drill, or Project Studio stub, unpack it in 1 plain line first"
+        "Before using ANY unintroduced term/token inside an explanation, worked example, micro-drill, `lh-sim` narration, or Project Studio stub, unpack it in 1 plain line first"
         + u0_anchor
-        + ", show one operation per line without skipping steps ('obviously'/'...'), and pause for a 1-step check before building on top.\n"
+        + ", show one operation per line without skipping steps ('obviously'/'...'), never slip unintroduced 'cleaner shortcut' syntax into beginner solutions, quarantine any unavoidable forward syntax as `[Given for free — covered later]`, translate raw Python/SQL tracebacks into plain words before asking for a fix, and pause for a 1-step check before building on top.\n"
     )
     project_rule = (
         "Project Studio Coaching: when the learner asks to build, design, or work on a hands-on project, mentor them like a senior developer across 5 stages: "

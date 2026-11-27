@@ -107,3 +107,18 @@ def test_unit0_study_and_practice_cover_core_courses():
             assert html and "md-math-error" not in html and "$$" not in html, (cid, tid)
         prac = practice._foundation_practice(cid)
         assert prac and len(prac["sections"]) >= expected_min, cid
+
+
+def test_search_course_guide_returns_unit0_matches_for_all_five_courses():
+    import sys
+    sys.path.insert(0, str(ROOT / "backend"))
+    import service
+    for cid, q, prefix in (
+        ("math-analysis", "fractions", "P0."),
+        ("statistics", "summation", "S0."),
+        ("python", "aliasing", "PY0."),
+        ("sql-databases", "NULL", "SQL0."),
+        ("german", "Satzklammer", "DE0."),
+    ):
+        matches = service.search_course_guide(cid, q).get("matches") or []
+        assert matches and any(str(m.get("section_id") or "").startswith(prefix) for m in matches), (cid, matches)
