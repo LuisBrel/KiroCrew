@@ -76,6 +76,31 @@
       "exercises": [
         {"question": "Does Python resolve multiple-inheritance method lookup left-to-right only, or via C3 MRO linearization?", "type": "conceptual", "hint": "Think about diamond hierarchies (`D(B, C)` sharing `A`).", "answer": "C3 linearization (preserving parent-before-base monotonic order)."}
       ]
+    },
+    {
+      "id": "OOP0.4",
+      "title": "Writing Object State Contracts, Class Invariants & Pure Functional Specs",
+      "summary": "Before writing `class` hierarchies, specify the domain contract: which invariants an object maintains across every method call (e.g., deduplicated sorted dates), which operations mutate state vs. return pure values, and which invalid inputs raise explicit errors.",
+      "worked_examples": [
+        {
+          "title": "Specify `Habit.record(day)` and pure `longest_streak(days)` cleanly",
+          "difficulty": "Foundation",
+          "question": "How do you separate class state invariants from pure analytics in a `spec.md` file?",
+          "steps": [
+            "State Invariant (`Habit`): `completions` must contain unique ISO `YYYY-MM-DD` strings; calling `record('2026-11-27')` twice keeps count `1`.",
+            "Invalid Input Guard: empty/malformed date raises `ValueError`.",
+            "Pure Analytics Spec (`longest_streak(dates)`): takes any `Iterable[str]` without mutating caller data and returns `int >= 0` (`0` for empty input)."
+          ],
+          "answer": "Specify class invariants separately from pure helper functions, then map each invariant straight to a `unittest` case.",
+          "exam_tip": "Keep domain math (`longest_streak`) as pure functions outside `class Habit` so analytics remain trivial to test and compose."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Mixing storage I/O and invariant enforcement inside `__init__` or analytics helpers.", "fix": "Write the clean class/function boundary into `spec.md` before coding."}
+      ],
+      "exercises": [
+        {"question": "Why should a method spec state whether an input collection is mutated or left untouched?", "type": "conceptual", "hint": "Think about aliasing and reusable analytics functions.", "answer": "Callers rely on non-mutating pure analytics (or documented state updates) so aliasing never introduces hidden bugs."}
+      ]
     }
   ]
 }

@@ -137,6 +137,32 @@
       "exercises": [
         {"question": "A table has 5 rows, 2 of which have `bonus = NULL`. Compare `COUNT(*)` vs `COUNT(bonus)`.", "type": "tricky", "hint": "`COUNT(col)` skips `NULL` values.", "answer": "`COUNT(*)` returns `5`; `COUNT(bonus)` returns `3`."}
       ]
+    },
+    {
+      "id": "SQL0.6",
+      "title": "Writing Database Schema & Query Specifications Before Writing SQL",
+      "summary": "Before creating tables or writing `JOIN` queries, write a schema & analytical specification: identify Entities and cardinality (`1:N`, `M:N`), lock business invariants into `PRIMARY KEY`, `FOREIGN KEY`, and `CHECK` constraints, specify `NULL` handling (`COALESCE`, `LEFT JOIN` vs `INNER JOIN`), and define expected test output rows.",
+      "worked_examples": [
+        {
+          "title": "Turn 'Show customer spend including customers with zero orders' into a SQL spec",
+          "difficulty": "Foundation",
+          "question": "What belongs in `spec.md` before authoring `schema.sql`, `seed.sql`, and `queries.sql`?",
+          "steps": [
+            "Entities & Cardinality: `customers (1) -> orders (N)` via `orders.customer_id REFERENCES customers(id)`.",
+            "Constraints: `PRIMARY KEY`, `NOT NULL` names, `CHECK (amount_cents >= 0)`.",
+            "NULL & Join Contract: Because customers with 0 orders must stay in the result with `0` spend, the spec mandates `LEFT JOIN` + `COUNT(o.id)` + `COALESCE(SUM(o.amount_cents), 0)`.",
+            "Verification: `seed.sql` intentionally seeds 1 customer (`Sam`) with 0 orders so `queries.sql` proves the spec's zero-order rule."
+          ],
+          "answer": "Always specify cardinality, constraint invariants, NULL behavior, and an edge-case seed row before writing SQL.",
+          "exam_tip": "Never skip seeding a zero-child parent row when specifying `LEFT JOIN` + `GROUP BY` queries—that single row proves your join and `COALESCE` contract works."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Writing `queries.sql` first and assuming `INNER JOIN` covers all customers.", "fix": "Write the edge case ('include 0-order customers as 0 cents') into `spec.md` first so `LEFT JOIN` + `COALESCE` follows directly from requirements."}
+      ],
+      "exercises": [
+        {"question": "Why should `seed.sql` in a SQL spec include at least one parent row with zero matching child rows?", "type": "foundation", "hint": "Which join bug does it catch immediately?", "answer": "It immediately catches accidental `INNER JOIN` queries or `WHERE right.col = ...` filters that silently drop unmatched parents."}
+      ]
     }
   ]
 }

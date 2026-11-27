@@ -3,7 +3,9 @@
 import {h, button, replace} from '../dom.mjs';
 import {friendlyError} from '../api.mjs';
 import {ensureStyles, escapedFragment} from '../render-client.mjs';
+import {createCustomSelect} from '../select-menu.mjs';
 import {createIdeEditor} from '../code-editor.mjs';
+import {createSpecCoach, annotatedSpecTemplate} from '../spec-coach.mjs';
 import {languageFromPath} from '../syntax-highlight.mjs';
 import {executeWorksheet, tableNode} from './tutor-worksheet.mjs';
 
@@ -115,14 +117,14 @@ export function createProjectQuickCard({api, getCourseId, onOpenProjectsTab, onC
   };
 }
 
-export function createProjectStudioPane({win, api, render: renderMarkdown = null, root, getCourseId, onReturnToTutor, onProbeInTutor, onReviewInTutor}) {
+export function createProjectStudioPane({win, api, render: renderMarkdown = null, dialog = null, root, getCourseId, onReturnToTutor, onProbeInTutor, onReviewInTutor}) {
   const doc = root?.ownerDocument || win.document || document;
   ensureStyles(root || doc.documentElement);
 
   const pane = h('section', {
     class: 'lh-card lh-project-pane lh-project-pane-full',
+    dataset: {part: 'project-studio', expanded: 'false'},
     attrs: {'aria-label': 'Project Studio workspace'},
-    dataset: {part: 'project-studio'},
   });
   let state = null;
   let activePath = 'spec.md';
@@ -138,8 +140,22 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
   const titleEl = h('h2', {class: 'lh-project-title', text: 'Project Studio'});
   const stageBar = h('div', {class: 'lh-project-stages', attrs: {role: 'group', 'aria-label': 'Project workflow stages'}});
   const templateSelect = h('select', {class: 'lh-select lh-project-select', attrs: {'aria-label': 'Project workspace'}});
+  const selectMenu = createCustomSelect(templateSelect, {
+    label: 'Project workspace',
+    part: 'project-switcher',
+    compact: true,
+    placeholder: 'Select workspace…',
+  });
+  const selectWrap = h('div', {class: 'lh-project-switcher-wrap'}, selectMenu.el);
   const newProjectBtn = button('New project', {cls: 'lh-btn-sm', title: 'Start a fresh custom project workspace', onClick: createCustomProject});
-  const backBtn = button('Back to Tutor', {icon: 'chat', cls: 'lh-btn-sm', onClick: () => onReturnToTutor?.()});
+  const expandBtn = button('Expand', {
+    icon: 'expand',
+    cls: 'lh-btn-sm',
+    title: 'Expand workspace full-screen (Esc to exit)',
+    attrs: {'aria-pressed': 'false', 'data-part': 'project-expand'},
+    onClick: () => toggleExpanded(),
+  });
+  const backBtn = button('Back to Tutor', {icon: 'chat', cls: 'lh-btn-sm', onClick: () => { if (pane.dataset.expanded === 'true') toggleExpanded(false); onReturnToTutor?.(); }});
 
   const fileList = h('ul', {class: 'lh-project-files', attrs: {'aria-label': 'Project files'}});
   const addFileBtn = button('+ File', {cls: 'lh-btn-sm', onClick: promptNewFile});
@@ -155,6 +171,11 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
   const mdPreview = h('div', {class: 'lh-project-md-preview lh-rich', dataset: {part: 'md-preview'}, attrs: {hidden: true}});
   const workbench = h('div', {class: 'lh-project-workbench', dataset: {mode: 'code'}}, ide.el, mdPreview);
 
+  const specCoach = createSpecCoach({
+    onTeachWithTutor: proj => teachSpecsInTutor(proj),
+    onInsertTemplate: proj => applyGuidedSpecTemplate(proj),
+  });
+
   const statusEl = h('p', {class: 'lh-small lh-project-status', attrs: {role: 'status'}});
   const runBtn = button('Run Tests', {icon: 'code', primary: true, cls: 'lh-btn-sm', onClick: runProject});
   const stopBtn = button('Stop', {icon: 'close', cls: 'lh-btn-sm', attrs: {hidden: true, disabled: true}, onClick: () => runningAbort?.abort()});
@@ -168,8 +189,9 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
   pane.append(
     h('div', {class: 'lh-project-head'},
       h('div', null, h('p', {class: 'lh-kicker', text: 'Developer Project Studio'}), titleEl),
-      h('div', {class: 'lh-row', style: {gap: '8px', flexWrap: 'wrap'}}, templateSelect, newProjectBtn, backBtn)),
+      h('div', {class: 'lh-row', style: {gap: '8px', flexWrap: 'wrap'}}, selectWrap, newProjectBtn, expandBtn, backBtn)),
     stageBar,
+    specCoach.el,
     h('div', {class: 'lh-project-body'},
       h('div', {class: 'lh-project-tree-col'},
         h('div', {class: 'lh-project-tree-head'}, h('span', {class: 'lh-kicker', text: 'Project files'}), addFileBtn),
@@ -181,6 +203,79 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     statusEl,
     outputEl,
   );
+
+  function onGlobalKeyDown(ev) {
+    if (ev.key === 'Escape' && pane.dataset.expanded === 'true' && !doc.querySelector('dialog[open]')) {
+      toggleExpanded(false);
+    }
+  }
+  doc.addEventListener('keydown', onGlobalKeyDown);
+
+  function toggleExpanded(force) {
+    const next = typeof force === 'boolean' ? force : pane.dataset.expanded !== 'true';
+    pane.dataset.expanded = String(next);
+    expandBtn.setAttribute('aria-pressed', String(next));
+    const sp = expandBtn.querySelector('span');
+    if (sp) sp.textContent = next ? 'Exit expand' : 'Expand';
+  }
+
+  /** Styled Learning Hub input modal replacing native browser window.prompt(). */
+  async function askInputModal({title, description, label, defaultValue = '', placeholder = '', submitLabel = 'Create'}) {
+    if (typeof dialog === 'function') {
+      return await new Promise(resolve => {
+        let finished = false;
+        const input = h('input', {
+          type: 'text',
+          class: 'lh-input',
+          value: defaultValue,
+          attrs: {placeholder, autocomplete: 'off', spellcheck: 'false'},
+        });
+        const errEl = h('p', {class: 'lh-small lh-error-text', attrs: {role: 'status'}, hidden: true});
+        const form = h('form', {
+          class: 'lh-stack',
+          onSubmit: ev => {
+            ev.preventDefault();
+            const val = input.value.trim();
+            if (!val) {
+              errEl.textContent = 'Enter a non-empty value first.';
+              errEl.hidden = false;
+              input.focus();
+              return;
+            }
+            finished = true;
+            handle.close(val);
+          },
+        },
+        h('label', {class: 'lh-label', text: label}),
+        input,
+        errEl,
+        h('div', {class: 'lh-dlg-actions'},
+          button('Cancel', {onClick: () => handle.close(null)}),
+          h('button', {type: 'submit', class: 'lh-btn primary', text: submitLabel})));
+        const handle = dialog({title, description, body: () => form, actions: [], initialFocus: 'input'});
+        handle.done.then(v => resolve(finished ? v : null));
+      });
+    }
+    const raw = win.prompt?.(title, defaultValue);
+    return raw && raw.trim() ? raw.trim() : null;
+  }
+
+  /** Styled Learning Hub confirmation modal replacing native browser window.confirm(). */
+  async function askConfirmModal({title, description, confirmLabel = 'Confirm', danger = false}) {
+    if (typeof dialog === 'function') {
+      const handle = dialog({
+        title,
+        description,
+        actions: [
+          {label: 'Cancel', value: false},
+          {label: confirmLabel, value: true, primary: !danger, danger},
+        ],
+      });
+      return Boolean(await handle.done);
+    }
+    if (typeof win.confirm === 'function') return win.confirm(description || title);
+    return true;
+  }
 
   function currentFile() {
     const files = state?.project?.files || [];
@@ -296,17 +391,23 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     }));
 
     const existingIds = new Set((state.projects || []).map(p => p.project_id));
-    const opts = [];
-    for (const p of (state.projects || [])) {
-      const stageNum = Math.max(1, STAGES.findIndex(s => s.id === p.stage) + 1);
-      opts.push(h('option', {value: p.project_id, text: `${p.title} · ${stageNum}/${STAGES.length}`}));
+    const groups = [];
+    if ((state.projects || []).length) {
+      groups.push(h('optgroup', {attrs: {label: 'Saved Workspaces'}}, (state.projects || []).map(p => {
+        const stageNum = Math.max(1, STAGES.findIndex(s => s.id === p.stage) + 1);
+        return h('option', {value: p.project_id, text: `${p.title} · ${stageNum}/${STAGES.length}`});
+      })));
     }
-    for (const t of (state.templates || [])) {
-      if (!existingIds.has(t.id)) opts.push(h('option', {value: t.id, text: `Starter: ${t.title}`}));
+    const extraTemplates = (state.templates || []).filter(t => !existingIds.has(t.id));
+    if (extraTemplates.length) {
+      groups.push(h('optgroup', {attrs: {label: 'Starter Templates'}}, extraTemplates.map(t =>
+        h('option', {value: t.id, text: `Starter: ${t.title}`}))));
     }
-    replace(templateSelect, ...opts);
+    replace(templateSelect, ...groups);
     templateSelect.value = proj.project_id;
-    templateSelect.title = proj.title || proj.project_id;
+    templateSelect.disabled = busy || Boolean(runningAbort);
+    selectMenu.refresh();
+    selectMenu.trigger.title = proj.title || proj.project_id;
 
     const files = proj.files || [];
     if (!files.some(f => f.path === activePath) && files.length) activePath = files[0].path;
@@ -317,6 +418,7 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     const textValue = typeof buffered === 'string' ? buffered : (cur?.content ?? '');
     const lang = languageFromPath(cur?.path);
     ide.setFile(textValue, cur?.path || 'spec.md', {resetScroll});
+    specCoach.update(proj, cur?.path || activePath);
 
     const isDirty = cur ? hasUnsaved(cid, proj.project_id, cur.path, cur.content) : false;
     const dirtyText = isDirty ? 'Unsaved draft (preserved across tabs)' : (cur?.is_stub ? 'Starter stub — edit manually' : `v${cur?.version || 1} saved`);
@@ -398,6 +500,7 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     if (!cid || !api?.paths?.projectStudio || busy) return null;
     busy = true;
     templateSelect.disabled = true;
+    selectMenu.refresh();
     newProjectBtn.disabled = true;
     saveBtn.disabled = true;
     try {
@@ -413,9 +516,9 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
       return null;
     } finally {
       busy = false;
-      templateSelect.disabled = false;
+      templateSelect.disabled = Boolean(runningAbort);
       newProjectBtn.disabled = false;
-      saveBtn.disabled = false;
+      saveBtn.disabled = Boolean(runningAbort);
       if (!disposed) renderView();
     }
   }
@@ -439,8 +542,14 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
   async function deleteFileByPath(filePath) {
     const cid = getCourseId();
     const pid = state?.project?.project_id;
-    if (!cid || !pid || !filePath || filePath === 'spec.md') return;
-    if (typeof win.confirm === 'function' && !win.confirm(`Remove ${filePath} from this project workspace?`)) return;
+    if (busy || runningAbort || !cid || !pid || !filePath || filePath === 'spec.md') return;
+    const ok = await askConfirmModal({
+      title: 'Delete file',
+      description: `Remove ${filePath} from this project workspace?`,
+      confirmLabel: 'Remove file',
+      danger: true,
+    });
+    if (!ok) return;
     const data = await postStudio({action: 'delete-file', path: filePath});
     if (data?.project) {
       DRAFT_BUFFERS.delete(draftKey(cid, pid, filePath));
@@ -452,14 +561,22 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
   }
 
   async function changeStage(stageId) {
+    if (busy || runningAbort) return;
     if (!(await flushDirtyFiles())) return;
     await postStudio({action: 'stage', stage: stageId});
   }
 
   async function promptNewFile() {
-    const name = win.prompt?.('Relative file path (e.g. src/helpers.py or queries_extra.sql):', 'src/helpers.py');
-    if (!name || !name.trim()) return;
-    const clean = name.trim();
+    if (busy || runningAbort) return;
+    const clean = await askInputModal({
+      title: 'New project file',
+      description: 'Add a Python module, test, SQL script, or Markdown note inside this project.',
+      label: 'Relative file path',
+      defaultValue: 'src/helpers.py',
+      placeholder: 'src/helpers.py or tests/test_extra.py',
+      submitLabel: 'Create file',
+    });
+    if (!clean) return;
     if (!(await flushDirtyFiles())) return;
     activePath = clean;
     const starter = clean.endsWith('.sql') ? '-- TODO\n' : (clean.endsWith('.md') ? '# Notes\n\n' : '"""TODO"""\n');
@@ -471,11 +588,18 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
   }
 
   async function createCustomProject() {
-    if (busy) return;
-    const title = win.prompt?.('Project name (starts at Stage 1: Align):', 'My Custom Project');
-    if (!title || !title.trim()) return;
+    if (busy || runningAbort) return;
+    const title = await askInputModal({
+      title: 'New project workspace',
+      description: 'Starts at Stage 1: Align so you can shape the spec and contracts with your tutor first.',
+      label: 'Project name',
+      defaultValue: 'My Custom Project',
+      placeholder: 'e.g. Budget Splitter CLI',
+      submitLabel: 'Create project',
+    });
+    if (!title) return;
     if (!(await flushDirtyFiles())) return;
-    const data = await postStudio({action: 'select', project_id: '', title: title.trim()});
+    const data = await postStudio({action: 'select', project_id: '', title});
     if (!disposed && data?.project) {
       activePath = 'spec.md';
       replace(outputEl);
@@ -484,9 +608,43 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     }
   }
 
+  async function applyGuidedSpecTemplate(proj) {
+    if (busy || runningAbort || !proj) return;
+    const cid = getCourseId();
+    const specFile = (proj.files || []).find(f => f.path === 'spec.md');
+    const dirty = specFile ? hasUnsaved(cid, proj.project_id, 'spec.md', specFile.content) : false;
+    if (specFile && (!specFile.is_stub || dirty)) {
+      const ok = await askConfirmModal({
+        title: 'Replace spec.md with guided template?',
+        description: 'Your current edits in spec.md will be replaced with the annotated 4-step specification template.',
+        confirmLabel: 'Replace spec.md',
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    const nextText = annotatedSpecTemplate(proj);
+    activePath = 'spec.md';
+    DRAFT_BUFFERS.set(draftKey(cid, proj.project_id, 'spec.md'), nextText);
+    renderView({resetScroll: true});
+    ide.focus();
+  }
+
+  async function teachSpecsInTutor(proj) {
+    if (!proj) return;
+    if (!(await flushDirtyFiles())) return;
+    const specFile = (proj.files || []).find(f => f.path === 'spec.md');
+    const prompt = `[Project Studio — Learn Spec Writing Step-by-Step: ${proj.title}]\n`
+      + 'I do NOT know how to write software specifications yet. Teach me from zero before coding:\n'
+      + '1) Briefly explain Problem & Users, Inputs & Exact Return Output, Invariants/Edge Cases, and Non-Goals using this project.\n'
+      + '2) Probe me ONE small question at a time so I draft each section of spec.md myself (do NOT write the final code yet).\n\n'
+      + `Current spec.md draft:\n\`\`\`markdown\n${String(specFile?.content || '').slice(0, 1500)}\n\`\`\``;
+    if (pane.dataset.expanded === 'true') toggleExpanded(false);
+    onProbeInTutor?.(prompt);
+  }
+
   templateSelect.addEventListener('change', async () => {
     const pid = templateSelect.value;
-    if (!pid || pid === state?.project?.project_id || busy) return;
+    if (!pid || pid === state?.project?.project_id || busy || runningAbort) return;
     if (!(await flushDirtyFiles())) {
       renderView();
       return;
@@ -509,6 +667,7 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     runBtn.disabled = true;
     saveBtn.disabled = true;
     templateSelect.disabled = true;
+    selectMenu.refresh();
     stopBtn.hidden = false;
     stopBtn.disabled = false;
     ide.setReadOnly(true);
@@ -561,6 +720,7 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
       runBtn.disabled = false;
       saveBtn.disabled = false;
       templateSelect.disabled = false;
+      selectMenu.refresh();
       stopBtn.hidden = true;
       stopBtn.disabled = true;
       ide.setReadOnly(false);
@@ -578,13 +738,17 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
         + 'Ask me 3–4 sharp Socratic probing questions about users, data invariants, edge cases, and non-goals so I can finalize spec.md.'
       : `[Project Studio — Spec & Architecture Review: ${proj.title}]\nHere is my draft spec.md:\n\`\`\`markdown\n${specBody.slice(0, 2500)}\n\`\`\`\n`
         + 'Probe gaps, ambiguity, and missing failure cases. Do NOT write the full implementation yet; if ready for scaffolding, emit a minimal ```lh-project JSON skeleton with TODO stubs.';
+    if (pane.dataset.expanded === 'true') toggleExpanded(false);
     onProbeInTutor?.(prompt);
   }
 
   async function submitForReview() {
     if (!(await flushDirtyFiles())) return;
     const data = await postStudio({action: 'prepare-review'});
-    if (data?.tutor_prompt) onReviewInTutor?.(data.tutor_prompt);
+    if (data?.tutor_prompt) {
+      if (pane.dataset.expanded === 'true') toggleExpanded(false);
+      onReviewInTutor?.(data.tutor_prompt);
+    }
   }
 
   return {
@@ -615,8 +779,10 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     },
     dispose() {
       disposed = true;
+      doc.removeEventListener('keydown', onGlobalKeyDown);
       win.clearTimeout(previewTimer);
       runningAbort?.abort();
+      selectMenu.destroy();
       ide.dispose();
     },
   };

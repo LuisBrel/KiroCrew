@@ -9,25 +9,38 @@ LH = pathlib.Path(__file__).resolve().parents[2]
 def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
     h = harness()
     page = h.open({})
-    res = page.evaluate("""async ([projectUrl, apiUrl]) => {
+    res = page.evaluate("""async ([projectUrl, apiUrl, domUrl]) => {
       const {createProjectStudioPane} = await import(projectUrl);
       const {paths} = await import(apiUrl);
+      const {createDialogs} = await import(domUrl);
       const files = [
-        {path: 'spec.md', content: '# Spec\\n\\n## 1. Objective\\nNormalize batch metrics cleanly.', is_stub: false, locked: false, version: 1},
+        {path: 'spec.md', content: '# Spec\\n\\n## 1. Objective\\nNormalize batch metrics cleanly.', is_stub: true, locked: false, version: 1},
         {path: 'src/pipeline.py', content: 'def score_batch(rows):\\n    raise NotImplementedError()\\n', is_stub: true, locked: false, version: 1},
       ];
       let project = {project_id: 'py-eval-pipeline', title: 'CLI Text Scorer', runner: 'python-tests', stage: 'align', attempt_num: 0, files};
       let reviewedPrompt = '';
+      let probedPrompt = '';
+      let nativeDialogs = 0;
+      window.prompt = () => { nativeDialogs += 1; return 'BAD'; };
+      window.confirm = () => { nativeDialogs += 1; return false; };
       const actionsSeen = [];
       const api = {
         paths,
-        async get() { return {course_id: 'python', project, projects: [project], templates: []}; },
+        async get() { return {course_id: 'python', project, projects: [project], templates: [{id: 'py-numpy-nn', title: 'NumPy Perceptron'}]}; },
         async post(_url, body) {
           actionsSeen.push(body.action);
           if (body.action === 'save-file') {
             const hit = files.find(f => f.path === body.path);
             if (hit) { hit.content = body.content; hit.is_stub = false; hit.version += 1; }
+            else files.push({path: body.path, content: body.content, is_stub: false, locked: false, version: 1});
             if (body.path !== 'spec.md') project.stage = 'implement';
+          } else if (body.action === 'delete-file') {
+            const idx = files.findIndex(f => f.path === body.path);
+            if (idx >= 0) files.splice(idx, 1);
+          } else if (body.action === 'select' && !body.project_id) {
+            const p2 = {project_id: 'budget-cli', title: body.title, runner: 'python-tests', stage: 'align', attempt_num: 0, files: [{path: 'spec.md', content: '# New Spec', is_stub: true, locked: false, version: 1}]};
+            project = p2;
+            return {course_id: 'python', project: p2, projects: [project, p2], templates: []};
           } else if (body.action === 'stage') {
             project.stage = body.stage;
           } else if (body.action === 'prepare-review') {
@@ -35,14 +48,16 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
             project.attempt_num += 1;
             return {course_id: 'python', project, projects: [project], templates: [], tutor_prompt: '[Project Studio Review — Attempt #1] Check edge cases'};
           }
-          return {course_id: 'python', project, projects: [project], templates: []};
+          return {course_id: 'python', project, projects: [project], templates: [{id: 'py-numpy-nn', title: 'NumPy Perceptron'}]};
         },
       };
       const host = document.createElement('div');
       document.body.appendChild(host);
+      const dialog = createDialogs(host);
       const studio = createProjectStudioPane({
         win: window,
         api,
+        dialog,
         render: async text => {
           const d = document.createElement('div');
           const h1 = document.createElement('h1');
@@ -53,11 +68,33 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
         root: host,
         getCourseId: () => 'python',
         onReturnToTutor: () => {},
-        onProbeInTutor: () => {},
+        onProbeInTutor: p => { probedPrompt = p; },
         onReviewInTutor: p => { reviewedPrompt = p; },
       });
       host.appendChild(studio.el);
       await studio.load();
+
+      const customTrigger = host.querySelector('[data-part="project-switcher"]');
+      customTrigger.click();
+      const customGroups = Array.from(host.querySelectorAll('.lh-select-group-title')).map(g => g.textContent);
+      customTrigger.click(); // close
+
+      const coachVisible = !host.querySelector('[data-part="spec-coach"]')?.hidden;
+      const teachBtn = Array.from(host.querySelectorAll('[data-part="spec-coach"] button')).find(b => b.textContent.includes('Teach me specs'));
+      teachBtn.click();
+      await new Promise(r => setTimeout(r, 15));
+
+      const expandBtn = host.querySelector('[data-part="project-expand"]');
+      expandBtn.click();
+      const expandedOn = studio.el.dataset.expanded === 'true';
+      expandBtn.click();
+      const expandedOff = studio.el.dataset.expanded === 'false';
+
+      // Verify custom dialog replaces native window.prompt for + File
+      const addFileBtn = Array.from(host.querySelectorAll('.lh-project-tree-head button')).find(b => b.textContent.includes('+ File'));
+      addFileBtn.click();
+      const customModalOpen = Boolean(host.querySelector('dialog[open] input[type="text"]'));
+      host.querySelector('dialog[open] [data-close], dialog[open] button')?.click();
 
       const stopBtn = Array.from(host.querySelectorAll('.lh-project-actions button')).find(b => b.textContent.includes('Stop'));
       const stopHiddenWhileIdle = stopBtn.hidden && getComputedStyle(stopBtn).display === 'none';
@@ -73,8 +110,7 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
       editor.dispatchEvent(new Event('input', {bubbles: true}));
       const draftNote = host.querySelector('.lh-project-file-bar span[data-part="dirty-state"]')?.textContent || '';
 
-      // Switch to src/pipeline.py (unsaved draft in spec.md remains buffered)
-      const pyBtn = Array.from(host.querySelectorAll('.lh-project-file-btn')).find(b => b.textContent.includes('src/pipeline.py') || b.dataset.path === 'src/pipeline.py');
+      const pyBtn = Array.from(host.querySelectorAll('.lh-project-file-btn')).find(b => b.dataset.path === 'src/pipeline.py');
       pyBtn.click();
       const codeHasDelete = Array.from(host.querySelectorAll('.lh-project-file-bar button')).some(b => b.textContent.includes('Delete file'));
       const pyExt = pyBtn.querySelector('.lh-project-ext')?.textContent;
@@ -82,7 +118,6 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
       const gutterText = host.querySelector('.lh-ide-gutter-inner')?.textContent || '';
       const statusText = host.querySelector('[data-part="ide-statusbar"]')?.textContent || '';
 
-      // Test Tab 4-space indentation in IDE editor
       editor.value = 'def score_batch(rows):\\nreturn {"count": len(rows)}\\n';
       editor.selectionStart = editor.selectionEnd = 'def score_batch(rows):\\n'.length;
       editor.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}));
@@ -95,6 +130,7 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
 
       studio.dispose();
       return {
+        customGroups, coachVisible, probedPrompt, expandedOn, expandedOff, customModalOpen, nativeDialogs,
         stopHiddenWhileIdle, runHasIcon, mdPreviewText, mdToggleCount, folderCount,
         specHasDelete, draftNote, codeHasDelete, pyExt, hasTokKw, gutterText, statusText,
         indentedLine, submitEnabled, actionsSeen, reviewedPrompt,
@@ -102,7 +138,13 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
     }""", [
         (LH / 'ui' / 'app' / 'views' / 'tutor-project.mjs').as_uri(),
         (LH / 'ui' / 'app' / 'api.mjs').as_uri(),
+        (LH / 'ui' / 'app' / 'dom.mjs').as_uri(),
     ])
+    assert res['nativeDialogs'] == 0
+    assert res['customModalOpen'] is True
+    assert res['customGroups'] == ['Saved Workspaces', 'Starter Templates']
+    assert res['coachVisible'] is True and 'Learn Spec Writing Step-by-Step' in res['probedPrompt']
+    assert res['expandedOn'] is True and res['expandedOff'] is True
     assert res['stopHiddenWhileIdle'] is True
     assert res['runHasIcon'] is True
     assert 'Spec' in res['mdPreviewText'] and res['mdToggleCount'] == 3

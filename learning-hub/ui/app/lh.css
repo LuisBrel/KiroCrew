@@ -463,6 +463,9 @@
 .lh-app[data-reading-width="comfortable"] { --lh-read-measure: min(76ch, 640px); --lh-content-max: 1240px; }
 .lh-app[data-reading-width="full"] { --lh-read-measure: none; --lh-content-max: none; }
 .lh-shell[data-view="study"] .lh-content { max-width: var(--lh-content-max, 1600px); }
+.lh-shell[data-view="projects"] .lh-content { max-width: var(--lh-content-max, 1600px); padding: 20px clamp(16px, 2.5vw, 32px) 36px; }
+.lh-app[data-reading-width="comfortable"] .lh-shell[data-view="projects"] .lh-content { max-width: 1440px; }
+.lh-shell[data-focus="true"][data-view="projects"] .lh-content { max-width: none; padding: 14px clamp(16px, 2.5vw, 32px) 28px; }
 .lh-app .lh-panel[data-view="study"] .lh-reader {
   max-width: var(--lh-read-measure, 120ch);
   margin-inline: auto;
@@ -1852,14 +1855,39 @@
   .lh-app .lh-reader dl.facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
 .lh-app .lh-project-pane-full { display: grid; gap: 12px; align-content: start; min-width: 0; width: 100%; }
+.lh-app .lh-project-pane-full[data-expanded="true"] {
+  position: fixed; inset: 12px; z-index: 55; overflow: auto;
+  box-shadow: var(--lh-shadow-dialog); border-radius: var(--lh-r-card);
+}
 .lh-app .lh-project-quick { display: grid; gap: 10px; }
 .lh-app .lh-project-quick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .lh-app .lh-project-quick-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
-.lh-app .lh-project-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: start; justify-content: space-between; }
+.lh-app .lh-project-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: start; justify-content: space-between; overflow: visible; }
 .lh-app .lh-project-title { margin: 2px 0 0; font-size: 18px; }
-.lh-app .lh-project-select { max-width: clamp(190px, 26vw, 310px); font-size: 12px; text-overflow: ellipsis; }
+.lh-app .lh-project-switcher-wrap { width: clamp(220px, 28vw, 350px); max-width: 100%; }
+.lh-app .lh-project-switcher-wrap .lh-select-control { width: 100%; }
+.lh-app .lh-project-switcher-wrap .lh-select-trigger { min-height: 36px; padding: 6px 10px; font-size: 12.5px; }
 .lh-app .lh-project-stages { display: flex; flex-wrap: wrap; gap: 6px; }
 .lh-app .lh-project-stage.is-active { background: var(--lh-accent); color: var(--lh-on-accent); border-color: var(--lh-accent); }
+
+/* Spec Writing Coach (Stages 1–2 interactive learning panel) */
+.lh-app .lh-spec-coach {
+  display: grid; gap: 10px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--lh-accent) 28%, var(--lh-border));
+  border-radius: var(--lh-r-md); background: linear-gradient(155deg, var(--lh-card), var(--lh-soft));
+}
+.lh-app .lh-spec-coach-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lh-app .lh-spec-coach-title { display: block; font-size: 13.5px; }
+.lh-app .lh-spec-coach-body { display: grid; gap: 10px; }
+.lh-app .lh-spec-steps-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
+.lh-app .lh-spec-step-card { padding: 9px 11px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); }
+.lh-app .lh-spec-step-card strong { display: block; font-size: 12.5px; margin-bottom: 3px; color: var(--lh-accent); }
+.lh-app .lh-spec-step-card p { margin: 0; }
+.lh-app .lh-spec-worked summary { cursor: pointer; font-size: 12.5px; font-weight: 650; color: var(--lh-accent); }
+.lh-app .lh-spec-worked-pre {
+  margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r);
+  background: var(--lh-code-bg); font: 12px/1.5 var(--lh-mono); white-space: pre-wrap; overflow-x: auto;
+}
+
 .lh-app .lh-project-body { display: grid; grid-template-columns: minmax(195px, 245px) minmax(0, 1fr); gap: 14px; min-width: 0; }
 @container (max-width: 720px) {
   .lh-app .lh-project-body { grid-template-columns: minmax(0, 1fr); }
@@ -1893,7 +1921,11 @@
 @container (max-width: 820px) {
   .lh-app .lh-project-workbench[data-mode="split"] { grid-template-columns: minmax(0, 1fr); }
 }
-.lh-app .lh-project-md-preview { min-height: 360px; max-height: 460px; overflow: auto; padding: 14px 16px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); }
+.lh-app .lh-project-md-preview {
+  height: clamp(420px, 56dvh, 720px); overflow: auto; padding: 14px 16px;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card);
+}
+.lh-app .lh-project-pane-full[data-expanded="true"] .lh-project-md-preview { height: clamp(460px, calc(100dvh - 300px), 860px); }
 
 /* Synchronized Zero-Drift IDE Surface */
 .lh-app .lh-ide-wrap { display: grid; gap: 0; min-width: 0; border: 1px solid var(--lh-border); border-radius: var(--lh-r); overflow: hidden; background: var(--lh-code-bg); }
@@ -1904,9 +1936,10 @@
   --ide-lh: 21px;
   --ide-pad-y: 12px;
   --ide-pad-x: 14px;
-  display: grid; grid-template-columns: 46px minmax(0, 1fr); height: 390px; min-width: 0; overflow: hidden;
+  display: grid; grid-template-columns: 46px minmax(0, 1fr); height: clamp(420px, 56dvh, 720px); min-width: 0; overflow: hidden;
   background: color-mix(in srgb, var(--lh-card) 82%, var(--lh-code-bg));
 }
+.lh-app .lh-project-pane-full[data-expanded="true"] .lh-ide { height: clamp(460px, calc(100dvh - 300px), 860px); }
 .lh-app[data-theme="dark"] .lh-ide { background: color-mix(in srgb, var(--lh-bg) 88%, #000000); }
 .lh-app .lh-ide-gutter {
   overflow: hidden; user-select: none; background: var(--lh-code-bg); border-right: 1px solid var(--lh-border);

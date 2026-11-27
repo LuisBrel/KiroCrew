@@ -136,6 +136,47 @@
       "exercises": [
         {"question": "Why use `with` context managers when opening files or DB connections?", "type": "foundation", "hint": "What happens if an exception occurs mid-block?", "answer": "Context managers guarantee cleanup (closing handles/rolling back) even if an exception is raised."}
       ]
+    },
+    {
+      "id": "PY0.6",
+      "title": "Writing Software Specs, Contracts, Invariants & Acceptance Tests Before Coding",
+      "summary": "Before writing a single line of implementation code, engineers translate a fuzzy goal into a crisp written specification (`spec.md`): Problem & Users, Inputs/Outputs, Invariants, Edge Cases, and Non-Goals. A clear spec tells you both what to build and how your `unittest` oracle will verify it.",
+      "intuitive_explanation": "A specification is simply the blueprint of rules your function must obey before anyone picks up a keyboard—just like deciding what a calculator must display for `1 / 0` before wiring the buttons.",
+      "considerations": [
+        "1. Problem & Users: name who uses the feature and the single job it performs.",
+        "2. Inputs, Outputs & Data Model: pin exact types and shapes (`list[dict] -> {'count': int, 'mean': float}`), keeping pure calculations returning values instead of printing.",
+        "3. Invariants & Edge Cases: state rules that must ALWAYS stay true (e.g. caller list untouched) plus boundary/invalid inputs (`[]`, `None`, negative numbers, divide-by-zero).",
+        "4. Non-Goals & Acceptance Tests: list what v1 intentionally leaves out so scope stays small, and turn each rule directly into a failing `unittest` test before implementing."
+      ],
+      "definitions": [
+        {"term": "Specification (`spec.md`)", "definition": "A short contract defining what a function or module must accept, return, guarantee, and reject before implementation starts."},
+        {"term": "Precondition vs. Postcondition", "definition": "What inputs must satisfy on entry (e.g. non-empty sequence) versus what the return value guarantees on exit."},
+        {"term": "Invariant", "definition": "A property that never breaks during or after execution (e.g. `caller_rows` is never mutated; `count >= 1`)."},
+        {"term": "Edge Case", "definition": "An extreme or invalid input (`[]`, `0`, `None`, missing key) where naive code crashes or returns silent garbage."}
+      ],
+      "worked_examples": [
+        {
+          "title": "Turn 'Write a batch score summarizer' into a testable spec.md",
+          "difficulty": "Foundation",
+          "question": "Suppose someone says: 'Make a Python function that computes average scores from records.' How do you write a complete 4-part spec and derive your first two unit tests before writing `src/pipeline.py`?",
+          "steps": [
+            "Problem & Users: Pipeline evaluation step needs `count` and `mean` from scored JSON records.",
+            "Inputs & Outputs: Input `records: list[dict]` (`score` in `[0.0, 1.0]`); return `{'count': int, 'mean': float}` without mutating `records`.",
+            "Invariants & Edge Cases: Raise `ValueError` on `[]`, `None`, missing `'score'`, or out-of-range scores instead of returning `0.0` or dividing by zero.",
+            "Non-Goals -> Tests: File I/O and plotting are out of scope; derive `test_valid_batch_computes_mean` and `test_empty_batch_raises_value_error` directly from Sections 2 and 3."
+          ],
+          "answer": "Spec = (1) Who/Why, (2) Input/Output contract, (3) Invariants + rejected edge cases, (4) Out-of-scope Non-Goals + 2–3 concrete unit tests.",
+          "exam_tip": "If you cannot write a concrete `self.assertEqual(...)` or `self.assertRaises(...)` test from a requirement in `spec.md`, the spec is still too vague—tighten Section 2 or 3 first."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Writing code first and copying its output into tests as the 'expected' answer.", "fix": "Derive expected outputs by hand directly from `spec.md` so tests act as an independent oracle that catches bugs."},
+        {"mistake": "Turning `spec.md` into a 5-page essay.", "fix": "Keep every spec tight—10 to 20 clear bullet lines covering contracts, edge cases, and non-goals are far stronger."}
+      ],
+      "exercises": [
+        {"question": "You need a function `split_budget(total_cents, people)` for group bills. Name two mandatory edge cases that belong in `spec.md` Section 3 before coding.", "type": "foundation", "hint": "Consider invalid counts (`people <= 0`) and negative/non-integer totals or remainder cents.", "answer": "`people <= 0` (must raise `ValueError` instead of ZeroDivisionError) and `total_cents < 0` or indivisible remainders (define exact integer cent split / rounding rule)."},
+        {"question": "Why should `spec.md` explicitly list a 'Non-Goals' section?", "type": "conceptual", "hint": "What happens when requirements grow without boundaries?", "answer": "Non-Goals prevent scope creep and clarify which features (e.g. database persistence, UI) are intentionally postponed out of v1."}
+      ]
     }
   ]
 }

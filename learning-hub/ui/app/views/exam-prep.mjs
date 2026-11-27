@@ -4,6 +4,7 @@
  *          /courses/<id>/exam-prep/rubrics/<qid>. */
 import {h, replace, button} from '../dom.mjs';
 import {friendlyError} from '../api.mjs';
+import {createCustomSelect} from '../select-menu.mjs';
 import {renderBookingGate, renderExamReadinessCard} from './exam-readiness-card.mjs';
 import {resolveSectionBySpec, setSynteaJump} from '../store.mjs';
 import {askTutor} from '../quiz.mjs';
@@ -462,6 +463,7 @@ export function mount(el, ctx) {
       },
     }, ...SYNTEA_SORT_OPTIONS.map(([sid, slbl]) => h('option', {value: sid, text: slbl})));
     sortSelect.value = sortMode;
+    const sortControl = createCustomSelect(sortSelect, {label: 'Sort questions', part: 'exam-prep-sort', compact: true});
 
     const units = mode === 'hardest' ? Array.from(new Set(questions.map(q => q.unit_id).filter(Boolean))) : [];
     const unitBar = units.length ? h('div', {class: 'lh-row', style: {gap: '6px', flexWrap: 'wrap', marginTop: '10px'}},
@@ -482,7 +484,7 @@ export function mount(el, ctx) {
           searchInput,
           h('label', {class: 'lh-syntea-sort-wrap'},
             h('span', {class: 'lh-small', text: 'Sort'}),
-            sortSelect),
+            sortControl.el),
           selfTestBtn),
         h('div', {class: 'lh-row', style: {gap: '8px', alignItems: 'center'}},
           scoreBadge,

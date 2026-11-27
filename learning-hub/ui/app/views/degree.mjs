@@ -6,6 +6,7 @@
  */
 import {h, replace, button, bar, uid} from '../dom.mjs';
 import {friendlyError, isSafeId} from '../api.mjs';
+import {createCustomSelect} from '../select-menu.mjs';
 import {formatMinutes} from '../store.mjs';
 import {careerRoadmapSection} from './career-roadmap.mjs';
 import {mount as mountCatchupScheduler} from './catchup-scheduler.mjs';
@@ -287,6 +288,7 @@ function gradeCard(data, onSave, state) {
     .flatMap(kind => list(data.modules?.[kind]));
   const sel = h('select', {class: 'lh-input', attrs: {'aria-label': 'Module', id: 'lh-exam-module'}},
     options.map(m => h('option', {value: m.code, text: `${m.code} · ${m.title}${m.status === 'passed' ? ' (edit)' : ''}`})));
+  const selControl = createCustomSelect(sel, {label: 'Module', part: 'degree-module-select', compact: true});
   const grade = h('input', {class: 'lh-input', attrs: {type: 'text', inputmode: 'decimal', placeholder: 'Grade e.g. 3,7', 'aria-label': 'Grade'}});
   const score = h('input', {class: 'lh-input', attrs: {type: 'text', placeholder: 'Score e.g. 60 / 100', 'aria-label': 'Score'}});
   const day = h('input', {class: 'lh-input', attrs: {type: 'date', 'aria-label': 'Exam date'}});
@@ -300,7 +302,7 @@ function gradeCard(data, onSave, state) {
     h('p', {class: 'lh-small', text: g.weighted_average == null ? 'Record a result below.'
       : `${whole(g.graded_modules)} graded modules · ${whole(g.graded_credits)} ECTS weighted${g.ungraded_passed_modules ? ` · ${g.ungraded_passed_modules} passed without a grade` : ''}. ${g.scale}`}),
     h('h3', {text: 'Mark an exam as done'}),
-    h('div', {class: 'lh-grade-form'}, sel, grade, score, day,
+    h('div', {class: 'lh-grade-form'}, selControl.el, grade, score, day,
       h('label', {class: 'lh-small'}, passedBox, ' Passed'),
       button(state.busy ? 'Saving…' : 'Save result', {primary: true, onClick: () => onSave({
         module_code: sel.value, grade: grade.value.trim(), score: score.value.trim(),
