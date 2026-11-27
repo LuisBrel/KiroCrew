@@ -657,10 +657,9 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     });
     if (!clean) return;
     if (!(await flushDirtyFiles())) return;
-    activePath = clean;
     const starter = clean.endsWith('.sql') ? '-- TODO\n' : (clean.endsWith('.md') ? '# Notes\n\n' : '"""TODO"""\n');
     const data = await postStudio({action: 'save-file', path: clean, content: starter});
-    if (data && !disposed) {
+    if (data?.project && !disposed) {
       activePath = clean;
       renderView({resetScroll: true});
     }
@@ -793,7 +792,7 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
         },
       });
     } catch (err) {
-      if (!disposed) statusEl.textContent = err.message || 'Sandbox execution stopped.';
+      if (!disposed) statusEl.textContent = err?.message || (typeof err === 'string' && err) || 'Sandbox execution stopped.';
     } finally {
       runningAbort = null;
       runBtn.disabled = false;
