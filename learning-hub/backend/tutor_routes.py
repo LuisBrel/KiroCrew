@@ -48,6 +48,7 @@ import non_exam_engine
 import non_exam_store
 import plan
 import practice
+import project_studio
 import pz_readiness
 
 
@@ -137,6 +138,7 @@ def handles(parts) -> bool:
     return len(parts) >= 3 and parts[0] == "courses" and parts[2] in (
         "weak-areas", "practice", "live-recommendations", "voice-sessions", "exam-prep",
         "coaching-state", "coaching-plan", "checks", "worksheet", "gemini-live-prompt", "booking-gate",
+        "project-studio",
     )
 
 
@@ -313,6 +315,8 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
     if len(parts) == 3 and parts[0] == "courses" and parts[2] == "booking-gate" and method == "GET":
         _no_query(params)
         return pz_readiness.evaluate_exam_booking_gate(_course(parts[1]))
+    if len(parts) == 3 and parts[0] == "courses" and parts[2] == "project-studio":
+        return project_studio.dispatch(_course(parts[1]), method, payload, params)
     if len(parts) >= 3 and parts[0] == "courses" and parts[2] == "exam-prep":
         course = _course(parts[1])
         if method != "GET":

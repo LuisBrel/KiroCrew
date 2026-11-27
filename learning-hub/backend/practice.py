@@ -59,7 +59,7 @@ TERM_KEYS = ("term", "lemma", "de", "word", "phrase")
 MEANING_KEYS = ("meaning", "definition", "en", "translation", "gloss")
 ITEM_FIELDS = {"prompt", "answer", "hint", "item_id", "topic_id", "artifact_id", "type", "choices", "correct",
                "assessment"}
-SCOPE_RE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
+SCOPE_RE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DE)0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")
 CARD_RE = re.compile(r"^c-[0-9a-f]{20}$")
 SET_RE = re.compile(r"^ps-[0-9a-f]{20}$")
@@ -435,11 +435,13 @@ def _published_items(value, *, glossary=False):
     return quizzes, cards, glosses
 
 
-def _foundation_practice():
-    from render_bridge import UNIT0_ID, UNIT0_TITLE, _load_unit0_rich
+def _foundation_practice(course: str = "math-analysis"):
+    from render_bridge import UNIT0_ID, UNIT0_SPEC, _load_unit0_rich
 
+    spec = UNIT0_SPEC.get(course)
+    unit_title = spec[0] if spec else "Unit 0 · Foundations"
     sections = []
-    for topic_id, topic in _load_unit0_rich().items():
+    for topic_id, topic in _load_unit0_rich(course=course).items():
         try:
             check_scope(f"section:{topic_id}")
         except ValueError:
@@ -451,7 +453,7 @@ def _foundation_practice():
         sections.append({"id": topic_id, "number": topic_id, "title": str(topic.get("title") or topic_id),
                          "topic_id": topic_id, "quiz": _tag(exercises, **location),
                          "cards": _tag(definitions, **location)})
-    return ({"id": UNIT0_ID, "number": "0", "title": UNIT0_TITLE, "topic_id": UNIT0_ID,
+    return ({"id": UNIT0_ID, "number": "0", "title": unit_title, "topic_id": UNIT0_ID,
              "sections": sections, "quiz": [], "cards": []} if sections else None)
 
 
@@ -521,8 +523,9 @@ def published_guide(course):
         s["quiz"] for u in units for s in u["sections"]
     ) and not any(u["quiz"] for u in units):
         return None
-    if course == "math-analysis" and not any(unit["id"] == "unit-0-foundations" for unit in units):
-        foundations = _foundation_practice()
+    from render_bridge import UNIT0_SPEC
+    if course in UNIT0_SPEC and not any(unit["id"] == "unit-0-foundations" for unit in units):
+        foundations = _foundation_practice(course)
         if foundations:
             units.insert(0, foundations)
     result = {"state": "ready", "course_id": course, "source": "published",

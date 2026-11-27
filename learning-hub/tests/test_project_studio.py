@@ -1,0 +1,93 @@
+"""Tests for Project Studio workspace state machine, security guards, and Tutor routes."""
+from __future__ import annotations
+
+import pathlib
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "backend"))
+
+import project_studio  # noqa: E402
+import server  # noqa: E402
+import study_timer  # noqa: E402
+import tutor_routes  # noqa: E402
+
+
+@pytest.fixture()
+def isolated_app_data(tmp_path, monkeypatch):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(study_timer, "_app_data", lambda: data_dir)
+    return data_dir
+
+
+def test_project_studio_initializes_python_and_sql_workspaces(isolated_app_data):
+    py = project_studio.workspace("python")
+    assert py["project"]["runner"] == "python-tests"
+    assert py["project"]["stage"] == "align"
+    assert any(f["path"] == "spec.md" for f in py["project"]["files"])
+    assert any(f["path"] == "tests/test_pipeline.py" for f in py["project"]["files"])
+
+    sql = project_studio.workspace("sql-databases")
+    assert sql["project"]["runner"] == "sql-suite"
+    assert {f["path"] for f in sql["project"]["files"]} >= {"spec.md", "schema.sql", "seed.sql", "queries.sql"}
+
+
+def test_project_studio_stage_gate_and_non_stub_review_enforcement(isolated_app_data):
+    ws = project_studio.workspace("python")
+    pid = ws["project"]["project_id"]
+
+    # Cannot submit for review before manually modifying a non-spec implementation/test file
+    with pytest.raises(ValueError, match="Edit at least one"):
+        project_studio.prepare_review("python", pid)
+
+    # Reject path traversal
+    with pytest.raises(ValueError, match="Invalid relative file path"):
+        project_studio.save_file("python", pid, "../escape.py", "print(1)")
+
+    # Save learner implementation -> unlocks review and flips stub flag
+    updated = project_studio.save_file(
+        "python",
+        pid,
+        "src/pipeline.py",
+        "def score_batch(records):\n    if not records:\n        raise ValueError('empty')\n    return {'count': len(records), 'mean': sum(r['score'] for r in records)/len(records)}\n",
+    )
+    impl = next(f for f in updated["project"]["files"] if f["path"] == "src/pipeline.py")
+    assert impl["is_stub"] is False
+    assert updated["project"]["stage"] == "implement"
+
+    # Record sandbox run and build Tutor review prompt
+    project_studio.record_run("python", pid, {"ok": True, "passed": 2, "failed": 0, "errors": 0, "total": 2, "excerpt": "Ran 2 tests OK"})
+    rev = project_studio.prepare_review("python", pid)
+    assert rev["project"]["stage"] == "review"
+    assert rev["project"]["attempt_num"] == 1
+    assert "Ran 2 tests OK" in rev["tutor_prompt"]
+    assert "src/pipeline.py" in rev["tutor_prompt"]
+
+
+def test_apply_skeleton_never_clobbers_learner_edited_file(isolated_app_data):
+    ws = project_studio.workspace("python")
+    pid = ws["project"]["project_id"]
+    custom_code = "def score_batch(rows):\n    return {'count': 0, 'mean': 0.0}\n"
+    project_studio.save_file("python", pid, "src/pipeline.py", custom_code)
+
+    res = project_studio.apply_skeleton(
+        "python",
+        pid,
+        [
+            {"path": "src/pipeline.py", "content": "# overwrite attempt"},
+            {"path": "src/new_helper.py", "content": "# added helper stub"},
+        ],
+    )
+    by_path = {f["path"]: f["content"] for f in res["project"]["files"]}
+    assert by_path["src/pipeline.py"] == custom_code
+    assert by_path["src/new_helper.py"] == "# added helper stub"
+
+
+def test_tutor_routes_and_needs_hub_handle_project_studio(isolated_app_data):
+    assert not server.needs_hub(["courses", "python", "project-studio"])
+    assert tutor_routes.handles(["courses", "python", "project-studio"])
+    out = tutor_routes.dispatch_tutor(None, "GET", ["courses", "python", "project-studio"], None, "")
+    assert out["course_id"] == "python" and out["project"]["files"]

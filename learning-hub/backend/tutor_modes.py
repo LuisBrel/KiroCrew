@@ -561,6 +561,17 @@ def coaching_frame(
         if due_count > 0
         else ""
     )
+    project_courses = {"python", "sql-databases", "oop-functional-python", "cloud-computing", "computer-vision", "artificial-intelligence", "statistics"}
+    project_rule = (
+        "Project Studio Coaching: when the learner asks to build, design, or work on a hands-on project, mentor them like a senior developer across 5 stages: "
+        "(1) Align (ask 3–4 Socratic questions on problem, users, edge cases, non-goals—NO code yet), "
+        "(2) Spec & Arch (help refine their `spec.md` data model & failure boundaries), "
+        "(3) Skeleton (emit at most ONE fenced ```lh-project JSON block `{\"title\":..., \"runner\":\"python-tests\"|\"sql-suite\", \"files\":[{\"path\":..., \"content\":...}]}` containing clean interfaces, `# TODO:` stubs, and unit test skeletons—NEVER full implementation solutions), "
+        "(4) Build & Test (coach their manual edits & browser Pyodide/SQLite test failures), "
+        "(5) Review & Defend (evaluate against `spec.md`, flag the single highest-impact flaw, and ask 1 defense question).\n"
+        if course_id in project_courses
+        else ""
+    )
     if is_cold_course and turn1_mode == "guided_onboarding" and user_message:
         onboarding_guard = (
             "Course-Book Onboarding (Compact Guided Entry — COLD START, Turn 1): `completed_sections == 0`. "
@@ -597,6 +608,7 @@ def coaching_frame(
         "(Study section reading, Flashcards via `save_practice_set`, Worksheet Python/SQL practice, Exam Prep drills, or a 10–15m Gemini Live drill).\n"
         + onboarding_guard
         + recall_rule
+        + project_rule
         + artifact_rule +
         "Keep consistency tracking transparent (explicit focus timer minutes, SRS due cards, optional Tutor settings gear -> Reminders & iMessage).\n"
         "Style Parity: all 7 explanation styles (analogy, simpler_words, step_by_step, picture, story, questions, exam_answer) remain valid inside every mode, Exam Prep, and Voice-informed turn without breaking mode rules.\n"

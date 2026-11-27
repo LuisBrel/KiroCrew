@@ -37,6 +37,7 @@ import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
 import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-checks.mjs';
 import {hydrateSimulators} from '../artifacts/sims/registry.mjs';
+import {createProjectStudioPane, hydrateProjectCards} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
@@ -201,7 +202,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const storage = safeStorage(win);
   const logId = uid('lh-log'), modelNoteId = uid('lh-model-note');
   let session = null, unsubscribe = null, items = new Map(), cards = new Map(), visible = false, courseId = null;
-  let guidedOpen = false, chatExpanded = false, journeyDispose = null, guidedAlignTimer = 0, guidedAlignUntil = 0;
+  let guidedOpen = false, projectOpen = false, chatExpanded = false, journeyDispose = null, guidedAlignTimer = 0, guidedAlignUntil = 0;
   let generation = -1, shownDraft = null, historyDialog = null, practiceModel = null, topicId = null, guideKey = '', wantedHistory = null;
   let worksheet = null;
   // Add-on state for the open conversation (R16 hook contract).
@@ -349,6 +350,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     target: '_blank', rel: 'noopener', title: 'Open this conversation in KiroCrew for attachments and dictation',
   }}, icon('chat'), h('span', {text: 'Open in full chat'}));
   const headerSlot = h('div', {class: 'lh-chat-tools', dataset: {part: 'header-slot'}});
+  const projectBtn = button('Project Studio', {icon: 'code', attrs: {'aria-expanded': 'false',
+    title: 'Open the side-by-side multi-file Project Studio (Align -> Spec -> Build & Test -> Tutor Review)'}});
+  projectBtn.dataset.part = 'project-studio-button';
+  projectBtn.addEventListener('click', () => toggleProjectStudio(!projectOpen, {focus: true}));
   const guidedBtn = button('Guided study', {icon: 'list', attrs: {'aria-expanded': 'false',
     title: 'Open the saved five-phase Study Loop inside this chat'}});
   guidedBtn.dataset.part = 'guided-study-button';
@@ -442,7 +447,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const more = attachPopover(moreBtn, morePanel);
   morePanel.addEventListener('click', e => { if (e.target.closest('button, a[href]')) more.close(morePanel.contains(document.activeElement)); });
   const tools = h('div', {class: 'lh-chat-tools lh-chat-footer-tools', attrs: {role: 'group', 'aria-label': 'Conversation controls'}},
-    guidedBtn, worksheetBtn, chatsBtn, ideasBtn);
+    guidedBtn, worksheetBtn, projectBtn, chatsBtn, ideasBtn);
   const showFullBtn = button('Show full answer', {icon: 'arrow', title: 'Skip Socratic steps and show the complete worked explanation now',
     onClick: () => sendText('Show me the full explanation and worked solution now.')});
   showFullBtn.dataset.part = 'show-full-answer';
@@ -523,7 +528,28 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (action === 'start' && target === session && await target.startNew({carryContext: useContext.checked}) && target === session) input.focus();
     });
   }
-  const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false', expanded: 'false'}}, chat, side);
+  const projectStudio = createProjectStudioPane({
+    win,
+    api,
+    root: el,
+    getCourseId: () => courseId,
+    onSendToTutor: text => sendText(text),
+    onFillTutor: text => fill(text),
+    onClose: () => toggleProjectStudio(false, {focus: true}),
+  });
+  async function toggleProjectStudio(next, {focus = false} = {}) {
+    projectOpen = !!next;
+    projectBtn.setAttribute('aria-expanded', String(projectOpen));
+    projectBtn.setAttribute('aria-pressed', String(projectOpen));
+    syncTutorLayout();
+    if (projectOpen) {
+      await projectStudio.load();
+      if (focus) projectStudio.el.querySelector('select, button, textarea')?.focus?.();
+    } else if (focus) {
+      projectBtn.focus();
+    }
+  }
+  const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false', projectOpen: 'false', expanded: 'false'}}, chat, projectStudio.el, side);
   el.appendChild(tutorLayout);
   const disposeHints = mountTutorHints(el, win);
   for (const control of el.querySelectorAll('.lh-chat-controls [title], .lh-chat-head-actions [title]')) tutorHint(control);
@@ -561,9 +587,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     try { return storage?.getItem(EXPANDED_KEY + id) === 'true'; } catch { return false; }
   }
   function syncTutorLayout() {
-    const fullWidth = guidedOpen || chatExpanded;
+    const fullWidth = guidedOpen || chatExpanded || projectOpen;
     tutorLayout.dataset.guidedOpen = guidedOpen ? 'true' : 'false';
+    tutorLayout.dataset.projectOpen = projectOpen ? 'true' : 'false';
     tutorLayout.dataset.expanded = chatExpanded ? 'true' : 'false';
+    projectStudio.el.hidden = !projectOpen;
     side.hidden = fullWidth;
     const ctl = focusControl(chatExpanded);
     expandBtn.setAttribute('aria-label', ctl.label);
@@ -891,6 +919,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               slotKey: curState?.slot || null,
             });
             hydrateSimulators(staged, {onWorksheet: wsHandler});
+            hydrateProjectCards(staged, async spec => {
+              if (!projectOpen) await toggleProjectStudio(true);
+              await projectStudio.applySkeleton(spec);
+            });
             enhanceQuickChips(staged, {onPick: label => {
               if (/^here is my answer/i.test(label) || /^submit my answer/i.test(label)) {
                 fill(`${label}: `, true, {resource: false});
@@ -1541,6 +1573,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (!prev || st.route !== prev.route || st.course.outline !== prev.course?.outline) {
       focusTopic.textContent = focusTitle(sectionTitle(st));
       session?.resetSectionModeState?.(st.route?.section || '');
+      if (projectOpen && nowVisible) projectStudio.load();
     }
   }
   const offStore = store.subscribe(onState);
@@ -1562,6 +1595,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     follower.dispose();
     modelMenu.destroy(); effortMenu.destroy(); modeMenu.destroy(); settings.destroy(); more.destroy(); composer.destroy();
     worksheet?.close();
+    projectStudio?.dispose();
     disposeHints();
     disposeChatSessions(api);
   };

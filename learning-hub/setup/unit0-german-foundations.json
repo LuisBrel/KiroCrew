@@ -1,0 +1,161 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "german",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · German Survival Grammar & Sounds",
+  "topics": [
+    {
+      "id": "DE0.1",
+      "title": "Sounds, Umlaute (ä, ö, ü), ß & High-Frequency Pronunciation Rules",
+      "summary": "German spelling is highly phonetic once you master six core sound rules (`w`, `v`, `j`, `ei/ie`, `ch`, `sp/st`) and vowel length (`ä`, `ö`, `ü`, `ß`).",
+      "worked_examples": [
+        {
+          "title": "Decoding tricky letter pairs accurately",
+          "difficulty": "Foundation",
+          "question": "Pronounce `ich`, `Buch`, `Straße`, `Wein`, `Wien`, and `Sport` correctly.",
+          "steps": [
+            "`ich` after `i/e/ä/ö/ü` = soft palatal `[ç]`; `Buch` after `a/o/u/au` = velar `[x]`.",
+            "`ß` stays `ss`-sound after a long vowel or diphthong (`Straße`), whereas `ss` follows a short vowel (`Fluss`).",
+            "`ei` sounds like English 'eye' (`Wein`); `ie` sounds like long 'ee' (`Wien`); `w` = `[v]`, `sp/st` at stem start = `[ʃp]/[ʃt]` (`Sport`)."
+          ],
+          "answer": "Front vowels trigger soft `ch` `[ç]`; back vowels trigger `[x]`; `ei` = 'eye', `ie` = 'ee'.",
+          "exam_tip": "Never pronounce German `w` like English `w`—`Wasser` starts cleanly with a `[v]` sound."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Dropping Umlauts (`schon` vs `schön`, `zahlen` vs `zählen`).", "fix": "Umlauts change both sound and meaning (`schon` = already vs `schön` = beautiful; `zahlen` = pay vs `zählen` = count)."}
+      ],
+      "exercises": [
+        {"question": "Which vowel digraph sounds like English 'eye': `ei` (`mein`) or `ie` (`Bier`)?", "type": "foundation", "hint": "Pronounce `Wein` vs `Wien`.", "answer": "`ei` sounds like 'eye'; `ie` is a long `'ee'`."}
+      ]
+    },
+    {
+      "id": "DE0.2",
+      "title": "The Word Order Core: V2 Main Clause, Satzklammer & Verb-End",
+      "summary": "Every German sentence obeys one visual rule: in statements, the **conjugated (finite) verb sits strictly in Position 2** (never Position 3!), while infinitives, participles, and separable prefixes close a brace (`Satzklammer`) at the end. Subordinate clauses push the finite verb all the way to the **end**.",
+      "formulas": [
+        {"name": "Three clause topologies", "formula": "$$\\text{Main V2: } [\\text{Slot 1}] + \\mathbf{V_{\\text{finite}}} + [\\text{Subject if not in 1}] + \\dots + [\\text{Participle/Prefix}] \\\\ \\text{Nebensatz: } \\dots, \\; [\\text{weil / dass / obwohl}] + [\\text{Subject}] + \\dots + \\mathbf{V_{\\text{finite}}}$$", "meaning": "Putting Time/Place in Slot 1 forces inversion so the finite verb stays in Slot 2.", "when_to_use": "Every declarative sentence, question, modal clause, Perfekt tense, and subordinating conjunction."}
+      ],
+      "worked_examples": [
+        {
+          "title": "Why `Heute ich lerne Deutsch` is wrong",
+          "difficulty": "Foundation",
+          "question": "Fix `Heute ich lerne Deutsch` and convert `Ich lerne Deutsch, weil ich arbeite in Berlin`.",
+          "steps": [
+            "`Heute` fills Slot 1, so the conjugated verb `lerne` MUST take Slot 2: **`Heute lerne ich Deutsch.`**",
+            "After `weil`, the conjugated verb `arbeite` moves to the very end: **`..., weil ich in Berlin arbeite.`**"
+          ],
+          "answer": "`Heute lerne ich Deutsch.` and `..., weil ich in Berlin arbeite.`",
+          "exam_tip": "Note coordinating conjunctions **`und, oder, aber, denn, sondern`** (Slot 0): they do NOT trigger inversion or verb-final!"
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Putting subject BEFORE verb after a fronted time/place adverb (`Morgen ich gehe...`).", "fix": "Keep Slot 2 sacred: ONLY the conjugated verb fits in Slot 2 (`Morgen gehe ich...`)."}
+      ],
+      "exercises": [
+        {"question": "Reorder: `gestern / bin / ich / nach Hause / gefahren` starting with `Gestern`.", "type": "foundation", "hint": "Slot 1 = `Gestern`; finite verb `bin` in Slot 2; participle `gefahren` at end.", "answer": "`Gestern bin ich nach Hause gefahren.`"}
+      ]
+    },
+    {
+      "id": "DE0.3",
+      "title": "The Four Cases Survival Sheet (Nom, Akk, Dat, Gen)",
+      "summary": "English relies mostly on word order for 'who did what to whom'; German marks role directly on articles (`der/den/dem/des`) and pronouns (`ich/mich/mir`) across 4 cases.",
+      "worked_examples": [
+        {
+          "title": "Identifying Subject, Direct Object, Indirect Object & Prepositions",
+          "difficulty": "Foundation",
+          "question": "Why does `'der Mann'` become `dem Mann` after `mit`, and `den Mann` after `für`?",
+          "steps": [
+            "**Nominativ** (`wer/was?`): Subject -> `der Mann`.",
+            "**Akkusativ** (`wen/was?`): Direct object + prepositions **`für, ohne, gegen, um, durch, bis, entlang`** -> `den Mann` (only masculine singular changes from Nom!).",
+            "**Dativ** (`wem?`): Indirect recipient (`geben/helfen/danken`) + prepositions **`mit, zu, von, bei, aus, nach, seit, gegenüber`** -> `dem Mann` (plural adds `-n`).",
+            "**Genitiv** (`wessen?`): Possession + `wegen/trotz/während/statt` -> `des Mannes`."
+          ],
+          "answer": "`mit` always governs Dativ (`dem Mann`); `für` always governs Akkusativ (`den Mann`).",
+          "exam_tip": "With `Wechselpräpositionen` (`in, an, auf, unter, über, vor, hinter, neben, zwischen`): **static location (`wo?`) -> Dativ**; **direction/motion (`wohin?`) -> Akkusativ**."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Using Akkusativ after `helfen`, `danken`, `gefallen`, or `gehören`.", "fix": "Memorize these high-frequency **Dativ verbs**: `Ich helfe dir` (NOT `dich`)."}
+      ],
+      "exercises": [
+        {"question": "Choose the article: `Ich fahre mit ___ Bus` (`der Bus`, masculine).", "type": "foundation", "hint": "`mit` is always Dativ.", "answer": "`dem` (`mit dem Bus`)"}
+      ]
+    },
+    {
+      "id": "DE0.4",
+      "title": "Noun Gender (`der / die / das`) & Plural Clues",
+      "summary": "Always learn nouns WITH their Nominativ article and plural form (`das Buch, Bücher`), backed by reliable suffix rules.",
+      "worked_examples": [
+        {
+          "title": "Reliable ending rules & compound nouns",
+          "difficulty": "Foundation",
+          "question": "Predict articles for `die Zeitung`, `das Mädchen`, `die Information`, `die Musik`, and `der Haustürschlüssel`.",
+          "steps": [
+            "Nouns ending in **`-ung, -heit, -keit, -schaft, -tion, -sion, -ik, -tät`** are **`die` (feminine)**: `die Zeitung`, `die Information`, `die Musik`.",
+            "Diminutives **`-chen, -lein`** and infinitives-as-nouns (`das Lesen`) are **`das` (neuter)**: `das Mädchen`.",
+            "Compound nouns take the gender of their **LAST component**: `Haus` (`das`) + `Tür` (`die`) + `Schlüssel` (`der`) -> **`der` Haustürschlüssel**."
+          ],
+          "answer": "`-ung/-tion/-ik` -> `die`; `-chen` -> `das`; compounds use the final noun's article.",
+          "exam_tip": "Every plural in Nominativ/Akkusativ uses `die` regardless of singular gender (`der Tisch` -> `die Tische`)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Guessing `das` from natural gender on `das Mädchen` or assigning first word's gender in a compound.", "fix": "Grammar suffix (`-chen` = neuter) and final noun always win."}
+      ],
+      "exercises": [
+        {"question": "What is the article of `Universität` (ending `-tät`) and `Freundschaft` (ending `-schaft`)?", "type": "foundation", "hint": "Abstract nouns in `-tät`, `-schaft`, `-tion`, `-ung`.", "answer": "Both are feminine: `die Universität`, `die Freundschaft`."}
+      ]
+    },
+    {
+      "id": "DE0.5",
+      "title": "Essential Glue: Separable Prefixes, Modals, `sein/haben/werden` & `Perfekt`",
+      "summary": "Master five foundational verb mechanics that unlock A1–B2 speaking: `sein` vs `haben` vs `werden`, modal brackets, separable verbs (`aufstehen`), reflexive `sich`, and `Perfekt` past.",
+      "worked_examples": [
+        {
+          "title": "Tracing a separable verb vs `Nebensatz` vs `Perfekt`",
+          "difficulty": "Standard",
+          "question": "Compare `an|rufen` ('to call') in present main clause, `weil`-clause, and `Perfekt`.",
+          "steps": [
+            "Main clause present: prefix detaches to the end -> `Ich **rufe** dich morgen **an**.`",
+            "`weil`-clause: verb joins prefix again at the end -> `..., weil ich dich morgen **anrufe**.`",
+            "`Perfekt` past (`haben` + `ge-` wedged between separable prefix and stem) -> `Ich **habe** dich **angerufen**.`"
+          ],
+          "answer": "Stressed prefixes (`ab-, an-, auf-, aus-, ein-, mit-, vor-, zurück-`) split in main clauses and glue back with `ge-` inside (`angerufen`).",
+          "exam_tip": "Intransitive motion/state-change verbs (`gehen, fahren, kommen, fliegen, aufstehen, einschlafen, passieren`) + `sein`/`bleiben`/`werden` form `Perfekt` with **`sein`**, not `haben`."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Using `haben` with `fahren` or `passieren` (`Ich habe nach München gefahren`).", "fix": "Say `Ich bin nach München gefahren.` and `Was ist passiert?`"}
+      ],
+      "exercises": [
+        {"question": "How do you form `Perfekt` of `aufstehen` ('to get up', subject `ich`)?", "type": "standard", "hint": "Does `aufstehen` mark a state change (use `sein` or `haben`)?", "answer": "`Ich bin aufgestanden.` (`sein` auxiliary + `auf-ge-standen`)."}
+      ]
+    },
+    {
+      "id": "DE0.6",
+      "title": "High-Yield A2–B2 Bridges: Adjective Endings, `zu + Infinitiv` & `Konjunktiv II`",
+      "summary": "Keep four recurring B1–B2 structures handy as a one-page reference: definite vs indefinite adjective endings, `um ... zu`, `Passiv` (`werden` + Partizip II), and polite/hypothetical `Konjunktiv II`.",
+      "worked_examples": [
+        {
+          "title": "Spotting `werden`'s three roles cleanly",
+          "difficulty": "Standard",
+          "question": "Distinguish `werden` + Noun/Adj, `werden` + Infinitiv, and `werden` + Partizip II.",
+          "steps": [
+            "`werden` + Noun/Adj = **become**: `Es wird kalt.` ('It is getting cold.')",
+            "`werden` + Infinitiv = **Future (`Futur I`)**: `Wir werden bald testen.` ('We will test soon.')",
+            "`werden` + Partizip II = **Passive voice (`Vorgangspassiv`)**: `Der Code wird geprüft.` ('The code is being checked.')"
+          ],
+          "answer": "Always scan the right end of the clause (`Infinitiv` vs `Partizip II`) to decode `werden`!",
+          "exam_tip": "Use `hätte gern` / `wäre` / `könnte` / `würde + Infinitiv` for polite requests & unreal B1/B2 hypotheses, and **`Konjunktiv II` past** (`Ich hätte das gemacht` / `Ich wäre gekommen`) for regrets."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Translating English 'I become a coffee' with `bekommen` vs `werden`.", "fix": "`bekommen` = 'to receive/get' (`Ich bekomme einen Kaffee`); `werden` = 'to become'."}
+      ],
+      "exercises": [
+        {"question": "Translate the passive clause: `Die Daten werden gespeichert.`", "type": "foundation", "hint": "`werden` + Partizip II (`gespeichert` = saved/stored).", "answer": "`The data are being saved / stored.`"}
+      ]
+    }
+  ]
+}

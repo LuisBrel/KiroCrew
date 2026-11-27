@@ -84,7 +84,7 @@ def needs_hub(parts):
         return False
     if parts[0] == "courses" and parts[2:] in (["checks", "attempt"], ["worksheet", "run"]):
         return False
-    return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline", "search-guide", "done-sections"))
+    return not (len(parts) == 3 and parts[0] == "courses" and parts[2] in ("practice", "outline", "search-guide", "done-sections", "project-studio"))
 
 
 def verify_signature(header, method, target, body, secret, now=None):
@@ -102,28 +102,48 @@ def verify_signature(header, method, target, body, secret, now=None):
     return hmac.compare_digest(expected, digest)
 
 
+INDEPENDENT_CURRICULUM_COURSES = frozenset({
+    "python",
+    "communication-business",
+    "interdisciplinary-knowledge",
+})
+
+
 def _course_degree_summary(cid: str, course_title: str, degree_modules: list[dict]) -> dict | None:
     """Resolve the primary degree module summary for *cid* from data/degree/progress.json."""
     matches = [m for m in degree_modules if isinstance(m, dict) and m.get("learning_hub_course_id") == cid]
     if not matches:
         return None
     low_course = (course_title or "").lower()
-    # Active and remaining modules take priority in a shared course workspace.
+    # Active and remaining exam modules take priority in a shared course workspace;
+    # standalone "Project: ..." portfolio modules never mask a passed main exam course.
     def _rank(m: dict) -> tuple[int, int, str]:
         st = str(m.get("status") or "").lower()
         title_l = str(m.get("title") or "").lower()
+        is_portfolio_proj = title_l.startswith("project:")
         is_project = any(keyword in title_l for keyword in (
             "project:", "advanced", "inferential", "linear algebra", "cloud programming"))
         title_hit = 1 if (low_course and (low_course in title_l or title_l in low_course)) else 0
-        st_rank = {"enrolled": 3, "pending": 2, "passed": 1}.get(st, 0)
+        if st == "pending" and is_portfolio_proj:
+            st_rank = 0
+        else:
+            st_rank = {"enrolled": 3, "pending": 2, "passed": 1}.get(st, 0)
         return (-st_rank, is_project - title_hit, str(m.get("code") or ""))
 
     best = sorted(matches, key=_rank)[0]
+    raw_status = str(best.get("status") or "")
+    # Custom expanded Learning Hub curricula track their own Study section progress rather
+    # than marking the entire app course 100% Passed when an earlier uni module passed.
+    effective_status = (
+        "in-curriculum"
+        if (cid in INDEPENDENT_CURRICULUM_COURSES and raw_status.lower() == "passed")
+        else raw_status
+    )
     return {
-        "degree_status": str(best.get("status") or ""),
-        "degree_grade": str(best.get("grade") or ""),
-        "degree_score": str(best.get("score") or ""),
-        "degree_completed_at": best.get("completed_at"),
+        "degree_status": effective_status,
+        "degree_grade": "" if effective_status == "in-curriculum" else str(best.get("grade") or ""),
+        "degree_score": "" if effective_status == "in-curriculum" else str(best.get("score") or ""),
+        "degree_completed_at": None if effective_status == "in-curriculum" else best.get("completed_at"),
         "degree_module_title": str(best.get("title") or ""),
     }
 

@@ -1837,3 +1837,50 @@
 .lh-app .lh-sim-predict-prompt { font-size: 12px; color: var(--lh-muted); margin-bottom: 6px; }
 .lh-app .lh-sim-predict-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .lh-app .lh-sim-predict-input { flex: 1 1 200px; min-width: 0; }
+/* Prevent single-card grids (e.g., Projects section cards) from squeezing to 250px columns. */
+.lh-app .lh-reader .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; margin: 10px 0; }
+.lh-app .lh-reader .cards:has(> .card:only-child) { grid-template-columns: minmax(0, 1fr); }
+.lh-app .lh-reader .card { min-width: 0; padding: 14px 16px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card); }
+.lh-app .lh-reader .card h5 { margin: 0 0 8px; font-size: 1rem; }
+.lh-app .lh-reader dl.facts { margin: 0; }
+.lh-app .lh-reader dl.facts > div { display: grid; grid-template-columns: minmax(120px, 165px) minmax(0, 1fr); gap: 4px 14px; padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--lh-border) 55%, transparent); align-items: baseline; }
+.lh-app .lh-reader dl.facts > div:first-child { border-top: none; padding-top: 0; }
+.lh-app .lh-reader dl.facts dt { color: var(--lh-muted); font-size: 12px; font-weight: 600; }
+.lh-app .lh-reader dl.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@container (max-width: 540px) {
+  .lh-app .lh-reader dl.facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+.lh-app .lh-tutor[data-project-open="true"] { grid-template-columns: minmax(0, 1fr) minmax(360px, 500px); }
+@container (max-width: 900px) {
+  .lh-app .lh-tutor[data-project-open="true"] { grid-template-columns: minmax(0, 1fr); }
+}
+.lh-app .lh-project-pane { display: grid; gap: 10px; align-content: start; min-width: 0; max-height: clamp(500px, calc(100svh - var(--lh-embed-offset) - 245px), 840px); overflow-y: auto; }
+.lh-app .lh-project-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: start; justify-content: space-between; }
+.lh-app .lh-project-title { margin: 2px 0 0; font-size: 16px; }
+.lh-app .lh-project-select { max-width: 185px; font-size: 12px; }
+.lh-app .lh-project-stages { display: flex; flex-wrap: wrap; gap: 4px; }
+.lh-app .lh-project-stage.is-active { background: var(--lh-accent); color: var(--lh-on-accent); border-color: var(--lh-accent); }
+.lh-app .lh-project-body { display: grid; grid-template-columns: minmax(125px, 165px) minmax(0, 1fr); gap: 10px; min-width: 0; }
+@container (max-width: 460px) {
+  .lh-app .lh-project-body { grid-template-columns: minmax(0, 1fr); }
+}
+.lh-app .lh-project-tree-col { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.lh-app .lh-project-tree-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.lh-app .lh-project-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.lh-app .lh-project-file-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; padding: 5px 8px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); background: var(--lh-bg); text-align: left; font: 12px/1.35 var(--lh-mono); }
+.lh-app .lh-project-file-btn > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lh-app .lh-project-file-btn.is-active { border-color: var(--lh-accent); background: var(--lh-soft); font-weight: 600; }
+.lh-app .lh-project-badge { font: 10px/1 var(--lh-sans); padding: 2px 5px; border-radius: var(--lh-r-pill); border: 1px solid var(--lh-border); color: var(--lh-muted); flex: none; }
+.lh-app .lh-project-editor-col { display: grid; gap: 6px; min-width: 0; }
+.lh-app .lh-project-file-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.lh-app .lh-project-editor { width: 100%; min-height: 220px; font: 12px/1.5 var(--lh-mono); resize: vertical; tab-size: 4; }
+.lh-app .lh-project-actions { flex-wrap: wrap; gap: 6px; }
+.lh-app .lh-project-status { margin: 0; min-height: 1.2em; }
+.lh-app .lh-project-output { display: grid; gap: 8px; min-width: 0; }
+.lh-app .lh-project-test-summary { display: flex; flex-wrap: wrap; gap: 6px; }
+.lh-app .lh-project-test-cases { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12px; }
+.lh-app .lh-project-test-cases li { padding: 6px 8px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); background: var(--lh-bg); }
+.lh-app .lh-project-test-cases pre, .lh-app .lh-project-console { margin: 6px 0 0; padding: 8px; border-radius: var(--lh-r-sm); background: var(--lh-code-bg); font: 11px/1.45 var(--lh-mono); overflow-x: auto; max-height: 200px; }
+.lh-app .lh-project-fence-card { display: grid; gap: 8px; margin: 8px 0; padding: 12px; border: 1px solid var(--lh-accent); border-radius: var(--lh-r-md); background: var(--lh-soft); }
+.lh-app .lh-project-fence-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lh-app .lh-project-fence-files { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }

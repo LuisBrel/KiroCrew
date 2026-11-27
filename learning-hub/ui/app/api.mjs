@@ -83,6 +83,7 @@ export const paths = Object.freeze({
   // F7 routes (served by C1 through server.dispatch)
   outline: id => `${course(id)}/outline`,
   searchGuide: (id, q, limit = 12) => `${course(id)}/search-guide${query({q, limit})}`,
+  projectStudio: id => `${course(id)}/project-studio`,
   studySection: (id, sectionId) => `${course(id)}/study/${seg(sectionId)}`,
   render: () => `${API_BASE}/render`,
   weakAreas: id => `${course(id)}/weak-areas`,

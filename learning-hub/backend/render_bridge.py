@@ -1084,13 +1084,25 @@ def _glossary(view: dict, fragment: str) -> dict:
 
 UNIT0_ID = "unit-0-foundations"
 UNIT0_TITLE = "Unit 0 · Math Foundations"
+UNIT0_SPEC = {
+    "math-analysis": (UNIT0_TITLE, "unit0-math-foundations.json"),
+    "statistics": ("Unit 0 · Probability & Math Foundations", "unit0-statistics-foundations.json"),
+    "python": ("Unit 0 · Computing, Python & Production AI Foundations", "unit0-python-foundations.json"),
+    "sql-databases": ("Unit 0 · Relational & SQLite Foundations", "unit0-sql-foundations.json"),
+    "german": ("Unit 0 · German Survival Grammar & Sounds", "unit0-german-foundations.json"),
+}
+UNIT0_PREFIXES = ("P0.", "S0.", "PY0.", "SQL0.", "DE0.")
 _UNIT0_CACHE = {}
 _P0_SUB_ORDER = {"division": 1, "mixed": 2}
 
 
+def is_unit0_section(course: str, section_id: str) -> bool:
+    return course in UNIT0_SPEC and isinstance(section_id, str) and section_id.startswith(UNIT0_PREFIXES)
+
+
 def _p0_sort_key(topic_id: str) -> tuple[int, int, int, str]:
-    """Sort P0.5.division and P0.5.mixed immediately after P0.5, before P0.6."""
-    m = re.fullmatch(r"P(\d+)\.(\d+)(?:\.([a-z0-9_-]+))?", str(topic_id or "").strip(), re.I)
+    """Sort P0.5.division/mixed cleanly and handle S0/PY0/SQL0/DE0 foundation IDs."""
+    m = re.fullmatch(r"(?:P|S|PY|SQL|DE)(\d+)\.(\d+)(?:\.([a-z0-9_-]+))?", str(topic_id or "").strip(), re.I)
     if not m:
         return (999, 999, 999, str(topic_id))
     unit_num = int(m.group(1))
@@ -1105,14 +1117,17 @@ def _esc_u0(text: object) -> str:
     return html.escape(str(text or ""), quote=True)
 
 
-def _load_unit0_rich(root=None) -> dict:
+def _load_unit0_rich(root=None, course: str = "math-analysis") -> dict:
+    spec = UNIT0_SPEC.get(course)
+    if not spec:
+        return {}
     base = Path(root) if root else APP_ROOT
-    path = base / "setup" / "unit0-math-foundations.json"
+    path = base / "setup" / spec[1]
     if not path.is_file():
         return {}
     try:
         st = path.stat()
-        key = (str(path), st.st_mtime_ns, st.st_size)
+        key = (course, str(path), st.st_mtime_ns, st.st_size)
         with _LOCK:
             cached = _UNIT0_CACHE.get(key)
             if cached is not None:
@@ -1120,7 +1135,8 @@ def _load_unit0_rich(root=None) -> dict:
         data = json.loads(path.read_text(encoding="utf-8"))
         out = {row["id"]: row for row in (data.get("topics") or []) if isinstance(row, dict) and row.get("id")}
         with _LOCK:
-            _UNIT0_CACHE.clear()
+            if len(_UNIT0_CACHE) > 16:
+                _UNIT0_CACHE.clear()
             _UNIT0_CACHE[key] = out
         return out
     except (OSError, ValueError):
@@ -1405,29 +1421,34 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
 
 
 def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) -> dict | None:
-    """Prepend Unit 0 to math-analysis from the catalog and rich topic data."""
-    if course != "math-analysis" or not isinstance(view, dict):
+    """Prepend Unit 0 foundational chapters to supported courses."""
+    spec = UNIT0_SPEC.get(course)
+    if not spec or not isinstance(view, dict):
         return view
     units = list(view.get("units") or [])
     if any(isinstance(u, dict) and u.get("id") == UNIT0_ID for u in units):
         return view
-    base = Path(root) if root else APP_ROOT
-    cat_path = base / "learning-protocol" / "knowledge" / "learning-hub" / "catalog.json"
-    if not cat_path.is_file():
-        return view
-    try:
-        catalog = json.loads(cat_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return view
-    rows = catalog.get("courses", []) if isinstance(catalog, dict) else catalog
-    course_row = next((c for c in rows if isinstance(c, dict) and c.get("id") == "math-analysis"), {})
-    p0_topics = sorted(
-        [t for t in (course_row.get("topics") or []) if isinstance(t, dict) and isinstance(t.get("id"), str) and t["id"].startswith("P0.")],
-        key=lambda t: _p0_sort_key(t["id"]),
-    )
+    unit0_title = spec[0]
+    rich = _load_unit0_rich(root=root, course=course)
+    if course == "math-analysis":
+        base = Path(root) if root else APP_ROOT
+        cat_path = base / "learning-protocol" / "knowledge" / "learning-hub" / "catalog.json"
+        if not cat_path.is_file():
+            return view
+        try:
+            catalog = json.loads(cat_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return view
+        rows = catalog.get("courses", []) if isinstance(catalog, dict) else catalog
+        course_row = next((c for c in rows if isinstance(c, dict) and c.get("id") == "math-analysis"), {})
+        p0_topics = sorted(
+            [t for t in (course_row.get("topics") or []) if isinstance(t, dict) and isinstance(t.get("id"), str) and t["id"].startswith("P0.")],
+            key=lambda t: _p0_sort_key(t["id"]),
+        )
+    else:
+        p0_topics = sorted(rich.values(), key=lambda t: _p0_sort_key(t.get("id", "")))
     if not p0_topics:
         return view
-    rich = _load_unit0_rich(root=root)
     sections = []
     for idx, t in enumerate(p0_topics):
         merged = {**t, **rich.get(t["id"], {})}
@@ -1438,7 +1459,7 @@ def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) 
             "priority": "high",
             "_unit0_html": _render_unit0_fragment(merged, idx, len(p0_topics), eng=eng),
         })
-    return {**view, "units": [{"id": UNIT0_ID, "number": 0, "title": UNIT0_TITLE, "sections": sections}, *units]}
+    return {**view, "units": [{"id": UNIT0_ID, "number": 0, "title": unit0_title, "sections": sections}, *units]}
 
 
 def study_section(course: str, section_id: str, *, root=None, data_root=None, engines=None) -> dict:

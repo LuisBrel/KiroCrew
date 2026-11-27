@@ -1,0 +1,142 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "sql-databases",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Relational & SQLite Foundations",
+  "topics": [
+    {
+      "id": "SQL0.1",
+      "title": "Tables, Rows, Columns & Relational Keys Mental Model",
+      "summary": "Think of a relational database as linked, strongly-typed spreadsheets where every row represents one entity and keys enforce identity and cross-table references.",
+      "intuitive_explanation": "A column holds one attribute type (domain), a row holds one record (tuple), a Primary Key (`id`) uniquely identifies a row, and a Foreign Key points to a valid Primary Key in another table.",
+      "definitions": [
+        {"term": "Primary Key (PK)", "definition": "Column (or column tuple) guaranteed unique and NOT NULL for every row in a table."},
+        {"term": "Foreign Key (FK)", "definition": "Column referencing another table's Primary Key (or UNIQUE key) so orphan references are rejected."}
+      ],
+      "worked_examples": [
+        {
+          "title": "Mapping orders to customers cleanly",
+          "difficulty": "Foundation",
+          "question": "Why store `customer_id` in `orders` instead of repeating `customer_email` and `customer_name` on every order row?",
+          "steps": [
+            "Repeating customer details creates update anomalies if a customer changes email.",
+            "Storing `customer_id` as a Foreign Key in `orders(order_id, customer_id, total_cents)` links every order to one authoritative customer row in `customers(customer_id, ...)`."
+          ],
+          "answer": "Eliminates duplicate update anomalies and enforces referential integrity.",
+          "exam_tip": "A foreign key can repeat across many child rows (`1:N` relationship), whereas the referenced parent Primary Key is unique."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Confusing a unique attribute like `email` with a Foreign Key.", "fix": "A Foreign Key specifically points across to a key in a parent table."}
+      ],
+      "exercises": [
+        {"question": "In a `1:N` relationship between `departments` and `employees`, which table holds the Foreign Key?", "type": "foundation", "hint": "Many employees belong to one department.", "answer": "`employees` holds `department_id` referencing `departments(id)`."}
+      ]
+    },
+    {
+      "id": "SQL0.2",
+      "title": "SQLite Data Types, Literals, Dates & Expressions",
+      "summary": "Our built-in offline SQLite Worksheet executes standard SQLite3. Understanding `INTEGER`, `REAL`, `TEXT`, `NULL`, `CAST`, and SQLite date/string expressions avoids dialect errors.",
+      "considerations": [
+        "Use standard single quotes `'text'` for string literals; double quotes identify column/table names.",
+        "Integer division in SQLite truncates (`7 / 2 = 3`); multiply by `1.0` or `CAST(x AS REAL)` for floating-point ratios."
+      ],
+      "worked_examples": [
+        {
+          "title": "Safe division & date arithmetic in SQLite",
+          "difficulty": "Foundation",
+          "question": "Compute percentage conversion `(3 / 4)` and add `30 days` to `'2025-01-15'` in SQLite.",
+          "steps": [
+            "Cast numerator to `REAL` or multiply by `100.0`: `SELECT ROUND(100.0 * 3 / 4, 1) AS pct;` gives `75.0`.",
+            "Use SQLite's built-in `date()`: `SELECT date('2025-01-15', '+30 days') AS due;` gives `'2025-02-14'`."
+          ],
+          "answer": "`75.0` and `'2025-02-14'`",
+          "exam_tip": "Prefer ISO-8601 dates `'YYYY-MM-DD'` so alphabetical order equals chronological order."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Writing `SELECT 3 / 4;` expecting `0.75` in SQLite.", "fix": "`3 / 4` evaluates to `0` (integer division); write `3.0 / 4` or `CAST(3 AS REAL) / 4`."}
+      ],
+      "exercises": [
+        {"question": "What does `SELECT 7 / 2;` return in SQLite?", "type": "foundation", "hint": "Both operands are integers.", "answer": "`3` (integer division truncates toward zero)."}
+      ]
+    },
+    {
+      "id": "SQL0.3",
+      "title": "Creating, Seeding & Safely Mutating Tables (DDL & DML)",
+      "summary": "Before querying read-only tables in Units 2–5, learn how self-contained schemas are created (`CREATE TABLE`), populated (`INSERT`), updated safely (`UPDATE ... WHERE`), and deleted (`DELETE ... WHERE`).",
+      "worked_examples": [
+        {
+          "title": "Complete runnable SQLite Worksheet setup",
+          "difficulty": "Foundation",
+          "question": "Create a `tasks` table, insert two rows, and mark task 1 done without touching task 2.",
+          "steps": [
+            "Create schema: `CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT NOT NULL, done INTEGER DEFAULT 0);`",
+            "Seed rows: `INSERT INTO tasks (id, title) VALUES (1, 'Read Unit 0'), (2, 'Write query');`",
+            "Filter every `UPDATE`/`DELETE`: `UPDATE tasks SET done = 1 WHERE id = 1;`"
+          ],
+          "answer": "Task `1` has `done = 1`, task `2` remains `done = 0`.",
+          "exam_tip": "Always preview an `UPDATE` or `DELETE` condition with `SELECT * FROM tbl WHERE ...` before mutating real data."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Running `UPDATE` or `DELETE` without a `WHERE` clause.", "fix": "Every single row in the table gets overwritten or deleted."}
+      ],
+      "exercises": [
+        {"question": "What happens if you run `DELETE FROM users;` with no `WHERE` clause?", "type": "foundation", "hint": "No filter restricts which rows match.", "answer": "All rows in `users` are deleted (the empty table schema remains)."}
+      ]
+    },
+    {
+      "id": "SQL0.4",
+      "title": "Constraints & Referential Integrity Actions",
+      "summary": "Constraints (`NOT NULL`, `UNIQUE`, `CHECK`, `PRIMARY KEY`, `FOREIGN KEY ... ON DELETE`) bake business invariants into the database instead of hoping application code never forgets.",
+      "worked_examples": [
+        {
+          "title": "Enforcing positive prices & parent integrity",
+          "difficulty": "Foundation",
+          "question": "Prevent negative prices and dangling order items in `order_items`.",
+          "steps": [
+            "Add `CHECK (price_cents >= 0)` on the price column.",
+            "Add `FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE` so deleting a parent order automatically cleans up its child line items (or `RESTRICT` to forbid parent deletion)."
+          ],
+          "answer": "`CHECK` rejects invalid values; `FOREIGN KEY` guarantees no orphan children.",
+          "exam_tip": "In SQLite CLI/Worksheet, remember to keep `PRAGMA foreign_keys = ON;` semantics in mind when testing FK cascades."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Assuming `UNIQUE` forbids `NULL` values.", "fix": "In SQL, two `NULL`s are treated as unknown/distinct, so `UNIQUE` allows multiple `NULL`s unless `NOT NULL` is also specified."}
+      ],
+      "exercises": [
+        {"question": "Which constraint prevents negative quantities inside a `quantity INTEGER` column?", "type": "foundation", "hint": "Boolean expression constraint on column values.", "answer": "`CHECK (quantity >= 0)`"}
+      ]
+    },
+    {
+      "id": "SQL0.5",
+      "title": "Logical Query Evaluation Order & Three-Valued NULL Logic",
+      "summary": "SQL executes in a different order than you type it (`SELECT` is near the END, not the start), and `NULL` comparisons evaluate to `UNKNOWN` rather than `TRUE`/`FALSE`.",
+      "formulas": [
+        {"name": "Logical evaluation pipeline", "formula": "$$\\text{FROM/JOIN} \\to \\text{WHERE} \\to \\text{GROUP BY} \\to \\text{HAVING} \\to \\text{SELECT} \\to \\text{DISTINCT} \\to \\text{ORDER BY} \\to \\text{LIMIT}$$", "meaning": "Aliases defined in `SELECT` do not exist yet during `WHERE` or `GROUP BY` in standard SQL.", "when_to_use": "Debugging why an alias fails in `WHERE`, or why `WHERE` breaks a `LEFT JOIN`."}
+      ],
+      "worked_examples": [
+        {
+          "title": "Why `x <> NULL` and `NOT IN (..., NULL)` return zero rows",
+          "difficulty": "Tricky",
+          "question": "Why does `SELECT * FROM emp WHERE manager_id <> NULL;` return 0 rows even when `manager_id` has values?",
+          "steps": [
+            "`value <> NULL` evaluates to `UNKNOWN`, never `TRUE`.",
+            "`WHERE` keeps ONLY rows evaluating to `TRUE` (`UNKNOWN` and `FALSE` are dropped).",
+            "Write `WHERE manager_id IS NOT NULL` or `WHERE manager_id IS NULL`."
+          ],
+          "answer": "Always use `IS NULL` / `IS NOT NULL` and prefer `NOT EXISTS` over `NOT IN` when NULLs may appear.",
+          "exam_tip": "Check `COUNT(*)` (counts rows including NULLs) vs `COUNT(col)` (counts non-NULL values only)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Filtering the right table of a `LEFT JOIN` in `WHERE` (`WHERE right.status = 'paid'`).", "fix": "`NULL = 'paid'` is `UNKNOWN`, discarding unmatched left rows and silently turning the `LEFT JOIN` into an `INNER JOIN`. Put right-table filters inside `ON` instead."}
+      ],
+      "exercises": [
+        {"question": "A table has 5 rows, 2 of which have `bonus = NULL`. Compare `COUNT(*)` vs `COUNT(bonus)`.", "type": "tricky", "hint": "`COUNT(col)` skips `NULL` values.", "answer": "`COUNT(*)` returns `5`; `COUNT(bonus)` returns `3`."}
+      ]
+    }
+  ]
+}

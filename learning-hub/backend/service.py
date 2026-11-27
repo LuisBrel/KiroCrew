@@ -461,8 +461,8 @@ def course_study_section(course: str, section_id: str) -> dict:
         raise ValueError("Invalid section_id")
     key = section_id.strip()
     import render_bridge
-    if course == "math-analysis" and key.startswith("P0."):
-        rich = render_bridge._load_unit0_rich()
+    if render_bridge.is_unit0_section(course, key):
+        rich = render_bridge._load_unit0_rich(course=course)
         topic = rich.get(key)
         if not isinstance(topic, dict):
             raise ValueError(f"Unknown Unit 0 topic: {key}")
@@ -748,13 +748,14 @@ def search_course_guide(course: str, query: str, limit: int = 12) -> dict:
 
     candidates = []
     import render_bridge
-    if course == "math-analysis":
-        raw_u0 = render_bridge._load_unit0_rich()
+    if course in render_bridge.UNIT0_SPEC:
+        raw_u0 = render_bridge._load_unit0_rich(course=course)
+        u0_title = render_bridge.UNIT0_SPEC[course][0]
         if isinstance(raw_u0, dict):
             for tid, topic in raw_u0.items():
                 if not isinstance(topic, dict):
                     continue
-                uid, utitle, o_title = sec_to_unit.get(tid, (render_bridge.UNIT0_ID, render_bridge.UNIT0_TITLE, ""))
+                uid, utitle, o_title = sec_to_unit.get(tid, (render_bridge.UNIT0_ID, u0_title, ""))
                 title = o_title or f"{tid} · {topic.get('title') or tid}"
                 t_sc = score_text(title)
                 if t_sc > 0:

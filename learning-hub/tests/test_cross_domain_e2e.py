@@ -65,3 +65,43 @@ def test_coaching_frame_surfaces_due_for_recall_warmup():
     assert "Due-for-Recall Warmup" in frame
     assert "4 SRS card(s) due" in frame
     assert "V2 Word Order" in frame
+
+
+def test_degree_summary_keeps_cv_passed_and_custom_tracks_in_curriculum():
+    import sys
+    sys.path.insert(0, str(ROOT / "backend"))
+    import server
+    mods = [
+        {"code": "DLBAIICV", "title": "Introduction to Computer Vision", "status": "passed", "grade": "3,7", "score": "60 / 100", "learning_hub_course_id": "computer-vision"},
+        {"code": "DLBAIPCV", "title": "Project: Computer Vision", "status": "pending", "learning_hub_course_id": "computer-vision"},
+        {"code": "DLBDSIPWP", "title": "Introduction to Programming with Python", "status": "passed", "grade": "2,3", "score": "78.8 / 100", "learning_hub_course_id": "python"},
+        {"code": "DLBCSCW", "title": "Collaborative Work", "status": "passed", "grade": "3,0", "score": "70 / 100", "learning_hub_course_id": "communication-business"},
+        {"code": "DLBCSIDM", "title": "Intercultural and Ethical Decision-Making", "status": "passed", "learning_hub_course_id": "interdisciplinary-knowledge"},
+    ]
+    cv = server._course_degree_summary("computer-vision", "Computer Vision", mods)
+    assert cv["degree_status"] == "passed"
+    assert cv["degree_grade"] == "3,7"
+    for cid, title in (
+        ("python", "Python from Zero to Production AI"),
+        ("communication-business", "Communication & Business Practice"),
+        ("interdisciplinary-knowledge", "Broad Interdisciplinary Knowledge"),
+    ):
+        res = server._course_degree_summary(cid, title, mods)
+        assert res["degree_status"] == "in-curriculum", cid
+        assert res["degree_grade"] == ""
+
+
+def test_unit0_study_and_practice_cover_core_courses():
+    import sys
+    sys.path.insert(0, str(ROOT / "backend"))
+    import practice, render_bridge
+    for cid, expected_min in (("math-analysis", 24), ("statistics", 6), ("python", 5), ("sql-databases", 5), ("german", 6)):
+        rich = render_bridge._load_unit0_rich(course=cid)
+        assert len(rich) >= expected_min, cid
+        for tid in rich:
+            sec = render_bridge.study_section(cid, tid)
+            assert sec["state"] == "ready", (cid, tid, sec)
+            html = sec.get("html") or ""
+            assert html and "md-math-error" not in html and "$$" not in html, (cid, tid)
+        prac = practice._foundation_practice(cid)
+        assert prac and len(prac["sections"]) >= expected_min, cid

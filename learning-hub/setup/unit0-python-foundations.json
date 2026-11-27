@@ -1,0 +1,141 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "python",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Computing, Python & Production AI Foundations",
+  "topics": [
+    {
+      "id": "PY0.1",
+      "title": "How Python Runs Code: Interpreter, Scripts, Input & Exit Codes",
+      "summary": "Before writing AI pipelines, see what happens when you press Run: source text is parsed, compiled to bytecode, executed line by line by the CPython VM, and finishes with exit code 0 (success) or nonzero (error).",
+      "intuitive_explanation": "Python is not magic ink on screen—it executes statements top-to-bottom, tracking variable bindings and the call stack, writing text to `stdout` (`print`) and tracebacks to `stderr`.",
+      "definitions": [
+        {"term": "REPL vs Script", "definition": "REPL (`python3`) evaluates one snippet at a time interactively; a script (`python3 app.py`) runs a reproducible file from top to bottom."},
+        {"term": "Exit code (`$?`)", "definition": "Integer status returned when a process ends: `0` means success, non-zero means failure."}
+      ],
+      "worked_examples": [
+        {
+          "title": "Predict stdout vs return vs exit",
+          "difficulty": "Foundation",
+          "question": "Why does `def double(x): print(x * 2)` followed by `y = double(5)` leave `y == None`?",
+          "steps": [
+            "`print(x * 2)` writes text `10` to screen (`stdout`) as a side effect.",
+            "Because there is no `return` statement, Python implicitly returns `None`.",
+            "So `y` receives `None`; any arithmetic like `y + 1` raises `TypeError`."
+          ],
+          "answer": "Functions must `return` values; `print()` only displays text and returns `None`.",
+          "exam_tip": "Keep pure calculation (`return`) separate from terminal output (`print`)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Writing `print(result)` inside a helper function instead of `return result`.", "fix": "Always `return` computed values so callers and tests can compose them."}
+      ],
+      "exercises": [
+        {"question": "What does `y = print('ok')` bind to `y`?", "type": "foundation", "hint": "What is `print()`'s return value?", "answer": "`None` (it prints `'ok'` to stdout and returns `None`)."}
+      ]
+    },
+    {
+      "id": "PY0.2",
+      "title": "Environments, Packages & Reproducible Workspaces (`venv`, `pyproject.toml`, Pyodide)",
+      "summary": "Real Python projects isolate dependencies per project (`venv` + pinned `pyproject.toml`) so library updates in one project never break another.",
+      "considerations": [
+        "Our browser Practice Worksheet / Project Studio runs Pyodide offline with stdlib, `sqlite3`, `numpy`, `pandas`, `sympy`, `mpmath`, `python-dateutil`, `pytz`, and `six`.",
+        "Heavy native AI frameworks (`torch`, `scikit-learn`, `fastapi`, `httpx`) run in a local Python virtual environment (`.venv`) and can always be prototyped algebraically with NumPy + unit tests first in Pyodide."
+      ],
+      "worked_examples": [
+        {
+          "title": "Clean local project isolation vs. browser sandbox",
+          "difficulty": "Foundation",
+          "question": "Which command creates an isolated local workspace without modifying global system Python?",
+          "steps": [
+            "Run `python3 -m venv .venv` inside the project root.",
+            "Activate it (`source .venv/bin/activate` on macOS/Linux) and run `python -m pip install -e .[dev]`.",
+            "Verify isolation with `python -c \"import sys; print(sys.prefix)\"` pointing inside `.venv`."
+          ],
+          "answer": "`python3 -m venv .venv` keeps all package versions reproducible per repo.",
+          "exam_tip": "Never `pip install` into OS system Python on macOS/Linux; pin versions cleanly in `pyproject.toml`."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Importing `torch` or `fastapi` inside the offline browser Pyodide runner and assuming the code is broken.", "fix": "Browser Pyodide intentionally blocks network installs (`numpy`, `pandas`, `sympy`, `sqlite3`, `unittest` run locally); keep core algorithms & domain logic pure Python/NumPy so both browser tests and local `.venv` run smoothly."}
+      ],
+      "exercises": [
+        {"question": "Which built-in standard-library module creates an isolated virtual environment?", "type": "foundation", "hint": "`python3 -m <module> .venv`", "answer": "`venv` (`python3 -m venv .venv`)"}
+      ]
+    },
+    {
+      "id": "PY0.3",
+      "title": "Memory Model: Names, Objects, References, Aliasing & Operators",
+      "summary": "Python variables are labels glued onto objects in memory—never boxes that copy values on `=`. Understanding aliasing, mutability, `==` vs `is`, and `//` vs `/` prevents 80% of beginner bugs.",
+      "worked_examples": [
+        {
+          "title": "List aliasing (`b = a`) & negative floor division (`-7 // 2`)",
+          "difficulty": "Tricky",
+          "question": "Predict what `a = [1, 2]; b = a; b.append(3)` prints for `a`, AND evaluate `-7 // 2` vs `int(-7 / 2)`.",
+          "steps": [
+            "`b = a` points `b` at the exact same `list` object in heap memory (`b is a` is `True`).",
+            "`b.append(3)` mutates that shared list in place, so `a` is `[1, 2, 3]` (use `a.copy()` for a new list).",
+            "`-7 / 2 = -3.5`; Python floor division `//` rounds toward $-\\infty$, so `-7 // 2 == -4` (whereas `int(-3.5) == -3` truncates toward zero)."
+          ],
+          "answer": "`a == [1, 2, 3]` and `-7 // 2 == -4`",
+          "exam_tip": "Never write `def f(x=[]):`—a mutable default list is created ONCE at `def` time and shared across every call. Always use `x=None`."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Using `is` to compare strings or numbers (`x is 1000` or `name is 'Ana'`).", "fix": "Use `==` for value equality; reserve `is` ONLY for singletons (`x is None`, `is True`, `is False`)."}
+      ],
+      "exercises": [
+        {"question": "What does `b = [1, 2].append(3)` store in `b`?", "type": "tricky", "hint": "Does `.append()` return the list or `None`?", "answer": "`None` (`.append()` mutates in place and returns `None`)."}
+      ]
+    },
+    {
+      "id": "PY0.4",
+      "title": "Control Flow, Truthiness, Slicing & State Trace Tables",
+      "summary": "Learn to trace code on paper (`Line | Variables | Output`) before executing it: `if/elif/else`, truthy/falsy rules, and half-open `[start:stop)` slicing.",
+      "worked_examples": [
+        {
+          "title": "Half-open `range()` and falsy zero trap",
+          "difficulty": "Foundation",
+          "question": "What is `list(range(2, 6))`, and why does `if count:` fail when `count = 0` is a valid index?",
+          "steps": [
+            "`range(start, stop)` includes `start` (`2`) and excludes `stop` (`6`): `[2, 3, 4, 5]`.",
+            "In Python, `0`, `0.0`, `\"\"`, `[]`, `{}`, `set()`, and `None` are all falsy.",
+            "When `0` is valid (`count = 0`), check `if count is not None:` instead of truthiness `if count:`."
+          ],
+          "answer": "`[2, 3, 4, 5]`; distinguish `None` from `0` explicitly.",
+          "exam_tip": "Trace every loop iteration in a 3-column state table before pressing Run in the worksheet."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Mutating a list (`items.remove(x)`) while iterating `for x in items:`.", "fix": "Build a new list (`[x for x in items if keep(x)]`) or iterate over a slice copy `items[:]`."}
+      ],
+      "exercises": [
+        {"question": "Which values are falsy in Python: `0`, `\"0\"`, `[]`, `None`, `[0]`?", "type": "foundation", "hint": "Non-empty strings and non-empty lists are always truthy.", "answer": "`0`, `[]`, and `None` are falsy; `\"0\"` and `[0]` are truthy."}
+      ]
+    },
+    {
+      "id": "PY0.5",
+      "title": "Production AI Engineering Bridges: Contracts, Async/HTTP & Evaluation",
+      "summary": "Going from scripting to Production AI requires typed input/output contracts, async I/O awareness (`asyncio`/HTTP timeouts/retries), structured JSON validation, and offline unit tests before calling any model.",
+      "worked_examples": [
+        {
+          "title": "Typed schema validation & bounded retry invariant",
+          "difficulty": "Standard",
+          "question": "Why should an AI service validate LLM/API JSON with an explicit schema and cap retries with exponential backoff?",
+          "steps": [
+            "Untyped dicts let missing keys or wrong types crash downstream storage or UI silently; validate required fields, ranges, and types right at the boundary.",
+            "Unbounded retries amplify outages (thundering herd); always enforce `max_retries`, `timeout_s`, and idempotency keys."
+          ],
+          "answer": "Validate at system boundaries and bound latency/retry budgets explicitly.",
+          "exam_tip": "In Project Studio (`python`), draft `spec.md` contracts and `unittest` cases FIRST, then implement clean functions with type hints."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Hardcoding API keys or letting AI assistants rewrite failing tests to make CI green.", "fix": "Keep secrets in environment variables (`os.environ`) and treat independent acceptance tests as your immutable oracle."}
+      ],
+      "exercises": [
+        {"question": "Why use `with` context managers when opening files or DB connections?", "type": "foundation", "hint": "What happens if an exception occurs mid-block?", "answer": "Context managers guarantee cleanup (closing handles/rolling back) even if an exception is raised."}
+      ]
+    }
+  ]
+}

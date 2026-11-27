@@ -4,7 +4,7 @@ const LIMIT = 18000;
 
 onmessage = async event => {
   onmessage = null;
-  const {assets, code, language} = event.data;
+  const {assets, code, language, projectFiles} = event.data;
   let output = "";
   let clipped = false;
   const push = value => {
@@ -71,10 +71,25 @@ onmessage = async event => {
     }
     send({running: true});
     let table;
-    if (language === "sql") {
-      py.globals.set("_sql_source", code);
+    let projectReport;
+    if (Array.isArray(projectFiles) && projectFiles.length) {
+      py.globals.set("_proj_files", py.toPy(projectFiles));
+      py.runPython(MOUNT_PROJECT);
+    }
+    if (language === "sql" || language === "project-sql") {
+      const combinedSql = Array.isArray(projectFiles) && projectFiles.length
+        ? ["schema.sql", "seed.sql", "queries.sql", "tests/test_queries.sql"]
+            .map(name => projectFiles.find(f => f.path === name)?.content || "")
+            .filter(Boolean)
+            .join("\n;\n")
+          || projectFiles.filter(f => String(f.path || "").endsWith(".sql")).map(f => f.content || "").join("\n;\n")
+        : code;
+      py.globals.set("_sql_source", combinedSql);
       const result = py.runPython(SQL);
       table = JSON.parse(result);
+    } else if (language === "project-python") {
+      const reportJson = py.runPython(PROJECT_PY_RUNNER);
+      projectReport = JSON.parse(reportJson);
     } else {
       const repr = py.runPython("repr");
       const result = py.runPython(code, {filename: "<worksheet>"});
@@ -85,7 +100,7 @@ onmessage = async event => {
         repr.destroy();
       }
     }
-    send({output, clipped, table});
+    send({output, clipped, table, projectReport});
   } catch (error) {
     const lines = String(error?.message || error).trim().split("\n");
     const firstUserFrame = lines.findIndex(line => line.includes('File "<worksheet>"') || line.includes('File "<exec>"'));
@@ -120,4 +135,61 @@ _db.close()
 if _table is None:
     print(f'{_count} SQL statements ran. Add a SELECT to see results.')
 _json.dumps(_table)
+`;
+
+const MOUNT_PROJECT = `
+import os as _os, sys as _sys
+_PROJ_ROOT = '/workspace'
+_os.makedirs(_PROJ_ROOT, exist_ok=True)
+for _item in _proj_files:
+    _rel = str(_item.get('path') or '').lstrip('/')
+    if not _rel or '..' in _rel.split('/'):
+        continue
+    _full = _os.path.join(_PROJ_ROOT, _rel)
+    _parent = _os.path.dirname(_full)
+    if _parent:
+        _os.makedirs(_parent, exist_ok=True)
+    with open(_full, 'w', encoding='utf-8') as _fh:
+        _fh.write(str(_item.get('content') or ''))
+if _PROJ_ROOT not in _sys.path:
+    _sys.path.insert(0, _PROJ_ROOT)
+_src_dir = _os.path.join(_PROJ_ROOT, 'src')
+if _os.path.isdir(_src_dir) and _src_dir not in _sys.path:
+    _sys.path.insert(0, _src_dir)
+`;
+
+const PROJECT_PY_RUNNER = `
+import io as _io, json as _json, os as _os, traceback as _tb, unittest as _ut
+
+class _JsonResult(_ut.TextTestResult):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.cases = []
+    def addSuccess(self, test):
+        super().addSuccess(test)
+        self.cases.append({'test': test.id(), 'status': 'pass', 'detail': ''})
+    def addFailure(self, test, err):
+        super().addFailure(test, err)
+        self.cases.append({'test': test.id(), 'status': 'fail', 'detail': ''.join(_tb.format_exception(*err))[-1200:]})
+    def addError(self, test, err):
+        super().addError(test, err)
+        self.cases.append({'test': test.id(), 'status': 'error', 'detail': ''.join(_tb.format_exception(*err))[-1200:]})
+
+_buf = _io.StringIO()
+_start_dir = '/workspace/tests' if _os.path.isdir('/workspace/tests') else '/workspace'
+_suite = _ut.TestLoader().discover(start_dir=_start_dir, pattern='test_*.py', top_level_dir='/workspace')
+_runner = _ut.TextTestRunner(stream=_buf, verbosity=2, resultclass=_JsonResult)
+_res = _runner.run(_suite)
+_summary = _buf.getvalue().strip()
+if _summary:
+    print(_summary)
+_passed = max(0, _res.testsRun - len(_res.failures) - len(_res.errors))
+_json.dumps({
+    'ok': _res.wasSuccessful() and _res.testsRun > 0,
+    'total': _res.testsRun,
+    'passed': _passed,
+    'failed': len(_res.failures),
+    'errors': len(_res.errors),
+    'tests': getattr(_res, 'cases', [])[:40],
+})
 `;

@@ -61,7 +61,7 @@ async function runtimeAssets(win, code, language, signal) {
   return {kernel, assets: Object.fromEntries(rows)};
 }
 
-function execute(win, parent, code, language, abort, onPhase) {
+function execute(win, parent, code, language, abort, onPhase, projectFiles = null) {
   return new Promise((resolve, reject) => {
     const iframe = h('iframe', {hidden: true, title: 'Isolated worksheet runtime', attrs: {sandbox: 'allow-scripts'}});
     const channel = new win.MessageChannel();
@@ -95,8 +95,12 @@ function execute(win, parent, code, language, abort, onPhase) {
       const value = event.data;
       if (value?.ready === true) {
         try {
-          const {kernel, assets} = await runtimeAssets(win, code, language, signal);
-          if (!settled) channel.port1.postMessage({kernel, input: {assets, code, language}}, Object.values(assets));
+          const combined = Array.isArray(projectFiles)
+            ? projectFiles.map(f => String(f?.content || '')).join('\n')
+            : code;
+          const pkgLang = language === 'project-sql' ? 'sql' : (language === 'project-python' ? 'python' : language);
+          const {kernel, assets} = await runtimeAssets(win, combined, pkgLang, signal);
+          if (!settled) channel.port1.postMessage({kernel, input: {assets, code, language, projectFiles}}, Object.values(assets));
         } catch (error) { cleanup(error); }
       } else if (value?.running === true) {
         onPhase('Running…');
@@ -111,7 +115,11 @@ function execute(win, parent, code, language, abort, onPhase) {
   });
 }
 
-function tableNode(table) {
+export function executeWorksheet({root, win, code = '', language = 'python', abort = new win.AbortController(), onPhase = () => {}, projectFiles = null}) {
+  return execute(win, root, code, language, abort, onPhase, projectFiles);
+}
+
+export function tableNode(table) {
   if (!Array.isArray(table?.columns) || !Array.isArray(table?.rows)) return null;
   return h('div', {class: 'lh-worksheet-table', attrs: {tabindex: '0', 'aria-label': 'SQL result rows'}},
     h('table', null,
