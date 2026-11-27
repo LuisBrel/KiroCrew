@@ -1922,10 +1922,10 @@
   .lh-app .lh-project-workbench[data-mode="split"] { grid-template-columns: minmax(0, 1fr); }
 }
 .lh-app .lh-project-md-preview {
-  height: clamp(420px, 56dvh, 720px); overflow: auto; padding: 14px 16px;
+  height: clamp(260px, 38dvh, 480px); overflow: auto; padding: 14px 16px;
   border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card);
 }
-.lh-app .lh-project-pane-full[data-expanded="true"] .lh-project-md-preview { height: clamp(460px, calc(100dvh - 300px), 860px); }
+.lh-app .lh-project-pane-full[data-expanded="true"] .lh-project-md-preview { height: clamp(320px, calc(100dvh - 360px), 680px); }
 
 /* Synchronized Zero-Drift IDE Surface */
 .lh-app .lh-ide-wrap { display: grid; gap: 0; min-width: 0; border: 1px solid var(--lh-border); border-radius: var(--lh-r); overflow: hidden; background: var(--lh-code-bg); }
@@ -1936,10 +1936,10 @@
   --ide-lh: 21px;
   --ide-pad-y: 12px;
   --ide-pad-x: 14px;
-  display: grid; grid-template-columns: 46px minmax(0, 1fr); height: clamp(420px, 56dvh, 720px); min-width: 0; overflow: hidden;
+  display: grid; grid-template-columns: 46px minmax(0, 1fr); height: clamp(260px, 38dvh, 480px); min-width: 0; overflow: hidden;
   background: color-mix(in srgb, var(--lh-card) 82%, var(--lh-code-bg));
 }
-.lh-app .lh-project-pane-full[data-expanded="true"] .lh-ide { height: clamp(460px, calc(100dvh - 300px), 860px); }
+.lh-app .lh-project-pane-full[data-expanded="true"] .lh-ide { height: clamp(320px, calc(100dvh - 360px), 680px); }
 .lh-app[data-theme="dark"] .lh-ide { background: color-mix(in srgb, var(--lh-bg) 88%, #000000); }
 .lh-app .lh-ide-gutter {
   overflow: hidden; user-select: none; background: var(--lh-code-bg); border-right: 1px solid var(--lh-border);
