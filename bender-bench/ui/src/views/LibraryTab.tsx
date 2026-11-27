@@ -148,7 +148,12 @@ export default function LibraryTab() {
                       {item.title}
                     </div>
                   </div>
-                  <Badge variant="muted">{fmtBytes(item.size_bytes)}</Badge>
+                  <div className="bb-row">
+                    <Badge variant={/output|NEXT_RESEARCH|EMPIRICAL|DEEP_RESEARCH|report/i.test(String(item.rel_path || item.kind)) ? 'warn' : 'muted'}>
+                      {/output|NEXT_RESEARCH|EMPIRICAL|DEEP_RESEARCH|report/i.test(String(item.rel_path || item.kind)) ? 'Internal Only' : 'Public-Safe'}
+                    </Badge>
+                    <Badge variant="muted">{fmtBytes(item.size_bytes)}</Badge>
+                  </div>
                 </button>
               ))}
             </div>

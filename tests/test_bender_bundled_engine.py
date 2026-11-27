@@ -138,6 +138,27 @@ def test_worker_status_offline_on_unused_port(tmp_path: Path) -> None:
     status = mlx_worker_bridge.worker_status(cfg, timeout=0.2)
     assert status["state"] == "offline"
     assert status["port"] == 59991
+    assert status["kernel_lock"]["busy"] is False
+
+
+def test_kernel_lock_returns_409_when_held(tmp_path: Path) -> None:
+    cfg = runtime_config.RuntimeConfig(
+        app_root=tmp_path,
+        data_dir=tmp_path / "data",
+        engine_root=tmp_path / "engine",
+        mlx_python=None,
+        base_model_path=None,
+        worker_host="127.0.0.1",
+        worker_port=59991,
+        config_source="test",
+    )
+    assert mlx_worker_bridge._KERNEL_LOCK.acquire(blocking=False)
+    try:
+        code, body = mlx_worker_bridge.proxy_json(cfg, "POST", "/api/action/simulate_steering", {"layer": 0})
+        assert code == 409
+        assert body["error"] == "kernel_busy"
+    finally:
+        mlx_worker_bridge._KERNEL_LOCK.release()
 
 
 def test_app_packaging_portability_and_ui_bundle() -> None:

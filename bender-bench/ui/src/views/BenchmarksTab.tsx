@@ -98,7 +98,7 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
             <div>
               <CardTitle>Scorecard Matrix · {activeProject}</CardTitle>
               <div className="bb-muted">
-                n/suite: {comparison?.n_per_suite ?? 'unknown'} · Baseline: {comparison?.has_baseline ? 'present' : 'absent'} · Head-to-Head: {comparison?.has_head_to_head ? 'present' : 'absent'}
+                n/suite: {comparison?.n_per_suite ?? 'unknown'} · Baseline: {comparison?.has_baseline ? 'Same-Class Present' : 'absent'} · Head-to-Head: {comparison?.has_head_to_head ? 'present' : 'absent'}
               </div>
             </div>
           </div>
@@ -114,6 +114,7 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
                     <th>Base</th>
                     <th>Champion</th>
                     <th>Delta</th>
+                    <th>McNemar Gate</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -125,6 +126,11 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
                       <td className="bb-mono">{fmtPct(r.champion)}</td>
                       <td className="bb-mono">
                         {r.delta != null ? `${Number(r.delta) >= 0 ? '+' : ''}${Number(r.delta).toFixed(1)}%` : 'unknown'}
+                      </td>
+                      <td className="bb-mono">
+                        <Badge variant={r.mcnemar_p != null && Number(r.mcnemar_p) < 0.05 ? 'ok' : 'muted'}>
+                          {r.mcnemar_p != null ? `p=${Number(r.mcnemar_p).toFixed(4)}` : 'untested'}
+                        </Badge>
                       </td>
                     </tr>
                   ))}

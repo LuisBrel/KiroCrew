@@ -16,6 +16,19 @@ from typing import Any
 from runtime_config import RuntimeConfig
 
 _KERNEL_LOCK = threading.Lock()
+_LOCK_META_LOCK = threading.Lock()
+_LOCK_STATE: dict[str, Any] = {"busy": False, "op": None, "started_at": None}
+
+
+def kernel_lock_status() -> dict[str, Any]:
+    with _LOCK_META_LOCK:
+        started = _LOCK_STATE.get("started_at")
+        elapsed = round(max(0.0, time.monotonic() - started), 2) if started is not None else 0.0
+        return {
+            "busy": bool(_LOCK_STATE.get("busy")),
+            "op": _LOCK_STATE.get("op"),
+            "elapsed_s": elapsed,
+        }
 
 
 def _worker_url(cfg: RuntimeConfig, path_and_query: str) -> str:
@@ -52,9 +65,10 @@ def worker_status(cfg: RuntimeConfig, timeout: float = 1.5) -> dict[str, Any]:
                 "state": "online",
                 "port": cfg.worker_port,
                 "host": cfg.worker_host,
-                "pid": pid,
+                "pid": payload.get("pid") or pid,
                 "mlx_python": str(cfg.mlx_python) if cfg.mlx_python else None,
                 "mlx_python_exists": bool(cfg.mlx_python and cfg.mlx_python.is_file()),
+                "kernel_lock": kernel_lock_status(),
                 "detail": payload,
             }
     except Exception:
@@ -65,6 +79,7 @@ def worker_status(cfg: RuntimeConfig, timeout: float = 1.5) -> dict[str, Any]:
             "pid": pid,
             "mlx_python": str(cfg.mlx_python) if cfg.mlx_python else None,
             "mlx_python_exists": bool(cfg.mlx_python and cfg.mlx_python.is_file()),
+            "kernel_lock": kernel_lock_status(),
         }
 
 
@@ -184,9 +199,21 @@ def proxy_json(
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(url, data=raw, headers=headers, method=method)
     needs_lock = path_and_query.startswith("/api/action/") or path_and_query.startswith("/api/jimmy/")
-    lock_ctx = _KERNEL_LOCK if needs_lock else None
-    if lock_ctx is not None:
-        lock_ctx.acquire()
+    acquired = False
+    if needs_lock:
+        acquired = _KERNEL_LOCK.acquire(blocking=False)
+        if not acquired:
+            snap = kernel_lock_status()
+            return 409, {
+                "error": "kernel_busy",
+                "op": snap.get("op"),
+                "elapsed_s": snap.get("elapsed_s"),
+                "detail": f"MLX kernel busy running {snap.get('op') or 'operation'} ({snap.get('elapsed_s', 0)}s).",
+            }
+        with _LOCK_META_LOCK:
+            _LOCK_STATE["busy"] = True
+            _LOCK_STATE["op"] = path_and_query
+            _LOCK_STATE["started_at"] = time.monotonic()
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8", errors="replace"))
@@ -203,5 +230,9 @@ def proxy_json(
             "error": f"MLX worker offline on {cfg.worker_host}:{cfg.worker_port}: {exc}",
         }
     finally:
-        if lock_ctx is not None:
-            lock_ctx.release()
+        if acquired:
+            with _LOCK_META_LOCK:
+                _LOCK_STATE["busy"] = False
+                _LOCK_STATE["op"] = None
+                _LOCK_STATE["started_at"] = None
+            _KERNEL_LOCK.release()

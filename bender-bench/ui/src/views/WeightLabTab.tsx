@@ -5,6 +5,7 @@ import { API, fmtBytes, fmtNum, type Json } from '../api'
 
 interface Props {
   workerOnline: boolean
+  onOpenStorage?: () => void
 }
 
 const COHORT_HINTS: Record<string, string> = {
@@ -14,7 +15,7 @@ const COHORT_HINTS: Record<string, string> = {
   hybrid: 'Nullspace-projected hybrid crossover preserving anchor orthogonal directions.',
 }
 
-export default function WeightLabTab({ workerOnline }: Props) {
+export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
   const api = useAppApi()
   const apiRef = useRef(api)
   apiRef.current = api
@@ -200,8 +201,24 @@ export default function WeightLabTab({ workerOnline }: Props) {
         <Card>
           <CardTitle>Singular Spectrum &amp; Tensor Readout</CardTitle>
           {error && (
-            <div style={{ marginTop: 10 }}>
-              <Badge variant="warn">unavailable</Badge> <span className="bb-muted">{error}</span>
+            <div
+              style={{
+                marginTop: 10,
+                padding: 12,
+                borderRadius: 10,
+                background: 'rgba(184, 98, 59, 0.08)',
+                border: '1px solid #b8623b',
+                display: 'grid',
+                gap: 8,
+              }}
+            >
+              <div className="bb-between">
+                <Badge variant="warn">
+                  {error.includes('kernel_busy') ? '409 kernel_busy' : error.includes('non_finite') ? '422 non_finite_weights' : '422 weights_unavailable'}
+                </Badge>
+                {onOpenStorage && <Btn onClick={onOpenStorage}>Open Storage &amp; Health</Btn>}
+              </div>
+              <div className="bb-mono" style={{ fontSize: 12 }}>{error}</div>
             </div>
           )}
           {!result && !error && (
@@ -216,7 +233,22 @@ export default function WeightLabTab({ workerOnline }: Props) {
                 <Badge variant="ok">{fmtNum(result.latency_ms, 2)} ms</Badge>
                 <Badge variant="muted">Shape [{(result.tensor_shape || []).join(' × ')}]</Badge>
                 <Badge variant="muted">‖ΔW‖_F {fmtNum(result.frobenius_norm, 6)}</Badge>
-                <Badge variant="muted">Drift {fmtNum(result.predicted_anchor_drift_pct, 4)}%</Badge>
+                <Badge variant="muted">Retained {fmtNum(result.retained_energy_pct, 2)}%</Badge>
+                <Badge variant="muted">Drift {fmtNum(result.predicted_anchor_drift_pct, 6)}%</Badge>
+                {result.rank_preserved != null && (
+                  <span
+                    className="bb-mono"
+                    style={{
+                      fontSize: 11,
+                      padding: '2px 8px',
+                      borderRadius: 999,
+                      border: '1px solid #4a6785',
+                      color: '#4a6785',
+                    }}
+                  >
+                    Nullspace cutoff k_r={result.rank_preserved}
+                  </span>
+                )}
               </div>
               <div style={{ display: 'grid', gap: 6 }}>
                 {sv.map((val, idx) => (

@@ -249,7 +249,7 @@ function BenchmarksTab({ activeProject, workerOnline }) {
           "n/suite: ",
           comparison?.n_per_suite ?? "unknown",
           " \xB7 Baseline: ",
-          comparison?.has_baseline ? "present" : "absent",
+          comparison?.has_baseline ? "Same-Class Present" : "absent",
           " \xB7 Head-to-Head: ",
           comparison?.has_head_to_head ? "present" : "absent"
         ] })
@@ -260,14 +260,16 @@ function BenchmarksTab({ activeProject, workerOnline }) {
           /* @__PURE__ */ jsx("th", { children: "Category" }),
           /* @__PURE__ */ jsx("th", { children: "Base" }),
           /* @__PURE__ */ jsx("th", { children: "Champion" }),
-          /* @__PURE__ */ jsx("th", { children: "Delta" })
+          /* @__PURE__ */ jsx("th", { children: "Delta" }),
+          /* @__PURE__ */ jsx("th", { children: "McNemar Gate" })
         ] }) }),
         /* @__PURE__ */ jsx("tbody", { children: rows.map((r) => /* @__PURE__ */ jsxs("tr", { children: [
           /* @__PURE__ */ jsx("td", { children: r.suite }),
           /* @__PURE__ */ jsx("td", { className: "bb-mono", children: r.category }),
           /* @__PURE__ */ jsx("td", { className: "bb-mono", children: fmtPct(r.base) }),
           /* @__PURE__ */ jsx("td", { className: "bb-mono", children: fmtPct(r.champion) }),
-          /* @__PURE__ */ jsx("td", { className: "bb-mono", children: r.delta != null ? `${Number(r.delta) >= 0 ? "+" : ""}${Number(r.delta).toFixed(1)}%` : "unknown" })
+          /* @__PURE__ */ jsx("td", { className: "bb-mono", children: r.delta != null ? `${Number(r.delta) >= 0 ? "+" : ""}${Number(r.delta).toFixed(1)}%` : "unknown" }),
+          /* @__PURE__ */ jsx("td", { className: "bb-mono", children: /* @__PURE__ */ jsx(Badge, { variant: r.mcnemar_p != null && Number(r.mcnemar_p) < 0.05 ? "ok" : "muted", children: r.mcnemar_p != null ? `p=${Number(r.mcnemar_p).toFixed(4)}` : "untested" }) })
         ] }, r.suite)) })
       ] }) })
     ] }),
@@ -538,7 +540,10 @@ function LibraryTab() {
                 ] }),
                 /* @__PURE__ */ jsx2("div", { style: { fontSize: 13, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: item.title })
               ] }),
-              /* @__PURE__ */ jsx2(Badge2, { variant: "muted", children: fmtBytes(item.size_bytes) })
+              /* @__PURE__ */ jsxs2("div", { className: "bb-row", children: [
+                /* @__PURE__ */ jsx2(Badge2, { variant: /output|NEXT_RESEARCH|EMPIRICAL|DEEP_RESEARCH|report/i.test(String(item.rel_path || item.kind)) ? "warn" : "muted", children: /output|NEXT_RESEARCH|EMPIRICAL|DEEP_RESEARCH|report/i.test(String(item.rel_path || item.kind)) ? "Internal Only" : "Public-Safe" }),
+                /* @__PURE__ */ jsx2(Badge2, { variant: "muted", children: fmtBytes(item.size_bytes) })
+              ] })
             ]
           },
           item.id
@@ -813,7 +818,22 @@ function StorageTab() {
                 diag.worker_host,
                 ":",
                 diag.worker_port
-              ] })
+              ] }),
+              " (",
+              diag.worker?.state || "unknown",
+              diag.worker?.pid ? ` \xB7 PID ${diag.worker.pid}` : "",
+              ")"
+            ] }),
+            diag.worker?.state === "online" && diag.worker?.detail && /* @__PURE__ */ jsxs4("div", { className: "bb-mono bb-muted", children: [
+              "MLX Active: ",
+              diag.worker.detail.mlx_active_gb ?? "unknown",
+              " GB \xB7 Cache: ",
+              diag.worker.detail.mlx_cache_gb ?? "unknown",
+              " GB \xB7 Peak: ",
+              diag.worker.detail.mlx_peak_gb ?? "unknown",
+              " GB \xB7 RSS: ",
+              diag.worker.detail.process_rss_mb ?? "unknown",
+              " MB"
             ] }),
             /* @__PURE__ */ jsxs4("div", { children: [
               /* @__PURE__ */ jsx4("strong", { children: "Config source:" }),
@@ -839,7 +859,7 @@ var COHORT_HINTS = {
   pure_graft: "128-neuron Sinkhorn Optimal Transport skill graft onto the target basis.",
   hybrid: "Nullspace-projected hybrid crossover preserving anchor orthogonal directions."
 };
-function WeightLabTab({ workerOnline }) {
+function WeightLabTab({ workerOnline, onOpenStorage }) {
   const api = useAppApi4();
   const apiRef = useRef4(api);
   apiRef.current = api;
@@ -1026,11 +1046,27 @@ function WeightLabTab({ workerOnline }) {
       ] }),
       /* @__PURE__ */ jsxs5(Card5, { children: [
         /* @__PURE__ */ jsx5(CardTitle5, { children: "Singular Spectrum & Tensor Readout" }),
-        error && /* @__PURE__ */ jsxs5("div", { style: { marginTop: 10 }, children: [
-          /* @__PURE__ */ jsx5(Badge5, { variant: "warn", children: "unavailable" }),
-          " ",
-          /* @__PURE__ */ jsx5("span", { className: "bb-muted", children: error })
-        ] }),
+        error && /* @__PURE__ */ jsxs5(
+          "div",
+          {
+            style: {
+              marginTop: 10,
+              padding: 12,
+              borderRadius: 10,
+              background: "rgba(184, 98, 59, 0.08)",
+              border: "1px solid #b8623b",
+              display: "grid",
+              gap: 8
+            },
+            children: [
+              /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
+                /* @__PURE__ */ jsx5(Badge5, { variant: "warn", children: error.includes("kernel_busy") ? "409 kernel_busy" : error.includes("non_finite") ? "422 non_finite_weights" : "422 weights_unavailable" }),
+                onOpenStorage && /* @__PURE__ */ jsx5(Btn5, { onClick: onOpenStorage, children: "Open Storage & Health" })
+              ] }),
+              /* @__PURE__ */ jsx5("div", { className: "bb-mono", style: { fontSize: 12 }, children: error })
+            ]
+          }
+        ),
         !result && !error && /* @__PURE__ */ jsx5(
           EmptyState5,
           {
@@ -1054,10 +1090,32 @@ function WeightLabTab({ workerOnline }) {
               fmtNum(result.frobenius_norm, 6)
             ] }),
             /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
-              "Drift ",
-              fmtNum(result.predicted_anchor_drift_pct, 4),
+              "Retained ",
+              fmtNum(result.retained_energy_pct, 2),
               "%"
-            ] })
+            ] }),
+            /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
+              "Drift ",
+              fmtNum(result.predicted_anchor_drift_pct, 6),
+              "%"
+            ] }),
+            result.rank_preserved != null && /* @__PURE__ */ jsxs5(
+              "span",
+              {
+                className: "bb-mono",
+                style: {
+                  fontSize: 11,
+                  padding: "2px 8px",
+                  borderRadius: 999,
+                  border: "1px solid #4a6785",
+                  color: "#4a6785"
+                },
+                children: [
+                  "Nullspace cutoff k_r=",
+                  result.rank_preserved
+                ]
+              }
+            )
           ] }),
           /* @__PURE__ */ jsx5("div", { style: { display: "grid", gap: 6 }, children: sv.map((val, idx) => /* @__PURE__ */ jsxs5("div", { className: "bb-row", style: { gap: 10 }, children: [
             /* @__PURE__ */ jsxs5("span", { className: "bb-mono", style: { width: 34, fontSize: 11.5 }, children: [
@@ -1140,6 +1198,8 @@ function BenderBench() {
     }
   }
   const workerOnline = overview?.worker?.state === "online";
+  const lockBusy = Boolean(overview?.worker?.kernel_lock?.busy);
+  const lockOp = overview?.worker?.kernel_lock?.op;
   return /* @__PURE__ */ jsxs6("div", { className: "bb-root", children: [
     /* @__PURE__ */ jsx6("style", { children: BENDER_CSS }),
     /* @__PURE__ */ jsx6(
@@ -1149,6 +1209,7 @@ function BenderBench() {
         subtitle: "Apple Silicon MLX Weight-Space Programming, 15-Suite Ground-Truth Evaluator & Dossier Vault",
         actions: /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
           /* @__PURE__ */ jsx6(Badge6, { variant: workerOnline ? "ok" : "muted", children: workerOnline ? `MLX Worker :${overview?.worker?.port}` : "MLX Worker offline (disk mode)" }),
+          /* @__PURE__ */ jsx6(Badge6, { variant: lockBusy ? "warn" : "muted", children: lockBusy ? `Kernel Busy \xB7 ${lockOp || "op"}` : "Kernel Idle" }),
           lastSynced && /* @__PURE__ */ jsxs6("span", { className: "bb-mono bb-muted", children: [
             "Synced ",
             lastSynced
@@ -1200,7 +1261,7 @@ function BenderBench() {
         }
       ),
       tab === "benchmarks" && /* @__PURE__ */ jsx6(BenchmarksTab, { activeProject: overview.active_project, workerOnline }),
-      tab === "weightlab" && /* @__PURE__ */ jsx6(WeightLabTab, { workerOnline }),
+      tab === "weightlab" && /* @__PURE__ */ jsx6(WeightLabTab, { workerOnline, onOpenStorage: () => setTab("storage") }),
       tab === "library" && /* @__PURE__ */ jsx6(LibraryTab, {}),
       tab === "storage" && /* @__PURE__ */ jsx6(StorageTab, {})
     ] })

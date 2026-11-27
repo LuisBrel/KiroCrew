@@ -181,6 +181,7 @@ class Handler(BaseHTTPRequestHandler):
                     "base_model_exists": bool(CFG.base_model_path and CFG.base_model_path.exists()),
                     "worker_host": CFG.worker_host,
                     "worker_port": CFG.worker_port,
+                    "worker": mlx_worker_bridge.worker_status(CFG, timeout=0.8),
                     "config_source": CFG.config_source,
                 },
             )

@@ -81,6 +81,8 @@ export default function BenderBench() {
   }
 
   const workerOnline = overview?.worker?.state === 'online'
+  const lockBusy = Boolean((overview?.worker as any)?.kernel_lock?.busy)
+  const lockOp = (overview?.worker as any)?.kernel_lock?.op
 
   return (
     <div className="bb-root">
@@ -92,6 +94,9 @@ export default function BenderBench() {
           <div className="bb-row">
             <Badge variant={workerOnline ? 'ok' : 'muted'}>
               {workerOnline ? `MLX Worker :${overview?.worker?.port}` : 'MLX Worker offline (disk mode)'}
+            </Badge>
+            <Badge variant={lockBusy ? 'warn' : 'muted'}>
+              {lockBusy ? `Kernel Busy · ${lockOp || 'op'}` : 'Kernel Idle'}
             </Badge>
             {lastSynced && <span className="bb-mono bb-muted">Synced {lastSynced}</span>}
             <Btn onClick={() => void refresh()} disabled={!!busy}>Refresh</Btn>
@@ -143,7 +148,7 @@ export default function BenderBench() {
             />
           )}
           {tab === 'benchmarks' && <BenchmarksTab activeProject={overview.active_project} workerOnline={workerOnline} />}
-          {tab === 'weightlab' && <WeightLabTab workerOnline={workerOnline} />}
+          {tab === 'weightlab' && <WeightLabTab workerOnline={workerOnline} onOpenStorage={() => setTab('storage')} />}
           {tab === 'library' && <LibraryTab />}
           {tab === 'storage' && <StorageTab />}
         </>

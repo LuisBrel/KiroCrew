@@ -122,7 +122,12 @@ export default function StorageTab() {
               <div style={{ display: 'grid', gap: 6, marginTop: 8, fontSize: 12 }}>
                 <div><strong>Engine root:</strong> <span className="bb-mono">{diag.engine_root}</span> ({diag.engine_root_exists ? 'ok' : 'missing'})</div>
                 <div><strong>MLX Python:</strong> <span className="bb-mono">{diag.mlx_python || 'unknown'}</span> ({diag.mlx_python_exists ? 'ok' : 'missing'})</div>
-                <div><strong>Worker target:</strong> <span className="bb-mono">{diag.worker_host}:{diag.worker_port}</span></div>
+                <div><strong>Worker target:</strong> <span className="bb-mono">{diag.worker_host}:{diag.worker_port}</span> ({diag.worker?.state || 'unknown'}{diag.worker?.pid ? ` · PID ${diag.worker.pid}` : ''})</div>
+                {diag.worker?.state === 'online' && diag.worker?.detail && (
+                  <div className="bb-mono bb-muted">
+                    MLX Active: {diag.worker.detail.mlx_active_gb ?? 'unknown'} GB · Cache: {diag.worker.detail.mlx_cache_gb ?? 'unknown'} GB · Peak: {diag.worker.detail.mlx_peak_gb ?? 'unknown'} GB · RSS: {diag.worker.detail.process_rss_mb ?? 'unknown'} MB
+                  </div>
+                )}
                 <div><strong>Config source:</strong> <span className="bb-mono">{diag.config_source}</span></div>
                 <div className="bb-muted">Precedence: env vars &gt; data/config.json &gt; ~/.config/bender-bench/config.json &gt; bundled ./engine</div>
               </div>
