@@ -1047,6 +1047,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
   const [alpha, setAlpha] = useState5(5e-4);
   const [rank, setRank] = useState5(16);
   const [nullspace, setNullspace] = useState5(true);
+  const [storageMode, setStorageMode] = useState5("bf16_residual");
   const [busy, setBusy] = useState5(false);
   const [preflight, setPreflight] = useState5(null);
   const [result, setResult] = useState5(null);
@@ -1087,7 +1088,8 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
         module: moduleName,
         alpha,
         rank,
-        nullspace
+        nullspace,
+        storage_mode: storageMode
       });
       setResult(res);
     } catch (err) {
@@ -1270,6 +1272,14 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             /* @__PURE__ */ jsx5("input", { type: "checkbox", checked: nullspace, onChange: (e) => setNullspace(e.target.checked) }),
             "Orthogonal Nullspace Projection"
           ] }),
+          /* @__PURE__ */ jsxs5("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+            "Storage Mode",
+            /* @__PURE__ */ jsxs5("select", { className: "bb-select", value: storageMode, onChange: (e) => setStorageMode(e.target.value), children: [
+              /* @__PURE__ */ jsx5("option", { value: "bf16_residual", children: "BF16 Residual Adapter (Recommended)" }),
+              /* @__PURE__ */ jsx5("option", { value: "baked_bf16", children: "Baked BF16" }),
+              /* @__PURE__ */ jsx5("option", { value: "requant_4bit", children: "4-Bit Requantized" })
+            ] })
+          ] }),
           /* @__PURE__ */ jsx5(Btn5, { primary: true, disabled: busy || !workerOnline, onClick: () => void executeKernel(), children: busy ? "Computing SVD\u2026" : workerOnline ? "Execute Physical MLX Kernel" : "Start MLX Worker in Overview" })
         ] })
       ] }),
@@ -1326,8 +1336,11 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             ] }),
             /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
               "BF16 drift ",
-              fmtNum(result.bf16_drift_pct, 6),
-              "%"
+              result.bf16_drift_pct == null ? "unknown" : `${fmtNum(result.bf16_drift_pct, 6)}%`
+            ] }),
+            /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
+              "Signal survival cosine ",
+              fmtNum(result.signal_survival_cos, 6)
             ] }),
             /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
               "Predicted anchor drift ",

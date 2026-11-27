@@ -592,6 +592,9 @@ def test_app_packaging_portability_and_ui_bundle() -> None:
     assert dist_bundle.is_file()
     latest_src = max(p.stat().st_mtime for p in (BENDER_APP / "ui" / "src").rglob("*") if p.is_file())
     assert dist_bundle.stat().st_mtime >= latest_src - 1.0
+    bundle = dist_bundle.read_text(encoding="utf-8")
+    assert all(value in bundle for value in ("storage_mode", "bf16_residual", "baked_bf16", "requant_4bit", "signal_survival_cos", "bf16_drift_pct"))
+    assert "/Users/" not in bundle
 
 
 def test_consolidated_real_engine_if_present() -> None:

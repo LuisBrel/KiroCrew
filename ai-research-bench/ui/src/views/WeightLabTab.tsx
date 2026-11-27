@@ -1,7 +1,7 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, Btn, Card, CardTitle, EmptyState } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { API, fmtBytes, fmtNum, type PreflightResult, type Json } from '../api'
+import { API, fmtBytes, fmtNum, type PreflightResult, type Json, type SteeringResult, type StorageMode } from '../api'
 
 interface Props {
   workerOnline: boolean
@@ -27,9 +27,10 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
   const [alpha, setAlpha] = useState(0.0005)
   const [rank, setRank] = useState(16)
   const [nullspace, setNullspace] = useState(true)
+  const [storageMode, setStorageMode] = useState<StorageMode>('bf16_residual')
   const [busy, setBusy] = useState(false)
   const [preflight, setPreflight] = useState<PreflightResult | null>(null)
-  const [result, setResult] = useState<Json | null>(null)
+  const [result, setResult] = useState<SteeringResult | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const loadModels = useCallback(async () => {
@@ -57,7 +58,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
     setBusy(true)
     setError(null)
     try {
-      const res = await api.post(`${API}/mlx/spectrum`, {
+      const res = await api.post<SteeringResult>(`${API}/mlx/spectrum`, {
         project: models.find((m) => m.resolved_path === project)?.id ?? project,
         model_path: models.find((m) => m.resolved_path === project)?.resolved_path,
         cohort,
@@ -66,6 +67,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
         alpha,
         rank,
         nullspace,
+        storage_mode: storageMode,
       })
       setResult(res)
     } catch (err) {
@@ -202,6 +204,14 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
               <input type="checkbox" checked={nullspace} onChange={(e) => setNullspace(e.target.checked)} />
               Orthogonal Nullspace Projection
             </label>
+            <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
+              Storage Mode
+              <select className="bb-select" value={storageMode} onChange={(e) => setStorageMode(e.target.value as StorageMode)}>
+                <option value="bf16_residual">BF16 Residual Adapter (Recommended)</option>
+                <option value="baked_bf16">Baked BF16</option>
+                <option value="requant_4bit">4-Bit Requantized</option>
+              </select>
+            </label>
             <Btn primary disabled={busy || !workerOnline} onClick={() => void executeKernel()}>
               {busy ? 'Computing SVD…' : workerOnline ? 'Execute Physical MLX Kernel' : 'Start MLX Worker in Overview'}
             </Btn>
@@ -244,7 +254,9 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
                 <Badge variant="muted">Shape [{(result.tensor_shape || []).join(' × ')}]</Badge>
                 <Badge variant="muted">‖ΔW‖_F {fmtNum(result.frobenius_norm, 6)}</Badge>
                 <Badge variant="muted">Retained {fmtNum(result.retained_energy_pct, 2)}%</Badge>
-                <Badge variant="muted">BF16 drift {fmtNum(result.bf16_drift_pct, 6)}%</Badge><Badge variant="muted">Predicted anchor drift {fmtNum(result.predicted_anchor_drift_pct, 6)}%</Badge>
+                <Badge variant="muted">BF16 drift {result.bf16_drift_pct == null ? 'unknown' : `${fmtNum(result.bf16_drift_pct, 6)}%`}</Badge>
+                <Badge variant="muted">Signal survival cosine {fmtNum(result.signal_survival_cos, 6)}</Badge>
+                <Badge variant="muted">Predicted anchor drift {fmtNum(result.predicted_anchor_drift_pct, 6)}%</Badge>
                 {result.rank_preserved != null && (
                   <span
                     className="bb-mono"

@@ -1,6 +1,12 @@
 export const API = '/apps/ai-research-bench/api'
 
 export type Json = Record<string, any>
+export type StorageMode = 'bf16_residual' | 'baked_bf16' | 'requant_4bit'
+
+export interface SteeringResult extends Json {
+  bf16_drift_pct?: number | null
+  signal_survival_cos?: number | null
+}
 
 export interface WorkerState {
   state: 'online' | 'offline'
