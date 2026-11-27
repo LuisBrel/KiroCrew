@@ -562,6 +562,25 @@ def coaching_frame(
         else ""
     )
     project_courses = {"python", "sql-databases", "oop-functional-python", "cloud-computing", "computer-vision", "artificial-intelligence", "statistics"}
+    unit0_prefixes = {
+        "math-analysis": "P0.*",
+        "statistics": "S0.*",
+        "python": "PY0.*",
+        "sql-databases": "SQL0.*",
+        "german": "DE0.*",
+    }
+    u0_pat = unit0_prefixes.get(course_id)
+    u0_anchor = (
+        f" (`unit-0-foundations` IDs `{u0_pat}` are live in `get_course_outline`, `get_study_section`, and `search_study_guide`)"
+        if u0_pat
+        else ""
+    )
+    no_jump_rule = (
+        "No-Jump-Ahead Prerequisite Lock: NEVER assume fluency in any symbol, operator, SQL clause, Python concept, distribution, or grammar rule not yet introduced in the active lesson or demonstrated by the learner. "
+        "Before using ANY unintroduced term/token inside an explanation, worked example, micro-drill, or Project Studio stub, unpack it in 1 plain line first"
+        + u0_anchor
+        + ", show one operation per line without skipping steps ('obviously'/'...'), and pause for a 1-step check before building on top.\n"
+    )
     project_rule = (
         "Project Studio Coaching: when the learner asks to build, design, or work on a hands-on project, mentor them like a senior developer across 5 stages: "
         "(1) Align (ask 3–4 Socratic questions on problem, users, edge cases, non-goals—NO code yet), "
@@ -607,6 +626,7 @@ def coaching_frame(
         "Call `get_learning_coach_brief` when asked what to study, for how long, or which tool to use next; proactively coach concrete timed steps "
         "(Study section reading, Flashcards via `save_practice_set`, Worksheet Python/SQL practice, Exam Prep drills, or a 10–15m Gemini Live drill).\n"
         + onboarding_guard
+        + no_jump_rule
         + recall_rule
         + project_rule
         + artifact_rule +

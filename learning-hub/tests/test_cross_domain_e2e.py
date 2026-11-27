@@ -65,6 +65,8 @@ def test_coaching_frame_surfaces_due_for_recall_warmup():
     assert "Due-for-Recall Warmup" in frame
     assert "4 SRS card(s) due" in frame
     assert "V2 Word Order" in frame
+    assert "No-Jump-Ahead Prerequisite Lock" in frame
+    assert "DE0.*" in frame
 
 
 def test_degree_summary_keeps_cv_passed_and_custom_tracks_in_curriculum():
