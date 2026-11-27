@@ -82,6 +82,12 @@
               "answer": "Man muss Nutzen und Risiken sorgfältig abwägen.",
               "hint": "Part of speech: verb (separable) (C1).",
               "why": "Express scientific hypotheses and impersonal agency without repetitive `werden`-passives using `sich lassen + Inf.`, `-bar/-lich` adjectives, and `sein + zu + Inf.`."
+            },
+            {
+              "question": "How do the Modalpartikeln \"eben\" and \"halt\" differ pragmatically from \"doch\" in a statement?",
+              "answer": "\"eben\" and \"halt\" signal resigned acceptance of an unchangeable fact (\"that's just how it is\"), whereas \"doch\" appeals to shared knowledge or reminds the listener of something they already know.",
+              "hint": "Compare \"Das dauert eben seine Zeit\" vs. \"Das weißt du doch schon\".",
+              "why": "C1 Modalpartikeln"
             }
           ],
           "vocabulary": [
@@ -180,6 +186,38 @@
               "pos": "verb",
               "level": "C1",
               "example": "Ökonomen führen den Produktivitätsrückgang vor allem auf mangelnde Investitionen zurück."
+            },
+            {
+              "id": "dec1.c1.2ee4efe6f4",
+              "term": "der Diskurs, -e",
+              "meaning": "discourse, public or scholarly debate",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der gesellschaftliche Diskurs über künstliche Intelligenz hat in den letzten Jahren spürbar an Schärfe gewonnen."
+            },
+            {
+              "id": "dec1.c1.166e8c955c",
+              "term": "beimessen + Dat.",
+              "meaning": "to attach to, attribute importance to (sep.; misst bei, maß bei, hat beigemessen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Das Gericht maß der Aussage des Sachverständigen eine entscheidende Bedeutung bei."
+            },
+            {
+              "id": "dec1.c1.78c0b94d43",
+              "term": "fahrlässig",
+              "meaning": "negligent, careless (legal)",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Wer sensible Kundendaten unverschlüsselt versendet, handelt im rechtlichen Sinne grob fahrlässig."
+            },
+            {
+              "id": "dec1.c1.4302520007",
+              "term": "jenseits + Gen.",
+              "meaning": "beyond, outside the realm of",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Jenseits rein ökonomischer Kennzahlen spielen auch kulturelle Faktoren eine tragende Rolle."
             }
           ],
           "knowledge_gate": [
@@ -247,6 +285,12 @@
               "answer": "`es` acts as a grammatical placeholder (Korrelat) for the following `zu`-infinitive or `dass`-clause.",
               "hint": "Also master `es` as placeholder/correlate (`Ich halte es für notwendig, dass...`) in academic objectivity.",
               "why": "Cite studies, laws, and authors neutrally using `laut`, `zufolge` (postposed Dativ), `gemäß`, and `anhand` (+ Genitiv)."
+            },
+            {
+              "question": "What pragmatic expectation does inserting \"etwa\" into a yes/no question signal?",
+              "answer": "It signals disbelief, skepticism, or surprise, strongly implying that the speaker hopes or expects the answer to be \"no\".",
+              "hint": "Think of \"Wollen Sie etwa behaupten, dass ...?\"",
+              "why": "C1 Modalpartikeln"
             }
           ],
           "vocabulary": [
@@ -337,6 +381,38 @@
               "pos": "verb",
               "level": "C1",
               "example": "Angesichts der geringen Schuld sah die Staatsanwaltschaft von einer Anklageerhebung ab."
+            },
+            {
+              "id": "dec1.c1.6a78f69a3e",
+              "term": "das Paradigma, Paradigmen",
+              "meaning": "paradigm, overarching theoretical framework",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die neue Studie stellt das bislang geltende Paradigma der Klimamodellierung grundlegend infrage."
+            },
+            {
+              "id": "dec1.c1.b8fa666c27",
+              "term": "verkennen",
+              "meaning": "to misjudge, fail to recognize (insep.; verkannte, hat verkannt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Wer diese Entwicklung als bloßes Randphänomen abtut, verkennt die Ernsthaftigkeit der Lage."
+            },
+            {
+              "id": "dec1.c1.d34507dd84",
+              "term": "vorsätzlich",
+              "meaning": "intentional, deliberate, premeditated (legal)",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Das Gericht konnte dem Angeklagten eine vorsätzliche Täuschung der Anleger eindeutig nachweisen."
+            },
+            {
+              "id": "dec1.c1.2c2f35e915",
+              "term": "inmitten + Gen.",
+              "meaning": "amidst, in the midst of",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Inmitten tiefgreifender geopolitischer Umbrüche sucht die Industrie nach verlässlichen Lieferketten."
             }
           ],
           "knowledge_gate": [
@@ -397,6 +473,12 @@
               "answer": "Ein klarer Trend zeichnet sich in den Daten ab.",
               "hint": "Part of speech: verb (reflexive) (C1).",
               "why": "Describe non-linear trends, proportions, peaks, and correlation vs. causation in TestDaF / Goethe C1 Schaubildbeschreibungen."
+            },
+            {
+              "question": "Contrast the function of \"wohl\" in a declarative statement versus a question.",
+              "answer": "In a statement, \"wohl\" expresses a plausible assumption or probability (\"presumably\"); in a question, it signals speculative wondering (\"I wonder...\").",
+              "hint": "Compare \"Er hat sich wohl geirrt\" vs. \"Ob das wohl stimmt?\"",
+              "why": "C1 Modalpartikeln"
             }
           ],
           "vocabulary": [
@@ -471,6 +553,38 @@
               "pos": "verb",
               "level": "C1",
               "example": "Transparente Kommunikation trägt maßgeblich zum Vertrauensaufbau innerhalb eines Teams bei."
+            },
+            {
+              "id": "dec1.c1.d684bbf2bf",
+              "term": "die Diskrepanz, -en",
+              "meaning": "discrepancy, mismatch, gap",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Zwischen den politischen Versprechungen und den realen Haushaltsmitteln klafft eine erhebliche Diskrepanz."
+            },
+            {
+              "id": "dec1.c1.52c9fa2639",
+              "term": "entbehren + Gen.",
+              "meaning": "to lack, be devoid of (insep.; entbehrte, hat entbehrt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die öffentlich erhobenen Vorwürfe entbehren jeder sachlichen Grundlage."
+            },
+            {
+              "id": "dec1.c1.6af5362c7d",
+              "term": "befangen",
+              "meaning": "biased, prejudiced, legally conflicted",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Ein Gutachter, der finanziell vom Auftraggeber abhängt, gilt im Verfahren als befangen."
+            },
+            {
+              "id": "dec1.c1.a20fd2041f",
+              "term": "abzüglich + Gen.",
+              "meaning": "less, minus, deducting (economic/legal)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Der Reingewinn ergibt sich aus dem Gesamtumsatz abzüglich aller betrieblichen Aufwendungen."
             }
           ],
           "knowledge_gate": [
@@ -561,6 +675,12 @@
               "answer": "Die neue Verordnung tritt im Januar in Kraft.",
               "hint": "Part of speech: idiom (C1).",
               "why": "Master systematic verb+noun light-verb frames (`in Kraft treten / sein / setzen`, `zur Verfügung stehen / stellen`, `in Frage kommen / stellen`)."
+            },
+            {
+              "question": "How does the Modalpartikel \"bloß\" change meaning between an imperative and a W-question?",
+              "answer": "In an imperative it conveys an urgent warning or plea (\"whatever you do, don't...\"), while in a W-question it expresses perplexed, emphatic wondering (\"how on earth...?\").",
+              "hint": "Compare \"Vergiss bloß die Frist nicht!\" vs. \"Wie konnte das bloß passieren?\"",
+              "why": "C1 Modalpartikeln"
             }
           ],
           "vocabulary": [
@@ -627,6 +747,38 @@
               "pos": "verb",
               "level": "C1",
               "example": "Zahlreiche Fachleute haben wiederholt auf die Verwundbarkeit kritischer Infrastrukturen hingewiesen."
+            },
+            {
+              "id": "dec1.c1.bdb10923d7",
+              "term": "die Ambivalenz, -en",
+              "meaning": "ambivalence, duality of conflicting qualities",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der Roman fängt die Ambivalenz des technischen Fortschritts eindrucksvoll ein."
+            },
+            {
+              "id": "dec1.c1.d40814e083",
+              "term": "verschleiern",
+              "meaning": "to conceal, obscure, disguise (insep.; verschleierte, hat verschleiert)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Schöngefärbte Kennzahlen können die strukturellen Defizite des Konzerns nicht dauerhaft verschleiern."
+            },
+            {
+              "id": "dec1.c1.a9edeca4b2",
+              "term": "anfechtbar",
+              "meaning": "contestable, legally voidable or disputable",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Ein unter arglistiger Täuschung zustande gekommener Vertrag ist rechtlich anfechtbar."
+            },
+            {
+              "id": "dec1.c1.91d83efddb",
+              "term": "im Rahmen + Gen.",
+              "meaning": "within the framework of, in the course of",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Im Rahmen einer interdisziplinären Studie wurden über zweitausend Datensätze ausgewertet."
             }
           ],
           "knowledge_gate": [
@@ -694,6 +846,12 @@
               "answer": "`den Experten` (Akk.), `des Experten` (Gen.) — weak masculine nouns add `-(e)n` in all non-Nominative cases.",
               "hint": "Watch weak masculine nouns (`n-Deklination`: `der Student -> des Studenten`, `der Experte -> den Experten`, `der Name -> des Namens`).",
               "why": "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG."
+            },
+            {
+              "question": "Complete the formal C1 phrase for \"by virtue of his office\" using \"kraft\" and name the required case.",
+              "answer": "\"kraft seines Amtes\" (requires the Genitive case).",
+              "hint": "Remember that \"kraft\" is a legal/formal Genitive preposition.",
+              "why": "C1 Genitivpräpositionen"
             }
           ],
           "vocabulary": [
@@ -752,6 +910,38 @@
               "pos": "verb",
               "level": "C1",
               "example": "Ein belastbarer Konsens setzt die Bereitschaft aller Parteien zu schmerzhaften Zugeständnissen voraus."
+            },
+            {
+              "id": "dec1.c1.0812e37da7",
+              "term": "die Evidenz, -en",
+              "meaning": "empirical evidence, compelling proof",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Für einen kausalen Zusammenhang zwischen beiden Variablen fehlt bislang belastbare Evidenz."
+            },
+            {
+              "id": "dec1.c1.3c68401885",
+              "term": "bestreiten",
+              "meaning": "to dispute, deny, contest (insep.; bestritt, hat bestritten)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Niemand bestreitet ernsthaft, dass der demografische Wandel die Rentensysteme vor enorme Herausforderungen stellt."
+            },
+            {
+              "id": "dec1.c1.e433800a79",
+              "term": "halt",
+              "meaning": "Modalpartikel: resigned acceptance of an unchangeable fact (colloquial/spoken C1)",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Komplexe Reformen dauern in einem föderalen System halt ihre Zeit."
+            },
+            {
+              "id": "dec1.c1.b3bc01c9b7",
+              "term": "in Abrede stellen",
+              "meaning": "to deny, dispute, call into question (Funktionsverbgefüge)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Der Sprecher stellte entschieden in Abrede, dass interne Warnungen ignoriert worden seien."
             }
           ],
           "knowledge_gate": [
@@ -819,6 +1009,12 @@
               "answer": "`-widrig` means 'contrary to / violating' (e.g., `rechtswidrig` = unlawful).",
               "hint": "Use C1 word-formation prefixes/suffixes (`be-, ver-, ent-, zer-, miss-`; `-bar, -arm, -widrig`) to decode unseen academic vocabulary.",
               "why": "Know when dense nominal style sharpens precision and when to unpack bloated `-ung` chains back into crisp active verbs."
+            },
+            {
+              "question": "What does the legal Genitive preposition \"unbeschadet\" mean, and how is it used in a formal clause?",
+              "answer": "It means \"without prejudice to\" or \"notwithstanding\", indicating that one right or rule remains intact despite another (e.g., \"unbeschadet etwaiger Schadensersatzansprüche\").",
+              "hint": "Break down the root: un- + be- + schaden (\"without harming\").",
+              "why": "C1 Genitivpräpositionen"
             }
           ],
           "vocabulary": [
@@ -869,6 +1065,38 @@
               "pos": "verb",
               "level": "C1",
               "example": "Das aktuelle Forschungsprojekt knüpft unmittelbar an die Ergebnisse der Vorgängerstudie an."
+            },
+            {
+              "id": "dec1.c1.3fe583ad87",
+              "term": "die Implikation, -en",
+              "meaning": "implication, logical or practical consequence",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die ethischen Implikationen dieses Urteils reichen weit über den Einzelfall hinaus."
+            },
+            {
+              "id": "dec1.c1.425680f104",
+              "term": "unterlaufen + Dat.",
+              "meaning": "to happen to (of a mistake), slip past (insep.; unterläuft, unterlief, ist unterlaufen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Bei der statistischen Auswertung ist dem Forschungsteam ein folgenschwerer Rechenfehler unterlaufen."
+            },
+            {
+              "id": "dec1.c1.73ef4f012a",
+              "term": "eben",
+              "meaning": "Modalpartikel: matter-of-fact resignation or logical inevitability (standard/neutral)",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Ohne hinreichende Datenlage lässt sich eben keine verlässliche Prognose erstellen."
+            },
+            {
+              "id": "dec1.c1.6149183d4c",
+              "term": "zum Tragen kommen",
+              "meaning": "to come to bear, take full effect, come into play (Funktionsverbgefüge)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Die Vorteile der neuen Architektur kommen erst bei sehr großen Datenmengen voll zum Tragen."
             }
           ],
           "knowledge_gate": [
@@ -959,6 +1187,12 @@
               "answer": "Die Investitionen belaufen sich auf zwei Milliarden Euro.",
               "hint": "Part of speech: verb (reflexive) (C1).",
               "why": "Discuss labor markets, demographic shifts, productivity, and fiscal trade-offs with precise C1 collocations."
+            },
+            {
+              "question": "Explain the difference in meaning and case governance between \"binnen\" and \"zulasten\".",
+              "answer": "\"binnen\" (+ Gen. or Dat.) denotes a strict temporal deadline (\"within\"), while \"zulasten\" (+ Gen.) denotes disadvantage or cost borne by someone (\"at the expense of\").",
+              "hint": "Contrast \"binnen einer Woche\" with \"zulasten künftiger Generationen\".",
+              "why": "C1 Genitivpräpositionen"
             }
           ],
           "vocabulary": [
@@ -1041,6 +1275,38 @@
               "pos": "verb",
               "level": "C1",
               "example": "Bislang hat die Region ihr Potenzial im Bereich der erneuerbaren Energien kaum ausgeschöpft."
+            },
+            {
+              "id": "dec1.c1.c383371662",
+              "term": "die Korrelation, -en",
+              "meaning": "correlation, statistical relationship",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Eine statistische Korrelation beweist für sich genommen noch keine direkte Ursache."
+            },
+            {
+              "id": "dec1.c1.002da89cf3",
+              "term": "beseitigen",
+              "meaning": "to eliminate, remove, resolve (insep.; beseitigte, hat beseitigt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Das Gesetzespaket soll bestehende bürokratische Hürden für ausländische Fachkräfte dauerhaft beseitigen."
+            },
+            {
+              "id": "dec1.c1.e7d7b9c657",
+              "term": "doch",
+              "meaning": "Modalpartikel: appeals to shared knowledge or softens a contradiction/request",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Wir haben diese Problematik doch bereits in der letzten Sitzung ausführlich erörtert."
+            },
+            {
+              "id": "dec1.c1.3b8b9eb3d8",
+              "term": "Vorschub leisten + Dat.",
+              "meaning": "to fuel, abet, facilitate (usually something negative; Funktionsverbgefüge)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Unreflektierte Verallgemeinerungen leisten gesellschaftlicher Polarisierung unnötig Vorschub."
             }
           ],
           "knowledge_gate": [
@@ -1100,6 +1366,12 @@
               "answer": "Das Gesetz soll Datenschutz gewährleisten.",
               "hint": "Part of speech: verb (C1).",
               "why": "Evaluate algorithmic bias, automation, data governance, and AI regulation using C1 analytical verbs (`abwägen`, `gewährleisten`, `hinterfragen`)."
+            },
+            {
+              "question": "Rewrite \"Der Minister bestritt die Vorwürfe entschieden\" using the Funktionsverbgefüge \"in Abrede stellen\".",
+              "answer": "Der Minister stellte die Vorwürfe entschieden in Abrede.",
+              "hint": "Keep the Akkusativ object (\"die Vorwürfe\") and conjugate \"stellen\" in Präteritum.",
+              "why": "C1 Funktionsverbgefüge"
             }
           ],
           "vocabulary": [
@@ -1174,6 +1446,38 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Für den Erfolg klinischer Studien ist eine lückenlose Dokumentation unerlässlich."
+            },
+            {
+              "id": "dec1.c1.9f4140c912",
+              "term": "die Kausalität, -en",
+              "meaning": "causality, cause-and-effect relationship",
+              "pos": "noun",
+              "level": "C1",
+              "example": "In den Sozialwissenschaften lässt sich eine eindeutige Kausalität oft nur schwer nachweisen."
+            },
+            {
+              "id": "dec1.c1.9c49894f0e",
+              "term": "entspringen + Dat.",
+              "meaning": "to stem from, originate in (insep.; entsprang, ist entsprungen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Seine scharfe Kritik entspringt weniger ideologischer Überzeugung als vielmehr persönlicher Enttäuschung."
+            },
+            {
+              "id": "dec1.c1.df09f2b60d",
+              "term": "bloß",
+              "meaning": "Modalpartikel: urgent warning in imperatives or perplexed emphasis in W-questions",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Wie konnte dieser offensichtliche Widerspruch bloß im Lektorat übersehen werden?"
+            },
+            {
+              "id": "dec1.c1.71d7d2487b",
+              "term": "in Verzug geraten",
+              "meaning": "to fall into arrears, be in default or behind schedule (Funktionsverbgefüge)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Sollte der Auftragnehmer in Verzug geraten, greift die vertraglich vereinbarte Vertragsstrafe."
             }
           ],
           "knowledge_gate": [
@@ -1234,6 +1538,12 @@
               "answer": "Das Modell ist zulässig, sofern alle Prüfungen bestehen.",
               "hint": "Part of speech: conjunction (C1).",
               "why": "Master formal conditionals: `sofern`, `vorausgesetzt (dass)`, `es sei denn`, `insofern als`, and verb-first headless conditionals (`Sollte...`)."
+            },
+            {
+              "question": "Transform \"Die Reform entfaltet ihre Wirkung erst im kommenden Jahr\" using \"zum Tragen kommen\".",
+              "answer": "Die Reform kommt erst im kommenden Jahr zum Tragen.",
+              "hint": "\"zum Tragen kommen\" replaces the active verb phrase with a passive-like intransitive FVG.",
+              "why": "C1 Funktionsverbgefüge"
             }
           ],
           "vocabulary": [
@@ -1292,6 +1602,38 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Angesichts der neuen Beweislage erwies sich die bisherige Position des Unternehmens als unhaltbar."
+            },
+            {
+              "id": "dec1.c1.377c0a47bd",
+              "term": "das Indiz, -ien",
+              "meaning": "circumstantial evidence, clue, indicator",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Mehrere unabhängige Indizien deuten auf ein systematisches Versagen der Aufsichtsbehörde hin."
+            },
+            {
+              "id": "dec1.c1.0697ec8619",
+              "term": "sich anbahnen",
+              "meaning": "to be looming, begin to take shape (sep., refl.; bahnte sich an, hat sich angebahnt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Nach monatelangen Verhandlungen bahnt sich endlich ein tragfähiger Kompromiss zwischen den Tarifparteien an."
+            },
+            {
+              "id": "dec1.c1.ee83b49985",
+              "term": "wohl",
+              "meaning": "Modalpartikel: expresses plausible assumption in statements or speculation in questions",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Der unerwartete Kursverlust dürfte wohl auf die schwachen Quartalszahlen zurückzuführen sein."
+            },
+            {
+              "id": "dec1.c1.512f3e5e7b",
+              "term": "den Ausschlag geben",
+              "meaning": "to be the decisive factor, tip the scales (C1 collocation)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Letztlich gab die langfristige Wirtschaftlichkeit des Konzepts den Ausschlag für die Vergabe."
             }
           ],
           "knowledge_gate": [
@@ -1382,6 +1724,12 @@
               "answer": "Angesichts der Zahlen ist Eile geboten.",
               "hint": "Part of speech: preposition (C1).",
               "why": "Read and write institutional/legal prose with `vorbehaltlich`, `ungeachtet`, `angesichts`, `kraft`, and `mangels` (+ Genitiv)."
+            },
+            {
+              "question": "Which case and semantic polarity (positive vs. negative) does \"Vorschub leisten\" require?",
+              "answer": "It requires the Dative case and almost exclusively carries negative polarity (fueling, abetting, or facilitating an undesirable trend or abuse).",
+              "hint": "Example frame: \"einer negativen Entwicklung (Dat.) Vorschub leisten\".",
+              "why": "C1 Funktionsverbgefüge"
             }
           ],
           "vocabulary": [
@@ -1448,6 +1796,38 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Die jüngste Anpassung der Zinsen führte lediglich zu geringfügigen Schwankungen an der Börse."
+            },
+            {
+              "id": "dec1.c1.8f938b8abf",
+              "term": "der Präzedenzfall, ¨-e",
+              "meaning": "precedent (legal or institutional)",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Mit dieser Entscheidung schafft das Bundesverfassungsgericht einen wegweisenden Präzedenzfall."
+            },
+            {
+              "id": "dec1.c1.0f63c16486",
+              "term": "sich erübrigen",
+              "meaning": "to become unnecessary, be rendered moot (insep., refl.; erübrigte sich, hat sich erübrigt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Nach der eindeutigen Stellungnahme des Ausschusses erübrigt sich jede weitere Spekulation."
+            },
+            {
+              "id": "dec1.c1.d6ad83f5fc",
+              "term": "etwa",
+              "meaning": "Modalpartikel: signals disbelief or expects a negative answer in yes/no questions",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Wollen Sie etwa behaupten, dass diese gravierenden Risiken niemandem bekannt waren?"
+            },
+            {
+              "id": "dec1.c1.cc3972abfa",
+              "term": "zu Buche schlagen",
+              "meaning": "to weigh heavily (financially or statistically), take a toll (C1 collocation)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Die gestiegenen Energiekosten schlagen in der Jahresbilanz besonders stark zu Buche."
             }
           ],
           "knowledge_gate": [
@@ -1515,6 +1895,12 @@
               "answer": "`..., weil er das Problem nicht hat lösen können.` (the conjugated `hat` moves BEFORE the double infinitive!).",
               "hint": "Watch the double infinitive (`Ersatzinfinitiv`) in subordinate clauses (`..., dass er es nicht hat machen können`) and epistemic `Futur I/II` (`Er wird wohl recht gehabt haben`).",
               "why": "Distinguish obligation/ability (`Er muss arbeiten`) from epistemic likelihood (`Er muss/dürfte/könnte/mag gearbeitet haben`) and hearsay (`soll`/`will`)."
+            },
+            {
+              "question": "Convert \"Das Gesetz wurde verabschiedet, ohne dass die Experten angehört wurden\" into a prepositional nominal phrase (Nominalstil).",
+              "answer": "Das Gesetz wurde ohne (vorherige) Anhörung der Experten verabschiedet.",
+              "hint": "Replace \"ohne dass + verb\" with \"ohne + nominalized verb + Genitive attribute\".",
+              "why": "C1 Nominalisierung"
             }
           ],
           "vocabulary": [
@@ -1565,6 +1951,38 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Der Beschluss hat weitreichende Konsequenzen für die gesamte europäische Handelspolitik."
+            },
+            {
+              "id": "dec1.c1.a3fb4e3529",
+              "term": "das Postulat, -e",
+              "meaning": "postulate, foundational demand or axiom",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Das Postulat der Werturteilsfreiheit prägt die wissenschaftliche Methodik bis heute."
+            },
+            {
+              "id": "dec1.c1.7ce8e95f85",
+              "term": "sich herauskristallisieren",
+              "meaning": "to crystallize, emerge clearly (sep., refl.; kristallisierte sich heraus, hat sich herauskristallisiert)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Im Verlauf der Podiumsdiskussion kristallisierten sich drei zentrale Streitpunkte heraus."
+            },
+            {
+              "id": "dec1.c1.73cdadf9df",
+              "term": "überhaupt",
+              "meaning": "Modalpartikel/adverb: questions a premise (\"at all\") or generalizes (\"in general\")",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Lässt sich ein derart abstrakter Begriff überhaupt trennscharf definieren?"
+            },
+            {
+              "id": "dec1.c1.0d159b2c05",
+              "term": "zu kurz greifen",
+              "meaning": "to fall short, be an inadequate analysis or approach (C1 academic collocation)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Eine Erklärung, die den Wandel allein auf technologische Faktoren reduziert, greift deutlich zu kurz."
             }
           ],
           "knowledge_gate": [
@@ -1625,6 +2043,12 @@
               "answer": "Wenngleich das Ziel klar ist, bleibt der Weg strittig.",
               "hint": "Part of speech: conjunction (C1).",
               "why": "Weigh competing ethical principles using `wenngleich`, `obschon`, `gleichwohl`, `nichtsdestotrotz`, and `zwar ... gleichwohl`."
+            },
+            {
+              "question": "What verb mood is typically required in a consecutive clause introduced by \"zu + Adjektiv ..., als dass\", and why?",
+              "answer": "Konjunktiv II is required (e.g., \"... zu komplex, als dass man sie schnell lösen könnte\") because the construction expresses an unreal or unattainable consequence.",
+              "hint": "Think of the semantic meaning: the condition prevents the action from happening.",
+              "why": "C1 Konnektoren"
             }
           ],
           "vocabulary": [
@@ -1691,6 +2115,30 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Eine fundierte Kritik setzt voraus, dass man die zugrunde liegenden Quellen sorgfältig geprüft hat."
+            },
+            {
+              "id": "dec1.c1.930c35a5f5",
+              "term": "das Korrektiv, -e",
+              "meaning": "corrective, balancing force or safeguard",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Eine unabhängige Presse dient in jeder Demokratie als unverzichtbares Korrektiv."
+            },
+            {
+              "id": "dec1.c1.3637a022cd",
+              "term": "sich bewähren",
+              "meaning": "to prove effective, stand the test of time (insep., refl.; bewährte sich, hat sich bewährt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Das duale Ausbildungssystem hat sich über Jahrzehnte hinweg als krisenfest bewährt."
+            },
+            {
+              "id": "dec1.c1.38bb85954e",
+              "term": "gewissermaßen",
+              "meaning": "in a sense, so to speak, as it were",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Die neue Plattform fungiert gewissermaßen als Schnittstelle zwischen Forschung und Wirtschaft."
             }
           ],
           "knowledge_gate": [
@@ -1781,6 +2229,12 @@
               "answer": "Wir setzen uns intensiv mit den Gegenargumenten auseinander.",
               "hint": "Part of speech: verb (reflexive) (C1).",
               "why": "Shift the same proposition across colloquial, neutral workplace, formal institutional, and academic registers."
+            },
+            {
+              "question": "Describe the clause structure and word order of the C1 two-part temporal connector \"kaum ..., da ...\".",
+              "answer": "\"Kaum\" occupies Position 1 (triggering verb-subject inversion in the first clause, often Plusquamperfekt), followed by \"da\" introducing the main clause with verb-second order (\"Kaum hatte X..., da geschah Y\").",
+              "hint": "Check the verb position immediately after \"kaum\" and after \"da\".",
+              "why": "C1 Konnektoren"
             }
           ],
           "vocabulary": [
@@ -1831,6 +2285,30 @@
               "pos": "adjective",
               "level": "C1",
               "example": "In absehbarer Zeit ist kaum mit einer spürbaren Entspannung auf dem Arbeitsmarkt zu rechnen."
+            },
+            {
+              "id": "dec1.c1.242e0420c2",
+              "term": "der Missstand, ¨-e",
+              "meaning": "grievance, abuse, systemic defect",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der Prüfbericht deckte gravierende Missstände in der kommunalen Vergabepraxis auf."
+            },
+            {
+              "id": "dec1.c1.15594df917",
+              "term": "sich vergewissern + Gen.",
+              "meaning": "to make sure of, ascertain (insep., refl.; vergewisserte sich, hat sich vergewissert)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Vor der Veröffentlichung vergewisserte sich die Redaktion der Echtheit sämtlicher Dokumente."
+            },
+            {
+              "id": "dec1.c1.0acde5c784",
+              "term": "durchweg",
+              "meaning": "consistently, throughout, across the board",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Die Rückmeldungen der Gutachter fielen hinsichtlich der Methodik durchweg positiv aus."
             }
           ],
           "knowledge_gate": [
@@ -1890,6 +2368,12 @@
               "answer": "Diese Schlussfolgerung erscheint methodisch fragwürdig.",
               "hint": "Part of speech: adjective (C1).",
               "why": "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`)."
+            },
+            {
+              "question": "How do the continuative connectors \"weshalb\" and \"wodurch\" differ in a weiterführender Nebensatz?",
+              "answer": "\"weshalb\" introduces a logical consequence or reason (\"which is why\"), whereas \"wodurch\" introduces an instrumental or causal mechanism (\"whereby / as a result of which\").",
+              "hint": "Match \"weshalb\" to \"deshalb\" (causal consequence) and \"wodurch\" to \"dadurch\" (means/mechanism).",
+              "why": "C1 Konnektoren"
             }
           ],
           "vocabulary": [
@@ -1940,6 +2424,30 @@
               "pos": "conjunction",
               "level": "C1",
               "example": "Das Urteil ist insofern wegweisend, als es erstmals klare Grenzen für algorithmische Entscheidungen zieht."
+            },
+            {
+              "id": "dec1.c1.89ade3b06d",
+              "term": "der Vorwand, ¨-e",
+              "meaning": "pretext, excuse",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die angebliche Sicherheitsgefährdung diente lediglich als Vorwand für die Einschränkung der Versammlungsfreiheit."
+            },
+            {
+              "id": "dec1.c1.8422e93d8d",
+              "term": "sich sträuben gegen + Akk.",
+              "meaning": "to balk at, strongly resist (refl.; sträubte sich, hat sich gesträubt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Einige Mitgliedstaaten sträuben sich nach wie vor gegen eine verbindliche Obergrenze."
+            },
+            {
+              "id": "dec1.c1.48c8cec36d",
+              "term": "mitunter",
+              "meaning": "at times, occasionally, sometimes (formal)",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Wissenschaftliche Durchbrüche entstehen mitunter durch die unerwartete Verknüpfung zweier Disziplinen."
             }
           ],
           "knowledge_gate": [
@@ -2000,6 +2508,12 @@
               "answer": "Ich räume ein, dass dieser Punkt weiterer Prüfung bedarf.",
               "hint": "Part of speech: verb (separable) (C1).",
               "why": "Disagree, interrupt politely, and moderate workplace or seminar conflicts without sounding blunt."
+            },
+            {
+              "question": "What grammatical mood is \"sei\" in \"sei es ..., sei es ...\", and what rhetorical function does the pair serve?",
+              "answer": "\"sei\" is Konjunktiv I of \"sein\"; the two-part connector presents equivalent alternative causes or cases (\"be it ..., or be it ...\") in formal concessive or enumerative prose.",
+              "hint": "Notice it is the same mood used in \"es sei denn\".",
+              "why": "C1 Konnektoren"
             }
           ],
           "vocabulary": [
@@ -2058,6 +2572,30 @@
               "pos": "conjunction",
               "level": "C1",
               "example": "Die Exporte nach Asien stiegen spürbar an, wohingegen die Nachfrage im Inland stagnierte."
+            },
+            {
+              "id": "dec1.c1.fbdcbe462f",
+              "term": "die Zäsur, -en",
+              "meaning": "watershed, turning point, decisive break",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der wirtschaftliche Umbruch markierte eine tiefgreifende historische Zäsur für die gesamte Region."
+            },
+            {
+              "id": "dec1.c1.b502f9109e",
+              "term": "sich decken mit + Dat.",
+              "meaning": "to coincide with, tally with (refl.; deckte sich, hat sich gedeckt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die Aussagen der Zeugin decken sich in allen wesentlichen Punkten mit den Ermittlungsakten."
+            },
+            {
+              "id": "dec1.c1.e15f5d2184",
+              "term": "notgedrungen",
+              "meaning": "out of necessity, perforce, reluctantly",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Angesichts der angespannten Haushaltslage musste der Senat das Projekt notgedrungen vertagen."
             }
           ],
           "knowledge_gate": [
@@ -2147,6 +2685,12 @@
               "answer": "Die Autorin entkräftet das gängige Vorurteil.",
               "hint": "Part of speech: verb (C1).",
               "why": "Detect authorial stance, irony, and distance markers in essays, commentaries, and reading passages."
+            },
+            {
+              "question": "Which case does \"sich vergewissern\" govern, and how can you link it to a subordinate \"dass\"-clause?",
+              "answer": "It governs the Genitive case (\"sich einer Sache vergewissern\"); before a \"dass\"-clause, use the Genitive correlative pronoun \"dessen\" (or omit it in less formal prose): \"Er vergewisserte sich (dessen), dass alle Daten korrekt waren.\"",
+              "hint": "Recall verbs of certainty/memory that take Genitive (like \"sich bewusst sein + Gen.\").",
+              "why": "C1 Verbrektion"
             }
           ],
           "vocabulary": [
@@ -2199,12 +2743,28 @@
               "example": "Die gesamte Automobilbranche befindet sich derzeit in einem tiefgreifenden strukturellen Umbruch."
             },
             {
-              "id": "dec1.c1.a6d4f02bfe",
-              "term": "angesichts + Gen.",
-              "meaning": "in view of, given, in light of",
-              "pos": "preposition",
+              "id": "dec1.c1.a6c6756d99",
+              "term": "die Konstellation, -en",
+              "meaning": "constellation, alignment of factors or actors",
+              "pos": "noun",
               "level": "C1",
-              "example": "Angesichts der angespannten Haushaltslage wurden mehrere geplante Subventionen gestrichen."
+              "example": "Unter der gegenwärtigen politischen Konstellation erscheint eine Zweidrittelmehrheit kaum erreichbar."
+            },
+            {
+              "id": "dec1.c1.d2a656d80a",
+              "term": "pochen auf + Akk.",
+              "meaning": "to insist on, demand firmly (intrans.+prep.; pochte, hat gepocht)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die Gewerkschaft pocht angesichts der hohen Inflation auf einen vollständigen Reallohnausgleich."
+            },
+            {
+              "id": "dec1.c1.eca2e89ed3",
+              "term": "schlichtweg",
+              "meaning": "simply, downright, outright",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Eine vollständige Rückkehr zum Status quo erscheint unter den heutigen Bedingungen schlichtweg unrealistisch."
             }
           ],
           "knowledge_gate": [
@@ -2264,6 +2824,12 @@
               "answer": "Der Kommentar formuliert seine Kritik sehr pointiert.",
               "hint": "Part of speech: adjective (C1).",
               "why": "Review books, films, exhibitions, and cultural debates using precise aesthetic modifiers (`pointiert`, `differenziert`, `polemisch`, `vielschichtig`)."
+            },
+            {
+              "question": "Distinguish \"bewahren\" from \"sich bewähren\" in meaning, transitivity, and syntax.",
+              "answer": "\"bewahren\" is transitive (+ Akk.) meaning \"to preserve/keep\" (or \"vor + Dat.\" = protect from), whereas \"sich bewähren\" is reflexive meaning \"to prove one's worth / stand the test of time\".",
+              "hint": "Watch the umlaut: \"bewahren\" (keep/guard) vs. \"sich bewähren\" (prove true/effective).",
+              "why": "C1 Verbrektion"
             }
           ],
           "vocabulary": [
@@ -2322,6 +2888,30 @@
               "pos": "preposition",
               "level": "C1",
               "example": "Infolge anhaltender Lieferengpässe verzögerte sich die Fertigstellung des Bauprojekts um Monate."
+            },
+            {
+              "id": "dec1.c1.21ae3db2e6",
+              "term": "die Gemengelage, -n",
+              "meaning": "complex mix of competing interests or issues",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Angesichts der unübersichtlichen Gemengelage aus ökologischen und sozialen Zielen zögert das Ministerium."
+            },
+            {
+              "id": "dec1.c1.b2cd6889f9",
+              "term": "verleiten zu + Dat.",
+              "meaning": "to tempt into, mislead into (insep., trans.+prep.; verleitete, hat verleitet)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Verkürzte Schlagzeilen verleiten Leser oft zu voreiligen Schlussfolgerungen."
+            },
+            {
+              "id": "dec1.c1.2b9def0843",
+              "term": "bezeichnenderweise",
+              "meaning": "tellingly, significantly",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Bezeichnenderweise wurde der entscheidende Absatz erst kurz vor Drucklegung aus dem Bericht gestrichen."
             }
           ],
           "knowledge_gate": [
@@ -2381,6 +2971,12 @@
               "answer": "Anhand dieses Beispiels lässt sich der Konflikt veranschaulichen.",
               "hint": "Part of speech: verb (C1).",
               "why": "Track multiple voices across multi-paragraph media reports using Konjunktiv I/II chains cleanly."
+            },
+            {
+              "question": "Why does \"unterlaufen\" (meaning \"to happen accidentally to someone\") take \"sein\" in the Perfekt and the Dative case?",
+              "answer": "It is an inseparable verb derived from \"laufen\" (movement/occurrence), so it forms the Perfekt with \"sein\" (\"ist unterlaufen\"), with the mistake as the Nominative subject and the person affected in the Dative (\"Mir ist ein Fehler unterlaufen\").",
+              "hint": "Identify the grammatical subject: it is the error itself, not the person.",
+              "why": "C1 Verbrektion"
             }
           ],
           "vocabulary": [
@@ -2425,12 +3021,28 @@
               "example": "Die Gutachterin entkräftete sämtliche fachlichen Einwände mit überzeugenden empirischen Belegen."
             },
             {
-              "id": "dec1.c1.5a1f70be70",
-              "term": "ungeachtet + Gen.",
-              "meaning": "regardless of, notwithstanding",
-              "pos": "preposition",
+              "id": "dec1.c1.5602e731bb",
+              "term": "das Ressentiment, -s",
+              "meaning": "resentment, deep-seated prejudice",
+              "pos": "noun",
               "level": "C1",
-              "example": "Ungeachtet massiver Proteste aus der Bevölkerung hielt die Regierung an ihrem Kurs fest."
+              "example": "Wirtschaftliche Abstiegsängste schüren häufig gesellschaftliche Ressentiments gegenüber Minderheiten."
+            },
+            {
+              "id": "dec1.c1.5224b246ca",
+              "term": "ambivalent",
+              "meaning": "ambivalent, having mixed or contradictory implications",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Das Urteil der Fachwelt über den Einsatz generativer Sprachmodelle in Schulen bleibt ambivalent."
+            },
+            {
+              "id": "dec1.c1.370bbb7d0a",
+              "term": "bestenfalls",
+              "meaning": "at best",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Die vorgeschlagenen Maßnahmen bieten bestenfalls eine kurzfristige Linderung der Symptome."
             }
           ],
           "knowledge_gate": [
@@ -2520,6 +3132,12 @@
               "answer": "Für den Widerspruch lassen sich drei Gründe anführen.",
               "hint": "Part of speech: verb (separable) (C1).",
               "why": "Write crisp 120–150 word formal letters/emails (appeal, request, complaint) with exact salutation, purpose, justification, and closing."
+            },
+            {
+              "question": "In C1 academic reporting, what is the exact fallback hierarchy when Konjunktiv I is identical to the Indikativ Präsens?",
+              "answer": "First replace Konjunktiv I with Konjunktiv II (\"sie hätten / sie kämen\"); only if Konjunktiv II is identical to Präteritum Indikativ (regular verbs) or sounds archaic, replace it with \"würde + Infinitiv\".",
+              "hint": "Follow the 3-step chain: Konj. I -> Konj. II -> würde + Infinitiv.",
+              "why": "C1 Indirekte Rede"
             }
           ],
           "vocabulary": [
@@ -2564,12 +3182,28 @@
               "example": "Ihre Position liegt genau an der Schnittstelle zwischen Forschung und industrieller Anwendung."
             },
             {
-              "id": "dec1.c1.b73f90b1cd",
-              "term": "anhand + Gen.",
-              "meaning": "by means of, on the basis of",
-              "pos": "preposition",
+              "id": "dec1.c1.a06407e90d",
+              "term": "die Befangenheit (nur Sg.)",
+              "meaning": "bias, partiality, conflict of interest",
+              "pos": "noun",
               "level": "C1",
-              "example": "Anhand konkreter Fallbeispiele lässt sich die theoretische Argumentation deutlich besser nachvollziehen."
+              "example": "Die Verteidigung beantragte die Ablehnung des Richters wegen Besorgnis der Befangenheit."
+            },
+            {
+              "id": "dec1.c1.2743b91d83",
+              "term": "empirisch",
+              "meaning": "empirical, based on observation or experiment",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Die Hypothese muss nun durch eine breit angelegte empirische Untersuchung überprüft werden."
+            },
+            {
+              "id": "dec1.c1.ca05dda629",
+              "term": "einstweilen",
+              "meaning": "for the time being, provisionally, in the meantime",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Bis zur endgültigen Klärung der Rechtslage bleibt die bisherige Übergangsregelung einstweilen bestehen."
             }
           ],
           "knowledge_gate": [
@@ -2629,6 +3263,12 @@
               "answer": "Die Frist lief ab; demzufolge wurde der Antrag vertagt.",
               "hint": "Part of speech: adverb (C1).",
               "why": "Link sentences seamlessly with `hierbei`, `demzufolge`, `woraufhin`, `diesbezüglich`, and `darüber hinaus`."
+            },
+            {
+              "question": "Contrast the epistemic meanings of \"sollen\" and \"wollen\" in \"Er soll die Akten gelöscht haben\" vs. \"Er will die Akten nicht gesehen haben\".",
+              "answer": "\"sollen\" reports an unverified claim made by third parties (\"is said/alleged to have\"), whereas \"wollen\" reports a doubtful claim made by the grammatical subject about themselves (\"claims to have\").",
+              "hint": "Ask who is the source of the claim: outsiders (\"sollen\") vs. the subject itself (\"wollen\").",
+              "why": "C1 Epistemische Modalität"
             }
           ],
           "vocabulary": [
@@ -2687,6 +3327,30 @@
               "pos": "idiom",
               "level": "C1",
               "example": "Aufgrund der steigenden Energiekosten ziehen viele Betriebe eine Verlagerung einzelner Standorte in Erwägung."
+            },
+            {
+              "id": "dec1.c1.1f956c7bef",
+              "term": "die Willkür (nur Sg.)",
+              "meaning": "arbitrariness, arbitrary exercise of power",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Ein funktionierender Rechtsstaat schützt die Bürgerinnen und Bürger zuverlässig vor staatlicher Willkür."
+            },
+            {
+              "id": "dec1.c1.cd9448017d",
+              "term": "signifikant",
+              "meaning": "statistically or substantively significant",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Zwischen der Kontrollgruppe und der Versuchsgruppe zeigte sich ein statistisch signifikanter Unterschied."
+            },
+            {
+              "id": "dec1.c1.88b9394ada",
+              "term": "ehe",
+              "meaning": "before, ere (elevated temporal subordinator)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Ehe ein endgültiger Beschluss gefasst wird, müssen sämtliche Stellungnahmen der Verbände ausgewertet werden."
             }
           ],
           "knowledge_gate": [
@@ -2746,6 +3410,12 @@
               "answer": "Im Vorjahr stieg der Umsatz; im ersten Quartal hingegen sank er.",
               "hint": "Part of speech: adverb (C1).",
               "why": "Control Vorfeld (known topic / Thema) vs. Mittelfeld/Endfeld (new weight / Rhema) for effortless readability."
+            },
+            {
+              "question": "Unpack the Gerundivum phrase \"die binnen einer Woche zu klärende Rechtsfrage\" into a full relative clause with a modal verb.",
+              "answer": "die Rechtsfrage, die binnen einer Woche geklärt werden muss (oder: geklärt werden kann).",
+              "hint": "\"zu + Partizip I\" always carries passive + modal (müssen/können/sollen) meaning.",
+              "why": "C1 Partizipialattribute"
             }
           ],
           "vocabulary": [
@@ -2788,6 +3458,30 @@
               "pos": "idiom",
               "level": "C1",
               "example": "Die gründliche Auswertung der Rohdaten nahm deutlich mehr Zeit in Anspruch als ursprünglich veranschlagt."
+            },
+            {
+              "id": "dec1.c1.4f971dcfcb",
+              "term": "der Anreiz, -e",
+              "meaning": "incentive, stimulus",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Steuerliche Anreize allein genügen nicht, um die notwendige Verkehrswende zu beschleunigen."
+            },
+            {
+              "id": "dec1.c1.3f137d0e34",
+              "term": "evident",
+              "meaning": "evident, self-evident, unmistakably clear",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Angesichts der dramatischen Haushaltslage ist der dringende Reformbedarf für alle Beteiligten evident."
+            },
+            {
+              "id": "dec1.c1.0dec0592dd",
+              "term": "als dass",
+              "meaning": "than that, for ... to (consecutive subordinator after zu + Adj., triggers Konj. II)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Die Quellenlage ist zu lückenhaft, als dass man daraus gesicherte Rückschlüsse ziehen könnte."
             }
           ],
           "knowledge_gate": [
@@ -2886,6 +3580,12 @@
               "answer": "A `Diskussionsbeitrag` addresses an online forum audience directly in a semi-formal persuasive register while still balancing pros/cons.",
               "hint": "For Goethe-Zertifikat C1 (2024 modular) Schreiben Teil 1, also practice the ~200-word semi-formal `Online-Forumsbeitrag / Diskussionsbeitrag`.",
               "why": "Structure balanced dialectical essays (Sanduhr / Ping-Pong) and linear thesis-driven arguments."
+            },
+            {
+              "question": "Convert the extended Partizip II attribute \"der kraft Gesetzes erlassene Beschluss\" into a full relative clause.",
+              "answer": "der Beschluss, der kraft Gesetzes erlassen wurde (oder: erlassen worden ist).",
+              "hint": "Find the participle at the end of the modifier phrase and move it into a passive relative clause.",
+              "why": "C1 Partizipialattribute"
             }
           ],
           "vocabulary": [
@@ -2946,12 +3646,28 @@
               "example": "Eine zu kleine Stichprobe lässt keine verlässlichen Rückschlüsse auf die Gesamtbevölkerung zu."
             },
             {
-              "id": "dec1.c1.7679943d88",
-              "term": "Rechnung tragen + Dat.",
-              "meaning": "to take into account, accommodate",
-              "pos": "idiom",
+              "id": "dec1.c1.46b8a26a86",
+              "term": "das Kalkül, -e",
+              "meaning": "calculation, strategic motive",
+              "pos": "noun",
               "level": "C1",
-              "example": "Der überarbeitete Lehrplan trägt den veränderten Anforderungen der digitalen Arbeitswelt Rechnung."
+              "example": "Hinter der überraschenden Zustimmung der Opposition vermuten Beobachter reines parteipolitisches Kalkül."
+            },
+            {
+              "id": "dec1.c1.4d69f0e85b",
+              "term": "explizit",
+              "meaning": "explicit, expressly stated",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Im Vertrag wird eine Haftung für leichte Fahrlässigkeit explizit ausgeschlossen."
+            },
+            {
+              "id": "dec1.c1.d7bb8af5d4",
+              "term": "auf dass",
+              "meaning": "so that, in order that (elevated final subordinator)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Die Reform wurde tiefgreifend überarbeitet, auf dass sie künftigen Belastungsproben standhalte."
             }
           ],
           "knowledge_gate": [
@@ -3011,17 +3727,15 @@
               "answer": "Der Rückgang ist auf demografische Faktoren zurückzuführen.",
               "hint": "Part of speech: verb (separable) (C1).",
               "why": "Synthesize a short stimulus text and data chart into a coherent position paper without copying sentences verbatim."
+            },
+            {
+              "question": "Rewrite \"Diese Entscheidung kann juristisch nicht angefochten werden\" using (a) \"sich lassen + Infinitiv\" and (b) an \"-bar\" adjective.",
+              "answer": "(a) Diese Entscheidung lässt sich juristisch nicht anfechten. (b) Diese Entscheidung ist juristisch nicht anfechtbar (oder: unanfechtbar).",
+              "hint": "Both \"sich lassen + Inf.\" and \"-bar\" adjectives express \"können + Passiv\".",
+              "why": "C1 Passiversatzformen"
             }
           ],
           "vocabulary": [
-            {
-              "id": "dec1.c1.cf27f3f013",
-              "term": "zurückführen auf",
-              "meaning": "to trace back to (+ Akk.)",
-              "pos": "verb (separable)",
-              "level": "C1",
-              "example": "Der Rückgang ist auf demografische Faktoren zurückzuführen."
-            },
             {
               "id": "dec1.c1.0622a8ad7a",
               "term": "die Stellungnahme, -n",
@@ -3053,6 +3767,30 @@
               "pos": "idiom",
               "level": "C1",
               "example": "Wer rasches Wachstum anstrebt, muss mitunter erhebliche finanzielle Risiken in Kauf nehmen."
+            },
+            {
+              "id": "dec1.c1.c31c9c297d",
+              "term": "die Polarisierung, -en",
+              "meaning": "polarization, sharp division",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Algorithmen sozialer Netzwerke begünstigen eine zunehmende Polarisierung öffentlicher Debatten."
+            },
+            {
+              "id": "dec1.c1.56e78d830f",
+              "term": "implizit",
+              "meaning": "implicit, tacitly contained or implied",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Der Autor stützt seine Argumentation auf eine Reihe impliziter Wertannahmen."
+            },
+            {
+              "id": "dec1.c1.32dc4f2280",
+              "term": "ohne dass",
+              "meaning": "without ... -ing (modal subordinator with distinct or repeated subject)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Die Verordnung trat in Kraft, ohne dass die betroffenen Kommunen zuvor angehört worden wären."
             }
           ],
           "knowledge_gate": [
@@ -3115,6 +3853,12 @@
               "answer": "Die Argumentation ist logisch gut nachzuvollziehen.",
               "hint": "Part of speech: verb (separable) (C1).",
               "why": "Run a 5-minute end-of-essay triage checking case governance, verb-end order, adjective endings, and register."
+            },
+            {
+              "question": "How do the legal adjectives \"fahrlässig\" and \"vorsätzlich\" differ in terms of culpability?",
+              "answer": "\"fahrlässig\" means negligent (violating due care without intending harm), whereas \"vorsätzlich\" means intentional or premeditated (acting knowingly and willingly).",
+              "hint": "Think of \"grobe Fahrlässigkeit\" (gross negligence) vs. \"Vorsatz\" (intent).",
+              "why": "C1 Rechtssprache"
             }
           ],
           "vocabulary": [
@@ -3143,20 +3887,36 @@
               "example": "So lassen sich typische Kasusfehler rechtzeitig ausmerzen."
             },
             {
-              "id": "dec1.c1.573460218b",
-              "term": "sich auswirken auf + Akk.",
-              "meaning": "to have an effect or impact on (wirkte sich aus, hat sich ausgewirkt)",
-              "pos": "verb",
-              "level": "C1",
-              "example": "Die anhaltende Dürre wirkt sich gravierend auf die landwirtschaftlichen Erträge aus."
-            },
-            {
               "id": "dec1.c1.a821e05385",
               "term": "den Rahmen sprengen",
               "meaning": "to go beyond the scope, exceed the bounds",
               "pos": "idiom",
               "level": "C1",
               "example": "Eine detaillierte Analyse sämtlicher historischer Vorläufer würde den Rahmen dieses Aufsatzes sprengen."
+            },
+            {
+              "id": "dec1.c1.2e3b96a706",
+              "term": "die Resonanz, -en",
+              "meaning": "resonance, response, feedback",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der Reformvorschlag stieß in Fachkreisen auf überwiegend positive Resonanz."
+            },
+            {
+              "id": "dec1.c1.465abac8e2",
+              "term": "latent",
+              "meaning": "latent, underlying, dormant",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "In der Belegschaft schwelt seit Monaten eine latente Unzufriedenheit mit der neuen Führungskultur."
+            },
+            {
+              "id": "dec1.c1.9ba358ed01",
+              "term": "anstatt dass",
+              "meaning": "instead of ... -ing (substitutive subordinator)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Anstatt dass die Ursachen strukturell behoben werden, greift man erneut zu kurzfristigen Subventionen."
             }
           ],
           "knowledge_gate": [
@@ -3246,6 +4006,12 @@
               "answer": "Dieser Aspekt darf keinesfalls außer Acht gelassen werden.",
               "hint": "Part of speech: idiom (C1).",
               "why": "Deploy idiomatic C1 expressions for weighing evidence (`außer Acht lassen`, `auf der Hand liegen`, `in die Waagschale werfen`)."
+            },
+            {
+              "question": "Explain the analytical distinction between \"Korrelation\" and \"Kausalität\" in a single C1 German sentence using \"keineswegs\" or \"schlichtweg\".",
+              "answer": "Eine statistische Korrelation beweist keineswegs automatisch eine Kausalität, weshalb voreilige Schlussfolgerungen schlichtweg unzulässig sind.",
+              "hint": "Pair statistical co-occurrence (Korrelation) with cause-and-effect (Kausalität) using a C1 epistemic adverb.",
+              "why": "C1 Wissenschaftssprache"
             }
           ],
           "vocabulary": [
@@ -3288,6 +4054,30 @@
               "pos": "verb",
               "level": "C1",
               "example": "Die Bewerberin kann eine langjährige Führungserfahrung im internationalen Umfeld vorweisen."
+            },
+            {
+              "id": "dec1.c1.b06e68394f",
+              "term": "die Entfremdung, -en",
+              "meaning": "alienation, estrangement",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die fortschreitende Bürokratisierung führt bei vielen Wählern zu einer schleichenden Entfremdung von der Politik."
+            },
+            {
+              "id": "dec1.c1.501232f9b1",
+              "term": "exemplarisch",
+              "meaning": "exemplary, illustrative, representative",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Anhand dreier Fallstudien analysiert der Beitrag exemplarisch die Folgen der Urbanisierung."
+            },
+            {
+              "id": "dec1.c1.2d0a2c59a7",
+              "term": "weshalb",
+              "meaning": "which is why, for which reason (continuative causal subordinator)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Die Stichprobe war nicht repräsentativ, weshalb die Ergebnisse nur eingeschränkt verallgemeinert werden können."
             }
           ],
           "knowledge_gate": [
@@ -3390,6 +4180,30 @@
               "pos": "verb",
               "level": "C1",
               "example": "Im Rahmen der Podiumsdiskussion wurden ethische Grenzen der Gentechnik ausführlich erörtert."
+            },
+            {
+              "id": "dec1.c1.dbddfb9535",
+              "term": "abzielen auf + Akk.",
+              "meaning": "to aim at, be geared toward (sep.; zielte ab, hat abgezielt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die neue Richtlinie zielt vor allem auf eine Entlastung mittelständischer Betriebe ab."
+            },
+            {
+              "id": "dec1.c1.e9511560fc",
+              "term": "redundant",
+              "meaning": "redundant, unnecessarily repetitive",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Mehrere Absätze des Gutachtens wirken redundant und ließen sich merklich straffen."
+            },
+            {
+              "id": "dec1.c1.2901c8b93f",
+              "term": "wodurch",
+              "meaning": "whereby, as a result of which (continuative instrumental/causal subordinator)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Die Behörde digitalisierte sämtliche Antragsverfahren, wodurch sich die Bearbeitungszeit halbierte."
             }
           ],
           "knowledge_gate": [
@@ -3483,6 +4297,30 @@
               "pos": "verb",
               "level": "C1",
               "example": "Durch gezielte Kontrollen sollen illegale Finanzströme künftig wirksam unterbunden werden."
+            },
+            {
+              "id": "dec1.c1.1267d9a648",
+              "term": "entgegenwirken + Dat.",
+              "meaning": "to counteract, work against (sep.; wirkte entgegen, hat entgegengewirkt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Durch gezielte Förderprogramme will die Kommune der sozialen Spaltung wirksam entgegenwirken."
+            },
+            {
+              "id": "dec1.c1.9bcd2c2b65",
+              "term": "obsolet",
+              "meaning": "obsolete, outdated, superseded",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Durch die jüngste Gesetzesnovelle ist die bisherige Verwaltungspraxis weitgehend obsolet geworden."
+            },
+            {
+              "id": "dec1.c1.4e7dc98fd6",
+              "term": "sei es ..., sei es ...",
+              "meaning": "be it ..., or be it ... / whether ... or ... (formal two-part alternative connector)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Jede Form von Diskriminierung, sei es aus sozialen, sei es aus weltanschaulichen Gründen, ist unzulässig."
             }
           ],
           "knowledge_gate": [
@@ -3616,12 +4454,28 @@
               "example": "Für das Seminar muss ich ein Referat und eine Hausarbeit abgeben."
             },
             {
-              "id": "dec1.c1.43bde20c65",
-              "term": "sich belaufen auf + Akk.",
-              "meaning": "to amount to (belief sich, hat sich belaufen)",
+              "id": "dec1.c1.41e816cf8b",
+              "term": "hervorgehen aus + Dat.",
+              "meaning": "to emerge from, result from (sep.; ging hervor, ist hervorgegangen)",
               "pos": "verb",
               "level": "C1",
-              "example": "Die voraussichtlichen Gesamtkosten der Sanierung belaufen sich auf rund zwölf Millionen Euro."
+              "example": "Aus den jüngsten Erhebungen geht eindeutig hervor, dass die Bildungsungleichheit weiter zunimmt."
+            },
+            {
+              "id": "dec1.c1.bd8651d312",
+              "term": "prekär",
+              "meaning": "precarious, insecure, fragile",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Immer mehr junge Wissenschaftler arbeiten über Jahre hinweg in prekären Beschäftigungsverhältnissen."
+            },
+            {
+              "id": "dec1.c1.a6375b875a",
+              "term": "kaum ..., da ...",
+              "meaning": "hardly/scarcely ... when ... (formal two-part temporal connector)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Kaum hatte die Kommission ihren Abschlussbericht vorgelegt, da entbrannte bereits eine heftige Debatte."
             }
           ],
           "knowledge_gate": [
@@ -3724,12 +4578,28 @@
               "example": "Die Fristverlängerung muss beim Prüfungsamt beantragt werden."
             },
             {
-              "id": "dec1.c1.58924fdbd7",
-              "term": "sich auseinandersetzen mit + Dat.",
-              "meaning": "to engage critically with, confront (setzte sich auseinander, hat sich auseinandergesetzt)",
+              "id": "dec1.c1.6f0e0ae0a9",
+              "term": "ausblenden",
+              "meaning": "to ignore, block out, leave out of account (sep.; blendete aus, hat ausgeblendet)",
               "pos": "verb",
               "level": "C1",
-              "example": "Die Studie setzt sich differenziert mit den sozialen Folgen der Automatisierung auseinander."
+              "example": "Eine rein betriebswirtschaftliche Analyse blendet langfristige ökologische Folgekosten häufig aus."
+            },
+            {
+              "id": "dec1.c1.4dc939099a",
+              "term": "dogmatisch",
+              "meaning": "dogmatic, rigidly ideological",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Eine dogmatische Fixierung auf einzelne Kennzahlen verstellt den Blick für pragmatische Lösungen."
+            },
+            {
+              "id": "dec1.c1.f3c02a554b",
+              "term": "zum einen ..., zum anderen ...",
+              "meaning": "on the one hand ..., on the other hand ... / firstly ..., secondly ... (formal two-part connector)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Das Vorhaben scheiterte zum einen an mangelnder Finanzierung, zum anderen am Widerstand der Anwohner."
             }
           ],
           "knowledge_gate": [
@@ -3809,12 +4679,28 @@
               "example": "Kurze geplante Pausen wirken besser als nervöses Stocken."
             },
             {
-              "id": "dec1.c1.08705bfa3d",
-              "term": "sich berufen auf + Akk.",
-              "meaning": "to invoke, appeal to, cite (berief sich, hat sich berufen)",
+              "id": "dec1.c1.5d999aa524",
+              "term": "einbüßen",
+              "meaning": "to lose, forfeit, suffer a loss of (sep.; büßte ein, hat eingebüßt)",
               "pos": "verb",
               "level": "C1",
-              "example": "In ihrer Begründung berief sich die Verteidigung auf ein Grundsatzurteil des Bundesverfassungsgerichts."
+              "example": "Durch die wiederholten Skandale hat die Institution erheblich an Glaubwürdigkeit eingebüßt."
+            },
+            {
+              "id": "dec1.c1.72a3b5c8c5",
+              "term": "spekulativ",
+              "meaning": "speculative, conjectural",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Solange keine belastbaren Zahlen vorliegen, bleiben alle Prognosen über die Marktentwicklung rein spekulativ."
+            },
+            {
+              "id": "dec1.c1.b6d0087cde",
+              "term": "kraft + Gen.",
+              "meaning": "by virtue of, by authority of",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Kraft seines Amtes ist der Vorsitzende befugt, die Sitzung bei Störungen zu unterbrechen."
             }
           ],
           "knowledge_gate": [
@@ -3938,6 +4824,30 @@
               "pos": "verb",
               "level": "C1",
               "example": "Das dritte Kapitel widmet sich ausschließlich den methodischen Einschränkungen der Erhebung."
+            },
+            {
+              "id": "dec1.c1.a4f5f3ef11",
+              "term": "aufwiegen",
+              "meaning": "to outweigh, offset, compensate for (sep.; wog auf, hat aufgewogen)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die kurzfristigen Kosteneinsparungen wiegen den langfristigen Qualitätsverlust keineswegs auf."
+            },
+            {
+              "id": "dec1.c1.827d48e54b",
+              "term": "plakativ",
+              "meaning": "overly simplistic, slogan-like, eye-catching",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Die plakative Zuspitzung im Wahlkampf wird der Komplexität des Problems nicht gerecht."
+            },
+            {
+              "id": "dec1.c1.441aa23dbb",
+              "term": "unbeschadet + Gen.",
+              "meaning": "without prejudice to, notwithstanding (legal/formal)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Unbeschadet etwaiger Schadensersatzansprüche bleibt der Vertrag in seinen übrigen Teilen wirksam."
             }
           ],
           "knowledge_gate": [
@@ -4030,6 +4940,30 @@
               "pos": "verb",
               "level": "C1",
               "example": "Bestimmte subtile Kommunikationsmuster entziehen sich einer rein quantitativen Messung."
+            },
+            {
+              "id": "dec1.c1.989138baad",
+              "term": "vorbeugen + Dat.",
+              "meaning": "to prevent, forestall, guard against (sep.; beugte vor, hat vorgebeugt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Klare Compliance-Regeln sollen künftigen Interessenkonflikten frühzeitig vorbeugen."
+            },
+            {
+              "id": "dec1.c1.d00b0a0f8c",
+              "term": "kontraproduktiv",
+              "meaning": "counterproductive, undermining the intended goal",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Pauschal ausgesprochene Verbote erweisen sich in der Praxis häufig als kontraproduktiv."
+            },
+            {
+              "id": "dec1.c1.f50e933502",
+              "term": "binnen + Gen./Dat.",
+              "meaning": "within (a strict timeframe, formal)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Der Einspruch muss binnen einer Frist von vierzehn Tagen schriftlich eingereicht werden."
             }
           ],
           "knowledge_gate": [
@@ -4115,6 +5049,30 @@
               "pos": "verb",
               "level": "C1",
               "example": "Die Ministerin verwies in ihrer Stellungnahme ausdrücklich auf die geltende Rechtslage."
+            },
+            {
+              "id": "dec1.c1.51f7b951a6",
+              "term": "zurückschrecken vor + Dat.",
+              "meaning": "to shrink back from, shy away from (sep.; schreckte zurück, ist zurückgeschreckt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Viele Regierungen schrecken vor unpopulären Strukturreformen kurz vor Wahlterminen zurück."
+            },
+            {
+              "id": "dec1.c1.71eec90fc6",
+              "term": "willkürlich",
+              "meaning": "arbitrary, capricious, without objective basis",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Die Festlegung der Altersgrenze wirkt ohne nähere Begründung ausgesprochen willkürlich."
+            },
+            {
+              "id": "dec1.c1.b89aa6aaed",
+              "term": "zulasten + Gen.",
+              "meaning": "at the expense of, to the detriment of",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Eine ungezügelte Staatsverschuldung geht langfristig zulasten künftiger Generationen."
             }
           ],
           "knowledge_gate": [
@@ -5225,6 +6183,556 @@
       "term": "den Rahmen sprengen",
       "definition": "to go beyond the scope, exceed the bounds",
       "unit": "C1"
+    },
+    {
+      "term": "der Diskurs, -e",
+      "definition": "discourse, public or scholarly debate",
+      "unit": "C1"
+    },
+    {
+      "term": "das Paradigma, Paradigmen",
+      "definition": "paradigm, overarching theoretical framework",
+      "unit": "C1"
+    },
+    {
+      "term": "die Diskrepanz, -en",
+      "definition": "discrepancy, mismatch, gap",
+      "unit": "C1"
+    },
+    {
+      "term": "die Ambivalenz, -en",
+      "definition": "ambivalence, duality of conflicting qualities",
+      "unit": "C1"
+    },
+    {
+      "term": "die Evidenz, -en",
+      "definition": "empirical evidence, compelling proof",
+      "unit": "C1"
+    },
+    {
+      "term": "die Implikation, -en",
+      "definition": "implication, logical or practical consequence",
+      "unit": "C1"
+    },
+    {
+      "term": "die Korrelation, -en",
+      "definition": "correlation, statistical relationship",
+      "unit": "C1"
+    },
+    {
+      "term": "die Kausalität, -en",
+      "definition": "causality, cause-and-effect relationship",
+      "unit": "C1"
+    },
+    {
+      "term": "das Indiz, -ien",
+      "definition": "circumstantial evidence, clue, indicator",
+      "unit": "C1"
+    },
+    {
+      "term": "der Präzedenzfall, ¨-e",
+      "definition": "precedent (legal or institutional)",
+      "unit": "C1"
+    },
+    {
+      "term": "das Postulat, -e",
+      "definition": "postulate, foundational demand or axiom",
+      "unit": "C1"
+    },
+    {
+      "term": "das Korrektiv, -e",
+      "definition": "corrective, balancing force or safeguard",
+      "unit": "C1"
+    },
+    {
+      "term": "der Missstand, ¨-e",
+      "definition": "grievance, abuse, systemic defect",
+      "unit": "C1"
+    },
+    {
+      "term": "der Vorwand, ¨-e",
+      "definition": "pretext, excuse",
+      "unit": "C1"
+    },
+    {
+      "term": "die Zäsur, -en",
+      "definition": "watershed, turning point, decisive break",
+      "unit": "C1"
+    },
+    {
+      "term": "die Konstellation, -en",
+      "definition": "constellation, alignment of factors or actors",
+      "unit": "C1"
+    },
+    {
+      "term": "die Gemengelage, -n",
+      "definition": "complex mix of competing interests or issues",
+      "unit": "C1"
+    },
+    {
+      "term": "das Ressentiment, -s",
+      "definition": "resentment, deep-seated prejudice",
+      "unit": "C1"
+    },
+    {
+      "term": "die Befangenheit (nur Sg.)",
+      "definition": "bias, partiality, conflict of interest",
+      "unit": "C1"
+    },
+    {
+      "term": "die Willkür (nur Sg.)",
+      "definition": "arbitrariness, arbitrary exercise of power",
+      "unit": "C1"
+    },
+    {
+      "term": "der Anreiz, -e",
+      "definition": "incentive, stimulus",
+      "unit": "C1"
+    },
+    {
+      "term": "das Kalkül, -e",
+      "definition": "calculation, strategic motive",
+      "unit": "C1"
+    },
+    {
+      "term": "die Polarisierung, -en",
+      "definition": "polarization, sharp division",
+      "unit": "C1"
+    },
+    {
+      "term": "die Resonanz, -en",
+      "definition": "resonance, response, feedback",
+      "unit": "C1"
+    },
+    {
+      "term": "die Entfremdung, -en",
+      "definition": "alienation, estrangement",
+      "unit": "C1"
+    },
+    {
+      "term": "abzielen auf + Akk.",
+      "definition": "to aim at, be geared toward (sep.; zielte ab, hat abgezielt)",
+      "unit": "C1"
+    },
+    {
+      "term": "entgegenwirken + Dat.",
+      "definition": "to counteract, work against (sep.; wirkte entgegen, hat entgegengewirkt)",
+      "unit": "C1"
+    },
+    {
+      "term": "hervorgehen aus + Dat.",
+      "definition": "to emerge from, result from (sep.; ging hervor, ist hervorgegangen)",
+      "unit": "C1"
+    },
+    {
+      "term": "ausblenden",
+      "definition": "to ignore, block out, leave out of account (sep.; blendete aus, hat ausgeblendet)",
+      "unit": "C1"
+    },
+    {
+      "term": "einbüßen",
+      "definition": "to lose, forfeit, suffer a loss of (sep.; büßte ein, hat eingebüßt)",
+      "unit": "C1"
+    },
+    {
+      "term": "aufwiegen",
+      "definition": "to outweigh, offset, compensate for (sep.; wog auf, hat aufgewogen)",
+      "unit": "C1"
+    },
+    {
+      "term": "vorbeugen + Dat.",
+      "definition": "to prevent, forestall, guard against (sep.; beugte vor, hat vorgebeugt)",
+      "unit": "C1"
+    },
+    {
+      "term": "zurückschrecken vor + Dat.",
+      "definition": "to shrink back from, shy away from (sep.; schreckte zurück, ist zurückgeschreckt)",
+      "unit": "C1"
+    },
+    {
+      "term": "beimessen + Dat.",
+      "definition": "to attach to, attribute importance to (sep.; misst bei, maß bei, hat beigemessen)",
+      "unit": "C1"
+    },
+    {
+      "term": "verkennen",
+      "definition": "to misjudge, fail to recognize (insep.; verkannte, hat verkannt)",
+      "unit": "C1"
+    },
+    {
+      "term": "entbehren + Gen.",
+      "definition": "to lack, be devoid of (insep.; entbehrte, hat entbehrt)",
+      "unit": "C1"
+    },
+    {
+      "term": "verschleiern",
+      "definition": "to conceal, obscure, disguise (insep.; verschleierte, hat verschleiert)",
+      "unit": "C1"
+    },
+    {
+      "term": "bestreiten",
+      "definition": "to dispute, deny, contest (insep.; bestritt, hat bestritten)",
+      "unit": "C1"
+    },
+    {
+      "term": "unterlaufen + Dat.",
+      "definition": "to happen to (of a mistake), slip past (insep.; unterläuft, unterlief, ist unterlaufen)",
+      "unit": "C1"
+    },
+    {
+      "term": "beseitigen",
+      "definition": "to eliminate, remove, resolve (insep.; beseitigte, hat beseitigt)",
+      "unit": "C1"
+    },
+    {
+      "term": "entspringen + Dat.",
+      "definition": "to stem from, originate in (insep.; entsprang, ist entsprungen)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich anbahnen",
+      "definition": "to be looming, begin to take shape (sep., refl.; bahnte sich an, hat sich angebahnt)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich erübrigen",
+      "definition": "to become unnecessary, be rendered moot (insep., refl.; erübrigte sich, hat sich erübrigt)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich herauskristallisieren",
+      "definition": "to crystallize, emerge clearly (sep., refl.; kristallisierte sich heraus, hat sich herauskristallisiert)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich bewähren",
+      "definition": "to prove effective, stand the test of time (insep., refl.; bewährte sich, hat sich bewährt)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich vergewissern + Gen.",
+      "definition": "to make sure of, ascertain (insep., refl.; vergewisserte sich, hat sich vergewissert)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich sträuben gegen + Akk.",
+      "definition": "to balk at, strongly resist (refl.; sträubte sich, hat sich gesträubt)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich decken mit + Dat.",
+      "definition": "to coincide with, tally with (refl.; deckte sich, hat sich gedeckt)",
+      "unit": "C1"
+    },
+    {
+      "term": "pochen auf + Akk.",
+      "definition": "to insist on, demand firmly (intrans.+prep.; pochte, hat gepocht)",
+      "unit": "C1"
+    },
+    {
+      "term": "verleiten zu + Dat.",
+      "definition": "to tempt into, mislead into (insep., trans.+prep.; verleitete, hat verleitet)",
+      "unit": "C1"
+    },
+    {
+      "term": "ambivalent",
+      "definition": "ambivalent, having mixed or contradictory implications",
+      "unit": "C1"
+    },
+    {
+      "term": "empirisch",
+      "definition": "empirical, based on observation or experiment",
+      "unit": "C1"
+    },
+    {
+      "term": "signifikant",
+      "definition": "statistically or substantively significant",
+      "unit": "C1"
+    },
+    {
+      "term": "evident",
+      "definition": "evident, self-evident, unmistakably clear",
+      "unit": "C1"
+    },
+    {
+      "term": "explizit",
+      "definition": "explicit, expressly stated",
+      "unit": "C1"
+    },
+    {
+      "term": "implizit",
+      "definition": "implicit, tacitly contained or implied",
+      "unit": "C1"
+    },
+    {
+      "term": "latent",
+      "definition": "latent, underlying, dormant",
+      "unit": "C1"
+    },
+    {
+      "term": "exemplarisch",
+      "definition": "exemplary, illustrative, representative",
+      "unit": "C1"
+    },
+    {
+      "term": "redundant",
+      "definition": "redundant, unnecessarily repetitive",
+      "unit": "C1"
+    },
+    {
+      "term": "obsolet",
+      "definition": "obsolete, outdated, superseded",
+      "unit": "C1"
+    },
+    {
+      "term": "prekär",
+      "definition": "precarious, insecure, fragile",
+      "unit": "C1"
+    },
+    {
+      "term": "dogmatisch",
+      "definition": "dogmatic, rigidly ideological",
+      "unit": "C1"
+    },
+    {
+      "term": "spekulativ",
+      "definition": "speculative, conjectural",
+      "unit": "C1"
+    },
+    {
+      "term": "plakativ",
+      "definition": "overly simplistic, slogan-like, eye-catching",
+      "unit": "C1"
+    },
+    {
+      "term": "kontraproduktiv",
+      "definition": "counterproductive, undermining the intended goal",
+      "unit": "C1"
+    },
+    {
+      "term": "willkürlich",
+      "definition": "arbitrary, capricious, without objective basis",
+      "unit": "C1"
+    },
+    {
+      "term": "fahrlässig",
+      "definition": "negligent, careless (legal)",
+      "unit": "C1"
+    },
+    {
+      "term": "vorsätzlich",
+      "definition": "intentional, deliberate, premeditated (legal)",
+      "unit": "C1"
+    },
+    {
+      "term": "befangen",
+      "definition": "biased, prejudiced, legally conflicted",
+      "unit": "C1"
+    },
+    {
+      "term": "anfechtbar",
+      "definition": "contestable, legally voidable or disputable",
+      "unit": "C1"
+    },
+    {
+      "term": "halt",
+      "definition": "Modalpartikel: resigned acceptance of an unchangeable fact (colloquial/spoken C1)",
+      "unit": "C1"
+    },
+    {
+      "term": "eben",
+      "definition": "Modalpartikel: matter-of-fact resignation or logical inevitability (standard/neutral)",
+      "unit": "C1"
+    },
+    {
+      "term": "doch",
+      "definition": "Modalpartikel: appeals to shared knowledge or softens a contradiction/request",
+      "unit": "C1"
+    },
+    {
+      "term": "bloß",
+      "definition": "Modalpartikel: urgent warning in imperatives or perplexed emphasis in W-questions",
+      "unit": "C1"
+    },
+    {
+      "term": "wohl",
+      "definition": "Modalpartikel: expresses plausible assumption in statements or speculation in questions",
+      "unit": "C1"
+    },
+    {
+      "term": "etwa",
+      "definition": "Modalpartikel: signals disbelief or expects a negative answer in yes/no questions",
+      "unit": "C1"
+    },
+    {
+      "term": "überhaupt",
+      "definition": "Modalpartikel/adverb: questions a premise (\"at all\") or generalizes (\"in general\")",
+      "unit": "C1"
+    },
+    {
+      "term": "gewissermaßen",
+      "definition": "in a sense, so to speak, as it were",
+      "unit": "C1"
+    },
+    {
+      "term": "durchweg",
+      "definition": "consistently, throughout, across the board",
+      "unit": "C1"
+    },
+    {
+      "term": "mitunter",
+      "definition": "at times, occasionally, sometimes (formal)",
+      "unit": "C1"
+    },
+    {
+      "term": "notgedrungen",
+      "definition": "out of necessity, perforce, reluctantly",
+      "unit": "C1"
+    },
+    {
+      "term": "schlichtweg",
+      "definition": "simply, downright, outright",
+      "unit": "C1"
+    },
+    {
+      "term": "bezeichnenderweise",
+      "definition": "tellingly, significantly",
+      "unit": "C1"
+    },
+    {
+      "term": "bestenfalls",
+      "definition": "at best",
+      "unit": "C1"
+    },
+    {
+      "term": "einstweilen",
+      "definition": "for the time being, provisionally, in the meantime",
+      "unit": "C1"
+    },
+    {
+      "term": "ehe",
+      "definition": "before, ere (elevated temporal subordinator)",
+      "unit": "C1"
+    },
+    {
+      "term": "als dass",
+      "definition": "than that, for ... to (consecutive subordinator after zu + Adj., triggers Konj. II)",
+      "unit": "C1"
+    },
+    {
+      "term": "auf dass",
+      "definition": "so that, in order that (elevated final subordinator)",
+      "unit": "C1"
+    },
+    {
+      "term": "ohne dass",
+      "definition": "without ... -ing (modal subordinator with distinct or repeated subject)",
+      "unit": "C1"
+    },
+    {
+      "term": "anstatt dass",
+      "definition": "instead of ... -ing (substitutive subordinator)",
+      "unit": "C1"
+    },
+    {
+      "term": "weshalb",
+      "definition": "which is why, for which reason (continuative causal subordinator)",
+      "unit": "C1"
+    },
+    {
+      "term": "wodurch",
+      "definition": "whereby, as a result of which (continuative instrumental/causal subordinator)",
+      "unit": "C1"
+    },
+    {
+      "term": "sei es ..., sei es ...",
+      "definition": "be it ..., or be it ... / whether ... or ... (formal two-part alternative connector)",
+      "unit": "C1"
+    },
+    {
+      "term": "kaum ..., da ...",
+      "definition": "hardly/scarcely ... when ... (formal two-part temporal connector)",
+      "unit": "C1"
+    },
+    {
+      "term": "zum einen ..., zum anderen ...",
+      "definition": "on the one hand ..., on the other hand ... / firstly ..., secondly ... (formal two-part connector)",
+      "unit": "C1"
+    },
+    {
+      "term": "kraft + Gen.",
+      "definition": "by virtue of, by authority of",
+      "unit": "C1"
+    },
+    {
+      "term": "unbeschadet + Gen.",
+      "definition": "without prejudice to, notwithstanding (legal/formal)",
+      "unit": "C1"
+    },
+    {
+      "term": "binnen + Gen./Dat.",
+      "definition": "within (a strict timeframe, formal)",
+      "unit": "C1"
+    },
+    {
+      "term": "zulasten + Gen.",
+      "definition": "at the expense of, to the detriment of",
+      "unit": "C1"
+    },
+    {
+      "term": "jenseits + Gen.",
+      "definition": "beyond, outside the realm of",
+      "unit": "C1"
+    },
+    {
+      "term": "inmitten + Gen.",
+      "definition": "amidst, in the midst of",
+      "unit": "C1"
+    },
+    {
+      "term": "abzüglich + Gen.",
+      "definition": "less, minus, deducting (economic/legal)",
+      "unit": "C1"
+    },
+    {
+      "term": "im Rahmen + Gen.",
+      "definition": "within the framework of, in the course of",
+      "unit": "C1"
+    },
+    {
+      "term": "in Abrede stellen",
+      "definition": "to deny, dispute, call into question (Funktionsverbgefüge)",
+      "unit": "C1"
+    },
+    {
+      "term": "zum Tragen kommen",
+      "definition": "to come to bear, take full effect, come into play (Funktionsverbgefüge)",
+      "unit": "C1"
+    },
+    {
+      "term": "Vorschub leisten + Dat.",
+      "definition": "to fuel, abet, facilitate (usually something negative; Funktionsverbgefüge)",
+      "unit": "C1"
+    },
+    {
+      "term": "in Verzug geraten",
+      "definition": "to fall into arrears, be in default or behind schedule (Funktionsverbgefüge)",
+      "unit": "C1"
+    },
+    {
+      "term": "den Ausschlag geben",
+      "definition": "to be the decisive factor, tip the scales (C1 collocation)",
+      "unit": "C1"
+    },
+    {
+      "term": "zu Buche schlagen",
+      "definition": "to weigh heavily (financially or statistically), take a toll (C1 collocation)",
+      "unit": "C1"
+    },
+    {
+      "term": "zu kurz greifen",
+      "definition": "to fall short, be an inadequate analysis or approach (C1 academic collocation)",
+      "unit": "C1"
     }
   ],
   "assessment": {
@@ -5338,6 +6846,38 @@
           "example": "Ökonomen führen den Produktivitätsrückgang vor allem auf mangelnde Investitionen zurück."
         },
         {
+          "id": "dec1.c1.2ee4efe6f4",
+          "term": "der Diskurs, -e",
+          "meaning": "discourse, public or scholarly debate",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der gesellschaftliche Diskurs über künstliche Intelligenz hat in den letzten Jahren spürbar an Schärfe gewonnen."
+        },
+        {
+          "id": "dec1.c1.166e8c955c",
+          "term": "beimessen + Dat.",
+          "meaning": "to attach to, attribute importance to (sep.; misst bei, maß bei, hat beigemessen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Das Gericht maß der Aussage des Sachverständigen eine entscheidende Bedeutung bei."
+        },
+        {
+          "id": "dec1.c1.78c0b94d43",
+          "term": "fahrlässig",
+          "meaning": "negligent, careless (legal)",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Wer sensible Kundendaten unverschlüsselt versendet, handelt im rechtlichen Sinne grob fahrlässig."
+        },
+        {
+          "id": "dec1.c1.4302520007",
+          "term": "jenseits + Gen.",
+          "meaning": "beyond, outside the realm of",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Jenseits rein ökonomischer Kennzahlen spielen auch kulturelle Faktoren eine tragende Rolle."
+        },
+        {
           "id": "dec1.c1.c33d72c303",
           "term": "darlegen",
           "meaning": "to lay out, explain systematically",
@@ -5426,6 +6966,38 @@
           "example": "Angesichts der geringen Schuld sah die Staatsanwaltschaft von einer Anklageerhebung ab."
         },
         {
+          "id": "dec1.c1.6a78f69a3e",
+          "term": "das Paradigma, Paradigmen",
+          "meaning": "paradigm, overarching theoretical framework",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die neue Studie stellt das bislang geltende Paradigma der Klimamodellierung grundlegend infrage."
+        },
+        {
+          "id": "dec1.c1.b8fa666c27",
+          "term": "verkennen",
+          "meaning": "to misjudge, fail to recognize (insep.; verkannte, hat verkannt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Wer diese Entwicklung als bloßes Randphänomen abtut, verkennt die Ernsthaftigkeit der Lage."
+        },
+        {
+          "id": "dec1.c1.d34507dd84",
+          "term": "vorsätzlich",
+          "meaning": "intentional, deliberate, premeditated (legal)",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Das Gericht konnte dem Angeklagten eine vorsätzliche Täuschung der Anleger eindeutig nachweisen."
+        },
+        {
+          "id": "dec1.c1.2c2f35e915",
+          "term": "inmitten + Gen.",
+          "meaning": "amidst, in the midst of",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Inmitten tiefgreifender geopolitischer Umbrüche sucht die Industrie nach verlässlichen Lieferketten."
+        },
+        {
           "id": "dec1.c1.5c8277b7cb",
           "term": "sich abzeichnen",
           "meaning": "to begin to emerge",
@@ -5498,6 +7070,38 @@
           "example": "Transparente Kommunikation trägt maßgeblich zum Vertrauensaufbau innerhalb eines Teams bei."
         },
         {
+          "id": "dec1.c1.d684bbf2bf",
+          "term": "die Diskrepanz, -en",
+          "meaning": "discrepancy, mismatch, gap",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Zwischen den politischen Versprechungen und den realen Haushaltsmitteln klafft eine erhebliche Diskrepanz."
+        },
+        {
+          "id": "dec1.c1.52c9fa2639",
+          "term": "entbehren + Gen.",
+          "meaning": "to lack, be devoid of (insep.; entbehrte, hat entbehrt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die öffentlich erhobenen Vorwürfe entbehren jeder sachlichen Grundlage."
+        },
+        {
+          "id": "dec1.c1.6af5362c7d",
+          "term": "befangen",
+          "meaning": "biased, prejudiced, legally conflicted",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Ein Gutachter, der finanziell vom Auftraggeber abhängt, gilt im Verfahren als befangen."
+        },
+        {
+          "id": "dec1.c1.a20fd2041f",
+          "term": "abzüglich + Gen.",
+          "meaning": "less, minus, deducting (economic/legal)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Der Reingewinn ergibt sich aus dem Gesamtumsatz abzüglich aller betrieblichen Aufwendungen."
+        },
+        {
           "id": "dec1.c1.f7c2cf1c49",
           "term": "in Kraft treten",
           "meaning": "to come into force (inchoative FVG)",
@@ -5562,6 +7166,38 @@
           "example": "Zahlreiche Fachleute haben wiederholt auf die Verwundbarkeit kritischer Infrastrukturen hingewiesen."
         },
         {
+          "id": "dec1.c1.bdb10923d7",
+          "term": "die Ambivalenz, -en",
+          "meaning": "ambivalence, duality of conflicting qualities",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der Roman fängt die Ambivalenz des technischen Fortschritts eindrucksvoll ein."
+        },
+        {
+          "id": "dec1.c1.d40814e083",
+          "term": "verschleiern",
+          "meaning": "to conceal, obscure, disguise (insep.; verschleierte, hat verschleiert)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Schöngefärbte Kennzahlen können die strukturellen Defizite des Konzerns nicht dauerhaft verschleiern."
+        },
+        {
+          "id": "dec1.c1.a9edeca4b2",
+          "term": "anfechtbar",
+          "meaning": "contestable, legally voidable or disputable",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Ein unter arglistiger Täuschung zustande gekommener Vertrag ist rechtlich anfechtbar."
+        },
+        {
+          "id": "dec1.c1.91d83efddb",
+          "term": "im Rahmen + Gen.",
+          "meaning": "within the framework of, in the course of",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Im Rahmen einer interdisziplinären Studie wurden über zweitausend Datensätze ausgewertet."
+        },
+        {
           "id": "dec1.c1.ade655c213",
           "term": "in Frage stellen",
           "meaning": "to call into question",
@@ -5618,6 +7254,38 @@
           "example": "Ein belastbarer Konsens setzt die Bereitschaft aller Parteien zu schmerzhaften Zugeständnissen voraus."
         },
         {
+          "id": "dec1.c1.0812e37da7",
+          "term": "die Evidenz, -en",
+          "meaning": "empirical evidence, compelling proof",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Für einen kausalen Zusammenhang zwischen beiden Variablen fehlt bislang belastbare Evidenz."
+        },
+        {
+          "id": "dec1.c1.3c68401885",
+          "term": "bestreiten",
+          "meaning": "to dispute, deny, contest (insep.; bestritt, hat bestritten)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Niemand bestreitet ernsthaft, dass der demografische Wandel die Rentensysteme vor enorme Herausforderungen stellt."
+        },
+        {
+          "id": "dec1.c1.e433800a79",
+          "term": "halt",
+          "meaning": "Modalpartikel: resigned acceptance of an unchangeable fact (colloquial/spoken C1)",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Komplexe Reformen dauern in einem föderalen System halt ihre Zeit."
+        },
+        {
+          "id": "dec1.c1.b3bc01c9b7",
+          "term": "in Abrede stellen",
+          "meaning": "to deny, dispute, call into question (Funktionsverbgefüge)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Der Sprecher stellte entschieden in Abrede, dass interne Warnungen ignoriert worden seien."
+        },
+        {
           "id": "dec1.c1.2ba26f40b1",
           "term": "unabdingbar",
           "meaning": "indispensable, essential",
@@ -5664,6 +7332,38 @@
           "pos": "verb",
           "level": "C1",
           "example": "Das aktuelle Forschungsprojekt knüpft unmittelbar an die Ergebnisse der Vorgängerstudie an."
+        },
+        {
+          "id": "dec1.c1.3fe583ad87",
+          "term": "die Implikation, -en",
+          "meaning": "implication, logical or practical consequence",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die ethischen Implikationen dieses Urteils reichen weit über den Einzelfall hinaus."
+        },
+        {
+          "id": "dec1.c1.425680f104",
+          "term": "unterlaufen + Dat.",
+          "meaning": "to happen to (of a mistake), slip past (insep.; unterläuft, unterlief, ist unterlaufen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Bei der statistischen Auswertung ist dem Forschungsteam ein folgenschwerer Rechenfehler unterlaufen."
+        },
+        {
+          "id": "dec1.c1.73ef4f012a",
+          "term": "eben",
+          "meaning": "Modalpartikel: matter-of-fact resignation or logical inevitability (standard/neutral)",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Ohne hinreichende Datenlage lässt sich eben keine verlässliche Prognose erstellen."
+        },
+        {
+          "id": "dec1.c1.6149183d4c",
+          "term": "zum Tragen kommen",
+          "meaning": "to come to bear, take full effect, come into play (Funktionsverbgefüge)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Die Vorteile der neuen Architektur kommen erst bei sehr großen Datenmengen voll zum Tragen."
         },
         {
           "id": "dec1.c1.c1c905f833",
@@ -5746,6 +7446,38 @@
           "example": "Bislang hat die Region ihr Potenzial im Bereich der erneuerbaren Energien kaum ausgeschöpft."
         },
         {
+          "id": "dec1.c1.c383371662",
+          "term": "die Korrelation, -en",
+          "meaning": "correlation, statistical relationship",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Eine statistische Korrelation beweist für sich genommen noch keine direkte Ursache."
+        },
+        {
+          "id": "dec1.c1.002da89cf3",
+          "term": "beseitigen",
+          "meaning": "to eliminate, remove, resolve (insep.; beseitigte, hat beseitigt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Das Gesetzespaket soll bestehende bürokratische Hürden für ausländische Fachkräfte dauerhaft beseitigen."
+        },
+        {
+          "id": "dec1.c1.e7d7b9c657",
+          "term": "doch",
+          "meaning": "Modalpartikel: appeals to shared knowledge or softens a contradiction/request",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Wir haben diese Problematik doch bereits in der letzten Sitzung ausführlich erörtert."
+        },
+        {
+          "id": "dec1.c1.3b8b9eb3d8",
+          "term": "Vorschub leisten + Dat.",
+          "meaning": "to fuel, abet, facilitate (usually something negative; Funktionsverbgefüge)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Unreflektierte Verallgemeinerungen leisten gesellschaftlicher Polarisierung unnötig Vorschub."
+        },
+        {
           "id": "dec1.c1.3495924243",
           "term": "gewährleisten",
           "meaning": "to guarantee, ensure",
@@ -5818,6 +7550,38 @@
           "example": "Für den Erfolg klinischer Studien ist eine lückenlose Dokumentation unerlässlich."
         },
         {
+          "id": "dec1.c1.9f4140c912",
+          "term": "die Kausalität, -en",
+          "meaning": "causality, cause-and-effect relationship",
+          "pos": "noun",
+          "level": "C1",
+          "example": "In den Sozialwissenschaften lässt sich eine eindeutige Kausalität oft nur schwer nachweisen."
+        },
+        {
+          "id": "dec1.c1.9c49894f0e",
+          "term": "entspringen + Dat.",
+          "meaning": "to stem from, originate in (insep.; entsprang, ist entsprungen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Seine scharfe Kritik entspringt weniger ideologischer Überzeugung als vielmehr persönlicher Enttäuschung."
+        },
+        {
+          "id": "dec1.c1.df09f2b60d",
+          "term": "bloß",
+          "meaning": "Modalpartikel: urgent warning in imperatives or perplexed emphasis in W-questions",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Wie konnte dieser offensichtliche Widerspruch bloß im Lektorat übersehen werden?"
+        },
+        {
+          "id": "dec1.c1.71d7d2487b",
+          "term": "in Verzug geraten",
+          "meaning": "to fall into arrears, be in default or behind schedule (Funktionsverbgefüge)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Sollte der Auftragnehmer in Verzug geraten, greift die vertraglich vereinbarte Vertragsstrafe."
+        },
+        {
           "id": "dec1.c1.f84f9ef827",
           "term": "sofern",
           "meaning": "provided that (subordinating, verb-final)",
@@ -5872,6 +7636,38 @@
           "pos": "adjective",
           "level": "C1",
           "example": "Angesichts der neuen Beweislage erwies sich die bisherige Position des Unternehmens als unhaltbar."
+        },
+        {
+          "id": "dec1.c1.377c0a47bd",
+          "term": "das Indiz, -ien",
+          "meaning": "circumstantial evidence, clue, indicator",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Mehrere unabhängige Indizien deuten auf ein systematisches Versagen der Aufsichtsbehörde hin."
+        },
+        {
+          "id": "dec1.c1.0697ec8619",
+          "term": "sich anbahnen",
+          "meaning": "to be looming, begin to take shape (sep., refl.; bahnte sich an, hat sich angebahnt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Nach monatelangen Verhandlungen bahnt sich endlich ein tragfähiger Kompromiss zwischen den Tarifparteien an."
+        },
+        {
+          "id": "dec1.c1.ee83b49985",
+          "term": "wohl",
+          "meaning": "Modalpartikel: expresses plausible assumption in statements or speculation in questions",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Der unerwartete Kursverlust dürfte wohl auf die schwachen Quartalszahlen zurückzuführen sein."
+        },
+        {
+          "id": "dec1.c1.512f3e5e7b",
+          "term": "den Ausschlag geben",
+          "meaning": "to be the decisive factor, tip the scales (C1 collocation)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Letztlich gab die langfristige Wirtschaftlichkeit des Konzepts den Ausschlag für die Vergabe."
         },
         {
           "id": "dec1.c1.d58a52be22",
@@ -5938,6 +7734,38 @@
           "example": "Die jüngste Anpassung der Zinsen führte lediglich zu geringfügigen Schwankungen an der Börse."
         },
         {
+          "id": "dec1.c1.8f938b8abf",
+          "term": "der Präzedenzfall, ¨-e",
+          "meaning": "precedent (legal or institutional)",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Mit dieser Entscheidung schafft das Bundesverfassungsgericht einen wegweisenden Präzedenzfall."
+        },
+        {
+          "id": "dec1.c1.0f63c16486",
+          "term": "sich erübrigen",
+          "meaning": "to become unnecessary, be rendered moot (insep., refl.; erübrigte sich, hat sich erübrigt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Nach der eindeutigen Stellungnahme des Ausschusses erübrigt sich jede weitere Spekulation."
+        },
+        {
+          "id": "dec1.c1.d6ad83f5fc",
+          "term": "etwa",
+          "meaning": "Modalpartikel: signals disbelief or expects a negative answer in yes/no questions",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Wollen Sie etwa behaupten, dass diese gravierenden Risiken niemandem bekannt waren?"
+        },
+        {
+          "id": "dec1.c1.cc3972abfa",
+          "term": "zu Buche schlagen",
+          "meaning": "to weigh heavily (financially or statistically), take a toll (C1 collocation)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Die gestiegenen Energiekosten schlagen in der Jahresbilanz besonders stark zu Buche."
+        },
+        {
           "id": "dec1.c1.5cbc10ef86",
           "term": "sich berufen auf",
           "meaning": "to invoke, appeal to (+ Akk.)",
@@ -5984,6 +7812,38 @@
           "pos": "adjective",
           "level": "C1",
           "example": "Der Beschluss hat weitreichende Konsequenzen für die gesamte europäische Handelspolitik."
+        },
+        {
+          "id": "dec1.c1.a3fb4e3529",
+          "term": "das Postulat, -e",
+          "meaning": "postulate, foundational demand or axiom",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Das Postulat der Werturteilsfreiheit prägt die wissenschaftliche Methodik bis heute."
+        },
+        {
+          "id": "dec1.c1.7ce8e95f85",
+          "term": "sich herauskristallisieren",
+          "meaning": "to crystallize, emerge clearly (sep., refl.; kristallisierte sich heraus, hat sich herauskristallisiert)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Im Verlauf der Podiumsdiskussion kristallisierten sich drei zentrale Streitpunkte heraus."
+        },
+        {
+          "id": "dec1.c1.73cdadf9df",
+          "term": "überhaupt",
+          "meaning": "Modalpartikel/adverb: questions a premise (\"at all\") or generalizes (\"in general\")",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Lässt sich ein derart abstrakter Begriff überhaupt trennscharf definieren?"
+        },
+        {
+          "id": "dec1.c1.0d159b2c05",
+          "term": "zu kurz greifen",
+          "meaning": "to fall short, be an inadequate analysis or approach (C1 academic collocation)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Eine Erklärung, die den Wandel allein auf technologische Faktoren reduziert, greift deutlich zu kurz."
         },
         {
           "id": "dec1.c1.85e707eb11",
@@ -6050,6 +7910,30 @@
           "example": "Eine fundierte Kritik setzt voraus, dass man die zugrunde liegenden Quellen sorgfältig geprüft hat."
         },
         {
+          "id": "dec1.c1.930c35a5f5",
+          "term": "das Korrektiv, -e",
+          "meaning": "corrective, balancing force or safeguard",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Eine unabhängige Presse dient in jeder Demokratie als unverzichtbares Korrektiv."
+        },
+        {
+          "id": "dec1.c1.3637a022cd",
+          "term": "sich bewähren",
+          "meaning": "to prove effective, stand the test of time (insep., refl.; bewährte sich, hat sich bewährt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Das duale Ausbildungssystem hat sich über Jahrzehnte hinweg als krisenfest bewährt."
+        },
+        {
+          "id": "dec1.c1.38bb85954e",
+          "term": "gewissermaßen",
+          "meaning": "in a sense, so to speak, as it were",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Die neue Plattform fungiert gewissermaßen als Schnittstelle zwischen Forschung und Wirtschaft."
+        },
+        {
           "id": "dec1.c1.5605aebc31",
           "term": "sich auseinandersetzen mit",
           "meaning": "to engage critically with (+ Dat.)",
@@ -6098,6 +7982,30 @@
           "example": "In absehbarer Zeit ist kaum mit einer spürbaren Entspannung auf dem Arbeitsmarkt zu rechnen."
         },
         {
+          "id": "dec1.c1.242e0420c2",
+          "term": "der Missstand, ¨-e",
+          "meaning": "grievance, abuse, systemic defect",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der Prüfbericht deckte gravierende Missstände in der kommunalen Vergabepraxis auf."
+        },
+        {
+          "id": "dec1.c1.15594df917",
+          "term": "sich vergewissern + Gen.",
+          "meaning": "to make sure of, ascertain (insep., refl.; vergewisserte sich, hat sich vergewissert)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Vor der Veröffentlichung vergewisserte sich die Redaktion der Echtheit sämtlicher Dokumente."
+        },
+        {
+          "id": "dec1.c1.0acde5c784",
+          "term": "durchweg",
+          "meaning": "consistently, throughout, across the board",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Die Rückmeldungen der Gutachter fielen hinsichtlich der Methodik durchweg positiv aus."
+        },
+        {
           "id": "dec1.c1.1c263d4f60",
           "term": "fragwürdig",
           "meaning": "questionable, dubious",
@@ -6144,6 +8052,30 @@
           "pos": "conjunction",
           "level": "C1",
           "example": "Das Urteil ist insofern wegweisend, als es erstmals klare Grenzen für algorithmische Entscheidungen zieht."
+        },
+        {
+          "id": "dec1.c1.89ade3b06d",
+          "term": "der Vorwand, ¨-e",
+          "meaning": "pretext, excuse",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die angebliche Sicherheitsgefährdung diente lediglich als Vorwand für die Einschränkung der Versammlungsfreiheit."
+        },
+        {
+          "id": "dec1.c1.8422e93d8d",
+          "term": "sich sträuben gegen + Akk.",
+          "meaning": "to balk at, strongly resist (refl.; sträubte sich, hat sich gesträubt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Einige Mitgliedstaaten sträuben sich nach wie vor gegen eine verbindliche Obergrenze."
+        },
+        {
+          "id": "dec1.c1.48c8cec36d",
+          "term": "mitunter",
+          "meaning": "at times, occasionally, sometimes (formal)",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Wissenschaftliche Durchbrüche entstehen mitunter durch die unerwartete Verknüpfung zweier Disziplinen."
         },
         {
           "id": "dec1.c1.84c280351c",
@@ -6202,6 +8134,30 @@
           "example": "Die Exporte nach Asien stiegen spürbar an, wohingegen die Nachfrage im Inland stagnierte."
         },
         {
+          "id": "dec1.c1.fbdcbe462f",
+          "term": "die Zäsur, -en",
+          "meaning": "watershed, turning point, decisive break",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der wirtschaftliche Umbruch markierte eine tiefgreifende historische Zäsur für die gesamte Region."
+        },
+        {
+          "id": "dec1.c1.b502f9109e",
+          "term": "sich decken mit + Dat.",
+          "meaning": "to coincide with, tally with (refl.; deckte sich, hat sich gedeckt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die Aussagen der Zeugin decken sich in allen wesentlichen Punkten mit den Ermittlungsakten."
+        },
+        {
+          "id": "dec1.c1.e15f5d2184",
+          "term": "notgedrungen",
+          "meaning": "out of necessity, perforce, reluctantly",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Angesichts der angespannten Haushaltslage musste der Senat das Projekt notgedrungen vertagen."
+        },
+        {
           "id": "dec1.c1.6659df074d",
           "term": "entkräften",
           "meaning": "to refute, weaken",
@@ -6250,12 +8206,28 @@
           "example": "Die gesamte Automobilbranche befindet sich derzeit in einem tiefgreifenden strukturellen Umbruch."
         },
         {
-          "id": "dec1.c1.a6d4f02bfe",
-          "term": "angesichts + Gen.",
-          "meaning": "in view of, given, in light of",
-          "pos": "preposition",
+          "id": "dec1.c1.a6c6756d99",
+          "term": "die Konstellation, -en",
+          "meaning": "constellation, alignment of factors or actors",
+          "pos": "noun",
           "level": "C1",
-          "example": "Angesichts der angespannten Haushaltslage wurden mehrere geplante Subventionen gestrichen."
+          "example": "Unter der gegenwärtigen politischen Konstellation erscheint eine Zweidrittelmehrheit kaum erreichbar."
+        },
+        {
+          "id": "dec1.c1.d2a656d80a",
+          "term": "pochen auf + Akk.",
+          "meaning": "to insist on, demand firmly (intrans.+prep.; pochte, hat gepocht)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die Gewerkschaft pocht angesichts der hohen Inflation auf einen vollständigen Reallohnausgleich."
+        },
+        {
+          "id": "dec1.c1.eca2e89ed3",
+          "term": "schlichtweg",
+          "meaning": "simply, downright, outright",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Eine vollständige Rückkehr zum Status quo erscheint unter den heutigen Bedingungen schlichtweg unrealistisch."
         },
         {
           "id": "dec1.c1.81180aa250",
@@ -6314,6 +8286,30 @@
           "example": "Infolge anhaltender Lieferengpässe verzögerte sich die Fertigstellung des Bauprojekts um Monate."
         },
         {
+          "id": "dec1.c1.21ae3db2e6",
+          "term": "die Gemengelage, -n",
+          "meaning": "complex mix of competing interests or issues",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Angesichts der unübersichtlichen Gemengelage aus ökologischen und sozialen Zielen zögert das Ministerium."
+        },
+        {
+          "id": "dec1.c1.b2cd6889f9",
+          "term": "verleiten zu + Dat.",
+          "meaning": "to tempt into, mislead into (insep., trans.+prep.; verleitete, hat verleitet)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Verkürzte Schlagzeilen verleiten Leser oft zu voreiligen Schlussfolgerungen."
+        },
+        {
+          "id": "dec1.c1.2b9def0843",
+          "term": "bezeichnenderweise",
+          "meaning": "tellingly, significantly",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Bezeichnenderweise wurde der entscheidende Absatz erst kurz vor Drucklegung aus dem Bericht gestrichen."
+        },
+        {
           "id": "dec1.c1.acb8a91ed6",
           "term": "veranschaulichen",
           "meaning": "to illustrate, make concrete",
@@ -6354,12 +8350,28 @@
           "example": "Die Gutachterin entkräftete sämtliche fachlichen Einwände mit überzeugenden empirischen Belegen."
         },
         {
-          "id": "dec1.c1.5a1f70be70",
-          "term": "ungeachtet + Gen.",
-          "meaning": "regardless of, notwithstanding",
-          "pos": "preposition",
+          "id": "dec1.c1.5602e731bb",
+          "term": "das Ressentiment, -s",
+          "meaning": "resentment, deep-seated prejudice",
+          "pos": "noun",
           "level": "C1",
-          "example": "Ungeachtet massiver Proteste aus der Bevölkerung hielt die Regierung an ihrem Kurs fest."
+          "example": "Wirtschaftliche Abstiegsängste schüren häufig gesellschaftliche Ressentiments gegenüber Minderheiten."
+        },
+        {
+          "id": "dec1.c1.5224b246ca",
+          "term": "ambivalent",
+          "meaning": "ambivalent, having mixed or contradictory implications",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Das Urteil der Fachwelt über den Einsatz generativer Sprachmodelle in Schulen bleibt ambivalent."
+        },
+        {
+          "id": "dec1.c1.370bbb7d0a",
+          "term": "bestenfalls",
+          "meaning": "at best",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Die vorgeschlagenen Maßnahmen bieten bestenfalls eine kurzfristige Linderung der Symptome."
         },
         {
           "id": "dec1.c1.cb12a24139",
@@ -6402,12 +8414,28 @@
           "example": "Ihre Position liegt genau an der Schnittstelle zwischen Forschung und industrieller Anwendung."
         },
         {
-          "id": "dec1.c1.b73f90b1cd",
-          "term": "anhand + Gen.",
-          "meaning": "by means of, on the basis of",
-          "pos": "preposition",
+          "id": "dec1.c1.a06407e90d",
+          "term": "die Befangenheit (nur Sg.)",
+          "meaning": "bias, partiality, conflict of interest",
+          "pos": "noun",
           "level": "C1",
-          "example": "Anhand konkreter Fallbeispiele lässt sich die theoretische Argumentation deutlich besser nachvollziehen."
+          "example": "Die Verteidigung beantragte die Ablehnung des Richters wegen Besorgnis der Befangenheit."
+        },
+        {
+          "id": "dec1.c1.2743b91d83",
+          "term": "empirisch",
+          "meaning": "empirical, based on observation or experiment",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Die Hypothese muss nun durch eine breit angelegte empirische Untersuchung überprüft werden."
+        },
+        {
+          "id": "dec1.c1.ca05dda629",
+          "term": "einstweilen",
+          "meaning": "for the time being, provisionally, in the meantime",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Bis zur endgültigen Klärung der Rechtslage bleibt die bisherige Übergangsregelung einstweilen bestehen."
         },
         {
           "id": "dec1.c1.5824e800bd",
@@ -6466,6 +8494,30 @@
           "example": "Aufgrund der steigenden Energiekosten ziehen viele Betriebe eine Verlagerung einzelner Standorte in Erwägung."
         },
         {
+          "id": "dec1.c1.1f956c7bef",
+          "term": "die Willkür (nur Sg.)",
+          "meaning": "arbitrariness, arbitrary exercise of power",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Ein funktionierender Rechtsstaat schützt die Bürgerinnen und Bürger zuverlässig vor staatlicher Willkür."
+        },
+        {
+          "id": "dec1.c1.cd9448017d",
+          "term": "signifikant",
+          "meaning": "statistically or substantively significant",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Zwischen der Kontrollgruppe und der Versuchsgruppe zeigte sich ein statistisch signifikanter Unterschied."
+        },
+        {
+          "id": "dec1.c1.88b9394ada",
+          "term": "ehe",
+          "meaning": "before, ere (elevated temporal subordinator)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Ehe ein endgültiger Beschluss gefasst wird, müssen sämtliche Stellungnahmen der Verbände ausgewertet werden."
+        },
+        {
           "id": "dec1.c1.ede60efc18",
           "term": "hingegen",
           "meaning": "in contrast, however",
@@ -6504,6 +8556,30 @@
           "pos": "idiom",
           "level": "C1",
           "example": "Die gründliche Auswertung der Rohdaten nahm deutlich mehr Zeit in Anspruch als ursprünglich veranschlagt."
+        },
+        {
+          "id": "dec1.c1.4f971dcfcb",
+          "term": "der Anreiz, -e",
+          "meaning": "incentive, stimulus",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Steuerliche Anreize allein genügen nicht, um die notwendige Verkehrswende zu beschleunigen."
+        },
+        {
+          "id": "dec1.c1.3f137d0e34",
+          "term": "evident",
+          "meaning": "evident, self-evident, unmistakably clear",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Angesichts der dramatischen Haushaltslage ist der dringende Reformbedarf für alle Beteiligten evident."
+        },
+        {
+          "id": "dec1.c1.0dec0592dd",
+          "term": "als dass",
+          "meaning": "than that, for ... to (consecutive subordinator after zu + Adj., triggers Konj. II)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Die Quellenlage ist zu lückenhaft, als dass man daraus gesicherte Rückschlüsse ziehen könnte."
         },
         {
           "id": "dec1.c1.4b8194ec6c",
@@ -6562,20 +8638,28 @@
           "example": "Eine zu kleine Stichprobe lässt keine verlässlichen Rückschlüsse auf die Gesamtbevölkerung zu."
         },
         {
-          "id": "dec1.c1.7679943d88",
-          "term": "Rechnung tragen + Dat.",
-          "meaning": "to take into account, accommodate",
-          "pos": "idiom",
+          "id": "dec1.c1.46b8a26a86",
+          "term": "das Kalkül, -e",
+          "meaning": "calculation, strategic motive",
+          "pos": "noun",
           "level": "C1",
-          "example": "Der überarbeitete Lehrplan trägt den veränderten Anforderungen der digitalen Arbeitswelt Rechnung."
+          "example": "Hinter der überraschenden Zustimmung der Opposition vermuten Beobachter reines parteipolitisches Kalkül."
         },
         {
-          "id": "dec1.c1.cf27f3f013",
-          "term": "zurückführen auf",
-          "meaning": "to trace back to (+ Akk.)",
-          "pos": "verb (separable)",
+          "id": "dec1.c1.4d69f0e85b",
+          "term": "explizit",
+          "meaning": "explicit, expressly stated",
+          "pos": "adjective",
           "level": "C1",
-          "example": "Der Rückgang ist auf demografische Faktoren zurückzuführen."
+          "example": "Im Vertrag wird eine Haftung für leichte Fahrlässigkeit explizit ausgeschlossen."
+        },
+        {
+          "id": "dec1.c1.d7bb8af5d4",
+          "term": "auf dass",
+          "meaning": "so that, in order that (elevated final subordinator)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Die Reform wurde tiefgreifend überarbeitet, auf dass sie künftigen Belastungsproben standhalte."
         },
         {
           "id": "dec1.c1.0622a8ad7a",
@@ -6610,6 +8694,30 @@
           "example": "Wer rasches Wachstum anstrebt, muss mitunter erhebliche finanzielle Risiken in Kauf nehmen."
         },
         {
+          "id": "dec1.c1.c31c9c297d",
+          "term": "die Polarisierung, -en",
+          "meaning": "polarization, sharp division",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Algorithmen sozialer Netzwerke begünstigen eine zunehmende Polarisierung öffentlicher Debatten."
+        },
+        {
+          "id": "dec1.c1.56e78d830f",
+          "term": "implizit",
+          "meaning": "implicit, tacitly contained or implied",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Der Autor stützt seine Argumentation auf eine Reihe impliziter Wertannahmen."
+        },
+        {
+          "id": "dec1.c1.32dc4f2280",
+          "term": "ohne dass",
+          "meaning": "without ... -ing (modal subordinator with distinct or repeated subject)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Die Verordnung trat in Kraft, ohne dass die betroffenen Kommunen zuvor angehört worden wären."
+        },
+        {
           "id": "dec1.c1.089875cc52",
           "term": "nachvollziehen",
           "meaning": "to trace, comprehend reasoning",
@@ -6634,20 +8742,36 @@
           "example": "So lassen sich typische Kasusfehler rechtzeitig ausmerzen."
         },
         {
-          "id": "dec1.c1.573460218b",
-          "term": "sich auswirken auf + Akk.",
-          "meaning": "to have an effect or impact on (wirkte sich aus, hat sich ausgewirkt)",
-          "pos": "verb",
-          "level": "C1",
-          "example": "Die anhaltende Dürre wirkt sich gravierend auf die landwirtschaftlichen Erträge aus."
-        },
-        {
           "id": "dec1.c1.a821e05385",
           "term": "den Rahmen sprengen",
           "meaning": "to go beyond the scope, exceed the bounds",
           "pos": "idiom",
           "level": "C1",
           "example": "Eine detaillierte Analyse sämtlicher historischer Vorläufer würde den Rahmen dieses Aufsatzes sprengen."
+        },
+        {
+          "id": "dec1.c1.2e3b96a706",
+          "term": "die Resonanz, -en",
+          "meaning": "resonance, response, feedback",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der Reformvorschlag stieß in Fachkreisen auf überwiegend positive Resonanz."
+        },
+        {
+          "id": "dec1.c1.465abac8e2",
+          "term": "latent",
+          "meaning": "latent, underlying, dormant",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "In der Belegschaft schwelt seit Monaten eine latente Unzufriedenheit mit der neuen Führungskultur."
+        },
+        {
+          "id": "dec1.c1.9ba358ed01",
+          "term": "anstatt dass",
+          "meaning": "instead of ... -ing (substitutive subordinator)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Anstatt dass die Ursachen strukturell behoben werden, greift man erneut zu kurzfristigen Subventionen."
         },
         {
           "id": "dec1.c1.79e4732fbe",
@@ -6690,6 +8814,30 @@
           "example": "Die Bewerberin kann eine langjährige Führungserfahrung im internationalen Umfeld vorweisen."
         },
         {
+          "id": "dec1.c1.b06e68394f",
+          "term": "die Entfremdung, -en",
+          "meaning": "alienation, estrangement",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die fortschreitende Bürokratisierung führt bei vielen Wählern zu einer schleichenden Entfremdung von der Politik."
+        },
+        {
+          "id": "dec1.c1.501232f9b1",
+          "term": "exemplarisch",
+          "meaning": "exemplary, illustrative, representative",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Anhand dreier Fallstudien analysiert der Beitrag exemplarisch die Folgen der Urbanisierung."
+        },
+        {
+          "id": "dec1.c1.2d0a2c59a7",
+          "term": "weshalb",
+          "meaning": "which is why, for which reason (continuative causal subordinator)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Die Stichprobe war nicht repräsentativ, weshalb die Ergebnisse nur eingeschränkt verallgemeinert werden können."
+        },
+        {
           "id": "dec1.c1.6c5db1837c",
           "term": "maßgeblich",
           "meaning": "decisive, authoritative",
@@ -6730,6 +8878,30 @@
           "example": "Im Rahmen der Podiumsdiskussion wurden ethische Grenzen der Gentechnik ausführlich erörtert."
         },
         {
+          "id": "dec1.c1.dbddfb9535",
+          "term": "abzielen auf + Akk.",
+          "meaning": "to aim at, be geared toward (sep.; zielte ab, hat abgezielt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die neue Richtlinie zielt vor allem auf eine Entlastung mittelständischer Betriebe ab."
+        },
+        {
+          "id": "dec1.c1.e9511560fc",
+          "term": "redundant",
+          "meaning": "redundant, unnecessarily repetitive",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Mehrere Absätze des Gutachtens wirken redundant und ließen sich merklich straffen."
+        },
+        {
+          "id": "dec1.c1.2901c8b93f",
+          "term": "wodurch",
+          "meaning": "whereby, as a result of which (continuative instrumental/causal subordinator)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Die Behörde digitalisierte sämtliche Antragsverfahren, wodurch sich die Bearbeitungszeit halbierte."
+        },
+        {
           "id": "dec1.c1.2175bffc09",
           "term": "im Hinblick auf",
           "meaning": "with a view to, regarding (+ Akk.)",
@@ -6760,6 +8932,30 @@
           "pos": "verb",
           "level": "C1",
           "example": "Durch gezielte Kontrollen sollen illegale Finanzströme künftig wirksam unterbunden werden."
+        },
+        {
+          "id": "dec1.c1.1267d9a648",
+          "term": "entgegenwirken + Dat.",
+          "meaning": "to counteract, work against (sep.; wirkte entgegen, hat entgegengewirkt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Durch gezielte Förderprogramme will die Kommune der sozialen Spaltung wirksam entgegenwirken."
+        },
+        {
+          "id": "dec1.c1.9bcd2c2b65",
+          "term": "obsolet",
+          "meaning": "obsolete, outdated, superseded",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Durch die jüngste Gesetzesnovelle ist die bisherige Verwaltungspraxis weitgehend obsolet geworden."
+        },
+        {
+          "id": "dec1.c1.4e7dc98fd6",
+          "term": "sei es ..., sei es ...",
+          "meaning": "be it ..., or be it ... / whether ... or ... (formal two-part alternative connector)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Jede Form von Diskriminierung, sei es aus sozialen, sei es aus weltanschaulichen Gründen, ist unzulässig."
         },
         {
           "id": "dec1.c1.f469abd7d4",
@@ -6802,12 +8998,28 @@
           "example": "Für das Seminar muss ich ein Referat und eine Hausarbeit abgeben."
         },
         {
-          "id": "dec1.c1.43bde20c65",
-          "term": "sich belaufen auf + Akk.",
-          "meaning": "to amount to (belief sich, hat sich belaufen)",
+          "id": "dec1.c1.41e816cf8b",
+          "term": "hervorgehen aus + Dat.",
+          "meaning": "to emerge from, result from (sep.; ging hervor, ist hervorgegangen)",
           "pos": "verb",
           "level": "C1",
-          "example": "Die voraussichtlichen Gesamtkosten der Sanierung belaufen sich auf rund zwölf Millionen Euro."
+          "example": "Aus den jüngsten Erhebungen geht eindeutig hervor, dass die Bildungsungleichheit weiter zunimmt."
+        },
+        {
+          "id": "dec1.c1.bd8651d312",
+          "term": "prekär",
+          "meaning": "precarious, insecure, fragile",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Immer mehr junge Wissenschaftler arbeiten über Jahre hinweg in prekären Beschäftigungsverhältnissen."
+        },
+        {
+          "id": "dec1.c1.a6375b875a",
+          "term": "kaum ..., da ...",
+          "meaning": "hardly/scarcely ... when ... (formal two-part temporal connector)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Kaum hatte die Kommission ihren Abschlussbericht vorgelegt, da entbrannte bereits eine heftige Debatte."
         },
         {
           "id": "dec1.c1.ee5d291e93",
@@ -6842,12 +9054,28 @@
           "example": "Die Fristverlängerung muss beim Prüfungsamt beantragt werden."
         },
         {
-          "id": "dec1.c1.58924fdbd7",
-          "term": "sich auseinandersetzen mit + Dat.",
-          "meaning": "to engage critically with, confront (setzte sich auseinander, hat sich auseinandergesetzt)",
+          "id": "dec1.c1.6f0e0ae0a9",
+          "term": "ausblenden",
+          "meaning": "to ignore, block out, leave out of account (sep.; blendete aus, hat ausgeblendet)",
           "pos": "verb",
           "level": "C1",
-          "example": "Die Studie setzt sich differenziert mit den sozialen Folgen der Automatisierung auseinander."
+          "example": "Eine rein betriebswirtschaftliche Analyse blendet langfristige ökologische Folgekosten häufig aus."
+        },
+        {
+          "id": "dec1.c1.4dc939099a",
+          "term": "dogmatisch",
+          "meaning": "dogmatic, rigidly ideological",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Eine dogmatische Fixierung auf einzelne Kennzahlen verstellt den Blick für pragmatische Lösungen."
+        },
+        {
+          "id": "dec1.c1.f3c02a554b",
+          "term": "zum einen ..., zum anderen ...",
+          "meaning": "on the one hand ..., on the other hand ... / firstly ..., secondly ... (formal two-part connector)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Das Vorhaben scheiterte zum einen an mangelnder Finanzierung, zum anderen am Widerstand der Anwohner."
         },
         {
           "id": "dec1.c1.d19b4da25e",
@@ -6866,12 +9094,28 @@
           "example": "Kurze geplante Pausen wirken besser als nervöses Stocken."
         },
         {
-          "id": "dec1.c1.08705bfa3d",
-          "term": "sich berufen auf + Akk.",
-          "meaning": "to invoke, appeal to, cite (berief sich, hat sich berufen)",
+          "id": "dec1.c1.5d999aa524",
+          "term": "einbüßen",
+          "meaning": "to lose, forfeit, suffer a loss of (sep.; büßte ein, hat eingebüßt)",
           "pos": "verb",
           "level": "C1",
-          "example": "In ihrer Begründung berief sich die Verteidigung auf ein Grundsatzurteil des Bundesverfassungsgerichts."
+          "example": "Durch die wiederholten Skandale hat die Institution erheblich an Glaubwürdigkeit eingebüßt."
+        },
+        {
+          "id": "dec1.c1.72a3b5c8c5",
+          "term": "spekulativ",
+          "meaning": "speculative, conjectural",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Solange keine belastbaren Zahlen vorliegen, bleiben alle Prognosen über die Marktentwicklung rein spekulativ."
+        },
+        {
+          "id": "dec1.c1.b6d0087cde",
+          "term": "kraft + Gen.",
+          "meaning": "by virtue of, by authority of",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Kraft seines Amtes ist der Vorsitzende befugt, die Sitzung bei Störungen zu unterbrechen."
         },
         {
           "id": "dec1.c1.89e502b744",
@@ -6906,6 +9150,30 @@
           "example": "Das dritte Kapitel widmet sich ausschließlich den methodischen Einschränkungen der Erhebung."
         },
         {
+          "id": "dec1.c1.a4f5f3ef11",
+          "term": "aufwiegen",
+          "meaning": "to outweigh, offset, compensate for (sep.; wog auf, hat aufgewogen)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die kurzfristigen Kosteneinsparungen wiegen den langfristigen Qualitätsverlust keineswegs auf."
+        },
+        {
+          "id": "dec1.c1.827d48e54b",
+          "term": "plakativ",
+          "meaning": "overly simplistic, slogan-like, eye-catching",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Die plakative Zuspitzung im Wahlkampf wird der Komplexität des Problems nicht gerecht."
+        },
+        {
+          "id": "dec1.c1.441aa23dbb",
+          "term": "unbeschadet + Gen.",
+          "meaning": "without prejudice to, notwithstanding (legal/formal)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Unbeschadet etwaiger Schadensersatzansprüche bleibt der Vertrag in seinen übrigen Teilen wirksam."
+        },
+        {
           "id": "dec1.c1.758da873b5",
           "term": "der Distraktor, -en",
           "meaning": "distractor (wrong MCQ option)",
@@ -6930,6 +9198,30 @@
           "example": "Bestimmte subtile Kommunikationsmuster entziehen sich einer rein quantitativen Messung."
         },
         {
+          "id": "dec1.c1.989138baad",
+          "term": "vorbeugen + Dat.",
+          "meaning": "to prevent, forestall, guard against (sep.; beugte vor, hat vorgebeugt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Klare Compliance-Regeln sollen künftigen Interessenkonflikten frühzeitig vorbeugen."
+        },
+        {
+          "id": "dec1.c1.d00b0a0f8c",
+          "term": "kontraproduktiv",
+          "meaning": "counterproductive, undermining the intended goal",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Pauschal ausgesprochene Verbote erweisen sich in der Praxis häufig als kontraproduktiv."
+        },
+        {
+          "id": "dec1.c1.f50e933502",
+          "term": "binnen + Gen./Dat.",
+          "meaning": "within (a strict timeframe, formal)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Der Einspruch muss binnen einer Frist von vierzehn Tagen schriftlich eingereicht werden."
+        },
+        {
           "id": "dec1.c1.0f8190e598",
           "term": "die Zeitplanung",
           "meaning": "time management",
@@ -6952,6 +9244,30 @@
           "pos": "verb",
           "level": "C1",
           "example": "Die Ministerin verwies in ihrer Stellungnahme ausdrücklich auf die geltende Rechtslage."
+        },
+        {
+          "id": "dec1.c1.51f7b951a6",
+          "term": "zurückschrecken vor + Dat.",
+          "meaning": "to shrink back from, shy away from (sep.; schreckte zurück, ist zurückgeschreckt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Viele Regierungen schrecken vor unpopulären Strukturreformen kurz vor Wahlterminen zurück."
+        },
+        {
+          "id": "dec1.c1.71eec90fc6",
+          "term": "willkürlich",
+          "meaning": "arbitrary, capricious, without objective basis",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Die Festlegung der Altersgrenze wirkt ohne nähere Begründung ausgesprochen willkürlich."
+        },
+        {
+          "id": "dec1.c1.b89aa6aaed",
+          "term": "zulasten + Gen.",
+          "meaning": "at the expense of, to the detriment of",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Eine ungezügelte Staatsverschuldung geht langfristig zulasten künftiger Generationen."
         }
       ]
     }
@@ -6959,7 +9275,7 @@
   "orientation_visual": {},
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "9db50f67e861a6b943b7b4e664c0891da4223cc261503e8fd30b4909ad3f921b",
+    "content_sha256": "61ad2353df92bd2a1a3c1d77c244e2349eb75a56ed7bd5056dc471be65b43450",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested comprehensive German B2-C1 curriculum on 2026-11-27."
