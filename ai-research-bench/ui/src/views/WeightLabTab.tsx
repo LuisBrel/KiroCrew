@@ -208,6 +208,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
               Storage Mode
               <select className="bb-select" value={storageMode} onChange={(e) => setStorageMode(e.target.value as StorageMode)}>
                 <option value="bf16_residual">BF16 Residual Adapter (Recommended)</option>
+                <option value="bf16_lowrank_residual">BF16 Low-Rank Residual (Compact)</option>
                 <option value="baked_bf16">Baked BF16</option>
                 <option value="requant_4bit">4-Bit Requantized</option>
               </select>
@@ -255,6 +256,8 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
                 <Badge variant="muted">‖ΔW‖_F {fmtNum(result.frobenius_norm, 6)}</Badge>
                 <Badge variant="muted">Retained {fmtNum(result.retained_energy_pct, 2)}%</Badge>
                 <Badge variant="muted">BF16 drift {result.bf16_drift_pct == null ? 'unknown' : `${fmtNum(result.bf16_drift_pct, 6)}%`}</Badge>
+                <Badge variant="muted">Adapter overhead {result.adapter_overhead_kb == null ? 'unknown' : `${fmtNum(result.adapter_overhead_kb, 2)} KB`}</Badge>
+                <Badge variant="muted">Compression ratio {result.compression_ratio == null ? 'unknown' : fmtNum(result.compression_ratio, 2)}</Badge>
                 <Badge variant="muted">Signal survival cosine {fmtNum(result.signal_survival_cos, 6)}</Badge>
                 <Badge variant="muted">Predicted anchor drift {fmtNum(result.predicted_anchor_drift_pct, 6)}%</Badge>
                 {result.rank_preserved != null && (

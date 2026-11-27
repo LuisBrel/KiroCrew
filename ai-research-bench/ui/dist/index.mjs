@@ -1276,6 +1276,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             "Storage Mode",
             /* @__PURE__ */ jsxs5("select", { className: "bb-select", value: storageMode, onChange: (e) => setStorageMode(e.target.value), children: [
               /* @__PURE__ */ jsx5("option", { value: "bf16_residual", children: "BF16 Residual Adapter (Recommended)" }),
+              /* @__PURE__ */ jsx5("option", { value: "bf16_lowrank_residual", children: "BF16 Low-Rank Residual (Compact)" }),
               /* @__PURE__ */ jsx5("option", { value: "baked_bf16", children: "Baked BF16" }),
               /* @__PURE__ */ jsx5("option", { value: "requant_4bit", children: "4-Bit Requantized" })
             ] })
@@ -1337,6 +1338,14 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
               "BF16 drift ",
               result.bf16_drift_pct == null ? "unknown" : `${fmtNum(result.bf16_drift_pct, 6)}%`
+            ] }),
+            /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
+              "Adapter overhead ",
+              result.adapter_overhead_kb == null ? "unknown" : `${fmtNum(result.adapter_overhead_kb, 2)} KB`
+            ] }),
+            /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
+              "Compression ratio ",
+              result.compression_ratio == null ? "unknown" : fmtNum(result.compression_ratio, 2)
             ] }),
             /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
               "Signal survival cosine ",

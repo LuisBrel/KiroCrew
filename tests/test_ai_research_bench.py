@@ -594,6 +594,7 @@ def test_app_packaging_portability_and_ui_bundle() -> None:
     assert dist_bundle.stat().st_mtime >= latest_src - 1.0
     bundle = dist_bundle.read_text(encoding="utf-8")
     assert all(value in bundle for value in ("storage_mode", "bf16_residual", "baked_bf16", "requant_4bit", "signal_survival_cos", "bf16_drift_pct"))
+    assert "bf16_lowrank_residual" in bundle
     assert "/Users/" not in bundle
 
 
