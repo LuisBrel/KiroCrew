@@ -1,7 +1,7 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, Btn, Card, CardTitle, EmptyState } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { API, fmtBytes, fmtNum, type Json } from '../api'
+import { API, fmtBytes, fmtNum, type PreflightResult, type Json } from '../api'
 
 interface Props {
   workerOnline: boolean
@@ -28,6 +28,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
   const [rank, setRank] = useState(16)
   const [nullspace, setNullspace] = useState(true)
   const [busy, setBusy] = useState(false)
+  const [preflight, setPreflight] = useState<PreflightResult | null>(null)
   const [result, setResult] = useState<Json | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -44,12 +45,21 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
     void loadModels()
   }, [loadModels])
 
+  async function runPreflight() {
+    setBusy(true); setError(null); setPreflight(null)
+    try {
+      const selected = models.find((m) => m.resolved_path === project)
+      setPreflight(await api.post<PreflightResult>(`${API}/preflight/safetensors`, { model_id: selected?.id ?? project, model_path: selected?.resolved_path }))
+    } catch (err) { setError(err instanceof Error ? err.message : String(err)) } finally { setBusy(false) }
+  }
+
   async function executeKernel() {
     setBusy(true)
     setError(null)
     try {
       const res = await api.post(`${API}/mlx/spectrum`, {
-        project,
+        project: models.find((m) => m.resolved_path === project)?.id ?? project,
+        model_path: models.find((m) => m.resolved_path === project)?.resolved_path,
         cohort,
         layer,
         module: moduleName,
@@ -66,6 +76,9 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
     }
   }
 
+  const selected = models.find((m) => m.resolved_path === project)
+  const headroom = preflight?.headroom_gb
+  const estimate = preflight?.estimated_metal_gb ?? selected?.estimated_metal_gb
   const sv: number[] = result?.top_singular_values ?? []
   const maxSv = Math.max(...sv, 1e-6)
 
@@ -82,7 +95,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
           <div className="bb-grid-2">
             {models.map((m) => (
               <div
-                key={m.id}
+                key={m.resolved_path}
                 style={{
                   border: '1px solid var(--border, rgba(128,128,128,0.22))',
                   borderRadius: 10,
@@ -93,12 +106,12 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
               >
                 <div className="bb-between">
                   <strong>{m.id}</strong>
-                  <Badge variant={m.weights_status === 'weights_ready' ? 'ok' : 'warn'}>
+                  <div className="bb-row"><Badge variant="muted">{m.architecture ?? 'unknown'}</Badge><Badge variant="muted">{m.quantized == null ? 'quantization unknown' : m.quantized ? 'quantized' : 'unquantized'}</Badge><Badge variant={m.weights_status === 'weights_ready' ? 'ok' : 'warn'}>
                     {m.weights_status}
-                  </Badge>
+                  </Badge></div>
                 </div>
                 <div className="bb-mono bb-muted">
-                  {m.model_type} · {m.num_hidden_layers ?? '?'}L · dim {m.hidden_size ?? '?'} · {fmtBytes(m.size_bytes)}
+                  {m.source} · {m.model_type} · estimated Metal {fmtNum(m.estimated_metal_gb, 2)} GB · {m.num_hidden_layers ?? '?'}L · dim {m.hidden_size ?? '?'} · {fmtBytes(m.size_bytes)}
                 </div>
                 <div className="bb-mono bb-muted">{m.resolved_path}</div>
               </div>
@@ -116,25 +129,22 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
           <div style={{ display: 'grid', gap: 10 }}>
             <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
               Target Weight Source
-              <select className="bb-select" value={project} onChange={(e) => setProject(e.target.value)}>
-                <option value="qwen2">qwen2-0.5b-abliterated (Local BF16)</option>
-                {models
-                  .filter((m) => m.id !== 'qwen2-0.5b-abliterated')
-                  .map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.id} ({m.weights_status})
-                    </option>
-                  ))}
+              <select className="bb-select" value={project} onChange={(e) => { setProject(e.target.value); setPreflight(null); setResult(null); setError(null) }}>
+                <option value="qwen2">qwen2 (configured worker default)</option>
+                {models.map((m) => <option key={m.resolved_path} value={m.resolved_path}>{m.id} · {m.source} · {m.weights_status}</option>)}
                 <option value="proto">Proto Nemotron 3.5</option>
                 <option value="jimmy">Jimmy Gemma-4</option>
               </select>
             </label>
+            <div className="bb-notice">Estimated Metal: {fmtNum(estimate, 2)} GB · Headroom: {fmtNum(headroom, 2)} GB <span className="bb-muted">(serialized weights baseline; excludes runtime overhead)</span>{estimate != null && headroom != null && estimate > headroom && <div className="bb-warning">Estimated footprint exceeds reported headroom.</div>}</div>
+            <Btn disabled={busy || !workerOnline} onClick={() => void runPreflight()}>Preflight Check</Btn>
+            {preflight && <div className="bb-notice"><div className="bb-between"><Badge variant={preflight.ok ? 'ok' : 'warn'}>Preflight · {preflight.status ?? 'unknown'}</Badge>{!preflight.ok && onOpenStorage && <Btn onClick={onOpenStorage}>Open Storage &amp; Health</Btn>}</div>{!preflight.ok && <p className="bb-muted">Inspect the model shards and memory headroom before running a kernel.</p>}<pre className="bb-pre">{JSON.stringify(preflight, null, 2)}</pre></div>}
             <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
               Operator Cohort
               <select className="bb-select" value={cohort} onChange={(e) => setCohort(e.target.value)}>
                 <option value="pure_svd">Cohort 1: Plastic Tail SVD</option>
                 <option value="pure_dual">Cohort 2: Bilinear Procrustes</option>
-                <option value="pure_graft">Cohort 3: Optimal Transport Graft</option>
+                <option value="pure_graft">Cohort 3: Subspace Blue · Optimal Transport Graft</option>
                 <option value="hybrid">Cohort 4: Hybrid Nullspace</option>
               </select>
               <span className="bb-muted">{COHORT_HINTS[cohort]}</span>
@@ -214,11 +224,11 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
             >
               <div className="bb-between">
                 <Badge variant="warn">
-                  {error.includes('kernel_busy') ? '409 kernel_busy' : error.includes('non_finite') ? '422 non_finite_weights' : '422 weights_unavailable'}
+                  {error.includes('409') || error.includes('kernel_busy') ? '409 · Resource busy' : error.includes('422') || error.includes('weights_unavailable') || error.includes('non_finite') ? '422 · Preflight or weights' : 'Request error'}
                 </Badge>
                 {onOpenStorage && <Btn onClick={onOpenStorage}>Open Storage &amp; Health</Btn>}
               </div>
-              <div className="bb-mono" style={{ fontSize: 12 }}>{error}</div>
+              <div className="bb-mono" style={{ fontSize: 12 }}>{error}</div><div className="bb-muted">Check model shards and available memory; if a lease is blocking work, inspect its holder in Storage &amp; Health.</div>
             </div>
           )}
           {!result && !error && (
@@ -234,7 +244,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
                 <Badge variant="muted">Shape [{(result.tensor_shape || []).join(' × ')}]</Badge>
                 <Badge variant="muted">‖ΔW‖_F {fmtNum(result.frobenius_norm, 6)}</Badge>
                 <Badge variant="muted">Retained {fmtNum(result.retained_energy_pct, 2)}%</Badge>
-                <Badge variant="muted">Drift {fmtNum(result.predicted_anchor_drift_pct, 6)}%</Badge>
+                <Badge variant="muted">BF16 drift {fmtNum(result.bf16_drift_pct, 6)}%</Badge><Badge variant="muted">Predicted anchor drift {fmtNum(result.predicted_anchor_drift_pct, 6)}%</Badge>
                 {result.rank_preserved != null && (
                   <span
                     className="bb-mono"

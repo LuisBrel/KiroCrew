@@ -1,4 +1,4 @@
-"""Pure Python 3.12 stdlib file-backed readers for Bender-Bench engine artifacts.
+"""Python 3.12 stdlib readers for AI Research Bench and shared runtime artifacts.
 
 Never imports ``mlx`` or fabricates unavailable runtime telemetry: missing files
 or metrics are reported explicitly as ``unknown`` or ``None``.
@@ -6,13 +6,18 @@ or metrics are reported explicitly as ``unknown`` or ``None``.
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
+import re
 import shutil
+import socket
 import sqlite3
+import stat
 import time
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, BinaryIO, Optional
 
 from runtime_config import RuntimeConfig
 
@@ -68,6 +73,219 @@ def _dir_bytes(path: Path) -> int:
             except OSError:
                 continue
     return total
+
+
+def _open_regular(path: Path, *, dir_fd: int | None = None) -> BinaryIO:
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError("expected a regular file")
+        return os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def _loopback_status(port: int) -> str:
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.4):
+            return "online"
+    except (ConnectionRefusedError, TimeoutError):
+        return "offline"
+    except OSError:
+        return "unknown"
+
+
+def _decode_metal_lease(file: BinaryIO) -> dict[str, Any] | None:
+    max_bytes = 64 * 1024
+    raw = file.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        return None
+    lease = json.loads(raw)
+    return lease if isinstance(lease, dict) and lease else None
+
+
+def read_fusion_status(cfg: RuntimeConfig) -> dict[str, Any]:
+    try:
+        with _open_regular(cfg.runtime_dir / "metal_lease.json") as file:
+            lease = _decode_metal_lease(file)
+    except (OSError, ValueError, RecursionError):
+        lease = None
+
+    ports = {"harkness_studio": 8420, "mlx_daemon": 8000, "omlx": 8199}
+    return {
+        "metal_lease": lease,
+        "lease_status": "available" if lease is not None else "unknown",
+        "services": {
+            name: {"status": _loopback_status(port), "host": "127.0.0.1", "port": port}
+            for name, port in ports.items()
+        },
+    }
+
+
+def _lease_pid_status(pid: Any) -> str:
+    if type(pid) is not int or pid <= 0:
+        return "unknown"
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return "dead"
+    except PermissionError:
+        return "live"
+    except (OSError, OverflowError):
+        return "unknown"
+    return "live"
+
+
+def _lease_expired(lease: dict[str, Any]) -> bool:
+    acquired_at, ttl = lease.get("acquired_at"), lease.get("ttl_sec")
+    if not isinstance(acquired_at, str) or type(ttl) is not int or ttl <= 0:
+        return False
+    try:
+        acquired = datetime.fromisoformat(acquired_at)
+        return acquired.tzinfo is not None and (datetime.now(timezone.utc) - acquired).total_seconds() >= ttl
+    except (ValueError, OverflowError):
+        return False
+
+
+def _file_version(info: os.stat_result) -> tuple[int, int, int, int, int]:
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def release_fusion_lease(cfg: RuntimeConfig, confirm_stale: Any) -> tuple[int, dict[str, Any]]:
+    if confirm_stale is not True:
+        return 400, {"error": "confirm_stale must be true"}
+
+    path = cfg.runtime_dir / "metal_lease.json"
+    try:
+        with _open_regular(path) as file:
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            original = _file_version(os.fstat(file.fileno()))
+            lease = _decode_metal_lease(file)
+            if lease is None:
+                return 409, {"error": "lease_unverifiable"}
+            pid_status = _lease_pid_status(lease.get("pid"))
+            if pid_status == "live":
+                return 409, {"error": "lease_holder_live"}
+            if pid_status != "dead" and not _lease_expired(lease):
+                return 409, {"error": "lease_staleness_unverified"}
+            # Recheck the named file in case a producer replaced or updated it.
+            if _file_version(path.lstat()) != original:
+                return 409, {"error": "lease_changed"}
+            path.unlink()
+    except FileNotFoundError:
+        return 200, {"ok": True, "released": False, "status": "no_lease"}
+    except BlockingIOError:
+        return 409, {"error": "lease_busy"}
+    except (OSError, ValueError, RecursionError):
+        return 409, {"error": "lease_unverifiable"}
+    return 200, {"ok": True, "released": True, "status": "released"}
+
+
+def read_fusion_receipts(
+    cfg: RuntimeConfig, track: str | None = None, limit: int = 50, offset: int = 0,
+) -> dict[str, Any]:
+    """Page matching JSON objects in ledger order, skipping unreadable records."""
+    if limit < 0 or offset < 0:
+        raise ValueError("limit and offset must be non-negative integers")
+
+    receipts: list[dict[str, Any]] = []
+    total = 0
+    status = "available"
+    try:
+        with _open_regular(cfg.runtime_dir / "eval_receipt_v1.jsonl") as file:
+            for line in file:
+                try:
+                    receipt = json.loads(line)
+                except (ValueError, RecursionError):
+                    continue
+                if not isinstance(receipt, dict) or (track is not None and receipt.get("track") != track):
+                    continue
+                if total >= offset and len(receipts) < limit:
+                    receipts.append(receipt)
+                total += 1
+    except OSError:
+        status = "unknown"
+    return {"status": status, "total": total, "limit": limit, "offset": offset, "track": track, "receipts": receipts}
+
+
+def read_fusion_adapters(cfg: RuntimeConfig) -> dict[str, Any]:
+    root = cfg.harness_dir / "loras"
+    active: Any = None
+    pointer = root / "ACTIVE"
+    try:
+        if pointer.is_symlink():
+            active = os.readlink(pointer)
+        else:
+            with _open_regular(pointer) as file:
+                raw = file.read().decode("utf-8").strip()
+            if raw:
+                try:
+                    active = json.loads(raw)
+                except ValueError:
+                    active = raw
+    except (OSError, ValueError):
+        pass
+
+    manifest = None
+    try:
+        with _open_regular(root / "adapter_manifest.json") as file:
+            manifest = json.load(file)
+    except (OSError, ValueError):
+        pass
+
+    result: dict[str, Any] = {"active": active, "manifest": manifest}
+    for name in ("staging", "quarantine"):
+        directory = root / f"_{name}"
+        try:
+            result[name] = sorted(entry.name for entry in directory.iterdir()) if not directory.is_symlink() else None
+        except FileNotFoundError:
+            result[name] = []
+        except OSError:
+            result[name] = None
+    return result
+
+
+def _storage_usage(path: Path) -> tuple[int, int]:
+    info = path.lstat()
+    if stat.S_ISREG(info.st_mode):
+        return 1, info.st_size
+    if not stat.S_ISDIR(info.st_mode):
+        raise OSError("expected a regular file or directory")
+
+    def fail(error: OSError) -> None:
+        raise error
+
+    count = size = 0
+    for directory, dirs, files in path.walk(on_error=fail, follow_symlinks=False):
+        if directory == path:
+            count = len(dirs) + len(files)
+        for name in files:
+            entry = (directory / name).lstat()
+            if stat.S_ISREG(entry.st_mode):
+                size += entry.st_size
+    return count, size
+
+
+def read_harness_storage(cfg: RuntimeConfig) -> dict[str, Any]:
+    """Count direct entries and measure recursive logical file sizes in decimal MB."""
+    entries = []
+    for name in ("kv_cache", "snapshots", "loras", "traces", "sessions", "telemetry.db"):
+        path = cfg.harness_dir / name
+        try:
+            count, size = _storage_usage(path)
+            status = "available"
+        except FileNotFoundError:
+            count = size = None
+            status = "unknown" if path.exists() else "missing"
+        except OSError:
+            count = size = None
+            status = "unknown"
+        entries.append({
+            "name": name, "status": status, "entry_count": count, "size_bytes": size,
+            "size_mb": size / 1_000_000 if size is not None else None,
+        })
+    return {"entries": entries}
 
 
 def _active_project_file(cfg: RuntimeConfig) -> Path:
@@ -381,42 +599,123 @@ def read_benchmark_traces(cfg: RuntimeConfig, suite: str = "", limit: int = 40) 
     return {"total": len(traces), "traces": traces}
 
 
+_WEIGHT_SHARD = re.compile(r"(.+)-(\d{5})-of-(\d{5})\.safetensors")
+_EXPERT_COUNTS = ("num_experts", "num_local_experts", "n_routed_experts", "moe_num_experts", "num_experts_per_tok")
+
+
+def _model_children(path: Path) -> list[Path]:
+    try:
+        return sorted(entry for entry in path.iterdir() if not entry.name.startswith(".") and entry.is_dir())
+    except OSError:
+        return []
+
+
+def _safetensors_size(path: Path) -> int | None:
+    try:
+        info = path.stat()  # Hugging Face snapshots link each shard into the repo's blobs directory.
+        return info.st_size if stat.S_ISREG(info.st_mode) and info.st_size > 0 else None
+    except OSError:
+        return None
+
+
+def _model_weights(index_path: Path | None, weights: dict[str, int]) -> tuple[bool, int | None]:
+    if index_path is not None:
+        index = _read_json(index_path)
+        if not isinstance(index, dict):
+            return False, None
+        weight_map = index.get("weight_map")
+        metadata = index.get("metadata")
+        total_size = metadata.get("total_size") if isinstance(metadata, dict) else None
+        if isinstance(weight_map, dict) and weight_map and all(isinstance(name, str) for name in weight_map.values()):
+            required = set(weight_map.values())
+            if required <= weights.keys():
+                return True, sum(weights[name] for name in required)
+        return False, total_size if type(total_size) is int and total_size > 0 else None
+
+    shard_groups: dict[tuple[str, str], set[int]] = {}
+    for name in weights:
+        match = _WEIGHT_SHARD.fullmatch(name)
+        if match:
+            prefix, number, count = match.groups()
+            shard_groups.setdefault((prefix, count), set()).add(int(number))
+    if any(len(numbers) != int(count) or min(numbers) != 1 or max(numbers) != int(count)
+           for (_, count), numbers in shard_groups.items()):
+        return False, None
+    return bool(weights), sum(weights.values()) or None
+
+
+def _inspect_model(name: str, path: Path, resolved: Path, source: str) -> dict[str, Any] | None:
+    config_path = resolved / "config.json"
+    has_config = config_path.is_file()
+    config = _read_json(config_path) if has_config else None
+    index_paths = sorted(resolved.glob("*.safetensors.index.json"))
+    main_index = resolved / "model.safetensors.index.json"
+    weight_paths = list(resolved.glob("*.safetensors"))
+    if source in {"model_search_root", "huggingface_hub"} and not (has_config or index_paths):
+        if not any(file.name == "model.safetensors" or _WEIGHT_SHARD.fullmatch(file.name) for file in weight_paths):
+            return None
+
+    weights = {file.name: size for file in weight_paths if (size := _safetensors_size(file)) is not None}
+    index_path = main_index if main_index in index_paths else next(iter(index_paths), None)
+    ready, estimate_bytes = _model_weights(index_path, weights)
+    config = config if isinstance(config, dict) else {}
+    text_config = config.get("text_config")
+    text_config = text_config if isinstance(text_config, dict) else {}
+    metadata = config | text_config
+    architecture_names = f"{metadata.get('model_type', '')} {metadata.get('architectures', '')}".strip().lower()
+    moe = any(tag in architecture_names for tag in ("moe", "mixtral", "switchtransformers", "dbrx")) or any(
+        type(metadata.get(key)) is int and metadata[key] > 1 for key in _EXPERT_COUNTS
+    )
+    quantized = any(c.get(key) for c in (config, text_config) for key in ("quantization", "quantization_config"))
+    return {
+        "id": name,
+        "path": str(path),
+        "resolved_path": str(resolved),
+        "source": source,
+        "is_symlink": path.is_symlink(),
+        "weights_status": "weights_ready" if ready else "config_only",
+        "size_bytes": _dir_bytes(resolved) + sum(weights.get(file.name, 0) for file in weight_paths if file.is_symlink()),
+        "model_type": config.get("model_type") or text_config.get("model_type") or "unknown",
+        "architecture": "moe" if moe else "dense" if architecture_names else "unknown",
+        "quantized": bool(quantized) if config else None,
+        "num_hidden_layers": config.get("num_hidden_layers") or text_config.get("num_hidden_layers"),
+        "hidden_size": config.get("hidden_size") or text_config.get("hidden_size"),
+        # The serialized weight footprint is a baseline for Metal memory, excluding runtime overhead.
+        "estimated_metal_gb": estimate_bytes / 1_000_000_000 if estimate_bytes is not None else None,
+    }
+
+
 def read_models(cfg: RuntimeConfig) -> dict[str, Any]:
+    models: list[dict[str, Any]] = []
+    seen: set[Path] = set()
+
+    def add(path: Path, source: str, name: str | None = None) -> None:
+        try:
+            resolved = path.resolve()
+            if resolved in seen:
+                return
+            model = _inspect_model(name or path.name, path, resolved, source)
+        except (OSError, RuntimeError):
+            return
+        if model is not None:
+            seen.add(resolved)
+            models.append(model)
+
     models_dir = cfg.engine_root / "models"
-    local_models: list[dict[str, Any]] = []
-    seen_paths: set[Path] = set()
+    for entry in _model_children(models_dir):
+        add(entry, "engine/models")
+    if cfg.base_model_path and cfg.base_model_path.exists():
+        add(cfg.base_model_path, "configured_base_model")
+    for root in cfg.model_search_roots:
+        for entry in (root, *_model_children(root)):
+            if entry.name.startswith("models--"):
+                repo = entry.name.removeprefix("models--").replace("--", "/")
+                for snapshot in _model_children(entry / "snapshots"):
+                    add(snapshot, "huggingface_hub", f"{repo}@{snapshot.name}")
+            else:
+                add(entry, "model_search_root")
 
-    def inspect_model_dir(name: str, path: Path, source: str) -> dict[str, Any]:
-        resolved = path.resolve()
-        has_weights = any(resolved.glob("*.safetensors")) if resolved.is_dir() else False
-        size_bytes = _dir_bytes(resolved) if resolved.is_dir() else 0
-        cfg_json = _read_json(resolved / "config.json") if resolved.is_dir() else None
-        text_cfg = (cfg_json or {}).get("text_config") if isinstance((cfg_json or {}).get("text_config"), dict) else {}
-        return {
-            "id": name,
-            "path": str(path),
-            "resolved_path": str(resolved),
-            "source": source,
-            "is_symlink": path.is_symlink(),
-            "weights_status": "weights_ready" if has_weights else "config_only",
-            "size_bytes": size_bytes,
-            "model_type": (cfg_json or {}).get("model_type") or "unknown",
-            "num_hidden_layers": (cfg_json or {}).get("num_hidden_layers") or text_cfg.get("num_hidden_layers"),
-            "hidden_size": (cfg_json or {}).get("hidden_size") or text_cfg.get("hidden_size"),
-        }
-
-    if models_dir.is_dir():
-        for entry in sorted(models_dir.iterdir()):
-            if entry.name.startswith("."):
-                continue
-            if entry.is_dir() or entry.is_symlink():
-                seen_paths.add(entry.resolve())
-                local_models.append(inspect_model_dir(entry.name, entry, "engine/models"))
-
-    if cfg.base_model_path and cfg.base_model_path.exists() and cfg.base_model_path.resolve() not in seen_paths:
-        local_models.append(inspect_model_dir(cfg.base_model_path.name, cfg.base_model_path, "configured_base_model"))
-
-    return {"total": len(local_models), "models": local_models}
+    return {"total": len(models), "models": models}
 
 
 def _safe_under(base: Path, target: Path) -> bool:
@@ -424,6 +723,142 @@ def _safe_under(base: Path, target: Path) -> bool:
         return target.resolve().is_relative_to(base.resolve())
     except OSError:
         return False
+
+
+_VAULT_EXTENSIONS = frozenset({".md", ".txt", ".json", ".pdf", ".tex", ".bib"})
+_NOTEBOOK_NUMBER = re.compile(r"(?:0[0-9]|1[0-6])(?:[a-z])?(?:[_ .-]|$)")
+_VAULT_READ_LIMIT = 120_000
+
+
+def _vault_sources(cfg: RuntimeConfig) -> dict[str, tuple[Path, Path]]:
+    repo_root = cfg.engine_root.parent
+    atlas_root = repo_root if (repo_root / "PLATFORM_ATLAS.md").is_file() else cfg.app_root
+    briefs_root = cfg.engine_root if (cfg.engine_root / "briefs").is_dir() else repo_root
+    notebook = (
+        (cfg.harkness_root, Path("docs/notebook")) if cfg.harkness_root is not None
+        else (repo_root, Path("harkness-rsi/docs/notebook"))
+    )
+    return {
+        "platform_atlas": (atlas_root, Path("PLATFORM_ATLAS.md")),
+        "harkness_notebook": notebook,
+        "research_notes": (cfg.engine_root, Path("docs/research_notes")),
+        "briefs": (briefs_root, Path("briefs")),
+        "papers": (cfg.engine_root, Path("papers")),
+    }
+
+
+def _vault_relative(source: str, prefix: Path, rel_path: str) -> Path | None:
+    path = Path(rel_path)
+    if not path.parts or path.is_absolute() or "\\" in rel_path or "\x00" in rel_path:
+        return None
+    if any(part.startswith(".") for part in path.parts) or path.suffix.lower() not in _VAULT_EXTENSIONS:
+        return None
+    if source == "platform_atlas":
+        return path if path == prefix else None
+    if source == "harkness_notebook" and (len(path.parts) != 1 or not _NOTEBOOK_NUMBER.match(path.stem)):
+        return None
+    return prefix / path
+
+
+def _open_vault_doc(root: Path, relative: Path) -> BinaryIO:
+    # Open each component relative to its parent so a symlink swap cannot escape the root.
+    flags = os.O_RDONLY | os.O_DIRECTORY
+    parent_fd = os.open(root, flags)
+    try:
+        for part in relative.parts[:-1]:
+            child_fd = os.open(part, flags | os.O_NOFOLLOW, dir_fd=parent_fd)
+            os.close(parent_fd)
+            parent_fd = child_fd
+        return _open_regular(Path(relative.name), dir_fd=parent_fd)
+    finally:
+        os.close(parent_fd)
+
+
+def _indexed_public_papers(root: Path) -> set[str]:
+    try:
+        with _open_vault_doc(root, Path("papers/INDEX.json")) as file:
+            index = json.load(file)
+    except (OSError, ValueError):
+        return set()
+    if not isinstance(index, dict):
+        return set()
+    return {
+        paper["pdf_filename"] for paper in index.values()
+        if isinstance(paper, dict) and isinstance(paper.get("pdf_filename"), str)
+        and paper["pdf_filename"].lower().endswith(".pdf")
+        and (paper.get("arxiv_id") or str(paper.get("url", "")).startswith("https://"))
+    }
+
+
+def _vault_metadata(source: str, path: Path, size: int, public_papers: set[str]) -> dict[str, Any]:
+    rel_path = path.as_posix()
+    return {
+        "id": f"{source}:{rel_path}",
+        "source": source,
+        "source_group": source,
+        "rel_path": rel_path,
+        "title": path.stem.replace("_", " "),
+        "type": path.suffix[1:].upper(),
+        "visibility": "Public-Safe" if source == "papers" and rel_path in public_papers else "Internal Only",
+        "size_bytes": size,
+    }
+
+
+def read_fusion_vault(cfg: RuntimeConfig) -> dict[str, Any]:
+    items = []
+    public_papers = _indexed_public_papers(cfg.engine_root)
+    for source, (root, prefix) in _vault_sources(cfg).items():
+        base = root / prefix
+        try:
+            if base.resolve() != root.resolve() / prefix:
+                continue
+            if source == "platform_atlas":
+                files = [base]
+            else:
+                files = sorted(
+                    directory / name
+                    for directory, _, names in base.walk(follow_symlinks=False)
+                    for name in names
+                )
+        except (OSError, RuntimeError):
+            continue
+        for file in files:
+            rel = Path(file.name) if source == "platform_atlas" else file.relative_to(base)
+            if _vault_relative(source, prefix, rel.as_posix()) is None:
+                continue
+            try:
+                info = file.lstat()
+            except OSError:
+                continue
+            if stat.S_ISREG(info.st_mode):
+                items.append(_vault_metadata(source, rel, info.st_size, public_papers))
+    return {"total": len(items), "items": items}
+
+
+def read_fusion_doc(cfg: RuntimeConfig, source: str, rel_path: str) -> tuple[int, dict[str, Any]]:
+    scope = _vault_sources(cfg).get(source)
+    if scope is None:
+        return 403, {"error": "unknown vault source"}
+    root, prefix = scope
+    relative = _vault_relative(source, prefix, rel_path)
+    if relative is None:
+        return 403, {"error": "path outside allowed vault documents"}
+
+    is_pdf = relative.suffix.lower() == ".pdf"
+    try:
+        with _open_vault_doc(root, relative) as file:
+            size = os.fstat(file.fileno()).st_size
+            raw = None if is_pdf else file.read(_VAULT_READ_LIMIT + 1)
+    except FileNotFoundError:
+        return 404, {"error": "vault document not found"}
+    except OSError:
+        return 403, {"error": "vault document cannot be opened"}
+    public_papers = _indexed_public_papers(root) if source == "papers" else set()
+    return 200, {
+        **_vault_metadata(source, Path(rel_path), size, public_papers),
+        "content": raw[:_VAULT_READ_LIMIT].decode("utf-8", errors="replace") if raw is not None else None,
+        "truncated": raw is not None and len(raw) > _VAULT_READ_LIMIT,
+    }
 
 
 def read_library(cfg: RuntimeConfig) -> dict[str, Any]:

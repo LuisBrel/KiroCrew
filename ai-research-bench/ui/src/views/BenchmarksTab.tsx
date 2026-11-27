@@ -1,7 +1,7 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, Btn, Card, CardTitle, EmptyState, SegmentedControl } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { API, fmtPct, type Json } from '../api'
+import { API, fmtPct, type FusionReceipts, type Json } from '../api'
 
 interface Props {
   activeProject: string
@@ -14,6 +14,10 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
   const api = useAppApi()
   const apiRef = useRef(api)
   apiRef.current = api
+  const [track, setTrack] = useState('all')
+  const [offset, setOffset] = useState(0)
+  const [ledger, setLedger] = useState<FusionReceipts | null>(null)
+  const [ledgerError, setLedgerError] = useState<string | null>(null)
   const [sub, setSub] = useState<SubView>('matrix')
   const [comparison, setComparison] = useState<Json | null>(null)
   const [suites, setSuites] = useState<Json[]>([])
@@ -50,6 +54,17 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
     void load()
   }, [load])
 
+  useEffect(() => {
+    let current = true
+    const query = new URLSearchParams({ limit: '20', offset: String(offset) })
+    if (track !== 'all') query.set('track', track)
+    setLedger(null)
+    apiRef.current.get<FusionReceipts>(`${API}/fusion/receipts?${query}`).then((data) => {
+      if (current) { setLedger(data); setLedgerError(null) }
+    }).catch((err) => { if (current) { setLedger(null); setLedgerError(err instanceof Error ? err.message : String(err)) } })
+    return () => { current = false }
+  }, [track, offset])
+
   async function runFlight() {
     setRunning(true)
     setError(null)
@@ -73,6 +88,11 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
 
   return (
     <div style={{ display: 'grid', gap: 14 }}>
+      <Card>
+        <div className="bb-between"><div><CardTitle>Evaluation Receipt Ledger</CardTitle><div className="bb-muted bb-mono">eval_receipt_v1.jsonl · paired McNemar gate · n=150</div></div><SegmentedControl value={track} onChange={(v) => { setTrack(v); setOffset(0) }} segments={[{ key: 'all', label: 'All' }, { key: 'agent', label: 'Agent Track' }, { key: 'weight', label: 'Weight Track' }]} /></div>
+        {ledgerError ? <p className="bb-muted">Ledger unavailable: {ledgerError}</p> : !ledger ? <p className="bb-muted">Loading ledger…</p> : ledger.status !== 'available' ? <p className="bb-muted">Ledger status: {ledger.status}</p> : ledger.receipts.length === 0 ? <EmptyState title="No receipts found" /> : <div className="bb-table-wrap"><table className="bb-table"><thead><tr><th>Receipt</th><th>Track</th><th>McNemar Gate · n=150</th><th>Provenance</th></tr></thead><tbody>{ledger.receipts.map((r, i) => <tr key={offset + i}><td>{String(r.run_id ?? r.id ?? r.timestamp ?? `Receipt ${offset + i + 1}`)}</td><td><Badge variant="muted">{String(r.track ?? 'unknown')}</Badge></td><td><Badge variant="muted">{String(r.mcnemar_verdict ?? r.mcnemar_gate ?? 'unknown')} · n={String(r.n ?? r.sample_size ?? 'unknown')}</Badge></td><td><details><summary>View provenance</summary><div className="bb-mono">git_sha: {String(r.git_sha ?? 'unknown')}<br />occamy_verdict: {String(r.occamy_verdict ?? 'unknown')}</div></details></td></tr>)}</tbody></table></div>}
+        {ledger?.status === 'available' && <div className="bb-between bb-pagination"><span className="bb-muted">{ledger.total ? `${offset + 1}–${Math.min(offset + ledger.receipts.length, ledger.total)} of ${ledger.total}` : '0 receipts'}</span><div className="bb-row"><Btn disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>Previous</Btn><Btn disabled={offset + 20 >= ledger.total} onClick={() => setOffset(offset + 20)}>Next</Btn></div></div>}
+      </Card>
       <div className="bb-between">
         <SegmentedControl
           value={sub}

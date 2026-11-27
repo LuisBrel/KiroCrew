@@ -1,39 +1,40 @@
 {
-  "name": "bender-bench",
-  "version": "0.1.0",
-  "displayName": "Bender-Bench",
-  "description": "Autonomous Weight-Space Programming, 4-Cohort Parallel RSI Swarm, 15-Suite MLX Benchmark Runner, and Neural Surgery Cockpit on Apple Silicon.",
+  "name": "ai-research-bench",
+  "version": "0.2.0",
+  "displayName": "AI Research Bench",
+  "description": "Autonomous Weight-Space Programming, 4-Cohort Parallel RSI Swarm, 15-Suite MLX Benchmark Runner, and Unified Research Cockpit on Apple Silicon.",
   "author": "luisbrel",
   "license": "MIT",
   "tags": [
+    "ai-research-bench",
     "bender-bench",
     "mlx",
     "rsi",
     "weight-surgery",
-    "nemotron",
+    "harkness",
     "benchmarks"
   ],
   "highlights": [
     "Monitor live 4-Cohort Parallel RSI Swarm generations and pipeline token throughput",
     "Switch between Proto (Nemotron 3.5 Lightning) and Jimmy (Gemma-4) research campaigns",
-    "Execute ~2ms physical safetensors surgical kernels (SVD, Procrustes, Sinkhorn, Hybrid)",
-    "Inspect 50-sample Zero-Regression tournament scorecards and organized reports"
+    "Execute bit-exact BF16 safetensors surgical kernels (SVD, Procrustes, Sinkhorn, Hybrid)",
+    "Inspect 15-suite ground-truth scorecards, McNemar Pareto gates, and federated research notes"
   ],
   "iconPath": "ui/icon.svg",
   "minKiroCrewVersion": "0.12.0",
   "agents": [
-    "agents/bender-bench-conductor.json"
+    "agents/ai-research-bench-conductor.json"
   ],
   "skills": [
-    "skills/bender-bench",
+    "skills/ai-research-bench",
     "setup/session-folders"
   ],
   "ui": {
     "entry": "dist/index.mjs",
     "pages": [
       {
-        "route": "/apps/bender-bench",
-        "label": "Bender-Bench",
+        "route": "/apps/ai-research-bench",
+        "label": "AI Research Bench",
         "icon": "Activity"
       }
     ],
@@ -46,13 +47,13 @@
     "entryPoint": "backend/server.py",
     "port": "auto",
     "healthCheck": "/health",
-    "routes": "/apps/bender-bench/api",
+    "routes": "/apps/ai-research-bench/api",
     "type": "python",
     "signedPrincipal": true
   },
   "permissions": {
     "api": [
-      "/apps/bender-bench/api"
+      "/apps/ai-research-bench/api"
     ],
     "mcpTools": [
       "@kirocrew-dashboard/chat_folder_tree",
@@ -68,7 +69,7 @@
     ]
   },
   "configuration": [
-    "Serves disk-backed telemetry, benchmarks, papers, and storage metrics directly from the bundled engine/ directory (or data/config.json engine_root override).",
+    "Serves disk-backed telemetry, benchmarks, papers, and storage metrics from the unified ai-research-bench/engine directory (via data/config.json engine_root or bundled ./engine fallback).",
     "Bridges live Apple Silicon MLX surgical kernels and worker lifecycle to the loopback MLX Worker at http://127.0.0.1:8437 (Python 3.13 mtplx venv).",
     "Supports KiroCrew tunnel access via signed principal proxy verification."
   ]

@@ -36,10 +36,10 @@ learning-hub/learning-protocol/output/
 # never committed here — a gitlink without a remote would be unresolvable.
 pipeline-studio/engine/
 
-# Bundled Bender-Bench research engine & machine-local config (carries its own
+# Bundled AI Research Bench engine checkout & machine-local config (carries its own
 # git history, weights/reports/papers/outputs). Never committed into kirocrew_apps.
-bender-bench/engine/
-bender-bench/data/config.json
+ai-research-bench/engine/
+ai-research-bench/data/config.json
 
 # Build output, screenshots and scratch live here (the app's own storage policy).
 /.build/

@@ -1,10 +1,10 @@
 // src/App.tsx
-import { useAppApi as useAppApi5, useChatLauncher } from "@kirocrew/app-sdk";
-import { Badge as Badge6, Btn as Btn6, Card as Card6, EmptyState as EmptyState6, PageHeader, SegmentedControl as SegmentedControl3 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback5, useEffect as useEffect5, useRef as useRef5, useState as useState6 } from "react";
+import { useAppApi as useAppApi6, useChatLauncher } from "@kirocrew/app-sdk";
+import { Badge as Badge6, Btn as Btn6, Card as Card6, EmptyState as EmptyState6, PageHeader, SegmentedControl as SegmentedControl2 } from "@kirocrew/app-sdk/ui";
+import { useCallback as useCallback6, useEffect as useEffect6, useRef as useRef6, useState as useState6 } from "react";
 
 // src/api.ts
-var API = "/apps/bender-bench/api";
+var API = "/apps/ai-research-bench/api";
 function fmtNum(val, digits = 1) {
   if (val == null || Number.isNaN(Number(val))) return "unknown";
   return Number(val).toFixed(digits);
@@ -155,6 +155,22 @@ var BENDER_CSS = `
   border-radius: 999px;
   background: var(--ok, #506344);
 }
+
+.bb-stack { display: grid; gap: 14px; }
+.bb-link { color: var(--accent, #526b7a); font-size: 12px; font-weight: 600; text-decoration: none; }
+.bb-link:hover { text-decoration: underline; }
+.bb-status-grid { display: grid; gap: 9px; margin-top: 12px; }
+.bb-pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+.bb-pipeline-stage, .bb-notice { padding: 10px; border: 1px solid var(--border, rgba(128,128,128,.25)); border-radius: 10px; background: var(--surface, rgba(128,128,128,.06)); overflow-wrap: anywhere; }
+.bb-pipeline-stage strong { display: block; margin-bottom: 5px; }
+.bb-warning { color: var(--warning, #b66b3f); font-weight: 600; }
+.bb-chip { border: 1px solid var(--border, rgba(128,128,128,.3)); border-radius: 999px; padding: 6px 10px; background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
+.bb-chip.active { background: var(--accent, #526b7a); border-color: var(--accent, #526b7a); color: #fff; }
+.bb-chip:focus-visible, .bb-link:focus-visible, .bb-list-item:focus-visible { outline: 2px solid var(--accent, #526b7a); outline-offset: 2px; }
+.bb-document-list { max-height: 520px; overflow-y: auto; margin-top: 8px; }
+.bb-pagination { margin-top: 10px; }
+.bb-memory { height: 14px; border-radius: 999px; overflow: hidden; background: rgba(128,128,128,.22); margin: 14px 0 8px; }
+.bb-memory-fill { height: 100%; background: var(--accent, #526b7a); }
 `;
 
 // src/views/BenchmarksTab.tsx
@@ -166,6 +182,10 @@ function BenchmarksTab({ activeProject, workerOnline }) {
   const api = useAppApi();
   const apiRef = useRef(api);
   apiRef.current = api;
+  const [track, setTrack] = useState("all");
+  const [offset, setOffset] = useState(0);
+  const [ledger, setLedger] = useState(null);
+  const [ledgerError, setLedgerError] = useState(null);
   const [sub, setSub] = useState("matrix");
   const [comparison, setComparison] = useState(null);
   const [suites, setSuites] = useState([]);
@@ -199,6 +219,26 @@ function BenchmarksTab({ activeProject, workerOnline }) {
   useEffect(() => {
     void load();
   }, [load]);
+  useEffect(() => {
+    let current = true;
+    const query = new URLSearchParams({ limit: "20", offset: String(offset) });
+    if (track !== "all") query.set("track", track);
+    setLedger(null);
+    apiRef.current.get(`${API}/fusion/receipts?${query}`).then((data) => {
+      if (current) {
+        setLedger(data);
+        setLedgerError(null);
+      }
+    }).catch((err) => {
+      if (current) {
+        setLedger(null);
+        setLedgerError(err instanceof Error ? err.message : String(err));
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [track, offset]);
   async function runFlight() {
     setRunning(true);
     setError(null);
@@ -219,6 +259,58 @@ function BenchmarksTab({ activeProject, workerOnline }) {
   const rows = comparison?.rows ?? [];
   const pelicanModels = pelican?.models ?? [];
   return /* @__PURE__ */ jsxs("div", { style: { display: "grid", gap: 14 }, children: [
+    /* @__PURE__ */ jsxs(Card, { children: [
+      /* @__PURE__ */ jsxs("div", { className: "bb-between", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx(CardTitle, { children: "Evaluation Receipt Ledger" }),
+          /* @__PURE__ */ jsx("div", { className: "bb-muted bb-mono", children: "eval_receipt_v1.jsonl \xB7 paired McNemar gate \xB7 n=150" })
+        ] }),
+        /* @__PURE__ */ jsx(SegmentedControl, { value: track, onChange: (v) => {
+          setTrack(v);
+          setOffset(0);
+        }, segments: [{ key: "all", label: "All" }, { key: "agent", label: "Agent Track" }, { key: "weight", label: "Weight Track" }] })
+      ] }),
+      ledgerError ? /* @__PURE__ */ jsxs("p", { className: "bb-muted", children: [
+        "Ledger unavailable: ",
+        ledgerError
+      ] }) : !ledger ? /* @__PURE__ */ jsx("p", { className: "bb-muted", children: "Loading ledger\u2026" }) : ledger.status !== "available" ? /* @__PURE__ */ jsxs("p", { className: "bb-muted", children: [
+        "Ledger status: ",
+        ledger.status
+      ] }) : ledger.receipts.length === 0 ? /* @__PURE__ */ jsx(EmptyState, { title: "No receipts found" }) : /* @__PURE__ */ jsx("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs("table", { className: "bb-table", children: [
+        /* @__PURE__ */ jsx("thead", { children: /* @__PURE__ */ jsxs("tr", { children: [
+          /* @__PURE__ */ jsx("th", { children: "Receipt" }),
+          /* @__PURE__ */ jsx("th", { children: "Track" }),
+          /* @__PURE__ */ jsx("th", { children: "McNemar Gate \xB7 n=150" }),
+          /* @__PURE__ */ jsx("th", { children: "Provenance" })
+        ] }) }),
+        /* @__PURE__ */ jsx("tbody", { children: ledger.receipts.map((r, i) => /* @__PURE__ */ jsxs("tr", { children: [
+          /* @__PURE__ */ jsx("td", { children: String(r.run_id ?? r.id ?? r.timestamp ?? `Receipt ${offset + i + 1}`) }),
+          /* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsx(Badge, { variant: "muted", children: String(r.track ?? "unknown") }) }),
+          /* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsxs(Badge, { variant: "muted", children: [
+            String(r.mcnemar_verdict ?? r.mcnemar_gate ?? "unknown"),
+            " \xB7 n=",
+            String(r.n ?? r.sample_size ?? "unknown")
+          ] }) }),
+          /* @__PURE__ */ jsx("td", { children: /* @__PURE__ */ jsxs("details", { children: [
+            /* @__PURE__ */ jsx("summary", { children: "View provenance" }),
+            /* @__PURE__ */ jsxs("div", { className: "bb-mono", children: [
+              "git_sha: ",
+              String(r.git_sha ?? "unknown"),
+              /* @__PURE__ */ jsx("br", {}),
+              "occamy_verdict: ",
+              String(r.occamy_verdict ?? "unknown")
+            ] })
+          ] }) })
+        ] }, offset + i)) })
+      ] }) }),
+      ledger?.status === "available" && /* @__PURE__ */ jsxs("div", { className: "bb-between bb-pagination", children: [
+        /* @__PURE__ */ jsx("span", { className: "bb-muted", children: ledger.total ? `${offset + 1}\u2013${Math.min(offset + ledger.receipts.length, ledger.total)} of ${ledger.total}` : "0 receipts" }),
+        /* @__PURE__ */ jsxs("div", { className: "bb-row", children: [
+          /* @__PURE__ */ jsx(Btn, { disabled: offset === 0, onClick: () => setOffset(Math.max(0, offset - 20)), children: "Previous" }),
+          /* @__PURE__ */ jsx(Btn, { disabled: offset + 20 >= ledger.total, onClick: () => setOffset(offset + 20), children: "Next" })
+        ] })
+      ] })
+    ] }),
     /* @__PURE__ */ jsxs("div", { className: "bb-between", children: [
       /* @__PURE__ */ jsx(
         SegmentedControl,
@@ -403,156 +495,102 @@ function BenchmarksTab({ activeProject, workerOnline }) {
 
 // src/views/LibraryTab.tsx
 import { useAppApi as useAppApi2 } from "@kirocrew/app-sdk";
-import { Badge as Badge2, Btn as Btn2, Card as Card2, CardTitle as CardTitle2, EmptyState as EmptyState2, SegmentedControl as SegmentedControl2 } from "@kirocrew/app-sdk/ui";
+import { Badge as Badge2, Btn as Btn2, Card as Card2, CardTitle as CardTitle2, EmptyState as EmptyState2 } from "@kirocrew/app-sdk/ui";
 import { useCallback as useCallback2, useEffect as useEffect2, useMemo, useRef as useRef2, useState as useState2 } from "react";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+var sources = [
+  ["all", "All"],
+  ["platform_atlas", "Platform Atlas"],
+  ["harkness_notebook", "Harkness Notebooks 00\u201316"],
+  ["research_notes", "Research Notes"],
+  ["briefs", "Auto-Briefs"],
+  ["scorecards", "Scorecards"],
+  ["papers", "Papers"]
+];
 function LibraryTab() {
   const api = useAppApi2();
   const apiRef = useRef2(api);
   apiRef.current = api;
-  const [kind, setKind] = useState2("all");
+  const [source, setSource] = useState2("all");
   const [query, setQuery] = useState2("");
   const [items, setItems] = useState2([]);
-  const [papers, setPapers] = useState2([]);
   const [selected, setSelected] = useState2(null);
-  const [docContent, setDocContent] = useState2(null);
-  const [loadingDoc, setLoadingDoc] = useState2(false);
+  const [content, setContent] = useState2(null);
+  const [loading, setLoading] = useState2(false);
   const [error, setError] = useState2(null);
   const load = useCallback2(async () => {
-    try {
-      const res = await apiRef.current.get(`${API}/library`);
-      setItems(res?.items ?? []);
-      setPapers(res?.papers ?? []);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
+    const [vault, legacy] = await Promise.allSettled([
+      apiRef.current.get(`${API}/fusion/vault`),
+      apiRef.current.get(`${API}/library`)
+    ]);
+    const documents = vault.status === "fulfilled" ? vault.value.items ?? [] : [];
+    const scorecards = legacy.status === "fulfilled" ? (legacy.value.items ?? []).filter((item) => /scorecard/i.test(String(item.rel_path))).map((item) => ({ ...item, source: "scorecards", visibility: "Internal Only", legacy: true })) : [];
+    setItems([...documents, ...scorecards]);
+    setError([vault.status === "rejected" ? "Federated vault unavailable" : "", legacy.status === "rejected" ? "Scorecards unavailable" : ""].filter(Boolean).join(" \xB7 ") || null);
   }, []);
   useEffect2(() => {
     void load();
   }, [load]);
-  const filteredItems = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (kind !== "all" && kind !== "papers" && item.kind !== kind) return false;
-      if (q && !String(item.title).toLowerCase().includes(q) && !String(item.category).toLowerCase().includes(q)) {
-        return false;
-      }
-      return true;
-    });
-  }, [items, kind, query]);
-  const filteredPapers = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return papers.filter((p) => {
-      if (!q) return true;
-      return String(p.title).toLowerCase().includes(q) || String(p.family).toLowerCase().includes(q);
-    });
-  }, [papers, query]);
+  const filtered = useMemo(() => items.filter((item) => (source === "all" || item.source === source) && `${item.title} ${item.rel_path} ${item.source}`.toLowerCase().includes(query.trim().toLowerCase())), [items, source, query]);
   async function inspect(item) {
     setSelected(item);
-    setLoadingDoc(true);
-    setDocContent(null);
+    setLoading(true);
+    setContent(null);
     try {
-      const res = await api.get(`${API}/reports/content?path=${encodeURIComponent(item.rel_path)}`);
-      setDocContent(res?.content ?? res?.note ?? JSON.stringify(res, null, 2));
+      if (item.legacy) {
+        const res = await api.get(`${API}/reports/content?path=${encodeURIComponent(item.rel_path)}`);
+        setContent(res.content ?? res.note ?? "Content unavailable");
+      } else {
+        const params = new URLSearchParams({ source: item.source, rel_path: item.rel_path });
+        const res = await api.get(`${API}/fusion/doc?${params}`);
+        setContent(res.content === null ? "PDF indexed on disk; text preview unavailable." : res.content + (res.truncated ? "\n\n[Preview truncated]" : ""));
+      }
     } catch (err) {
-      setDocContent(err instanceof Error ? err.message : String(err));
+      setContent(err instanceof Error ? err.message : String(err));
     } finally {
-      setLoadingDoc(false);
+      setLoading(false);
     }
   }
-  return /* @__PURE__ */ jsxs2("div", { style: { display: "grid", gap: 14 }, children: [
+  return /* @__PURE__ */ jsxs2("div", { className: "bb-stack", children: [
     /* @__PURE__ */ jsxs2("div", { className: "bb-between", children: [
-      /* @__PURE__ */ jsx2(
-        SegmentedControl2,
-        {
-          value: kind,
-          onChange: (v) => setKind(v),
-          segments: [
-            { key: "all", label: `All (${items.length})` },
-            { key: "research_note", label: "Research Notes" },
-            { key: "report", label: "Reports" },
-            { key: "output", label: "Outputs" },
-            { key: "papers", label: `Papers (${papers.length})` }
-          ]
-        }
-      ),
+      /* @__PURE__ */ jsx2("div", { className: "bb-row", children: sources.map(([key, label]) => /* @__PURE__ */ jsx2("button", { type: "button", className: `bb-chip ${source === key ? "active" : ""}`, "aria-pressed": source === key, onClick: () => setSource(key), children: label }, key)) }),
       /* @__PURE__ */ jsxs2("div", { className: "bb-row", children: [
-        /* @__PURE__ */ jsx2(
-          "input",
-          {
-            className: "bb-input",
-            placeholder: "Filter artifacts or papers\u2026",
-            value: query,
-            onChange: (e) => setQuery(e.target.value)
-          }
-        ),
+        /* @__PURE__ */ jsx2("input", { className: "bb-input", "aria-label": "Search library", placeholder: "Search all sources\u2026", value: query, onChange: (e) => setQuery(e.target.value) }),
         /* @__PURE__ */ jsx2(Btn2, { onClick: () => void load(), children: "Refresh" })
       ] })
     ] }),
     error && /* @__PURE__ */ jsxs2(Card2, { children: [
-      /* @__PURE__ */ jsx2(Badge2, { variant: "warn", children: "error" }),
+      /* @__PURE__ */ jsx2(Badge2, { variant: "warn", children: "unavailable" }),
       " ",
       error
     ] }),
-    kind === "papers" ? /* @__PURE__ */ jsxs2(Card2, { children: [
-      /* @__PURE__ */ jsxs2(CardTitle2, { children: [
-        "Landmark Weight-Space & Architecture Papers (",
-        filteredPapers.length,
-        ")"
-      ] }),
-      /* @__PURE__ */ jsx2("div", { className: "bb-table-wrap", style: { marginTop: 10 }, children: /* @__PURE__ */ jsxs2("table", { className: "bb-table", children: [
-        /* @__PURE__ */ jsx2("thead", { children: /* @__PURE__ */ jsxs2("tr", { children: [
-          /* @__PURE__ */ jsx2("th", { children: "Title" }),
-          /* @__PURE__ */ jsx2("th", { children: "Family" }),
-          /* @__PURE__ */ jsx2("th", { children: "Year" }),
-          /* @__PURE__ */ jsx2("th", { children: "Local PDF" })
-        ] }) }),
-        /* @__PURE__ */ jsx2("tbody", { children: filteredPapers.map((p) => /* @__PURE__ */ jsxs2("tr", { children: [
-          /* @__PURE__ */ jsxs2("td", { children: [
-            /* @__PURE__ */ jsx2("div", { children: /* @__PURE__ */ jsx2("strong", { children: p.title }) }),
-            /* @__PURE__ */ jsx2("div", { className: "bb-muted", children: p.authors })
-          ] }),
-          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: p.family }),
-          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: p.year ?? "\u2014" }),
-          /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsx2(Badge2, { variant: p.on_disk ? "ok" : "muted", children: p.on_disk ? fmtBytes(p.size_bytes) : "indexed" }) })
-        ] }, p.id)) })
-      ] }) })
-    ] }) : /* @__PURE__ */ jsxs2("div", { className: "bb-split", children: [
+    /* @__PURE__ */ jsxs2("div", { className: "bb-split", children: [
       /* @__PURE__ */ jsxs2(Card2, { children: [
         /* @__PURE__ */ jsxs2(CardTitle2, { children: [
-          "Artifacts (",
-          filteredItems.length,
+          "Documents (",
+          filtered.length,
           ")"
         ] }),
-        /* @__PURE__ */ jsx2("div", { style: { maxHeight: 520, overflowY: "auto", marginTop: 8 }, children: filteredItems.map((item) => /* @__PURE__ */ jsxs2(
-          "button",
-          {
-            type: "button",
-            className: `bb-list-item ${selected?.id === item.id ? "active" : ""}`,
-            onClick: () => void inspect(item),
-            children: [
-              /* @__PURE__ */ jsxs2("div", { style: { minWidth: 0 }, children: [
-                /* @__PURE__ */ jsxs2("div", { className: "bb-muted bb-mono", children: [
-                  item.category,
-                  " \xB7 ",
-                  item.type
-                ] }),
-                /* @__PURE__ */ jsx2("div", { style: { fontSize: 13, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: item.title })
-              ] }),
-              /* @__PURE__ */ jsxs2("div", { className: "bb-row", children: [
-                /* @__PURE__ */ jsx2(Badge2, { variant: /output|NEXT_RESEARCH|EMPIRICAL|DEEP_RESEARCH|report/i.test(String(item.rel_path || item.kind)) ? "warn" : "muted", children: /output|NEXT_RESEARCH|EMPIRICAL|DEEP_RESEARCH|report/i.test(String(item.rel_path || item.kind)) ? "Internal Only" : "Public-Safe" }),
-                /* @__PURE__ */ jsx2(Badge2, { variant: "muted", children: fmtBytes(item.size_bytes) })
-              ] })
-            ]
-          },
-          item.id
-        )) })
+        /* @__PURE__ */ jsx2("div", { className: "bb-document-list", children: filtered.map((item) => /* @__PURE__ */ jsxs2("button", { type: "button", className: `bb-list-item ${selected?.id === item.id ? "active" : ""}`, onClick: () => void inspect(item), children: [
+          /* @__PURE__ */ jsxs2("div", { children: [
+            /* @__PURE__ */ jsxs2("div", { className: "bb-mono bb-muted", children: [
+              sources.find(([key]) => key === item.source)?.[1] ?? item.source,
+              " \xB7 ",
+              item.type
+            ] }),
+            /* @__PURE__ */ jsx2("strong", { children: item.title })
+          ] }),
+          /* @__PURE__ */ jsxs2("div", { className: "bb-row", children: [
+            /* @__PURE__ */ jsx2(Badge2, { variant: item.visibility === "Public-Safe" ? "ok" : "warn", children: item.visibility }),
+            /* @__PURE__ */ jsx2(Badge2, { variant: "muted", children: fmtBytes(item.size_bytes) })
+          ] })
+        ] }, item.id)) }),
+        filtered.length === 0 && /* @__PURE__ */ jsx2(EmptyState2, { title: "No matching documents" })
       ] }),
       /* @__PURE__ */ jsxs2(Card2, { children: [
-        /* @__PURE__ */ jsx2(CardTitle2, { children: selected ? selected.title : "Artifact Inspector" }),
-        selected && /* @__PURE__ */ jsx2("div", { className: "bb-mono bb-muted", style: { marginBottom: 8 }, children: selected.rel_path }),
-        !selected ? /* @__PURE__ */ jsx2(EmptyState2, { title: "Select a report or research note", description: "Consolidated engine research notes, papers, and generation scorecards appear here." }) : loadingDoc ? /* @__PURE__ */ jsx2("div", { className: "bb-muted", children: "Loading artifact\u2026" }) : /* @__PURE__ */ jsx2("pre", { className: "bb-pre", style: { maxHeight: 500 }, children: docContent })
+        /* @__PURE__ */ jsx2(CardTitle2, { children: selected?.title ?? "Document Reader" }),
+        selected && /* @__PURE__ */ jsx2("div", { className: "bb-mono bb-muted", children: selected.rel_path }),
+        !selected ? /* @__PURE__ */ jsx2(EmptyState2, { title: "Select a document" }) : loading ? /* @__PURE__ */ jsx2("p", { className: "bb-muted", children: "Loading document\u2026" }) : /* @__PURE__ */ jsx2("pre", { className: "bb-pre", children: content })
       ] })
     ] })
   ] });
@@ -560,9 +598,24 @@ function LibraryTab() {
 
 // src/views/OverviewTab.tsx
 import { Badge as Badge3, Btn as Btn3, Card as Card3, CardTitle as CardTitle3, EmptyState as EmptyState3, StatCard } from "@kirocrew/app-sdk/ui";
-import { useState as useState3 } from "react";
+import { useCallback as useCallback3, useEffect as useEffect3, useRef as useRef3, useState as useState3 } from "react";
+import { useAppApi as useAppApi3 } from "@kirocrew/app-sdk";
 import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
-function OverviewTab({ data, busy, onSelectProject, onWorkerAction, onSwarmAction }) {
+function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSwarmAction }) {
+  const api = useAppApi3();
+  const apiRef = useRef3(api);
+  apiRef.current = api;
+  const [adapters, setAdapters] = useState3(null);
+  const loadAdapters = useCallback3(async () => {
+    try {
+      setAdapters(await apiRef.current.get(`${API}/fusion/adapters`));
+    } catch {
+      setAdapters(null);
+    }
+  }, []);
+  useEffect3(() => {
+    void loadAdapters();
+  }, [loadAdapters]);
   const [showLogs, setShowLogs] = useState3(true);
   const swarm = data.live_swarm;
   const workerOnline = data.worker.state === "online";
@@ -570,6 +623,42 @@ function OverviewTab({ data, busy, onSelectProject, onWorkerAction, onSwarmActio
   const tokVal = swarm.tokens_processed != null ? `${Number(swarm.tokens_processed).toLocaleString()} (${fmtNum(swarm.tokens_per_second)} tok/s)` : "unknown";
   const hwVal = swarm.m4_max_watts != null || swarm.peak_memory_mb != null ? `${fmtNum(swarm.m4_max_watts)} W \xB7 ${swarm.peak_memory_mb != null ? (swarm.peak_memory_mb / 1024).toFixed(1) : "unknown"} GB` : "unknown";
   return /* @__PURE__ */ jsxs3("div", { style: { display: "grid", gap: 14 }, children: [
+    /* @__PURE__ */ jsxs3("div", { className: "bb-grid-2", children: [
+      /* @__PURE__ */ jsxs3(Card3, { children: [
+        /* @__PURE__ */ jsx3(CardTitle3, { children: "Unified Platform Co-Residency" }),
+        /* @__PURE__ */ jsxs3("div", { className: "bb-status-grid", children: [
+          [["Harkness Studio", "harkness_studio", 8420], ["MLX Daemon", "mlx_daemon", 8e3], ["OMLX", "omlx", 8199]].map(([label, key, port]) => /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+            /* @__PURE__ */ jsxs3("span", { children: [
+              label,
+              " \xB7 :",
+              port
+            ] }),
+            /* @__PURE__ */ jsx3(Badge3, { variant: fusion?.services?.[String(key)]?.status === "online" ? "ok" : "muted", children: fusion?.services?.[String(key)]?.status ?? "unknown" })
+          ] }, String(key))),
+          /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+            /* @__PURE__ */ jsxs3("span", { children: [
+              "MLX Worker \xB7 :",
+              data.worker.port
+            ] }),
+            /* @__PURE__ */ jsx3(Badge3, { variant: workerOnline ? "ok" : "muted", children: data.worker.state })
+          ] }),
+          /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+            /* @__PURE__ */ jsx3("span", { className: "bb-mono", children: "metal_lease.json" }),
+            /* @__PURE__ */ jsx3(Badge3, { variant: fusion?.metal_lease ? "warn" : "muted", children: fusion?.metal_lease ? "available" : "unknown" })
+          ] })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs3(Card3, { children: [
+        /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+          /* @__PURE__ */ jsx3(CardTitle3, { children: "Adapter Promotion Pipeline" }),
+          /* @__PURE__ */ jsx3(Btn3, { onClick: () => void loadAdapters(), children: "Refresh" })
+        ] }),
+        /* @__PURE__ */ jsx3("div", { className: "bb-pipeline", children: [["_staging", adapters?.staging], ["ACTIVE", adapters?.active], ["_quarantine", adapters?.quarantine]].map(([label, value]) => /* @__PURE__ */ jsxs3("div", { className: "bb-pipeline-stage", children: [
+          /* @__PURE__ */ jsx3("strong", { children: String(label) }),
+          /* @__PURE__ */ jsx3("div", { className: "bb-mono bb-muted", children: value == null ? "unknown" : Array.isArray(value) ? value.length ? value.join(", ") : "empty" : typeof value === "object" ? JSON.stringify(value) : String(value) })
+        ] }, String(label))) })
+      ] })
+    ] }),
     /* @__PURE__ */ jsx3(Card3, { children: /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
       /* @__PURE__ */ jsxs3("div", { children: [
         /* @__PURE__ */ jsx3(CardTitle3, { children: "Campaign & MLX Worker Controls" }),
@@ -687,26 +776,32 @@ function OverviewTab({ data, busy, onSelectProject, onWorkerAction, onSwarmActio
 }
 
 // src/views/StorageTab.tsx
-import { useAppApi as useAppApi3 } from "@kirocrew/app-sdk";
+import { useAppApi as useAppApi4 } from "@kirocrew/app-sdk";
 import { Badge as Badge4, Btn as Btn4, Card as Card4, CardTitle as CardTitle4, EmptyState as EmptyState4 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback3, useEffect as useEffect3, useRef as useRef3, useState as useState4 } from "react";
+import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef4, useState as useState4 } from "react";
 import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 function StorageTab() {
-  const api = useAppApi3();
-  const apiRef = useRef3(api);
+  const api = useAppApi4();
+  const apiRef = useRef4(api);
   apiRef.current = api;
+  const [fusion, setFusion] = useState4(null);
+  const [harness, setHarness] = useState4(null);
+  const [leaseMessage, setLeaseMessage] = useState4(null);
   const [breakdown, setBreakdown] = useState4(null);
   const [diag, setDiag] = useState4(null);
   const [dryRunResult, setDryRunResult] = useState4(null);
   const [busy, setBusy] = useState4(false);
   const [error, setError] = useState4(null);
-  const load = useCallback3(async () => {
+  const load = useCallback4(async () => {
     try {
       const client = apiRef.current;
       const [st, dg] = await Promise.all([
         client.get(`${API}/storage/breakdown`),
         client.get(`${API}/diagnostics`)
       ]);
+      const [fs, hs] = await Promise.allSettled([client.get(`${API}/fusion/status`), client.get(`${API}/fusion/harness_storage`)]);
+      setFusion(fs.status === "fulfilled" ? fs.value : null);
+      setHarness(hs.status === "fulfilled" ? hs.value : null);
       setBreakdown(st);
       setDiag(dg);
       setError(null);
@@ -714,7 +809,7 @@ function StorageTab() {
       setError(err instanceof Error ? err.message : String(err));
     }
   }, []);
-  useEffect3(() => {
+  useEffect4(() => {
     void load();
   }, [load]);
   async function runPrune(dryRun) {
@@ -730,6 +825,22 @@ function StorageTab() {
       setBusy(false);
     }
   }
+  async function releaseLease() {
+    if (!window.confirm("Request release of this stale Metal lease? The gateway will verify that release is safe.")) return;
+    setBusy(true);
+    setLeaseMessage(null);
+    try {
+      const res = await api.post(`${API}/fusion/lease/release`, { confirm_stale: true });
+      setLeaseMessage(res.status);
+      await load();
+    } catch (err) {
+      setLeaseMessage(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const detail = diag?.worker?.state === "online" ? diag.worker.detail : null;
+  const active = typeof detail?.mlx_active_gb === "number" ? detail.mlx_active_gb : null;
   const dirs = breakdown?.directories ?? [];
   const totalBytes = Number(breakdown?.total_bytes || 0) || 1;
   return /* @__PURE__ */ jsxs4("div", { style: { display: "grid", gap: 14 }, children: [
@@ -739,6 +850,52 @@ function StorageTab() {
       error
     ] }),
     /* @__PURE__ */ jsxs4("div", { className: "bb-grid-2", children: [
+      /* @__PURE__ */ jsxs4(Card4, { children: [
+        /* @__PURE__ */ jsx4(CardTitle4, { children: "128 GB Unified Memory Co-Residency" }),
+        /* @__PURE__ */ jsx4("div", { className: "bb-muted", children: "Plane 2 active Metal memory shown against 128 GB. Other processes and available headroom are unknown." }),
+        /* @__PURE__ */ jsx4("div", { className: "bb-memory", role: "img", "aria-label": `Plane 2 active ${active == null ? "unknown" : `${active} GB`} out of 128 GB`, children: /* @__PURE__ */ jsx4("div", { className: "bb-memory-fill", style: { width: `${active == null ? 0 : Math.min(100, Math.max(0, active / 128 * 100))}%` } }) }),
+        /* @__PURE__ */ jsxs4("div", { className: "bb-mono bb-muted", children: [
+          "Plane 2 PID ",
+          diag?.worker?.pid ?? "unknown",
+          " \xB7 Active ",
+          fmtNum(active, 2),
+          " GB \xB7 Cache ",
+          fmtNum(detail?.mlx_cache_gb, 2),
+          " GB \xB7 Peak ",
+          fmtNum(detail?.mlx_peak_gb, 2),
+          " GB \xB7 RSS ",
+          fmtNum(detail?.process_rss_mb, 1),
+          " MB"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxs4(Card4, { children: [
+        /* @__PURE__ */ jsxs4("div", { className: "bb-between", children: [
+          /* @__PURE__ */ jsx4(CardTitle4, { children: "metal_lease.json Inspector" }),
+          /* @__PURE__ */ jsx4(Btn4, { disabled: busy || !fusion?.metal_lease, onClick: () => void releaseLease(), children: "Release Stale Lease\u2026" })
+        ] }),
+        /* @__PURE__ */ jsx4("div", { className: "bb-muted", children: "The gateway verifies staleness before release." }),
+        /* @__PURE__ */ jsx4("pre", { className: "bb-pre", children: fusion?.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : "unknown" }),
+        leaseMessage && /* @__PURE__ */ jsx4("div", { role: "status", className: "bb-muted", children: leaseMessage })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs4("div", { className: "bb-grid-2", children: [
+      /* @__PURE__ */ jsxs4(Card4, { children: [
+        /* @__PURE__ */ jsx4(CardTitle4, { children: "~/.harness/ Storage \xB7 Read Only" }),
+        !harness ? /* @__PURE__ */ jsx4(EmptyState4, { title: "Harness storage unavailable" }) : /* @__PURE__ */ jsx4("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs4("table", { className: "bb-table", children: [
+          /* @__PURE__ */ jsx4("thead", { children: /* @__PURE__ */ jsxs4("tr", { children: [
+            /* @__PURE__ */ jsx4("th", { children: "Entry" }),
+            /* @__PURE__ */ jsx4("th", { children: "Status" }),
+            /* @__PURE__ */ jsx4("th", { children: "Entries" }),
+            /* @__PURE__ */ jsx4("th", { children: "Size" })
+          ] }) }),
+          /* @__PURE__ */ jsx4("tbody", { children: harness.entries.map((entry) => /* @__PURE__ */ jsxs4("tr", { children: [
+            /* @__PURE__ */ jsx4("td", { className: "bb-mono", children: entry.name }),
+            /* @__PURE__ */ jsx4("td", { children: entry.status }),
+            /* @__PURE__ */ jsx4("td", { children: entry.entry_count ?? "unknown" }),
+            /* @__PURE__ */ jsx4("td", { children: fmtBytes(entry.size_bytes) })
+          ] }, entry.name)) })
+        ] }) })
+      ] }),
       /* @__PURE__ */ jsxs4(Card4, { children: [
         /* @__PURE__ */ jsxs4("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
           /* @__PURE__ */ jsxs4("div", { children: [
@@ -849,9 +1006,9 @@ function StorageTab() {
 }
 
 // src/views/WeightLabTab.tsx
-import { useAppApi as useAppApi4 } from "@kirocrew/app-sdk";
+import { useAppApi as useAppApi5 } from "@kirocrew/app-sdk";
 import { Badge as Badge5, Btn as Btn5, Card as Card5, CardTitle as CardTitle5, EmptyState as EmptyState5 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef4, useState as useState5 } from "react";
+import { useCallback as useCallback5, useEffect as useEffect5, useRef as useRef5, useState as useState5 } from "react";
 import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
 var COHORT_HINTS = {
   pure_svd: "Truncates the plastic tail of the SVD spectrum with Smooth Tanh windowing.",
@@ -860,8 +1017,8 @@ var COHORT_HINTS = {
   hybrid: "Nullspace-projected hybrid crossover preserving anchor orthogonal directions."
 };
 function WeightLabTab({ workerOnline, onOpenStorage }) {
-  const api = useAppApi4();
-  const apiRef = useRef4(api);
+  const api = useAppApi5();
+  const apiRef = useRef5(api);
   apiRef.current = api;
   const [models, setModels] = useState5([]);
   const [project, setProject] = useState5("qwen2");
@@ -872,9 +1029,10 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
   const [rank, setRank] = useState5(16);
   const [nullspace, setNullspace] = useState5(true);
   const [busy, setBusy] = useState5(false);
+  const [preflight, setPreflight] = useState5(null);
   const [result, setResult] = useState5(null);
   const [error, setError] = useState5(null);
-  const loadModels = useCallback4(async () => {
+  const loadModels = useCallback5(async () => {
     try {
       const res = await apiRef.current.get(`${API}/models`);
       setModels(res?.models ?? []);
@@ -882,15 +1040,29 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
       setError(err instanceof Error ? err.message : String(err));
     }
   }, []);
-  useEffect4(() => {
+  useEffect5(() => {
     void loadModels();
   }, [loadModels]);
+  async function runPreflight() {
+    setBusy(true);
+    setError(null);
+    setPreflight(null);
+    try {
+      const selected2 = models.find((m) => m.resolved_path === project);
+      setPreflight(await api.post(`${API}/preflight/safetensors`, { model_id: selected2?.id ?? project, model_path: selected2?.resolved_path }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function executeKernel() {
     setBusy(true);
     setError(null);
     try {
       const res = await api.post(`${API}/mlx/spectrum`, {
-        project,
+        project: models.find((m) => m.resolved_path === project)?.id ?? project,
+        model_path: models.find((m) => m.resolved_path === project)?.resolved_path,
         cohort,
         layer,
         module: moduleName,
@@ -906,6 +1078,9 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
       setBusy(false);
     }
   }
+  const selected = models.find((m) => m.resolved_path === project);
+  const headroom = preflight?.headroom_gb;
+  const estimate = preflight?.estimated_metal_gb ?? selected?.estimated_metal_gb;
   const sv = result?.top_singular_values ?? [];
   const maxSv = Math.max(...sv, 1e-6);
   return /* @__PURE__ */ jsxs5("div", { style: { display: "grid", gap: 14 }, children: [
@@ -931,11 +1106,19 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
           children: [
             /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
               /* @__PURE__ */ jsx5("strong", { children: m.id }),
-              /* @__PURE__ */ jsx5(Badge5, { variant: m.weights_status === "weights_ready" ? "ok" : "warn", children: m.weights_status })
+              /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
+                /* @__PURE__ */ jsx5(Badge5, { variant: "muted", children: m.architecture ?? "unknown" }),
+                /* @__PURE__ */ jsx5(Badge5, { variant: "muted", children: m.quantized == null ? "quantization unknown" : m.quantized ? "quantized" : "unquantized" }),
+                /* @__PURE__ */ jsx5(Badge5, { variant: m.weights_status === "weights_ready" ? "ok" : "warn", children: m.weights_status })
+              ] })
             ] }),
             /* @__PURE__ */ jsxs5("div", { className: "bb-mono bb-muted", children: [
-              m.model_type,
+              m.source,
               " \xB7 ",
+              m.model_type,
+              " \xB7 estimated Metal ",
+              fmtNum(m.estimated_metal_gb, 2),
+              " GB \xB7 ",
               m.num_hidden_layers ?? "?",
               "L \xB7 dim ",
               m.hidden_size ?? "?",
@@ -945,7 +1128,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", children: m.resolved_path })
           ]
         },
-        m.id
+        m.resolved_path
       )) })
     ] }),
     /* @__PURE__ */ jsxs5("div", { className: "bb-split", children: [
@@ -955,24 +1138,51 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
         /* @__PURE__ */ jsxs5("div", { style: { display: "grid", gap: 10 }, children: [
           /* @__PURE__ */ jsxs5("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Target Weight Source",
-            /* @__PURE__ */ jsxs5("select", { className: "bb-select", value: project, onChange: (e) => setProject(e.target.value), children: [
-              /* @__PURE__ */ jsx5("option", { value: "qwen2", children: "qwen2-0.5b-abliterated (Local BF16)" }),
-              models.filter((m) => m.id !== "qwen2-0.5b-abliterated").map((m) => /* @__PURE__ */ jsxs5("option", { value: m.id, children: [
+            /* @__PURE__ */ jsxs5("select", { className: "bb-select", value: project, onChange: (e) => {
+              setProject(e.target.value);
+              setPreflight(null);
+              setResult(null);
+              setError(null);
+            }, children: [
+              /* @__PURE__ */ jsx5("option", { value: "qwen2", children: "qwen2 (configured worker default)" }),
+              models.map((m) => /* @__PURE__ */ jsxs5("option", { value: m.resolved_path, children: [
                 m.id,
-                " (",
-                m.weights_status,
-                ")"
-              ] }, m.id)),
+                " \xB7 ",
+                m.source,
+                " \xB7 ",
+                m.weights_status
+              ] }, m.resolved_path)),
               /* @__PURE__ */ jsx5("option", { value: "proto", children: "Proto Nemotron 3.5" }),
               /* @__PURE__ */ jsx5("option", { value: "jimmy", children: "Jimmy Gemma-4" })
             ] })
+          ] }),
+          /* @__PURE__ */ jsxs5("div", { className: "bb-notice", children: [
+            "Estimated Metal: ",
+            fmtNum(estimate, 2),
+            " GB \xB7 Headroom: ",
+            fmtNum(headroom, 2),
+            " GB ",
+            /* @__PURE__ */ jsx5("span", { className: "bb-muted", children: "(serialized weights baseline; excludes runtime overhead)" }),
+            estimate != null && headroom != null && estimate > headroom && /* @__PURE__ */ jsx5("div", { className: "bb-warning", children: "Estimated footprint exceeds reported headroom." })
+          ] }),
+          /* @__PURE__ */ jsx5(Btn5, { disabled: busy || !workerOnline, onClick: () => void runPreflight(), children: "Preflight Check" }),
+          preflight && /* @__PURE__ */ jsxs5("div", { className: "bb-notice", children: [
+            /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
+              /* @__PURE__ */ jsxs5(Badge5, { variant: preflight.ok ? "ok" : "warn", children: [
+                "Preflight \xB7 ",
+                preflight.status ?? "unknown"
+              ] }),
+              !preflight.ok && onOpenStorage && /* @__PURE__ */ jsx5(Btn5, { onClick: onOpenStorage, children: "Open Storage & Health" })
+            ] }),
+            !preflight.ok && /* @__PURE__ */ jsx5("p", { className: "bb-muted", children: "Inspect the model shards and memory headroom before running a kernel." }),
+            /* @__PURE__ */ jsx5("pre", { className: "bb-pre", children: JSON.stringify(preflight, null, 2) })
           ] }),
           /* @__PURE__ */ jsxs5("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Operator Cohort",
             /* @__PURE__ */ jsxs5("select", { className: "bb-select", value: cohort, onChange: (e) => setCohort(e.target.value), children: [
               /* @__PURE__ */ jsx5("option", { value: "pure_svd", children: "Cohort 1: Plastic Tail SVD" }),
               /* @__PURE__ */ jsx5("option", { value: "pure_dual", children: "Cohort 2: Bilinear Procrustes" }),
-              /* @__PURE__ */ jsx5("option", { value: "pure_graft", children: "Cohort 3: Optimal Transport Graft" }),
+              /* @__PURE__ */ jsx5("option", { value: "pure_graft", children: "Cohort 3: Subspace Blue \xB7 Optimal Transport Graft" }),
               /* @__PURE__ */ jsx5("option", { value: "hybrid", children: "Cohort 4: Hybrid Nullspace" })
             ] }),
             /* @__PURE__ */ jsx5("span", { className: "bb-muted", children: COHORT_HINTS[cohort] })
@@ -1060,10 +1270,11 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             },
             children: [
               /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
-                /* @__PURE__ */ jsx5(Badge5, { variant: "warn", children: error.includes("kernel_busy") ? "409 kernel_busy" : error.includes("non_finite") ? "422 non_finite_weights" : "422 weights_unavailable" }),
+                /* @__PURE__ */ jsx5(Badge5, { variant: "warn", children: error.includes("409") || error.includes("kernel_busy") ? "409 \xB7 Resource busy" : error.includes("422") || error.includes("weights_unavailable") || error.includes("non_finite") ? "422 \xB7 Preflight or weights" : "Request error" }),
                 onOpenStorage && /* @__PURE__ */ jsx5(Btn5, { onClick: onOpenStorage, children: "Open Storage & Health" })
               ] }),
-              /* @__PURE__ */ jsx5("div", { className: "bb-mono", style: { fontSize: 12 }, children: error })
+              /* @__PURE__ */ jsx5("div", { className: "bb-mono", style: { fontSize: 12 }, children: error }),
+              /* @__PURE__ */ jsx5("div", { className: "bb-muted", children: "Check model shards and available memory; if a lease is blocking work, inspect its holder in Storage & Health." })
             ]
           }
         ),
@@ -1095,7 +1306,12 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               "%"
             ] }),
             /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
-              "Drift ",
+              "BF16 drift ",
+              fmtNum(result.bf16_drift_pct, 6),
+              "%"
+            ] }),
+            /* @__PURE__ */ jsxs5(Badge5, { variant: "muted", children: [
+              "Predicted anchor drift ",
               fmtNum(result.predicted_anchor_drift_pct, 6),
               "%"
             ] }),
@@ -1135,26 +1351,32 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
 // src/App.tsx
 import { Fragment, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 function BenderBench() {
-  const api = useAppApi5();
-  const apiRef = useRef5(api);
+  const api = useAppApi6();
+  const apiRef = useRef6(api);
   apiRef.current = api;
   const { openChat } = useChatLauncher();
   const [tab, setTab] = useState6("overview");
   const [overview, setOverview] = useState6(null);
+  const [fusion, setFusion] = useState6(null);
   const [lastSynced, setLastSynced] = useState6("");
   const [busy, setBusy] = useState6("");
   const [error, setError] = useState6(null);
-  const refresh = useCallback5(async () => {
+  const refresh = useCallback6(async () => {
     try {
       const next = await apiRef.current.get(`${API}/overview`);
       setOverview(next);
+      try {
+        setFusion(await apiRef.current.get(`${API}/fusion/status`));
+      } catch {
+        setFusion(null);
+      }
       setLastSynced((/* @__PURE__ */ new Date()).toLocaleTimeString([], { hour12: false }));
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     }
   }, []);
-  useEffect5(() => {
+  useEffect6(() => {
     void refresh();
     const timer = window.setInterval(() => {
       if (!document.hidden) void refresh();
@@ -1205,11 +1427,20 @@ function BenderBench() {
     /* @__PURE__ */ jsx6(
       PageHeader,
       {
-        title: `Bender-Bench${overview?.project?.name ? ` \xB7 ${overview.project.name}` : ""}`,
+        title: `AI Research Bench${overview?.project?.name ? ` \xB7 ${overview.project.name}` : ""}`,
         subtitle: "Apple Silicon MLX Weight-Space Programming, 15-Suite Ground-Truth Evaluator & Dossier Vault",
         actions: /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
           /* @__PURE__ */ jsx6(Badge6, { variant: workerOnline ? "ok" : "muted", children: workerOnline ? `MLX Worker :${overview?.worker?.port}` : "MLX Worker offline (disk mode)" }),
           /* @__PURE__ */ jsx6(Badge6, { variant: lockBusy ? "warn" : "muted", children: lockBusy ? `Kernel Busy \xB7 ${lockOp || "op"}` : "Kernel Idle" }),
+          /* @__PURE__ */ jsxs6(Badge6, { variant: fusion?.metal_lease ? "warn" : "muted", children: [
+            "Metal Lease \xB7 ",
+            fusion?.metal_lease ? "held" : "unknown"
+          ] }),
+          /* @__PURE__ */ jsxs6(Badge6, { variant: fusion?.services?.harkness_studio?.status === "online" ? "ok" : "muted", children: [
+            "Harkness :8420 \xB7 ",
+            fusion?.services?.harkness_studio?.status ?? "unknown"
+          ] }),
+          /* @__PURE__ */ jsx6("a", { className: "bb-link", href: "http://127.0.0.1:8420", target: "_blank", rel: "noopener noreferrer", children: "Open Harkness Studio \u2197" }),
           lastSynced && /* @__PURE__ */ jsxs6("span", { className: "bb-mono bb-muted", children: [
             "Synced ",
             lastSynced
@@ -1220,9 +1451,9 @@ function BenderBench() {
             {
               primary: true,
               onClick: () => openChat({
-                agent: "bender-bench-conductor",
-                folder: "Bender-Bench/Conductor",
-                prompt: "Summarize the active Bender-Bench campaign, recent verified runs, and storage posture."
+                agent: "ai-research-bench-conductor",
+                folder: "AI-Research-Bench/Conductor",
+                prompt: "Summarize the active AI Research Bench campaign, recent verified runs, and storage posture."
               }),
               children: "Ask Conductor"
             }
@@ -1236,7 +1467,7 @@ function BenderBench() {
       error
     ] }),
     /* @__PURE__ */ jsx6(
-      SegmentedControl3,
+      SegmentedControl2,
       {
         value: tab,
         onChange: (v) => setTab(v),
@@ -1254,6 +1485,7 @@ function BenderBench() {
         OverviewTab,
         {
           data: overview,
+          fusion,
           busy,
           onSelectProject: (id) => void selectProject(id),
           onWorkerAction: (a) => void workerAction(a),

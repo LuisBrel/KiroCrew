@@ -1,4 +1,4 @@
-export const API = '/apps/bender-bench/api'
+export const API = '/apps/ai-research-bench/api'
 
 export type Json = Record<string, any>
 
@@ -83,3 +83,20 @@ export function fmtBytes(bytes: number | null | undefined): string {
   if (b >= 1_000) return `${(b / 1_000).toFixed(1)} KB`
   return `${b} B`
 }
+
+export type Availability = 'online' | 'offline' | 'unknown'
+export interface FusionStatus {
+  metal_lease: Json | null
+  lease_status: string
+  services: Record<string, { status: Availability; host: string; port: number }>
+}
+export interface FusionAdapters { active: unknown; manifest: unknown; staging: string[] | null; quarantine: string[] | null }
+export interface FusionReceipt extends Json { track?: string; git_sha?: string; occamy_verdict?: string; mcnemar_verdict?: string; n?: number }
+export interface FusionReceipts { status: string; total: number; limit: number; offset: number; receipts: FusionReceipt[] }
+export interface VaultItem { id: string; source: string; rel_path: string; title: string; type: string; visibility: 'Internal Only' | 'Public-Safe'; size_bytes: number }
+export interface FusionVault { items: VaultItem[]; total: number }
+export interface FusionDocument extends VaultItem { content: string | null; truncated: boolean }
+export interface HarnessStorage { entries: Array<{ name: string; status: string; entry_count: number | null; size_bytes: number | null }> }
+export interface PreflightRequest { model_id?: string; model_path?: string }
+export interface PreflightResult extends Json { ok?: boolean; status?: string; estimated_metal_gb?: number; headroom_gb?: number }
+export interface LeaseReleaseResult { ok: boolean; released: boolean; status: string }

@@ -1,7 +1,7 @@
 import { useAppApi, useChatLauncher } from '@kirocrew/app-sdk'
 import { Badge, Btn, Card, EmptyState, PageHeader, SegmentedControl } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { API, type OverviewPayload } from './api'
+import { API, type FusionStatus, type OverviewPayload } from './api'
 import { BENDER_CSS } from './benderStyles'
 import BenchmarksTab from './views/BenchmarksTab'
 import LibraryTab from './views/LibraryTab'
@@ -18,6 +18,7 @@ export default function BenderBench() {
   const { openChat } = useChatLauncher()
   const [tab, setTab] = useState<Tab>('overview')
   const [overview, setOverview] = useState<OverviewPayload | null>(null)
+  const [fusion, setFusion] = useState<FusionStatus | null>(null)
   const [lastSynced, setLastSynced] = useState<string>('')
   const [busy, setBusy] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -26,6 +27,7 @@ export default function BenderBench() {
     try {
       const next = await apiRef.current.get<OverviewPayload>(`${API}/overview`)
       setOverview(next)
+      try { setFusion(await apiRef.current.get<FusionStatus>(`${API}/fusion/status`)) } catch { setFusion(null) }
       setLastSynced(new Date().toLocaleTimeString([], { hour12: false }))
       setError(null)
     } catch (err) {
@@ -88,7 +90,7 @@ export default function BenderBench() {
     <div className="bb-root">
       <style>{BENDER_CSS}</style>
       <PageHeader
-        title={`Bender-Bench${overview?.project?.name ? ` · ${overview.project.name}` : ''}`}
+        title={`AI Research Bench${overview?.project?.name ? ` · ${overview.project.name}` : ''}`}
         subtitle="Apple Silicon MLX Weight-Space Programming, 15-Suite Ground-Truth Evaluator & Dossier Vault"
         actions={
           <div className="bb-row">
@@ -98,15 +100,18 @@ export default function BenderBench() {
             <Badge variant={lockBusy ? 'warn' : 'muted'}>
               {lockBusy ? `Kernel Busy · ${lockOp || 'op'}` : 'Kernel Idle'}
             </Badge>
+            <Badge variant={fusion?.metal_lease ? 'warn' : 'muted'}>Metal Lease · {fusion?.metal_lease ? 'held' : 'unknown'}</Badge>
+            <Badge variant={fusion?.services?.harkness_studio?.status === 'online' ? 'ok' : 'muted'}>Harkness :8420 · {fusion?.services?.harkness_studio?.status ?? 'unknown'}</Badge>
+            <a className="bb-link" href="http://127.0.0.1:8420" target="_blank" rel="noopener noreferrer">Open Harkness Studio ↗</a>
             {lastSynced && <span className="bb-mono bb-muted">Synced {lastSynced}</span>}
             <Btn onClick={() => void refresh()} disabled={!!busy}>Refresh</Btn>
             <Btn
               primary
               onClick={() =>
                 openChat({
-                  agent: 'bender-bench-conductor',
-                  folder: 'Bender-Bench/Conductor',
-                  prompt: 'Summarize the active Bender-Bench campaign, recent verified runs, and storage posture.',
+                  agent: 'ai-research-bench-conductor',
+                  folder: 'AI-Research-Bench/Conductor',
+                  prompt: 'Summarize the active AI Research Bench campaign, recent verified runs, and storage posture.',
                 })
               }
             >
@@ -141,6 +146,7 @@ export default function BenderBench() {
           {tab === 'overview' && (
             <OverviewTab
               data={overview}
+              fusion={fusion}
               busy={busy}
               onSelectProject={(id) => void selectProject(id)}
               onWorkerAction={(a) => void workerAction(a)}

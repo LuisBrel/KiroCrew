@@ -1,10 +1,10 @@
-# Bender-Bench KiroCrew App (`bender-bench`)
+# AI Research Bench KiroCrew App (`ai-research-bench`)
 
-Installable KiroCrew App for monitoring and operating the bundled **Bender-Bench** engine (`engine/`) — Weight-Space Programming, 4-Cohort Parallel RSI Swarm, 15-Suite MLX Benchmarks, and live Neural Surgery Worker (`http://127.0.0.1:8437`) — locally or remotely through a KiroCrew tunnel.
+Installable KiroCrew App for monitoring and operating the unified **AI Research Bench** engine (`$AI_RESEARCH_BENCH_ROOT` via `data/config.json` or bundled `./engine`) — Weight-Space Programming, 4-Cohort Parallel RSI Swarm, 15-Suite MLX Benchmarks, and live Neural Surgery Worker (`http://127.0.0.1:8437`) — locally or remotely through a KiroCrew tunnel.
 
 ## Architecture
 - **Plane 1 — Gateway Backend (`backend/server.py`, Python 3.12 stdlib)**: Runs inside KiroCrew Core, verifies signed principals (`X-KiroCrew-Proxy`), reads disk-backed scorecards/logs/reports/papers directly from `engine/`, and bridges live MLX compute to the worker.
-- **Plane 2 — MLX Worker (`engine/src/bender_bench/web/server.py`, Python 3.13 `mtplx` venv)**: Loopback daemon on `127.0.0.1:8437` for live BF16 safetensors slicing, SVD/Procrustes/Sinkhorn/Hybrid surgical kernels, and ground-truth evaluation flights.
+- **Plane 2 — MLX Worker (`engine/src/ai_research_bench/web/server.py`, Python 3.13 `mtplx` venv)**: Loopback daemon on `127.0.0.1:8437` for live BF16 safetensors slicing, SVD/Procrustes/Sinkhorn/Hybrid surgical kernels, and ground-truth evaluation flights.
 - **Configuration Precedence**: Environment variables (`BENDER_BENCH_ROOT`, `BENDER_MLX_PYTHON`, `BENDER_BASE_MODEL_PATH`, `BENDER_WORKER_HOST`, `BENDER_WORKER_PORT`) > `data/config.json` > `~/.config/bender-bench/config.json` > bundled `./engine` defaults (template in `data/config.example.json`).
 
 ## 5-Tab UI Guide
@@ -27,7 +27,6 @@ Installable KiroCrew App for monitoring and operating the bundled **Bender-Bench
 
 ## Installation in KiroCrew
 ```bash
-kiro-crew apps install ./bender-bench --dev
-kiro-crew apps enable bender-bench
-kiro-crew apps doctor bender-bench
+kirocrew app install ./ai-research-bench --dev
+kirocrew app enable ai-research-bench
 ```

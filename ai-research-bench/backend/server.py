@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bender-Bench KiroCrew Gateway Backend (Python 3.12 stdlib only).
+"""AI Research Bench KiroCrew Gateway Backend (Python 3.12 stdlib only).
 
 Plane 1 runs inside KiroCrew's Python 3.12 runtime, serves all disk-backed
 views directly from the consolidated engine without requiring an external
@@ -31,7 +31,7 @@ CFG: RuntimeConfig = load_config()
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "BenderBenchGateway/0.2"
+    server_version = "AIResearchBenchGateway/0.2"
 
     def log_message(self, format: str, *args: object) -> None:
         return
@@ -84,7 +84,7 @@ class Handler(BaseHTTPRequestHandler):
                 {
                     "status": "ok",
                     "ok": True,
-                    "app": "bender-bench",
+                    "app": "ai-research-bench",
                     "engine_root_exists": CFG.engine_root.is_dir(),
                     "worker": mlx_worker_bridge.worker_status(CFG, timeout=0.6),
                 },
@@ -93,6 +93,41 @@ class Handler(BaseHTTPRequestHandler):
 
         if not self._signed(b""):
             self._json(401, {"error": "signed gateway request required"})
+            return
+
+        if route == "/fusion/status":
+            self._json(200, engine_reader.read_fusion_status(CFG))
+            return
+
+        if route == "/fusion/receipts":
+            track = qs.get("track", [None])[0]
+            try:
+                limit = int(qs.get("limit", ["50"])[0])
+                offset = int(qs.get("offset", ["0"])[0])
+                result = engine_reader.read_fusion_receipts(CFG, track=track, limit=limit, offset=offset)
+            except ValueError:
+                self._json(400, {"error": "limit and offset must be non-negative integers"})
+            else:
+                self._json(200, result)
+            return
+
+        if route == "/fusion/adapters":
+            self._json(200, engine_reader.read_fusion_adapters(CFG))
+            return
+
+        if route == "/fusion/vault":
+            self._json(200, engine_reader.read_fusion_vault(CFG))
+            return
+
+        if route == "/fusion/doc":
+            source = qs.get("source", [""])[0]
+            rel_path = (qs.get("rel_path") or qs.get("path") or [""])[0]
+            code, payload = engine_reader.read_fusion_doc(CFG, source, rel_path)
+            self._json(code, payload)
+            return
+
+        if route == "/fusion/harness_storage":
+            self._json(200, engine_reader.read_harness_storage(CFG))
             return
 
         if route in ("/overview", "/status", "/state"):
@@ -216,6 +251,16 @@ class Handler(BaseHTTPRequestHandler):
             self._json(400, {"error": "JSON object required"})
             return
 
+        if route == "/preflight/safetensors":
+            code, res = mlx_worker_bridge.proxy_json(CFG, "POST", "/api/preflight/safetensors", payload)
+            self._json(code, res)
+            return
+
+        if route == "/fusion/lease/release":
+            code, res = engine_reader.release_fusion_lease(CFG, payload.get("confirm_stale"))
+            self._json(code, res)
+            return
+
         if route in ("/select_project", "/projects/select"):
             proj = str(payload.get("project_id") or payload.get("project") or "proto")
             chosen = engine_reader.set_active_project(CFG, proj)
@@ -271,7 +316,7 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     port = int(os.environ.get("PORT") or os.environ.get("KIROCREW_APP_PORT") or "9135")
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"bender-bench gateway listening on 127.0.0.1:{server.server_port}", flush=True)
+    print(f"ai-research-bench gateway listening on 127.0.0.1:{server.server_port}", flush=True)
     server.serve_forever()
 
 

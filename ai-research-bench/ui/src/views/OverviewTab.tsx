@@ -1,8 +1,10 @@
 import { Badge, Btn, Card, CardTitle, EmptyState, StatCard } from '@kirocrew/app-sdk/ui'
-import { useState } from 'react'
-import { fmtNum, fmtPct, type OverviewPayload } from '../api'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useAppApi } from '@kirocrew/app-sdk'
+import { API, fmtNum, fmtPct, type FusionAdapters, type FusionStatus, type OverviewPayload } from '../api'
 
 interface Props {
+  fusion: FusionStatus | null
   data: OverviewPayload
   busy: string
   onSelectProject: (id: string) => void
@@ -10,7 +12,15 @@ interface Props {
   onSwarmAction: (action: 'start' | 'stop') => void
 }
 
-export default function OverviewTab({ data, busy, onSelectProject, onWorkerAction, onSwarmAction }: Props) {
+export default function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSwarmAction }: Props) {
+  const api = useAppApi()
+  const apiRef = useRef(api)
+  apiRef.current = api
+  const [adapters, setAdapters] = useState<FusionAdapters | null>(null)
+  const loadAdapters = useCallback(async () => {
+    try { setAdapters(await apiRef.current.get<FusionAdapters>(`${API}/fusion/adapters`)) } catch { setAdapters(null) }
+  }, [])
+  useEffect(() => { void loadAdapters() }, [loadAdapters])
   const [showLogs, setShowLogs] = useState(true)
   const swarm = data.live_swarm
   const workerOnline = data.worker.state === 'online'
@@ -32,6 +42,20 @@ export default function OverviewTab({ data, busy, onSelectProject, onWorkerActio
 
   return (
     <div style={{ display: 'grid', gap: 14 }}>
+      <div className="bb-grid-2">
+        <Card>
+          <CardTitle>Unified Platform Co-Residency</CardTitle>
+          <div className="bb-status-grid">
+            {[['Harkness Studio', 'harkness_studio', 8420], ['MLX Daemon', 'mlx_daemon', 8000], ['OMLX', 'omlx', 8199]].map(([label, key, port]) => <div className="bb-between" key={String(key)}><span>{label} · :{port}</span><Badge variant={fusion?.services?.[String(key)]?.status === 'online' ? 'ok' : 'muted'}>{fusion?.services?.[String(key)]?.status ?? 'unknown'}</Badge></div>)}
+            <div className="bb-between"><span>MLX Worker · :{data.worker.port}</span><Badge variant={workerOnline ? 'ok' : 'muted'}>{data.worker.state}</Badge></div>
+            <div className="bb-between"><span className="bb-mono">metal_lease.json</span><Badge variant={fusion?.metal_lease ? 'warn' : 'muted'}>{fusion?.metal_lease ? 'available' : 'unknown'}</Badge></div>
+          </div>
+        </Card>
+        <Card>
+          <div className="bb-between"><CardTitle>Adapter Promotion Pipeline</CardTitle><Btn onClick={() => void loadAdapters()}>Refresh</Btn></div>
+          <div className="bb-pipeline">{[['_staging', adapters?.staging], ['ACTIVE', adapters?.active], ['_quarantine', adapters?.quarantine]].map(([label, value]) => <div className="bb-pipeline-stage" key={String(label)}><strong>{String(label)}</strong><div className="bb-mono bb-muted">{value == null ? 'unknown' : Array.isArray(value) ? (value.length ? value.join(', ') : 'empty') : typeof value === 'object' ? JSON.stringify(value) : String(value)}</div></div>)}</div>
+        </Card>
+      </div>
       <Card>
         <div className="bb-between">
           <div>

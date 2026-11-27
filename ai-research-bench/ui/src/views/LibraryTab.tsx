@@ -1,177 +1,55 @@
 import { useAppApi } from '@kirocrew/app-sdk'
-import { Badge, Btn, Card, CardTitle, EmptyState, SegmentedControl } from '@kirocrew/app-sdk/ui'
+import { Badge, Btn, Card, CardTitle, EmptyState } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { API, fmtBytes, type Json } from '../api'
+import { API, fmtBytes, type FusionDocument, type FusionVault, type Json, type VaultItem } from '../api'
 
-type KindFilter = 'all' | 'research_note' | 'report' | 'output' | 'papers'
+const sources = [
+  ['all', 'All'], ['platform_atlas', 'Platform Atlas'], ['harkness_notebook', 'Harkness Notebooks 00–16'],
+  ['research_notes', 'Research Notes'], ['briefs', 'Auto-Briefs'], ['scorecards', 'Scorecards'], ['papers', 'Papers'],
+] as const
+
+type Item = VaultItem & { legacy?: boolean }
 
 export default function LibraryTab() {
   const api = useAppApi()
   const apiRef = useRef(api)
   apiRef.current = api
-  const [kind, setKind] = useState<KindFilter>('all')
+  const [source, setSource] = useState<string>('all')
   const [query, setQuery] = useState('')
-  const [items, setItems] = useState<Json[]>([])
-  const [papers, setPapers] = useState<Json[]>([])
-  const [selected, setSelected] = useState<Json | null>(null)
-  const [docContent, setDocContent] = useState<string | null>(null)
-  const [loadingDoc, setLoadingDoc] = useState(false)
+  const [items, setItems] = useState<Item[]>([])
+  const [selected, setSelected] = useState<Item | null>(null)
+  const [content, setContent] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
   const load = useCallback(async () => {
-    try {
-      const res = await apiRef.current.get(`${API}/library`)
-      setItems(res?.items ?? [])
-      setPapers(res?.papers ?? [])
-      setError(null)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-    }
+    const [vault, legacy] = await Promise.allSettled([
+      apiRef.current.get<FusionVault>(`${API}/fusion/vault`),
+      apiRef.current.get<Json>(`${API}/library`),
+    ])
+    const documents: Item[] = vault.status === 'fulfilled' ? vault.value.items ?? [] : []
+    const scorecards: Item[] = legacy.status === 'fulfilled' ? (legacy.value.items ?? []).filter((item: Json) => /scorecard/i.test(String(item.rel_path))).map((item: Json) => ({ ...item, source: 'scorecards', visibility: 'Internal Only', legacy: true })) : []
+    setItems([...documents, ...scorecards])
+    setError([vault.status === 'rejected' ? 'Federated vault unavailable' : '', legacy.status === 'rejected' ? 'Scorecards unavailable' : ''].filter(Boolean).join(' · ') || null)
   }, [])
-
-  useEffect(() => {
-    void load()
-  }, [load])
-
-  const filteredItems = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return items.filter((item) => {
-      if (kind !== 'all' && kind !== 'papers' && item.kind !== kind) return false
-      if (q && !String(item.title).toLowerCase().includes(q) && !String(item.category).toLowerCase().includes(q)) {
-        return false
-      }
-      return true
-    })
-  }, [items, kind, query])
-
-  const filteredPapers = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return papers.filter((p) => {
-      if (!q) return true
-      return String(p.title).toLowerCase().includes(q) || String(p.family).toLowerCase().includes(q)
-    })
-  }, [papers, query])
-
-  async function inspect(item: Json) {
-    setSelected(item)
-    setLoadingDoc(true)
-    setDocContent(null)
+  useEffect(() => { void load() }, [load])
+  const filtered = useMemo(() => items.filter((item) => (source === 'all' || item.source === source) && `${item.title} ${item.rel_path} ${item.source}`.toLowerCase().includes(query.trim().toLowerCase())), [items, source, query])
+  async function inspect(item: Item) {
+    setSelected(item); setLoading(true); setContent(null)
     try {
-      const res = await api.get(`${API}/reports/content?path=${encodeURIComponent(item.rel_path)}`)
-      setDocContent(res?.content ?? res?.note ?? JSON.stringify(res, null, 2))
-    } catch (err) {
-      setDocContent(err instanceof Error ? err.message : String(err))
-    } finally {
-      setLoadingDoc(false)
-    }
+      if (item.legacy) {
+        const res = await api.get<Json>(`${API}/reports/content?path=${encodeURIComponent(item.rel_path)}`)
+        setContent(res.content ?? res.note ?? 'Content unavailable')
+      } else {
+        const params = new URLSearchParams({ source: item.source, rel_path: item.rel_path })
+        const res = await api.get<FusionDocument>(`${API}/fusion/doc?${params}`)
+        setContent(res.content === null ? 'PDF indexed on disk; text preview unavailable.' : res.content + (res.truncated ? '\n\n[Preview truncated]' : ''))
+      }
+    } catch (err) { setContent(err instanceof Error ? err.message : String(err)) } finally { setLoading(false) }
   }
-
-  return (
-    <div style={{ display: 'grid', gap: 14 }}>
-      <div className="bb-between">
-        <SegmentedControl
-          value={kind}
-          onChange={(v) => setKind(v as KindFilter)}
-          segments={[
-            { key: 'all', label: `All (${items.length})` },
-            { key: 'research_note', label: 'Research Notes' },
-            { key: 'report', label: 'Reports' },
-            { key: 'output', label: 'Outputs' },
-            { key: 'papers', label: `Papers (${papers.length})` },
-          ]}
-        />
-        <div className="bb-row">
-          <input
-            className="bb-input"
-            placeholder="Filter artifacts or papers…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <Btn onClick={() => void load()}>Refresh</Btn>
-        </div>
-      </div>
-
-      {error && (
-        <Card>
-          <Badge variant="warn">error</Badge> {error}
-        </Card>
-      )}
-
-      {kind === 'papers' ? (
-        <Card>
-          <CardTitle>Landmark Weight-Space &amp; Architecture Papers ({filteredPapers.length})</CardTitle>
-          <div className="bb-table-wrap" style={{ marginTop: 10 }}>
-            <table className="bb-table">
-              <thead>
-                <tr>
-                  <th>Title</th>
-                  <th>Family</th>
-                  <th>Year</th>
-                  <th>Local PDF</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredPapers.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <div><strong>{p.title}</strong></div>
-                      <div className="bb-muted">{p.authors}</div>
-                    </td>
-                    <td className="bb-mono">{p.family}</td>
-                    <td className="bb-mono">{p.year ?? '—'}</td>
-                    <td>
-                      <Badge variant={p.on_disk ? 'ok' : 'muted'}>
-                        {p.on_disk ? fmtBytes(p.size_bytes) : 'indexed'}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      ) : (
-        <div className="bb-split">
-          <Card>
-            <CardTitle>Artifacts ({filteredItems.length})</CardTitle>
-            <div style={{ maxHeight: 520, overflowY: 'auto', marginTop: 8 }}>
-              {filteredItems.map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  className={`bb-list-item ${selected?.id === item.id ? 'active' : ''}`}
-                  onClick={() => void inspect(item)}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <div className="bb-muted bb-mono">{item.category} · {item.type}</div>
-                    <div style={{ fontSize: 13, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {item.title}
-                    </div>
-                  </div>
-                  <div className="bb-row">
-                    <Badge variant={/output|NEXT_RESEARCH|EMPIRICAL|DEEP_RESEARCH|report/i.test(String(item.rel_path || item.kind)) ? 'warn' : 'muted'}>
-                      {/output|NEXT_RESEARCH|EMPIRICAL|DEEP_RESEARCH|report/i.test(String(item.rel_path || item.kind)) ? 'Internal Only' : 'Public-Safe'}
-                    </Badge>
-                    <Badge variant="muted">{fmtBytes(item.size_bytes)}</Badge>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </Card>
-
-          <Card>
-            <CardTitle>{selected ? selected.title : 'Artifact Inspector'}</CardTitle>
-            {selected && <div className="bb-mono bb-muted" style={{ marginBottom: 8 }}>{selected.rel_path}</div>}
-            {!selected ? (
-              <EmptyState title="Select a report or research note" description="Consolidated engine research notes, papers, and generation scorecards appear here." />
-            ) : loadingDoc ? (
-              <div className="bb-muted">Loading artifact…</div>
-            ) : (
-              <pre className="bb-pre" style={{ maxHeight: 500 }}>{docContent}</pre>
-            )}
-          </Card>
-        </div>
-      )}
-    </div>
-  )
+  return <div className="bb-stack">
+    <div className="bb-between"><div className="bb-row">{sources.map(([key, label]) => <button type="button" key={key} className={`bb-chip ${source === key ? 'active' : ''}`} aria-pressed={source === key} onClick={() => setSource(key)}>{label}</button>)}</div><div className="bb-row"><input className="bb-input" aria-label="Search library" placeholder="Search all sources…" value={query} onChange={(e) => setQuery(e.target.value)} /><Btn onClick={() => void load()}>Refresh</Btn></div></div>
+    {error && <Card><Badge variant="warn">unavailable</Badge> {error}</Card>}
+    <div className="bb-split"><Card><CardTitle>Documents ({filtered.length})</CardTitle><div className="bb-document-list">{filtered.map((item) => <button type="button" key={item.id} className={`bb-list-item ${selected?.id === item.id ? 'active' : ''}`} onClick={() => void inspect(item)}><div><div className="bb-mono bb-muted">{sources.find(([key]) => key === item.source)?.[1] ?? item.source} · {item.type}</div><strong>{item.title}</strong></div><div className="bb-row"><Badge variant={item.visibility === 'Public-Safe' ? 'ok' : 'warn'}>{item.visibility}</Badge><Badge variant="muted">{fmtBytes(item.size_bytes)}</Badge></div></button>)}</div>{filtered.length === 0 && <EmptyState title="No matching documents" />}</Card>
+    <Card><CardTitle>{selected?.title ?? 'Document Reader'}</CardTitle>{selected && <div className="bb-mono bb-muted">{selected.rel_path}</div>}{!selected ? <EmptyState title="Select a document" /> : loading ? <p className="bb-muted">Loading document…</p> : <pre className="bb-pre">{content}</pre>}</Card></div>
+  </div>
 }

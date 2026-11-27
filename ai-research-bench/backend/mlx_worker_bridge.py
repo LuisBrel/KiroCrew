@@ -103,8 +103,10 @@ def start_worker(cfg: RuntimeConfig) -> dict[str, Any]:
     cfg.data_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env["PYTHONPATH"] = str(cfg.engine_root / "src")
+    env["AI_RESEARCH_BENCH_ROOT"] = str(cfg.engine_root)
     env["BENDER_BENCH_ROOT"] = str(cfg.engine_root)
     if cfg.base_model_path:
+        env["AI_RESEARCH_BENCH_BASE_MODEL_PATH"] = str(cfg.base_model_path)
         env["BENDER_BASE_MODEL_PATH"] = str(cfg.base_model_path)
 
     log_fp = open(_log_file(cfg), "a", encoding="utf-8")
@@ -112,7 +114,7 @@ def start_worker(cfg: RuntimeConfig) -> dict[str, Any]:
         [
             str(cfg.mlx_python),
             "-m",
-            "bender_bench.web.server",
+            "ai_research_bench.web.server",
             "--host",
             cfg.worker_host,
             "--port",

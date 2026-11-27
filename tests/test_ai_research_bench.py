@@ -1,4 +1,4 @@
-"""Tests for the consolidated Bender-Bench KiroCrew backend and bundled engine."""
+"""Tests for the consolidated AI Research Bench KiroCrew backend and bundled engine."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-BENDER_APP = REPO_ROOT / "bender-bench"
+BENDER_APP = REPO_ROOT / "ai-research-bench"
 BENDER_BACKEND = BENDER_APP / "backend"
 
 if str(BENDER_BACKEND) not in sys.path:

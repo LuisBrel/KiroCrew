@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "app": "bender-bench",
+  "app": "ai-research-bench",
   "folders": [
     {
-      "path": "Bender-Bench",
+      "path": "AI-Research-Bench",
       "default_agent": null
     },
     {
-      "path": "Bender-Bench/Conductor",
-      "default_agent": "bender-bench-conductor"
+      "path": "AI-Research-Bench/Conductor",
+      "default_agent": "ai-research-bench-conductor"
     },
     {
-      "path": "Bender-Bench/Proto-Nemotron-RSI",
-      "default_agent": "bender-bench-conductor"
+      "path": "AI-Research-Bench/Research-Fusion",
+      "default_agent": "ai-research-bench-conductor"
     }
   ]
 }

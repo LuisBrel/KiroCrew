@@ -1,12 +1,15 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, Btn, Card, CardTitle, EmptyState } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { API, fmtBytes, type Json } from '../api'
+import { API, fmtBytes, fmtNum, type FusionStatus, type HarnessStorage, type LeaseReleaseResult, type Json } from '../api'
 
 export default function StorageTab() {
   const api = useAppApi()
   const apiRef = useRef(api)
   apiRef.current = api
+  const [fusion, setFusion] = useState<FusionStatus | null>(null)
+  const [harness, setHarness] = useState<HarnessStorage | null>(null)
+  const [leaseMessage, setLeaseMessage] = useState<string | null>(null)
   const [breakdown, setBreakdown] = useState<Json | null>(null)
   const [diag, setDiag] = useState<Json | null>(null)
   const [dryRunResult, setDryRunResult] = useState<Json | null>(null)
@@ -20,6 +23,9 @@ export default function StorageTab() {
         client.get(`${API}/storage/breakdown`),
         client.get(`${API}/diagnostics`),
       ])
+      const [fs, hs] = await Promise.allSettled([client.get<FusionStatus>(`${API}/fusion/status`), client.get<HarnessStorage>(`${API}/fusion/harness_storage`)])
+      setFusion(fs.status === 'fulfilled' ? fs.value : null)
+      setHarness(hs.status === 'fulfilled' ? hs.value : null)
       setBreakdown(st)
       setDiag(dg)
       setError(null)
@@ -46,6 +52,18 @@ export default function StorageTab() {
     }
   }
 
+  async function releaseLease() {
+    if (!window.confirm('Request release of this stale Metal lease? The gateway will verify that release is safe.')) return
+    setBusy(true); setLeaseMessage(null)
+    try {
+      const res = await api.post<LeaseReleaseResult>(`${API}/fusion/lease/release`, { confirm_stale: true })
+      setLeaseMessage(res.status)
+      await load()
+    } catch (err) { setLeaseMessage(err instanceof Error ? err.message : String(err)) } finally { setBusy(false) }
+  }
+
+  const detail = diag?.worker?.state === 'online' ? diag.worker.detail : null
+  const active = typeof detail?.mlx_active_gb === 'number' ? detail.mlx_active_gb : null
   const dirs: Json[] = breakdown?.directories ?? []
   const totalBytes = Number(breakdown?.total_bytes || 0) || 1
 
@@ -58,6 +76,12 @@ export default function StorageTab() {
       )}
 
       <div className="bb-grid-2">
+        <Card><CardTitle>128 GB Unified Memory Co-Residency</CardTitle><div className="bb-muted">Plane 2 active Metal memory shown against 128 GB. Other processes and available headroom are unknown.</div><div className="bb-memory" role="img" aria-label={`Plane 2 active ${active == null ? 'unknown' : `${active} GB`} out of 128 GB`}><div className="bb-memory-fill" style={{ width: `${active == null ? 0 : Math.min(100, Math.max(0, active / 128 * 100))}%` }} /></div><div className="bb-mono bb-muted">Plane 2 PID {diag?.worker?.pid ?? 'unknown'} · Active {fmtNum(active, 2)} GB · Cache {fmtNum(detail?.mlx_cache_gb, 2)} GB · Peak {fmtNum(detail?.mlx_peak_gb, 2)} GB · RSS {fmtNum(detail?.process_rss_mb, 1)} MB</div></Card>
+        <Card><div className="bb-between"><CardTitle>metal_lease.json Inspector</CardTitle><Btn disabled={busy || !fusion?.metal_lease} onClick={() => void releaseLease()}>Release Stale Lease…</Btn></div><div className="bb-muted">The gateway verifies staleness before release.</div><pre className="bb-pre">{fusion?.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : 'unknown'}</pre>{leaseMessage && <div role="status" className="bb-muted">{leaseMessage}</div>}</Card>
+      </div>
+      <div className="bb-grid-2">
+        <Card><CardTitle>~/.harness/ Storage · Read Only</CardTitle>{!harness ? <EmptyState title="Harness storage unavailable" /> : <div className="bb-table-wrap"><table className="bb-table"><thead><tr><th>Entry</th><th>Status</th><th>Entries</th><th>Size</th></tr></thead><tbody>{harness.entries.map((entry) => <tr key={entry.name}><td className="bb-mono">{entry.name}</td><td>{entry.status}</td><td>{entry.entry_count ?? 'unknown'}</td><td>{fmtBytes(entry.size_bytes)}</td></tr>)}</tbody></table></div>}</Card>
+
         <Card>
           <div className="bb-between" style={{ marginBottom: 10 }}>
             <div>

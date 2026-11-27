@@ -128,4 +128,20 @@ export const BENDER_CSS = `
   border-radius: 999px;
   background: var(--ok, #506344);
 }
+
+.bb-stack { display: grid; gap: 14px; }
+.bb-link { color: var(--accent, #526b7a); font-size: 12px; font-weight: 600; text-decoration: none; }
+.bb-link:hover { text-decoration: underline; }
+.bb-status-grid { display: grid; gap: 9px; margin-top: 12px; }
+.bb-pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+.bb-pipeline-stage, .bb-notice { padding: 10px; border: 1px solid var(--border, rgba(128,128,128,.25)); border-radius: 10px; background: var(--surface, rgba(128,128,128,.06)); overflow-wrap: anywhere; }
+.bb-pipeline-stage strong { display: block; margin-bottom: 5px; }
+.bb-warning { color: var(--warning, #b66b3f); font-weight: 600; }
+.bb-chip { border: 1px solid var(--border, rgba(128,128,128,.3)); border-radius: 999px; padding: 6px 10px; background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
+.bb-chip.active { background: var(--accent, #526b7a); border-color: var(--accent, #526b7a); color: #fff; }
+.bb-chip:focus-visible, .bb-link:focus-visible, .bb-list-item:focus-visible { outline: 2px solid var(--accent, #526b7a); outline-offset: 2px; }
+.bb-document-list { max-height: 520px; overflow-y: auto; margin-top: 8px; }
+.bb-pagination { margin-top: 10px; }
+.bb-memory { height: 14px; border-radius: 999px; overflow: hidden; background: rgba(128,128,128,.22); margin: 14px 0 8px; }
+.bb-memory-fill { height: 100%; background: var(--accent, #526b7a); }
 `
