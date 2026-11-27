@@ -95,7 +95,7 @@ export interface FusionReceipt extends Json { track?: string; git_sha?: string; 
 export interface FusionReceipts { status: string; total: number; limit: number; offset: number; receipts: FusionReceipt[] }
 export interface VaultItem { id: string; source: string; rel_path: string; title: string; type: string; visibility: 'Internal Only' | 'Public-Safe'; size_bytes: number }
 export interface FusionVault { items: VaultItem[]; total: number }
-export interface FusionDocument extends VaultItem { content: string | null; truncated: boolean }
+export interface FusionDocument extends VaultItem { content: string | null; truncated: boolean; redacted?: boolean; redacted_preview?: boolean }
 export interface HarnessStorage { entries: Array<{ name: string; status: string; entry_count: number | null; size_bytes: number | null }> }
 export interface PreflightRequest { model_id?: string; model_path?: string }
 export interface PreflightResult extends Json { ok?: boolean; status?: string; estimated_metal_gb?: number; headroom_gb?: number }

@@ -728,6 +728,33 @@ def _safe_under(base: Path, target: Path) -> bool:
 _VAULT_EXTENSIONS = frozenset({".md", ".txt", ".json", ".pdf", ".tex", ".bib"})
 _NOTEBOOK_NUMBER = re.compile(r"(?:0[0-9]|1[0-6])(?:[a-z])?(?:[_ .-]|$)")
 _VAULT_READ_LIMIT = 120_000
+_QUOTED_HOME_PATH = re.compile(
+    r"""(?P<quote>[`"'])/Users/(?=\S)(?:\\[^\r\n]|(?!(?P=quote))[^\\\r\n])*"""
+    r"""|(?P<angle><)/Users/[^>\r\n]+"""
+)
+_HOME_PATH = re.compile(r"""/Users/(?:\\[^\r\n]|[^\s\\`"'<>\[\](){},;:])+(?<![.!?])""")
+_OCTET = r"(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])"
+_PRIVATE_IP = re.compile(rf"(?<![\w.])(?:(?:10|100)\.{_OCTET}|192\.168)\.{_OCTET}\.{_OCTET}\b(?!\.\d)")
+_BEARER_TOKEN = re.compile(r"""(?i)(\bbearer[ \t]+["'`]?)[a-z0-9._~+/=\-]+""")
+_API_ASSIGNMENT = re.compile(
+    r"""(?ix)
+    ((?<![a-z0-9])(?:api[-_\x20]*(?:key|token|secret)|(?:access|auth|bearer)[-_\x20]*token)
+     |\b(?:github|hf|huggingface)[-_]token)
+    (["'`*]*[ \t]*[:=][ \t*]*)
+    (?:(?P<quote>["'`])(?:\\[^\r\n]|(?!(?P=quote))[^\\\r\n])*|[^\s"'`<>\[\](){},;|&*]+)
+    """
+)
+_API_TOKEN = re.compile(r"(?<![\w-])(?:sk-|[sr]k_(?:live|test)_|hf_|gh[pousr]_|github_pat_|xox[baprs]-|AIza)[a-zA-Z0-9_-]+")
+
+
+def redact_public_markdown(text: str) -> str:
+    """Replace local home paths, private IPv4 addresses, and common credential forms."""
+    text = _QUOTED_HOME_PATH.sub(r"\g<quote>\g<angle>[REDACTED]", text)
+    text = _HOME_PATH.sub("[REDACTED]", text)
+    text = _BEARER_TOKEN.sub(r"\1[REDACTED]", text)
+    text = _API_ASSIGNMENT.sub(r"\1\2\g<quote>[REDACTED]", text)
+    text = _API_TOKEN.sub("[REDACTED]", text)
+    return _PRIVATE_IP.sub("[REDACTED]", text)
 
 
 def _vault_sources(cfg: RuntimeConfig) -> dict[str, tuple[Path, Path]]:
@@ -757,6 +784,11 @@ def _vault_relative(source: str, prefix: Path, rel_path: str) -> Path | None:
         return path if path == prefix else None
     if source == "harkness_notebook" and (len(path.parts) != 1 or not _NOTEBOOK_NUMBER.match(path.stem)):
         return None
+    if source == "scorecards":
+        in_notes = path.is_relative_to("docs/research_notes") and path.suffix == ".md"
+        in_reports = path.parts[0] in {"reports", "outputs"} and path.suffix in {".md", ".json", ".pdf"}
+        if "scorecard" not in rel_path.lower() or not (in_notes or in_reports):
+            return None
     return prefix / path
 
 
@@ -835,8 +867,11 @@ def read_fusion_vault(cfg: RuntimeConfig) -> dict[str, Any]:
     return {"total": len(items), "items": items}
 
 
-def read_fusion_doc(cfg: RuntimeConfig, source: str, rel_path: str) -> tuple[int, dict[str, Any]]:
-    scope = _vault_sources(cfg).get(source)
+def read_fusion_doc(
+    cfg: RuntimeConfig, source: str, rel_path: str, *, redacted: bool = False,
+) -> tuple[int, dict[str, Any]]:
+    # Scorecards are listed by the legacy Library endpoint using engine-relative paths.
+    scope = (cfg.engine_root, Path()) if source == "scorecards" else _vault_sources(cfg).get(source)
     if scope is None:
         return 403, {"error": "unknown vault source"}
     root, prefix = scope
@@ -853,11 +888,21 @@ def read_fusion_doc(cfg: RuntimeConfig, source: str, rel_path: str) -> tuple[int
         return 404, {"error": "vault document not found"}
     except OSError:
         return 403, {"error": "vault document cannot be opened"}
+    truncated = raw is not None and len(raw) > _VAULT_READ_LIMIT
+    content = None
+    if raw is not None:
+        content = raw[:_VAULT_READ_LIMIT].decode("utf-8", errors="replace")
+        if redacted:
+            if truncated and not raw[-1:].isspace():
+                # Drop a partial final token before matching addresses and credentials.
+                content = re.sub(r"(?:^|(?<=\s))\S+\Z", "", content)
+            content = redact_public_markdown(content)
     public_papers = _indexed_public_papers(root) if source == "papers" else set()
     return 200, {
         **_vault_metadata(source, Path(rel_path), size, public_papers),
-        "content": raw[:_VAULT_READ_LIMIT].decode("utf-8", errors="replace") if raw is not None else None,
-        "truncated": raw is not None and len(raw) > _VAULT_READ_LIMIT,
+        "content": content,
+        "truncated": truncated,
+        **({"redacted": True, "redacted_preview": True} if redacted else {}),
     }
 
 

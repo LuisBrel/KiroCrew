@@ -122,7 +122,8 @@ class Handler(BaseHTTPRequestHandler):
         if route == "/fusion/doc":
             source = qs.get("source", [""])[0]
             rel_path = (qs.get("rel_path") or qs.get("path") or [""])[0]
-            code, payload = engine_reader.read_fusion_doc(CFG, source, rel_path)
+            redacted = qs.get("redacted", [""])[0] == "1"
+            code, payload = engine_reader.read_fusion_doc(CFG, source, rel_path, redacted=redacted)
             self._json(code, payload)
             return
 

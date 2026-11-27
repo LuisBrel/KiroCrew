@@ -511,10 +511,12 @@ function LibraryTab() {
   const api = useAppApi2();
   const apiRef = useRef2(api);
   apiRef.current = api;
+  const requestId = useRef2(0);
   const [source, setSource] = useState2("all");
   const [query, setQuery] = useState2("");
   const [items, setItems] = useState2([]);
   const [selected, setSelected] = useState2(null);
+  const [publicSafePreview, setPublicSafePreview] = useState2(false);
   const [content, setContent] = useState2(null);
   const [loading, setLoading] = useState2(false);
   const [error, setError] = useState2(null);
@@ -532,24 +534,38 @@ function LibraryTab() {
     void load();
   }, [load]);
   const filtered = useMemo(() => items.filter((item) => (source === "all" || item.source === source) && `${item.title} ${item.rel_path} ${item.source}`.toLowerCase().includes(query.trim().toLowerCase())), [items, source, query]);
-  async function inspect(item) {
+  async function inspect(item, redacted = publicSafePreview) {
+    const id = ++requestId.current;
     setSelected(item);
     setLoading(true);
     setContent(null);
     try {
-      if (item.legacy) {
+      let preview;
+      if (item.legacy && !redacted) {
         const res = await api.get(`${API}/reports/content?path=${encodeURIComponent(item.rel_path)}`);
-        setContent(res.content ?? res.note ?? "Content unavailable");
+        preview = res.content ?? res.note ?? "Content unavailable";
       } else {
         const params = new URLSearchParams({ source: item.source, rel_path: item.rel_path });
+        if (redacted) params.set("redacted", "1");
         const res = await api.get(`${API}/fusion/doc?${params}`);
-        setContent(res.content === null ? "PDF indexed on disk; text preview unavailable." : res.content + (res.truncated ? "\n\n[Preview truncated]" : ""));
+        if (redacted && (res.redacted !== true || res.redacted_preview !== true)) {
+          throw new Error("Public-safe preview unavailable.");
+        }
+        preview = res.content === null ? "PDF indexed on disk. Text preview unavailable." : res.content + (res.truncated ? "\n\n[Preview truncated]" : "");
       }
+      if (id === requestId.current) setContent(preview);
     } catch (err) {
-      setContent(err instanceof Error ? err.message : String(err));
+      if (id === requestId.current) {
+        setContent(redacted ? "Public-safe preview unavailable." : err instanceof Error ? err.message : String(err));
+      }
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
+  }
+  function togglePreview() {
+    const redacted = !publicSafePreview;
+    setPublicSafePreview(redacted);
+    if (selected) void inspect(selected, redacted);
   }
   return /* @__PURE__ */ jsxs2("div", { className: "bb-stack", children: [
     /* @__PURE__ */ jsxs2("div", { className: "bb-between", children: [
@@ -588,7 +604,10 @@ function LibraryTab() {
         filtered.length === 0 && /* @__PURE__ */ jsx2(EmptyState2, { title: "No matching documents" })
       ] }),
       /* @__PURE__ */ jsxs2(Card2, { children: [
-        /* @__PURE__ */ jsx2(CardTitle2, { children: selected?.title ?? "Document Reader" }),
+        /* @__PURE__ */ jsxs2("div", { className: "bb-between", children: [
+          /* @__PURE__ */ jsx2(CardTitle2, { children: selected?.title ?? "Document Reader" }),
+          /* @__PURE__ */ jsx2("button", { type: "button", className: `bb-chip ${publicSafePreview ? "active" : ""}`, "aria-pressed": publicSafePreview, onClick: togglePreview, children: "Public-Safe Preview" })
+        ] }),
         selected && /* @__PURE__ */ jsx2("div", { className: "bb-mono bb-muted", children: selected.rel_path }),
         !selected ? /* @__PURE__ */ jsx2(EmptyState2, { title: "Select a document" }) : loading ? /* @__PURE__ */ jsx2("p", { className: "bb-muted", children: "Loading document\u2026" }) : /* @__PURE__ */ jsx2("pre", { className: "bb-pre", children: content })
       ] })

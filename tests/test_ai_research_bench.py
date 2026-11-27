@@ -5,9 +5,17 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
+import socket
 import sys
 import time
+from contextlib import nullcontext
+from dataclasses import replace
+from http.client import HTTPResponse
 from pathlib import Path
+from threading import Thread
+from urllib.error import URLError
+from urllib.parse import urlencode
 
 import pytest
 
@@ -22,6 +30,7 @@ import engine_reader  # noqa: E402
 import mlx_worker_bridge  # noqa: E402
 import proxy_auth  # noqa: E402
 import runtime_config  # noqa: E402
+import server as gateway  # noqa: E402
 
 
 def _sign_headers(secret: str, method: str, target: str, body: bytes = b"") -> str:
@@ -30,6 +39,415 @@ def _sign_headers(secret: str, method: str, target: str, body: bytes = b"") -> s
     msg = f"{ts}:{method}:{target}:{body_hash}"
     sig = hmac.new(secret.encode(), msg.encode(), hashlib.sha256).hexdigest()
     return f"{ts}:{sig}"
+
+
+def _write(path: Path, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _write_json(path: Path, value: object) -> Path:
+    return _write(path, json.dumps(value))
+
+
+@pytest.fixture
+def fusion_config(tmp_path: Path) -> runtime_config.RuntimeConfig:
+    return runtime_config.RuntimeConfig(
+        app_root=tmp_path / "app",
+        data_dir=tmp_path / "app" / "data",
+        engine_root=tmp_path / "engine",
+        mlx_python=None,
+        base_model_path=None,
+        worker_host="127.0.0.1",
+        worker_port=59991,
+        config_source="test",
+        harkness_root=tmp_path / "harkness",
+        model_search_roots=(),
+        runtime_dir=tmp_path / "runtime",
+        harness_dir=tmp_path / "harness",
+    )
+
+
+_NOTE_BODY = "# Research note\nModel at `/Users/fixture/models/example`.\nWorker 100.64.12.7.\nBearer sample-credential\n"
+_REDACTED_NOTE = "# Research note\nModel at `[REDACTED]`.\nWorker [REDACTED].\nBearer [REDACTED]\n"
+_NOTE_PATH = "nested/sample note.md"
+
+
+@pytest.fixture
+def fusion_note(fusion_config: runtime_config.RuntimeConfig) -> Path:
+    return _write(fusion_config.engine_root / "docs" / "research_notes" / _NOTE_PATH, _NOTE_BODY)
+
+
+@pytest.fixture
+def gateway_request(fusion_config: runtime_config.RuntimeConfig, monkeypatch: pytest.MonkeyPatch):
+    secret = "gateway-test-secret"
+    monkeypatch.setenv("KIROCREW_PROXY_SECRET", secret)
+    monkeypatch.setattr(gateway, "CFG", fusion_config)
+
+    def request(method, target, payload=None, *, signed=True, signed_target=None):
+        body = json.dumps(payload).encode() if payload is not None else b""
+        headers = [f"{method} {target} HTTP/1.1", "Host: localhost", f"Content-Length: {len(body)}"]
+        if signed:
+            signature = _sign_headers(secret, method, signed_target or target, body)
+            headers.append(f"{proxy_auth.HEADER}: {signature}")
+        raw = "\r\n".join([*headers, "", ""]).encode("ascii") + body
+        # Feed real HTTP requests to the handler without opening a TCP listener.
+        client, handler = socket.socketpair()
+        with client, handler:
+            client.settimeout(3)
+            worker = Thread(target=gateway.Handler, args=(handler, ("127.0.0.1", 0), None))
+            worker.start()
+            try:
+                client.sendall(raw)
+                client.shutdown(socket.SHUT_WR)
+                with HTTPResponse(client, method=method) as response:
+                    response.begin()
+                    assert response.getheader("Content-Type") == "application/json"
+                    assert response.getheader("Cache-Control") == "no-store"
+                    return response.status, json.loads(response.read())
+            finally:
+                worker.join(timeout=3)
+                assert not worker.is_alive()
+
+    return request
+
+
+def test_read_fusion_status(fusion_config, monkeypatch) -> None:
+    def probe(address, timeout):
+        assert address[0] == "127.0.0.1"
+        assert timeout > 0
+        if address[1] == 8000:
+            raise ConnectionRefusedError
+        if address[1] == 8199:
+            raise PermissionError
+        assert address[1] == 8420
+        return nullcontext()
+
+    monkeypatch.setattr(engine_reader.socket, "create_connection", probe)
+    status = engine_reader.read_fusion_status(fusion_config)
+    assert status == {
+        "metal_lease": None,
+        "lease_status": "unknown",
+        "services": {
+            "harkness_studio": {"status": "online", "host": "127.0.0.1", "port": 8420},
+            "mlx_daemon": {"status": "offline", "host": "127.0.0.1", "port": 8000},
+            "omlx": {"status": "unknown", "host": "127.0.0.1", "port": 8199},
+        },
+    }
+    lease = {"pid": 42, "holder": "test-worker", "ttl_sec": 60}
+    path = _write_json(fusion_config.runtime_dir / "metal_lease.json", lease)
+    assert engine_reader.read_fusion_status(fusion_config) == {**status, "metal_lease": lease, "lease_status": "available"}
+    _write(path, '{"pid":')
+    assert engine_reader.read_fusion_status(fusion_config) == status
+
+
+def test_read_fusion_receipts_pagination_and_tracks(fusion_config) -> None:
+    path = fusion_config.runtime_dir / "eval_receipt_v1.jsonl"
+    assert engine_reader.read_fusion_receipts(fusion_config)["status"] == "unknown"
+    agent_first = {"id": "agent-1", "track": "agent_track"}
+    agent_second = {"id": "agent-2", "track": "agent_track"}
+    weight_first = {"id": "weight-1", "track": "weight_track"}
+    weight_second = {"id": "weight-2", "track": "weight_track"}
+    untracked = {"id": "untracked"}
+    _write(path, "\n".join([
+        json.dumps(agent_first), "{malformed", json.dumps(weight_first), "[]",
+        json.dumps(agent_second), json.dumps(untracked), json.dumps(weight_second),
+    ]) + "\n")
+    assert engine_reader.read_fusion_receipts(fusion_config, limit=2, offset=1) == {
+        "status": "available", "total": 5, "limit": 2, "offset": 1, "track": None,
+        "receipts": [weight_first, agent_second],
+    }
+    for track, receipts in (("agent_track", [agent_first, agent_second]), ("weight_track", [weight_first, weight_second])):
+        assert engine_reader.read_fusion_receipts(fusion_config, track=track)["receipts"] == receipts
+        page = engine_reader.read_fusion_receipts(fusion_config, track=track, limit=1, offset=1)
+        assert page == {"status": "available", "total": 2, "limit": 1, "offset": 1, "track": track, "receipts": receipts[1:]}
+    assert engine_reader.read_fusion_receipts(fusion_config, offset=9)["receipts"] == []
+    assert engine_reader.read_fusion_receipts(fusion_config, limit=0)["total"] == 5
+    with pytest.raises(ValueError, match="non-negative"):
+        engine_reader.read_fusion_receipts(fusion_config, offset=-1)
+
+
+def test_read_fusion_adapters(fusion_config) -> None:
+    assert engine_reader.read_fusion_adapters(fusion_config) == {
+        "active": None, "manifest": None, "staging": [], "quarantine": [],
+    }
+    root = fusion_config.harness_dir / "loras"
+    pointer = _write(root / "ACTIVE", "promoted-adapter\n")
+    manifest = {"adapters": [{"id": "promoted-adapter"}]}
+    manifest_path = _write_json(root / "adapter_manifest.json", manifest)
+    for directory in ("_staging/zeta", "_staging/alpha", "_quarantine/rejected"):
+        (root / directory).mkdir(parents=True)
+    found = {"active": "promoted-adapter", "manifest": manifest, "staging": ["alpha", "zeta"], "quarantine": ["rejected"]}
+    assert engine_reader.read_fusion_adapters(fusion_config) == found
+    _write_json(pointer, {"id": "promoted-adapter"})
+    assert engine_reader.read_fusion_adapters(fusion_config)["active"] == {"id": "promoted-adapter"}
+    pointer.unlink()
+    pointer.symlink_to("promoted-adapter")
+    _write(manifest_path, "invalid JSON")
+    assert engine_reader.read_fusion_adapters(fusion_config) == {**found, "manifest": None}
+
+
+def test_read_fusion_vault_indexes_sources_and_visibility(fusion_config, fusion_note, tmp_path) -> None:
+    engine = fusion_config.engine_root
+    _write(engine.parent / "PLATFORM_ATLAS.md", "# Atlas")
+    _write(fusion_config.harkness_root / "docs/notebook/00_index.md", "# Notebook")
+    _write(fusion_config.harkness_root / "docs/notebook/16_last.md", "# Last Notebook")
+    _write(fusion_config.harkness_root / "docs/notebook/17_outside.md", "# Excluded")
+    _write(engine / "briefs/daily.md", "# Brief")
+    _write(engine / "papers/published.pdf", "%PDF-1.7")
+    _write(engine / "papers/draft.pdf", "%PDF-1.7")
+    _write_json(engine / "papers/INDEX.json", {
+        "published": {"pdf_filename": "published.pdf", "arxiv_id": "0000.00000"},
+        "draft": {"pdf_filename": "draft.pdf"},
+    })
+    _write(fusion_note.parent / ".hidden.md", "Hidden")
+    _write(fusion_note.parent / "outside.csv", "x,y")
+    outside = _write(tmp_path / "outside.md", "Outside")
+    (fusion_note.parent / "linked.md").symlink_to(outside)
+
+    vault = engine_reader.read_fusion_vault(fusion_config)
+    expected = {
+        ("platform_atlas", "PLATFORM_ATLAS.md"),
+        ("harkness_notebook", "00_index.md"), ("harkness_notebook", "16_last.md"),
+        ("research_notes", _NOTE_PATH), ("briefs", "daily.md"),
+        ("papers", "published.pdf"), ("papers", "draft.pdf"), ("papers", "INDEX.json"),
+    }
+    items = {(item["source"], item["rel_path"]): item for item in vault["items"]}
+    assert set(items) == expected
+    assert vault["total"] == len(expected)
+    assert {key for key, item in items.items() if item["visibility"] == "Public-Safe"} == {("papers", "published.pdf")}
+    assert items["research_notes", _NOTE_PATH]["size_bytes"] == fusion_note.stat().st_size
+    assert items["research_notes", _NOTE_PATH]["type"] == "MD"
+
+
+@pytest.mark.parametrize(("raw", "expected"), [
+    ("/Users/fixture/models/x, then `/Users/fixture/My Models/x`.",
+     "[REDACTED], then `[REDACTED]`."),
+    (r'"/Users/fixture/My \"Quoted\" Folder/x" /Users/fixture/sk-fake/private.md',
+     '"[REDACTED]" [REDACTED]'),
+    (r"See [notes](</Users/fixture/My Documents/x.md>) and /Users/fixture/My\ Models/x.",
+     "See [notes](<[REDACTED]>) and [REDACTED]."),
+    ("100.64.0.1, 192.168.3.255 and https://10.25.0.3:8437. Keep 8.8.8.8 and 110.25.0.3.",
+     "[REDACTED], [REDACTED] and https://[REDACTED]:8437. Keep 8.8.8.8 and 110.25.0.3."),
+    ('{"Authorization": "bEaReR aBc-_+=/", "x-api-key": "quoted secret", "model": "sample"}',
+     '{"Authorization": "bEaReR [REDACTED]", "x-api-key": "[REDACTED]", "model": "sample"}'),
+    ('Authorization: Bearer `opaque-secret`\nMY_SERVICE_API_KEY="generic-secret"\nHF_TOKEN=fixture-value',
+     'Authorization: Bearer `[REDACTED]`\nMY_SERVICE_API_KEY="[REDACTED]"\nHF_TOKEN=[REDACTED]'),
+    ("**API key:** `generic secret`\nAPI_TOKEN='token-text'\n?access_token=inline&other=2\n"
+     "hf_Synthetic sk-fake-key ghp_fake_token sk_test_synthetic",
+     "**API key:** `[REDACTED]`\nAPI_TOKEN='[REDACTED]'\n?access_token=[REDACTED]&other=2\n"
+     "[REDACTED] [REDACTED] [REDACTED] [REDACTED]"),
+    ("# Public title\nSee [docs](https://example.test/a).\n", "# Public title\nSee [docs](https://example.test/a).\n"),
+])
+def test_redact_public_markdown(raw, expected) -> None:
+    assert engine_reader.redact_public_markdown(raw) == expected
+
+
+def test_read_fusion_doc_redaction_and_truncation(fusion_config, fusion_note, monkeypatch) -> None:
+    code, raw = engine_reader.read_fusion_doc(fusion_config, "research_notes", _NOTE_PATH)
+    assert code == 200
+    assert raw["content"] == _NOTE_BODY
+    assert raw["truncated"] is False
+    code, preview = engine_reader.read_fusion_doc(fusion_config, "research_notes", _NOTE_PATH, redacted=True)
+    assert code == 200
+    assert preview == {**raw, "redacted": True, "redacted_preview": True, "content": _REDACTED_NOTE}
+    assert fusion_note.read_text(encoding="utf-8") == _NOTE_BODY
+
+    _write(fusion_note, "Public text 192.168.4.15 tail")
+    monkeypatch.setattr(engine_reader, "_VAULT_READ_LIMIT", len("Public text 192.168.4"))
+    code, partial = engine_reader.read_fusion_doc(fusion_config, "research_notes", _NOTE_PATH, redacted=True)
+    assert code == 200
+    assert partial["truncated"] is True
+    assert partial["content"] == "Public text "
+
+
+@pytest.mark.parametrize("redacted", [False, True])
+def test_read_fusion_doc_rejects_traversal_and_symlinks(fusion_config, fusion_note, tmp_path, redacted) -> None:
+    outside = _write(tmp_path / "outside.md", "Protected")
+    notes = fusion_note.parents[1]
+    (notes / "linked.md").symlink_to(outside)
+    (notes / "linked_dir").symlink_to(outside.parent, target_is_directory=True)
+    for path in ("../outside.md", "nested/../../outside.md", str(outside), r"nested\outside.md", "\0.md",
+                 "linked.md", "linked_dir/outside.md", ".hidden.md", "script.py"):
+        assert engine_reader.read_fusion_doc(fusion_config, "research_notes", path, redacted=redacted)[0] == 403
+    assert engine_reader.read_fusion_doc(fusion_config, "unknown", _NOTE_PATH, redacted=redacted)[0] == 403
+    assert engine_reader.read_fusion_doc(fusion_config, "research_notes", "missing.md", redacted=redacted)[0] == 404
+
+
+def test_read_fusion_doc_scorecard_and_pdf(fusion_config) -> None:
+    scorecard = "outputs/run/scorecard.md"
+    _write(fusion_config.engine_root / scorecard, _NOTE_BODY)
+    code, preview = engine_reader.read_fusion_doc(fusion_config, "scorecards", scorecard, redacted=True)
+    assert code == 200
+    assert preview["content"] == _REDACTED_NOTE
+    for path in ("docs/private/scorecard.md", "outputs/../data/scorecard.md", "outputs/run/log.md"):
+        assert engine_reader.read_fusion_doc(fusion_config, "scorecards", path, redacted=True)[0] == 403
+    _write(fusion_config.engine_root / "papers/draft.pdf", "%PDF-1.7")
+    code, pdf = engine_reader.read_fusion_doc(fusion_config, "papers", "draft.pdf", redacted=True)
+    assert code == 200
+    assert pdf["content"] is None
+    assert pdf["truncated"] is False
+    assert pdf["redacted_preview"] is True
+
+
+def test_read_harness_storage_counts_and_does_not_follow_symlinks(fusion_config, tmp_path) -> None:
+    harness = fusion_config.harness_dir
+    _write(harness / "kv_cache/block", "x" * 12)
+    _write(harness / "kv_cache/nested/shard", "x" * 8)
+    _write(harness / "telemetry.db", "x" * 4)
+    outside = _write(tmp_path / "outside/large", "x" * 100)
+    (harness / "kv_cache/link").symlink_to(outside)
+    (harness / "kv_cache/linked_dir").symlink_to(outside.parent, target_is_directory=True)
+    (harness / "traces").symlink_to(outside.parent, target_is_directory=True)
+    (harness / "sessions").mkdir()
+
+    entries = {entry["name"]: entry for entry in engine_reader.read_harness_storage(fusion_config)["entries"]}
+    assert set(entries) == {"kv_cache", "snapshots", "loras", "traces", "sessions", "telemetry.db"}
+    assert entries["kv_cache"] == {
+        "name": "kv_cache", "status": "available", "entry_count": 4, "size_bytes": 20, "size_mb": 0.00002,
+    }
+    assert entries["telemetry.db"] == {
+        "name": "telemetry.db", "status": "available", "entry_count": 1, "size_bytes": 4, "size_mb": 0.000004,
+    }
+    assert entries["sessions"]["entry_count"] == entries["sessions"]["size_bytes"] == 0
+    assert entries["snapshots"]["status"] == "missing"
+    assert entries["traces"]["status"] == "unknown"
+    for name in ("traces", "snapshots"):
+        assert entries[name]["entry_count"] is entries[name]["size_bytes"] is entries[name]["size_mb"] is None
+
+
+def test_read_models_from_multiple_roots_and_hub_snapshots(fusion_config, tmp_path) -> None:
+    dense = fusion_config.engine_root / "models/dense"
+    _write_json(dense / "config.json", {"model_type": "llama", "num_hidden_layers": 16, "hidden_size": 2048})
+    _write(dense / "model.safetensors", "x" * 32)
+    moe = tmp_path / "base/moe"
+    _write_json(moe / "config.json", {"text_config": {"model_type": "qwen", "num_local_experts": 8, "num_hidden_layers": 24}})
+    _write(moe / "model.safetensors", "x" * 16)
+    search = tmp_path / "search"
+    quantized = search / "quantized"
+    _write_json(quantized / "config.json", {"model_type": "gemma", "quantization": {"bits": 4}})
+    _write(quantized / "model.safetensors", "x" * 8)
+    (search / "dense-alias").symlink_to(dense, target_is_directory=True)
+    _write(search / "unrelated/adapter.safetensors", "x")
+
+    hub = tmp_path / "hub"
+    repo = hub / "models--test-org--test-model"
+    blob = _write(repo / "blobs/weight", "x" * 12)
+    index = {"metadata": {"total_size": 12}, "weight_map": {"tensor": "model-00001-of-00001.safetensors"}}
+    for revision in ("complete", "incomplete"):
+        snapshot = repo / "snapshots" / revision
+        _write_json(snapshot / "config.json", {"model_type": "llama"})
+        _write_json(snapshot / "model.safetensors.index.json", index)
+        target = blob.name if revision == "complete" else "missing"
+        (snapshot / index["weight_map"]["tensor"]).symlink_to(Path("../../blobs") / target)
+
+    cfg = replace(fusion_config, base_model_path=moe, model_search_roots=(search, hub))
+    result = engine_reader.read_models(cfg)
+    models = {model["id"]: model for model in result["models"]}
+    assert result["total"] == 5
+    assert set(models) == {"dense", "moe", "quantized", "test-org/test-model@complete", "test-org/test-model@incomplete"}
+    assert models["dense"]["source"] == "engine/models"
+    assert models["dense"]["architecture"] == "dense"
+    assert models["dense"]["weights_status"] == "weights_ready"
+    assert models["dense"]["num_hidden_layers"] == 16
+    assert models["dense"]["hidden_size"] == 2048
+    assert models["moe"]["source"] == "configured_base_model"
+    assert models["moe"]["architecture"] == "moe"
+    assert models["moe"]["num_hidden_layers"] == 24
+    assert models["quantized"]["source"] == "model_search_root"
+    assert models["quantized"]["quantized"] is True
+    assert models["dense"]["quantized"] is False
+    complete = models["test-org/test-model@complete"]
+    incomplete = models["test-org/test-model@incomplete"]
+    assert complete["source"] == incomplete["source"] == "huggingface_hub"
+    assert complete["weights_status"] == "weights_ready"
+    assert incomplete["weights_status"] == "config_only"
+    assert complete["size_bytes"] - incomplete["size_bytes"] == 12
+    assert complete["estimated_metal_gb"] == incomplete["estimated_metal_gb"] == 12 / 1_000_000_000
+
+
+@pytest.mark.parametrize(("route", "key"), [
+    ("/fusion/status", "lease_status"),
+    ("/fusion/receipts", "receipts"),
+    ("/fusion/adapters", "active"),
+    ("/fusion/vault", "items"),
+    ("/fusion/harness_storage", "entries"),
+])
+def test_signed_fusion_get_routes(gateway_request, monkeypatch, route, key) -> None:
+    monkeypatch.setattr(engine_reader, "_loopback_status", lambda port: "offline")
+    assert gateway_request("GET", route, signed=False)[0] == 401
+    code, response = gateway_request("GET", route)
+    assert code == 200
+    assert key in response
+
+
+def test_signed_fusion_receipts_query(gateway_request, fusion_config) -> None:
+    _write(fusion_config.runtime_dir / "eval_receipt_v1.jsonl",
+           '{"track":"agent_track","id":1}\n{"track":"weight_track","id":2}\n{"track":"weight_track","id":3}\n')
+    route = "/fusion/receipts?track=weight_track&limit=1&offset=1"
+    assert gateway_request("GET", route) == (200, {
+        "status": "available", "total": 2, "track": "weight_track", "limit": 1, "offset": 1,
+        "receipts": [{"track": "weight_track", "id": 3}],
+    })
+    for query in ("limit=-1", "offset=bad"):
+        assert gateway_request("GET", f"/fusion/receipts?{query}")[0] == 400
+
+
+def test_signed_fusion_doc_redacted_query_and_traversal(gateway_request, fusion_note) -> None:
+    query = urlencode({"source": "research_notes", "rel_path": _NOTE_PATH})
+    raw = f"/api/fusion/doc?{query}"
+    redacted = f"{raw}&redacted=1"
+    assert gateway_request("GET", redacted, signed=False)[0] == 401
+    assert gateway_request("GET", redacted, signed_target=raw)[0] == 401
+    assert gateway_request("GET", f"{raw}&redacted=0")[1]["content"] == _NOTE_BODY
+    code, payload = gateway_request("GET", redacted)
+    assert code == 200
+    assert payload["redacted"] is payload["redacted_preview"] is True
+    assert payload["content"] == _REDACTED_NOTE
+    assert gateway_request("GET", "/fusion/doc?source=research_notes&rel_path=%2E%2E%2Fsecret.md&redacted=1")[0] == 403
+
+
+def test_signed_preflight_offline(gateway_request, monkeypatch) -> None:
+    def refuse(request, timeout):
+        assert request.selector == "/api/preflight/safetensors"
+        assert request.get_method() == "POST"
+        assert json.loads(request.data) == payload
+        assert timeout > 0
+        raise URLError(ConnectionRefusedError("test worker offline"))
+
+    monkeypatch.setattr(mlx_worker_bridge.urllib.request, "urlopen", refuse)
+    route = "/preflight/safetensors"
+    payload = {"model": "test-model"}
+    assert gateway_request("POST", route, payload, signed=False)[0] == 401
+    code, body = gateway_request("POST", route, payload)
+    assert code == 503
+    assert body["status"] == "worker_offline"
+    assert body["can_start"] is True
+
+
+def test_signed_fusion_lease_release_blocks_live_and_requires_stale_confirmation(gateway_request, fusion_config, monkeypatch) -> None:
+    route = "/fusion/lease/release"
+    lease = {"pid": os.getpid(), "acquired_at": "2000-01-01T00:00:00+00:00", "ttl_sec": 60}
+    path = _write_json(fusion_config.runtime_dir / "metal_lease.json", lease)
+    confirmation = {"confirm_stale": True}
+    assert gateway_request("POST", route, confirmation, signed=False)[0] == 401
+    assert gateway_request("POST", route, confirmation) == (409, {"error": "lease_holder_live"})
+    assert json.loads(path.read_text()) == lease
+
+    def dead_pid(pid, signal):
+        assert pid == lease["pid"]
+        assert signal == 0
+        raise ProcessLookupError
+
+    lease["pid"] = 42
+    _write_json(path, lease)
+    monkeypatch.setattr(engine_reader.os, "kill", dead_pid)
+    assert gateway_request("POST", route, {"confirm_stale": "true"})[0] == 400
+    assert path.exists()
+    assert gateway_request("POST", route, confirmation) == (200, {"ok": True, "released": True, "status": "released"})
+    assert not path.exists()
+    assert gateway_request("POST", route, confirmation) == (200, {"ok": True, "released": False, "status": "no_lease"})
 
 
 def test_proxy_auth_verification() -> None:
