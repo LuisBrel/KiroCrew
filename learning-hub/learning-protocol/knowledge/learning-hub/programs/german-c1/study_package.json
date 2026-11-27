@@ -132,6 +132,38 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Ein direkter Zusammenhang ist empirisch nachweisbar."
+            },
+            {
+              "id": "dec1.c1.9287cf207e",
+              "term": "widerlegen",
+              "meaning": "to refute, disprove (widerlegte, hat widerlegt)",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die Kontrollstudie konnte diese These eindeutig widerlegen."
+            },
+            {
+              "id": "dec1.c1.128c3d105a",
+              "term": "hervorrufen",
+              "meaning": "to trigger, cause, evoke (rief hervor, hat hervorgerufen)",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Die Maßnahme rief heftige Debatten hervor."
+            },
+            {
+              "id": "dec1.c1.fa3203e427",
+              "term": "die Wechselwirkung, -en",
+              "meaning": "interaction, mutual influence",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Zwischen beiden Faktoren besteht eine komplexe Wechselwirkung."
+            },
+            {
+              "id": "dec1.c1.8098d50401",
+              "term": "ausschlaggebend",
+              "meaning": "decisive, pivotal",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Für den Erfolg war die Datenqualität ausschlaggebend."
             }
           ],
           "knowledge_gate": [
@@ -156,7 +188,8 @@
           "why_it_matters": "Directly tested in TestDaF / telc C1 Hochschule reading, writing, and speaking rubrics.",
           "key_points": [
             "Cite studies, laws, and authors neutrally using `laut`, `zufolge` (postposed Dativ), `gemäß`, and `anhand` (+ Genitiv).",
-            "`zufolge` changes case depending on position: preposed = Genitiv (`zufolge der Studie`), postposed = Dativ (`der Studie zufolge`)."
+            "`zufolge` changes case depending on position: preposed = Genitiv (`zufolge der Studie`), postposed = Dativ (`der Studie zufolge`).",
+            "Also master `es` as placeholder/correlate (`Ich halte es für notwendig, dass...`) in academic objectivity."
           ],
           "worked_examples": [
             {
@@ -191,6 +224,12 @@
               "question": "Use `darlegen` (to lay out, explain systematically) in a grammatically accurate sentence.",
               "answer": "Der Bericht legt die Methodik präzise dar.",
               "hint": "Part of speech: verb (separable) (C1).",
+              "why": "Cite studies, laws, and authors neutrally using `laut`, `zufolge` (postposed Dativ), `gemäß`, and `anhand` (+ Genitiv)."
+            },
+            {
+              "question": "What role does `es` play in `Ich halte es für sinnvoll, die Daten zu prüfen`?",
+              "answer": "`es` acts as a grammatical placeholder (Korrelat) for the following `zu`-infinitive or `dass`-clause.",
+              "hint": "Also master `es` as placeholder/correlate (`Ich halte es für notwendig, dass...`) in academic objectivity.",
               "why": "Cite studies, laws, and authors neutrally using `laut`, `zufolge` (postposed Dativ), `gemäß`, and `anhand` (+ Genitiv)."
             }
           ],
@@ -242,6 +281,30 @@
               "pos": "preposition",
               "level": "C1",
               "example": "Gemäß den Richtlinien ist eine Dokumentation Pflicht."
+            },
+            {
+              "id": "dec1.c1.c7a73e9ee4",
+              "term": "der Sachverhalt, -e",
+              "meaning": "state of affairs, facts of the matter",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Der Bericht stellt den Sachverhalt objektiv dar."
+            },
+            {
+              "id": "dec1.c1.67c7f16894",
+              "term": "aussagekräftig",
+              "meaning": "meaningful, statistically conclusive",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Ohne Kontrollgruppe sind die Zahlen wenig aussagekräftig."
+            },
+            {
+              "id": "dec1.c1.a109b6824c",
+              "term": "gängig",
+              "meaning": "prevailing, standard, common",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Dies widerspricht der gängigen Lehrmeinung."
             }
           ],
           "knowledge_gate": [
@@ -344,6 +407,22 @@
               "pos": "verb",
               "level": "C1",
               "example": "Die Produktivität stagnierte über mehrere Jahre."
+            },
+            {
+              "id": "dec1.c1.4bdaaa3f00",
+              "term": "aufweisen",
+              "meaning": "to exhibit, show (wies auf, hat aufgewiesen)",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Die Grafik weist einen deutlichen Aufwärtstrend auf."
+            },
+            {
+              "id": "dec1.c1.ceb3d29300",
+              "term": "anhand",
+              "meaning": "on the basis of, by means of (+ Genitiv)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Anhand der Kurve lässt sich der Rückgang ablesen."
             }
           ],
           "knowledge_gate": [
@@ -468,6 +547,22 @@
               "pos": "idiom",
               "level": "C1",
               "example": "Das Gericht setzte die Regelung vorläufig außer Kraft."
+            },
+            {
+              "id": "dec1.c1.d885705f41",
+              "term": "in Betracht ziehen",
+              "meaning": "to take into consideration (FVG)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Wir sollten auch alternative Modelle in Betracht ziehen."
+            },
+            {
+              "id": "dec1.c1.602a6a723c",
+              "term": "zum Ausdruck bringen",
+              "meaning": "to express, voice (FVG)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Viele Studierende brachten ihre Zweifel zum Ausdruck."
             }
           ],
           "knowledge_gate": [
@@ -492,7 +587,8 @@
           "why_it_matters": "Directly tested in Goethe C1 Lesen T1 / telc Sprachbausteine reading, writing, and speaking rubrics.",
           "key_points": [
             "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG.",
-            "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`)."
+            "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`).",
+            "Watch weak masculine nouns (`n-Deklination`: `der Student -> des Studenten`, `der Experte -> den Experten`, `der Name -> des Namens`)."
           ],
           "worked_examples": [
             {
@@ -528,6 +624,12 @@
               "answer": "Niemand stellt die Grundrechte ernsthaft in Frage.",
               "hint": "Part of speech: idiom (C1).",
               "why": "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG."
+            },
+            {
+              "question": "Decline `der Experte` in Akkusativ and Genitiv singular.",
+              "answer": "`den Experten` (Akk.), `des Experten` (Gen.) — weak masculine nouns add `-(e)n` in all non-Nominative cases.",
+              "hint": "Watch weak masculine nouns (`n-Deklination`: `der Student -> des Studenten`, `der Experte -> den Experten`, `der Name -> des Namens`).",
+              "why": "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG."
             }
           ],
           "vocabulary": [
@@ -562,6 +664,14 @@
               "pos": "idiom",
               "level": "C1",
               "example": "Sie brachte das heikle Thema offen zur Sprache."
+            },
+            {
+              "id": "dec1.c1.5d4da17172",
+              "term": "Rechnung tragen",
+              "meaning": "to accommodate, take into account (+ Dat.)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Der Entwurf trägt den neuen Anforderungen Rechnung."
             }
           ],
           "knowledge_gate": [
@@ -586,7 +696,8 @@
           "why_it_matters": "Directly tested in Goethe C1 Lesen T1 / telc Sprachbausteine reading, writing, and speaking rubrics.",
           "key_points": [
             "Know when dense nominal style sharpens precision and when to unpack bloated `-ung` chains back into crisp active verbs.",
-            "Nominal style compresses background facts; finite verbs carry the main claim and human agency."
+            "Nominal style compresses background facts; finite verbs carry the main claim and human agency.",
+            "Use C1 word-formation prefixes/suffixes (`be-, ver-, ent-, zer-, miss-`; `-bar, -arm, -widrig`) to decode unseen academic vocabulary."
           ],
           "worked_examples": [
             {
@@ -621,6 +732,12 @@
               "question": "Use `unabdingbar` (indispensable, essential) in a grammatically accurate sentence.",
               "answer": "Klare Kriterien sind für Fairness unabdingbar.",
               "hint": "Part of speech: adjective (C1).",
+              "why": "Know when dense nominal style sharpens precision and when to unpack bloated `-ung` chains back into crisp active verbs."
+            },
+            {
+              "question": "What does the suffix `-widrig` mean in `rechtswidrig` or `ordnungswidrig`?",
+              "answer": "`-widrig` means 'contrary to / violating' (e.g., `rechtswidrig` = unlawful).",
+              "hint": "Use C1 word-formation prefixes/suffixes (`be-, ver-, ent-, zer-, miss-`; `-bar, -arm, -widrig`) to decode unseen academic vocabulary.",
               "why": "Know when dense nominal style sharpens precision and when to unpack bloated `-ung` chains back into crisp active verbs."
             }
           ],
@@ -788,6 +905,30 @@
               "pos": "noun",
               "level": "C1",
               "example": "Steigende Preise schwächen die Kaufkraft der Haushalte."
+            },
+            {
+              "id": "dec1.c1.636ab9c560",
+              "term": "sich auswirken auf",
+              "meaning": "to have an impact on (+ Akk.)",
+              "pos": "verb (reflexive)",
+              "level": "C1",
+              "example": "Hohe Zinsen wirken sich direkt auf Investitionen aus."
+            },
+            {
+              "id": "dec1.c1.826f8895eb",
+              "term": "der Handlungsbedarf",
+              "meaning": "need for action (singular)",
+              "pos": "noun",
+              "level": "C1",
+              "example": "In diesem Bereich besteht dringender Handlungsbedarf."
+            },
+            {
+              "id": "dec1.c1.1287cd0147",
+              "term": "die Rahmenbedingungen (Pl.)",
+              "meaning": "framework / structural conditions",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Stabile Rahmenbedingungen fördern Innovationen."
             }
           ],
           "knowledge_gate": [
@@ -889,6 +1030,22 @@
               "pos": "verb (separable)",
               "level": "C1",
               "example": "Neue Auflagen sollen Risiken wirksam eindämmen."
+            },
+            {
+              "id": "dec1.c1.af3f770c6e",
+              "term": "bewältigen",
+              "meaning": "to overcome, manage",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Ohne Reform lässt sich die Krise kaum bewältigen."
+            },
+            {
+              "id": "dec1.c1.d9b09d9aab",
+              "term": "gravierend",
+              "meaning": "severe, grave",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Ein Datenleck hätte gravierende Folgen."
             }
           ],
           "knowledge_gate": [
@@ -985,12 +1142,12 @@
               "example": "Der Ansatz überzeugt, insofern als er Kosten senkt."
             },
             {
-              "id": "dec1.c1.75182844ac",
-              "term": "es sei denn, dass",
-              "meaning": "unless (formal)",
+              "id": "dec1.c1.7edf56ec61",
+              "term": "je nachdem",
+              "meaning": "depending on (ob / wie / wieviel)",
               "pos": "conjunction",
               "level": "C1",
-              "example": "Der Termin bleibt bestehen, es sei denn, dass Einwände eingehen."
+              "example": "Die Kosten variieren, je nachdem, welches Verfahren man wählt."
             }
           ],
           "knowledge_gate": [
@@ -1155,7 +1312,8 @@
           "why_it_matters": "Directly tested in telc C1 Hochschule / Goethe C1 reading, writing, and speaking rubrics.",
           "key_points": [
             "Distinguish obligation/ability (`Er muss arbeiten`) from epistemic likelihood (`Er muss/dürfte/könnte/mag gearbeitet haben`) and hearsay (`soll`/`will`).",
-            "`soll + Inf. II` = third-party claim ('is said to have'); `will + Inf. II` = speaker's own dubious claim ('claims to have')."
+            "`soll + Inf. II` = third-party claim ('is said to have'); `will + Inf. II` = speaker's own dubious claim ('claims to have').",
+            "Watch the double infinitive (`Ersatzinfinitiv`) in subordinate clauses (`..., dass er es nicht hat machen können`) and epistemic `Futur I/II` (`Er wird wohl recht gehabt haben`)."
           ],
           "worked_examples": [
             {
@@ -1190,6 +1348,12 @@
               "question": "Use `sich berufen auf` (to invoke, appeal to (+ Akk.)) in a grammatically accurate sentence.",
               "answer": "Der Kläger beruft sich auf den Gleichheitsgrundsatz.",
               "hint": "Part of speech: verb (reflexive) (C1).",
+              "why": "Distinguish obligation/ability (`Er muss arbeiten`) from epistemic likelihood (`Er muss/dürfte/könnte/mag gearbeitet haben`) and hearsay (`soll`/`will`)."
+            },
+            {
+              "question": "Fix the verb order: `..., weil er das Problem nicht lösen gekonnt hat.`",
+              "answer": "`..., weil er das Problem nicht hat lösen können.` (the conjugated `hat` moves BEFORE the double infinitive!).",
+              "hint": "Watch the double infinitive (`Ersatzinfinitiv`) in subordinate clauses (`..., dass er es nicht hat machen können`) and epistemic `Futur I/II` (`Er wird wohl recht gehabt haben`).",
               "why": "Distinguish obligation/ability (`Er muss arbeiten`) from epistemic likelihood (`Er muss/dürfte/könnte/mag gearbeitet haben`) and hearsay (`soll`/`will`)."
             }
           ],
@@ -1327,6 +1491,14 @@
               "pos": "adverb",
               "level": "C1",
               "example": "Die Hürden sind hoch; nichtsdestotrotz lohnt sich der Versuch."
+            },
+            {
+              "id": "dec1.c1.4d34963ae5",
+              "term": "zumal",
+              "meaning": "especially since, all the more so because (verbletzt)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Der Schritt ist sinnvoll, zumal die Kosten sinken."
             }
           ],
           "knowledge_gate": [
@@ -1769,6 +1941,14 @@
               "pos": "noun",
               "level": "C1",
               "example": "Der Text enthält eine subtile implizite Wertung."
+            },
+            {
+              "id": "dec1.c1.bc8a893a6c",
+              "term": "der Stellenwert",
+              "meaning": "significance, status, priority",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Medienkompetenz nimmt heute einen hohen Stellenwert ein."
             }
           ],
           "knowledge_gate": [
@@ -1862,6 +2042,14 @@
               "pos": "adjective",
               "level": "C1",
               "example": "Pauschale Urteile greifen bei diesem Thema zu kurz."
+            },
+            {
+              "id": "dec1.c1.d766fb540b",
+              "term": "ausgewogen",
+              "meaning": "balanced",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Eine ausgewogene Rezension nennt Stärken und Schwächen."
             }
           ],
           "knowledge_gate": [
@@ -2171,6 +2359,14 @@
               "pos": "adverb",
               "level": "C1",
               "example": "Diesbezüglich liegen uns bislang keine Daten vor."
+            },
+            {
+              "id": "dec1.c1.58f4cb14c1",
+              "term": "infolgedessen",
+              "meaning": "consequently, as a result (V2 adverb)",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Die Nachfrage brach ein; infolgedessen sanken die Preise."
             }
           ],
           "knowledge_gate": [
@@ -2310,7 +2506,8 @@
           "why_it_matters": "Directly tested in Goethe C1 Schreiben T1 / telc / TestDaF reading, writing, and speaking rubrics.",
           "key_points": [
             "Structure balanced dialectical essays (Sanduhr / Ping-Pong) and linear thesis-driven arguments.",
-            "In a dialectical `Erörterung`, start with the side you will eventually reject/qualify, then escalate to your stronger position."
+            "In a dialectical `Erörterung`, start with the side you will eventually reject/qualify, then escalate to your stronger position.",
+            "For Goethe-Zertifikat C1 (2024 modular) Schreiben Teil 1, also practice the ~200-word semi-formal `Online-Forumsbeitrag / Diskussionsbeitrag`."
           ],
           "worked_examples": [
             {
@@ -2347,6 +2544,12 @@
               "answer": "Besonders hervorzuheben ist die langfristige Wirkung.",
               "hint": "Part of speech: verb (separable) (C1).",
               "why": "Structure balanced dialectical essays (Sanduhr / Ping-Pong) and linear thesis-driven arguments."
+            },
+            {
+              "question": "How does a Goethe C1 `Diskussionsbeitrag` (~200 words) differ from a 350-word academic `Erörterung`?",
+              "answer": "A `Diskussionsbeitrag` addresses an online forum audience directly in a semi-formal persuasive register while still balancing pros/cons.",
+              "hint": "For Goethe-Zertifikat C1 (2024 modular) Schreiben Teil 1, also practice the ~200-word semi-formal `Online-Forumsbeitrag / Diskussionsbeitrag`.",
+              "why": "Structure balanced dialectical essays (Sanduhr / Ping-Pong) and linear thesis-driven arguments."
             }
           ],
           "vocabulary": [
@@ -2381,6 +2584,22 @@
               "pos": "verb (separable)",
               "level": "C1",
               "example": "Dem lässt sich entgegenhalten, dass Alternativen fehlen."
+            },
+            {
+              "id": "dec1.c1.3f2f74be17",
+              "term": "inwieweit",
+              "meaning": "to what extent",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Es ist zu prüfen, inwieweit diese Regelung greift."
+            },
+            {
+              "id": "dec1.c1.81653bab81",
+              "term": "zu kurz kommen",
+              "meaning": "to get neglected, fall short (idiom)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "In der Debatte kommt der soziale Aspekt oft zu kurz."
             }
           ],
           "knowledge_gate": [
@@ -2971,6 +3190,22 @@
               "pos": "verb (separable)",
               "level": "C1",
               "example": "Ich möchte zunächst auf den ersten Aspekt eingehen."
+            },
+            {
+              "id": "dec1.c1.83cb9d8356",
+              "term": "auf den Punkt bringen",
+              "meaning": "to sum up concisely, get to the core",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Sie brachte das Hauptproblem sofort auf den Punkt."
+            },
+            {
+              "id": "dec1.c1.0817001e03",
+              "term": "die Hausarbeit, -en / das Referat, -e",
+              "meaning": "term paper / oral seminar presentation (Hochschulalltag)",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Für das Seminar muss ich ein Referat und eine Hausarbeit abgeben."
             }
           ],
           "knowledge_gate": [
@@ -2995,7 +3230,8 @@
           "why_it_matters": "Directly tested in Goethe C1 Sprechen T1–2 / telc / TestDaF reading, writing, and speaking rubrics.",
           "key_points": [
             "Interrupt politely, rebut weak points, and broker compromise in C1 partner discussions.",
-            "Never go silent after your partner finishes—echo 1 keyword (`Sie erwähnten ..., dem halte ich entgegen...`)."
+            "Never go silent after your partner finishes—echo 1 keyword (`Sie erwähnten ..., dem halte ich entgegen...`).",
+            "For telc C1 Hochschule Mündlicher Ausdruck Teil 1B, listen actively to your partner's 3-minute talk, summarize its core claim, and ask 1–2 probing follow-up questions."
           ],
           "worked_examples": [
             {
@@ -3030,6 +3266,12 @@
               "answer": "Nur ein tragfähiger Kompromiss beendet den Streit.",
               "hint": "Part of speech: adjective (C1).",
               "why": "Interrupt politely, rebut weak points, and broker compromise in C1 partner discussions."
+            },
+            {
+              "question": "What are your two tasks in telc C1 Mündlicher Ausdruck Teil 1B right after your partner finishes?",
+              "answer": "Summarize the partner's key points briefly in your own words and ask targeted follow-up questions.",
+              "hint": "For telc C1 Hochschule Mündlicher Ausdruck Teil 1B, listen actively to your partner's 3-minute talk, summarize its core claim, and ask 1–2 probing follow-up questions.",
+              "why": "Interrupt politely, rebut weak points, and broker compromise in C1 partner discussions."
             }
           ],
           "vocabulary": [
@@ -3056,6 +3298,14 @@
               "pos": "noun",
               "level": "C1",
               "example": "Am Ende erreichten beide Seiten einen breiten Konsens."
+            },
+            {
+              "id": "dec1.c1.b1bc4e9496",
+              "term": "das Prüfungsamt / das Tutorium",
+              "meaning": "examination office / tutorial session (Hochschulalltag)",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Die Fristverlängerung muss beim Prüfungsamt beantragt werden."
             }
           ],
           "knowledge_gate": [
@@ -3272,7 +3522,8 @@
           "why_it_matters": "Directly tested in Goethe C1 (2024 Modular) / TestDaF / telc C1 HS reading, writing, and speaking rubrics.",
           "key_points": [
             "Spot typical C1 reading/listening distractors (scope shift, polarity flip, unverified speaker) and take compact shorthand notes.",
-            "In Hören, the first mentioned option is often corrected 5 seconds later (`Eigentlich wollten wir..., aber...`)."
+            "In Hören, the first mentioned option is often corrected 5 seconds later (`Eigentlich wollten wir..., aber...`).",
+            "In telc C1 `Sprachbausteine` (22-item cloze) and `Leseverstehen T1` (Textrekonstruktion), check FVG prepositions, `es`-correlates, and forward/backward cohesion pronouns (`diesbezüglich`, `demzufolge`)."
           ],
           "worked_examples": [
             {
@@ -3306,6 +3557,12 @@
               "question": "Use `der Distraktor, -en` (distractor (wrong MCQ option)) in a grammatically accurate sentence.",
               "answer": "Achten Sie auf Distraktoren mit umgekehrter Kausalität.",
               "hint": "Part of speech: noun (C1).",
+              "why": "Spot typical C1 reading/listening distractors (scope shift, polarity flip, unverified speaker) and take compact shorthand notes."
+            },
+            {
+              "question": "What should you check first when inserting a missing sentence in `Leseverstehen T1` (Textrekonstruktion)?",
+              "answer": "Check anaphoric links (`dieser`, `dabei`, `demzufolge`, `hingegen`) before and after the gap to lock topic continuity.",
+              "hint": "In telc C1 `Sprachbausteine` (22-item cloze) and `Leseverstehen T1` (Textrekonstruktion), check FVG prepositions, `es`-correlates, and forward/backward cohesion pronouns (`diesbezüglich`, `demzufolge`).",
               "why": "Spot typical C1 reading/listening distractors (scope shift, polarity flip, unverified speaker) and take compact shorthand notes."
             }
           ],
@@ -4092,6 +4349,141 @@
       "term": "nachbessern",
       "definition": "to touch up, revise, improve",
       "unit": "C1"
+    },
+    {
+      "term": "widerlegen",
+      "definition": "to refute, disprove (widerlegte, hat widerlegt)",
+      "unit": "C1"
+    },
+    {
+      "term": "hervorrufen",
+      "definition": "to trigger, cause, evoke (rief hervor, hat hervorgerufen)",
+      "unit": "C1"
+    },
+    {
+      "term": "die Wechselwirkung, -en",
+      "definition": "interaction, mutual influence",
+      "unit": "C1"
+    },
+    {
+      "term": "ausschlaggebend",
+      "definition": "decisive, pivotal",
+      "unit": "C1"
+    },
+    {
+      "term": "der Sachverhalt, -e",
+      "definition": "state of affairs, facts of the matter",
+      "unit": "C1"
+    },
+    {
+      "term": "aussagekräftig",
+      "definition": "meaningful, statistically conclusive",
+      "unit": "C1"
+    },
+    {
+      "term": "gängig",
+      "definition": "prevailing, standard, common",
+      "unit": "C1"
+    },
+    {
+      "term": "aufweisen",
+      "definition": "to exhibit, show (wies auf, hat aufgewiesen)",
+      "unit": "C1"
+    },
+    {
+      "term": "anhand",
+      "definition": "on the basis of, by means of (+ Genitiv)",
+      "unit": "C1"
+    },
+    {
+      "term": "in Betracht ziehen",
+      "definition": "to take into consideration (FVG)",
+      "unit": "C1"
+    },
+    {
+      "term": "zum Ausdruck bringen",
+      "definition": "to express, voice (FVG)",
+      "unit": "C1"
+    },
+    {
+      "term": "Rechnung tragen",
+      "definition": "to accommodate, take into account (+ Dat.)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich auswirken auf",
+      "definition": "to have an impact on (+ Akk.)",
+      "unit": "C1"
+    },
+    {
+      "term": "der Handlungsbedarf",
+      "definition": "need for action (singular)",
+      "unit": "C1"
+    },
+    {
+      "term": "die Rahmenbedingungen (Pl.)",
+      "definition": "framework / structural conditions",
+      "unit": "C1"
+    },
+    {
+      "term": "bewältigen",
+      "definition": "to overcome, manage",
+      "unit": "C1"
+    },
+    {
+      "term": "gravierend",
+      "definition": "severe, grave",
+      "unit": "C1"
+    },
+    {
+      "term": "je nachdem",
+      "definition": "depending on (ob / wie / wieviel)",
+      "unit": "C1"
+    },
+    {
+      "term": "zumal",
+      "definition": "especially since, all the more so because (verbletzt)",
+      "unit": "C1"
+    },
+    {
+      "term": "der Stellenwert",
+      "definition": "significance, status, priority",
+      "unit": "C1"
+    },
+    {
+      "term": "ausgewogen",
+      "definition": "balanced",
+      "unit": "C1"
+    },
+    {
+      "term": "infolgedessen",
+      "definition": "consequently, as a result (V2 adverb)",
+      "unit": "C1"
+    },
+    {
+      "term": "inwieweit",
+      "definition": "to what extent",
+      "unit": "C1"
+    },
+    {
+      "term": "zu kurz kommen",
+      "definition": "to get neglected, fall short (idiom)",
+      "unit": "C1"
+    },
+    {
+      "term": "auf den Punkt bringen",
+      "definition": "to sum up concisely, get to the core",
+      "unit": "C1"
+    },
+    {
+      "term": "die Hausarbeit, -en / das Referat, -e",
+      "definition": "term paper / oral seminar presentation (Hochschulalltag)",
+      "unit": "C1"
+    },
+    {
+      "term": "das Prüfungsamt / das Tutorium",
+      "definition": "examination office / tutorial session (Hochschulalltag)",
+      "unit": "C1"
     }
   ],
   "assessment": {
@@ -4157,6 +4549,38 @@
           "example": "Ein direkter Zusammenhang ist empirisch nachweisbar."
         },
         {
+          "id": "dec1.c1.9287cf207e",
+          "term": "widerlegen",
+          "meaning": "to refute, disprove (widerlegte, hat widerlegt)",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die Kontrollstudie konnte diese These eindeutig widerlegen."
+        },
+        {
+          "id": "dec1.c1.128c3d105a",
+          "term": "hervorrufen",
+          "meaning": "to trigger, cause, evoke (rief hervor, hat hervorgerufen)",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Die Maßnahme rief heftige Debatten hervor."
+        },
+        {
+          "id": "dec1.c1.fa3203e427",
+          "term": "die Wechselwirkung, -en",
+          "meaning": "interaction, mutual influence",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Zwischen beiden Faktoren besteht eine komplexe Wechselwirkung."
+        },
+        {
+          "id": "dec1.c1.8098d50401",
+          "term": "ausschlaggebend",
+          "meaning": "decisive, pivotal",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Für den Erfolg war die Datenqualität ausschlaggebend."
+        },
+        {
           "id": "dec1.c1.c33d72c303",
           "term": "darlegen",
           "meaning": "to lay out, explain systematically",
@@ -4205,6 +4629,30 @@
           "example": "Gemäß den Richtlinien ist eine Dokumentation Pflicht."
         },
         {
+          "id": "dec1.c1.c7a73e9ee4",
+          "term": "der Sachverhalt, -e",
+          "meaning": "state of affairs, facts of the matter",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Der Bericht stellt den Sachverhalt objektiv dar."
+        },
+        {
+          "id": "dec1.c1.67c7f16894",
+          "term": "aussagekräftig",
+          "meaning": "meaningful, statistically conclusive",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Ohne Kontrollgruppe sind die Zahlen wenig aussagekräftig."
+        },
+        {
+          "id": "dec1.c1.a109b6824c",
+          "term": "gängig",
+          "meaning": "prevailing, standard, common",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Dies widerspricht der gängigen Lehrmeinung."
+        },
+        {
           "id": "dec1.c1.5c8277b7cb",
           "term": "sich abzeichnen",
           "meaning": "to begin to emerge",
@@ -4245,6 +4693,22 @@
           "example": "Die Produktivität stagnierte über mehrere Jahre."
         },
         {
+          "id": "dec1.c1.4bdaaa3f00",
+          "term": "aufweisen",
+          "meaning": "to exhibit, show (wies auf, hat aufgewiesen)",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Die Grafik weist einen deutlichen Aufwärtstrend auf."
+        },
+        {
+          "id": "dec1.c1.ceb3d29300",
+          "term": "anhand",
+          "meaning": "on the basis of, by means of (+ Genitiv)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Anhand der Kurve lässt sich der Rückgang ablesen."
+        },
+        {
           "id": "dec1.c1.f7c2cf1c49",
           "term": "in Kraft treten",
           "meaning": "to come into force (inchoative FVG)",
@@ -4277,6 +4741,22 @@
           "example": "Das Gericht setzte die Regelung vorläufig außer Kraft."
         },
         {
+          "id": "dec1.c1.d885705f41",
+          "term": "in Betracht ziehen",
+          "meaning": "to take into consideration (FVG)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Wir sollten auch alternative Modelle in Betracht ziehen."
+        },
+        {
+          "id": "dec1.c1.602a6a723c",
+          "term": "zum Ausdruck bringen",
+          "meaning": "to express, voice (FVG)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Viele Studierende brachten ihre Zweifel zum Ausdruck."
+        },
+        {
           "id": "dec1.c1.ade655c213",
           "term": "in Frage stellen",
           "meaning": "to call into question",
@@ -4307,6 +4787,14 @@
           "pos": "idiom",
           "level": "C1",
           "example": "Sie brachte das heikle Thema offen zur Sprache."
+        },
+        {
+          "id": "dec1.c1.5d4da17172",
+          "term": "Rechnung tragen",
+          "meaning": "to accommodate, take into account (+ Dat.)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Der Entwurf trägt den neuen Anforderungen Rechnung."
         },
         {
           "id": "dec1.c1.2ba26f40b1",
@@ -4381,6 +4869,30 @@
           "example": "Steigende Preise schwächen die Kaufkraft der Haushalte."
         },
         {
+          "id": "dec1.c1.636ab9c560",
+          "term": "sich auswirken auf",
+          "meaning": "to have an impact on (+ Akk.)",
+          "pos": "verb (reflexive)",
+          "level": "C1",
+          "example": "Hohe Zinsen wirken sich direkt auf Investitionen aus."
+        },
+        {
+          "id": "dec1.c1.826f8895eb",
+          "term": "der Handlungsbedarf",
+          "meaning": "need for action (singular)",
+          "pos": "noun",
+          "level": "C1",
+          "example": "In diesem Bereich besteht dringender Handlungsbedarf."
+        },
+        {
+          "id": "dec1.c1.1287cd0147",
+          "term": "die Rahmenbedingungen (Pl.)",
+          "meaning": "framework / structural conditions",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Stabile Rahmenbedingungen fördern Innovationen."
+        },
+        {
           "id": "dec1.c1.3495924243",
           "term": "gewährleisten",
           "meaning": "to guarantee, ensure",
@@ -4421,6 +4933,22 @@
           "example": "Neue Auflagen sollen Risiken wirksam eindämmen."
         },
         {
+          "id": "dec1.c1.af3f770c6e",
+          "term": "bewältigen",
+          "meaning": "to overcome, manage",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Ohne Reform lässt sich die Krise kaum bewältigen."
+        },
+        {
+          "id": "dec1.c1.d9b09d9aab",
+          "term": "gravierend",
+          "meaning": "severe, grave",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Ein Datenleck hätte gravierende Folgen."
+        },
+        {
           "id": "dec1.c1.f84f9ef827",
           "term": "sofern",
           "meaning": "provided that (subordinating, verb-final)",
@@ -4453,12 +4981,12 @@
           "example": "Der Ansatz überzeugt, insofern als er Kosten senkt."
         },
         {
-          "id": "dec1.c1.75182844ac",
-          "term": "es sei denn, dass",
-          "meaning": "unless (formal)",
+          "id": "dec1.c1.7edf56ec61",
+          "term": "je nachdem",
+          "meaning": "depending on (ob / wie / wieviel)",
           "pos": "conjunction",
           "level": "C1",
-          "example": "Der Termin bleibt bestehen, es sei denn, dass Einwände eingehen."
+          "example": "Die Kosten variieren, je nachdem, welches Verfahren man wählt."
         },
         {
           "id": "dec1.c1.d58a52be22",
@@ -4579,6 +5107,14 @@
           "pos": "adverb",
           "level": "C1",
           "example": "Die Hürden sind hoch; nichtsdestotrotz lohnt sich der Versuch."
+        },
+        {
+          "id": "dec1.c1.4d34963ae5",
+          "term": "zumal",
+          "meaning": "especially since, all the more so because (verbletzt)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Der Schritt ist sinnvoll, zumal die Kosten sinken."
         },
         {
           "id": "dec1.c1.5605aebc31",
@@ -4717,6 +5253,14 @@
           "example": "Der Text enthält eine subtile implizite Wertung."
         },
         {
+          "id": "dec1.c1.bc8a893a6c",
+          "term": "der Stellenwert",
+          "meaning": "significance, status, priority",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Medienkompetenz nimmt heute einen hohen Stellenwert ein."
+        },
+        {
           "id": "dec1.c1.81180aa250",
           "term": "pointiert",
           "meaning": "pointed, incisive",
@@ -4747,6 +5291,14 @@
           "pos": "adjective",
           "level": "C1",
           "example": "Pauschale Urteile greifen bei diesem Thema zu kurz."
+        },
+        {
+          "id": "dec1.c1.d766fb540b",
+          "term": "ausgewogen",
+          "meaning": "balanced",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Eine ausgewogene Rezension nennt Stärken und Schwächen."
         },
         {
           "id": "dec1.c1.acb8a91ed6",
@@ -4845,6 +5397,14 @@
           "example": "Diesbezüglich liegen uns bislang keine Daten vor."
         },
         {
+          "id": "dec1.c1.58f4cb14c1",
+          "term": "infolgedessen",
+          "meaning": "consequently, as a result (V2 adverb)",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Die Nachfrage brach ein; infolgedessen sanken die Preise."
+        },
+        {
           "id": "dec1.c1.ede60efc18",
           "term": "hingegen",
           "meaning": "in contrast, however",
@@ -4899,6 +5459,22 @@
           "pos": "verb (separable)",
           "level": "C1",
           "example": "Dem lässt sich entgegenhalten, dass Alternativen fehlen."
+        },
+        {
+          "id": "dec1.c1.3f2f74be17",
+          "term": "inwieweit",
+          "meaning": "to what extent",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Es ist zu prüfen, inwieweit diese Regelung greift."
+        },
+        {
+          "id": "dec1.c1.81653bab81",
+          "term": "zu kurz kommen",
+          "meaning": "to get neglected, fall short (idiom)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "In der Debatte kommt der soziale Aspekt oft zu kurz."
         },
         {
           "id": "dec1.c1.cf27f3f013",
@@ -5061,6 +5637,22 @@
           "example": "Ich möchte zunächst auf den ersten Aspekt eingehen."
         },
         {
+          "id": "dec1.c1.83cb9d8356",
+          "term": "auf den Punkt bringen",
+          "meaning": "to sum up concisely, get to the core",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Sie brachte das Hauptproblem sofort auf den Punkt."
+        },
+        {
+          "id": "dec1.c1.0817001e03",
+          "term": "die Hausarbeit, -en / das Referat, -e",
+          "meaning": "term paper / oral seminar presentation (Hochschulalltag)",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Für das Seminar muss ich ein Referat und eine Hausarbeit abgeben."
+        },
+        {
           "id": "dec1.c1.ee5d291e93",
           "term": "tragfähig",
           "meaning": "viable, durable",
@@ -5083,6 +5675,14 @@
           "pos": "noun",
           "level": "C1",
           "example": "Am Ende erreichten beide Seiten einen breiten Konsens."
+        },
+        {
+          "id": "dec1.c1.b1bc4e9496",
+          "term": "das Prüfungsamt / das Tutorium",
+          "meaning": "examination office / tutorial session (Hochschulalltag)",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Die Fristverlängerung muss beim Prüfungsamt beantragt werden."
         },
         {
           "id": "dec1.c1.d19b4da25e",
@@ -5162,7 +5762,7 @@
   "orientation_visual": {},
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "38d6122e4e5155a662dc3e408137ba83ec97cccd128ffaf4d13d5ad43a498c01",
+    "content_sha256": "1bf6264a979e542778bdd040df14b3edb3789900f2868f1dd03aea939cf77b36",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested comprehensive German B2-C1 curriculum on 2026-11-27."

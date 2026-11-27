@@ -118,6 +118,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "Mucho gusto, encantada de conocerte."
+            },
+            {
+              "id": "es.a1.727872bc40",
+              "term": "el tiempo",
+              "meaning": "time; weather (hacer buen tiempo)",
+              "pos": "noun",
+              "level": "A1",
+              "example": "No tengo mucho tiempo hoy, pero hace buen tiempo."
             }
           ],
           "knowledge_gate": [
@@ -204,6 +212,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "Hablo dos idiomas: inglés y alemán."
+            },
+            {
+              "id": "es.a1.027db8367c",
+              "term": "el trabajo",
+              "meaning": "work, job",
+              "pos": "noun",
+              "level": "A1",
+              "example": "Mi trabajo empieza a las nueve."
             }
           ],
           "knowledge_gate": [
@@ -228,7 +244,8 @@
           "why_it_matters": "Eliminates L1 English interference in A1 speaking and writing.",
           "key_points": [
             "Ask for repetition, spelling, and clarification politely.",
-            "Pair Por favor / Disculpe with clear infinitive/present requests."
+            "Pair Por favor / Disculpe with clear infinitive/present requests.",
+            "Contrast `¿qué?` (definition or `qué + noun`) vs `¿cuál / cuáles?` (selection from a set), and keep tildes on all interrogatives (`qué, cómo, dónde, por qué`)."
           ],
           "worked_examples": [
             {
@@ -264,6 +281,12 @@
               "answer": "¿Puede repetir la pregunta, por favor?",
               "hint": "Part of speech: verb (stem-change) (A1).",
               "why": "Ask for repetition, spelling, and clarification politely."
+            },
+            {
+              "question": "Choose `qué` or `cuál`: `¿___ es tu número?` vs `¿___ significa esa palabra?`",
+              "answer": "`¿Cuál es tu número?` (selection); `¿Qué significa esa palabra?` (definition).",
+              "hint": "Contrast `¿qué?` (definition or `qué + noun`) vs `¿cuál / cuáles?` (selection from a set), and keep tildes on all interrogatives (`qué, cómo, dónde, por qué`).",
+              "why": "Ask for repetition, spelling, and clarification politely."
             }
           ],
           "vocabulary": [
@@ -282,6 +305,22 @@
               "pos": "adverb",
               "level": "A1",
               "example": "Hable un poco más despacio, por favor."
+            },
+            {
+              "id": "es.a1.6374053912",
+              "term": "la cosa",
+              "meaning": "thing (general circumlocution noun)",
+              "pos": "noun",
+              "level": "A1",
+              "example": "Una cosa importante: hable despacio, por favor."
+            },
+            {
+              "id": "es.a1.3d6e0c6e7d",
+              "term": "porque / por qué",
+              "meaning": "because / why (interrogative vs causal)",
+              "pos": "connector",
+              "level": "A1",
+              "example": "¿Por qué estudias español? Porque me gusta mucho."
             }
           ],
           "knowledge_gate": [
@@ -756,6 +795,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "Mi hermana mayor vive en Sevilla."
+            },
+            {
+              "id": "es.a1.64701fa74f",
+              "term": "bueno / malo (buen / mal)",
+              "meaning": "good / bad (apocopation before masc. sg.)",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "Es un buen libro y hace mal tiempo."
             }
           ],
           "knowledge_gate": [
@@ -834,6 +881,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "Compré un libro nuevo."
+            },
+            {
+              "id": "es.a1.1c2cb458e7",
+              "term": "la gente",
+              "meaning": "people (singular verb agreement!)",
+              "pos": "noun",
+              "level": "A1",
+              "example": "La gente aquí es muy amable."
             }
           ],
           "knowledge_gate": [
@@ -888,7 +943,8 @@
           "why_it_matters": "Eliminates L1 English interference in A1 speaking and writing.",
           "key_points": [
             "Use high-frequency reflexive verbs (levantarse, ducharse, acostarse) in present tense.",
-            "Put me/te/se/nos/os/se directly BEFORE the conjugated verb."
+            "Put me/te/se/nos/os/se directly BEFORE the conjugated verb.",
+            "Express actions in progress right now with `estar + gerundio` (`-ando` / `-iendo`, plus `-yendo` in `leyendo` and stem-shifts `durmiendo`, `pidiendo`)."
           ],
           "worked_examples": [
             {
@@ -924,6 +980,12 @@
               "answer": "Me levanto a las siete de la mañana.",
               "hint": "Part of speech: verb (reflexive) (A1).",
               "why": "Use high-frequency reflexive verbs (levantarse, ducharse, acostarse) in present tense."
+            },
+            {
+              "question": "Form the gerundio of `leer`, `dormir`, and `pedir`.",
+              "answer": "`leyendo`, `durmiendo`, `pidiendo`.",
+              "hint": "Express actions in progress right now with `estar + gerundio` (`-ando` / `-iendo`, plus `-yendo` in `leyendo` and stem-shifts `durmiendo`, `pidiendo`).",
+              "why": "Use high-frequency reflexive verbs (levantarse, ducharse, acostarse) in present tense."
             }
           ],
           "vocabulary": [
@@ -950,6 +1012,14 @@
               "pos": "verb (reflexive)",
               "level": "A1",
               "example": "Me ducho antes de desayunar."
+            },
+            {
+              "id": "es.a1.e2854159c8",
+              "term": "estar + gerundio",
+              "meaning": "present/past progressive (estoy hablando, estaba leyendo)",
+              "pos": "verb (periphrasis)",
+              "level": "A1",
+              "example": "Ahora mismo estoy repasando los verbos."
             }
           ],
           "knowledge_gate": [
@@ -1222,6 +1292,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "Tomo un café con pan tostado."
+            },
+            {
+              "id": "es.a1.73877adcd3",
+              "term": "tener ganas de",
+              "meaning": "to feel like (+ inf. / noun)",
+              "pos": "idiom",
+              "level": "A1",
+              "example": "Tengo muchas ganas de viajar a España."
             }
           ],
           "knowledge_gate": [
@@ -1300,6 +1378,14 @@
               "pos": "verb",
               "level": "A1",
               "example": "¿Puedo pagar con tarjeta?"
+            },
+            {
+              "id": "es.a1.1c077888d2",
+              "term": "muy / mucho",
+              "meaning": "very (+ adj./adv.) / a lot (+ verb/noun)",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Hace mucho calor y el café está muy bueno."
             }
           ],
           "knowledge_gate": [
@@ -1432,7 +1518,8 @@
           "why_it_matters": "Eliminates L1 English interference in A1 speaking and writing.",
           "key_points": [
             "Describe a home using hay (existence) vs estar (location).",
-            "Hay introduces indefinite/new items (Hay un sofá); estar locates definite items (El sofá está aquí)."
+            "Hay introduces indefinite/new items (Hay un sofá); estar locates definite items (El sofá está aquí).",
+            "Impersonal `haber` stays strictly singular in every tense (`hay`, `había`, `hubo`, `habrá`, `haya`)—never pluralize to `*habían personas`."
           ],
           "worked_examples": [
             {
@@ -1468,6 +1555,12 @@
               "answer": "Vivo en un piso luminoso.",
               "hint": "Part of speech: noun (A1).",
               "why": "Describe a home using hay (existence) vs estar (location)."
+            },
+            {
+              "question": "Fix `*Ayer hubieron muchos problemas en el metro.`",
+              "answer": "`Ayer hubo muchos problemas en el metro.` (`haber` impersonal is always singular).",
+              "hint": "Impersonal `haber` stays strictly singular in every tense (`hay`, `había`, `hubo`, `habrá`, `haya`)—never pluralize to `*habían personas`.",
+              "why": "Describe a home using hay (existence) vs estar (location)."
             }
           ],
           "vocabulary": [
@@ -1486,6 +1579,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "La cocina es amplia y luminosa."
+            },
+            {
+              "id": "es.a1.191581c680",
+              "term": "haber (hay / había / hubo)",
+              "meaning": "there is / there was (impersonal singular)",
+              "pos": "verb (impersonal)",
+              "level": "A1",
+              "example": "En esta calle hay tres cafés y había un cine."
             }
           ],
           "knowledge_gate": [
@@ -1510,7 +1611,8 @@
           "why_it_matters": "Eliminates L1 English interference in A1 speaking and writing.",
           "key_points": [
             "Navigate metro, bus, and train stations with ir a / ir en + transport.",
-            "Use ir a + destination, ir en + vehicle (voy en metro, voy a pie)."
+            "Use ir a + destination, ir en + vehicle (voy en metro, voy a pie).",
+            "Remember `personal a` before specific people as direct objects (`Veo a Ana`) and contractions `a + el = al`, `de + el = del`."
           ],
           "worked_examples": [
             {
@@ -1546,6 +1648,12 @@
               "answer": "La estación de metro está enfrente.",
               "hint": "Part of speech: noun (A1).",
               "why": "Navigate metro, bus, and train stations with ir a / ir en + transport."
+            },
+            {
+              "question": "Fix `*Conozco el director del museo.`",
+              "answer": "`Conozco al director del museo.` (`personal a` + `el` -> `al`).",
+              "hint": "Remember `personal a` before specific people as direct objects (`Veo a Ana`) and contractions `a + el = al`, `de + el = del`.",
+              "why": "Navigate metro, bus, and train stations with ir a / ir en + transport."
             }
           ],
           "vocabulary": [
@@ -1564,6 +1672,14 @@
               "pos": "verb (irregular)",
               "level": "A1",
               "example": "Voy al centro en autobús."
+            },
+            {
+              "id": "es.a1.20f4f3aaba",
+              "term": "estar",
+              "meaning": "to be (location & state: estoy, estuve, esté)",
+              "pos": "verb (irregular)",
+              "level": "A1",
+              "example": "La estación está detrás del parque."
             }
           ],
           "knowledge_gate": [
@@ -1750,6 +1866,14 @@
               "pos": "verb (IOP)",
               "level": "A1",
               "example": "Me encanta la música española."
+            },
+            {
+              "id": "es.a1.e54a4ca1c6",
+              "term": "dar",
+              "meaning": "to give (yo doy, pret. di, subj. dé)",
+              "pos": "verb (irregular)",
+              "level": "A1",
+              "example": "Me da igual qué película veamos."
             }
           ],
           "knowledge_gate": [
@@ -1820,6 +1944,14 @@
               "pos": "adverb",
               "level": "A1",
               "example": "—No tengo hambre. —Yo tampoco."
+            },
+            {
+              "id": "es.a1.6254c38820",
+              "term": "además",
+              "meaning": "besides, furthermore",
+              "pos": "connector",
+              "level": "A1",
+              "example": "Me gusta correr; además, es muy saludable."
             }
           ],
           "knowledge_gate": [
@@ -2014,6 +2146,14 @@
               "pos": "verb (yo-irregular)",
               "level": "A1",
               "example": "Salgo de la oficina a las seis."
+            },
+            {
+              "id": "es.a1.1e059be990",
+              "term": "venir / poner",
+              "meaning": "to come (vengo) / to put (pongo)",
+              "pos": "verb (yo-irregular)",
+              "level": "A1",
+              "example": "Vengo en metro y pongo los libros aquí."
             }
           ],
           "knowledge_gate": [
@@ -2380,7 +2520,8 @@
           "why_it_matters": "Eliminates L1 English interference in A2 speaking and writing.",
           "key_points": [
             "Contrast open timeframes (hoy, todavía no) vs closed timeframes (ayer, el año pasado).",
-            "Open frame = perfecto (Spain); closed frame = indefinido."
+            "Open frame = perfecto (Spain); closed frame = indefinido.",
+            "Use `hace + tiempo + que + presente` or `desde hace + tiempo` for ongoing duration (`Vivo aquí desde hace tres años`)."
           ],
           "worked_examples": [
             {
@@ -2416,6 +2557,12 @@
               "answer": "Ha sido una experiencia muy útil.",
               "hint": "Part of speech: noun (A2).",
               "why": "Contrast open timeframes (hoy, todavía no) vs closed timeframes (ayer, el año pasado)."
+            },
+            {
+              "question": "Translate 'I have been studying Spanish for six months.'",
+              "answer": "`Estudio español desde hace seis meses.` (or `Hace seis meses que estudio español.`).",
+              "hint": "Use `hace + tiempo + que + presente` or `desde hace + tiempo` for ongoing duration (`Vivo aquí desde hace tres años`).",
+              "why": "Contrast open timeframes (hoy, todavía no) vs closed timeframes (ayer, el año pasado)."
             }
           ],
           "vocabulary": [
@@ -2426,6 +2573,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Ha sido una experiencia muy útil."
+            },
+            {
+              "id": "es.a2.a1d5c99c93",
+              "term": "entonces",
+              "meaning": "then, so",
+              "pos": "connector",
+              "level": "A2",
+              "example": "Llegué tarde y entonces perdí el tren."
             }
           ],
           "knowledge_gate": [
@@ -2534,6 +2689,14 @@
               "pos": "verb (irregular)",
               "level": "A2",
               "example": "Me dijo la verdad ayer."
+            },
+            {
+              "id": "es.a2.38ecf1276c",
+              "term": "el problema",
+              "meaning": "problem (masculine Greek -ma noun!)",
+              "pos": "noun",
+              "level": "A2",
+              "example": "Tuve un problema técnico, pero ya está resuelto."
             }
           ],
           "knowledge_gate": [
@@ -2790,6 +2953,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "En mi infancia vivía en un pueblo."
+            },
+            {
+              "id": "es.a2.539bbc6cb6",
+              "term": "encontrar / encontrarse",
+              "meaning": "to find / to be located or feel (o→ue)",
+              "pos": "verb (stem-change)",
+              "level": "A2",
+              "example": "Cuando era niño me encontraba muy cómodo allí."
             }
           ],
           "knowledge_gate": [
@@ -2868,6 +3039,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Tenía la costumbre de leer antes de dormir."
+            },
+            {
+              "id": "es.a2.221c0e04ba",
+              "term": "la asignatura",
+              "meaning": "school/university subject",
+              "pos": "noun",
+              "level": "A2",
+              "example": "Mi asignatura favorita era matemáticas."
             }
           ],
           "knowledge_gate": [
@@ -3046,6 +3225,14 @@
               "pos": "verb (reflexive)",
               "level": "A2",
               "example": "Me llevo muy bien con mis compañeros."
+            },
+            {
+              "id": "es.a2.b74ee2c3cb",
+              "term": "quedar / quedarse",
+              "meaning": "to meet up, remain, fit (gustar-type) / to stay",
+              "pos": "verb (irregular)",
+              "level": "A2",
+              "example": "Quedamos a las seis; esta camisa me queda bien."
             }
           ],
           "knowledge_gate": [
@@ -3124,6 +3311,14 @@
               "pos": "verb (reflexive)",
               "level": "A2",
               "example": "Me dormí en cuanto llegué a casa."
+            },
+            {
+              "id": "es.a2.624f0d6237",
+              "term": "darse cuenta de",
+              "meaning": "to realize (cognitive reflexive)",
+              "pos": "verb (reflexive)",
+              "level": "A2",
+              "example": "Me di cuenta de que había olvidado las llaves."
             }
           ],
           "knowledge_gate": [
@@ -3550,6 +3745,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "Tu piso es parecido al mío."
+            },
+            {
+              "id": "es.a2.e149335ab8",
+              "term": "sin embargo",
+              "meaning": "however",
+              "pos": "connector",
+              "level": "A2",
+              "example": "Es más caro; sin embargo, es más cómodo."
             }
           ],
           "knowledge_gate": [
@@ -3628,6 +3831,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "Es el mejor restaurante del barrio."
+            },
+            {
+              "id": "es.a2.a515de6eb6",
+              "term": "listo / lista",
+              "meaning": "clever (ser listo) vs ready (estar listo)",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "Es muy lista y ya está lista para salir."
             }
           ],
           "knowledge_gate": [
@@ -3876,6 +4087,14 @@
               "pos": "verb (stem-change)",
               "level": "A2",
               "example": "Pienso viajar a Granada en primavera."
+            },
+            {
+              "id": "es.a2.434ad54918",
+              "term": "parecer",
+              "meaning": "to seem (yo parezco, gustar-type)",
+              "pos": "verb (yo-irregular)",
+              "level": "A2",
+              "example": "Me parece una idea estupenda."
             }
           ],
           "knowledge_gate": [
@@ -4048,20 +4267,20 @@
           ],
           "vocabulary": [
             {
-              "id": "es.a2.e149335ab8",
-              "term": "sin embargo",
-              "meaning": "however",
-              "pos": "connector",
-              "level": "A2",
-              "example": "Es caro; sin embargo, merece la pena."
-            },
-            {
               "id": "es.a2.e43eeed9a5",
               "term": "la receta",
               "meaning": "recipe; medical prescription",
               "pos": "noun",
               "level": "A2",
               "example": "Sigue la receta paso a paso."
+            },
+            {
+              "id": "es.a2.f7c0e9e5ac",
+              "term": "dar igual",
+              "meaning": "to not matter (Me da igual)",
+              "pos": "idiom",
+              "level": "A2",
+              "example": "Hazlo como quieras; me da igual."
             }
           ],
           "knowledge_gate": [
@@ -4125,14 +4344,6 @@
             }
           ],
           "vocabulary": [
-            {
-              "id": "es.a2.624f0d6237",
-              "term": "darse cuenta de",
-              "meaning": "to realize (idiom)",
-              "pos": "idiom",
-              "level": "A2",
-              "example": "Me di cuenta del error tarde."
-            },
             {
               "id": "es.a2.6de58bcca7",
               "term": "hay que",
@@ -4574,6 +4785,14 @@
               "pos": "verb",
               "level": "B1",
               "example": "Espero que logres tu objetivo."
+            },
+            {
+              "id": "es.b1.d9736d56bf",
+              "term": "faltar",
+              "meaning": "to be missing/lacking (gustar-type)",
+              "pos": "verb (IOP)",
+              "level": "B1",
+              "example": "Espero que no falte ningún documento."
             }
           ],
           "knowledge_gate": [
@@ -4676,7 +4895,8 @@
           "why_it_matters": "Eliminates L1 English interference in B1 speaking and writing.",
           "key_points": [
             "Trigger subjunctive after no creo que, dudo que, no es verdad que, and ojalá (que).",
-            "creo que + indicative (declaration) vs no creo que + subjunctive (non-declaration)."
+            "creo que + indicative (declaration) vs no creo que + subjunctive (non-declaration).",
+            "Use `pretérito perfecto de subjuntivo` (`haya/hayas/haya + participio`) when a present trigger reacts to a completed past action (`Espero que hayas llegado bien`)."
           ],
           "worked_examples": [
             {
@@ -4711,6 +4931,12 @@
               "question": "Use `dudar` (to doubt (+ subj. in aff.)) in a grammatically accurate sentence.",
               "answer": "Dudo que lleguen antes de las ocho.",
               "hint": "Part of speech: verb (B1).",
+              "why": "Trigger subjunctive after no creo que, dudo que, no es verdad que, and ojalá (que)."
+            },
+            {
+              "question": "Complete: `Me alegro de que vosotros ___ (terminar) el proyecto.`",
+              "answer": "`hayáis terminado`.",
+              "hint": "Use `pretérito perfecto de subjuntivo` (`haya/hayas/haya + participio`) when a present trigger reacts to a completed past action (`Espero que hayas llegado bien`).",
               "why": "Trigger subjunctive after no creo que, dudo que, no es verdad que, and ojalá (que)."
             }
           ],
@@ -4838,6 +5064,14 @@
               "pos": "connector",
               "level": "B1",
               "example": "Te aviso tan pronto como llegue."
+            },
+            {
+              "id": "es.b1.8cb1a167b9",
+              "term": "la medida",
+              "meaning": "measure, policy; size",
+              "pos": "noun",
+              "level": "B1",
+              "example": "Tomarán medidas en cuanto aprueben el plan."
             }
           ],
           "knowledge_gate": [
@@ -5094,6 +5328,14 @@
               "pos": "verb (stem-change)",
               "level": "B1",
               "example": "No corrijas todo de golpe; prioriza."
+            },
+            {
+              "id": "es.b1.6773c6a189",
+              "term": "tener en cuenta",
+              "meaning": "to take into account (idiom)",
+              "pos": "idiom",
+              "level": "B1",
+              "example": "Ten en cuenta todos los detalles antes de decidir."
             }
           ],
           "knowledge_gate": [
@@ -5342,6 +5584,14 @@
               "pos": "verb",
               "level": "B1",
               "example": "Aprovecharía el fin de semana para repasar."
+            },
+            {
+              "id": "es.b1.1d69002549",
+              "term": "cotidiano / cotidiana",
+              "meaning": "everyday, daily",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "En la vida cotidiana usaría frases más breves."
             }
           ],
           "knowledge_gate": [
@@ -5436,7 +5686,8 @@
           "why_it_matters": "Eliminates L1 English interference in B1 speaking and writing.",
           "key_points": [
             "Use futuro simple to express present probability/conjecture (Serán las tres = 'It must be ~3:00').",
-            "Natural Spanish encodes 'must be / probably is' directly in the future tense."
+            "Natural Spanish encodes 'must be / probably is' directly in the future tense.",
+            "Extend conjecture to the past with `futuro perfecto` (`habrá salido` = 'must have left') and `condicional compuesto` (`habría perdido el tren` = 'must have missed')."
           ],
           "worked_examples": [
             {
@@ -5471,6 +5722,12 @@
               "question": "Use `suponer` (to suppose, assume (like poner)) in a grammatically accurate sentence.",
               "answer": "Supongo que estará en la oficina.",
               "hint": "Part of speech: verb (irregular) (B1).",
+              "why": "Use futuro simple to express present probability/conjecture (Serán las tres = 'It must be ~3:00')."
+            },
+            {
+              "question": "Express 'He must have already arrived' using `futuro perfecto`.",
+              "answer": "`Ya habrá llegado.`",
+              "hint": "Extend conjecture to the past with `futuro perfecto` (`habrá salido` = 'must have left') and `condicional compuesto` (`habría perdido el tren` = 'must have missed').",
               "why": "Use futuro simple to express present probability/conjecture (Serán las tres = 'It must be ~3:00')."
             }
           ],
@@ -5536,7 +5793,8 @@
           "why_it_matters": "Eliminates L1 English interference in B1 speaking and writing.",
           "key_points": [
             "Select relative pronouns and match cuyo/a/os/as to the possessed noun.",
-            "cuyo agrees with the following possessed noun, not the owner."
+            "cuyo agrees with the following possessed noun, not the owner.",
+            "Use the neuter pronoun `lo` (`lo + adjetivo` = 'the important thing', `lo que` = abstract 'what', `lo cual` = referring back to a whole clause)."
           ],
           "worked_examples": [
             {
@@ -5571,6 +5829,12 @@
               "question": "Use `imprescindible` (essential, indispensable) in a grammatically accurate sentence.",
               "answer": "Es una herramienta que resulta imprescindible.",
               "hint": "Part of speech: adjective (B1).",
+              "why": "Select relative pronouns and match cuyo/a/os/as to the possessed noun."
+            },
+            {
+              "question": "Translate 'The important thing is to practice every day.'",
+              "answer": "`Lo importante es practicar todos los días.`",
+              "hint": "Use the neuter pronoun `lo` (`lo + adjetivo` = 'the important thing', `lo que` = abstract 'what', `lo cual` = referring back to a whole clause).",
               "why": "Select relative pronouns and match cuyo/a/os/as to the possessed noun."
             }
           ],
@@ -6078,14 +6342,6 @@
               "pos": "noun",
               "level": "B1",
               "example": "Negociaron un sueldo justo."
-            },
-            {
-              "id": "es.b1.03fe60b6ee",
-              "term": "el contrato / el sueldo",
-              "meaning": "contract / salary",
-              "pos": "noun",
-              "level": "B1",
-              "example": "Firmó el contrato tras negociar el sueldo."
             }
           ],
           "knowledge_gate": [
@@ -6188,7 +6444,8 @@
           "why_it_matters": "Eliminates L1 English interference in B1 speaking and writing.",
           "key_points": [
             "Summarize news, digital privacy, and sustainability with se impersonal (se recicla, se recomienda).",
-            "Use se + 3rd-person verb for general societal rules/practices."
+            "Use se + 3rd-person verb for general societal rules/practices.",
+            "Recognize Pan-Hispanic variants for DELE Listening (`piso/departamento`, `coche/carro`, `ordenador/computadora`, `zumo/jugo`, `ustedes` as plural you, and `voseo` forms like `vos tenés`)."
           ],
           "worked_examples": [
             {
@@ -6224,6 +6481,12 @@
               "answer": "Se protege la privacidad de los datos.",
               "hint": "Part of speech: noun (B1).",
               "why": "Summarize news, digital privacy, and sustainability with se impersonal (se recicla, se recomienda)."
+            },
+            {
+              "question": "Match Peninsular vs Latin American equivalents: `el ordenador`, `el coche`, `el zumo`.",
+              "answer": "`la computadora`, `el carro`, `el jugo`.",
+              "hint": "Recognize Pan-Hispanic variants for DELE Listening (`piso/departamento`, `coche/carro`, `ordenador/computadora`, `zumo/jugo`, `ustedes` as plural you, and `voseo` forms like `vos tenés`).",
+              "why": "Summarize news, digital privacy, and sustainability with se impersonal (se recicla, se recomienda)."
             }
           ],
           "vocabulary": [
@@ -6242,6 +6505,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "El reciclaje reduce la contaminación."
+            },
+            {
+              "id": "es.b1.081ad483b9",
+              "term": "el departamento / el carro / la computadora",
+              "meaning": "apartment / car / computer (LatAm Pan-Hispanic pairs)",
+              "pos": "noun",
+              "level": "B1",
+              "example": "En Latinoamérica se dice departamento, carro y computadora."
             }
           ],
           "knowledge_gate": [
@@ -6350,6 +6621,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "Dudo que cuestionaran la metodología."
+            },
+            {
+              "id": "es.b2.546c394848",
+              "term": "como si",
+              "meaning": "as if (+ imperfecto / plusc. de subjuntivo)",
+              "pos": "connector",
+              "level": "B2",
+              "example": "Habla como si conociera el proyecto desde hace años."
             }
           ],
           "knowledge_gate": [
@@ -6606,6 +6885,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Si invirtieran más, reducirían la brecha."
+            },
+            {
+              "id": "es.b2.ce74f71d38",
+              "term": "caber",
+              "meaning": "to fit (yo quepo, pret. cupe; no cabe duda)",
+              "pos": "verb (irregular)",
+              "level": "B2",
+              "example": "No cabe duda de que habría sido mejor avisar."
             }
           ],
           "knowledge_gate": [
@@ -6862,6 +7149,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "El acuerdo fue alcanzado por consenso."
+            },
+            {
+              "id": "es.b2.afc4de3b38",
+              "term": "llevar a cabo",
+              "meaning": "to carry out, implement (idiom)",
+              "pos": "idiom",
+              "level": "B2",
+              "example": "La auditoría fue llevada a cabo por un equipo externo."
             }
           ],
           "knowledge_gate": [
@@ -7174,7 +7469,24 @@
               "why": "Shift imperatives/present subjunctive to imperfecto de subjuntivo (Me pidió que fuera)."
             }
           ],
-          "vocabulary": [],
+          "vocabulary": [
+            {
+              "id": "es.b2.8fad0859ae",
+              "term": "rogar / suplicar / ordenar",
+              "meaning": "to request / beg / order (+ que + imp. subj.)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "Nos rogó que entregáramos el borrador cuanto antes."
+            },
+            {
+              "id": "es.b2.666e543083",
+              "term": "encargar",
+              "meaning": "to assign, put in charge (+ que + imp. subj.)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "La directora me encargó que revisara las cifras."
+            }
+          ],
           "knowledge_gate": [
             "Use Reporting commands, questions & subjunctive shifts accurately without English calques."
           ],
@@ -7615,6 +7927,14 @@
               "pos": "connector",
               "level": "B2",
               "example": "Aun cuando cueste esfuerzo, vale la pena."
+            },
+            {
+              "id": "es.b2.90362462ff",
+              "term": "el entorno",
+              "meaning": "environment, context, surroundings",
+              "pos": "noun",
+              "level": "B2",
+              "example": "Si bien el entorno es competitivo, hay oportunidades."
             }
           ],
           "knowledge_gate": [
@@ -7879,6 +8199,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "El análisis del rendimiento mostró mejoras."
+            },
+            {
+              "id": "es.b2.579d3c4e63",
+              "term": "ajeno / ajena",
+              "meaning": "foreign, unrelated to (ser ajeno a)",
+              "pos": "adjective",
+              "level": "B2",
+              "example": "Ese factor es completamente ajeno al problema central."
             }
           ],
           "knowledge_gate": [
@@ -8159,7 +8487,8 @@
           "why_it_matters": "Eliminates L1 English interference in B2 speaking and writing.",
           "key_points": [
             "Deliver 150–180 word formal letters and essays covering every prompt bullet with 2+ complex connectors and 2+ subjunctives.",
-            "Allocate 10m outline / 25m draft / 5m morphology audit (gender, subjunctive, por/para, tildes)."
+            "Allocate 10m outline / 25m draft / 5m morphology audit (gender, subjunctive, por/para, tildes).",
+            "In DELE B2 EIE Task 2A (chart/graph opinion article), anchor 2–3 quantitative trends (`el porcentaje`, `repuntar`, `descender bruscamente`) before arguing your thesis."
           ],
           "worked_examples": [
             {
@@ -8195,6 +8524,12 @@
               "answer": "Esa medida sería contraproducente a largo plazo.",
               "hint": "Part of speech: adjective (B2).",
               "why": "Deliver 150–180 word formal letters and essays covering every prompt bullet with 2+ complex connectors and 2+ subjunctives."
+            },
+            {
+              "question": "What two formats appear as options in DELE B2 EIE Task 2?",
+              "answer": "Task 2A: opinion article analyzing a statistical chart/graph; Task 2B: blog post or cultural review (150–180 words).",
+              "hint": "In DELE B2 EIE Task 2A (chart/graph opinion article), anchor 2–3 quantitative trends (`el porcentaje`, `repuntar`, `descender bruscamente`) before arguing your thesis.",
+              "why": "Deliver 150–180 word formal letters and essays covering every prompt bullet with 2+ complex connectors and 2+ subjunctives."
             }
           ],
           "vocabulary": [
@@ -8213,6 +8548,14 @@
               "pos": "connector",
               "level": "B2",
               "example": "En definitiva, conviene equilibrar ambos enfoques."
+            },
+            {
+              "id": "es.b2.f6855928ce",
+              "term": "el porcentaje / repuntar / descender",
+              "meaning": "percentage / to rebound / to drop (DELE EIE chart literacy)",
+              "pos": "noun/verb",
+              "level": "B2",
+              "example": "El porcentaje descendió en 2023 y volvió a repuntar después."
             }
           ],
           "knowledge_gate": [
@@ -9196,6 +9539,181 @@
       "term": "a todas luces",
       "definition": "clearly, manifestly (idiom)",
       "unit": "B2"
+    },
+    {
+      "term": "el tiempo",
+      "definition": "time; weather (hacer buen tiempo)",
+      "unit": "A1"
+    },
+    {
+      "term": "el trabajo",
+      "definition": "work, job",
+      "unit": "A1"
+    },
+    {
+      "term": "la cosa",
+      "definition": "thing (general circumlocution noun)",
+      "unit": "A1"
+    },
+    {
+      "term": "porque / por qué",
+      "definition": "because / why (interrogative vs causal)",
+      "unit": "A1"
+    },
+    {
+      "term": "bueno / malo (buen / mal)",
+      "definition": "good / bad (apocopation before masc. sg.)",
+      "unit": "A1"
+    },
+    {
+      "term": "la gente",
+      "definition": "people (singular verb agreement!)",
+      "unit": "A1"
+    },
+    {
+      "term": "estar + gerundio",
+      "definition": "present/past progressive (estoy hablando, estaba leyendo)",
+      "unit": "A1"
+    },
+    {
+      "term": "tener ganas de",
+      "definition": "to feel like (+ inf. / noun)",
+      "unit": "A1"
+    },
+    {
+      "term": "muy / mucho",
+      "definition": "very (+ adj./adv.) / a lot (+ verb/noun)",
+      "unit": "A1"
+    },
+    {
+      "term": "haber (hay / había / hubo)",
+      "definition": "there is / there was (impersonal singular)",
+      "unit": "A1"
+    },
+    {
+      "term": "estar",
+      "definition": "to be (location & state: estoy, estuve, esté)",
+      "unit": "A1"
+    },
+    {
+      "term": "dar",
+      "definition": "to give (yo doy, pret. di, subj. dé)",
+      "unit": "A1"
+    },
+    {
+      "term": "además",
+      "definition": "besides, furthermore",
+      "unit": "A1"
+    },
+    {
+      "term": "venir / poner",
+      "definition": "to come (vengo) / to put (pongo)",
+      "unit": "A1"
+    },
+    {
+      "term": "entonces",
+      "definition": "then, so",
+      "unit": "A2"
+    },
+    {
+      "term": "el problema",
+      "definition": "problem (masculine Greek -ma noun!)",
+      "unit": "A2"
+    },
+    {
+      "term": "encontrar / encontrarse",
+      "definition": "to find / to be located or feel (o→ue)",
+      "unit": "A2"
+    },
+    {
+      "term": "la asignatura",
+      "definition": "school/university subject",
+      "unit": "A2"
+    },
+    {
+      "term": "quedar / quedarse",
+      "definition": "to meet up, remain, fit (gustar-type) / to stay",
+      "unit": "A2"
+    },
+    {
+      "term": "listo / lista",
+      "definition": "clever (ser listo) vs ready (estar listo)",
+      "unit": "A2"
+    },
+    {
+      "term": "parecer",
+      "definition": "to seem (yo parezco, gustar-type)",
+      "unit": "A2"
+    },
+    {
+      "term": "dar igual",
+      "definition": "to not matter (Me da igual)",
+      "unit": "A2"
+    },
+    {
+      "term": "faltar",
+      "definition": "to be missing/lacking (gustar-type)",
+      "unit": "B1"
+    },
+    {
+      "term": "la medida",
+      "definition": "measure, policy; size",
+      "unit": "B1"
+    },
+    {
+      "term": "tener en cuenta",
+      "definition": "to take into account (idiom)",
+      "unit": "B1"
+    },
+    {
+      "term": "cotidiano / cotidiana",
+      "definition": "everyday, daily",
+      "unit": "B1"
+    },
+    {
+      "term": "el departamento / el carro / la computadora",
+      "definition": "apartment / car / computer (LatAm Pan-Hispanic pairs)",
+      "unit": "B1"
+    },
+    {
+      "term": "como si",
+      "definition": "as if (+ imperfecto / plusc. de subjuntivo)",
+      "unit": "B2"
+    },
+    {
+      "term": "caber",
+      "definition": "to fit (yo quepo, pret. cupe; no cabe duda)",
+      "unit": "B2"
+    },
+    {
+      "term": "llevar a cabo",
+      "definition": "to carry out, implement (idiom)",
+      "unit": "B2"
+    },
+    {
+      "term": "rogar / suplicar / ordenar",
+      "definition": "to request / beg / order (+ que + imp. subj.)",
+      "unit": "B2"
+    },
+    {
+      "term": "encargar",
+      "definition": "to assign, put in charge (+ que + imp. subj.)",
+      "unit": "B2"
+    },
+    {
+      "term": "el entorno",
+      "definition": "environment, context, surroundings",
+      "unit": "B2"
+    },
+    {
+      "term": "ajeno / ajena",
+      "definition": "foreign, unrelated to (ser ajeno a)",
+      "unit": "B2"
+    },
+    {
+      "term": "el porcentaje / repuntar / descender",
+      "definition": "percentage / to rebound / to drop (DELE EIE chart literacy)",
+      "unit": "B2"
     }
   ],
   "assessment": {
@@ -9245,6 +9763,14 @@
           "example": "Mucho gusto, encantada de conocerte."
         },
         {
+          "id": "es.a1.727872bc40",
+          "term": "el tiempo",
+          "meaning": "time; weather (hacer buen tiempo)",
+          "pos": "noun",
+          "level": "A1",
+          "example": "No tengo mucho tiempo hoy, pero hace buen tiempo."
+        },
+        {
           "id": "es.a1.7dd3debafe",
           "term": "ser",
           "meaning": "to be (identity, origin, profession, time)",
@@ -9269,6 +9795,14 @@
           "example": "Hablo dos idiomas: inglés y alemán."
         },
         {
+          "id": "es.a1.027db8367c",
+          "term": "el trabajo",
+          "meaning": "work, job",
+          "pos": "noun",
+          "level": "A1",
+          "example": "Mi trabajo empieza a las nueve."
+        },
+        {
           "id": "es.a1.0e5434aeb5",
           "term": "repetir",
           "meaning": "to repeat (e→i)",
@@ -9283,6 +9817,22 @@
           "pos": "adverb",
           "level": "A1",
           "example": "Hable un poco más despacio, por favor."
+        },
+        {
+          "id": "es.a1.6374053912",
+          "term": "la cosa",
+          "meaning": "thing (general circumlocution noun)",
+          "pos": "noun",
+          "level": "A1",
+          "example": "Una cosa importante: hable despacio, por favor."
+        },
+        {
+          "id": "es.a1.3d6e0c6e7d",
+          "term": "porque / por qué",
+          "meaning": "because / why (interrogative vs causal)",
+          "pos": "connector",
+          "level": "A1",
+          "example": "¿Por qué estudias español? Porque me gusta mucho."
         },
         {
           "id": "es.a1.c481883261",
@@ -9389,6 +9939,14 @@
           "example": "Mi hermana mayor vive en Sevilla."
         },
         {
+          "id": "es.a1.64701fa74f",
+          "term": "bueno / malo (buen / mal)",
+          "meaning": "good / bad (apocopation before masc. sg.)",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "Es un buen libro y hace mal tiempo."
+        },
+        {
           "id": "es.a1.5318cafa44",
           "term": "la ropa",
           "meaning": "clothes (singular in Spanish!)",
@@ -9403,6 +9961,14 @@
           "pos": "adjective",
           "level": "A1",
           "example": "Compré un libro nuevo."
+        },
+        {
+          "id": "es.a1.1c2cb458e7",
+          "term": "la gente",
+          "meaning": "people (singular verb agreement!)",
+          "pos": "noun",
+          "level": "A1",
+          "example": "La gente aquí es muy amable."
         },
         {
           "id": "es.a1.384b1f69ab",
@@ -9427,6 +9993,14 @@
           "pos": "verb (reflexive)",
           "level": "A1",
           "example": "Me ducho antes de desayunar."
+        },
+        {
+          "id": "es.a1.e2854159c8",
+          "term": "estar + gerundio",
+          "meaning": "present/past progressive (estoy hablando, estaba leyendo)",
+          "pos": "verb (periphrasis)",
+          "level": "A1",
+          "example": "Ahora mismo estoy repasando los verbos."
         },
         {
           "id": "es.a1.8ba675a3d1",
@@ -9485,6 +10059,14 @@
           "example": "Tomo un café con pan tostado."
         },
         {
+          "id": "es.a1.73877adcd3",
+          "term": "tener ganas de",
+          "meaning": "to feel like (+ inf. / noun)",
+          "pos": "idiom",
+          "level": "A1",
+          "example": "Tengo muchas ganas de viajar a España."
+        },
+        {
           "id": "es.a1.42d753f08e",
           "term": "la fruta / la verdura",
           "meaning": "fruit / vegetables",
@@ -9499,6 +10081,14 @@
           "pos": "verb",
           "level": "A1",
           "example": "¿Puedo pagar con tarjeta?"
+        },
+        {
+          "id": "es.a1.1c077888d2",
+          "term": "muy / mucho",
+          "meaning": "very (+ adj./adv.) / a lot (+ verb/noun)",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Hace mucho calor y el café está muy bueno."
         },
         {
           "id": "es.a1.28484f16f0",
@@ -9533,6 +10123,14 @@
           "example": "La cocina es amplia y luminosa."
         },
         {
+          "id": "es.a1.191581c680",
+          "term": "haber (hay / había / hubo)",
+          "meaning": "there is / there was (impersonal singular)",
+          "pos": "verb (impersonal)",
+          "level": "A1",
+          "example": "En esta calle hay tres cafés y había un cine."
+        },
+        {
           "id": "es.a1.7ee953f0cb",
           "term": "el metro / la estación",
           "meaning": "subway / station",
@@ -9547,6 +10145,14 @@
           "pos": "verb (irregular)",
           "level": "A1",
           "example": "Voy al centro en autobús."
+        },
+        {
+          "id": "es.a1.20f4f3aaba",
+          "term": "estar",
+          "meaning": "to be (location & state: estoy, estuve, esté)",
+          "pos": "verb (irregular)",
+          "level": "A1",
+          "example": "La estación está detrás del parque."
         },
         {
           "id": "es.a1.b0447da21f",
@@ -9581,12 +10187,28 @@
           "example": "Me encanta la música española."
         },
         {
+          "id": "es.a1.e54a4ca1c6",
+          "term": "dar",
+          "meaning": "to give (yo doy, pret. di, subj. dé)",
+          "pos": "verb (irregular)",
+          "level": "A1",
+          "example": "Me da igual qué película veamos."
+        },
+        {
           "id": "es.a1.2e149d3bca",
           "term": "también / tampoco",
           "meaning": "also / neither",
           "pos": "adverb",
           "level": "A1",
           "example": "—No tengo hambre. —Yo tampoco."
+        },
+        {
+          "id": "es.a1.6254c38820",
+          "term": "además",
+          "meaning": "besides, furthermore",
+          "pos": "connector",
+          "level": "A1",
+          "example": "Me gusta correr; además, es muy saludable."
         },
         {
           "id": "es.a1.c67203f1ed",
@@ -9627,6 +10249,14 @@
           "pos": "verb (yo-irregular)",
           "level": "A1",
           "example": "Salgo de la oficina a las seis."
+        },
+        {
+          "id": "es.a1.1e059be990",
+          "term": "venir / poner",
+          "meaning": "to come (vengo) / to put (pongo)",
+          "pos": "verb (yo-irregular)",
+          "level": "A1",
+          "example": "Vengo en metro y pongo los libros aquí."
         },
         {
           "id": "es.a1.8e0ba40b9a",
@@ -9701,6 +10331,14 @@
           "example": "Ha sido una experiencia muy útil."
         },
         {
+          "id": "es.a2.a1d5c99c93",
+          "term": "entonces",
+          "meaning": "then, so",
+          "pos": "connector",
+          "level": "A2",
+          "example": "Llegué tarde y entonces perdí el tren."
+        },
+        {
           "id": "es.a2.2ae54e5cef",
           "term": "traer",
           "meaning": "to bring (yo traigo, pret. traje)",
@@ -9715,6 +10353,14 @@
           "pos": "verb (irregular)",
           "level": "A2",
           "example": "Me dijo la verdad ayer."
+        },
+        {
+          "id": "es.a2.38ecf1276c",
+          "term": "el problema",
+          "meaning": "problem (masculine Greek -ma noun!)",
+          "pos": "noun",
+          "level": "A2",
+          "example": "Tuve un problema técnico, pero ya está resuelto."
         },
         {
           "id": "es.a2.0559b38e6d",
@@ -9757,6 +10403,14 @@
           "example": "En mi infancia vivía en un pueblo."
         },
         {
+          "id": "es.a2.539bbc6cb6",
+          "term": "encontrar / encontrarse",
+          "meaning": "to find / to be located or feel (o→ue)",
+          "pos": "verb (stem-change)",
+          "level": "A2",
+          "example": "Cuando era niño me encontraba muy cómodo allí."
+        },
+        {
           "id": "es.a2.0bbb4f989c",
           "term": "soler",
           "meaning": "to usually do (o→ue, defective)",
@@ -9771,6 +10425,14 @@
           "pos": "noun",
           "level": "A2",
           "example": "Tenía la costumbre de leer antes de dormir."
+        },
+        {
+          "id": "es.a2.221c0e04ba",
+          "term": "la asignatura",
+          "meaning": "school/university subject",
+          "pos": "noun",
+          "level": "A2",
+          "example": "Mi asignatura favorita era matemáticas."
         },
         {
           "id": "es.a2.e1caa720de",
@@ -9797,6 +10459,14 @@
           "example": "Me llevo muy bien con mis compañeros."
         },
         {
+          "id": "es.a2.b74ee2c3cb",
+          "term": "quedar / quedarse",
+          "meaning": "to meet up, remain, fit (gustar-type) / to stay",
+          "pos": "verb (irregular)",
+          "level": "A2",
+          "example": "Quedamos a las seis; esta camisa me queda bien."
+        },
+        {
           "id": "es.a2.283e1e5960",
           "term": "quedarse",
           "meaning": "to stay, remain (reflexive)",
@@ -9811,6 +10481,14 @@
           "pos": "verb (reflexive)",
           "level": "A2",
           "example": "Me dormí en cuanto llegué a casa."
+        },
+        {
+          "id": "es.a2.624f0d6237",
+          "term": "darse cuenta de",
+          "meaning": "to realize (cognitive reflexive)",
+          "pos": "verb (reflexive)",
+          "level": "A2",
+          "example": "Me di cuenta de que había olvidado las llaves."
         },
         {
           "id": "es.a2.55402a316d",
@@ -9869,6 +10547,14 @@
           "example": "Tu piso es parecido al mío."
         },
         {
+          "id": "es.a2.e149335ab8",
+          "term": "sin embargo",
+          "meaning": "however",
+          "pos": "connector",
+          "level": "A2",
+          "example": "Es más caro; sin embargo, es más cómodo."
+        },
+        {
           "id": "es.a2.a69ab35bfb",
           "term": "antiguo / moderno",
           "meaning": "old, ancient / modern",
@@ -9883,6 +10569,14 @@
           "pos": "adjective",
           "level": "A2",
           "example": "Es el mejor restaurante del barrio."
+        },
+        {
+          "id": "es.a2.a515de6eb6",
+          "term": "listo / lista",
+          "meaning": "clever (ser listo) vs ready (estar listo)",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "Es muy lista y ya está lista para salir."
         },
         {
           "id": "es.a2.4f43bda45c",
@@ -9917,6 +10611,14 @@
           "example": "Pienso viajar a Granada en primavera."
         },
         {
+          "id": "es.a2.434ad54918",
+          "term": "parecer",
+          "meaning": "to seem (yo parezco, gustar-type)",
+          "pos": "verb (yo-irregular)",
+          "level": "A2",
+          "example": "Me parece una idea estupenda."
+        },
+        {
           "id": "es.a2.13c1df6268",
           "term": "ahorrar",
           "meaning": "to save (money/time)",
@@ -9933,14 +10635,6 @@
           "example": "Terminaré el módulo dentro de dos semanas."
         },
         {
-          "id": "es.a2.e149335ab8",
-          "term": "sin embargo",
-          "meaning": "however",
-          "pos": "connector",
-          "level": "A2",
-          "example": "Es caro; sin embargo, merece la pena."
-        },
-        {
           "id": "es.a2.e43eeed9a5",
           "term": "la receta",
           "meaning": "recipe; medical prescription",
@@ -9949,12 +10643,12 @@
           "example": "Sigue la receta paso a paso."
         },
         {
-          "id": "es.a2.624f0d6237",
-          "term": "darse cuenta de",
-          "meaning": "to realize (idiom)",
+          "id": "es.a2.f7c0e9e5ac",
+          "term": "dar igual",
+          "meaning": "to not matter (Me da igual)",
           "pos": "idiom",
           "level": "A2",
-          "example": "Me di cuenta del error tarde."
+          "example": "Hazlo como quieras; me da igual."
         },
         {
           "id": "es.a2.6de58bcca7",
@@ -10029,6 +10723,14 @@
           "example": "Espero que logres tu objetivo."
         },
         {
+          "id": "es.b1.d9736d56bf",
+          "term": "faltar",
+          "meaning": "to be missing/lacking (gustar-type)",
+          "pos": "verb (IOP)",
+          "level": "B1",
+          "example": "Espero que no falte ningún documento."
+        },
+        {
           "id": "es.b1.00307bcc94",
           "term": "recomendar",
           "meaning": "to recommend (e→ie)",
@@ -10077,6 +10779,14 @@
           "example": "Te aviso tan pronto como llegue."
         },
         {
+          "id": "es.b1.8cb1a167b9",
+          "term": "la medida",
+          "meaning": "measure, policy; size",
+          "pos": "noun",
+          "level": "B1",
+          "example": "Tomarán medidas en cuanto aprueben el plan."
+        },
+        {
           "id": "es.b1.197488ab22",
           "term": "para que",
           "meaning": "so that (+ subj.)",
@@ -10117,6 +10827,14 @@
           "example": "No corrijas todo de golpe; prioriza."
         },
         {
+          "id": "es.b1.6773c6a189",
+          "term": "tener en cuenta",
+          "meaning": "to take into account (idiom)",
+          "pos": "idiom",
+          "level": "B1",
+          "example": "Ten en cuenta todos los detalles antes de decidir."
+        },
+        {
           "id": "es.b1.45dc6ca37f",
           "term": "atender",
           "meaning": "to attend to, pay attention (e→ie)",
@@ -10147,6 +10865,14 @@
           "pos": "verb",
           "level": "B1",
           "example": "Aprovecharía el fin de semana para repasar."
+        },
+        {
+          "id": "es.b1.1d69002549",
+          "term": "cotidiano / cotidiana",
+          "meaning": "everyday, daily",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "En la vida cotidiana usaría frases más breves."
         },
         {
           "id": "es.b1.1b8803af01",
@@ -10237,14 +10963,6 @@
           "example": "Negociaron un sueldo justo."
         },
         {
-          "id": "es.b1.03fe60b6ee",
-          "term": "el contrato / el sueldo",
-          "meaning": "contract / salary",
-          "pos": "noun",
-          "level": "B1",
-          "example": "Firmó el contrato tras negociar el sueldo."
-        },
-        {
           "id": "es.b1.1a0d316edf",
           "term": "saludable",
           "meaning": "healthy",
@@ -10277,6 +10995,14 @@
           "example": "El reciclaje reduce la contaminación."
         },
         {
+          "id": "es.b1.081ad483b9",
+          "term": "el departamento / el carro / la computadora",
+          "meaning": "apartment / car / computer (LatAm Pan-Hispanic pairs)",
+          "pos": "noun",
+          "level": "B1",
+          "example": "En Latinoamérica se dice departamento, carro y computadora."
+        },
+        {
           "id": "es.b2.dec7ed834b",
           "term": "el planteamiento",
           "meaning": "approach, framing",
@@ -10291,6 +11017,14 @@
           "pos": "verb",
           "level": "B2",
           "example": "Dudo que cuestionaran la metodología."
+        },
+        {
+          "id": "es.b2.546c394848",
+          "term": "como si",
+          "meaning": "as if (+ imperfecto / plusc. de subjuntivo)",
+          "pos": "connector",
+          "level": "B2",
+          "example": "Habla como si conociera el proyecto desde hace años."
         },
         {
           "id": "es.b2.06a883f85a",
@@ -10333,6 +11067,14 @@
           "example": "Si invirtieran más, reducirían la brecha."
         },
         {
+          "id": "es.b2.ce74f71d38",
+          "term": "caber",
+          "meaning": "to fit (yo quepo, pret. cupe; no cabe duda)",
+          "pos": "verb (irregular)",
+          "level": "B2",
+          "example": "No cabe duda de que habría sido mejor avisar."
+        },
+        {
           "id": "es.b2.b4f6b37653",
           "term": "viable / inviable",
           "meaning": "viable / unviable",
@@ -10373,6 +11115,14 @@
           "example": "El acuerdo fue alcanzado por consenso."
         },
         {
+          "id": "es.b2.afc4de3b38",
+          "term": "llevar a cabo",
+          "meaning": "to carry out, implement (idiom)",
+          "pos": "idiom",
+          "level": "B2",
+          "example": "La auditoría fue llevada a cabo por un equipo externo."
+        },
+        {
           "id": "es.b2.5b4034a735",
           "term": "conllevar",
           "meaning": "to entail, involve",
@@ -10411,6 +11161,22 @@
           "pos": "verb",
           "level": "B2",
           "example": "Afirmó que habían refutado la tesis."
+        },
+        {
+          "id": "es.b2.8fad0859ae",
+          "term": "rogar / suplicar / ordenar",
+          "meaning": "to request / beg / order (+ que + imp. subj.)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "Nos rogó que entregáramos el borrador cuanto antes."
+        },
+        {
+          "id": "es.b2.666e543083",
+          "term": "encargar",
+          "meaning": "to assign, put in charge (+ que + imp. subj.)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "La directora me encargó que revisara las cifras."
         },
         {
           "id": "es.b2.70719cd8a5",
@@ -10485,6 +11251,14 @@
           "example": "Aun cuando cueste esfuerzo, vale la pena."
         },
         {
+          "id": "es.b2.90362462ff",
+          "term": "el entorno",
+          "meaning": "environment, context, surroundings",
+          "pos": "noun",
+          "level": "B2",
+          "example": "Si bien el entorno es competitivo, hay oportunidades."
+        },
+        {
           "id": "es.b2.1047109b31",
           "term": "de ahí que",
           "meaning": "hence, that is why (+ subj.)",
@@ -10531,6 +11305,14 @@
           "pos": "noun",
           "level": "B2",
           "example": "El análisis del rendimiento mostró mejoras."
+        },
+        {
+          "id": "es.b2.579d3c4e63",
+          "term": "ajeno / ajena",
+          "meaning": "foreign, unrelated to (ser ajeno a)",
+          "pos": "adjective",
+          "level": "B2",
+          "example": "Ese factor es completamente ajeno al problema central."
         },
         {
           "id": "es.b2.f81f65771c",
@@ -10589,6 +11371,14 @@
           "example": "En definitiva, conviene equilibrar ambos enfoques."
         },
         {
+          "id": "es.b2.f6855928ce",
+          "term": "el porcentaje / repuntar / descender",
+          "meaning": "percentage / to rebound / to drop (DELE EIE chart literacy)",
+          "pos": "noun/verb",
+          "level": "B2",
+          "example": "El porcentaje descendió en 2023 y volvió a repuntar después."
+        },
+        {
           "id": "es.b2.c885fd86bc",
           "term": "dar por hecho",
           "meaning": "to take for granted (idiom)",
@@ -10610,7 +11400,7 @@
   "orientation_visual": {},
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "14144c5de602bb9102fad9b631d83ca6ed6cf5f205e2e659dbe9f82d700a6862",
+    "content_sha256": "97d37b498305507d4ba6b9cda55f7fc4419a8248cd954244187f053be659dcd7",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested comprehensive German B2-C1 curriculum on 2026-11-27."
