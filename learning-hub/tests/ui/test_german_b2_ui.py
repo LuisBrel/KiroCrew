@@ -42,7 +42,7 @@ def test_home_keeps_degree_metrics_and_adds_compact_german_plan_below(harness):
 
     german = page.locator('[data-part="german-b2"][data-state="ready"]')
     german.wait_for()
-    assert german.evaluate("el => el.previousElementSibling?.dataset.part") == 'career-status'
+    assert german.evaluate("el => el.closest('.lh-home-cols')?.previousElementSibling?.dataset.part") == 'career-status'
     text = german.inner_text()
     assert 'Toward B2' in text and 'Planning estimate' in text
     assert text.count('450 h–600 h') == 2

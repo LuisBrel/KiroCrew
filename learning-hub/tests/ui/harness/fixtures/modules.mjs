@@ -20,11 +20,11 @@ const catalogRoute = {
         detail: 'The recorded handbook catalog could not be read (ValueError).',
       }};
     }
-    if (window.__lhHarness?.degreeAssessment) return assessmentDegree();
+    const base = window.__lhHarness?.degreeAssessment ? assessmentDegree() : DEGREE;
     const catalog = window.__lhHarness?.catalog;
     return catalog
-      ? {...DEGREE, handbook: {...DEGREE.handbook, catalog}}
-      : DEGREE;
+      ? {...base, handbook: {...base.handbook, catalog}}
+      : base;
   },
 };
 

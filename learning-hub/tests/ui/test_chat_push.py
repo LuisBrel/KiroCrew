@@ -66,7 +66,7 @@ await wait(60);
 out.afterBind = reads;
 fire(win, 'learning-x-session-1'); await wait(60); out.afterOne = reads;
 for (let i = 0; i < 25; i += 1) fire(win, 'learning-x-session-1');
-await wait(120); out.burstEarly = reads;
+await wait(5); out.burstEarly = reads;
 await wait(320); out.burstLate = reads;
 fire(win, 'learning-y-session-9'); fire(win, undefined); fire(win, 42); await wait(400); out.foreign = reads;
 s.dispose(); fire(win, 'learning-x-session-1'); await wait(400); out.afterDispose = reads;
@@ -81,10 +81,10 @@ console.log(JSON.stringify(out));
 
 def test_session_reads_once_per_push_for_its_own_slot_only(run_node):
     out = run_node(imports(('c', 'ui/app/chat.mjs')) + SESSION, timeout=60)
-    assert out['consts'] == [1500, 5000, 250], 'polling rates unchanged'
+    assert out['consts'] == [450, 5000, 80], 'polling rates unchanged'
     assert out['afterBind'] == 1
     assert out['afterOne'] == 2, 'a push for the own slot brings one read forward'
-    assert out['burstEarly'] == 2 and out['burstLate'] == 3, '25 pushes inside the gap make exactly one more read, after 250 ms'
+    assert out['burstEarly'] == 2 and out['burstLate'] == 3, '25 pushes inside the gap make exactly one more read, after 80 ms'
     assert out['foreign'] == 3, 'another slot, no slot or a non-string slot never triggers a read'
     assert out['afterDispose'] == 3, 'a disposed session stops listening'
     assert out['bare'] == [1, 'ready']
@@ -140,7 +140,7 @@ def test_push_brings_one_throttled_read_forward_and_ignores_other_slots(harness)
         pg.wait_for_timeout(40)
     pg.wait_for_timeout(400)
     spread = reads(pg)[n1:]
-    assert len(spread) >= 2 and all(b - a >= 240 for a, b in zip(spread, spread[1:])), spread
+    assert len(spread) >= 2 and all(b - a >= 70 for a, b in zip(spread, spread[1:])), spread
     n2 = len(reads(pg))
     emit(pg, 'chat_chunk', {'slot': 'learning-other-course-session-9'})
     emit(pg, 'chat_done', {})
