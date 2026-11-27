@@ -107,9 +107,12 @@ def test_outline_and_study_routes_serve_the_published_guide(data):
     assert section_pub["source"] == "published" and section_pub["section"]["id"] == first_pub and "<" in section_pub["html"]
 
 
-def test_the_outline_falls_back_to_the_contract_and_names_a_missing_guide(data):
+def test_the_outline_falls_back_to_the_contract_and_names_a_missing_guide(data, monkeypatch):
+    import practice
     outline = call(None, "GET", f"/api/courses/{COURSE}/outline")
     assert outline["state"] == "ready" and outline["source"] == "contract" and outline["sections"] > 0
+    orig_pkg = practice.package_path
+    monkeypatch.setattr(practice, "package_path", lambda cid, root=None: None if cid == "german" else orig_pkg(cid, root))
     missing = call(None, "GET", "/api/courses/german/outline")
     assert missing["state"] == "not-available" and missing["units"] == [] and missing["detail"]
     with pytest.raises(ValueError):

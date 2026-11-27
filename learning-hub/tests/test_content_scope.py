@@ -84,9 +84,11 @@ def test_the_scope_route_publishes_the_guides_own_unit_section_tree(data):
     assert all(isinstance(unit["label"], str) and unit["label"] for unit in answer["units"])
 
 
-def test_a_course_without_a_guide_answers_unavailable_and_never_raises(data):
+def test_a_course_without_a_guide_answers_unavailable_and_never_raises(data, monkeypatch):
     """A guide that is simply not built is a state, not an error: the picker can then offer
     only the whole course and say why."""
+    orig_pkg = practice.package_path
+    monkeypatch.setattr(practice, "package_path", lambda cid, root=None: None if cid == "german" else orig_pkg(cid, root))
     answer = route("GET", ["courses", "german", "content", "scope"])
     assert answer["state"] == "unavailable" and answer["units"] == [] and answer["detail"]
     assert answer["fix"] is None and answer["course_id"] == "german"

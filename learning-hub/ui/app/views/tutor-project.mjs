@@ -357,6 +357,8 @@ export function createProjectStudioPane({win, api, root, getCourseId, onReturnTo
     DRAFT_BUFFERS.set(draftKey(cid, proj.project_id, activePath), editor.value);
     const tag = fileHeader.querySelector('span');
     if (tag) tag.textContent = 'Unsaved draft (preserved across tabs)';
+    const hasEditedCode = (proj.files || []).some(f => f.path !== 'spec.md' && (!f.is_stub || hasUnsaved(cid, proj.project_id, f.path, f.content)));
+    submitBtn.disabled = busy || !hasEditedCode;
   });
 
   async function runProject() {

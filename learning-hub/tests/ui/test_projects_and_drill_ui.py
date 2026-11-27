@@ -1,0 +1,204 @@
+"""Chromium E2E smoke tests for the top-level Projects tab, Tutor skeleton cards, wrong-MCQ drill handoff, and mock-exam focus."""
+from __future__ import annotations
+
+import pathlib
+
+LH = pathlib.Path(__file__).resolve().parents[2]
+
+
+def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
+    h = harness()
+    page = h.open({})
+    res = page.evaluate("""async ([projectUrl, apiUrl]) => {
+      const {createProjectStudioPane} = await import(projectUrl);
+      const {paths} = await import(apiUrl);
+      const files = [
+        {path: 'spec.md', content: '# Spec\\n\\n## 1. Objective\\nNormalize batch metrics cleanly.', is_stub: false, locked: false, version: 1},
+        {path: 'src/pipeline.py', content: 'def score_batch(rows):\\n    raise NotImplementedError()\\n', is_stub: true, locked: false, version: 1},
+      ];
+      let project = {project_id: 'py-eval-pipeline', title: 'CLI Text Scorer', runner: 'python-tests', stage: 'align', attempt_num: 0, files};
+      let reviewedPrompt = '';
+      const actionsSeen = [];
+      const api = {
+        paths,
+        async get() { return {course_id: 'python', project, projects: [project], templates: []}; },
+        async post(_url, body) {
+          actionsSeen.push(body.action);
+          if (body.action === 'save-file') {
+            const hit = files.find(f => f.path === body.path);
+            if (hit) { hit.content = body.content; hit.is_stub = false; hit.version += 1; }
+            if (body.path !== 'spec.md') project.stage = 'implement';
+          } else if (body.action === 'stage') {
+            project.stage = body.stage;
+          } else if (body.action === 'prepare-review') {
+            project.stage = 'review';
+            project.attempt_num += 1;
+            return {course_id: 'python', project, projects: [project], templates: [], tutor_prompt: '[Project Studio Review — Attempt #1] Check edge cases'};
+          }
+          return {course_id: 'python', project, projects: [project], templates: []};
+        },
+      };
+      const host = document.createElement('div');
+      document.body.appendChild(host);
+      const studio = createProjectStudioPane({
+        win: window,
+        api,
+        root: host,
+        getCourseId: () => 'python',
+        onReturnToTutor: () => {},
+        onProbeInTutor: () => {},
+        onReviewInTutor: p => { reviewedPrompt = p; },
+      });
+      host.appendChild(studio.el);
+      await studio.load();
+
+      const delOnSpec = host.querySelector('button')?.textContent;
+      const specHasDelete = Array.from(host.querySelectorAll('.lh-project-file-bar button')).some(b => b.textContent.includes('Delete file'));
+      const editor = host.querySelector('.lh-project-editor');
+      editor.value = '# Updated Spec\\n\\nConcrete requirements written here.';
+      editor.dispatchEvent(new Event('input', {bubbles: true}));
+      const draftNote = host.querySelector('.lh-project-file-bar span')?.textContent || '';
+
+      // Switch to src/pipeline.py (unsaved draft in spec.md remains buffered)
+      Array.from(host.querySelectorAll('.lh-project-file-btn')).find(b => b.textContent.includes('src/pipeline.py')).click();
+      const codeHasDelete = Array.from(host.querySelectorAll('.lh-project-file-bar button')).some(b => b.textContent.includes('Delete file'));
+      editor.value = 'def score_batch(rows):\\n    return {"count": len(rows)}\\n';
+      editor.dispatchEvent(new Event('input', {bubbles: true}));
+
+      const submitBtn = Array.from(host.querySelectorAll('.lh-project-actions button')).find(b => b.textContent.includes('Submit to Tutor for review'));
+      const submitEnabled = !submitBtn.disabled;
+      submitBtn.click();
+      await new Promise(r => setTimeout(r, 30));
+
+      studio.dispose();
+      return {specHasDelete, draftNote, codeHasDelete, submitEnabled, actionsSeen, reviewedPrompt};
+    }""", [
+        (LH / 'ui' / 'app' / 'views' / 'tutor-project.mjs').as_uri(),
+        (LH / 'ui' / 'app' / 'api.mjs').as_uri(),
+    ])
+    assert res['specHasDelete'] is False
+    assert 'Unsaved draft' in res['draftNote']
+    assert res['codeHasDelete'] is True
+    assert res['submitEnabled'] is True
+    assert 'save-file' in res['actionsSeen'] and 'prepare-review' in res['actionsSeen']
+    assert 'Project Studio Review' in res['reviewedPrompt']
+    assert h.app_errors() == []
+
+
+def test_hydrate_project_cards_supports_pre_and_div_code_fences(harness):
+    h = harness()
+    page = h.open({})
+    res = page.evaluate("""async ([projectUrl]) => {
+      const {hydrateProjectCards} = await import(projectUrl);
+      const root = document.createElement('div');
+      const spec = JSON.stringify({title: 'Stats Lab', runner: 'python-tests', files: [{path: 'src/stats.py', content: 'x = 1'}]});
+      const pre = document.createElement('pre');
+      const c1 = document.createElement('code');
+      c1.className = 'language-lh-project';
+      c1.textContent = spec;
+      pre.appendChild(c1);
+      const div = document.createElement('div');
+      div.className = 'code';
+      const c2 = document.createElement('code');
+      c2.className = 'lang-lh-project';
+      c2.textContent = spec;
+      div.appendChild(c2);
+      root.append(pre, div);
+      document.body.appendChild(root);
+
+      const applied = [];
+      hydrateProjectCards(root, s => applied.push(s.title));
+      const buttons = Array.from(root.querySelectorAll('[data-part="project-skeleton-offer"] button'));
+      buttons.forEach(b => b.click());
+      return {cardCount: root.querySelectorAll('[data-part="project-skeleton-offer"]').length, applied};
+    }""", [(LH / 'ui' / 'app' / 'views' / 'tutor-project.mjs').as_uri()])
+    assert res['cardCount'] == 2
+    assert res['applied'] == ['Stats Lab', 'Stats Lab']
+    assert h.app_errors() == []
+
+
+def test_quiz_wrong_mcq_passes_chosen_answer_to_drill_tutor(harness):
+    h = harness()
+    page = h.open({})
+    res = page.evaluate("""async ([quizUrl, domUrl]) => {
+      const {openQuiz, normalizeItem} = await import(quizUrl);
+      const {h} = await import(domUrl);
+      const host = document.createElement('div');
+      document.body.appendChild(host);
+      let drafted = '';
+      let navigated = null;
+      const ctx = {
+        store: {get: () => ({course: {id: 'python'}})},
+        api: {paths: {}, async post() { return {ok: true}; }},
+        render: () => {},
+        toast: () => {},
+        navigate: r => { navigated = r; },
+        chatSession: () => ({setDraft: txt => { drafted = txt; }}),
+        dialog({body}) {
+          const el = h('div');
+          host.replaceChildren(el);
+          el.appendChild(body());
+          return {done: new Promise(() => {}), close: () => {}};
+        },
+      };
+      const item = normalizeItem({
+        card_id: 'c-00000000000000000001',
+        topic_title: 'Complexity',
+        prompt: 'Average-case complexity of merge sort?',
+        choices: ['O(1)', 'O(n log n)', 'O(n^2)'],
+        correct: 1,
+        answer: 'Merge sort divides the list in half cleanly -> O(n log n).',
+      });
+      openQuiz(ctx, {id: 'set-1', count: 1, items: [item]}, {items: [item]});
+      // Wait for first question render
+      await new Promise(r => setTimeout(r, 10));
+      // Pick the wrong radio corresponding to O(1)
+      const radios = Array.from(host.querySelectorAll('input[type="radio"]'));
+      const optLabels = radios.map(r => r.closest('.lh-opt')?.textContent?.trim() || '');
+      const wrongIdx = optLabels.findIndex(t => t.includes('O(1)'));
+      radios[wrongIdx].click();
+      host.querySelector('.lh-quiz-primary').click();
+      await new Promise(r => setTimeout(r, 10));
+      const drillBtn = host.querySelector('[data-part="quiz-drill-tutor"]');
+      const hasDrill = Boolean(drillBtn);
+      drillBtn?.click();
+      await new Promise(r => setTimeout(r, 20));
+      return {hasDrill, drafted, navigated};
+    }""", [
+        (LH / 'ui' / 'app' / 'quiz.mjs').as_uri(),
+        (LH / 'ui' / 'app' / 'dom.mjs').as_uri(),
+    ])
+    assert res['hasDrill'] is True
+    assert 'My chosen answer: O(1)' in res['drafted']
+    assert 'Average-case complexity of merge sort?' in res['drafted']
+    assert res['navigated'] == {'view': 'tutor'}
+    assert h.app_errors() == []
+
+
+def test_exam_card_consumes_practice_intent_and_focuses(harness):
+    h = harness()
+    page = h.open({})
+    res = page.evaluate("""async ([examUrl]) => {
+      const {mountExamCard} = await import(examUrl);
+      let state = {course: {id: 'statistics'}, route: {view: 'practice'}, practiceIntent: 'exam'};
+      const store = {
+        get: () => state,
+        set: patch => { state = {...state, ...patch}; },
+        subscribe: () => () => {},
+      };
+      const host = document.createElement('div');
+      document.body.appendChild(host);
+      const mounted = mountExamCard({
+        store,
+        api: {paths: {}, get: async () => ({exam: null})},
+        render: () => {},
+        toast: () => {},
+      }, {courseId: () => 'statistics', onFinished: () => {}});
+      host.appendChild(mounted.el);
+      await new Promise(r => setTimeout(r, 30));
+      const focusedInside = mounted.el.contains(document.activeElement);
+      return {intentAfter: state.practiceIntent, focusedInside};
+    }""", [(LH / 'ui' / 'app' / 'exam.mjs').as_uri()])
+    assert res['intentAfter'] is None
+    assert res['focusedInside'] is True
+    assert h.app_errors() == []

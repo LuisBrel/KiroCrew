@@ -130,6 +130,98 @@ TEMPLATES: dict[str, list[dict]] = {
             ],
         }
     ],
+    "statistics": [
+        {
+            "id": "stats-bayes-ci-lab",
+            "title": "Bayes Posterior & Wilson / Mean CI Solver",
+            "runner": "python-tests",
+            "brief": "Implement exact Bayes theorem posterior probabilities and binomial/mean confidence intervals with strict domain guards.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# Statistics Lab Spec\n\n## 1. Target Functions\n- `bayes_posterior(prior, sensitivity, false_positive_rate) -> float`\n- `normal_mean_ci(samples, z=1.96) -> tuple[float, float]`\n\n## 2. Edge Cases & Invariants\n- Validate probabilities in `[0, 1]`, reject empty samples (`< 2` for sample std), and reject zero marginal probability.\n",
+                },
+                {"path": "src/__init__.py", "content": ""},
+                {
+                    "path": "src/stats_lab.py",
+                    "content": 'import math\n\n\ndef bayes_posterior(prior: float, sensitivity: float, false_positive_rate: float) -> float:\n    """TODO: Validate probabilities and return P(Disease | Positive)."""\n    raise NotImplementedError("Draft spec.md first, then implement bayes_posterior")\n\n\ndef normal_mean_ci(samples: list[float], z: float = 1.96) -> tuple[float, float]:\n    """TODO: Return (low, high) using sample std (ddof=1) and standard error."""\n    raise NotImplementedError("Implement normal_mean_ci")\n',
+                },
+                {
+                    "path": "tests/test_stats_lab.py",
+                    "content": 'import unittest\nfrom src.stats_lab import bayes_posterior, normal_mean_ci\n\n\nclass StatsLabTests(unittest.TestCase):\n    def test_rare_event_bayes(self):\n        # prior=0.01, sens=0.95, fpr=0.05 -> 0.0095 / (0.0095 + 0.0495)\n        self.assertAlmostEqual(bayes_posterior(0.01, 0.95, 0.05), 0.1610169, places=5)\n\n    def test_mean_ci_symmetric(self):\n        lo, hi = normal_mean_ci([10.0, 12.0, 14.0])\n        self.assertAlmostEqual((lo + hi) / 2.0, 12.0)\n\n\nif __name__ == "__main__":\n    unittest.main()\n',
+                },
+            ],
+        }
+    ],
+    "math-analysis": [
+        {
+            "id": "math-bisection-lab",
+            "title": "Bisection Root Finder & Numerical Derivative Checker",
+            "runner": "python-tests",
+            "brief": "Implement interval-halving root finding under Intermediate Value Theorem hypotheses and central-difference derivative checks.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# Math Analysis Lab Spec\n\n## 1. Theorem Hypotheses & Contract\n- `bisect_root(fn, a, b, tol=1e-7, max_iter=100) -> float`\n- Require `a < b`, `tol > 0`, and opposite endpoint signs `fn(a) * fn(b) <= 0`.\n\n## 2. Numerical Accuracy\n- `central_diff(fn, x, h=1e-5) -> float`\n",
+                },
+                {"path": "src/__init__.py", "content": ""},
+                {
+                    "path": "src/analysis_lab.py",
+                    "content": 'def bisect_root(fn, a: float, b: float, tol: float = 1e-7, max_iter: int = 100) -> float:\n    """TODO: Check IVT sign bracket on [a, b], then iterate midpoint narrowing."""\n    raise NotImplementedError("Implement bisect_root")\n\n\ndef central_diff(fn, x: float, h: float = 1e-5) -> float:\n    """TODO: Validate h > 0 and return (fn(x + h) - fn(x - h)) / (2 * h)."""\n    raise NotImplementedError("Implement central_diff")\n',
+                },
+                {
+                    "path": "tests/test_analysis_lab.py",
+                    "content": 'import math\nimport unittest\nfrom src.analysis_lab import bisect_root, central_diff\n\n\nclass AnalysisLabTests(unittest.TestCase):\n    def test_sqrt2_root(self):\n        root = bisect_root(lambda x: x * x - 2.0, 1.0, 2.0)\n        self.assertAlmostEqual(root, math.sqrt(2.0), places=6)\n\n    def test_central_diff_cubic(self):\n        self.assertAlmostEqual(central_diff(lambda x: x ** 3, 2.0), 12.0, places=5)\n\n\nif __name__ == "__main__":\n    unittest.main()\n',
+                },
+            ],
+        }
+    ],
+    "computer-vision": [
+        {
+            "id": "cv-conv-sobel-lab",
+            "title": "Project: Computer Vision — 2D Convolution & Sobel Kernel",
+            "runner": "python-tests",
+            "brief": "Implement grayscale 2D valid convolution and horizontal/vertical Sobel edge magnitude in NumPy without black-box wrappers.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# Project: Computer Vision Spec\n\n## 1. Spatial Shapes & Invariants\n- Input image `H x W`, kernel `Kh x Kw` -> valid output `(H - Kh + 1, W - Kw + 1)`.\n\n## 2. Sobel Operator\n- Compute `gx`, `gy`, and gradient magnitude `sqrt(gx**2 + gy**2)` cleanly.\n",
+                },
+                {"path": "src/__init__.py", "content": ""},
+                {
+                    "path": "src/conv_lab.py",
+                    "content": 'import numpy as np\n\n\ndef conv2d_valid(image: np.ndarray, kernel: np.ndarray) -> np.ndarray:\n    """TODO: Validate 2D arrays with shape >= kernel, return valid convolution."""\n    raise NotImplementedError("Implement conv2d_valid")\n',
+                },
+                {
+                    "path": "tests/test_conv_lab.py",
+                    "content": 'import unittest\nimport numpy as np\nfrom src.conv_lab import conv2d_valid\n\n\nclass ConvLabTests(unittest.TestCase):\n    def test_uniform_box_output_shape_and_values(self):\n        img = np.ones((4, 4), dtype=float)\n        ker = np.ones((3, 3), dtype=float)\n        out = conv2d_valid(img, ker)\n        self.assertEqual(out.shape, (2, 2))\n        self.assertTrue(np.allclose(out, 9.0))\n\n\nif __name__ == "__main__":\n    unittest.main()\n',
+                },
+            ],
+        }
+    ],
+    "artificial-intelligence": [
+        {
+            "id": "ai-astar-grid-lab",
+            "title": "A* Grid Search & Admissible Heuristic Lab",
+            "runner": "python-tests",
+            "brief": "Implement deterministic 4-neighbor A* shortest path search on blocked grids using Manhattan heuristic.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# AI Search Lab Spec\n\n## 1. Search Contract\n- `astar_shortest_path(grid, start, goal) -> list[tuple[int, int]] | None`\n- `0` = open cell, `1` = wall; enforce bounds & return `None` when unreachable.\n",
+                },
+                {"path": "src/__init__.py", "content": ""},
+                {
+                    "path": "src/astar_lab.py",
+                    "content": 'import heapq\n\n\ndef astar_shortest_path(grid: list[list[int]], start: tuple[int, int], goal: tuple[int, int]):\n    """TODO: Implement A* using g(n) + Manhattan h(n) and reconstruct shortest path."""\n    raise NotImplementedError("Implement astar_shortest_path")\n',
+                },
+                {
+                    "path": "tests/test_astar_lab.py",
+                    "content": 'import unittest\nfrom src.astar_lab import astar_shortest_path\n\n\nclass AStarTests(unittest.TestCase):\n    def test_detour_around_wall(self):\n        grid = [[0, 1, 0], [0, 1, 0], [0, 0, 0]]\n        path = astar_shortest_path(grid, (0, 0), (0, 2))\n        self.assertEqual(path[0], (0, 0))\n        self.assertEqual(path[-1], (0, 2))\n        self.assertEqual(len(path), 7)\n\n\nif __name__ == "__main__":\n    unittest.main()\n',
+                },
+            ],
+        }
+    ],
 }
 
 FALLBACK_TEMPLATE = {

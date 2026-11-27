@@ -41,12 +41,14 @@ VALID_ACTIONS = [
     {"kind": "start_mixed_practice", "label": "Mixed practice", "params": {"section_id": "s-u1-1", "count": 6}},
     {"kind": "start_mock_exam", "label": "Mock exam", "params": {"unit_id": "u1", "timed": True}},
     {"kind": "start_exam_steps", "label": "Exam-sheet steps", "params": {"section_id": "s-u1-1"}},
+    {"kind": "open_project_studio", "label": "Open Project Studio", "params": {"project_id": "py-eval-pipeline"}},
+    {"kind": "show_weak_areas", "label": "View weak areas", "params": {"scope": "course"}},
     {"kind": "open_end_session", "label": "End session", "params": {}},
 ]
 
 
 def test_all_18_action_kinds_registered_and_valid():
-    assert len(tutor_modes.ACTION_KINDS) == 18
+    assert len(tutor_modes.ACTION_KINDS) == 20
     assert {a["kind"] for a in VALID_ACTIONS} == set(tutor_modes.ACTION_KINDS)
     assert set(tutor_modes.WORKSHEET_LANGUAGES) == {"python", "sql", "scratchpad"}
     for item in VALID_ACTIONS:

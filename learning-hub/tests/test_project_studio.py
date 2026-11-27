@@ -138,3 +138,16 @@ def test_tutor_mode_action_validators_enforce_project_weak_and_exam_params():
         "label": "Start mock exam",
         "params": {"section_id": "s-1-1", "scope": "unit:u1", "timed": True},
     }
+
+
+def test_project_studio_stem_templates_cover_stats_math_cv_and_ai(isolated_app_data):
+    for cid, expected_prefix, expected_file in (
+        ("statistics", "stats-", "src/stats_lab.py"),
+        ("math-analysis", "math-", "src/analysis_lab.py"),
+        ("computer-vision", "cv-", "src/conv_lab.py"),
+        ("artificial-intelligence", "ai-", "src/astar_lab.py"),
+    ):
+        ws = project_studio.workspace(cid)
+        assert ws["project"]["project_id"].startswith(expected_prefix), cid
+        paths = {f["path"] for f in ws["project"]["files"]}
+        assert {"spec.md", expected_file} <= paths, (cid, paths)

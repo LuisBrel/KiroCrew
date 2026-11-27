@@ -237,6 +237,9 @@ def safe_fragment(fragment) -> bool:
                         "max-width": {"100%"},
                         "height": {"auto"},
                     }
+                    if tag == "mrow":
+                        safe_styles["border"] = {"1px solid"}
+                        safe_styles["padding"] = {"0.15em 0.3em", "1px 4px"}
                     if not declarations or any(
                         ":" not in declaration
                         or declaration.split(":", 1)[0].strip() not in safe_styles

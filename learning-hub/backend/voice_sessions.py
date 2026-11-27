@@ -533,12 +533,15 @@ def recommend_focus(hub, course_id: str, limit: int = 10) -> dict[str, Any]:
     if hub is not None:
         try:
             snap = tutor_engine.weak_areas(hub, course_id=course_id)
-            block = (snap.get("courses") or [{}])[0] if isinstance(snap, dict) else {}
-            for row in (block.get("weak") or []) + (block.get("watch") or []) + (block.get("topics") or []):
-                if isinstance(row, dict) and row.get("topic_id"):
-                    weak_rows[str(row["topic_id"]).casefold()] = row
-                    if row.get("title"):
-                        weak_rows[str(row["title"]).casefold()] = row
+            blocks = [b for b in (snap.get("courses") or []) if isinstance(b, dict)] if isinstance(snap, dict) else []
+            if not blocks and isinstance(snap, dict):
+                blocks = [snap]
+            for block in blocks:
+                for row in (block.get("weak") or []) + (block.get("watch") or []) + (block.get("topics") or []):
+                    if isinstance(row, dict) and row.get("topic_id"):
+                        weak_rows[str(row["topic_id"]).casefold()] = row
+                        if row.get("title"):
+                            weak_rows[str(row["title"]).casefold()] = row
         except Exception:
             weak_rows = {}
 
