@@ -757,7 +757,7 @@ async def effort(request, ctx=None):
 # output directory: the app course id maps to it through PROGRAM_SLUGS and the catalog's
 # source_folder (learning-protocol/tools/build_docs.py:1333-1351 is the shipped inverse map).
 MAX_GUIDE_BYTES = 64 * 1024 * 1024
-_GUIDE_PROGRAMS = {"german": "german_a1_b2_researched", "python": "python_zero_to_ml_ai"}
+_GUIDE_PROGRAMS = {"german": "german_a1_b2_researched", "german-c1": "german_b2_c1", "spanish": "spanish_a1_b2", "python": "python_zero_to_ml_ai"}
 _GUIDE_FILENAME = "Study_Guide.html"
 
 

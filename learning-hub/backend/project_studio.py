@@ -248,6 +248,58 @@ TEMPLATES: dict[str, list[dict]] = {
             ],
         }
     ],
+    "german-c1": [
+        {
+            "id": "dec1-eroerterung-dossier",
+            "title": "C1 Erörterung, FVG & Selbstkorrektur Workspace",
+            "runner": "markdown",
+            "brief": "Draft a structured C1 Erörterung / Stellungnahme with Nominalstil compression, Funktionsverbgefüge, Konjunktiv I source attribution, and 5-minute error triage.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# C1 Schreibplan: Erörterung / Stellungnahme\n\n## 1. Streitfrage & These (Problem & Framing)\n- Zentrale Fragestellung:\n- Kernaussage (These) in 1–2 präzisen Sätzen:\n\n## 2. Argumentationsstruktur (Sanduhr / Linear)\n- Ausgangspunkt & Gegenposition (Einräumung mit *wenngleich / obschon*):\n- Hauptargumente (mit *darüber hinaus*, *entscheidend fällt ins Gewicht*):\n- Differenzierte Synthese / Ausblick:\n\n## 3. C1 Sprachliche Invarianten\n- Mindestens 2 Funktionsverbgefüge (*in Kraft treten*, *zur Verfügung stellen*, *in Frage stellen*)\n- Mindestens 1 erweitertes Partizipialattribut oder Nominalisierung (*angesichts* / *aufgrund* + Genitiv)\n- Mindestens 1 Konjunktiv I (*sei / habe*) bei Quellenwiedergabe\n\n## 4. Nicht-Ziele\n- Keine Umgangssprache; keine aneinandergereihten *weil/dass*-Ketten.\n",
+                },
+                {
+                    "path": "eroerterung.md",
+                    "content": "# C1 Erörterung (Entwurf)\n\n## Einleitung & Themenrelevanz\n<!-- Hinführung + Paraphrase der Ausgangsthese -->\n\n## Hauptteil: Abwägung & Vertiefung\n<!-- Einräumung (Wenngleich ...) + Gegenargument + eigene Position -->\n\n## Fazit & Ausblick\n<!-- Synthese ohne bloße Wiederholung -->\n",
+                },
+                {
+                    "path": "fvg_kollokationen.md",
+                    "content": "# C1 FVG, Konnektoren & Kollokationen\n\n| Funktion | C1-Ausdruck |\n|---|---|\n| Konzessiv | *wenngleich ..., gleichwohl ...* |\n| Restriktiv | *sofern ..., vorausgesetzt, dass ...* |\n| FVG | *Maßnahmen ergreifen*, *in Kauf nehmen*, *einen Beitrag leisten* |\n| Quellenbezug | *dem Gutachten zufolge*, *angesichts der Daten* |\n",
+                },
+                {
+                    "path": "selbstkorrektur.md",
+                    "content": "# 5-Minuten C1-Selbstkorrektur-Protokoll\n\n- [ ] Verbposition: V2 im Hauptsatz, Verbletzt im Nebensatz?\n- [ ] Genitiv nach *angesichts, aufgrund, ungeachtet, vorbehaltlich*?\n- [ ] Konjunktiv I/II bei indirekter Rede durchgängig gehalten?\n- [ ] Register durchgehend gehoben (keine B1/Umgangs-Füllwörter)?\n",
+                },
+            ],
+        }
+    ],
+    "spanish": [
+        {
+            "id": "es-b2-ensayo-carta",
+            "title": "Spanish B2 Essay & Formal Letter (DELE EIE) Workspace",
+            "runner": "markdown",
+            "brief": "Plan and draft a DELE B2 opinion essay or formal complaint/proposal with clear 4-paragraph structure, subjunctive triggers, por/para precision, and morphology audit.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# Plan de redacción DELE B2 (EIE)\n\n## 1. Situación y propósito\n- Tipo de texto (carta formal / artículo de opinión, 150–180 palabras):\n- Destinatario y registro (`usted` formal o ensayo impersonal):\n\n## 2. Estructura obligatoria\n- Párrafo 1: Presentación del tema / motivo de la carta\n- Párrafo 2: Desarrollo + datos / argumentos\n- Párrafo 3: Concesión y refutación (*si bien*, *aunque*, *no obstante*)\n- Párrafo 4: Cierre formal / conclusión\n\n## 3. Invariantes gramaticales\n- Mínimo 2 cláusulas en subjuntivo (*de ahí que + subj.*, *es imprescindible que + subj.*)\n- Contraste correcto de *por* vs *para* y *ser* vs *estar*\n- Tildes diacríticas y concordancia de género/número\n\n## 4. Exclusiones\n- No mezclar registro coloquial (*tú*) dentro de cartas formales (*usted*).\n",
+                },
+                {
+                    "path": "ensayo.md",
+                    "content": "# Artículo de opinión / Ensayo B2\n\n## Introducción\n<!-- Planteamiento del problema -->\n\n## Argumentación y concesión\n<!-- Si bien ..., cabe destacar que ... -->\n\n## Conclusión\n<!-- En definitiva, ... -->\n",
+                },
+                {
+                    "path": "carta_formal.md",
+                    "content": "# Carta formal (modelo DELE B2)\n\nEstimado/a Sr./Sra.:\n\nMe dirijo a usted con el fin de ...\n\n<!-- Desarrollo en 2 párrafos con conectores formales -->\n\nA la espera de su pronta respuesta, le saluda atentamente,\n\n[Nombre]\n",
+                },
+                {
+                    "path": "conectores_subjuntivo.md",
+                    "content": "# Revisión rápida: Conectores, Subjuntivo y Tildes\n\n- [ ] `de ahí que` / `para que` / `antes de que` -> **subjuntivo**?\n- [ ] `si bien` / `puesto que` / `dado que` -> **indicativo**?\n- [ ] Concordancia en `se` pasiva refleja (*Se venden pisos*)?\n- [ ] Tildes en pretéritos (`hablé`, `estudió`), esdrújulas (`análisis`) e interrogativos?\n",
+                },
+            ],
+        }
+    ],
     "communication-business": [
         {
             "id": "cb-pyramid-memo",

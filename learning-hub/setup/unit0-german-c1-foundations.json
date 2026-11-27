@@ -1,0 +1,91 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "german-c1",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · B2→C1 Syntactic Bridge & Compression",
+  "topics": [
+    {
+      "id": "DEC0.1",
+      "title": "Nominalisierung ↔ Verbalisierung: Clause-to-Noun Compression",
+      "summary": "At C1, subordinate clauses (`weil`, `obwohl`, `wenn`, `nachdem`) are routinely compressed into prepositional noun phrases (`wegen`, `trotz`, `bei`, `nach` + Genitiv/Dativ), and vice versa for style variety.",
+      "formulas": [
+        {
+          "name": "Verbal ↔ Nominal Conversion",
+          "formula": "$$\\text{Obwohl die Kosten stiegen, ...} \\iff \\text{Trotz des Kostenanstiegs / Trotz steigender Kosten, ...}$$",
+          "meaning": "Subordinating conjunction + finite verb becomes Preposition + deverbal noun + Genitive attribute.",
+          "when_to_use": "Academic writing, executive summaries, and Goethe/telc C1 Sprachbausteine transformations."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Compressing a causal Nebensatz without losing case accuracy",
+          "difficulty": "C1 Bridge",
+          "question": "Convert: `Weil die Lieferketten unterbrochen wurden, verzögerte sich die Produktion.`",
+          "steps": [
+            "Identify the semantic relation: causal (`weil`) -> choose formal C1 preposition `aufgrund` or `infolge` (+ Genitiv).",
+            "Nominalize `unterbrochen wurden` -> `der Unterbrechung` (feminine, `-ung`) + Genitive plural `der Lieferketten`.",
+            "Keep the finite verb `verzögerte` in Position 2: **`Aufgrund der Unterbrechung der Lieferketten verzögerte sich die Produktion.`**"
+          ],
+          "answer": "`Aufgrund der Unterbrechung der Lieferketten verzögerte sich die Produktion.`",
+          "exam_tip": "Watch the double genitive: stack at most one prepositional phrase (`durch` / `bei`) if two `-s`/`-er` genitives sound heavy."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Writing `Aufgrund die Unterbrechung...` (Nominative/Accusative after Genitive preposition).", "fix": "`aufgrund`, `infolge`, `trotz`, `ungeachtet`, `angesichts` all govern **Genitiv** in C1 standard prose."}
+      ],
+      "exercises": [
+        {"question": "Nominalize `Nachdem das Gesetz verabschiedet wurde, trat es in Kraft.` using `Nach`.", "type": "foundation", "hint": "`verabschieden` -> `die Verabschiedung`; `nach` governs Dativ.", "answer": "`Nach der Verabschiedung des Gesetzes trat es in Kraft.`"}
+      ]
+    },
+    {
+      "id": "DEC0.2",
+      "title": "Konjunktiv I & II Mastery: Source Attribution & Counterfactuals",
+      "summary": "C1 journalism and academic summaries require **Konjunktiv I** (`sei`, `habe`, `gehe`) to report third-party claims neutrally, falling back to **Konjunktiv II** (`wäre`, `hätte`, `ginge`) ONLY when Konjunktiv I is identical to the Indicative.",
+      "worked_examples": [
+        {
+          "title": "Applying the K-I -> K-II -> würde fallback chain",
+          "difficulty": "C1 Bridge",
+          "question": "Report in indirect speech: `Die Forscher sagen: „Wir haben die Daten geprüft und sehen keinen Fehler.“`",
+          "steps": [
+            "`wir haben` in 3rd-pl. Konjunktiv I (`sie haben`) equals Indicative `sie haben` -> fall back to Konjunktiv II **`sie hätten`**.",
+            "`wir sehen` in 3rd-pl. Konjunktiv I (`sie sehen`) equals Indicative -> fall back to **`sie sähen`** (or `würden sehen`, though `sähen` is stronger C1).",
+            "Result: **`Die Forscher sagen, sie hätten die Daten geprüft und sähen keinen Fehler.`**"
+          ],
+          "answer": "`Die Forscher sagen, sie hätten die Daten geprüft und sähen keinen Fehler.`",
+          "exam_tip": "Avoid `würde + Infinitiv` on `sein` (`wäre`), `haben` (`hätte`), `werden` (`würde`), and all modal verbs (`könnte`, `müsste`, `dürfte`)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Switching back to Indicative in the second clause of an indirect quote.", "fix": "Keep every coordinated verb in the reported chain in Konjunktiv I/II."}
+      ],
+      "exercises": [
+        {"question": "Convert to indirect speech: `Der Sprecher betonte: „Die Maßnahme ist wirksam.“`", "type": "foundation", "hint": "3rd-sg. Konjunktiv I of `sein` is distinct (`sei`).", "answer": "`Der Sprecher betonte, die Maßnahme sei wirksam.`"}
+      ]
+    },
+    {
+      "id": "DEC0.3",
+      "title": "Erweiterte Partizipialattribute & tiefe Satzklammer",
+      "summary": "C1 texts pack entire relative clauses between the article and noun (`das [gestern vom Ausschuss verabschiedete] Gesetz`). Decode them right-to-left from the head noun.",
+      "worked_examples": [
+        {
+          "title": "Unpacking and building an extended participial attribute",
+          "difficulty": "C1 Bridge",
+          "question": "Convert the relative clause into a pre-nominal participial attribute: `die Studie, die im letzten Jahr von der Universität durchgeführt wurde`",
+          "steps": [
+            "Passive past (`durchgeführt wurde`) -> use **Partizip II** (`durchgeführte`), agreeing with feminine `die Studie` (`-e`).",
+            "Place all modifiers (`im letzten Jahr von der Universität`) between `die` and `durchgeführte Studie`.",
+            "Result: **`die im letzten Jahr von der Universität durchgeführte Studie`**."
+          ],
+          "answer": "`die im letzten Jahr von der Universität durchgeführte Studie`",
+          "exam_tip": "Use **Partizip I (`-end`)** for active ongoing actions (`der steigende Preis`), **Partizip II** for completed/passive actions (`das gelöste Problem`), and **`zu + Partizip I` (Gerundiv)** for passive obligation/possibility (`die zu lösende Aufgabe`)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Using Partizip I (`-end`) for passive meaning (`die durchführende Studie`).", "fix": "A study cannot conduct itself—use Partizip II (`durchgeführte`) for passive or `zu + Partizip I` (`durchzuführende`) for 'to be conducted'."}
+      ],
+      "exercises": [
+        {"question": "Unpack into a relative clause: `die kaum noch zu übersehenden Folgen`.", "type": "foundation", "hint": "`zu + Partizip I` = `die ... werden können`.", "answer": "`die Folgen, die kaum noch übersehen werden können`"}
+      ]
+    }
+  ]
+}

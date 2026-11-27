@@ -171,7 +171,11 @@ def _claimed(course):
 # ------------------------------------------------------------------ words for the tutor
 
 def language_for(course):
-    return "de" if course == "german" else "en"
+    if course in ("german", "german-c1"):
+        return "de"
+    if course == "spanish":
+        return "es"
+    return "en"
 
 
 def scope_lines(course, scope):

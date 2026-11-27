@@ -24,6 +24,8 @@ COURSE_SOURCE_FOLDERS = {
     "oop-functional-python": "oop_functional_python",
     "cloud-computing": "cloud_computing",
     "german": "german_a1_b2_researched",
+    "german-c1": "german_b2_c1",
+    "spanish": "spanish_a1_b2",
     "interdisciplinary-knowledge": "interdisciplinary-knowledge",
     "communication-business": "communication-business",
 }

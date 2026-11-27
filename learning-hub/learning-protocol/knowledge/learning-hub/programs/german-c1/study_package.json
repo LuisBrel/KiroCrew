@@ -1,0 +1,3421 @@
+{
+  "schema_version": "1.0.0",
+  "meta": {
+    "title": "German B2 to C1",
+    "subtitle": "Syntactic Compression, Epistemic Precision & Multi-Exam C1 Readiness",
+    "course_id": "german-c1",
+    "language": "de",
+    "target_level": "C1",
+    "exam_alignment": [
+      "Goethe-Zertifikat C1",
+      "TestDaF",
+      "telc Deutsch C1 Hochschule"
+    ]
+  },
+  "how_to_use": "Work through Unit 0 first to bridge B2->C1 syntax, then follow Units 1-11 in order with Tutor Debate/Apply modes and Project Studio C1 essays.",
+  "program_roadmap": {
+    "levels": [
+      "Unit 0 Bridge",
+      "C1 Core (Units 1-6)",
+      "C1 Writing & Idioms (Units 7-9)",
+      "C1 Oral & Exam Calibration (Units 10-11)"
+    ]
+  },
+  "study_system": {
+    "loop": "Misconception -> Invariant -> Contrastive Drill -> Timed Production"
+  },
+  "ai_use_policy": "AI tutors probe, contrast, and audit register/case/verb-order without doing your writing for you.",
+  "units": [
+    {
+      "number": 1,
+      "title": "C1 - Academic & Scientific Argumentation",
+      "tutor_prompt": "Coach the learner through Academic & Scientific Argumentation (TestDaF / telc C1 Hochschule) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Hypothesen, Kausalität & Passiversatzformen",
+        "Master Objektivierung & Quellenreferenz",
+        "Master Grafikanalyse & Dateninterpretation"
+      ],
+      "sections": [
+        {
+          "number": "1.1",
+          "title": "Hypothesen, Kausalität & Passiversatzformen",
+          "priority": "high",
+          "priority_rationale": "Core TestDaF / telc C1 Hochschule competence.",
+          "summary": "Express scientific hypotheses and impersonal agency without repetitive `werden`-passives using `sich lassen + Inf.`, `-bar/-lich` adjectives, and `sein + zu + Inf.`.",
+          "intuition": "C1 academic prose hides the human agent when the process or reproducibility matters more than who pressed the button.",
+          "why_it_matters": "Directly tested in TestDaF / telc C1 Hochschule reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Express scientific hypotheses and impersonal agency without repetitive `werden`-passives using `sich lassen + Inf.`, `-bar/-lich` adjectives, and `sein + zu + Inf.`.",
+            "C1 academic prose hides the human agent when the process or reproducibility matters more than who pressed the button."
+          ],
+          "worked_examples": [
+            {
+              "title": "Hypothesen, Kausalität & Passiversatzformen — Worked Model",
+              "difficulty": "C1",
+              "question": "Rewrite `Man kann die Hypothese empirisch belegen.` with two C1 passive alternatives.",
+              "steps": [
+                "Use `sich lassen + Inf.`: `Die Hypothese lässt sich empirisch belegen.`",
+                "Use `sein + -bar`: `Die Hypothese ist empirisch belegbar.`"
+              ],
+              "answer": "`Die Hypothese lässt sich empirisch belegen.` / `... ist empirisch belegbar.`",
+              "exam_tip": "Watch out: Never mix `lassen` with `zu`: `lässt sich zu belegen` is ungrammatical."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Never mix `lassen` with `zu`: `lässt sich zu belegen` is ungrammatical.",
+              "correction": "`Die Hypothese lässt sich empirisch belegen.` / `... ist empirisch belegbar.`"
+            }
+          ],
+          "traps": [
+            "Never mix `lassen` with `zu`: `lässt sich zu belegen` is ungrammatical."
+          ],
+          "recall_questions": [
+            {
+              "question": "Convert `Das Problem kann nicht gelöst werden.` into a `sich lassen` construction.",
+              "answer": "Das Problem lässt sich nicht lösen.",
+              "hint": "C1 academic prose hides the human agent when the process or reproducibility matters more than who pressed the button.",
+              "why": "Express scientific hypotheses and impersonal agency without repetitive `werden`-passives using `sich lassen + Inf.`, `-bar/-lich` adjectives, and `sein + zu + Inf.`."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.c11b4f41c8",
+              "term": "abwägen",
+              "meaning": "to weigh pros and cons (wog ab, hat abgewogen)",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Man muss Nutzen und Risiken sorgfältig abwägen."
+            },
+            {
+              "id": "dec1.c1.23e95834de",
+              "term": "belegen",
+              "meaning": "to substantiate, prove with data",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Diese These lässt sich empirisch belegen."
+            },
+            {
+              "id": "dec1.c1.0e1a55b954",
+              "term": "heranziehen",
+              "meaning": "to consult, draw upon as evidence (zog heran, hat herangezogen)",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Für die Analyse wurden aktuelle Studien herangezogen."
+            },
+            {
+              "id": "dec1.c1.dd3cc94a2e",
+              "term": "stichhaltig",
+              "meaning": "cogent, sound, valid",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Sie lieferte ein stichhaltiges Argument."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Hypothesen, Kausalität & Passiversatzformen without B2 calques."
+          ],
+          "voice_activity": "Explain Hypothesen, Kausalität & Passiversatzformen aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "1.2",
+          "title": "Objektivierung & Quellenreferenz",
+          "priority": "high",
+          "priority_rationale": "Core TestDaF / telc C1 Hochschule competence.",
+          "summary": "Cite studies, laws, and authors neutrally using `laut`, `zufolge` (postposed Dativ), `gemäß`, and `anhand` (+ Genitiv).",
+          "intuition": "`zufolge` changes case depending on position: preposed = Genitiv (`zufolge der Studie`), postposed = Dativ (`der Studie zufolge`).",
+          "why_it_matters": "Directly tested in TestDaF / telc C1 Hochschule reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Cite studies, laws, and authors neutrally using `laut`, `zufolge` (postposed Dativ), `gemäß`, and `anhand` (+ Genitiv).",
+            "`zufolge` changes case depending on position: preposed = Genitiv (`zufolge der Studie`), postposed = Dativ (`der Studie zufolge`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Objektivierung & Quellenreferenz — Worked Model",
+              "difficulty": "C1",
+              "question": "Fix `Laut des Berichts steigen die Kosten.`",
+              "steps": [
+                "`laut` takes Dativ (or Genitiv in formal prose, though Dativ plural/unmarked singular is standard): `Laut dem Bericht` / `Laut Bericht`.",
+                "Or postpose `zufolge`: `Dem Bericht zufolge steigen die Kosten.`"
+              ],
+              "answer": "`Dem Bericht zufolge steigen die Kosten.`",
+              "exam_tip": "Watch out: Forgetting that postposed `zufolge` governs Dativ, not Genitiv."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Forgetting that postposed `zufolge` governs Dativ, not Genitiv.",
+              "correction": "`Dem Bericht zufolge steigen die Kosten.`"
+            }
+          ],
+          "traps": [
+            "Forgetting that postposed `zufolge` governs Dativ, not Genitiv."
+          ],
+          "recall_questions": [
+            {
+              "question": "Which case does postposed `zufolge` govern in `der Analyse zufolge`?",
+              "answer": "Dativ.",
+              "hint": "`zufolge` changes case depending on position: preposed = Genitiv (`zufolge der Studie`), postposed = Dativ (`der Studie zufolge`).",
+              "why": "Cite studies, laws, and authors neutrally using `laut`, `zufolge` (postposed Dativ), `gemäß`, and `anhand` (+ Genitiv)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.c33d72c303",
+              "term": "darlegen",
+              "meaning": "to lay out, explain systematically",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Der Bericht legt die Methodik präzise dar."
+            },
+            {
+              "id": "dec1.c1.88c357167c",
+              "term": "ermitteln",
+              "meaning": "to determine, investigate",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die Kommission ermittelt die genauen Ursachen."
+            },
+            {
+              "id": "dec1.c1.b8ebbb4fe3",
+              "term": "plausibel",
+              "meaning": "plausible, credible",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Die Erklärung erscheint durchaus plausibel."
+            },
+            {
+              "id": "dec1.c1.2d23594274",
+              "term": "zufolge",
+              "meaning": "according to (+ Dat. when postposed)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Dem Gutachten zufolge besteht Handlungsbedarf."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Objektivierung & Quellenreferenz without B2 calques."
+          ],
+          "voice_activity": "Explain Objektivierung & Quellenreferenz aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "1.3",
+          "title": "Grafikanalyse & Dateninterpretation",
+          "priority": "high",
+          "priority_rationale": "Core TestDaF / telc C1 Hochschule competence.",
+          "summary": "Describe non-linear trends, proportions, peaks, and correlation vs. causation in TestDaF / Goethe C1 Schaubildbeschreibungen.",
+          "intuition": "Anchor every chart description in 3 moves: (1) Thema/Quelle/Einheit, (2) Extremwerte & Wendepunkte, (3) Kernaussage ohne Überinterpretation.",
+          "why_it_matters": "Directly tested in TestDaF / telc C1 Hochschule reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Describe non-linear trends, proportions, peaks, and correlation vs. causation in TestDaF / Goethe C1 Schaubildbeschreibungen.",
+            "Anchor every chart description in 3 moves: (1) Thema/Quelle/Einheit, (2) Extremwerte & Wendepunkte, (3) Kernaussage ohne Überinterpretation."
+          ],
+          "worked_examples": [
+            {
+              "title": "Grafikanalyse & Dateninterpretation — Worked Model",
+              "difficulty": "C1",
+              "question": "Contrast `um 15 % steigen` vs `auf 15 % steigen`.",
+              "steps": [
+                "`um 15 %` = relative/absolute delta (+15%).",
+                "`auf 15 %` = final level reached (15%)."
+              ],
+              "answer": "`um` = change amount; `auf` = target value.",
+              "exam_tip": "Watch out: Confusing `um` (delta) with `auf` (final value) or `ansteigen` with `sinken`."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Confusing `um` (delta) with `auf` (final value) or `ansteigen` with `sinken`.",
+              "correction": "`um` = change amount; `auf` = target value."
+            }
+          ],
+          "traps": [
+            "Confusing `um` (delta) with `auf` (final value) or `ansteigen` with `sinken`."
+          ],
+          "recall_questions": [
+            {
+              "question": "What is the difference between `stieg um 10 %` and `stieg auf 10 %`?",
+              "answer": "`um 10 %` means it increased by 10%; `auf 10 %` means it rose to reach 10%.",
+              "hint": "Anchor every chart description in 3 moves: (1) Thema/Quelle/Einheit, (2) Extremwerte & Wendepunkte, (3) Kernaussage ohne Überinterpretation.",
+              "why": "Describe non-linear trends, proportions, peaks, and correlation vs. causation in TestDaF / Goethe C1 Schaubildbeschreibungen."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.5c8277b7cb",
+              "term": "sich abzeichnen",
+              "meaning": "to begin to emerge",
+              "pos": "verb (reflexive)",
+              "level": "C1",
+              "example": "Ein klarer Trend zeichnet sich in den Daten ab."
+            },
+            {
+              "id": "dec1.c1.78b34b3c4e",
+              "term": "sich niederschlagen",
+              "meaning": "to manifest, be reflected in (+ in + Dat.)",
+              "pos": "verb (reflexive)",
+              "level": "C1",
+              "example": "Die Reform schlägt sich in höheren Zahlen nieder."
+            },
+            {
+              "id": "dec1.c1.eecbe8d798",
+              "term": "tiefgreifend",
+              "meaning": "profound, far-reaching",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Die Grafik zeigt einen tiefgreifenden Wandel."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Grafikanalyse & Dateninterpretation without B2 calques."
+          ],
+          "voice_activity": "Explain Grafikanalyse & Dateninterpretation aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "Convert `Das Problem kann nicht gelöst werden.` into a `sich lassen` construction.",
+          "answer": "Das Problem lässt sich nicht lösen.",
+          "hint": "C1 academic prose hides the human agent when the process or reproducibility matters more than who pressed the button."
+        },
+        {
+          "question": "Which case does postposed `zufolge` govern in `der Analyse zufolge`?",
+          "answer": "Dativ.",
+          "hint": "`zufolge` changes case depending on position: preposed = Genitiv (`zufolge der Studie`), postposed = Dativ (`der Studie zufolge`)."
+        },
+        {
+          "question": "What is the difference between `stieg um 10 %` and `stieg auf 10 %`?",
+          "answer": "`um 10 %` means it increased by 10%; `auf 10 %` means it rose to reach 10%.",
+          "hint": "Anchor every chart description in 3 moves: (1) Thema/Quelle/Einheit, (2) Extremwerte & Wendepunkte, (3) Kernaussage ohne Überinterpretation."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 2,
+      "title": "C1 - Funktionsverbgefüge (FVG) & Nominalstil-Ökonomie",
+      "tutor_prompt": "Coach the learner through Funktionsverbgefüge (FVG) & Nominalstil-Ökonomie (Goethe C1 Lesen T1 / telc Sprachbausteine) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Aktionsarten-Systematik (inchoativ, durativ, kausativ, passivisch)",
+        "Master FVG-Grammatik: Negation, Artikel & Präpositionen",
+        "Master Nominalstil vs. Substantivitis"
+      ],
+      "sections": [
+        {
+          "number": "2.1",
+          "title": "Aktionsarten-Systematik (inchoativ, durativ, kausativ, passivisch)",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T1 / telc Sprachbausteine competence.",
+          "summary": "Master systematic verb+noun light-verb frames (`in Kraft treten / sein / setzen`, `zur Verfügung stehen / stellen`, `in Frage kommen / stellen`).",
+          "intuition": "The verb inside an FVG encodes aspect (beginning, state, causation, passive), while the noun carries the core lexical meaning.",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T1 / telc Sprachbausteine reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Master systematic verb+noun light-verb frames (`in Kraft treten / sein / setzen`, `zur Verfügung stehen / stellen`, `in Frage kommen / stellen`).",
+            "The verb inside an FVG encodes aspect (beginning, state, causation, passive), while the noun carries the core lexical meaning."
+          ],
+          "worked_examples": [
+            {
+              "title": "Aktionsarten-Systematik (inchoativ, durativ, kausativ, passivisch) — Worked Model",
+              "difficulty": "C1",
+              "question": "Distinguish `in Kraft treten` vs `in Kraft setzen`.",
+              "steps": [
+                "`treten` = inchoative/intransitive (comes into force by itself).",
+                "`setzen` = causative/transitive (authorities put it into force)."
+              ],
+              "answer": "`Das Gesetz tritt in Kraft` vs `Der Minister setzt das Gesetz in Kraft`.",
+              "exam_tip": "Watch out: Translating `make sense` as `Sinn machen` instead of formal `Sinn ergeben`."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Translating `make sense` as `Sinn machen` instead of formal `Sinn ergeben`.",
+              "correction": "`Das Gesetz tritt in Kraft` vs `Der Minister setzt das Gesetz in Kraft`."
+            }
+          ],
+          "traps": [
+            "Translating `make sense` as `Sinn machen` instead of formal `Sinn ergeben`."
+          ],
+          "recall_questions": [
+            {
+              "question": "Which FVG means 'to be available' vs 'to make available'?",
+              "answer": "`zur Verfügung stehen` (state) vs `zur Verfügung stellen` (causative).",
+              "hint": "The verb inside an FVG encodes aspect (beginning, state, causation, passive), while the noun carries the core lexical meaning.",
+              "why": "Master systematic verb+noun light-verb frames (`in Kraft treten / sein / setzen`, `zur Verfügung stehen / stellen`, `in Frage kommen / stellen`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.f7c2cf1c49",
+              "term": "in Kraft treten",
+              "meaning": "to come into force (inchoative FVG)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Die neue Verordnung tritt im Januar in Kraft."
+            },
+            {
+              "id": "dec1.c1.c9b38d8100",
+              "term": "zur Verfügung stellen",
+              "meaning": "to make available (causative FVG)",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Die Hochschule stellt den Studierenden Daten zur Verfügung."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Aktionsarten-Systematik (inchoativ, durativ, kausativ, passivisch) without B2 calques."
+          ],
+          "voice_activity": "Explain Aktionsarten-Systematik (inchoativ, durativ, kausativ, passivisch) aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "2.2",
+          "title": "FVG-Grammatik: Negation, Artikel & Präpositionen",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T1 / telc Sprachbausteine competence.",
+          "summary": "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG.",
+          "intuition": "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`).",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T1 / telc Sprachbausteine reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG.",
+            "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "FVG-Grammatik: Negation, Artikel & Präpositionen — Worked Model",
+              "difficulty": "C1",
+              "question": "Negate `Diese Lösung kommt in Frage.` and `Wir nehmen Rücksicht.`",
+              "steps": [
+                "Prepositional FVG -> `nicht`: `Diese Lösung kommt nicht in Frage.`",
+                "Akkusativ bare noun -> `kein-`: `Wir nehmen keine Rücksicht.`"
+              ],
+              "answer": "`kommt nicht in Frage` / `nehmen keine Rücksicht`.",
+              "exam_tip": "Watch out: Saying `kommt in keine Frage` instead of `kommt nicht in Frage`."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Saying `kommt in keine Frage` instead of `kommt nicht in Frage`.",
+              "correction": "`kommt nicht in Frage` / `nehmen keine Rücksicht`."
+            }
+          ],
+          "traps": [
+            "Saying `kommt in keine Frage` instead of `kommt nicht in Frage`."
+          ],
+          "recall_questions": [
+            {
+              "question": "How do you negate `zur Verfügung stehen`?",
+              "answer": "`nicht zur Verfügung stehen`.",
+              "hint": "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`).",
+              "why": "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.ade655c213",
+              "term": "in Frage stellen",
+              "meaning": "to call into question",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Niemand stellt die Grundrechte ernsthaft in Frage."
+            },
+            {
+              "id": "dec1.c1.a2b890b054",
+              "term": "Maßnahmen ergreifen",
+              "meaning": "to take measures (collocation)",
+              "pos": "collocation",
+              "level": "C1",
+              "example": "Die Regierung muss wirksame Maßnahmen ergreifen."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for FVG-Grammatik: Negation, Artikel & Präpositionen without B2 calques."
+          ],
+          "voice_activity": "Explain FVG-Grammatik: Negation, Artikel & Präpositionen aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "2.3",
+          "title": "Nominalstil vs. Substantivitis",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T1 / telc Sprachbausteine competence.",
+          "summary": "Know when dense nominal style sharpens precision and when to unpack bloated `-ung` chains back into crisp active verbs.",
+          "intuition": "Nominal style compresses background facts; finite verbs carry the main claim and human agency.",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T1 / telc Sprachbausteine reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Know when dense nominal style sharpens precision and when to unpack bloated `-ung` chains back into crisp active verbs.",
+            "Nominal style compresses background facts; finite verbs carry the main claim and human agency."
+          ],
+          "worked_examples": [
+            {
+              "title": "Nominalstil vs. Substantivitis — Worked Model",
+              "difficulty": "C1",
+              "question": "Unpack `Nach Durchführung der Prüfung erfolgte die Freigabe.` into natural active prose.",
+              "steps": [
+                "Convert `Nach Durchführung der Prüfung` -> `Nachdem wir die Prüfung durchgeführt hatten`.",
+                "Convert `erfolgte die Freigabe` -> `gaben wir das System frei`."
+              ],
+              "answer": "`Nachdem wir die Prüfung durchgeführt hatten, gaben wir das System frei.`",
+              "exam_tip": "Watch out: Stacking 3+ `-ung` nouns in one clause (`Substantivitis`)."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Stacking 3+ `-ung` nouns in one clause (`Substantivitis`).",
+              "correction": "`Nachdem wir die Prüfung durchgeführt hatten, gaben wir das System frei.`"
+            }
+          ],
+          "traps": [
+            "Stacking 3+ `-ung` nouns in one clause (`Substantivitis`)."
+          ],
+          "recall_questions": [
+            {
+              "question": "When should you prefer verbal style over Nominalstil?",
+              "answer": "When highlighting who acts, clarifying causality, or avoiding multi-level `-ung` noun chains.",
+              "hint": "Nominal style compresses background facts; finite verbs carry the main claim and human agency.",
+              "why": "Know when dense nominal style sharpens precision and when to unpack bloated `-ung` chains back into crisp active verbs."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.2ba26f40b1",
+              "term": "unabdingbar",
+              "meaning": "indispensable, essential",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Klare Kriterien sind für Fairness unabdingbar."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Nominalstil vs. Substantivitis without B2 calques."
+          ],
+          "voice_activity": "Explain Nominalstil vs. Substantivitis aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "Which FVG means 'to be available' vs 'to make available'?",
+          "answer": "`zur Verfügung stehen` (state) vs `zur Verfügung stellen` (causative).",
+          "hint": "The verb inside an FVG encodes aspect (beginning, state, causation, passive), while the noun carries the core lexical meaning."
+        },
+        {
+          "question": "How do you negate `zur Verfügung stehen`?",
+          "answer": "`nicht zur Verfügung stehen`.",
+          "hint": "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`)."
+        },
+        {
+          "question": "When should you prefer verbal style over Nominalstil?",
+          "answer": "When highlighting who acts, clarifying causality, or avoiding multi-level `-ung` noun chains.",
+          "hint": "Nominal style compresses background facts; finite verbs carry the main claim and human agency."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 3,
+      "title": "C1 - Economics, AI & Public Policy",
+      "tutor_prompt": "Coach the learner through Economics, AI & Public Policy (Goethe C1 / TestDaF) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Makroökonomie, Produktivität & Strukturwandel",
+        "Master Künstliche Intelligenz, Datenökonomie & Regulierung",
+        "Master Konditionale & restriktive Präzision"
+      ],
+      "sections": [
+        {
+          "number": "3.1",
+          "title": "Makroökonomie, Produktivität & Strukturwandel",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 / TestDaF competence.",
+          "summary": "Discuss labor markets, demographic shifts, productivity, and fiscal trade-offs with precise C1 collocations.",
+          "intuition": "Frame economic trade-offs with balanced concession (`einerseits ... andererseits`, `Dem steht gegenüber, dass...`).",
+          "why_it_matters": "Directly tested in Goethe C1 / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Discuss labor markets, demographic shifts, productivity, and fiscal trade-offs with precise C1 collocations.",
+            "Frame economic trade-offs with balanced concession (`einerseits ... andererseits`, `Dem steht gegenüber, dass...`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Makroökonomie, Produktivität & Strukturwandel — Worked Model",
+              "difficulty": "C1",
+              "question": "Use `sich belaufen auf` and `einschneidende Maßnahmen` in one sentence.",
+              "steps": [
+                "`sich belaufen auf + Akk.` = amount to.",
+                "`einschneidende Maßnahmen` = drastic/far-reaching measures."
+              ],
+              "answer": "`Die Kosten belaufen sich auf Milliarden, weshalb einschneidende Maßnahmen erforderlich sind.`",
+              "exam_tip": "Watch out: Using `kosten` for macro budget totals instead of `sich belaufen auf`."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Using `kosten` for macro budget totals instead of `sich belaufen auf`.",
+              "correction": "`Die Kosten belaufen sich auf Milliarden, weshalb einschneidende Maßnahmen erforderlich sind.`"
+            }
+          ],
+          "traps": [
+            "Using `kosten` for macro budget totals instead of `sich belaufen auf`."
+          ],
+          "recall_questions": [
+            {
+              "question": "Which preposition and case follow `sich belaufen`?",
+              "answer": "`auf + Akkusativ` (`sich auf 5 Millionen Euro belaufen`).",
+              "hint": "Frame economic trade-offs with balanced concession (`einerseits ... andererseits`, `Dem steht gegenüber, dass...`).",
+              "why": "Discuss labor markets, demographic shifts, productivity, and fiscal trade-offs with precise C1 collocations."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.c1c905f833",
+              "term": "sich belaufen auf",
+              "meaning": "to amount to (+ Akk.)",
+              "pos": "verb (reflexive)",
+              "level": "C1",
+              "example": "Die Investitionen belaufen sich auf zwei Milliarden Euro."
+            },
+            {
+              "id": "dec1.c1.a6f0d7f2da",
+              "term": "einschneidend",
+              "meaning": "drastic, incisive",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Es handelt sich um einschneidende Kürzungen."
+            },
+            {
+              "id": "dec1.c1.663d3ebd61",
+              "term": "nachhaltig",
+              "meaning": "sustainable, lasting",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Wir brauchen nachhaltige Lösungen für den Arbeitsmarkt."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Makroökonomie, Produktivität & Strukturwandel without B2 calques."
+          ],
+          "voice_activity": "Explain Makroökonomie, Produktivität & Strukturwandel aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "3.2",
+          "title": "Künstliche Intelligenz, Datenökonomie & Regulierung",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 / TestDaF competence.",
+          "summary": "Evaluate algorithmic bias, automation, data governance, and AI regulation using C1 analytical verbs (`abwägen`, `gewährleisten`, `hinterfragen`).",
+          "intuition": "Separate technological capability (`ermöglichen`) from governance responsibility (`gewährleisten`, `eindämmen`).",
+          "why_it_matters": "Directly tested in Goethe C1 / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Evaluate algorithmic bias, automation, data governance, and AI regulation using C1 analytical verbs (`abwägen`, `gewährleisten`, `hinterfragen`).",
+            "Separate technological capability (`ermöglichen`) from governance responsibility (`gewährleisten`, `eindämmen`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Künstliche Intelligenz, Datenökonomie & Regulierung — Worked Model",
+              "difficulty": "C1",
+              "question": "Contrast `Daten erheben`, `auswerten`, and `schützen` in a policy statement.",
+              "steps": [
+                "`erheben` = collect; `auswerten` = evaluate/analyze; `Datenschutz gewährleisten` = guarantee data protection."
+              ],
+              "answer": "`Unternehmen dürfen Daten nur auswerten, sofern sie den Datenschutz gewährleisten.`",
+              "exam_tip": "Watch out: Using English calque `Daten sammeln` in formal legal/regulatory prose instead of `Daten erheben`."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Using English calque `Daten sammeln` in formal legal/regulatory prose instead of `Daten erheben`.",
+              "correction": "`Unternehmen dürfen Daten nur auswerten, sofern sie den Datenschutz gewährleisten.`"
+            }
+          ],
+          "traps": [
+            "Using English calque `Daten sammeln` in formal legal/regulatory prose instead of `Daten erheben`."
+          ],
+          "recall_questions": [
+            {
+              "question": "What is the formal German collocation for 'collect data'?",
+              "answer": "`Daten erheben`.",
+              "hint": "Separate technological capability (`ermöglichen`) from governance responsibility (`gewährleisten`, `eindämmen`).",
+              "why": "Evaluate algorithmic bias, automation, data governance, and AI regulation using C1 analytical verbs (`abwägen`, `gewährleisten`, `hinterfragen`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.3495924243",
+              "term": "gewährleisten",
+              "meaning": "to guarantee, ensure",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Das Gesetz soll Datenschutz gewährleisten."
+            },
+            {
+              "id": "dec1.c1.4233198428",
+              "term": "hinterfragen",
+              "meaning": "to question critically",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Man muss automatisierte Entscheidungen kritisch hinterfragen."
+            },
+            {
+              "id": "dec1.c1.f5d796fc85",
+              "term": "beeinträchtigen",
+              "meaning": "to impair, undermine",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Verzerrte Daten beeinträchtigen die Modellgüte."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Künstliche Intelligenz, Datenökonomie & Regulierung without B2 calques."
+          ],
+          "voice_activity": "Explain Künstliche Intelligenz, Datenökonomie & Regulierung aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "3.3",
+          "title": "Konditionale & restriktive Präzision",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 / TestDaF competence.",
+          "summary": "Master formal conditionals: `sofern`, `vorausgesetzt (dass)`, `es sei denn`, `insofern als`, and verb-first headless conditionals (`Sollte...`).",
+          "intuition": "Putting the conjugated verb in Position 1 (`Sollte dies zutreffen, ...`) replaces `wenn` with a crisp C1 academic tone.",
+          "why_it_matters": "Directly tested in Goethe C1 / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Master formal conditionals: `sofern`, `vorausgesetzt (dass)`, `es sei denn`, `insofern als`, and verb-first headless conditionals (`Sollte...`).",
+            "Putting the conjugated verb in Position 1 (`Sollte dies zutreffen, ...`) replaces `wenn` with a crisp C1 academic tone."
+          ],
+          "worked_examples": [
+            {
+              "title": "Konditionale & restriktive Präzision — Worked Model",
+              "difficulty": "C1",
+              "question": "Rewrite `Wenn diese Maßnahme greift, sinken die Kosten.` as a verb-first conditional.",
+              "steps": [
+                "Front the finite verb (`Sollte` or `Greift`): `Sollte diese Maßnahme greifen, ...`",
+                "Keep the main clause verb right after the comma (V2 slot): `... sinken die Kosten.`"
+              ],
+              "answer": "`Sollte diese Maßnahme greifen, sinken die Kosten.`",
+              "exam_tip": "Watch out: Forgetting verb-first inversion in the main clause after a fronted `Sollte...` clause."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Forgetting verb-first inversion in the main clause after a fronted `Sollte...` clause.",
+              "correction": "`Sollte diese Maßnahme greifen, sinken die Kosten.`"
+            }
+          ],
+          "traps": [
+            "Forgetting verb-first inversion in the main clause after a fronted `Sollte...` clause."
+          ],
+          "recall_questions": [
+            {
+              "question": "What does `es sei denn` mean and how does its word order work?",
+              "answer": "It means 'unless' and normally takes standard main-clause V2 order (`..., es sei denn, es liegt ein Fehler vor`).",
+              "hint": "Putting the conjugated verb in Position 1 (`Sollte dies zutreffen, ...`) replaces `wenn` with a crisp C1 academic tone.",
+              "why": "Master formal conditionals: `sofern`, `vorausgesetzt (dass)`, `es sei denn`, `insofern als`, and verb-first headless conditionals (`Sollte...`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.f84f9ef827",
+              "term": "sofern",
+              "meaning": "provided that (subordinating, verb-final)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Das Modell ist zulässig, sofern alle Prüfungen bestehen."
+            },
+            {
+              "id": "dec1.c1.1ae3fbd8f0",
+              "term": "vorausgesetzt, dass",
+              "meaning": "assuming that",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Wir starten morgen, vorausgesetzt, dass alle Daten vorliegen."
+            },
+            {
+              "id": "dec1.c1.dbbb810996",
+              "term": "es sei denn",
+              "meaning": "unless (formal)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Der Termin findet statt, es sei denn, es gibt neue Einwände."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Konditionale & restriktive Präzision without B2 calques."
+          ],
+          "voice_activity": "Explain Konditionale & restriktive Präzision aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "Which preposition and case follow `sich belaufen`?",
+          "answer": "`auf + Akkusativ` (`sich auf 5 Millionen Euro belaufen`).",
+          "hint": "Frame economic trade-offs with balanced concession (`einerseits ... andererseits`, `Dem steht gegenüber, dass...`)."
+        },
+        {
+          "question": "What is the formal German collocation for 'collect data'?",
+          "answer": "`Daten erheben`.",
+          "hint": "Separate technological capability (`ermöglichen`) from governance responsibility (`gewährleisten`, `eindämmen`)."
+        },
+        {
+          "question": "What does `es sei denn` mean and how does its word order work?",
+          "answer": "It means 'unless' and normally takes standard main-clause V2 order (`..., es sei denn, es liegt ein Fehler vor`).",
+          "hint": "Putting the conjugated verb in Position 1 (`Sollte dies zutreffen, ...`) replaces `wenn` with a crisp C1 academic tone."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 4,
+      "title": "C1 - Law, Ethics & Institutional Governance",
+      "tutor_prompt": "Coach the learner through Law, Ethics & Institutional Governance (telc C1 Hochschule / Goethe C1) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Normensprache, Haftung & Genitivpräpositionen",
+        "Master Subjektive vs. objektive Modalverben",
+        "Master Ethische Dilemmata & konzessive Abwägung"
+      ],
+      "sections": [
+        {
+          "number": "4.1",
+          "title": "Normensprache, Haftung & Genitivpräpositionen",
+          "priority": "high",
+          "priority_rationale": "Core telc C1 Hochschule / Goethe C1 competence.",
+          "summary": "Read and write institutional/legal prose with `vorbehaltlich`, `ungeachtet`, `angesichts`, `kraft`, and `mangels` (+ Genitiv).",
+          "intuition": "Genitiv prepositions pack legal conditions (`vorbehaltlich der Zustimmung`) into compact noun phrases.",
+          "why_it_matters": "Directly tested in telc C1 Hochschule / Goethe C1 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Read and write institutional/legal prose with `vorbehaltlich`, `ungeachtet`, `angesichts`, `kraft`, and `mangels` (+ Genitiv).",
+            "Genitiv prepositions pack legal conditions (`vorbehaltlich der Zustimmung`) into compact noun phrases."
+          ],
+          "worked_examples": [
+            {
+              "title": "Normensprache, Haftung & Genitivpräpositionen — Worked Model",
+              "difficulty": "C1",
+              "question": "Translate 'subject to approval by the committee' using `vorbehaltlich`.",
+              "steps": [
+                "`vorbehaltlich` + Genitiv (`der Zustimmung`).",
+                "Add `des Ausschusses`: `vorbehaltlich der Zustimmung des Ausschusses`."
+              ],
+              "answer": "`vorbehaltlich der Zustimmung des Ausschusses`",
+              "exam_tip": "Watch out: Using Dativ after `angesichts` or `mangels` in formal C1 exams."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Using Dativ after `angesichts` or `mangels` in formal C1 exams.",
+              "correction": "`vorbehaltlich der Zustimmung des Ausschusses`"
+            }
+          ],
+          "traps": [
+            "Using Dativ after `angesichts` or `mangels` in formal C1 exams."
+          ],
+          "recall_questions": [
+            {
+              "question": "Which case do `angesichts`, `ungeachtet`, and `vorbehaltlich` govern?",
+              "answer": "Genitiv.",
+              "hint": "Genitiv prepositions pack legal conditions (`vorbehaltlich der Zustimmung`) into compact noun phrases.",
+              "why": "Read and write institutional/legal prose with `vorbehaltlich`, `ungeachtet`, `angesichts`, `kraft`, and `mangels` (+ Genitiv)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.d58a52be22",
+              "term": "angesichts",
+              "meaning": "in view of, given (+ Genitiv)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Angesichts der Zahlen ist Eile geboten."
+            },
+            {
+              "id": "dec1.c1.9dc829e697",
+              "term": "ungeachtet",
+              "meaning": "regardless of, notwithstanding (+ Genitiv)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Ungeachtet der Kritik hielt der Vorstand am Kurs fest."
+            },
+            {
+              "id": "dec1.c1.398840a2c5",
+              "term": "vorbehaltlich",
+              "meaning": "subject to (+ Genitiv)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Die Zusage gilt vorbehaltlich der endgültigen Prüfung."
+            },
+            {
+              "id": "dec1.c1.10e44f4173",
+              "term": "rechtswidrig",
+              "meaning": "unlawful, illegal",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Eine solche Kündigung wäre rechtswidrig."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Normensprache, Haftung & Genitivpräpositionen without B2 calques."
+          ],
+          "voice_activity": "Explain Normensprache, Haftung & Genitivpräpositionen aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "4.2",
+          "title": "Subjektive vs. objektive Modalverben",
+          "priority": "high",
+          "priority_rationale": "Core telc C1 Hochschule / Goethe C1 competence.",
+          "summary": "Distinguish obligation/ability (`Er muss arbeiten`) from epistemic likelihood (`Er muss/dürfte/könnte/mag gearbeitet haben`) and hearsay (`soll`/`will`).",
+          "intuition": "`soll + Inf. II` = third-party claim ('is said to have'); `will + Inf. II` = speaker's own dubious claim ('claims to have').",
+          "why_it_matters": "Directly tested in telc C1 Hochschule / Goethe C1 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Distinguish obligation/ability (`Er muss arbeiten`) from epistemic likelihood (`Er muss/dürfte/könnte/mag gearbeitet haben`) and hearsay (`soll`/`will`).",
+            "`soll + Inf. II` = third-party claim ('is said to have'); `will + Inf. II` = speaker's own dubious claim ('claims to have')."
+          ],
+          "worked_examples": [
+            {
+              "title": "Subjektive vs. objektive Modalverben — Worked Model",
+              "difficulty": "C1",
+              "question": "Contrast `Sie soll das Projekt geleitet haben.` vs `Sie will das Projekt geleitet haben.`",
+              "steps": [
+                "`soll` = others say she led it.",
+                "`will` = she claims she led it (speaker doubts it)."
+              ],
+              "answer": "`soll` = external rumor/report; `will` = subject's own unverified claim.",
+              "exam_tip": "Watch out: Confusing `dürfte` (polite probability ~80%) with `darf` (permission)."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Confusing `dürfte` (polite probability ~80%) with `darf` (permission).",
+              "correction": "`soll` = external rumor/report; `will` = subject's own unverified claim."
+            }
+          ],
+          "traps": [
+            "Confusing `dürfte` (polite probability ~80%) with `darf` (permission)."
+          ],
+          "recall_questions": [
+            {
+              "question": "Rank `muss`, `dürfte`, `könnte` from highest to lowest speaker certainty.",
+              "answer": "`muss` (~95%) > `dürfte` (~75–80%) > `könnte` (~40–50%).",
+              "hint": "`soll + Inf. II` = third-party claim ('is said to have'); `will + Inf. II` = speaker's own dubious claim ('claims to have').",
+              "why": "Distinguish obligation/ability (`Er muss arbeiten`) from epistemic likelihood (`Er muss/dürfte/könnte/mag gearbeitet haben`) and hearsay (`soll`/`will`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.5cbc10ef86",
+              "term": "sich berufen auf",
+              "meaning": "to invoke, appeal to (+ Akk.)",
+              "pos": "verb (reflexive)",
+              "level": "C1",
+              "example": "Der Kläger beruft sich auf den Gleichheitsgrundsatz."
+            },
+            {
+              "id": "dec1.c1.63a1effe0d",
+              "term": "verhältnismäßig",
+              "meaning": "proportionate",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Jede Einschränkung muss verhältnismäßig sein."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Subjektive vs. objektive Modalverben without B2 calques."
+          ],
+          "voice_activity": "Explain Subjektive vs. objektive Modalverben aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "4.3",
+          "title": "Ethische Dilemmata & konzessive Abwägung",
+          "priority": "high",
+          "priority_rationale": "Core telc C1 Hochschule / Goethe C1 competence.",
+          "summary": "Weigh competing ethical principles using `wenngleich`, `obschon`, `gleichwohl`, `nichtsdestotrotz`, and `zwar ... gleichwohl`.",
+          "intuition": "Concessive C1 markers acknowledge the strongest counterargument before pivoting cleanly.",
+          "why_it_matters": "Directly tested in telc C1 Hochschule / Goethe C1 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Weigh competing ethical principles using `wenngleich`, `obschon`, `gleichwohl`, `nichtsdestotrotz`, and `zwar ... gleichwohl`.",
+            "Concessive C1 markers acknowledge the strongest counterargument before pivoting cleanly."
+          ],
+          "worked_examples": [
+            {
+              "title": "Ethische Dilemmata & konzessive Abwägung — Worked Model",
+              "difficulty": "C1",
+              "question": "Upgrade `Obwohl die Idee gut ist, ist sie teuer.` to C1 register.",
+              "steps": [
+                "Replace `Obwohl` with `Wenngleich` or `Obschon`.",
+                "Or use main-clause `gleichwohl`: `Die Idee ist vielversprechend; gleichwohl übersteigen die Kosten das Budget.`"
+              ],
+              "answer": "`Wenngleich die Idee vielversprechend ist, übersteigen die Kosten das Budget.`",
+              "exam_tip": "Watch out: Placing `gleichwohl` as a subordinating conjunction (verb-final) instead of an adverb (V2 inversion)."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Placing `gleichwohl` as a subordinating conjunction (verb-final) instead of an adverb (V2 inversion).",
+              "correction": "`Wenngleich die Idee vielversprechend ist, übersteigen die Kosten das Budget.`"
+            }
+          ],
+          "traps": [
+            "Placing `gleichwohl` as a subordinating conjunction (verb-final) instead of an adverb (V2 inversion)."
+          ],
+          "recall_questions": [
+            {
+              "question": "Is `gleichwohl` verb-final or V2?",
+              "answer": "V2 adverb (`gleichwohl bleibt fraglich, ob...`), whereas `wenngleich`/`obschon` are verb-final.",
+              "hint": "Concessive C1 markers acknowledge the strongest counterargument before pivoting cleanly.",
+              "why": "Weigh competing ethical principles using `wenngleich`, `obschon`, `gleichwohl`, `nichtsdestotrotz`, and `zwar ... gleichwohl`."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.85e707eb11",
+              "term": "wenngleich",
+              "meaning": "although (elevated subordinating)",
+              "pos": "conjunction",
+              "level": "C1",
+              "example": "Wenngleich das Ziel klar ist, bleibt der Weg strittig."
+            },
+            {
+              "id": "dec1.c1.5205556b79",
+              "term": "gleichwohl",
+              "meaning": "nevertheless, all the same (V2 adverb)",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Die Kosten sind hoch; gleichwohl überwiegt der Nutzen."
+            },
+            {
+              "id": "dec1.c1.7a3334a2a2",
+              "term": "umstritten",
+              "meaning": "controversial, disputed",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Dieser Vorschlag ist politisch äußerst umstritten."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Ethische Dilemmata & konzessive Abwägung without B2 calques."
+          ],
+          "voice_activity": "Explain Ethische Dilemmata & konzessive Abwägung aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "Which case do `angesichts`, `ungeachtet`, and `vorbehaltlich` govern?",
+          "answer": "Genitiv.",
+          "hint": "Genitiv prepositions pack legal conditions (`vorbehaltlich der Zustimmung`) into compact noun phrases."
+        },
+        {
+          "question": "Rank `muss`, `dürfte`, `könnte` from highest to lowest speaker certainty.",
+          "answer": "`muss` (~95%) > `dürfte` (~75–80%) > `könnte` (~40–50%).",
+          "hint": "`soll + Inf. II` = third-party claim ('is said to have'); `will + Inf. II` = speaker's own dubious claim ('claims to have')."
+        },
+        {
+          "question": "Is `gleichwohl` verb-final or V2?",
+          "answer": "V2 adverb (`gleichwohl bleibt fraglich, ob...`), whereas `wenngleich`/`obschon` are verb-final.",
+          "hint": "Concessive C1 markers acknowledge the strongest counterargument before pivoting cleanly."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 5,
+      "title": "C1 - Register, Pragmatics & Modalpartikeln",
+      "tutor_prompt": "Coach the learner through Register, Pragmatics & Modalpartikeln (Goethe C1 Hören & Sprechen) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Stilebenen-Spektrum (Umgangs- bis Bildungssprache)",
+        "Master Modalpartikeln & Partikelkombinationen",
+        "Master Diplomatisches Hedging & Konfliktmoderation"
+      ],
+      "sections": [
+        {
+          "number": "5.1",
+          "title": "Stilebenen-Spektrum (Umgangs- bis Bildungssprache)",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Hören & Sprechen competence.",
+          "summary": "Shift the same proposition across colloquial, neutral workplace, formal institutional, and academic registers.",
+          "intuition": "C1 rubrics penalize register mixing (e.g., `krass` or `total` inside a formal complaint or essay).",
+          "why_it_matters": "Directly tested in Goethe C1 Hören & Sprechen reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Shift the same proposition across colloquial, neutral workplace, formal institutional, and academic registers.",
+            "C1 rubrics penalize register mixing (e.g., `krass` or `total` inside a formal complaint or essay)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Stilebenen-Spektrum (Umgangs- bis Bildungssprache) — Worked Model",
+              "difficulty": "C1",
+              "question": "Elevate `Das Problem ist voll wichtig und wir müssen das schnell klären.` to C1 formal.",
+              "steps": [
+                "Replace `voll wichtig` -> `von zentraler Bedeutung`.",
+                "Replace `schnell klären` -> `zeitnah einer Lösung zuführen` / `umgehend klären`."
+              ],
+              "answer": "`Dieses Anliegen ist von zentraler Bedeutung und bedarf einer umgehenden Klärung.`",
+              "exam_tip": "Watch out: Dropping slang particles into formal Schreiben T1/T2."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Dropping slang particles into formal Schreiben T1/T2.",
+              "correction": "`Dieses Anliegen ist von zentraler Bedeutung und bedarf einer umgehenden Klärung.`"
+            }
+          ],
+          "traps": [
+            "Dropping slang particles into formal Schreiben T1/T2."
+          ],
+          "recall_questions": [
+            {
+              "question": "Give a formal C1 equivalent for `Es ist total egal`.",
+              "answer": "`Es spielt keine Rolle` / `Es ist unerheblich`.",
+              "hint": "C1 rubrics penalize register mixing (e.g., `krass` or `total` inside a formal complaint or essay).",
+              "why": "Shift the same proposition across colloquial, neutral workplace, formal institutional, and academic registers."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.5605aebc31",
+              "term": "sich auseinandersetzen mit",
+              "meaning": "to engage critically with (+ Dat.)",
+              "pos": "verb (reflexive)",
+              "level": "C1",
+              "example": "Wir setzen uns intensiv mit den Gegenargumenten auseinander."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Stilebenen-Spektrum (Umgangs- bis Bildungssprache) without B2 calques."
+          ],
+          "voice_activity": "Explain Stilebenen-Spektrum (Umgangs- bis Bildungssprache) aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "5.2",
+          "title": "Modalpartikeln & Partikelkombinationen",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Hören & Sprechen competence.",
+          "summary": "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`).",
+          "intuition": "Modal particles sit in the Mittelfeld (unstressed) and signal shared knowledge (`ja`), contradiction (`doch`), or resigned acceptance (`eben/halt`).",
+          "why_it_matters": "Directly tested in Goethe C1 Hören & Sprechen reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`).",
+            "Modal particles sit in the Mittelfeld (unstressed) and signal shared knowledge (`ja`), contradiction (`doch`), or resigned acceptance (`eben/halt`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Modalpartikeln & Partikelkombinationen — Worked Model",
+              "difficulty": "C1",
+              "question": "Explain the pragmatic difference between `Das ist teuer.` and `Das ist ja teuer!`",
+              "steps": [
+                "Unstressed `ja` in a statement signals surprise or shared obviousness."
+              ],
+              "answer": "`ja` adds surprise at an immediately observable fact ('Why, that's expensive!').",
+              "exam_tip": "Watch out: Stressing `ja` or `doch` in neutral assertions (which flips the meaning to stubborn emphasis)."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Stressing `ja` or `doch` in neutral assertions (which flips the meaning to stubborn emphasis).",
+              "correction": "`ja` adds surprise at an immediately observable fact ('Why, that's expensive!')."
+            }
+          ],
+          "traps": [
+            "Stressing `ja` or `doch` in neutral assertions (which flips the meaning to stubborn emphasis)."
+          ],
+          "recall_questions": [
+            {
+              "question": "What does `etwa` signal in a yes/no question (`Hast du das etwa vergessen?`)?",
+              "answer": "Incredulity or hoping the answer is 'no' ('Did you seriously forget that?').",
+              "hint": "Modal particles sit in the Mittelfeld (unstressed) and signal shared knowledge (`ja`), contradiction (`doch`), or resigned acceptance (`eben/halt`).",
+              "why": "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.1c263d4f60",
+              "term": "fragwürdig",
+              "meaning": "questionable, dubious",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Diese Schlussfolgerung erscheint methodisch fragwürdig."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Modalpartikeln & Partikelkombinationen without B2 calques."
+          ],
+          "voice_activity": "Explain Modalpartikeln & Partikelkombinationen aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "5.3",
+          "title": "Diplomatisches Hedging & Konfliktmoderation",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Hören & Sprechen competence.",
+          "summary": "Disagree, interrupt politely, and moderate workplace or seminar conflicts without sounding blunt.",
+          "intuition": "Pair softeners (`Meines Erachtens`, `In gewisser Weise`, `Man könnte einwenden`) with a constructive pivot.",
+          "why_it_matters": "Directly tested in Goethe C1 Hören & Sprechen reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Disagree, interrupt politely, and moderate workplace or seminar conflicts without sounding blunt.",
+            "Pair softeners (`Meines Erachtens`, `In gewisser Weise`, `Man könnte einwenden`) with a constructive pivot."
+          ],
+          "worked_examples": [
+            {
+              "title": "Diplomatisches Hedging & Konfliktmoderation — Worked Model",
+              "difficulty": "C1",
+              "question": "Soften `Das stimmt nicht, Sie liegen falsch.` for a C1 panel discussion.",
+              "steps": [
+                "Acknowledge first: `Ich verstehe Ihren Ansatz, ...`",
+                "Pivot diplomatically: `... möchte jedoch zu bedenken geben, dass die Daten ein anderes Bild zeigen.`"
+              ],
+              "answer": "`Ich verstehe Ihren Ansatz, möchte jedoch zu bedenken geben, dass die Daten ein anderes Bild zeigen.`",
+              "exam_tip": "Watch out: Using direct imperatives or bare `Nein, das ist falsch` in Goethe C1 Sprechen T2."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Using direct imperatives or bare `Nein, das ist falsch` in Goethe C1 Sprechen T2.",
+              "correction": "`Ich verstehe Ihren Ansatz, möchte jedoch zu bedenken geben, dass die Daten ein anderes Bild zeigen.`"
+            }
+          ],
+          "traps": [
+            "Using direct imperatives or bare `Nein, das ist falsch` in Goethe C1 Sprechen T2."
+          ],
+          "recall_questions": [
+            {
+              "question": "Give two polite C1 phrases to introduce a counterargument.",
+              "answer": "`Dem möchte ich entgegenhalten, dass...` / `Dabei sollte man allerdings bedenken, dass...`",
+              "hint": "Pair softeners (`Meines Erachtens`, `In gewisser Weise`, `Man könnte einwenden`) with a constructive pivot.",
+              "why": "Disagree, interrupt politely, and moderate workplace or seminar conflicts without sounding blunt."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.84c280351c",
+              "term": "einräumen",
+              "meaning": "to concede, acknowledge",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Ich räume ein, dass dieser Punkt weiterer Prüfung bedarf."
+            },
+            {
+              "id": "dec1.c1.0e9f1e304d",
+              "term": "vorwegnehmen",
+              "meaning": "to anticipate, pre-empt (nahm vorweg, hat vorweggenommen)",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Damit nehmen Sie meinen wichtigsten Einwand vorweg."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Diplomatisches Hedging & Konfliktmoderation without B2 calques."
+          ],
+          "voice_activity": "Explain Diplomatisches Hedging & Konfliktmoderation aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "Give a formal C1 equivalent for `Es ist total egal`.",
+          "answer": "`Es spielt keine Rolle` / `Es ist unerheblich`.",
+          "hint": "C1 rubrics penalize register mixing (e.g., `krass` or `total` inside a formal complaint or essay)."
+        },
+        {
+          "question": "What does `etwa` signal in a yes/no question (`Hast du das etwa vergessen?`)?",
+          "answer": "Incredulity or hoping the answer is 'no' ('Did you seriously forget that?').",
+          "hint": "Modal particles sit in the Mittelfeld (unstressed) and signal shared knowledge (`ja`), contradiction (`doch`), or resigned acceptance (`eben/halt`)."
+        },
+        {
+          "question": "Give two polite C1 phrases to introduce a counterargument.",
+          "answer": "`Dem möchte ich entgegenhalten, dass...` / `Dabei sollte man allerdings bedenken, dass...`",
+          "hint": "Pair softeners (`Meines Erachtens`, `In gewisser Weise`, `Man könnte einwenden`) with a constructive pivot."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 6,
+      "title": "C1 - Literature, Arts & Media Critique",
+      "tutor_prompt": "Coach the learner through Literature, Arts & Media Critique (Goethe C1 Lesen T2–4 / Hören T2–3) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Perspektive, Ironie & implizite Wertung",
+        "Master Feuilleton- & Rezensionssprache",
+        "Master Mehrstimmigkeit & indirekte Rede im Journalismus"
+      ],
+      "sections": [
+        {
+          "number": "6.1",
+          "title": "Perspektive, Ironie & implizite Wertung",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T2–4 / Hören T2–3 competence.",
+          "summary": "Detect authorial stance, irony, and distance markers in essays, commentaries, and reading passages.",
+          "intuition": "Watch scare quotes, `angeblich`, `vermeintlich`, and `Konjunktiv I`—they signal the author is NOT endorsing the claim.",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T2–4 / Hören T2–3 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Detect authorial stance, irony, and distance markers in essays, commentaries, and reading passages.",
+            "Watch scare quotes, `angeblich`, `vermeintlich`, and `Konjunktiv I`—they signal the author is NOT endorsing the claim."
+          ],
+          "worked_examples": [
+            {
+              "title": "Perspektive, Ironie & implizite Wertung — Worked Model",
+              "difficulty": "C1",
+              "question": "What does `die vermeintliche Lösung` signal?",
+              "steps": [
+                "`vermeintlich` means 'supposed/alleged'—the author believes it is NOT a real solution."
+              ],
+              "answer": "It signals authorial skepticism: the author rejects the solution as merely alleged.",
+              "exam_tip": "Watch out: Taking a quoted `Konjunktiv I` or `angeblich` claim as the author's own opinion in Lesen T2."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Taking a quoted `Konjunktiv I` or `angeblich` claim as the author's own opinion in Lesen T2.",
+              "correction": "It signals authorial skepticism: the author rejects the solution as merely alleged."
+            }
+          ],
+          "traps": [
+            "Taking a quoted `Konjunktiv I` or `angeblich` claim as the author's own opinion in Lesen T2."
+          ],
+          "recall_questions": [
+            {
+              "question": "What does `vermeintlich` signal in a newspaper commentary?",
+              "answer": "That the claim or label is only supposed/alleged and doubted by the writer.",
+              "hint": "Watch scare quotes, `angeblich`, `vermeintlich`, and `Konjunktiv I`—they signal the author is NOT endorsing the claim.",
+              "why": "Detect authorial stance, irony, and distance markers in essays, commentaries, and reading passages."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.6659df074d",
+              "term": "entkräften",
+              "meaning": "to refute, weaken",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Die Autorin entkräftet das gängige Vorurteil."
+            },
+            {
+              "id": "dec1.c1.d320810402",
+              "term": "differenziert",
+              "meaning": "nuanced, differentiated",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Der Artikel bietet eine differenzierte Analyse."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Perspektive, Ironie & implizite Wertung without B2 calques."
+          ],
+          "voice_activity": "Explain Perspektive, Ironie & implizite Wertung aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "6.2",
+          "title": "Feuilleton- & Rezensionssprache",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T2–4 / Hören T2–3 competence.",
+          "summary": "Review books, films, exhibitions, and cultural debates using precise aesthetic modifiers (`pointiert`, `differenziert`, `polemisch`, `vielschichtig`).",
+          "intuition": "Replace vague `gut/interessant` with dimension-specific critique (structure, tone, pacing, originality).",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T2–4 / Hören T2–3 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Review books, films, exhibitions, and cultural debates using precise aesthetic modifiers (`pointiert`, `differenziert`, `polemisch`, `vielschichtig`).",
+            "Replace vague `gut/interessant` with dimension-specific critique (structure, tone, pacing, originality)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Feuilleton- & Rezensionssprache — Worked Model",
+              "difficulty": "C1",
+              "question": "Upgrade `Der Film war interessant, aber etwas oberflächlich.`",
+              "steps": [
+                "Use `vielschichtig` / `pointiert` / `oberflächlich` / `eindimensional`."
+              ],
+              "answer": "`Obwohl der Film visuell pointiert inszeniert ist, bleibt die Figurenentwicklung stellenweise eindimensional.`",
+              "exam_tip": "Watch out: Repeating `gut`, `schlecht`, `interessant` in cultural reviews."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Repeating `gut`, `schlecht`, `interessant` in cultural reviews.",
+              "correction": "`Obwohl der Film visuell pointiert inszeniert ist, bleibt die Figurenentwicklung stellenweise eindimensional.`"
+            }
+          ],
+          "traps": [
+            "Repeating `gut`, `schlecht`, `interessant` in cultural reviews."
+          ],
+          "recall_questions": [
+            {
+              "question": "What is the opposite of a `differenzierte Darstellung`?",
+              "answer": "`eine pauschale` or `eine einseitige/polemische Darstellung`.",
+              "hint": "Replace vague `gut/interessant` with dimension-specific critique (structure, tone, pacing, originality).",
+              "why": "Review books, films, exhibitions, and cultural debates using precise aesthetic modifiers (`pointiert`, `differenziert`, `polemisch`, `vielschichtig`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.81180aa250",
+              "term": "pointiert",
+              "meaning": "pointed, incisive",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Der Kommentar formuliert seine Kritik sehr pointiert."
+            },
+            {
+              "id": "dec1.c1.29af40b4a5",
+              "term": "vielschichtig",
+              "meaning": "multi-layered, complex",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Es handelt sich um ein vielschichtiges Werk."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Feuilleton- & Rezensionssprache without B2 calques."
+          ],
+          "voice_activity": "Explain Feuilleton- & Rezensionssprache aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "6.3",
+          "title": "Mehrstimmigkeit & indirekte Rede im Journalismus",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T2–4 / Hören T2–3 competence.",
+          "summary": "Track multiple voices across multi-paragraph media reports using Konjunktiv I/II chains cleanly.",
+          "intuition": "Once you open indirect speech (`Laut Kritikerin X...`), every subsequent sentence summarizing her view stays in Konjunktiv I/II.",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T2–4 / Hören T2–3 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Track multiple voices across multi-paragraph media reports using Konjunktiv I/II chains cleanly.",
+            "Once you open indirect speech (`Laut Kritikerin X...`), every subsequent sentence summarizing her view stays in Konjunktiv I/II."
+          ],
+          "worked_examples": [
+            {
+              "title": "Mehrstimmigkeit & indirekte Rede im Journalismus — Worked Model",
+              "difficulty": "C1",
+              "question": "Fix the shift: `Sie erklärte, der Roman sei stark. Er hat aber Längen.`",
+              "steps": [
+                "Second sentence still reports her view -> keep Konjunktiv I: `Er habe aber Längen.`"
+              ],
+              "answer": "`Sie erklärte, der Roman sei stark. Er habe aber Längen.`",
+              "exam_tip": "Watch out: Dropping back into Indicative in sentence 2 of a summary, blurring who said what."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Dropping back into Indicative in sentence 2 of a summary, blurring who said what.",
+              "correction": "`Sie erklärte, der Roman sei stark. Er habe aber Längen.`"
+            }
+          ],
+          "traps": [
+            "Dropping back into Indicative in sentence 2 of a summary, blurring who said what."
+          ],
+          "recall_questions": [
+            {
+              "question": "Why must sentence 2 stay in Konjunktiv I when summarizing a speaker?",
+              "answer": "To signal that the claim is still attributed to the quoted source rather than stated as the reporter's own fact.",
+              "hint": "Once you open indirect speech (`Laut Kritikerin X...`), every subsequent sentence summarizing her view stays in Konjunktiv I/II.",
+              "why": "Track multiple voices across multi-paragraph media reports using Konjunktiv I/II chains cleanly."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.acb8a91ed6",
+              "term": "veranschaulichen",
+              "meaning": "to illustrate, make concrete",
+              "pos": "verb",
+              "level": "C1",
+              "example": "Anhand dieses Beispiels lässt sich der Konflikt veranschaulichen."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Mehrstimmigkeit & indirekte Rede im Journalismus without B2 calques."
+          ],
+          "voice_activity": "Explain Mehrstimmigkeit & indirekte Rede im Journalismus aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "What does `vermeintlich` signal in a newspaper commentary?",
+          "answer": "That the claim or label is only supposed/alleged and doubted by the writer.",
+          "hint": "Watch scare quotes, `angeblich`, `vermeintlich`, and `Konjunktiv I`—they signal the author is NOT endorsing the claim."
+        },
+        {
+          "question": "What is the opposite of a `differenzierte Darstellung`?",
+          "answer": "`eine pauschale` or `eine einseitige/polemische Darstellung`.",
+          "hint": "Replace vague `gut/interessant` with dimension-specific critique (structure, tone, pacing, originality)."
+        },
+        {
+          "question": "Why must sentence 2 stay in Konjunktiv I when summarizing a speaker?",
+          "answer": "To signal that the claim is still attributed to the quoted source rather than stated as the reporter's own fact.",
+          "hint": "Once you open indirect speech (`Laut Kritikerin X...`), every subsequent sentence summarizing her view stays in Konjunktiv I/II."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 7,
+      "title": "C1 - Formal Correspondence & Institutional Writing",
+      "tutor_prompt": "Coach the learner through Formal Correspondence & Institutional Writing (Goethe C1 Schreiben T2) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Formelle E-Mail, Widerspruch, Antrag & Beschwerde",
+        "Master Kohäsion & Pronominaladverbien",
+        "Master Informationsstruktur & Thema-Rhema-Progression"
+      ],
+      "sections": [
+        {
+          "number": "7.1",
+          "title": "Formelle E-Mail, Widerspruch, Antrag & Beschwerde",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Schreiben T2 competence.",
+          "summary": "Write crisp 120–150 word formal letters/emails (appeal, request, complaint) with exact salutation, purpose, justification, and closing.",
+          "intuition": "Open with purpose (`Hiermit lege ich Widerspruch gegen ... ein`), state facts chronologically, propose concrete remedy, close formally (`Mit freundlichen Grüßen`).",
+          "why_it_matters": "Directly tested in Goethe C1 Schreiben T2 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Write crisp 120–150 word formal letters/emails (appeal, request, complaint) with exact salutation, purpose, justification, and closing.",
+            "Open with purpose (`Hiermit lege ich Widerspruch gegen ... ein`), state facts chronologically, propose concrete remedy, close formally (`Mit freundlichen Grüßen`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Formelle E-Mail, Widerspruch, Antrag & Beschwerde — Worked Model",
+              "difficulty": "C1",
+              "question": "Write a 1-sentence formal opening for a deadline extension request.",
+              "steps": [
+                "State reason + request politely in `Konjunktiv II`: `Hiermit möchte ich höflich um eine Fristverlängerung bis zum ... bitten.`"
+              ],
+              "answer": "`Hiermit möchte ich höflich um eine Fristverlängerung für ... bitten.`",
+              "exam_tip": "Watch out: Using `Liebe/r` or `Ich brauche...` in an institutional `Schreiben T2` task."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Using `Liebe/r` or `Ich brauche...` in an institutional `Schreiben T2` task.",
+              "correction": "`Hiermit möchte ich höflich um eine Fristverlängerung für ... bitten.`"
+            }
+          ],
+          "traps": [
+            "Using `Liebe/r` or `Ich brauche...` in an institutional `Schreiben T2` task."
+          ],
+          "recall_questions": [
+            {
+              "question": "How do you open a formal complaint without sounding aggressive?",
+              "answer": "`Ich wende mich heute mit folgendem Anliegen an Sie:` / `Leider muss ich Sie auf einen Mangel aufmerksam machen.`",
+              "hint": "Open with purpose (`Hiermit lege ich Widerspruch gegen ... ein`), state facts chronologically, propose concrete remedy, close formally (`Mit freundlichen Grüßen`).",
+              "why": "Write crisp 120–150 word formal letters/emails (appeal, request, complaint) with exact salutation, purpose, justification, and closing."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.cb12a24139",
+              "term": "anführen",
+              "meaning": "to cite, adduce",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Für den Widerspruch lassen sich drei Gründe anführen."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Formelle E-Mail, Widerspruch, Antrag & Beschwerde without B2 calques."
+          ],
+          "voice_activity": "Explain Formelle E-Mail, Widerspruch, Antrag & Beschwerde aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "7.2",
+          "title": "Kohäsion & Pronominaladverbien",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Schreiben T2 competence.",
+          "summary": "Link sentences seamlessly with `hierbei`, `demzufolge`, `woraufhin`, `diesbezüglich`, and `darüber hinaus`.",
+          "intuition": "`wo(r)-` clauses (`woraufhin`, `wodurch`, `wobei`) refer back to an entire preceding clause without repeating nouns.",
+          "why_it_matters": "Directly tested in Goethe C1 Schreiben T2 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Link sentences seamlessly with `hierbei`, `demzufolge`, `woraufhin`, `diesbezüglich`, and `darüber hinaus`.",
+            "`wo(r)-` clauses (`woraufhin`, `wodurch`, `wobei`) refer back to an entire preceding clause without repeating nouns."
+          ],
+          "worked_examples": [
+            {
+              "title": "Kohäsion & Pronominaladverbien — Worked Model",
+              "difficulty": "C1",
+              "question": "Join: `Der Antrag wurde abgelehnt. Daraufhin reichte sie Widerspruch ein.` using `woraufhin`.",
+              "steps": [
+                "Use `, woraufhin` + verb-final clause: `Der Antrag wurde abgelehnt, woraufhin sie Widerspruch einreichte.`"
+              ],
+              "answer": "`Der Antrag wurde abgelehnt, woraufhin sie Widerspruch einreichte.`",
+              "exam_tip": "Watch out: Using `woraufhin` with V2 word order instead of verb-final."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Using `woraufhin` with V2 word order instead of verb-final.",
+              "correction": "`Der Antrag wurde abgelehnt, woraufhin sie Widerspruch einreichte.`"
+            }
+          ],
+          "traps": [
+            "Using `woraufhin` with V2 word order instead of verb-final."
+          ],
+          "recall_questions": [
+            {
+              "question": "What word order follows `, woraufhin` or `, wodurch`?",
+              "answer": "Subordinate verb-final word order (`Verbletzt`).",
+              "hint": "`wo(r)-` clauses (`woraufhin`, `wodurch`, `wobei`) refer back to an entire preceding clause without repeating nouns.",
+              "why": "Link sentences seamlessly with `hierbei`, `demzufolge`, `woraufhin`, `diesbezüglich`, and `darüber hinaus`."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.5824e800bd",
+              "term": "demzufolge",
+              "meaning": "consequently, accordingly (V2 adverb)",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Die Frist lief ab; demzufolge wurde der Antrag vertagt."
+            },
+            {
+              "id": "dec1.c1.9926ba4dab",
+              "term": "darüber hinaus",
+              "meaning": "furthermore, beyond that (V2 adverb)",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Darüber hinaus bitten wir um schriftliche Bestätigung."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Kohäsion & Pronominaladverbien without B2 calques."
+          ],
+          "voice_activity": "Explain Kohäsion & Pronominaladverbien aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "7.3",
+          "title": "Informationsstruktur & Thema-Rhema-Progression",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Schreiben T2 competence.",
+          "summary": "Control Vorfeld (known topic / Thema) vs. Mittelfeld/Endfeld (new weight / Rhema) for effortless readability.",
+          "intuition": "Put what the reader already knows in Slot 1 (`Vorfeld`) and save the surprising new point (`Rhema`) for the end before the closing verb.",
+          "why_it_matters": "Directly tested in Goethe C1 Schreiben T2 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Control Vorfeld (known topic / Thema) vs. Mittelfeld/Endfeld (new weight / Rhema) for effortless readability.",
+            "Put what the reader already knows in Slot 1 (`Vorfeld`) and save the surprising new point (`Rhema`) for the end before the closing verb."
+          ],
+          "worked_examples": [
+            {
+              "title": "Informationsstruktur & Thema-Rhema-Progression — Worked Model",
+              "difficulty": "C1",
+              "question": "Improve flow after `Die Studie untersuchte 500 Betriebe.`",
+              "steps": [
+                "Start next sentence with known topic (`Dabei`, `In diesen Betrieben`): `In diesen Betrieben zeigte sich ein deutlicher Fachkräftemangel.`"
+              ],
+              "answer": "`In diesen Betrieben zeigte sich ein deutlicher Fachkräftemangel.`",
+              "exam_tip": "Watch out: Starting every sentence with `Es gibt...` or the same subject."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Starting every sentence with `Es gibt...` or the same subject.",
+              "correction": "`In diesen Betrieben zeigte sich ein deutlicher Fachkräftemangel.`"
+            }
+          ],
+          "traps": [
+            "Starting every sentence with `Es gibt...` or the same subject."
+          ],
+          "recall_questions": [
+            {
+              "question": "Where does new information (`Rhema`) normally sit in a German sentence?",
+              "answer": "Toward the right side of the Mittelfeld (just before the closing verb bracket).",
+              "hint": "Put what the reader already knows in Slot 1 (`Vorfeld`) and save the surprising new point (`Rhema`) for the end before the closing verb.",
+              "why": "Control Vorfeld (known topic / Thema) vs. Mittelfeld/Endfeld (new weight / Rhema) for effortless readability."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.ede60efc18",
+              "term": "hingegen",
+              "meaning": "in contrast, however",
+              "pos": "adverb",
+              "level": "C1",
+              "example": "Im Vorjahr stieg der Umsatz; im ersten Quartal hingegen sank er."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Informationsstruktur & Thema-Rhema-Progression without B2 calques."
+          ],
+          "voice_activity": "Explain Informationsstruktur & Thema-Rhema-Progression aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "How do you open a formal complaint without sounding aggressive?",
+          "answer": "`Ich wende mich heute mit folgendem Anliegen an Sie:` / `Leider muss ich Sie auf einen Mangel aufmerksam machen.`",
+          "hint": "Open with purpose (`Hiermit lege ich Widerspruch gegen ... ein`), state facts chronologically, propose concrete remedy, close formally (`Mit freundlichen Grüßen`)."
+        },
+        {
+          "question": "What word order follows `, woraufhin` or `, wodurch`?",
+          "answer": "Subordinate verb-final word order (`Verbletzt`).",
+          "hint": "`wo(r)-` clauses (`woraufhin`, `wodurch`, `wobei`) refer back to an entire preceding clause without repeating nouns."
+        },
+        {
+          "question": "Where does new information (`Rhema`) normally sit in a German sentence?",
+          "answer": "Toward the right side of the Mittelfeld (just before the closing verb bracket).",
+          "hint": "Put what the reader already knows in Slot 1 (`Vorfeld`) and save the surprising new point (`Rhema`) for the end before the closing verb."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 8,
+      "title": "C1 - C1 Essays: Erörterung & Stellungnahme",
+      "tutor_prompt": "Coach the learner through C1 Essays: Erörterung & Stellungnahme (Goethe C1 Schreiben T1 / telc / TestDaF) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Dialektische vs. lineare Erörterung",
+        "Master Quellengestützte Stellungnahme (Text- & Grafiksynthese)",
+        "Master C1-Selbstkorrektur-Protokoll"
+      ],
+      "sections": [
+        {
+          "number": "8.1",
+          "title": "Dialektische vs. lineare Erörterung",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Schreiben T1 / telc / TestDaF competence.",
+          "summary": "Structure balanced dialectical essays (Sanduhr / Ping-Pong) and linear thesis-driven arguments.",
+          "intuition": "In a dialectical `Erörterung`, start with the side you will eventually reject/qualify, then escalate to your stronger position.",
+          "why_it_matters": "Directly tested in Goethe C1 Schreiben T1 / telc / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Structure balanced dialectical essays (Sanduhr / Ping-Pong) and linear thesis-driven arguments.",
+            "In a dialectical `Erörterung`, start with the side you will eventually reject/qualify, then escalate to your stronger position."
+          ],
+          "worked_examples": [
+            {
+              "title": "Dialektische vs. lineare Erörterung — Worked Model",
+              "difficulty": "C1",
+              "question": "Order 3 arguments from weakest to strongest.",
+              "steps": [
+                "Weakest -> `Zunächst ist festzuhalten...`",
+                "Stronger -> `Darüber hinaus...`",
+                "Decisive -> `Entscheidend fällt jedoch ins Gewicht, dass...`"
+              ],
+              "answer": "Escalate from initial point -> additive point -> decisive argument (`entscheidend fällt ins Gewicht`).",
+              "exam_tip": "Watch out: Listing pros and cons as disconnected bullet paragraphs without a synthesis."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Listing pros and cons as disconnected bullet paragraphs without a synthesis.",
+              "correction": "Escalate from initial point -> additive point -> decisive argument (`entscheidend fällt ins Gewicht`)."
+            }
+          ],
+          "traps": [
+            "Listing pros and cons as disconnected bullet paragraphs without a synthesis."
+          ],
+          "recall_questions": [
+            {
+              "question": "What is the Sanduhr (hourglass) structure in a dialectical essay?",
+              "answer": "Strongest counterarguments -> weakest counterarguments -> pivot -> weakest supporting -> strongest supporting argument -> synthesis.",
+              "hint": "In a dialectical `Erörterung`, start with the side you will eventually reject/qualify, then escalate to your stronger position.",
+              "why": "Structure balanced dialectical essays (Sanduhr / Ping-Pong) and linear thesis-driven arguments."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.4b8194ec6c",
+              "term": "hervorheben",
+              "meaning": "to highlight, emphasize (hob hervor, hat hervorgehoben)",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Besonders hervorzuheben ist die langfristige Wirkung."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Dialektische vs. lineare Erörterung without B2 calques."
+          ],
+          "voice_activity": "Explain Dialektische vs. lineare Erörterung aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "8.2",
+          "title": "Quellengestützte Stellungnahme (Text- & Grafiksynthese)",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Schreiben T1 / telc / TestDaF competence.",
+          "summary": "Synthesize a short stimulus text and data chart into a coherent position paper without copying sentences verbatim.",
+          "intuition": "Paraphrase the stimulus claim in 2–3 sentences (`Der Autor vertritt die These, ...`), anchor 1–2 chart numbers, then argue your stance.",
+          "why_it_matters": "Directly tested in Goethe C1 Schreiben T1 / telc / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Synthesize a short stimulus text and data chart into a coherent position paper without copying sentences verbatim.",
+            "Paraphrase the stimulus claim in 2–3 sentences (`Der Autor vertritt die These, ...`), anchor 1–2 chart numbers, then argue your stance."
+          ],
+          "worked_examples": [
+            {
+              "title": "Quellengestützte Stellungnahme (Text- & Grafiksynthese) — Worked Model",
+              "difficulty": "C1",
+              "question": "Paraphrase `Homeoffice spart Pendelzeit, isoliert aber Teams.`",
+              "steps": [
+                "Nominalize/reframe: `Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung im Kollegium.`"
+              ],
+              "answer": "`Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung.`",
+              "exam_tip": "Watch out: Copying whole phrases verbatim from the exam prompt."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Copying whole phrases verbatim from the exam prompt.",
+              "correction": "`Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung.`"
+            }
+          ],
+          "traps": [
+            "Copying whole phrases verbatim from the exam prompt."
+          ],
+          "recall_questions": [
+            {
+              "question": "Why must you paraphrase the stimulus prompt in Schreiben T1?",
+              "answer": "Copied phrases are discounted from your lexical/syntactic range score.",
+              "hint": "Paraphrase the stimulus claim in 2–3 sentences (`Der Autor vertritt die These, ...`), anchor 1–2 chart numbers, then argue your stance.",
+              "why": "Synthesize a short stimulus text and data chart into a coherent position paper without copying sentences verbatim."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.cf27f3f013",
+              "term": "zurückführen auf",
+              "meaning": "to trace back to (+ Akk.)",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Der Rückgang ist auf demografische Faktoren zurückzuführen."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Quellengestützte Stellungnahme (Text- & Grafiksynthese) without B2 calques."
+          ],
+          "voice_activity": "Explain Quellengestützte Stellungnahme (Text- & Grafiksynthese) aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "8.3",
+          "title": "C1-Selbstkorrektur-Protokoll",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Schreiben T1 / telc / TestDaF competence.",
+          "summary": "Run a 5-minute end-of-essay triage checking case governance, verb-end order, adjective endings, and register.",
+          "intuition": "Catching 4 systematic grammar slips in 5 minutes often moves Schreiben from B2 (60%) into solid C1 (80%+).",
+          "why_it_matters": "Directly tested in Goethe C1 Schreiben T1 / telc / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Run a 5-minute end-of-essay triage checking case governance, verb-end order, adjective endings, and register.",
+            "Catching 4 systematic grammar slips in 5 minutes often moves Schreiben from B2 (60%) into solid C1 (80%+)."
+          ],
+          "worked_examples": [
+            {
+              "title": "C1-Selbstkorrektur-Protokoll — Worked Model",
+              "difficulty": "C1",
+              "question": "List the 4-point C1 proofreading pass.",
+              "steps": [
+                "1. Finite verb position (V2 vs Verbletzt).",
+                "2. Case after Genitive/Dativ prepositions.",
+                "3. Subject-verb agreement & Konjunktiv I/II.",
+                "4. Register consistency (no colloquialisms)."
+              ],
+              "answer": "V2/Verbletzt -> Preposition cases -> Agreement/Konjunktiv -> Register.",
+              "exam_tip": "Watch out: Re-reading only for spelling instead of verb position and case endings."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Re-reading only for spelling instead of verb position and case endings.",
+              "correction": "V2/Verbletzt -> Preposition cases -> Agreement/Konjunktiv -> Register."
+            }
+          ],
+          "traps": [
+            "Re-reading only for spelling instead of verb position and case endings."
+          ],
+          "recall_questions": [
+            {
+              "question": "What should you check first during the 5-minute C1 essay audit?",
+              "answer": "Finite verb placement (V2 in main clauses, verb-final in subordinate clauses) and preposition cases.",
+              "hint": "Catching 4 systematic grammar slips in 5 minutes often moves Schreiben from B2 (60%) into solid C1 (80%+).",
+              "why": "Run a 5-minute end-of-essay triage checking case governance, verb-end order, adjective endings, and register."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.089875cc52",
+              "term": "nachvollziehen",
+              "meaning": "to trace, comprehend reasoning",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Die Argumentation ist logisch gut nachzuvollziehen."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for C1-Selbstkorrektur-Protokoll without B2 calques."
+          ],
+          "voice_activity": "Explain C1-Selbstkorrektur-Protokoll aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "What is the Sanduhr (hourglass) structure in a dialectical essay?",
+          "answer": "Strongest counterarguments -> weakest counterarguments -> pivot -> weakest supporting -> strongest supporting argument -> synthesis.",
+          "hint": "In a dialectical `Erörterung`, start with the side you will eventually reject/qualify, then escalate to your stronger position."
+        },
+        {
+          "question": "Why must you paraphrase the stimulus prompt in Schreiben T1?",
+          "answer": "Copied phrases are discounted from your lexical/syntactic range score.",
+          "hint": "Paraphrase the stimulus claim in 2–3 sentences (`Der Autor vertritt die These, ...`), anchor 1–2 chart numbers, then argue your stance."
+        },
+        {
+          "question": "What should you check first during the 5-minute C1 essay audit?",
+          "answer": "Finite verb placement (V2 in main clauses, verb-final in subordinate clauses) and preposition cases.",
+          "hint": "Catching 4 systematic grammar slips in 5 minutes often moves Schreiben from B2 (60%) into solid C1 (80%+)."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 9,
+      "title": "C1 - C1 Idioms, Collocations & Phraseologismen",
+      "tutor_prompt": "Coach the learner through C1 Idioms, Collocations & Phraseologismen (Goethe C1 Lesen T1 & Hören T1–3) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Gehobene Redewendungen & Metaphernfelder",
+        "Master Nomen-Adjektiv- & Verb-Adverb-Kollokationen",
+        "Master Präpositionale Wendungen & Verwechslungsfallen"
+      ],
+      "sections": [
+        {
+          "number": "9.1",
+          "title": "Gehobene Redewendungen & Metaphernfelder",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T1 & Hören T1–3 competence.",
+          "summary": "Deploy idiomatic C1 expressions for weighing evidence (`außer Acht lassen`, `auf der Hand liegen`, `in die Waagschale werfen`).",
+          "intuition": "C1 idioms are frozen frames—keep the exact preposition and article (`auf der Hand liegen`, never `in der Hand`).",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T1 & Hören T1–3 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Deploy idiomatic C1 expressions for weighing evidence (`außer Acht lassen`, `auf der Hand liegen`, `in die Waagschale werfen`).",
+            "C1 idioms are frozen frames—keep the exact preposition and article (`auf der Hand liegen`, never `in der Hand`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Gehobene Redewendungen & Metaphernfelder — Worked Model",
+              "difficulty": "C1",
+              "question": "Use `außer Acht lassen` in a formal argument.",
+              "steps": [
+                "`etwas außer Acht lassen` = disregard/leave out of consideration."
+              ],
+              "answer": "`Man darf die sozialen Folgekosten nicht außer Acht lassen.`",
+              "exam_tip": "Watch out: Modifying fixed articles/prepositions inside an idiom."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Modifying fixed articles/prepositions inside an idiom.",
+              "correction": "`Man darf die sozialen Folgekosten nicht außer Acht lassen.`"
+            }
+          ],
+          "traps": [
+            "Modifying fixed articles/prepositions inside an idiom."
+          ],
+          "recall_questions": [
+            {
+              "question": "What does `auf der Hand liegen` mean?",
+              "answer": "To be obvious / self-evident.",
+              "hint": "C1 idioms are frozen frames—keep the exact preposition and article (`auf der Hand liegen`, never `in der Hand`).",
+              "why": "Deploy idiomatic C1 expressions for weighing evidence (`außer Acht lassen`, `auf der Hand liegen`, `in die Waagschale werfen`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.79e4732fbe",
+              "term": "außer Acht lassen",
+              "meaning": "to disregard, ignore",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Dieser Aspekt darf keinesfalls außer Acht gelassen werden."
+            },
+            {
+              "id": "dec1.c1.ca578925ec",
+              "term": "auf der Hand liegen",
+              "meaning": "to be obvious / self-evident",
+              "pos": "idiom",
+              "level": "C1",
+              "example": "Die Vorteile einer klaren Struktur liegen auf der Hand."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Gehobene Redewendungen & Metaphernfelder without B2 calques."
+          ],
+          "voice_activity": "Explain Gehobene Redewendungen & Metaphernfelder aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "9.2",
+          "title": "Nomen-Adjektiv- & Verb-Adverb-Kollokationen",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T1 & Hören T1–3 competence.",
+          "summary": "Pair nouns with their natural C1 modifiers (`einschneidende Maßnahmen`, `maßgeblich prägen`, `dringender Handlungsbedarf`).",
+          "intuition": "Native-like C1 fluency comes from collocations (`einen Beitrag leisten`, `eine Debatte anstoßen`), not rare single words.",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T1 & Hören T1–3 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Pair nouns with their natural C1 modifiers (`einschneidende Maßnahmen`, `maßgeblich prägen`, `dringender Handlungsbedarf`).",
+            "Native-like C1 fluency comes from collocations (`einen Beitrag leisten`, `eine Debatte anstoßen`), not rare single words."
+          ],
+          "worked_examples": [
+            {
+              "title": "Nomen-Adjektiv- & Verb-Adverb-Kollokationen — Worked Model",
+              "difficulty": "C1",
+              "question": "Pick the natural verb for `einen Beitrag ___` and `Maßnahmen ___`.",
+              "steps": [
+                "`einen Beitrag leisten` (not `machen`).",
+                "`Maßnahmen ergreifen` (not `nehmen`)."
+              ],
+              "answer": "`einen Beitrag leisten`; `Maßnahmen ergreifen`.",
+              "exam_tip": "Watch out: Using `machen` as a universal verb (`eine Entscheidung machen` -> `treffen`)."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Using `machen` as a universal verb (`eine Entscheidung machen` -> `treffen`).",
+              "correction": "`einen Beitrag leisten`; `Maßnahmen ergreifen`."
+            }
+          ],
+          "traps": [
+            "Using `machen` as a universal verb (`eine Entscheidung machen` -> `treffen`)."
+          ],
+          "recall_questions": [
+            {
+              "question": "Which verb collocates with `Maßnahmen` and `Konsequenzen`?",
+              "answer": "`Maßnahmen ergreifen`; `Konsequenzen ziehen`.",
+              "hint": "Native-like C1 fluency comes from collocations (`einen Beitrag leisten`, `eine Debatte anstoßen`), not rare single words.",
+              "why": "Pair nouns with their natural C1 modifiers (`einschneidende Maßnahmen`, `maßgeblich prägen`, `dringender Handlungsbedarf`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.6c5db1837c",
+              "term": "maßgeblich",
+              "meaning": "decisive, authoritative",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Sie hat die Reform maßgeblich geprägt."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Nomen-Adjektiv- & Verb-Adverb-Kollokationen without B2 calques."
+          ],
+          "voice_activity": "Explain Nomen-Adjektiv- & Verb-Adverb-Kollokationen aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "9.3",
+          "title": "Präpositionale Wendungen & Verwechslungsfallen",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Lesen T1 & Hören T1–3 competence.",
+          "summary": "Separate look-alike prepositional frames (`in Bezug auf` vs `im Hinblick auf`, `im Gegensatz zu` vs `im Unterschied zu`).",
+          "intuition": "`in Bezug auf` = regarding/about a topic; `im Hinblick auf` = with a view toward a future goal/criterion.",
+          "why_it_matters": "Directly tested in Goethe C1 Lesen T1 & Hören T1–3 reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Separate look-alike prepositional frames (`in Bezug auf` vs `im Hinblick auf`, `im Gegensatz zu` vs `im Unterschied zu`).",
+            "`in Bezug auf` = regarding/about a topic; `im Hinblick auf` = with a view toward a future goal/criterion."
+          ],
+          "worked_examples": [
+            {
+              "title": "Präpositionale Wendungen & Verwechslungsfallen — Worked Model",
+              "difficulty": "C1",
+              "question": "Choose `in Bezug auf` vs `im Hinblick auf`: `___ die kommende Prüfung lerne ich täglich.`",
+              "steps": [
+                "Looking ahead toward a future exam -> `im Hinblick auf` (+ Akk.)."
+              ],
+              "answer": "`Im Hinblick auf die kommende Prüfung lerne ich täglich.`",
+              "exam_tip": "Watch out: Confusing `aufgrund` (because of) with `anhand` (by means of/using)."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Confusing `aufgrund` (because of) with `anhand` (by means of/using).",
+              "correction": "`Im Hinblick auf die kommende Prüfung lerne ich täglich.`"
+            }
+          ],
+          "traps": [
+            "Confusing `aufgrund` (because of) with `anhand` (by means of/using)."
+          ],
+          "recall_questions": [
+            {
+              "question": "Distinguish `aufgrund` vs `anhand`.",
+              "answer": "`aufgrund` = because of (cause); `anhand` = with the help of / based on (evidence/example).",
+              "hint": "`in Bezug auf` = regarding/about a topic; `im Hinblick auf` = with a view toward a future goal/criterion.",
+              "why": "Separate look-alike prepositional frames (`in Bezug auf` vs `im Hinblick auf`, `im Gegensatz zu` vs `im Unterschied zu`)."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.2175bffc09",
+              "term": "im Hinblick auf",
+              "meaning": "with a view to, regarding (+ Akk.)",
+              "pos": "preposition",
+              "level": "C1",
+              "example": "Im Hinblick auf die Prüfung empfiehlt sich ein Zeitplan."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Präpositionale Wendungen & Verwechslungsfallen without B2 calques."
+          ],
+          "voice_activity": "Explain Präpositionale Wendungen & Verwechslungsfallen aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "What does `auf der Hand liegen` mean?",
+          "answer": "To be obvious / self-evident.",
+          "hint": "C1 idioms are frozen frames—keep the exact preposition and article (`auf der Hand liegen`, never `in der Hand`)."
+        },
+        {
+          "question": "Which verb collocates with `Maßnahmen` and `Konsequenzen`?",
+          "answer": "`Maßnahmen ergreifen`; `Konsequenzen ziehen`.",
+          "hint": "Native-like C1 fluency comes from collocations (`einen Beitrag leisten`, `eine Debatte anstoßen`), not rare single words."
+        },
+        {
+          "question": "Distinguish `aufgrund` vs `anhand`.",
+          "answer": "`aufgrund` = because of (cause); `anhand` = with the help of / based on (evidence/example).",
+          "hint": "`in Bezug auf` = regarding/about a topic; `im Hinblick auf` = with a view toward a future goal/criterion."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 10,
+      "title": "C1 - Oral Synthesis, Vortrag & Kontroverse Diskussion",
+      "tutor_prompt": "Coach the learner through Oral Synthesis, Vortrag & Kontroverse Diskussion (Goethe C1 Sprechen T1–2 / telc / TestDaF) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Strukturierter Kurzvortrag & Spontan-Gliederung",
+        "Master Kontroverse Diskussion, Einwände & Kompromiss",
+        "Master Prosodie, Akzentuierung & Pausen-Management"
+      ],
+      "sections": [
+        {
+          "number": "10.1",
+          "title": "Strukturierter Kurzvortrag & Spontan-Gliederung",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Sprechen T1–2 / telc / TestDaF competence.",
+          "summary": "Deliver a 3–5 minute structured mini-presentation from prompt cards with clear signposting.",
+          "intuition": "Use a 4-slot skeleton: Hook/Topic -> 2 Perspectives/Examples -> Personal Evaluation -> Summary.",
+          "why_it_matters": "Directly tested in Goethe C1 Sprechen T1–2 / telc / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Deliver a 3–5 minute structured mini-presentation from prompt cards with clear signposting.",
+            "Use a 4-slot skeleton: Hook/Topic -> 2 Perspectives/Examples -> Personal Evaluation -> Summary."
+          ],
+          "worked_examples": [
+            {
+              "title": "Strukturierter Kurzvortrag & Spontan-Gliederung — Worked Model",
+              "difficulty": "C1",
+              "question": "Give a C1 transition from introduction to main points.",
+              "steps": [
+                "`Im Folgenden möchte ich zunächst auf ... eingehen und anschließend abwägen, inwiefern ...`"
+              ],
+              "answer": "`Im Folgenden möchte ich zunächst auf ... eingehen...`",
+              "exam_tip": "Watch out: Reading full written sentences off scrap paper instead of speaking from keywords."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Reading full written sentences off scrap paper instead of speaking from keywords.",
+              "correction": "`Im Folgenden möchte ich zunächst auf ... eingehen...`"
+            }
+          ],
+          "traps": [
+            "Reading full written sentences off scrap paper instead of speaking from keywords."
+          ],
+          "recall_questions": [
+            {
+              "question": "Why should prep notes in Sprechen T1 contain only keywords?",
+              "answer": "Reading full sentences lowers fluency/interaction marks and sounds unnatural.",
+              "hint": "Use a 4-slot skeleton: Hook/Topic -> 2 Perspectives/Examples -> Personal Evaluation -> Summary.",
+              "why": "Deliver a 3–5 minute structured mini-presentation from prompt cards with clear signposting."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.f469abd7d4",
+              "term": "aufgreifen",
+              "meaning": "to pick up on, address (griff auf, hat aufgegriffen)",
+              "pos": "verb (separable)",
+              "level": "C1",
+              "example": "Ich möchte den Gedanken meines Vorredners aufgreifen."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Strukturierter Kurzvortrag & Spontan-Gliederung without B2 calques."
+          ],
+          "voice_activity": "Explain Strukturierter Kurzvortrag & Spontan-Gliederung aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "10.2",
+          "title": "Kontroverse Diskussion, Einwände & Kompromiss",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Sprechen T1–2 / telc / TestDaF competence.",
+          "summary": "Interrupt politely, rebut weak points, and broker compromise in C1 partner discussions.",
+          "intuition": "Never go silent after your partner finishes—echo 1 keyword (`Sie erwähnten ..., dem halte ich entgegen...`).",
+          "why_it_matters": "Directly tested in Goethe C1 Sprechen T1–2 / telc / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Interrupt politely, rebut weak points, and broker compromise in C1 partner discussions.",
+            "Never go silent after your partner finishes—echo 1 keyword (`Sie erwähnten ..., dem halte ich entgegen...`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Kontroverse Diskussion, Einwände & Kompromiss — Worked Model",
+              "difficulty": "C1",
+              "question": "Broker a compromise between two opposing proposals.",
+              "steps": [
+                "`Beide Ansätze haben berechtigte Punkte; ein tragfähiger Kompromiss könnte darin bestehen, dass...`"
+              ],
+              "answer": "`Ein tragfähiger Kompromiss könnte darin bestehen, dass...`",
+              "exam_tip": "Watch out: Giving a second monologue instead of reacting to your partner's arguments."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Giving a second monologue instead of reacting to your partner's arguments.",
+              "correction": "`Ein tragfähiger Kompromiss könnte darin bestehen, dass...`"
+            }
+          ],
+          "traps": [
+            "Giving a second monologue instead of reacting to your partner's arguments."
+          ],
+          "recall_questions": [
+            {
+              "question": "Give one phrase to politely interrupt a partner who is running over time.",
+              "answer": "`Darf ich da kurz einhaken?` / `Wenn ich diesen Punkt kurz ergänzen darf...`",
+              "hint": "Never go silent after your partner finishes—echo 1 keyword (`Sie erwähnten ..., dem halte ich entgegen...`).",
+              "why": "Interrupt politely, rebut weak points, and broker compromise in C1 partner discussions."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.ee5d291e93",
+              "term": "tragfähig",
+              "meaning": "viable, durable",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Nur ein tragfähiger Kompromiss beendet den Streit."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Kontroverse Diskussion, Einwände & Kompromiss without B2 calques."
+          ],
+          "voice_activity": "Explain Kontroverse Diskussion, Einwände & Kompromiss aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "10.3",
+          "title": "Prosodie, Akzentuierung & Pausen-Management",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 Sprechen T1–2 / telc / TestDaF competence.",
+          "summary": "Replace `ähm` fillers with clean thinking pauses and contrastive sentence stress.",
+          "intuition": "Pausing silently for 0.5s after a discourse signpost (`Kurz gesagt: ...`) sounds authoritative, not hesitant.",
+          "why_it_matters": "Directly tested in Goethe C1 Sprechen T1–2 / telc / TestDaF reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Replace `ähm` fillers with clean thinking pauses and contrastive sentence stress.",
+            "Pausing silently for 0.5s after a discourse signpost (`Kurz gesagt: ...`) sounds authoritative, not hesitant."
+          ],
+          "worked_examples": [
+            {
+              "title": "Prosodie, Akzentuierung & Pausen-Management — Worked Model",
+              "difficulty": "C1",
+              "question": "Where do you place stress in `Nicht die Kosten, sondern die Zeit ist entscheidend`?",
+              "steps": [
+                "Contrastive stress on `Kosten` and `Zeit`."
+              ],
+              "answer": "Stress `Kosten` and `Zeit` clearly to highlight the contrast.",
+              "exam_tip": "Watch out: Using rising question intonation on declarative statements."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Using rising question intonation on declarative statements.",
+              "correction": "Stress `Kosten` and `Zeit` clearly to highlight the contrast."
+            }
+          ],
+          "traps": [
+            "Using rising question intonation on declarative statements."
+          ],
+          "recall_questions": [
+            {
+              "question": "What should replace `ähm` when buying 2 seconds to think?",
+              "answer": "A brief silent pause or a structured signpost (`Das wirft die Frage auf, ...`).",
+              "hint": "Pausing silently for 0.5s after a discourse signpost (`Kurz gesagt: ...`) sounds authoritative, not hesitant.",
+              "why": "Replace `ähm` fillers with clean thinking pauses and contrastive sentence stress."
+            }
+          ],
+          "vocabulary": [],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Prosodie, Akzentuierung & Pausen-Management without B2 calques."
+          ],
+          "voice_activity": "Explain Prosodie, Akzentuierung & Pausen-Management aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "Why should prep notes in Sprechen T1 contain only keywords?",
+          "answer": "Reading full sentences lowers fluency/interaction marks and sounds unnatural.",
+          "hint": "Use a 4-slot skeleton: Hook/Topic -> 2 Perspectives/Examples -> Personal Evaluation -> Summary."
+        },
+        {
+          "question": "Give one phrase to politely interrupt a partner who is running over time.",
+          "answer": "`Darf ich da kurz einhaken?` / `Wenn ich diesen Punkt kurz ergänzen darf...`",
+          "hint": "Never go silent after your partner finishes—echo 1 keyword (`Sie erwähnten ..., dem halte ich entgegen...`)."
+        },
+        {
+          "question": "What should replace `ähm` when buying 2 seconds to think?",
+          "answer": "A brief silent pause or a structured signpost (`Das wirft die Frage auf, ...`).",
+          "hint": "Pausing silently for 0.5s after a discourse signpost (`Kurz gesagt: ...`) sounds authoritative, not hesitant."
+        }
+      ],
+      "visuals": []
+    },
+    {
+      "number": 11,
+      "title": "C1 - Multi-Exam Calibration & Mock Audit",
+      "tutor_prompt": "Coach the learner through Multi-Exam Calibration & Mock Audit (Goethe C1 (2024 Modular) / TestDaF / telc C1 HS) using Act I-IV contrastive C1 framing.",
+      "objectives": [
+        "Master Format- & Rubrik-Matrix (Goethe / TestDaF / telc)",
+        "Master Zeitbudget, Distraktor-Analyse & Hör-Notiztechnik",
+        "Master Vollsimulation & diagnostische Fehler-Triage"
+      ],
+      "sections": [
+        {
+          "number": "11.1",
+          "title": "Format- & Rubrik-Matrix (Goethe / TestDaF / telc)",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 (2024 Modular) / TestDaF / telc C1 HS competence.",
+          "summary": "Compare timing, task types, and pass thresholds across Goethe-Zertifikat C1 (2024 modular), TestDaF (TDN 4–5), and telc Deutsch C1 Hochschule.",
+          "intuition": "All three test the same C1 competence, but Goethe weights modular balance (60% per module), while telc heavily tests `Sprachbausteine`.",
+          "why_it_matters": "Directly tested in Goethe C1 (2024 Modular) / TestDaF / telc C1 HS reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Compare timing, task types, and pass thresholds across Goethe-Zertifikat C1 (2024 modular), TestDaF (TDN 4–5), and telc Deutsch C1 Hochschule.",
+            "All three test the same C1 competence, but Goethe weights modular balance (60% per module), while telc heavily tests `Sprachbausteine`."
+          ],
+          "worked_examples": [
+            {
+              "title": "Format- & Rubrik-Matrix (Goethe / TestDaF / telc) — Worked Model",
+              "difficulty": "C1",
+              "question": "List the 4 Goethe C1 modules and approximate durations.",
+              "steps": [
+                "Lesen (65m), Hören (40m), Schreiben (75m), Sprechen (15–20m)."
+              ],
+              "answer": "Lesen 65m · Hören 40m · Schreiben 75m · Sprechen 15–20m.",
+              "exam_tip": "Watch out: Preparing without timing yourself under strict exam clocks."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Preparing without timing yourself under strict exam clocks.",
+              "correction": "Lesen 65m · Hören 40m · Schreiben 75m · Sprechen 15–20m."
+            }
+          ],
+          "traps": [
+            "Preparing without timing yourself under strict exam clocks."
+          ],
+          "recall_questions": [
+            {
+              "question": "What is the minimum passing score per module in Goethe-Zertifikat C1?",
+              "answer": "60% (60 out of 100 points per module).",
+              "hint": "All three test the same C1 competence, but Goethe weights modular balance (60% per module), while telc heavily tests `Sprachbausteine`.",
+              "why": "Compare timing, task types, and pass thresholds across Goethe-Zertifikat C1 (2024 modular), TestDaF (TDN 4–5), and telc Deutsch C1 Hochschule."
+            }
+          ],
+          "vocabulary": [
+            {
+              "id": "dec1.c1.89e502b744",
+              "term": "einschlägig",
+              "meaning": "pertinent, authoritative, relevant",
+              "pos": "adjective",
+              "level": "C1",
+              "example": "Dazu gibt es einschlägige Fachliteratur."
+            }
+          ],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Format- & Rubrik-Matrix (Goethe / TestDaF / telc) without B2 calques."
+          ],
+          "voice_activity": "Explain Format- & Rubrik-Matrix (Goethe / TestDaF / telc) aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "11.2",
+          "title": "Zeitbudget, Distraktor-Analyse & Hör-Notiztechnik",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 (2024 Modular) / TestDaF / telc C1 HS competence.",
+          "summary": "Spot typical C1 reading/listening distractors (scope shift, polarity flip, unverified speaker) and take compact shorthand notes.",
+          "intuition": "In Hören, the first mentioned option is often corrected 5 seconds later (`Eigentlich wollten wir..., aber...`).",
+          "why_it_matters": "Directly tested in Goethe C1 (2024 Modular) / TestDaF / telc C1 HS reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Spot typical C1 reading/listening distractors (scope shift, polarity flip, unverified speaker) and take compact shorthand notes.",
+            "In Hören, the first mentioned option is often corrected 5 seconds later (`Eigentlich wollten wir..., aber...`)."
+          ],
+          "worked_examples": [
+            {
+              "title": "Zeitbudget, Distraktor-Analyse & Hör-Notiztechnik — Worked Model",
+              "difficulty": "C1",
+              "question": "How do you handle a tricky `Lesen` multiple-choice item when two options look similar?",
+              "steps": [
+                "Check scope (`alle` vs `einige`), causality (`weil` vs `trotz`), and modality (`soll` vs `ist`)."
+              ],
+              "answer": "Eliminate options with scope/polarity/modality shifts against the exact passage.",
+              "exam_tip": "Watch out: Matching identical words between question and text instead of checking logical polarity."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Matching identical words between question and text instead of checking logical polarity.",
+              "correction": "Eliminate options with scope/polarity/modality shifts against the exact passage."
+            }
+          ],
+          "traps": [
+            "Matching identical words between question and text instead of checking logical polarity."
+          ],
+          "recall_questions": [
+            {
+              "question": "Why do identical keywords in a reading option often signal a distractor?",
+              "answer": "Exam writers reuse text keywords with flipped negation, causality, or modality.",
+              "hint": "In Hören, the first mentioned option is often corrected 5 seconds later (`Eigentlich wollten wir..., aber...`).",
+              "why": "Spot typical C1 reading/listening distractors (scope shift, polarity flip, unverified speaker) and take compact shorthand notes."
+            }
+          ],
+          "vocabulary": [],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Zeitbudget, Distraktor-Analyse & Hör-Notiztechnik without B2 calques."
+          ],
+          "voice_activity": "Explain Zeitbudget, Distraktor-Analyse & Hör-Notiztechnik aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        },
+        {
+          "number": "11.3",
+          "title": "Vollsimulation & diagnostische Fehler-Triage",
+          "priority": "high",
+          "priority_rationale": "Core Goethe C1 (2024 Modular) / TestDaF / telc C1 HS competence.",
+          "summary": "Run a full timed C1 mock audit, score against the 4 rubric pillars, and turn weak items into targeted drills.",
+          "intuition": "Track errors by category (Verb order / Case / Register / Lexis) so each revision targets the highest-point leak.",
+          "why_it_matters": "Directly tested in Goethe C1 (2024 Modular) / TestDaF / telc C1 HS reading, writing, and speaking rubrics.",
+          "key_points": [
+            "Run a full timed C1 mock audit, score against the 4 rubric pillars, and turn weak items into targeted drills.",
+            "Track errors by category (Verb order / Case / Register / Lexis) so each revision targets the highest-point leak."
+          ],
+          "worked_examples": [
+            {
+              "title": "Vollsimulation & diagnostische Fehler-Triage — Worked Model",
+              "difficulty": "C1",
+              "question": "What are the 4 standard C1 writing/speaking rubric dimensions?",
+              "steps": [
+                "Aufgabenerfüllung (Task completion), Kohärenz/Flüssigkeit, Ausdruck/Wortschatz, Korrektheit."
+              ],
+              "answer": "Task completion · Coherence/Fluency · Lexical/Structural Range · Grammatical Accuracy.",
+              "exam_tip": "Watch out: Treating every mistake equally instead of fixing high-frequency structural leaks first."
+            }
+          ],
+          "misconceptions": [
+            {
+              "misconception": "Treating every mistake equally instead of fixing high-frequency structural leaks first.",
+              "correction": "Task completion · Coherence/Fluency · Lexical/Structural Range · Grammatical Accuracy."
+            }
+          ],
+          "traps": [
+            "Treating every mistake equally instead of fixing high-frequency structural leaks first."
+          ],
+          "recall_questions": [
+            {
+              "question": "How should you log errors after a mock exam?",
+              "answer": "Group them by root rule (case, verb position, Konjunktiv, register) and drill 5 contrastive pairs per rule.",
+              "hint": "Track errors by category (Verb order / Case / Register / Lexis) so each revision targets the highest-point leak.",
+              "why": "Run a full timed C1 mock audit, score against the 4 rubric pillars, and turn weak items into targeted drills."
+            }
+          ],
+          "vocabulary": [],
+          "knowledge_gate": [
+            "Produce accurate C1 structures for Vollsimulation & diagnostische Fehler-Triage without B2 calques."
+          ],
+          "voice_activity": "Explain Vollsimulation & diagnostische Fehler-Triage aloud in 60 seconds and give one original German C1 example.",
+          "source_refs": [
+            "Goethe-Zertifikat C1 / TestDaF / telc Deutsch C1 Hochschule curriculum"
+          ],
+          "generated_scaffold_replacements": [],
+          "method_selection": "Act I B2 Plateau -> Act II Load -> Act III Invariant -> Act IV Timed Output",
+          "teaching_note_provenance": "authored-c1-curriculum",
+          "teaching_mode": "contrastive-c1"
+        }
+      ],
+      "unit_self_test": [
+        {
+          "question": "What is the minimum passing score per module in Goethe-Zertifikat C1?",
+          "answer": "60% (60 out of 100 points per module).",
+          "hint": "All three test the same C1 competence, but Goethe weights modular balance (60% per module), while telc heavily tests `Sprachbausteine`."
+        },
+        {
+          "question": "Why do identical keywords in a reading option often signal a distractor?",
+          "answer": "Exam writers reuse text keywords with flipped negation, causality, or modality.",
+          "hint": "In Hören, the first mentioned option is often corrected 5 seconds later (`Eigentlich wollten wir..., aber...`)."
+        },
+        {
+          "question": "How should you log errors after a mock exam?",
+          "answer": "Group them by root rule (case, verb position, Konjunktiv, register) and drill 5 contrastive pairs per rule.",
+          "hint": "Track errors by category (Verb order / Case / Register / Lexis) so each revision targets the highest-point leak."
+        }
+      ],
+      "visuals": []
+    }
+  ],
+  "glossary": [
+    {
+      "term": "abwägen",
+      "definition": "to weigh pros and cons (wog ab, hat abgewogen)",
+      "unit": "C1"
+    },
+    {
+      "term": "belegen",
+      "definition": "to substantiate, prove with data",
+      "unit": "C1"
+    },
+    {
+      "term": "heranziehen",
+      "definition": "to consult, draw upon as evidence (zog heran, hat herangezogen)",
+      "unit": "C1"
+    },
+    {
+      "term": "stichhaltig",
+      "definition": "cogent, sound, valid",
+      "unit": "C1"
+    },
+    {
+      "term": "darlegen",
+      "definition": "to lay out, explain systematically",
+      "unit": "C1"
+    },
+    {
+      "term": "ermitteln",
+      "definition": "to determine, investigate",
+      "unit": "C1"
+    },
+    {
+      "term": "plausibel",
+      "definition": "plausible, credible",
+      "unit": "C1"
+    },
+    {
+      "term": "zufolge",
+      "definition": "according to (+ Dat. when postposed)",
+      "unit": "C1"
+    },
+    {
+      "term": "sich abzeichnen",
+      "definition": "to begin to emerge",
+      "unit": "C1"
+    },
+    {
+      "term": "sich niederschlagen",
+      "definition": "to manifest, be reflected in (+ in + Dat.)",
+      "unit": "C1"
+    },
+    {
+      "term": "tiefgreifend",
+      "definition": "profound, far-reaching",
+      "unit": "C1"
+    },
+    {
+      "term": "in Kraft treten",
+      "definition": "to come into force (inchoative FVG)",
+      "unit": "C1"
+    },
+    {
+      "term": "zur Verfügung stellen",
+      "definition": "to make available (causative FVG)",
+      "unit": "C1"
+    },
+    {
+      "term": "in Frage stellen",
+      "definition": "to call into question",
+      "unit": "C1"
+    },
+    {
+      "term": "Maßnahmen ergreifen",
+      "definition": "to take measures (collocation)",
+      "unit": "C1"
+    },
+    {
+      "term": "unabdingbar",
+      "definition": "indispensable, essential",
+      "unit": "C1"
+    },
+    {
+      "term": "sich belaufen auf",
+      "definition": "to amount to (+ Akk.)",
+      "unit": "C1"
+    },
+    {
+      "term": "einschneidend",
+      "definition": "drastic, incisive",
+      "unit": "C1"
+    },
+    {
+      "term": "nachhaltig",
+      "definition": "sustainable, lasting",
+      "unit": "C1"
+    },
+    {
+      "term": "gewährleisten",
+      "definition": "to guarantee, ensure",
+      "unit": "C1"
+    },
+    {
+      "term": "hinterfragen",
+      "definition": "to question critically",
+      "unit": "C1"
+    },
+    {
+      "term": "beeinträchtigen",
+      "definition": "to impair, undermine",
+      "unit": "C1"
+    },
+    {
+      "term": "sofern",
+      "definition": "provided that (subordinating, verb-final)",
+      "unit": "C1"
+    },
+    {
+      "term": "vorausgesetzt, dass",
+      "definition": "assuming that",
+      "unit": "C1"
+    },
+    {
+      "term": "es sei denn",
+      "definition": "unless (formal)",
+      "unit": "C1"
+    },
+    {
+      "term": "angesichts",
+      "definition": "in view of, given (+ Genitiv)",
+      "unit": "C1"
+    },
+    {
+      "term": "ungeachtet",
+      "definition": "regardless of, notwithstanding (+ Genitiv)",
+      "unit": "C1"
+    },
+    {
+      "term": "vorbehaltlich",
+      "definition": "subject to (+ Genitiv)",
+      "unit": "C1"
+    },
+    {
+      "term": "rechtswidrig",
+      "definition": "unlawful, illegal",
+      "unit": "C1"
+    },
+    {
+      "term": "sich berufen auf",
+      "definition": "to invoke, appeal to (+ Akk.)",
+      "unit": "C1"
+    },
+    {
+      "term": "verhältnismäßig",
+      "definition": "proportionate",
+      "unit": "C1"
+    },
+    {
+      "term": "wenngleich",
+      "definition": "although (elevated subordinating)",
+      "unit": "C1"
+    },
+    {
+      "term": "gleichwohl",
+      "definition": "nevertheless, all the same (V2 adverb)",
+      "unit": "C1"
+    },
+    {
+      "term": "umstritten",
+      "definition": "controversial, disputed",
+      "unit": "C1"
+    },
+    {
+      "term": "sich auseinandersetzen mit",
+      "definition": "to engage critically with (+ Dat.)",
+      "unit": "C1"
+    },
+    {
+      "term": "fragwürdig",
+      "definition": "questionable, dubious",
+      "unit": "C1"
+    },
+    {
+      "term": "einräumen",
+      "definition": "to concede, acknowledge",
+      "unit": "C1"
+    },
+    {
+      "term": "vorwegnehmen",
+      "definition": "to anticipate, pre-empt (nahm vorweg, hat vorweggenommen)",
+      "unit": "C1"
+    },
+    {
+      "term": "entkräften",
+      "definition": "to refute, weaken",
+      "unit": "C1"
+    },
+    {
+      "term": "differenziert",
+      "definition": "nuanced, differentiated",
+      "unit": "C1"
+    },
+    {
+      "term": "pointiert",
+      "definition": "pointed, incisive",
+      "unit": "C1"
+    },
+    {
+      "term": "vielschichtig",
+      "definition": "multi-layered, complex",
+      "unit": "C1"
+    },
+    {
+      "term": "veranschaulichen",
+      "definition": "to illustrate, make concrete",
+      "unit": "C1"
+    },
+    {
+      "term": "anführen",
+      "definition": "to cite, adduce",
+      "unit": "C1"
+    },
+    {
+      "term": "demzufolge",
+      "definition": "consequently, accordingly (V2 adverb)",
+      "unit": "C1"
+    },
+    {
+      "term": "darüber hinaus",
+      "definition": "furthermore, beyond that (V2 adverb)",
+      "unit": "C1"
+    },
+    {
+      "term": "hingegen",
+      "definition": "in contrast, however",
+      "unit": "C1"
+    },
+    {
+      "term": "hervorheben",
+      "definition": "to highlight, emphasize (hob hervor, hat hervorgehoben)",
+      "unit": "C1"
+    },
+    {
+      "term": "zurückführen auf",
+      "definition": "to trace back to (+ Akk.)",
+      "unit": "C1"
+    },
+    {
+      "term": "nachvollziehen",
+      "definition": "to trace, comprehend reasoning",
+      "unit": "C1"
+    },
+    {
+      "term": "außer Acht lassen",
+      "definition": "to disregard, ignore",
+      "unit": "C1"
+    },
+    {
+      "term": "auf der Hand liegen",
+      "definition": "to be obvious / self-evident",
+      "unit": "C1"
+    },
+    {
+      "term": "maßgeblich",
+      "definition": "decisive, authoritative",
+      "unit": "C1"
+    },
+    {
+      "term": "im Hinblick auf",
+      "definition": "with a view to, regarding (+ Akk.)",
+      "unit": "C1"
+    },
+    {
+      "term": "aufgreifen",
+      "definition": "to pick up on, address (griff auf, hat aufgegriffen)",
+      "unit": "C1"
+    },
+    {
+      "term": "tragfähig",
+      "definition": "viable, durable",
+      "unit": "C1"
+    },
+    {
+      "term": "einschlägig",
+      "definition": "pertinent, authoritative, relevant",
+      "unit": "C1"
+    }
+  ],
+  "assessment": {
+    "scale": "CEFR C1 (60%+ per module)",
+    "calibration": "Practice & mock self-check; not official Goethe/TestDaF placement."
+  },
+  "content_profile": {
+    "domain": "german-c1",
+    "units": 11,
+    "sections": 33
+  },
+  "reference_sections": [
+    {
+      "id": "DEC1-LEXICON",
+      "title": "C1 Core Lexical & Collocation Bank",
+      "lexicon": [
+        {
+          "id": "dec1.c1.c11b4f41c8",
+          "term": "abwägen",
+          "meaning": "to weigh pros and cons (wog ab, hat abgewogen)",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Man muss Nutzen und Risiken sorgfältig abwägen."
+        },
+        {
+          "id": "dec1.c1.23e95834de",
+          "term": "belegen",
+          "meaning": "to substantiate, prove with data",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Diese These lässt sich empirisch belegen."
+        },
+        {
+          "id": "dec1.c1.0e1a55b954",
+          "term": "heranziehen",
+          "meaning": "to consult, draw upon as evidence (zog heran, hat herangezogen)",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Für die Analyse wurden aktuelle Studien herangezogen."
+        },
+        {
+          "id": "dec1.c1.dd3cc94a2e",
+          "term": "stichhaltig",
+          "meaning": "cogent, sound, valid",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Sie lieferte ein stichhaltiges Argument."
+        },
+        {
+          "id": "dec1.c1.c33d72c303",
+          "term": "darlegen",
+          "meaning": "to lay out, explain systematically",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Der Bericht legt die Methodik präzise dar."
+        },
+        {
+          "id": "dec1.c1.88c357167c",
+          "term": "ermitteln",
+          "meaning": "to determine, investigate",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die Kommission ermittelt die genauen Ursachen."
+        },
+        {
+          "id": "dec1.c1.b8ebbb4fe3",
+          "term": "plausibel",
+          "meaning": "plausible, credible",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Die Erklärung erscheint durchaus plausibel."
+        },
+        {
+          "id": "dec1.c1.2d23594274",
+          "term": "zufolge",
+          "meaning": "according to (+ Dat. when postposed)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Dem Gutachten zufolge besteht Handlungsbedarf."
+        },
+        {
+          "id": "dec1.c1.5c8277b7cb",
+          "term": "sich abzeichnen",
+          "meaning": "to begin to emerge",
+          "pos": "verb (reflexive)",
+          "level": "C1",
+          "example": "Ein klarer Trend zeichnet sich in den Daten ab."
+        },
+        {
+          "id": "dec1.c1.78b34b3c4e",
+          "term": "sich niederschlagen",
+          "meaning": "to manifest, be reflected in (+ in + Dat.)",
+          "pos": "verb (reflexive)",
+          "level": "C1",
+          "example": "Die Reform schlägt sich in höheren Zahlen nieder."
+        },
+        {
+          "id": "dec1.c1.eecbe8d798",
+          "term": "tiefgreifend",
+          "meaning": "profound, far-reaching",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Die Grafik zeigt einen tiefgreifenden Wandel."
+        },
+        {
+          "id": "dec1.c1.f7c2cf1c49",
+          "term": "in Kraft treten",
+          "meaning": "to come into force (inchoative FVG)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Die neue Verordnung tritt im Januar in Kraft."
+        },
+        {
+          "id": "dec1.c1.c9b38d8100",
+          "term": "zur Verfügung stellen",
+          "meaning": "to make available (causative FVG)",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Die Hochschule stellt den Studierenden Daten zur Verfügung."
+        },
+        {
+          "id": "dec1.c1.ade655c213",
+          "term": "in Frage stellen",
+          "meaning": "to call into question",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Niemand stellt die Grundrechte ernsthaft in Frage."
+        },
+        {
+          "id": "dec1.c1.a2b890b054",
+          "term": "Maßnahmen ergreifen",
+          "meaning": "to take measures (collocation)",
+          "pos": "collocation",
+          "level": "C1",
+          "example": "Die Regierung muss wirksame Maßnahmen ergreifen."
+        },
+        {
+          "id": "dec1.c1.2ba26f40b1",
+          "term": "unabdingbar",
+          "meaning": "indispensable, essential",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Klare Kriterien sind für Fairness unabdingbar."
+        },
+        {
+          "id": "dec1.c1.c1c905f833",
+          "term": "sich belaufen auf",
+          "meaning": "to amount to (+ Akk.)",
+          "pos": "verb (reflexive)",
+          "level": "C1",
+          "example": "Die Investitionen belaufen sich auf zwei Milliarden Euro."
+        },
+        {
+          "id": "dec1.c1.a6f0d7f2da",
+          "term": "einschneidend",
+          "meaning": "drastic, incisive",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Es handelt sich um einschneidende Kürzungen."
+        },
+        {
+          "id": "dec1.c1.663d3ebd61",
+          "term": "nachhaltig",
+          "meaning": "sustainable, lasting",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Wir brauchen nachhaltige Lösungen für den Arbeitsmarkt."
+        },
+        {
+          "id": "dec1.c1.3495924243",
+          "term": "gewährleisten",
+          "meaning": "to guarantee, ensure",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Das Gesetz soll Datenschutz gewährleisten."
+        },
+        {
+          "id": "dec1.c1.4233198428",
+          "term": "hinterfragen",
+          "meaning": "to question critically",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Man muss automatisierte Entscheidungen kritisch hinterfragen."
+        },
+        {
+          "id": "dec1.c1.f5d796fc85",
+          "term": "beeinträchtigen",
+          "meaning": "to impair, undermine",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Verzerrte Daten beeinträchtigen die Modellgüte."
+        },
+        {
+          "id": "dec1.c1.f84f9ef827",
+          "term": "sofern",
+          "meaning": "provided that (subordinating, verb-final)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Das Modell ist zulässig, sofern alle Prüfungen bestehen."
+        },
+        {
+          "id": "dec1.c1.1ae3fbd8f0",
+          "term": "vorausgesetzt, dass",
+          "meaning": "assuming that",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Wir starten morgen, vorausgesetzt, dass alle Daten vorliegen."
+        },
+        {
+          "id": "dec1.c1.dbbb810996",
+          "term": "es sei denn",
+          "meaning": "unless (formal)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Der Termin findet statt, es sei denn, es gibt neue Einwände."
+        },
+        {
+          "id": "dec1.c1.d58a52be22",
+          "term": "angesichts",
+          "meaning": "in view of, given (+ Genitiv)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Angesichts der Zahlen ist Eile geboten."
+        },
+        {
+          "id": "dec1.c1.9dc829e697",
+          "term": "ungeachtet",
+          "meaning": "regardless of, notwithstanding (+ Genitiv)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Ungeachtet der Kritik hielt der Vorstand am Kurs fest."
+        },
+        {
+          "id": "dec1.c1.398840a2c5",
+          "term": "vorbehaltlich",
+          "meaning": "subject to (+ Genitiv)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Die Zusage gilt vorbehaltlich der endgültigen Prüfung."
+        },
+        {
+          "id": "dec1.c1.10e44f4173",
+          "term": "rechtswidrig",
+          "meaning": "unlawful, illegal",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Eine solche Kündigung wäre rechtswidrig."
+        },
+        {
+          "id": "dec1.c1.5cbc10ef86",
+          "term": "sich berufen auf",
+          "meaning": "to invoke, appeal to (+ Akk.)",
+          "pos": "verb (reflexive)",
+          "level": "C1",
+          "example": "Der Kläger beruft sich auf den Gleichheitsgrundsatz."
+        },
+        {
+          "id": "dec1.c1.63a1effe0d",
+          "term": "verhältnismäßig",
+          "meaning": "proportionate",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Jede Einschränkung muss verhältnismäßig sein."
+        },
+        {
+          "id": "dec1.c1.85e707eb11",
+          "term": "wenngleich",
+          "meaning": "although (elevated subordinating)",
+          "pos": "conjunction",
+          "level": "C1",
+          "example": "Wenngleich das Ziel klar ist, bleibt der Weg strittig."
+        },
+        {
+          "id": "dec1.c1.5205556b79",
+          "term": "gleichwohl",
+          "meaning": "nevertheless, all the same (V2 adverb)",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Die Kosten sind hoch; gleichwohl überwiegt der Nutzen."
+        },
+        {
+          "id": "dec1.c1.7a3334a2a2",
+          "term": "umstritten",
+          "meaning": "controversial, disputed",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Dieser Vorschlag ist politisch äußerst umstritten."
+        },
+        {
+          "id": "dec1.c1.5605aebc31",
+          "term": "sich auseinandersetzen mit",
+          "meaning": "to engage critically with (+ Dat.)",
+          "pos": "verb (reflexive)",
+          "level": "C1",
+          "example": "Wir setzen uns intensiv mit den Gegenargumenten auseinander."
+        },
+        {
+          "id": "dec1.c1.1c263d4f60",
+          "term": "fragwürdig",
+          "meaning": "questionable, dubious",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Diese Schlussfolgerung erscheint methodisch fragwürdig."
+        },
+        {
+          "id": "dec1.c1.84c280351c",
+          "term": "einräumen",
+          "meaning": "to concede, acknowledge",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Ich räume ein, dass dieser Punkt weiterer Prüfung bedarf."
+        },
+        {
+          "id": "dec1.c1.0e9f1e304d",
+          "term": "vorwegnehmen",
+          "meaning": "to anticipate, pre-empt (nahm vorweg, hat vorweggenommen)",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Damit nehmen Sie meinen wichtigsten Einwand vorweg."
+        },
+        {
+          "id": "dec1.c1.6659df074d",
+          "term": "entkräften",
+          "meaning": "to refute, weaken",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Die Autorin entkräftet das gängige Vorurteil."
+        },
+        {
+          "id": "dec1.c1.d320810402",
+          "term": "differenziert",
+          "meaning": "nuanced, differentiated",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Der Artikel bietet eine differenzierte Analyse."
+        },
+        {
+          "id": "dec1.c1.81180aa250",
+          "term": "pointiert",
+          "meaning": "pointed, incisive",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Der Kommentar formuliert seine Kritik sehr pointiert."
+        },
+        {
+          "id": "dec1.c1.29af40b4a5",
+          "term": "vielschichtig",
+          "meaning": "multi-layered, complex",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Es handelt sich um ein vielschichtiges Werk."
+        },
+        {
+          "id": "dec1.c1.acb8a91ed6",
+          "term": "veranschaulichen",
+          "meaning": "to illustrate, make concrete",
+          "pos": "verb",
+          "level": "C1",
+          "example": "Anhand dieses Beispiels lässt sich der Konflikt veranschaulichen."
+        },
+        {
+          "id": "dec1.c1.cb12a24139",
+          "term": "anführen",
+          "meaning": "to cite, adduce",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Für den Widerspruch lassen sich drei Gründe anführen."
+        },
+        {
+          "id": "dec1.c1.5824e800bd",
+          "term": "demzufolge",
+          "meaning": "consequently, accordingly (V2 adverb)",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Die Frist lief ab; demzufolge wurde der Antrag vertagt."
+        },
+        {
+          "id": "dec1.c1.9926ba4dab",
+          "term": "darüber hinaus",
+          "meaning": "furthermore, beyond that (V2 adverb)",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Darüber hinaus bitten wir um schriftliche Bestätigung."
+        },
+        {
+          "id": "dec1.c1.ede60efc18",
+          "term": "hingegen",
+          "meaning": "in contrast, however",
+          "pos": "adverb",
+          "level": "C1",
+          "example": "Im Vorjahr stieg der Umsatz; im ersten Quartal hingegen sank er."
+        },
+        {
+          "id": "dec1.c1.4b8194ec6c",
+          "term": "hervorheben",
+          "meaning": "to highlight, emphasize (hob hervor, hat hervorgehoben)",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Besonders hervorzuheben ist die langfristige Wirkung."
+        },
+        {
+          "id": "dec1.c1.cf27f3f013",
+          "term": "zurückführen auf",
+          "meaning": "to trace back to (+ Akk.)",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Der Rückgang ist auf demografische Faktoren zurückzuführen."
+        },
+        {
+          "id": "dec1.c1.089875cc52",
+          "term": "nachvollziehen",
+          "meaning": "to trace, comprehend reasoning",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Die Argumentation ist logisch gut nachzuvollziehen."
+        },
+        {
+          "id": "dec1.c1.79e4732fbe",
+          "term": "außer Acht lassen",
+          "meaning": "to disregard, ignore",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Dieser Aspekt darf keinesfalls außer Acht gelassen werden."
+        },
+        {
+          "id": "dec1.c1.ca578925ec",
+          "term": "auf der Hand liegen",
+          "meaning": "to be obvious / self-evident",
+          "pos": "idiom",
+          "level": "C1",
+          "example": "Die Vorteile einer klaren Struktur liegen auf der Hand."
+        },
+        {
+          "id": "dec1.c1.6c5db1837c",
+          "term": "maßgeblich",
+          "meaning": "decisive, authoritative",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Sie hat die Reform maßgeblich geprägt."
+        },
+        {
+          "id": "dec1.c1.2175bffc09",
+          "term": "im Hinblick auf",
+          "meaning": "with a view to, regarding (+ Akk.)",
+          "pos": "preposition",
+          "level": "C1",
+          "example": "Im Hinblick auf die Prüfung empfiehlt sich ein Zeitplan."
+        },
+        {
+          "id": "dec1.c1.f469abd7d4",
+          "term": "aufgreifen",
+          "meaning": "to pick up on, address (griff auf, hat aufgegriffen)",
+          "pos": "verb (separable)",
+          "level": "C1",
+          "example": "Ich möchte den Gedanken meines Vorredners aufgreifen."
+        },
+        {
+          "id": "dec1.c1.ee5d291e93",
+          "term": "tragfähig",
+          "meaning": "viable, durable",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Nur ein tragfähiger Kompromiss beendet den Streit."
+        },
+        {
+          "id": "dec1.c1.89e502b744",
+          "term": "einschlägig",
+          "meaning": "pertinent, authoritative, relevant",
+          "pos": "adjective",
+          "level": "C1",
+          "example": "Dazu gibt es einschlägige Fachliteratur."
+        }
+      ]
+    }
+  ],
+  "orientation_visual": {},
+  "grounding": {
+    "version": "claim-evidence-v1",
+    "content_sha256": "c4e6937cb332da418376e9042c2e384d54f0a216b6bcf4a556d2520d05f18a3b",
+    "policy": {
+      "mode": "verified_expansion",
+      "authorization": "Learner requested comprehensive German B2-C1 curriculum on 2026-11-27."
+    },
+    "coverage_claim": "partial",
+    "sources": [],
+    "claims": [],
+    "field_reviews": [],
+    "conflicts": []
+  }
+}

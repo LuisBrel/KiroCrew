@@ -49,8 +49,8 @@ def prep(monkeypatch,tmp_path):
 def test_existing_preparer_handles_eight_namespaced_course_candidates(prep):
     module,vocab,source,dest,installed,ambient=prep
     result=module.prepare(source,dest,installed,ambient)
-    assert result['course_count']==11 and result['activated'] is False
-    app=json.loads((dest/'app.json').read_text());assert len(app['mcpServers'])==12  # 11 courses + conductor
+    assert result['course_count']==13 and result['activated'] is False
+    app=json.loads((dest/'app.json').read_text());assert len(app['mcpServers'])==14  # 13 courses + conductor
     assert result['app_agent_count']==2
     assert app['mcpServers']['conductor']['args']==[str(installed/'mcp/conductor.py')]
     for cid in vocab.COURSES:

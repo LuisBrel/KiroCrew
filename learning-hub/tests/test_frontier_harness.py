@@ -282,10 +282,11 @@ def test_mro_rejects_cycles_and_inconsistent_c3():
 
 
 def test_eleven_course_frontier_parity():
-    assert len(coaching_engine.COURSES) == 11
+    import re
+    assert len(coaching_engine.COURSES) == 13
     agents_dir = ROOT / "agents"
     conductor_prompt = json.loads((agents_dir / "learning-hub-conductor.json").read_text(encoding="utf-8"))["prompt"]
-    assert "eleven courses" in conductor_prompt.lower()
+    assert "thirteen courses" in conductor_prompt.lower()
     assert "nine courses" not in conductor_prompt.lower()
 
     for cid in coaching_engine.COURSES:
@@ -306,7 +307,7 @@ def test_eleven_course_frontier_parity():
         assert f"@learning-hub:{cid}" in prompt, f"{cid} MCP server mismatch"
         for other_cid in coaching_engine.COURSES:
             if other_cid != cid:
-                assert f"@learning-hub:{other_cid}" not in prompt, f"{cid} leaks @learning-hub:{other_cid}"
+                assert not re.search(rf"@learning-hub:{re.escape(other_cid)}(?![a-z0-9-])", prompt), f"{cid} leaks @learning-hub:{other_cid}"
         assert "<!-- canonical-team-modes:v1 -->" in prompt
         assert "<!-- /canonical-team-modes:v1 -->" in prompt
         for sim_id in feats["simulators"]:

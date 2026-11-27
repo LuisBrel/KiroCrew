@@ -27,6 +27,10 @@
     {"path": "Learning Hub/Courses/Object Oriented and Functional Programming with Python", "default_agent": "oop-functional-python"},
     {"path": "Learning Hub/Courses/Object Oriented and Functional Programming with Python/Tutor chats", "default_agent": "oop-functional-python"},
     {"path": "Learning Hub/Courses/SQL and Relational Databases", "default_agent": "sql-databases"},
-    {"path": "Learning Hub/Courses/SQL and Relational Databases/Tutor chats", "default_agent": "sql-databases"}
+    {"path": "Learning Hub/Courses/SQL and Relational Databases/Tutor chats", "default_agent": "sql-databases"},
+    {"path": "Learning Hub/Courses/German B2 to C1", "default_agent": "german-c1"},
+    {"path": "Learning Hub/Courses/German B2 to C1/Tutor chats", "default_agent": "german-c1"},
+    {"path": "Learning Hub/Courses/Spanish A1 to B2", "default_agent": "spanish"},
+    {"path": "Learning Hub/Courses/Spanish A1 to B2/Tutor chats", "default_agent": "spanish"}
   ]
 }

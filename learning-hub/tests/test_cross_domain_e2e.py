@@ -14,6 +14,8 @@ def test_practice_explainer_widgets_and_tutor_styles_cover_requested_domains():
     report = VERIFY.verify()
     assert report["courses"] == [
         "german",
+        "german-c1",
+        "spanish",
         "python",
         "sql-databases",
         "math-analysis",

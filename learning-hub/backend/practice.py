@@ -229,7 +229,7 @@ def package_path(course, root):
         candidates.append("input/python_zero_to_ml_ai")
     elif course == "german":
         candidates.append("input/german_a1_b2_researched")
-    elif course in ("interdisciplinary-knowledge", "communication-business"):
+    elif course in ("interdisciplinary-knowledge", "communication-business", "german-c1", "spanish"):
         candidates.append(f"knowledge/learning-hub/programs/{course}")
     for cand in candidates:
         path = (base / cand / "study_package.json").resolve()
@@ -1712,6 +1712,8 @@ _COURSE_INPUT_FOLDERS = {
     "python": "python_zero_to_ml_ai",
     "cloud-computing": "cloud_computing",
     "german": "german_a1_b2_researched",
+    "german-c1": "german_b2_c1",
+    "spanish": "spanish_a1_b2",
     "interdisciplinary-knowledge": "interdisciplinary-knowledge",
     "communication-business": "communication-business",
 }

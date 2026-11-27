@@ -1,0 +1,166 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "spanish",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Spanish Sounds, Stress, Ser/Estar & Core Invariants",
+  "topics": [
+    {
+      "id": "ES0.1",
+      "title": "Pure Vowels, High-Interference Consonants & Phonetic Spelling",
+      "summary": "Spanish has 5 pure, short vowels (`a, e, i, o, u`) with zero English schwa reduction or diphthong glide, plus predictable consonant rules (`h`, `b/v`, `r/rr`, `c/z`, `g/j`, `ñ`, `ll/y`).",
+      "worked_examples": [
+        {
+          "title": "Decoding Spanish consonant pairs accurately",
+          "difficulty": "Foundation",
+          "question": "Pronounce `hola`, `vino`, `pero` vs `perro`, `gente` vs `guerra`, and `año` vs `ano`.",
+          "steps": [
+            "`h` is always silent (`hola` = `[ˈola]`). `b` and `v` share one bilabial sound (hard `[b]` after pause/`m`/`n`, soft `[β]` between vowels — never English `/v/`).",
+            "Single `r` between vowels is a tap (`pero`), whereas `rr` (or word-initial `r` like `rojo`) is a trill (`perro`).",
+            "`g` before `e/i` sounds like harsh `/x/` (`gente`), while `gu` before `e/i` keeps hard `/g/` (`guerra`; `ü` restores `/w/` in `pingüino`). `ñ` is palatal `/ɲ/` (`año` = year)."
+          ],
+          "answer": "5 pure vowels, silent `h`, merged `b/v`, tap `r` vs trill `rr`, and `g/gu` front-vowel split.",
+          "exam_tip": "Never pronounce `elefante` with English schwas—all three `e` vowels stay crisp `/e/`."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Confusing `pero` (but) and `perro` (dog) or `año` (year) and `ano`.", "fix": "Contrast single-tap `r` vs trilled `rr` and `n` vs `ñ` from Day 1."}
+      ],
+      "exercises": [
+        {"question": "Why is the `u` silent in `guerra` but pronounced in `pingüino`?", "type": "foundation", "hint": "Look at the two dots (diéresis `ü`).", "answer": "`gu` before `e/i` marks hard `/g/` with a silent `u`; `ü` signals that `u` is pronounced (`/w/`)."}
+      ]
+    },
+    {
+      "id": "ES0.2",
+      "title": "Stress & The Tilde (`acento gráfico`) Algorithm",
+      "summary": "Spanish word stress is 100% deterministic from spelling: any exception to the two default stress rules carries a written tilde (`á, é, í, ó, ú`).",
+      "formulas": [
+        {
+          "name": "Two Default Stress Rules",
+          "formula": "$$\\text{Ends in vowel, }-n\\text{, or }-s \\implies \\text{2nd-to-last syllable (casa, hablan)} \\\\ \\text{Ends in any other consonant} \\implies \\text{Last syllable (hablar, ciudad)}$$",
+          "meaning": "Any word breaking these two defaults—plus all esdrújulas (3rd-to-last) and hiatuses—requires a written tilde.",
+          "when_to_use": "Reading any unfamiliar word aloud and spelling `tú/tu`, `él/el`, `sí/si`, `más/mas`, `qué/que`."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Predicting whether a word needs a tilde",
+          "difficulty": "Foundation",
+          "question": "Why do `fácil`, `café`, `música`, and `día` have tildes while `casa` and `hablar` do not?",
+          "steps": [
+            "`ca-sa` ends in vowel -> natural penultimate stress (`CA-sa`) -> no tilde. `fá-cil` ends in `-l` (not `-n/-s`/vowel), so default would be last syllable; penultimate stress forces `á`.",
+            "`ha-blar` ends in `-r` -> natural final stress -> no tilde. `ca-fé` ends in vowel with final stress -> forces `é`.",
+            "`mú-si-ca` is stressed 3rd-from-last (`esdrújula`) -> ALWAYS takes a tilde. `dí-a` breaks an `i-a` diphthong (`hiato`) -> forces `í`."
+          ],
+          "answer": "`fácil` & `café` break the two default rules; `música` is esdrújula; `día` marks a vowel hiatus.",
+          "exam_tip": "Diacritic tildes separate homographs: `tú` (you) vs `tu` (your), `él` (he) vs `el` (the), `sí` (yes) vs `si` (if)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Omitting tildes on question words (`qué, cómo, dónde`) or preterite endings (`hablé, habló`).", "fix": "Notice `hablo` (I speak) vs `habló` (he/she spoke) changes meaning completely via stress."}
+      ],
+      "exercises": [
+        {"question": "Does `ciudad` need a tilde if stressed on the last syllable (`ciu-DAD`)?", "type": "foundation", "hint": "It ends in `-d` (a consonant other than `-n` or `-s`).", "answer": "No—words ending in consonants other than `-n/-s` naturally stress the last syllable."}
+      ]
+    },
+    {
+      "id": "ES0.3",
+      "title": "`Ser` vs `Estar`: The Identity / State Invariant",
+      "summary": "Replace 'permanent vs temporary' with the true rule: **`ser` classifies identity, origin, traits, time, and event locations**; **`estar` locates people/things in space and marks contingent states or results**.",
+      "worked_examples": [
+        {
+          "title": "Choosing `ser` vs `estar` on tricky adjectives and locations",
+          "difficulty": "Foundation",
+          "question": "Translate: (a) 'The meeting is in Room 4', (b) 'The coffee is cold (state)', (c) 'He is ready' vs 'He is clever'.",
+          "steps": [
+            "(a) Events take `ser`: **`La reunión es en la sala 4.`** (Physical objects/people take `estar`: `El café está en la mesa`).",
+            "(b) Contingent temperature/state takes `estar`: **`El café está frío.`**",
+            "(c) Meaning-shifting adjectives: **`es listo`** = clever (inherent trait); **`está listo`** = ready (current state)."
+          ],
+          "answer": "(a) `es`, (b) `está frío`, (c) `está listo` vs `es listo`.",
+          "exam_tip": "Resulting states from past actions always use `estar` (`La puerta está cerrada`, `Está muerto`)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Saying `La fiesta está en mi casa` because a party is temporary.", "fix": "Events (`la fiesta, la reunión, el concierto`) ALWAYS use **`ser`** for location (`es en mi casa`)."}
+      ],
+      "exercises": [
+        {"question": "Choose `ser` or `estar`: `Madrid ___ en España`, `La clase ___ en el aula 2`.", "type": "foundation", "hint": "City = physical location; class = event.", "answer": "`Madrid está en España`; `La clase es en el aula 2`."}
+      ]
+    },
+    {
+      "id": "ES0.4",
+      "title": "Gender, Number Agreement & Greek/Phonetic `el` Rules",
+      "summary": "Every noun is masculine (`el/un`) or feminine (`la/una`), and determiners + adjectives must match in gender and number. Watch `-ma` Greek nouns (`el problema`) and phonetic `el agua fría`.",
+      "worked_examples": [
+        {
+          "title": "Handling exceptions cleanly",
+          "difficulty": "Foundation",
+          "question": "Select the article and adjective form: `___ problema difícil`, `___ mano derecha`, `___ agua fría`.",
+          "steps": [
+            "Greek `-ma` nouns (`el problema, el sistema, el tema, el programa, el clima`) are masculine: **`el problema difícil`**.",
+            "`la mano`, `la foto`, `la moto`, `la radio` are feminine exceptions: **`la mano derecha`**.",
+            "Feminine singular nouns starting with stressed `a-/ha-` take `el` for sound (`el agua`, `el alma`), but adjectives stay feminine: **`el agua fría`** (`las aguas frías`)."
+          ],
+          "answer": "`el problema difícil`, `la mano derecha`, `el agua fría`.",
+          "exam_tip": "Nouns ending in `-ción, -sión, -dad, -tad, -tud, -umbre` are reliably feminine (`la ciudad, la costumbre`)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Saying `la problema` or `el agua frío`.", "fix": "Remember `-ma` Greek nouns are `el` (`el problema`), while `el agua` is still feminine (`agua fría`)."}
+      ],
+      "exercises": [
+        {"question": "Pluralize `el lápiz azul`.", "type": "foundation", "hint": "`-z` becomes `-ces` before `-es`.", "answer": "`los lápices azules`"}
+      ]
+    },
+    {
+      "id": "ES0.5",
+      "title": "Pro-Drop Subject Pronouns & Regular `-ar / -er / -ir` Present",
+      "summary": "Spanish verb endings encode person and number, so subject pronouns (`yo, tú, él/ella/usted, nosotros, vosotros, ellos/ustedes`) are omitted unless contrasting or clarifying.",
+      "worked_examples": [
+        {
+          "title": "Conjugating across all 3 regular verb classes",
+          "difficulty": "Foundation",
+          "question": "Conjugate `hablar`, `comer`, `vivir` for `yo`, `tú`, `nosotros`, `ellos`.",
+          "steps": [
+            "`-ar` (`hablar`): `hablo, hablas, habla, hablamos, habláis, hablan`.",
+            "`-er` (`comer`): `como, comes, come, comemos, coméis, comen`.",
+            "`-ir` (`vivir`): `vivo, vives, vive, vivimos, vivís, viven` (identical to `-er` except `nosotros` `-imos` and `vosotros` `-ís`)."
+          ],
+          "answer": "`hablo/hablas/hablamos/hablan`, `como/comes/comemos/comen`, `vivo/vives/vivimos/viven`.",
+          "exam_tip": "Use `usted / ustedes` with 3rd-person verb forms (`¿Habla usted español?`) for formal register."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Repeating `Yo me llamo... Yo vivo... Yo trabajo...` in every sentence.", "fix": "Drop `yo` once the subject is clear (`Me llamo Luis, vivo en Madrid y trabajo en IA`)."}
+      ],
+      "exercises": [
+        {"question": "Conjugate `vivir` for `nosotros` and `vosotros`.", "type": "foundation", "hint": "`-ir` keeps `i` in `nosotros/vosotros`.", "answer": "`vivimos`, `vivís`"}
+      ]
+    },
+    {
+      "id": "ES0.6",
+      "title": "`Por` vs `Para`: Origin/Path/Cause vs Destination/Goal/Deadline",
+      "summary": "Never translate English `for` 1-to-1. **`por`** covers cause/motive, path/movement through, exchange/price, duration, and passive agent; **`para`** covers destination, purpose (`para + inf.`), recipient, deadline, and perspective.",
+      "worked_examples": [
+        {
+          "title": "Contrast `por` vs `para` in identical frames",
+          "difficulty": "Foundation",
+          "question": "Choose `por` or `para`: (a) `Estudio español ___ viajar.` (b) `Gracias ___ tu ayuda.` (c) `El informe es ___ el lunes.`",
+          "steps": [
+            "(a) Goal/purpose + infinitive -> **`para viajar`**.",
+            "(b) Motive/cause (`because of your help`) -> **`por tu ayuda`**.",
+            "(c) Deadline -> **`para el lunes`**."
+          ],
+          "answer": "(a) `para`, (b) `por`, (c) `para`.",
+          "exam_tip": "Exchange (`pagué 20 euros por el libro`) and times of day (`por la mañana`) always take `por`."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Saying `Gracias para...` or `Necesito el informe por el lunes`.", "fix": "`Gracias` is ALWAYS `por` (motive); deadlines are ALWAYS `para`."}
+      ],
+      "exercises": [
+        {"question": "Choose `por` or `para`: `Caminamos ___ el parque` (through the park) vs `Salimos ___ Madrid` (heading to Madrid).", "type": "foundation", "hint": "Path = `por`; destination = `para`.", "answer": "`por el parque`; `para Madrid`."}
+      ]
+    }
+  ]
+}

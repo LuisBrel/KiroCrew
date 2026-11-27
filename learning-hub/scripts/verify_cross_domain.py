@@ -13,6 +13,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 COURSES = (
     "german",
+    "german-c1",
+    "spanish",
     "python",
     "sql-databases",
     "math-analysis",
@@ -26,6 +28,8 @@ COURSES = (
 )
 SIMS = {
     "german": "german-syntax-builder",
+    "german-c1": "german-syntax-builder",
+    "spanish": "german-syntax-builder",
     "python": "scope-frame-stepper",
     "sql-databases": "sql-join-explorer",
     "math-analysis": "series-ratio-plot",
@@ -39,6 +43,8 @@ SIMS = {
 }
 TURN2_BINDING_PROBES = {
     "german": "Why does heute invert verb position?",
+    "german-c1": "How do you nominalize an obwohl clause?",
+    "spanish": "Why is ser used for meeting location instead of estar?",
     "python": "Why does mutable aliasing happen in a closure?",
     "sql-databases": "Why did my left join duplicate row count?",
     "math-analysis": "Does this geometric series converge?",

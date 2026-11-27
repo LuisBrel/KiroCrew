@@ -23,6 +23,8 @@
     "agents/cloud-computing.json",
     "agents/oop-functional-python.json",
     "agents/sql-databases.json",
+    "agents/german-c1.json",
+    "agents/spanish.json",
     "agents/interdisciplinary-knowledge.json",
     "agents/communication-business.json"
   ],
@@ -166,6 +168,22 @@
         "mcp/course.py",
         "--course",
         "sql-databases"
+      ]
+    },
+    "german-c1": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "german-c1"
+      ]
+    },
+    "spanish": {
+      "command": "python3",
+      "args": [
+        "mcp/course.py",
+        "--course",
+        "spanish"
       ]
     },
     "interdisciplinary-knowledge": {

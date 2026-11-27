@@ -31,7 +31,7 @@ PYTHON_WORKSHEET_COURSES = frozenset({
     "python", "oop-functional-python", "statistics", "math-analysis",
     "computer-vision", "artificial-intelligence", "cloud-computing",
 })
-SCRATCHPAD_WORKSHEET_COURSES = frozenset({"german", "interdisciplinary-knowledge", "communication-business"})
+SCRATCHPAD_WORKSHEET_COURSES = frozenset({"german", "german-c1", "spanish", "interdisciplinary-knowledge", "communication-business"})
 SIMULATORS_BY_COURSE = {
     "math-analysis": ["series-ratio-plot", "function-shift-explorer"],
     "statistics": ["bayes-explorer", "distribution-ci-explorer"],
@@ -41,6 +41,8 @@ SIMULATORS_BY_COURSE = {
     "oop-functional-python": ["mro-dispatch-stepper", "scope-frame-stepper"],
     "artificial-intelligence": ["search-mdp-stepper"],
     "german": ["german-syntax-builder"],
+    "german-c1": ["german-syntax-builder"],
+    "spanish": ["german-syntax-builder"],
     "cloud-computing": ["cloud-sla-architecture-sim"],
     "interdisciplinary-knowledge": ["argument-evidence-mapper"],
     "communication-business": ["comm-framework-studio"],
@@ -275,7 +277,7 @@ def generate_timed_steps(
 
     voice_count = int((voice_signals or {}).get("count") or 0)
     open_doubts = len((voice_signals or {}).get("unresolved_doubts") or [])
-    if course_id == "german" or open_doubts > 0 or voice_count == 0:
+    if course_id in ("german", "german-c1", "spanish") or open_doubts > 0 or voice_count == 0:
         steps.append({
             "step": idx,
             "kind": "gemini_live",

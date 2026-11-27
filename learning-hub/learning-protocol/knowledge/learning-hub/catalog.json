@@ -2388,6 +2388,1043 @@
           "required": false
         }
       ]
+    },
+    {
+      "id": "german-c1",
+      "title": "German B2 to C1",
+      "source_folder": "input/german_b2_c1",
+      "topics": [
+        {
+          "id": "unit-1",
+          "title": "C1 - Academic & Scientific Argumentation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Hypothesen, Kausalität & Passiversatzformen",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Objektivierung & Quellenreferenz",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.3",
+          "title": "Grafikanalyse & Dateninterpretation",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "C1 - Funktionsverbgefüge (FVG) & Nominalstil-Ökonomie",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Aktionsarten-Systematik (inchoativ, durativ, kausativ, passivisch)",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "FVG-Grammatik: Negation, Artikel & Präpositionen",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.3",
+          "title": "Nominalstil vs. Substantivitis",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "C1 - Economics, AI & Public Policy",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "Makroökonomie, Produktivität & Strukturwandel",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Künstliche Intelligenz, Datenökonomie & Regulierung",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.3",
+          "title": "Konditionale & restriktive Präzision",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "C1 - Law, Ethics & Institutional Governance",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Normensprache, Haftung & Genitivpräpositionen",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "Subjektive vs. objektive Modalverben",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.3",
+          "title": "Ethische Dilemmata & konzessive Abwägung",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "unit-5",
+          "title": "C1 - Register, Pragmatics & Modalpartikeln",
+          "kind": "unit"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Stilebenen-Spektrum (Umgangs- bis Bildungssprache)",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.2",
+          "title": "Modalpartikeln & Partikelkombinationen",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.3",
+          "title": "Diplomatisches Hedging & Konfliktmoderation",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "unit-6",
+          "title": "C1 - Literature, Arts & Media Critique",
+          "kind": "unit"
+        },
+        {
+          "id": "section-6.1",
+          "title": "Perspektive, Ironie & implizite Wertung",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "section-6.2",
+          "title": "Feuilleton- & Rezensionssprache",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "section-6.3",
+          "title": "Mehrstimmigkeit & indirekte Rede im Journalismus",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "unit-7",
+          "title": "C1 - Formal Correspondence & Institutional Writing",
+          "kind": "unit"
+        },
+        {
+          "id": "section-7.1",
+          "title": "Formelle E-Mail, Widerspruch, Antrag & Beschwerde",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.2",
+          "title": "Kohäsion & Pronominaladverbien",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.3",
+          "title": "Informationsstruktur & Thema-Rhema-Progression",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "unit-8",
+          "title": "C1 - C1 Essays: Erörterung & Stellungnahme",
+          "kind": "unit"
+        },
+        {
+          "id": "section-8.1",
+          "title": "Dialektische vs. lineare Erörterung",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.2",
+          "title": "Quellengestützte Stellungnahme (Text- & Grafiksynthese)",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.3",
+          "title": "C1-Selbstkorrektur-Protokoll",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "unit-9",
+          "title": "C1 - C1 Idioms, Collocations & Phraseologismen",
+          "kind": "unit"
+        },
+        {
+          "id": "section-9.1",
+          "title": "Gehobene Redewendungen & Metaphernfelder",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.2",
+          "title": "Nomen-Adjektiv- & Verb-Adverb-Kollokationen",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.3",
+          "title": "Präpositionale Wendungen & Verwechslungsfallen",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "unit-10",
+          "title": "C1 - Oral Synthesis, Vortrag & Kontroverse Diskussion",
+          "kind": "unit"
+        },
+        {
+          "id": "section-10.1",
+          "title": "Strukturierter Kurzvortrag & Spontan-Gliederung",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "section-10.2",
+          "title": "Kontroverse Diskussion, Einwände & Kompromiss",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "section-10.3",
+          "title": "Prosodie, Akzentuierung & Pausen-Management",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "unit-11",
+          "title": "C1 - Multi-Exam Calibration & Mock Audit",
+          "kind": "unit"
+        },
+        {
+          "id": "section-11.1",
+          "title": "Format- & Rubrik-Matrix (Goethe / TestDaF / telc)",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.2",
+          "title": "Zeitbudget, Distraktor-Analyse & Hör-Notiztechnik",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.3",
+          "title": "Vollsimulation & diagnostische Fehler-Triage",
+          "parent_id": "unit-11",
+          "kind": "section"
+        }
+      ],
+      "source_status": "authored-package-needs-source-verification",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
+    },
+    {
+      "id": "spanish",
+      "title": "Spanish A1 to B2",
+      "source_folder": "input/spanish_a1_b2",
+      "topics": [
+        {
+          "id": "unit-1",
+          "title": "A1 - Greetings & Identity",
+          "kind": "unit"
+        },
+        {
+          "id": "section-1.1",
+          "title": "Formal (usted) vs. informal (tú)",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.2",
+          "title": "Nationalities, languages, professions",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "section-1.3",
+          "title": "Classroom & survival requests",
+          "parent_id": "unit-1",
+          "kind": "section"
+        },
+        {
+          "id": "unit-2",
+          "title": "A1 - Numbers, Time & Schedules",
+          "kind": "unit"
+        },
+        {
+          "id": "section-2.1",
+          "title": "Cardinals 0–1,000+ & ordinals 1.º–10.º",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.2",
+          "title": "Telling time & parts of the day",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "section-2.3",
+          "title": "Days, months, dates & appointments",
+          "parent_id": "unit-2",
+          "kind": "section"
+        },
+        {
+          "id": "unit-3",
+          "title": "A1 - Family & Descriptions",
+          "kind": "unit"
+        },
+        {
+          "id": "section-3.1",
+          "title": "Family tree & relationships",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.2",
+          "title": "Physical traits & personality",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "section-3.3",
+          "title": "Possessives & basic clothes/colors",
+          "parent_id": "unit-3",
+          "kind": "section"
+        },
+        {
+          "id": "unit-4",
+          "title": "A1 - Daily Routine & Free Time",
+          "kind": "unit"
+        },
+        {
+          "id": "section-4.1",
+          "title": "Morning-to-night actions",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.2",
+          "title": "Frequency & sequencing",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "section-4.3",
+          "title": "Weekend hobbies",
+          "parent_id": "unit-4",
+          "kind": "section"
+        },
+        {
+          "id": "unit-5",
+          "title": "A1 - Food, Dining & Shopping",
+          "kind": "unit"
+        },
+        {
+          "id": "section-5.1",
+          "title": "Café & restaurant ordering",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.2",
+          "title": "Groceries, weights & packaging",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "section-5.3",
+          "title": "Prices, sizes & demonstratives",
+          "parent_id": "unit-5",
+          "kind": "section"
+        },
+        {
+          "id": "unit-6",
+          "title": "A1 - City, Housing & Directions",
+          "kind": "unit"
+        },
+        {
+          "id": "section-6.1",
+          "title": "Rooms & furniture",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "section-6.2",
+          "title": "Neighborhood places & transit",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "section-6.3",
+          "title": "Giving & following directions",
+          "parent_id": "unit-6",
+          "kind": "section"
+        },
+        {
+          "id": "unit-7",
+          "title": "A1 - Preferences & Gustar-Type Verbs",
+          "kind": "unit"
+        },
+        {
+          "id": "section-7.1",
+          "title": "Likes, dislikes & degrees",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.2",
+          "title": "Agreement (también / tampoco)",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "section-7.3",
+          "title": "Physical discomfort (doler)",
+          "parent_id": "unit-7",
+          "kind": "section"
+        },
+        {
+          "id": "unit-8",
+          "title": "A1 - Present Irregulars & Consolidation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-8.1",
+          "title": "Yo-irregulars (-go & -zco)",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.2",
+          "title": "Stem-changing intro (e→ie, o→ue, e→i)",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "section-8.3",
+          "title": "Saber vs. conocer",
+          "parent_id": "unit-8",
+          "kind": "section"
+        },
+        {
+          "id": "unit-9",
+          "title": "A2 - Recent Past vs. Completed Past",
+          "kind": "unit"
+        },
+        {
+          "id": "section-9.1",
+          "title": "Pretérito perfecto (haber + participio)",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.2",
+          "title": "Regular pretérito indefinido",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "section-9.3",
+          "title": "Timeframe boundary triggers",
+          "parent_id": "unit-9",
+          "kind": "section"
+        },
+        {
+          "id": "unit-10",
+          "title": "A2 - Irregular Indefinido & Biographies",
+          "kind": "unit"
+        },
+        {
+          "id": "section-10.1",
+          "title": "High-frequency stem families",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "section-10.2",
+          "title": "Spelling & -ir sandal changes",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "section-10.3",
+          "title": "Narrating milestones & travel",
+          "parent_id": "unit-10",
+          "kind": "section"
+        },
+        {
+          "id": "unit-11",
+          "title": "A2 - The Imperfecto & Past Habits",
+          "kind": "unit"
+        },
+        {
+          "id": "section-11.1",
+          "title": "Regular formation & 3 irregulars",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.2",
+          "title": "Childhood habits & soler + inf",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "section-11.3",
+          "title": "Initial imperfecto + indefinido framing",
+          "parent_id": "unit-11",
+          "kind": "section"
+        },
+        {
+          "id": "unit-12",
+          "title": "A2 - Reflexives, Reciprocals & Stem-Changers",
+          "kind": "unit"
+        },
+        {
+          "id": "section-12.1",
+          "title": "Full reflexive & reciprocal system",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "section-12.2",
+          "title": "Change-of-state reflexives",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "section-12.3",
+          "title": "Complete stem-change consolidation",
+          "parent_id": "unit-12",
+          "kind": "section"
+        },
+        {
+          "id": "unit-13",
+          "title": "A2 - Direct & Indirect Object Pronouns",
+          "kind": "unit"
+        },
+        {
+          "id": "section-13.1",
+          "title": "Direct (lo/la/los/las) & Indirect (le/les)",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.2",
+          "title": "Double object order & se rule",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "section-13.3",
+          "title": "Clitic placement (proclisis vs. enclisis)",
+          "parent_id": "unit-13",
+          "kind": "section"
+        },
+        {
+          "id": "unit-14",
+          "title": "A2 - Comparatives & Superlatives",
+          "kind": "unit"
+        },
+        {
+          "id": "section-14.1",
+          "title": "Superiority, inferiority & equality",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.2",
+          "title": "Irregular comparatives & relative superlative",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "section-14.3",
+          "title": "Quantity comparisons & -ísimo",
+          "parent_id": "unit-14",
+          "kind": "section"
+        },
+        {
+          "id": "unit-15",
+          "title": "A2 - Future Plans, Travel & Housing",
+          "kind": "unit"
+        },
+        {
+          "id": "section-15.1",
+          "title": "Near future (ir a + inf) & intentions",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.2",
+          "title": "Pensar + inf, tener pensado, esperar + inf",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "section-15.3",
+          "title": "Introduction to futuro simple",
+          "parent_id": "unit-15",
+          "kind": "section"
+        },
+        {
+          "id": "unit-16",
+          "title": "A2 - Instructions, Obligation & Consolidation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-16.1",
+          "title": "Affirmative tú/usted imperatives",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.2",
+          "title": "Obligation & permission periphrases",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "section-16.3",
+          "title": "Hay que vs. tener que vs. deber",
+          "parent_id": "unit-16",
+          "kind": "section"
+        },
+        {
+          "id": "unit-17",
+          "title": "B1 - Narrative Mastery: Indefinido vs. Imperfecto",
+          "kind": "unit"
+        },
+        {
+          "id": "section-17.1",
+          "title": "Aspectual framing (foreground vs. background)",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.2",
+          "title": "Meaning-shifting verbs in past",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "section-17.3",
+          "title": "Pluscuamperfecto intro (había + participio)",
+          "parent_id": "unit-17",
+          "kind": "section"
+        },
+        {
+          "id": "unit-18",
+          "title": "B1 - Present Subjunctive: Mechanics & WEIRDO",
+          "kind": "unit"
+        },
+        {
+          "id": "section-18.1",
+          "title": "Conjugation algorithm & DISHES irregulars",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.2",
+          "title": "Wishes, Emotions, Impersonal, Recommendations",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "section-18.3",
+          "title": "Doubt/Denial & Ojalá",
+          "parent_id": "unit-18",
+          "kind": "section"
+        },
+        {
+          "id": "unit-19",
+          "title": "B1 - Subjunctive in Adverbial Clauses",
+          "kind": "unit"
+        },
+        {
+          "id": "section-19.1",
+          "title": "Future temporal clauses (cuando, en cuanto, hasta que)",
+          "parent_id": "unit-19",
+          "kind": "section"
+        },
+        {
+          "id": "section-19.2",
+          "title": "Always-subjunctive (ESCAPA / ANTES DE QUE)",
+          "parent_id": "unit-19",
+          "kind": "section"
+        },
+        {
+          "id": "section-19.3",
+          "title": "Aunque (indicative vs. subjunctive)",
+          "parent_id": "unit-19",
+          "kind": "section"
+        },
+        {
+          "id": "unit-20",
+          "title": "B1 - Complete Imperative System",
+          "kind": "unit"
+        },
+        {
+          "id": "section-20.1",
+          "title": "Affirmative & negative (tú, vosotros, usted, ustedes)",
+          "parent_id": "unit-20",
+          "kind": "section"
+        },
+        {
+          "id": "section-20.2",
+          "title": "Pronominal/reflexive attachment & mutations",
+          "parent_id": "unit-20",
+          "kind": "section"
+        },
+        {
+          "id": "section-20.3",
+          "title": "Softening commands pragmatically",
+          "parent_id": "unit-20",
+          "kind": "section"
+        },
+        {
+          "id": "unit-21",
+          "title": "B1 - Conditional, Future & Conjecture",
+          "kind": "unit"
+        },
+        {
+          "id": "section-21.1",
+          "title": "Condicional simple formation & irregulars",
+          "parent_id": "unit-21",
+          "kind": "section"
+        },
+        {
+          "id": "section-21.2",
+          "title": "Politeness, advice & future-in-the-past",
+          "parent_id": "unit-21",
+          "kind": "section"
+        },
+        {
+          "id": "section-21.3",
+          "title": "Epistemic futuro (probability in present)",
+          "parent_id": "unit-21",
+          "kind": "section"
+        },
+        {
+          "id": "unit-22",
+          "title": "B1 - Relative Clauses & Antecedent Control",
+          "kind": "unit"
+        },
+        {
+          "id": "section-22.1",
+          "title": "Que, quien(es), donde, el/la cual, cuyo/a",
+          "parent_id": "unit-22",
+          "kind": "section"
+        },
+        {
+          "id": "section-22.2",
+          "title": "Preposition + el/la/los/las que",
+          "parent_id": "unit-22",
+          "kind": "section"
+        },
+        {
+          "id": "section-22.3",
+          "title": "Subjunctive for unknown/nonexistent antecedents",
+          "parent_id": "unit-22",
+          "kind": "section"
+        },
+        {
+          "id": "unit-23",
+          "title": "B1 - Por vs. Para: Nuances & Discourse",
+          "kind": "unit"
+        },
+        {
+          "id": "section-23.1",
+          "title": "Passive agent, means, rate & distribution",
+          "parent_id": "unit-23",
+          "kind": "section"
+        },
+        {
+          "id": "section-23.2",
+          "title": "Para for comparison against a norm & opinions",
+          "parent_id": "unit-23",
+          "kind": "section"
+        },
+        {
+          "id": "section-23.3",
+          "title": "Estar por vs. estar para & fixed chunks",
+          "parent_id": "unit-23",
+          "kind": "section"
+        },
+        {
+          "id": "unit-24",
+          "title": "B1 - Thematic Domains & Exam Consolidation",
+          "kind": "unit"
+        },
+        {
+          "id": "section-24.1",
+          "title": "Work, interviews & workplace rights",
+          "parent_id": "unit-24",
+          "kind": "section"
+        },
+        {
+          "id": "section-24.2",
+          "title": "Healthcare, symptoms & lifestyle",
+          "parent_id": "unit-24",
+          "kind": "section"
+        },
+        {
+          "id": "section-24.3",
+          "title": "Media, technology & environment",
+          "parent_id": "unit-24",
+          "kind": "section"
+        },
+        {
+          "id": "unit-25",
+          "title": "B2 - Past Subjunctive & Sequence of Tenses",
+          "kind": "unit"
+        },
+        {
+          "id": "section-25.1",
+          "title": "Imperfecto de subjuntivo (-ra / -se)",
+          "parent_id": "unit-25",
+          "kind": "section"
+        },
+        {
+          "id": "section-25.2",
+          "title": "Pluscuamperfecto de subjuntivo (hubiera/hubiese + pp.)",
+          "parent_id": "unit-25",
+          "kind": "section"
+        },
+        {
+          "id": "section-25.3",
+          "title": "Consecutio temporum (tense harmony)",
+          "parent_id": "unit-25",
+          "kind": "section"
+        },
+        {
+          "id": "unit-26",
+          "title": "B2 - Si-Clauses & Alternative Conditionals",
+          "kind": "unit"
+        },
+        {
+          "id": "section-26.1",
+          "title": "Type 1 (real), Type 2 (unreal present), Type 3 (unreal past)",
+          "parent_id": "unit-26",
+          "kind": "section"
+        },
+        {
+          "id": "section-26.2",
+          "title": "Mixed conditionals (past cause -> present effect)",
+          "parent_id": "unit-26",
+          "kind": "section"
+        },
+        {
+          "id": "section-26.3",
+          "title": "Non-si conditional connectors",
+          "parent_id": "unit-26",
+          "kind": "section"
+        },
+        {
+          "id": "unit-27",
+          "title": "B2 - Passive Voice & Full Se Architecture",
+          "kind": "unit"
+        },
+        {
+          "id": "section-27.1",
+          "title": "Process passive (ser + pp. + por) vs. Resultative (estar + pp.)",
+          "parent_id": "unit-27",
+          "kind": "section"
+        },
+        {
+          "id": "section-27.2",
+          "title": "Se pasiva refleja vs. se impersonal",
+          "parent_id": "unit-27",
+          "kind": "section"
+        },
+        {
+          "id": "section-27.3",
+          "title": "Accidental se (se + IOP + verb)",
+          "parent_id": "unit-27",
+          "kind": "section"
+        },
+        {
+          "id": "unit-28",
+          "title": "B2 - Discurso Referido (Reported Speech)",
+          "kind": "unit"
+        },
+        {
+          "id": "section-28.1",
+          "title": "Full tense backshift matrix",
+          "parent_id": "unit-28",
+          "kind": "section"
+        },
+        {
+          "id": "section-28.2",
+          "title": "Reporting commands, questions & subjunctive shifts",
+          "parent_id": "unit-28",
+          "kind": "section"
+        },
+        {
+          "id": "section-28.3",
+          "title": "Deictic shifts & high-register reporting verbs",
+          "parent_id": "unit-28",
+          "kind": "section"
+        },
+        {
+          "id": "unit-29",
+          "title": "B2 - Perífrasis Verbales & Verbs of Change",
+          "kind": "unit"
+        },
+        {
+          "id": "section-29.1",
+          "title": "Aspectual periphrases (inchoative, iterative, terminative, durative)",
+          "parent_id": "unit-29",
+          "kind": "section"
+        },
+        {
+          "id": "section-29.2",
+          "title": "Modal & approximative periphrases",
+          "parent_id": "unit-29",
+          "kind": "section"
+        },
+        {
+          "id": "section-29.3",
+          "title": "Verbs of change (hacerse, volverse, ponerse, quedarse, llegar a ser)",
+          "parent_id": "unit-29",
+          "kind": "section"
+        },
+        {
+          "id": "unit-30",
+          "title": "B2 - Advanced Connectors & Argumentative Cohesion",
+          "kind": "unit"
+        },
+        {
+          "id": "section-30.1",
+          "title": "Concessive gradation (aunque, si bien, aun cuando, por mucho que)",
+          "parent_id": "unit-30",
+          "kind": "section"
+        },
+        {
+          "id": "section-30.2",
+          "title": "Causal, consecutive & counter-argumentative operators",
+          "parent_id": "unit-30",
+          "kind": "section"
+        },
+        {
+          "id": "section-30.3",
+          "title": "Structuring formal discourse & hedging",
+          "parent_id": "unit-30",
+          "kind": "section"
+        },
+        {
+          "id": "unit-31",
+          "title": "B2 - Idioms, Register Control & Formal Style",
+          "kind": "unit"
+        },
+        {
+          "id": "section-31.1",
+          "title": "Nominalization & impersonal academic framing",
+          "parent_id": "unit-31",
+          "kind": "section"
+        },
+        {
+          "id": "section-31.2",
+          "title": "Formal correspondence & complaint architecture",
+          "parent_id": "unit-31",
+          "kind": "section"
+        },
+        {
+          "id": "section-31.3",
+          "title": "Colloquial idioms vs. formal lexical equivalents",
+          "parent_id": "unit-31",
+          "kind": "section"
+        },
+        {
+          "id": "unit-32",
+          "title": "B2 - DELE B2 Calibration & Exam Execution",
+          "kind": "unit"
+        },
+        {
+          "id": "section-32.1",
+          "title": "CL (70m) & CA (40m) inference/distractor triage",
+          "parent_id": "unit-32",
+          "kind": "section"
+        },
+        {
+          "id": "section-32.2",
+          "title": "EIE (80m): Audio-integrated letter + Opinion essay",
+          "parent_id": "unit-32",
+          "kind": "section"
+        },
+        {
+          "id": "section-32.3",
+          "title": "EIO (20m + 20m prep): Proposals, photo & survey",
+          "parent_id": "unit-32",
+          "kind": "section"
+        }
+      ],
+      "source_status": "authored-package-needs-source-verification",
+      "source_roles": [
+        {
+          "id": "primary-course-source",
+          "role": "primary",
+          "title": "Official coursebook or approved primary syllabus",
+          "availability": "not-registered",
+          "required": true
+        },
+        {
+          "id": "generated-study-guide",
+          "role": "supplemental",
+          "title": "Generated study guide: useful support, not proof of source coverage",
+          "availability": "not-registered",
+          "required": false
+        }
+      ]
     }
   ],
   "policy": {

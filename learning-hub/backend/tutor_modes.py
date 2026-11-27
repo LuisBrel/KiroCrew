@@ -495,6 +495,14 @@ ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
         (re.compile(r"\b(v2|verb position|inversion|word order|nebensatz|weil|dass|heute)\b", re.I), "lh-sim:german-syntax-builder"),
         (re.compile(r"\b(umlaut|ä|ö|ü|ß|pronunciation|ei|ie|ch|sch|sie|du)\b", re.I), "lh-check:phonology-contrast"),
     ],
+    "german-c1": [
+        (re.compile(r"\b(v2|satzklammer|vorfeld|mittelfeld|partizip\w*|konjunktiv|nominali\w*|funktionsverb\w*|obwohl|wenngleich)\b", re.I), "lh-sim:german-syntax-builder"),
+        (re.compile(r"\b(modalpartikel|register|erörterung|stellungnahme|widerspruch)\b", re.I), "lh-check:c1-register-audit"),
+    ],
+    "spanish": [
+        (re.compile(r"\b(ser|estar|por|para|subjuntivo|indefinido|imperfecto|tilde|acento|pronoun|clitic)\b", re.I), "lh-sim:german-syntax-builder"),
+        (re.compile(r"\b(gustar|doler|reflexive|si-clause|condicional|discurso referido)\b", re.I), "lh-check:spanish-contrast"),
+    ],
     "statistics": [
         (re.compile(r"\b(bayes|conditional|false positive|base rate|prior|mutually exclusive|independent)\b", re.I), "lh-sim:bayes-explorer"),
         (re.compile(r"\b(ci|confidence interval|p-value|hypothesis|normal|mean|median|variance|skew)\b", re.I), "lh-sim:distribution-ci-explorer"),
@@ -599,6 +607,8 @@ def coaching_frame(
         "python": "PY0.*",
         "sql-databases": "SQL0.*",
         "german": "DE0.*",
+        "german-c1": "DEC0.*",
+        "spanish": "ES0.*",
         "computer-vision": "CV0.*",
         "cloud-computing": "CC0.*",
         "oop-functional-python": "OOP0.*",
