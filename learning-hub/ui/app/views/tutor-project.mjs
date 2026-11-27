@@ -169,7 +169,59 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
   });
   ide.textarea.classList.add('lh-project-editor');
   const mdPreview = h('div', {class: 'lh-project-md-preview lh-rich', dataset: {part: 'md-preview'}, attrs: {hidden: true}});
-  const workbench = h('div', {class: 'lh-project-workbench', dataset: {mode: 'code'}}, ide.el, mdPreview);
+  const splitResizer = h('div', {
+    class: 'lh-project-splitter',
+    dataset: {part: 'workbench-splitter'},
+    attrs: {
+      role: 'separator',
+      'aria-orientation': 'vertical',
+      'aria-label': 'Resize code editor and preview panes',
+      'aria-valuemin': '25',
+      'aria-valuemax': '75',
+      'aria-valuenow': '50',
+      tabindex: '0',
+      title: 'Drag to resize editor and preview (double-click to reset)',
+      hidden: true,
+    },
+  });
+  const workbench = h('div', {class: 'lh-project-workbench', dataset: {mode: 'code'}}, ide.el, splitResizer, mdPreview);
+
+  let splitPct = 50;
+  function applySplitPct(nextPct) {
+    splitPct = Math.max(25, Math.min(75, Math.round(nextPct * 10) / 10));
+    workbench.style.setProperty('--lh-split-left', `${splitPct}fr`);
+    workbench.style.setProperty('--lh-split-right', `${100 - splitPct}fr`);
+    splitResizer.setAttribute('aria-valuenow', String(Math.round(splitPct)));
+  }
+  splitResizer.addEventListener('dblclick', () => applySplitPct(50));
+  splitResizer.addEventListener('keydown', ev => {
+    if (ev.key === 'ArrowLeft') { ev.preventDefault(); applySplitPct(splitPct - 4); }
+    else if (ev.key === 'ArrowRight') { ev.preventDefault(); applySplitPct(splitPct + 4); }
+    else if (ev.key === 'Home') { ev.preventDefault(); applySplitPct(25); }
+    else if (ev.key === 'End') { ev.preventDefault(); applySplitPct(75); }
+  });
+  splitResizer.addEventListener('pointerdown', ev => {
+    if (ev.button && ev.button !== 0) return;
+    ev.preventDefault();
+    const pid = ev.pointerId;
+    splitResizer.classList.add('is-dragging');
+    try { splitResizer.setPointerCapture?.(pid); } catch { /* ignore */ }
+    const rect = workbench.getBoundingClientRect();
+    const move = mev => {
+      if (!rect.width) return;
+      applySplitPct(((mev.clientX - rect.left) / rect.width) * 100);
+    };
+    const up = () => {
+      splitResizer.classList.remove('is-dragging');
+      try { splitResizer.releasePointerCapture?.(pid); } catch { /* ignore */ }
+      win.removeEventListener('pointermove', move);
+      win.removeEventListener('pointerup', up);
+      win.removeEventListener('pointercancel', up);
+    };
+    win.addEventListener('pointermove', move);
+    win.addEventListener('pointerup', up);
+    win.addEventListener('pointercancel', up);
+  });
 
   const specCoach = createSpecCoach({
     onTeachWithTutor: proj => teachSpecsInTutor(proj),
@@ -328,11 +380,13 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
     if (!isMd) {
       workbench.dataset.mode = 'code';
       ide.el.hidden = false;
+      splitResizer.hidden = true;
       mdPreview.hidden = true;
       return;
     }
     workbench.dataset.mode = mdViewMode;
     ide.el.hidden = mdViewMode === 'preview';
+    splitResizer.hidden = mdViewMode !== 'split';
     mdPreview.hidden = mdViewMode === 'code';
     if (!mdPreview.hidden) refreshMarkdownPreview(textValue);
   }
