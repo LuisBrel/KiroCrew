@@ -43,6 +43,13 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
       const studio = createProjectStudioPane({
         win: window,
         api,
+        render: async text => {
+          const d = document.createElement('div');
+          const h1 = document.createElement('h1');
+          h1.textContent = String(text).split('\\n')[0].replace(/^#\\s*/, '');
+          d.appendChild(h1);
+          return d;
+        },
         root: host,
         getCourseId: () => 'python',
         onReturnToTutor: () => {},
@@ -52,18 +59,34 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
       host.appendChild(studio.el);
       await studio.load();
 
-      const delOnSpec = host.querySelector('button')?.textContent;
+      const stopBtn = Array.from(host.querySelectorAll('.lh-project-actions button')).find(b => b.textContent.includes('Stop'));
+      const stopHiddenWhileIdle = stopBtn.hidden && getComputedStyle(stopBtn).display === 'none';
+      const runBtn = Array.from(host.querySelectorAll('.lh-project-actions button')).find(b => b.textContent.includes('Run Tests'));
+      const runHasIcon = Boolean(runBtn.querySelector('svg'));
+
+      const mdPreviewText = host.querySelector('[data-part="md-preview"]')?.textContent || '';
+      const mdToggleCount = host.querySelectorAll('.lh-project-view-tabs button').length;
+      const folderCount = host.querySelectorAll('.lh-project-folder').length;
       const specHasDelete = Array.from(host.querySelectorAll('.lh-project-file-bar button')).some(b => b.textContent.includes('Delete file'));
       const editor = host.querySelector('.lh-project-editor');
       editor.value = '# Updated Spec\\n\\nConcrete requirements written here.';
       editor.dispatchEvent(new Event('input', {bubbles: true}));
-      const draftNote = host.querySelector('.lh-project-file-bar span')?.textContent || '';
+      const draftNote = host.querySelector('.lh-project-file-bar span[data-part="dirty-state"]')?.textContent || '';
 
       // Switch to src/pipeline.py (unsaved draft in spec.md remains buffered)
-      Array.from(host.querySelectorAll('.lh-project-file-btn')).find(b => b.textContent.includes('src/pipeline.py')).click();
+      const pyBtn = Array.from(host.querySelectorAll('.lh-project-file-btn')).find(b => b.textContent.includes('src/pipeline.py') || b.dataset.path === 'src/pipeline.py');
+      pyBtn.click();
       const codeHasDelete = Array.from(host.querySelectorAll('.lh-project-file-bar button')).some(b => b.textContent.includes('Delete file'));
-      editor.value = 'def score_batch(rows):\\n    return {"count": len(rows)}\\n';
-      editor.dispatchEvent(new Event('input', {bubbles: true}));
+      const pyExt = pyBtn.querySelector('.lh-project-ext')?.textContent;
+      const hasTokKw = host.querySelectorAll('.lh-ide-highlight .tok-kw').length > 0;
+      const gutterText = host.querySelector('.lh-ide-gutter-inner')?.textContent || '';
+      const statusText = host.querySelector('[data-part="ide-statusbar"]')?.textContent || '';
+
+      // Test Tab 4-space indentation in IDE editor
+      editor.value = 'def score_batch(rows):\\nreturn {"count": len(rows)}\\n';
+      editor.selectionStart = editor.selectionEnd = 'def score_batch(rows):\\n'.length;
+      editor.dispatchEvent(new KeyboardEvent('keydown', {key: 'Tab', bubbles: true, cancelable: true}));
+      const indentedLine = editor.value.split('\\n')[1] || '';
 
       const submitBtn = Array.from(host.querySelectorAll('.lh-project-actions button')).find(b => b.textContent.includes('Submit to Tutor for review'));
       const submitEnabled = !submitBtn.disabled;
@@ -71,14 +94,27 @@ def test_projects_tab_stage_draft_delete_and_review_smoke(harness):
       await new Promise(r => setTimeout(r, 30));
 
       studio.dispose();
-      return {specHasDelete, draftNote, codeHasDelete, submitEnabled, actionsSeen, reviewedPrompt};
+      return {
+        stopHiddenWhileIdle, runHasIcon, mdPreviewText, mdToggleCount, folderCount,
+        specHasDelete, draftNote, codeHasDelete, pyExt, hasTokKw, gutterText, statusText,
+        indentedLine, submitEnabled, actionsSeen, reviewedPrompt,
+      };
     }""", [
         (LH / 'ui' / 'app' / 'views' / 'tutor-project.mjs').as_uri(),
         (LH / 'ui' / 'app' / 'api.mjs').as_uri(),
     ])
+    assert res['stopHiddenWhileIdle'] is True
+    assert res['runHasIcon'] is True
+    assert 'Spec' in res['mdPreviewText'] and res['mdToggleCount'] == 3
+    assert res['folderCount'] >= 1
     assert res['specHasDelete'] is False
     assert 'Unsaved draft' in res['draftNote']
     assert res['codeHasDelete'] is True
+    assert res['pyExt'] == 'PY'
+    assert res['hasTokKw'] is True
+    assert '1' in res['gutterText'] and '2' in res['gutterText']
+    assert 'Python' in res['statusText'] and 'Ln' in res['statusText']
+    assert res['indentedLine'].startswith('    ')
     assert res['submitEnabled'] is True
     assert 'save-file' in res['actionsSeen'] and 'prepare-review' in res['actionsSeen']
     assert 'Project Studio Review' in res['reviewedPrompt']

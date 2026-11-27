@@ -3,13 +3,14 @@ import {askTutor} from '../quiz.mjs';
 import {createProjectStudioPane} from './tutor-project.mjs';
 
 export function mount(el, ctx) {
-  const {api, store, navigate} = ctx;
+  const {api, store, navigate, render} = ctx;
   const win = el.ownerDocument?.defaultView || window;
   let lastCourseId = '';
 
   const studio = createProjectStudioPane({
     win,
     api,
+    render,
     root: el,
     getCourseId: () => store.get().course?.id || '',
     onReturnToTutor: () => navigate({view: 'tutor'}),
