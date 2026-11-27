@@ -16,15 +16,19 @@ const STAGES = Object.freeze([
 const DRAFT_BUFFERS = new Map();
 const ACTIVE_BY_COURSE = new Map();
 
+export function setActiveProject(courseId, projectId) {
+  if (courseId && projectId) ACTIVE_BY_COURSE.set(courseId, projectId);
+}
+
 function draftKey(courseId, projectId, filePath) {
   return `${courseId}:${projectId}:${filePath}`;
 }
 
 export function hydrateProjectCards(root, onApplySkeleton) {
   if (!root || typeof onApplySkeleton !== 'function') return;
-  for (const codeEl of Array.from(root.querySelectorAll('pre > code.language-lh-project, pre > code.lang-lh-project'))) {
+  for (const codeEl of Array.from(root.querySelectorAll('code.language-lh-project, code.lang-lh-project'))) {
     const pre = codeEl.closest('pre');
-    const wrap = pre?.closest('.code, .codeblock') || pre;
+    const wrap = pre?.closest('.code, .codeblock') || pre || codeEl.closest('.code, .codeblock') || codeEl;
     if (!wrap || wrap.dataset.lhProjectHydrated === 'true') continue;
     let spec = null;
     try { spec = JSON.parse(codeEl.textContent || ''); } catch { spec = null; }
@@ -120,6 +124,7 @@ export function createProjectStudioPane({win, api, root, getCourseId, onReturnTo
   let runningAbort = null;
   let busy = false;
   let disposed = false;
+  let loadSeq = 0;
 
   const titleEl = h('h2', {class: 'lh-project-title', text: 'Project Studio'});
   const stageBar = h('div', {class: 'lh-project-stages', attrs: {role: 'group', 'aria-label': 'Project workflow stages'}});
@@ -223,7 +228,11 @@ export function createProjectStudioPane({win, api, root, getCourseId, onReturnTo
     const isDirty = cur ? hasUnsaved(cid, proj.project_id, cur.path, cur.content) : false;
     replace(fileHeader,
       h('code', {text: cur?.path || 'spec.md'}),
-      h('span', {class: 'lh-small', text: isDirty ? 'Unsaved draft (preserved across tabs)' : (cur?.is_stub ? 'Starter stub — edit manually' : `v${cur?.version || 1} saved`)}));
+      h('div', {class: 'lh-row', style: {gap: '8px', alignItems: 'center'}},
+        h('span', {class: 'lh-small', text: isDirty ? 'Unsaved draft (preserved across tabs)' : (cur?.is_stub ? 'Starter stub — edit manually' : `v${cur?.version || 1} saved`)}),
+        cur && cur.path !== 'spec.md' && !cur.locked
+          ? button('Delete file', {cls: 'lh-btn-sm', onClick: () => deleteFileByPath(cur.path)})
+          : null));
 
     runBtn.textContent = proj.runner === 'sql-suite' ? 'Run SQL Suite' : 'Run Tests';
     const hasEditedCode = files.some(f => f.path !== 'spec.md' && (!f.is_stub || hasUnsaved(cid, proj.project_id, f.path, f.content)));
@@ -233,15 +242,18 @@ export function createProjectStudioPane({win, api, root, getCourseId, onReturnTo
   async function flushDirtyFiles() {
     const proj = state?.project;
     const cid = getCourseId();
-    if (!proj || !cid) return;
+    if (!proj || !cid) return true;
+    let allSaved = true;
     for (const f of (proj.files || [])) {
       const key = draftKey(cid, proj.project_id, f.path);
       const buf = DRAFT_BUFFERS.get(key);
       if (typeof buf === 'string' && buf !== f.content) {
-        await postStudio({action: 'save-file', path: f.path, content: buf});
-        DRAFT_BUFFERS.delete(key);
+        const res = await postStudio({action: 'save-file', path: f.path, content: buf});
+        if (res?.project) DRAFT_BUFFERS.delete(key);
+        else allSaved = false;
       }
     }
+    return allSaved;
   }
 
   async function selectFile(path) {
@@ -280,8 +292,18 @@ export function createProjectStudioPane({win, api, root, getCourseId, onReturnTo
     if (data && !disposed) statusEl.textContent = `Saved ${activePath}.`;
   }
 
+  async function deleteFileByPath(filePath) {
+    const cid = getCourseId();
+    const pid = state?.project?.project_id;
+    if (!cid || !pid || !filePath || filePath === 'spec.md') return;
+    if (typeof win.confirm === 'function' && !win.confirm(`Remove ${filePath} from this project workspace?`)) return;
+    DRAFT_BUFFERS.delete(draftKey(cid, pid, filePath));
+    const data = await postStudio({action: 'delete-file', path: filePath});
+    if (data && !disposed) statusEl.textContent = `Removed ${filePath}.`;
+  }
+
   async function changeStage(stageId) {
-    await flushDirtyFiles();
+    if (!(await flushDirtyFiles())) return;
     await postStudio({action: 'stage', stage: stageId});
   }
 
@@ -316,7 +338,7 @@ export function createProjectStudioPane({win, api, root, getCourseId, onReturnTo
     const pid = templateSelect.value;
     const cid = getCourseId();
     if (!pid || !cid || pid === state?.project?.project_id) return;
-    await flushDirtyFiles();
+    if (!(await flushDirtyFiles())) return;
     const data = await api.post(api.paths.projectStudio(cid), {action: 'select', project_id: pid});
     if (!disposed && data?.project) {
       state = data;
@@ -411,7 +433,7 @@ export function createProjectStudioPane({win, api, root, getCourseId, onReturnTo
   }
 
   async function submitForReview() {
-    await flushDirtyFiles();
+    if (!(await flushDirtyFiles())) return;
     const data = await postStudio({action: 'prepare-review'});
     if (data?.tutor_prompt) onReviewInTutor?.(data.tutor_prompt);
   }
@@ -421,17 +443,19 @@ export function createProjectStudioPane({win, api, root, getCourseId, onReturnTo
     async load(requestedProjectId = null) {
       const cid = getCourseId();
       if (!cid || !api?.paths?.projectStudio) return;
+      const seq = ++loadSeq;
       const pid = requestedProjectId || ACTIVE_BY_COURSE.get(cid) || null;
       const url = api.paths.projectStudio(cid) + (pid ? `?project_id=${encodeURIComponent(pid)}` : '');
       try {
         const data = await api.get(url);
-        if (!disposed && data?.project) {
+        if (seq !== loadSeq || disposed || cid !== getCourseId()) return;
+        if (data?.project) {
           state = data;
           ACTIVE_BY_COURSE.set(cid, data.project.project_id);
           render();
         }
       } catch (err) {
-        if (!disposed) statusEl.textContent = friendlyError(err, 'Could not open Project Studio.');
+        if (seq === loadSeq && !disposed) statusEl.textContent = friendlyError(err, 'Could not open Project Studio.');
       }
     },
     dispose() {

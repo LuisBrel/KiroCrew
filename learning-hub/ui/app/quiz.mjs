@@ -570,12 +570,13 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
     return saveRow(row);
   }
 
-  function finishStep(item, grade, ok) {
+  function finishStep(item, grade, ok, chosenText = '') {
     graded = true;
     save(item, grade, ok);
     if (!ok && ctx.store?.get?.().course?.id) {
       const topicLine = item.topic ? ` (Topic: ${item.topic})` : '';
-      const request = `I missed this practice question${topicLine}:\n${item.prompt}\n`
+      const chosenLine = chosenText ? `\nMy chosen answer: ${chosenText}` : '';
+      const request = `I missed this practice question${topicLine}:\n${item.prompt}${chosenLine}\n`
         + 'Help me pinpoint the misconception, contrast the rule briefly, and give me one quick follow-up check.';
       stage.append(h('div', {class: 'lh-row', style: {'margin-top': '10px'}},
         button('Drill this with tutor', {icon: 'chat', attrs: {'data-part': 'quiz-drill-tutor'}, onClick: () => {
@@ -850,7 +851,8 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
         stage.append(reveal(item) || '', topicTag(item) || '', selfGrade(item));
         return;
       }
-      const ok = Number(picked.value) === item.correct;
+      const pickedIdx = Number(picked.value);
+      const ok = pickedIdx === item.correct;
       stage.querySelector(`[data-choice="${item.correct}"]`).classList.add('right');
       if (!ok) picked.closest('.lh-opt').classList.add('wrong');
       if (ok) feedback.textContent = 'Correct.';
@@ -859,7 +861,8 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
       const answer = reveal(item);
       if (answer) stage.append(answer);
       stage.append(topicTag(item) || '');
-      finishStep(item, ok ? (usedHint ? GRADES.hard : GRADES.good) : GRADES.again, ok);
+      const chosenText = typeof item.displayChoices[pickedIdx] === 'string' ? item.displayChoices[pickedIdx] : '';
+      finishStep(item, ok ? (usedHint ? GRADES.hard : GRADES.good) : GRADES.again, ok, chosenText);
     } else if (target) {
       // G7: check the typed number with the model answer's tolerance and suggest the grade. Words, or an
       // empty box, fall back to self-grading with nothing suggested.

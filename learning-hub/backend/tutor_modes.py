@@ -370,17 +370,44 @@ def validate_action_item(raw: object) -> dict | None:
                 return None
             clean_params["section_id"] = sid
     elif kind == "start_mock_exam":
-        if not set(raw_params) <= {"unit_id", "timed"}:
+        if not set(raw_params) <= {"unit_id", "section_id", "scope", "timed"}:
             return None
-        if "unit_id" in raw_params:
-            uid = _safe_id(raw_params["unit_id"])
-            if not uid:
+        for k in ("unit_id", "section_id"):
+            if k in raw_params:
+                vid = _safe_id(raw_params[k])
+                if not vid:
+                    return None
+                clean_params[k] = vid
+        if "scope" in raw_params:
+            sc = raw_params["scope"]
+            if not isinstance(sc, str) or not ACTION_SCOPE.fullmatch(sc):
                 return None
-            clean_params["unit_id"] = uid
+            clean_params["scope"] = sc
         if "timed" in raw_params:
             if type(raw_params["timed"]) is not bool:
                 return None
             clean_params["timed"] = raw_params["timed"]
+    elif kind == "open_project_studio":
+        if not set(raw_params) <= {"project_id"}:
+            return None
+        if "project_id" in raw_params:
+            pid = _safe_id(raw_params["project_id"])
+            if not pid:
+                return None
+            clean_params["project_id"] = pid
+    elif kind == "show_weak_areas":
+        if not set(raw_params) <= {"scope", "section_id"}:
+            return None
+        if "scope" in raw_params:
+            sc = raw_params["scope"]
+            if not isinstance(sc, str) or not ACTION_SCOPE.fullmatch(sc):
+                return None
+            clean_params["scope"] = sc
+        if "section_id" in raw_params:
+            sid = _safe_id(raw_params["section_id"])
+            if not sid:
+                return None
+            clean_params["section_id"] = sid
     elif kind == "open_end_session":
         if raw_params:
             return None

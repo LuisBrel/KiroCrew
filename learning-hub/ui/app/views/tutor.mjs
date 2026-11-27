@@ -37,7 +37,7 @@ import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
 import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-checks.mjs';
 import {hydrateSimulators} from '../artifacts/sims/registry.mjs';
-import {createProjectQuickCard, hydrateProjectCards} from './tutor-project.mjs';
+import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
@@ -473,7 +473,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const projectQuick = createProjectQuickCard({
     api,
     getCourseId: () => courseId,
-    onOpenProjectsTab: () => ctx.navigate({view: 'projects'}),
+    onOpenProjectsTab: pid => {
+      if (pid) setActiveProject(courseId, pid);
+      ctx.navigate({view: 'projects'});
+    },
     onClose: () => toggleProjectQuick(false, {focus: true}),
   });
   const chatBody = h('div', {class: 'lh-chat-body', dataset: {part: 'tutor-conversation'}},
@@ -746,9 +749,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     run_exam_exercise: p => fillWithoutHijack(ACTION_TEXT.exam(p.topic || topicTitle())),
     start_trivia: () => practise('trivia'),
     start_mixed_practice: () => practise('mixed'),
-    start_mock_exam: () => ctx.navigate({view: 'practice'}),
+    start_mock_exam: () => {
+      ctx.store?.set?.({practiceIntent: 'exam'});
+      ctx.navigate({view: 'practice'});
+    },
     start_exam_steps: p => practise('steps', {sectionId: p.section_id}),
-    open_project_studio: () => ctx.navigate({view: 'projects'}),
+    open_project_studio: p => {
+      if (p?.project_id) setActiveProject(courseId, p.project_id);
+      ctx.navigate({view: 'projects'});
+    },
     show_weak_areas: () => showWeakAreas(),
     open_end_session: () => {
       const endBtn = headerSlot.querySelector('button');
@@ -921,7 +930,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               const files = Array.isArray(spec?.files) ? spec.files : [];
               if (cid && api?.paths?.projectStudio && files.length) {
                 try {
-                  await api.post(api.paths.projectStudio(cid), {action: 'apply-skeleton', title: spec.title, runner: spec.runner, files});
+                  const applied = await api.post(api.paths.projectStudio(cid), {action: 'apply-skeleton', title: spec.title, runner: spec.runner, files});
+                  if (applied?.project?.project_id) setActiveProject(cid, applied.project.project_id);
                   ctx.navigate({view: 'projects'});
                   toast?.('Skeleton applied — workspace opened in Projects tab.');
                 } catch (err) { toast?.(friendlyError(err, 'Could not apply project skeleton.')); }

@@ -91,3 +91,50 @@ def test_tutor_routes_and_needs_hub_handle_project_studio(isolated_app_data):
     assert tutor_routes.handles(["courses", "python", "project-studio"])
     out = tutor_routes.dispatch_tutor(None, "GET", ["courses", "python", "project-studio"], None, "")
     assert out["course_id"] == "python" and out["project"]["files"]
+
+
+def test_project_studio_delete_file_respects_spec_and_locked_files(isolated_app_data):
+    ws = project_studio.workspace("python")
+    pid = ws["project"]["project_id"]
+    with pytest.raises(ValueError, match="spec.md"):
+        project_studio.delete_file("python", pid, "spec.md")
+
+    project_studio.save_file("python", pid, "src/temp.py", "x = 1\n")
+    db = project_studio._conn()
+    try:
+        db.execute(
+            "UPDATE studio_files SET locked=1 WHERE course_id='python' AND project_id=? AND path='src/temp.py'",
+            (pid,),
+        )
+        db.commit()
+    finally:
+        db.close()
+
+    with pytest.raises(ValueError, match="locked"):
+        project_studio.delete_file("python", pid, "src/temp.py")
+
+    project_studio.save_file("python", pid, "src/extra.py", "y = 2\n")
+    after = project_studio.delete_file("python", pid, "src/extra.py")
+    assert all(f["path"] != "src/extra.py" for f in after["project"]["files"])
+
+
+def test_tutor_mode_action_validators_enforce_project_weak_and_exam_params():
+    import tutor_modes
+
+    assert tutor_modes.validate_action_item({"kind": "open_project_studio", "params": {"project_id": "cli-text-scorer"}}) == {
+        "kind": "open_project_studio",
+        "label": "Open Project Studio",
+        "params": {"project_id": "cli-text-scorer"},
+    }
+    assert tutor_modes.validate_action_item({"kind": "open_project_studio", "params": {"unexpected": 1}}) is None
+    assert tutor_modes.validate_action_item({"kind": "show_weak_areas", "params": {"scope": "section:PY0.1", "section_id": "PY0.1"}}) == {
+        "kind": "show_weak_areas",
+        "label": "View weak areas",
+        "params": {"scope": "section:PY0.1", "section_id": "PY0.1"},
+    }
+    assert tutor_modes.validate_action_item({"kind": "show_weak_areas", "params": {"scope": "bad"}}) is None
+    assert tutor_modes.validate_action_item({"kind": "start_mock_exam", "params": {"scope": "unit:u1", "section_id": "s-1-1", "timed": True}}) == {
+        "kind": "start_mock_exam",
+        "label": "Start mock exam",
+        "params": {"section_id": "s-1-1", "scope": "unit:u1", "timed": True},
+    }

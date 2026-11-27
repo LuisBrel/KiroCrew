@@ -420,6 +420,12 @@ def delete_file(course_id: str, project_id: str, path: str) -> dict:
         db = _conn()
         try:
             pid = _valid_project_id(project_id)
+            existing = db.execute(
+                "SELECT locked FROM studio_files WHERE course_id=? AND project_id=? AND path=?",
+                (course_id, pid, clean_path),
+            ).fetchone()
+            if existing and existing["locked"]:
+                raise ValueError(f"{clean_path} is locked")
             db.execute("DELETE FROM studio_files WHERE course_id=? AND project_id=? AND path=?", (course_id, pid, clean_path))
             db.execute("UPDATE studio_projects SET updated_at=? WHERE course_id=? AND project_id=?", (_now(), course_id, pid))
             db.commit()
