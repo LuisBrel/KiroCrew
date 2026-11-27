@@ -10,6 +10,7 @@ VIEWS = [
     ('modules', 'Modules'),
     ('study', 'Study'),
     ('tutor', 'Tutor'),
+    ('projects', 'Projects'),
     ('practice', 'Practice'),
     ('exam-prep', 'Exam prep'),
     ('progress', 'Progress'),

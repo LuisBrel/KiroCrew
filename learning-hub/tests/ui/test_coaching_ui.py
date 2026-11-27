@@ -62,8 +62,8 @@ def test_composer_upward_mode_icons_and_haiku_effort_unit(harness, tmp_path):
       }};
     }}""")
     assert out["placement"] == "above"
-    assert [r["val"] for r in out["optRows"]] == ["default", "debate", "coach", "apply", "guided"]
-    assert [r["txt"] for r in out["optRows"]] == ["Normal", "Debate", "Coach", "Apply", "Guided"]
+    assert [r["val"] for r in out["optRows"]] == ["default", "debate", "coach", "apply", "guided", "case_study", "portfolio", "project_report", "research_essay", "oral_defense"]
+    assert [r["txt"] for r in out["optRows"]] == ["Normal", "Debate", "Coach", "Apply", "Guided", "Case study", "Portfolio", "Project report", "Research essay", "Oral exam"]
     assert all(r["hasSvg"] for r in out["optRows"])
     assert "direct explanation" in out["statusTxt"].lower()
     assert out["haiku55"] is True

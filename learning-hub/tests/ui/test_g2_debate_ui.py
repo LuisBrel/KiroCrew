@@ -145,8 +145,9 @@ def test_g2_debate_mode_frames_the_turn_and_renders_positions(harness, tmp_path)
     trigger.click()
     page.wait_for_function(f"document.querySelectorAll('{MODE_OPTS}').length === 10")
     opts = page.evaluate(f"Array.from(document.querySelectorAll('{MODE_OPTS}')).map(o => [o.dataset.value, o.textContent, o.getAttribute('aria-selected')])")
-    assert opts == [['default', 'Normal', 'true'], ['debate', 'Debate', 'false'],
-                    ['coach', 'Coach', 'false'], ['apply', 'Apply', 'false'], ['guided', 'Guided', 'false']]
+    assert opts[:5] == [['default', 'Normal', 'true'], ['debate', 'Debate', 'false'],
+                        ['coach', 'Coach', 'false'], ['apply', 'Apply', 'false'], ['guided', 'Guided', 'false']]
+    assert len(opts) == 10
     page.locator(f'{MODE_OPTS}[data-value="debate"]').click()
     assert trigger.get_attribute('data-value') == 'debate' and 'Debate' in trigger.inner_text()
     assert trigger.get_attribute('aria-expanded') == 'false'

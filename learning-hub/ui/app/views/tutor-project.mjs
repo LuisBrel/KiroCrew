@@ -442,11 +442,15 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
         h('span', {class: 'lh-small', dataset: {part: 'dirty-state'}, text: dirtyText})),
       h('div', {class: 'lh-project-file-controls'},
         mdToggle,
+        cur && cur.path !== 'spec.md' && !cur.locked && !cur.is_stub
+          ? button('Reset stub', {cls: 'lh-btn-sm', onClick: () => resetFileToStub(cur.path)})
+          : null,
         cur && cur.path !== 'spec.md' && !cur.locked
           ? button('Delete file', {cls: 'lh-btn-sm', onClick: () => deleteFileByPath(cur.path)})
           : null));
 
     syncWorkbenchMode(cur, textValue);
+    runBtn.hidden = proj.runner === 'markdown';
     setRunLabel(proj.runner === 'sql-suite' ? 'Run SQL Suite' : 'Run Tests');
     updateSubmitEnabled();
   }
@@ -556,6 +560,27 @@ export function createProjectStudioPane({win, api, render: renderMarkdown = null
       if (!disposed) {
         renderView({resetScroll: true});
         statusEl.textContent = `Removed ${filePath}.`;
+      }
+    }
+  }
+
+  async function resetFileToStub(filePath) {
+    const cid = getCourseId();
+    const pid = state?.project?.project_id;
+    if (busy || runningAbort || !cid || !pid || !filePath || filePath === 'spec.md') return;
+    const ok = await askConfirmModal({
+      title: 'Reset file to starter stub?',
+      description: `Restore ${filePath} to its original starter stub? Your edits to this file will be replaced.`,
+      confirmLabel: 'Reset to stub',
+      danger: true,
+    });
+    if (!ok) return;
+    const data = await postStudio({action: 'reset-stub', path: filePath});
+    if (data?.project) {
+      DRAFT_BUFFERS.delete(draftKey(cid, pid, filePath));
+      if (!disposed) {
+        renderView({resetScroll: true});
+        statusEl.textContent = `Reset ${filePath} to starter stub.`;
       }
     }
   }

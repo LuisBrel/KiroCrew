@@ -222,6 +222,80 @@ TEMPLATES: dict[str, list[dict]] = {
             ],
         }
     ],
+    "german": [
+        {
+            "id": "de-b2-eroerterung",
+            "title": "B2 Erörterung & Stellungnahme Workspace",
+            "runner": "markdown",
+            "brief": "Plan a structured German B2 argumentative essay (Einleitung, Pro/Contra, Fazit) with Konjunktiv II / Nebensatz connectors and self-check.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# Schreibplan: B2 Erörterung\n\n## 1. Thema & Ziel (Problem & Users)\n- Streitfrage (z. B. Homeoffice vs. Büropräsenz):\n- Zielpublikum & Textsorte (sachliche Stellungnahme, 220–280 Wörter):\n\n## 2. Aufbau (Inputs & Structure)\n- Einleitung (Hinführung + These)\n- 2 Pro-Argumente + 2 Contra-Argumente mit konkretem Beispiel\n- Abwägendes Fazit\n\n## 3. Sprachliche Kriterien (Invariants)\n- Mindestens 3 Nebensätze (`weil`, `obwohl`, `damit` — Verb am Ende!)\n- Mindestens 1 Konjunktiv II (`könnte`, `sollte`, `würde`)\n\n## 4. Nicht-Ziele (Non-Goals)\n- Keine umgangssprachlichen Füllwörter.\n",
+                },
+                {
+                    "path": "aufsatz.md",
+                    "content": "# Erörterung (Entwurf)\n\n## Einleitung\n<!-- Hinführung + Fragestellung -->\n\n## Hauptteil: Pro & Contra\n<!-- Argument 1 (weil / obwohl ...) -->\n\n## Fazit\n<!-- Eigene begründete Position -->\n",
+                },
+                {
+                    "path": "redemittel.md",
+                    "content": "# B2 Redemittel & Verbstellung\n\n| Funktion | Formulierung |\n|---|---|\n| Einleiten | *In der aktuellen Diskussion stellt sich die Frage, ob ...* |\n| Entgegenhalten | *Obwohl ..., lässt sich nicht leugnen, dass ...* |\n| Abwägen | *Einerseits ..., andererseits ...* |\n| Schlussfolgern | *Zusammenfassend lässt sich sagen, dass ...* |\n",
+                },
+                {
+                    "path": "self_check.md",
+                    "content": "# Selbstkontrolle vor Abgabe\n\n- [ ] Verbposition im Hauptsatz (V2) & Nebensatz (Verb am Ende) geprüft?\n- [ ] Kasus nach Präpositionen (`wegen` + Gen., `mit` + Dat.) geprüft?\n- [ ] Wortanzahl im Zielbereich?\n",
+                },
+            ],
+        }
+    ],
+    "communication-business": [
+        {
+            "id": "cb-pyramid-memo",
+            "title": "Executive Pyramid Memo & Stakeholder Alignment",
+            "runner": "markdown",
+            "brief": "Draft a SCQA Executive Brief, Stakeholder Objection Matrix, and Clarity Checklist using Communication & Business frameworks.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# Communication Brief Spec\n\n## 1. Audience & Purpose\n- Primary decision-maker(s) and concrete decision needed:\n\n## 2. Structure Contract (Pyramid / SCQA)\n- Situation -> Complication -> Question -> Answer (lead with recommendation).\n\n## 3. Invariants & Risk Checks\n- Every claim backed by 1 verifiable metric or source; address top stakeholder objection explicitly.\n\n## 4. Non-Goals\n- Skip technical implementation appendix.\n",
+                },
+                {
+                    "path": "executive_brief.md",
+                    "content": "# Executive Memo (Draft)\n\n## Recommendation (Answer First)\n\n## Context (Situation & Complication)\n\n## Supporting Pillars & Evidence\n\n## Risks & Next Steps\n",
+                },
+                {
+                    "path": "stakeholder_map.md",
+                    "content": "# Stakeholder & 4-Ears Alignment\n\n| Stakeholder | Core Priority | Likely Objection | Empathetic Reframe |\n|---|---|---|---|\n| Finance | Cost / ROI | | |\n| Operations | Reliability | | |\n",
+                },
+                {
+                    "path": "revision_notes.md",
+                    "content": "# Clarity & Conciseness Checklist\n\n- [ ] Recommendation appears in the first 3 sentences?\n- [ ] Passive voice replaced by clear actor + action?\n",
+                },
+            ],
+        }
+    ],
+    "interdisciplinary-knowledge": [
+        {
+            "id": "ik-synthesis-memo",
+            "title": "Cross-Domain Thesis & Evidence Synthesis",
+            "runner": "markdown",
+            "brief": "Compare two disciplinary perspectives using Toulmin claims, evidence quality, and counterarguments.",
+            "skeleton": [
+                {
+                    "path": "spec.md",
+                    "content": "# Synthesis Spec\n\n## 1. Research Question & Scope\n- Answerable cross-disciplinary question:\n\n## 2. Claims, Evidence & Lenses (Toulmin)\n- Claim + Verified Evidence + Warrant + Strongest Counterargument.\n\n## 3. Invariants (Epistemic Discipline)\n- Distinguish correlation from causation; never extrapolate beyond cited data.\n\n## 4. Non-Goals\n- Literature review outside the two named disciplines.\n",
+                },
+                {
+                    "path": "synthesis_memo.md",
+                    "content": "# Cross-Domain Synthesis (Draft)\n\n## Thesis Statement\n\n## Disciplinary Lens A vs. Lens B\n\n## Strongest Counterargument & Rebuttal\n\n## Qualified Conclusion\n",
+                },
+                {
+                    "path": "source_matrix.md",
+                    "content": "# Evidence & Method Matrix\n\n| Source / Study | Method | Key Finding | Key Limitation |\n|---|---|---|---|\n| | | | |\n",
+                },
+            ],
+        }
+    ],
 }
 
 FALLBACK_TEMPLATE = {
@@ -526,6 +600,44 @@ def delete_file(course_id: str, project_id: str, path: str) -> dict:
             db.close()
 
 
+def reset_stub(course_id: str, project_id: str, path: str) -> dict:
+    clean_path = _valid_path(path)
+    if clean_path in ("spec.md",):
+        raise ValueError("spec.md cannot be reset destructively")
+    with _DB_LOCK:
+        db = _conn()
+        try:
+            pid = _valid_project_id(project_id)
+            row = db.execute("SELECT * FROM studio_projects WHERE course_id=? AND project_id=?", (course_id, pid)).fetchone()
+            if row is None:
+                raise KeyError("Project not found")
+            existing = db.execute(
+                "SELECT locked FROM studio_files WHERE course_id=? AND project_id=? AND path=?",
+                (course_id, pid, clean_path),
+            ).fetchone()
+            if existing and existing["locked"]:
+                raise ValueError(f"{clean_path} is locked")
+            tmpls = _templates_for(course_id)
+            match_tmpl = next((t for t in tmpls if t["id"] == pid), tmpls[0])
+            stub_entry = next((s for s in match_tmpl.get("skeleton", []) if s.get("path") == clean_path), None)
+            if stub_entry is None:
+                raise ValueError(f"No starter stub exists for {clean_path}")
+            content = str(stub_entry.get("content") or "")
+            now = _now()
+            db.execute(
+                """INSERT INTO studio_files(course_id, project_id, path, content, stub_hash, is_stub, locked, version, updated_at)
+                   VALUES (?, ?, ?, ?, ?, 1, 0, 1, ?)
+                   ON CONFLICT(course_id, project_id, path)
+                   DO UPDATE SET content=excluded.content, stub_hash=excluded.stub_hash, is_stub=1, version=studio_files.version+1, updated_at=excluded.updated_at""",
+                (course_id, pid, clean_path, content, _sha(content), now),
+            )
+            db.execute("UPDATE studio_projects SET updated_at=? WHERE course_id=? AND project_id=?", (now, course_id, pid))
+            db.commit()
+            return workspace(course_id, pid)
+        finally:
+            db.close()
+
+
 def set_stage(course_id: str, project_id: str, stage: str) -> dict:
     if stage not in STAGES:
         raise ValueError(f"Unsupported stage: {stage!r}")
@@ -644,6 +756,8 @@ def dispatch(course_id: str, method: str, payload: dict | None, params: dict) ->
         return save_file(course_id, pid, payload.get("path"), payload.get("content"))
     if action == "delete-file":
         return delete_file(course_id, pid, payload.get("path"))
+    if action == "reset-stub":
+        return reset_stub(course_id, pid, payload.get("path"))
     if action == "record-run":
         return record_run(course_id, pid, payload.get("run_summary") or {})
     if action == "prepare-review":

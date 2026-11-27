@@ -146,8 +146,24 @@ def test_project_studio_stem_templates_cover_stats_math_cv_and_ai(isolated_app_d
         ("math-analysis", "math-", "src/analysis_lab.py"),
         ("computer-vision", "cv-", "src/conv_lab.py"),
         ("artificial-intelligence", "ai-", "src/astar_lab.py"),
+        ("german", "de-", "aufsatz.md"),
+        ("communication-business", "cb-", "executive_brief.md"),
+        ("interdisciplinary-knowledge", "ik-", "synthesis_memo.md"),
     ):
         ws = project_studio.workspace(cid)
         assert ws["project"]["project_id"].startswith(expected_prefix), cid
         paths = {f["path"] for f in ws["project"]["files"]}
         assert {"spec.md", expected_file} <= paths, (cid, paths)
+
+
+def test_project_studio_reset_stub_restores_template_file(isolated_app_data):
+    ws = project_studio.workspace("python")
+    pid = ws["project"]["project_id"]
+    project_studio.save_file("python", pid, "src/pipeline.py", "def score_batch(rows):\n    return {}\n")
+    edited = next(f for f in project_studio.workspace("python", pid)["project"]["files"] if f["path"] == "src/pipeline.py")
+    assert edited["is_stub"] is False
+
+    restored = project_studio.reset_stub("python", pid, "src/pipeline.py")
+    restored_file = next(f for f in restored["project"]["files"] if f["path"] == "src/pipeline.py")
+    assert restored_file["is_stub"] is True
+    assert "NotImplementedError" in restored_file["content"]

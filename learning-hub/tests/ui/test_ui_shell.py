@@ -319,8 +319,8 @@ res.notes = [home.plainNote('Work through sec-1-3 next.', outline), home.plainNo
              home.plainNote('Read the whole well-known proof.', outline), home.plainNote('', outline)];
 console.log(JSON.stringify(res));
 """)
-    assert out['ids'] == ['home', 'degree', 'modules', 'study', 'tutor', 'practice', 'exam-prep', 'progress', 'library', 'studio', 'notes', 'sources', 'owner']
-    assert out['tabs'] == ['home', 'degree', 'modules', 'study', 'tutor', 'practice', 'exam-prep', 'progress', 'library', 'studio']
+    assert out['ids'] == ['home', 'degree', 'modules', 'study', 'tutor', 'projects', 'practice', 'exam-prep', 'progress', 'library', 'studio', 'notes', 'sources', 'owner']
+    assert out['tabs'] == ['home', 'degree', 'modules', 'study', 'tutor', 'projects', 'practice', 'exam-prep', 'progress', 'library', 'studio']
     for label in out['labels']:
         assert re.fullmatch(r'[A-Z][a-z]+(?: [a-z]+)*', label), label
     assert out['studio'].endswith('/ui/app/content-studio.mjs') and out['study'].endswith('/ui/app/views/study.mjs')
@@ -374,7 +374,7 @@ def test_boot_shows_course_nav_and_home(harness):
     assert page.locator('[data-part="note"]').inner_text().endswith('Work through the ratio test example in Convergence tests, then try the three practice questions.')
     page.wait_for_selector('.lh-weak li')
     assert page.locator('.lh-weak li strong').all_inner_texts() == ['Geometric series with a negative ratio', 'Limits of functions']
-    assert page.locator('[role="tablist"]').count() == 1 and page.locator('[role="tab"]').count() == 10
+    assert page.locator('[role="tablist"]').count() == 1 and page.locator('[role="tab"]').count() == 11
     assert page.locator('.lh-stat-num').nth(1).inner_text() == '2 h 22 min'
     assert_clean(h)
 
@@ -487,7 +487,7 @@ def test_u11_tabs_follow_the_wai_aria_pattern(harness):
     page.keyboard.press('Home'); assert active() == 'lh-tab-home'
     page.keyboard.press('End'); assert active() == 'lh-tab-studio'
     page.keyboard.press('Home')
-    for _ in range(5):
+    for _ in range(6):
         page.keyboard.press('ArrowRight')
     assert active() == 'lh-tab-practice'
     page.keyboard.press('Enter')
