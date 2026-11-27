@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import io
 import json
 import os
 import socket
@@ -14,7 +15,7 @@ from dataclasses import replace
 from http.client import HTTPResponse
 from pathlib import Path
 from threading import Thread
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 
 import pytest
@@ -424,6 +425,69 @@ def test_signed_preflight_offline(gateway_request, monkeypatch) -> None:
     assert code == 503
     assert body["status"] == "worker_offline"
     assert body["can_start"] is True
+
+
+@pytest.mark.parametrize(("status", "worker_body"), [
+    (422, {"error": "weights_unavailable", "detail": "Model weights are not available."}),
+    (409, {
+        "error": "kernel_busy",
+        "holder_service": "omlx",
+        "pid": 4242,
+        "detail": "MLX kernel is held by another service.",
+    }),
+])
+def test_signed_spectrum_propagates_worker_errors(gateway_request, fusion_config, monkeypatch, status, worker_body) -> None:
+    payload = {"model": "test-model", "layer": 3}
+
+    def raise_worker_error(request, timeout):
+        assert request.full_url == f"http://{fusion_config.worker_host}:{fusion_config.worker_port}/api/action/simulate_steering"
+        assert request.get_method() == "POST"
+        assert json.loads(request.data) == payload
+        assert timeout == 30.0
+        raise HTTPError(request.full_url, status, "worker error", {}, io.BytesIO(json.dumps(worker_body).encode()))
+
+    monkeypatch.setattr(mlx_worker_bridge.urllib.request, "urlopen", raise_worker_error)
+    assert gateway_request("POST", "/mlx/spectrum", payload) == (status, worker_body)
+
+
+def test_signed_spectrum_forwards_storage_mode_and_preserves_metrics(gateway_request, fusion_config, monkeypatch) -> None:
+    payload = {"model": "test-model", "layer": 3, "storage_mode": "bf16_lowrank_residual"}
+    worker_body = {
+        "status": "ok",
+        "storage_mode": "bf16_lowrank_residual",
+        "adapter_overhead_kb": 1.25,
+        "dense_overhead_kb": 4.5,
+        "compression_ratio": 3.6,
+        "bf16_drift_pct": 0.12,
+        "signal_survival_cos": 0.998,
+    }
+
+    class WorkerResponse:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return False
+
+        def read(self):
+            return json.dumps(worker_body).encode()
+
+    def return_worker_response(request, timeout):
+        assert request.full_url == f"http://{fusion_config.worker_host}:{fusion_config.worker_port}/api/action/simulate_steering"
+        assert request.get_method() == "POST"
+        assert json.loads(request.data) == payload
+        assert timeout == 30.0
+        return WorkerResponse()
+
+    monkeypatch.setattr(mlx_worker_bridge.urllib.request, "urlopen", return_worker_response)
+    code, response = gateway_request("POST", "/mlx/spectrum", payload)
+    assert code == 200
+    assert response == worker_body
+    assert response["storage_mode"] == "bf16_lowrank_residual"
+    for metric in ("adapter_overhead_kb", "dense_overhead_kb", "compression_ratio", "bf16_drift_pct", "signal_survival_cos"):
+        assert response[metric] == worker_body[metric]
 
 
 def test_signed_fusion_lease_release_blocks_live_and_requires_stale_confirmation(gateway_request, fusion_config, monkeypatch) -> None:
