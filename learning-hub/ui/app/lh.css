@@ -602,9 +602,9 @@
   .lh-top-tools { flex: 1; min-width: 0; justify-content: flex-end; }
   .lh-breadcrumb { display: none; }
   .lh-search { flex: 1; min-height: 44px; min-width: 0; padding: 0 8px; gap: 6px; }
-  .lh-search input { width: 100%; min-width: 48px; flex: 1; font-size: 16px; }
+  .lh-search input { width: 100%; min-width: 48px; min-height: 44px; flex: 1; font-size: 16px; }
   .lh-seg { flex: none; padding: 2px; }
-  .lh-seg label { width: 29px; min-height: 38px; padding: 6px 4px; justify-content: center; }
+  .lh-seg label { width: 26px; min-height: 38px; padding: 6px 3px; justify-content: center; }
   .lh-seg label span { display: none; }
   .lh-app .lh-mobile-toggle, .lh-app .lh-focus-toggle { width: 44px; min-height: 44px; }
   .lh-content { padding: 16px 14px calc(32px + env(safe-area-inset-bottom)); }
@@ -1918,9 +1918,13 @@
   .lh-app .lh-project-pane-full > .lh-card { padding: 14px 12px; }
   .lh-app .lh-project-switcher-wrap { width: 100%; }
   .lh-app .lh-project-switcher-wrap .lh-select-trigger,
+  .lh-app .lh-select-trigger,
+  .lh-app .lh-select,
+  .lh-app .lh-bug-btn,
   .lh-app .lh-project-view-tabs button,
   .lh-app .lh-project-file-btn,
   .lh-app .lh-btn.lh-btn-sm { min-height: 44px; }
+  .lh-app .lh-bug-btn { width: 44px; height: 44px; }
   .lh-app .lh-project-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .lh-app .lh-project-head .lh-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
   .lh-app .lh-project-head .lh-row > .lh-btn { width: 100%; justify-content: center; }

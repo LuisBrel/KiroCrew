@@ -298,8 +298,8 @@ def test_iphone_17e_views_touch_targets_composer_and_search(harness):
     )
     assert small_btns == 0
 
-    # Practice & Exam prep: zero horizontal overflow
-    for route in ('practice', 'exam-prep'):
+    # Practice, Exam prep, Progress, Degree, Modules, Studio, Owner: zero horizontal overflow
+    for route in ('practice', 'exam-prep', 'progress', 'degree', 'modules', 'studio', 'owner'):
         page.goto(page.url.split('#')[0] + f'#/math-analysis/unit-1/sec-1-1/{route}')
         page.wait_for_selector(f'#lh-panel-{route}[data-state="ready"]')
         assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1'), route
