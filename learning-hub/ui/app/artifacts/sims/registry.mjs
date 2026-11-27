@@ -6,6 +6,7 @@ import * as sqlJoin from './sql-join-explorer.mjs';
 import * as funcShift from './function-shift-explorer.mjs';
 import * as scopeFrame from './scope-frame-stepper.mjs';
 import * as germanSyntax from './german-syntax-builder.mjs';
+import * as spanishContrast from './spanish-contrast-lab.mjs';
 import * as searchMdp from './search-mdp-stepper.mjs';
 import * as cloudSla from './cloud-sla-architecture-sim.mjs';
 import * as argMapper from './argument-evidence-mapper.mjs';
@@ -21,6 +22,7 @@ export const SIMS = Object.freeze({
   'function-shift-explorer': funcShift,
   'scope-frame-stepper': scopeFrame,
   'german-syntax-builder': germanSyntax,
+  'spanish-contrast-lab': spanishContrast,
   'search-mdp-stepper': searchMdp,
   'cloud-sla-architecture-sim': cloudSla,
   'argument-evidence-mapper': argMapper,
@@ -37,6 +39,7 @@ const PREDICT_PROMPTS = Object.freeze({
   'function-shift-explorer': 'Predict the direction of the vertex/asymptote shift before moving the sliders.',
   'scope-frame-stepper': 'Predict which frame owns the binding or mutation before stepping.',
   'german-syntax-builder': 'Predict the finite verb position (V2 vs. verb-final) before toggling the clause.',
+  'spanish-contrast-lab': 'Predict which Spanish form fits the invariant rule before revealing the contrast.',
   'search-mdp-stepper': 'Predict which node expands next (or how gamma shifts V) before stepping.',
   'cloud-sla-architecture-sim': 'Predict whether serial or parallel redundancy raises availability before toggling.',
   'argument-evidence-mapper': 'Predict which warrant or rebuttal weakens the claim before revealing links.',

@@ -42,7 +42,7 @@ SIMULATORS_BY_COURSE = {
     "artificial-intelligence": ["search-mdp-stepper"],
     "german": ["german-syntax-builder"],
     "german-c1": ["german-syntax-builder"],
-    "spanish": ["german-syntax-builder"],
+    "spanish": ["spanish-contrast-lab"],
     "cloud-computing": ["cloud-sla-architecture-sim"],
     "interdisciplinary-knowledge": ["argument-evidence-mapper"],
     "communication-business": ["comm-framework-studio"],

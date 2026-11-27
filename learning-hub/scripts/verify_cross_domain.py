@@ -29,7 +29,7 @@ COURSES = (
 SIMS = {
     "german": "german-syntax-builder",
     "german-c1": "german-syntax-builder",
-    "spanish": "german-syntax-builder",
+    "spanish": "spanish-contrast-lab",
     "python": "scope-frame-stepper",
     "sql-databases": "sql-join-explorer",
     "math-analysis": "series-ratio-plot",

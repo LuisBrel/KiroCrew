@@ -500,7 +500,7 @@ ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
         (re.compile(r"\b(modalpartikel|register|erörterung|stellungnahme|widerspruch)\b", re.I), "lh-check:c1-register-audit"),
     ],
     "spanish": [
-        (re.compile(r"\b(ser|estar|por|para|subjuntivo|indefinido|imperfecto|tilde|acento|pronoun|clitic)\b", re.I), "lh-sim:german-syntax-builder"),
+        (re.compile(r"\b(ser|estar|por|para|subjuntivo|indefinido|imperfecto|tilde|acento|pronoun|clitic)\b", re.I), "lh-sim:spanish-contrast-lab"),
         (re.compile(r"\b(gustar|doler|reflexive|si-clause|condicional|discurso referido)\b", re.I), "lh-check:spanish-contrast"),
     ],
     "statistics": [

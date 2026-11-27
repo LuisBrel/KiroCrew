@@ -22,6 +22,7 @@ SIM_IDS = (
     "function-shift-explorer",
     "scope-frame-stepper",
     "german-syntax-builder",
+    "spanish-contrast-lab",
     "search-mdp-stepper",
     "cloud-sla-architecture-sim",
     "argument-evidence-mapper",
@@ -459,6 +460,14 @@ def parse_sim(body: str) -> dict | None:
             "case_focus": cfocus,
             "slots": {"vorfeld": vorfeld, "verb1": verb1, "mittelfeld": mf, "verb2": verb2},
         }
+
+    elif sim_id == "spanish-contrast-lab":
+        if set(params) - {"focus"}:
+            return None
+        focus = str(params.get("focus", "ser_estar")).strip().lower()
+        if focus not in ("ser_estar", "por_para", "past_aspect", "mood_subjunctive"):
+            return None
+        clean_params = {"focus": focus}
 
     elif sim_id == "search-mdp-stepper":
         smode = str(params.get("mode", "search")).strip().lower()

@@ -1,0 +1,83 @@
+/** Interactive Spanish Contrast Lab (Ser/Estar, Por/Para, Indefinido/Imperfecto, Subjuntivo). */
+import {h, button, replace} from '../../dom.mjs';
+
+const CONTRASTS = {
+  ser_estar: {
+    label: 'Ser vs Estar',
+    rule: 'Ser classifies identity, origin, profession, time, and event locations. Estar locates people/objects in space and marks contingent states or results.',
+    pairs: [
+      ['Es listo', 'He is clever (inherent trait)', 'Está listo', 'He is ready (current state)'],
+      ['La reunión es en la sala 4', 'Event location always uses ser', 'El informe está en la mesa', 'Physical object location uses estar'],
+      ['La clase es aburrida', 'The class is boring (characteristic)', 'Estoy aburrido', 'I am bored (state/mood)'],
+    ],
+  },
+  por_para: {
+    label: 'Por vs Para',
+    rule: 'Por encodes origin, cause/motive, path/movement through, exchange, duration, and passive agent. Para encodes destination, goal (+ inf.), recipient, deadline, and perspective.',
+    pairs: [
+      ['Gracias por tu ayuda', 'Cause / motive = por', 'Este regalo es para ti', 'Recipient = para'],
+      ['Caminamos por el parque', 'Path / through = por', 'Salimos para Madrid', 'Destination = para'],
+      ['Es para el lunes', 'Deadline = para', 'Trabajé por dos horas', 'Duration = por'],
+    ],
+  },
+  past_aspect: {
+    label: 'Indefinido vs Imperfecto',
+    rule: 'Imperfecto views inside an unbounded state, habit, or background. Indefinido imposes a closed boundary (completed event, onset, or refusal).',
+    pairs: [
+      ['Sabía la respuesta', 'Knew (ongoing background state)', 'Supe la verdad ayer', 'Found out (onset/discovery)'],
+      ['No quería ir', 'Didn’t want to go (internal attitude)', 'No quiso firmar', 'Refused to sign (bounded act)'],
+      ['Llovía mucho…', 'Background weather (imperfecto)', '…cuando salimos de casa', 'Interrupting event (indefinido)'],
+    ],
+  },
+  mood_subjunctive: {
+    label: 'Indicativo vs Subjuntivo',
+    rule: 'Indicative asserts/declares a fact the speaker commits to. Subjunctive marks non-declaration (desire, evaluation, doubt, future temporal, or unknown antecedent).',
+    pairs: [
+      ['Creo que es verdad', 'Declaration -> Indicativo', 'No creo que sea verdad', 'Doubt/denial -> Subjuntivo'],
+      ['Busco un piso que tiene terraza', 'Specific known flat -> Indicativo', 'Busco un piso que tenga terraza', 'Any flat matching criteria -> Subjuntivo'],
+      ['Aunque llueve, salimos', 'Factual concession -> Indicativo', 'Aunque llueva mañana, iremos', 'Hypothetical -> Subjuntivo'],
+    ],
+  },
+};
+
+export function mount(host, spec, {onWorksheet} = {}) {
+  let focus = CONTRASTS[spec.params?.focus] ? spec.params.focus : 'ser_estar';
+  let revealed = false;
+
+  const pairBox = h('div');
+  const modeBtns = Object.entries(CONTRASTS).map(([key, cfg]) =>
+    button(cfg.label, {
+      cls: 'lh-btn-sm',
+      onClick: () => { focus = key; revealed = false; draw(); },
+    }));
+
+  const revealBtn = button('Reveal contrast rule', {
+    cls: 'lh-btn-sm',
+    onClick: () => { revealed = !revealed; draw(); },
+  });
+
+  function draw() {
+    const keys = Object.keys(CONTRASTS);
+    modeBtns.forEach((b, idx) => b.setAttribute('aria-pressed', String(keys[idx] === focus)));
+    revealBtn.textContent = revealed ? 'Hide invariant rule' : 'Reveal invariant rule';
+    const cur = CONTRASTS[focus];
+    replace(pairBox,
+      revealed ? h('p', {class: 'lh-small lh-sim-preview', text: cur.rule}) : null,
+      h('table', {class: 'lh-sim-matrix'},
+        h('thead', null, h('tr', null, h('th', {text: 'Form A'}), h('th', {text: 'Meaning A'}), h('th', {text: 'Form B'}), h('th', {text: 'Meaning B'}))),
+        h('tbody', null, ...cur.pairs.map(([a, ma, b, mb]) =>
+          h('tr', null, h('td', {text: a}), h('td', {text: ma}), h('td', {text: b}), h('td', {text: mb}))))));
+  }
+
+  const wsBtn = typeof onWorksheet === 'function' ? button('Draft in Scratchpad', {
+    cls: 'lh-btn-sm', icon: 'note',
+    onClick: () => onWorksheet('scratchpad', `Topic: ${spec.title}\nContrast: ${CONTRASTS[focus].label}\n\n1. Sentence A:\n\n2. Sentence B:\n`),
+  }) : null;
+
+  draw();
+  replace(host,
+    h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: 'Spanish Contrast Lab'})),
+    spec.caption ? h('p', {class: 'lh-small', text: spec.caption}) : null,
+    h('div', {class: 'lh-row'}, ...modeBtns, revealBtn, wsBtn),
+    pairBox);
+}
