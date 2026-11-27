@@ -252,7 +252,8 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "vocabulary": []
         },
         {
           "number": "1.2",
@@ -337,7 +338,8 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "vocabulary": []
         },
         {
           "number": "1.3",
@@ -422,7 +424,8 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "vocabulary": []
         }
       ],
       "unit_self_test": [
@@ -1789,6 +1792,22 @@
               "term": "verstehen",
               "pos": "verb",
               "level": "A1"
+            },
+            {
+              "id": "de.a1.6b53974263",
+              "term": "mit",
+              "meaning": "with, by (takes Dativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Ich fahre jeden Morgen mit dem Zug zur Arbeit."
+            },
+            {
+              "id": "de.a1.3399d2aca9",
+              "term": "wissen",
+              "meaning": "to know [a fact] (weiß, wusste, gewusst)",
+              "pos": "verb",
+              "level": "A1",
+              "example": "Weißt du schon, wann die nächste Prüfung stattfindet?"
             }
           ],
           "paradigms": [
@@ -2065,6 +2084,12 @@
               "question": "When do you use Sie instead of du?",
               "answer": "Sie is the formal/polite form used with strangers, older people, officials, and in professional settings; du is informal, for friends, family, children, and fellow students.",
               "type": "concept"
+            },
+            {
+              "question": "Which grammatical case do the prepositions mit, bei, von, zu, and seit always require, and what is the contracted form of zu + dem?",
+              "answer": "Dativ; zum (e.g., zum Bahnhof).",
+              "hint": "Think of the core Dativ group (aus, bei, mit, nach, seit, von, zu).",
+              "why": "CEFR A1 check"
             }
           ],
           "source_refs": [
@@ -3689,6 +3714,22 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "015ed63d87dd496e11f62b29db8a9286db5ed44c9dd786a0173c7b65011860ba"
               }
+            },
+            {
+              "id": "de.a1.9e530f4443",
+              "term": "bei",
+              "meaning": "at, near, with (takes Dativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Sie arbeitet seit drei Jahren bei einer deutschen Firma."
+            },
+            {
+              "id": "de.a1.f01f90edb3",
+              "term": "kennen",
+              "meaning": "to know, be familiar with [person/place/thing] (kannte, gekannt)",
+              "pos": "verb",
+              "level": "A1",
+              "example": "Ich kenne diese Gegend sehr gut, weil ich dort lange gewohnt habe."
             }
           ],
           "paradigms": [
@@ -3977,6 +4018,12 @@
               "question": "What is the name of the letter ß and where can it NOT appear?",
               "answer": "It is called Eszett (or scharfes S). It cannot appear at the beginning of a word.",
               "type": "recall"
+            },
+            {
+              "question": "Translate into German: \"I have been learning German for six months.\" (Use the correct tense and preposition.)",
+              "answer": "Ich lerne seit sechs Monaten Deutsch.",
+              "hint": "German uses Präsens + seit + Dativ (adding -n to the dative plural Monaten) for ongoing durations.",
+              "why": "CEFR A1 check"
             }
           ],
           "source_refs": [
@@ -5159,6 +5206,22 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "f247f4d74bb447569f438ae64ca1ac8457e13e67c56c733d8480ce5efdbaac02"
               }
+            },
+            {
+              "id": "de.a1.bf8d8b8fdf",
+              "term": "von",
+              "meaning": "from, of, by (takes Dativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Das Büro liegt nur fünf Minuten vom Bahnhof entfernt."
+            },
+            {
+              "id": "de.a1.fd9208602d",
+              "term": "waschen",
+              "meaning": "to wash (wäscht, wusch, gewaschen)",
+              "pos": "verb",
+              "level": "A1",
+              "example": "Er wäscht seine Sportkleidung direkt nach dem Training."
             }
           ],
           "paradigms": [
@@ -5462,6 +5525,12 @@
               "question": "Why is 'sechzehn' spelled without an -s in the middle compared to 'sechs'?",
               "answer": "The tens forms clip the base word: sechs -> sechzehn / sechzig and sieben -> siebzehn / siebzig. It is an irregular but fixed spelling to keep them easy to say.",
               "type": "recall"
+            },
+            {
+              "question": "When do you use wissen versus kennen in German? Give one short example of each.",
+              "answer": "wissen is for facts or clauses (Ich weiß die Antwort), whereas kennen is for familiarity with people, places, or things (Ich kenne Berlin).",
+              "hint": "One takes facts or dass/ob clauses; the other takes a direct object you are acquainted with.",
+              "why": "CEFR A1 check"
             }
           ],
           "source_refs": [
@@ -7590,6 +7659,22 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "c53ed3f1262ecb5f1a9fec5f6ffa76a499b776f98098c96474dc58f33590aec5"
               }
+            },
+            {
+              "id": "de.a1.57c2f8bb56",
+              "term": "zu",
+              "meaning": "to, at (takes Dativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Nach dem Feierabend gehe ich noch kurz zum Supermarkt."
+            },
+            {
+              "id": "de.a1.bd2bde7b7f",
+              "term": "aufhören",
+              "meaning": "to stop, quit (separable; mit + Dativ)",
+              "pos": "verb",
+              "level": "A1",
+              "example": "Um 18 Uhr höre ich mit der Arbeit auf und gehe nach Hause."
             }
           ],
           "paradigms": [
@@ -7881,6 +7966,12 @@
               "question": "What is the plural of 'die Tochter'?",
               "answer": "die Töchter (the vowel takes an umlaut).",
               "type": "recall"
+            },
+            {
+              "question": "Conjugate the separable verb aufhören and the stem-changing verb waschen in the 3rd person singular Präsens (er/sie).",
+              "answer": "er/sie hört ... auf; er/sie wäscht.",
+              "hint": "Separable prefixes move to the end; a shifts to ä in 2nd and 3rd person singular.",
+              "why": "CEFR A1 check"
             }
           ],
           "source_refs": [
@@ -9766,6 +9857,22 @@
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
                 "binding_sha256": "a4c4c89855ec9764250421d3d78d868db3f59fead79099c38e3b44a7a1a7c608"
               }
+            },
+            {
+              "id": "de.a1.af3e02a4da",
+              "term": "für",
+              "meaning": "for (takes Akkusativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Vielen Dank für Ihre schnelle Rückmeldung."
+            },
+            {
+              "id": "de.a1.b9abad7431",
+              "term": "abholen",
+              "meaning": "to pick up, collect (separable)",
+              "pos": "verb",
+              "level": "A1",
+              "example": "Ich hole das Paket nach der Arbeit bei der Post ab."
             }
           ],
           "paradigms": [
@@ -12833,6 +12940,22 @@
               "term": "vergessen",
               "pos": "verb",
               "level": "A1"
+            },
+            {
+              "id": "de.a1.2e3305c548",
+              "term": "ohne",
+              "meaning": "without (takes Akkusativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Ohne einen guten Plan verlieren wir im Projekt viel Zeit."
+            },
+            {
+              "id": "de.a1.f8399ddef4",
+              "term": "schnell",
+              "meaning": "fast, quick (opposite of langsam)",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "Mit der U-Bahn bin ich deutlich schneller im Stadtzentrum als mit dem Auto."
             }
           ],
           "paradigms": [
@@ -16357,6 +16480,22 @@
               "term": "treffen",
               "pos": "verb",
               "level": "A1"
+            },
+            {
+              "id": "de.a1.548ffe6373",
+              "term": "durch",
+              "meaning": "through, by means of (takes Akkusativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Wir gehen auf dem Heimweg gern durch den Park."
+            },
+            {
+              "id": "de.a1.a11e51ec6b",
+              "term": "schlecht",
+              "meaning": "bad, poor (opposite of gut)",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "Bei dem schlechten Wetter bleiben wir heute lieber zu Hause."
             }
           ],
           "paradigms": [
@@ -20509,6 +20648,22 @@
               "gender": "das",
               "example": "Das Messer liegt rechts.",
               "plural": "die Messer"
+            },
+            {
+              "id": "de.a1.9d71fe4204",
+              "term": "seit",
+              "meaning": "since, for [duration up to now] (takes Dativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Er lernt seit sechs Monaten jeden Tag zwanzig Minuten Deutsch."
+            },
+            {
+              "id": "de.a1.47251be45f",
+              "term": "einfach",
+              "meaning": "simple, easy",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "Die neue Bedienungsanleitung ist klar aufgebaut und sehr einfach zu verstehen."
             }
           ],
           "paradigms": [
@@ -24147,6 +24302,22 @@
               "term": "einkaufen",
               "pos": "verb",
               "level": "A1"
+            },
+            {
+              "id": "de.a1.11fb91561d",
+              "term": "bis",
+              "meaning": "until, by, up to (takes Akkusativ)",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Bitte schicken Sie mir den Bericht bis Freitag um 16 Uhr."
+            },
+            {
+              "id": "de.a1.b055da47f1",
+              "term": "leicht",
+              "meaning": "light [weight], easy",
+              "pos": "adjective",
+              "level": "A1",
+              "example": "Der Rucksack ist erstaunlich leicht, obwohl er viel Platz bietet."
             }
           ],
           "paradigms": [
@@ -27756,6 +27927,14 @@
               "term": "bleiben",
               "pos": "verb",
               "level": "A1"
+            },
+            {
+              "id": "de.a1.284a666caf",
+              "term": "vielleicht",
+              "meaning": "maybe, perhaps",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Vielleicht können wir den Termin auf Donnerstagvormittag legen."
             }
           ],
           "paradigms": [
@@ -30616,6 +30795,14 @@
               "term": "warten",
               "pos": "verb",
               "level": "A1"
+            },
+            {
+              "id": "de.a1.7a36e0df28",
+              "term": "meistens",
+              "meaning": "mostly, usually",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Meistens trinke ich morgens vor dem ersten Meeting nur einen schwarzen Kaffee."
             }
           ],
           "paradigms": [
@@ -32339,7 +32526,8 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.6.sections.0.summary)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.6.sections.0.summary).",
+          "vocabulary": []
         }
       ],
       "unit_self_test": [
@@ -32992,15 +33180,6 @@
               "form_relation": "Partizip II of the explicitly named base in the retained meaning or inspected dictionary."
             },
             {
-              "term": "vergessen",
-              "meaning": "forgotten (past participle of vergessen)",
-              "pos": "participle",
-              "gender": "",
-              "example": "Ich habe meinen Termin vergessen.",
-              "base_lexical_id": "de.a1.base.vergessen",
-              "form_relation": "Partizip II of the explicitly named base in the retained meaning or inspected dictionary."
-            },
-            {
               "term": "verkauft",
               "meaning": "sold (past participle of verkaufen)",
               "pos": "participle",
@@ -33416,6 +33595,30 @@
               "separable": true,
               "auxiliary": "haben",
               "principal_parts": "sagt ab – sagte ab – abgesagt"
+            },
+            {
+              "id": "de.a2.782beb2948",
+              "term": "ab",
+              "meaning": "from, starting [time or place] (takes Dativ)",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "Ab nächster Woche gelten im Büro neue Arbeitszeiten."
+            },
+            {
+              "id": "de.a2.37184f0088",
+              "term": "halten",
+              "meaning": "to hold, stop, regard as (hält, hielt, gehalten)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Der Bus hält direkt vor dem Eingang des Gebäudes."
+            },
+            {
+              "id": "de.a2.78d8d73ad5",
+              "term": "auf jeden Fall",
+              "meaning": "definitely, in any case, by all means",
+              "pos": "idiom",
+              "level": "A2",
+              "example": "Ich komme am Freitag auf jeden Fall pünktlich zur Probe."
             }
           ],
           "paradigms": [
@@ -33787,6 +33990,12 @@
               "question": "Give the Perfekt of 'Ich stehe früh auf' and explain the participle.",
               "answer": "Ich bin früh aufgestanden. aufstehen is separable and shows change of state, so it uses sein and inserts -ge- after the prefix: auf + ge + standen = aufgestanden.",
               "type": "application"
+            },
+            {
+              "question": "Which grammatical case do für, ohne, durch, and bis require? Fill the blank: \"Ich trinke den Kaffee ohne ___ (der Zucker).\"",
+              "answer": "Akkusativ; ohne den Zucker.",
+              "hint": "Masculine der changes to den in this case.",
+              "why": "CEFR A2 check"
             }
           ],
           "source_refs": [
@@ -36018,6 +36227,30 @@
               "pos": "phrase",
               "gender": "",
               "example": "Gab es damals schon Autos?"
+            },
+            {
+              "id": "de.a2.21c4534613",
+              "term": "außer",
+              "meaning": "except for, besides (takes Dativ)",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "Außer dem Teamleiter waren alle Kollegen bei der Besprechung."
+            },
+            {
+              "id": "de.a2.4079905105",
+              "term": "vorbereiten",
+              "meaning": "to prepare (separable; sich auf + Akkusativ)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Sie bereitet die Präsentation für das morgige Kundengespräch sorgfältig vor."
+            },
+            {
+              "id": "de.a2.e7af0c41a6",
+              "term": "Bescheid wissen",
+              "meaning": "to know, be informed, be in the loop",
+              "pos": "idiom",
+              "level": "A2",
+              "example": "Danke für die kurze Nachricht, jetzt weiß ich genau Bescheid."
             }
           ],
           "paradigms": [
@@ -36362,6 +36595,12 @@
               "question": "Where does the main verb go when you use a modal verb in the Praeteritum, e.g. 'I had to work'?",
               "answer": "The modal is conjugated in position 2 and the main verb stays as an infinitive at the end of the clause: 'Ich musste arbeiten.'",
               "type": "application"
+            },
+            {
+              "question": "How do you politely soften the direct imperative \"Hilf mir kurz!\" using a German modal particle?",
+              "answer": "Hilf mir doch mal kurz! (or: Kannst du mir bitte mal kurz helfen?)",
+              "hint": "Add mal (just/briefly) or doch mal to sound friendly rather than abrupt.",
+              "why": "CEFR A2 check"
             }
           ],
           "source_refs": [
@@ -39393,6 +39632,22 @@
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
                 "binding_sha256": "d755919f84dac23cb48a9d784d486b65030eebcc2b44843fe7615f528a2c13c2"
               }
+            },
+            {
+              "id": "de.a2.c79da8de7f",
+              "term": "entlang",
+              "meaning": "along (postposed with Akkusativ; preposed with Genitiv/Dativ)",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "Wir laufen nach der Arbeit gern den Fluss entlang."
+            },
+            {
+              "id": "de.a2.e2370dd8ae",
+              "term": "teilnehmen",
+              "meaning": "to participate, attend (separable, stem-changing: nimmt teil; an + Dativ)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Alle neuen Mitarbeiter nehmen nächste Woche an der Schulung teil."
             }
           ],
           "paradigms": [
@@ -39600,6 +39855,12 @@
               "question": "How do you form the opposites of ehrlich, geduldig and höflich?",
               "answer": "With the prefix un-: unehrlich, ungeduldig, unhöflich.",
               "type": "recall"
+            },
+            {
+              "question": "Form the Perfekt of vorbereiten and sich verspäten: \"Ich habe alles ___.\" / \"Der Zug hat sich ___.\"",
+              "answer": "vorbereitet; verspätet.",
+              "hint": "Separable verbs insert -ge- after the prefix; inseparable ver- verbs take no ge-.",
+              "why": "CEFR A2 check"
             }
           ],
           "source_refs": [
@@ -43099,6 +43360,22 @@
               "separable": true,
               "auxiliary": "sein",
               "principal_parts": "fällt ein – fiel ein – eingefallen"
+            },
+            {
+              "id": "de.a2.a0d7509c1e",
+              "term": "so ... wie",
+              "meaning": "as ... as (equative comparison)",
+              "pos": "conjunction",
+              "level": "A2",
+              "example": "Die Besprechung dauerte heute so lange wie gestern."
+            },
+            {
+              "id": "de.a2.daadf01230",
+              "term": "ausfüllen",
+              "meaning": "to fill out [a form] (separable)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Bitte füllen Sie das Antragsformular vollständig aus und unterschreiben Sie es."
             }
           ],
           "paradigms": [
@@ -43430,6 +43707,12 @@
               "question": "Name four verbs that take a dative object.",
               "answer": "helfen, danken, gefallen, gehören (also antworten, gratulieren, passen, schmecken).",
               "type": "recall"
+            },
+            {
+              "question": "Complete the sentence with the correct verb form and preposition: \"Alle Kollegen ___ nächste Woche ___ der Schulung ___.\" (teilnehmen)",
+              "answer": "nehmen ... an ... teil (Alle Kollegen nehmen nächste Woche an der Schulung teil.)",
+              "hint": "teilnehmen takes an + Dativ, and the stem vowel stays e in the plural.",
+              "why": "CEFR A2 check"
             }
           ],
           "source_refs": [
@@ -48117,6 +48400,22 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "09cb3f222baf286d0573d8822380d73f9641edd469ed0990e54ce2193bd2e14a"
               }
+            },
+            {
+              "id": "de.a2.079c9d1200",
+              "term": "fast",
+              "meaning": "almost, nearly",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Ich habe das ganze Kapitel schon fast fertig gelesen."
+            },
+            {
+              "id": "de.a2.bda0dc9dcd",
+              "term": "sich verspäten",
+              "meaning": "to be late, be delayed (reflexive)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Entschuldigung, mein Zug hat sich leider um zwanzig Minuten verspätet."
             }
           ],
           "paradigms": [
@@ -48426,6 +48725,12 @@
               "question": "How do you complete the reflexive verb in 'Ich ___ mich krank' (sich fühlen)?",
               "answer": "fühle — 'Ich fühle mich krank.'",
               "type": "grammar"
+            },
+            {
+              "question": "Translate the workplace email closing chunk \"Thank you in advance for your help\" into natural German.",
+              "answer": "Vielen Dank im Voraus für Ihre Hilfe.",
+              "hint": "Uses the fixed prepositional chunk im + capitalized Voraus.",
+              "why": "CEFR A2 check"
             }
           ],
           "source_refs": [
@@ -51265,6 +51570,22 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "3d276f04e090fee5fed7ae6e860d379da738f4abbbee6c66a004781977bdb8c3"
               }
+            },
+            {
+              "id": "de.a2.9a8f5bf4a3",
+              "term": "ziemlich",
+              "meaning": "quite, fairly, rather",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Die Prüfung in Statistik war dieses Semester ziemlich anspruchsvoll."
+            },
+            {
+              "id": "de.a2.bc4183515c",
+              "term": "zuschauen",
+              "meaning": "to watch, look on (separable; + Dativ)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Die Studenten schauen dem Dozenten beim Lösen der Aufgabe aufmerksam zu."
             }
           ],
           "paradigms": [
@@ -55905,6 +56226,22 @@
               "pos": "adjective",
               "level": "A2",
               "example": "Wir sind rechtzeitig am Bahnhof angekommen."
+            },
+            {
+              "id": "de.a2.ce4f8b1b09",
+              "term": "sofort",
+              "meaning": "immediately, right away",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Wenn ein Fehler im System auftritt, müssen wir sofort reagieren."
+            },
+            {
+              "id": "de.a2.ef66774d66",
+              "term": "schwierig",
+              "meaning": "difficult, challenging (opposite of einfach)",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "Am Anfang war die deutsche Grammatik für mich ziemlich schwierig."
             }
           ],
           "paradigms": [
@@ -59155,6 +59492,22 @@
               "pos": "adverb",
               "gender": "",
               "example": "Meine Brille liegt irgendwo im Zimmer."
+            },
+            {
+              "id": "de.a2.e7d7b9c657",
+              "term": "doch",
+              "meaning": "after all, come on (modal particle: shared knowledge or gentle urging)",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Du weißt doch, dass wir die Abgabefrist nicht verlängern können."
+            },
+            {
+              "id": "de.a2.86393cc226",
+              "term": "leise",
+              "meaning": "quiet, soft [sound]",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "In der Bibliothek muss man sich bitte leise unterhalten."
             }
           ],
           "paradigms": [
@@ -63090,6 +63443,22 @@
               "pos": "idiom",
               "level": "A2",
               "example": "Bitte gib mir bis morgen kurz Bescheid."
+            },
+            {
+              "id": "de.a2.8af2b314bb",
+              "term": "mal",
+              "meaning": "just, briefly (modal particle: softens requests or imperatives)",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Kannst du mir bitte mal kurz bei dieser Formel helfen?"
+            },
+            {
+              "id": "de.a2.1ceb28bfc7",
+              "term": "stark",
+              "meaning": "strong, heavy [rain/wind]",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "Nach drei Monaten konsequentem Training fühle ich mich körperlich viel stärker."
             }
           ],
           "paradigms": [
@@ -66257,6 +66626,22 @@
               "reflexive": true,
               "auxiliary": "haben",
               "principal_parts": "merkt sich – merkte sich – hat sich gemerkt"
+            },
+            {
+              "id": "de.a2.dd2adcdd6b",
+              "term": "lassen",
+              "meaning": "to let, leave, have something done (lässt, ließ, gelassen)",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Wir lassen den Vertrag vor der Unterschrift noch einmal prüfen."
+            },
+            {
+              "id": "de.a2.0547fb6809",
+              "term": "im Voraus",
+              "meaning": "in advance",
+              "pos": "idiom",
+              "level": "A2",
+              "example": "Vielen Dank im Voraus für Ihre Unterstützung und schnelle Antwort."
             }
           ],
           "paradigms": [
@@ -68324,7 +68709,8 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.12.sections.0.summary)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.12.sections.0.summary).",
+          "vocabulary": []
         }
       ],
       "unit_self_test": [
@@ -72774,6 +73160,30 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "3c0e9b2972eb52f27a7536baeff212fec52756c32184b2bd0bd23473c8ba6d50"
               }
+            },
+            {
+              "id": "de.b1.00ed4cb7b5",
+              "term": "wegen",
+              "meaning": "because of (takes Genitiv)",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Wegen des starken Regens fällt das Training draußen aus."
+            },
+            {
+              "id": "de.b1.4d488af5f6",
+              "term": "kaum",
+              "meaning": "hardly, barely",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Bei dem hohen Arbeitspensum bleibt unter der Woche kaum freie Zeit."
+            },
+            {
+              "id": "de.b1.c7e975533c",
+              "term": "ähneln",
+              "meaning": "to resemble, be similar to (+ Dativ)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Der neue Entwurf ähnelt stark der ersten Version aus dem Vorjahr."
             }
           ],
           "paradigms": [
@@ -73135,6 +73545,12 @@
               "question": "What is the Plusquamperfekt used for, and how is it built?",
               "answer": "It marks an event that happened before another past event; it is built with the Präteritum of haben or sein (hatte/war) plus the past participle, e.g. 'Nachdem er gegessen hatte, ging er.'",
               "type": "concept"
+            },
+            {
+              "question": "Which case do wegen and trotz take in standard written German? Fill the blank: \"Wegen ___ (der starke Regen) bleiben wir drinnen.\"",
+              "answer": "Genitiv; Wegen des starken Regens.",
+              "hint": "Masculine Genitiv adds -(e)s to the noun and -en to the adjective.",
+              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -77176,6 +77592,30 @@
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
                 "binding_sha256": "11169fcc63ad64fb02eae9f1c9dd7f5ec714f20bc7ccefa9a643595cfec9362b"
               }
+            },
+            {
+              "id": "de.b1.4530d64790",
+              "term": "trotz",
+              "meaning": "despite, in spite of (takes Genitiv)",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Trotz der knappen Frist haben wir alle Aufgaben pünktlich erledigt."
+            },
+            {
+              "id": "de.b1.b12014fdef",
+              "term": "sogar",
+              "meaning": "even (focus adverb)",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Der neue Kurs war so hilfreich, dass sogar erfahrene Entwickler teilnahmen."
+            },
+            {
+              "id": "de.b1.6c25bf79d7",
+              "term": "dringend",
+              "meaning": "urgent, pressing",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "Wir müssen diese Sicherheitslücke noch heute dringend beheben."
             }
           ],
           "paradigms": [
@@ -77422,6 +77862,12 @@
               "question": "When do you use 'wo' and 'was' as relative pronouns?",
               "answer": "'wo' refers to a place (a stylistic alternative to in dem/an dem), and 'was' is used after indefinite antecedents like alles, etwas, nichts, das, or to refer back to a whole clause.",
               "type": "concept"
+            },
+            {
+              "question": "When must you use ohne ... zu instead of ohne dass? Rewrite with one subject: \"Er ging weg, und er sagte kein Wort.\"",
+              "answer": "Use ohne ... zu when both clauses share the same subject; Er ging weg, ohne ein Wort zu sagen.",
+              "hint": "Subject identity allows the infinitive construction; a subject change requires dass.",
+              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -82574,6 +83020,30 @@
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
                 "binding_sha256": "e688315c274bffd76d8b45c4c1bd45b54fb577ae265ccfca824e3e8b261bb34f"
               }
+            },
+            {
+              "id": "de.b1.ac95314377",
+              "term": "da",
+              "meaning": "since, as (causal, often clause-initial)",
+              "pos": "conjunction",
+              "level": "B1",
+              "example": "Da der Chef heute krank ist, übernimmt seine Stellvertreterin das Meeting."
+            },
+            {
+              "id": "de.b1.7ba8a44551",
+              "term": "wenigstens",
+              "meaning": "at least (scalar/concessive adverb)",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Wir haben das Spiel verloren, aber wenigstens haben wir gut gespielt."
+            },
+            {
+              "id": "de.b1.39aa0e885c",
+              "term": "vollständig",
+              "meaning": "complete, full, thorough",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "Bitte reichen Sie alle Unterlagen vollständig bis zum Monatsende ein."
             }
           ],
           "paradigms": [
@@ -82896,6 +83366,12 @@
               "question": "Why is 'Ich möchte einen Kaffee' more polite than 'Ich will einen Kaffee'?",
               "answer": "möchte is the Konjunktiv II of mögen and means 'would like' — a softened, hypothetical wish — whereas will ('want') is a direct statement of desire.",
               "type": "concept"
+            },
+            {
+              "question": "Rewrite using statt ... zu: \"Wir diskutieren stundenlang, aber wir testen den Prototyp nicht.\"",
+              "answer": "Statt stundenlang zu diskutieren, testen wir den Prototyp. (Or: Wir diskutieren stundenlang, statt den Prototyp zu testen.)",
+              "hint": "Place zu directly before the infinitive at the end of the statt-clause.",
+              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -88591,6 +89067,30 @@
               "reflexive": true,
               "auxiliary": "haben",
               "principal_parts": "kümmert sich – kümmerte sich – hat sich gekümmert"
+            },
+            {
+              "id": "de.b1.22e7ac2471",
+              "term": "um ... zu",
+              "meaning": "in order to (final infinitive clause, same subject)",
+              "pos": "conjunction",
+              "level": "B1",
+              "example": "Ich stehe früh auf, um vor der Arbeit in Ruhe zu lernen."
+            },
+            {
+              "id": "de.b1.73cdadf9df",
+              "term": "überhaupt",
+              "meaning": "at all, in general (modal/intensifying adverb)",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Hast du überhaupt schon Zeit gehabt, meine Nachricht zu lesen?"
+            },
+            {
+              "id": "de.b1.a0df28cf5c",
+              "term": "in der Regel",
+              "meaning": "as a rule, usually, generally",
+              "pos": "idiom",
+              "level": "B1",
+              "example": "In der Regel erhalten Bewerber innerhalb von zwei Wochen eine Rückmeldung."
             }
           ],
           "paradigms": [
@@ -88897,6 +89397,12 @@
               "question": "How can you refuse a request politely in German? Give a model sentence.",
               "answer": "Soften with 'leider' and Konjunktiv II, e.g. 'Das tut mir leid, das wäre leider nicht möglich' — ideally followed by an alternative ('aber ich könnte ...').",
               "type": "application"
+            },
+            {
+              "question": "Form a pronominal adverb question and answer for denken an + Akkusativ: \"___ denkst du?\" -> \"Ich denke ___ (an den Termin).\"",
+              "answer": "Woran denkst du? -> Ich denke daran.",
+              "hint": "For things (not people), combine wo(r)- / da(r)- + preposition, inserting r before a vowel.",
+              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -94973,6 +95479,30 @@
               "pos": "adjective",
               "level": "B1",
               "example": "Das Messgerät ist sehr empfindlich."
+            },
+            {
+              "id": "de.b1.1bb06bd703",
+              "term": "ohne ... zu",
+              "meaning": "without ...-ing (modal infinitive clause, same subject)",
+              "pos": "conjunction",
+              "level": "B1",
+              "example": "Er unterschrieb den Vertrag, ohne das Kleingedruckte zu lesen."
+            },
+            {
+              "id": "de.b1.121af0e5aa",
+              "term": "daran",
+              "meaning": "of it, about it, on it (pronominal adverb: da + an)",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Bitte denk daran, die Datei vor dem Schließen zu speichern."
+            },
+            {
+              "id": "de.b1.610fe49cf2",
+              "term": "an der Reihe sein",
+              "meaning": "to be one's turn",
+              "pos": "idiom",
+              "level": "B1",
+              "example": "Nach der Pause ist unsere Gruppe mit der Präsentation an der Reihe."
             }
           ],
           "paradigms": [
@@ -95240,6 +95770,12 @@
               "question": "Give one sentence describing an environmental trend using 'immer' + a comparative.",
               "answer": "Example: 'Es wird immer wärmer.' or 'Wir produzieren immer mehr Müll.' (It's getting warmer and warmer / We produce more and more rubbish.)",
               "type": "production"
+            },
+            {
+              "question": "What nuance does the unstressed modal particle doch add in \"Das weißt du doch!\"?",
+              "answer": "It appeals to shared knowledge and expresses mild surprise or reminder (\"You already know that, after all!\").",
+              "hint": "Contrast it with the stressed conjunction doch meaning \"however\".",
+              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -103282,6 +103818,30 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "2cfac0cfe30cb0c445fdf507f2eea24cf4370063bdf538bfc439f603dda6a2d2"
               }
+            },
+            {
+              "id": "de.b1.52d646dbe6",
+              "term": "statt ... zu",
+              "meaning": "instead of ...-ing (substitutive infinitive clause, same subject)",
+              "pos": "conjunction",
+              "level": "B1",
+              "example": "Statt lange zu warten, riefen wir direkt beim Kundenservice an."
+            },
+            {
+              "id": "de.b1.1ee663b67a",
+              "term": "vereinbaren",
+              "meaning": "to arrange, schedule, agree upon",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Können wir für kommenden Dienstag einen kurzen Gesprächstermin vereinbaren?"
+            },
+            {
+              "id": "de.b1.4a1cfc666d",
+              "term": "auf Nummer sicher gehen",
+              "meaning": "to play it safe",
+              "pos": "idiom",
+              "level": "B1",
+              "example": "Um auf Nummer sicher zu gehen, mache ich vor dem Update eine Datensicherung."
             }
           ],
           "paradigms": [
@@ -103539,6 +104099,12 @@
               "question": "When do you use 'von + Dativ' and when 'durch + Akkusativ' to name the agent?",
               "answer": "Use von + Dativ for the actual doer, usually a person or organisation (von der Chefin, von der Stadt). Use durch + Akkusativ for the means or cause, usually an event, force or instrument (durch das Hochwasser, durch einen Sturm).",
               "type": "grammar"
+            },
+            {
+              "question": "Complete the sentence with the right reflexive verb, preposition, and case: \"Ich muss mich jetzt auf ___ (die Prüfung) ___.\"",
+              "answer": "die Prüfung konzentrieren (sich konzentrieren auf + Akkusativ).",
+              "hint": "Takes Akkusativ, so feminine die remains die.",
+              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -110081,6 +110647,22 @@
               "pos": "idiom",
               "level": "B1",
               "example": "Ich halte das Team regelmäßig auf dem Laufenden."
+            },
+            {
+              "id": "de.b1.0634110e9d",
+              "term": "auch wenn",
+              "meaning": "even if, even though (concessive conditional)",
+              "pos": "conjunction",
+              "level": "B1",
+              "example": "Auch wenn die Aufgabe schwierig ist, geben wir nicht auf."
+            },
+            {
+              "id": "de.b1.46bf418423",
+              "term": "verschieben",
+              "meaning": "to postpone, reschedule, shift (verschob, verschoben)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Wegen einer Dienstreise müssen wir das Treffen leider auf Freitag verschieben."
             }
           ],
           "paradigms": [
@@ -114845,6 +115427,22 @@
               "example": "Diese Regelung gilt ab dem ersten Januar.",
               "auxiliary": "haben",
               "principal_parts": "gilt – galt – gegolten"
+            },
+            {
+              "id": "de.b1.8f046b2728",
+              "term": "außer wenn",
+              "meaning": "except when, unless (conditional exception)",
+              "pos": "conjunction",
+              "level": "B1",
+              "example": "Ich gehe jeden Tag zu Fuß zur Arbeit, außer wenn es stark regnet."
+            },
+            {
+              "id": "de.b1.347bcd7cb0",
+              "term": "nachdenken",
+              "meaning": "to think over, reflect (separable: dachte nach, nachgedacht; über + Akkusativ)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Ich muss noch eine Nacht über dieses Stellenangebot nachdenken."
             }
           ],
           "paradigms": [
@@ -119909,6 +120507,22 @@
               "pos": "adjective",
               "level": "B1",
               "example": "Regelmäßige Wiederholung ist sehr sinnvoll."
+            },
+            {
+              "id": "de.b1.6e64652390",
+              "term": "als ob",
+              "meaning": "as if (irreal comparison with Konjunktiv II)",
+              "pos": "conjunction",
+              "level": "B1",
+              "example": "Er redet über das System, als ob er es selbst programmiert hätte."
+            },
+            {
+              "id": "de.b1.ece40185ed",
+              "term": "sich gewöhnen",
+              "meaning": "to get used to (reflexive; an + Akkusativ)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Nach einigen Wochen gewöhnt man sich schnell an die neue Arbeitsroutine."
             }
           ],
           "paradigms": [
@@ -124133,6 +124747,22 @@
               "pos": "conjunction",
               "level": "B1",
               "example": "Die Aufgabe ist zwar schwer, aber machbar."
+            },
+            {
+              "id": "de.b1.c368430ccb",
+              "term": "und zwar",
+              "meaning": "namely, specifically (specifying connector)",
+              "pos": "conjunction",
+              "level": "B1",
+              "example": "Wir brauchen die Unterlagen bald, und zwar bis spätestens Montagmittag."
+            },
+            {
+              "id": "de.b1.75ff7e812f",
+              "term": "sich konzentrieren",
+              "meaning": "to concentrate, focus (reflexive; auf + Akkusativ)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Ohne Benachrichtigungen auf dem Handy kann ich mich viel besser konzentrieren."
             }
           ],
           "paradigms": [
@@ -125659,7 +126289,8 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.18.sections.0.summary)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.18.sections.0.summary).",
+          "vocabulary": []
         }
       ],
       "unit_self_test": [
@@ -130712,6 +131343,22 @@
               "pos": "adjective",
               "level": "B2",
               "example": "Die Testabdeckung ist der entscheidende Faktor."
+            },
+            {
+              "id": "de.b2.52c383901f",
+              "term": "anstatt",
+              "meaning": "instead of (takes Genitiv)",
+              "pos": "preposition",
+              "level": "B2",
+              "example": "Anstatt einer langen E-Mail sollten wir das Problem kurz telefonisch klären."
+            },
+            {
+              "id": "de.b2.cf80b842cc",
+              "term": "ausweichen",
+              "meaning": "to avoid, evade, swerve (separable: wich aus, ausgewichen; + Dativ)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "Der Sprecher wich der kritischen Nachfrage der Journalistin geschickt aus."
             }
           ],
           "paradigms": [
@@ -130982,6 +131629,12 @@
               "question": "Which case does the connector-preposition 'zufolge' take, and where does it stand relative to its noun?",
               "answer": "'zufolge' takes the DATIVE and is usually POSTPOSED (after the noun): 'dem Bericht zufolge', 'der Studie zufolge'.",
               "type": "grammar"
+            },
+            {
+              "question": "Complete the sentence using als ob and Konjunktiv II (past): \"Er tut so, als ob er die Daten selbst ___ (analysieren).\"",
+              "answer": "analysiert hätte (Er tut so, als ob er die Daten selbst analysiert hätte.)",
+              "hint": "Past counterfactual uses Partizip II + hätte/wäre at the end of the Nebensatz.",
+              "why": "CEFR B2 check"
             }
           ],
           "source_refs": [
@@ -135364,6 +136017,22 @@
               "pos": "idiom",
               "level": "B2",
               "example": "Für Rückfragen stehe ich Ihnen gerne zur Verfügung."
+            },
+            {
+              "id": "de.b2.32dc4f2280",
+              "term": "ohne dass",
+              "meaning": "without [someone doing] (subject shift)",
+              "pos": "conjunction",
+              "level": "B2",
+              "example": "Die Deadline wurde verschoben, ohne dass das Team informiert wurde."
+            },
+            {
+              "id": "de.b2.9abcdbf261",
+              "term": "sich beziehen",
+              "meaning": "to refer to, relate to (reflexive: bezog sich, bezogen; auf + Akkusativ)",
+              "pos": "verb",
+              "level": "B2",
+              "example": "Meine Frage bezieht sich auf die dritte Tabelle in Ihrem Abschlussbericht."
             }
           ],
           "paradigms": [
@@ -135687,6 +136356,12 @@
               "question": "Give one advantage and one danger of the nominal style.",
               "answer": "Advantage: it compresses a whole clause into a compact, precise phrase ('Nach der Verabschiedung des Gesetzes …'). Danger: stacking several abstract nouns ('die Durchführung der Überprüfung der Ergebnisse') obscures rather than clarifies and produces bureaucratic Amtsdeutsch.",
               "type": "concept"
+            },
+            {
+              "question": "Combine these two sentences using ohne dass (different subjects): \"Die Frist wurde geändert. Niemand hat das Team informiert.\"",
+              "answer": "Die Frist wurde geändert, ohne dass jemand das Team informiert hat.",
+              "hint": "Replace niemand with jemand after ohne dass to avoid a double negation; verb goes to the end.",
+              "why": "CEFR B2 check"
             }
           ],
           "source_refs": [
@@ -142224,6 +142899,22 @@
               "pos": "phrase",
               "gender": "",
               "example": "Die Gespräche verliefen, wie es heißt, in freundlicher Atmosphäre."
+            },
+            {
+              "id": "de.b2.0d87f92205",
+              "term": "statt dass",
+              "meaning": "instead of [someone doing] (subject shift)",
+              "pos": "conjunction",
+              "level": "B2",
+              "example": "Statt dass wir die Kosten senken, steigen die Ausgaben weiter."
+            },
+            {
+              "id": "de.b2.2e01627186",
+              "term": "effizient",
+              "meaning": "efficient",
+              "pos": "adjective",
+              "level": "B2",
+              "example": "Durch klare Arbeitsabläufe arbeitet das gesamte Team wesentlich effizienter."
             }
           ],
           "paradigms": [
@@ -142594,6 +143285,12 @@
               "question": "Give the Konjunktiv I 3rd-person singular of: sein, haben, werden, können, müssen.",
               "answer": "sei, habe, werde, könne, müsse.",
               "type": "grammar"
+            },
+            {
+              "question": "Fill in the correct case after the dative separable verb ausweichen: \"Der Minister wich ___ (die kritische Frage) geschickt aus.\"",
+              "answer": "der kritischen Frage.",
+              "hint": "ausweichen governs Dativ; feminine die becomes der and the adjective takes -en.",
+              "why": "CEFR B2 check"
             }
           ],
           "source_refs": [
@@ -148194,6 +148891,22 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "3bb479307b0b841fbc6f42ef6271c503fd8804bd8920ea69bbe8d0168c4ef428"
               }
+            },
+            {
+              "id": "de.b2.0aa20ede8b",
+              "term": "selbst wenn",
+              "meaning": "even if (emphatic concessive conditional)",
+              "pos": "conjunction",
+              "level": "B2",
+              "example": "Selbst wenn alle Zahlen stimmen, müssen wir die Methode nochmals prüfen."
+            },
+            {
+              "id": "de.b2.3c2e96b972",
+              "term": "in erster Linie",
+              "meaning": "primarily, first and foremost",
+              "pos": "idiom",
+              "level": "B2",
+              "example": "Bei dieser Entscheidung geht es in erster Linie um langfristige Qualität."
             }
           ],
           "paradigms": [
@@ -148529,6 +149242,12 @@
               "question": "Decline 'beschlossen' correctly: das Gesetz (Nom.), die Reform (Akk.), dem Beschluss (Dat.).",
               "answer": "das beschlossene Gesetz, die beschlossene Reform, dem beschlossenen Beschluss.",
               "type": "grammar"
+            },
+            {
+              "question": "Use the two-part connector zum einen ... zum anderen to state two reasons why a workflow is effective: high speed and a low error rate.",
+              "answer": "Der Ablauf überzeugt zum einen durch hohe Geschwindigkeit, zum anderen durch eine geringe Fehlerquote.",
+              "hint": "Both halves act as parallel adverbial connectors structuring two coordinated points.",
+              "why": "CEFR B2 check"
             }
           ],
           "source_refs": [
@@ -154094,6 +154813,22 @@
               "example": "Das Projekt darf nicht in Verzug geraten.",
               "auxiliary": "sein",
               "principal_parts": "gerät – geriet – geraten"
+            },
+            {
+              "id": "de.b2.9ae08d113c",
+              "term": "soweit",
+              "meaning": "as far as, insofar as (restrictive)",
+              "pos": "conjunction",
+              "level": "B2",
+              "example": "Soweit ich weiß, wird der neue Vertrag nächste Woche unterzeichnet."
+            },
+            {
+              "id": "de.b2.d8ef37d66b",
+              "term": "unter Umständen",
+              "meaning": "possibly, under certain circumstances",
+              "pos": "idiom",
+              "level": "B2",
+              "example": "Unter Umständen müssen wir das Budget für das nächste Quartal anpassen."
             }
           ],
           "paradigms": [
@@ -154349,6 +155084,12 @@
               "question": "Nennen Sie drei Substantive aus dieser Lektion zum Thema Finanzen und geben Sie den Artikel an.",
               "answer": "z. B. die Aktie, das Kapital, der Kredit, die Rendite, die Bilanz, die Dividende.",
               "type": "vocabulary"
+            },
+            {
+              "question": "What does the workplace idiom \"etwas auf die lange Bank schieben\" mean, and how do you use it in a sentence with sollten?",
+              "answer": "To postpone or procrastinate on something indefinitely; e.g., \"Wir sollten die Steuererklärung nicht auf die lange Bank schieben.\"",
+              "hint": "Literally \"to push something onto the long bench\".",
+              "why": "CEFR B2 check"
             }
           ],
           "source_refs": [
@@ -160432,6 +161173,22 @@
               "pos": "adjective",
               "level": "B2",
               "example": "Alle Lernmaterialien sind offline zugänglich."
+            },
+            {
+              "id": "de.b2.2d0a2c59a7",
+              "term": "weshalb",
+              "meaning": "which is why, why (causal connecting conjunction)",
+              "pos": "conjunction",
+              "level": "B2",
+              "example": "Der Zug hatte eine Stunde Verspätung, weshalb ich den Anschluss verpasste."
+            },
+            {
+              "id": "de.b2.bfbd383076",
+              "term": "im Großen und Ganzen",
+              "meaning": "on the whole, by and large",
+              "pos": "idiom",
+              "level": "B2",
+              "example": "Im Großen und Ganzen bin ich mit dem Ergebnis der Auswertung sehr zufrieden."
             }
           ],
           "paradigms": [
@@ -167465,6 +168222,22 @@
               "gender": "die",
               "example": "Nach dem Urteil kam es in mehreren Städten zu Unruhen.",
               "plural": "die Unruhen"
+            },
+            {
+              "id": "de.b2.326449e1df",
+              "term": "zum einen ... zum anderen",
+              "meaning": "for one thing ... for another (two-part connector)",
+              "pos": "conjunction",
+              "level": "B2",
+              "example": "Das Modell überzeugt zum einen durch seine Genauigkeit, zum anderen durch seinen geringen Speicherbedarf."
+            },
+            {
+              "id": "de.b2.037a46ea8c",
+              "term": "etwas auf die lange Bank schieben",
+              "meaning": "to put something off indefinitely, procrastinate on",
+              "pos": "idiom",
+              "level": "B2",
+              "example": "Unangenehme Aufgaben sollte man nicht auf die lange Bank schieben."
             }
           ],
           "paradigms": [
@@ -174453,6 +175226,14 @@
               "pos": "adverb",
               "gender": "",
               "example": "Die Reform lässt sich schwerlich ohne Widerstand umsetzen."
+            },
+            {
+              "id": "de.b2.73ef4f012a",
+              "term": "eben",
+              "meaning": "simply, just [fact/resignation] (modal particle); just now",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Manche Prozesse lassen sich eben nicht von heute auf morgen ändern."
             }
           ],
           "paradigms": [
@@ -180730,6 +181511,14 @@
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "70a290058f9ac6afa2815dc98b7dd2bb0686f23470f4cebaf12861d975a2a8ea"
               }
+            },
+            {
+              "id": "de.b2.ee83b49985",
+              "term": "wohl",
+              "meaning": "probably, presumably (epistemic adverb/modal particle)",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Der Zug hat wohl wieder Verspätung, weil auf der Strecke gebaut wird."
             }
           ],
           "paradigms": [
@@ -185409,6 +186198,14 @@
               "pos": "collocation",
               "gender": "",
               "example": "Der Vorschlag fand bei den Zuhörern großen Anklang."
+            },
+            {
+              "id": "de.b2.d46d21f465",
+              "term": "worüber",
+              "meaning": "about what, about which (interrogative/relative pronominal adverb)",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Worüber habt ihr in der heutigen Teambesprechung am längsten diskutiert?"
             }
           ],
           "paradigms": [
@@ -187396,7 +188193,8 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.24.sections.0.summary)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.24.sections.0.summary).",
+          "vocabulary": []
         }
       ],
       "unit_self_test": [
@@ -213130,6 +213928,166 @@
           "level": "A1",
           "separable": null,
           "reflexive": null
+        },
+        {
+          "id": "de.a1.6b53974263",
+          "term": "mit",
+          "meaning": "with, by (takes Dativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Ich fahre jeden Morgen mit dem Zug zur Arbeit."
+        },
+        {
+          "id": "de.a1.9e530f4443",
+          "term": "bei",
+          "meaning": "at, near, with (takes Dativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Sie arbeitet seit drei Jahren bei einer deutschen Firma."
+        },
+        {
+          "id": "de.a1.bf8d8b8fdf",
+          "term": "von",
+          "meaning": "from, of, by (takes Dativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Das Büro liegt nur fünf Minuten vom Bahnhof entfernt."
+        },
+        {
+          "id": "de.a1.57c2f8bb56",
+          "term": "zu",
+          "meaning": "to, at (takes Dativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Nach dem Feierabend gehe ich noch kurz zum Supermarkt."
+        },
+        {
+          "id": "de.a1.af3e02a4da",
+          "term": "für",
+          "meaning": "for (takes Akkusativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Vielen Dank für Ihre schnelle Rückmeldung."
+        },
+        {
+          "id": "de.a1.2e3305c548",
+          "term": "ohne",
+          "meaning": "without (takes Akkusativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Ohne einen guten Plan verlieren wir im Projekt viel Zeit."
+        },
+        {
+          "id": "de.a1.548ffe6373",
+          "term": "durch",
+          "meaning": "through, by means of (takes Akkusativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Wir gehen auf dem Heimweg gern durch den Park."
+        },
+        {
+          "id": "de.a1.9d71fe4204",
+          "term": "seit",
+          "meaning": "since, for [duration up to now] (takes Dativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Er lernt seit sechs Monaten jeden Tag zwanzig Minuten Deutsch."
+        },
+        {
+          "id": "de.a1.11fb91561d",
+          "term": "bis",
+          "meaning": "until, by, up to (takes Akkusativ)",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Bitte schicken Sie mir den Bericht bis Freitag um 16 Uhr."
+        },
+        {
+          "id": "de.a1.284a666caf",
+          "term": "vielleicht",
+          "meaning": "maybe, perhaps",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Vielleicht können wir den Termin auf Donnerstagvormittag legen."
+        },
+        {
+          "id": "de.a1.7a36e0df28",
+          "term": "meistens",
+          "meaning": "mostly, usually",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Meistens trinke ich morgens vor dem ersten Meeting nur einen schwarzen Kaffee."
+        },
+        {
+          "id": "de.a1.3399d2aca9",
+          "term": "wissen",
+          "meaning": "to know [a fact] (weiß, wusste, gewusst)",
+          "pos": "verb",
+          "level": "A1",
+          "example": "Weißt du schon, wann die nächste Prüfung stattfindet?"
+        },
+        {
+          "id": "de.a1.f01f90edb3",
+          "term": "kennen",
+          "meaning": "to know, be familiar with [person/place/thing] (kannte, gekannt)",
+          "pos": "verb",
+          "level": "A1",
+          "example": "Ich kenne diese Gegend sehr gut, weil ich dort lange gewohnt habe."
+        },
+        {
+          "id": "de.a1.fd9208602d",
+          "term": "waschen",
+          "meaning": "to wash (wäscht, wusch, gewaschen)",
+          "pos": "verb",
+          "level": "A1",
+          "example": "Er wäscht seine Sportkleidung direkt nach dem Training."
+        },
+        {
+          "id": "de.a1.bd2bde7b7f",
+          "term": "aufhören",
+          "meaning": "to stop, quit (separable; mit + Dativ)",
+          "pos": "verb",
+          "level": "A1",
+          "example": "Um 18 Uhr höre ich mit der Arbeit auf und gehe nach Hause."
+        },
+        {
+          "id": "de.a1.b9abad7431",
+          "term": "abholen",
+          "meaning": "to pick up, collect (separable)",
+          "pos": "verb",
+          "level": "A1",
+          "example": "Ich hole das Paket nach der Arbeit bei der Post ab."
+        },
+        {
+          "id": "de.a1.f8399ddef4",
+          "term": "schnell",
+          "meaning": "fast, quick (opposite of langsam)",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "Mit der U-Bahn bin ich deutlich schneller im Stadtzentrum als mit dem Auto."
+        },
+        {
+          "id": "de.a1.a11e51ec6b",
+          "term": "schlecht",
+          "meaning": "bad, poor (opposite of gut)",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "Bei dem schlechten Wetter bleiben wir heute lieber zu Hause."
+        },
+        {
+          "id": "de.a1.47251be45f",
+          "term": "einfach",
+          "meaning": "simple, easy",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "Die neue Bedienungsanleitung ist klar aufgebaut und sehr einfach zu verstehen."
+        },
+        {
+          "id": "de.a1.b055da47f1",
+          "term": "leicht",
+          "meaning": "light [weight], easy",
+          "pos": "adjective",
+          "level": "A1",
+          "example": "Der Rucksack ist erstaunlich leicht, obwohl er viel Platz bietet."
         }
       ]
     },
@@ -236891,6 +237849,182 @@
           "pos": "idiom",
           "level": "A2",
           "example": "Bitte gib mir bis morgen kurz Bescheid."
+        },
+        {
+          "id": "de.a2.782beb2948",
+          "term": "ab",
+          "meaning": "from, starting [time or place] (takes Dativ)",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "Ab nächster Woche gelten im Büro neue Arbeitszeiten."
+        },
+        {
+          "id": "de.a2.21c4534613",
+          "term": "außer",
+          "meaning": "except for, besides (takes Dativ)",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "Außer dem Teamleiter waren alle Kollegen bei der Besprechung."
+        },
+        {
+          "id": "de.a2.c79da8de7f",
+          "term": "entlang",
+          "meaning": "along (postposed with Akkusativ; preposed with Genitiv/Dativ)",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "Wir laufen nach der Arbeit gern den Fluss entlang."
+        },
+        {
+          "id": "de.a2.a0d7509c1e",
+          "term": "so ... wie",
+          "meaning": "as ... as (equative comparison)",
+          "pos": "conjunction",
+          "level": "A2",
+          "example": "Die Besprechung dauerte heute so lange wie gestern."
+        },
+        {
+          "id": "de.a2.079c9d1200",
+          "term": "fast",
+          "meaning": "almost, nearly",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Ich habe das ganze Kapitel schon fast fertig gelesen."
+        },
+        {
+          "id": "de.a2.9a8f5bf4a3",
+          "term": "ziemlich",
+          "meaning": "quite, fairly, rather",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Die Prüfung in Statistik war dieses Semester ziemlich anspruchsvoll."
+        },
+        {
+          "id": "de.a2.ce4f8b1b09",
+          "term": "sofort",
+          "meaning": "immediately, right away",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Wenn ein Fehler im System auftritt, müssen wir sofort reagieren."
+        },
+        {
+          "id": "de.a2.e7d7b9c657",
+          "term": "doch",
+          "meaning": "after all, come on (modal particle: shared knowledge or gentle urging)",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Du weißt doch, dass wir die Abgabefrist nicht verlängern können."
+        },
+        {
+          "id": "de.a2.8af2b314bb",
+          "term": "mal",
+          "meaning": "just, briefly (modal particle: softens requests or imperatives)",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Kannst du mir bitte mal kurz bei dieser Formel helfen?"
+        },
+        {
+          "id": "de.a2.dd2adcdd6b",
+          "term": "lassen",
+          "meaning": "to let, leave, have something done (lässt, ließ, gelassen)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Wir lassen den Vertrag vor der Unterschrift noch einmal prüfen."
+        },
+        {
+          "id": "de.a2.37184f0088",
+          "term": "halten",
+          "meaning": "to hold, stop, regard as (hält, hielt, gehalten)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Der Bus hält direkt vor dem Eingang des Gebäudes."
+        },
+        {
+          "id": "de.a2.4079905105",
+          "term": "vorbereiten",
+          "meaning": "to prepare (separable; sich auf + Akkusativ)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Sie bereitet die Präsentation für das morgige Kundengespräch sorgfältig vor."
+        },
+        {
+          "id": "de.a2.e2370dd8ae",
+          "term": "teilnehmen",
+          "meaning": "to participate, attend (separable, stem-changing: nimmt teil; an + Dativ)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Alle neuen Mitarbeiter nehmen nächste Woche an der Schulung teil."
+        },
+        {
+          "id": "de.a2.daadf01230",
+          "term": "ausfüllen",
+          "meaning": "to fill out [a form] (separable)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Bitte füllen Sie das Antragsformular vollständig aus und unterschreiben Sie es."
+        },
+        {
+          "id": "de.a2.bda0dc9dcd",
+          "term": "sich verspäten",
+          "meaning": "to be late, be delayed (reflexive)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Entschuldigung, mein Zug hat sich leider um zwanzig Minuten verspätet."
+        },
+        {
+          "id": "de.a2.bc4183515c",
+          "term": "zuschauen",
+          "meaning": "to watch, look on (separable; + Dativ)",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Die Studenten schauen dem Dozenten beim Lösen der Aufgabe aufmerksam zu."
+        },
+        {
+          "id": "de.a2.ef66774d66",
+          "term": "schwierig",
+          "meaning": "difficult, challenging (opposite of einfach)",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "Am Anfang war die deutsche Grammatik für mich ziemlich schwierig."
+        },
+        {
+          "id": "de.a2.86393cc226",
+          "term": "leise",
+          "meaning": "quiet, soft [sound]",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "In der Bibliothek muss man sich bitte leise unterhalten."
+        },
+        {
+          "id": "de.a2.1ceb28bfc7",
+          "term": "stark",
+          "meaning": "strong, heavy [rain/wind]",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "Nach drei Monaten konsequentem Training fühle ich mich körperlich viel stärker."
+        },
+        {
+          "id": "de.a2.0547fb6809",
+          "term": "im Voraus",
+          "meaning": "in advance",
+          "pos": "idiom",
+          "level": "A2",
+          "example": "Vielen Dank im Voraus für Ihre Unterstützung und schnelle Antwort."
+        },
+        {
+          "id": "de.a2.78d8d73ad5",
+          "term": "auf jeden Fall",
+          "meaning": "definitely, in any case, by all means",
+          "pos": "idiom",
+          "level": "A2",
+          "example": "Ich komme am Freitag auf jeden Fall pünktlich zur Probe."
+        },
+        {
+          "id": "de.a2.e7af0c41a6",
+          "term": "Bescheid wissen",
+          "meaning": "to know, be informed, be in the loop",
+          "pos": "idiom",
+          "level": "A2",
+          "example": "Danke für die kurze Nachricht, jetzt weiß ich genau Bescheid."
         }
       ]
     },
@@ -286004,6 +287138,214 @@
           "pos": "idiom",
           "level": "B1",
           "example": "Ich halte das Team regelmäßig auf dem Laufenden."
+        },
+        {
+          "id": "de.b1.00ed4cb7b5",
+          "term": "wegen",
+          "meaning": "because of (takes Genitiv)",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Wegen des starken Regens fällt das Training draußen aus."
+        },
+        {
+          "id": "de.b1.4530d64790",
+          "term": "trotz",
+          "meaning": "despite, in spite of (takes Genitiv)",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Trotz der knappen Frist haben wir alle Aufgaben pünktlich erledigt."
+        },
+        {
+          "id": "de.b1.ac95314377",
+          "term": "da",
+          "meaning": "since, as (causal, often clause-initial)",
+          "pos": "conjunction",
+          "level": "B1",
+          "example": "Da der Chef heute krank ist, übernimmt seine Stellvertreterin das Meeting."
+        },
+        {
+          "id": "de.b1.22e7ac2471",
+          "term": "um ... zu",
+          "meaning": "in order to (final infinitive clause, same subject)",
+          "pos": "conjunction",
+          "level": "B1",
+          "example": "Ich stehe früh auf, um vor der Arbeit in Ruhe zu lernen."
+        },
+        {
+          "id": "de.b1.1bb06bd703",
+          "term": "ohne ... zu",
+          "meaning": "without ...-ing (modal infinitive clause, same subject)",
+          "pos": "conjunction",
+          "level": "B1",
+          "example": "Er unterschrieb den Vertrag, ohne das Kleingedruckte zu lesen."
+        },
+        {
+          "id": "de.b1.52d646dbe6",
+          "term": "statt ... zu",
+          "meaning": "instead of ...-ing (substitutive infinitive clause, same subject)",
+          "pos": "conjunction",
+          "level": "B1",
+          "example": "Statt lange zu warten, riefen wir direkt beim Kundenservice an."
+        },
+        {
+          "id": "de.b1.0634110e9d",
+          "term": "auch wenn",
+          "meaning": "even if, even though (concessive conditional)",
+          "pos": "conjunction",
+          "level": "B1",
+          "example": "Auch wenn die Aufgabe schwierig ist, geben wir nicht auf."
+        },
+        {
+          "id": "de.b1.8f046b2728",
+          "term": "außer wenn",
+          "meaning": "except when, unless (conditional exception)",
+          "pos": "conjunction",
+          "level": "B1",
+          "example": "Ich gehe jeden Tag zu Fuß zur Arbeit, außer wenn es stark regnet."
+        },
+        {
+          "id": "de.b1.6e64652390",
+          "term": "als ob",
+          "meaning": "as if (irreal comparison with Konjunktiv II)",
+          "pos": "conjunction",
+          "level": "B1",
+          "example": "Er redet über das System, als ob er es selbst programmiert hätte."
+        },
+        {
+          "id": "de.b1.c368430ccb",
+          "term": "und zwar",
+          "meaning": "namely, specifically (specifying connector)",
+          "pos": "conjunction",
+          "level": "B1",
+          "example": "Wir brauchen die Unterlagen bald, und zwar bis spätestens Montagmittag."
+        },
+        {
+          "id": "de.b1.4d488af5f6",
+          "term": "kaum",
+          "meaning": "hardly, barely",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Bei dem hohen Arbeitspensum bleibt unter der Woche kaum freie Zeit."
+        },
+        {
+          "id": "de.b1.b12014fdef",
+          "term": "sogar",
+          "meaning": "even (focus adverb)",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Der neue Kurs war so hilfreich, dass sogar erfahrene Entwickler teilnahmen."
+        },
+        {
+          "id": "de.b1.7ba8a44551",
+          "term": "wenigstens",
+          "meaning": "at least (scalar/concessive adverb)",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Wir haben das Spiel verloren, aber wenigstens haben wir gut gespielt."
+        },
+        {
+          "id": "de.b1.73cdadf9df",
+          "term": "überhaupt",
+          "meaning": "at all, in general (modal/intensifying adverb)",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Hast du überhaupt schon Zeit gehabt, meine Nachricht zu lesen?"
+        },
+        {
+          "id": "de.b1.121af0e5aa",
+          "term": "daran",
+          "meaning": "of it, about it, on it (pronominal adverb: da + an)",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Bitte denk daran, die Datei vor dem Schließen zu speichern."
+        },
+        {
+          "id": "de.b1.1ee663b67a",
+          "term": "vereinbaren",
+          "meaning": "to arrange, schedule, agree upon",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Können wir für kommenden Dienstag einen kurzen Gesprächstermin vereinbaren?"
+        },
+        {
+          "id": "de.b1.46bf418423",
+          "term": "verschieben",
+          "meaning": "to postpone, reschedule, shift (verschob, verschoben)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Wegen einer Dienstreise müssen wir das Treffen leider auf Freitag verschieben."
+        },
+        {
+          "id": "de.b1.347bcd7cb0",
+          "term": "nachdenken",
+          "meaning": "to think over, reflect (separable: dachte nach, nachgedacht; über + Akkusativ)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Ich muss noch eine Nacht über dieses Stellenangebot nachdenken."
+        },
+        {
+          "id": "de.b1.ece40185ed",
+          "term": "sich gewöhnen",
+          "meaning": "to get used to (reflexive; an + Akkusativ)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Nach einigen Wochen gewöhnt man sich schnell an die neue Arbeitsroutine."
+        },
+        {
+          "id": "de.b1.75ff7e812f",
+          "term": "sich konzentrieren",
+          "meaning": "to concentrate, focus (reflexive; auf + Akkusativ)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Ohne Benachrichtigungen auf dem Handy kann ich mich viel besser konzentrieren."
+        },
+        {
+          "id": "de.b1.c7e975533c",
+          "term": "ähneln",
+          "meaning": "to resemble, be similar to (+ Dativ)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Der neue Entwurf ähnelt stark der ersten Version aus dem Vorjahr."
+        },
+        {
+          "id": "de.b1.6c25bf79d7",
+          "term": "dringend",
+          "meaning": "urgent, pressing",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "Wir müssen diese Sicherheitslücke noch heute dringend beheben."
+        },
+        {
+          "id": "de.b1.39aa0e885c",
+          "term": "vollständig",
+          "meaning": "complete, full, thorough",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "Bitte reichen Sie alle Unterlagen vollständig bis zum Monatsende ein."
+        },
+        {
+          "id": "de.b1.a0df28cf5c",
+          "term": "in der Regel",
+          "meaning": "as a rule, usually, generally",
+          "pos": "idiom",
+          "level": "B1",
+          "example": "In der Regel erhalten Bewerber innerhalb von zwei Wochen eine Rückmeldung."
+        },
+        {
+          "id": "de.b1.610fe49cf2",
+          "term": "an der Reihe sein",
+          "meaning": "to be one's turn",
+          "pos": "idiom",
+          "level": "B1",
+          "example": "Nach der Pause ist unsere Gruppe mit der Präsentation an der Reihe."
+        },
+        {
+          "id": "de.b1.4a1cfc666d",
+          "term": "auf Nummer sicher gehen",
+          "meaning": "to play it safe",
+          "pos": "idiom",
+          "level": "B1",
+          "example": "Um auf Nummer sicher zu gehen, mache ich vor dem Update eine Datensicherung."
         }
       ]
     },
@@ -346247,6 +347589,142 @@
           "pos": "idiom",
           "level": "B2",
           "example": "Für Rückfragen stehe ich Ihnen gerne zur Verfügung."
+        },
+        {
+          "id": "de.b2.52c383901f",
+          "term": "anstatt",
+          "meaning": "instead of (takes Genitiv)",
+          "pos": "preposition",
+          "level": "B2",
+          "example": "Anstatt einer langen E-Mail sollten wir das Problem kurz telefonisch klären."
+        },
+        {
+          "id": "de.b2.32dc4f2280",
+          "term": "ohne dass",
+          "meaning": "without [someone doing] (subject shift)",
+          "pos": "conjunction",
+          "level": "B2",
+          "example": "Die Deadline wurde verschoben, ohne dass das Team informiert wurde."
+        },
+        {
+          "id": "de.b2.0d87f92205",
+          "term": "statt dass",
+          "meaning": "instead of [someone doing] (subject shift)",
+          "pos": "conjunction",
+          "level": "B2",
+          "example": "Statt dass wir die Kosten senken, steigen die Ausgaben weiter."
+        },
+        {
+          "id": "de.b2.0aa20ede8b",
+          "term": "selbst wenn",
+          "meaning": "even if (emphatic concessive conditional)",
+          "pos": "conjunction",
+          "level": "B2",
+          "example": "Selbst wenn alle Zahlen stimmen, müssen wir die Methode nochmals prüfen."
+        },
+        {
+          "id": "de.b2.9ae08d113c",
+          "term": "soweit",
+          "meaning": "as far as, insofar as (restrictive)",
+          "pos": "conjunction",
+          "level": "B2",
+          "example": "Soweit ich weiß, wird der neue Vertrag nächste Woche unterzeichnet."
+        },
+        {
+          "id": "de.b2.2d0a2c59a7",
+          "term": "weshalb",
+          "meaning": "which is why, why (causal connecting conjunction)",
+          "pos": "conjunction",
+          "level": "B2",
+          "example": "Der Zug hatte eine Stunde Verspätung, weshalb ich den Anschluss verpasste."
+        },
+        {
+          "id": "de.b2.326449e1df",
+          "term": "zum einen ... zum anderen",
+          "meaning": "for one thing ... for another (two-part connector)",
+          "pos": "conjunction",
+          "level": "B2",
+          "example": "Das Modell überzeugt zum einen durch seine Genauigkeit, zum anderen durch seinen geringen Speicherbedarf."
+        },
+        {
+          "id": "de.b2.73ef4f012a",
+          "term": "eben",
+          "meaning": "simply, just [fact/resignation] (modal particle); just now",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Manche Prozesse lassen sich eben nicht von heute auf morgen ändern."
+        },
+        {
+          "id": "de.b2.ee83b49985",
+          "term": "wohl",
+          "meaning": "probably, presumably (epistemic adverb/modal particle)",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Der Zug hat wohl wieder Verspätung, weil auf der Strecke gebaut wird."
+        },
+        {
+          "id": "de.b2.d46d21f465",
+          "term": "worüber",
+          "meaning": "about what, about which (interrogative/relative pronominal adverb)",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Worüber habt ihr in der heutigen Teambesprechung am längsten diskutiert?"
+        },
+        {
+          "id": "de.b2.cf80b842cc",
+          "term": "ausweichen",
+          "meaning": "to avoid, evade, swerve (separable: wich aus, ausgewichen; + Dativ)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "Der Sprecher wich der kritischen Nachfrage der Journalistin geschickt aus."
+        },
+        {
+          "id": "de.b2.9abcdbf261",
+          "term": "sich beziehen",
+          "meaning": "to refer to, relate to (reflexive: bezog sich, bezogen; auf + Akkusativ)",
+          "pos": "verb",
+          "level": "B2",
+          "example": "Meine Frage bezieht sich auf die dritte Tabelle in Ihrem Abschlussbericht."
+        },
+        {
+          "id": "de.b2.2e01627186",
+          "term": "effizient",
+          "meaning": "efficient",
+          "pos": "adjective",
+          "level": "B2",
+          "example": "Durch klare Arbeitsabläufe arbeitet das gesamte Team wesentlich effizienter."
+        },
+        {
+          "id": "de.b2.3c2e96b972",
+          "term": "in erster Linie",
+          "meaning": "primarily, first and foremost",
+          "pos": "idiom",
+          "level": "B2",
+          "example": "Bei dieser Entscheidung geht es in erster Linie um langfristige Qualität."
+        },
+        {
+          "id": "de.b2.d8ef37d66b",
+          "term": "unter Umständen",
+          "meaning": "possibly, under certain circumstances",
+          "pos": "idiom",
+          "level": "B2",
+          "example": "Unter Umständen müssen wir das Budget für das nächste Quartal anpassen."
+        },
+        {
+          "id": "de.b2.bfbd383076",
+          "term": "im Großen und Ganzen",
+          "meaning": "on the whole, by and large",
+          "pos": "idiom",
+          "level": "B2",
+          "example": "Im Großen und Ganzen bin ich mit dem Ergebnis der Auswertung sehr zufrieden."
+        },
+        {
+          "id": "de.b2.037a46ea8c",
+          "term": "etwas auf die lange Bank schieben",
+          "meaning": "to put something off indefinitely, procrastinate on",
+          "pos": "idiom",
+          "level": "B2",
+          "example": "Unangenehme Aufgaben sollte man nicht auf die lange Bank schieben."
         }
       ]
     },
@@ -346461,7 +347939,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "54d2ccb51d1f1baaea6aef68c0b94b902ff85db8d5efdd19ccdfa6e92f115a89",
+    "content_sha256": "ebc2216cb7a90903b374cb4956ae2674da3aec186aec9deb91d0b3fa34dd7db0",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

@@ -1095,11 +1095,12 @@ UNIT0_SPEC = {
     "german": ("Unit 0 · German Survival Grammar & Sounds", "unit0-german-foundations.json"),
     "german-c1": ("Unit 0 · B2→C1 Syntactic Bridge & Compression", "unit0-german-c1-foundations.json"),
     "spanish": ("Unit 0 · Spanish Sounds, Stress, Ser/Estar & Core Invariants", "unit0-spanish-foundations.json"),
+    "artificial-intelligence": ("Unit 0 · Search, Logic & Probability Foundations for AI", "unit0-ai-foundations.json"),
     "computer-vision": ("Unit 0 · Arrays, Signals & Gradients for Vision", "unit0-cv-foundations.json"),
     "cloud-computing": ("Unit 0 · Linux CLI, HTTP & Containers Foundations", "unit0-cloud-foundations.json"),
     "oop-functional-python": ("Unit 0 · Pre-OOP Python, Tests & Architecture Refresher", "unit0-oop-foundations.json"),
 }
-UNIT0_PREFIXES = ("P0.", "S0.", "PY0.", "SQL0.", "DEC0.", "DE0.", "ES0.", "CV0.", "CC0.", "OOP0.")
+UNIT0_PREFIXES = ("P0.", "S0.", "PY0.", "SQL0.", "DEC0.", "DE0.", "ES0.", "AI0.", "CV0.", "CC0.", "OOP0.")
 _UNIT0_CACHE = {}
 _P0_SUB_ORDER = {"division": 1, "mixed": 2}
 
@@ -1109,8 +1110,8 @@ def is_unit0_section(course: str, section_id: str) -> bool:
 
 
 def _p0_sort_key(topic_id: str) -> tuple[int, int, int, str]:
-    """Sort P0.5.division/mixed cleanly and handle S0/PY0/SQL0/DEC0/DE0/ES0/CV0/CC0/OOP0 foundation IDs."""
-    m = re.fullmatch(r"(?:P|S|PY|SQL|DEC|DE|ES|CV|CC|OOP)(\d+)\.(\d+)(?:\.([a-z0-9_-]+))?", str(topic_id or "").strip(), re.I)
+    """Sort P0.5.division/mixed cleanly and handle S0/PY0/SQL0/DEC0/DE0/ES0/AI0/CV0/CC0/OOP0 foundation IDs."""
+    m = re.fullmatch(r"(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP)(\d+)\.(\d+)(?:\.([a-z0-9_-]+))?", str(topic_id or "").strip(), re.I)
     if not m:
         return (999, 999, 999, str(topic_id))
     unit_num = int(m.group(1))

@@ -1,0 +1,88 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "artificial-intelligence",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Search, Logic & Probability Foundations for AI",
+  "topics": [
+    {
+      "id": "AI0.1",
+      "title": "State Spaces, Graphs & Asymptotic Search Cost (b, d, m)",
+      "summary": "Every classical AI search problem is defined by an initial state, actions, transition model, goal test, and path cost; branching factor `b` and depth `d` govern time and memory.",
+      "formulas": [
+        {
+          "name": "BFS vs DFS Complexity",
+          "formula": "$$\\text{BFS Time/Space: } O(b^d) \\qquad \\text{DFS Space: } O(bm)$$",
+          "meaning": "BFS guarantees shortest-path optimality for uniform step costs at exponential memory cost; DFS uses linear memory.",
+          "when_to_use": "Before choosing BFS, DFS, UCS, or A* on any search problem."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Estimating frontier memory for BFS vs DFS",
+          "difficulty": "Foundation",
+          "question": "If branching factor `b = 4`, shallowest goal `d = 5`, and max depth `m = 10`, compare BFS vs DFS node storage.",
+          "steps": [
+            "BFS stores all nodes up to depth `5`: $4^5 = 1,024$ frontier nodes (exponential in `d`).",
+            "DFS stores only one path + siblings: $O(b \\cdot m) = 4 \\times 10 = 40$ nodes (linear in `m`)."
+          ],
+          "answer": "BFS: $O(4^5)$ nodes; DFS: $O(4 \\cdot 10)$ nodes.",
+          "exam_tip": "Never confuse `d` (shallowest goal depth) with `m` (maximum tree depth, which can be infinite)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Assuming DFS always finds the shortest path or always terminates.", "fix": "DFS is neither optimal nor complete in infinite/cyclic state spaces without cycle checking or iterative deepening."}
+      ],
+      "exercises": [
+        {"question": "Why is Iterative Deepening DFS (`IDDFS`) preferred over BFS on large uniform-cost trees?", "type": "foundation", "hint": "Combine optimality with space complexity.", "answer": "IDDFS keeps BFS optimality/completeness while using only $O(bd)$ linear memory."}
+      ]
+    },
+    {
+      "id": "AI0.2",
+      "title": "Admissible Heuristics, Bayes' Rule & MDP Bellman Intuition",
+      "summary": "Informed search (`A*`) relies on admissible heuristics (`h(n) <= h*(n)`), probabilistic reasoning relies on Bayes' rule, and sequential decision-making relies on discounted expected utility (`gamma`).",
+      "worked_examples": [
+        {
+          "title": "Checking admissibility and Bayes update",
+          "difficulty": "Foundation",
+          "question": "Why must `h(n)` never overestimate true remaining cost `h*(n)` in `A*`, and what does discount factor `gamma` do in an MDP?",
+          "steps": [
+            "If `h(n) > h*(n)`, `f(n) = g(n) + h(n)` can exceed the optimal goal cost, causing `A*` to expand a suboptimal goal first.",
+            "In an MDP, `0 <= gamma < 1` discounts future rewards exponentially (`gamma^t`), ensuring infinite-horizon returns converge and favoring earlier rewards."
+          ],
+          "answer": "Admissibility (`h(n) <= h*(n)`) guarantees `A*` optimality; `gamma < 1` ensures bounded discounted returns.",
+          "exam_tip": "Consistent (monotonic) heuristics satisfy `h(n) <= c(n,a,n') + h(n')` and imply admissibility."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Treating `P(A|B)` as equal to `P(B|A)` in probabilistic AI.", "fix": "Always invert via Bayes' rule: `P(A|B) = P(B|A)P(A) / P(B)`."}
+      ],
+      "exercises": [
+        {"question": "On a 4-connected grid with unit step cost, is Manhattan distance an admissible heuristic?", "type": "foundation", "hint": "Can you move diagonally?", "answer": "Yes—without diagonal moves, Manhattan distance equals the minimum possible number of steps (never overestimates)."}
+      ]
+    },
+    {
+      "id": "AI0.3",
+      "title": "Propositional & First-Order Logic Connectives (`->`, `<->`, `∀`, `∃`)",
+      "summary": "AI knowledge representation translates natural-language rules into implication (`P -> Q`), universal (`∀x`), and existential (`∃x`) quantifiers cleanly.",
+      "worked_examples": [
+        {
+          "title": "Translating `All` vs `Some` into First-Order Logic",
+          "difficulty": "Foundation",
+          "question": "Why does `All cats are mammals` use `->`, whereas `Some cats are black` uses `∧`?",
+          "steps": [
+            "`∀x (Cat(x) -> Mammal(x))` uses `->` because `∀x (Cat(x) ∧ Mammal(x))` would falsely claim everything in the universe is a cat.",
+            "`∃x (Cat(x) ∧ Black(x))` uses `∧` because `∃x (Cat(x) -> Black(x))` would be trivially true if any non-cat exists."
+          ],
+          "answer": "`∀` pairs with `->`; `∃` pairs with `∧`.",
+          "exam_tip": "Remember: `P -> Q` is equivalent to `¬P ∨ Q` (only false when `P` is true and `Q` is false)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Pairing `∀x` with `∧` or `∃x` with `->`.", "fix": "Universal `∀` almost always pairs with `->`; existential `∃` almost always pairs with `∧`."}
+      ],
+      "exercises": [
+        {"question": "Write the negation of `∀x P(x)` using `∃`.", "type": "foundation", "hint": "Flip quantifier and negate predicate.", "answer": "`∃x ¬P(x)`"}
+      ]
+    }
+  ]
+}

@@ -261,3 +261,47 @@ def test_supported_device_widths_have_no_page_overflow(harness, viewport):
     assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
     topbar = page.locator('.lh-topbar').bounding_box()
     assert topbar and topbar['x'] + topbar['width'] <= viewport[0]
+
+
+def test_iphone_17e_views_touch_targets_composer_and_search(harness):
+    h = harness(viewport=(390, 844), is_mobile=True, has_touch=True)
+    page = h.open(FIXTURES, '#/math-analysis/unit-1/sec-1-1/study')
+    page.wait_for_selector('#lh-panel-study[data-state="ready"]')
+
+    # Topbar search input must have enough width for "Search" without clipping
+    search_box = page.locator('.lh-search input').bounding_box()
+    assert search_box and search_box['width'] >= 60, search_box
+
+    # Study next-section button should use full mobile width rather than premature 48% cap
+    next_btn = page.locator('.lh-reader-nav .lh-next')
+    if next_btn.count():
+        next_box = next_btn.first.bounding_box()
+        assert next_box and next_box['width'] >= 280 and next_box['height'] >= 44, next_box
+
+    # Tutor: composer must fit in the initial 390x844 viewport and icon controls >= 44px
+    page.goto(page.url.split('#')[0] + '#/math-analysis/unit-1/sec-1-1/tutor')
+    page.wait_for_selector('#lh-panel-tutor[data-state="ready"]')
+    composer = page.locator('#lh-panel-tutor .lh-composer-input').bounding_box()
+    assert composer and composer['y'] + composer['height'] <= 844, composer
+    for sel in ('#lh-panel-tutor .lh-chat-expand', '#lh-panel-tutor [data-part="tutor-settings-btn"]'):
+        loc = page.locator(sel)
+        if loc.count() and loc.first.is_visible():
+            b = loc.first.bounding_box()
+            assert b and b['width'] >= 44 and b['height'] >= 44, (sel, b)
+
+    # Projects: studio buttons & switcher meet 44px touch floor with zero overflow
+    page.goto(page.url.split('#')[0] + '#/math-analysis/unit-1/sec-1-1/projects')
+    page.wait_for_selector('#lh-panel-projects[data-state="ready"]')
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
+    small_btns = page.locator('#lh-panel-projects .lh-btn-sm').evaluate_all(
+        "els => els.filter(el => el.getBoundingClientRect().height > 0 && el.getBoundingClientRect().height < 44).length"
+    )
+    assert small_btns == 0
+
+    # Practice & Exam prep: zero horizontal overflow
+    for route in ('practice', 'exam-prep'):
+        page.goto(page.url.split('#')[0] + f'#/math-analysis/unit-1/sec-1-1/{route}')
+        page.wait_for_selector(f'#lh-panel-{route}[data-state="ready"]')
+        assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1'), route
+
+    assert h.non_file_requests() == [] and h.app_errors() == []

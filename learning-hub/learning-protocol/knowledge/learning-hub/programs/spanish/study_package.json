@@ -134,6 +134,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "Vivo en la calle principal cerca del metro."
+            },
+            {
+              "id": "es.a1.ac8d8342bb",
+              "term": "a",
+              "meaning": "to / at",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Voy a la biblioteca después del trabajo."
             }
           ],
           "knowledge_gate": [
@@ -236,6 +244,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "Lávate la mano antes de preparar la cena."
+            },
+            {
+              "id": "es.a1.fa20977256",
+              "term": "de",
+              "meaning": "of / from",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Este café viene de las montañas de Colombia."
             }
           ],
           "knowledge_gate": [
@@ -345,6 +361,14 @@
               "pos": "noun",
               "level": "A1",
               "example": "La comida de este restaurante es muy barata."
+            },
+            {
+              "id": "es.a1.50eac10e79",
+              "term": "en",
+              "meaning": "in / on / at",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Dejé las llaves en la mesa de la entrada."
             }
           ],
           "knowledge_gate": [
@@ -469,6 +493,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "Estoy listo para salir en cinco minutos."
+            },
+            {
+              "id": "es.a1.93f41b1bd7",
+              "term": "con",
+              "meaning": "with",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Prefiero tomar el té con un poco de limón."
             }
           ],
           "knowledge_gate": [
@@ -555,6 +587,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "La película es aburrida, así que estoy aburrido."
+            },
+            {
+              "id": "es.a1.2993df7c01",
+              "term": "sin",
+              "meaning": "without",
+              "pos": "preposition",
+              "level": "A1",
+              "example": "Salió de casa sin abrigo aunque hacía frío."
             }
           ],
           "knowledge_gate": [
@@ -641,6 +681,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "Esta sopa está muy buena hoy."
+            },
+            {
+              "id": "es.a1.f0c1eaf637",
+              "term": "ya",
+              "meaning": "already / now",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Ya terminé de leer el capítulo que nos asignaron."
             }
           ],
           "knowledge_gate": [
@@ -765,6 +813,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "Mi apartamento no es grande, pero tiene mucha luz."
+            },
+            {
+              "id": "es.a1.c0354abfb9",
+              "term": "poco",
+              "meaning": "little / not much",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Dormí poco anoche y me siento algo cansado."
             }
           ],
           "knowledge_gate": [
@@ -867,6 +923,14 @@
               "pos": "adjective",
               "level": "A1",
               "example": "El alquiler en el centro es demasiado caro."
+            },
+            {
+              "id": "es.a1.4380376f9e",
+              "term": "temprano",
+              "meaning": "early",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Me levanto temprano todos los días para entrenar."
             }
           ],
           "knowledge_gate": [
@@ -961,6 +1025,14 @@
               "pos": "adverb",
               "level": "A1",
               "example": "Siempre desayuno pan con tomate y aceite."
+            },
+            {
+              "id": "es.a1.b4ec1154ed",
+              "term": "tarde",
+              "meaning": "late",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "El autobús pasó tarde debido al tráfico del centro."
             }
           ],
           "knowledge_gate": [
@@ -1100,6 +1172,14 @@
               "pos": "adverb",
               "level": "A1",
               "example": "Todavía estoy en la oficina terminando un correo."
+            },
+            {
+              "id": "es.a1.b243ec3654",
+              "term": "mañana",
+              "meaning": "tomorrow",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Mañana presentaré el informe ante todo el equipo."
             }
           ],
           "knowledge_gate": [
@@ -1186,6 +1266,14 @@
               "pos": "connector",
               "level": "A1",
               "example": "Llevo paraguas porque va a llover esta tarde."
+            },
+            {
+              "id": "es.a1.d670ab1163",
+              "term": "aquí",
+              "meaning": "here",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Puedes dejar tu mochila aquí mientras vuelves."
             }
           ],
           "knowledge_gate": [
@@ -1272,6 +1360,14 @@
               "pos": "connector",
               "level": "A1",
               "example": "Hablo un poco de español, pero quiero practicar más."
+            },
+            {
+              "id": "es.a1.78514e0b28",
+              "term": "allí",
+              "meaning": "over there",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Construyeron una biblioteca nueva allí en la esquina."
             }
           ],
           "knowledge_gate": [
@@ -1404,6 +1500,14 @@
               "pos": "idiom",
               "level": "A1",
               "example": "Perdona, tengo mucha prisa y pierdo el tren."
+            },
+            {
+              "id": "es.a1.829634bf71",
+              "term": "ahí",
+              "meaning": "there (nearby)",
+              "pos": "adverb",
+              "level": "A1",
+              "example": "Pásame el cuaderno que dejaste ahí en la silla."
             }
           ],
           "knowledge_gate": [
@@ -2530,6 +2634,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Mi barrio es tranquilo y tiene varios parques."
+            },
+            {
+              "id": "es.a2.d92071bae2",
+              "term": "sobre",
+              "meaning": "on / about / over",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "Leí un artículo muy interesante sobre energía solar."
             }
           ],
           "knowledge_gate": [
@@ -2616,6 +2728,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Pagamos el alquiler el primer día de cada mes."
+            },
+            {
+              "id": "es.a2.3d8e97d445",
+              "term": "entre",
+              "meaning": "between / among",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "La farmacia queda entre el banco y la panadería."
             }
           ],
           "knowledge_gate": [
@@ -2709,6 +2829,14 @@
               "pos": "verb",
               "level": "A2",
               "example": "Anoche no dormí bien por el ruido de la calle."
+            },
+            {
+              "id": "es.a2.d0c8c6fe15",
+              "term": "hacia",
+              "meaning": "toward / around",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "Caminamos hacia la estación para no perder el tren."
             }
           ],
           "knowledge_gate": [
@@ -2833,6 +2961,14 @@
               "pos": "verb",
               "level": "A2",
               "example": "Me pongo el abrigo porque hace bastante viento."
+            },
+            {
+              "id": "es.a2.5d5bd0fe7f",
+              "term": "hasta",
+              "meaning": "until / up to",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "La tienda permanece abierta hasta las nueve de la noche."
             }
           ],
           "knowledge_gate": [
@@ -2919,6 +3055,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "No estoy seguro de la hora exacta del vuelo."
+            },
+            {
+              "id": "es.a2.94bfd4b39b",
+              "term": "desde",
+              "meaning": "from / since",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "Vivo en este barrio desde hace cuatro años."
             }
           ],
           "knowledge_gate": [
@@ -2997,6 +3141,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "La paella de tu abuela está riquísima."
+            },
+            {
+              "id": "es.a2.f7fe78d921",
+              "term": "durante",
+              "meaning": "during / for",
+              "pos": "preposition",
+              "level": "A2",
+              "example": "Nadie usó el teléfono durante la reunión."
             }
           ],
           "knowledge_gate": [
@@ -3121,6 +3273,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "¿Esta mesa está libre o está reservada?"
+            },
+            {
+              "id": "es.a2.80901cbb79",
+              "term": "casi",
+              "meaning": "almost / nearly",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Casi olvido llevar mi pasaporte al aeropuerto."
             }
           ],
           "knowledge_gate": [
@@ -3215,6 +3375,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "Todavía estoy despierto porque tomé café tarde."
+            },
+            {
+              "id": "es.a2.f0c8df1d6e",
+              "term": "bastante",
+              "meaning": "quite / enough / fairly",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "El examen resultó bastante sencillo para la mayoría."
             }
           ],
           "knowledge_gate": [
@@ -3293,6 +3461,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "Estos zapatos son muy cómodos para caminar todo el día."
+            },
+            {
+              "id": "es.a2.f3f9d87ad6",
+              "term": "demasiado",
+              "meaning": "too / too much",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "La sopa lleva demasiado aceite para mi gusto."
             }
           ],
           "knowledge_gate": [
@@ -3417,6 +3593,14 @@
               "pos": "adverb",
               "level": "A2",
               "example": "Espérame un segundo, bajo enseguida."
+            },
+            {
+              "id": "es.a2.25839e63f7",
+              "term": "deprisa",
+              "meaning": "quickly / in a hurry",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Caminó muy deprisa porque llegaba tarde a su cita."
             }
           ],
           "knowledge_gate": [
@@ -3511,6 +3695,14 @@
               "pos": "adverb",
               "level": "A2",
               "example": "Apenas tengo tiempo para leer entre semana."
+            },
+            {
+              "id": "es.a2.8a7d91a0f9",
+              "term": "pronto",
+              "meaning": "soon / early",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Espero que nos veamos muy pronto en Madrid."
             }
           ],
           "knowledge_gate": [
@@ -3589,6 +3781,14 @@
               "pos": "connector",
               "level": "A2",
               "example": "Estaba lloviendo fuerte, por eso tomamos un taxi."
+            },
+            {
+              "id": "es.a2.7b15c102f9",
+              "term": "encima",
+              "meaning": "on top / above",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Colocó los libros nuevos encima del escritorio."
             }
           ],
           "knowledge_gate": [
@@ -3705,6 +3905,14 @@
               "pos": "idiom",
               "level": "A2",
               "example": "Echo mucho de menos la comida de mi país."
+            },
+            {
+              "id": "es.a2.771fcd8631",
+              "term": "debajo",
+              "meaning": "underneath / below",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "El gato se escondió debajo de la cama durante la tormenta."
             }
           ],
           "knowledge_gate": [
@@ -3775,6 +3983,14 @@
               "pos": "verb (stem-change)",
               "level": "A2",
               "example": "Ya se lo he devuelto."
+            },
+            {
+              "id": "es.a2.62aa83bb6e",
+              "term": "delante",
+              "meaning": "in front / ahead",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Mi amiga se sentó delante de mí en el auditorio."
             }
           ],
           "knowledge_gate": [
@@ -3845,6 +4061,14 @@
               "pos": "verb",
               "level": "A2",
               "example": "Voy a explicártelo paso a paso."
+            },
+            {
+              "id": "es.a2.b62ed8d053",
+              "term": "detrás",
+              "meaning": "behind / at the back",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Hay un jardín tranquilo detrás del edificio."
             }
           ],
           "knowledge_gate": [
@@ -3961,6 +4185,14 @@
               "pos": "connector",
               "level": "A2",
               "example": "Es más caro; sin embargo, es más cómodo."
+            },
+            {
+              "id": "es.a2.fba8d72780",
+              "term": "arriba",
+              "meaning": "up / upstairs / above",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Los dormitorios se encuentran arriba en la segunda planta."
             }
           ],
           "knowledge_gate": [
@@ -4047,6 +4279,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "Es muy lista y ya está lista para salir."
+            },
+            {
+              "id": "es.a2.e5faf4886c",
+              "term": "abajo",
+              "meaning": "down / downstairs / below",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Te espero abajo en la recepción del hotel."
             }
           ],
           "knowledge_gate": [
@@ -4117,6 +4357,14 @@
               "pos": "adjective",
               "level": "A2",
               "example": "Esta guía es utilísima para repasar."
+            },
+            {
+              "id": "es.a2.8bdf46a962",
+              "term": "tampoco",
+              "meaning": "neither / not either",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "No me gusta el picante y a mi hermana tampoco."
             }
           ],
           "knowledge_gate": [
@@ -4225,6 +4473,14 @@
               "pos": "noun",
               "level": "A2",
               "example": "Vamos a buscar alojamiento cerca del centro."
+            },
+            {
+              "id": "es.a2.7cbaf1da5e",
+              "term": "solamente",
+              "meaning": "only / solely",
+              "pos": "adverb",
+              "level": "A2",
+              "example": "Solamente necesitamos dos firmas para completar el trámite."
             }
           ],
           "knowledge_gate": [
@@ -4303,6 +4559,14 @@
               "pos": "verb (yo-irregular)",
               "level": "A2",
               "example": "Me parece una idea estupenda."
+            },
+            {
+              "id": "es.a2.ff62235ffb",
+              "term": "agotado",
+              "meaning": "exhausted / sold out",
+              "pos": "adjective",
+              "level": "A2",
+              "example": "Después de entrenar dos horas, terminé completamente agotado."
             }
           ],
           "knowledge_gate": [
@@ -4381,6 +4645,14 @@
               "pos": "preposition",
               "level": "A2",
               "example": "Terminaré el módulo dentro de dos semanas."
+            },
+            {
+              "id": "es.a2.16cfc1d5e6",
+              "term": "reservar",
+              "meaning": "to book / reserve",
+              "pos": "verb",
+              "level": "A2",
+              "example": "Debemos reservar el hotel con antelación para conseguir buen precio."
             }
           ],
           "knowledge_gate": [
@@ -4745,6 +5017,22 @@
               "pos": "noun",
               "level": "B1",
               "example": "El plazo para entregar la solicitud termina el viernes."
+            },
+            {
+              "id": "es.b1.6e2b4ebe67",
+              "term": "según",
+              "meaning": "according to / depending on",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Según el pronóstico, lloverá toda la tarde."
+            },
+            {
+              "id": "es.b1.6da9e3ff93",
+              "term": "repasar",
+              "meaning": "to review / revise",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Necesito repasar mis apuntes antes de la prueba oral."
             }
           ],
           "knowledge_gate": [
@@ -4831,6 +5119,22 @@
               "pos": "noun",
               "level": "B1",
               "example": "La mayor ventaja del teletrabajo es ahorrar tiempo de transporte."
+            },
+            {
+              "id": "es.b1.fc56ffab45",
+              "term": "contra",
+              "meaning": "against",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Apoyó la bicicleta contra la pared del patio."
+            },
+            {
+              "id": "es.b1.b0e0b2f7af",
+              "term": "el bienestar",
+              "meaning": "well-being / wellness",
+              "pos": "noun",
+              "level": "B1",
+              "example": "Dormir ocho horas es fundamental para el bienestar físico."
             }
           ],
           "knowledge_gate": [
@@ -4909,6 +5213,22 @@
               "pos": "noun",
               "level": "B1",
               "example": "Si tienes alguna duda sobre el contrato, avísame."
+            },
+            {
+              "id": "es.b1.58745db4a1",
+              "term": "bajo",
+              "meaning": "under / beneath",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Guardamos las cajas viejas bajo la escalera."
+            },
+            {
+              "id": "es.b1.4c7651f991",
+              "term": "recuperarse",
+              "meaning": "to recover / get better",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Tardó dos semanas en recuperarse de la lesión de rodilla."
             }
           ],
           "knowledge_gate": [
@@ -5033,6 +5353,22 @@
               "pos": "noun",
               "level": "B1",
               "example": "Terminar la carrera mientras trabajaba fue un gran logro."
+            },
+            {
+              "id": "es.b1.783b0dedb9",
+              "term": "excepto",
+              "meaning": "except / excluding",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "El museo abre todos los días excepto los lunes."
+            },
+            {
+              "id": "es.b1.ccf5e701f4",
+              "term": "ponerse en forma",
+              "meaning": "to get in shape",
+              "pos": "idiom",
+              "level": "B1",
+              "example": "Empezó a nadar tres veces por semana para ponerse en forma."
             }
           ],
           "knowledge_gate": [
@@ -5119,6 +5455,22 @@
               "pos": "noun",
               "level": "B1",
               "example": "Su conducta cambió por completo después de la reunión."
+            },
+            {
+              "id": "es.b1.b98f8bdba5",
+              "term": "acerca de",
+              "meaning": "about / concerning",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Hablamos largamente acerca de los cambios en el plan."
+            },
+            {
+              "id": "es.b1.95a53cb9bd",
+              "term": "solicitar",
+              "meaning": "to apply for / request",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Voy a solicitar el puesto de analista esta misma tarde."
             }
           ],
           "knowledge_gate": [
@@ -5212,6 +5564,22 @@
               "pos": "verb",
               "level": "B1",
               "example": "Te sugiero que revises el informe antes de enviarlo."
+            },
+            {
+              "id": "es.b1.e771eaf81a",
+              "term": "en lugar de",
+              "meaning": "instead of",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Decidimos caminar en lugar de coger el autobús."
+            },
+            {
+              "id": "es.b1.1b57cd5f4e",
+              "term": "eficaz",
+              "meaning": "effective / efficient",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "Implementaron un método más eficaz para gestionar los proyectos."
             }
           ],
           "knowledge_gate": [
@@ -5336,6 +5704,22 @@
               "pos": "verb",
               "level": "B1",
               "example": "Traduje el documento oficial al español en dos horas."
+            },
+            {
+              "id": "es.b1.bc3b886bf7",
+              "term": "a través de",
+              "meaning": "through / via",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "La luz entraba a través de las ventanas grandes."
+            },
+            {
+              "id": "es.b1.33fe8344d9",
+              "term": "el retraso",
+              "meaning": "delay",
+              "pos": "noun",
+              "level": "B1",
+              "example": "El tren llegó a la estación con veinte minutos de retraso."
             }
           ],
           "knowledge_gate": [
@@ -5422,6 +5806,22 @@
               "pos": "verb",
               "level": "B1",
               "example": "No me arrepiento de haber cambiado de trabajo el año pasado."
+            },
+            {
+              "id": "es.b1.7cb850efea",
+              "term": "frente a",
+              "meaning": "in front of / facing",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Nos encontramos frente a la puerta principal del teatro."
+            },
+            {
+              "id": "es.b1.0877df2356",
+              "term": "puntual",
+              "meaning": "punctual / on time",
+              "pos": "adjective",
+              "level": "B1",
+              "example": "El vuelo fue muy puntual y aterrizamos a la hora prevista."
             }
           ],
           "knowledge_gate": [
@@ -5500,6 +5900,14 @@
               "pos": "verb",
               "level": "B1",
               "example": "Los vecinos se quejaron del ruido durante las obras."
+            },
+            {
+              "id": "es.b1.86c6dbb134",
+              "term": "junto a",
+              "meaning": "next to / beside",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "El perro dormía tranquilamente junto a la chimenea."
             }
           ],
           "knowledge_gate": [
@@ -5624,6 +6032,14 @@
               "pos": "verb",
               "level": "B1",
               "example": "Me di cuenta del error justo antes de publicar el artículo."
+            },
+            {
+              "id": "es.b1.e4e22822f9",
+              "term": "además de",
+              "meaning": "besides / in addition to",
+              "pos": "preposition",
+              "level": "B1",
+              "example": "Además de inglés, habla francés con mucha fluidez."
             }
           ],
           "knowledge_gate": [
@@ -5702,6 +6118,14 @@
               "pos": "verb",
               "level": "B1",
               "example": "Me costó unos meses acostumbrarme al horario local."
+            },
+            {
+              "id": "es.b1.ba9322ca73",
+              "term": "aún",
+              "meaning": "still / yet / even",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Aún queda media hora antes de que empiece la clase."
             }
           ],
           "knowledge_gate": [
@@ -5780,6 +6204,14 @@
               "pos": "adjective",
               "level": "B1",
               "example": "El personal fue muy atento, así que estate atento a sus consejos."
+            },
+            {
+              "id": "es.b1.20ee0f638a",
+              "term": "adentro",
+              "meaning": "inside / inward",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Metimos las sillas adentro cuando empezó a llover."
             }
           ],
           "knowledge_gate": [
@@ -5904,6 +6336,14 @@
               "pos": "adjective",
               "level": "B1",
               "example": "Estamos muy orgullosos del esfuerzo de todo el equipo."
+            },
+            {
+              "id": "es.b1.ae4c147b7b",
+              "term": "afuera",
+              "meaning": "outside / outward",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Los niños prefieren jugar afuera cuando brilla el sol."
             }
           ],
           "knowledge_gate": [
@@ -5982,6 +6422,14 @@
               "pos": "adjective",
               "level": "B1",
               "example": "Estos plátanos todavía están verdes para comerlos hoy."
+            },
+            {
+              "id": "es.b1.9ebda3ebd1",
+              "term": "quizá",
+              "meaning": "perhaps / maybe",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Quizá viajemos al norte durante las vacaciones de verano."
             }
           ],
           "knowledge_gate": [
@@ -6067,6 +6515,14 @@
               "pos": "adjective",
               "level": "B1",
               "example": "El presupuesto para nuevos proyectos es bastante escaso este año."
+            },
+            {
+              "id": "es.b1.7490d708cb",
+              "term": "probablemente",
+              "meaning": "probably",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Probablemente terminemos la reforma antes de octubre."
             }
           ],
           "knowledge_gate": [
@@ -6190,6 +6646,14 @@
               "pos": "adverb",
               "level": "B1",
               "example": "La conferencia sobre energía limpia resultó sumamente interesante."
+            },
+            {
+              "id": "es.b1.a5dc248390",
+              "term": "seguramente",
+              "meaning": "surely / most likely",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Seguramente olvidó encender el teléfono después del vuelo."
             }
           ],
           "knowledge_gate": [
@@ -6268,6 +6732,14 @@
               "pos": "adverb",
               "level": "B1",
               "example": "De repente se fue la luz en todo el edificio."
+            },
+            {
+              "id": "es.b1.b63411ec59",
+              "term": "incluso",
+              "meaning": "even / including",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Trabajó sin descanso, incluso durante el fin de semana."
             }
           ],
           "knowledge_gate": [
@@ -6346,6 +6818,14 @@
               "pos": "connector",
               "level": "B1",
               "example": "Salimos a caminar a pesar de que hacía bastante frío."
+            },
+            {
+              "id": "es.b1.8f5f79136c",
+              "term": "únicamente",
+              "meaning": "solely / exclusively",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Esta sala se utiliza únicamente para exámenes oficiales."
             }
           ],
           "knowledge_gate": [
@@ -6462,6 +6942,14 @@
               "pos": "idiom",
               "level": "B1",
               "example": "A Marta le importa un pepino lo que opinen los demás."
+            },
+            {
+              "id": "es.b1.fb1ba17425",
+              "term": "exactamente",
+              "meaning": "exactly",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Llegamos exactamente a la hora acordada en el correo."
             }
           ],
           "knowledge_gate": [
@@ -6540,6 +7028,14 @@
               "pos": "idiom",
               "level": "B1",
               "example": "No me tomes el pelo, sé que no ganaste la lotería."
+            },
+            {
+              "id": "es.b1.bc50af3d19",
+              "term": "realmente",
+              "meaning": "really / truly",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Realmente aprecio tu ayuda con este problema técnico."
             }
           ],
           "knowledge_gate": [
@@ -6610,6 +7106,14 @@
               "pos": "idiom",
               "level": "B1",
               "example": "Lleva paraguas por si acaso llueve."
+            },
+            {
+              "id": "es.b1.9bed98cc2f",
+              "term": "actualmente",
+              "meaning": "currently / nowadays",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Actualmente trabajo como ingeniero en una empresa local."
             }
           ],
           "knowledge_gate": [
@@ -6710,6 +7214,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "Negociaron un sueldo justo."
+            },
+            {
+              "id": "es.b1.f2842c098d",
+              "term": "finalmente",
+              "meaning": "finally / eventually",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "Finalmente lograron un acuerdo tras horas de negociación."
             }
           ],
           "knowledge_gate": [
@@ -6788,6 +7300,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "Si tienes fiebre, pide cita médica."
+            },
+            {
+              "id": "es.b1.fe10d9ab47",
+              "term": "prácticamente",
+              "meaning": "practically / almost",
+              "pos": "adverb",
+              "level": "B1",
+              "example": "La sala estaba prácticamente vacía al final de la charla."
             }
           ],
           "knowledge_gate": [
@@ -6881,6 +7401,14 @@
               "pos": "noun",
               "level": "B1",
               "example": "En Latinoamérica se dice departamento, carro y computadora."
+            },
+            {
+              "id": "es.b1.9e4dfcd7ba",
+              "term": "aprobar",
+              "meaning": "to pass (an exam or course)",
+              "pos": "verb",
+              "level": "B1",
+              "example": "Estudió toda la semana para aprobar el examen final."
             }
           ],
           "knowledge_gate": [
@@ -7005,6 +7533,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Buscamos reducir la huella de carbono de nuestra fábrica."
+            },
+            {
+              "id": "es.b2.4c02727a57",
+              "term": "ante",
+              "meaning": "before / in the face of",
+              "pos": "preposition",
+              "level": "B2",
+              "example": "Mantuvo la calma ante una situación muy difícil."
             }
           ],
           "knowledge_gate": [
@@ -7091,6 +7627,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Nadie esperaba un desenlace tan sorprendente en la negociación."
+            },
+            {
+              "id": "es.b2.921afc416f",
+              "term": "tras",
+              "meaning": "after / behind",
+              "pos": "preposition",
+              "level": "B2",
+              "example": "Tras varios meses de preparación, aprobaron el proyecto."
             }
           ],
           "knowledge_gate": [
@@ -7169,6 +7713,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "La empatía es un rasgo fundamental en cualquier líder."
+            },
+            {
+              "id": "es.b2.292ffdb3e1",
+              "term": "mediante",
+              "meaning": "by means of / through",
+              "pos": "preposition",
+              "level": "B2",
+              "example": "El pago se confirmó mediante una transferencia bancaria."
             }
           ],
           "knowledge_gate": [
@@ -7293,6 +7845,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Dada la coyuntura económica actual, conviene actuar con prudencia."
+            },
+            {
+              "id": "es.b2.3074a5614f",
+              "term": "salvo",
+              "meaning": "except / save for",
+              "pos": "preposition",
+              "level": "B2",
+              "example": "Todos asistieron a la cena salvo mi hermano mayor."
             }
           ],
           "knowledge_gate": [
@@ -7371,6 +7931,14 @@
               "pos": "noun",
               "level": "B2",
               "example": "Todavía desconocemos el verdadero alcance de la reforma legal."
+            },
+            {
+              "id": "es.b2.ddb6a5238f",
+              "term": "acaso",
+              "meaning": "perhaps / by any chance",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "¿Acaso no revisaste las instrucciones antes de enviar el archivo?"
             }
           ],
           "knowledge_gate": [
@@ -7457,6 +8025,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "Debemos atenernos a las normas establecidas en el reglamento."
+            },
+            {
+              "id": "es.b2.f7ee4a6771",
+              "term": "precisamente",
+              "meaning": "precisely / just",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Buscaba precisamente ese libro para preparar mi tesis."
             }
           ],
           "knowledge_gate": [
@@ -7581,6 +8157,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "Me deshice de todos los apuntes viejos al mudarme."
+            },
+            {
+              "id": "es.b2.b5ff682259",
+              "term": "anteriormente",
+              "meaning": "previously / formerly",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Anteriormente vivió cinco años en una ciudad costera."
             }
           ],
           "knowledge_gate": [
@@ -7667,6 +8251,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "No previmos un aumento tan rápido de la demanda."
+            },
+            {
+              "id": "es.b2.32d040a69a",
+              "term": "posteriormente",
+              "meaning": "subsequently / later",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Recopilamos los datos y posteriormente analizamos los resultados."
             }
           ],
           "knowledge_gate": [
@@ -7745,6 +8337,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "Dos miembros del jurado se abstuvieron durante la votación final."
+            },
+            {
+              "id": "es.b2.82f1667665",
+              "term": "mutuamente",
+              "meaning": "mutually / each other",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Ambos equipos se respetan mutuamente por su disciplina."
             }
           ],
           "knowledge_gate": [
@@ -7861,6 +8461,14 @@
               "pos": "verb",
               "level": "B2",
               "example": "El ayuntamiento impuso nuevas restricciones al tráfico urbano."
+            },
+            {
+              "id": "es.b2.c380b4489c",
+              "term": "difícilmente",
+              "meaning": "hardly / with difficulty",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "Difícilmente aceptarán la propuesta sin ver pruebas claras."
             }
           ],
           "knowledge_gate": [
@@ -7941,6 +8549,14 @@
               "pos": "adjective",
               "level": "B2",
               "example": "El paciente estuvo grave, pero ya evoluciona favorablemente."
+            },
+            {
+              "id": "es.b2.d50d7a4dce",
+              "term": "supuestamente",
+              "meaning": "supposedly / allegedly",
+              "pos": "adverb",
+              "level": "B2",
+              "example": "El paquete supuestamente llegaba hoy antes del mediodía."
             }
           ],
           "knowledge_gate": [
@@ -10572,6 +11188,391 @@
       "term": "hacerse el sueco",
       "definition": "to play dumb / pretend not to notice",
       "unit": "B2"
+    },
+    {
+      "term": "a",
+      "definition": "to / at",
+      "unit": "A1"
+    },
+    {
+      "term": "de",
+      "definition": "of / from",
+      "unit": "A1"
+    },
+    {
+      "term": "en",
+      "definition": "in / on / at",
+      "unit": "A1"
+    },
+    {
+      "term": "con",
+      "definition": "with",
+      "unit": "A1"
+    },
+    {
+      "term": "sin",
+      "definition": "without",
+      "unit": "A1"
+    },
+    {
+      "term": "sobre",
+      "definition": "on / about / over",
+      "unit": "A2"
+    },
+    {
+      "term": "entre",
+      "definition": "between / among",
+      "unit": "A2"
+    },
+    {
+      "term": "hacia",
+      "definition": "toward / around",
+      "unit": "A2"
+    },
+    {
+      "term": "hasta",
+      "definition": "until / up to",
+      "unit": "A2"
+    },
+    {
+      "term": "desde",
+      "definition": "from / since",
+      "unit": "A2"
+    },
+    {
+      "term": "durante",
+      "definition": "during / for",
+      "unit": "A2"
+    },
+    {
+      "term": "según",
+      "definition": "according to / depending on",
+      "unit": "B1"
+    },
+    {
+      "term": "contra",
+      "definition": "against",
+      "unit": "B1"
+    },
+    {
+      "term": "ante",
+      "definition": "before / in the face of",
+      "unit": "B2"
+    },
+    {
+      "term": "tras",
+      "definition": "after / behind",
+      "unit": "B2"
+    },
+    {
+      "term": "bajo",
+      "definition": "under / beneath",
+      "unit": "B1"
+    },
+    {
+      "term": "mediante",
+      "definition": "by means of / through",
+      "unit": "B2"
+    },
+    {
+      "term": "salvo",
+      "definition": "except / save for",
+      "unit": "B2"
+    },
+    {
+      "term": "excepto",
+      "definition": "except / excluding",
+      "unit": "B1"
+    },
+    {
+      "term": "acerca de",
+      "definition": "about / concerning",
+      "unit": "B1"
+    },
+    {
+      "term": "en lugar de",
+      "definition": "instead of",
+      "unit": "B1"
+    },
+    {
+      "term": "a través de",
+      "definition": "through / via",
+      "unit": "B1"
+    },
+    {
+      "term": "frente a",
+      "definition": "in front of / facing",
+      "unit": "B1"
+    },
+    {
+      "term": "junto a",
+      "definition": "next to / beside",
+      "unit": "B1"
+    },
+    {
+      "term": "además de",
+      "definition": "besides / in addition to",
+      "unit": "B1"
+    },
+    {
+      "term": "ya",
+      "definition": "already / now",
+      "unit": "A1"
+    },
+    {
+      "term": "aún",
+      "definition": "still / yet / even",
+      "unit": "B1"
+    },
+    {
+      "term": "casi",
+      "definition": "almost / nearly",
+      "unit": "A2"
+    },
+    {
+      "term": "bastante",
+      "definition": "quite / enough / fairly",
+      "unit": "A2"
+    },
+    {
+      "term": "demasiado",
+      "definition": "too / too much",
+      "unit": "A2"
+    },
+    {
+      "term": "poco",
+      "definition": "little / not much",
+      "unit": "A1"
+    },
+    {
+      "term": "deprisa",
+      "definition": "quickly / in a hurry",
+      "unit": "A2"
+    },
+    {
+      "term": "temprano",
+      "definition": "early",
+      "unit": "A1"
+    },
+    {
+      "term": "tarde",
+      "definition": "late",
+      "unit": "A1"
+    },
+    {
+      "term": "pronto",
+      "definition": "soon / early",
+      "unit": "A2"
+    },
+    {
+      "term": "mañana",
+      "definition": "tomorrow",
+      "unit": "A1"
+    },
+    {
+      "term": "aquí",
+      "definition": "here",
+      "unit": "A1"
+    },
+    {
+      "term": "allí",
+      "definition": "over there",
+      "unit": "A1"
+    },
+    {
+      "term": "ahí",
+      "definition": "there (nearby)",
+      "unit": "A1"
+    },
+    {
+      "term": "encima",
+      "definition": "on top / above",
+      "unit": "A2"
+    },
+    {
+      "term": "debajo",
+      "definition": "underneath / below",
+      "unit": "A2"
+    },
+    {
+      "term": "delante",
+      "definition": "in front / ahead",
+      "unit": "A2"
+    },
+    {
+      "term": "detrás",
+      "definition": "behind / at the back",
+      "unit": "A2"
+    },
+    {
+      "term": "adentro",
+      "definition": "inside / inward",
+      "unit": "B1"
+    },
+    {
+      "term": "afuera",
+      "definition": "outside / outward",
+      "unit": "B1"
+    },
+    {
+      "term": "arriba",
+      "definition": "up / upstairs / above",
+      "unit": "A2"
+    },
+    {
+      "term": "abajo",
+      "definition": "down / downstairs / below",
+      "unit": "A2"
+    },
+    {
+      "term": "quizá",
+      "definition": "perhaps / maybe",
+      "unit": "B1"
+    },
+    {
+      "term": "acaso",
+      "definition": "perhaps / by any chance",
+      "unit": "B2"
+    },
+    {
+      "term": "probablemente",
+      "definition": "probably",
+      "unit": "B1"
+    },
+    {
+      "term": "seguramente",
+      "definition": "surely / most likely",
+      "unit": "B1"
+    },
+    {
+      "term": "tampoco",
+      "definition": "neither / not either",
+      "unit": "A2"
+    },
+    {
+      "term": "incluso",
+      "definition": "even / including",
+      "unit": "B1"
+    },
+    {
+      "term": "solamente",
+      "definition": "only / solely",
+      "unit": "A2"
+    },
+    {
+      "term": "únicamente",
+      "definition": "solely / exclusively",
+      "unit": "B1"
+    },
+    {
+      "term": "exactamente",
+      "definition": "exactly",
+      "unit": "B1"
+    },
+    {
+      "term": "precisamente",
+      "definition": "precisely / just",
+      "unit": "B2"
+    },
+    {
+      "term": "realmente",
+      "definition": "really / truly",
+      "unit": "B1"
+    },
+    {
+      "term": "actualmente",
+      "definition": "currently / nowadays",
+      "unit": "B1"
+    },
+    {
+      "term": "finalmente",
+      "definition": "finally / eventually",
+      "unit": "B1"
+    },
+    {
+      "term": "anteriormente",
+      "definition": "previously / formerly",
+      "unit": "B2"
+    },
+    {
+      "term": "posteriormente",
+      "definition": "subsequently / later",
+      "unit": "B2"
+    },
+    {
+      "term": "mutuamente",
+      "definition": "mutually / each other",
+      "unit": "B2"
+    },
+    {
+      "term": "difícilmente",
+      "definition": "hardly / with difficulty",
+      "unit": "B2"
+    },
+    {
+      "term": "prácticamente",
+      "definition": "practically / almost",
+      "unit": "B1"
+    },
+    {
+      "term": "supuestamente",
+      "definition": "supposedly / allegedly",
+      "unit": "B2"
+    },
+    {
+      "term": "aprobar",
+      "definition": "to pass (an exam or course)",
+      "unit": "B1"
+    },
+    {
+      "term": "repasar",
+      "definition": "to review / revise",
+      "unit": "B1"
+    },
+    {
+      "term": "el bienestar",
+      "definition": "well-being / wellness",
+      "unit": "B1"
+    },
+    {
+      "term": "recuperarse",
+      "definition": "to recover / get better",
+      "unit": "B1"
+    },
+    {
+      "term": "agotado",
+      "definition": "exhausted / sold out",
+      "unit": "A2"
+    },
+    {
+      "term": "ponerse en forma",
+      "definition": "to get in shape",
+      "unit": "B1"
+    },
+    {
+      "term": "solicitar",
+      "definition": "to apply for / request",
+      "unit": "B1"
+    },
+    {
+      "term": "eficaz",
+      "definition": "effective / efficient",
+      "unit": "B1"
+    },
+    {
+      "term": "el retraso",
+      "definition": "delay",
+      "unit": "B1"
+    },
+    {
+      "term": "reservar",
+      "definition": "to book / reserve",
+      "unit": "A2"
+    },
+    {
+      "term": "puntual",
+      "definition": "punctual / on time",
+      "unit": "B1"
     }
   ],
   "assessment": {
@@ -10637,6 +11638,14 @@
           "example": "Vivo en la calle principal cerca del metro."
         },
         {
+          "id": "es.a1.ac8d8342bb",
+          "term": "a",
+          "meaning": "to / at",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Voy a la biblioteca después del trabajo."
+        },
+        {
           "id": "es.a1.7dd3debafe",
           "term": "ser",
           "meaning": "to be (identity, origin, profession, time)",
@@ -10675,6 +11684,14 @@
           "pos": "noun",
           "level": "A1",
           "example": "Lávate la mano antes de preparar la cena."
+        },
+        {
+          "id": "es.a1.fa20977256",
+          "term": "de",
+          "meaning": "of / from",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Este café viene de las montañas de Colombia."
         },
         {
           "id": "es.a1.0e5434aeb5",
@@ -10717,6 +11734,14 @@
           "example": "La comida de este restaurante es muy barata."
         },
         {
+          "id": "es.a1.50eac10e79",
+          "term": "en",
+          "meaning": "in / on / at",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Dejé las llaves en la mesa de la entrada."
+        },
+        {
           "id": "es.a1.c481883261",
           "term": "el día",
           "meaning": "day (masculine exception!)",
@@ -10749,6 +11774,14 @@
           "example": "Estoy listo para salir en cinco minutos."
         },
         {
+          "id": "es.a1.93f41b1bd7",
+          "term": "con",
+          "meaning": "with",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Prefiero tomar el té con un poco de limón."
+        },
+        {
           "id": "es.a1.df1467b7f8",
           "term": "la hora",
           "meaning": "hour, time",
@@ -10773,6 +11806,14 @@
           "example": "La película es aburrida, así que estoy aburrido."
         },
         {
+          "id": "es.a1.2993df7c01",
+          "term": "sin",
+          "meaning": "without",
+          "pos": "preposition",
+          "level": "A1",
+          "example": "Salió de casa sin abrigo aunque hacía frío."
+        },
+        {
           "id": "es.a1.4609c71098",
           "term": "la semana",
           "meaning": "week",
@@ -10795,6 +11836,14 @@
           "pos": "adjective",
           "level": "A1",
           "example": "Esta sopa está muy buena hoy."
+        },
+        {
+          "id": "es.a1.f0c1eaf637",
+          "term": "ya",
+          "meaning": "already / now",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Ya terminé de leer el capítulo que nos asignaron."
         },
         {
           "id": "es.a1.081e0fa619",
@@ -10827,6 +11876,14 @@
           "pos": "adjective",
           "level": "A1",
           "example": "Mi apartamento no es grande, pero tiene mucha luz."
+        },
+        {
+          "id": "es.a1.c0354abfb9",
+          "term": "poco",
+          "meaning": "little / not much",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Dormí poco anoche y me siento algo cansado."
         },
         {
           "id": "es.a1.2a6a64255f",
@@ -10869,6 +11926,14 @@
           "example": "El alquiler en el centro es demasiado caro."
         },
         {
+          "id": "es.a1.4380376f9e",
+          "term": "temprano",
+          "meaning": "early",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Me levanto temprano todos los días para entrenar."
+        },
+        {
           "id": "es.a1.5318cafa44",
           "term": "la ropa",
           "meaning": "clothes (singular in Spanish!)",
@@ -10899,6 +11964,14 @@
           "pos": "adverb",
           "level": "A1",
           "example": "Siempre desayuno pan con tomate y aceite."
+        },
+        {
+          "id": "es.a1.b4ec1154ed",
+          "term": "tarde",
+          "meaning": "late",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "El autobús pasó tarde debido al tráfico del centro."
         },
         {
           "id": "es.a1.384b1f69ab",
@@ -10941,6 +12014,14 @@
           "example": "Todavía estoy en la oficina terminando un correo."
         },
         {
+          "id": "es.a1.b243ec3654",
+          "term": "mañana",
+          "meaning": "tomorrow",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Mañana presentaré el informe ante todo el equipo."
+        },
+        {
           "id": "es.a1.8ba675a3d1",
           "term": "siempre / nunca",
           "meaning": "always / never",
@@ -10965,6 +12046,14 @@
           "example": "Llevo paraguas porque va a llover esta tarde."
         },
         {
+          "id": "es.a1.d670ab1163",
+          "term": "aquí",
+          "meaning": "here",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Puedes dejar tu mochila aquí mientras vuelves."
+        },
+        {
           "id": "es.a1.ebcd4a5210",
           "term": "jugar",
           "meaning": "to play a sport/game (u→ue, + a)",
@@ -10987,6 +12076,14 @@
           "pos": "connector",
           "level": "A1",
           "example": "Hablo un poco de español, pero quiero practicar más."
+        },
+        {
+          "id": "es.a1.78514e0b28",
+          "term": "allí",
+          "meaning": "over there",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Construyeron una biblioteca nueva allí en la esquina."
         },
         {
           "id": "es.a1.d54dacd3ca",
@@ -11027,6 +12124,14 @@
           "pos": "idiom",
           "level": "A1",
           "example": "Perdona, tengo mucha prisa y pierdo el tren."
+        },
+        {
+          "id": "es.a1.829634bf71",
+          "term": "ahí",
+          "meaning": "there (nearby)",
+          "pos": "adverb",
+          "level": "A1",
+          "example": "Pásame el cuaderno que dejaste ahí en la silla."
         },
         {
           "id": "es.a1.42d753f08e",
@@ -11277,6 +12382,14 @@
           "example": "Mi barrio es tranquilo y tiene varios parques."
         },
         {
+          "id": "es.a2.d92071bae2",
+          "term": "sobre",
+          "meaning": "on / about / over",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "Leí un artículo muy interesante sobre energía solar."
+        },
+        {
           "id": "es.a2.a43f769175",
           "term": "el vuelo",
           "meaning": "flight",
@@ -11301,6 +12414,14 @@
           "example": "Pagamos el alquiler el primer día de cada mes."
         },
         {
+          "id": "es.a2.3d8e97d445",
+          "term": "entre",
+          "meaning": "between / among",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "La farmacia queda entre el banco y la panadería."
+        },
+        {
           "id": "es.a2.d938e5d051",
           "term": "la experiencia",
           "meaning": "experience",
@@ -11323,6 +12444,14 @@
           "pos": "verb",
           "level": "A2",
           "example": "Anoche no dormí bien por el ruido de la calle."
+        },
+        {
+          "id": "es.a2.d0c8c6fe15",
+          "term": "hacia",
+          "meaning": "toward / around",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "Caminamos hacia la estación para no perder el tren."
         },
         {
           "id": "es.a2.2ae54e5cef",
@@ -11357,6 +12486,14 @@
           "example": "Me pongo el abrigo porque hace bastante viento."
         },
         {
+          "id": "es.a2.5d5bd0fe7f",
+          "term": "hasta",
+          "meaning": "until / up to",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "La tienda permanece abierta hasta las nueve de la noche."
+        },
+        {
           "id": "es.a2.0559b38e6d",
           "term": "conseguir",
           "meaning": "to achieve, get (e→i)",
@@ -11381,6 +12518,14 @@
           "example": "No estoy seguro de la hora exacta del vuelo."
         },
         {
+          "id": "es.a2.94bfd4b39b",
+          "term": "desde",
+          "meaning": "from / since",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "Vivo en este barrio desde hace cuatro años."
+        },
+        {
           "id": "es.a2.92d9eaddbf",
           "term": "el equipaje / la maleta",
           "meaning": "luggage / suitcase",
@@ -11395,6 +12540,14 @@
           "pos": "adjective",
           "level": "A2",
           "example": "La paella de tu abuela está riquísima."
+        },
+        {
+          "id": "es.a2.f7fe78d921",
+          "term": "durante",
+          "meaning": "during / for",
+          "pos": "preposition",
+          "level": "A2",
+          "example": "Nadie usó el teléfono durante la reunión."
         },
         {
           "id": "es.a2.878c4decb4",
@@ -11429,6 +12582,14 @@
           "example": "¿Esta mesa está libre o está reservada?"
         },
         {
+          "id": "es.a2.80901cbb79",
+          "term": "casi",
+          "meaning": "almost / nearly",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Casi olvido llevar mi pasaporte al aeropuerto."
+        },
+        {
           "id": "es.a2.0bbb4f989c",
           "term": "soler",
           "meaning": "to usually do (o→ue, defective)",
@@ -11461,6 +12622,14 @@
           "example": "Todavía estoy despierto porque tomé café tarde."
         },
         {
+          "id": "es.a2.f0c8df1d6e",
+          "term": "bastante",
+          "meaning": "quite / enough / fairly",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "El examen resultó bastante sencillo para la mayoría."
+        },
+        {
           "id": "es.a2.e1caa720de",
           "term": "mientras",
           "meaning": "while",
@@ -11475,6 +12644,14 @@
           "pos": "adjective",
           "level": "A2",
           "example": "Estos zapatos son muy cómodos para caminar todo el día."
+        },
+        {
+          "id": "es.a2.f3f9d87ad6",
+          "term": "demasiado",
+          "meaning": "too / too much",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "La sopa lleva demasiado aceite para mi gusto."
         },
         {
           "id": "es.a2.3b919a7995",
@@ -11509,6 +12686,14 @@
           "example": "Espérame un segundo, bajo enseguida."
         },
         {
+          "id": "es.a2.25839e63f7",
+          "term": "deprisa",
+          "meaning": "quickly / in a hurry",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Caminó muy deprisa porque llegaba tarde a su cita."
+        },
+        {
           "id": "es.a2.283e1e5960",
           "term": "quedarse",
           "meaning": "to stay, remain (reflexive)",
@@ -11541,6 +12726,14 @@
           "example": "Apenas tengo tiempo para leer entre semana."
         },
         {
+          "id": "es.a2.8a7d91a0f9",
+          "term": "pronto",
+          "meaning": "soon / early",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Espero que nos veamos muy pronto en Madrid."
+        },
+        {
           "id": "es.a2.55402a316d",
           "term": "sentirse",
           "meaning": "to feel (e→ie/e→i, refl.)",
@@ -11555,6 +12748,14 @@
           "pos": "connector",
           "level": "A2",
           "example": "Estaba lloviendo fuerte, por eso tomamos un taxi."
+        },
+        {
+          "id": "es.a2.7b15c102f9",
+          "term": "encima",
+          "meaning": "on top / above",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Colocó los libros nuevos encima del escritorio."
         },
         {
           "id": "es.a2.58da92a465",
@@ -11581,6 +12782,14 @@
           "example": "Echo mucho de menos la comida de mi país."
         },
         {
+          "id": "es.a2.771fcd8631",
+          "term": "debajo",
+          "meaning": "underneath / below",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "El gato se escondió debajo de la cama durante la tormenta."
+        },
+        {
           "id": "es.a2.b34f013ae1",
           "term": "devolver",
           "meaning": "to return something (o→ue, pp. devuelto)",
@@ -11589,12 +12798,28 @@
           "example": "Ya se lo he devuelto."
         },
         {
+          "id": "es.a2.62aa83bb6e",
+          "term": "delante",
+          "meaning": "in front / ahead",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Mi amiga se sentó delante de mí en el auditorio."
+        },
+        {
           "id": "es.a2.ce749fc04f",
           "term": "explicar",
           "meaning": "to explain",
           "pos": "verb",
           "level": "A2",
           "example": "Voy a explicártelo paso a paso."
+        },
+        {
+          "id": "es.a2.b62ed8d053",
+          "term": "detrás",
+          "meaning": "behind / at the back",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Hay un jardín tranquilo detrás del edificio."
         },
         {
           "id": "es.a2.37f72dcbfe",
@@ -11621,6 +12846,14 @@
           "example": "Es más caro; sin embargo, es más cómodo."
         },
         {
+          "id": "es.a2.fba8d72780",
+          "term": "arriba",
+          "meaning": "up / upstairs / above",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Los dormitorios se encuentran arriba en la segunda planta."
+        },
+        {
           "id": "es.a2.a69ab35bfb",
           "term": "antiguo / moderno",
           "meaning": "old, ancient / modern",
@@ -11645,12 +12878,28 @@
           "example": "Es muy lista y ya está lista para salir."
         },
         {
+          "id": "es.a2.e5faf4886c",
+          "term": "abajo",
+          "meaning": "down / downstairs / below",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Te espero abajo en la recepción del hotel."
+        },
+        {
           "id": "es.a2.4f43bda45c",
           "term": "útil / inútil",
           "meaning": "useful / useless",
           "pos": "adjective",
           "level": "A2",
           "example": "Esta guía es utilísima para repasar."
+        },
+        {
+          "id": "es.a2.8bdf46a962",
+          "term": "tampoco",
+          "meaning": "neither / not either",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "No me gusta el picante y a mi hermana tampoco."
         },
         {
           "id": "es.a2.e3798de86e",
@@ -11669,6 +12918,14 @@
           "example": "Vamos a buscar alojamiento cerca del centro."
         },
         {
+          "id": "es.a2.7cbaf1da5e",
+          "term": "solamente",
+          "meaning": "only / solely",
+          "pos": "adverb",
+          "level": "A2",
+          "example": "Solamente necesitamos dos firmas para completar el trámite."
+        },
+        {
           "id": "es.a2.7cb24f806a",
           "term": "pensar + inf.",
           "meaning": "to plan / intend to (e→ie)",
@@ -11685,6 +12942,14 @@
           "example": "Me parece una idea estupenda."
         },
         {
+          "id": "es.a2.ff62235ffb",
+          "term": "agotado",
+          "meaning": "exhausted / sold out",
+          "pos": "adjective",
+          "level": "A2",
+          "example": "Después de entrenar dos horas, terminé completamente agotado."
+        },
+        {
           "id": "es.a2.13c1df6268",
           "term": "ahorrar",
           "meaning": "to save (money/time)",
@@ -11699,6 +12964,14 @@
           "pos": "preposition",
           "level": "A2",
           "example": "Terminaré el módulo dentro de dos semanas."
+        },
+        {
+          "id": "es.a2.16cfc1d5e6",
+          "term": "reservar",
+          "meaning": "to book / reserve",
+          "pos": "verb",
+          "level": "A2",
+          "example": "Debemos reservar el hotel con antelación para conseguir buen precio."
         },
         {
           "id": "es.a2.e43eeed9a5",
@@ -11757,6 +13030,22 @@
           "example": "El plazo para entregar la solicitud termina el viernes."
         },
         {
+          "id": "es.b1.6e2b4ebe67",
+          "term": "según",
+          "meaning": "according to / depending on",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Según el pronóstico, lloverá toda la tarde."
+        },
+        {
+          "id": "es.b1.6da9e3ff93",
+          "term": "repasar",
+          "meaning": "to review / revise",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Necesito repasar mis apuntes antes de la prueba oral."
+        },
+        {
           "id": "es.b1.3ba047e544",
           "term": "saber (supo vs sabía)",
           "meaning": "to find out (indef.) vs know (imp.)",
@@ -11781,6 +13070,22 @@
           "example": "La mayor ventaja del teletrabajo es ahorrar tiempo de transporte."
         },
         {
+          "id": "es.b1.fc56ffab45",
+          "term": "contra",
+          "meaning": "against",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Apoyó la bicicleta contra la pared del patio."
+        },
+        {
+          "id": "es.b1.b0e0b2f7af",
+          "term": "el bienestar",
+          "meaning": "well-being / wellness",
+          "pos": "noun",
+          "level": "B1",
+          "example": "Dormir ocho horas es fundamental para el bienestar físico."
+        },
+        {
           "id": "es.b1.bac9a7d856",
           "term": "la consecuencia",
           "meaning": "consequence",
@@ -11795,6 +13100,22 @@
           "pos": "noun",
           "level": "B1",
           "example": "Si tienes alguna duda sobre el contrato, avísame."
+        },
+        {
+          "id": "es.b1.58745db4a1",
+          "term": "bajo",
+          "meaning": "under / beneath",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Guardamos las cajas viejas bajo la escalera."
+        },
+        {
+          "id": "es.b1.4c7651f991",
+          "term": "recuperarse",
+          "meaning": "to recover / get better",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Tardó dos semanas en recuperarse de la lesión de rodilla."
         },
         {
           "id": "es.b1.dd5649d2df",
@@ -11829,6 +13150,22 @@
           "example": "Terminar la carrera mientras trabajaba fue un gran logro."
         },
         {
+          "id": "es.b1.783b0dedb9",
+          "term": "excepto",
+          "meaning": "except / excluding",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "El museo abre todos los días excepto los lunes."
+        },
+        {
+          "id": "es.b1.ccf5e701f4",
+          "term": "ponerse en forma",
+          "meaning": "to get in shape",
+          "pos": "idiom",
+          "level": "B1",
+          "example": "Empezó a nadar tres veces por semana para ponerse en forma."
+        },
+        {
           "id": "es.b1.00307bcc94",
           "term": "recomendar",
           "meaning": "to recommend (e→ie)",
@@ -11853,6 +13190,22 @@
           "example": "Su conducta cambió por completo después de la reunión."
         },
         {
+          "id": "es.b1.b98f8bdba5",
+          "term": "acerca de",
+          "meaning": "about / concerning",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Hablamos largamente acerca de los cambios en el plan."
+        },
+        {
+          "id": "es.b1.95a53cb9bd",
+          "term": "solicitar",
+          "meaning": "to apply for / request",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Voy a solicitar el puesto de analista esta misma tarde."
+        },
+        {
           "id": "es.b1.1f2304aff1",
           "term": "dudar",
           "meaning": "to doubt (+ subj. in aff.)",
@@ -11875,6 +13228,22 @@
           "pos": "verb",
           "level": "B1",
           "example": "Te sugiero que revises el informe antes de enviarlo."
+        },
+        {
+          "id": "es.b1.e771eaf81a",
+          "term": "en lugar de",
+          "meaning": "instead of",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Decidimos caminar en lugar de coger el autobús."
+        },
+        {
+          "id": "es.b1.1b57cd5f4e",
+          "term": "eficaz",
+          "meaning": "effective / efficient",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "Implementaron un método más eficaz para gestionar los proyectos."
         },
         {
           "id": "es.b1.5be216b11b",
@@ -11909,6 +13278,22 @@
           "example": "Traduje el documento oficial al español en dos horas."
         },
         {
+          "id": "es.b1.bc3b886bf7",
+          "term": "a través de",
+          "meaning": "through / via",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "La luz entraba a través de las ventanas grandes."
+        },
+        {
+          "id": "es.b1.33fe8344d9",
+          "term": "el retraso",
+          "meaning": "delay",
+          "pos": "noun",
+          "level": "B1",
+          "example": "El tren llegó a la estación con veinte minutos de retraso."
+        },
+        {
           "id": "es.b1.197488ab22",
           "term": "para que",
           "meaning": "so that (+ subj.)",
@@ -11933,6 +13318,22 @@
           "example": "No me arrepiento de haber cambiado de trabajo el año pasado."
         },
         {
+          "id": "es.b1.7cb850efea",
+          "term": "frente a",
+          "meaning": "in front of / facing",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Nos encontramos frente a la puerta principal del teatro."
+        },
+        {
+          "id": "es.b1.0877df2356",
+          "term": "puntual",
+          "meaning": "punctual / on time",
+          "pos": "adjective",
+          "level": "B1",
+          "example": "El vuelo fue muy puntual y aterrizamos a la hora prevista."
+        },
+        {
           "id": "es.b1.23d5f68146",
           "term": "a pesar de",
           "meaning": "despite (+ noun / infinitive)",
@@ -11947,6 +13348,14 @@
           "pos": "verb",
           "level": "B1",
           "example": "Los vecinos se quejaron del ruido durante las obras."
+        },
+        {
+          "id": "es.b1.86c6dbb134",
+          "term": "junto a",
+          "meaning": "next to / beside",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "El perro dormía tranquilamente junto a la chimenea."
         },
         {
           "id": "es.b1.e1cce0fb62",
@@ -11981,6 +13390,14 @@
           "example": "Me di cuenta del error justo antes de publicar el artículo."
         },
         {
+          "id": "es.b1.e4e22822f9",
+          "term": "además de",
+          "meaning": "besides / in addition to",
+          "pos": "preposition",
+          "level": "B1",
+          "example": "Además de inglés, habla francés con mucha fluidez."
+        },
+        {
           "id": "es.b1.45dc6ca37f",
           "term": "atender",
           "meaning": "to attend to, pay attention (e→ie)",
@@ -11997,6 +13414,14 @@
           "example": "Me costó unos meses acostumbrarme al horario local."
         },
         {
+          "id": "es.b1.ba9322ca73",
+          "term": "aún",
+          "meaning": "still / yet / even",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Aún queda media hora antes de que empiece la clase."
+        },
+        {
           "id": "es.b1.a4bec99e9f",
           "term": "importar",
           "meaning": "to matter, mind (IOP)",
@@ -12011,6 +13436,14 @@
           "pos": "adjective",
           "level": "B1",
           "example": "El personal fue muy atento, así que estate atento a sus consejos."
+        },
+        {
+          "id": "es.b1.20ee0f638a",
+          "term": "adentro",
+          "meaning": "inside / inward",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Metimos las sillas adentro cuando empezó a llover."
         },
         {
           "id": "es.b1.935baa3ee8",
@@ -12045,6 +13478,14 @@
           "example": "Estamos muy orgullosos del esfuerzo de todo el equipo."
         },
         {
+          "id": "es.b1.ae4c147b7b",
+          "term": "afuera",
+          "meaning": "outside / outward",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Los niños prefieren jugar afuera cuando brilla el sol."
+        },
+        {
           "id": "es.b1.1b8803af01",
           "term": "prometer",
           "meaning": "to promise",
@@ -12061,6 +13502,14 @@
           "example": "Estos plátanos todavía están verdes para comerlos hoy."
         },
         {
+          "id": "es.b1.9ebda3ebd1",
+          "term": "quizá",
+          "meaning": "perhaps / maybe",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Quizá viajemos al norte durante las vacaciones de verano."
+        },
+        {
           "id": "es.b1.fe0f6657d0",
           "term": "suponer",
           "meaning": "to suppose, assume (like poner)",
@@ -12075,6 +13524,14 @@
           "pos": "adjective",
           "level": "B1",
           "example": "El presupuesto para nuevos proyectos es bastante escaso este año."
+        },
+        {
+          "id": "es.b1.7490d708cb",
+          "term": "probablemente",
+          "meaning": "probably",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Probablemente terminemos la reforma antes de octubre."
         },
         {
           "id": "es.b1.8e8935ddfe",
@@ -12101,6 +13558,14 @@
           "example": "La conferencia sobre energía limpia resultó sumamente interesante."
         },
         {
+          "id": "es.b1.a5dc248390",
+          "term": "seguramente",
+          "meaning": "surely / most likely",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Seguramente olvidó encender el teléfono después del vuelo."
+        },
+        {
           "id": "es.b1.2dfe16fad7",
           "term": "la herramienta",
           "meaning": "tool",
@@ -12117,6 +13582,14 @@
           "example": "De repente se fue la luz en todo el edificio."
         },
         {
+          "id": "es.b1.b63411ec59",
+          "term": "incluso",
+          "meaning": "even / including",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Trabajó sin descanso, incluso durante el fin de semana."
+        },
+        {
           "id": "es.b1.628d7a6be1",
           "term": "fiable",
           "meaning": "reliable",
@@ -12131,6 +13604,14 @@
           "pos": "connector",
           "level": "B1",
           "example": "Salimos a caminar a pesar de que hacía bastante frío."
+        },
+        {
+          "id": "es.b1.8f5f79136c",
+          "term": "únicamente",
+          "meaning": "solely / exclusively",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Esta sala se utiliza únicamente para exámenes oficiales."
         },
         {
           "id": "es.b1.c3f7fc2c92",
@@ -12157,6 +13638,14 @@
           "example": "A Marta le importa un pepino lo que opinen los demás."
         },
         {
+          "id": "es.b1.fb1ba17425",
+          "term": "exactamente",
+          "meaning": "exactly",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Llegamos exactamente a la hora acordada en el correo."
+        },
+        {
           "id": "es.b1.34e55b0dd7",
           "term": "exigente",
           "meaning": "demanding",
@@ -12173,6 +13662,14 @@
           "example": "No me tomes el pelo, sé que no ganaste la lotería."
         },
         {
+          "id": "es.b1.bc50af3d19",
+          "term": "realmente",
+          "meaning": "really / truly",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Realmente aprecio tu ayuda con este problema técnico."
+        },
+        {
           "id": "es.b1.0abc418630",
           "term": "por si acaso",
           "meaning": "just in case",
@@ -12181,12 +13678,28 @@
           "example": "Lleva paraguas por si acaso llueve."
         },
         {
+          "id": "es.b1.9bed98cc2f",
+          "term": "actualmente",
+          "meaning": "currently / nowadays",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Actualmente trabajo como ingeniero en una empresa local."
+        },
+        {
           "id": "es.b1.13c50e1ae6",
           "term": "el sueldo",
           "meaning": "salary",
           "pos": "noun",
           "level": "B1",
           "example": "Negociaron un sueldo justo."
+        },
+        {
+          "id": "es.b1.f2842c098d",
+          "term": "finalmente",
+          "meaning": "finally / eventually",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "Finalmente lograron un acuerdo tras horas de negociación."
         },
         {
           "id": "es.b1.1a0d316edf",
@@ -12203,6 +13716,14 @@
           "pos": "noun",
           "level": "B1",
           "example": "Si tienes fiebre, pide cita médica."
+        },
+        {
+          "id": "es.b1.fe10d9ab47",
+          "term": "prácticamente",
+          "meaning": "practically / almost",
+          "pos": "adverb",
+          "level": "B1",
+          "example": "La sala estaba prácticamente vacía al final de la charla."
         },
         {
           "id": "es.b1.673ccbc8ad",
@@ -12227,6 +13748,14 @@
           "pos": "noun",
           "level": "B1",
           "example": "En Latinoamérica se dice departamento, carro y computadora."
+        },
+        {
+          "id": "es.b1.9e4dfcd7ba",
+          "term": "aprobar",
+          "meaning": "to pass (an exam or course)",
+          "pos": "verb",
+          "level": "B1",
+          "example": "Estudió toda la semana para aprobar el examen final."
         },
         {
           "id": "es.b2.dec7ed834b",
@@ -12261,6 +13790,14 @@
           "example": "Buscamos reducir la huella de carbono de nuestra fábrica."
         },
         {
+          "id": "es.b2.4c02727a57",
+          "term": "ante",
+          "meaning": "before / in the face of",
+          "pos": "preposition",
+          "level": "B2",
+          "example": "Mantuvo la calma ante una situación muy difícil."
+        },
+        {
           "id": "es.b2.06a883f85a",
           "term": "arrepentirse de",
           "meaning": "to regret (e→ie/e→i, reflexive)",
@@ -12285,6 +13822,14 @@
           "example": "Nadie esperaba un desenlace tan sorprendente en la negociación."
         },
         {
+          "id": "es.b2.921afc416f",
+          "term": "tras",
+          "meaning": "after / behind",
+          "pos": "preposition",
+          "level": "B2",
+          "example": "Tras varios meses de preparación, aprobaron el proyecto."
+        },
+        {
           "id": "es.b2.beb978f3e9",
           "term": "el matiz",
           "meaning": "nuance (pl. los matices)",
@@ -12299,6 +13844,14 @@
           "pos": "noun",
           "level": "B2",
           "example": "La empatía es un rasgo fundamental en cualquier líder."
+        },
+        {
+          "id": "es.b2.292ffdb3e1",
+          "term": "mediante",
+          "meaning": "by means of / through",
+          "pos": "preposition",
+          "level": "B2",
+          "example": "El pago se confirmó mediante una transferencia bancaria."
         },
         {
           "id": "es.b2.205f217ebf",
@@ -12333,6 +13886,14 @@
           "example": "Dada la coyuntura económica actual, conviene actuar con prudencia."
         },
         {
+          "id": "es.b2.3074a5614f",
+          "term": "salvo",
+          "meaning": "except / save for",
+          "pos": "preposition",
+          "level": "B2",
+          "example": "Todos asistieron a la cena salvo mi hermano mayor."
+        },
+        {
           "id": "es.b2.b4f6b37653",
           "term": "viable / inviable",
           "meaning": "viable / unviable",
@@ -12347,6 +13908,14 @@
           "pos": "noun",
           "level": "B2",
           "example": "Todavía desconocemos el verdadero alcance de la reforma legal."
+        },
+        {
+          "id": "es.b2.ddb6a5238f",
+          "term": "acaso",
+          "meaning": "perhaps / by any chance",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "¿Acaso no revisaste las instrucciones antes de enviar el archivo?"
         },
         {
           "id": "es.b2.67f77a651a",
@@ -12371,6 +13940,14 @@
           "pos": "verb",
           "level": "B2",
           "example": "Debemos atenernos a las normas establecidas en el reglamento."
+        },
+        {
+          "id": "es.b2.f7ee4a6771",
+          "term": "precisamente",
+          "meaning": "precisely / just",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Buscaba precisamente ese libro para preparar mi tesis."
         },
         {
           "id": "es.b2.ceeef8e3ab",
@@ -12405,6 +13982,14 @@
           "example": "Me deshice de todos los apuntes viejos al mudarme."
         },
         {
+          "id": "es.b2.b5ff682259",
+          "term": "anteriormente",
+          "meaning": "previously / formerly",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Anteriormente vivió cinco años en una ciudad costera."
+        },
+        {
           "id": "es.b2.5b4034a735",
           "term": "conllevar",
           "meaning": "to entail, involve",
@@ -12429,6 +14014,14 @@
           "example": "No previmos un aumento tan rápido de la demanda."
         },
         {
+          "id": "es.b2.32d040a69a",
+          "term": "posteriormente",
+          "meaning": "subsequently / later",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Recopilamos los datos y posteriormente analizamos los resultados."
+        },
+        {
           "id": "es.b2.57f51f14ab",
           "term": "estropearse",
           "meaning": "to break down, spoil (refl.)",
@@ -12443,6 +14036,14 @@
           "pos": "verb",
           "level": "B2",
           "example": "Dos miembros del jurado se abstuvieron durante la votación final."
+        },
+        {
+          "id": "es.b2.82f1667665",
+          "term": "mutuamente",
+          "meaning": "mutually / each other",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Ambos equipos se respetan mutuamente por su disciplina."
         },
         {
           "id": "es.b2.9a04edd7ae",
@@ -12469,6 +14070,14 @@
           "example": "El ayuntamiento impuso nuevas restricciones al tráfico urbano."
         },
         {
+          "id": "es.b2.c380b4489c",
+          "term": "difícilmente",
+          "meaning": "hardly / with difficulty",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "Difícilmente aceptarán la propuesta sin ver pruebas claras."
+        },
+        {
           "id": "es.b2.8fad0859ae",
           "term": "rogar / suplicar / ordenar",
           "meaning": "to request / beg / order (+ que + imp. subj.)",
@@ -12491,6 +14100,14 @@
           "pos": "adjective",
           "level": "B2",
           "example": "El paciente estuvo grave, pero ya evoluciona favorablemente."
+        },
+        {
+          "id": "es.b2.d50d7a4dce",
+          "term": "supuestamente",
+          "meaning": "supposedly / allegedly",
+          "pos": "adverb",
+          "level": "B2",
+          "example": "El paquete supuestamente llegaba hoy antes del mediodía."
         },
         {
           "id": "es.b2.70719cd8a5",
@@ -12786,7 +14403,7 @@
   "orientation_visual": {},
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "b0412b8c740c9934201634eda41af9632d5de509312f426e0e8bf75057c9803a",
+    "content_sha256": "437e50eea5da6eaca844122aca48581a6e40eae97faa18c62ed720597062e992",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested comprehensive German B2-C1 curriculum on 2026-11-27."

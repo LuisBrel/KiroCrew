@@ -609,6 +609,7 @@ def coaching_frame(
         "german": "DE0.*",
         "german-c1": "DEC0.*",
         "spanish": "ES0.*",
+        "artificial-intelligence": "AI0.*",
         "computer-vision": "CV0.*",
         "cloud-computing": "CC0.*",
         "oop-functional-python": "OOP0.*",
