@@ -646,7 +646,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
       /* @__PURE__ */ jsxs3(Card3, { children: [
         /* @__PURE__ */ jsx3(CardTitle3, { children: "Unified Platform Co-Residency" }),
         /* @__PURE__ */ jsxs3("div", { className: "bb-status-grid", children: [
-          [["Harkness Studio", "harkness_studio", 8420], ["MLX Daemon", "mlx_daemon", 8e3], ["OMLX", "omlx", 8199]].map(([label, key, port]) => /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+          [["Harkness Studio", "harkness_studio", 8420], ["MLX Daemon", "mlx_daemon", 8e3]].map(([label, key, port]) => /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
             /* @__PURE__ */ jsxs3("span", { children: [
               label,
               " \xB7 :",
@@ -654,6 +654,19 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             ] }),
             /* @__PURE__ */ jsx3(Badge3, { variant: fusion?.services?.[String(key)]?.status === "online" ? "ok" : "muted", children: fusion?.services?.[String(key)]?.status ?? "unknown" })
           ] }, String(key))),
+          /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+            /* @__PURE__ */ jsx3("span", { children: "OMLX \xB7 :8199" }),
+            /* @__PURE__ */ jsxs3("span", { children: [
+              /* @__PURE__ */ jsx3(Badge3, { variant: fusion?.local_models?.status === "online" ? "ok" : "muted", children: fusion?.local_models?.status ?? "unknown" }),
+              " ",
+              /* @__PURE__ */ jsxs3("span", { className: "bb-muted", children: [
+                "\xB7 ",
+                fusion?.local_models?.resident_routes == null ? "unknown routes" : `${fusion.local_models.resident_routes.length} ${fusion.local_models.resident_routes.length === 1 ? "route" : "routes"}`,
+                " \xB7 ",
+                fusion?.local_models?.total_resident_gb == null ? "unknown" : `${fmtNum(fusion.local_models.total_resident_gb)} GB`
+              ] })
+            ] })
+          ] }),
           /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
             /* @__PURE__ */ jsxs3("span", { children: [
               "MLX Worker \xB7 :",
@@ -665,7 +678,8 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             /* @__PURE__ */ jsx3("span", { className: "bb-mono", children: "metal_lease.json" }),
             /* @__PURE__ */ jsx3(Badge3, { variant: fusion?.metal_lease ? "warn" : "muted", children: fusion?.metal_lease ? "available" : "unknown" })
           ] })
-        ] })
+        ] }),
+        /* @__PURE__ */ jsx3("div", { style: { marginTop: 12 }, children: /* @__PURE__ */ jsx3("a", { href: "/apps/local-models", children: "Open Local Models \u2197" }) })
       ] }),
       /* @__PURE__ */ jsxs3(Card3, { children: [
         /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
@@ -798,7 +812,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
 import { useAppApi as useAppApi4 } from "@kirocrew/app-sdk";
 import { Badge as Badge4, Btn as Btn4, Card as Card4, CardTitle as CardTitle4, EmptyState as EmptyState4 } from "@kirocrew/app-sdk/ui";
 import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef4, useState as useState4 } from "react";
-import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 function StorageTab() {
   const api = useAppApi4();
   const apiRef = useRef4(api);
@@ -806,6 +820,8 @@ function StorageTab() {
   const [fusion, setFusion] = useState4(null);
   const [harness, setHarness] = useState4(null);
   const [leaseMessage, setLeaseMessage] = useState4(null);
+  const [unloadResult, setUnloadResult] = useState4(null);
+  const [unloadError, setUnloadError] = useState4(null);
   const [breakdown, setBreakdown] = useState4(null);
   const [diag, setDiag] = useState4(null);
   const [dryRunResult, setDryRunResult] = useState4(null);
@@ -858,8 +874,25 @@ function StorageTab() {
       setBusy(false);
     }
   }
+  async function unloadIdle() {
+    if (!window.confirm("Unload idle oMLX routes? Routes with active requests will be skipped.")) return;
+    setBusy(true);
+    setUnloadResult(null);
+    setUnloadError(null);
+    try {
+      const res = await api.post(`${API}/fusion/local_models/unload_idle`, { confirm_idle: true });
+      setUnloadResult(res);
+      await load();
+    } catch (err) {
+      setUnloadError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
   const detail = diag?.worker?.state === "online" ? diag.worker.detail : null;
   const active = typeof detail?.mlx_active_gb === "number" ? detail.mlx_active_gb : null;
+  const resident = fusion?.local_models?.total_resident_gb ?? null;
+  const routes = fusion?.local_models?.resident_routes;
   const dirs = breakdown?.directories ?? [];
   const totalBytes = Number(breakdown?.total_bytes || 0) || 1;
   return /* @__PURE__ */ jsxs4("div", { style: { display: "grid", gap: 14 }, children: [
@@ -871,21 +904,59 @@ function StorageTab() {
     /* @__PURE__ */ jsxs4("div", { className: "bb-grid-2", children: [
       /* @__PURE__ */ jsxs4(Card4, { children: [
         /* @__PURE__ */ jsx4(CardTitle4, { children: "128 GB Unified Memory Co-Residency" }),
-        /* @__PURE__ */ jsx4("div", { className: "bb-muted", children: "Plane 2 active Metal memory shown against 128 GB. Other processes and available headroom are unknown." }),
-        /* @__PURE__ */ jsx4("div", { className: "bb-memory", role: "img", "aria-label": `Plane 2 active ${active == null ? "unknown" : `${active} GB`} out of 128 GB`, children: /* @__PURE__ */ jsx4("div", { className: "bb-memory-fill", style: { width: `${active == null ? 0 : Math.min(100, Math.max(0, active / 128 * 100))}%` } }) }),
+        /* @__PURE__ */ jsx4("div", { className: "bb-muted", children: "Plane 2 active Metal memory and oMLX resident memory each shown against 128 GB. Other processes and available headroom are unknown." }),
+        [["Plane 2 active", active], ["oMLX :8199 resident", resident]].map(([label, value]) => /* @__PURE__ */ jsxs4("div", { children: [
+          /* @__PURE__ */ jsxs4("div", { className: "bb-mono", style: { marginTop: 10 }, children: [
+            label,
+            ": ",
+            value == null ? "unknown" : `${fmtNum(Number(value), 2)} GB`,
+            " / 128 GB"
+          ] }),
+          /* @__PURE__ */ jsx4("div", { className: "bb-memory", role: "img", "aria-label": `${label}: ${value == null ? "unknown" : `${value} GB`} out of 128 GB`, style: { margin: "5px 0 8px" }, children: /* @__PURE__ */ jsx4("div", { className: "bb-memory-fill", style: { width: `${value == null ? 0 : Math.min(100, Math.max(0, Number(value) / 128 * 100))}%` } }) })
+        ] }, String(label))),
         /* @__PURE__ */ jsxs4("div", { className: "bb-mono bb-muted", children: [
           "Plane 2 PID ",
           diag?.worker?.pid ?? "unknown",
-          " \xB7 Active ",
-          fmtNum(active, 2),
-          " GB \xB7 Cache ",
+          " \xB7 Cache ",
           fmtNum(detail?.mlx_cache_gb, 2),
           " GB \xB7 Peak ",
           fmtNum(detail?.mlx_peak_gb, 2),
           " GB \xB7 RSS ",
           fmtNum(detail?.process_rss_mb, 1),
           " MB"
-        ] })
+        ] }),
+        resident != null && resident > 40 && /* @__PURE__ */ jsx4("div", { className: "bb-warning", style: { marginTop: 10 }, children: "oMLX resident memory exceeds 40 GB. Check memory before heavy MLX runs." }),
+        /* @__PURE__ */ jsxs4("div", { style: { marginTop: 12 }, children: [
+          /* @__PURE__ */ jsx4("strong", { children: "Loaded :8199 routes" }),
+          routes == null ? /* @__PURE__ */ jsx4("div", { className: "bb-muted", children: "unknown" }) : routes.length === 0 ? /* @__PURE__ */ jsx4("div", { className: "bb-muted", children: "No resident routes" }) : /* @__PURE__ */ jsx4("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs4("table", { className: "bb-table", children: [
+            /* @__PURE__ */ jsx4("thead", { children: /* @__PURE__ */ jsxs4("tr", { children: [
+              /* @__PURE__ */ jsx4("th", { children: "Route" }),
+              /* @__PURE__ */ jsx4("th", { children: "Size" }),
+              /* @__PURE__ */ jsx4("th", { children: "Active requests" })
+            ] }) }),
+            /* @__PURE__ */ jsx4("tbody", { children: routes.map((route) => /* @__PURE__ */ jsxs4("tr", { children: [
+              /* @__PURE__ */ jsx4("td", { className: "bb-mono", children: route.id }),
+              /* @__PURE__ */ jsx4("td", { children: route.size_gb == null ? "unknown" : `${fmtNum(route.size_gb, 2)} GB` }),
+              /* @__PURE__ */ jsx4("td", { children: route.active_requests ?? "unknown" })
+            ] }, route.id)) })
+          ] }) })
+        ] }),
+        /* @__PURE__ */ jsxs4("div", { className: "bb-row", style: { marginTop: 12 }, children: [
+          /* @__PURE__ */ jsx4("a", { href: "/apps/local-models", children: "Open Local Models \u2197" }),
+          /* @__PURE__ */ jsx4(Btn4, { disabled: busy, onClick: () => void unloadIdle(), children: "Unload Idle oMLX Routes\u2026" })
+        ] }),
+        unloadResult && /* @__PURE__ */ jsxs4("div", { role: "status", className: "bb-muted", style: { marginTop: 10 }, children: [
+          unloadResult.ok ? "Unload request completed." : "Unload request reported errors.",
+          " Unloaded: ",
+          unloadResult.unloaded.length ? unloadResult.unloaded.join(", ") : "none",
+          " \xB7 Skipped busy: ",
+          unloadResult.skipped_busy.length ? unloadResult.skipped_busy.join(", ") : "none",
+          unloadResult.errors.length > 0 && /* @__PURE__ */ jsxs4(Fragment, { children: [
+            " \xB7 Errors: ",
+            JSON.stringify(unloadResult.errors)
+          ] })
+        ] }),
+        unloadError && /* @__PURE__ */ jsx4("div", { role: "alert", className: "bb-warning", style: { marginTop: 10 }, children: unloadError })
       ] }),
       /* @__PURE__ */ jsxs4(Card4, { children: [
         /* @__PURE__ */ jsxs4("div", { className: "bb-between", children: [
@@ -1390,7 +1461,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
 }
 
 // src/App.tsx
-import { Fragment, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 function BenderBench() {
   const api = useAppApi6();
   const apiRef = useRef6(api);
@@ -1521,7 +1592,7 @@ function BenderBench() {
         ]
       }
     ),
-    !overview ? /* @__PURE__ */ jsx6(EmptyState6, { title: "Loading Bender-Bench workspace", description: "Reading consolidated engine state via KiroCrew gateway." }) : /* @__PURE__ */ jsxs6(Fragment, { children: [
+    !overview ? /* @__PURE__ */ jsx6(EmptyState6, { title: "Loading Bender-Bench workspace", description: "Reading consolidated engine state via KiroCrew gateway." }) : /* @__PURE__ */ jsxs6(Fragment2, { children: [
       tab === "overview" && /* @__PURE__ */ jsx6(
         OverviewTab,
         {

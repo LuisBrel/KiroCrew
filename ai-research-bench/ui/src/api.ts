@@ -97,7 +97,15 @@ export interface FusionStatus {
   metal_lease: Json | null
   lease_status: string
   services: Record<string, { status: Availability; host: string; port: number }>
+  local_models?: {
+    status: Availability
+    resident_routes: Array<{ id: string; owner?: string; port?: number; state?: string; active_requests?: number; size_bytes?: number | null; size_gb?: number | null; ttl?: number | null }>
+    total_resident_bytes?: number
+    total_resident_gb?: number | null
+    capacity?: Record<string, any> | null
+  }
 }
+export interface UnloadIdleResult { ok: boolean; unloaded: string[]; skipped_busy: string[]; errors: Array<Record<string, any>> }
 export interface FusionAdapters { active: unknown; manifest: unknown; staging: string[] | null; quarantine: string[] | null }
 export interface FusionReceipt extends Json { track?: string; git_sha?: string; occamy_verdict?: string; mcnemar_verdict?: string; n?: number }
 export interface FusionReceipts { status: string; total: number; limit: number; offset: number; receipts: FusionReceipt[] }

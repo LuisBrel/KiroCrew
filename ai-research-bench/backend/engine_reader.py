@@ -15,11 +15,21 @@ import socket
 import sqlite3
 import stat
 import time
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
+from http.client import HTTPException
 from pathlib import Path
 from typing import Any, BinaryIO, Optional
 
 from runtime_config import RuntimeConfig
+
+_LOCAL_MODELS_URL = "http://127.0.0.1:8199"
+# Use only direct HTTP so proxy settings and redirects cannot leave loopback.
+_LOCAL_MODELS_HTTP = urllib.request.OpenerDirector()
+_LOCAL_MODELS_HTTP.add_handler(urllib.request.HTTPHandler())
+_LOCAL_MODELS_HTTP.add_handler(urllib.request.HTTPDefaultErrorHandler())
+_LOCAL_MODELS_HTTP.add_handler(urllib.request.HTTPErrorProcessor())
 
 _STORAGE_DIRS = (
     "models",
@@ -105,6 +115,95 @@ def _decode_metal_lease(file: BinaryIO) -> dict[str, Any] | None:
     return lease if isinstance(lease, dict) and lease else None
 
 
+class LocalModelsUnavailable(RuntimeError):
+    """The Local Models status endpoint could not provide a route snapshot."""
+
+
+def _local_models_snapshot(timeout: float) -> tuple[list[dict[str, Any]], Any]:
+    request = urllib.request.Request(f"{_LOCAL_MODELS_URL}/status", method="GET")
+    with _LOCAL_MODELS_HTTP.open(request, timeout=timeout) as response:
+        payload = json.load(response)
+
+    routes = payload.get("routes") if isinstance(payload, dict) else None
+    if isinstance(routes, dict) and all(isinstance(route, dict) for route in routes.values()):
+        routes = [{**route, "id": route_id} for route_id, route in routes.items()]
+    if not isinstance(routes, list) or not all(isinstance(route, dict) for route in routes):
+        raise ValueError("invalid Local Models routes")
+    return [route for route in routes if route.get("loaded") is True], payload.get("capacity")
+
+
+def read_local_models_status(timeout: float = 0.6) -> dict[str, Any]:
+    try:
+        routes, capacity = _local_models_snapshot(timeout)
+    except (OSError, HTTPException, ValueError, RecursionError) as exc:
+        reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+        return {
+            "status": "offline" if isinstance(reason, (ConnectionRefusedError, TimeoutError)) else "unknown",
+            "resident_routes": [],
+            "total_resident_bytes": 0,
+            "total_resident_gb": None,
+            "capacity": None,
+        }
+
+    resident_routes = []
+    total_bytes = 0
+    for route in routes:
+        size_bytes = route.get("actual_size_bytes") or route.get("estimated_size_bytes")
+        size_gb = None
+        if type(size_bytes) is int and size_bytes >= 0:
+            total_bytes += size_bytes
+            size_gb = round(size_bytes / 1_000_000_000, 2)
+        else:
+            size_bytes = None
+        resident_routes.append({
+            **{key: route.get(key) for key in ("id", "owner", "port", "state", "active_requests", "ttl")},
+            "size_bytes": size_bytes,
+            "size_gb": size_gb,
+        })
+    return {
+        "status": "online",
+        "resident_routes": resident_routes,
+        "total_resident_bytes": total_bytes,
+        "total_resident_gb": round(total_bytes / 1_000_000_000, 2),
+        "capacity": capacity,
+    }
+
+
+def unload_idle_omlx_routes(confirm_idle: bool = False, timeout: float = 5.0) -> dict[str, Any]:
+    if confirm_idle is not True:
+        raise ValueError("confirm_idle must be True")
+    try:
+        routes, _ = _local_models_snapshot(timeout)
+    except (OSError, HTTPException, ValueError, RecursionError) as exc:
+        raise LocalModelsUnavailable("Local Models status unavailable") from exc
+
+    unloaded = []
+    skipped_busy = []
+    errors = []
+    for route in routes:
+        route_id = route.get("id")
+        active_requests = route.get("active_requests")
+        if not isinstance(route_id, str) or not route_id.strip():
+            errors.append({"id": None, "error": "invalid route id"})
+        elif type(active_requests) is not int or active_requests < 0:
+            errors.append({"id": route_id, "error": "invalid active_requests"})
+        elif active_requests > 0:
+            skipped_busy.append(route_id)
+        else:
+            request = urllib.request.Request(
+                f"{_LOCAL_MODELS_URL}/unload",
+                data=json.dumps({"model": route_id}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with _LOCAL_MODELS_HTTP.open(request, timeout=timeout):
+                    unloaded.append(route_id)
+            except (OSError, HTTPException) as exc:
+                errors.append({"id": route_id, "error": str(exc)})
+    return {"ok": True, "unloaded": unloaded, "skipped_busy": skipped_busy, "errors": errors}
+
+
 def read_fusion_status(cfg: RuntimeConfig) -> dict[str, Any]:
     try:
         with _open_regular(cfg.runtime_dir / "metal_lease.json") as file:
@@ -120,6 +219,7 @@ def read_fusion_status(cfg: RuntimeConfig) -> dict[str, Any]:
             name: {"status": _loopback_status(port), "host": "127.0.0.1", "port": port}
             for name, port in ports.items()
         },
+        "local_models": read_local_models_status(),
     }
 
 

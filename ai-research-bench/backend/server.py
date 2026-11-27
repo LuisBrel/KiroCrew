@@ -262,6 +262,18 @@ class Handler(BaseHTTPRequestHandler):
             self._json(code, res)
             return
 
+        if route == "/fusion/local_models/unload_idle":
+            if payload.get("confirm_idle") is not True:
+                self._json(400, {"error": "confirm_idle must be True"})
+                return
+            try:
+                result = engine_reader.unload_idle_omlx_routes(confirm_idle=True)
+            except engine_reader.LocalModelsUnavailable:
+                self._json(503, {"error": "local_models_unavailable"})
+            else:
+                self._json(200, result)
+            return
+
         if route in ("/select_project", "/projects/select"):
             proj = str(payload.get("project_id") or payload.get("project") or "proto")
             chosen = engine_reader.set_active_project(CFG, proj)

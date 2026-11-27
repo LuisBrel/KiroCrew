@@ -46,10 +46,12 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
         <Card>
           <CardTitle>Unified Platform Co-Residency</CardTitle>
           <div className="bb-status-grid">
-            {[['Harkness Studio', 'harkness_studio', 8420], ['MLX Daemon', 'mlx_daemon', 8000], ['OMLX', 'omlx', 8199]].map(([label, key, port]) => <div className="bb-between" key={String(key)}><span>{label} · :{port}</span><Badge variant={fusion?.services?.[String(key)]?.status === 'online' ? 'ok' : 'muted'}>{fusion?.services?.[String(key)]?.status ?? 'unknown'}</Badge></div>)}
+            {[['Harkness Studio', 'harkness_studio', 8420], ['MLX Daemon', 'mlx_daemon', 8000]].map(([label, key, port]) => <div className="bb-between" key={String(key)}><span>{label} · :{port}</span><Badge variant={fusion?.services?.[String(key)]?.status === 'online' ? 'ok' : 'muted'}>{fusion?.services?.[String(key)]?.status ?? 'unknown'}</Badge></div>)}
+            <div className="bb-between"><span>OMLX · :8199</span><span><Badge variant={fusion?.local_models?.status === 'online' ? 'ok' : 'muted'}>{fusion?.local_models?.status ?? 'unknown'}</Badge> <span className="bb-muted">· {fusion?.local_models?.resident_routes == null ? 'unknown routes' : `${fusion.local_models.resident_routes.length} ${fusion.local_models.resident_routes.length === 1 ? 'route' : 'routes'}`} · {fusion?.local_models?.total_resident_gb == null ? 'unknown' : `${fmtNum(fusion.local_models.total_resident_gb)} GB`}</span></span></div>
             <div className="bb-between"><span>MLX Worker · :{data.worker.port}</span><Badge variant={workerOnline ? 'ok' : 'muted'}>{data.worker.state}</Badge></div>
             <div className="bb-between"><span className="bb-mono">metal_lease.json</span><Badge variant={fusion?.metal_lease ? 'warn' : 'muted'}>{fusion?.metal_lease ? 'available' : 'unknown'}</Badge></div>
           </div>
+          <div style={{ marginTop: 12 }}><a href="/apps/local-models">Open Local Models ↗</a></div>
         </Card>
         <Card>
           <div className="bb-between"><CardTitle>Adapter Promotion Pipeline</CardTitle><Btn onClick={() => void loadAdapters()}>Refresh</Btn></div>

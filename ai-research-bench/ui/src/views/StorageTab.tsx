@@ -1,7 +1,7 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, Btn, Card, CardTitle, EmptyState } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { API, fmtBytes, fmtNum, type FusionStatus, type HarnessStorage, type LeaseReleaseResult, type Json } from '../api'
+import { API, fmtBytes, fmtNum, type FusionStatus, type HarnessStorage, type LeaseReleaseResult, type UnloadIdleResult, type Json } from '../api'
 
 export default function StorageTab() {
   const api = useAppApi()
@@ -10,6 +10,8 @@ export default function StorageTab() {
   const [fusion, setFusion] = useState<FusionStatus | null>(null)
   const [harness, setHarness] = useState<HarnessStorage | null>(null)
   const [leaseMessage, setLeaseMessage] = useState<string | null>(null)
+  const [unloadResult, setUnloadResult] = useState<UnloadIdleResult | null>(null)
+  const [unloadError, setUnloadError] = useState<string | null>(null)
   const [breakdown, setBreakdown] = useState<Json | null>(null)
   const [diag, setDiag] = useState<Json | null>(null)
   const [dryRunResult, setDryRunResult] = useState<Json | null>(null)
@@ -62,8 +64,20 @@ export default function StorageTab() {
     } catch (err) { setLeaseMessage(err instanceof Error ? err.message : String(err)) } finally { setBusy(false) }
   }
 
+  async function unloadIdle() {
+    if (!window.confirm('Unload idle oMLX routes? Routes with active requests will be skipped.')) return
+    setBusy(true); setUnloadResult(null); setUnloadError(null)
+    try {
+      const res = await api.post<UnloadIdleResult>(`${API}/fusion/local_models/unload_idle`, { confirm_idle: true })
+      setUnloadResult(res)
+      await load()
+    } catch (err) { setUnloadError(err instanceof Error ? err.message : String(err)) } finally { setBusy(false) }
+  }
+
   const detail = diag?.worker?.state === 'online' ? diag.worker.detail : null
   const active = typeof detail?.mlx_active_gb === 'number' ? detail.mlx_active_gb : null
+  const resident = fusion?.local_models?.total_resident_gb ?? null
+  const routes = fusion?.local_models?.resident_routes
   const dirs: Json[] = breakdown?.directories ?? []
   const totalBytes = Number(breakdown?.total_bytes || 0) || 1
 
@@ -76,7 +90,17 @@ export default function StorageTab() {
       )}
 
       <div className="bb-grid-2">
-        <Card><CardTitle>128 GB Unified Memory Co-Residency</CardTitle><div className="bb-muted">Plane 2 active Metal memory shown against 128 GB. Other processes and available headroom are unknown.</div><div className="bb-memory" role="img" aria-label={`Plane 2 active ${active == null ? 'unknown' : `${active} GB`} out of 128 GB`}><div className="bb-memory-fill" style={{ width: `${active == null ? 0 : Math.min(100, Math.max(0, active / 128 * 100))}%` }} /></div><div className="bb-mono bb-muted">Plane 2 PID {diag?.worker?.pid ?? 'unknown'} · Active {fmtNum(active, 2)} GB · Cache {fmtNum(detail?.mlx_cache_gb, 2)} GB · Peak {fmtNum(detail?.mlx_peak_gb, 2)} GB · RSS {fmtNum(detail?.process_rss_mb, 1)} MB</div></Card>
+        <Card>
+          <CardTitle>128 GB Unified Memory Co-Residency</CardTitle>
+          <div className="bb-muted">Plane 2 active Metal memory and oMLX resident memory each shown against 128 GB. Other processes and available headroom are unknown.</div>
+          {[['Plane 2 active', active], ['oMLX :8199 resident', resident]].map(([label, value]) => <div key={String(label)}><div className="bb-mono" style={{ marginTop: 10 }}>{label}: {value == null ? 'unknown' : `${fmtNum(Number(value), 2)} GB`} / 128 GB</div><div className="bb-memory" role="img" aria-label={`${label}: ${value == null ? 'unknown' : `${value} GB`} out of 128 GB`} style={{ margin: '5px 0 8px' }}><div className="bb-memory-fill" style={{ width: `${value == null ? 0 : Math.min(100, Math.max(0, Number(value) / 128 * 100))}%` }} /></div></div>)}
+          <div className="bb-mono bb-muted">Plane 2 PID {diag?.worker?.pid ?? 'unknown'} · Cache {fmtNum(detail?.mlx_cache_gb, 2)} GB · Peak {fmtNum(detail?.mlx_peak_gb, 2)} GB · RSS {fmtNum(detail?.process_rss_mb, 1)} MB</div>
+          {resident != null && resident > 40 && <div className="bb-warning" style={{ marginTop: 10 }}>oMLX resident memory exceeds 40 GB. Check memory before heavy MLX runs.</div>}
+          <div style={{ marginTop: 12 }}><strong>Loaded :8199 routes</strong>{routes == null ? <div className="bb-muted">unknown</div> : routes.length === 0 ? <div className="bb-muted">No resident routes</div> : <div className="bb-table-wrap"><table className="bb-table"><thead><tr><th>Route</th><th>Size</th><th>Active requests</th></tr></thead><tbody>{routes.map((route) => <tr key={route.id}><td className="bb-mono">{route.id}</td><td>{route.size_gb == null ? 'unknown' : `${fmtNum(route.size_gb, 2)} GB`}</td><td>{route.active_requests ?? 'unknown'}</td></tr>)}</tbody></table></div>}</div>
+          <div className="bb-row" style={{ marginTop: 12 }}><a href="/apps/local-models">Open Local Models ↗</a><Btn disabled={busy} onClick={() => void unloadIdle()}>Unload Idle oMLX Routes…</Btn></div>
+          {unloadResult && <div role="status" className="bb-muted" style={{ marginTop: 10 }}>{unloadResult.ok ? 'Unload request completed.' : 'Unload request reported errors.'} Unloaded: {unloadResult.unloaded.length ? unloadResult.unloaded.join(', ') : 'none'} · Skipped busy: {unloadResult.skipped_busy.length ? unloadResult.skipped_busy.join(', ') : 'none'}{unloadResult.errors.length > 0 && <> · Errors: {JSON.stringify(unloadResult.errors)}</>}</div>}
+          {unloadError && <div role="alert" className="bb-warning" style={{ marginTop: 10 }}>{unloadError}</div>}
+        </Card>
         <Card><div className="bb-between"><CardTitle>metal_lease.json Inspector</CardTitle><Btn disabled={busy || !fusion?.metal_lease} onClick={() => void releaseLease()}>Release Stale Lease…</Btn></div><div className="bb-muted">The gateway verifies staleness before release.</div><pre className="bb-pre">{fusion?.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : 'unknown'}</pre>{leaseMessage && <div role="status" className="bb-muted">{leaseMessage}</div>}</Card>
       </div>
       <div className="bb-grid-2">

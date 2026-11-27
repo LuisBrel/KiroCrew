@@ -125,7 +125,11 @@ def test_read_fusion_status(fusion_config, monkeypatch) -> None:
         assert address[1] == 8420
         return nullcontext()
 
+    def deny_status(request, timeout):
+        raise PermissionError
+
     monkeypatch.setattr(engine_reader.socket, "create_connection", probe)
+    monkeypatch.setattr(engine_reader._LOCAL_MODELS_HTTP, "open", deny_status)
     status = engine_reader.read_fusion_status(fusion_config)
     assert status == {
         "metal_lease": None,
@@ -135,12 +139,70 @@ def test_read_fusion_status(fusion_config, monkeypatch) -> None:
             "mlx_daemon": {"status": "offline", "host": "127.0.0.1", "port": 8000},
             "omlx": {"status": "unknown", "host": "127.0.0.1", "port": 8199},
         },
+        "local_models": {
+            "status": "unknown", "resident_routes": [], "total_resident_bytes": 0,
+            "total_resident_gb": None, "capacity": None,
+        },
     }
     lease = {"pid": 42, "holder": "test-worker", "ttl_sec": 60}
     path = _write_json(fusion_config.runtime_dir / "metal_lease.json", lease)
     assert engine_reader.read_fusion_status(fusion_config) == {**status, "metal_lease": lease, "lease_status": "available"}
     _write(path, '{"pid":')
     assert engine_reader.read_fusion_status(fusion_config) == status
+
+
+@pytest.mark.parametrize("routes_as_mapping", [False, True])
+def test_read_local_models_status_online(monkeypatch, routes_as_mapping) -> None:
+    routes = [
+        {"id": "idle", "owner": "omlx", "port": 8200, "state": "ready", "active_requests": 0,
+         "loaded": True, "actual_size_bytes": 1_234_000_000, "estimated_size_bytes": 1_500_000_000, "ttl": 120},
+        {"id": "busy", "owner": "omlx", "port": 8201, "state": "ready", "active_requests": 2,
+         "loaded": True, "actual_size_bytes": 0, "estimated_size_bytes": 2_344_000_000, "ttl": 240},
+        {"id": "cold", "loaded": False, "estimated_size_bytes": 3_000_000_000},
+    ]
+    capacity = {"max_resident_bytes": 5_000_000_000}
+    if routes_as_mapping:
+        routes = {route["id"]: {key: value for key, value in route.items() if key != "id"} for route in routes}
+
+    def open_status(request, timeout):
+        assert request.full_url == "http://127.0.0.1:8199/status"
+        assert request.get_method() == "GET"
+        assert timeout == 0.6
+        return io.BytesIO(json.dumps({"routes": routes, "capacity": capacity}).encode())
+
+    monkeypatch.setattr(engine_reader._LOCAL_MODELS_HTTP, "open", open_status)
+    assert engine_reader.read_local_models_status() == {
+        "status": "online",
+        "resident_routes": [
+            {"id": "idle", "owner": "omlx", "port": 8200, "state": "ready", "active_requests": 0,
+             "size_bytes": 1_234_000_000, "size_gb": 1.23, "ttl": 120},
+            {"id": "busy", "owner": "omlx", "port": 8201, "state": "ready", "active_requests": 2,
+             "size_bytes": 2_344_000_000, "size_gb": 2.34, "ttl": 240},
+        ],
+        "total_resident_bytes": 3_578_000_000,
+        "total_resident_gb": 3.58,
+        "capacity": capacity,
+    }
+
+
+@pytest.mark.parametrize(("failure", "status"), [
+    (URLError(ConnectionRefusedError()), "offline"),
+    (TimeoutError(), "offline"),
+    (URLError(PermissionError()), "unknown"),
+    (b'{"routes":', "unknown"),
+    (b'{"routes": null}', "unknown"),
+])
+def test_read_local_models_status_unavailable(monkeypatch, failure, status) -> None:
+    def open_status(request, timeout):
+        if isinstance(failure, Exception):
+            raise failure
+        return io.BytesIO(failure)
+
+    monkeypatch.setattr(engine_reader._LOCAL_MODELS_HTTP, "open", open_status)
+    assert engine_reader.read_local_models_status() == {
+        "status": status, "resident_routes": [], "total_resident_bytes": 0,
+        "total_resident_gb": None, "capacity": None,
+    }
 
 
 def test_read_fusion_receipts_pagination_and_tracks(fusion_config) -> None:
@@ -370,6 +432,7 @@ def test_read_models_from_multiple_roots_and_hub_snapshots(fusion_config, tmp_pa
 
 @pytest.mark.parametrize(("route", "key"), [
     ("/fusion/status", "lease_status"),
+    ("/fusion/status", "local_models"),
     ("/fusion/receipts", "receipts"),
     ("/fusion/adapters", "active"),
     ("/fusion/vault", "items"),
@@ -377,10 +440,71 @@ def test_read_models_from_multiple_roots_and_hub_snapshots(fusion_config, tmp_pa
 ])
 def test_signed_fusion_get_routes(gateway_request, monkeypatch, route, key) -> None:
     monkeypatch.setattr(engine_reader, "_loopback_status", lambda port: "offline")
+    monkeypatch.setattr(engine_reader._LOCAL_MODELS_HTTP, "open", lambda request, timeout: io.BytesIO(b'{"routes": []}'))
     assert gateway_request("GET", route, signed=False)[0] == 401
     code, response = gateway_request("GET", route)
     assert code == 200
     assert key in response
+
+
+def test_signed_fusion_unload_idle_routes(gateway_request, monkeypatch) -> None:
+    route = "/fusion/local_models/unload_idle"
+    routes = [
+        {"id": "idle", "loaded": True, "active_requests": 0},
+        {"id": "busy", "loaded": True, "active_requests": 2},
+        {"id": "cold", "loaded": False, "active_requests": 0},
+        {"id": "unverified", "loaded": True},
+        {"id": "unload-failed", "loaded": True, "active_requests": 0},
+    ]
+    requests = []
+
+    def open_local_models(request, timeout):
+        assert request.full_url == f"http://127.0.0.1:8199{request.selector}"
+        assert timeout == 5.0
+        if request.get_method() == "GET":
+            assert request.selector == "/status"
+            requests.append("status")
+            return io.BytesIO(json.dumps({"routes": routes}).encode())
+        assert request.get_method() == "POST"
+        assert request.selector == "/unload"
+        assert request.get_header("Content-type") == "application/json"
+        payload = json.loads(request.data)
+        assert set(payload) == {"model"}
+        requests.append(payload["model"])
+        if payload["model"] == "unload-failed":
+            raise HTTPError(request.full_url, 409, "route changed", {}, None)
+        return io.BytesIO()
+
+    monkeypatch.setattr(engine_reader._LOCAL_MODELS_HTTP, "open", open_local_models)
+    with pytest.raises(ValueError, match="confirm_idle must be True"):
+        engine_reader.unload_idle_omlx_routes()
+    assert gateway_request("POST", route, {"confirm_idle": True}, signed=False)[0] == 401
+    for payload in ({}, {"confirm_idle": False}, {"confirm_idle": "true"}, {"confirm_idle": 1}):
+        assert gateway_request("POST", route, payload)[0] == 400
+    assert requests == []
+
+    assert gateway_request("POST", route, {"confirm_idle": True}) == (200, {
+        "ok": True,
+        "unloaded": ["idle"],
+        "skipped_busy": ["busy"],
+        "errors": [
+            {"id": "unverified", "error": "invalid active_requests"},
+            {"id": "unload-failed", "error": "HTTP Error 409: route changed"},
+        ],
+    })
+    assert requests == ["status", "idle", "unload-failed"]
+
+
+def test_signed_fusion_unload_idle_returns_503_when_unreachable(gateway_request, monkeypatch) -> None:
+    def refuse(request, timeout):
+        assert request.get_method() == "GET"
+        assert request.selector == "/status"
+        raise URLError(ConnectionRefusedError())
+
+    monkeypatch.setattr(engine_reader._LOCAL_MODELS_HTTP, "open", refuse)
+    assert gateway_request("POST", "/fusion/local_models/unload_idle", {"confirm_idle": True}) == (
+        503, {"error": "local_models_unavailable"},
+    )
 
 
 def test_signed_fusion_receipts_query(gateway_request, fusion_config) -> None:
