@@ -97,7 +97,16 @@ def test_unit0_study_and_practice_cover_core_courses():
     import sys
     sys.path.insert(0, str(ROOT / "backend"))
     import practice, render_bridge
-    for cid, expected_min in (("math-analysis", 24), ("statistics", 6), ("python", 5), ("sql-databases", 5), ("german", 6)):
+    for cid, expected_min in (
+        ("math-analysis", 24),
+        ("statistics", 6),
+        ("python", 5),
+        ("sql-databases", 5),
+        ("german", 6),
+        ("computer-vision", 3),
+        ("cloud-computing", 3),
+        ("oop-functional-python", 3),
+    ):
         rich = render_bridge._load_unit0_rich(course=cid)
         assert len(rich) >= expected_min, cid
         for tid in rich:
@@ -109,16 +118,23 @@ def test_unit0_study_and_practice_cover_core_courses():
         assert prac and len(prac["sections"]) >= expected_min, cid
 
 
-def test_search_course_guide_returns_unit0_matches_for_all_five_courses():
+def test_search_course_guide_returns_unit0_matches_for_all_courses():
     import sys
     sys.path.insert(0, str(ROOT / "backend"))
-    import service
+    import service, tutor_modes
     for cid, q, prefix in (
         ("math-analysis", "fractions", "P0."),
         ("statistics", "summation", "S0."),
         ("python", "aliasing", "PY0."),
         ("sql-databases", "NULL", "SQL0."),
         ("german", "Satzklammer", "DE0."),
+        ("computer-vision", "convolution", "CV0."),
+        ("cloud-computing", "HTTP", "CC0."),
+        ("oop-functional-python", "composition", "OOP0."),
     ):
         matches = service.search_course_guide(cid, q).get("matches") or []
         assert matches and any(str(m.get("section_id") or "").startswith(prefix) for m in matches), (cid, matches)
+        assert tutor_modes.ACTION_SCOPE.fullmatch(f"section:{prefix}1"), (cid, prefix)
+    assert "projects" in tutor_modes.ACTION_TABS
+    assert "open_project_studio" in tutor_modes.ACTION_KINDS_SET
+    assert "show_weak_areas" in tutor_modes.ACTION_KINDS_SET

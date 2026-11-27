@@ -749,6 +749,7 @@
   min-width: 0;
 }
 .lh-app .lh-chat-body {
+  position: relative;
   display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
   gap: 6px; min-width: 0; min-height: 0;
 }
@@ -1850,30 +1851,29 @@
 @container (max-width: 540px) {
   .lh-app .lh-reader dl.facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 }
-.lh-app .lh-tutor[data-project-open="true"] { grid-template-columns: minmax(0, 1fr) minmax(360px, 500px); }
-@container (max-width: 900px) {
-  .lh-app .lh-tutor[data-project-open="true"] { grid-template-columns: minmax(0, 1fr); }
-}
-.lh-app .lh-project-pane { display: grid; gap: 10px; align-content: start; min-width: 0; max-height: clamp(500px, calc(100svh - var(--lh-embed-offset) - 245px), 840px); overflow-y: auto; }
+.lh-app .lh-project-pane-full { display: grid; gap: 12px; align-content: start; min-width: 0; width: 100%; }
+.lh-app .lh-project-quick { display: grid; gap: 10px; }
+.lh-app .lh-project-quick-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lh-app .lh-project-quick-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-bg); }
 .lh-app .lh-project-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: start; justify-content: space-between; }
-.lh-app .lh-project-title { margin: 2px 0 0; font-size: 16px; }
-.lh-app .lh-project-select { max-width: 185px; font-size: 12px; }
-.lh-app .lh-project-stages { display: flex; flex-wrap: wrap; gap: 4px; }
+.lh-app .lh-project-title { margin: 2px 0 0; font-size: 18px; }
+.lh-app .lh-project-select { max-width: 260px; font-size: 12px; }
+.lh-app .lh-project-stages { display: flex; flex-wrap: wrap; gap: 6px; }
 .lh-app .lh-project-stage.is-active { background: var(--lh-accent); color: var(--lh-on-accent); border-color: var(--lh-accent); }
-.lh-app .lh-project-body { display: grid; grid-template-columns: minmax(125px, 165px) minmax(0, 1fr); gap: 10px; min-width: 0; }
-@container (max-width: 460px) {
+.lh-app .lh-project-body { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: 14px; min-width: 0; }
+@container (max-width: 680px) {
   .lh-app .lh-project-body { grid-template-columns: minmax(0, 1fr); }
 }
-.lh-app .lh-project-tree-col { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.lh-app .lh-project-tree-col { display: grid; gap: 8px; align-content: start; min-width: 0; }
 .lh-app .lh-project-tree-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .lh-app .lh-project-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.lh-app .lh-project-file-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; padding: 5px 8px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); background: var(--lh-bg); text-align: left; font: 12px/1.35 var(--lh-mono); }
+.lh-app .lh-project-file-btn { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; padding: 6px 9px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); background: var(--lh-bg); text-align: left; font: 12px/1.35 var(--lh-mono); }
 .lh-app .lh-project-file-btn > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lh-app .lh-project-file-btn.is-active { border-color: var(--lh-accent); background: var(--lh-soft); font-weight: 600; }
-.lh-app .lh-project-badge { font: 10px/1 var(--lh-sans); padding: 2px 5px; border-radius: var(--lh-r-pill); border: 1px solid var(--lh-border); color: var(--lh-muted); flex: none; }
-.lh-app .lh-project-editor-col { display: grid; gap: 6px; min-width: 0; }
+.lh-app .lh-project-badge { font: 10px/1 var(--lh-sans); padding: 2px 6px; border-radius: var(--lh-r-pill); border: 1px solid var(--lh-border); color: var(--lh-muted); flex: none; }
+.lh-app .lh-project-editor-col { display: grid; gap: 8px; min-width: 0; }
 .lh-app .lh-project-file-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
-.lh-app .lh-project-editor { width: 100%; min-height: 220px; font: 12px/1.5 var(--lh-mono); resize: vertical; tab-size: 4; }
+.lh-app .lh-project-editor { width: 100%; min-width: 0; min-height: 320px; font: 13px/1.55 var(--lh-mono); resize: vertical; tab-size: 4; overflow: auto; }
 .lh-app .lh-project-actions { flex-wrap: wrap; gap: 6px; }
 .lh-app .lh-project-status { margin: 0; min-height: 1.2em; }
 .lh-app .lh-project-output { display: grid; gap: 8px; min-width: 0; }

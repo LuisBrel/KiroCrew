@@ -1,0 +1,82 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "computer-vision",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Arrays, Signals & Gradients for Vision",
+  "topics": [
+    {
+      "id": "CV0.1",
+      "title": "Digital Images as Multi-Dimensional Arrays (`H x W x C`)",
+      "summary": "Every computer vision algorithm treats a photo as a rectangular grid of integers/floats indexed by row (`y`), column (`x`), and channel (`R, G, B`).",
+      "worked_examples": [
+        {
+          "title": "Reading pixel shapes & normalized intensities",
+          "difficulty": "Foundation",
+          "question": "Compare shape and value ranges of a `480p` RGB `uint8` image vs a normalized grayscale tensor.",
+          "steps": [
+            "Height `480` rows, width `640` columns, `3` color channels -> shape `(480, 640, 3)` with integer values `0..255`.",
+            "Dividing by `255.0` converts intensities to `float32` in `[0.0, 1.0]`; grayscale collapses channels to `(480, 640)`."
+          ],
+          "answer": "Track `(H, W, C)` vs PyTorch `(N, C, H, W)` explicitly at every transform.",
+          "exam_tip": "Remember row index comes FIRST (`img[y, x]`), which is `(vertical, horizontal)`!"
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Swapping `(x, y)` Cartesian coordinates with NumPy `[row, col]` indexing.", "fix": "Image array indexing is ALWAYS `image[y, x]` (row first, column second)."}
+      ],
+      "exercises": [
+        {"question": "How many total scalar numbers are inside a single `100 x 100` RGB image?", "type": "foundation", "hint": "Multiply height $\\times$ width $\\times$ channels.", "answer": "$100 \\times 100 \\times 3 = 30{,}000$ values."}
+      ]
+    },
+    {
+      "id": "CV0.2",
+      "title": "Discrete Convolution & Output Size Arithmetic",
+      "summary": "Before Sobel edges or CNNs, trace a tiny $3\\times 3$ sliding dot-product kernel by hand and compute exact output dimensions.",
+      "formulas": [
+        {"name": "2D convolution output size", "formula": "$$O = \\left\\lfloor \\frac{W + 2P - K}{S} \\right\\rfloor + 1$$", "meaning": "Input size $W$, padding $P$, kernel size $K$, stride $S$.", "when_to_use": "Checking spatial shrinkage across image filters and CNN layers."}
+      ],
+      "worked_examples": [
+        {
+          "title": "Valid output size check",
+          "difficulty": "Foundation",
+          "question": "What output width does a $7\\times 7$ image convolved with $K=3$, $P=0$, $S=2$ produce?",
+          "steps": [
+            "Substitute into formula: $(7 + 2(0) - 3) / 2 + 1 = 4/2 + 1 = 3$."
+          ],
+          "answer": "$3 \\times 3$ output map.",
+          "exam_tip": "Keep `P = (K - 1) // 2` with `S = 1` for `'same'` spatial size."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Forgetting the `+ 1` at the end of `(W + 2P - K) / S + 1`.", "fix": "Verify on `W=3, K=3, P=0, S=1`: the kernel fits once -> `(3-3)/1 + 1 = 1`."}
+      ],
+      "exercises": [
+        {"question": "Compute output size for `W=5, K=3, P=1, S=1`.", "type": "foundation", "hint": "Apply `(W + 2P - K)//S + 1`.", "answer": "`(5 + 2 - 3)/1 + 1 = 5` (same size)."}
+      ]
+    },
+    {
+      "id": "CV0.3",
+      "title": "Geometric Transforms, Matrices & Optical Flow Intuition",
+      "summary": "Pinhole projection, affine/homography transforms, and edge gradients combine basic $2\\times 2$/$3\\times 3$ linear algebra with finite differences ($I_x = I[y, x+1] - I[y, x]$).",
+      "worked_examples": [
+        {
+          "title": "Horizontal edge response using finite differences",
+          "difficulty": "Foundation",
+          "question": "Why does the horizontal filter $[-1, 0, +1]$ output `0` on a flat white sky?",
+          "steps": [
+            "At any flat pixel `[200, 200, 200]`, $-1(200) + 0(200) + 1(200) = 0$.",
+            "On a sudden dark-to-bright boundary `[0, 100, 200]`, it fires strongly (`+200`)."
+          ],
+          "answer": "Derivative kernels measure intensity *change*, suppressing uniform brightness.",
+          "exam_tip": "Smooth noise with Gaussian blur FIRST before taking derivatives (Canny / LoG!)."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Running raw edge filters on noisy photos without Gaussian smoothing.", "fix": "Finite differences amplify high-frequency noise; smooth first."}
+      ],
+      "exercises": [
+        {"question": "What does a pinhole camera do when focal length $f$ doubles while object depth $Z$ stays fixed?", "type": "foundation", "hint": "Similar triangles: $x' = f \\cdot X / Z$.", "answer": "Projected image size doubles (stronger zoom, narrower field of view)."}
+      ]
+    }
+  ]
+}

@@ -1,7 +1,5 @@
-/** Project Studio side-pane for Tutor Chat:
- *  Align -> Spec & Arch -> Skeleton -> Implement & Test -> Review & Defend.
- *  Runs multi-file Python/unittest and multi-script SQLite workspaces inside
- *  the isolated worksheet sandbox and sends structured files to Tutor for critique. */
+/** Project Studio workspace (`Projects` top-level tab) + compact Tutor Quick Switcher.
+ *  Workflow: 1. Align -> 2. Spec & Arch -> 3. Skeleton -> 4. Build & Test -> 5. Review & Defend. */
 import {h, button, replace} from '../dom.mjs';
 import {friendlyError} from '../api.mjs';
 import {executeWorksheet, tableNode} from './tutor-worksheet.mjs';
@@ -13,6 +11,14 @@ const STAGES = Object.freeze([
   {id: 'implement', label: '4. Build & Test'},
   {id: 'review', label: '5. Review'},
 ]);
+
+// Persistent across Projects <-> Tutor tab switches so unsaved edits survive navigation.
+const DRAFT_BUFFERS = new Map();
+const ACTIVE_BY_COURSE = new Map();
+
+function draftKey(courseId, projectId, filePath) {
+  return `${courseId}:${projectId}:${filePath}`;
+}
 
 export function hydrateProjectCards(root, onApplySkeleton) {
   if (!root || typeof onApplySkeleton !== 'function') return;
@@ -30,7 +36,7 @@ export function hydrateProjectCards(root, onApplySkeleton) {
         h('span', {class: 'lh-small', text: `${spec.files.length} file(s)`})),
       h('ul', {class: 'lh-project-fence-files'}, spec.files.slice(0, 10).map(f =>
         h('li', null, h('code', {text: String(f.path || '')})))),
-      button('Apply skeleton to Project Studio', {
+      button('Apply & open in Projects tab', {
         icon: 'code',
         primary: true,
         cls: 'lh-btn-sm',
@@ -40,16 +46,77 @@ export function hydrateProjectCards(root, onApplySkeleton) {
   }
 }
 
-export function createProjectStudioPane({win, api, root, getCourseId, onSendToTutor, onFillTutor, onClose}) {
-  const pane = h('aside', {
-    class: 'lh-card lh-project-pane',
+export function createProjectQuickCard({api, getCourseId, onOpenProjectsTab, onClose}) {
+  const card = h('section', {
+    class: 'lh-card lh-project-quick',
     hidden: true,
+    attrs: {'aria-label': 'Course projects switcher'},
+    dataset: {part: 'project-quick'},
+  });
+  const listEl = h('ul', {class: 'lh-project-quick-list'});
+  const statusEl = h('p', {class: 'lh-small', attrs: {role: 'status'}});
+  let disposed = false;
+
+  card.append(
+    h('div', {class: 'lh-project-head'},
+      h('div', null, h('p', {class: 'lh-kicker', text: 'Projects Workspace'}), h('h3', {text: 'Active course projects'})),
+      h('div', {class: 'lh-row', style: {gap: '6px'}},
+        button('Open Projects tab', {icon: 'arrow', primary: true, cls: 'lh-btn-sm', onClick: () => onOpenProjectsTab?.()}),
+        button('Close', {icon: 'close', cls: 'lh-btn-sm', onClick: () => onClose?.()}))),
+    listEl,
+    statusEl,
+  );
+
+  async function refresh() {
+    const cid = getCourseId();
+    if (!cid || !api?.paths?.projectStudio) return;
+    statusEl.textContent = 'Loading projects…';
+    try {
+      const data = await api.get(api.paths.projectStudio(cid));
+      if (disposed) return;
+      const projects = data?.projects || [];
+      const active = data?.project;
+      replace(listEl, ...projects.map(p => {
+        const isCur = active?.project_id === p.project_id;
+        const stageLabel = STAGES.find(s => s.id === p.stage)?.label || p.stage;
+        const openBtn = button(isCur ? 'Open workspace →' : 'Switch & open →', {
+          cls: 'lh-btn-sm',
+          primary: isCur,
+          onClick: async () => {
+            if (!isCur) {
+              ACTIVE_BY_COURSE.set(cid, p.project_id);
+              await api.post(api.paths.projectStudio(cid), {action: 'select', project_id: p.project_id}).catch(() => {});
+            }
+            onOpenProjectsTab?.(p.project_id);
+          },
+        });
+        return h('li', {class: 'lh-project-quick-row'},
+          h('div', null,
+            h('strong', {text: p.title || p.project_id}),
+            h('div', {class: 'lh-small', text: `${stageLabel} · ${p.runner === 'sql-suite' ? 'SQLite suite' : 'Python / unittest'}`})),
+          openBtn);
+      }));
+      statusEl.textContent = '';
+    } catch (err) {
+      if (!disposed) statusEl.textContent = friendlyError(err, 'Could not load projects.');
+    }
+  }
+
+  return {
+    el: card,
+    refresh,
+    dispose() { disposed = true; },
+  };
+}
+
+export function createProjectStudioPane({win, api, root, getCourseId, onReturnToTutor, onProbeInTutor, onReviewInTutor}) {
+  const pane = h('section', {
+    class: 'lh-card lh-project-pane lh-project-pane-full',
     attrs: {'aria-label': 'Project Studio workspace'},
     dataset: {part: 'project-studio'},
   });
   let state = null;
   let activePath = 'spec.md';
-  let dirtyContent = null;
   let runningAbort = null;
   let busy = false;
   let disposed = false;
@@ -57,8 +124,8 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
   const titleEl = h('h2', {class: 'lh-project-title', text: 'Project Studio'});
   const stageBar = h('div', {class: 'lh-project-stages', attrs: {role: 'group', 'aria-label': 'Project workflow stages'}});
   const templateSelect = h('select', {class: 'lh-select lh-project-select', attrs: {'aria-label': 'Project workspace'}});
-  const newProjectBtn = button('New', {cls: 'lh-btn-sm', title: 'Start a fresh custom project workspace', onClick: createCustomProject});
-  const closeBtn = button('Close', {icon: 'close', cls: 'lh-btn-sm', onClick: () => onClose?.()});
+  const newProjectBtn = button('New project', {cls: 'lh-btn-sm', title: 'Start a fresh custom project workspace', onClick: createCustomProject});
+  const backBtn = button('Back to Tutor', {icon: 'chat', cls: 'lh-btn-sm', onClick: () => onReturnToTutor?.()});
 
   const fileList = h('ul', {class: 'lh-project-files', attrs: {'aria-label': 'Project files'}});
   const addFileBtn = button('+ File', {cls: 'lh-btn-sm', onClick: promptNewFile});
@@ -66,7 +133,7 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
   const fileHeader = h('div', {class: 'lh-project-file-bar'});
   const editor = h('textarea', {
     class: 'lh-input lh-project-editor',
-    rows: 13,
+    rows: 16,
     spellcheck: false,
     attrs: {'aria-label': 'Project file editor', wrap: 'off', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off'},
   });
@@ -75,18 +142,18 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
   const runBtn = button('Run Tests', {icon: 'code', primary: true, cls: 'lh-btn-sm', onClick: runProject});
   const stopBtn = button('Stop', {icon: 'close', cls: 'lh-btn-sm', hidden: true, onClick: () => runningAbort?.abort()});
   const saveBtn = button('Save file', {cls: 'lh-btn-sm', onClick: () => saveCurrentFile()});
-  const shapeBtn = button('Probe spec with Tutor', {icon: 'chat', cls: 'lh-btn-sm', onClick: askTutorToProbe});
+  const shapeBtn = button('Probe spec in Tutor', {icon: 'chat', cls: 'lh-btn-sm', onClick: askTutorToProbe});
   const submitBtn = button('Submit to Tutor for review', {icon: 'sparkle', cls: 'lh-btn-sm', onClick: submitForReview});
   const outputEl = h('div', {class: 'lh-project-output', attrs: {'aria-label': 'Sandbox test output'}});
 
   pane.append(
     h('div', {class: 'lh-project-head'},
-      h('div', null, h('p', {class: 'lh-kicker', text: 'Developer Studio'}), titleEl),
-      h('div', {class: 'lh-row', style: {gap: '6px'}}, templateSelect, newProjectBtn, closeBtn)),
+      h('div', null, h('p', {class: 'lh-kicker', text: 'Developer Project Studio'}), titleEl),
+      h('div', {class: 'lh-row', style: {gap: '8px', flexWrap: 'wrap'}}, templateSelect, newProjectBtn, backBtn)),
     stageBar,
     h('div', {class: 'lh-project-body'},
       h('div', {class: 'lh-project-tree-col'},
-        h('div', {class: 'lh-project-tree-head'}, h('span', {class: 'lh-kicker', text: 'Files'}), addFileBtn),
+        h('div', {class: 'lh-project-tree-head'}, h('span', {class: 'lh-kicker', text: 'Project files'}), addFileBtn),
         fileList),
       h('div', {class: 'lh-project-editor-col'},
         fileHeader,
@@ -101,12 +168,17 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
     return files.find(f => f.path === activePath) || files[0] || null;
   }
 
+  function hasUnsaved(cid, pid, filePath, savedContent) {
+    const buf = DRAFT_BUFFERS.get(draftKey(cid, pid, filePath));
+    return typeof buf === 'string' && buf !== savedContent;
+  }
+
   function render() {
     if (!state?.project) return;
     const proj = state.project;
+    const cid = getCourseId();
     titleEl.textContent = proj.title || 'Project Studio';
 
-    // Stage stepper
     replace(stageBar, ...STAGES.map(st => {
       const btn = h('button', {
         type: 'button',
@@ -118,53 +190,62 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
       return btn;
     }));
 
-    // Workspace / template dropdown
     const existingIds = new Set((state.projects || []).map(p => p.project_id));
     const opts = [];
     for (const p of (state.projects || [])) {
       opts.push(h('option', {value: p.project_id, text: `${p.title} (${p.stage})`}));
     }
     for (const t of (state.templates || [])) {
-      if (!existingIds.has(t.id)) {
-        opts.push(h('option', {value: t.id, text: `Starter: ${t.title}`}));
-      }
+      if (!existingIds.has(t.id)) opts.push(h('option', {value: t.id, text: `Starter: ${t.title}`}));
     }
     replace(templateSelect, ...opts);
     templateSelect.value = proj.project_id;
 
-    // Files list
     const files = proj.files || [];
-    if (!files.some(f => f.path === activePath) && files.length) {
-      activePath = files[0].path;
-      dirtyContent = null;
-    }
+    if (!files.some(f => f.path === activePath) && files.length) activePath = files[0].path;
     replace(fileList, ...files.map(f => {
+      const dirty = hasUnsaved(cid, proj.project_id, f.path, f.content);
+      const badge = dirty ? 'unsaved' : (f.is_stub ? 'stub' : 'edited');
       const btn = h('button', {
         type: 'button',
         class: `lh-project-file-btn${f.path === activePath ? ' is-active' : ''}`,
       },
       h('span', {text: f.path}),
-      h('span', {class: 'lh-project-badge', text: f.is_stub ? 'stub' : 'edited'}));
+      h('span', {class: 'lh-project-badge', text: badge}));
       btn.addEventListener('click', () => selectFile(f.path));
       return h('li', null, btn);
     }));
 
     const cur = currentFile();
-    const textValue = dirtyContent !== null ? dirtyContent : (cur?.content ?? '');
+    const buffered = cur ? DRAFT_BUFFERS.get(draftKey(cid, proj.project_id, cur.path)) : undefined;
+    const textValue = typeof buffered === 'string' ? buffered : (cur?.content ?? '');
     if (editor.value !== textValue) editor.value = textValue;
+    const isDirty = cur ? hasUnsaved(cid, proj.project_id, cur.path, cur.content) : false;
     replace(fileHeader,
       h('code', {text: cur?.path || 'spec.md'}),
-      h('span', {class: 'lh-small', text: dirtyContent !== null ? 'Unsaved edits' : (cur?.is_stub ? 'Starter stub — edit manually' : `v${cur?.version || 1} saved`)}));
+      h('span', {class: 'lh-small', text: isDirty ? 'Unsaved draft (preserved across tabs)' : (cur?.is_stub ? 'Starter stub — edit manually' : `v${cur?.version || 1} saved`)}));
 
     runBtn.textContent = proj.runner === 'sql-suite' ? 'Run SQL Suite' : 'Run Tests';
-    const hasEditedCode = files.some(f => f.path !== 'spec.md' && !f.is_stub);
+    const hasEditedCode = files.some(f => f.path !== 'spec.md' && (!f.is_stub || hasUnsaved(cid, proj.project_id, f.path, f.content)));
     submitBtn.disabled = busy || !hasEditedCode;
   }
 
+  async function flushDirtyFiles() {
+    const proj = state?.project;
+    const cid = getCourseId();
+    if (!proj || !cid) return;
+    for (const f of (proj.files || [])) {
+      const key = draftKey(cid, proj.project_id, f.path);
+      const buf = DRAFT_BUFFERS.get(key);
+      if (typeof buf === 'string' && buf !== f.content) {
+        await postStudio({action: 'save-file', path: f.path, content: buf});
+        DRAFT_BUFFERS.delete(key);
+      }
+    }
+  }
+
   async function selectFile(path) {
-    if (dirtyContent !== null && activePath) await saveCurrentFile();
     activePath = path;
-    dirtyContent = null;
     render();
   }
 
@@ -176,7 +257,7 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
       const data = await api.post(api.paths.projectStudio(cid), {project_id: state?.project?.project_id, ...body});
       if (!disposed && data?.project) {
         state = data;
-        dirtyContent = null;
+        ACTIVE_BY_COURSE.set(cid, data.project.project_id);
         render();
       }
       return data;
@@ -190,15 +271,17 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
   }
 
   async function saveCurrentFile() {
-    if (!activePath || !state?.project) return;
+    const proj = state?.project;
+    const cid = getCourseId();
+    if (!activePath || !proj || !cid) return;
     const next = editor.value;
-    dirtyContent = null;
+    DRAFT_BUFFERS.delete(draftKey(cid, proj.project_id, activePath));
     const data = await postStudio({action: 'save-file', path: activePath, content: next});
     if (data && !disposed) statusEl.textContent = `Saved ${activePath}.`;
   }
 
   async function changeStage(stageId) {
-    if (dirtyContent !== null) await saveCurrentFile();
+    await flushDirtyFiles();
     await postStudio({action: 'stage', stage: stageId});
   }
 
@@ -206,7 +289,7 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
     const name = win.prompt?.('Relative file path (e.g. src/helpers.py or queries_extra.sql):', 'src/helpers.py');
     if (!name || !name.trim()) return;
     const clean = name.trim();
-    if (dirtyContent !== null) await saveCurrentFile();
+    await flushDirtyFiles();
     activePath = clean;
     const data = await postStudio({action: 'save-file', path: clean, content: clean.endsWith('.sql') ? '-- TODO\n' : '"""TODO"""\n'});
     if (data && !disposed) {
@@ -216,14 +299,14 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
   }
 
   async function createCustomProject() {
-    const title = win.prompt?.('Project name (will start at Stage 1: Align):', 'My Custom Project');
+    const title = win.prompt?.('Project name (starts at Stage 1: Align):', 'My Custom Project');
     if (!title || !title.trim()) return;
     const cid = getCourseId();
     const data = await api.post(api.paths.projectStudio(cid), {action: 'select', title: title.trim()});
     if (!disposed && data?.project) {
       state = data;
+      ACTIVE_BY_COURSE.set(cid, data.project.project_id);
       activePath = 'spec.md';
-      dirtyContent = null;
       statusEl.textContent = `Created “${data.project.title}”.`;
       render();
     }
@@ -231,14 +314,14 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
 
   templateSelect.addEventListener('change', async () => {
     const pid = templateSelect.value;
-    if (!pid || pid === state?.project?.project_id) return;
-    if (dirtyContent !== null) await saveCurrentFile();
     const cid = getCourseId();
+    if (!pid || !cid || pid === state?.project?.project_id) return;
+    await flushDirtyFiles();
     const data = await api.post(api.paths.projectStudio(cid), {action: 'select', project_id: pid});
     if (!disposed && data?.project) {
       state = data;
+      ACTIVE_BY_COURSE.set(cid, data.project.project_id);
       activePath = 'spec.md';
-      dirtyContent = null;
       replace(outputEl);
       statusEl.textContent = '';
       render();
@@ -246,14 +329,17 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
   });
 
   editor.addEventListener('input', () => {
-    dirtyContent = editor.value;
+    const proj = state?.project;
+    const cid = getCourseId();
+    if (!proj || !cid || !activePath) return;
+    DRAFT_BUFFERS.set(draftKey(cid, proj.project_id, activePath), editor.value);
     const tag = fileHeader.querySelector('span');
-    if (tag) tag.textContent = 'Unsaved edits';
+    if (tag) tag.textContent = 'Unsaved draft (preserved across tabs)';
   });
 
   async function runProject() {
     if (runningAbort || !state?.project) return;
-    if (dirtyContent !== null) await saveCurrentFile();
+    await flushDirtyFiles();
     const proj = state.project;
     const abort = new win.AbortController();
     runningAbort = abort;
@@ -310,46 +396,42 @@ export function createProjectStudioPane({win, api, root, getCourseId, onSendToTu
     }
   }
 
-  function askTutorToProbe() {
+  async function askTutorToProbe() {
     if (!state?.project) return;
+    await flushDirtyFiles();
     const proj = state.project;
     const specFile = (proj.files || []).find(f => f.path === 'spec.md');
-    const specBody = (dirtyContent !== null && activePath === 'spec.md') ? dirtyContent : (specFile?.content || '');
+    const specBody = specFile?.content || '';
     const prompt = proj.stage === 'align'
       ? `[Project Studio — Align Stage: ${proj.title}]\nHelp me think like a software engineer BEFORE writing code:\n`
         + 'Ask me 3–4 sharp Socratic probing questions about users, data invariants, edge cases, and non-goals so I can finalize spec.md.'
       : `[Project Studio — Spec & Architecture Review: ${proj.title}]\nHere is my draft spec.md:\n\`\`\`markdown\n${specBody.slice(0, 2500)}\n\`\`\`\n`
         + 'Probe gaps, ambiguity, and missing failure cases. Do NOT write the full implementation yet; if ready for scaffolding, emit a minimal ```lh-project JSON skeleton with TODO stubs.';
-    onFillTutor?.(prompt);
+    onProbeInTutor?.(prompt);
   }
 
   async function submitForReview() {
-    if (dirtyContent !== null) await saveCurrentFile();
+    await flushDirtyFiles();
     const data = await postStudio({action: 'prepare-review'});
-    if (data?.tutor_prompt) onSendToTutor?.(data.tutor_prompt);
+    if (data?.tutor_prompt) onReviewInTutor?.(data.tutor_prompt);
   }
 
   return {
     el: pane,
-    async load() {
+    async load(requestedProjectId = null) {
       const cid = getCourseId();
       if (!cid || !api?.paths?.projectStudio) return;
+      const pid = requestedProjectId || ACTIVE_BY_COURSE.get(cid) || null;
+      const url = api.paths.projectStudio(cid) + (pid ? `?project_id=${encodeURIComponent(pid)}` : '');
       try {
-        const data = await api.get(api.paths.projectStudio(cid));
+        const data = await api.get(url);
         if (!disposed && data?.project) {
           state = data;
+          ACTIVE_BY_COURSE.set(cid, data.project.project_id);
           render();
         }
       } catch (err) {
         if (!disposed) statusEl.textContent = friendlyError(err, 'Could not open Project Studio.');
-      }
-    },
-    async applySkeleton(spec) {
-      const files = Array.isArray(spec?.files) ? spec.files : [];
-      if (!files.length) return;
-      const data = await postStudio({action: 'apply-skeleton', title: spec.title, runner: spec.runner, files});
-      if (data && !disposed) {
-        statusEl.textContent = `Applied skeleton (${files.length} files). Review TODOs before coding.`;
       }
     },
     dispose() {

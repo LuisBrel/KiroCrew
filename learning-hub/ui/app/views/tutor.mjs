@@ -37,7 +37,7 @@ import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
 import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-checks.mjs';
 import {hydrateSimulators} from '../artifacts/sims/registry.mjs';
-import {createProjectStudioPane, hydrateProjectCards} from './tutor-project.mjs';
+import {createProjectQuickCard, hydrateProjectCards} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
@@ -350,10 +350,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     target: '_blank', rel: 'noopener', title: 'Open this conversation in KiroCrew for attachments and dictation',
   }}, icon('chat'), h('span', {text: 'Open in full chat'}));
   const headerSlot = h('div', {class: 'lh-chat-tools', dataset: {part: 'header-slot'}});
-  const projectBtn = button('Project Studio', {icon: 'code', attrs: {'aria-expanded': 'false',
-    title: 'Open the side-by-side multi-file Project Studio (Align -> Spec -> Build & Test -> Tutor Review)'}});
+  const projectBtn = button('Projects', {icon: 'code', attrs: {'aria-expanded': 'false',
+    title: 'View course projects and open the full Projects Studio tab'}});
   projectBtn.dataset.part = 'project-studio-button';
-  projectBtn.addEventListener('click', () => toggleProjectStudio(!projectOpen, {focus: true}));
+  projectBtn.addEventListener('click', () => toggleProjectQuick(!projectOpen, {focus: true}));
   const guidedBtn = button('Guided study', {icon: 'list', attrs: {'aria-expanded': 'false',
     title: 'Open the saved five-phase Study Loop inside this chat'}});
   guidedBtn.dataset.part = 'guided-study-button';
@@ -470,10 +470,16 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         h('p', {class: 'lh-small', text: 'The saved five-phase journey appears here in the conversation. Your tutor and message box stay available.'})),
       guidedClose),
   guidedHost);
+  const projectQuick = createProjectQuickCard({
+    api,
+    getCourseId: () => courseId,
+    onOpenProjectsTab: () => ctx.navigate({view: 'projects'}),
+    onClose: () => toggleProjectQuick(false, {focus: true}),
+  });
   const chatBody = h('div', {class: 'lh-chat-body', dataset: {part: 'tutor-conversation'}},
     statusBox, log, jump, h('div', {class: 'lh-chat-activity'}, typing, elapsed));
   const chat = h('section', {class: 'lh-card lh-chat', attrs: {'aria-label': 'Course tutor'}},
-    head, chatBody, h('div', {class: 'lh-chat-controls'}, actions, tools), composer.form);
+    head, chatBody, projectQuick.el, h('div', {class: 'lh-chat-controls'}, actions, tools), composer.form);
   const historyCard = h('section', {class: 'lh-card'}, h('h2', {text: 'Your conversations'}), history);
   const ideasCard = h('section', {class: 'lh-card lh-tutor-ideas'},
     h('h2', {text: 'Suggestions'}), chips);
@@ -528,28 +534,19 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (action === 'start' && target === session && await target.startNew({carryContext: useContext.checked}) && target === session) input.focus();
     });
   }
-  const projectStudio = createProjectStudioPane({
-    win,
-    api,
-    root: el,
-    getCourseId: () => courseId,
-    onSendToTutor: text => sendText(text),
-    onFillTutor: text => fill(text),
-    onClose: () => toggleProjectStudio(false, {focus: true}),
-  });
-  async function toggleProjectStudio(next, {focus = false} = {}) {
+  async function toggleProjectQuick(next, {focus = false} = {}) {
     projectOpen = !!next;
+    projectQuick.el.hidden = !projectOpen;
     projectBtn.setAttribute('aria-expanded', String(projectOpen));
     projectBtn.setAttribute('aria-pressed', String(projectOpen));
-    syncTutorLayout();
     if (projectOpen) {
-      await projectStudio.load();
-      if (focus) projectStudio.el.querySelector('select, button, textarea')?.focus?.();
+      await projectQuick.refresh();
+      if (focus) projectQuick.el.querySelector('button')?.focus?.();
     } else if (focus) {
       projectBtn.focus();
     }
   }
-  const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false', projectOpen: 'false', expanded: 'false'}}, chat, projectStudio.el, side);
+  const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false', expanded: 'false'}}, chat, side);
   el.appendChild(tutorLayout);
   const disposeHints = mountTutorHints(el, win);
   for (const control of el.querySelectorAll('.lh-chat-controls [title], .lh-chat-head-actions [title]')) tutorHint(control);
@@ -587,11 +584,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     try { return storage?.getItem(EXPANDED_KEY + id) === 'true'; } catch { return false; }
   }
   function syncTutorLayout() {
-    const fullWidth = guidedOpen || chatExpanded || projectOpen;
+    const fullWidth = guidedOpen || chatExpanded;
     tutorLayout.dataset.guidedOpen = guidedOpen ? 'true' : 'false';
-    tutorLayout.dataset.projectOpen = projectOpen ? 'true' : 'false';
     tutorLayout.dataset.expanded = chatExpanded ? 'true' : 'false';
-    projectStudio.el.hidden = !projectOpen;
     side.hidden = fullWidth;
     const ctl = focusControl(chatExpanded);
     expandBtn.setAttribute('aria-label', ctl.label);
@@ -753,6 +748,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     start_mixed_practice: () => practise('mixed'),
     start_mock_exam: () => ctx.navigate({view: 'practice'}),
     start_exam_steps: p => practise('steps', {sectionId: p.section_id}),
+    open_project_studio: () => ctx.navigate({view: 'projects'}),
+    show_weak_areas: () => showWeakAreas(),
     open_end_session: () => {
       const endBtn = headerSlot.querySelector('button');
       if (endBtn) endBtn.click();
@@ -920,8 +917,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             });
             hydrateSimulators(staged, {onWorksheet: wsHandler});
             hydrateProjectCards(staged, async spec => {
-              if (!projectOpen) await toggleProjectStudio(true);
-              await projectStudio.applySkeleton(spec);
+              const cid = courseId;
+              const files = Array.isArray(spec?.files) ? spec.files : [];
+              if (cid && api?.paths?.projectStudio && files.length) {
+                try {
+                  await api.post(api.paths.projectStudio(cid), {action: 'apply-skeleton', title: spec.title, runner: spec.runner, files});
+                  ctx.navigate({view: 'projects'});
+                  toast?.('Skeleton applied — workspace opened in Projects tab.');
+                } catch (err) { toast?.(friendlyError(err, 'Could not apply project skeleton.')); }
+              }
             });
             enhanceQuickChips(staged, {onPick: label => {
               if (/^here is my answer/i.test(label) || /^submit my answer/i.test(label)) {
@@ -1573,7 +1577,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (!prev || st.route !== prev.route || st.course.outline !== prev.course?.outline) {
       focusTopic.textContent = focusTitle(sectionTitle(st));
       session?.resetSectionModeState?.(st.route?.section || '');
-      if (projectOpen && nowVisible) projectStudio.load();
+      if (projectOpen && nowVisible) projectQuick.refresh();
     }
   }
   const offStore = store.subscribe(onState);
@@ -1595,7 +1599,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     follower.dispose();
     modelMenu.destroy(); effortMenu.destroy(); modeMenu.destroy(); settings.destroy(); more.destroy(); composer.destroy();
     worksheet?.close();
-    projectStudio?.dispose();
+    projectQuick?.dispose();
     disposeHints();
     disposeChatSessions(api);
   };

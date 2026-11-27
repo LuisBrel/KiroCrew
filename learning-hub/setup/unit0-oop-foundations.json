@@ -1,0 +1,81 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "oop-functional-python",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Pre-OOP Python, Tests & Architecture Refresher",
+  "topics": [
+    {
+      "id": "OOP0.1",
+      "title": "Variables, Mutability & Function Contracts Refresher",
+      "summary": "Before classes and inheritance, ensure objects vs references, pure functions vs side effects, and explicit return types are second nature.",
+      "worked_examples": [
+        {
+          "title": "Guarding against mutable default traps before building classes",
+          "difficulty": "Tricky",
+          "question": "Why does `class Habit: def __init__(self, logs=[]): self.logs = logs` leak history across two separate habits?",
+          "steps": [
+            "The default `[]` list object is allocated once when `def __init__` runs.",
+            "Every instance created without `logs` shares the exact same list object.",
+            "Use `logs=None` and assign `list(logs) if logs else []` (or `@dataclass` `field(default_factory=list)`)."
+          ],
+          "answer": "Never put a mutable list/dict directly as a default parameter.",
+          "exam_tip": "In portfolio code, prefer `dataclasses.field(default_factory=list)` for container attributes."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Writing `b = a` expecting an independent copy of an object's list.", "fix": "Assigning names only binds another alias; make a defensive copy (`list(a)` or `copy.deepcopy`)."}
+      ],
+      "exercises": [
+        {"question": "How do you safely give every dataclass instance its own empty list attribute?", "type": "foundation", "hint": "From Python's `dataclasses` module.", "answer": "`items: list = field(default_factory=list)`"}
+      ]
+    },
+    {
+      "id": "OOP0.2",
+      "title": "Modules, Packages & Unit Testing Basics (`unittest` / `pytest`)",
+      "summary": "Separate domain logic cleanly from CLI I/O so automated unit tests can import and verify every class and pure function independently.",
+      "worked_examples": [
+        {
+          "title": "Testable pure core + `unittest` check",
+          "difficulty": "Foundation",
+          "question": "Why shouldn't `streak_length(dates)` call `input()` or `print()` directly?",
+          "steps": [
+            "Calling `input()` blocks automated test suites and mixes UI with business logic.",
+            "Taking `dates: list[str]` as input and returning an `int` lets `unittest` check edge cases in milliseconds."
+          ],
+          "answer": "Keep domain & analytics functions pure (`input args -> return value`).",
+          "exam_tip": "Follow `src/` for pure modules + `tests/test_*.py` for verification in every portfolio task."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Testing after writing everything instead of testing boundary cases early.", "fix": "Verify empty, duplicate, and unsorted inputs cleanly with `unittest` / `pytest`."}
+      ],
+      "exercises": [
+        {"question": "What exit/result happens in `unittest` when an expected `ValueError` is NOT raised inside `with self.assertRaises(ValueError):`?", "type": "foundation", "hint": "Did the negative test pass or fail?", "answer": "The test fails (`AssertionError: ValueError not raised`)."}
+      ]
+    },
+    {
+      "id": "OOP0.3",
+      "title": "Composition vs. Inheritance & Clean Interfaces",
+      "summary": "Understand 'is-a' (`class Dog(Animal)`) versus 'has-a' (`class Store: self.repo = JsonRepo()`) before writing deep inheritance hierarchies.",
+      "worked_examples": [
+        {
+          "title": "Avoiding brittle persistence inheritance",
+          "difficulty": "Foundation",
+          "question": "Should `HabitTracker` inherit from `sqlite3.Connection` or HOLD a storage repository attribute?",
+          "steps": [
+            "`HabitTracker` is NOT a SQL database connection—inheriting couples UI/domain methods to DB internals.",
+            "Passing a repository object (`HabitTracker(storage=...)`) cleanly swaps JSON/SQLite/in-memory stores during tests."
+          ],
+          "answer": "Favor composition (`has-a`) over inheritance (`is-a`) for dependencies.",
+          "exam_tip": "Use `@abstractmethod` or `Protocol` when defining swappable storage interfaces."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Forgetting `super().__init__(...)` when subclassing.", "fix": "Always initialize parent invariants via `super().__init__` or prefer composition."}
+      ],
+      "exercises": [
+        {"question": "Does Python resolve multiple-inheritance method lookup left-to-right only, or via C3 MRO linearization?", "type": "conceptual", "hint": "Think about diamond hierarchies (`D(B, C)` sharing `A`).", "answer": "C3 linearization (preserving parent-before-base monotonic order)."}
+      ]
+    }
+  ]
+}

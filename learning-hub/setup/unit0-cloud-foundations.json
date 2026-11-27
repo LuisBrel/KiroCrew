@@ -1,0 +1,84 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "cloud-computing",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Linux CLI, HTTP & Containers Foundations",
+  "topics": [
+    {
+      "id": "CC0.1",
+      "title": "Processes, Ports, Environment Variables & Basic Shell Habits",
+      "summary": "Every cloud container or serverless function is just an isolated Linux process listening on a port and reading configuration from environment variables.",
+      "worked_examples": [
+        {
+          "title": "Why 12-factor cloud apps read `os.environ` instead of hardcoded hosts",
+          "difficulty": "Foundation",
+          "question": "Why does hardcoding `127.0.0.1:5432` inside a container image fail in staging or production?",
+          "steps": [
+            "Inside a container, `127.0.0.1` refers to that container's own loopback network, NOT the database container or managed cloud DB.",
+            "Reading `DATABASE_URL` and secrets from environment variables lets the exact same immutable build run locally, in staging, and in production."
+          ],
+          "answer": "Configure environment & secrets externally via `ENV` vars.",
+          "exam_tip": "Never bake API keys into a Docker layer—layers live in image history forever."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Binding a web server inside Docker strictly to `127.0.0.1` instead of `0.0.0.0`.", "fix": "Bind `0.0.0.0` inside the container so port forwarding (`-p 8080:8080`) reaches it."}
+      ],
+      "exercises": [
+        {"question": "What port does HTTPS use by default?", "type": "foundation", "hint": "HTTP = 80; encrypted TLS HTTP = ?", "answer": "`443`"}
+      ]
+    },
+    {
+      "id": "CC0.2",
+      "title": "HTTP Verbs, Status Codes, Latency & Retry Safety",
+      "summary": "APIs and microservices communicate over stateless HTTP/JSON requests with explicit idempotency guarantees and timeout/retry budgets.",
+      "worked_examples": [
+        {
+          "title": "Distinguishing `2xx`, `4xx`, and `5xx` for retry decisions",
+          "difficulty": "Foundation",
+          "question": "Should a client retry on `400 Bad Request` or `503 Service Unavailable`?",
+          "steps": [
+            "`400 Bad Request` / `401 Unauthorized` / `404 Not Found` are client errors—retrying the exact bad payload will fail identically.",
+            "`503 Service Unavailable` / `429 Too Many Requests` are transient server/capacity errors—retry cautiously using exponential backoff + jitter + max cap."
+          ],
+          "answer": "Never retry `4xx` validation/auth errors; cap retries with backoff + jitter on `503`/`429`.",
+          "exam_tip": "Check idempotency (`GET`/`PUT`/`DELETE` vs non-idempotent `POST`) before automating retries."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Tight retry loops without backoff or timeout limits.", "fix": "Unbounded retries cause cascading thundering-herd outages."}
+      ],
+      "exercises": [
+        {"question": "Why add random 'jitter' to exponential backoff delays?", "type": "conceptual", "hint": "Suppose 1,000 clients fail at the exact same millisecond.", "answer": "Jitter spreads retry timestamps out so clients do not slam the recovering server together."}
+      ]
+    },
+    {
+      "id": "CC0.3",
+      "title": "Virtual Machines vs. Containers & Availability Math",
+      "summary": "Clarify hypervisors/VMs vs OS-kernel containers (Docker) and serial vs parallel reliability formulas (`1 - (1 - a)^k`) before studying multi-cloud architectures.",
+      "formulas": [
+        {"name": "Parallel k-replica availability", "formula": "$$A_{\\text{parallel}} = 1 - \\prod_{i=1}^{k}(1 - A_i)$$", "meaning": "An independent redundant group stays up unless ALL $k$ replicas fail simultaneously.", "when_to_use": "Computing composite SLAs with active-active failover."}
+      ],
+      "worked_examples": [
+        {
+          "title": "Adding one standby replica boosts 99% to 99.99%",
+          "difficulty": "Foundation",
+          "question": "Two independent servers each have `99%` (`0.99`) availability behind a load balancer. What is combined availability?",
+          "steps": [
+            "Failure probability of one server: $1 - 0.99 = 0.01$.",
+            "Probability BOTH fail independently: $0.01 \\times 0.01 = 0.0001$.",
+            "Combined availability: $1 - 0.0001 = 0.9999$ (`99.99%`)."
+          ],
+          "answer": "`99.99%` ('four nines').",
+          "exam_tip": "Never average SLAs! Serial dependencies MULTIPLY ($A_1 \\cdot A_2$, getting worse); parallel replicas multiply FAILURE probabilities."
+        }
+      ],
+      "watch_out": [
+        {"mistake": "Forgetting single points of failure (e.g., two app replicas sharing ONE un-replicated database).", "fix": "Multiply the single database's availability serially against the parallel tier."}
+      ],
+      "exercises": [
+        {"question": "Does putting two 99% components in SERIES raise or lower combined availability?", "type": "foundation", "hint": "Both must work at once: $0.99 \\times 0.99$.", "answer": "Lowers it to `0.9801` (`98.01%`)."}
+      ]
+    }
+  ]
+}

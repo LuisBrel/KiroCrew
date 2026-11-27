@@ -15,6 +15,8 @@ export const VIEWS = Object.freeze([
     blurb: 'Read one section at a time, with hints, answers and a focus box.'},
   {id: 'tutor', label: 'Tutor', icon: 'chat', module: './tutor.mjs', placement: 'tab',
     blurb: 'Ask your course tutor about this section and get worked explanations.'},
+  {id: 'projects', label: 'Projects', icon: 'code', module: './projects.mjs', placement: 'tab',
+    blurb: 'Shape specs, scaffold multi-file code/SQL workspaces, run sandbox tests, and submit to Tutor.'},
   {id: 'practice', label: 'Practice', icon: 'target', module: './practice.mjs', placement: 'tab',
     blurb: 'Quizzes and flashcards for a section, a unit or the whole course.'},
   {id: 'exam-prep', label: 'Exam prep', icon: 'target', module: './exam-prep.mjs', placement: 'tab',
