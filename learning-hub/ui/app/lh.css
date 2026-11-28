@@ -256,7 +256,8 @@
 .lh-app .lh-btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--lh-accent) 88%, var(--lh-text)); }
 .lh-app .lh-btn.danger { background: var(--lh-danger); border-color: var(--lh-danger); color: var(--lh-card); }
 .lh-app .lh-btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--lh-danger) 88%, var(--lh-text)); border-color: var(--lh-danger); }
-.lh-app .lh-btn:disabled { color: var(--lh-muted); background: var(--lh-bg); box-shadow: none; }
+.lh-app .lh-btn:disabled { color: var(--lh-muted); background: var(--lh-bg); border-color: var(--lh-border); box-shadow: none; cursor: not-allowed; }
+.lh-app .lh-btn.primary:disabled { background: var(--lh-bg); border-color: var(--lh-border); color: var(--lh-muted); opacity: .65; }
 .lh-app .lh-btn[aria-pressed="true"] { background: var(--lh-soft); border-color: var(--lh-accent); color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
 /* Icon-only buttons are ghosts: they carry the shadow only once they read as a surface
    (hover, open, pressed), so a transparent 40px box never shows a floating smudge. */

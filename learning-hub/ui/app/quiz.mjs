@@ -47,7 +47,7 @@ export const C2_CSS = `
 .lh-app .lh-reveal { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--lh-border); border-left: 3px solid var(--lh-accent); border-radius: var(--lh-r); background: var(--lh-soft); }
 .lh-app .lh-hint { margin-top: 10px; font-size: 13px; }
 .lh-app .lh-hint summary { cursor: pointer; font-weight: 600; color: var(--lh-accent); }
-.lh-app .lh-flip { display: grid; min-height: clamp(320px, 46svh, 590px); perspective: 900px; }
+.lh-app .lh-flip { display: grid; min-height: clamp(320px, 46svh, 590px); perspective: 1800px; }
 .lh-app .lh-face { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; min-height: inherit; padding: clamp(24px, 4vw, 44px); overflow: visible; border: 1px solid var(--lh-border); border-radius: var(--lh-r-card); background: var(--lh-bg); text-align: center; font: 400 clamp(19px, 2vw, 23px)/1.55 var(--lh-serif); overflow-wrap: anywhere; backface-visibility: hidden; transition: transform .45s ease; }
 .lh-app .lh-face > * { max-width: 74ch; margin-inline: auto; }
 .lh-app .lh-back { transform: rotateY(180deg); background: var(--lh-soft); }
@@ -109,7 +109,9 @@ export const C2_CSS = `
 @container (max-width: 620px) { .lh-app .lh-match-row { grid-template-columns: minmax(0, 1fr); } .lh-app .lh-order > li { grid-template-columns: 26px minmax(0, 1fr); } .lh-app .lh-order-move { grid-column: 1 / -1; justify-content: flex-end; } }
 @container (max-width: 620px) {
   .lh-app dialog.lh-cards-dialog { width: calc(100vw - 24px); }
-  .lh-app .lh-flip { min-height: min(46svh, 430px); }
+  .lh-app .lh-flip { min-height: min(42svh, 380px); }
+  .lh-app .lh-rate { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+  .lh-app .lh-rate .lh-btn { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .lh-app .lh-face { transition: none; } .lh-app .lh-flip.flipped .lh-front { visibility: hidden; } }
 @media (forced-colors: active) { .lh-app .lh-opt, .lh-app .lh-face, .lh-app .lh-studio-row, .lh-app .lh-sets > li, .lh-app .lh-lib > li, .lh-app .lh-scopebar { border: 1px solid CanvasText; } .lh-app .lh-opt:has(input:checked) { outline: 2px solid Highlight; } }
@@ -703,11 +705,14 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
       const opts = item.assessment.options.map((choice, i) => {
         const id = uid('lh-opt');
         return h('div', {class: 'lh-opt', dataset: {choice: String(i)}},
-          h('input', {type: 'checkbox', name, id, value: String(i)}), richInlineInto(ctx, h('label', {attrs: {for: id}}), choice.text));
+          h('input', {type: 'checkbox', name, id, value: String(i), onChange: () => {
+            if (!graded) primary.disabled = !stage.querySelector('input:checked');
+          }}), richInlineInto(ctx, h('label', {attrs: {for: id}}), choice.text));
       });
       replace(stage, h('fieldset', {class: 'lh-quiz-q', attrs: {'aria-labelledby': promptId}}, prompt, kindLabel,
         h('p', {class: 'lh-small', text: `Select all that apply. ${item.assessment.partialCredit}.`}), opts), hint);
       primary.querySelector('span').textContent = 'Check choices';
+      primary.disabled = true;
       primary.hidden = false;
       stage.querySelector('input').focus();
     } else if (kind === 'matching') {
@@ -758,11 +763,13 @@ export function openQuiz(ctx, set, {scopeWords = '', onDone = null, items: given
       const name = uid('lh-quiz-opt');
       const opts = item.displayChoices.map((choice, i) => {
         const id = uid('lh-opt');
-        return h('div', {class: 'lh-opt', dataset: {choice: String(i)}}, h('input', {type: 'radio', name, id, value: String(i)}),
+        return h('div', {class: 'lh-opt', dataset: {choice: String(i)}}, h('input', {type: 'radio', name, id, value: String(i),
+          onChange: () => { if (!graded) primary.disabled = false; }}),
           richInlineInto(ctx, h('label', {attrs: {for: id}}), choice));
       });
       replace(stage, h('fieldset', {class: 'lh-quiz-q', attrs: {'aria-labelledby': promptId}}, prompt, kindLabel, opts), hint);
       primary.querySelector('span').textContent = 'Check answer';
+      primary.disabled = true;
       primary.hidden = false;
       stage.querySelector('input').focus();
     } else if ((target = modelNumber(item.answer))) {

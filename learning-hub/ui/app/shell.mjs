@@ -146,7 +146,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
       return [h('input', {type: 'radio', name: 'lh-appearance', id, value, onChange: () => actions.setAppearance(value)}),
         h('label', {attrs: {for: id, title: value === 'auto' ? 'Follow KiroCrew or your system' : `Always ${label.toLowerCase()}`}}, icon(name), h('span', {text: label}))];
     }));
-  const focusToggle = button('Focus mode', {icon: 'target', iconOnly: true, cls: 'lh-focus-toggle',
+  const focusToggle = button('Focus mode', {icon: 'expand', iconOnly: true, cls: 'lh-focus-toggle',
     attrs: {'aria-pressed': 'false'}, onClick: () => setFocus(shell.dataset.focus !== 'true')});
   const bugReporter = installBugReporter({root, api: ctx.api, store, dialog: ctx.dialog, toast: ctx.toast, chatSession: ctx.chatSession, win});
   const topbar = h('header', {class: 'lh-topbar'},
