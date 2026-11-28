@@ -42,9 +42,9 @@ const PREDICT_PROMPTS = Object.freeze({
   'german-syntax-builder': 'Predict the finite verb position (V2 vs. verb-final) before toggling the clause.',
   'spanish-contrast-lab': 'Predict which Spanish form fits the invariant rule before revealing the contrast.',
   'search-mdp-stepper': 'Predict which node expands next (or how gamma shifts V) before stepping.',
-  'cloud-sla-architecture-sim': 'Predict whether serial or parallel redundancy raises availability before toggling.',
+  'cloud-sla-architecture-sim': 'Predict how adding a replica to a tier will affect end-to-end availability.',
   'argument-evidence-mapper': 'Predict which warrant or rebuttal weakens the claim before revealing links.',
-  'comm-framework-studio': 'Predict which of the 4 ears or ZOPA bounds is triggered before switching.',
+  'comm-framework-studio': 'Predict how the selected framework will help you interpret or structure the example.',
   'mro-dispatch-stepper': 'Predict the C3 linearization order before stepping super().',
   'distribution-ci-explorer': 'Predict whether the interval widens or narrows before changing n or variance.',
 });
@@ -62,7 +62,7 @@ function normalizeSpec(raw) {
     value === null || ['string', 'number', 'boolean'].includes(typeof value)));
   if (simId === 'series-ratio-plot') {
     values.n_terms = values.n_terms ?? values.n ?? 16;
-    if (!Number.isInteger(values.n_terms) || values.n_terms < 5 || values.n_terms > 40) return null;
+    if (!Number.isInteger(values.n_terms) || values.n_terms < 1 || values.n_terms > 40) return null;
   } else if (simId === 'sql-join-explorer') {
     values.join_type = String(values.join_type ?? values.join ?? 'INNER').trim().toUpperCase();
     if (!['INNER', 'LEFT', 'RIGHT', 'FULL', 'CROSS'].includes(values.join_type)) return null;

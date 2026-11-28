@@ -18,7 +18,7 @@ export function mount(host, spec) {
     const rows = Number(spec.params?.rows ?? 3), cols = Number(spec.params?.cols ?? 4);
     let gamma = Number(spec.params?.gamma ?? 0.9);
     let stepR = Number(spec.params?.step_reward ?? -0.04);
-    let iters = 6;
+    let iters = spec.params?.step ?? 6;
     const termMap = new Map((spec.params?.terminals || [{r: 0, c: 3, reward: 1}, {r: 1, c: 3, reward: -1}])
       .map(t => [`${t.r},${t.c}`, Number(t.reward)]));
 
@@ -61,11 +61,11 @@ export function mount(host, spec) {
       readout.textContent = `MDP Value Iteration: k=${iters}, γ=${gamma.toFixed(2)}, step=${stepR.toFixed(2)}`;
     }
     const gSlide = h('label', {class: 'lh-sim-slider'}, h('span', {text: `Discount γ = ${gamma.toFixed(2)}`}),
-      Object.assign(h('input', {type: 'range', min: '0.1', max: '0.99', step: '0.05', value: String(gamma)}), {
+      Object.assign(h('input', {type: 'range', min: '0.1', max: '0.99', step: '0.01', value: String(gamma)}), {
         oninput: e => { gamma = Number(e.target.value); e.target.previousSibling.textContent = `Discount γ = ${gamma.toFixed(2)}`; drawMdp(); },
       }));
     const kSlide = h('label', {class: 'lh-sim-slider'}, h('span', {text: `Iterations k = ${iters}`}),
-      Object.assign(h('input', {type: 'range', min: '1', max: '20', step: '1', value: String(iters)}), {
+      Object.assign(h('input', {type: 'range', min: '0', max: '20', step: '1', value: String(iters)}), {
         oninput: e => { iters = Number(e.target.value); e.target.previousSibling.textContent = `Iterations k = ${iters}`; drawMdp(); },
       }));
     drawMdp();
@@ -80,7 +80,7 @@ export function mount(host, spec) {
   const grid = spec.params?.grid || [[0, 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 0]];
   const start = spec.params?.start || [0, 0];
   const goal = spec.params?.goal || [grid.length - 1, grid[0].length - 1];
-  let stepIdx = 0;
+  let stepIdx = spec.params?.step ?? 0;
 
   function traceSearch() {
     const rows = grid.length, cols = grid[0].length, hFn = (r, c) => Math.abs(r - goal[0]) + Math.abs(c - goal[1]);

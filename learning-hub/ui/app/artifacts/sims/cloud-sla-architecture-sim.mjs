@@ -1,4 +1,4 @@
-/** Interactive Cloud SLA (series/parallel) & scaling saturation calculator (pure DOM/SVG). */
+/** Interactive Cloud SLA and scaling saturation calculator (pure DOM/SVG). */
 import {h, replace} from '../../dom.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -53,13 +53,17 @@ export function mount(host, spec) {
   }
 
   const tiers = (spec.params?.tiers || [{name: 'Gateway', sla: 0.999, replicas: 2}]).map(t => ({...t}));
-  const parallel = spec.params?.topology === 'parallel';
+  const topology = spec.params?.topology ?? 'series';
+  const parallelStart = {parallel: 0, hybrid: 1}[topology] ?? tiers.length;
+  svg.setAttribute('viewBox', `0 0 420 ${Math.max(140, tiers.length * 28 + 16)}`);
   function drawSla() {
-    let aggregate = 1;
+    let requiredAvailability = 1, allAlternativesFail = 1;
     svg.replaceChildren();
     tiers.forEach((t, i) => {
-      const aTier = 1 - Math.pow(1 - t.sla, t.replicas);
-      aggregate *= parallel ? 1 - aTier : aTier;
+      const failure = (1 - t.sla) ** t.replicas;
+      const aTier = 1 - failure;
+      if (i < parallelStart) requiredAvailability *= aTier;
+      else allAlternativesFail *= failure;
       const y = 16 + i * 28;
       svg.appendChild(svgEl('rect', {x: 130, y, width: 250, height: 18, rx: 4, fill: 'var(--lh-soft)', stroke: 'var(--lh-border)'}));
       svg.appendChild(svgEl('rect', {x: 130, y, width: Math.max(4, Math.min(250, (aTier - 0.9) * 2500)), height: 18, rx: 4, fill: 'var(--lh-success)'}));
@@ -69,7 +73,7 @@ export function mount(host, spec) {
       pct.textContent = `${(aTier * 100).toFixed(4)}%`;
       svg.append(lbl, pct);
     });
-    const sys = parallel ? 1 - aggregate : aggregate;
+    const sys = parallelStart < tiers.length ? requiredAvailability * (1 - allAlternativesFail) : requiredAvailability;
     const downMinYr = (1 - sys) * 365 * 24 * 60;
     readout.textContent = `End-to-end SLA = ${(sys * 100).toFixed(4)}% · Expected downtime ≈ ${downMinYr.toFixed(1)} min/year`;
   }
@@ -83,5 +87,6 @@ export function mount(host, spec) {
   replace(host,
     h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: 'Cloud SLA Explorer'})),
     spec.caption ? h('p', {class: 'lh-small', text: spec.caption}) : null,
+    topology === 'hybrid' && tiers.length > 1 ? h('p', {class: 'lh-small', text: 'The first tier is required. Any one of the remaining tiers can serve the request.'}) : null,
     sliders, svg, readout);
 }

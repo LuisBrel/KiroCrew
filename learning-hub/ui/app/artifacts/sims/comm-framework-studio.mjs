@@ -1,4 +1,4 @@
-/** Interactive 4-Ears Message Decoder & Negotiation ZOPA/BATNA explorer (pure DOM/SVG). */
+/** Interactive communication framework examples and negotiation explorer (pure DOM/SVG). */
 import {h, button, replace} from '../../dom.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -13,6 +13,37 @@ const EAR_LABELS = [
   ['relationship', 'Relationship'],
   ['appeal', 'Appeal'],
 ];
+const FRAMEWORKS = {
+  scqa: ['SCQA', [
+    ['Situation', 'We send the weekly report on Fridays.'],
+    ['Complication', 'The finance data now arrives on Monday.'],
+    ['Question', 'How can we keep readers informed while they wait for the final numbers?'],
+    ['Answer', 'Send a short status update on Friday and the complete report on Monday.'],
+  ]],
+  star: ['STAR', [
+    ['Situation', 'The weekly report often went out late.'],
+    ['Task', 'I was responsible for getting the report to readers by Friday.'],
+    ['Action', 'I automated the data import and scheduled a Thursday review.'],
+    ['Result', 'The next four reports went out on time.'],
+  ]],
+  prep: ['PREP', [
+    ['Point', 'We should review the report on Thursday.'],
+    ['Reason', 'An earlier review gives us time to correct discrepancies.'],
+    ['Example', 'Last week we found a missing total just before sending the report.'],
+    ['Restate the point', 'Let’s schedule a Thursday review.'],
+  ]],
+  pyramid: ['Pyramid Principle', [
+    ['Main recommendation', 'Automate the weekly report’s data import.'],
+    ['Supporting reasons', 'Automation saves preparation time and reduces transcription errors.'],
+    ['Evidence', 'In a pilot, preparation took 15 minutes instead of an hour and the imported totals matched the source.'],
+  ]],
+  nvc: ['Nonviolent Communication (NVC)', [
+    ['Observation', 'The figures were missing when I opened the draft this morning.'],
+    ['Feeling', 'I felt worried.'],
+    ['Need', 'I need time to check the totals before we send the report.'],
+    ['Request', 'Could you add the figures by 2 p.m. today?'],
+  ]],
+};
 
 export function mount(host, spec, {onWorksheet} = {}) {
   const preset = spec.params?.preset === 'negotiation' ? 'negotiation' : 'four-ears';
@@ -57,6 +88,24 @@ export function mount(host, spec, {onWorksheet} = {}) {
       h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: 'BATNA & ZOPA'})),
       spec.caption ? h('p', {class: 'lh-small', text: spec.caption}) : null,
       slide, svg, readout);
+    return;
+  }
+
+  if (Object.hasOwn(FRAMEWORKS, spec.params?.framework)) {
+    const [label, steps] = FRAMEWORKS[spec.params.framework];
+    const example = h('p', {class: 'lh-sim-node', attrs: {'aria-live': 'polite'}});
+    const controls = steps.map(([step], i) => button(step, {cls: 'lh-btn-sm', onClick: () => showStep(i)}));
+
+    function showStep(i) {
+      controls.forEach((control, j) => control.setAttribute('aria-pressed', String(i === j)));
+      example.textContent = steps[i][1];
+    }
+
+    showStep(0);
+    replace(host,
+      h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: label})),
+      spec.caption ? h('p', {class: 'lh-small', text: spec.caption}) : null,
+      h('div', {class: 'lh-row'}, ...controls), example);
     return;
   }
 

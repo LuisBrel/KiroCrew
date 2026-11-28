@@ -41,6 +41,21 @@ _CONFIDENCE_ALPHA = {0.90: 0.10, 0.95: 0.05, 0.99: 0.01}
 _JOIN_TYPES = ("INNER", "LEFT", "RIGHT", "FULL", "CROSS")
 _FUNC_PRESETS = ("quadratic", "linear", "sqrt_shift")
 _FRAME_SCOPES = ("local", "enclosing", "global", "class", "instance")
+_SPANISH_FOCUS_ALIASES = {
+    "preterite_imperfect": "past_aspect",
+    "indefinido_imperfecto": "past_aspect",
+    "indicative_subjunctive": "mood_subjunctive",
+    "indicativo_subjuntivo": "mood_subjunctive",
+}
+_SEARCH_ALGOS = ("bfs", "dfs", "ucs", "greedy", "astar")
+_COMM_FRAMEWORKS = ("scqa", "star", "prep", "pyramid", "nvc")
+_COMM_MODEL_ALIASES = {
+    "4-ears": "four-ears",
+    "4 ears": "four-ears",
+    "four ears": "four-ears",
+    "pyramid principle": "pyramid",
+    "nonviolent communication": "nvc",
+}
 _HTML_OR_URL = re.compile(r"(?:<|https?://|javascript:|vbscript:|data:)", re.I)
 _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
 _FLAT_PARAMS = {
@@ -345,15 +360,10 @@ def _normalize_sim_raw(raw: dict) -> dict | None:
             params.setdefault("sentence_mode", "nebensatz")
             params.setdefault("connector", clause)
     elif sim_id == "spanish-contrast-lab" and "pair" in params:
-        pair = _str(params.pop("pair"), 24)
-        if pair is None:
-            return None
-        params.setdefault("focus", pair.lower().replace("-", "_"))
+        params.setdefault("focus", params.pop("pair"))
     elif sim_id == "search-mdp-stepper":
         if "algo" in params:
             params.setdefault("algorithm", params.pop("algo"))
-        if {"rows", "cols", "gamma", "step_reward", "terminals"} & params.keys():
-            params.setdefault("mode", "mdp")
     elif sim_id == "cloud-sla-architecture-sim":
         for alias, key in (("services", "tiers"), ("mode", "topology")):
             if alias in params:
@@ -369,14 +379,8 @@ def _normalize_sim_raw(raw: dict) -> dict | None:
     elif sim_id == "argument-evidence-mapper" and "counterargument" in params:
         params.setdefault("rebuttal", params.pop("counterargument"))
     elif sim_id == "comm-framework-studio":
-        if "framework" in params:
-            params.setdefault("model", params.pop("framework"))
         if "model" in params:
-            model = _str(params.pop("model"), 24)
-            if model is None:
-                return None
-            # STAR requests open the studio's default model.
-            params.setdefault("preset", "four-ears" if model.lower() in ("4-ears", "star") else model)
+            params["framework"] = params.pop("model")
     elif sim_id == "distribution-ci-explorer":
         if "ci" in params:
             params.setdefault("confidence", params.pop("ci"))
@@ -454,10 +458,10 @@ def parse_sim(body: str) -> dict | None:
 
     elif sim_id == "series-ratio-plot":
         preset = params.get("preset", "geometric")
-        r = _num(params.get("r", 0.5), -1.95, 1.95)
+        r = _num(params.get("r", 0.5), -2.0, 2.0)
         p = _num(params.get("p", 2.0), 0.25, 4.0)
         n_terms = params.get("n_terms", 16)
-        if preset not in _SERIES_PRESETS or r is None or p is None or type(n_terms) is not int or not (5 <= n_terms <= 40):
+        if preset not in _SERIES_PRESETS or r is None or p is None or type(n_terms) is not int or not (1 <= n_terms <= 40):
             return None
         clean_params = {"preset": preset, "r": r, "p": p, "n_terms": n_terms}
 
@@ -534,25 +538,36 @@ def parse_sim(body: str) -> dict | None:
     elif sim_id == "spanish-contrast-lab":
         if set(params) - {"focus"}:
             return None
-        focus = str(params.get("focus", "ser_estar")).strip().lower()
-        if focus not in ("ser_estar", "por_para", "past_aspect", "mood_subjunctive"):
+        focus = _str(params.get("focus", "ser_estar"), 24)
+        if focus is None:
+            return None
+        focus = focus.lower().replace("-", "_")
+        focus = _SPANISH_FOCUS_ALIASES.get(focus, focus)
+        if focus not in ("ser_estar", "por_para", "past_aspect", "mood_subjunctive", "saber_conocer"):
             return None
         clean_params = {"focus": focus}
 
     elif sim_id == "search-mdp-stepper":
-        smode = str(params.get("mode", "search")).strip().lower()
-        # The client starts from the first step. Validate the tutor's step hint.
-        step = params.pop("step", 0)
-        if type(step) is not int or not 0 <= step <= (20 if smode == "mdp" else 36):
+        algo = None
+        if "algorithm" in params:
+            algo = str(params.pop("algorithm")).strip().lower()
+            algo = {"a_star": "astar", "a*": "astar", "value_iteration": "mdp"}.get(algo, algo)
+            if algo not in (*_SEARCH_ALGOS, "mdp"):
+                return None
+        # An explicit graph algorithm takes precedence over an incidental gamma hint.
+        mdp_fields = {"rows", "cols", "gamma", "step_reward", "terminals"}
+        default_mode = "mdp" if algo == "mdp" or (algo is None and mdp_fields & params.keys()) else "search"
+        smode = str(params.get("mode", default_mode)).strip().lower()
+        has_step = "step" in params
+        step = params.pop("step", 6 if smode == "mdp" else 0)
+        gamma = _num(params.pop("gamma", 0.9), 0.1, 0.99)
+        if gamma is None or type(step) is not int or not 0 <= step <= (20 if smode == "mdp" else 36):
             return None
         if smode == "search":
-            if set(params) - {"mode", "algorithm", "grid", "start", "goal"}:
+            if algo == "mdp" or set(params) - {"mode", "grid", "start", "goal"}:
                 return None
-            algo = str(params.get("algorithm", "astar")).strip().lower()
-            if algo == "a_star":
-                algo = "astar"
             grid_raw = params.get("grid", [[0, 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 0]])
-            if algo not in ("bfs", "dfs", "ucs", "greedy", "astar") or not isinstance(grid_raw, list) or not (2 <= len(grid_raw) <= 6):
+            if not isinstance(grid_raw, list) or not (2 <= len(grid_raw) <= 6):
                 return None
             cols = len(grid_raw[0]) if isinstance(grid_raw[0], list) else 0
             if not (2 <= cols <= 6):
@@ -568,16 +583,15 @@ def parse_sim(body: str) -> dict | None:
                 if (not isinstance(pt, list) or len(pt) != 2 or type(pt[0]) is not int or type(pt[1]) is not int
                         or not (0 <= pt[0] < len(grid)) or not (0 <= pt[1] < cols) or grid[pt[0]][pt[1]] != 0):
                     return None
-            clean_params = {"mode": "search", "algorithm": algo, "grid": grid, "start": list(start), "goal": list(goal)}
+            clean_params = {"mode": "search", "algorithm": algo or "astar", "grid": grid, "start": list(start), "goal": list(goal)}
         elif smode == "mdp":
-            if set(params) - {"mode", "rows", "cols", "gamma", "step_reward", "terminals"}:
+            if algo not in (None, "mdp") or set(params) - ({"mode"} | mdp_fields):
                 return None
             rows_n = params.get("rows", 3)
             cols_n = params.get("cols", 4)
-            gamma = _num(params.get("gamma", 0.9), 0.1, 0.99)
             step_r = _num(params.get("step_reward", -0.04), -2.0, 0.0)
             if (type(rows_n) is not int or not (2 <= rows_n <= 4) or type(cols_n) is not int or not (2 <= cols_n <= 4)
-                    or gamma is None or step_r is None):
+                    or step_r is None):
                 return None
             terms_raw = params.get("terminals", [
                 {"r": 0, "c": cols_n - 1, "reward": 1.0}, {"r": 1, "c": cols_n - 1, "reward": -1.0},
@@ -595,6 +609,8 @@ def parse_sim(body: str) -> dict | None:
             clean_params = {"mode": "mdp", "rows": rows_n, "cols": cols_n, "gamma": gamma, "step_reward": step_r, "terminals": terms}
         else:
             return None
+        if has_step:
+            clean_params["step"] = step
 
     elif sim_id == "cloud-sla-architecture-sim":
         preset = str(params.get("preset", "availability")).strip().lower()
@@ -602,10 +618,15 @@ def parse_sim(body: str) -> dict | None:
             if set(params) - {"preset", "tiers", "topology"}:
                 return None
             topology = _str(params.get("topology", "series"), 8)
-            if topology is None or topology.lower() not in ("series", "parallel"):
+            if topology is None:
+                return None
+            topology = topology.lower()
+            if topology == "serial":
+                topology = "series"
+            if topology not in ("series", "parallel", "hybrid"):
                 return None
             tiers_raw = params.get("tiers", [{"name": "API Gateway", "sla": 0.999, "replicas": 2}])
-            if not isinstance(tiers_raw, list) or not (1 <= len(tiers_raw) <= 4):
+            if not isinstance(tiers_raw, list) or not (1 <= len(tiers_raw) <= 8):
                 return None
             tiers = []
             for i, t in enumerate(tiers_raw, start=1):
@@ -622,7 +643,7 @@ def parse_sim(body: str) -> dict | None:
                 tiers.append({"name": tname, "sla": sla, "replicas": reps})
             clean_params = {"preset": "availability", "tiers": tiers}
             if "topology" in params:
-                clean_params["topology"] = topology.lower()
+                clean_params["topology"] = topology
         elif preset == "scaling":
             if set(params) - {"preset", "rps", "node_capacity", "nodes", "unit_cost"}:
                 return None
@@ -676,6 +697,16 @@ def parse_sim(body: str) -> dict | None:
             clean_params["lenses"] = lenses
 
     elif sim_id == "comm-framework-studio":
+        framework = None
+        if "framework" in params:
+            model = _str(params.pop("framework"), 32)
+            if model is None:
+                return None
+            model = model.lower()
+            model = _COMM_MODEL_ALIASES.get(model, model)
+            if model in _COMM_FRAMEWORKS:
+                framework = model
+            params.setdefault("preset", "four-ears" if framework else model)
         preset = str(params.get("preset", "four-ears")).strip().lower()
         if preset == "four-ears":
             if set(params) - {"preset", "utterance", "ears", "reframe"}:
@@ -696,6 +727,8 @@ def parse_sim(body: str) -> dict | None:
                     return None
                 ears[ek] = ev_str
             clean_params = {"preset": "four-ears", "utterance": utt, "ears": ears}
+            if framework:
+                clean_params["framework"] = framework
             if "reframe" in params:
                 ref = _str(params["reframe"], 180)
                 if ref is None:

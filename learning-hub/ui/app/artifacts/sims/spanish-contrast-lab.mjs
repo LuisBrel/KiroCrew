@@ -1,4 +1,4 @@
-/** Interactive Spanish Contrast Lab (Ser/Estar, Por/Para, Indefinido/Imperfecto, Subjuntivo). */
+/** Interactive lab for commonly confused Spanish forms. */
 import {h, button, replace} from '../../dom.mjs';
 
 const CONTRASTS = {
@@ -36,6 +36,15 @@ const CONTRASTS = {
       ['Creo que es verdad', 'Declaration -> Indicativo', 'No creo que sea verdad', 'Doubt/denial -> Subjuntivo'],
       ['Busco un piso que tiene terraza', 'Specific known flat -> Indicativo', 'Busco un piso que tenga terraza', 'Any flat matching criteria -> Subjuntivo'],
       ['Aunque llueve, salimos', 'Factual concession -> Indicativo', 'Aunque llueva mañana, iremos', 'Hypothetical -> Subjuntivo'],
+    ],
+  },
+  saber_conocer: {
+    label: 'Saber vs Conocer',
+    rule: 'Saber expresses knowledge of a fact or how to do something. Conocer expresses familiarity with a person, place, or thing.',
+    pairs: [
+      ['Sé dónde vive Marta', 'I know where Marta lives', 'Conozco a Marta', 'I know Marta personally'],
+      ['Sabemos llegar al museo', 'We know how to get to the museum', 'Conocemos el museo', 'We are familiar with the museum'],
+      ['¿Sabes cómo se llama la canción?', 'Do you know what the song is called?', '¿Conoces esta canción?', 'Do you know this song?'],
     ],
   },
 };

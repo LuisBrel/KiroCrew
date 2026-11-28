@@ -215,6 +215,7 @@ def test_apple_outreach_firewalls(isolated_data, tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "platform", "darwin")
     monkeypatch.setattr(apple_outreach, "fcntl", apple_outreach.fcntl or types.SimpleNamespace(LOCK_EX=1, LOCK_UN=2, flock=lambda *a: None))
     monkeypatch.setattr(apple_outreach.shutil, "which", lambda name: "/usr/bin/shortcuts")
+    monkeypatch.setenv("KIRO_APPLESCRIPT_BRIDGE_SCRIPT", str(tmp_path / "current.applescript"))
 
     # Single-handle enforcement: 0 or 2 handles rejected
     cfg = tmp_path / "kiro.json"

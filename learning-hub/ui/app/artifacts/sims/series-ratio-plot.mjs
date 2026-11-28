@@ -35,7 +35,7 @@ export function mount(host, spec) {
   presetSel.addEventListener('change', () => { preset = presetSel.value; draw(); });
 
   const rVal = h('span', {class: 'lh-mono-num', text: r.toFixed(2)});
-  const rInp = h('input', {type: 'range', min: '-1.5', max: '1.5', step: '0.05', value: String(r)});
+  const rInp = h('input', {type: 'range', min: '-2', max: '2', step: '0.05', value: String(r)});
   rInp.addEventListener('input', () => { r = Number(rInp.value); rVal.textContent = r.toFixed(2); draw(); });
 
   const pVal = h('span', {class: 'lh-mono-num', text: p.toFixed(2)});
@@ -66,9 +66,10 @@ export function mount(host, spec) {
       svg.appendChild(svgEl('circle', {cx: mapX(i).toFixed(1), cy: mapY(v).toFixed(1), r: '3.2', fill: 'var(--lh-rust)'}));
     });
 
-    const aLast = terms[terms.length - 1], aPrev = terms[terms.length - 2] || 1e-9;
-    const ratio = Math.abs(aPrev) > 1e-12 ? Math.abs(aLast / aPrev) : 0;
-    readout.textContent = `S_${nTerms} = ${acc.toFixed(4)} | a_${nTerms} = ${aLast.toFixed(4)} | |a_${nTerms}/a_${nTerms - 1}| = ${ratio.toFixed(3)} (Red: a_n, Blue: S_n)`;
+    const aLast = terms.at(-1), aPrev = terms.at(-2);
+    const ratio = aPrev === undefined ? 'Ratio requires two terms' :
+      `|a_${nTerms}/a_${nTerms - 1}| = ${aPrev === 0 ? 'undefined' : Math.abs(aLast / aPrev).toFixed(3)}`;
+    readout.textContent = `S_${nTerms} = ${acc.toFixed(4)} | a_${nTerms} = ${aLast.toFixed(4)} | ${ratio} (Red: a_n, Blue: S_n)`;
   }
 
   draw();

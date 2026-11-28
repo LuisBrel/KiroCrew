@@ -230,6 +230,62 @@ def test_stress_test_simulator_payloads_render(payload, expected):
     assert expected.items() <= spec["params"].items()
 
 
+@pytest.mark.parametrize("sim_id,fields,expected", [
+    pytest.param("series-ratio-plot", {"r": 0.1, "n": 4}, {"r": 0.1, "n_terms": 4}, id="analysis-four-terms"),
+    pytest.param("series-ratio-plot", {"r": -2.0, "n": 1}, {"r": -2.0, "n_terms": 1}, id="analysis-one-term"),
+    pytest.param("series-ratio-plot", {"params": {"r": 2.0, "n_terms": 40}},
+                 {"r": 2.0, "n_terms": 40}, id="analysis-upper-bound"),
+    *[
+        pytest.param("search-mdp-stepper", {"algo": algo, "gamma": 0.9, "step": 0},
+                     {"mode": "search", "algorithm": canonical, "step": 0}, id=f"ai-{algo}")
+        for algo, canonical in [("bfs", "bfs"), ("dfs", "dfs"), ("ucs", "ucs"), ("a_star", "astar"), ("astar", "astar")]
+    ],
+    *[
+        pytest.param("search-mdp-stepper", {"algo": algo, "gamma": 0.9, "step": 0},
+                     {"mode": "mdp", "gamma": 0.9, "step": 0}, id=f"ai-{algo}")
+        for algo in ("value_iteration", "mdp")
+    ],
+    pytest.param("search-mdp-stepper", {"params": {"algorithm": "VALUE_ITERATION", "gamma": 0.99, "step": 20}},
+                 {"mode": "mdp", "gamma": 0.99, "step": 20}, id="ai-mdp-final-iteration"),
+    pytest.param("search-mdp-stepper", {"mode": "search", "algorithm": "BFS", "gamma": 0.9, "step": 2},
+                 {"mode": "search", "algorithm": "bfs", "step": 2}, id="ai-explicit-search-step"),
+    *[
+        pytest.param("cloud-sla-architecture-sim", {"mode": mode, "tiers": [99.9, 99.95]},
+                     {"topology": topology, "tiers": [
+                         {"name": "Tier 1", "sla": 0.999, "replicas": 1},
+                         {"name": "Tier 2", "sla": 0.9995, "replicas": 1},
+                     ]}, id=f"cloud-{mode}")
+        for mode, topology in [("serial", "series"), ("parallel", "parallel"), ("hybrid", "hybrid")]
+    ],
+    pytest.param("cloud-sla-architecture-sim", {"params": {"topology": "HYBRID", "tiers": [0.99, 99.9, 99.95, 0.98, 99.5]}},
+                 {"topology": "hybrid", "tiers": [
+                     {"name": f"Tier {i}", "sla": sla, "replicas": 1}
+                     for i, sla in enumerate([0.99, 0.999, 0.9995, 0.98, 0.995], start=1)
+                 ]}, id="cloud-five-mixed-unit-tiers"),
+    *[
+        pytest.param("spanish-contrast-lab", {"pair": pair}, {"focus": focus}, id=f"spanish-{pair}")
+        for pair, focus in [("preterite-imperfect", "past_aspect"), ("indicative-subjunctive", "mood_subjunctive"),
+                            ("saber-conocer", "saber_conocer"), ("Por-Para", "por_para")]
+    ],
+    pytest.param("spanish-contrast-lab", {"focus": "indicativo-subjuntivo"}, {"focus": "mood_subjunctive"},
+                 id="spanish-canonical-field-with-alias"),
+    *[
+        pytest.param("comm-framework-studio", {"framework": framework}, {"preset": "four-ears", "framework": canonical},
+                     id=f"communication-{canonical}")
+        for framework, canonical in [("STAR", "star"), ("PREP", "prep"), ("PYRAMID", "pyramid"), ("NVC", "nvc"), ("sCqA", "scqa")]
+    ],
+    pytest.param("comm-framework-studio", {"framework": "4-EARS"}, {"preset": "four-ears"}, id="communication-4-ears"),
+    pytest.param("comm-framework-studio", {"params": {"model": "Pyramid Principle"}}, {"framework": "pyramid"},
+                 id="communication-model-full-name"),
+])
+def test_simulator_edge_case_matrix(sim_id, fields, expected):
+    _, tags = _render_widget("lh-sim", {"sim_id": sim_id, **fields})
+    [spec] = [json.loads(attrs["data-sim-spec"]) for _, attrs, _ in tags if "data-sim-spec" in attrs]
+    assert spec["sim_id"] == sim_id
+    assert expected.items() <= spec["params"].items()
+    assert rb.render_sims.parse_sim(json.dumps(spec)) == spec
+
+
 @pytest.mark.parametrize("fields,expected", [
     pytest.param({"choices": {"A": "4", "B": "7", "C": "9"}, "correct": "B"},
                  {"options": ["4", "7", "9"], "correct_index": 1}, id="chk-mcq-letters"),
@@ -298,8 +354,15 @@ def test_cloze_aliases_render_the_same_blank(fields):
 @pytest.mark.parametrize("lang,body", [
     ("lh-sim", "{malformed"),
     ("lh-sim", '{"sim_id":"conv2d-stepper","stride":true}'),
+    ("lh-sim", '{"sim_id":"series-ratio-plot","n":0}'),
+    ("lh-sim", '{"sim_id":"series-ratio-plot","r":2.01}'),
     ("lh-sim", '{"sim_id":"search-mdp-stepper","gamma":1}'),
+    ("lh-sim", '{"sim_id":"search-mdp-stepper","algo":"bfs","gamma":true,"step":0}'),
+    ("lh-sim", '{"sim_id":"search-mdp-stepper","algo":"value_iteration","step":21}'),
     ("lh-sim", '{"sim_id":"cloud-sla-architecture-sim","replicas":7}'),
+    ("lh-sim", '{"sim_id":"cloud-sla-architecture-sim","mode":"hybrid","tiers":[99.9,100]}'),
+    ("lh-sim", '{"sim_id":"spanish-contrast-lab","pair":"unknown"}'),
+    ("lh-sim", '{"sim_id":"comm-framework-studio","framework":"unknown"}'),
     ("lh-sim", '{"sim_id":"argument-evidence-mapper","claim":"<script>alert(1)</script>"}'),
     ("lh-check", '{"kind":"mcq","question":"Pick one.","choices":["A","B"]}'),
     ("lh-check", '{"kind":"numeric","question":"What is 2 + 2?","numeric":{"tolerance":0}}'),
