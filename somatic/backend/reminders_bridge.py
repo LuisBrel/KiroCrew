@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
 import platform
 import subprocess
+from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -54,6 +54,7 @@ end tell
             text=True,
             timeout=10,
             shell=False,
+            check=False,
         )
         if proc.returncode != 0:
             return {
@@ -105,6 +106,7 @@ end run
             text=True,
             timeout=15,
             shell=False,
+            check=False,
         )
         if fetch_proc.returncode != 0:
             err_msg = fetch_proc.stderr.strip()
@@ -148,6 +150,7 @@ end run
             text=True,
             timeout=20,
             shell=False,
+            check=False,
         )
         if add_proc.returncode != 0:
             return {
@@ -234,7 +237,7 @@ def evaluate_hydration_pacing(
 
     # Front-load bias: target 60% by mid-day (nonlinear concave pacing curve)
     expected_frac = min(1.0, elapsed_frac ** 0.85)
-    expected_by_now_ml = int(round(safe_target * expected_frac))
+    expected_by_now_ml = round(safe_target * expected_frac)
     deficit_ml = max(0, expected_by_now_ml - consumed_ml)
 
     evening_ml = 0

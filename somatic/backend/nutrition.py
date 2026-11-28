@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import TypedDict
+
 ALL_MUSCLE_ZONES = (
     "chest", "front_delts", "side_delts", "rear_delts", "biceps", "triceps",
     "forearms", "abs_rectus", "obliques", "tva_core", "quads", "tibialis",
@@ -14,7 +16,16 @@ MICRONUTRIENT_KEYS = (
     "calcium_mg", "selenium_mcg",
 )
 
-DAILY_MICRONUTRIENT_TARGETS = {
+class MicronutrientTarget(TypedDict):
+    target: float
+    unit: str
+    label: str
+    cluster: str
+    swap: str
+    alternatives: list[dict[str, object]]
+
+
+DAILY_MICRONUTRIENT_TARGETS: dict[str, MicronutrientTarget] = {
     "epa_dha_mg": {
         "target": 2000.0, "unit": "mg", "label": "EPA/DHA Omega-3", "cluster": "brain",
         "swap": "150g wild salmon, 120g mackerel, or Altapharma Algenöl 500 + rTG fish oil",

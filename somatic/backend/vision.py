@@ -220,7 +220,7 @@ def analyze_vision_payload(data: object) -> dict[str, Any]:
     }
 
     if mode == "water":
-        estimated_ml = int(round(grams_override)) if grams_override else (750 if "bottle" in hint_l else 500)
+        estimated_ml = round(grams_override) if grams_override else (750 if "bottle" in hint_l else 500)
         beverage = "green_tea" if "tea" in hint_l else "electrolytes" if "electrolyte" in hint_l else "water"
         container = "1.5 L Bottle (Placeholder)" if "bottle" in hint_l else "Glass / Bottle (Placeholder)"
         return {
@@ -262,7 +262,7 @@ def analyze_vision_payload(data: object) -> dict[str, Any]:
         grams = round(grams_override, 1) if grams_override else 150.0
         scale = grams / 100.0
         label_name = hint or "Milbona Skyr Natural 0% (Label Scan Placeholder)"
-        label_nutrition = {
+        label_nutrition: dict[str, Any] = {
             "product_name": label_name,
             "serving_grams": grams,
             "kcal_per_100g": 59.0,
@@ -361,7 +361,7 @@ def analyze_vision_payload(data: object) -> dict[str, Any]:
         "cooked_state_note": "steamed",
     }
 
-    items = [protein_item, starch_item, veg_item]
+    items: list[dict[str, Any]] = [protein_item, starch_item, veg_item]
     if grams_override:
         base_total_g = sum(float(it["estimated_grams"]) for it in items)
         ratio = grams_override / base_total_g if base_total_g > 0 else 1.0

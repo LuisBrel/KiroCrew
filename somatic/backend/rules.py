@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
+from typing import Any
 from zoneinfo import ZoneInfo
 
 MADRID_TZ = ZoneInfo("Europe/Madrid")
@@ -157,6 +158,7 @@ def evaluate_diagnostics(state: dict) -> dict:
         )
 
     # 5. Daily Energy & Macro Targets (never below 2,110 kcal BMR floor)
+    targets: dict[str, Any]
     if in_leptin_refeed or base_mode == "leptin_refeed":
         targets = dict(REFEED_DAY_TARGETS)
     elif base_mode == "rest":

@@ -36,3 +36,13 @@
 ### Phase 3: Full Diagnostic Analytics, Clinical Labs & Correlations
 - **Files:** Hydration hourly heatmap, 24-week weight & L4–L5 waist trend charts, Mood ↔ Sleep/Hydration/Training correlation view, Baseline vs. Week-12 Clinical Labs (`ALT`, `Triglycerides`, `HOMA-IR`, `HbA1c`), 6-week Leptin Refeed scheduler.
 - **Acceptance Gate:** 14-day synthetic telemetry simulation passes all 7 diagnostic rules + Short-Sleep Defense + 3-day Low-Mood safety boundary.
+
+
+## Maintenance follow-up
+
+- Keep strict TypeScript, Ruff, MyPy, Python tests, and UI tests in the verification workflow.
+- Signals includes a HOMA-IR calculator and a daily hydration heatmap; retain explicit units and use recorded intake rather than invented data.
+- Cron permission is enabled for the existing reminder hook. Scheduling and notification delivery require host integration; the permission alone does not create a job.
+- Backend validation lives in its owning modules, not a separate `validation.py`.
+
+- **Outstanding evidence, owner: Somatic maintainer:** [DISPUTED — RE-RUN REQUIRED] Re-evaluate the historical quantitative claims flagged in `STATUS.md` and the primary spec against original artifacts and revision provenance before citing them. The audit also flags examples and acceptance criteria, which should be reviewed separately from empirical claims.

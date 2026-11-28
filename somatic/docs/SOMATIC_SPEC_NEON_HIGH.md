@@ -1,3 +1,5 @@
+**Historical specification notice:** This document includes proposed architecture and clinical projections that have not all been verified against the current app. Historical quantitative claims flagged by the provenance audit are [DISPUTED — RE-RUN REQUIRED] until reviewed; in particular, predicted changes in waist and visceral fat must not be treated as patient-specific outcomes. Examples and acceptance targets are not evidence of measured results. For current delivery decisions and implementation status, see `PLAN.md`, `STATUS.md`, and the maintenance note at the end of this document.
+
 Gemini said
 Kirocrew // SOMATIC — Consolidated Architecture & Implementation Specification
 
@@ -1285,3 +1287,10 @@ Projection Calibration Gate: Given 6 weeks of synthetic anthropometric entries, 
 Weekly Audit Integrity Gate: Sunday review card aggregates exact 7-day rolling MET-min, daily SFA average, viscous soluble fiber average, protein floor compliance, and TVA adherence directly from SQLite with zero discrepancy against raw queries.
 
 Round-Trip Portability Gate: Exporting a full JSON archive via /api/apps/somatic/export/backup and restoring into an empty somatic.db yields byte-equivalent domain state and identical rule engine outputs.
+
+
+## Implementation maintenance note
+
+Signals provides a HOMA-IR calculator using fasting glucose in mmol/L and insulin in µU/mL, and a heatmap of recorded daily water intake. The UI is checked with strict TypeScript. Python request validation is implemented in the owning backend modules; `backend/validation.py` is absent.
+
+The manifest grants cron permission. The reminder hook evaluates hydration pacing and eating-window notices and returns its results to the caller. Host scheduling and notification delivery are separate integration responsibilities.

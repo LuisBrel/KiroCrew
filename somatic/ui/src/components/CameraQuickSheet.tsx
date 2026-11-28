@@ -21,7 +21,7 @@ interface Props {
   onLogWater: (amountMl: number, beverageType: string) => Promise<void>
   onLogFood: (payload: Record<string, unknown>) => Promise<void>
   onUploadLabel?: (payload: Record<string, unknown>) => Promise<void>
-  onAnalyzeVision?: (payload: Record<string, unknown>) => Promise<VisionAnalysisResponse>
+  onAnalyzeVision?: (payload: { mode: VisionMode; image_base64: string; mime_type?: string; hint?: string; grams_override?: number; date?: string }) => Promise<VisionAnalysisResponse>
 }
 
 const CATEGORIES: Array<{ id: FoodCategory | 'all'; label: string }> = [
@@ -314,7 +314,7 @@ export default function CameraQuickSheet({
     setVisionBusy(true)
     setVisionError(null)
     try {
-      const payload: Record<string, unknown> = {
+      const payload: { mode: VisionMode; image_base64: string; mime_type: string; meal_slot: string; hint?: string } = {
         mode: modeToUse,
         image_base64: imageB64,
         mime_type: mimeToUse,

@@ -1146,7 +1146,7 @@ def compute_week_plan_and_shopping(
         est_cost = round(packs * pack_price, 2)
         total_eur += est_cost
         store = inv.get("last_store") or cat["default_store"]
-        reminder_text = f"{cat['name']} — {int(round(deficit_g))}g ({packs} pack · ~€{est_cost:.2f} · {store})"
+        reminder_text = f"{cat['name']} — {round(deficit_g)}g ({packs} pack · ~€{est_cost:.2f} · {store})"
         shopping_items.append({
             "food_id": fid,
             "name": cat["name"],

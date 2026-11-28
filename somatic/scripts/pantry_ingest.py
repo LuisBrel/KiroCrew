@@ -6,15 +6,17 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 
-from db import get_connection, init_db  # noqa: E402
-from plan_engine import batch_restock_pantry, compute_week_plan_and_shopping  # noqa: E402
-from reminders_bridge import export_shopping_to_reminders  # noqa: E402
+from db import get_connection, init_db, madrid_today_iso
+from plan_engine import (
+    batch_restock_pantry,
+    compute_week_plan_and_shopping,
+)
+from reminders_bridge import export_shopping_to_reminders
 
 LIVE_DB_PATH = Path.home() / ".kiro" / "crew" / "apps" / "somatic" / "data" / "somatic.db"
 
@@ -41,7 +43,7 @@ def main() -> int:
         res = batch_restock_pantry(conn, items, mode=args.mode)
         print(json.dumps({"restock": res}, indent=2))
 
-    plan = compute_week_plan_and_shopping(conn, max(1, min(24, args.week)), date.today().isoformat())
+    plan = compute_week_plan_and_shopping(conn, max(1, min(24, args.week)), madrid_today_iso())
 
     if args.reminders_list:
         lines = [it["reminder_text"] for it in plan["shopping_list"]["items"]]

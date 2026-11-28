@@ -18,3 +18,11 @@ A calm, mobile-first KiroCrew Gateway app for visceral adipose tissue eradicatio
 cd ui && npm install && npm run check
 pytest tests/
 ```
+
+## Signals and reminders
+
+Signals includes fasting glucose (mmol/L) and insulin (µU/mL) inputs for a HOMA-IR calculation, plus a daily hydration heatmap based on recorded water intake. The calculator is informational and does not diagnose a condition.
+
+The manifest grants cron permission. The existing `/reminders/cron` hook evaluates hydration pacing and eating-window reminders and returns the triggered hooks; granting permission does not itself register a schedule or deliver notifications. A host scheduler must invoke the hook.
+
+Python request validation resides in the relevant backend modules; there is no separate `backend/validation.py`. The UI uses strict TypeScript. Run `ruff check backend scripts tests setup` and `mypy backend scripts tests setup` from this directory for Python checks.

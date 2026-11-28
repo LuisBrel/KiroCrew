@@ -26,7 +26,7 @@ def verify_proxy_request(
     if not key or not header_value or ":" not in header_value:
         return False
     timestamp, _, raw_sig = header_value.partition(":")
-    signature = raw_sig[7:] if raw_sig.startswith("sha256=") else raw_sig
+    signature = raw_sig[7:] if raw_sig.startswith("sha256=") else raw_sig  # noqa: FURB188 - Python 3.8 compatibility
     if not _TIMESTAMP.fullmatch(timestamp) or not _SIGNATURE.fullmatch(signature):
         return False
     clock = time.time() if now is None else now

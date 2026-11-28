@@ -8,16 +8,23 @@ import sqlite3
 import uuid
 from datetime import date, datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 APP_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"
 DEFAULT_DB_PATH = APP_ROOT / "data" / "somatic.db"
 APP_LAUNCH_DATE = "2026-11-22"
+MADRID_TZ = ZoneInfo("Europe/Madrid")
 
 
 def utc_now_iso() -> str:
     """Return current UTC timestamp in ISO-8601 format."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def madrid_today_iso() -> str:
+    """Return the current calendar date used by the app."""
+    return datetime.now(MADRID_TZ).date().isoformat()
 
 
 def compute_navy_bf_pct(waist_cm: float, neck_cm: float, height_cm: float) -> float:
@@ -85,7 +92,7 @@ def init_db(conn: sqlite3.Connection, today_str: str | None = None) -> None:
         conn.execute("ALTER TABLE mood_checkins ADD COLUMN transcript TEXT")
 
     now = utc_now_iso()
-    today = today_str or date.today().isoformat()
+    today = today_str or madrid_today_iso()
 
     row = conn.execute("SELECT id FROM user_profile LIMIT 1").fetchone()
     if row is None:
@@ -230,7 +237,7 @@ def check_and_record_mutation(conn: sqlite3.Connection, mutation_id: str | None)
 
 def fetch_state(conn: sqlite3.Connection, target_date: str | None = None) -> dict:
     """Fetch complete dashboard state for any target_date + rolling 14-day history anchored on it."""
-    real_today = date.today().isoformat()
+    real_today = madrid_today_iso()
     today = target_date or real_today
     if today == real_today:
         ensure_habit_row(conn, today)
@@ -570,7 +577,7 @@ def fetch_history_summary(
     max_date: str | None = None,
 ) -> dict:
     """Return chronological per-day historical ledger strictly within [min_date, max_date]."""
-    ceil_date = max_date or date.today().isoformat()
+    ceil_date = max_date or madrid_today_iso()
     dates_set: set[str] = set()
     for tbl in ("water_logs", "food_logs", "workout_sessions", "habit_logs", "mood_checkins", "body_measurements"):
         for r in conn.execute(

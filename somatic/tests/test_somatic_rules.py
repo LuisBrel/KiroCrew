@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import hmac
 import sys
-import time
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -353,11 +352,11 @@ def test_nutrient_alternatives_comparison_metadata():
         assert len(alts) >= 5, f"Expected >=5 alternatives for {key}, got {len(alts)}"
         for alt in alts:
             assert alt["food_id"] != "sardines_canned_evoo", f"Sardines found in {key}"
-            assert "prep_time" in alt and alt["prep_time"]
-            assert "cost_tier" in alt and alt["cost_tier"]
+            assert alt.get("prep_time")
+            assert alt.get("cost_tier")
             assert "spain_price_eur" in alt and alt["spain_price_eur"].startswith("~€")
             assert "pct_target" in alt and alt["pct_target"] > 0
-            assert "source_type" in alt and alt["source_type"]
+            assert alt.get("source_type")
 
 
 def test_pending_label_photos_state(tmp_path: Path):
@@ -482,6 +481,7 @@ def test_strength_log_persistence_progress_and_muscle_activation(tmp_path: Path)
     import json
     import threading
     from http.server import ThreadingHTTPServer
+
     from server import create_handler
 
     conn = _make_db(tmp_path, "2026-11-23")
@@ -618,6 +618,7 @@ def test_server_idempotency_retry_profile_clamp_and_strength_relog(tmp_path: Pat
     import urllib.error
     import urllib.request
     from http.server import ThreadingHTTPServer
+
     from server import create_handler
 
     conn = _make_db(tmp_path, "2026-11-23")
@@ -676,6 +677,7 @@ def test_vision_endpoint_schema_validation_and_modes(tmp_path: Path):
     import urllib.error
     import urllib.request
     from http.server import ThreadingHTTPServer
+
     from server import create_handler
 
     conn = _make_db(tmp_path, "2026-11-28")
@@ -769,6 +771,7 @@ def test_reminders_bridge_endpoints_and_cron_hooks(tmp_path: Path):
     import urllib.error
     import urllib.request
     from http.server import ThreadingHTTPServer
+
     from server import create_handler
 
     conn = _make_db(tmp_path, "2026-11-28")
@@ -844,6 +847,7 @@ def test_14_day_synthetic_telemetry_acceptance(tmp_path: Path, monkeypatch):
     import urllib.request
     from datetime import date, timedelta
     from http.server import ThreadingHTTPServer
+
     import server as somatic_server
 
     start_date = date(2026, 11, 22)
@@ -1005,3 +1009,31 @@ def test_14_day_synthetic_telemetry_acceptance(tmp_path: Path, monkeypatch):
 
 
 
+
+
+def test_db_uses_madrid_date_after_local_midnight(tmp_path: Path, monkeypatch):
+    from datetime import datetime, timezone
+
+    import db as somatic_db
+
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            instant = datetime(2026, 11, 22, 23, 30, tzinfo=timezone.utc)
+            return instant.astimezone(tz) if tz is not None else instant.replace(tzinfo=None)
+
+    monkeypatch.setattr(somatic_db, "datetime", FrozenDateTime)
+    conn = get_connection(tmp_path / "madrid-midnight.db")
+    try:
+        init_db(conn)
+        assert fetch_state(conn)["today"] == "2026-11-23"
+        assert conn.execute("SELECT diet_start_date FROM user_profile").fetchone()[0] == "2026-11-23"
+        conn.execute(
+            "INSERT INTO water_logs (id, timestamp, date, amount_ml, beverage_type, source, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            ("midnight-water", "2026-11-22T23:30:00Z", "2026-11-23", 250, "water", "test", "2026-11-22T23:30:00Z"),
+        )
+        assert fetch_state(conn)["water_today"][0]["amount_ml"] == 250
+        assert any(day["date"] == "2026-11-23" for day in fetch_history_summary(conn)["days"])
+    finally:
+        conn.close()

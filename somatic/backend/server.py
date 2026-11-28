@@ -14,6 +14,7 @@ import uuid
 from datetime import date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from typing import Any, cast
 from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
@@ -100,7 +101,7 @@ def _opt_float(value: object, field: str, lo: float = 0.0, hi: float = 1e6) -> f
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
     try:
-        num = float(value)
+        num = float(cast(Any, value))
     except (TypeError, ValueError) as exc:
         raise ValueError(f"invalid_{field}") from exc
     if not (lo <= num <= hi):
@@ -318,7 +319,7 @@ def create_handler(conn):
     db_lock = threading.RLock()
 
     class SomaticHandler(BaseHTTPRequestHandler):
-        def log_message(self, format: str, *args) -> None:  # noqa: A002
+        def log_message(self, format: str, *args) -> None:
             pass
 
         def _authorize(self, method: str, target: str, body: bytes) -> bool:
@@ -373,7 +374,7 @@ def create_handler(conn):
                     return raw_path[len(prefix):] or "/"
             return raw_path
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             parsed = urlparse(self.path)
             if parsed.path == "/health":
                 _json_response(self, 200, {"status": "ok", "app": "somatic"})
@@ -385,7 +386,7 @@ def create_handler(conn):
             leaf = self._route_leaf(parsed.path)
             qs = parse_qs(parsed.query)
             if leaf == "/state":
-                req_date = _clamp_req_date((qs.get("date") or [None])[0])
+                req_date = _clamp_req_date(next(iter(qs.get("date", [])), None))
                 with db_lock:
                     payload = self._state_payload(req_date)
                 _json_response(self, 200, payload)
@@ -401,8 +402,8 @@ def create_handler(conn):
                 _json_response(self, 200, payload)
                 return
             if leaf == "/plan":
-                req_date = _clamp_req_date((qs.get("date") or [None])[0])
-                req_week_raw = (qs.get("week") or [None])[0]
+                req_date = _clamp_req_date(next(iter(qs.get("date", [])), None))
+                req_week_raw = next(iter(qs.get("week", [])), None)
                 try:
                     req_week = int(req_week_raw) if req_week_raw else None
                 except (ValueError, TypeError):
@@ -416,9 +417,9 @@ def create_handler(conn):
                 _json_response(self, 200, _cached_reminder_lists())
                 return
             if leaf in ("/reminders/hydration", "/reminders/etre", "/reminders/hooks"):
-                req_date = _clamp_req_date((qs.get("date") or [None])[0])
-                now_hhmm = (qs.get("now") or [None])[0]
-                target_ml_raw = (qs.get("target_ml") or [None])[0]
+                req_date = _clamp_req_date(next(iter(qs.get("date", [])), None))
+                now_hhmm = next(iter(qs.get("now", [])), None)
+                target_ml_raw = next(iter(qs.get("target_ml", [])), None)
                 try:
                     target_ml = int(target_ml_raw) if target_ml_raw is not None else 3750
                 except (ValueError, TypeError):
@@ -512,7 +513,7 @@ def create_handler(conn):
             res = export_shopping_to_reminders(list_name, [str(x) for x in lines])
             _json_response(self, 200, res)
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             parsed = urlparse(self.path)
             data, body = self._read_json()  # network I/O strictly outside db_lock
             if not self._authorize("POST", self.path, body):
@@ -786,7 +787,7 @@ def create_handler(conn):
                                 new_dur,
                                 new_met_min,
                                 json.dumps(merged_exs),
-                                int(round(rpe)),
+                                round(rpe),
                                 wrk_id,
                             ),
                         )
@@ -811,7 +812,7 @@ def create_handler(conn):
                                 met_min,
                                 None,
                                 json.dumps([ex_entry]),
-                                int(round(rpe)),
+                                round(rpe),
                                 1,
                                 now,
                             ),
@@ -1084,6 +1085,7 @@ def create_handler(conn):
                 g = _opt_float(data.get("fasting_glucose_mg_dl"), "glucose", 0.0, 1000.0)
                 ins = _opt_float(data.get("fasting_insulin_uiu_ml"), "insulin", 0.0, 1000.0)
                 hba1c_val = _opt_float(data.get("hba1c_pct"), "hba1c", 0.0, 25.0)
+                homa: float | None
                 if g is not None and ins is not None:
                     homa = round((g * ins) / 405.0, 2)
                 else:
@@ -1135,7 +1137,7 @@ def create_handler(conn):
             conn.commit()
             _json_response(self, 200, self._state_payload(today))
 
-        def do_PATCH(self) -> None:  # noqa: N802
+        def do_PATCH(self) -> None:
             parsed = urlparse(self.path)
             data, body = self._read_json()
             if not self._authorize("PATCH", self.path, body):

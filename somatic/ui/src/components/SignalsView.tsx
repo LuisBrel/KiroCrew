@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HistoryDaySummary, SomaticState, formatDisplayDate } from '../types'
+import HydrationHeatmap from './HydrationHeatmap'
+import HomaCalculator from './HomaCalculator'
 import { AlertBellIcon, CalendarIcon, CameraUploadIcon, CheckIcon } from './SomaticIcons'
 
 interface Props {
@@ -197,6 +199,8 @@ export default function SignalsView({
             ))}
           </div>
         </div>
+
+        <HydrationHeatmap days={historyDays} onSelectDate={onSelectDate} />
 
         {/* Complete Historical Day Log Timeline */}
         <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -588,6 +592,7 @@ export default function SignalsView({
               </div>
             )
           })()}
+          <HomaCalculator />
           <div className="somatic-grid-3">
             <label className="somatic-field-grow">
               <span className="somatic-field-label">ALT (U/L)</span>

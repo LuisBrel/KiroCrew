@@ -87,7 +87,7 @@
     "events": [],
     "network": false,
     "spawn": false,
-    "cron": false,
+    "cron": true,
     "storage": false
   },
   "backend": {

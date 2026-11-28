@@ -1,5 +1,5 @@
 // src/App.tsx
-import { useCallback, useEffect as useEffect8, useState as useState8 } from "react";
+import { useCallback, useEffect as useEffect8, useState as useState9 } from "react";
 import { useAppApi } from "@kirocrew/app-sdk";
 
 // src/somaticStyles.ts
@@ -8766,8 +8766,71 @@ function TrainView({ state, onLogWorkout, onLogStrength, onToggleHabit, onDelete
 }
 
 // src/components/SignalsView.tsx
-import { useEffect as useEffect6, useState as useState6 } from "react";
-import { jsx as jsx11, jsxs as jsxs11 } from "react/jsx-runtime";
+import { useEffect as useEffect6, useState as useState7 } from "react";
+
+// src/components/HydrationHeatmap.tsx
+import { Fragment as Fragment5, jsx as jsx11, jsxs as jsxs11 } from "react/jsx-runtime";
+function HydrationHeatmap({ days, onSelectDate }) {
+  const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  const colors = ["#e9eee8", "#c7ddce", "#91bea5", "#599679", "#306a50"];
+  const latest = sorted.at(-1)?.date;
+  const latestMs = latest ? Date.parse(`${latest}T00:00:00Z`) : 0;
+  const cutoffMs = latestMs - 89 * 864e5;
+  const visible = sorted.filter((day) => Date.parse(`${day.date}T00:00:00Z`) >= cutoffMs);
+  const firstMs = visible.length ? Date.parse(`${visible[0].date}T00:00:00Z`) : 0;
+  const span = visible.length ? Math.round((latestMs - firstMs) / 864e5) + 1 : 0;
+  return /* @__PURE__ */ jsxs11("div", { className: "somatic-card", children: [
+    /* @__PURE__ */ jsx11("h3", { className: "somatic-serif", children: "Hydration history" }),
+    sorted.length === 0 ? /* @__PURE__ */ jsx11("p", { children: "No daily hydration data yet." }) : /* @__PURE__ */ jsxs11(Fragment5, { children: [
+      /* @__PURE__ */ jsx11("p", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Select a day to view its log. Darker squares indicate more water; blank spaces have no daily history. Showing up to 90 calendar days." }),
+      /* @__PURE__ */ jsx11("svg", { role: "group", "aria-label": "Daily water intake", viewBox: `0 0 210 ${Math.ceil(span / 7) * 30}`, style: { width: "100%", maxWidth: 350 }, children: visible.map((day) => {
+        const index = Math.round((Date.parse(`${day.date}T00:00:00Z`) - firstMs) / 864e5);
+        const level = Math.min(4, Math.floor(Math.max(0, day.water_ml) / 500));
+        return /* @__PURE__ */ jsx11("rect", { x: index % 7 * 30, y: Math.floor(index / 7) * 30, width: "26", height: "26", rx: "4", fill: colors[level], role: "button", tabIndex: 0, "aria-label": `${day.date}: ${day.water_ml} ml`, onClick: () => onSelectDate(day.date), onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            onSelectDate(day.date);
+          }
+        }, children: /* @__PURE__ */ jsx11("title", { children: `${day.date}: ${day.water_ml} ml` }) }, day.date);
+      }) })
+    ] })
+  ] });
+}
+
+// src/components/HomaCalculator.tsx
+import { useState as useState6 } from "react";
+import { jsx as jsx12, jsxs as jsxs12 } from "react/jsx-runtime";
+function homaIr(glucose, insulin) {
+  if (!glucose.trim() || !insulin.trim()) return null;
+  const g = Number(glucose);
+  const i = Number(insulin);
+  if (!Number.isFinite(g) || !Number.isFinite(i) || g <= 0 || i <= 0) return null;
+  return (g * i / 22.5).toFixed(2);
+}
+function HomaCalculator() {
+  const [glucose, setGlucose] = useState6("");
+  const [insulin, setInsulin] = useState6("");
+  const result = homaIr(glucose, insulin);
+  return /* @__PURE__ */ jsxs12("div", { children: [
+    /* @__PURE__ */ jsxs12("div", { className: "somatic-grid-2", children: [
+      /* @__PURE__ */ jsxs12("label", { className: "somatic-field-grow", children: [
+        /* @__PURE__ */ jsx12("span", { className: "somatic-field-label", children: "Fasting glucose (mmol/L)" }),
+        /* @__PURE__ */ jsx12("input", { type: "number", min: "0", step: "any", value: glucose, onChange: (e) => setGlucose(e.target.value), className: "somatic-input somatic-mono" })
+      ] }),
+      /* @__PURE__ */ jsxs12("label", { className: "somatic-field-grow", children: [
+        /* @__PURE__ */ jsx12("span", { className: "somatic-field-label", children: "Fasting insulin (\xB5IU/mL)" }),
+        /* @__PURE__ */ jsx12("input", { type: "number", min: "0", step: "any", value: insulin, onChange: (e) => setInsulin(e.target.value), className: "somatic-input somatic-mono" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxs12("p", { "aria-live": "polite", className: "somatic-mono", children: [
+      "HOMA-IR: ",
+      result ?? "\u2014"
+    ] })
+  ] });
+}
+
+// src/components/SignalsView.tsx
+import { jsx as jsx13, jsxs as jsxs13 } from "react/jsx-runtime";
 function SignalsView({
   state,
   historyDays,
@@ -8793,15 +8856,15 @@ function SignalsView({
     commute_to_home: 0
   };
   const latestMeas = state.measurements[0];
-  const [weightKg, setWeightKg] = useState6(latestMeas?.weight_kg ?? 104);
-  const [waistCm, setWaistCm] = useState6(latestMeas?.waist_cm ?? 101);
-  const [tension, setTension] = useState6(latestMeas?.peritoneal_tension_score ?? 4);
-  const [sleepInput, setSleepInput] = useState6(habitToday.sleep_hours);
-  const [stepsInput, setStepsInput] = useState6(habitToday.steps_count);
-  const [alt, setAlt] = useState6("");
-  const [tg, setTg] = useState6("");
-  const [hba1c, setHba1c] = useState6("");
-  const [gapClusterFilter, setGapClusterFilter] = useState6("all");
+  const [weightKg, setWeightKg] = useState7(latestMeas?.weight_kg ?? 104);
+  const [waistCm, setWaistCm] = useState7(latestMeas?.waist_cm ?? 101);
+  const [tension, setTension] = useState7(latestMeas?.peritoneal_tension_score ?? 4);
+  const [sleepInput, setSleepInput] = useState7(habitToday.sleep_hours);
+  const [stepsInput, setStepsInput] = useState7(habitToday.steps_count);
+  const [alt, setAlt] = useState7("");
+  const [tg, setTg] = useState7("");
+  const [hba1c, setHba1c] = useState7("");
+  const [gapClusterFilter, setGapClusterFilter] = useState7("all");
   useEffect6(() => {
     setSleepInput(habitToday.sleep_hours);
     setStepsInput(habitToday.steps_count);
@@ -8839,29 +8902,29 @@ function SignalsView({
   const microsToday = state.diagnostics.micronutrients_today ?? {};
   const gaps = state.diagnostics.nutrient_gaps ?? [];
   const pendingLabels = state.pending_labels ?? [];
-  return /* @__PURE__ */ jsxs11("div", { className: "somatic-two-col", style: { display: "grid", gap: 16 }, children: [
-    /* @__PURE__ */ jsxs11("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
-      /* @__PURE__ */ jsxs11("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: [
-        /* @__PURE__ */ jsxs11("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline" }, children: [
-          /* @__PURE__ */ jsx11("h2", { className: "somatic-serif", style: { fontSize: 19, fontWeight: 600, margin: 0 }, children: "What Is Working vs. Failing" }),
-          /* @__PURE__ */ jsx11("span", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-muted)" }, children: formatDisplayDate(state.today) })
+  return /* @__PURE__ */ jsxs13("div", { className: "somatic-two-col", style: { display: "grid", gap: 16 }, children: [
+    /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
+      /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: [
+        /* @__PURE__ */ jsxs13("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline" }, children: [
+          /* @__PURE__ */ jsx13("h2", { className: "somatic-serif", style: { fontSize: 19, fontWeight: 600, margin: 0 }, children: "What Is Working vs. Failing" }),
+          /* @__PURE__ */ jsx13("span", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-muted)" }, children: formatDisplayDate(state.today) })
         ] }),
-        state.diagnostics.insights.length === 0 ? /* @__PURE__ */ jsxs11("div", { className: "somatic-banner-sage", children: [
+        state.diagnostics.insights.length === 0 ? /* @__PURE__ */ jsxs13("div", { className: "somatic-banner-sage", children: [
           "All clinical guardrails are nominal on ",
           formatDisplayDate(state.today),
           ". Keep executing steady protein, hydration, and 16:8 timing."
-        ] }) : state.diagnostics.insights.map((ins) => /* @__PURE__ */ jsxs11("div", { className: bannerClass(ins.severity), children: [
-          /* @__PURE__ */ jsx11("div", { style: { fontWeight: 600 }, children: ins.title }),
-          /* @__PURE__ */ jsx11("p", { style: { margin: "4px 0 0", color: "var(--s-muted)", lineHeight: 1.5 }, children: ins.message })
+        ] }) : state.diagnostics.insights.map((ins) => /* @__PURE__ */ jsxs13("div", { className: bannerClass(ins.severity), children: [
+          /* @__PURE__ */ jsx13("div", { style: { fontWeight: 600 }, children: ins.title }),
+          /* @__PURE__ */ jsx13("p", { style: { margin: "4px 0 0", color: "var(--s-muted)", lineHeight: 1.5 }, children: ins.message })
         ] }, ins.id))
       ] }),
-      /* @__PURE__ */ jsxs11("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
-        /* @__PURE__ */ jsx11("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Daily Protocol Habits" }),
-        /* @__PURE__ */ jsxs11("div", { className: "somatic-grid-responsive-2", children: [
-          /* @__PURE__ */ jsxs11("div", { className: "somatic-inline-input-row", children: [
-            /* @__PURE__ */ jsxs11("label", { className: "somatic-field-grow", children: [
-              /* @__PURE__ */ jsx11("span", { className: "somatic-field-label", children: "Last Night Sleep (h)" }),
-              /* @__PURE__ */ jsx11(
+      /* @__PURE__ */ jsxs13("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
+        /* @__PURE__ */ jsx13("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Daily Protocol Habits" }),
+        /* @__PURE__ */ jsxs13("div", { className: "somatic-grid-responsive-2", children: [
+          /* @__PURE__ */ jsxs13("div", { className: "somatic-inline-input-row", children: [
+            /* @__PURE__ */ jsxs13("label", { className: "somatic-field-grow", children: [
+              /* @__PURE__ */ jsx13("span", { className: "somatic-field-label", children: "Last Night Sleep (h)" }),
+              /* @__PURE__ */ jsx13(
                 "input",
                 {
                   type: "number",
@@ -8873,7 +8936,7 @@ function SignalsView({
                 }
               )
             ] }),
-            /* @__PURE__ */ jsx11(
+            /* @__PURE__ */ jsx13(
               "button",
               {
                 type: "button",
@@ -8884,10 +8947,10 @@ function SignalsView({
               }
             )
           ] }),
-          /* @__PURE__ */ jsxs11("div", { className: "somatic-inline-input-row", children: [
-            /* @__PURE__ */ jsxs11("label", { className: "somatic-field-grow", children: [
-              /* @__PURE__ */ jsx11("span", { className: "somatic-field-label", children: "Daily Steps (10k goal)" }),
-              /* @__PURE__ */ jsx11(
+          /* @__PURE__ */ jsxs13("div", { className: "somatic-inline-input-row", children: [
+            /* @__PURE__ */ jsxs13("label", { className: "somatic-field-grow", children: [
+              /* @__PURE__ */ jsx13("span", { className: "somatic-field-label", children: "Daily Steps (10k goal)" }),
+              /* @__PURE__ */ jsx13(
                 "input",
                 {
                   type: "number",
@@ -8899,7 +8962,7 @@ function SignalsView({
                 }
               )
             ] }),
-            /* @__PURE__ */ jsx11(
+            /* @__PURE__ */ jsx13(
               "button",
               {
                 type: "button",
@@ -8911,7 +8974,7 @@ function SignalsView({
             )
           ] })
         ] }),
-        /* @__PURE__ */ jsx11("div", { className: "somatic-grid-2", children: habitItems.map((h) => /* @__PURE__ */ jsxs11(
+        /* @__PURE__ */ jsx13("div", { className: "somatic-grid-2", children: habitItems.map((h) => /* @__PURE__ */ jsxs13(
           "button",
           {
             type: "button",
@@ -8919,7 +8982,7 @@ function SignalsView({
             className: `somatic-btn somatic-btn-compact ${h.val ? "somatic-btn-active" : ""}`,
             style: { justifyContent: "flex-start" },
             children: [
-              /* @__PURE__ */ jsx11(
+              /* @__PURE__ */ jsx13(
                 "span",
                 {
                   style: {
@@ -8934,29 +8997,30 @@ function SignalsView({
                     color: "#ffffff",
                     flexShrink: 0
                   },
-                  children: h.val ? /* @__PURE__ */ jsx11(CheckIcon, { size: 11 }) : null
+                  children: h.val ? /* @__PURE__ */ jsx13(CheckIcon, { size: 11 }) : null
                 }
               ),
-              /* @__PURE__ */ jsx11("span", { style: { textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: h.label })
+              /* @__PURE__ */ jsx13("span", { style: { textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: h.label })
             ]
           },
           h.key
         )) })
       ] }),
-      /* @__PURE__ */ jsxs11("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
-        /* @__PURE__ */ jsxs11("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: [
-          /* @__PURE__ */ jsxs11("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
-            /* @__PURE__ */ jsx11(CalendarIcon, { size: 17 }),
-            /* @__PURE__ */ jsx11("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Complete Tracking History" })
+      /* @__PURE__ */ jsx13(HydrationHeatmap, { days: historyDays, onSelectDate }),
+      /* @__PURE__ */ jsxs13("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
+        /* @__PURE__ */ jsxs13("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: [
+          /* @__PURE__ */ jsxs13("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
+            /* @__PURE__ */ jsx13(CalendarIcon, { size: 17 }),
+            /* @__PURE__ */ jsx13("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Complete Tracking History" })
           ] }),
-          /* @__PURE__ */ jsxs11("span", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-muted)" }, children: [
+          /* @__PURE__ */ jsxs13("span", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-muted)" }, children: [
             historyDays.length,
             " days"
           ] })
         ] }),
-        historyDays.length === 0 ? /* @__PURE__ */ jsx11("p", { style: { fontSize: 12, color: "var(--s-muted)", margin: 0 }, children: "Historical summary appears here as daily logs accumulate." }) : /* @__PURE__ */ jsx11("div", { style: { display: "flex", flexDirection: "column", gap: 8, maxHeight: 340, overflowY: "auto" }, children: historyDays.map((d) => {
+        historyDays.length === 0 ? /* @__PURE__ */ jsx13("p", { style: { fontSize: 12, color: "var(--s-muted)", margin: 0 }, children: "Historical summary appears here as daily logs accumulate." }) : /* @__PURE__ */ jsx13("div", { style: { display: "flex", flexDirection: "column", gap: 8, maxHeight: 340, overflowY: "auto" }, children: historyDays.map((d) => {
           const isSelected = d.date === state.today;
-          return /* @__PURE__ */ jsxs11(
+          return /* @__PURE__ */ jsxs13(
             "button",
             {
               type: "button",
@@ -8971,10 +9035,10 @@ function SignalsView({
                 cursor: "pointer"
               },
               children: [
-                /* @__PURE__ */ jsxs11("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }, children: [
-                  /* @__PURE__ */ jsx11("strong", { className: "somatic-serif", style: { fontSize: 13 }, children: formatDisplayDate(d.date) }),
-                  /* @__PURE__ */ jsxs11("div", { style: { display: "flex", gap: 4, flexWrap: "wrap" }, children: [
-                    /* @__PURE__ */ jsx11(
+                /* @__PURE__ */ jsxs13("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }, children: [
+                  /* @__PURE__ */ jsx13("strong", { className: "somatic-serif", style: { fontSize: 13 }, children: formatDisplayDate(d.date) }),
+                  /* @__PURE__ */ jsxs13("div", { style: { display: "flex", gap: 4, flexWrap: "wrap" }, children: [
+                    /* @__PURE__ */ jsx13(
                       "span",
                       {
                         className: "somatic-pill somatic-mono",
@@ -8987,13 +9051,13 @@ function SignalsView({
                         children: d.morning_stretch_done ? "Stretch \u2713" : "Stiff"
                       }
                     ),
-                    d.commute_km > 0 && /* @__PURE__ */ jsxs11("span", { className: "somatic-pill somatic-pill-sage somatic-mono", style: { fontSize: 9, padding: "2px 7px" }, children: [
+                    d.commute_km > 0 && /* @__PURE__ */ jsxs13("span", { className: "somatic-pill somatic-pill-sage somatic-mono", style: { fontSize: 9, padding: "2px 7px" }, children: [
                       d.commute_km.toFixed(1),
                       " km"
                     ] })
                   ] })
                 ] }),
-                /* @__PURE__ */ jsxs11("div", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-muted)", marginTop: 4 }, children: [
+                /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-muted)", marginTop: 4 }, children: [
                   Math.round(d.kcal),
                   " kcal \xB7 ",
                   Math.round(d.protein_g),
@@ -9012,20 +9076,20 @@ function SignalsView({
         }) })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs11("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
-      pendingLabels.length > 0 && /* @__PURE__ */ jsxs11("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
-        /* @__PURE__ */ jsxs11("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: [
-          /* @__PURE__ */ jsxs11("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
-            /* @__PURE__ */ jsx11(CameraUploadIcon, { size: 17 }),
-            /* @__PURE__ */ jsxs11("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: [
+    /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
+      pendingLabels.length > 0 && /* @__PURE__ */ jsxs13("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
+        /* @__PURE__ */ jsxs13("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: [
+          /* @__PURE__ */ jsxs13("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
+            /* @__PURE__ */ jsx13(CameraUploadIcon, { size: 17 }),
+            /* @__PURE__ */ jsxs13("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: [
               "Saved Label Photos (",
               pendingLabels.length,
               ")"
             ] })
           ] }),
-          /* @__PURE__ */ jsx11("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: "Stored on disk" })
+          /* @__PURE__ */ jsx13("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: "Stored on disk" })
         ] }),
-        /* @__PURE__ */ jsx11("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: pendingLabels.slice(0, 8).map((lbl) => /* @__PURE__ */ jsxs11(
+        /* @__PURE__ */ jsx13("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: pendingLabels.slice(0, 8).map((lbl) => /* @__PURE__ */ jsxs13(
           "div",
           {
             style: {
@@ -9038,7 +9102,7 @@ function SignalsView({
               background: "var(--s-bg)"
             },
             children: [
-              lbl.filename ? /* @__PURE__ */ jsx11(
+              lbl.filename ? /* @__PURE__ */ jsx13(
                 "img",
                 {
                   src: `/apps/somatic/api/uploads/${lbl.filename}`,
@@ -9046,31 +9110,31 @@ function SignalsView({
                   style: { width: 48, height: 48, objectFit: "cover", borderRadius: 8, flexShrink: 0 }
                 }
               ) : null,
-              /* @__PURE__ */ jsxs11("div", { style: { flex: 1, minWidth: 0 }, children: [
-                /* @__PURE__ */ jsx11("div", { style: { fontSize: 12, fontWeight: 600 }, children: lbl.food_name }),
-                /* @__PURE__ */ jsxs11("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", marginTop: 2 }, children: [
+              /* @__PURE__ */ jsxs13("div", { style: { flex: 1, minWidth: 0 }, children: [
+                /* @__PURE__ */ jsx13("div", { style: { fontSize: 12, fontWeight: 600 }, children: lbl.food_name }),
+                /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", marginTop: 2 }, children: [
                   lbl.grams ? `${lbl.grams}g \xB7 ` : "",
                   formatDisplayDate(lbl.date),
                   " \xB7 ",
                   lbl.status.replace("_", " ")
                 ] }),
-                lbl.notes && /* @__PURE__ */ jsx11("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 2 }, children: lbl.notes })
+                lbl.notes && /* @__PURE__ */ jsx13("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 2 }, children: lbl.notes })
               ] })
             ]
           },
           lbl.id
         )) })
       ] }),
-      /* @__PURE__ */ jsxs11("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
-        /* @__PURE__ */ jsxs11("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
-          /* @__PURE__ */ jsx11("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Weight & L4-L5 Waist Trend" }),
-          /* @__PURE__ */ jsxs11("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: [
-            /* @__PURE__ */ jsxs11("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: [
+      /* @__PURE__ */ jsxs13("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
+        /* @__PURE__ */ jsxs13("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ jsx13("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Weight & L4-L5 Waist Trend" }),
+          /* @__PURE__ */ jsxs13("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: [
+            /* @__PURE__ */ jsxs13("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: [
               "\u0394Start ",
               ((latestMeas?.weight_kg ?? 104) - state.profile.baseline_weight_kg).toFixed(1),
               " kg"
             ] }),
-            /* @__PURE__ */ jsxs11("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10, color: "var(--s-sage)", borderColor: "var(--s-sage)" }, children: [
+            /* @__PURE__ */ jsxs13("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10, color: "var(--s-sage)", borderColor: "var(--s-sage)" }, children: [
               "Waist ",
               ((latestMeas?.waist_cm ?? 101) - state.profile.baseline_waist_cm).toFixed(1),
               " cm"
@@ -9088,78 +9152,78 @@ function SignalsView({
           const xAt = (i) => pts.length <= 1 ? 140 : 12 + i / (pts.length - 1) * 256;
           const waistPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yWaist(p.waist_cm).toFixed(1)}`).join(" ");
           const weightPath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yWeight(p.weight_kg).toFixed(1)}`).join(" ");
-          return /* @__PURE__ */ jsxs11("svg", { viewBox: "0 0 280 76", style: { width: "100%", height: 76, display: "block", background: "var(--s-bg)", borderRadius: 12, border: "1px solid var(--s-border)" }, children: [
-            /* @__PURE__ */ jsx11("line", { x1: 12, y1: yWaist(96), x2: 268, y2: yWaist(96), stroke: "#c46c27", strokeWidth: 1, strokeDasharray: "3 3", opacity: 0.65 }),
-            /* @__PURE__ */ jsx11("line", { x1: 12, y1: yWaist(88), x2: 268, y2: yWaist(88), stroke: "#4b6344", strokeWidth: 1, strokeDasharray: "3 3", opacity: 0.65 }),
-            pts.length >= 2 && /* @__PURE__ */ jsx11("path", { d: weightPath, fill: "none", stroke: "var(--s-muted)", strokeWidth: 1.6, strokeLinecap: "round" }),
-            pts.length >= 2 && /* @__PURE__ */ jsx11("path", { d: waistPath, fill: "none", stroke: "var(--s-sage)", strokeWidth: 2.2, strokeLinecap: "round" }),
-            pts.map((p, i) => /* @__PURE__ */ jsxs11("g", { children: [
-              /* @__PURE__ */ jsx11("circle", { cx: xAt(i), cy: yWeight(p.weight_kg), r: 2.2, fill: "var(--s-muted)" }),
-              /* @__PURE__ */ jsx11("circle", { cx: xAt(i), cy: yWaist(p.waist_cm), r: 2.8, fill: "var(--s-sage)" })
+          return /* @__PURE__ */ jsxs13("svg", { viewBox: "0 0 280 76", style: { width: "100%", height: 76, display: "block", background: "var(--s-bg)", borderRadius: 12, border: "1px solid var(--s-border)" }, children: [
+            /* @__PURE__ */ jsx13("line", { x1: 12, y1: yWaist(96), x2: 268, y2: yWaist(96), stroke: "#c46c27", strokeWidth: 1, strokeDasharray: "3 3", opacity: 0.65 }),
+            /* @__PURE__ */ jsx13("line", { x1: 12, y1: yWaist(88), x2: 268, y2: yWaist(88), stroke: "#4b6344", strokeWidth: 1, strokeDasharray: "3 3", opacity: 0.65 }),
+            pts.length >= 2 && /* @__PURE__ */ jsx13("path", { d: weightPath, fill: "none", stroke: "var(--s-muted)", strokeWidth: 1.6, strokeLinecap: "round" }),
+            pts.length >= 2 && /* @__PURE__ */ jsx13("path", { d: waistPath, fill: "none", stroke: "var(--s-sage)", strokeWidth: 2.2, strokeLinecap: "round" }),
+            pts.map((p, i) => /* @__PURE__ */ jsxs13("g", { children: [
+              /* @__PURE__ */ jsx13("circle", { cx: xAt(i), cy: yWeight(p.weight_kg), r: 2.2, fill: "var(--s-muted)" }),
+              /* @__PURE__ */ jsx13("circle", { cx: xAt(i), cy: yWaist(p.waist_cm), r: 2.8, fill: "var(--s-sage)" })
             ] }, p.id)),
-            /* @__PURE__ */ jsx11("text", { x: 14, y: Math.max(10, yWaist(96) - 2), fontSize: 7, fill: "#c46c27", children: "96cm clinical" }),
-            /* @__PURE__ */ jsx11("text", { x: 212, y: Math.min(72, yWaist(88) + 8), fontSize: 7, fill: "#4b6344", children: "88cm goal" })
+            /* @__PURE__ */ jsx13("text", { x: 14, y: Math.max(10, yWaist(96) - 2), fontSize: 7, fill: "#c46c27", children: "96cm clinical" }),
+            /* @__PURE__ */ jsx13("text", { x: 212, y: Math.min(72, yWaist(88) + 8), fontSize: 7, fill: "#4b6344", children: "88cm goal" })
           ] });
         })(),
-        /* @__PURE__ */ jsxs11("div", { style: { display: "flex", flexWrap: "wrap", gap: 10, fontSize: 10, color: "var(--s-muted)" }, className: "somatic-mono", children: [
-          /* @__PURE__ */ jsxs11("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
-            /* @__PURE__ */ jsx11("span", { style: { width: 8, height: 8, borderRadius: 99, background: "var(--s-sage)" } }),
+        /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexWrap: "wrap", gap: 10, fontSize: 10, color: "var(--s-muted)" }, className: "somatic-mono", children: [
+          /* @__PURE__ */ jsxs13("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
+            /* @__PURE__ */ jsx13("span", { style: { width: 8, height: 8, borderRadius: 99, background: "var(--s-sage)" } }),
             "Waist (",
             (latestMeas?.waist_cm ?? 101).toFixed(1),
             " cm)"
           ] }),
-          /* @__PURE__ */ jsxs11("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
-            /* @__PURE__ */ jsx11("span", { style: { width: 8, height: 8, borderRadius: 99, background: "var(--s-muted)" } }),
+          /* @__PURE__ */ jsxs13("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
+            /* @__PURE__ */ jsx13("span", { style: { width: 8, height: 8, borderRadius: 99, background: "var(--s-muted)" } }),
             "Weight (",
             (latestMeas?.weight_kg ?? 104).toFixed(1),
             " kg)"
           ] })
         ] }),
-        /* @__PURE__ */ jsxs11("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: [
-          /* @__PURE__ */ jsxs11("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: [
+        /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: [
+          /* @__PURE__ */ jsxs13("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: [
             "7d Water: ",
             (state.diagnostics.avg_water_7d_l ?? 0).toFixed(2),
             " L/d (",
             Math.round(state.diagnostics.late_water_pct ?? 0),
             "% >18h)"
           ] }),
-          /* @__PURE__ */ jsxs11("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: [
+          /* @__PURE__ */ jsxs13("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: [
             "Leptin Refeed: ",
             state.diagnostics.days_until_leptin_refeed === 0 ? "Active Window" : `in ${state.diagnostics.days_until_leptin_refeed ?? 42}d`
           ] })
         ] }),
-        state.diagnostics.hydration_blocks && /* @__PURE__ */ jsxs11("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", display: "flex", justifyContent: "space-between", gap: 6, padding: "6px 9px", borderRadius: 10, background: "var(--s-bg)", border: "1px solid var(--s-border)" }, children: [
-          /* @__PURE__ */ jsxs11("span", { children: [
+        state.diagnostics.hydration_blocks && /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", display: "flex", justifyContent: "space-between", gap: 6, padding: "6px 9px", borderRadius: 10, background: "var(--s-bg)", border: "1px solid var(--s-border)" }, children: [
+          /* @__PURE__ */ jsxs13("span", { children: [
             "AM <12h: ",
             (state.diagnostics.hydration_blocks.morning_ml / 1e3).toFixed(2),
             "L"
           ] }),
-          /* @__PURE__ */ jsxs11("span", { children: [
+          /* @__PURE__ */ jsxs13("span", { children: [
             "PM 12\u201318h: ",
             (state.diagnostics.hydration_blocks.afternoon_ml / 1e3).toFixed(2),
             "L"
           ] }),
-          /* @__PURE__ */ jsxs11("span", { children: [
+          /* @__PURE__ */ jsxs13("span", { children: [
             "Eve >18h: ",
             (state.diagnostics.hydration_blocks.evening_ml / 1e3).toFixed(2),
             "L"
           ] })
         ] }),
-        /* @__PURE__ */ jsxs11("div", { className: "somatic-grid-3", children: [
-          /* @__PURE__ */ jsxs11("label", { style: { fontSize: 11 }, children: [
-            /* @__PURE__ */ jsx11("span", { style: { color: "var(--s-muted)" }, children: "Weight (kg)" }),
-            /* @__PURE__ */ jsx11("input", { type: "number", step: "0.1", value: weightKg, onChange: (e) => setWeightKg(Number(e.target.value)), className: "somatic-input somatic-mono", style: { marginTop: 4 } })
+        /* @__PURE__ */ jsxs13("div", { className: "somatic-grid-3", children: [
+          /* @__PURE__ */ jsxs13("label", { style: { fontSize: 11 }, children: [
+            /* @__PURE__ */ jsx13("span", { style: { color: "var(--s-muted)" }, children: "Weight (kg)" }),
+            /* @__PURE__ */ jsx13("input", { type: "number", step: "0.1", value: weightKg, onChange: (e) => setWeightKg(Number(e.target.value)), className: "somatic-input somatic-mono", style: { marginTop: 4 } })
           ] }),
-          /* @__PURE__ */ jsxs11("label", { style: { fontSize: 11 }, children: [
-            /* @__PURE__ */ jsx11("span", { style: { color: "var(--s-muted)" }, children: "L4-L5 Waist (cm)" }),
-            /* @__PURE__ */ jsx11("input", { type: "number", step: "0.1", value: waistCm, onChange: (e) => setWaistCm(Number(e.target.value)), className: "somatic-input somatic-mono", style: { marginTop: 4 } })
+          /* @__PURE__ */ jsxs13("label", { style: { fontSize: 11 }, children: [
+            /* @__PURE__ */ jsx13("span", { style: { color: "var(--s-muted)" }, children: "L4-L5 Waist (cm)" }),
+            /* @__PURE__ */ jsx13("input", { type: "number", step: "0.1", value: waistCm, onChange: (e) => setWaistCm(Number(e.target.value)), className: "somatic-input somatic-mono", style: { marginTop: 4 } })
           ] }),
-          /* @__PURE__ */ jsxs11("label", { style: { fontSize: 11 }, children: [
-            /* @__PURE__ */ jsx11("span", { style: { color: "var(--s-muted)" }, children: "Tension (1-5)" }),
-            /* @__PURE__ */ jsx11("input", { type: "number", min: 1, max: 5, value: tension, onChange: (e) => setTension(Number(e.target.value)), className: "somatic-input somatic-mono", style: { marginTop: 4 } })
+          /* @__PURE__ */ jsxs13("label", { style: { fontSize: 11 }, children: [
+            /* @__PURE__ */ jsx13("span", { style: { color: "var(--s-muted)" }, children: "Tension (1-5)" }),
+            /* @__PURE__ */ jsx13("input", { type: "number", min: 1, max: 5, value: tension, onChange: (e) => setTension(Number(e.target.value)), className: "somatic-input somatic-mono", style: { marginTop: 4 } })
           ] })
         ] }),
-        /* @__PURE__ */ jsx11(
+        /* @__PURE__ */ jsx13(
           "button",
           {
             type: "button",
@@ -9170,10 +9234,10 @@ function SignalsView({
           }
         )
       ] }),
-      /* @__PURE__ */ jsxs11("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
-        /* @__PURE__ */ jsxs11("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
-          /* @__PURE__ */ jsx11("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Daily Micronutrients, Brain & Mineral Coverage" }),
-          gaps.length > 0 && /* @__PURE__ */ jsxs11(
+      /* @__PURE__ */ jsxs13("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
+        /* @__PURE__ */ jsxs13("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
+          /* @__PURE__ */ jsx13("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Daily Micronutrients, Brain & Mineral Coverage" }),
+          gaps.length > 0 && /* @__PURE__ */ jsxs13(
             "span",
             {
               className: "somatic-pill somatic-mono",
@@ -9183,27 +9247,27 @@ function SignalsView({
                 borderColor: (state.diagnostics.critical_nutrient_alarms?.length ?? 0) > 0 ? "var(--s-rust)" : "var(--s-amber)"
               },
               children: [
-                /* @__PURE__ */ jsx11(AlertBellIcon, { size: 12 }),
+                /* @__PURE__ */ jsx13(AlertBellIcon, { size: 12 }),
                 gaps.length,
                 " Low"
               ]
             }
           )
         ] }),
-        (state.diagnostics.critical_nutrient_alarms?.length ?? 0) > 0 && /* @__PURE__ */ jsxs11("div", { className: "somatic-banner-rust", style: { fontSize: 11, padding: "8px 10px", display: "flex", alignItems: "center", gap: 8 }, children: [
-          /* @__PURE__ */ jsx11(AlertBellIcon, { size: 15 }),
-          /* @__PURE__ */ jsxs11("span", { children: [
-            /* @__PURE__ */ jsx11("strong", { children: "Nutrient Alarm (<40%):" }),
+        (state.diagnostics.critical_nutrient_alarms?.length ?? 0) > 0 && /* @__PURE__ */ jsxs13("div", { className: "somatic-banner-rust", style: { fontSize: 11, padding: "8px 10px", display: "flex", alignItems: "center", gap: 8 }, children: [
+          /* @__PURE__ */ jsx13(AlertBellIcon, { size: 15 }),
+          /* @__PURE__ */ jsxs13("span", { children: [
+            /* @__PURE__ */ jsx13("strong", { children: "Nutrient Alarm (<40%):" }),
             " ",
             gaps.filter((g) => g.pct < 40).slice(0, 5).map((g) => `${g.label} (${Math.round(g.pct)}%)`).join(" \xB7 ")
           ] })
         ] }),
-        /* @__PURE__ */ jsx11("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }, children: microSpec.map((m) => {
+        /* @__PURE__ */ jsx13("div", { style: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }, children: microSpec.map((m) => {
           const val = Number(microsToday[m.key] ?? 0);
           const pct = Math.min(100, Math.round(val / m.target * 100));
           const critical = pct < 40;
           const low = pct < 60;
-          return /* @__PURE__ */ jsxs11(
+          return /* @__PURE__ */ jsxs13(
             "div",
             {
               style: {
@@ -9213,15 +9277,15 @@ function SignalsView({
                 background: "var(--s-bg)"
               },
               children: [
-                /* @__PURE__ */ jsxs11("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 11 }, children: [
-                  /* @__PURE__ */ jsx11("span", { style: { fontWeight: 600 }, children: m.label }),
-                  /* @__PURE__ */ jsxs11("span", { className: "somatic-mono", style: { color: critical ? "var(--s-rust)" : low ? "var(--s-amber)" : "var(--s-sage)" }, children: [
+                /* @__PURE__ */ jsxs13("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 11 }, children: [
+                  /* @__PURE__ */ jsx13("span", { style: { fontWeight: 600 }, children: m.label }),
+                  /* @__PURE__ */ jsxs13("span", { className: "somatic-mono", style: { color: critical ? "var(--s-rust)" : low ? "var(--s-amber)" : "var(--s-sage)" }, children: [
                     pct,
                     "%"
                   ] })
                 ] }),
-                /* @__PURE__ */ jsx11("div", { style: { height: 4, borderRadius: 99, background: "var(--s-border)", marginTop: 5, overflow: "hidden" }, children: /* @__PURE__ */ jsx11("div", { style: { width: `${pct}%`, height: "100%", background: critical ? "var(--s-rust)" : low ? "var(--s-amber)" : "var(--s-sage)" } }) }),
-                /* @__PURE__ */ jsxs11("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", marginTop: 3 }, children: [
+                /* @__PURE__ */ jsx13("div", { style: { height: 4, borderRadius: 99, background: "var(--s-border)", marginTop: 5, overflow: "hidden" }, children: /* @__PURE__ */ jsx13("div", { style: { width: `${pct}%`, height: "100%", background: critical ? "var(--s-rust)" : low ? "var(--s-amber)" : "var(--s-sage)" } }) }),
+                /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", marginTop: 3 }, children: [
                   val,
                   " / ",
                   m.target,
@@ -9233,19 +9297,19 @@ function SignalsView({
             m.key
           );
         }) }),
-        gaps.length > 0 && /* @__PURE__ */ jsxs11("div", { style: { display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }, children: [
-          /* @__PURE__ */ jsxs11("div", { style: { fontSize: 12, fontWeight: 600, color: "var(--s-amber)" }, children: [
+        gaps.length > 0 && /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexDirection: "column", gap: 10, marginTop: 4 }, children: [
+          /* @__PURE__ */ jsxs13("div", { style: { fontSize: 12, fontWeight: 600, color: "var(--s-amber)" }, children: [
             "Easy, Fast & Cheap Spain Sources for All ",
             gaps.length,
             " Lacking Nutrients:"
           ] }),
-          /* @__PURE__ */ jsx11("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 }, children: [
+          /* @__PURE__ */ jsx13("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 }, children: [
             { id: "all", label: `All (${gaps.length})` },
             { id: "brain", label: `Brain (${gaps.filter((g) => g.cluster === "brain").length})` },
             { id: "electrolytes", label: `Electrolytes (${gaps.filter((g) => g.cluster === "electrolytes").length})` },
             { id: "muscle", label: `Muscle (${gaps.filter((g) => g.cluster === "muscle").length})` },
             { id: "hepatic", label: `Hepatic (${gaps.filter((g) => g.cluster === "hepatic").length})` }
-          ].map((cf) => /* @__PURE__ */ jsx11(
+          ].map((cf) => /* @__PURE__ */ jsx13(
             "button",
             {
               type: "button",
@@ -9256,7 +9320,7 @@ function SignalsView({
             },
             cf.id
           )) }),
-          gaps.filter((g) => gapClusterFilter === "all" || g.cluster === gapClusterFilter).map((g) => /* @__PURE__ */ jsxs11(
+          gaps.filter((g) => gapClusterFilter === "all" || g.cluster === gapClusterFilter).map((g) => /* @__PURE__ */ jsxs13(
             "div",
             {
               style: {
@@ -9267,9 +9331,9 @@ function SignalsView({
                 background: "rgba(196, 108, 39, 0.06)"
               },
               children: [
-                /* @__PURE__ */ jsxs11("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }, children: [
-                  /* @__PURE__ */ jsx11("strong", { children: g.label }),
-                  /* @__PURE__ */ jsxs11("span", { className: "somatic-mono", style: { fontSize: 10, color: g.pct < 40 ? "var(--s-rust)" : "var(--s-amber)" }, children: [
+                /* @__PURE__ */ jsxs13("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }, children: [
+                  /* @__PURE__ */ jsx13("strong", { children: g.label }),
+                  /* @__PURE__ */ jsxs13("span", { className: "somatic-mono", style: { fontSize: 10, color: g.pct < 40 ? "var(--s-rust)" : "var(--s-amber)" }, children: [
                     g.value,
                     " / ",
                     g.target,
@@ -9280,19 +9344,19 @@ function SignalsView({
                     "%)"
                   ] })
                 ] }),
-                g.alternatives && g.alternatives.length > 0 ? /* @__PURE__ */ jsx11("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: g.alternatives.map((alt2) => /* @__PURE__ */ jsxs11("div", { className: "somatic-alt-row", children: [
-                  /* @__PURE__ */ jsxs11("div", { style: { minWidth: 0, flex: 1 }, children: [
-                    /* @__PURE__ */ jsxs11("div", { style: { fontWeight: 600, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }, children: [
-                      /* @__PURE__ */ jsx11("span", { children: alt2.label }),
-                      alt2.spain_price_eur && /* @__PURE__ */ jsx11("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-sage)", fontWeight: 600 }, children: alt2.spain_price_eur })
+                g.alternatives && g.alternatives.length > 0 ? /* @__PURE__ */ jsx13("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: g.alternatives.map((alt2) => /* @__PURE__ */ jsxs13("div", { className: "somatic-alt-row", children: [
+                  /* @__PURE__ */ jsxs13("div", { style: { minWidth: 0, flex: 1 }, children: [
+                    /* @__PURE__ */ jsxs13("div", { style: { fontWeight: 600, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }, children: [
+                      /* @__PURE__ */ jsx13("span", { children: alt2.label }),
+                      alt2.spain_price_eur && /* @__PURE__ */ jsx13("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-sage)", fontWeight: 600 }, children: alt2.spain_price_eur })
                     ] }),
-                    /* @__PURE__ */ jsxs11("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", marginTop: 2 }, children: [
+                    /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", marginTop: 2 }, children: [
                       alt2.pct_target ? `${alt2.pct_target}% Target` : alt2.yield_text,
                       alt2.prep_time ? ` \xB7 ${alt2.prep_time}` : "",
                       alt2.source_type ? ` \xB7 ${alt2.source_type}` : ""
                     ] })
                   ] }),
-                  onOpenWeighPlate && /* @__PURE__ */ jsx11(
+                  onOpenWeighPlate && /* @__PURE__ */ jsx13(
                     "button",
                     {
                       type: "button",
@@ -9310,7 +9374,7 @@ function SignalsView({
                       children: "Weigh \u2192"
                     }
                   )
-                ] }, alt2.food_id)) }) : /* @__PURE__ */ jsxs11("div", { style: { color: "var(--s-muted)", marginTop: 3 }, children: [
+                ] }, alt2.food_id)) }) : /* @__PURE__ */ jsxs13("div", { style: { color: "var(--s-muted)", marginTop: 3 }, children: [
                   "Add ",
                   g.swap
                 ] })
@@ -9320,49 +9384,50 @@ function SignalsView({
           ))
         ] })
       ] }),
-      /* @__PURE__ */ jsxs11("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
-        /* @__PURE__ */ jsx11("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Clinical Blood Panel (Baseline / Wk 12)" }),
+      /* @__PURE__ */ jsxs13("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 10 }, children: [
+        /* @__PURE__ */ jsx13("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Clinical Blood Panel (Baseline / Wk 12)" }),
         state.labs.length > 0 && (() => {
           const baseline = state.labs[0];
           const latest = state.labs[state.labs.length - 1];
-          return /* @__PURE__ */ jsxs11("div", { className: "somatic-mono", style: { fontSize: 11, padding: "8px 10px", borderRadius: 10, background: "var(--s-bg)", border: "1px solid var(--s-border)", display: "flex", flexWrap: "wrap", gap: 10 }, children: [
-            /* @__PURE__ */ jsxs11("span", { children: [
+          return /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 11, padding: "8px 10px", borderRadius: 10, background: "var(--s-bg)", border: "1px solid var(--s-border)", display: "flex", flexWrap: "wrap", gap: 10 }, children: [
+            /* @__PURE__ */ jsxs13("span", { children: [
               "Latest (",
               latest.phase,
               "):"
             ] }),
-            /* @__PURE__ */ jsxs11("span", { children: [
+            /* @__PURE__ */ jsxs13("span", { children: [
               "ALT ",
               latest.alt_u_l ?? "\u2014",
               state.labs.length > 1 && latest.alt_u_l != null && baseline.alt_u_l != null ? ` (${latest.alt_u_l - baseline.alt_u_l >= 0 ? "+" : ""}${latest.alt_u_l - baseline.alt_u_l})` : ""
             ] }),
-            /* @__PURE__ */ jsxs11("span", { children: [
+            /* @__PURE__ */ jsxs13("span", { children: [
               "TG ",
               latest.fasting_triglycerides_mg_dl ?? "\u2014",
               state.labs.length > 1 && latest.fasting_triglycerides_mg_dl != null && baseline.fasting_triglycerides_mg_dl != null ? ` (${latest.fasting_triglycerides_mg_dl - baseline.fasting_triglycerides_mg_dl >= 0 ? "+" : ""}${latest.fasting_triglycerides_mg_dl - baseline.fasting_triglycerides_mg_dl})` : ""
             ] }),
-            /* @__PURE__ */ jsxs11("span", { children: [
+            /* @__PURE__ */ jsxs13("span", { children: [
               "HbA1c ",
               latest.hba1c_pct ?? "\u2014",
               "%"
             ] })
           ] });
         })(),
-        /* @__PURE__ */ jsxs11("div", { className: "somatic-grid-3", children: [
-          /* @__PURE__ */ jsxs11("label", { className: "somatic-field-grow", children: [
-            /* @__PURE__ */ jsx11("span", { className: "somatic-field-label", children: "ALT (U/L)" }),
-            /* @__PURE__ */ jsx11("input", { placeholder: "e.g. 32", value: alt, onChange: (e) => setAlt(e.target.value), className: "somatic-input somatic-mono" })
+        /* @__PURE__ */ jsx13(HomaCalculator, {}),
+        /* @__PURE__ */ jsxs13("div", { className: "somatic-grid-3", children: [
+          /* @__PURE__ */ jsxs13("label", { className: "somatic-field-grow", children: [
+            /* @__PURE__ */ jsx13("span", { className: "somatic-field-label", children: "ALT (U/L)" }),
+            /* @__PURE__ */ jsx13("input", { placeholder: "e.g. 32", value: alt, onChange: (e) => setAlt(e.target.value), className: "somatic-input somatic-mono" })
           ] }),
-          /* @__PURE__ */ jsxs11("label", { className: "somatic-field-grow", children: [
-            /* @__PURE__ */ jsx11("span", { className: "somatic-field-label", children: "Triglyc." }),
-            /* @__PURE__ */ jsx11("input", { placeholder: "e.g. 140", value: tg, onChange: (e) => setTg(e.target.value), className: "somatic-input somatic-mono" })
+          /* @__PURE__ */ jsxs13("label", { className: "somatic-field-grow", children: [
+            /* @__PURE__ */ jsx13("span", { className: "somatic-field-label", children: "Triglyc." }),
+            /* @__PURE__ */ jsx13("input", { placeholder: "e.g. 140", value: tg, onChange: (e) => setTg(e.target.value), className: "somatic-input somatic-mono" })
           ] }),
-          /* @__PURE__ */ jsxs11("label", { className: "somatic-field-grow", children: [
-            /* @__PURE__ */ jsx11("span", { className: "somatic-field-label", children: "HbA1c %" }),
-            /* @__PURE__ */ jsx11("input", { placeholder: "e.g. 5.4", value: hba1c, onChange: (e) => setHba1c(e.target.value), className: "somatic-input somatic-mono" })
+          /* @__PURE__ */ jsxs13("label", { className: "somatic-field-grow", children: [
+            /* @__PURE__ */ jsx13("span", { className: "somatic-field-label", children: "HbA1c %" }),
+            /* @__PURE__ */ jsx13("input", { placeholder: "e.g. 5.4", value: hba1c, onChange: (e) => setHba1c(e.target.value), className: "somatic-input somatic-mono" })
           ] })
         ] }),
-        /* @__PURE__ */ jsxs11(
+        /* @__PURE__ */ jsxs13(
           "button",
           {
             type: "button",
@@ -9387,7 +9452,7 @@ function SignalsView({
 }
 
 // src/components/MindView.tsx
-import { useEffect as useEffect7, useMemo as useMemo3, useRef as useRef4, useState as useState7 } from "react";
+import { useEffect as useEffect7, useMemo as useMemo3, useRef as useRef4, useState as useState8 } from "react";
 
 // src/mindPrompts.ts
 var PROMPT_BANK = [
@@ -9498,7 +9563,7 @@ function getContextualPrompts(mood, tags) {
 }
 
 // src/components/MindView.tsx
-import { Fragment as Fragment5, jsx as jsx12, jsxs as jsxs12 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx14, jsxs as jsxs14 } from "react/jsx-runtime";
 var MOOD_OPTIONS = [
   // Positive
   { id: "focused_energized", label: "Focused", group: "positive", Icon: MoodLockedInIcon },
@@ -9551,21 +9616,21 @@ var CONTEXT_TAGS = [
   { id: "wins_progress", label: "Wins / Progress" }
 ];
 function MindView({ state, onLogMood, onDeleteMood }) {
-  const [selectedMood, setSelectedMood] = useState7("good");
-  const [selectedTags, setSelectedTags] = useState7([]);
-  const [promptIndex, setPromptIndex] = useState7(0);
-  const [customPrompt, setCustomPrompt] = useState7(null);
-  const [showPromptBank, setShowPromptBank] = useState7(false);
-  const [note, setNote] = useState7("");
-  const [transcript, setTranscript] = useState7("");
-  const [busy, setBusy] = useState7(false);
-  const [recording, setRecording] = useState7(false);
-  const [recSeconds, setRecSeconds] = useState7(0);
-  const [waveBars, setWaveBars] = useState7(() => Array(24).fill(0.16));
-  const [voicePreviewUrl, setVoicePreviewUrl] = useState7("");
-  const [voiceBase64, setVoiceBase64] = useState7("");
-  const [voiceMime, setVoiceMime] = useState7("audio/webm");
-  const [micError, setMicError] = useState7(null);
+  const [selectedMood, setSelectedMood] = useState8("good");
+  const [selectedTags, setSelectedTags] = useState8([]);
+  const [promptIndex, setPromptIndex] = useState8(0);
+  const [customPrompt, setCustomPrompt] = useState8(null);
+  const [showPromptBank, setShowPromptBank] = useState8(false);
+  const [note, setNote] = useState8("");
+  const [transcript, setTranscript] = useState8("");
+  const [busy, setBusy] = useState8(false);
+  const [recording, setRecording] = useState8(false);
+  const [recSeconds, setRecSeconds] = useState8(0);
+  const [waveBars, setWaveBars] = useState8(() => Array(24).fill(0.16));
+  const [voicePreviewUrl, setVoicePreviewUrl] = useState8("");
+  const [voiceBase64, setVoiceBase64] = useState8("");
+  const [voiceMime, setVoiceMime] = useState8("audio/webm");
+  const [micError, setMicError] = useState8(null);
   const mediaRecorderRef = useRef4(null);
   const mediaStreamRef = useRef4(null);
   const chunksRef = useRef4([]);
@@ -9776,54 +9841,54 @@ function MindView({ state, onLogMood, onDeleteMood }) {
   };
   const analytics = state.mood_analytics;
   const historyList = state.moods_all ?? state.moods_14d;
-  return /* @__PURE__ */ jsxs12("div", { className: "somatic-two-col", style: { display: "grid", gap: 16 }, children: [
-    /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
-      state.diagnostics.med_survival_active && /* @__PURE__ */ jsxs12("div", { className: "somatic-banner-amber", children: [
-        /* @__PURE__ */ jsx12("div", { className: "somatic-serif", style: { fontSize: 16, fontWeight: 600, color: "var(--s-amber)" }, children: "Minimum Effective Dose (MED) Survival Plan" }),
-        /* @__PURE__ */ jsxs12("ul", { style: { margin: "8px 0 0", paddingLeft: 18, fontSize: 12, lineHeight: 1.6 }, children: [
-          /* @__PURE__ */ jsx12("li", { children: "Drink water steadily (skip perfection)." }),
-          /* @__PURE__ */ jsx12("li", { children: "Take a 15-minute walk outside in daylight." }),
-          /* @__PURE__ */ jsx12("li", { children: "Aim for protein without stressing exact macros." }),
-          /* @__PURE__ */ jsx12("li", { children: "Protect tonight's 19:30 kitchen guardrail & sleep." })
+  return /* @__PURE__ */ jsxs14("div", { className: "somatic-two-col", style: { display: "grid", gap: 16 }, children: [
+    /* @__PURE__ */ jsxs14("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
+      state.diagnostics.med_survival_active && /* @__PURE__ */ jsxs14("div", { className: "somatic-banner-amber", children: [
+        /* @__PURE__ */ jsx14("div", { className: "somatic-serif", style: { fontSize: 16, fontWeight: 600, color: "var(--s-amber)" }, children: "Minimum Effective Dose (MED) Survival Plan" }),
+        /* @__PURE__ */ jsxs14("ul", { style: { margin: "8px 0 0", paddingLeft: 18, fontSize: 12, lineHeight: 1.6 }, children: [
+          /* @__PURE__ */ jsx14("li", { children: "Drink water steadily (skip perfection)." }),
+          /* @__PURE__ */ jsx14("li", { children: "Take a 15-minute walk outside in daylight." }),
+          /* @__PURE__ */ jsx14("li", { children: "Aim for protein without stressing exact macros." }),
+          /* @__PURE__ */ jsx14("li", { children: "Protect tonight's 19:30 kitchen guardrail & sleep." })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs12("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 6 }, children: [
-        /* @__PURE__ */ jsxs12("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--s-muted)" }, children: [
+      /* @__PURE__ */ jsxs14("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 6 }, children: [
+        /* @__PURE__ */ jsxs14("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--s-muted)" }, children: [
           "Physiological Context (",
           formatDisplayDate(state.today),
           ")"
         ] }),
-        /* @__PURE__ */ jsxs12("div", { className: "somatic-grid-2", style: { fontSize: 12 }, children: [
-          /* @__PURE__ */ jsxs12("div", { children: [
+        /* @__PURE__ */ jsxs14("div", { className: "somatic-grid-2", style: { fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxs14("div", { children: [
             "Sleep: ",
-            /* @__PURE__ */ jsxs12("strong", { className: "somatic-mono", children: [
+            /* @__PURE__ */ jsxs14("strong", { className: "somatic-mono", children: [
               habitToday?.sleep_hours ?? 7.5,
               "h"
             ] })
           ] }),
-          /* @__PURE__ */ jsxs12("div", { children: [
+          /* @__PURE__ */ jsxs14("div", { children: [
             "Hydration: ",
-            /* @__PURE__ */ jsxs12("strong", { className: "somatic-mono", children: [
+            /* @__PURE__ */ jsxs14("strong", { className: "somatic-mono", children: [
               Math.round(state.diagnostics.hydration_pct ?? 0),
               "%"
             ] })
           ] }),
-          /* @__PURE__ */ jsxs12("div", { children: [
+          /* @__PURE__ */ jsxs14("div", { children: [
             "Steps: ",
-            /* @__PURE__ */ jsx12("strong", { className: "somatic-mono", children: (habitToday?.steps_count ?? 0).toLocaleString() })
+            /* @__PURE__ */ jsx14("strong", { className: "somatic-mono", children: (habitToday?.steps_count ?? 0).toLocaleString() })
           ] }),
-          /* @__PURE__ */ jsxs12("div", { children: [
+          /* @__PURE__ */ jsxs14("div", { children: [
             "Brain Nutrients:",
             " ",
-            /* @__PURE__ */ jsx12("strong", { style: { color: state.diagnostics.brain_deficit_active ? "var(--s-rust)" : "var(--s-sage)" }, children: state.diagnostics.brain_deficit_active ? "Deficit" : "Supported" })
+            /* @__PURE__ */ jsx14("strong", { style: { color: state.diagnostics.brain_deficit_active ? "var(--s-rust)" : "var(--s-sage)" }, children: state.diagnostics.brain_deficit_active ? "Deficit" : "Supported" })
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs12("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
-        /* @__PURE__ */ jsx12("h2", { className: "somatic-serif", style: { fontSize: 19, fontWeight: 600, margin: 0 }, children: "1. Emotional & Mood Check-In" }),
-        ["positive", "neutral", "challenging"].map((grp) => /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: [
-          /* @__PURE__ */ jsx12("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--s-muted)" }, children: grp === "positive" ? "Positive & Energized" : grp === "neutral" ? "Neutral / Low Energy" : "Challenging / Heavy" }),
-          /* @__PURE__ */ jsx12("div", { className: "somatic-grid-2", children: MOOD_OPTIONS.filter((m) => m.group === grp).map(({ id, label, Icon }) => /* @__PURE__ */ jsxs12(
+      /* @__PURE__ */ jsxs14("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
+        /* @__PURE__ */ jsx14("h2", { className: "somatic-serif", style: { fontSize: 19, fontWeight: 600, margin: 0 }, children: "1. Emotional & Mood Check-In" }),
+        ["positive", "neutral", "challenging"].map((grp) => /* @__PURE__ */ jsxs14("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: [
+          /* @__PURE__ */ jsx14("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--s-muted)" }, children: grp === "positive" ? "Positive & Energized" : grp === "neutral" ? "Neutral / Low Energy" : "Challenging / Heavy" }),
+          /* @__PURE__ */ jsx14("div", { className: "somatic-grid-2", children: MOOD_OPTIONS.filter((m) => m.group === grp).map(({ id, label, Icon }) => /* @__PURE__ */ jsxs14(
             "button",
             {
               type: "button",
@@ -9831,16 +9896,16 @@ function MindView({ state, onLogMood, onDeleteMood }) {
               className: `somatic-btn somatic-btn-compact ${selectedMood === id ? "somatic-btn-active" : ""}`,
               style: { justifyContent: "flex-start" },
               children: [
-                /* @__PURE__ */ jsx12(Icon, { size: 15 }),
-                /* @__PURE__ */ jsx12("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: label })
+                /* @__PURE__ */ jsx14(Icon, { size: 15 }),
+                /* @__PURE__ */ jsx14("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: label })
               ]
             },
             id
           )) })
         ] }, grp)),
-        /* @__PURE__ */ jsxs12("div", { children: [
-          /* @__PURE__ */ jsx12("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--s-muted)", marginBottom: 6 }, children: "2. What's Driving This? (Triggers / Context)" }),
-          /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: CONTEXT_TAGS.map((t) => /* @__PURE__ */ jsx12(
+        /* @__PURE__ */ jsxs14("div", { children: [
+          /* @__PURE__ */ jsx14("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--s-muted)", marginBottom: 6 }, children: "2. What's Driving This? (Triggers / Context)" }),
+          /* @__PURE__ */ jsx14("div", { style: { display: "flex", flexWrap: "wrap", gap: 6 }, children: CONTEXT_TAGS.map((t) => /* @__PURE__ */ jsx14(
             "button",
             {
               type: "button",
@@ -9852,7 +9917,7 @@ function MindView({ state, onLogMood, onDeleteMood }) {
             t.id
           )) })
         ] }),
-        /* @__PURE__ */ jsxs12(
+        /* @__PURE__ */ jsxs14(
           "div",
           {
             style: {
@@ -9865,13 +9930,13 @@ function MindView({ state, onLogMood, onDeleteMood }) {
               gap: 10
             },
             children: [
-              /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6 }, children: [
-                /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", color: "var(--s-sage)", fontWeight: 600 }, children: [
+              /* @__PURE__ */ jsxs14("div", { style: { display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6 }, children: [
+                /* @__PURE__ */ jsxs14("span", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", color: "var(--s-sage)", fontWeight: 600 }, children: [
                   "3. Guided Vocal Diary \xB7 ",
                   activePrompt.category
                 ] }),
-                /* @__PURE__ */ jsxs12("div", { style: { display: "flex", gap: 5 }, children: [
-                  /* @__PURE__ */ jsxs12(
+                /* @__PURE__ */ jsxs14("div", { style: { display: "flex", gap: 5 }, children: [
+                  /* @__PURE__ */ jsxs14(
                     "button",
                     {
                       type: "button",
@@ -9882,12 +9947,12 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                       className: "somatic-chip",
                       style: { fontSize: 10, minHeight: 36, padding: "2px 8px", color: "var(--s-ink)" },
                       children: [
-                        /* @__PURE__ */ jsx12(RefreshIcon, { size: 11 }),
+                        /* @__PURE__ */ jsx14(RefreshIcon, { size: 11 }),
                         "Next Question"
                       ]
                     }
                   ),
-                  /* @__PURE__ */ jsx12(
+                  /* @__PURE__ */ jsx14(
                     "button",
                     {
                       type: "button",
@@ -9899,12 +9964,12 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                   )
                 ] })
               ] }),
-              /* @__PURE__ */ jsxs12("div", { className: "somatic-serif", style: { fontSize: 15, lineHeight: 1.45, fontWeight: 600 }, children: [
+              /* @__PURE__ */ jsxs14("div", { className: "somatic-serif", style: { fontSize: 15, lineHeight: 1.45, fontWeight: 600 }, children: [
                 "\u201C",
                 activePrompt.question,
                 "\u201D"
               ] }),
-              showPromptBank && /* @__PURE__ */ jsx12(
+              showPromptBank && /* @__PURE__ */ jsx14(
                 "div",
                 {
                   style: {
@@ -9918,9 +9983,9 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                     border: "1px solid var(--s-border)",
                     background: "var(--s-surface)"
                   },
-                  children: PROMPT_BANK.map((cat) => /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 4 }, children: [
-                    /* @__PURE__ */ jsx12("div", { className: "somatic-mono", style: { fontSize: 10, fontWeight: 600, color: "var(--s-sage)" }, children: cat.label }),
-                    cat.questions.map((q) => /* @__PURE__ */ jsx12(
+                  children: PROMPT_BANK.map((cat) => /* @__PURE__ */ jsxs14("div", { style: { display: "flex", flexDirection: "column", gap: 4 }, children: [
+                    /* @__PURE__ */ jsx14("div", { className: "somatic-mono", style: { fontSize: 10, fontWeight: 600, color: "var(--s-sage)" }, children: cat.label }),
+                    cat.questions.map((q) => /* @__PURE__ */ jsx14(
                       "button",
                       {
                         type: "button",
@@ -9945,19 +10010,19 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                   ] }, cat.id))
                 }
               ),
-              recording && /* @__PURE__ */ jsxs12("div", { className: "somatic-voice-rec-card", "aria-live": "polite", children: [
-                /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
-                  /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
-                    /* @__PURE__ */ jsx12("span", { className: "somatic-rec-dot" }),
-                    /* @__PURE__ */ jsx12("span", { className: "somatic-mono", style: { fontSize: 11, fontWeight: 700, color: "var(--s-rust)", letterSpacing: "0.06em" }, children: "LIVE RECORDING" })
+              recording && /* @__PURE__ */ jsxs14("div", { className: "somatic-voice-rec-card", "aria-live": "polite", children: [
+                /* @__PURE__ */ jsxs14("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
+                  /* @__PURE__ */ jsxs14("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
+                    /* @__PURE__ */ jsx14("span", { className: "somatic-rec-dot" }),
+                    /* @__PURE__ */ jsx14("span", { className: "somatic-mono", style: { fontSize: 11, fontWeight: 700, color: "var(--s-rust)", letterSpacing: "0.06em" }, children: "LIVE RECORDING" })
                   ] }),
-                  /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 18, fontWeight: 700, color: "var(--s-ink)" }, children: [
+                  /* @__PURE__ */ jsxs14("span", { className: "somatic-mono", style: { fontSize: 18, fontWeight: 700, color: "var(--s-ink)" }, children: [
                     String(Math.floor(recSeconds / 60)).padStart(2, "0"),
                     ":",
                     String(recSeconds % 60).padStart(2, "0")
                   ] })
                 ] }),
-                /* @__PURE__ */ jsx12("div", { className: "somatic-wave-row", "aria-hidden": "true", children: waveBars.map((level, idx) => /* @__PURE__ */ jsx12(
+                /* @__PURE__ */ jsx14("div", { className: "somatic-wave-row", "aria-hidden": "true", children: waveBars.map((level, idx) => /* @__PURE__ */ jsx14(
                   "div",
                   {
                     className: "somatic-wave-bar",
@@ -9968,10 +10033,10 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                   },
                   idx
                 )) }),
-                /* @__PURE__ */ jsx12("div", { style: { fontSize: 10, color: "var(--s-muted)" }, children: "Microphone active \u2014 speak naturally, then tap Stop Recording." })
+                /* @__PURE__ */ jsx14("div", { style: { fontSize: 10, color: "var(--s-muted)" }, children: "Microphone active \u2014 speak naturally, then tap Stop Recording." })
               ] }),
-              /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
-                !recording ? /* @__PURE__ */ jsxs12(
+              /* @__PURE__ */ jsxs14("div", { style: { display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }, children: [
+                !recording ? /* @__PURE__ */ jsxs14(
                   "button",
                   {
                     type: "button",
@@ -9979,11 +10044,11 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                     className: "somatic-btn",
                     style: { flex: 1, minHeight: 40, borderColor: "var(--s-sage)", color: "var(--s-sage)", fontWeight: 600 },
                     children: [
-                      /* @__PURE__ */ jsx12(MicIcon, { size: 15 }),
+                      /* @__PURE__ */ jsx14(MicIcon, { size: 15 }),
                       voiceBase64 ? "Re-record Voice Answer" : "Record Voice Answer"
                     ]
                   }
-                ) : /* @__PURE__ */ jsxs12(
+                ) : /* @__PURE__ */ jsxs14(
                   "button",
                   {
                     type: "button",
@@ -9991,7 +10056,7 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                     className: "somatic-btn-danger",
                     style: { flex: 1, minHeight: 40, borderRadius: 14 },
                     children: [
-                      /* @__PURE__ */ jsx12(StopSquareIcon, { size: 14 }),
+                      /* @__PURE__ */ jsx14(StopSquareIcon, { size: 14 }),
                       "Stop Recording (",
                       String(Math.floor(recSeconds / 60)).padStart(2, "0"),
                       ":",
@@ -10000,24 +10065,24 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                     ]
                   }
                 ),
-                voicePreviewUrl && !recording && /* @__PURE__ */ jsx12("button", { type: "button", onClick: discardVoice, className: "somatic-chip", style: { minHeight: 36, color: "var(--s-rust)", borderColor: "var(--s-rust)" }, children: "Discard" })
+                voicePreviewUrl && !recording && /* @__PURE__ */ jsx14("button", { type: "button", onClick: discardVoice, className: "somatic-chip", style: { minHeight: 36, color: "var(--s-rust)", borderColor: "var(--s-rust)" }, children: "Discard" })
               ] }),
-              micError && /* @__PURE__ */ jsx12("div", { style: { fontSize: 11, color: "var(--s-rust)" }, children: micError }),
-              voicePreviewUrl && !recording && /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: [
-                /* @__PURE__ */ jsx12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: /* @__PURE__ */ jsxs12("span", { className: "somatic-pill somatic-pill-sage somatic-mono", style: { fontSize: 10 }, children: [
+              micError && /* @__PURE__ */ jsx14("div", { style: { fontSize: 11, color: "var(--s-rust)" }, children: micError }),
+              voicePreviewUrl && !recording && /* @__PURE__ */ jsxs14("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: [
+                /* @__PURE__ */ jsx14("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: /* @__PURE__ */ jsxs14("span", { className: "somatic-pill somatic-pill-sage somatic-mono", style: { fontSize: 10 }, children: [
                   "Voice note captured \xB7 ",
                   String(Math.floor(recSeconds / 60)).padStart(2, "0"),
                   ":",
                   String(recSeconds % 60).padStart(2, "0")
                 ] }) }),
-                /* @__PURE__ */ jsx12("audio", { controls: true, src: voicePreviewUrl, style: { width: "100%", minHeight: 48 } })
+                /* @__PURE__ */ jsx14("audio", { controls: true, src: voicePreviewUrl, style: { width: "100%", minHeight: 48 } })
               ] }),
-              transcript && /* @__PURE__ */ jsxs12("div", { style: { fontSize: 11, padding: "6px 8px", borderRadius: 10, border: "1px solid var(--s-border)", background: "var(--s-surface)" }, children: [
-                /* @__PURE__ */ jsx12("strong", { children: "Transcript:" }),
+              transcript && /* @__PURE__ */ jsxs14("div", { style: { fontSize: 11, padding: "6px 8px", borderRadius: 10, border: "1px solid var(--s-border)", background: "var(--s-surface)" }, children: [
+                /* @__PURE__ */ jsx14("strong", { children: "Transcript:" }),
                 " ",
                 transcript
               ] }),
-              /* @__PURE__ */ jsx12(
+              /* @__PURE__ */ jsx14(
                 "textarea",
                 {
                   rows: 2,
@@ -10030,7 +10095,7 @@ function MindView({ state, onLogMood, onDeleteMood }) {
             ]
           }
         ),
-        /* @__PURE__ */ jsx12(
+        /* @__PURE__ */ jsx14(
           "button",
           {
             type: "button",
@@ -10043,48 +10108,48 @@ function MindView({ state, onLogMood, onDeleteMood }) {
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
-      /* @__PURE__ */ jsxs12("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
-        /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: [
-          /* @__PURE__ */ jsx12("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Emotional & Trigger Analytics" }),
-          /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-muted)" }, children: [
+    /* @__PURE__ */ jsxs14("div", { style: { display: "flex", flexDirection: "column", gap: 14 }, children: [
+      /* @__PURE__ */ jsxs14("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
+        /* @__PURE__ */ jsxs14("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: [
+          /* @__PURE__ */ jsx14("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: 0 }, children: "Emotional & Trigger Analytics" }),
+          /* @__PURE__ */ jsxs14("span", { className: "somatic-mono", style: { fontSize: 11, color: "var(--s-muted)" }, children: [
             analytics?.total_checkins ?? 0,
             " logs \xB7 ",
             analytics?.voice_notes_count ?? 0,
             " voice"
           ] })
         ] }),
-        !analytics || analytics.total_checkins === 0 ? /* @__PURE__ */ jsx12("p", { style: { fontSize: 12, color: "var(--s-muted)", margin: 0 }, children: "Log your first check-in or voice note to unlock valence trends, top emotional triggers, and sleep/step correlations." }) : /* @__PURE__ */ jsxs12(Fragment5, { children: [
-          /* @__PURE__ */ jsxs12("div", { children: [
-            /* @__PURE__ */ jsxs12("div", { className: "somatic-mono", style: { display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 5 }, children: [
-              /* @__PURE__ */ jsxs12("span", { style: { color: "var(--s-sage)" }, children: [
+        !analytics || analytics.total_checkins === 0 ? /* @__PURE__ */ jsx14("p", { style: { fontSize: 12, color: "var(--s-muted)", margin: 0 }, children: "Log your first check-in or voice note to unlock valence trends, top emotional triggers, and sleep/step correlations." }) : /* @__PURE__ */ jsxs14(Fragment6, { children: [
+          /* @__PURE__ */ jsxs14("div", { children: [
+            /* @__PURE__ */ jsxs14("div", { className: "somatic-mono", style: { display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 5 }, children: [
+              /* @__PURE__ */ jsxs14("span", { style: { color: "var(--s-sage)" }, children: [
                 "Pos ",
                 analytics.valence_summary.positive_pct,
                 "%"
               ] }),
-              /* @__PURE__ */ jsxs12("span", { style: { color: "var(--s-muted)" }, children: [
+              /* @__PURE__ */ jsxs14("span", { style: { color: "var(--s-muted)" }, children: [
                 "Neu ",
                 analytics.valence_summary.neutral_pct,
                 "%"
               ] }),
-              /* @__PURE__ */ jsxs12("span", { style: { color: "var(--s-rust)" }, children: [
+              /* @__PURE__ */ jsxs14("span", { style: { color: "var(--s-rust)" }, children: [
                 "Heavy ",
                 analytics.valence_summary.challenging_pct,
                 "%"
               ] })
             ] }),
-            /* @__PURE__ */ jsxs12("div", { style: { display: "flex", height: 10, borderRadius: 99, overflow: "hidden", background: "var(--s-bg)", border: "1px solid var(--s-border)" }, children: [
-              /* @__PURE__ */ jsx12("div", { style: { width: `${analytics.valence_summary.positive_pct}%`, background: "var(--s-sage)" } }),
-              /* @__PURE__ */ jsx12("div", { style: { width: `${analytics.valence_summary.neutral_pct}%`, background: "var(--s-muted)" } }),
-              /* @__PURE__ */ jsx12("div", { style: { width: `${analytics.valence_summary.challenging_pct}%`, background: "var(--s-rust)" } })
+            /* @__PURE__ */ jsxs14("div", { style: { display: "flex", height: 10, borderRadius: 99, overflow: "hidden", background: "var(--s-bg)", border: "1px solid var(--s-border)" }, children: [
+              /* @__PURE__ */ jsx14("div", { style: { width: `${analytics.valence_summary.positive_pct}%`, background: "var(--s-sage)" } }),
+              /* @__PURE__ */ jsx14("div", { style: { width: `${analytics.valence_summary.neutral_pct}%`, background: "var(--s-muted)" } }),
+              /* @__PURE__ */ jsx14("div", { style: { width: `${analytics.valence_summary.challenging_pct}%`, background: "var(--s-rust)" } })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: [
-            /* @__PURE__ */ jsx12("div", { style: { fontSize: 11, fontWeight: 600, color: "var(--s-muted)" }, children: "Most Frequent States" }),
-            analytics.mood_distribution.slice(0, 5).map((item) => /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 11 }, children: [
-              /* @__PURE__ */ jsx12("span", { style: { width: 116, flexShrink: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: MOOD_LABEL_MAP[item.mood] ?? item.mood.replace(/_/g, " ") }),
-              /* @__PURE__ */ jsx12("div", { style: { flex: 1, height: 6, borderRadius: 99, background: "var(--s-bg)", overflow: "hidden" }, children: /* @__PURE__ */ jsx12("div", { style: { width: `${item.pct}%`, height: "100%", background: "var(--s-sage)" } }) }),
-              /* @__PURE__ */ jsxs12("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", width: 46, flexShrink: 0, textAlign: "right" }, children: [
+          /* @__PURE__ */ jsxs14("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: [
+            /* @__PURE__ */ jsx14("div", { style: { fontSize: 11, fontWeight: 600, color: "var(--s-muted)" }, children: "Most Frequent States" }),
+            analytics.mood_distribution.slice(0, 5).map((item) => /* @__PURE__ */ jsxs14("div", { style: { display: "flex", alignItems: "center", gap: 8, fontSize: 11 }, children: [
+              /* @__PURE__ */ jsx14("span", { style: { width: 116, flexShrink: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: MOOD_LABEL_MAP[item.mood] ?? item.mood.replace(/_/g, " ") }),
+              /* @__PURE__ */ jsx14("div", { style: { flex: 1, height: 6, borderRadius: 99, background: "var(--s-bg)", overflow: "hidden" }, children: /* @__PURE__ */ jsx14("div", { style: { width: `${item.pct}%`, height: "100%", background: "var(--s-sage)" } }) }),
+              /* @__PURE__ */ jsxs14("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", width: 46, flexShrink: 0, textAlign: "right" }, children: [
                 item.count,
                 " (",
                 item.pct,
@@ -10092,9 +10157,9 @@ function MindView({ state, onLogMood, onDeleteMood }) {
               ] })
             ] }, item.mood))
           ] }),
-          analytics.top_triggers.length > 0 && /* @__PURE__ */ jsxs12("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: [
-            /* @__PURE__ */ jsx12("div", { style: { fontSize: 11, fontWeight: 600, color: "var(--s-muted)" }, children: "Top Drivers & Challenging Impact" }),
-            /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 }, children: analytics.top_triggers.map((tr) => /* @__PURE__ */ jsxs12(
+          analytics.top_triggers.length > 0 && /* @__PURE__ */ jsxs14("div", { style: { display: "flex", flexDirection: "column", gap: 5 }, children: [
+            /* @__PURE__ */ jsx14("div", { style: { fontSize: 11, fontWeight: 600, color: "var(--s-muted)" }, children: "Top Drivers & Challenging Impact" }),
+            /* @__PURE__ */ jsx14("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 }, children: analytics.top_triggers.map((tr) => /* @__PURE__ */ jsxs14(
               "span",
               {
                 className: "somatic-pill somatic-mono",
@@ -10115,36 +10180,36 @@ function MindView({ state, onLogMood, onDeleteMood }) {
               tr.tag
             )) })
           ] }),
-          /* @__PURE__ */ jsxs12("div", { className: "somatic-grid-2", style: { fontSize: 11, paddingTop: 6, borderTop: "1px solid var(--s-border)" }, children: [
-            /* @__PURE__ */ jsxs12("div", { children: [
-              /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Avg Sleep (Positive vs Heavy):" }),
-              /* @__PURE__ */ jsxs12("div", { className: "somatic-mono", style: { fontWeight: 600, marginTop: 2 }, children: [
+          /* @__PURE__ */ jsxs14("div", { className: "somatic-grid-2", style: { fontSize: 11, paddingTop: 6, borderTop: "1px solid var(--s-border)" }, children: [
+            /* @__PURE__ */ jsxs14("div", { children: [
+              /* @__PURE__ */ jsx14("span", { style: { color: "var(--s-muted)" }, children: "Avg Sleep (Positive vs Heavy):" }),
+              /* @__PURE__ */ jsxs14("div", { className: "somatic-mono", style: { fontWeight: 600, marginTop: 2 }, children: [
                 analytics.physio_correlations.avg_sleep_positive ?? "\u2014",
                 "h vs ",
                 analytics.physio_correlations.avg_sleep_challenging ?? "\u2014",
                 "h"
               ] })
             ] }),
-            /* @__PURE__ */ jsxs12("div", { children: [
-              /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Avg Steps (Positive vs Heavy):" }),
-              /* @__PURE__ */ jsxs12("div", { className: "somatic-mono", style: { fontWeight: 600, marginTop: 2 }, children: [
+            /* @__PURE__ */ jsxs14("div", { children: [
+              /* @__PURE__ */ jsx14("span", { style: { color: "var(--s-muted)" }, children: "Avg Steps (Positive vs Heavy):" }),
+              /* @__PURE__ */ jsxs14("div", { className: "somatic-mono", style: { fontWeight: 600, marginTop: 2 }, children: [
                 analytics.physio_correlations.avg_steps_positive?.toLocaleString() ?? "\u2014",
                 " vs ",
                 analytics.physio_correlations.avg_steps_challenging?.toLocaleString() ?? "\u2014"
               ] })
             ] }),
-            /* @__PURE__ */ jsxs12("div", { children: [
-              /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Avg Water (Positive vs Heavy):" }),
-              /* @__PURE__ */ jsxs12("div", { className: "somatic-mono", style: { fontWeight: 600, marginTop: 2 }, children: [
+            /* @__PURE__ */ jsxs14("div", { children: [
+              /* @__PURE__ */ jsx14("span", { style: { color: "var(--s-muted)" }, children: "Avg Water (Positive vs Heavy):" }),
+              /* @__PURE__ */ jsxs14("div", { className: "somatic-mono", style: { fontWeight: 600, marginTop: 2 }, children: [
                 analytics.physio_correlations.avg_water_positive_l ?? "\u2014",
                 "L vs ",
                 analytics.physio_correlations.avg_water_challenging_l ?? "\u2014",
                 "L"
               ] })
             ] }),
-            /* @__PURE__ */ jsxs12("div", { children: [
-              /* @__PURE__ */ jsx12("span", { style: { color: "var(--s-muted)" }, children: "Training Days (Pos vs Heavy):" }),
-              /* @__PURE__ */ jsxs12("div", { className: "somatic-mono", style: { fontWeight: 600, marginTop: 2 }, children: [
+            /* @__PURE__ */ jsxs14("div", { children: [
+              /* @__PURE__ */ jsx14("span", { style: { color: "var(--s-muted)" }, children: "Training Days (Pos vs Heavy):" }),
+              /* @__PURE__ */ jsxs14("div", { className: "somatic-mono", style: { fontWeight: 600, marginTop: 2 }, children: [
                 analytics.physio_correlations.workout_day_positive_pct ?? "\u2014",
                 "% vs ",
                 analytics.physio_correlations.workout_day_challenging_pct ?? "\u2014",
@@ -10154,9 +10219,9 @@ function MindView({ state, onLogMood, onDeleteMood }) {
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs12("div", { className: "somatic-card", children: [
-        /* @__PURE__ */ jsx12("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: "0 0 10px" }, children: "Vocal Diary & Check-In History" }),
-        historyList.length === 0 ? /* @__PURE__ */ jsx12("p", { style: { fontSize: 12, color: "var(--s-muted)", margin: 0 }, children: "No check-ins logged yet." }) : /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexDirection: "column", gap: 10, maxHeight: 420, overflowY: "auto" }, children: historyList.map((m) => /* @__PURE__ */ jsxs12(
+      /* @__PURE__ */ jsxs14("div", { className: "somatic-card", children: [
+        /* @__PURE__ */ jsx14("h3", { className: "somatic-serif", style: { fontSize: 17, fontWeight: 600, margin: "0 0 10px" }, children: "Vocal Diary & Check-In History" }),
+        historyList.length === 0 ? /* @__PURE__ */ jsx14("p", { style: { fontSize: 12, color: "var(--s-muted)", margin: 0 }, children: "No check-ins logged yet." }) : /* @__PURE__ */ jsx14("div", { style: { display: "flex", flexDirection: "column", gap: 10, maxHeight: 420, overflowY: "auto" }, children: historyList.map((m) => /* @__PURE__ */ jsxs14(
           "div",
           {
             style: {
@@ -10169,12 +10234,12 @@ function MindView({ state, onLogMood, onDeleteMood }) {
               gap: 6
             },
             children: [
-              /* @__PURE__ */ jsxs12("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
-                /* @__PURE__ */ jsxs12("div", { children: [
-                  /* @__PURE__ */ jsx12("strong", { style: { fontSize: 13 }, children: MOOD_LABEL_MAP[m.mood] ?? m.mood.replace(/_/g, " ") }),
-                  /* @__PURE__ */ jsx12("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", marginLeft: 8 }, children: formatDisplayDate(m.date) })
+              /* @__PURE__ */ jsxs14("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }, children: [
+                /* @__PURE__ */ jsxs14("div", { children: [
+                  /* @__PURE__ */ jsx14("strong", { style: { fontSize: 13 }, children: MOOD_LABEL_MAP[m.mood] ?? m.mood.replace(/_/g, " ") }),
+                  /* @__PURE__ */ jsx14("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)", marginLeft: 8 }, children: formatDisplayDate(m.date) })
                 ] }),
-                onDeleteMood && /* @__PURE__ */ jsx12(
+                onDeleteMood && /* @__PURE__ */ jsx14(
                   "button",
                   {
                     type: "button",
@@ -10182,17 +10247,17 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                     "aria-label": "Remove check-in",
                     className: "somatic-chip",
                     style: { minHeight: 36, padding: "4px 10px", color: "var(--s-rust)", borderColor: "var(--s-rust)" },
-                    children: /* @__PURE__ */ jsx12(TrashIcon, { size: 12 })
+                    children: /* @__PURE__ */ jsx14(TrashIcon, { size: 12 })
                   }
                 )
               ] }),
-              m.context_tags && m.context_tags.length > 0 && /* @__PURE__ */ jsx12("div", { style: { display: "flex", flexWrap: "wrap", gap: 4 }, children: m.context_tags.map((tag) => /* @__PURE__ */ jsx12("span", { className: "somatic-pill", style: { fontSize: 9, padding: "2px 7px" }, children: tag.replace(/_/g, " ") }, tag)) }),
-              m.guided_prompt && /* @__PURE__ */ jsxs12("div", { style: { fontSize: 11, color: "var(--s-sage)", fontStyle: "italic" }, children: [
+              m.context_tags && m.context_tags.length > 0 && /* @__PURE__ */ jsx14("div", { style: { display: "flex", flexWrap: "wrap", gap: 4 }, children: m.context_tags.map((tag) => /* @__PURE__ */ jsx14("span", { className: "somatic-pill", style: { fontSize: 9, padding: "2px 7px" }, children: tag.replace(/_/g, " ") }, tag)) }),
+              m.guided_prompt && /* @__PURE__ */ jsxs14("div", { style: { fontSize: 11, color: "var(--s-sage)", fontStyle: "italic" }, children: [
                 "Prompt: \u201C",
                 m.guided_prompt,
                 "\u201D"
               ] }),
-              m.voice_filename && /* @__PURE__ */ jsx12(
+              m.voice_filename && /* @__PURE__ */ jsx14(
                 "audio",
                 {
                   controls: true,
@@ -10201,12 +10266,12 @@ function MindView({ state, onLogMood, onDeleteMood }) {
                   style: { width: "100%", minHeight: 48 }
                 }
               ),
-              m.transcript && /* @__PURE__ */ jsxs12("div", { style: { fontSize: 11, color: "var(--s-ink)", lineHeight: 1.45 }, children: [
-                /* @__PURE__ */ jsx12("strong", { children: "Voice Transcript:" }),
+              m.transcript && /* @__PURE__ */ jsxs14("div", { style: { fontSize: 11, color: "var(--s-ink)", lineHeight: 1.45 }, children: [
+                /* @__PURE__ */ jsx14("strong", { children: "Voice Transcript:" }),
                 " ",
                 m.transcript
               ] }),
-              m.note && /* @__PURE__ */ jsx12("div", { style: { fontSize: 11, color: "var(--s-muted)", lineHeight: 1.45 }, children: m.note })
+              m.note && /* @__PURE__ */ jsx14("div", { style: { fontSize: 11, color: "var(--s-muted)", lineHeight: 1.45 }, children: m.note })
             ]
           },
           m.id
@@ -10416,7 +10481,7 @@ async function flushSyncOutbox(sender) {
 }
 
 // src/App.tsx
-import { Fragment as Fragment6, jsx as jsx13, jsxs as jsxs13 } from "react/jsx-runtime";
+import { Fragment as Fragment7, jsx as jsx15, jsxs as jsxs15 } from "react/jsx-runtime";
 var API_BASE = "/apps/somatic/api";
 function localIsoToday() {
   const now = /* @__PURE__ */ new Date();
@@ -10437,21 +10502,21 @@ function shiftIsoDate(isoDate, deltaDays) {
 function App() {
   const api = useAppApi();
   const todayIso = localIsoToday();
-  const [selectedDate, setSelectedDate] = useState8(todayIso);
-  const [state, setState] = useState8(null);
-  const [plan, setPlan] = useState8(null);
-  const [weekNumber, setWeekNumber] = useState8(1);
-  const [historyDays, setHistoryDays] = useState8([]);
-  const [tab, setTab] = useState8("body");
-  const [dark, setDark] = useState8(false);
-  const [fabOpen, setFabOpen] = useState8(false);
-  const [fabInitialTab, setFabInitialTab] = useState8("manual");
-  const [prefillFoodId, setPrefillFoodId] = useState8(null);
-  const [error, setError] = useState8(null);
-  const [planError, setPlanError] = useState8(null);
-  const [notice, setNotice] = useState8(null);
-  const [outboxCount, setOutboxCount] = useState8(0);
-  const [syncingOutbox, setSyncingOutbox] = useState8(false);
+  const [selectedDate, setSelectedDate] = useState9(todayIso);
+  const [state, setState] = useState9(null);
+  const [plan, setPlan] = useState9(null);
+  const [weekNumber, setWeekNumber] = useState9(1);
+  const [historyDays, setHistoryDays] = useState9([]);
+  const [tab, setTab] = useState9("body");
+  const [dark, setDark] = useState9(false);
+  const [fabOpen, setFabOpen] = useState9(false);
+  const [fabInitialTab, setFabInitialTab] = useState9("manual");
+  const [prefillFoodId, setPrefillFoodId] = useState9(null);
+  const [error, setError] = useState9(null);
+  const [planError, setPlanError] = useState9(null);
+  const [notice, setNotice] = useState9(null);
+  const [outboxCount, setOutboxCount] = useState9(0);
+  const [syncingOutbox, setSyncingOutbox] = useState9(false);
   const clampDate = useCallback(
     (iso) => {
       if (iso < APP_LAUNCH_DATE) return APP_LAUNCH_DATE;
@@ -10762,15 +10827,15 @@ function App() {
       onRun: () => setTab("signals")
     };
   })();
-  return /* @__PURE__ */ jsx13(SomaticThemeContext.Provider, { value: dark, children: /* @__PURE__ */ jsxs13("div", { style: themeVars, className: "somatic-root", children: [
-    /* @__PURE__ */ jsx13("style", { children: SOMATIC_CSS }),
-    /* @__PURE__ */ jsxs13("div", { className: "somatic-container", children: [
-      /* @__PURE__ */ jsxs13("header", { className: "somatic-header", children: [
-        /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexDirection: "column", gap: 6, flex: 1, minWidth: 0 }, children: [
-          /* @__PURE__ */ jsxs13("div", { className: "somatic-header-top", children: [
-            /* @__PURE__ */ jsx13("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--s-muted)" }, children: "Kirocrew // SOMATIC" }),
-            /* @__PURE__ */ jsxs13("div", { style: { display: "flex", alignItems: "center", gap: 6 }, children: [
-              /* @__PURE__ */ jsxs13(
+  return /* @__PURE__ */ jsx15(SomaticThemeContext.Provider, { value: dark, children: /* @__PURE__ */ jsxs15("div", { style: themeVars, className: "somatic-root", children: [
+    /* @__PURE__ */ jsx15("style", { children: SOMATIC_CSS }),
+    /* @__PURE__ */ jsxs15("div", { className: "somatic-container", children: [
+      /* @__PURE__ */ jsxs15("header", { className: "somatic-header", children: [
+        /* @__PURE__ */ jsxs15("div", { style: { display: "flex", flexDirection: "column", gap: 6, flex: 1, minWidth: 0 }, children: [
+          /* @__PURE__ */ jsxs15("div", { className: "somatic-header-top", children: [
+            /* @__PURE__ */ jsx15("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", letterSpacing: "0.12em", color: "var(--s-muted)" }, children: "Kirocrew // SOMATIC" }),
+            /* @__PURE__ */ jsxs15("div", { style: { display: "flex", alignItems: "center", gap: 6 }, children: [
+              /* @__PURE__ */ jsxs15(
                 "button",
                 {
                   type: "button",
@@ -10778,30 +10843,30 @@ function App() {
                   className: "somatic-btn-primary somatic-desktop-cta",
                   style: { borderRadius: 999, padding: "8px 16px", minHeight: 38 },
                   children: [
-                    /* @__PURE__ */ jsx13(CameraUploadIcon, { size: 15 }),
+                    /* @__PURE__ */ jsx15(CameraUploadIcon, { size: 15 }),
                     "Quick Log"
                   ]
                 }
               ),
-              /* @__PURE__ */ jsx13(
+              /* @__PURE__ */ jsx15(
                 "button",
                 {
                   type: "button",
                   onClick: () => setDark(!dark),
                   "aria-label": "Toggle Pearl or Night theme",
                   className: "somatic-icon-btn",
-                  children: dark ? /* @__PURE__ */ jsx13(SunThemeIcon, { size: 16 }) : /* @__PURE__ */ jsx13(MoonThemeIcon, { size: 16 })
+                  children: dark ? /* @__PURE__ */ jsx15(SunThemeIcon, { size: 16 }) : /* @__PURE__ */ jsx15(MoonThemeIcon, { size: 16 })
                 }
               )
             ] })
           ] }),
-          /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 }, children: [
-            /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 }, children: [
-              /* @__PURE__ */ jsx13("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: state?.diagnostics.effective_day_mode === "med_survival" ? "MED Survival" : state?.diagnostics.effective_day_mode === "leptin_refeed" ? `Leptin Refeed \xB7 ${targets.kcal.toLocaleString()} kcal` : `${state?.diagnostics.effective_day_mode === "rest" ? "Rest" : "Train"} \xB7 ${targets.kcal.toLocaleString()} kcal` }),
-              /* @__PURE__ */ jsx13("span", { className: `somatic-pill somatic-mono ${inEatingWindow ? "somatic-pill-sage" : ""}`, style: { fontSize: 10 }, children: inEatingWindow ? "16:8 Open (\u219219:30)" : "16:8 Fasted" })
+          /* @__PURE__ */ jsxs15("div", { style: { display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 6 }, children: [
+            /* @__PURE__ */ jsxs15("div", { style: { display: "flex", flexWrap: "wrap", gap: 5 }, children: [
+              /* @__PURE__ */ jsx15("span", { className: "somatic-pill somatic-mono", style: { fontSize: 10 }, children: state?.diagnostics.effective_day_mode === "med_survival" ? "MED Survival" : state?.diagnostics.effective_day_mode === "leptin_refeed" ? `Leptin Refeed \xB7 ${targets.kcal.toLocaleString()} kcal` : `${state?.diagnostics.effective_day_mode === "rest" ? "Rest" : "Train"} \xB7 ${targets.kcal.toLocaleString()} kcal` }),
+              /* @__PURE__ */ jsx15("span", { className: `somatic-pill somatic-mono ${inEatingWindow ? "somatic-pill-sage" : ""}`, style: { fontSize: 10 }, children: inEatingWindow ? "16:8 Open (\u219219:30)" : "16:8 Fasted" })
             ] }),
-            /* @__PURE__ */ jsxs13("div", { style: { display: "flex", alignItems: "center", gap: 4 }, children: [
-              /* @__PURE__ */ jsx13(
+            /* @__PURE__ */ jsxs15("div", { style: { display: "flex", alignItems: "center", gap: 4 }, children: [
+              /* @__PURE__ */ jsx15(
                 "button",
                 {
                   type: "button",
@@ -10816,14 +10881,14 @@ function App() {
                     opacity: canStepBack ? 1 : 0.35,
                     cursor: canStepBack ? "pointer" : "not-allowed"
                   },
-                  children: /* @__PURE__ */ jsx13(ChevronLeftIcon, { size: 13 })
+                  children: /* @__PURE__ */ jsx15(ChevronLeftIcon, { size: 13 })
                 }
               ),
-              /* @__PURE__ */ jsxs13("span", { className: "somatic-pill somatic-mono", style: { minHeight: 36, fontSize: 10, fontWeight: 600, padding: "4px 10px" }, children: [
-                /* @__PURE__ */ jsx13(CalendarIcon, { size: 11 }),
+              /* @__PURE__ */ jsxs15("span", { className: "somatic-pill somatic-mono", style: { minHeight: 36, fontSize: 10, fontWeight: 600, padding: "4px 10px" }, children: [
+                /* @__PURE__ */ jsx15(CalendarIcon, { size: 11 }),
                 formatDisplayDate(selectedDate)
               ] }),
-              /* @__PURE__ */ jsx13(
+              /* @__PURE__ */ jsx15(
                 "button",
                 {
                   type: "button",
@@ -10838,10 +10903,10 @@ function App() {
                     opacity: canStepForward ? 1 : 0.35,
                     cursor: canStepForward ? "pointer" : "not-allowed"
                   },
-                  children: /* @__PURE__ */ jsx13(ChevronRightIcon, { size: 13 })
+                  children: /* @__PURE__ */ jsx15(ChevronRightIcon, { size: 13 })
                 }
               ),
-              selectedDate !== todayIso && /* @__PURE__ */ jsx13(
+              selectedDate !== todayIso && /* @__PURE__ */ jsx15(
                 "button",
                 {
                   type: "button",
@@ -10854,7 +10919,7 @@ function App() {
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ jsx13("div", { className: "somatic-desktop-nav", children: navItems.map(({ id, label, Icon }) => /* @__PURE__ */ jsxs13(
+        /* @__PURE__ */ jsx15("div", { className: "somatic-desktop-nav", children: navItems.map(({ id, label, Icon }) => /* @__PURE__ */ jsxs15(
           "button",
           {
             type: "button",
@@ -10862,27 +10927,27 @@ function App() {
             className: "somatic-chip",
             style: tab === id ? { background: "var(--s-sage)", borderColor: "var(--s-sage)", color: "#ffffff" } : { border: "none", background: "transparent" },
             children: [
-              /* @__PURE__ */ jsx13(Icon, { size: 14 }),
+              /* @__PURE__ */ jsx15(Icon, { size: 14 }),
               label
             ]
           },
           id
         )) })
       ] }),
-      error && /* @__PURE__ */ jsx13("div", { className: "somatic-banner-rust", style: { marginBottom: 12 }, children: error }),
-      planError && /* @__PURE__ */ jsxs13("div", { className: "somatic-banner-amber", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
-        /* @__PURE__ */ jsx13("span", { children: planError }),
-        /* @__PURE__ */ jsx13("button", { type: "button", onClick: () => refreshPlan(weekNumber, selectedDate), className: "somatic-chip", style: { minHeight: 36 }, children: "Retry" })
+      error && /* @__PURE__ */ jsx15("div", { className: "somatic-banner-rust", style: { marginBottom: 12 }, children: error }),
+      planError && /* @__PURE__ */ jsxs15("div", { className: "somatic-banner-amber", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
+        /* @__PURE__ */ jsx15("span", { children: planError }),
+        /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => refreshPlan(weekNumber, selectedDate), className: "somatic-chip", style: { minHeight: 36 }, children: "Retry" })
       ] }),
-      outboxCount > 0 && /* @__PURE__ */ jsxs13("div", { className: "somatic-banner-amber", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
-        /* @__PURE__ */ jsxs13("span", { className: "somatic-mono", style: { fontSize: 11 }, children: [
+      outboxCount > 0 && /* @__PURE__ */ jsxs15("div", { className: "somatic-banner-amber", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
+        /* @__PURE__ */ jsxs15("span", { className: "somatic-mono", style: { fontSize: 11 }, children: [
           "Offline sync_outbox: ",
           outboxCount,
           " mutation",
           outboxCount === 1 ? "" : "s",
           " queued for retry."
         ] }),
-        /* @__PURE__ */ jsx13(
+        /* @__PURE__ */ jsx15(
           "button",
           {
             type: "button",
@@ -10894,19 +10959,19 @@ function App() {
           }
         )
       ] }),
-      notice && /* @__PURE__ */ jsxs13("div", { className: "somatic-banner-sage", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
-        /* @__PURE__ */ jsx13("span", { children: notice }),
-        /* @__PURE__ */ jsx13("button", { type: "button", onClick: () => setNotice(null), className: "somatic-chip", style: { minHeight: 36 }, children: "Dismiss" })
+      notice && /* @__PURE__ */ jsxs15("div", { className: "somatic-banner-sage", style: { marginBottom: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
+        /* @__PURE__ */ jsx15("span", { children: notice }),
+        /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => setNotice(null), className: "somatic-chip", style: { minHeight: 36 }, children: "Dismiss" })
       ] }),
-      state && /* @__PURE__ */ jsxs13(Fragment6, { children: [
-        state.diagnostics.short_sleep_defense_active && /* @__PURE__ */ jsxs13("div", { className: "somatic-banner-amber", style: { marginBottom: 14 }, children: [
-          /* @__PURE__ */ jsx13("strong", { children: "Short-Sleep Defense (<6h):" }),
+      state && /* @__PURE__ */ jsxs15(Fragment7, { children: [
+        state.diagnostics.short_sleep_defense_active && /* @__PURE__ */ jsxs15("div", { className: "somatic-banner-amber", style: { marginBottom: 14 }, children: [
+          /* @__PURE__ */ jsx15("strong", { children: "Short-Sleep Defense (<6h):" }),
           " Calories locked at ",
           targets.kcal,
           " kcal \xB7 Kitchen close 19:30 \xB7 Anchor >190g protein."
         ] }),
-        tab === "body" && /* @__PURE__ */ jsxs13("div", { className: "somatic-body-layout", children: [
-          /* @__PURE__ */ jsx13("div", { className: "somatic-card", style: { borderRadius: 24 }, children: /* @__PURE__ */ jsx13(
+        tab === "body" && /* @__PURE__ */ jsxs15("div", { className: "somatic-body-layout", children: [
+          /* @__PURE__ */ jsx15("div", { className: "somatic-card", style: { borderRadius: 24 }, children: /* @__PURE__ */ jsx15(
             SomaticFigureSvg,
             {
               weightKg: latestMeas?.weight_kg ?? 104,
@@ -10931,14 +10996,14 @@ function App() {
               onQuickLogStretch: () => postMutation("habits", { morning_stretch_done: 1 })
             }
           ) }),
-          /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
-            nextAction && /* @__PURE__ */ jsxs13("div", { className: "somatic-card", style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 14px", borderColor: "rgba(75, 99, 68, 0.4)" }, children: [
-              /* @__PURE__ */ jsxs13("div", { style: { minWidth: 0, flex: 1 }, children: [
-                /* @__PURE__ */ jsx13("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", color: "var(--s-sage)", fontWeight: 600 }, children: "Next Up Today" }),
-                /* @__PURE__ */ jsx13("div", { style: { fontSize: 13, fontWeight: 600, marginTop: 2 }, children: nextAction.label }),
-                /* @__PURE__ */ jsx13("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 2 }, children: nextAction.detail })
+          /* @__PURE__ */ jsxs15("div", { style: { display: "flex", flexDirection: "column", gap: 12 }, children: [
+            nextAction && /* @__PURE__ */ jsxs15("div", { className: "somatic-card", style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "12px 14px", borderColor: "rgba(75, 99, 68, 0.4)" }, children: [
+              /* @__PURE__ */ jsxs15("div", { style: { minWidth: 0, flex: 1 }, children: [
+                /* @__PURE__ */ jsx15("div", { className: "somatic-mono", style: { fontSize: 10, textTransform: "uppercase", color: "var(--s-sage)", fontWeight: 600 }, children: "Next Up Today" }),
+                /* @__PURE__ */ jsx15("div", { style: { fontSize: 13, fontWeight: 600, marginTop: 2 }, children: nextAction.label }),
+                /* @__PURE__ */ jsx15("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 2 }, children: nextAction.detail })
               ] }),
-              /* @__PURE__ */ jsx13(
+              /* @__PURE__ */ jsx15(
                 "button",
                 {
                   type: "button",
@@ -10949,25 +11014,25 @@ function App() {
                 }
               )
             ] }),
-            /* @__PURE__ */ jsxs13("div", { className: "somatic-grid-2", children: [
-              /* @__PURE__ */ jsxs13("button", { type: "button", onClick: () => openQuickSheet("blueprint"), className: "somatic-card-btn", children: [
-                /* @__PURE__ */ jsx13("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Energy & Protein" }),
-                /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 15, fontWeight: 600, marginTop: 4 }, children: [
+            /* @__PURE__ */ jsxs15("div", { className: "somatic-grid-2", children: [
+              /* @__PURE__ */ jsxs15("button", { type: "button", onClick: () => openQuickSheet("blueprint"), className: "somatic-card-btn", children: [
+                /* @__PURE__ */ jsx15("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Energy & Protein" }),
+                /* @__PURE__ */ jsxs15("div", { className: "somatic-mono", style: { fontSize: 15, fontWeight: 600, marginTop: 4 }, children: [
                   Math.round(kcalToday),
                   " / ",
                   targets.kcal,
                   " kcal"
                 ] }),
-                /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 12, color: "var(--s-sage)", marginTop: 3 }, children: [
+                /* @__PURE__ */ jsxs15("div", { className: "somatic-mono", style: { fontSize: 12, color: "var(--s-sage)", marginTop: 3 }, children: [
                   Math.round(proteinToday),
                   " / ",
                   targets.protein_g,
                   " g P"
                 ] })
               ] }),
-              /* @__PURE__ */ jsxs13("button", { type: "button", onClick: () => setTab("signals"), className: "somatic-card-btn", children: [
-                /* @__PURE__ */ jsx13("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "LIPOGAIN & Fiber" }),
-                /* @__PURE__ */ jsxs13(
+              /* @__PURE__ */ jsxs15("button", { type: "button", onClick: () => setTab("signals"), className: "somatic-card-btn", children: [
+                /* @__PURE__ */ jsx15("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "LIPOGAIN & Fiber" }),
+                /* @__PURE__ */ jsxs15(
                   "div",
                   {
                     className: "somatic-mono",
@@ -10984,34 +11049,34 @@ function App() {
                     ]
                   }
                 ),
-                /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 12, color: "var(--s-sage)", marginTop: 3 }, children: [
+                /* @__PURE__ */ jsxs15("div", { className: "somatic-mono", style: { fontSize: 12, color: "var(--s-sage)", marginTop: 3 }, children: [
                   "Sol. Fiber ",
                   solFiberToday.toFixed(1),
                   " / 12 g"
                 ] })
               ] }),
-              /* @__PURE__ */ jsxs13("button", { type: "button", onClick: () => openQuickSheet("water"), className: "somatic-card-btn", children: [
-                /* @__PURE__ */ jsx13("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Hydration (3.5\u20134.0 L)" }),
-                /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 15, fontWeight: 600, marginTop: 4 }, children: [
+              /* @__PURE__ */ jsxs15("button", { type: "button", onClick: () => openQuickSheet("water"), className: "somatic-card-btn", children: [
+                /* @__PURE__ */ jsx15("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Hydration (3.5\u20134.0 L)" }),
+                /* @__PURE__ */ jsxs15("div", { className: "somatic-mono", style: { fontSize: 15, fontWeight: 600, marginTop: 4 }, children: [
                   (waterMl / 1e3).toFixed(2),
                   " / 3.75 L"
                 ] }),
-                /* @__PURE__ */ jsx13("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 3 }, children: "Tap to quick-log" })
+                /* @__PURE__ */ jsx15("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 3 }, children: "Tap to quick-log" })
               ] }),
-              /* @__PURE__ */ jsxs13("button", { type: "button", onClick: () => setTab("train"), className: "somatic-card-btn", children: [
-                /* @__PURE__ */ jsx13("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Weekly MET-Min" }),
-                /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 15, fontWeight: 600, marginTop: 4, color: "var(--s-sage)" }, children: [
+              /* @__PURE__ */ jsxs15("button", { type: "button", onClick: () => setTab("train"), className: "somatic-card-btn", children: [
+                /* @__PURE__ */ jsx15("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Weekly MET-Min" }),
+                /* @__PURE__ */ jsxs15("div", { className: "somatic-mono", style: { fontSize: 15, fontWeight: 600, marginTop: 4, color: "var(--s-sage)" }, children: [
                   state.diagnostics.weekly_met_min,
                   " / 1,100"
                 ] }),
-                /* @__PURE__ */ jsxs13("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 3 }, children: [
+                /* @__PURE__ */ jsxs15("div", { style: { fontSize: 11, color: "var(--s-muted)", marginTop: 3 }, children: [
                   (state.diagnostics.commute_km ?? 0).toFixed(1),
                   " km \xB7 ",
                   (habitToday?.steps_count ?? 0).toLocaleString(),
                   " steps"
                 ] })
               ] }),
-              /* @__PURE__ */ jsxs13(
+              /* @__PURE__ */ jsxs15(
                 "button",
                 {
                   type: "button",
@@ -11019,21 +11084,21 @@ function App() {
                   className: "somatic-card-btn",
                   style: { gridColumn: "1 / -1", display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 68 },
                   children: [
-                    /* @__PURE__ */ jsxs13("div", { children: [
-                      /* @__PURE__ */ jsx13("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Emotional Pulse & Sleep" }),
-                      /* @__PURE__ */ jsxs13("div", { style: { fontSize: 14, fontWeight: 600, marginTop: 3, textTransform: "capitalize" }, children: [
+                    /* @__PURE__ */ jsxs15("div", { children: [
+                      /* @__PURE__ */ jsx15("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: "Emotional Pulse & Sleep" }),
+                      /* @__PURE__ */ jsxs15("div", { style: { fontSize: 14, fontWeight: 600, marginTop: 3, textTransform: "capitalize" }, children: [
                         state.moods_14d[0]?.mood?.replace(/_/g, " ") ?? "Check in",
                         " \xB7 ",
                         habitToday?.sleep_hours ?? 7.5,
                         "h sleep"
                       ] })
                     ] }),
-                    /* @__PURE__ */ jsx13("span", { className: "somatic-mono", style: { fontSize: 12, color: "var(--s-sage)", fontWeight: 600 }, children: "Log \u2192" })
+                    /* @__PURE__ */ jsx15("span", { className: "somatic-mono", style: { fontSize: 12, color: "var(--s-sage)", fontWeight: 600 }, children: "Log \u2192" })
                   ]
                 }
               )
             ] }),
-            /* @__PURE__ */ jsx13(
+            /* @__PURE__ */ jsx15(
               CommuteStepsCard,
               {
                 commuteToWork: Boolean(habitToday?.commute_to_work),
@@ -11051,23 +11116,23 @@ function App() {
                 }
               }
             ),
-            /* @__PURE__ */ jsxs13("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 8 }, children: [
-              /* @__PURE__ */ jsxs13("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: [
-                /* @__PURE__ */ jsxs13("h3", { className: "somatic-serif", style: { fontSize: 16, fontWeight: 600, margin: 0 }, children: [
+            /* @__PURE__ */ jsxs15("div", { className: "somatic-card", style: { display: "flex", flexDirection: "column", gap: 8 }, children: [
+              /* @__PURE__ */ jsxs15("div", { style: { display: "flex", alignItems: "center", justifyContent: "space-between" }, children: [
+                /* @__PURE__ */ jsxs15("h3", { className: "somatic-serif", style: { fontSize: 16, fontWeight: 600, margin: 0 }, children: [
                   "Logged Today (",
                   formatDisplayDate(state.today),
                   ")"
                 ] }),
-                /* @__PURE__ */ jsx13("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: "Review / Undo" })
+                /* @__PURE__ */ jsx15("span", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: "Review / Undo" })
               ] }),
-              state.food_today.length === 0 && state.water_today.length === 0 && workoutsToday.length === 0 ? /* @__PURE__ */ jsxs13("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: [
+              state.food_today.length === 0 && state.water_today.length === 0 && workoutsToday.length === 0 ? /* @__PURE__ */ jsxs15("div", { style: { fontSize: 11, color: "var(--s-muted)" }, children: [
                 "No food, drinks, or workouts logged yet on ",
                 formatDisplayDate(state.today),
                 "."
-              ] }) : /* @__PURE__ */ jsxs13("div", { style: { display: "flex", flexDirection: "column", gap: 6, maxHeight: 240, overflowY: "auto" }, children: [
+              ] }) : /* @__PURE__ */ jsxs15("div", { style: { display: "flex", flexDirection: "column", gap: 6, maxHeight: 240, overflowY: "auto" }, children: [
                 state.food_today.map((f) => {
                   const itemLabel = f.items && f.items.length > 0 ? f.items.map((it) => `${it.grams ? `${it.grams}g ` : ""}${it.name}`).join(", ") : f.meal_slot.replace("_", " ");
-                  return /* @__PURE__ */ jsxs13(
+                  return /* @__PURE__ */ jsxs15(
                     "div",
                     {
                       style: {
@@ -11082,9 +11147,9 @@ function App() {
                         fontSize: 11
                       },
                       children: [
-                        /* @__PURE__ */ jsxs13("div", { style: { minWidth: 0, flex: 1 }, children: [
-                          /* @__PURE__ */ jsx13("div", { style: { fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: itemLabel }),
-                          /* @__PURE__ */ jsxs13("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: [
+                        /* @__PURE__ */ jsxs15("div", { style: { minWidth: 0, flex: 1 }, children: [
+                          /* @__PURE__ */ jsx15("div", { style: { fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: itemLabel }),
+                          /* @__PURE__ */ jsxs15("div", { className: "somatic-mono", style: { fontSize: 10, color: "var(--s-muted)" }, children: [
                             Math.round(f.total_kcal),
                             " kcal \xB7 ",
                             Math.round(f.total_protein_g),
@@ -11093,7 +11158,7 @@ function App() {
                             "g"
                           ] })
                         ] }),
-                        /* @__PURE__ */ jsx13(
+                        /* @__PURE__ */ jsx15(
                           "button",
                           {
                             type: "button",
@@ -11101,7 +11166,7 @@ function App() {
                             "aria-label": "Remove food entry",
                             className: "somatic-icon-btn somatic-icon-btn-danger",
                             style: { width: 36, height: 36 },
-                            children: /* @__PURE__ */ jsx13(TrashIcon, { size: 13 })
+                            children: /* @__PURE__ */ jsx15(TrashIcon, { size: 13 })
                           }
                         )
                       ]
@@ -11109,7 +11174,7 @@ function App() {
                     f.id
                   );
                 }),
-                state.water_today.map((w) => /* @__PURE__ */ jsxs13(
+                state.water_today.map((w) => /* @__PURE__ */ jsxs15(
                   "div",
                   {
                     style: {
@@ -11124,7 +11189,7 @@ function App() {
                       fontSize: 11
                     },
                     children: [
-                      /* @__PURE__ */ jsxs13(
+                      /* @__PURE__ */ jsxs15(
                         "span",
                         {
                           className: "somatic-mono",
@@ -11137,7 +11202,7 @@ function App() {
                           ]
                         }
                       ),
-                      /* @__PURE__ */ jsx13(
+                      /* @__PURE__ */ jsx15(
                         "button",
                         {
                           type: "button",
@@ -11145,7 +11210,7 @@ function App() {
                           "aria-label": "Remove water entry",
                           className: "somatic-icon-btn somatic-icon-btn-danger",
                           style: { width: 36, height: 36 },
-                          children: /* @__PURE__ */ jsx13(TrashIcon, { size: 13 })
+                          children: /* @__PURE__ */ jsx15(TrashIcon, { size: 13 })
                         }
                       )
                     ]
@@ -11156,7 +11221,7 @@ function App() {
                   const exList = wk.exercises ?? [];
                   const ex0 = exList[0];
                   const label = exList.length > 1 ? `${wk.modality.replace("_", " ").toUpperCase()} \xB7 ${exList.length} exercises (${exList.map((e) => e.name).filter(Boolean).slice(0, 2).join(", ")})` : ex0?.name ? `${ex0.name} \xB7 ${ex0.sets ?? 3}\xD7${ex0.reps ?? 8} @ ${ex0.weight_kg ?? 0}kg${ex0.rpe ? ` (RPE ${ex0.rpe})` : ""}` : `Workout: ${wk.modality} \xB7 ${wk.duration_min}m`;
-                  return /* @__PURE__ */ jsxs13(
+                  return /* @__PURE__ */ jsxs15(
                     "div",
                     {
                       style: {
@@ -11171,7 +11236,7 @@ function App() {
                         fontSize: 11
                       },
                       children: [
-                        /* @__PURE__ */ jsxs13(
+                        /* @__PURE__ */ jsxs15(
                           "span",
                           {
                             className: "somatic-mono",
@@ -11184,7 +11249,7 @@ function App() {
                             ]
                           }
                         ),
-                        /* @__PURE__ */ jsx13(
+                        /* @__PURE__ */ jsx15(
                           "button",
                           {
                             type: "button",
@@ -11192,7 +11257,7 @@ function App() {
                             "aria-label": "Remove workout entry",
                             className: "somatic-icon-btn somatic-icon-btn-danger",
                             style: { width: 36, height: 36 },
-                            children: /* @__PURE__ */ jsx13(TrashIcon, { size: 13 })
+                            children: /* @__PURE__ */ jsx15(TrashIcon, { size: 13 })
                           }
                         )
                       ]
@@ -11204,7 +11269,7 @@ function App() {
             ] })
           ] })
         ] }),
-        tab === "plan" && /* @__PURE__ */ jsx13(
+        tab === "plan" && /* @__PURE__ */ jsx15(
           PlanView,
           {
             plan,
@@ -11236,7 +11301,7 @@ function App() {
             }
           }
         ),
-        tab === "train" && /* @__PURE__ */ jsx13(
+        tab === "train" && /* @__PURE__ */ jsx15(
           TrainView,
           {
             state,
@@ -11246,7 +11311,7 @@ function App() {
             onDeleteWorkout: (id) => postMutation("workout/delete", { id })
           }
         ),
-        tab === "signals" && /* @__PURE__ */ jsx13(
+        tab === "signals" && /* @__PURE__ */ jsx15(
           SignalsView,
           {
             state,
@@ -11261,7 +11326,7 @@ function App() {
             onOpenWeighPlate: openWeighPlate
           }
         ),
-        tab === "mind" && /* @__PURE__ */ jsx13(
+        tab === "mind" && /* @__PURE__ */ jsx15(
           MindView,
           {
             state,
@@ -11271,36 +11336,36 @@ function App() {
         )
       ] })
     ] }),
-    /* @__PURE__ */ jsx13("nav", { className: "somatic-mobile-bar", children: /* @__PURE__ */ jsxs13("div", { className: "somatic-mobile-bar-inner", children: [
-      navItems.slice(0, 2).map(({ id, label, Icon }) => /* @__PURE__ */ jsxs13(
+    /* @__PURE__ */ jsx15("nav", { className: "somatic-mobile-bar", children: /* @__PURE__ */ jsxs15("div", { className: "somatic-mobile-bar-inner", children: [
+      navItems.slice(0, 2).map(({ id, label, Icon }) => /* @__PURE__ */ jsxs15(
         "button",
         {
           type: "button",
           onClick: () => setTab(id),
           className: `somatic-nav-item ${tab === id ? "somatic-nav-item-active" : ""}`,
           children: [
-            /* @__PURE__ */ jsx13(Icon, { size: 20 }),
+            /* @__PURE__ */ jsx15(Icon, { size: 20 }),
             label
           ]
         },
         id
       )),
-      /* @__PURE__ */ jsx13("button", { type: "button", onClick: () => openQuickSheet("manual"), "aria-label": "Quick Capture", className: "somatic-fab", children: /* @__PURE__ */ jsx13(CameraUploadIcon, { size: 22 }) }),
-      navItems.slice(2).map(({ id, label, Icon }) => /* @__PURE__ */ jsxs13(
+      /* @__PURE__ */ jsx15("button", { type: "button", onClick: () => openQuickSheet("manual"), "aria-label": "Quick Capture", className: "somatic-fab", children: /* @__PURE__ */ jsx15(CameraUploadIcon, { size: 22 }) }),
+      navItems.slice(2).map(({ id, label, Icon }) => /* @__PURE__ */ jsxs15(
         "button",
         {
           type: "button",
           onClick: () => setTab(id),
           className: `somatic-nav-item ${tab === id ? "somatic-nav-item-active" : ""}`,
           children: [
-            /* @__PURE__ */ jsx13(Icon, { size: 20 }),
+            /* @__PURE__ */ jsx15(Icon, { size: 20 }),
             label
           ]
         },
         id
       ))
     ] }) }),
-    /* @__PURE__ */ jsx13(
+    /* @__PURE__ */ jsx15(
       CameraQuickSheet,
       {
         open: fabOpen,
