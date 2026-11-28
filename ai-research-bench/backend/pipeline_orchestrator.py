@@ -33,6 +33,9 @@ def _redact_public(text: str) -> tuple[str, list[str]]:
 
 
 def _harkness_bin(cfg: RuntimeConfig) -> list[str] | None:
+    venv_bin = cfg.harkness_root / ".venv" / "bin" / "harkness"
+    if venv_bin.is_file():
+        return [str(venv_bin)]
     found = shutil.which("harkness")
     if found:
         return [found]
