@@ -105,9 +105,9 @@ def test_lh_sim_validation_and_bounds():
         "version": 1, "sim_id": "conv2d-stepper", "title": "Too big",
         "params": {"input": big_mat, "kernel": [[1, 0], [0, 1]]}
     })) is None
-    # Max 1 sim per reply
-    two = f"```lh-sim\n{json.dumps(valid_specs[0])}\n```\n\n```lh-sim\n{json.dumps(valid_specs[4])}\n```"
-    assert render_bridge.render_text(two)["html"].count('data-part="sim-host"') == 1
+    # Max 2 sims per reply
+    three = "\n\n".join(f"```lh-sim\n{json.dumps(spec)}\n```" for spec in valid_specs[:3])
+    assert render_bridge.render_text(three)["html"].count('data-part="sim-host"') == 2
 
     # Alias normalization observed in live model replies (without relaxing safety bounds)
     sql_alias = json.dumps({

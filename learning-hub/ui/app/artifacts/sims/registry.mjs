@@ -1,4 +1,5 @@
 /** Registry & hydrator for offline parameterized `lh-sim` widgets. */
+import {h, replace} from '../../dom.mjs';
 import * as bayes from './bayes-explorer.mjs';
 import * as conv2d from './conv2d-stepper.mjs';
 import * as series from './series-ratio-plot.mjs';
@@ -48,6 +49,51 @@ const PREDICT_PROMPTS = Object.freeze({
   'distribution-ci-explorer': 'Predict whether the interval widens or narrows before changing n or variance.',
 });
 
+function normalizeSpec(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const {sim_id, id, sim, widget, kind, type, version = 1, params, state, config, title, caption, description,
+    worksheet_seed, predict_prompt, predict, prompt, ...flat} = raw;
+  const simId = sim_id ?? [id, sim, widget, kind, type].find(alias => Object.hasOwn(SIMS, alias));
+  if (version !== 1 || typeof simId !== 'string' || !Object.hasOwn(SIMS, simId)) return null;
+
+  const container = params ?? state ?? config;
+  if (container !== undefined && (typeof container !== 'object' || Array.isArray(container))) return null;
+  const values = container ? {...container} : Object.fromEntries(Object.entries(flat).filter(([, value]) =>
+    value === null || ['string', 'number', 'boolean'].includes(typeof value)));
+  if (simId === 'series-ratio-plot') {
+    values.n_terms = values.n_terms ?? values.n ?? 16;
+    if (!Number.isInteger(values.n_terms) || values.n_terms < 5 || values.n_terms > 40) return null;
+  } else if (simId === 'sql-join-explorer') {
+    values.join_type = String(values.join_type ?? values.join ?? 'INNER').trim().toUpperCase();
+    if (!['INNER', 'LEFT', 'RIGHT', 'FULL', 'CROSS'].includes(values.join_type)) return null;
+  } else if (simId === 'conv2d-stepper') {
+    if (![1, 2].includes(values.stride ?? 1) || ![0, 1].includes(values.padding ?? 0)) return null;
+  } else if (simId === 'search-mdp-stepper' && values.mode === 'mdp') {
+    if (![2, 3, 4].includes(values.rows ?? 3) || ![2, 3, 4].includes(values.cols ?? 4)) return null;
+  }
+
+  return {
+    sim_id: simId, params: values, worksheet_seed,
+    title: typeof title === 'string' && title.trim() ? title : simId.replace(/(^|-)(\w)/g, (_, dash, ch) => `${dash ? ' ' : ''}${ch.toUpperCase()}`),
+    caption: caption ?? description,
+    predict_prompt: [predict_prompt, predict, prompt].find(value => typeof value === 'string' && value.trim()),
+  };
+}
+
+function showSimFallback(host) {
+  const raw = host.dataset.simSpec;
+  delete host.dataset.simSpec;
+  host.dataset.hydrated = 'error';
+  host.dataset.lhFallback = 'true';
+  host.dataset.part = 'sim-error';
+  host.classList.replace('lh-sim-host', 'lh-sim-error');
+  replace(host,
+    h('p', {class: 'lh-truncated', attrs: {role: 'note'}, text: 'Interactive simulator block could not be shown.'}),
+    h('details', null, h('summary', {text: 'Details'}),
+      h('pre', {class: 'md-code', dataset: {lang: 'lh-sim'}}, h('code', {text: raw}))),
+  );
+}
+
 function attachPredictBar(host, spec) {
   if (!host?.ownerDocument || host.querySelector('[data-part="sim-predict"]')) return;
   const doc = host.ownerDocument;
@@ -92,16 +138,15 @@ function attachPredictBar(host, spec) {
 export function hydrateSimulators(root, deps = {}) {
   for (const host of Array.from(root.querySelectorAll('.lh-sim-host[data-sim-spec]'))) {
     if (host.dataset.hydrated === 'true') continue;
-    let spec = null;
-    try { spec = JSON.parse(host.dataset.simSpec); } catch { spec = null; }
-    const engine = spec && SIMS[spec.sim_id];
-    if (!engine) continue;
     try {
-      engine.mount(host, spec, deps);
+      const spec = normalizeSpec(JSON.parse(host.dataset.simSpec));
+      if (!spec) { showSimFallback(host); continue; }
+      SIMS[spec.sim_id].mount(host, spec, deps);
       attachPredictBar(host, spec);
       host.dataset.hydrated = 'true';
+      host.dataset.simMounted = 'true';
     } catch {
-      host.dataset.hydrated = 'error';
+      showSimFallback(host);
     }
   }
 }

@@ -683,7 +683,6 @@ def _debate_html(eng: dict, body: str) -> str:
 
 
 _CHECK_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-check(?:[ \t]|$)", re.I | re.M)
-_SIM_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-sim(?:[ \t]|$)", re.I | re.M)
 
 
 def _split_fence_kind(text: str, lang: str, cap: int, prefix: str):
@@ -708,29 +707,23 @@ def _split_fence_kind(text: str, lang: str, cap: int, prefix: str):
 
 
 def _debate_markdown_html(eng: dict, text: str) -> str:
-    """``_markdown_html`` with fenced ``lh-debate``, ``lh-check``, and ``lh-sim`` blocks."""
+    """``_markdown_html`` with fenced ``lh-debate`` and ``lh-check`` blocks."""
     has_deb = bool(_DEBATE_FENCE.search(text))
     has_chk = bool(_CHECK_FENCE.search(text))
-    has_sim = bool(_SIM_FENCE.search(text))
-    if not (has_deb or has_chk or has_sim):
+    if not (has_deb or has_chk):
         return _markdown_html(eng, text)
     stripped = text
-    debates, checks, sims = [], [], []
+    debates, checks = [], []
     if has_deb:
         stripped, debates = _split_debates(stripped)
     if has_chk:
         stripped, checks = _split_fence_kind(stripped, render_checks.CHECK_LANG, render_checks.MAX_CHECKS, "LHCHK")
-    if has_sim:
-        stripped, sims = _split_fence_kind(stripped, render_sims.SIM_LANG, render_sims.MAX_SIMS, "LHSIM")
     out = _markdown_html(eng, stripped)
     for token, body in debates:
         block = _debate_html(eng, body)
         out = out.replace(f"<p>{token}</p>", block) if f"<p>{token}</p>" in out else out.replace(token, block)
     for token, body in checks:
         block = render_checks.check_html(body)
-        out = out.replace(f"<p>{token}</p>", block) if f"<p>{token}</p>" in out else out.replace(token, block)
-    for token, body in sims:
-        block = render_sims.sim_html(body)
         out = out.replace(f"<p>{token}</p>", block) if f"<p>{token}</p>" in out else out.replace(token, block)
     return out
 
@@ -743,12 +736,12 @@ _TUTOR_FENCE_HTML = re.compile(
 
 
 def _nested_tutor_fences(eng: dict, content: str, offers: list, directives: dict | None = None) -> str:
-    """Handle tutor fences the Markdown engine found under a list or blockquote."""
+    """Handle remaining tutor fences in Markdown output, including nested ones."""
     seen = {(offer["kind"], offer["topic"].casefold()) for offer in offers}
     visuals = content.count('<figure class="lh-visual"') + content.count('<figure class="lh-visual ')
     debates = content.count('<section class="lh-debate"') + content.count('<section class="lh-debate ')
     checks = content.count('data-part="check-host"') + content.count('data-part="check-error"')
-    sims = content.count('data-part="sim-host"') + content.count('data-part="sim-error"')
+    sims = 0
 
     def convert(match):
         nonlocal visuals, debates, checks, sims
@@ -780,9 +773,13 @@ def _nested_tutor_fences(eng: dict, content: str, offers: list, directives: dict
         if not is_open and lang == render_checks.CHECK_LANG and checks < render_checks.MAX_CHECKS:
             checks += 1
             return render_checks.check_html(body)
-        if not is_open and lang == render_sims.SIM_LANG and sims < render_sims.MAX_SIMS:
-            sims += 1
-            return render_sims.sim_html(body)
+        if not is_open and lang == render_sims.SIM_LANG:
+            spec = render_sims.parse_sim(body)
+            if spec is None:
+                return render_sims.sim_fallback_html(body)
+            if sims < render_sims.MAX_SIMS:
+                sims += 1
+                return render_sims.sim_host_html(spec)
         return match[0]
 
     return _TUTOR_FENCE_HTML.sub(convert, content)

@@ -19,6 +19,10 @@ SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$")
 _KINDS = ("mcq", "numeric", "cloze")
 _INVISIBLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 _BLANK_RE = re.compile(r"\{\{blank\}\}")
+_JSON_STRING = re.compile(r'"(?:[^"\\]|\\[\s\S])*"')
+_BAD_JSON_ESCAPE = re.compile(r"""(?<!\\)\\(?!['"\\/bfnrtu])""")
+_CHOICE_FIELDS = ("options", "choices")
+_ANSWER_FIELDS = ("correct_index", "correctIndex", "answer_index", "answer", "correct")
 
 
 def _clean(value, limit: int, *, allow_empty: bool = False) -> str | None:
@@ -46,7 +50,7 @@ def _normalize_check_raw(raw: dict) -> dict | None:
     alias_keys = {
         "version", "id", "kind", "type", "course_id", "unit_id", "concept_tag",
         "prompt", "question", "text", "sentence", "hint", "mcq", "numeric", "cloze", "feedback",
-        "options", "correct_index", "correctIndex", "answer_index",
+        *_CHOICE_FIELDS, *_ANSWER_FIELDS,
         "expected", "tolerance", "unit", "template", "blanks", "case_sensitive",
         "explanation",
     }
@@ -59,17 +63,18 @@ def _normalize_check_raw(raw: dict) -> dict | None:
         val = norm.pop(pk, None)
         if "prompt" not in norm and isinstance(val, str) and val.strip():
             norm["prompt"] = val
+    check_type = norm.pop("type", None)
     if "kind" not in norm:
-        if isinstance(norm.get("type"), str):
-            norm["kind"] = norm.pop("type")
-        elif "mcq" in norm or ("options" in norm and any(k in norm for k in ("correct_index", "correctIndex", "answer_index"))):
+        if isinstance(check_type, str):
+            norm["kind"] = check_type
+        elif "mcq" in norm or (any(k in norm for k in _CHOICE_FIELDS) and any(k in norm for k in _ANSWER_FIELDS)):
             norm["kind"] = "mcq"
         elif "numeric" in norm or "expected" in norm:
             norm["kind"] = "numeric"
         elif "cloze" in norm or ("template" in norm and "blanks" in norm):
             norm["kind"] = "cloze"
-    elif "type" in norm:
-        norm.pop("type")
+    if norm.get("kind") == "multiple_choice":
+        norm["kind"] = "mcq"
 
     prompt = norm.get("prompt")
     if isinstance(prompt, str) and "{{blank}}" in prompt and norm.get("kind") == "cloze" and "cloze" in norm and isinstance(norm["cloze"], dict) and not norm["cloze"].get("template"):
@@ -82,9 +87,10 @@ def _normalize_check_raw(raw: dict) -> dict | None:
         norm["id"] = "chk-" + hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
 
     kind = norm.get("kind")
-    if kind == "mcq" and "mcq" not in norm and "options" in norm:
-        idx = next((norm.pop(k) for k in ("correct_index", "correctIndex", "answer_index") if k in norm), None)
-        norm["mcq"] = {"options": norm.pop("options"), "correct_index": idx}
+    if kind == "mcq" and "mcq" not in norm and any(k in norm for k in _CHOICE_FIELDS):
+        options = next(norm[k] for k in _CHOICE_FIELDS if k in norm)
+        idx = next((norm[k] for k in _ANSWER_FIELDS if k in norm), None)
+        norm["mcq"] = {"options": options, "correct_index": idx}
     elif kind == "numeric" and "numeric" not in norm and "expected" in norm:
         num_obj = {"expected": norm.pop("expected"), "tolerance": norm.pop("tolerance", 0.05)}
         if "unit" in norm:
@@ -112,7 +118,7 @@ def _normalize_check_raw(raw: dict) -> dict | None:
         norm["feedback"] = fb
 
     # Clean up remaining alias keys if not consumed above
-    for k in ("options", "correct_index", "correctIndex", "answer_index", "expected", "tolerance", "unit", "template", "blanks", "case_sensitive"):
+    for k in (*_CHOICE_FIELDS, *_ANSWER_FIELDS, "expected", "tolerance", "unit", "template", "blanks", "case_sensitive"):
         norm.pop(k, None)
     return norm
 
@@ -123,7 +129,15 @@ def parse_check(body: str) -> dict | None:
         return None
     try:
         raw = json.loads(body, object_pairs_hook=_unique_pairs)
-    except (ValueError, TypeError):
+    except json.JSONDecodeError:
+        repaired = _JSON_STRING.sub(lambda match: _BAD_JSON_ESCAPE.sub(lambda _: "\\\\", match[0]), body)
+        if repaired == body:
+            return None
+        try:
+            raw = json.loads(repaired, object_pairs_hook=_unique_pairs)
+        except (ValueError, RecursionError):
+            return None
+    except (ValueError, RecursionError):
         return None
     if not isinstance(raw, dict):
         return None
@@ -248,13 +262,12 @@ def _safe_json_attr(spec: dict) -> str:
 
 
 def check_html(body: str) -> str:
-    """Render a validated ``lh-check`` spec as an inert host or an escaped error box."""
+    """Render a validated ``lh-check`` spec as an inert host or a brief error note."""
     spec = parse_check(body)
     if spec is None:
         return (
-            '<section class="lh-check lh-check-error" data-part="check-error">'
-            '<p class="lh-truncated" role="note">Quick check block could not be shown.</p>'
-            f'<pre class="md-code" data-lang="lh-check"><code>{html.escape(str(body or ""), quote=False)}</code></pre>'
+            '<section class="lh-check lh-check-error" data-part="check-error" data-lh-fallback="true">'
+            '<p class="lh-truncated" role="note">Quick check unavailable — ask the tutor to retry.</p>'
             '</section>'
         )
     encoded = _safe_json_attr(spec)

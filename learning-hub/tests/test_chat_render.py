@@ -107,6 +107,62 @@ def test_a_visual_fence_becomes_the_guides_svg_figure_beside_math_code_and_a_tab
     assert "```" not in html and '"kind"' not in html and problems(html) == []
 
 
+@pytest.mark.parametrize("single_escaped", [False, True])
+def test_flat_simulator_and_quick_check_payloads_render_together(single_escaped):
+    question = r"Does $\sum_{n=0}^{\infty} (0.5)^n$ converge?"
+    options = ["Yes, to 2", "No, diverges", "Yes, to 1"]
+    check = json.dumps({"kind": "mcq", "question": question, "options": options, "answer": 0})
+    if single_escaped:
+        check = check.replace("\\\\", "\\")
+    text = (
+        'Try these:\n\n'
+        '```lh-sim\n{"sim_id": "series-ratio-plot", "r": 0.5, "n": 6}\n```\n\n'
+        '```lh-sim\n{"sim_id": "sql-join-explorer", "join": "LEFT"}\n```\n\n'
+        f'```lh-check\n{check}\n```'
+    )
+    result = rb.render_text(text)
+    parser = Tags()
+    parser.feed(result["html"])
+    sims = [json.loads(attrs["data-sim-spec"]) for _, attrs, _ in parser.found if "data-sim-spec" in attrs]
+    checks = [json.loads(attrs["data-check-spec"]) for _, attrs, _ in parser.found if "data-check-spec" in attrs]
+
+    assert result["engine"] == "markdown"
+    assert [sim["sim_id"] for sim in sims] == ["series-ratio-plot", "sql-join-explorer"]
+    assert sims[0]["params"]["r"] == 0.5 and sims[0]["params"]["n_terms"] == 6
+    assert sims[1]["params"]["join_type"] == "LEFT"
+    assert len(checks) == 1
+    assert checks[0]["prompt"] == question
+    assert checks[0]["mcq"] == {"options": options, "correct_index": 0}
+    assert 'data-lh-fallback' not in result["html"] and problems(result["html"]) == []
+
+
+def test_invalid_simulators_leave_mount_slots_and_invalid_checks_hide_answers():
+    text = (
+        '```lh-sim\n{"widget": "unknown", "label": "<b>raw</b>"}\n```\n\n'
+        '> ```lh-sim\n> {"sim": "series-ratio-plot", "state": {"n": 6}}\n> ```\n\n'
+        '```lh-sim\n{"id": "sql-join-explorer", "config": {"join": "LEFT"}}\n```\n\n'
+        '```lh-sim\n{"id": "bayes-explorer"}\n```\n\n'
+        '```lh-check\n{"type": "multiple_choice", "prompt": "Pick one.", '
+        '"choices": ["Hidden answer", "Another answer"], "correct": 3}\n```'
+    )
+    result = rb.render_text(text)["html"]
+    assert result.count('data-part="sim-host"') == 2
+    assert result.count('data-lh-fallback="true"') == 2
+    assert '<details><summary>Details</summary><pre' in result
+    assert '&lt;b&gt;raw&lt;/b&gt;' in result
+    assert result.count('<pre') == 2 and problems(result) == []
+    assert 'Quick check unavailable — ask the tutor to retry.' in result
+    assert 'Hidden answer' not in result
+
+
+@pytest.mark.parametrize("answer_field", ["answer", "correct", "answer_index"])
+def test_multiple_choice_type_and_choice_aliases(answer_field):
+    body = json.dumps({"type": "multiple_choice", "prompt": "Pick one.", "choices": ["One", "Two"], answer_field: 0})
+    spec = rb.render_checks.parse_check(body)
+    assert spec["kind"] == "mcq"
+    assert spec["mcq"] == {"options": ["One", "Two"], "correct_index": 0}
+
+
 def test_engine_alignment_and_boxed_styles_are_the_only_styles_outside_svg():
     html = rb.render_text("| a | b |\n|:-:|--:|\n| 1 | 2 |\n\n$\\boxed{x}$")["html"]
     assert 'style="text-align:center"' in html and problems(html) == []

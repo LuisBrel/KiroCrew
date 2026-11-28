@@ -12,7 +12,7 @@ import math
 import re
 
 SIM_LANG = "lh-sim"
-MAX_SIMS = 1
+MAX_SIMS = 2
 MAX_SIM_JSON = 12000
 SIM_IDS = (
     "bayes-explorer",
@@ -253,82 +253,85 @@ def _validate_frames(frames) -> list[dict] | None:
 
 def _normalize_sim_raw(raw: dict) -> dict | None:
     """Normalize harmless LLM alias keys for allowlisted simulators while keeping strict bounds."""
-    allowed_aliases = {
-        "version", "sim_id", "kind", "type", "id", "title", "caption", "description",
-        "worksheet_seed", "params",
-        # Flat/SQL alias keys seen in live tutor replies
+    legacy_flat = {
         "left", "right", "left_rows", "right_rows", "join_type", "join_key",
         "left_key", "right_key", "modes", "filter", "threshold",
         "preset", "r", "p", "n_terms", "prior", "sensitivity",
         "false_positive_rate", "population", "input", "kernel", "stride", "padding",
         "a", "h", "frames", "steps", "code",
     }
-    if set(raw) - allowed_aliases:
-        return None
     norm = dict(raw)
-    if "version" not in norm:
-        norm["version"] = 1
-    if "sim_id" not in norm:
-        for k in ("kind", "type", "id"):
-            if k in norm and isinstance(norm[k], str) and norm[k] in SIM_IDS:
-                norm["sim_id"] = norm.pop(k)
-                break
-    for k in ("kind", "type", "id"):
-        norm.pop(k, None)
-    if "caption" not in norm and isinstance(norm.get("description"), str):
-        norm["caption"] = norm.pop("description")[:220]
-    else:
-        norm.pop("description", None)
-
+    norm.setdefault("version", 1)
+    for key in ("id", "sim", "widget", "kind", "type"):
+        alias = norm.pop(key, None)
+        if alias in SIM_IDS:
+            norm.setdefault("sim_id", alias)
     sim_id = norm.get("sim_id")
     if sim_id not in SIM_IDS:
         return None
-    params = dict(norm["params"]) if isinstance(norm.get("params"), dict) else {}
+
+    description = norm.pop("description", None)
+    if isinstance(description, str):
+        norm.setdefault("caption", description[:220])
+    for key in ("predict", "prompt"):
+        prompt = norm.pop(key, None)
+        if isinstance(prompt, str) and prompt.strip():
+            norm.setdefault("predict_prompt", prompt)
+
+    containers = [norm.pop(key) for key in ("params", "state", "config") if key in norm]
+    if containers and not isinstance(containers[0], dict):
+        return None
+    params = dict(containers[0]) if containers else {}
+    metadata = {"version", "sim_id", "title", "caption", "worksheet_seed", "predict_prompt"}
+    flat = {key: norm.pop(key) for key in raw if key in norm and key not in metadata}
+    for key, value in flat.items():
+        if key not in legacy_flat:
+            if containers or type(value) not in (str, int, float, bool, type(None)):
+                return None
+            params[key] = value
 
     if sim_id == "sql-join-explorer":
-        left = norm.pop("left", None)
-        right = norm.pop("right", None)
+        left = flat.get("left")
+        right = flat.get("right")
         if "left_rows" not in params:
             if isinstance(left, dict) and isinstance(left.get("rows"), list):
                 params["left_rows"] = left["rows"]
             elif isinstance(left, list):
                 params["left_rows"] = left
-            elif "left_rows" in norm:
-                params["left_rows"] = norm.pop("left_rows")
+            elif "left_rows" in flat:
+                params["left_rows"] = flat["left_rows"]
         if "right_rows" not in params:
             if isinstance(right, dict) and isinstance(right.get("rows"), list):
                 params["right_rows"] = right["rows"]
             elif isinstance(right, list):
                 params["right_rows"] = right
-            elif "right_rows" in norm:
-                params["right_rows"] = norm.pop("right_rows")
-        jk = norm.pop("join_key", None)
+            elif "right_rows" in flat:
+                params["right_rows"] = flat["right_rows"]
+        jk = flat.get("join_key")
         if isinstance(jk, dict):
             if "left_key" not in params and isinstance(jk.get("left"), str):
                 params["left_key"] = jk["left"]
             if "right_key" not in params and isinstance(jk.get("right"), str):
                 params["right_key"] = jk["right"]
         for k in ("left_key", "right_key", "join_type"):
-            if k in norm and k not in params:
-                params[k] = norm.pop(k)
-        modes = norm.pop("modes", None)
+            if k in flat:
+                params.setdefault(k, flat[k])
+        if "join" in params:
+            params.setdefault("join_type", params.pop("join"))
+        modes = flat.get("modes")
         if "join_type" not in params and isinstance(modes, list) and modes:
             params["join_type"] = str(modes[0]).upper()
-        norm.pop("filter", None)
     else:
         for k in ("preset", "r", "p", "n_terms", "prior", "sensitivity",
                   "false_positive_rate", "population", "input", "kernel",
                   "stride", "padding", "a", "h", "frames", "code"):
-            if k in norm and k not in params:
-                params[k] = norm.pop(k)
-        if "steps" in norm and "frames" not in params and isinstance(norm["steps"], list):
-            params["frames"] = norm.pop("steps")
+            if k in flat:
+                params.setdefault(k, flat[k])
+        if isinstance(flat.get("steps"), list):
+            params.setdefault("frames", flat["steps"])
+        if sim_id == "series-ratio-plot" and "n" in params:
+            params.setdefault("n_terms", params.pop("n"))
 
-    # Clean up remaining SQL aliases for non-SQL sims or leftover metadata
-    for k in ("left", "right", "left_rows", "right_rows", "join_type", "join_key",
-              "left_key", "right_key", "modes", "filter", "threshold",
-              "frames", "steps", "code"):
-        norm.pop(k, None)
     norm["params"] = params
     if not isinstance(norm.get("title"), str) or len(norm["title"].strip()) < 3:
         norm["title"] = sim_id.replace("-", " ").title()
@@ -356,8 +359,6 @@ def parse_sim(body: str) -> dict | None:
     raw = _normalize_sim_raw(raw)
     if not isinstance(raw, dict):
         return None
-    if set(raw) - {"version", "sim_id", "title", "caption", "worksheet_seed", "params"}:
-        return None
     if raw.get("version") != 1:
         return None
     sim_id = raw.get("sim_id")
@@ -367,7 +368,8 @@ def parse_sim(body: str) -> dict | None:
     if not title or len(title) < 3:
         return None
     caption = _str(raw.get("caption"), 220, allow_empty=True)
-    if caption is None:
+    predict_prompt = _str(raw.get("predict_prompt"), 220, allow_empty=True)
+    if caption is None or predict_prompt is None:
         return None
     params = raw.get("params")
     if not isinstance(params, dict):
@@ -402,15 +404,19 @@ def parse_sim(body: str) -> dict | None:
         clean_params = {"preset": preset, "r": r, "p": p, "n_terms": n_terms}
 
     elif sim_id == "sql-join-explorer":
-        jtype = str(params.get("join_type", "INNER")).upper()
-        left_rows = _validate_rows(params.get("left_rows"))
-        right_rows = _validate_rows(params.get("right_rows"))
+        jtype = str(params.get("join_type", "INNER")).strip().upper()
         lkey = _str(params.get("left_key", "id"), 24)
         rkey = _str(params.get("right_key", "id"), 24)
-        if jtype not in _JOIN_TYPES or left_rows is None or right_rows is None or not lkey or not rkey:
+        if jtype not in _JOIN_TYPES or not lkey or not rkey:
             return None
-        clean_params = {"join_type": jtype, "left_rows": left_rows, "right_rows": right_rows,
-                        "left_key": lkey, "right_key": rkey}
+        clean_params = {"join_type": jtype, "left_key": lkey, "right_key": rkey}
+        # With neither table supplied, the client uses its built-in example rows.
+        if "left_rows" in params or "right_rows" in params:
+            left_rows = _validate_rows(params.get("left_rows"))
+            right_rows = _validate_rows(params.get("right_rows"))
+            if left_rows is None or right_rows is None:
+                return None
+            clean_params.update(left_rows=left_rows, right_rows=right_rows)
 
     elif sim_id == "function-shift-explorer":
         preset = params.get("preset", "quadratic")
@@ -660,6 +666,8 @@ def parse_sim(body: str) -> dict | None:
     spec = {"version": 1, "sim_id": sim_id, "title": title, "params": clean_params}
     if caption:
         spec["caption"] = caption
+    if predict_prompt:
+        spec["predict_prompt"] = predict_prompt
     if "worksheet_seed" in raw:
         ws = raw["worksheet_seed"]
         if not isinstance(ws, dict) or set(ws) - {"language", "code"}:
@@ -686,13 +694,20 @@ def _safe_json_attr(spec: dict) -> str:
 def sim_html(body: str) -> str:
     """Render a validated ``lh-sim`` spec as an inert host or an escaped error box."""
     spec = parse_sim(body)
-    if spec is None:
-        return (
-            '<section class="lh-sim lh-sim-error" data-part="sim-error">'
-            '<p class="lh-truncated" role="note">Interactive simulator block could not be shown.</p>'
-            f'<pre class="md-code" data-lang="lh-sim"><code>{html.escape(str(body or ""), quote=False)}</code></pre>'
-            '</section>'
-        )
+    return sim_fallback_html(body) if spec is None else sim_host_html(spec)
+
+
+def sim_fallback_html(body: str) -> str:
+    return (
+        '<section class="lh-sim lh-sim-error" data-part="sim-error" data-lh-fallback="true">'
+        '<p class="lh-truncated" role="note">Interactive simulator block could not be shown.</p>'
+        '<details><summary>Details</summary>'
+        f'<pre class="md-code" data-lang="lh-sim"><code>{html.escape(str(body or ""), quote=False)}</code></pre>'
+        '</details></section>'
+    )
+
+
+def sim_host_html(spec: dict) -> str:
     encoded = _safe_json_attr(spec)
     title = html.escape(spec["title"], quote=False)
     return (

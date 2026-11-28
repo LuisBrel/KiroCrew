@@ -23,7 +23,6 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
     if (host.dataset.hydrated === 'true') continue;
     const spec = parseJsonSafe(host.dataset.checkSpec);
     if (!spec || !spec.kind) continue;
-    host.dataset.hydrated = 'true';
 
     const title = h('p', {class: 'lh-check-prompt', text: spec.prompt});
     const feedbackEl = h('p', {class: 'lh-check-feedback', hidden: true, attrs: {role: 'status'}});
@@ -175,6 +174,7 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
       }
     }
 
+    if (!checkAction) continue;
     const actions = h('div', {class: 'lh-row lh-check-actions'}, spec.kind === 'numeric' ? null : checkAction, hintBtn, logBtn, logStatus);
     replace(
       host,
@@ -185,6 +185,8 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
       hintEl,
       feedbackEl,
     );
+    host.dataset.hydrated = 'true';
+    host.dataset.checkMounted = 'true';
   }
 }
 

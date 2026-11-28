@@ -154,12 +154,14 @@ export function createRenderClient(api, {win = globalThis} = {}) {
 export function enhanceCode(root, {win = globalThis, onWorksheet = null} = {}) {
   const doc = root.ownerDocument || document;
   for (const pre of Array.from(root.querySelectorAll('pre'))) {
-    if (pre.parentElement && pre.parentElement.classList.contains('lh-code')) continue;
+    if (pre.closest('[data-lh-fallback="true"], .lh-code')) continue;
     const wrap = h('div', {class: 'lh-code'});
     pre.replaceWith(wrap);
     const header = h('div', {class: 'lh-code-head'});
     if (pre.dataset.lang) header.appendChild(h('span', {text: pre.dataset.lang}));
     const copy = h('button', {type: 'button', class: 'lh-copy', text: 'Copy', attrs: {'aria-label': 'Copy this code', title: 'Copy this code'}});
+    const copyStatus = h('span', {class: 'lh-vh', attrs: {role: 'status'}});
+    let reset;
     copy.addEventListener('click', async () => {
       const text = (pre.querySelector('code') || pre).textContent;
       let ok = false;
@@ -168,17 +170,23 @@ export function enhanceCode(root, {win = globalThis, onWorksheet = null} = {}) {
         try { const range = doc.createRange(); range.selectNodeContents(pre); const sel = win.getSelection(); sel.removeAllRanges(); sel.addRange(range); } catch { /* nothing to select */ }
       }
       copy.textContent = ok ? 'Copied' : 'Selected: copy it';
+      copyStatus.textContent = copy.textContent;
       copy.dataset.state = ok ? 'copied' : 'selected';
-      win.setTimeout(() => { copy.textContent = 'Copy'; delete copy.dataset.state; }, 2000);
+      win.clearTimeout(reset);
+      reset = win.setTimeout(() => {
+        copy.textContent = 'Copy';
+        copyStatus.textContent = '';
+        delete copy.dataset.state;
+      }, ok ? 1500 : 2000);
     });
-    header.appendChild(copy);
+    header.append(copy);
     if (onWorksheet && /^(?:python3?|py|sql|sqlite3?)$/i.test(pre.dataset.lang || '')) {
       const use = h('button', {type: 'button', class: 'lh-copy', text: 'Try in worksheet',
         attrs: {title: 'Open this code for editing and running'}});
       use.addEventListener('click', () => onWorksheet(pre.dataset.lang, (pre.querySelector('code') || pre).textContent));
       header.append(use);
     }
-    wrap.append(header, pre);
+    wrap.append(header, copyStatus, pre);
   }
   return root;
 }
@@ -250,7 +258,7 @@ const CSS_RICH = `
 .lh-app math munder > :last-child, .lh-app math mover > :last-child,
 .lh-app math munderover > :nth-child(n+2) { font-size: .82em; }
 .lh-app annotation { display: none; }
-.lh-app .md-math, .lh-app .lh-reader .expr { margin: 12px 0; padding: 12px 16px; overflow-x: auto; border: 1px solid var(--lh-border);
+.lh-app .md-math, .lh-app .lh-reader .expr { margin: 12px 0; padding-inline: 16px; overflow-x: auto; border: 1px solid var(--lh-border);
   border-radius: var(--lh-r-md); background: var(--lh-bg); max-width: 100%; box-sizing: border-box; }
 .lh-app math[display="block"], .lh-app .md-math > math, .lh-app .lh-reader .expr math { display: block math; overflow-x: auto; font-size: 1.24em; padding: 2px 0; }
 .lh-app .lh-rich math:not([display="block"]) { display: math; math-style: compact; overflow: visible; font-size: 1.04em; padding: 0; vertical-align: baseline; }
