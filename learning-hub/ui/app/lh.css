@@ -265,6 +265,7 @@
 .lh-app .lh-icon-btn[aria-expanded="true"], .lh-app .lh-icon-btn[aria-pressed="true"] { background: var(--lh-soft); color: var(--lh-accent); box-shadow: var(--lh-shadow-btn); }
 
 .lh-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); font-size: 11px; line-height: 1.5; font-weight: 600; color: var(--lh-muted); white-space: nowrap; }
+.lh-app .lh-question-kind { justify-self: start; width: fit-content; }
 .lh-meta .lh-badge, .lh-app [data-part="syntea-importance-badge"] { max-width: 100%; white-space: normal; text-align: left; }
 .lh-tone-accent { color: var(--lh-accent); background: var(--lh-soft); border-color: transparent; }
 .lh-tone-success { color: var(--lh-success); background: color-mix(in srgb, var(--lh-success) 9%, var(--lh-card)); border-color: color-mix(in srgb, var(--lh-success) 22%, var(--lh-card)); }

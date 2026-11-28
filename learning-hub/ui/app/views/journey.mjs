@@ -62,6 +62,7 @@ const CSS = `
 .lh-app .lh-journey-embed > .lh-journey-side > .lh-card { padding: 13px 15px; box-shadow: none; }
 .lh-app .lh-journey-embed > .lh-journey-side > .lh-card:last-child { display: none; }
 .lh-app .lh-journey-embed .lh-journey-map { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.lh-app .lh-journey-embed .lh-journey-step { grid-template-columns: 1fr; justify-items: center; align-items: start; align-content: start; text-align: center; font-size: 11px; }
 .lh-app .lh-journey-embed .lh-journey-step { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 7px 3px; font-size: 11px; }
 .lh-app .lh-journey-embed .lh-journey-main { padding: 20px; border: 0; box-shadow: none; background: transparent; }
 .lh-app .lh-journey-embed .lh-journey-head { margin-bottom: 14px; }
@@ -74,7 +75,7 @@ const CSS = `
 .lh-app .lh-journey[data-guide-open="true"] > .lh-journey-side { display: none; }
 .lh-app .lh-journey[data-guide-open="true"] > .lh-guide-dock { grid-area: guide; }
 @container (max-width: 900px) { .lh-app .lh-journey[data-guide-open="true"] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "guide"; } .lh-app .lh-tutor-guided .lh-guide-dock { position: static; height: min(72svh, 680px); } }
-@container (max-width: 760px) { .lh-app .lh-journey { grid-template-columns: minmax(0, 1fr); } .lh-app .lh-journey-side { position: static; } .lh-app .lh-journey-map { grid-template-columns: repeat(5, minmax(0, 1fr)); } .lh-app .lh-journey-step { grid-template-columns: 1fr; justify-items: center; text-align: center; font-size: 11px; } .lh-app .lh-journey-embed .lh-journey-main { padding: 14px; } }
+@container (max-width: 760px) { .lh-app .lh-journey { grid-template-columns: minmax(0, 1fr); } .lh-app .lh-journey-side { position: static; } .lh-app .lh-journey-map { grid-template-columns: repeat(5, minmax(0, 1fr)); } .lh-app .lh-journey-step { grid-template-columns: 1fr; justify-items: center; align-items: start; align-content: start; text-align: center; font-size: 11px; } .lh-app .lh-journey-embed .lh-journey-main { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .lh-app .lh-journey * { scroll-behavior: auto !important; } }
 `;
 
@@ -604,7 +605,7 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
     const options = scopeOptions();
     if (!options.some(row => row.scope === pickedScope)) pickedScope = options[0]?.scope || 'course';
     const selected = options.find(row => row.scope === pickedScope);
-    const where = selected?.label || 'the whole course';
+    const where = (selected?.label || 'the whole course').replace(/^(\d+(?:\.\d+)*)\s+·\s+\1\b/, '$1');
     const hasSavedQuiz = practiceData?.sets.some(set => set.scope === pickedScope && set.kind === 'quiz');
     const missingQuiz = selected?.quiz === 0 && !hasSavedQuiz;
     const selectId = uid('lh-loop-scope');
