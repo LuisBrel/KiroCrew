@@ -36,13 +36,31 @@ _FUNC_PRESETS = ("quadratic", "linear", "sqrt_shift")
 _FRAME_SCOPES = ("local", "enclosing", "global", "class", "instance")
 _HTML_OR_URL = re.compile(r"(?:<|https?://|javascript:|vbscript:|data:)", re.I)
 _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
-_SAFE_CLAUSE_RE = re.compile(r"^[A-Za-z0-9_.-]{1,24}$")
+_FLAT_PARAMS = {
+    "bayes-explorer": {"prior", "sensitivity", "false_positive_rate", "population"},
+    "conv2d-stepper": {"input", "kernel", "stride", "padding"},
+    "series-ratio-plot": {"preset", "r", "p", "n", "n_terms"},
+    "sql-join-explorer": {"left", "right", "left_rows", "right_rows", "join", "join_type",
+                          "join_key", "left_key", "right_key", "modes"},
+    "function-shift-explorer": {"preset", "a", "h"},
+    "scope-frame-stepper": {"frames", "steps", "step", "code"},
+    "german-syntax-builder": {"sentence_mode", "connector", "clause", "slots", "case_focus"},
+    "spanish-contrast-lab": {"focus", "pair"},
+    "search-mdp-stepper": {"mode", "algorithm", "grid", "start", "goal",
+                           "rows", "cols", "gamma", "step_reward", "terminals"},
+    "cloud-sla-architecture-sim": {"preset", "tiers", "replicas", "rps", "node_capacity", "nodes", "unit_cost"},
+    "argument-evidence-mapper": {"claim", "evidence", "warrant", "rebuttal", "lenses"},
+    "comm-framework-studio": {"preset", "model", "utterance", "ears", "reframe",
+                              "buyer_max", "seller_min", "buyer_batna", "seller_batna", "unit", "anchor"},
+    "mro-dispatch-stepper": {"classes", "target_class", "cls", "method_name"},
+    "distribution-ci-explorer": {"preset", "mean", "sd", "n", "alpha", "tails", "null_mean"},
+}
 
 
 def _num(v, lo: float, hi: float) -> float | None:
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
         return None
-    if v < lo or v > hi:
+    if not lo <= v <= hi:
         return None
     return float(v)
 
@@ -253,13 +271,6 @@ def _validate_frames(frames) -> list[dict] | None:
 
 def _normalize_sim_raw(raw: dict) -> dict | None:
     """Normalize harmless LLM alias keys for allowlisted simulators while keeping strict bounds."""
-    legacy_flat = {
-        "left", "right", "left_rows", "right_rows", "join_type", "join_key",
-        "left_key", "right_key", "modes", "filter", "threshold",
-        "preset", "r", "p", "n_terms", "prior", "sensitivity",
-        "false_positive_rate", "population", "input", "kernel", "stride", "padding",
-        "a", "h", "frames", "steps", "code",
-    }
     norm = dict(raw)
     norm.setdefault("version", 1)
     for key in ("id", "sim", "widget", "kind", "type"):
@@ -267,7 +278,7 @@ def _normalize_sim_raw(raw: dict) -> dict | None:
         if alias in SIM_IDS:
             norm.setdefault("sim_id", alias)
     sim_id = norm.get("sim_id")
-    if sim_id not in SIM_IDS:
+    if not isinstance(sim_id, str) or sim_id not in SIM_IDS:
         return None
 
     description = norm.pop("description", None)
@@ -283,54 +294,67 @@ def _normalize_sim_raw(raw: dict) -> dict | None:
         return None
     params = dict(containers[0]) if containers else {}
     metadata = {"version", "sim_id", "title", "caption", "worksheet_seed", "predict_prompt"}
-    flat = {key: norm.pop(key) for key in raw if key in norm and key not in metadata}
-    for key, value in flat.items():
-        if key not in legacy_flat:
-            if containers or type(value) not in (str, int, float, bool, type(None)):
-                return None
-            params[key] = value
+    for key in norm.keys() - metadata:
+        value = norm.pop(key)
+        if key in {"filter", "threshold"}:
+            # Older tutor replies included these display hints, which have no controls.
+            continue
+        if key not in _FLAT_PARAMS[sim_id] and (containers or type(value) not in (str, int, float, bool, type(None))):
+            return None
+        params.setdefault(key, value)
 
     if sim_id == "sql-join-explorer":
-        left = flat.get("left")
-        right = flat.get("right")
-        if "left_rows" not in params:
-            if isinstance(left, dict) and isinstance(left.get("rows"), list):
-                params["left_rows"] = left["rows"]
-            elif isinstance(left, list):
-                params["left_rows"] = left
-            elif "left_rows" in flat:
-                params["left_rows"] = flat["left_rows"]
-        if "right_rows" not in params:
-            if isinstance(right, dict) and isinstance(right.get("rows"), list):
-                params["right_rows"] = right["rows"]
-            elif isinstance(right, list):
-                params["right_rows"] = right
-            elif "right_rows" in flat:
-                params["right_rows"] = flat["right_rows"]
-        jk = flat.get("join_key")
+        for side in ("left", "right"):
+            if side in params:
+                table = params.pop(side)
+                params.setdefault(f"{side}_rows", table.get("rows") if isinstance(table, dict) else table)
+        jk = params.pop("join_key", None)
         if isinstance(jk, dict):
-            if "left_key" not in params and isinstance(jk.get("left"), str):
-                params["left_key"] = jk["left"]
-            if "right_key" not in params and isinstance(jk.get("right"), str):
-                params["right_key"] = jk["right"]
-        for k in ("left_key", "right_key", "join_type"):
-            if k in flat:
-                params.setdefault(k, flat[k])
+            for side in ("left", "right"):
+                if side in jk:
+                    params.setdefault(f"{side}_key", jk[side])
         if "join" in params:
             params.setdefault("join_type", params.pop("join"))
-        modes = flat.get("modes")
-        if "join_type" not in params and isinstance(modes, list) and modes:
-            params["join_type"] = str(modes[0]).upper()
-    else:
-        for k in ("preset", "r", "p", "n_terms", "prior", "sensitivity",
-                  "false_positive_rate", "population", "input", "kernel",
-                  "stride", "padding", "a", "h", "frames", "code"):
-            if k in flat:
-                params.setdefault(k, flat[k])
-        if isinstance(flat.get("steps"), list):
-            params.setdefault("frames", flat["steps"])
-        if sim_id == "series-ratio-plot" and "n" in params:
-            params.setdefault("n_terms", params.pop("n"))
+        modes = params.pop("modes", None)
+        if isinstance(modes, list) and modes:
+            params.setdefault("join_type", modes[0])
+    elif sim_id == "series-ratio-plot" and "n" in params:
+        params.setdefault("n_terms", params.pop("n"))
+    elif sim_id == "scope-frame-stepper" and "steps" in params:
+        params.setdefault("frames", params.pop("steps"))
+    elif sim_id == "mro-dispatch-stepper" and "cls" in params:
+        params.setdefault("target_class", params.pop("cls"))
+    elif sim_id == "german-syntax-builder" and "clause" in params:
+        clause = _str(params.pop("clause"), 24)
+        if clause is None:
+            return None
+        mode = clause.lower()
+        if mode in ("hauptsatz", "nebensatz"):
+            params.setdefault("sentence_mode", mode)
+        else:
+            params.setdefault("sentence_mode", "nebensatz")
+            params.setdefault("connector", clause)
+    elif sim_id == "spanish-contrast-lab" and "pair" in params:
+        pair = _str(params.pop("pair"), 24)
+        if pair is None:
+            return None
+        params.setdefault("focus", pair.lower().replace("-", "_"))
+    elif sim_id == "search-mdp-stepper" and {"rows", "cols", "gamma", "step_reward", "terminals"} & params.keys():
+        params.setdefault("mode", "mdp")
+    elif sim_id == "cloud-sla-architecture-sim":
+        if {"rps", "node_capacity", "nodes", "unit_cost"} & params.keys():
+            params.setdefault("preset", "scaling")
+        if "replicas" in params:
+            replicas = params.pop("replicas")
+            if str(params.get("preset", "availability")).strip().lower() == "scaling":
+                params.setdefault("nodes", replicas)
+            else:
+                params.setdefault("tiers", [{"name": "API Gateway", "replicas": replicas}])
+    elif sim_id == "comm-framework-studio" and "model" in params:
+        model = _str(params.pop("model"), 24)
+        if model is None:
+            return None
+        params.setdefault("preset", "four-ears" if model.lower() == "4-ears" else model)
 
     norm["params"] = params
     if not isinstance(norm.get("title"), str) or len(norm["title"].strip()) < 3:
@@ -345,12 +369,14 @@ def parse_sim(body: str) -> dict | None:
     text = body.strip()
     try:
         raw = json.loads(text, object_pairs_hook=_unique_pairs)
-    except (ValueError, TypeError):
+    except RecursionError:
+        return None
+    except ValueError:
         # Recover a single missing trailing brace produced by deeply nested LLM JSON
         if text.startswith("{") and text.count("{") - text.count("}") == 1:
             try:
                 raw = json.loads(text + "}", object_pairs_hook=_unique_pairs)
-            except (ValueError, TypeError):
+            except (ValueError, RecursionError):
                 return None
         else:
             return None
@@ -386,11 +412,12 @@ def parse_sim(body: str) -> dict | None:
         clean_params = {"prior": prior, "sensitivity": sens, "false_positive_rate": fpr, "population": pop}
 
     elif sim_id == "conv2d-stepper":
-        inp = _validate_matrix(params.get("input"), 3, 7, -255, 255)
-        ker = _validate_matrix(params.get("kernel"), 2, 3, -10, 10)
+        inp = _validate_matrix(params.get("input", [[10, 10, 0, 0]] * 4), 3, 7, -255, 255)
+        ker = _validate_matrix(params.get("kernel", [[1, 0, -1]] * 3), 2, 3, -10, 10)
         stride = params.get("stride", 1)
         pad = params.get("padding", 0)
-        if inp is None or ker is None or stride not in (1, 2) or pad not in (0, 1):
+        if (inp is None or ker is None or type(stride) is not int or stride not in (1, 2)
+                or type(pad) is not int or pad not in (0, 1)):
             return None
         clean_params = {"input": inp, "kernel": ker, "stride": stride, "padding": pad}
 
@@ -427,9 +454,15 @@ def parse_sim(body: str) -> dict | None:
         clean_params = {"preset": preset, "a": a, "h": h_val}
 
     elif sim_id == "scope-frame-stepper":
-        frames = _validate_frames(params.get("frames"))
+        frames = _validate_frames(params.get("frames", [
+            {"label": "Module", "scope": "global", "vars": {"x": 10}, "note": "The module binds x to 10."},
+            {"label": "Function call", "scope": "local", "vars": {"x": 20}, "note": "The local x shadows the module binding."},
+        ]))
         code = _str(params.get("code", ""), 600, allow_empty=True, check_safe=False)
         if frames is None or code is None:
+            return None
+        # The widget starts at the first frame. Accept a bounded step hint from tutor replies.
+        if "step" in params and (type(params["step"]) is not int or not 0 <= params["step"] <= len(frames)):
             return None
         clean_params = {"frames": frames}
         if code:
@@ -445,13 +478,13 @@ def parse_sim(body: str) -> dict | None:
         cfocus = str(params.get("case_focus", "akk")).strip().lower()
         if conn is None or cfocus not in ("nom", "akk", "dat", "gen"):
             return None
-        slots = params.get("slots")
+        slots = params.get("slots", {})
         if not isinstance(slots, dict) or set(slots) - {"vorfeld", "verb1", "mittelfeld", "verb2"}:
             return None
-        vorfeld = _str(slots.get("vorfeld", "Heute"), 40)
+        vorfeld = _str(slots.get("vorfeld", "Ich"), 40)
         verb1 = _str(slots.get("verb1", "lerne"), 40, allow_empty=(smode == "nebensatz"))
         verb2 = _str(slots.get("verb2", ""), 40, allow_empty=True)
-        raw_mf = slots.get("mittelfeld", [])
+        raw_mf = slots.get("mittelfeld", ["heute", "Deutsch"])
         if vorfeld is None or verb1 is None or verb2 is None or not isinstance(raw_mf, list) or not (1 <= len(raw_mf) <= 6):
             return None
         mf = []
@@ -506,9 +539,13 @@ def parse_sim(body: str) -> dict | None:
             cols_n = params.get("cols", 4)
             gamma = _num(params.get("gamma", 0.9), 0.1, 0.99)
             step_r = _num(params.get("step_reward", -0.04), -2.0, 0.0)
-            terms_raw = params.get("terminals", [{"r": 0, "c": 3, "reward": 1.0}, {"r": 1, "c": 3, "reward": -1.0}])
             if (type(rows_n) is not int or not (2 <= rows_n <= 4) or type(cols_n) is not int or not (2 <= cols_n <= 4)
-                    or gamma is None or step_r is None or not isinstance(terms_raw, list) or len(terms_raw) > 4):
+                    or gamma is None or step_r is None):
+                return None
+            terms_raw = params.get("terminals", [
+                {"r": 0, "c": cols_n - 1, "reward": 1.0}, {"r": 1, "c": cols_n - 1, "reward": -1.0},
+            ])
+            if not isinstance(terms_raw, list) or len(terms_raw) > 4:
                 return None
             terms = []
             for t in terms_raw:
@@ -557,10 +594,12 @@ def parse_sim(body: str) -> dict | None:
     elif sim_id == "argument-evidence-mapper":
         if set(params) - {"claim", "evidence", "warrant", "rebuttal", "lenses"}:
             return None
-        claim = _str(params.get("claim"), 180)
-        warrant = _str(params.get("warrant"), 180)
-        rebuttal = _str(params.get("rebuttal"), 180)
-        ev_raw = params.get("evidence")
+        claim = _str(params.get("claim", "State a claim to test."), 180)
+        warrant = _str(params.get("warrant", "Explain how the evidence supports the claim."), 180)
+        rebuttal = _str(params.get("rebuttal", "Identify a counterexample or limit."), 180)
+        ev_raw = params.get("evidence", [
+            {"text": "Identify a piece of evidence that can be checked.", "strength": 1, "source_type": "Placeholder"},
+        ])
         if claim is None or warrant is None or rebuttal is None or not isinstance(ev_raw, list) or not (1 <= len(ev_raw) <= 5):
             return None
         ev = []
@@ -594,8 +633,13 @@ def parse_sim(body: str) -> dict | None:
         if preset == "four-ears":
             if set(params) - {"preset", "utterance", "ears", "reframe"}:
                 return None
-            utt = _str(params.get("utterance"), 180)
-            ears_raw = params.get("ears")
+            utt = _str(params.get("utterance", "The report is due today."), 180)
+            ears_raw = params.get("ears", {
+                "factual": "What information does the speaker state?",
+                "self_revelation": "What might the speaker reveal about themselves?",
+                "relationship": "How might the listener interpret the speaker's tone?",
+                "appeal": "What action might the speaker be asking for?",
+            })
             if utt is None or not isinstance(ears_raw, dict) or set(ears_raw) != {"factual", "self_revelation", "relationship", "appeal"}:
                 return None
             ears = {}
@@ -613,10 +657,10 @@ def parse_sim(body: str) -> dict | None:
         elif preset == "negotiation":
             if set(params) - {"preset", "buyer_max", "seller_min", "buyer_batna", "seller_batna", "unit", "anchor"}:
                 return None
-            bmax = _num(params.get("buyer_max"), -1e6, 1e6)
-            smin = _num(params.get("seller_min"), -1e6, 1e6)
-            bbat = _num(params.get("buyer_batna"), -1e6, 1e6)
-            sbat = _num(params.get("seller_batna"), -1e6, 1e6)
+            bmax = _num(params.get("buyer_max", 120), -1e6, 1e6)
+            smin = _num(params.get("seller_min", 90), -1e6, 1e6)
+            bbat = _num(params.get("buyer_batna", 130), -1e6, 1e6)
+            sbat = _num(params.get("seller_batna", 85), -1e6, 1e6)
             unit = _str(params.get("unit", "k EUR"), 12)
             if None in (bmax, smin, bbat, sbat, unit):
                 return None
@@ -633,11 +677,16 @@ def parse_sim(body: str) -> dict | None:
     elif sim_id == "mro-dispatch-stepper":
         if set(params) - {"classes", "target_class", "method_name"}:
             return None
-        classes = _validate_mro_classes(params.get("classes"))
+        classes = _validate_mro_classes(params.get("classes", [
+            {"name": "D", "bases": ["B", "C"]},
+            {"name": "B", "bases": ["A"], "methods": ["run"]},
+            {"name": "C", "bases": ["A"], "methods": ["run"]},
+            {"name": "A", "methods": ["run"]},
+        ]))
         if classes is None:
             return None
         names = {c["name"] for c in classes}
-        target_cls = _str(params.get("target_class"), 32)
+        target_cls = _str(params.get("target_class", classes[0]["name"]), 32)
         mname = _str(params.get("method_name", "run"), 32)
         if target_cls not in names or not mname or not _IDENT_RE.fullmatch(mname):
             return None

@@ -136,6 +136,116 @@ def test_flat_simulator_and_quick_check_payloads_render_together(single_escaped)
     assert 'data-lh-fallback' not in result["html"] and problems(result["html"]) == []
 
 
+def _render_widget(lang, payload):
+    result = rb.render_text(f"```{lang}\n{json.dumps(payload)}\n```")
+    fragment = result["html"]
+    tags = Tags()
+    tags.feed(fragment)
+    assert result["engine"] == "markdown" and rb.safe_fragment(fragment)
+    assert problems(fragment) == []
+    assert all("data-lh-fallback" not in attrs for _, attrs, _ in tags.found)
+    assert not any(tag == "pre" and attrs.get("data-lang") == lang for tag, attrs, _ in tags.found)
+    return fragment, tags.found
+
+
+@pytest.mark.parametrize("sim_id,fields,expected", [
+    ("bayes-explorer", {"prior": 0.05}, {"prior": 0.05, "population": 1000}),
+    ("scope-frame-stepper", {"step": 1}, {"frames": [
+        {"label": "Module", "scope": "global", "vars": {"x": 10}, "note": "The module binds x to 10."},
+        {"label": "Function call", "scope": "local", "vars": {"x": 20}, "note": "The local x shadows the module binding."},
+    ]}),
+    ("mro-dispatch-stepper", {"cls": "D"}, {"target_class": "D", "method_name": "run"}),
+    ("conv2d-stepper", {"stride": 1, "padding": 0}, {"stride": 1, "padding": 0, "kernel": [[1, 0, -1]] * 3}),
+    ("search-mdp-stepper", {"gamma": 0.9}, {"mode": "mdp", "gamma": 0.9}),
+    ("cloud-sla-architecture-sim", {"replicas": 2}, {
+        "preset": "availability", "tiers": [{"name": "API Gateway", "sla": 0.999, "replicas": 2}],
+    }),
+    ("german-syntax-builder", {"clause": "weil"}, {"sentence_mode": "nebensatz", "connector": "weil"}),
+    ("spanish-contrast-lab", {"pair": "ser-estar"}, {"focus": "ser_estar"}),
+    ("comm-framework-studio", {"model": "4-ears"}, {"preset": "four-ears", "utterance": "The report is due today."}),
+    ("argument-evidence-mapper", {"claim": "AI needs evals"}, {"claim": "AI needs evals"}),
+    ("series-ratio-plot", {"state": {"n": 8}}, {"preset": "geometric", "n_terms": 8}),
+    ("sql-join-explorer", {"join": "left"}, {"join_type": "LEFT", "left_key": "id"}),
+    ("function-shift-explorer", {"config": {"a": 2}}, {"preset": "quadratic", "a": 2}),
+    ("distribution-ci-explorer", {"n": 25}, {"preset": "normal_ci", "n": 25}),
+])
+def test_minimal_and_aliased_simulators_render(sim_id, fields, expected):
+    for payload in ({"sim_id": sim_id}, {"sim_id": sim_id, **fields}):
+        _, tags = _render_widget("lh-sim", payload)
+        [spec] = [json.loads(attrs["data-sim-spec"]) for _, attrs, _ in tags if "data-sim-spec" in attrs]
+        assert spec["sim_id"] == sim_id
+    assert expected.items() <= spec["params"].items()
+
+
+@pytest.mark.parametrize("lang,payload,attr,value", [
+    pytest.param("lh-check", {"kind": "numeric", "question": "What is 2 + 2?", "answer": 4},
+                 "data-part", "check-host", id="numeric"),
+    pytest.param("lh-check", {"kind": "blank", "question": "Das ist ____ Buch.", "answer": "ein"},
+                 "data-part", "check-host", id="cloze-blank"),
+    pytest.param("visual", FLOW, "data-kind", "flow", id="visual-flow"),
+    pytest.param("lh-debate", {"position": "Tests clarify what a model can do.", "counter": "Tests have limited coverage."},
+                 "data-part", "debate", id="debate"),
+    pytest.param("lh-check", {"kind": "mcq", "question": "Which is inert? <img src=x onerror=alert(1)>",
+                             "choices": ["<script>alert(1)</script>", "Text"], "answer": 1},
+                 "data-part", "check-host", id="mcq-xss"),
+])
+def test_inline_artifacts_render_without_fallback(lang, payload, attr, value):
+    fragment, tags = _render_widget(lang, payload)
+    [host] = [attrs for _, attrs, _ in tags if attrs.get(attr) == value]
+    if lang == "lh-check":
+        spec = json.loads(host["data-check-spec"])
+        if payload["kind"] == "numeric":
+            assert spec["numeric"] == {"expected": 4.0, "tolerance": 0.05}
+        elif payload["kind"] == "blank":
+            assert spec["kind"] == "cloze"
+            assert spec["cloze"]["template"] == "Das ist {{blank}} Buch."
+            assert spec["cloze"]["blanks"] == [{"accepted": ["ein"]}]
+        else:
+            assert "&lt;img src=x onerror=alert(1)&gt;" in fragment
+            assert spec["mcq"] == {"options": payload["choices"], "correct_index": 1}
+
+
+@pytest.mark.parametrize("fields", [
+    {"expected": 0},
+    {"value": 0},
+    {"numeric": {"expected": 0}},
+    {"numeric": {"tolerance": 0}, "answer": 0},
+])
+def test_numeric_answer_aliases_keep_zero(fields):
+    spec = rb.render_checks.parse_check(json.dumps({"kind": "numeric", "prompt": "What is 1 - 1?", **fields}))
+    assert spec["numeric"] == {"expected": 0, "tolerance": fields.get("numeric", {}).get("tolerance", 0.05)}
+
+
+@pytest.mark.parametrize("fields", [
+    {"kind": "fill", "prompt": "I ___ ready.", "expected": "am"},
+    {"kind": "fill_in_blank", "template": "I ___ ready.", "blanks": "am"},
+    {"type": "fill-in-the-blank", "question": "I ___ ready.", "cloze": {"blanks": ["am"]}},
+    {"kind": "cloze", "cloze": {"template": "I {{blank}} ready.", "blanks": [{"accepted": ["am"]}]}},
+])
+def test_cloze_aliases_render_the_same_blank(fields):
+    spec = rb.render_checks.parse_check(json.dumps(fields))
+    assert spec["kind"] == "cloze"
+    assert spec["cloze"] == {"template": "I {{blank}} ready.", "blanks": [{"accepted": ["am"]}], "case_sensitive": False}
+
+
+@pytest.mark.parametrize("lang,body", [
+    ("lh-sim", "{malformed"),
+    ("lh-sim", '{"sim_id":"conv2d-stepper","stride":true}'),
+    ("lh-sim", '{"sim_id":"search-mdp-stepper","gamma":1}'),
+    ("lh-sim", '{"sim_id":"cloud-sla-architecture-sim","replicas":7}'),
+    ("lh-sim", '{"sim_id":"argument-evidence-mapper","claim":"<script>alert(1)</script>"}'),
+    ("lh-check", '{"kind":"mcq","question":"Pick one.","choices":["A","B"]}'),
+    ("lh-check", '{"kind":"numeric","question":"What is 2 + 2?","numeric":{"tolerance":0}}'),
+    ("lh-check", '{"kind":"blank","question":"I ___ ready."}'),
+    ("lh-check", '{"kind":"blank","template":"___ and ____","answer":"one"}'),
+])
+def test_partial_artifacts_with_invalid_values_or_missing_answers_fall_back(lang, body):
+    fragment = rb.render_text(f"```{lang}\n{body}\n```")["html"]
+    assert 'data-lh-fallback="true"' in fragment
+    assert 'data-check-spec=' not in fragment and 'data-sim-spec=' not in fragment
+    assert problems(fragment) == []
+
+
 def test_invalid_simulators_leave_mount_slots_and_invalid_checks_hide_answers():
     text = (
         '```lh-sim\n{"widget": "unknown", "label": "<b>raw</b>"}\n```\n\n'

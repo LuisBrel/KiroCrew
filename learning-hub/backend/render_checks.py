@@ -9,7 +9,6 @@ from __future__ import annotations
 import hashlib
 import html
 import json
-import math
 import re
 
 CHECK_LANG = "lh-check"
@@ -19,10 +18,20 @@ SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$")
 _KINDS = ("mcq", "numeric", "cloze")
 _INVISIBLE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 _BLANK_RE = re.compile(r"\{\{blank\}\}")
+_UNDERSCORE_BLANK_RE = re.compile(r"(?<!_)_{3,4}(?!_)")
 _JSON_STRING = re.compile(r'"(?:[^"\\]|\\[\s\S])*"')
 _BAD_JSON_ESCAPE = re.compile(r"""(?<!\\)\\(?!['"\\/bfnrtu])""")
 _CHOICE_FIELDS = ("options", "choices")
 _ANSWER_FIELDS = ("correct_index", "correctIndex", "answer_index", "answer", "correct")
+_NUMERIC_ANSWERS = ("expected", "answer", "value")
+_CLOZE_ANSWERS = ("blanks", "answer", "expected")
+_KIND_ALIASES = {
+    "multiple_choice": "mcq",
+    "blank": "cloze",
+    "fill": "cloze",
+    "fill_in_blank": "cloze",
+    "fill-in-the-blank": "cloze",
+}
 
 
 def _clean(value, limit: int, *, allow_empty: bool = False) -> str | None:
@@ -45,13 +54,17 @@ def _unique_pairs(pairs):
     return out
 
 
+def _has_blank(value) -> bool:
+    return isinstance(value, str) and bool(_BLANK_RE.search(value) or _UNDERSCORE_BLANK_RE.search(value))
+
+
 def _normalize_check_raw(raw: dict) -> dict | None:
     """Normalize harmless LLM schema aliases while preserving strict grading invariants."""
     alias_keys = {
         "version", "id", "kind", "type", "course_id", "unit_id", "concept_tag",
         "prompt", "question", "text", "sentence", "hint", "mcq", "numeric", "cloze", "feedback",
         *_CHOICE_FIELDS, *_ANSWER_FIELDS,
-        "expected", "tolerance", "unit", "template", "blanks", "case_sensitive",
+        "expected", "value", "tolerance", "unit", "template", "blanks", "case_sensitive",
         "explanation",
     }
     if set(raw) - alias_keys:
@@ -69,38 +82,78 @@ def _normalize_check_raw(raw: dict) -> dict | None:
             norm["kind"] = check_type
         elif "mcq" in norm or (any(k in norm for k in _CHOICE_FIELDS) and any(k in norm for k in _ANSWER_FIELDS)):
             norm["kind"] = "mcq"
-        elif "numeric" in norm or "expected" in norm:
+        elif "numeric" in norm:
             norm["kind"] = "numeric"
-        elif "cloze" in norm or ("template" in norm and "blanks" in norm):
+        elif "cloze" in norm or (
+            any(k in norm for k in _CLOZE_ANSWERS)
+            and any(_has_blank(norm.get(k)) for k in ("template", "prompt"))
+        ):
             norm["kind"] = "cloze"
-    if norm.get("kind") == "multiple_choice":
-        norm["kind"] = "mcq"
-
-    prompt = norm.get("prompt")
-    if isinstance(prompt, str) and "{{blank}}" in prompt and norm.get("kind") == "cloze" and "cloze" in norm and isinstance(norm["cloze"], dict) and not norm["cloze"].get("template"):
-        norm["cloze"] = {**norm["cloze"], "template": prompt}
-    if (not isinstance(prompt, str) or not prompt.strip()) and norm.get("kind") == "cloze":
-        prompt = "Fill in the blank:"
-        norm["prompt"] = prompt
-    if "id" not in norm and isinstance(prompt, str) and prompt.strip():
-        seed = (norm.get("cloze", {}).get("template") if norm.get("kind") == "cloze" and isinstance(norm.get("cloze"), dict) else "") or prompt
-        norm["id"] = "chk-" + hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
+        elif "expected" in norm or "value" in norm:
+            norm["kind"] = "numeric"
 
     kind = norm.get("kind")
+    if not isinstance(kind, str):
+        return None
+    kind = norm["kind"] = _KIND_ALIASES.get(kind, kind)
+    prompt = norm.get("prompt")
+    seed = prompt
     if kind == "mcq" and "mcq" not in norm and any(k in norm for k in _CHOICE_FIELDS):
         options = next(norm[k] for k in _CHOICE_FIELDS if k in norm)
         idx = next((norm[k] for k in _ANSWER_FIELDS if k in norm), None)
         norm["mcq"] = {"options": options, "correct_index": idx}
-    elif kind == "numeric" and "numeric" not in norm and "expected" in norm:
-        num_obj = {"expected": norm.pop("expected"), "tolerance": norm.pop("tolerance", 0.05)}
+    elif kind == "numeric":
+        numeric = norm.get("numeric", {})
+        if not isinstance(numeric, dict):
+            return None
+        numeric = dict(numeric)
+        for field in _NUMERIC_ANSWERS:
+            if field in numeric:
+                numeric.setdefault("expected", numeric[field])
+            elif field in norm:
+                numeric.setdefault("expected", norm[field])
+        for field in ("answer", "value"):
+            numeric.pop(field, None)
+        numeric.setdefault("tolerance", norm.get("tolerance", 0.05))
         if "unit" in norm:
-            num_obj["unit"] = norm.pop("unit")
-        norm["numeric"] = num_obj
-    elif kind == "cloze" and "cloze" not in norm and ("template" in norm or "blanks" in norm):
-        cl_obj = {"template": norm.pop("template", ""), "blanks": norm.pop("blanks", [])}
+            numeric.setdefault("unit", norm["unit"])
+        norm["numeric"] = numeric
+    elif kind == "cloze":
+        cloze = norm.get("cloze", {})
+        if not isinstance(cloze, dict):
+            return None
+        cloze = dict(cloze)
+        if "template" in norm:
+            cloze.setdefault("template", norm["template"])
+        else:
+            for candidate in (prompt, raw.get("question")):
+                if _has_blank(candidate):
+                    cloze.setdefault("template", candidate)
+                    break
+        template = cloze.get("template")
+        if isinstance(template, str) and not _BLANK_RE.search(template):
+            cloze["template"] = _UNDERSCORE_BLANK_RE.sub("{{blank}}", template)
+        for field in _CLOZE_ANSWERS:
+            if field in cloze:
+                cloze.setdefault("blanks", cloze[field])
+            elif field in norm:
+                cloze.setdefault("blanks", norm[field])
+        for field in ("answer", "expected"):
+            cloze.pop(field, None)
+        blanks = cloze.get("blanks")
+        if isinstance(blanks, str):
+            blanks = [blanks]
+        if isinstance(blanks, list):
+            cloze["blanks"] = [{"accepted": [blank]} if isinstance(blank, str) else blank for blank in blanks]
         if "case_sensitive" in norm:
-            cl_obj["case_sensitive"] = norm.pop("case_sensitive")
-        norm["cloze"] = cl_obj
+            cloze.setdefault("case_sensitive", norm["case_sensitive"])
+        if not isinstance(prompt, str) or not prompt.strip() or _UNDERSCORE_BLANK_RE.fullmatch(prompt.strip()):
+            norm["prompt"] = "Fill in the blank:"
+        norm["cloze"] = cloze
+        seed = cloze.get("template")
+
+    if "id" not in norm and isinstance(seed, str) and seed.strip():
+        norm["id"] = "chk-" + hashlib.sha1(seed.encode("utf-8")).hexdigest()[:10]
 
     exp = norm.pop("explanation", None)
     if "feedback" not in norm and isinstance(exp, str) and exp.strip():
@@ -118,7 +171,7 @@ def _normalize_check_raw(raw: dict) -> dict | None:
         norm["feedback"] = fb
 
     # Clean up remaining alias keys if not consumed above
-    for k in (*_CHOICE_FIELDS, *_ANSWER_FIELDS, "expected", "tolerance", "unit", "template", "blanks", "case_sensitive"):
+    for k in (*_CHOICE_FIELDS, *_ANSWER_FIELDS, "expected", "value", "tolerance", "unit", "template", "blanks", "case_sensitive"):
         norm.pop(k, None)
     return norm
 
@@ -207,11 +260,9 @@ def parse_check(body: str) -> dict | None:
             return None
         exp = n.get("expected")
         tol = n.get("tolerance")
-        if isinstance(exp, bool) or not isinstance(exp, (int, float)) or not math.isfinite(exp):
+        if type(exp) not in (int, float) or not -1e9 <= exp <= 1e9:
             return None
-        if isinstance(tol, bool) or not isinstance(tol, (int, float)) or not math.isfinite(tol) or tol < 0:
-            return None
-        if abs(exp) > 1e9 or tol > 1e6:
+        if type(tol) not in (int, float) or not 0 <= tol <= 1e6:
             return None
         unit = _clean(n.get("unit"), 24, allow_empty=True)
         if unit is None:
