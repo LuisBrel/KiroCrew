@@ -368,6 +368,66 @@ def test_flashcards_popup_flips_rates_and_reuses_the_saved_deck(harness):
     assert_clean(h)
 
 
+def test_flashcards_card_click_and_keyboard_shortcuts(harness):
+    h, page = open_view(harness, 'practice')
+    page.locator('[data-part="flashcards-scopes"] button[data-scope="section"]').click()
+    dialog = page.locator('dialog[open].lh-cards-dialog')
+    card = dialog.locator('.lh-flip')
+    card.wait_for()
+    assert dialog.get_by_text('Tap card or press Space to flip · 1–4 to rate').is_visible()
+
+    page.keyboard.press('3')
+    assert reviews(page) == []
+    assert dialog.locator('[data-part="card-count"]').inner_text() == 'Card 1 of 4'
+    assert dialog.locator('[data-part="rate"]').is_hidden()
+
+    dialog.locator('h2').focus()
+    page.keyboard.press('Space')
+    assert dialog.locator('.lh-flip.flipped').is_visible()
+    page.keyboard.press('3')
+    dialog.get_by_text('Card 2 of 4', exact=True).wait_for()
+    assert [r['grade'] for r in reviews(page)] == [4]
+
+    card.click()
+    assert dialog.locator('.lh-flip.flipped').is_visible()
+    assert [r['grade'] for r in reviews(page)] == [4]
+    assert_clean(h)
+
+
+def test_flashcards_mobile_tap_and_edge_safe_swipes(harness):
+    h, page = open_view(harness, 'practice', viewport=(390, 844), is_mobile=True, has_touch=True)
+    page.locator('[data-part="flashcards-scopes"] button[data-scope="section"]').tap()
+    dialog = page.locator('dialog[open].lh-cards-dialog')
+    card = dialog.locator('.lh-flip')
+
+    def swipe(x, dx, dy=0):
+        card.evaluate("""(card, {x, dx, dy}) => {
+          const touchAt = (clientX, clientY) => new Touch({identifier: 0, target: card, clientX, clientY});
+          const start = touchAt(x, 300);
+          const end = touchAt(x + dx, 300 + dy);
+          card.dispatchEvent(new TouchEvent('touchstart', {touches: [start], bubbles: true}));
+          card.dispatchEvent(new TouchEvent('touchend', {changedTouches: [end], bubbles: true, cancelable: true}));
+        }""", {'x': x, 'dx': dx, 'dy': dy})
+
+    swipe(180, -60)
+    assert dialog.locator('[data-part="rate"]').is_hidden()
+    card.tap()
+    assert dialog.locator('.lh-flip.flipped').is_visible()
+    swipe(23, 80)
+    swipe(page.evaluate('window.innerWidth') - 23, -80)
+    swipe(180, -59)
+    swipe(180, -60, 40)
+    assert reviews(page) == []
+
+    swipe(180, -60)
+    dialog.get_by_text('Card 2 of 4', exact=True).wait_for()
+    card.tap()
+    swipe(180, 60)
+    dialog.get_by_text('Card 3 of 4', exact=True).wait_for()
+    assert [r['grade'] for r in reviews(page)] == [1, 4]
+    assert_clean(h)
+
+
 def test_scope_buttons_explain_why_they_are_disabled(harness):
     h, page = open_view(harness, 'practice', where='unit-2/sec-2-1')
     sec = page.locator('[data-part="quiz-scopes"] button[data-scope="section"]')

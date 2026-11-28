@@ -23,13 +23,15 @@ export function openFlashcards(ctx, set, {scopeWords = '', onDone = null, size =
   const front = h('div', {class: 'lh-face lh-front', dataset: {part: 'card-front'}});
   const back = h('div', {class: 'lh-face lh-back', attrs: {'aria-hidden': 'true'}, dataset: {part: 'card-back'}});
   const card = h('div', {class: 'lh-flip', dataset: {part: 'card'}}, front, back);
+  const hint = h('p', {class: 'lh-small', style: {'margin-top': '6px', 'text-align': 'center'},
+    text: 'Tap card or press Space to flip · 1–4 to rate'});
   const live = h('p', {class: 'lh-vh', attrs: {'aria-live': 'polite'}});
   const saveNote = h('p', {class: 'lh-small', attrs: {'aria-live': 'polite'}});
   const flip = button('Show answer', {primary: true, cls: 'lh-card-flip'});
-  const rate = h('div', {class: 'lh-rate', hidden: true, attrs: {role: 'group', 'aria-label': 'How well did you know it?'}, dataset: {part: 'rate'}},
-    RATES.map(r => button(r.label, {attrs: {title: r.title}, onClick: () => grade(r)})));
+  const rateButtons = RATES.map(r => button(r.label, {attrs: {title: r.title}, onClick: () => grade(r)}));
+  const rate = h('div', {class: 'lh-rate', hidden: true, attrs: {role: 'group', 'aria-label': 'How well did you know it?'}, dataset: {part: 'rate'}}, rateButtons);
   const closeBtn = h('button', {type: 'button', class: 'lh-btn', text: 'Close', dataset: {close: ''}});
-  const stage = h('div', null, count, card, live, saveNote);
+  const stage = h('div', null, count, card, hint, live, saveNote);
   const actions = h('div', {class: 'lh-dlg-actions lh-split'}, closeBtn, h('div', {class: 'lh-row'}, flip, rate));
   const where = scopeWords ? ` · ${scopeWords}` : '';
   // A never-seen card is due at once but it is not a review: count the two apart (R17 K5).
@@ -42,10 +44,64 @@ export function openFlashcards(ctx, set, {scopeWords = '', onDone = null, size =
     actions: [], className: 'lh-cards-dialog',
   });
   closeBtn.addEventListener('click', () => handle.close(null));
-  handle.done.then(() => { if (onDone) onDone(results); });
+  handle.dialog.addEventListener('keydown', onKeydown);
+  handle.done.then(() => {
+    handle.dialog.removeEventListener('keydown', onKeydown);
+    if (onDone) onDone(results);
+  });
+
+  function canFlip() {
+    return !flip.hidden && !card.classList.contains('flipped');
+  }
+
+  function canRate() {
+    return !rate.hidden && card.classList.contains('flipped') && rateButtons.every(b => !b.disabled);
+  }
+
+  function onKeydown(e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
+    if (e.key === ' ' || e.key === 'Enter') {
+      const control = e.target.closest?.('button, [role="button"], a[href], summary');
+      if (!canFlip() || (control && control !== flip)) return;
+      e.preventDefault();
+      flip.click();
+    } else if (/^[1-4]$/.test(e.key) && canRate()) {
+      e.preventDefault();
+      rateButtons[Number(e.key) - 1].click();
+    }
+  }
+
+  card.addEventListener('click', e => {
+    if (!canFlip() || e.target.closest('a, button, input, textarea, summary') || window.getSelection()?.toString()) return;
+    flip.click();
+  });
+
+  let touchStart = null;
+  card.addEventListener('touchstart', e => {
+    touchStart = null;
+    if (!canRate() || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return;
+    touchStart = touch;
+  }, {passive: true});
+  card.addEventListener('touchend', e => {
+    const start = touchStart;
+    touchStart = null;
+    const touch = e.changedTouches[0];
+    if (!start || !touch || start.identifier !== touch.identifier || !canRate()) return;
+    const dx = touch.clientX - start.clientX;
+    const dy = touch.clientY - start.clientY;
+    if (Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (e.cancelable) e.preventDefault();
+      grade(dx < 0 ? RATES[0] : RATES[2]);
+    }
+  }, {passive: false});
+  card.addEventListener('touchcancel', () => { touchStart = null; }, {passive: true});
 
   function show() {
     const item = items[index];
+    touchStart = null;
     count.textContent = `Card ${index + 1} of ${total}`;
     card.classList.remove('flipped');
     front.removeAttribute('aria-hidden');
@@ -54,22 +110,23 @@ export function openFlashcards(ctx, set, {scopeWords = '', onDone = null, size =
     richInto(ctx, back, item.answer || 'No answer is written for this card yet.');
     live.textContent = '';
     flip.hidden = false; rate.hidden = true;
-    rate.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    rateButtons.forEach(b => { b.disabled = false; });
     flip.focus();
   }
 
   flip.addEventListener('click', () => {
+    if (!canFlip()) return;
     card.classList.add('flipped');
     front.setAttribute('aria-hidden', 'true');
     back.removeAttribute('aria-hidden');
     live.textContent = `Answer: ${items[index].answer || 'not written yet'}`;
     flip.hidden = true; rate.hidden = false;
-    rate.querySelectorAll('button')[2].focus();
+    rateButtons[2].focus();
   });
 
   async function grade(r) {
     const item = items[index];
-    rate.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    rateButtons.forEach(b => { b.disabled = true; });
     const row = {cardId: item.cardId, grade: r.grade, ok: r.grade >= GRADES.hard, saved: false, label: r.label};
     results.push(row);
     saveNote.textContent = 'Saving…';
