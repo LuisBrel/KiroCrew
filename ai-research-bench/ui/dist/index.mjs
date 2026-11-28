@@ -689,7 +689,16 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
         /* @__PURE__ */ jsx3("div", { className: "bb-pipeline", children: [["_staging", adapters?.staging], ["ACTIVE", adapters?.active], ["_quarantine", adapters?.quarantine]].map(([label, value]) => /* @__PURE__ */ jsxs3("div", { className: "bb-pipeline-stage", children: [
           /* @__PURE__ */ jsx3("strong", { children: String(label) }),
           /* @__PURE__ */ jsx3("div", { className: "bb-mono bb-muted", children: value == null ? "unknown" : Array.isArray(value) ? value.length ? value.join(", ") : "empty" : typeof value === "object" ? JSON.stringify(value) : String(value) })
-        ] }, String(label))) })
+        ] }, String(label))) }),
+        adapters?.serving_candidate && /* @__PURE__ */ jsxs3("div", { style: { marginTop: 10, display: "grid", gap: 4 }, children: [
+          /* @__PURE__ */ jsx3("div", { children: /* @__PURE__ */ jsx3(Badge3, { variant: "ok", children: "Serving Candidate Ready" }) }),
+          /* @__PURE__ */ jsxs3("div", { className: "bb-mono bb-muted", style: { fontSize: 12 }, children: [
+            adapters.serving_candidate.adapter_name ?? "unknown adapter",
+            " \xB7 ",
+            adapters.serving_candidate.base_model ?? "unknown base model"
+          ] }),
+          adapters.serving_candidate.omlx_cli_hint && /* @__PURE__ */ jsx3("div", { className: "bb-mono bb-muted", style: { fontSize: 12 }, children: adapters.serving_candidate.omlx_cli_hint })
+        ] })
       ] })
     ] }),
     /* @__PURE__ */ jsx3(Card3, { children: /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [

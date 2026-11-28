@@ -106,7 +106,19 @@ export interface FusionStatus {
   }
 }
 export interface UnloadIdleResult { ok: boolean; unloaded: string[]; skipped_busy: string[]; errors: Array<Record<string, any>> }
-export interface FusionAdapters { active: unknown; manifest: unknown; staging: string[] | null; quarantine: string[] | null }
+export interface FusionAdapters {
+  active: unknown
+  manifest: unknown
+  staging: string[] | null
+  quarantine: string[] | null
+  serving_candidate?: {
+    adapter_name?: string
+    base_model?: string
+    sha256?: string
+    receipt_id?: string
+    omlx_cli_hint?: string
+  } | null
+}
 export interface FusionReceipt extends Json { track?: string; git_sha?: string; occamy_verdict?: string; mcnemar_verdict?: string; n?: number }
 export interface FusionReceipts { status: string; total: number; limit: number; offset: number; receipts: FusionReceipt[] }
 export interface VaultItem { id: string; source: string; rel_path: string; title: string; type: string; visibility: 'Internal Only' | 'Public-Safe'; size_bytes: number }

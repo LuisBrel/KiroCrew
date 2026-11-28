@@ -56,6 +56,13 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
         <Card>
           <div className="bb-between"><CardTitle>Adapter Promotion Pipeline</CardTitle><Btn onClick={() => void loadAdapters()}>Refresh</Btn></div>
           <div className="bb-pipeline">{[['_staging', adapters?.staging], ['ACTIVE', adapters?.active], ['_quarantine', adapters?.quarantine]].map(([label, value]) => <div className="bb-pipeline-stage" key={String(label)}><strong>{String(label)}</strong><div className="bb-mono bb-muted">{value == null ? 'unknown' : Array.isArray(value) ? (value.length ? value.join(', ') : 'empty') : typeof value === 'object' ? JSON.stringify(value) : String(value)}</div></div>)}</div>
+          {adapters?.serving_candidate && <div style={{ marginTop: 10, display: 'grid', gap: 4 }}>
+            <div><Badge variant="ok">Serving Candidate Ready</Badge></div>
+            <div className="bb-mono bb-muted" style={{ fontSize: 12 }}>
+              {adapters.serving_candidate.adapter_name ?? 'unknown adapter'} · {adapters.serving_candidate.base_model ?? 'unknown base model'}
+            </div>
+            {adapters.serving_candidate.omlx_cli_hint && <div className="bb-mono bb-muted" style={{ fontSize: 12 }}>{adapters.serving_candidate.omlx_cli_hint}</div>}
+          </div>}
         </Card>
       </div>
       <Card>

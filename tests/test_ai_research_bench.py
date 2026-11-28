@@ -233,7 +233,7 @@ def test_read_fusion_receipts_pagination_and_tracks(fusion_config) -> None:
 
 def test_read_fusion_adapters(fusion_config) -> None:
     assert engine_reader.read_fusion_adapters(fusion_config) == {
-        "active": None, "manifest": None, "staging": [], "quarantine": [],
+        "active": None, "manifest": None, "staging": [], "quarantine": [], "serving_candidate": None,
     }
     root = fusion_config.harness_dir / "loras"
     pointer = _write(root / "ACTIVE", "promoted-adapter\n")
@@ -241,14 +241,25 @@ def test_read_fusion_adapters(fusion_config) -> None:
     manifest_path = _write_json(root / "adapter_manifest.json", manifest)
     for directory in ("_staging/zeta", "_staging/alpha", "_quarantine/rejected"):
         (root / directory).mkdir(parents=True)
-    found = {"active": "promoted-adapter", "manifest": manifest, "staging": ["alpha", "zeta"], "quarantine": ["rejected"]}
+    found = {
+        "active": "promoted-adapter", "manifest": manifest, "staging": ["alpha", "zeta"],
+        "quarantine": ["rejected"], "serving_candidate": None,
+    }
     assert engine_reader.read_fusion_adapters(fusion_config) == found
+    serving_candidate = {
+        "adapter_name": "promoted-adapter", "base_model": "example/base", "sha256": "abc123",
+        "receipt_id": "receipt-1", "omlx_cli_hint": "omlx run promoted-adapter",
+    }
+    _write_json(fusion_config.runtime_dir / "serving_candidate_v1.json", serving_candidate)
+    assert engine_reader.read_fusion_adapters(fusion_config)["serving_candidate"] == serving_candidate
     _write_json(pointer, {"id": "promoted-adapter"})
     assert engine_reader.read_fusion_adapters(fusion_config)["active"] == {"id": "promoted-adapter"}
     pointer.unlink()
     pointer.symlink_to("promoted-adapter")
     _write(manifest_path, "invalid JSON")
-    assert engine_reader.read_fusion_adapters(fusion_config) == {**found, "manifest": None}
+    assert engine_reader.read_fusion_adapters(fusion_config) == {
+        **found, "manifest": None, "serving_candidate": serving_candidate,
+    }
 
 
 def test_read_fusion_vault_indexes_sources_and_visibility(fusion_config, fusion_note, tmp_path) -> None:

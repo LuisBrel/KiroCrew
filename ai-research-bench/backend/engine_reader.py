@@ -334,7 +334,19 @@ def read_fusion_adapters(cfg: RuntimeConfig) -> dict[str, Any]:
     except (OSError, ValueError):
         pass
 
-    result: dict[str, Any] = {"active": active, "manifest": manifest}
+    try:
+        with _open_regular(cfg.runtime_dir / "serving_candidate_v1.json") as file:
+            serving_candidate = json.load(file)
+        if not isinstance(serving_candidate, dict):
+            serving_candidate = None
+    except (OSError, ValueError, RecursionError):
+        serving_candidate = None
+
+    result: dict[str, Any] = {
+        "active": active,
+        "manifest": manifest,
+        "serving_candidate": serving_candidate,
+    }
     for name in ("staging", "quarantine"):
         directory = root / f"_{name}"
         try:
