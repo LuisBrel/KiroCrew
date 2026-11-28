@@ -10,6 +10,7 @@ import {outlineStats, findSection, percent, formatMinutes, readReadingWidth, wri
 
 const TAB_VIEWS = VIEWS.filter(v => v.placement === 'tab');
 const SIDE_VIEWS = VIEWS.filter(v => v.placement === 'side');
+const SIDEBAR_ONLY_VIEWS = new Set(['notes', 'sources', 'owner']);
 const APPEARANCE = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['auto', 'Auto', 'auto']];
 
 export function unitNumber(unit, index) {
@@ -480,10 +481,12 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     }, 180);
   }
 
-  function renderSideLinks(s) {
+  function renderSideLinks(view) {
     for (const b of shell.querySelectorAll('.lh-side-links button, .lh-mobile-modes button')) {
-      if (b.dataset.view === s.route.view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     }
+    if (SIDEBAR_ONLY_VIEWS.has(view)) toggle.dataset.subviewActive = 'true';
+    else delete toggle.dataset.subviewActive;
   }
 
   /* ----- course picker (native dialog; focus starts in the filter field) ----- */
@@ -618,7 +621,6 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     const active = panelFor(id);
     for (const {el} of panels.values()) el.hidden = el !== active;
     tabs.select(viewById(id).placement === 'tab' ? id : null);
-    renderSideLinks(s);
     const selected = tabs.el.querySelector('[role="tab"][aria-selected="true"]');
     const tabBox = tabs.el.getBoundingClientRect(), selectedBox = selected?.getBoundingClientRect();
     if (selected && selectedBox && (selectedBox.left < tabBox.left || selectedBox.right > tabBox.right)
@@ -635,6 +637,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
       if (prev.reading) writeReadingWidth(storage, s.reading.width);
     }
     shell.dataset.view = s.route?.view || 'home';
+    if (s.route.view !== prev.route?.view) renderSideLinks(s.route.view);
     const coursesChanged = s.courses !== prev.courses || s.course !== prev.course || s.route?.course !== prev.route?.course;
     if (coursesChanged) renderCourseBox(s);
     const ready = s.course.state === 'ready' && s.course.id === s.route.course;

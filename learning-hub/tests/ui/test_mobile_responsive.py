@@ -236,6 +236,90 @@ def test_quiz_dialog_is_bounded_and_scrollable_on_a_phone(harness):
     assert h.non_file_requests() == [] and h.app_errors() == []
 
 
+@pytest.mark.parametrize('viewport,theme', [
+    ((390, 844), 'light'), ((390, 844), 'dark'), ((1280, 800), 'light'),
+])
+def test_practice_dialog_close_order(harness, viewport, theme):
+    mobile = viewport[0] == 390
+    h = harness(viewport=viewport, color_scheme=theme, is_mobile=mobile, has_touch=mobile)
+    page = h.open(FIXTURES, '#/math-analysis/unit-1/sec-1-3/practice')
+    page.wait_for_selector('#lh-panel-practice[data-state="ready"]')
+
+    def assert_action_order(dialog, action):
+        close = dialog.get_by_role('button', name='Close', exact=True).bounding_box()
+        primary = action.bounding_box()
+        assert close and primary
+        if mobile:
+            assert close['y'] >= primary['y'] + primary['height'] - 1
+            assert close['height'] >= 44
+            assert close['width'] == pytest.approx(primary['width'], abs=1)
+            assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        else:
+            assert close['x'] + close['width'] <= primary['x'] + 1
+            assert close['y'] == pytest.approx(primary['y'], abs=1)
+
+    page.locator('[data-part="quiz-scopes"] button[data-scope="section"]').click()
+    quiz = page.locator('dialog.lh-quiz-dialog[open]')
+    quiz.wait_for()
+    assert_action_order(quiz, quiz.get_by_role('button', name='Check answer'))
+    page.keyboard.press('Escape')
+    quiz.wait_for(state='detached')
+
+    page.locator('[data-part="flashcards-scopes"] button[data-scope="section"]').click()
+    cards = page.locator('dialog.lh-cards-dialog[open]')
+    cards.get_by_role('button', name='Show answer').click()
+    ratings = cards.locator('.lh-rate')
+    assert_action_order(cards, ratings)
+    buttons = [b.bounding_box() for b in ratings.get_by_role('button').all()]
+    assert len(buttons) == 4 and all(buttons)
+    if mobile:
+        top_left, top_right, bottom_left, bottom_right = buttons
+        assert top_left['y'] == top_right['y'] < bottom_left['y'] == bottom_right['y']
+        assert top_left['x'] == bottom_left['x'] < top_right['x'] == bottom_right['x']
+    else:
+        assert all(b['y'] == buttons[0]['y'] for b in buttons)
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
+@pytest.mark.parametrize('viewport,theme', [
+    ((390, 844), 'light'), ((390, 844), 'dark'), ((1280, 800), 'light'),
+])
+def test_sidebar_only_views_update_drawer_indicator(harness, viewport, theme):
+    mobile = viewport[0] == 390
+    h = harness(viewport=viewport, color_scheme=theme, is_mobile=mobile, has_touch=mobile)
+    route = '#/math-analysis/unit-1/sec-1-1/'
+    page = h.open(FIXTURES, route + 'owner')
+    base = page.url.split('#')[0]
+    toggle = page.locator('.lh-mobile-toggle')
+    selected = page.locator('.lh-tabs button:is(.active, [aria-current="page"], [aria-selected="true"])')
+
+    for view in ('owner', 'notes', 'sources'):
+        if view != 'owner':
+            page.goto(base + route + view)
+        page.wait_for_selector(f'#lh-panel-{view}[data-state="ready"]')
+        assert selected.count() == 0
+        for nav in ('.lh-side-links', '.lh-mobile-modes'):
+            assert page.locator(f'{nav} button[aria-current="page"]').get_attribute('data-view') == view
+        if mobile:
+            assert toggle.get_attribute('data-subview-active') == 'true'
+            box = toggle.bounding_box()
+            assert box and box['width'] == box['height'] == 44
+            assert toggle.evaluate("""el => {
+                const dot = getComputedStyle(el, '::after');
+                return dot.content === '""' && dot.width === '6px' && dot.height === '6px'
+                    && dot.backgroundColor === getComputedStyle(el).borderTopColor;
+            }""")
+        else:
+            assert not toggle.is_visible()
+
+    page.goto(base + route + 'practice')
+    page.wait_for_selector('#lh-panel-practice[data-state="ready"]')
+    assert selected.get_attribute('data-view') == 'practice'
+    assert toggle.get_attribute('data-subview-active') is None
+    assert page.locator('.lh-side-links [aria-current="page"]').count() == 0
+    assert h.non_file_requests() == [] and h.app_errors() == []
+
+
 @pytest.mark.parametrize('view,selector', [
     ('practice', '.lh-practice-body'),
     ('progress', '.lh-progress-rest'),

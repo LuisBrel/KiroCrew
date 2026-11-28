@@ -613,6 +613,11 @@
   .lh-seg input:checked + label { background: var(--lh-card); color: var(--lh-text); box-shadow: var(--lh-shadow-btn); }
   .lh-seg label span { display: none; }
   .lh-app .lh-mobile-toggle, .lh-app .lh-focus-toggle { width: 44px; min-height: 44px; }
+  .lh-app .lh-mobile-toggle[data-subview-active="true"] { position: relative; border-color: var(--lh-accent); }
+  .lh-app .lh-mobile-toggle[data-subview-active="true"]::after {
+    content: ""; position: absolute; inset-block-start: 6px; inset-inline-end: 6px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--lh-accent);
+  }
   .lh-content { padding: 16px 14px calc(32px + env(safe-area-inset-bottom)); }
   .lh-header { margin-bottom: 12px; }
   .lh-title { font-size: 25px; }
@@ -672,6 +677,11 @@
     padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); background: var(--lh-card);
   }
   .lh-dlg-actions .lh-btn { width: 100%; }
+  .lh-dialog:is(.lh-quiz-dialog, .lh-cards-dialog) .lh-dlg-actions.lh-split { gap: 10px; }
+  .lh-dialog:is(.lh-quiz-dialog, .lh-cards-dialog) .lh-dlg-actions.lh-split > * { order: 1; }
+  .lh-dialog:is(.lh-quiz-dialog, .lh-cards-dialog) .lh-dlg-actions.lh-split > .lh-btn:first-child {
+    order: 2; min-height: 44px; margin-top: 4px;
+  }
   .lh-app .lh-pop, .lh-app .lh-create-pop, .lh-app .lh-model-pop, .lh-app .lh-gloss-pop {
     max-width: calc(100vw - 24px); max-height: min(70dvh, 520px); overflow: auto; overscroll-behavior: contain;
   }
