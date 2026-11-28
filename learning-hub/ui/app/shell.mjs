@@ -141,10 +141,17 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     h('label', {class: 'lh-vh', attrs: {for: searchInput.id}, text: 'Search this course'}),
     icon('search', {size: 16}), searchInput, searchPanel);
   const seg = h('fieldset', {class: 'lh-seg'}, h('legend', {class: 'lh-vh', text: 'Appearance'}),
-    APPEARANCE.map(([value, label, name]) => {
+    APPEARANCE.map(([value, label, name], idx) => {
       const id = uid('lh-ap');
-      return [h('input', {type: 'radio', name: 'lh-appearance', id, value, onChange: () => actions.setAppearance(value)}),
-        h('label', {attrs: {for: id, title: value === 'auto' ? 'Follow KiroCrew or your system' : `Always ${label.toLowerCase()}`}}, icon(name), h('span', {text: label}))];
+      const radio = h('input', {type: 'radio', name: 'lh-appearance', id, value, onChange: () => actions.setAppearance(value)});
+      const lbl = h('label', {attrs: {for: id, title: value === 'auto' ? 'Follow KiroCrew or your system' : `Always ${label.toLowerCase()}`},
+        onClick: e => {
+          if (root.getBoundingClientRect().width <= 620 && radio.checked) {
+            e.preventDefault();
+            actions.setAppearance(APPEARANCE[(idx + 1) % APPEARANCE.length][0]);
+          }
+        }}, icon(name), h('span', {text: label}));
+      return [radio, lbl];
     }));
   const focusToggle = button('Focus mode', {icon: 'expand', iconOnly: true, cls: 'lh-focus-toggle',
     attrs: {'aria-pressed': 'false'}, onClick: () => setFocus(shell.dataset.focus !== 'true')});

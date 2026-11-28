@@ -172,7 +172,10 @@ def test_bidirectional_lesson_highlight_and_popup_card_deck_desktop_and_mobile(h
 
     # Switch to Dark mode and verify Concept Highlight marks use themed dark highlight tokens
     mpage.locator('#lh-panel-study [data-part="syntea-lesson-radar"] button.lh-concept-split-hl', has_text="Ratio test").click()
-    mpage.locator('.lh-seg label', has_text="Dark").click()
+    for _ in range(3):
+        if mpage.locator('.lh-app').get_attribute('data-theme') == 'dark':
+            break
+        mpage.locator('.lh-seg label:visible').first.click()
     assert mpage.locator('.lh-app').get_attribute('data-theme') == 'dark'
     mark_bg = mpage.evaluate("getComputedStyle(document.querySelector('#lh-panel-study mark.lh-concept-mark')).backgroundColor")
     assert mark_bg in ("rgb(107, 88, 20)", "rgb(90, 76, 26)", "#5a4c1a", "#6b5814"), mark_bg

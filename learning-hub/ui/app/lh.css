@@ -284,6 +284,8 @@
 .lh-banner h2 { margin: 0 0 4px; font-size: 15px; }
 .lh-banner p { margin: 0 0 10px; }
 .lh-empty { display: grid; justify-items: center; gap: 8px; padding: 36px 24px; border: 1px dashed var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-bg); text-align: center; }
+.lh-empty .lh-row { justify-content: center; }
+.lh-study-tabs:empty { display: none; }
 .lh-empty h2 { margin: 0; font-size: 17px; }
 .lh-skeleton { display: grid; gap: 12px; }
 .lh-skeleton span { display: block; height: 14px; border-radius: 4px; background: var(--lh-border); animation: lh-pulse 1.8s ease-in-out infinite; }
@@ -605,8 +607,10 @@
   .lh-breadcrumb { display: none; }
   .lh-search { flex: 1; min-height: 44px; min-width: 0; padding: 0 8px; gap: 6px; }
   .lh-search input { width: 100%; min-width: 48px; min-height: 44px; flex: 1; font-size: 16px; text-overflow: ellipsis; }
-  .lh-seg { flex: none; padding: 2px; }
-  .lh-seg label { width: 26px; min-height: 38px; padding: 6px 3px; justify-content: center; }
+  .lh-seg { flex: none; padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .lh-seg input:not(:checked) + label { display: none; }
+  .lh-seg label { width: 44px; min-height: 44px; padding: 0; justify-content: center; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); box-shadow: var(--lh-shadow-btn); }
+  .lh-seg input:checked + label { background: var(--lh-card); color: var(--lh-text); box-shadow: var(--lh-shadow-btn); }
   .lh-seg label span { display: none; }
   .lh-app .lh-mobile-toggle, .lh-app .lh-focus-toggle { width: 44px; min-height: 44px; }
   .lh-content { padding: 16px 14px calc(32px + env(safe-area-inset-bottom)); }
