@@ -1,6 +1,6 @@
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Badge, Btn } from '@kirocrew/app-sdk/ui'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { API, type Json } from '../api'
 
 interface Props {
@@ -10,9 +10,10 @@ interface Props {
 }
 
 const CLI_PRESETS = [
-  { label: 'status', cmd: 'status' },
   { label: 'doctor', cmd: 'doctor' },
-  { label: 'mlx status', cmd: 'mlx status' },
+  { label: 'mlx list', cmd: 'mlx list' },
+  { label: 'mlx memory', cmd: 'mlx memory' },
+  { label: 'mlx slots', cmd: 'mlx slots' },
   { label: 'briefs', cmd: 'briefs' },
   { label: 'sync-check', cmd: 'sync-check' },
 ]
@@ -20,17 +21,19 @@ const CLI_PRESETS = [
 export default function HarknessDrawer({ open, activeProject, onClose }: Props) {
   const api = useAppApi()
   const [mode, setMode] = useState<'cli' | 'notebook'>('cli')
-  const [command, setCommand] = useState('status')
+  const [command, setCommand] = useState('doctor')
   const [question, setQuestion] = useState('')
   const [busy, setBusy] = useState(false)
-  const [output, setOutput] = useState<string>('Ready. Run a Harkness CLI command or ask the grounded AI Research Notebook.')
+  const inFlightRef = useRef(false)
+  const [output, setOutput] = useState<string>('Ready. Run a Harkness CLI command (e.g. doctor, mlx memory, -p "...") or ask the grounded AI Research Notebook.')
   const [citations, setCitations] = useState<string[]>([])
 
   if (!open) return null
 
   async function runCli(cmdOverride?: string) {
     const cmd = (cmdOverride ?? command).trim()
-    if (!cmd) return
+    if (!cmd || inFlightRef.current) return
+    inFlightRef.current = true
     setBusy(true)
     setCitations([])
     try {
@@ -43,14 +46,17 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
     } catch (err) {
       setOutput(`Error: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
+      inFlightRef.current = false
       setBusy(false)
     }
   }
 
   async function askNotebook() {
     const q = question.trim()
-    if (!q) return
+    if (!q || inFlightRef.current) return
+    inFlightRef.current = true
     setBusy(true)
+    setCitations([])
     try {
       const res = await api.post<Json>(`${API}/fusion/pipeline/notebook/ask`, {
         question: q,
@@ -59,8 +65,10 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
       setOutput(res.answer || res.error || 'No response from grounded notebook.')
       setCitations(Array.isArray(res.citations) ? res.citations : [])
     } catch (err) {
+      setCitations([])
       setOutput(`Error: ${err instanceof Error ? err.message : String(err)}`)
     } finally {
+      inFlightRef.current = false
       setBusy(false)
     }
   }
@@ -109,7 +117,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
           ))}
         </div>
       ) : (
-        <div style={{ fontSize: 12, opacity: 0.8 }}>
+        <div style={{ fontSize: 12, opacity: 0.85 }}>
           Grounded Q&amp;A over <strong>AI Research (Gemini Hub)</strong> + local Vault &amp; receipts.
         </div>
       )}
@@ -139,13 +147,13 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
           <input
             className="bb-input bb-mono"
             style={{ background: '#161a15', color: '#f4f4e9' }}
-            placeholder="status | doctor | mlx status | run ..."
+            placeholder='doctor | mlx memory | -p "summarize status"'
             value={command}
             onChange={(e) => setCommand(e.target.value)}
           />
-          <Btn primary disabled={busy} onClick={() => void runCli()}>
+          <button type="submit" className="bb-chip active" disabled={busy || !command.trim()}>
             {busy ? 'Running…' : 'Run'}
-          </Btn>
+          </button>
         </form>
       ) : (
         <form
@@ -162,9 +170,9 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
           />
-          <Btn primary disabled={busy} onClick={() => void askNotebook()}>
+          <button type="submit" className="bb-chip active" disabled={busy || !question.trim()}>
             {busy ? 'Asking…' : 'Ask'}
-          </Btn>
+          </button>
         </form>
       )}
     </aside>

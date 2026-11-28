@@ -42,7 +42,13 @@ export default function LibraryTab({ activeProject }: { activeProject?: string }
       legacy.status === 'fulfilled'
         ? (legacy.value.items ?? [])
             .filter((item: Json) => /scorecard/i.test(String(item.rel_path)))
-            .map((item: Json) => ({ ...item, source: 'scorecards', visibility: 'Internal Only', legacy: true }))
+            .map((item: Json) => ({
+              ...item,
+              id: item.id || `legacy:${item.rel_path}`,
+              source: 'scorecards',
+              visibility: 'Internal Only',
+              legacy: true,
+            }))
         : []
     setItems([...documents, ...scorecards])
     setError(
@@ -82,9 +88,12 @@ export default function LibraryTab({ activeProject }: { activeProject?: string }
     setContent(null)
     try {
       let preview: string
-      if (item.legacy && !redacted) {
+      if (item.legacy) {
         const res = await api.get<Json>(`${API}/reports/content?path=${encodeURIComponent(item.rel_path)}`)
-        preview = res.content ?? res.note ?? 'Content unavailable'
+        const rawText = res.content ?? res.note ?? 'Content unavailable'
+        preview = redacted
+          ? rawText.replace(/\/Users\/[^\s`'"]+/g, '~/<workspace>').replace(/\b(?:100|192\.168)\.\d{1,3}\.\d{1,3}(?:\.\d{1,3})?\b/g, '[REDACTED]')
+          : rawText
       } else {
         const params = new URLSearchParams({ source: item.source, rel_path: item.rel_path })
         if (redacted) params.set('redacted', '1')
@@ -180,7 +189,7 @@ export default function LibraryTab({ activeProject }: { activeProject?: string }
       )}
       {pipelineNotice && (
         <Card>
-          <Badge variant="ok">pipeline</Badge> {pipelineNotice}
+          <Badge variant={/error/i.test(pipelineNotice) ? 'warn' : 'ok'}>pipeline</Badge> {pipelineNotice}
         </Card>
       )}
 

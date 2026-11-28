@@ -855,3 +855,13 @@ def test_built_ui_bundle_is_agnostic_and_portable() -> None:
     bundle = (BENDER_APP / "ui" / "dist" / "index.mjs").read_text(encoding="utf-8")
     for forbidden in ("Proto: Zero-Regression Nemotron", "15-Suite Runner", "127.0.0.1:8420", "/Users/"):
         assert forbidden not in bundle
+
+
+def test_get_post_separation_and_limit_validation(gateway_request) -> None:
+    code, err = gateway_request("GET", "/fusion/harkness/command")
+    assert code == 404
+    assert "not found" in err["error"]
+
+    code, bad_lim = gateway_request("GET", "/runs?limit=notanumber")
+    assert code == 400
+    assert "integer" in bad_lim["error"]

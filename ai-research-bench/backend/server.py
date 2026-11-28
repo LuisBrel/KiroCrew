@@ -143,7 +143,11 @@ class Handler(BaseHTTPRequestHandler):
             return
 
         if route == "/runs":
-            limit = int((qs.get("limit") or ["50"])[0])
+            try:
+                limit = int((qs.get("limit") or ["50"])[0])
+            except ValueError:
+                self._json(400, {"error": "limit must be an integer"})
+                return
             self._json(200, engine_reader.read_runs(CFG, limit=limit))
             return
 
@@ -164,7 +168,11 @@ class Handler(BaseHTTPRequestHandler):
 
         if route in ("/benchmarks/traces", "/benchmark_traces"):
             suite = (qs.get("suite") or [""])[0]
-            limit = int((qs.get("limit") or ["40"])[0])
+            try:
+                limit = int((qs.get("limit") or ["40"])[0])
+            except ValueError:
+                self._json(400, {"error": "limit must be an integer"})
+                return
             self._json(200, engine_reader.read_benchmark_traces(CFG, suite=suite, limit=limit))
             return
 
@@ -196,7 +204,11 @@ class Handler(BaseHTTPRequestHandler):
 
         if route == "/logs":
             proj = (qs.get("project") or [None])[0]
-            limit = int((qs.get("limit") or ["80"])[0])
+            try:
+                limit = int((qs.get("limit") or ["80"])[0])
+            except ValueError:
+                self._json(400, {"error": "limit must be an integer"})
+                return
             self._json(200, engine_reader.read_logs(CFG, project=proj, limit=limit))
             return
 
@@ -222,52 +234,6 @@ class Handler(BaseHTTPRequestHandler):
                     "config_source": CFG.config_source,
                 },
             )
-            return
-
-        if route == "/fusion/harkness/command":
-            code, res = pipeline_orchestrator.run_harkness_cli(
-                CFG, str(payload.get("command") or ""), payload.get("experiment_id")
-            )
-            self._json(code, res)
-            return
-
-        if route == "/fusion/pipeline/briefs":
-            code, res = pipeline_orchestrator.generate_briefs(CFG)
-            self._json(code, res)
-            return
-
-        if route == "/fusion/pipeline/notebook/sync":
-            code, res = pipeline_orchestrator.sync_notebook(CFG)
-            self._json(code, res)
-            return
-
-        if route == "/fusion/pipeline/notebook/ask":
-            code, res = pipeline_orchestrator.ask_notebook(
-                CFG, str(payload.get("question") or ""), payload.get("experiment_id")
-            )
-            self._json(code, res)
-            return
-
-        if route == "/fusion/pipeline/offload":
-            code, res = pipeline_orchestrator.scan_or_offload_heavy(
-                CFG, dry_run=bool(payload.get("dry_run", True))
-            )
-            self._json(code, res)
-            return
-
-        if route == "/fusion/pipeline/audit":
-            code, res = pipeline_orchestrator.build_gemini_audit_pack(CFG, payload.get("experiment_id"))
-            self._json(code, res)
-            return
-
-        if route == "/fusion/pipeline/export":
-            code, res = pipeline_orchestrator.stage_export(
-                CFG,
-                target=str(payload.get("target") or "hf"),
-                experiment_id=payload.get("experiment_id"),
-                rel_path=payload.get("rel_path"),
-            )
-            self._json(code, res)
             return
 
         self._json(404, {"error": f"not found: {route}"})

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -32,6 +33,14 @@ def _redact_public(text: str) -> tuple[str, list[str]]:
     return cleaned, hits
 
 
+def _repo_cwd(cfg: RuntimeConfig) -> Path:
+    if cfg.engine_root.parent.is_dir():
+        return cfg.engine_root.parent
+    if cfg.engine_root.is_dir():
+        return cfg.engine_root
+    return cfg.app_root
+
+
 def _harkness_bin(cfg: RuntimeConfig) -> list[str] | None:
     venv_bin = cfg.harkness_root / ".venv" / "bin" / "harkness"
     if venv_bin.is_file():
@@ -50,22 +59,32 @@ def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None
     if not raw:
         return 400, {"ok": False, "error": "command required"}
 
-    parts = raw.split()
+    try:
+        parts = shlex.split(raw)
+    except ValueError as exc:
+        return 400, {"ok": False, "error": f"invalid shell quoting: {exc}"}
+    if not parts:
+        return 400, {"ok": False, "error": "command required"}
+
     head = parts[0].lower()
+    cwd = str(_repo_cwd(cfg))
     if head == "briefs":
         return generate_briefs(cfg)
     if head == "sync-check":
         script = cfg.engine_root / "scripts" / "sync_notebook_drive.py"
         if not script.is_file():
             return 404, {"ok": False, "error": "sync_notebook_drive.py not found"}
-        proc = subprocess.run([sys.executable, str(script), "--dry-run", "--json"], capture_output=True, text=True, timeout=30)
+        try:
+            proc = subprocess.run([sys.executable, str(script), "--dry-run", "--json"], capture_output=True, text=True, timeout=30, cwd=cwd)
+        except subprocess.TimeoutExpired:
+            return 504, {"ok": False, "returncode": 124, "output": "sync-check timed out after 30s."}
         return 200, {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": (proc.stdout or proc.stderr).strip()}
 
-    allowed = {"status", "doctor", "mlx", "research", "version", "--help", "-h"}
+    allowed = {"doctor", "mlx", "research", "-p", "--prompt", "--help", "-h"}
     if head not in allowed:
         return 400, {
             "ok": False,
-            "error": f"Unsupported CLI verb '{head}'. Allowed: status, doctor, mlx, research, briefs, sync-check.",
+            "error": f"Unsupported CLI verb '{head}'. Allowed: doctor, mlx list|slots|memory, -p \"<prompt>\", briefs, sync-check, --help.",
         }
 
     cmd_prefix = _harkness_bin(cfg)
@@ -74,13 +93,13 @@ def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None
 
     env = dict(os.environ)
     if experiment_id:
-        env["ARB_EXPERIMENT_ID"] = experiment_id
+        env["ARB_EXPERIMENT_ID"] = str(experiment_id)
     try:
-        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=30, env=env)
+        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=45, env=env, cwd=cwd)
         out = "\n".join(x for x in (proc.stdout.strip(), proc.stderr.strip()) if x)
         return 200, {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": out or "(no output)"}
     except subprocess.TimeoutExpired:
-        return 504, {"ok": False, "returncode": 124, "output": "Command timed out after 30s."}
+        return 504, {"ok": False, "returncode": 124, "output": "Command timed out after 45s."}
 
 
 def generate_briefs(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
@@ -98,7 +117,10 @@ def generate_briefs(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
     )
     if script is None:
         return 404, {"ok": False, "error": "generate_research_briefs.py not found"}
-    proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30)
+    try:
+        proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30, cwd=str(_repo_cwd(cfg)))
+    except subprocess.TimeoutExpired:
+        return 504, {"ok": False, "returncode": 124, "error": "generate_research_briefs.py timed out after 30s"}
     out = (proc.stdout or proc.stderr or "").strip()
     return 200 if proc.returncode == 0 else 500, {
         "ok": proc.returncode == 0,
@@ -112,7 +134,10 @@ def sync_notebook(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
     script = cfg.engine_root / "scripts" / "sync_notebook_drive.py"
     if not script.is_file():
         return 404, {"ok": False, "error": "sync_notebook_drive.py not found"}
-    proc = subprocess.run([sys.executable, str(script), "--push", "--json"], capture_output=True, text=True, timeout=90)
+    try:
+        proc = subprocess.run([sys.executable, str(script), "--push", "--json"], capture_output=True, text=True, timeout=90, cwd=str(_repo_cwd(cfg)))
+    except subprocess.TimeoutExpired:
+        return 504, {"ok": False, "returncode": 124, "error": "sync_notebook_drive.py timed out after 90s"}
     raw = (proc.stdout or proc.stderr or "").strip()
     return 200 if proc.returncode == 0 else 500, {
         "ok": proc.returncode == 0,
@@ -125,10 +150,9 @@ def sync_notebook(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
 def _collect_grounded_snippets(cfg: RuntimeConfig, question: str) -> list[tuple[str, str]]:
     terms = [t.lower() for t in re.findall(r"[a-zA-Z0-9_.-]{3,}", question)]
     candidates: list[Path] = []
-    for rel in ("STATUS.md",):
-        p = cfg.engine_root / rel
-        if p.is_file():
-            candidates.append(p)
+    p_status = cfg.engine_root / "STATUS.md"
+    if p_status.is_file():
+        candidates.append(p_status)
     atlas = cfg.engine_root.parent / "PLATFORM_ATLAS.md"
     if atlas.is_file():
         candidates.append(atlas)
@@ -148,10 +172,28 @@ def _collect_grounded_snippets(cfg: RuntimeConfig, question: str) -> list[tuple[
         low = text.lower()
         hits = sum(low.count(t) for t in terms) if terms else 1
         if hits > 0:
-            snippet = text[:1400].strip()
+            pos = min((low.find(t) for t in terms if t in low), default=0)
+            start = max(0, pos - 200)
+            snippet = text[start : start + 1400].strip()
             scored.append((hits, path.name, snippet))
     scored.sort(key=lambda x: x[0], reverse=True)
     return [(name, snip) for _, name, snip in scored[:4]]
+
+
+def _pick_omlx_model() -> str:
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:8199/v1/models", timeout=1.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            models = [m.get("id") for m in (data.get("data") or []) if isinstance(m, dict) and m.get("id")]
+            for preferred in ("occamy", "tiel", "inkling", "solstice"):
+                hit = next((m for m in models if preferred in m.lower()), None)
+                if hit:
+                    return hit
+            if models:
+                return models[0]
+    except (urllib.error.URLError, OSError, TimeoutError, ValueError):
+        pass
+    return "occamy-1.0-oq6e-mtp"
 
 
 def ask_notebook(cfg: RuntimeConfig, question: str, experiment_id: str | None = None) -> tuple[int, dict[str, Any]]:
@@ -163,9 +205,8 @@ def ask_notebook(cfg: RuntimeConfig, question: str, experiment_id: str | None = 
     citations = [name for name, _ in snippets]
     context_block = "\n\n---\n\n".join(f"[{name}]\n{snip}" for name, snip in snippets)
 
-    # Try local gateway/oMLX synthesis over verified local corpus so Q&A never blocks on web rate limits.
     payload = {
-        "model": "occamy-1.0-oq6e-mtp",
+        "model": _pick_omlx_model(),
         "messages": [
             {
                 "role": "system",
@@ -189,7 +230,7 @@ def ask_notebook(cfg: RuntimeConfig, question: str, experiment_id: str | None = 
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=2.5) as resp:
+        with urllib.request.urlopen(req, timeout=20.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             ans = data["choices"][0]["message"]["content"]
             return 200, {"ok": True, "mode": "grounded-local-hub", "answer": ans, "citations": citations}
@@ -197,7 +238,7 @@ def ask_notebook(cfg: RuntimeConfig, question: str, experiment_id: str | None = 
         pass
 
     fallback = (
-        f"Grounded sources matching '{q}':\n\n" + "\n\n".join(f"• {name}: {snip[:280]}…" for name, snip in snippets)
+        f"Grounded sources matching '{q}':\n\n" + "\n\n".join(f"• {name}: {snip[:400]}…" for name, snip in snippets)
         if snippets
         else f"No local sources matched '{q}'."
     )
@@ -259,17 +300,23 @@ def stage_export(
     target: str,
     experiment_id: str | None = None,
     rel_path: str | None = None,
+    source: str | None = None,
 ) -> tuple[int, dict[str, Any]]:
     if target not in ("hf", "paper", "linkedin"):
         return 400, {"ok": False, "error": "target must be one of hf, paper, linkedin"}
 
+    safe_exp = re.sub(r"[^a-zA-Z0-9_.-]+", "_", str(experiment_id or "campaign")).strip("_") or "campaign"
     staged_dir = cfg.data_dir / "staged_exports" / target
     staged_dir.mkdir(parents=True, exist_ok=True)
+
     source_text = ""
     if rel_path:
-        cand = (cfg.engine_root / rel_path).resolve()
-        if str(cand).startswith(str(cfg.engine_root.resolve())) and cand.is_file():
-            source_text = cand.read_text(encoding="utf-8", errors="replace")[:6000]
+        roots = [cfg.engine_root.resolve(), cfg.engine_root.parent.resolve()]
+        for base in roots:
+            cand = (base / rel_path).resolve()
+            if cand.is_relative_to(base) and cand.is_file():
+                source_text = cand.read_text(encoding="utf-8", errors="replace")[:6000]
+                break
     if not source_text:
         st = cfg.engine_root / "STATUS.md"
         if st.is_file():
@@ -277,13 +324,13 @@ def stage_export(
 
     safe_text, hits = _redact_public(source_text)
     ext = "tex" if target == "paper" else "md"
-    out_file = staged_dir / f"{experiment_id or 'campaign'}_{target}_staged.{ext}"
+    out_file = staged_dir / f"{safe_exp}_{target}_staged.{ext}"
     if target == "hf":
-        body = f"---\nlicense: apache-2.0\ntags:\n- mlx\n- weight-surgery\n---\n\n# Model Card ({experiment_id or 'campaign'})\n\n{safe_text}\n"
+        body = f"---\nlicense: apache-2.0\ntags:\n- mlx\n- weight-surgery\n---\n\n# Model Card ({safe_exp})\n\n{safe_text}\n"
     elif target == "paper":
-        body = f"\\section{{Empirical Summary ({experiment_id or 'campaign'})}}\n% Public-safe scrubbed draft\n{safe_text[:2500]}\n"
+        body = f"\\section{{Empirical Summary ({safe_exp})}}\n% Public-safe scrubbed draft\n{safe_text[:2500]}\n"
     else:
-        body = f"# LinkedIn Editorial Draft ({experiment_id or 'campaign'})\n\n{safe_text[:1800]}\n"
+        body = f"# LinkedIn Editorial Draft ({safe_exp})\n\n{safe_text[:1800]}\n"
     out_file.write_text(body, encoding="utf-8")
     return 200, {
         "ok": True,

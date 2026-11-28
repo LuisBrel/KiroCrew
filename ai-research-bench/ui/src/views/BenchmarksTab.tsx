@@ -24,8 +24,12 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
   const [traces, setTraces] = useState<Json[]>([])
   const [pelican, setPelican] = useState<Json | null>(null)
   const [suite, setSuite] = useState('gsm8k')
-  const [candidate, setCandidate] = useState('jimmy_zero_regression_champion')
+  const [candidate, setCandidate] = useState(activeProject || 'qwen2-0.5b-abliterated')
   const [limit, setLimit] = useState(10)
+
+  useEffect(() => {
+    if (activeProject) setCandidate(activeProject)
+  }, [activeProject])
   const [liveEval, setLiveEval] = useState(false)
   const [running, setRunning] = useState(false)
   const [runResult, setRunResult] = useState<Json | null>(null)

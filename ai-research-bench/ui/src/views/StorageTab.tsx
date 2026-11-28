@@ -16,6 +16,7 @@ export default function StorageTab() {
   const [diag, setDiag] = useState<Json | null>(null)
   const [dryRunResult, setDryRunResult] = useState<Json | null>(null)
   const [busy, setBusy] = useState(false)
+  const [confirmAction, setConfirmAction] = useState<'unload' | 'lease' | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -55,7 +56,7 @@ export default function StorageTab() {
   }
 
   async function releaseLease() {
-    if (!window.confirm('Request release of this stale Metal lease? The gateway will verify that release is safe.')) return
+    setConfirmAction(null)
     setBusy(true); setLeaseMessage(null)
     try {
       const res = await api.post<LeaseReleaseResult>(`${API}/fusion/lease/release`, { confirm_stale: true })
@@ -65,7 +66,7 @@ export default function StorageTab() {
   }
 
   async function unloadIdle() {
-    if (!window.confirm('Unload idle oMLX routes? Routes with active requests will be skipped.')) return
+    setConfirmAction(null)
     setBusy(true); setUnloadResult(null); setUnloadError(null)
     try {
       const res = await api.post<UnloadIdleResult>(`${API}/fusion/local_models/unload_idle`, { confirm_idle: true })
@@ -97,11 +98,36 @@ export default function StorageTab() {
           <div className="bb-mono bb-muted">Plane 2 PID {diag?.worker?.pid ?? 'unknown'} · Cache {fmtNum(detail?.mlx_cache_gb, 2)} GB · Peak {fmtNum(detail?.mlx_peak_gb, 2)} GB · RSS {fmtNum(detail?.process_rss_mb, 1)} MB</div>
           {resident != null && resident > 40 && <div className="bb-warning" style={{ marginTop: 10 }}>oMLX resident memory exceeds 40 GB. Check memory before heavy MLX runs.</div>}
           <div style={{ marginTop: 12 }}><strong>Loaded :8199 routes</strong>{routes == null ? <div className="bb-muted">unknown</div> : routes.length === 0 ? <div className="bb-muted">No resident routes</div> : <div className="bb-table-wrap"><table className="bb-table"><thead><tr><th>Route</th><th>Size</th><th>Active requests</th></tr></thead><tbody>{routes.map((route) => <tr key={route.id}><td className="bb-mono">{route.id}</td><td>{route.size_gb == null ? 'unknown' : `${fmtNum(route.size_gb, 2)} GB`}</td><td>{route.active_requests ?? 'unknown'}</td></tr>)}</tbody></table></div>}</div>
-          <div className="bb-row" style={{ marginTop: 12 }}><a href="/apps/local-models">Open Local Models ↗</a><Btn disabled={busy} onClick={() => void unloadIdle()}>Unload Idle oMLX Routes…</Btn></div>
+          <div className="bb-row" style={{ marginTop: 12 }}>
+            <a className="bb-link" href="/apps/local-models">Open Local Models ↗</a>
+            {confirmAction === 'unload' ? (
+              <>
+                <Btn primary disabled={busy} onClick={() => void unloadIdle()}>Confirm Unload</Btn>
+                <Btn disabled={busy} onClick={() => setConfirmAction(null)}>Cancel</Btn>
+              </>
+            ) : (
+              <Btn disabled={busy} onClick={() => setConfirmAction('unload')}>Unload Idle oMLX Routes…</Btn>
+            )}
+          </div>
           {unloadResult && <div role="status" className="bb-muted" style={{ marginTop: 10 }}>{unloadResult.ok ? 'Unload request completed.' : 'Unload request reported errors.'} Unloaded: {unloadResult.unloaded.length ? unloadResult.unloaded.join(', ') : 'none'} · Skipped busy: {unloadResult.skipped_busy.length ? unloadResult.skipped_busy.join(', ') : 'none'}{unloadResult.errors.length > 0 && <> · Errors: {JSON.stringify(unloadResult.errors)}</>}</div>}
           {unloadError && <div role="alert" className="bb-warning" style={{ marginTop: 10 }}>{unloadError}</div>}
         </Card>
-        <Card><div className="bb-between"><CardTitle>metal_lease.json Inspector</CardTitle><Btn disabled={busy || !fusion?.metal_lease} onClick={() => void releaseLease()}>Release Stale Lease…</Btn></div><div className="bb-muted">The gateway verifies staleness before release.</div><pre className="bb-pre">{fusion?.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : 'unknown'}</pre>{leaseMessage && <div role="status" className="bb-muted">{leaseMessage}</div>}</Card>
+        <Card>
+          <div className="bb-between">
+            <CardTitle>metal_lease.json Inspector</CardTitle>
+            {confirmAction === 'lease' ? (
+              <div className="bb-row">
+                <Btn primary disabled={busy} onClick={() => void releaseLease()}>Confirm Release</Btn>
+                <Btn disabled={busy} onClick={() => setConfirmAction(null)}>Cancel</Btn>
+              </div>
+            ) : (
+              <Btn disabled={busy || !fusion?.metal_lease} onClick={() => setConfirmAction('lease')}>Release Stale Lease…</Btn>
+            )}
+          </div>
+          <div className="bb-muted">The gateway verifies staleness before release.</div>
+          <pre className="bb-pre">{fusion === null ? 'unknown' : fusion.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : 'idle (no active lease)'}</pre>
+          {leaseMessage && <div role="status" className="bb-muted">{leaseMessage}</div>}
+        </Card>
       </div>
       <div className="bb-grid-2">
         <Card><CardTitle>~/.harness/ Storage · Read Only</CardTitle>{!harness ? <EmptyState title="Harness storage unavailable" /> : <div className="bb-table-wrap"><table className="bb-table"><thead><tr><th>Entry</th><th>Status</th><th>Entries</th><th>Size</th></tr></thead><tbody>{harness.entries.map((entry) => <tr key={entry.name}><td className="bb-mono">{entry.name}</td><td>{entry.status}</td><td>{entry.entry_count ?? 'unknown'}</td><td>{fmtBytes(entry.size_bytes)}</td></tr>)}</tbody></table></div>}</Card>

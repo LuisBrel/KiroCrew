@@ -1,7 +1,7 @@
 // src/App.tsx
 import { useAppApi as useAppApi7, useChatLauncher } from "@kirocrew/app-sdk";
 import { Badge as Badge7, Btn as Btn8, Card as Card6, EmptyState as EmptyState6, PageHeader, SegmentedControl as SegmentedControl2 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback6, useEffect as useEffect6, useRef as useRef6, useState as useState8 } from "react";
+import { useCallback as useCallback6, useEffect as useEffect6, useRef as useRef7, useState as useState8 } from "react";
 
 // src/api.ts
 var API = "/apps/ai-research-bench/api";
@@ -503,27 +503,30 @@ var BENDER_CSS = `
 // src/components/HarknessDrawer.tsx
 import { useAppApi } from "@kirocrew/app-sdk";
 import { Badge, Btn } from "@kirocrew/app-sdk/ui";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { jsx, jsxs } from "react/jsx-runtime";
 var CLI_PRESETS = [
-  { label: "status", cmd: "status" },
   { label: "doctor", cmd: "doctor" },
-  { label: "mlx status", cmd: "mlx status" },
+  { label: "mlx list", cmd: "mlx list" },
+  { label: "mlx memory", cmd: "mlx memory" },
+  { label: "mlx slots", cmd: "mlx slots" },
   { label: "briefs", cmd: "briefs" },
   { label: "sync-check", cmd: "sync-check" }
 ];
 function HarknessDrawer({ open, activeProject, onClose }) {
   const api = useAppApi();
   const [mode, setMode] = useState("cli");
-  const [command, setCommand] = useState("status");
+  const [command, setCommand] = useState("doctor");
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
-  const [output, setOutput] = useState("Ready. Run a Harkness CLI command or ask the grounded AI Research Notebook.");
+  const inFlightRef = useRef(false);
+  const [output, setOutput] = useState('Ready. Run a Harkness CLI command (e.g. doctor, mlx memory, -p "...") or ask the grounded AI Research Notebook.');
   const [citations, setCitations] = useState([]);
   if (!open) return null;
   async function runCli(cmdOverride) {
     const cmd = (cmdOverride ?? command).trim();
-    if (!cmd) return;
+    if (!cmd || inFlightRef.current) return;
+    inFlightRef.current = true;
     setBusy(true);
     setCitations([]);
     try {
@@ -537,13 +540,16 @@ function HarknessDrawer({ open, activeProject, onClose }) {
     } catch (err) {
       setOutput(`Error: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
+      inFlightRef.current = false;
       setBusy(false);
     }
   }
   async function askNotebook() {
     const q = question.trim();
-    if (!q) return;
+    if (!q || inFlightRef.current) return;
+    inFlightRef.current = true;
     setBusy(true);
+    setCitations([]);
     try {
       const res = await api.post(`${API}/fusion/pipeline/notebook/ask`, {
         question: q,
@@ -552,8 +558,10 @@ function HarknessDrawer({ open, activeProject, onClose }) {
       setOutput(res.answer || res.error || "No response from grounded notebook.");
       setCitations(Array.isArray(res.citations) ? res.citations : []);
     } catch (err) {
+      setCitations([]);
       setOutput(`Error: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
+      inFlightRef.current = false;
       setBusy(false);
     }
   }
@@ -598,7 +606,7 @@ function HarknessDrawer({ open, activeProject, onClose }) {
         children: p.label
       },
       p.cmd
-    )) }) : /* @__PURE__ */ jsxs("div", { style: { fontSize: 12, opacity: 0.8 }, children: [
+    )) }) : /* @__PURE__ */ jsxs("div", { style: { fontSize: 12, opacity: 0.85 }, children: [
       "Grounded Q&A over ",
       /* @__PURE__ */ jsx("strong", { children: "AI Research (Gemini Hub)" }),
       " + local Vault & receipts."
@@ -624,12 +632,12 @@ function HarknessDrawer({ open, activeProject, onClose }) {
             {
               className: "bb-input bb-mono",
               style: { background: "#161a15", color: "#f4f4e9" },
-              placeholder: "status | doctor | mlx status | run ...",
+              placeholder: 'doctor | mlx memory | -p "summarize status"',
               value: command,
               onChange: (e) => setCommand(e.target.value)
             }
           ),
-          /* @__PURE__ */ jsx(Btn, { primary: true, disabled: busy, onClick: () => void runCli(), children: busy ? "Running\u2026" : "Run" })
+          /* @__PURE__ */ jsx("button", { type: "submit", className: "bb-chip active", disabled: busy || !command.trim(), children: busy ? "Running\u2026" : "Run" })
         ]
       }
     ) : /* @__PURE__ */ jsxs(
@@ -651,7 +659,7 @@ function HarknessDrawer({ open, activeProject, onClose }) {
               onChange: (e) => setQuestion(e.target.value)
             }
           ),
-          /* @__PURE__ */ jsx(Btn, { primary: true, disabled: busy, onClick: () => void askNotebook(), children: busy ? "Asking\u2026" : "Ask" })
+          /* @__PURE__ */ jsx("button", { type: "submit", className: "bb-chip active", disabled: busy || !question.trim(), children: busy ? "Asking\u2026" : "Ask" })
         ]
       }
     )
@@ -661,11 +669,11 @@ function HarknessDrawer({ open, activeProject, onClose }) {
 // src/views/BenchmarksTab.tsx
 import { useAppApi as useAppApi2 } from "@kirocrew/app-sdk";
 import { Badge as Badge2, Btn as Btn2, Card, CardTitle, EmptyState, SegmentedControl } from "@kirocrew/app-sdk/ui";
-import { useCallback, useEffect, useRef, useState as useState2 } from "react";
+import { useCallback, useEffect, useRef as useRef2, useState as useState2 } from "react";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 function BenchmarksTab({ activeProject, workerOnline }) {
   const api = useAppApi2();
-  const apiRef = useRef(api);
+  const apiRef = useRef2(api);
   apiRef.current = api;
   const [track, setTrack] = useState2("all");
   const [offset, setOffset] = useState2(0);
@@ -677,8 +685,11 @@ function BenchmarksTab({ activeProject, workerOnline }) {
   const [traces, setTraces] = useState2([]);
   const [pelican, setPelican] = useState2(null);
   const [suite, setSuite] = useState2("gsm8k");
-  const [candidate, setCandidate] = useState2("jimmy_zero_regression_champion");
+  const [candidate, setCandidate] = useState2(activeProject || "qwen2-0.5b-abliterated");
   const [limit, setLimit] = useState2(10);
+  useEffect(() => {
+    if (activeProject) setCandidate(activeProject);
+  }, [activeProject]);
   const [liveEval, setLiveEval] = useState2(false);
   const [running, setRunning] = useState2(false);
   const [runResult, setRunResult] = useState2(null);
@@ -983,12 +994,12 @@ function BenchmarksTab({ activeProject, workerOnline }) {
 // src/views/LibraryTab.tsx
 import { useAppApi as useAppApi3 } from "@kirocrew/app-sdk";
 import { Badge as Badge3, Btn as Btn4, Card as Card2, CardTitle as CardTitle2, EmptyState as EmptyState2 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback2, useEffect as useEffect2, useMemo, useRef as useRef2, useState as useState4 } from "react";
+import { useCallback as useCallback2, useEffect as useEffect2, useMemo, useRef as useRef3, useState as useState4 } from "react";
 
 // src/components/MarkdownReader.tsx
 import { Btn as Btn3 } from "@kirocrew/app-sdk/ui";
 import { Fragment, useState as useState3 } from "react";
-import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 function renderInline(text) {
   const tokens = [];
   const re = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/g;
@@ -1022,12 +1033,16 @@ function isTableSep(line) {
   const t = line.trim();
   return t.includes("|") && /^\|?[\s:|-]+\|?$/.test(t) && t.includes("-");
 }
+function isHr(line) {
+  return /^(\*{3,}|-{3,}|_{3,})\s*$/.test(line.trim());
+}
 function renderMarkdownBlocks(md) {
   const lines = md.replace(/\r\n/g, "\n").split("\n");
   const out = [];
   let i = 0;
   let k = 0;
   while (i < lines.length) {
+    const prevI = i;
     const line = lines[i];
     if (!line.trim()) {
       i++;
@@ -1046,10 +1061,10 @@ function renderMarkdownBlocks(md) {
       );
       continue;
     }
-    const hm = line.match(/^(#{1,4})\s+(.+)$/);
+    const hm = line.match(/^(#{1,6})\s*(.*)$/);
     if (hm) {
-      const lvl = hm[1].length;
-      const inner = renderInline(hm[2]);
+      const lvl = Math.min(4, hm[1].length);
+      const inner = renderInline(hm[2] || "");
       if (lvl === 1) out.push(/* @__PURE__ */ jsx3("h1", { children: inner }, k++));
       else if (lvl === 2) out.push(/* @__PURE__ */ jsx3("h2", { children: inner }, k++));
       else if (lvl === 3) out.push(/* @__PURE__ */ jsx3("h3", { children: inner }, k++));
@@ -1057,7 +1072,7 @@ function renderMarkdownBlocks(md) {
       i++;
       continue;
     }
-    if (/^(\*{3,}|-{3,}|_{3,})\s*$/.test(line.trim())) {
+    if (isHr(line)) {
       out.push(/* @__PURE__ */ jsx3("hr", { style: { border: "none", borderTop: "1px solid var(--bb-border)", margin: "12px 0" } }, k++));
       i++;
       continue;
@@ -1106,7 +1121,11 @@ function renderMarkdownBlocks(md) {
       continue;
     }
     const pLines = [];
-    while (i < lines.length && lines[i].trim() !== "" && !lines[i].trim().startsWith("```") && !/^#{1,4}\s+/.test(lines[i]) && !lines[i].trim().startsWith(">") && !/^\s*[-*+]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !(lines[i].includes("|") && i + 1 < lines.length && isTableSep(lines[i + 1]))) {
+    while (i < lines.length && lines[i].trim() !== "" && !lines[i].trim().startsWith("```") && !/^#{1,6}\s*/.test(lines[i]) && !isHr(lines[i]) && !lines[i].trim().startsWith(">") && !/^\s*[-*+]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !(lines[i].includes("|") && i + 1 < lines.length && isTableSep(lines[i + 1]))) {
+      pLines.push(lines[i]);
+      i++;
+    }
+    if (i === prevI) {
       pLines.push(lines[i]);
       i++;
     }
@@ -1122,25 +1141,43 @@ function renderMarkdownBlocks(md) {
 function MarkdownReader({ content, relPath, publicSafe, onSyncNotebook, onStageExport, pipelineBusy }) {
   const [rawMode, setRawMode] = useState3(false);
   const [night, setNight] = useState3(false);
-  const [copied, setCopied] = useState3(false);
+  const [copyStatus, setCopyStatus] = useState3("idle");
+  const [exportTarget, setExportTarget] = useState3("hf");
   const isMarkdown = !relPath || /\.(md|mdx|txt)$/i.test(relPath);
   async function copyContent() {
     try {
       await navigator.clipboard.writeText(content);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      setCopyStatus("copied");
     } catch {
+      setCopyStatus("failed");
     }
+    window.setTimeout(() => setCopyStatus("idle"), 1800);
   }
   return /* @__PURE__ */ jsxs3("div", { className: "bb-stack", style: { gap: 10 }, children: [
     /* @__PURE__ */ jsxs3("div", { className: `bb-visibility-banner ${publicSafe ? "safe" : "internal"}`, children: [
       /* @__PURE__ */ jsx3("span", { children: publicSafe ? "PUBLIC-SAFE REDACTED PREVIEW" : "INTERNAL ONLY \u2014 VERIFY BEFORE SHARING" }),
       /* @__PURE__ */ jsxs3("div", { className: "bb-row", children: [
-        isMarkdown && /* @__PURE__ */ jsx3("button", { type: "button", className: `bb-chip ${!rawMode ? "active" : ""}`, onClick: () => setRawMode((v) => !v), children: rawMode ? "Formatted" : "Raw" }),
-        /* @__PURE__ */ jsx3("button", { type: "button", className: `bb-chip ${night ? "active" : ""}`, onClick: () => setNight((v) => !v), children: night ? "Pearl" : "Night" }),
-        /* @__PURE__ */ jsx3(Btn3, { onClick: () => void copyContent(), children: copied ? "Copied" : "Copy" }),
+        isMarkdown && /* @__PURE__ */ jsx3("button", { type: "button", className: `bb-chip ${rawMode ? "active" : ""}`, onClick: () => setRawMode((v) => !v), children: rawMode ? "Raw" : "Formatted" }),
+        /* @__PURE__ */ jsx3("button", { type: "button", className: `bb-chip ${night ? "active" : ""}`, onClick: () => setNight((v) => !v), children: night ? "Night" : "Pearl" }),
+        /* @__PURE__ */ jsx3(Btn3, { onClick: () => void copyContent(), children: copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Clipboard blocked" : "Copy" }),
         onSyncNotebook && /* @__PURE__ */ jsx3(Btn3, { disabled: !!pipelineBusy, onClick: onSyncNotebook, children: pipelineBusy === "notebook-sync" ? "Syncing\u2026" : "Sync Notebook" }),
-        onStageExport && /* @__PURE__ */ jsx3(Btn3, { disabled: !!pipelineBusy, onClick: () => onStageExport("hf"), children: pipelineBusy === "export-hf" ? "Staging\u2026" : "Stage HF/Paper" })
+        onStageExport && /* @__PURE__ */ jsxs3(Fragment2, { children: [
+          /* @__PURE__ */ jsxs3(
+            "select",
+            {
+              className: "bb-select",
+              "aria-label": "Reader export target",
+              value: exportTarget,
+              onChange: (e) => setExportTarget(e.target.value),
+              children: [
+                /* @__PURE__ */ jsx3("option", { value: "hf", children: "HF" }),
+                /* @__PURE__ */ jsx3("option", { value: "paper", children: "Paper" }),
+                /* @__PURE__ */ jsx3("option", { value: "linkedin", children: "LinkedIn" })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsx3(Btn3, { disabled: !!pipelineBusy, onClick: () => onStageExport(exportTarget), children: pipelineBusy?.startsWith("export-") ? "Staging\u2026" : "Stage Export" })
+        ] })
       ] })
     ] }),
     rawMode || !isMarkdown ? /* @__PURE__ */ jsx3("pre", { className: "bb-pre", children: content }) : /* @__PURE__ */ jsx3("div", { className: `bb-md-surface ${night ? "night" : ""}`, children: renderMarkdownBlocks(content) })
@@ -1160,9 +1197,9 @@ var SOURCE_LABELS = {
 };
 function LibraryTab({ activeProject }) {
   const api = useAppApi3();
-  const apiRef = useRef2(api);
+  const apiRef = useRef3(api);
   apiRef.current = api;
-  const requestId = useRef2(0);
+  const requestId = useRef3(0);
   const [source, setSource] = useState4("all");
   const [query, setQuery] = useState4("");
   const [items, setItems] = useState4([]);
@@ -1179,7 +1216,13 @@ function LibraryTab({ activeProject }) {
       apiRef.current.get(`${API}/library`)
     ]);
     const documents = vault.status === "fulfilled" ? vault.value.items ?? [] : [];
-    const scorecards = legacy.status === "fulfilled" ? (legacy.value.items ?? []).filter((item) => /scorecard/i.test(String(item.rel_path))).map((item) => ({ ...item, source: "scorecards", visibility: "Internal Only", legacy: true })) : [];
+    const scorecards = legacy.status === "fulfilled" ? (legacy.value.items ?? []).filter((item) => /scorecard/i.test(String(item.rel_path))).map((item) => ({
+      ...item,
+      id: item.id || `legacy:${item.rel_path}`,
+      source: "scorecards",
+      visibility: "Internal Only",
+      legacy: true
+    })) : [];
     setItems([...documents, ...scorecards]);
     setError(
       [
@@ -1209,9 +1252,10 @@ function LibraryTab({ activeProject }) {
     setContent(null);
     try {
       let preview;
-      if (item.legacy && !redacted) {
+      if (item.legacy) {
         const res = await api.get(`${API}/reports/content?path=${encodeURIComponent(item.rel_path)}`);
-        preview = res.content ?? res.note ?? "Content unavailable";
+        const rawText = res.content ?? res.note ?? "Content unavailable";
+        preview = redacted ? rawText.replace(/\/Users\/[^\s`'"]+/g, "~/<workspace>").replace(/\b(?:100|192\.168)\.\d{1,3}\.\d{1,3}(?:\.\d{1,3})?\b/g, "[REDACTED]") : rawText;
       } else {
         const params = new URLSearchParams({ source: item.source, rel_path: item.rel_path });
         if (redacted) params.set("redacted", "1");
@@ -1298,7 +1342,7 @@ function LibraryTab({ activeProject }) {
       error
     ] }),
     pipelineNotice && /* @__PURE__ */ jsxs4(Card2, { children: [
-      /* @__PURE__ */ jsx4(Badge3, { variant: "ok", children: "pipeline" }),
+      /* @__PURE__ */ jsx4(Badge3, { variant: /error/i.test(pipelineNotice) ? "warn" : "ok", children: "pipeline" }),
       " ",
       pipelineNotice
     ] }),
@@ -1374,12 +1418,12 @@ function LibraryTab({ activeProject }) {
 
 // src/views/OverviewTab.tsx
 import { Badge as Badge4, Btn as Btn5, Card as Card3, CardTitle as CardTitle3, EmptyState as EmptyState3, StatCard } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback3, useEffect as useEffect3, useRef as useRef3, useState as useState5 } from "react";
+import { useCallback as useCallback3, useEffect as useEffect3, useRef as useRef4, useState as useState5 } from "react";
 import { useAppApi as useAppApi4 } from "@kirocrew/app-sdk";
 import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
 function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSwarmAction }) {
   const api = useAppApi4();
-  const apiRef = useRef3(api);
+  const apiRef = useRef4(api);
   apiRef.current = api;
   const [adapters, setAdapters] = useState5(null);
   const loadAdapters = useCallback3(async () => {
@@ -1454,7 +1498,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             /* @__PURE__ */ jsx5(Badge4, { variant: fusion?.metal_lease ? "warn" : fusion ? "ok" : "muted", children: fusion === null ? "unknown" : fusion.metal_lease ? "held" : "idle" })
           ] })
         ] }),
-        /* @__PURE__ */ jsx5("div", { style: { marginTop: 12 }, children: /* @__PURE__ */ jsx5("a", { href: "/apps/local-models", children: "Open Local Models \u2197" }) })
+        /* @__PURE__ */ jsx5("div", { style: { marginTop: 12 }, children: /* @__PURE__ */ jsx5("a", { className: "bb-link", href: "/apps/local-models", children: "Open Local Models \u2197" }) })
       ] }),
       /* @__PURE__ */ jsxs5(Card3, { children: [
         /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
@@ -1463,7 +1507,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
         ] }),
         /* @__PURE__ */ jsx5("div", { className: "bb-pipeline", children: [["_staging", adapters?.staging], ["ACTIVE", adapters?.active], ["_quarantine", adapters?.quarantine]].map(([label, value]) => /* @__PURE__ */ jsxs5("div", { className: "bb-pipeline-stage", children: [
           /* @__PURE__ */ jsx5("strong", { children: String(label) }),
-          /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", children: value == null ? "unknown" : Array.isArray(value) ? value.length ? value.join(", ") : "empty" : typeof value === "object" ? JSON.stringify(value) : String(value) })
+          /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", children: value == null ? "unknown" : Array.isArray(value) ? value.length ? value.join(", ") : "empty" : typeof value === "object" ? value.adapter_name || `${Object.keys(value).length} active entry` : String(value) })
         ] }, String(label))) }),
         adapters?.serving_candidate && /* @__PURE__ */ jsxs5("div", { style: { marginTop: 10, display: "grid", gap: 4 }, children: [
           /* @__PURE__ */ jsx5("div", { children: /* @__PURE__ */ jsx5(Badge4, { variant: "ok", children: "Serving Candidate Ready" }) }),
@@ -1625,11 +1669,11 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
 // src/views/StorageTab.tsx
 import { useAppApi as useAppApi5 } from "@kirocrew/app-sdk";
 import { Badge as Badge5, Btn as Btn6, Card as Card4, CardTitle as CardTitle4, EmptyState as EmptyState4 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef4, useState as useState6 } from "react";
-import { Fragment as Fragment2, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
+import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef5, useState as useState6 } from "react";
+import { Fragment as Fragment3, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 function StorageTab() {
   const api = useAppApi5();
-  const apiRef = useRef4(api);
+  const apiRef = useRef5(api);
   apiRef.current = api;
   const [fusion, setFusion] = useState6(null);
   const [harness, setHarness] = useState6(null);
@@ -1640,6 +1684,7 @@ function StorageTab() {
   const [diag, setDiag] = useState6(null);
   const [dryRunResult, setDryRunResult] = useState6(null);
   const [busy, setBusy] = useState6(false);
+  const [confirmAction, setConfirmAction] = useState6(null);
   const [error, setError] = useState6(null);
   const load = useCallback4(async () => {
     try {
@@ -1675,7 +1720,7 @@ function StorageTab() {
     }
   }
   async function releaseLease() {
-    if (!window.confirm("Request release of this stale Metal lease? The gateway will verify that release is safe.")) return;
+    setConfirmAction(null);
     setBusy(true);
     setLeaseMessage(null);
     try {
@@ -1689,7 +1734,7 @@ function StorageTab() {
     }
   }
   async function unloadIdle() {
-    if (!window.confirm("Unload idle oMLX routes? Routes with active requests will be skipped.")) return;
+    setConfirmAction(null);
     setBusy(true);
     setUnloadResult(null);
     setUnloadError(null);
@@ -1756,8 +1801,11 @@ function StorageTab() {
           ] }) })
         ] }),
         /* @__PURE__ */ jsxs6("div", { className: "bb-row", style: { marginTop: 12 }, children: [
-          /* @__PURE__ */ jsx6("a", { href: "/apps/local-models", children: "Open Local Models \u2197" }),
-          /* @__PURE__ */ jsx6(Btn6, { disabled: busy, onClick: () => void unloadIdle(), children: "Unload Idle oMLX Routes\u2026" })
+          /* @__PURE__ */ jsx6("a", { className: "bb-link", href: "/apps/local-models", children: "Open Local Models \u2197" }),
+          confirmAction === "unload" ? /* @__PURE__ */ jsxs6(Fragment3, { children: [
+            /* @__PURE__ */ jsx6(Btn6, { primary: true, disabled: busy, onClick: () => void unloadIdle(), children: "Confirm Unload" }),
+            /* @__PURE__ */ jsx6(Btn6, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
+          ] }) : /* @__PURE__ */ jsx6(Btn6, { disabled: busy, onClick: () => setConfirmAction("unload"), children: "Unload Idle oMLX Routes\u2026" })
         ] }),
         unloadResult && /* @__PURE__ */ jsxs6("div", { role: "status", className: "bb-muted", style: { marginTop: 10 }, children: [
           unloadResult.ok ? "Unload request completed." : "Unload request reported errors.",
@@ -1765,7 +1813,7 @@ function StorageTab() {
           unloadResult.unloaded.length ? unloadResult.unloaded.join(", ") : "none",
           " \xB7 Skipped busy: ",
           unloadResult.skipped_busy.length ? unloadResult.skipped_busy.join(", ") : "none",
-          unloadResult.errors.length > 0 && /* @__PURE__ */ jsxs6(Fragment2, { children: [
+          unloadResult.errors.length > 0 && /* @__PURE__ */ jsxs6(Fragment3, { children: [
             " \xB7 Errors: ",
             JSON.stringify(unloadResult.errors)
           ] })
@@ -1775,10 +1823,13 @@ function StorageTab() {
       /* @__PURE__ */ jsxs6(Card4, { children: [
         /* @__PURE__ */ jsxs6("div", { className: "bb-between", children: [
           /* @__PURE__ */ jsx6(CardTitle4, { children: "metal_lease.json Inspector" }),
-          /* @__PURE__ */ jsx6(Btn6, { disabled: busy || !fusion?.metal_lease, onClick: () => void releaseLease(), children: "Release Stale Lease\u2026" })
+          confirmAction === "lease" ? /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
+            /* @__PURE__ */ jsx6(Btn6, { primary: true, disabled: busy, onClick: () => void releaseLease(), children: "Confirm Release" }),
+            /* @__PURE__ */ jsx6(Btn6, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
+          ] }) : /* @__PURE__ */ jsx6(Btn6, { disabled: busy || !fusion?.metal_lease, onClick: () => setConfirmAction("lease"), children: "Release Stale Lease\u2026" })
         ] }),
         /* @__PURE__ */ jsx6("div", { className: "bb-muted", children: "The gateway verifies staleness before release." }),
-        /* @__PURE__ */ jsx6("pre", { className: "bb-pre", children: fusion?.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : "unknown" }),
+        /* @__PURE__ */ jsx6("pre", { className: "bb-pre", children: fusion === null ? "unknown" : fusion.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : "idle (no active lease)" }),
         leaseMessage && /* @__PURE__ */ jsx6("div", { role: "status", className: "bb-muted", children: leaseMessage })
       ] })
     ] }),
@@ -1912,7 +1963,7 @@ function StorageTab() {
 // src/views/WeightLabTab.tsx
 import { useAppApi as useAppApi6 } from "@kirocrew/app-sdk";
 import { Badge as Badge6, Btn as Btn7, Card as Card5, CardTitle as CardTitle5, EmptyState as EmptyState5 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback5, useEffect as useEffect5, useRef as useRef5, useState as useState7 } from "react";
+import { useCallback as useCallback5, useEffect as useEffect5, useRef as useRef6, useState as useState7 } from "react";
 import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
 var COHORT_HINTS = {
   pure_svd: "Truncates the plastic tail of the SVD spectrum with Smooth Tanh windowing.",
@@ -1922,7 +1973,7 @@ var COHORT_HINTS = {
 };
 function WeightLabTab({ workerOnline, onOpenStorage }) {
   const api = useAppApi6();
-  const apiRef = useRef5(api);
+  const apiRef = useRef6(api);
   apiRef.current = api;
   const [models, setModels] = useState7([]);
   const [project, setProject] = useState7("qwen2");
@@ -1933,7 +1984,8 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
   const [rank, setRank] = useState7(16);
   const [nullspace, setNullspace] = useState7(true);
   const [storageMode, setStorageMode] = useState7("bf16_residual");
-  const [busy, setBusy] = useState7(false);
+  const [busyOp, setBusyOp] = useState7(null);
+  const busy = busyOp !== null;
   const [preflight, setPreflight] = useState7(null);
   const [result, setResult] = useState7(null);
   const [error, setError] = useState7(null);
@@ -1949,7 +2001,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
     void loadModels();
   }, [loadModels]);
   async function runPreflight() {
-    setBusy(true);
+    setBusyOp("preflight");
     setError(null);
     setPreflight(null);
     try {
@@ -1958,11 +2010,11 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setBusy(false);
+      setBusyOp(null);
     }
   }
   async function executeKernel() {
-    setBusy(true);
+    setBusyOp("kernel");
     setError(null);
     try {
       const res = await api.post(`${API}/mlx/spectrum`, {
@@ -1981,7 +2033,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
       setError(err instanceof Error ? err.message : String(err));
       setResult(null);
     } finally {
-      setBusy(false);
+      setBusyOp(null);
     }
   }
   const selected = models.find((m) => m.resolved_path === project);
@@ -2164,7 +2216,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               /* @__PURE__ */ jsx7("option", { value: "requant_4bit", children: "4-Bit Requantized" })
             ] })
           ] }),
-          /* @__PURE__ */ jsx7(Btn7, { primary: true, disabled: busy || !workerOnline, onClick: () => void executeKernel(), children: busy ? "Computing SVD\u2026" : workerOnline ? "Execute Physical MLX Kernel" : "Start MLX Worker in Overview" })
+          /* @__PURE__ */ jsx7(Btn7, { primary: true, disabled: busy || !workerOnline, onClick: () => void executeKernel(), children: busyOp === "kernel" ? "Computing SVD\u2026" : workerOnline ? "Execute Physical MLX Kernel" : "Start MLX Worker in Overview" })
         ] })
       ] }),
       /* @__PURE__ */ jsxs7(Card5, { children: [
@@ -2273,10 +2325,10 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
 }
 
 // src/App.tsx
-import { Fragment as Fragment3, jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
 function AIResearchBench() {
   const api = useAppApi7();
-  const apiRef = useRef6(api);
+  const apiRef = useRef7(api);
   apiRef.current = api;
   const { openChat } = useChatLauncher();
   const [tab, setTab] = useState8("overview");
@@ -2426,7 +2478,7 @@ function AIResearchBench() {
             title: "Loading AI Research Bench workspace",
             description: "Reading consolidated engine state via KiroCrew gateway."
           }
-        ) : /* @__PURE__ */ jsxs8(Fragment3, { children: [
+        ) : /* @__PURE__ */ jsxs8(Fragment4, { children: [
           tab === "overview" && /* @__PURE__ */ jsx8(
             OverviewTab,
             {

@@ -28,7 +28,8 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
   const [rank, setRank] = useState(16)
   const [nullspace, setNullspace] = useState(true)
   const [storageMode, setStorageMode] = useState<StorageMode>('bf16_residual')
-  const [busy, setBusy] = useState(false)
+  const [busyOp, setBusyOp] = useState<'preflight' | 'kernel' | null>(null)
+  const busy = busyOp !== null
   const [preflight, setPreflight] = useState<PreflightResult | null>(null)
   const [result, setResult] = useState<SteeringResult | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -47,15 +48,15 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
   }, [loadModels])
 
   async function runPreflight() {
-    setBusy(true); setError(null); setPreflight(null)
+    setBusyOp('preflight'); setError(null); setPreflight(null)
     try {
       const selected = models.find((m) => m.resolved_path === project)
       setPreflight(await api.post<PreflightResult>(`${API}/preflight/safetensors`, { model_id: selected?.id ?? project, model_path: selected?.resolved_path }))
-    } catch (err) { setError(err instanceof Error ? err.message : String(err)) } finally { setBusy(false) }
+    } catch (err) { setError(err instanceof Error ? err.message : String(err)) } finally { setBusyOp(null) }
   }
 
   async function executeKernel() {
-    setBusy(true)
+    setBusyOp('kernel')
     setError(null)
     try {
       const res = await api.post<SteeringResult>(`${API}/mlx/spectrum`, {
@@ -74,7 +75,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
       setError(err instanceof Error ? err.message : String(err))
       setResult(null)
     } finally {
-      setBusy(false)
+      setBusyOp(null)
     }
   }
 
@@ -212,7 +213,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
               </select>
             </label>
             <Btn primary disabled={busy || !workerOnline} onClick={() => void executeKernel()}>
-              {busy ? 'Computing SVD…' : workerOnline ? 'Execute Physical MLX Kernel' : 'Start MLX Worker in Overview'}
+              {busyOp === 'kernel' ? 'Computing SVD…' : workerOnline ? 'Execute Physical MLX Kernel' : 'Start MLX Worker in Overview'}
             </Btn>
           </div>
         </Card>

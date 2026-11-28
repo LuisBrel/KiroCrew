@@ -48,6 +48,10 @@ function isTableSep(line: string): boolean {
   return t.includes('|') && /^\|?[\s:|-]+\|?$/.test(t) && t.includes('-')
 }
 
+function isHr(line: string): boolean {
+  return /^(\*{3,}|-{3,}|_{3,})\s*$/.test(line.trim())
+}
+
 function renderMarkdownBlocks(md: string): ReactNode[] {
   const lines = md.replace(/\r\n/g, '\n').split('\n')
   const out: ReactNode[] = []
@@ -55,13 +59,13 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
   let k = 0
 
   while (i < lines.length) {
+    const prevI = i
     const line = lines[i]
     if (!line.trim()) {
       i++
       continue
     }
 
-    // Fenced code block
     if (line.trim().startsWith('```')) {
       const codeLines: string[] = []
       i++
@@ -78,11 +82,10 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
       continue
     }
 
-    // Heading
-    const hm = line.match(/^(#{1,4})\s+(.+)$/)
+    const hm = line.match(/^(#{1,6})\s*(.*)$/)
     if (hm) {
-      const lvl = hm[1].length
-      const inner = renderInline(hm[2])
+      const lvl = Math.min(4, hm[1].length)
+      const inner = renderInline(hm[2] || '')
       if (lvl === 1) out.push(<h1 key={k++}>{inner}</h1>)
       else if (lvl === 2) out.push(<h2 key={k++}>{inner}</h2>)
       else if (lvl === 3) out.push(<h3 key={k++}>{inner}</h3>)
@@ -91,14 +94,12 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
       continue
     }
 
-    // Horizontal rule
-    if (/^(\*{3,}|-{3,}|_{3,})\s*$/.test(line.trim())) {
+    if (isHr(line)) {
       out.push(<hr key={k++} style={{ border: 'none', borderTop: '1px solid var(--bb-border)', margin: '12px 0' }} />)
       i++
       continue
     }
 
-    // GFM Table
     if (line.includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) {
       const headers = splitTableRow(line)
       i += 2
@@ -126,7 +127,6 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
       continue
     }
 
-    // Blockquote
     if (line.trim().startsWith('>')) {
       const qLines: string[] = []
       while (i < lines.length && lines[i].trim().startsWith('>')) {
@@ -137,7 +137,6 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
       continue
     }
 
-    // Unordered list
     if (/^\s*[-*+]\s+/.test(line)) {
       const items: string[] = []
       while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
@@ -148,7 +147,6 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
       continue
     }
 
-    // Ordered list
     if (/^\s*\d+\.\s+/.test(line)) {
       const items: string[] = []
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
@@ -159,18 +157,22 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
       continue
     }
 
-    // Paragraph
     const pLines: string[] = []
     while (
       i < lines.length &&
       lines[i].trim() !== '' &&
       !lines[i].trim().startsWith('```') &&
-      !/^#{1,4}\s+/.test(lines[i]) &&
+      !/^#{1,6}\s*/.test(lines[i]) &&
+      !isHr(lines[i]) &&
       !lines[i].trim().startsWith('>') &&
       !/^\s*[-*+]\s+/.test(lines[i]) &&
       !/^\s*\d+\.\s+/.test(lines[i]) &&
       !(lines[i].includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1]))
     ) {
+      pLines.push(lines[i])
+      i++
+    }
+    if (i === prevI) {
       pLines.push(lines[i])
       i++
     }
@@ -191,18 +193,19 @@ function renderMarkdownBlocks(md: string): ReactNode[] {
 export default function MarkdownReader({ content, relPath, publicSafe, onSyncNotebook, onStageExport, pipelineBusy }: Props) {
   const [rawMode, setRawMode] = useState(false)
   const [night, setNight] = useState(false)
-  const [copied, setCopied] = useState(false)
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [exportTarget, setExportTarget] = useState<'hf' | 'paper' | 'linkedin'>('hf')
 
   const isMarkdown = !relPath || /\.(md|mdx|txt)$/i.test(relPath)
 
   async function copyContent() {
     try {
       await navigator.clipboard.writeText(content)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1600)
+      setCopyStatus('copied')
     } catch {
-      // clipboard unavailable
+      setCopyStatus('failed')
     }
+    window.setTimeout(() => setCopyStatus('idle'), 1800)
   }
 
   return (
@@ -211,23 +214,37 @@ export default function MarkdownReader({ content, relPath, publicSafe, onSyncNot
         <span>{publicSafe ? 'PUBLIC-SAFE REDACTED PREVIEW' : 'INTERNAL ONLY — VERIFY BEFORE SHARING'}</span>
         <div className="bb-row">
           {isMarkdown && (
-            <button type="button" className={`bb-chip ${!rawMode ? 'active' : ''}`} onClick={() => setRawMode((v) => !v)}>
-              {rawMode ? 'Formatted' : 'Raw'}
+            <button type="button" className={`bb-chip ${rawMode ? 'active' : ''}`} onClick={() => setRawMode((v) => !v)}>
+              {rawMode ? 'Raw' : 'Formatted'}
             </button>
           )}
           <button type="button" className={`bb-chip ${night ? 'active' : ''}`} onClick={() => setNight((v) => !v)}>
-            {night ? 'Pearl' : 'Night'}
+            {night ? 'Night' : 'Pearl'}
           </button>
-          <Btn onClick={() => void copyContent()}>{copied ? 'Copied' : 'Copy'}</Btn>
+          <Btn onClick={() => void copyContent()}>
+            {copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Clipboard blocked' : 'Copy'}
+          </Btn>
           {onSyncNotebook && (
             <Btn disabled={!!pipelineBusy} onClick={onSyncNotebook}>
               {pipelineBusy === 'notebook-sync' ? 'Syncing…' : 'Sync Notebook'}
             </Btn>
           )}
           {onStageExport && (
-            <Btn disabled={!!pipelineBusy} onClick={() => onStageExport('hf')}>
-              {pipelineBusy === 'export-hf' ? 'Staging…' : 'Stage HF/Paper'}
-            </Btn>
+            <>
+              <select
+                className="bb-select"
+                aria-label="Reader export target"
+                value={exportTarget}
+                onChange={(e) => setExportTarget(e.target.value as 'hf' | 'paper' | 'linkedin')}
+              >
+                <option value="hf">HF</option>
+                <option value="paper">Paper</option>
+                <option value="linkedin">LinkedIn</option>
+              </select>
+              <Btn disabled={!!pipelineBusy} onClick={() => onStageExport(exportTarget)}>
+                {pipelineBusy?.startsWith('export-') ? 'Staging…' : 'Stage Export'}
+              </Btn>
+            </>
           )}
         </div>
       </div>

@@ -70,11 +70,11 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
             <div className="bb-between"><span>MLX Worker · :{data.worker.port}</span><Badge variant={workerOnline ? 'ok' : 'muted'}>{data.worker.state}</Badge></div>
             <div className="bb-between"><span className="bb-mono">metal_lease.json</span><Badge variant={fusion?.metal_lease ? 'warn' : fusion ? 'ok' : 'muted'}>{fusion === null ? 'unknown' : fusion.metal_lease ? 'held' : 'idle'}</Badge></div>
           </div>
-          <div style={{ marginTop: 12 }}><a href="/apps/local-models">Open Local Models ↗</a></div>
+          <div style={{ marginTop: 12 }}><a className="bb-link" href="/apps/local-models">Open Local Models ↗</a></div>
         </Card>
         <Card>
           <div className="bb-between"><CardTitle>Adapter Promotion Pipeline</CardTitle><Btn onClick={() => void loadAdapters()}>Refresh</Btn></div>
-          <div className="bb-pipeline">{[['_staging', adapters?.staging], ['ACTIVE', adapters?.active], ['_quarantine', adapters?.quarantine]].map(([label, value]) => <div className="bb-pipeline-stage" key={String(label)}><strong>{String(label)}</strong><div className="bb-mono bb-muted">{value == null ? 'unknown' : Array.isArray(value) ? (value.length ? value.join(', ') : 'empty') : typeof value === 'object' ? JSON.stringify(value) : String(value)}</div></div>)}</div>
+          <div className="bb-pipeline">{[['_staging', adapters?.staging], ['ACTIVE', adapters?.active], ['_quarantine', adapters?.quarantine]].map(([label, value]) => <div className="bb-pipeline-stage" key={String(label)}><strong>{String(label)}</strong><div className="bb-mono bb-muted">{value == null ? 'unknown' : Array.isArray(value) ? (value.length ? value.join(', ') : 'empty') : typeof value === 'object' ? ((value as any).adapter_name || `${Object.keys(value).length} active entry`) : String(value)}</div></div>)}</div>
           {adapters?.serving_candidate && <div style={{ marginTop: 10, display: 'grid', gap: 4 }}>
             <div><Badge variant="ok">Serving Candidate Ready</Badge></div>
             <div className="bb-mono bb-muted" style={{ fontSize: 12 }}>
