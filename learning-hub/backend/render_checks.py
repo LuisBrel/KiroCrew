@@ -247,10 +247,23 @@ def parse_check(body: str) -> dict | None:
             return None
         opts = m.get("options")
         idx = m.get("correct_index")
-        if not isinstance(opts, list) or not (2 <= len(opts) <= 5) or type(idx) is not int:
+        labels = sorted(opts) if isinstance(opts, dict) else None
+        if labels is not None:
+            opts = [opts[label] for label in labels]
+        if not isinstance(opts, list) or not (2 <= len(opts) <= 5):
             return None
         clean_opts = [_clean(o, 180) for o in opts]
-        if any(o is None for o in clean_opts) or not (0 <= idx < len(clean_opts)):
+        if any(o is None for o in clean_opts):
+            return None
+        if labels is not None and isinstance(idx, str):
+            answer = _clean(idx, 180)
+            if answer is None:
+                return None
+            if re.fullmatch(r"[A-Za-z]", answer) and answer.upper() in labels:
+                idx = labels.index(answer.upper())
+            elif clean_opts.count(answer) == 1:
+                idx = clean_opts.index(answer)
+        if type(idx) is not int or not (0 <= idx < len(clean_opts)):
             return None
         spec["mcq"] = {"options": clean_opts, "correct_index": idx}
 

@@ -53,12 +53,13 @@ export function mount(host, spec) {
   }
 
   const tiers = (spec.params?.tiers || [{name: 'Gateway', sla: 0.999, replicas: 2}]).map(t => ({...t}));
+  const parallel = spec.params?.topology === 'parallel';
   function drawSla() {
-    let sys = 1;
+    let aggregate = 1;
     svg.replaceChildren();
     tiers.forEach((t, i) => {
       const aTier = 1 - Math.pow(1 - t.sla, t.replicas);
-      sys *= aTier;
+      aggregate *= parallel ? 1 - aTier : aTier;
       const y = 16 + i * 28;
       svg.appendChild(svgEl('rect', {x: 130, y, width: 250, height: 18, rx: 4, fill: 'var(--lh-soft)', stroke: 'var(--lh-border)'}));
       svg.appendChild(svgEl('rect', {x: 130, y, width: Math.max(4, Math.min(250, (aTier - 0.9) * 2500)), height: 18, rx: 4, fill: 'var(--lh-success)'}));
@@ -68,6 +69,7 @@ export function mount(host, spec) {
       pct.textContent = `${(aTier * 100).toFixed(4)}%`;
       svg.append(lbl, pct);
     });
+    const sys = parallel ? 1 - aggregate : aggregate;
     const downMinYr = (1 - sys) * 365 * 24 * 60;
     readout.textContent = `End-to-end SLA = ${(sys * 100).toFixed(4)}% · Expected downtime ≈ ${downMinYr.toFixed(1)} min/year`;
   }

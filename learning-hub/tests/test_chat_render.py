@@ -144,7 +144,12 @@ def _render_widget(lang, payload):
     assert result["engine"] == "markdown" and rb.safe_fragment(fragment)
     assert problems(fragment) == []
     assert all("data-lh-fallback" not in attrs for _, attrs, _ in tags.found)
-    assert not any(tag == "pre" and attrs.get("data-lang") == lang for tag, attrs, _ in tags.found)
+    for tag, attrs, _ in tags.found:
+        if tag == "pre":
+            code_lang = attrs.get("data-lang") or ""
+            assert code_lang != lang and not code_lang.startswith("lh-")
+        if tag == "code":
+            assert not any(cls.startswith("language-lh-") for cls in (attrs.get("class") or "").split())
     return fragment, tags.found
 
 
@@ -175,6 +180,68 @@ def test_minimal_and_aliased_simulators_render(sim_id, fields, expected):
         [spec] = [json.loads(attrs["data-sim-spec"]) for _, attrs, _ in tags if "data-sim-spec" in attrs]
         assert spec["sim_id"] == sim_id
     assert expected.items() <= spec["params"].items()
+
+
+@pytest.mark.parametrize("payload,expected", [
+    pytest.param({"sim_id": "distribution-ci-explorer", "n": 50, "confidence": 0.99},
+                 {"n": 50, "alpha": 0.01}, id="sim-ci-99"),
+    pytest.param({"sim_id": "mro-dispatch-stepper", "step": 1, "method": "run"},
+                 {"method_name": "run"}, id="sim-mro-1"),
+    pytest.param({"sim_id": "conv2d-stepper", "kernel": "blur", "stride": 1, "padding": 1},
+                 {"kernel": [[1 / 9] * 3] * 3, "stride": 1, "padding": 1}, id="sim-conv-blur"),
+    pytest.param({"sim_id": "search-mdp-stepper", "algo": "a_star", "step": 2},
+                 {"mode": "search", "algorithm": "astar"}, id="sim-mdp-astar"),
+    pytest.param({"sim_id": "cloud-sla-architecture-sim", "mode": "parallel", "tiers": [99.9, 99.9]},
+                 {"preset": "availability", "topology": "parallel", "tiers": [
+                     {"name": "Tier 1", "sla": 0.999, "replicas": 1},
+                     {"name": "Tier 2", "sla": 0.999, "replicas": 1},
+                 ]}, id="sim-cloud-par"),
+    pytest.param({"sim_id": "comm-framework-studio", "framework": "STAR"},
+                 {"preset": "four-ears"}, id="sim-comm-star"),
+    pytest.param({"sim_id": "argument-evidence-mapper", "claim": "Unit tests catch regressions",
+                  "evidence": ["Caught 12 bugs"], "rebuttal": "Mocks can hide integration issues"},
+                 {"claim": "Unit tests catch regressions", "rebuttal": "Mocks can hide integration issues",
+                  "evidence": [{"id": "e1", "text": "Caught 12 bugs", "strength": 3, "source_type": "empirical"}]},
+                 id="sim-arg-full"),
+    pytest.param({"sim_id": "distribution-ci-explorer", "config": {"ci": 0.9}},
+                 {"alpha": 0.1}, id="confidence-alias"),
+    pytest.param({"sim_id": "mro-dispatch-stepper", "params": {"method": "draw", "step": 0}},
+                 {"method_name": "draw"}, id="nondefault-method"),
+    pytest.param({"sim_id": "conv2d-stepper", "kernel": "edge"},
+                 {"kernel": [[-1, -1, -1], [-1, 8, -1], [-1, -1, -1]]}, id="edge-kernel"),
+    pytest.param({"sim_id": "conv2d-stepper", "kernel": "sharpen"},
+                 {"kernel": [[0, -1, 0], [-1, 5, -1], [0, -1, 0]]}, id="sharpen-kernel"),
+    pytest.param({"sim_id": "conv2d-stepper", "kernel": "sobel_x"},
+                 {"kernel": [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]}, id="sobel-x-kernel"),
+    pytest.param({"sim_id": "search-mdp-stepper", "algorithm": "a_star"},
+                 {"algorithm": "astar"}, id="algorithm-spelling"),
+    pytest.param({"sim_id": "cloud-sla-architecture-sim", "topology": "parallel", "services": [0.99]},
+                 {"topology": "parallel", "tiers": [{"name": "Tier 1", "sla": 0.99, "replicas": 1}]},
+                 id="services-alias"),
+    pytest.param({"sim_id": "comm-framework-studio", "model": "STAR"},
+                 {"preset": "four-ears"}, id="model-alias"),
+    pytest.param({"sim_id": "argument-evidence-mapper", "counterargument": "Coverage can be uneven."},
+                 {"rebuttal": "Coverage can be uneven."}, id="counterargument-alias"),
+])
+def test_stress_test_simulator_payloads_render(payload, expected):
+    _, tags = _render_widget("lh-sim", payload)
+    [spec] = [json.loads(attrs["data-sim-spec"]) for _, attrs, _ in tags if "data-sim-spec" in attrs]
+    assert spec["sim_id"] == payload["sim_id"]
+    assert expected.items() <= spec["params"].items()
+
+
+@pytest.mark.parametrize("fields,expected", [
+    pytest.param({"choices": {"A": "4", "B": "7", "C": "9"}, "correct": "B"},
+                 {"options": ["4", "7", "9"], "correct_index": 1}, id="chk-mcq-letters"),
+    pytest.param({"options": {"C": "7", "A": "4"}, "answer": "C"},
+                 {"options": ["4", "7"], "correct_index": 1}, id="sparse-labels"),
+    pytest.param({"options": {"C": "7", "A": "4"}, "answer": "7"},
+                 {"options": ["4", "7"], "correct_index": 1}, id="option-text"),
+])
+def test_lettered_multiple_choice_payloads_render(fields, expected):
+    _, tags = _render_widget("lh-check", {"type": "multiple_choice", "prompt": "Which is prime?", **fields})
+    [spec] = [json.loads(attrs["data-check-spec"]) for _, attrs, _ in tags if "data-check-spec" in attrs]
+    assert spec["mcq"] == expected
 
 
 @pytest.mark.parametrize("lang,payload,attr,value", [

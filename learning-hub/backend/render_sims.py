@@ -31,6 +31,13 @@ SIM_IDS = (
     "distribution-ci-explorer",
 )
 _SERIES_PRESETS = ("geometric", "harmonic", "p_series", "alternating", "factorial_ratio")
+_CONV_KERNELS = {
+    "blur": [[1 / 9] * 3] * 3,
+    "edge": [[-1, -1, -1], [-1, 8, -1], [-1, -1, -1]],
+    "sharpen": [[0, -1, 0], [-1, 5, -1], [0, -1, 0]],
+    "sobel_x": [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]],
+}
+_CONFIDENCE_ALPHA = {0.90: 0.10, 0.95: 0.05, 0.99: 0.01}
 _JOIN_TYPES = ("INNER", "LEFT", "RIGHT", "FULL", "CROSS")
 _FUNC_PRESETS = ("quadratic", "linear", "sqrt_shift")
 _FRAME_SCOPES = ("local", "enclosing", "global", "class", "instance")
@@ -46,14 +53,15 @@ _FLAT_PARAMS = {
     "scope-frame-stepper": {"frames", "steps", "step", "code"},
     "german-syntax-builder": {"sentence_mode", "connector", "clause", "slots", "case_focus"},
     "spanish-contrast-lab": {"focus", "pair"},
-    "search-mdp-stepper": {"mode", "algorithm", "grid", "start", "goal",
+    "search-mdp-stepper": {"mode", "algorithm", "algo", "step", "grid", "start", "goal",
                            "rows", "cols", "gamma", "step_reward", "terminals"},
-    "cloud-sla-architecture-sim": {"preset", "tiers", "replicas", "rps", "node_capacity", "nodes", "unit_cost"},
-    "argument-evidence-mapper": {"claim", "evidence", "warrant", "rebuttal", "lenses"},
-    "comm-framework-studio": {"preset", "model", "utterance", "ears", "reframe",
+    "cloud-sla-architecture-sim": {"preset", "mode", "topology", "tiers", "services", "replicas",
+                                   "rps", "node_capacity", "nodes", "unit_cost"},
+    "argument-evidence-mapper": {"claim", "evidence", "warrant", "rebuttal", "counterargument", "lenses"},
+    "comm-framework-studio": {"preset", "model", "framework", "utterance", "ears", "reframe",
                               "buyer_max", "seller_min", "buyer_batna", "seller_batna", "unit", "anchor"},
-    "mro-dispatch-stepper": {"classes", "target_class", "cls", "method_name"},
-    "distribution-ci-explorer": {"preset", "mean", "sd", "n", "alpha", "tails", "null_mean"},
+    "mro-dispatch-stepper": {"classes", "target_class", "cls", "method_name", "method", "step"},
+    "distribution-ci-explorer": {"preset", "mean", "sd", "n", "alpha", "confidence", "ci", "tails", "null_mean"},
 }
 
 
@@ -322,8 +330,10 @@ def _normalize_sim_raw(raw: dict) -> dict | None:
         params.setdefault("n_terms", params.pop("n"))
     elif sim_id == "scope-frame-stepper" and "steps" in params:
         params.setdefault("frames", params.pop("steps"))
-    elif sim_id == "mro-dispatch-stepper" and "cls" in params:
-        params.setdefault("target_class", params.pop("cls"))
+    elif sim_id == "mro-dispatch-stepper":
+        for alias, key in (("cls", "target_class"), ("method", "method_name")):
+            if alias in params:
+                params.setdefault(key, params.pop(alias))
     elif sim_id == "german-syntax-builder" and "clause" in params:
         clause = _str(params.pop("clause"), 24)
         if clause is None:
@@ -339,9 +349,15 @@ def _normalize_sim_raw(raw: dict) -> dict | None:
         if pair is None:
             return None
         params.setdefault("focus", pair.lower().replace("-", "_"))
-    elif sim_id == "search-mdp-stepper" and {"rows", "cols", "gamma", "step_reward", "terminals"} & params.keys():
-        params.setdefault("mode", "mdp")
+    elif sim_id == "search-mdp-stepper":
+        if "algo" in params:
+            params.setdefault("algorithm", params.pop("algo"))
+        if {"rows", "cols", "gamma", "step_reward", "terminals"} & params.keys():
+            params.setdefault("mode", "mdp")
     elif sim_id == "cloud-sla-architecture-sim":
+        for alias, key in (("services", "tiers"), ("mode", "topology")):
+            if alias in params:
+                params.setdefault(key, params.pop(alias))
         if {"rps", "node_capacity", "nodes", "unit_cost"} & params.keys():
             params.setdefault("preset", "scaling")
         if "replicas" in params:
@@ -350,11 +366,23 @@ def _normalize_sim_raw(raw: dict) -> dict | None:
                 params.setdefault("nodes", replicas)
             else:
                 params.setdefault("tiers", [{"name": "API Gateway", "replicas": replicas}])
-    elif sim_id == "comm-framework-studio" and "model" in params:
-        model = _str(params.pop("model"), 24)
-        if model is None:
-            return None
-        params.setdefault("preset", "four-ears" if model.lower() == "4-ears" else model)
+    elif sim_id == "argument-evidence-mapper" and "counterargument" in params:
+        params.setdefault("rebuttal", params.pop("counterargument"))
+    elif sim_id == "comm-framework-studio":
+        if "framework" in params:
+            params.setdefault("model", params.pop("framework"))
+        if "model" in params:
+            model = _str(params.pop("model"), 24)
+            if model is None:
+                return None
+            # STAR requests open the studio's default model.
+            params.setdefault("preset", "four-ears" if model.lower() in ("4-ears", "star") else model)
+    elif sim_id == "distribution-ci-explorer":
+        if "ci" in params:
+            params.setdefault("confidence", params.pop("ci"))
+        if "confidence" in params:
+            confidence = _num(params.pop("confidence"), 0.0, 1.0)
+            params.setdefault("alpha", _CONFIDENCE_ALPHA.get(confidence))
 
     norm["params"] = params
     if not isinstance(norm.get("title"), str) or len(norm["title"].strip()) < 3:
@@ -413,7 +441,10 @@ def parse_sim(body: str) -> dict | None:
 
     elif sim_id == "conv2d-stepper":
         inp = _validate_matrix(params.get("input", [[10, 10, 0, 0]] * 4), 3, 7, -255, 255)
-        ker = _validate_matrix(params.get("kernel", [[1, 0, -1]] * 3), 2, 3, -10, 10)
+        kernel = params.get("kernel", [[1, 0, -1]] * 3)
+        if isinstance(kernel, str):
+            kernel = _CONV_KERNELS.get(kernel.strip().lower())
+        ker = _validate_matrix(kernel, 2, 3, -10, 10)
         stride = params.get("stride", 1)
         pad = params.get("padding", 0)
         if (inp is None or ker is None or type(stride) is not int or stride not in (1, 2)
@@ -510,10 +541,16 @@ def parse_sim(body: str) -> dict | None:
 
     elif sim_id == "search-mdp-stepper":
         smode = str(params.get("mode", "search")).strip().lower()
+        # The client starts from the first step. Validate the tutor's step hint.
+        step = params.pop("step", 0)
+        if type(step) is not int or not 0 <= step <= (20 if smode == "mdp" else 36):
+            return None
         if smode == "search":
             if set(params) - {"mode", "algorithm", "grid", "start", "goal"}:
                 return None
             algo = str(params.get("algorithm", "astar")).strip().lower()
+            if algo == "a_star":
+                algo = "astar"
             grid_raw = params.get("grid", [[0, 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 0]])
             if algo not in ("bfs", "dfs", "ucs", "greedy", "astar") or not isinstance(grid_raw, list) or not (2 <= len(grid_raw) <= 6):
                 return None
@@ -562,13 +599,19 @@ def parse_sim(body: str) -> dict | None:
     elif sim_id == "cloud-sla-architecture-sim":
         preset = str(params.get("preset", "availability")).strip().lower()
         if preset == "availability":
-            if set(params) - {"preset", "tiers"}:
+            if set(params) - {"preset", "tiers", "topology"}:
+                return None
+            topology = _str(params.get("topology", "series"), 8)
+            if topology is None or topology.lower() not in ("series", "parallel"):
                 return None
             tiers_raw = params.get("tiers", [{"name": "API Gateway", "sla": 0.999, "replicas": 2}])
             if not isinstance(tiers_raw, list) or not (1 <= len(tiers_raw) <= 4):
                 return None
             tiers = []
-            for t in tiers_raw:
+            for i, t in enumerate(tiers_raw, start=1):
+                if type(t) in (int, float):
+                    percent = _num(t, 90, 99.999)
+                    t = {"name": f"Tier {i}", "sla": round(percent / 100, 15) if percent is not None else t}
                 if not isinstance(t, dict) or set(t) - {"name", "sla", "replicas"}:
                     return None
                 tname = _str(t.get("name"), 32)
@@ -578,6 +621,8 @@ def parse_sim(body: str) -> dict | None:
                     return None
                 tiers.append({"name": tname, "sla": sla, "replicas": reps})
             clean_params = {"preset": "availability", "tiers": tiers}
+            if "topology" in params:
+                clean_params["topology"] = topology.lower()
         elif preset == "scaling":
             if set(params) - {"preset", "rps", "node_capacity", "nodes", "unit_cost"}:
                 return None
@@ -604,6 +649,8 @@ def parse_sim(body: str) -> dict | None:
             return None
         ev = []
         for idx, item in enumerate(ev_raw):
+            if isinstance(item, str):
+                item = {"text": item}
             if not isinstance(item, dict) or set(item) - {"id", "text", "strength", "source_type"}:
                 return None
             eid = _str(item.get("id", f"e{idx + 1}"), 24)
@@ -675,7 +722,7 @@ def parse_sim(body: str) -> dict | None:
             return None
 
     elif sim_id == "mro-dispatch-stepper":
-        if set(params) - {"classes", "target_class", "method_name"}:
+        if set(params) - {"classes", "target_class", "method_name", "step"}:
             return None
         classes = _validate_mro_classes(params.get("classes", [
             {"name": "D", "bases": ["B", "C"]},
@@ -684,6 +731,9 @@ def parse_sim(body: str) -> dict | None:
             {"name": "A", "methods": ["run"]},
         ]))
         if classes is None:
+            return None
+        step = params.get("step", 0)
+        if type(step) is not int or not 0 <= step <= len(classes):
             return None
         names = {c["name"] for c in classes}
         target_cls = _str(params.get("target_class", classes[0]["name"]), 32)
