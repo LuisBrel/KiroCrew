@@ -260,7 +260,8 @@ export function mount(el, ctx) {
     // Keep focus in the field being typed in across a structural re-render.
     const active = el.ownerDocument.activeElement;
     const path = active && box.contains(active) ? Array.from(box.querySelectorAll('input,textarea,select,button')).indexOf(active) : -1;
-    replace(box, h('p', {class: 'lh-small', text: 'Tools for you as the owner of these courses. Learners never see this page.'}),
+    replace(box, h('div', null, h('h2', {text: 'Owner tools', style: {margin: '0 0 4px'}}),
+      h('p', {class: 'lh-small', style: {margin: '0'}, text: 'Tools for you as the owner of these courses. Learners never see this page.'})),
       shareSection(ctx, state, render), reviewSection(ctx, state, render));
     if (path >= 0) { const again = box.querySelectorAll('input,textarea,select,button')[path]; if (again) again.focus(); }
   }

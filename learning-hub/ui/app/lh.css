@@ -629,6 +629,9 @@
   .lh-card h2 { font-size: 17px; }
   .lh-app .lh-btn, .lh-app .lh-btn-sm { min-height: 44px; padding-inline: 12px; }
   .lh-stats, .lh-degree-home-bars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lh-stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .lh-tree summary { min-height: 44px; padding: 10px 10px 10px 28px; }
+  .lh-tree summary::before { left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; }
   .lh-german-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lh-german-head { display: grid; }
   .lh-german-actions .lh-btn { width: 100%; }
