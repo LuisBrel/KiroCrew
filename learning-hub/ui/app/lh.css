@@ -602,7 +602,7 @@
   .lh-top-tools { flex: 1; min-width: 0; justify-content: flex-end; }
   .lh-breadcrumb { display: none; }
   .lh-search { flex: 1; min-height: 44px; min-width: 0; padding: 0 8px; gap: 6px; }
-  .lh-search input { width: 100%; min-width: 48px; min-height: 44px; flex: 1; font-size: 16px; }
+  .lh-search input { width: 100%; min-width: 48px; min-height: 44px; flex: 1; font-size: 16px; text-overflow: ellipsis; }
   .lh-seg { flex: none; padding: 2px; }
   .lh-seg label { width: 26px; min-height: 38px; padding: 6px 3px; justify-content: center; }
   .lh-seg label span { display: none; }
@@ -611,12 +611,12 @@
   .lh-header { margin-bottom: 12px; }
   .lh-title { font-size: 25px; }
   .lh-tabs {
-    position: sticky; top: 0; z-index: 20; gap: 2px; margin: 0 -2px 16px; padding: 2px 12px 0;
+    position: sticky; top: 0; z-index: 20; gap: 2px; margin: 0 -2px 16px; padding: 2px 16px 0;
     background: color-mix(in srgb, var(--lh-bg) 94%, transparent); backdrop-filter: blur(12px);
-    scroll-snap-type: x proximity; scroll-padding-inline: 12px; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-padding-inline: 16px; overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
   }
   .lh-tabs::-webkit-scrollbar { display: none; }
   .lh-app .lh-tabs [role="tab"] { min-height: 46px; padding: 8px 12px; scroll-snap-align: start; }
@@ -928,16 +928,32 @@
   .lh-app .lh-tutor-side { display: none; }
   .lh-app .lh-tutor .lh-tutor-chats { display: inline-flex; }
 }
+.lh-app .lh-tutor[data-guided-open="true"] .lh-chat {
+  height: auto;
+  max-height: none;
+}
+.lh-app .lh-tutor[data-guided-open="true"] .lh-chat-body > .lh-log {
+  max-height: none;
+  overflow-y: visible;
+  padding-bottom: 12px;
+}
 @container (max-width: 620px) {
   .lh-app .lh-tutor .lh-chat {
     height: clamp(460px, calc(100dvh - var(--lh-embed-offset) - 185px), 680px);
     min-height: 0;
     grid-template: auto minmax(110px, 1fr) auto auto / minmax(0, 1fr);
   }
+  .lh-app .lh-tutor[data-guided-open="true"] .lh-chat {
+    height: auto;
+    max-height: none;
+  }
   .lh-app .lh-chat-body > .lh-log { min-height: 110px; max-height: none; }
+  .lh-app .lh-tutor[data-guided-open="true"] .lh-chat-body > .lh-log { max-height: none; overflow-y: visible; }
   .lh-app .lh-chat-controls {
-    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
-    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 0 12px 2px;
+    scroll-padding-inline: 12px; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
   }
   .lh-app .lh-chat-controls::-webkit-scrollbar { display: none; }
   .lh-app .lh-chat-controls :is(.lh-chat-actions, .lh-chat-footer-tools) { gap: 6px; flex-wrap: nowrap; flex: none; }

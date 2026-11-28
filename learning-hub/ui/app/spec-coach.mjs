@@ -108,7 +108,7 @@ export function createSpecCoach({onTeachWithTutor, onInsertTemplate} = {}) {
         h('strong', {text: '3. Rules & Edge Cases'}),
         h('p', {class: 'lh-small', text: 'State invariants that never break plus empty, None, duplicate, or zero-division inputs.'})),
       h('div', {class: 'lh-spec-step-card'},
-        h('strong', {text: '4. Non-Goals -> First Test'}),
+        h('strong', {text: '4. Non-Goals → First Test'}),
         h('p', {class: 'lh-small', text: 'List what you are skipping cleanly, then turn 1 rule + 1 edge case directly into a unittest.'}))),
     workedFold,
     h('div', {class: 'lh-row', style: {gap: '8px', flexWrap: 'wrap'}}, teachBtn, insertBtn));

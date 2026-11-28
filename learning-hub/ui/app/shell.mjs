@@ -646,15 +646,21 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   for (const r of seg.querySelectorAll('input')) r.checked = r.value === theme.pref();
   let widthObserver = null;
   if (typeof win.ResizeObserver === 'function') {
+    const syncSearchPlaceholder = width => {
+      searchInput.placeholder = width > 0 && width <= 620 ? 'Search…' : 'Search units, topics, examples…';
+    };
     widthObserver = new win.ResizeObserver(entries => {
       const width = entries[0]?.contentRect?.width || root.getBoundingClientRect().width;
       const compact = width <= 1080;
       root.dataset.compact = String(compact);
+      syncSearchPlaceholder(width);
       if (!compact && shell.dataset.navOpen === 'true') setNavOpen(false, {restoreFocus: false});
       sidebar.inert = compact && shell.dataset.navOpen !== 'true';
     });
     widthObserver.observe(root);
-    root.dataset.compact = String(root.getBoundingClientRect().width <= 1080);
+    const initialWidth = root.getBoundingClientRect().width;
+    root.dataset.compact = String(initialWidth <= 1080);
+    syncSearchPlaceholder(initialWidth);
     sidebar.inert = root.dataset.compact === 'true';
   }
 
