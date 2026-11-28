@@ -313,6 +313,11 @@ EXPECTED_ROUTES = {
     ("GET", "/api/canaries"), ("HEAD", "/api/canaries"),
     ("GET", "/api/file"), ("HEAD", "/api/file"),
     ("GET", "/api/capabilities"), ("HEAD", "/api/capabilities"),
+    ("GET", "/api/board"), ("HEAD", "/api/board"),
+    ("GET", "/api/board/presets"), ("HEAD", "/api/board/presets"),
+    ("GET", "/api/board/media"), ("HEAD", "/api/board/media"),
+    ("GET", "/api/board/jobs"), ("HEAD", "/api/board/jobs"),
+    ("POST", "/api/board/launch"),
     ("GET", "/api/studio"), ("POST", "/api/studio"), ("PUT", "/api/studio"),
     ("GET", "/api/studio/{tail}"), ("POST", "/api/studio/{tail}"), ("PUT", "/api/studio/{tail}"),
 }

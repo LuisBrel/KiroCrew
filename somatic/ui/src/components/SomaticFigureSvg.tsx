@@ -314,7 +314,7 @@ export default function SomaticFigureSvg({
                             className="somatic-chip"
                             style={{
                               fontSize: 10,
-                              minHeight: 28,
+                              minHeight: 36,
                               padding: '4px 10px',
                               color: 'var(--s-sage)',
                               borderColor: 'var(--s-sage)',
@@ -406,7 +406,7 @@ export default function SomaticFigureSvg({
                     className="somatic-chip"
                     style={{
                       fontSize: 10,
-                      minHeight: 28,
+                      minHeight: 36,
                       padding: '4px 10px',
                       color: 'var(--s-sage)',
                       borderColor: 'var(--s-sage)',

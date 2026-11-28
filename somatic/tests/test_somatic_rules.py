@@ -669,3 +669,339 @@ def test_server_idempotency_retry_profile_clamp_and_strength_relog(tmp_path: Pat
         srv.server_close()
 
 
+def test_vision_endpoint_schema_validation_and_modes(tmp_path: Path):
+    import base64
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    from server import create_handler
+
+    conn = _make_db(tmp_path, "2026-11-28")
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), create_handler(conn))
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+
+    tiny_jpeg_b64 = base64.b64encode(b"\xff\xd8\xff\xe0MOCK_JPEG_BYTES").decode("ascii")
+
+    def _post(payload: dict):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/api/apps/somatic/vision/analyze",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            return err.code, json.loads(err.read().decode("utf-8"))
+
+    try:
+        # 1. Valid modes: meal, water, label, scale
+        code_meal, res_meal = _post({
+            "mode": "meal",
+            "image_base64": tiny_jpeg_b64,
+            "mime_type": "image/jpeg",
+            "hint": "grilled chicken and quinoa bowl",
+            "grams_override": 220,
+            "date": "2026-11-28",
+        })
+        assert code_meal == 200
+        assert res_meal["is_placeholder"] is True
+        assert res_meal["schema_version"] == "1.0"
+        assert res_meal["mode"] == "meal"
+        assert len(res_meal["detected_items"]) == 3
+        assert res_meal["detected_items"][0]["portion_label"]
+        assert res_meal["requires_cooked_dry_confirmation"] is True
+        assert res_meal["totals"]["kcal"] > 0
+
+        code_water, res_water = _post({
+            "mode": "water",
+            "image_base64": tiny_jpeg_b64,
+            "hint": "1.5L bottle half full",
+        })
+        assert code_water == 200
+        assert res_water["water_estimate"]["amount_ml"] == 750
+
+        code_label, res_label = _post({
+            "mode": "label",
+            "image_base64": tiny_jpeg_b64,
+            "hint": "Skyr natural protein yogurt",
+        })
+        assert code_label == 200
+        assert res_label["label_nutrition"]["protein_per_100g"] > 0
+
+        code_scale, res_scale = _post({
+            "mode": "scale",
+            "image_base64": tiny_jpeg_b64,
+        })
+        assert code_scale == 200
+        assert res_scale["scale_reading"]["weight_kg"] == 101.4
+        assert res_scale["scale_reading"]["unit"] == "kg"
+
+        # 2. Schema validation rejections (422)
+        c_missing, err_missing = _post({"mode": "meal"})
+        assert c_missing == 422
+        assert err_missing["error"] == "missing_image"
+
+        c_unknown, err_unknown = _post({"mode": "meal", "image_base64": tiny_jpeg_b64, "extra": 1})
+        assert c_unknown == 422
+        assert err_unknown["error"] == "unexpected_field"
+
+        c_mode, err_mode = _post({"mode": "xray", "image_base64": tiny_jpeg_b64})
+        assert c_mode == 422
+        assert err_mode["error"] == "invalid_mode"
+
+        c_banned, err_banned = _post({"mode": "meal", "image_base64": tiny_jpeg_b64, "hint": "turkey slices"})
+        assert c_banned == 422
+        assert err_banned["error"] == "dietary_ban_violation"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_reminders_bridge_endpoints_and_cron_hooks(tmp_path: Path):
+    import json
+    import threading
+    import urllib.error
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    from server import create_handler
+
+    conn = _make_db(tmp_path, "2026-11-28")
+    conn.execute(
+        "INSERT INTO water_logs (id, timestamp, date, amount_ml, beverage_type, source, created_at) "
+        "VALUES ('w_test', '2026-11-28T10:30:00Z', '2026-11-28', 1000, 'water', 'quick_preset', '2026-11-28T10:30:00Z')"
+    )
+    conn.commit()
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), create_handler(conn))
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+
+    def _get(path: str):
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+
+    def _post(path: str, payload: dict):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}{path}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            return err.code, json.loads(err.read().decode("utf-8"))
+
+    try:
+        s1, hyd = _get("/api/apps/somatic/reminders/hydration?date=2026-11-28&now=15:00&target_ml=3750")
+        assert s1 == 200
+        assert hyd["consumed_ml"] == 1000
+        assert hyd["deficit_ml"] > 0
+        assert hyd["pacing_status"] == "behind"
+        assert hyd["due"] is True
+
+        s2, etre = _get("/api/apps/somatic/reminders/etre?date=2026-11-28&now=19:00")
+        assert s2 == 200
+        assert etre["window_status"] == "closing_soon"
+        assert etre["minutes_until_close"] == 30
+        assert etre["kitchen_warning_30m"] is True
+
+        s3, hooks = _get("/api/apps/somatic/reminders/hooks?date=2026-11-28&now=19:00")
+        assert s3 == 200
+        assert hooks["hook"] == "all"
+        assert hooks["triggered_count"] >= 1
+
+        s4, cron_res = _post("/api/apps/somatic/reminders/cron", {
+            "hook": "etre",
+            "now_hhmm": "14:15",
+            "date": "2026-11-28",
+            "dry_run": True,
+        })
+        assert s4 == 200
+        assert cron_res["hook"] == "etre"
+        assert cron_res["dry_run"] is True
+        assert cron_res["etre"]["caffeine_allowed"] is False
+
+        s_bad, err_bad = _post("/api/apps/somatic/reminders/cron", {"hook": "unknown_hook"})
+        assert s_bad == 422
+        assert err_bad["error"] == "invalid_hook"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_14_day_synthetic_telemetry_acceptance(tmp_path: Path, monkeypatch):
+    """Simulate 14 consecutive days of user telemetry via HTTP endpoints and verify protocol state transitions."""
+    import json
+    import threading
+    import urllib.request
+    from datetime import date, timedelta
+    from http.server import ThreadingHTTPServer
+    import server as somatic_server
+
+    start_date = date(2026, 11, 22)
+    end_date = start_date + timedelta(days=13)  # 2026-12-05 (Day 14)
+    monkeypatch.setattr(somatic_server, "_madrid_today_iso", lambda: end_date.isoformat())
+
+    conn = _make_db(tmp_path, start_date.isoformat())
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), somatic_server.create_handler(conn))
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+
+    def _get(path: str):
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=5) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+
+    def _post(path: str, payload: dict):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}{path}",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status, json.loads(resp.read().decode("utf-8"))
+
+    try:
+        # Day 1 measurement baseline (104.0 kg, 101.0 cm waist)
+        c, _ = _post("/api/apps/somatic/measurements", {
+            "date": start_date.isoformat(),
+            "weight_kg": 104.0,
+            "waist_cm": 101.0,
+            "neck_cm": 41.0,
+            "mutation_id": "acc_m_day1",
+        })
+        assert c == 200
+
+        # Simulate 14 days of user actions
+        for offset in range(14):
+            d_iso = (start_date + timedelta(days=offset)).isoformat()
+            is_train = offset % 2 == 0
+            sleep_h = 5.2 if offset == 4 else 7.4  # Day 5 short sleep triggers Covassin defense
+            steps = 8500 if offset % 3 == 0 else 4200
+
+            c_h, _ = _post("/api/apps/somatic/habits", {
+                "date": d_iso,
+                "day_mode": "training" if is_train else "rest",
+                "sleep_hours": sleep_h,
+                "steps_count": steps,
+                "tva_vacuums_done": 1,
+                "etre_168_adhered": 1,
+                "caffeine_before_1400": 1,
+                "kitchen_closed_1930": 1,
+                "screens_off_2130": 1,
+                "epa_dha_2000mg": 1,
+                "morning_stretch_done": 1,
+                "mutation_id": f"acc_h_{offset}",
+            })
+            assert c_h == 200
+
+            c_w, _ = _post("/api/apps/somatic/water", {
+                "date": d_iso,
+                "timestamp": f"{d_iso}T11:30:00Z",
+                "amount_ml": 2800 if offset != 7 else 900,
+                "beverage_type": "water",
+                "mutation_id": f"acc_w_{offset}",
+            })
+            assert c_w == 200
+
+            c_f, _ = _post("/api/apps/somatic/food", {
+                "date": d_iso,
+                "timestamp": f"{d_iso}T13:00:00Z",
+                "meal_slot": "meal_1",
+                "items": [{"name": "Chicken Breast + Quinoa", "grams": 320}],
+                "total_kcal": 2150,
+                "total_protein_g": 200,
+                "total_carbs_g": 220,
+                "total_fat_g": 52,
+                "total_sfa_g": 18.0 if offset == 7 else 9.0,  # Day 8 intentionally high SFA during MED test
+                "total_fiber_g": 28,
+                "total_soluble_fiber_g": 13,
+                "total_epa_dha_mg": 2200,
+                "mutation_id": f"acc_f_{offset}",
+            })
+            assert c_f == 200
+
+            if is_train and offset >= 7:
+                # Week-2 strength + zone-2 sessions accumulate weekly MET-min
+                c_wk, _ = _post("/api/apps/somatic/strength/log", {
+                    "date": d_iso,
+                    "workout_day": "day_1",
+                    "exercise_id": "bench_press",
+                    "exercise_name": "Bench Press",
+                    "sets_completed": 3,
+                    "reps": 8,
+                    "weight_kg": 50.0 + offset,
+                    "duration_min": 25,
+                    "met_value": 5.5,
+                    "mutation_id": f"acc_wk_{offset}",
+                })
+                assert c_wk == 200
+
+            # Days 6, 7, 8 (offsets 5, 6, 7): consecutive depressed check-ins -> MED Survival
+            mood_val = "depressed" if offset in (5, 6, 7) else "focused_energized"
+            c_md, _ = _post("/api/apps/somatic/mood", {
+                "date": d_iso,
+                "period": "evening",
+                "mood": mood_val,
+                "mutation_id": f"acc_md_{offset}",
+            })
+            assert c_md == 200
+
+        # Verify Day 5 Short-Sleep Defense state transition
+        _, st_day5 = _get(f"/api/apps/somatic/state?date={(start_date + timedelta(days=4)).isoformat()}")
+        assert st_day5["diagnostics"]["short_sleep_defense_active"] is True
+        assert any(i["category"] == "sleep_defense" for i in st_day5["diagnostics"]["insights"])
+
+        # Verify Day 8 MED Survival suppression of non-safety SFA warning
+        _, st_day8 = _get(f"/api/apps/somatic/state?date={(start_date + timedelta(days=7)).isoformat()}")
+        assert st_day8["diagnostics"]["med_survival_active"] is True
+        assert st_day8["diagnostics"]["consecutive_depressed_days"] == 3
+        assert st_day8["diagnostics"]["effective_day_mode"] == "med_survival"
+        assert all(i["category"] not in ("lipogain_sfa", "hydration") for i in st_day8["diagnostics"]["insights"])
+
+        # Day 14: plateau measurement (weight stable 104.0 -> 103.9 kg, waist drops 101.0 -> 99.4 cm)
+        c_m14, st_day14 = _post("/api/apps/somatic/measurements", {
+            "date": end_date.isoformat(),
+            "weight_kg": 103.9,
+            "waist_cm": 99.4,
+            "neck_cm": 41.0,
+            "mutation_id": "acc_m_day14",
+        })
+        assert c_m14 == 200
+        assert st_day14["diagnostics"]["med_survival_active"] is False
+        assert st_day14["diagnostics"]["weekly_met_min"] >= 400.0
+        assert any(i["category"] == "plateau_filter" for i in st_day14["diagnostics"]["insights"])
+
+        # Day 14 explicit leptin_refeed transition verifies 3000 kcal / 380g carb bump, then restore rest (236g)
+        c_ref, st_ref = _post("/api/apps/somatic/habits", {
+            "date": end_date.isoformat(),
+            "day_mode": "leptin_refeed",
+            "mutation_id": "acc_refeed_on",
+        })
+        assert c_ref == 200
+        assert st_ref["diagnostics"]["targets"]["kcal"] == 3000
+        assert st_ref["diagnostics"]["targets"]["carbs_g"] == 380
+
+        c_rest, st_rest = _post("/api/apps/somatic/habits", {
+            "date": end_date.isoformat(),
+            "day_mode": "rest",
+            "mutation_id": "acc_refeed_off",
+        })
+        assert c_rest == 200
+        assert st_rest["diagnostics"]["targets"]["kcal"] == 2400
+        assert st_rest["diagnostics"]["targets"]["carbs_g"] == 236
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+

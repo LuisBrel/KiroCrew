@@ -19,7 +19,16 @@ export const ROUTES = Object.freeze({
   // R31 P10: the publish drafts (workspace/publish/drafts), a signed read-only studio route.
   publishDrafts: `${API_BASE}/studio/publish/drafts`,
   publishDraft: id => `${API_BASE}/studio/publish/drafts?draft_id=${encodeURIComponent(String(id))}`,
+  board: `${API_BASE}/board`,
+  boardPresets: `${API_BASE}/board/presets`,
 });
+
+/** Same-origin URL of one Studio Visual Board media file (root alias + relative path). */
+export function boardMediaUrl(root, relPath) {
+  try {
+    return `${API_BASE}/board/media?root=${encodeURIComponent(String(root))}&path=${encodeURIComponent(String(relPath))}`;
+  } catch { return null; }
+}
 
 /** Same-origin URL of one repository file, for <img>/<video>/<audio> and "open" links.
  * null when the name cannot be put in a URL (a lone surrogate from an undecodable file name). */

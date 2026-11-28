@@ -499,7 +499,7 @@ export default function SignalsView({
                     type="button"
                     onClick={() => setGapClusterFilter(cf.id)}
                     className={`somatic-chip ${gapClusterFilter === cf.id ? 'somatic-chip-active' : ''}`}
-                    style={{ fontSize: 10, minHeight: 26, padding: '2px 9px' }}
+                    style={{ fontSize: 10, minHeight: 36, padding: '2px 9px' }}
                   >
                     {cf.label}
                   </button>
@@ -550,7 +550,7 @@ export default function SignalsView({
                                 className="somatic-chip"
                                 style={{
                                   fontSize: 10,
-                                  minHeight: 28,
+                                  minHeight: 36,
                                   padding: '3px 9px',
                                   color: 'var(--s-sage)',
                                   borderColor: 'var(--s-sage)',

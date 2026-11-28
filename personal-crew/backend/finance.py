@@ -76,10 +76,10 @@ class FinancePanel:
         if "\\" in target_name or target_name.startswith(".") or ".." in target_name.split("/"):
             raise PanelError("bad_field", "Artifact id must be a safe relative path.", 400)
         target = (self.artifacts_dir / target_name).resolve()
-        if not str(target).startswith(str(self.artifacts_dir.resolve())) or not target.is_file():
+        if not target.is_relative_to(self.artifacts_dir.resolve()) or not target.is_file():
             # Fallback: check direct filename under dashboard/
             alt = (self.artifacts_dir / "dashboard" / Path(target_name).name).resolve()
-            if str(alt).startswith(str(self.artifacts_dir.resolve())) and alt.is_file():
+            if alt.is_relative_to(self.artifacts_dir.resolve()) and alt.is_file():
                 target = alt
             else:
                 raise PanelError("not_found", "Versioned finance artifact not found.", 404)

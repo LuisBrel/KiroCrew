@@ -528,3 +528,78 @@ export interface PlanPayload {
     reason?: string
   }
 }
+
+export type VisionMode = 'meal' | 'water' | 'label' | 'scale'
+
+export interface VisionDetectedItem {
+  food_id: string
+  name: string
+  portion_label: string
+  estimated_grams: number
+  kcal: number
+  protein_g: number
+  carbs_g: number
+  fat_g: number
+  sfa_g: number
+  fiber_g: number
+  soluble_fiber_g: number
+  confidence: number
+  cooked_state_note?: string | null
+}
+
+export interface VisionAnalysisResponse {
+  is_placeholder: boolean
+  provider: string
+  schema_version: string
+  mode: VisionMode
+  date: string | null
+  meal_slot: string | null
+  detected_items: VisionDetectedItem[]
+  water_estimate: {
+    amount_ml: number
+    container_type: string
+    beverage_type: string
+    confidence: number
+  } | null
+  label_nutrition: {
+    product_name: string
+    serving_grams: number
+    kcal_per_100g: number
+    protein_per_100g: number
+    carbs_per_100g: number
+    fat_per_100g: number
+    sfa_per_100g: number
+    fiber_per_100g: number
+    soluble_fiber_per_100g: number
+    epa_dha_mg_per_100g: number
+    nova_group: number
+    additives: string[]
+    confidence: number
+  } | null
+  scale_reading: {
+    weight_kg: number
+    confidence: number
+    unit: string
+  } | null
+  requires_cooked_dry_confirmation: boolean
+  totals: {
+    kcal: number
+    protein_g: number
+    carbs_g: number
+    fat_g: number
+    sfa_g: number
+    fiber_g: number
+    soluble_fiber_g: number
+  }
+  warnings: string[]
+}
+
+export interface OutboxEntry {
+  mutation_id: string
+  endpoint: string
+  payload: Record<string, unknown>
+  created_at: string
+  attempts: number
+  last_error?: string
+}
+

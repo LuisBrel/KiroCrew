@@ -342,7 +342,12 @@ class TriagePipelineTests(unittest.TestCase):
             dumped = json.dumps(out)
             self.assertNotIn("secret-vip", dumped)
             self.assertNotIn("Confidential salary", dumped)
+            self.assertEqual(out["trash_matched"], 1)
             self.assertTrue(rpt.is_file())
+            self.assertEqual(rpt.stat().st_mode & 0o777, 0o600)
+            trash_report = rpt.parent / "mail-triage-trash-report.md"
+            self.assertEqual(trash_report.stat().st_mode & 0o777, 0o600)
+            self.assertIn("Confidential salary", trash_report.read_text())
 
 
 if __name__ == "__main__":

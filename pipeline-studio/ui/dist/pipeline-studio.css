@@ -412,3 +412,26 @@ button.ps-tile:hover {border-color: var(--ps-accent);}
 /* A locked run control: the reason is visible next to its label, and its title is the tooltip. */
 .ps-production [data-ps-locked] {cursor: not-allowed !important; opacity: .58;}
 .ps-production button[data-ps-locked]::after {content: ' \00b7  ' attr(data-ps-locked); font-weight: 650; white-space: nowrap;}
+
+/* ---------------------------------------------------------------- Studio Visual Board */
+.ps-board-audit, .ps-board-toolbar {padding: 12px 16px;}
+.ps-board-toolbar {display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;}
+.ps-board-select {display: inline-flex; align-items: center; gap: 8px;}
+.ps-board-select select {border: 1px solid var(--ps-border); border-radius: 8px; background: var(--ps-bg); color: var(--ps-text); padding: 6px 10px; font: inherit; font-size: 12px;}
+.ps-board-lane {padding: 16px; display: grid; gap: 12px;}
+.ps-board-lane-head {display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;}
+.ps-board-lane-head h2 {margin: 0; font-size: 16px; font-weight: 650;}
+.ps-board-bible {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--ps-border);}
+.ps-board-strip {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;}
+.ps-board-card {display: grid; gap: 8px; padding: 10px; border: 1px solid var(--ps-border); border-radius: 12px; background: var(--ps-bg); color: var(--ps-text); text-align: left; font: inherit; cursor: pointer; transition: border-color .15s ease, transform .15s ease;}
+.ps-board-card:hover:not(.is-empty) {border-color: var(--ps-accent); transform: translateY(-1px);}
+.ps-board-card.is-empty {cursor: default; opacity: .68;}
+.ps-board-card-head, .ps-board-card-foot {display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px;}
+.ps-board-thumb {position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; border: 1px solid var(--ps-border); background: #0d0f12;}
+.ps-board-thumb img, .ps-board-thumb video {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block;}
+.ps-board-safe {position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;}
+.ps-board-empty-frame {aspect-ratio: 16 / 9; border: 1px dashed var(--ps-border); border-radius: 8px; display: grid; place-items: center; font-size: 11px; color: var(--ps-muted);}
+.ps-board-inspect-media {position: relative; width: 100%; display: grid; place-items: center;}
+.ps-board-inspect-media img, .ps-board-inspect-media video {max-width: 100%; max-height: 58svh; border-radius: 8px;}
+@media (max-width: 1100px) {.ps-board-strip {grid-template-columns: repeat(2, minmax(0, 1fr));}}
+@media (max-width: 640px) {.ps-board-strip {grid-template-columns: minmax(0, 1fr);}}

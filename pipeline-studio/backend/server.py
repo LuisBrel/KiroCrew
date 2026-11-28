@@ -19,22 +19,26 @@ the run controls need. See docs/SECURITY-POSTURE.md.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import math
 import os
 import re
+import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any
 
 from aiohttp import web
 
 try:
-    from . import proxy_auth, studio_bridge
+    from . import board, proxy_auth, studio_bridge
 except ImportError:  # script entry point: backend/ is not a package
     if str(Path(__file__).resolve().parent) not in sys.path:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import board
     import proxy_auth
     import studio_bridge
 
@@ -582,6 +586,122 @@ async def capabilities_handler(request: web.Request) -> web.Response:
     return _json(studio_bridge.probe())
 
 
+async def board_handler(request: web.Request) -> web.Response:
+    """Read-only Studio Visual Board index across MLX runs and configured media roots."""
+    if not _authorized(request, b""):
+        return web.Response(status=401, text="unauthorized")
+    source = request.query.get("source", "all")
+    return web.Response(
+        text=json.dumps(board.build_board_payload(REPO, DATA_DIR, source), sort_keys=True),
+        content_type="application/json",
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+async def board_presets_handler(request: web.Request) -> web.Response:
+    """Read-only format, safe-zone, and style presets for the Studio Visual Board."""
+    if not _authorized(request, b""):
+        return web.Response(status=401, text="unauthorized")
+    return web.Response(
+        text=json.dumps(board.load_board_presets(REPO), sort_keys=True),
+        content_type="application/json",
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+async def board_media_handler(request: web.Request) -> web.StreamResponse:
+    """Stream an allowlisted Studio Visual Board media file with Range support."""
+    if not _authorized(request, b""):
+        return web.Response(status=401, text="unauthorized")
+    alias = request.query.get("root", "")
+    rel = request.query.get("path", "")
+    roots = board.resolve_board_roots(DATA_DIR)
+    path, status = board.resolve_board_media(roots, alias, rel)
+    if path is None:
+        text = {400: "bad path", 403: "forbidden", 415: "unsupported type", 404: "not found"}[status]
+        return web.Response(status=status, text=text)
+    ctype = board.ALLOWED_BOARD_EXTS[path.suffix.lower()]
+    return web.FileResponse(path, headers={"Content-Type": ctype, "X-Content-Type-Options": "nosniff"})
+
+
+_BOARD_JOBS: dict[str, dict[str, Any]] = {}
+_BOARD_GPU_LOCK = asyncio.Lock()
+
+
+async def _run_mlx_job(job_id: str, cmd: list[str]) -> None:
+    async with _BOARD_GPU_LOCK:
+        _BOARD_JOBS[job_id]["status"] = "running"
+        _BOARD_JOBS[job_id]["started_at"] = time.time()
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.STDOUT,
+            )
+            out_bytes, _ = await proc.communicate()
+            _BOARD_JOBS[job_id]["returncode"] = proc.returncode
+            _BOARD_JOBS[job_id]["status"] = "complete" if proc.returncode == 0 else "failed"
+            _BOARD_JOBS[job_id]["log_tail"] = (out_bytes or b"").decode("utf-8", errors="replace")[-1500:]
+        except OSError as exc:
+            _BOARD_JOBS[job_id]["status"] = "failed"
+            _BOARD_JOBS[job_id]["log_tail"] = str(exc)
+        finally:
+            _BOARD_JOBS[job_id]["finished_at"] = time.time()
+
+
+async def board_jobs_handler(request: web.Request) -> web.Response:
+    """List local MLX Visual Studio jobs."""
+    if not _authorized(request, b""):
+        return web.Response(status=401, text="unauthorized")
+    jobs = sorted(_BOARD_JOBS.values(), key=lambda j: j.get("created_at", 0), reverse=True)[:20]
+    return web.Response(
+        text=json.dumps({"jobs": jobs}, sort_keys=True),
+        content_type="application/json",
+        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+    )
+
+
+async def board_launch_handler(request: web.Request) -> web.Response:
+    """Launch an MLX Visual Studio run_suite.py job (Mac/Linux only, single-GPU mutex)."""
+    body = await request.read()
+    if not _authorized(request, body):
+        return web.Response(status=401, text="unauthorized")
+    caps = studio_bridge.probe()
+    if not caps.get("available"):
+        return _json({"error": "run_controls_unavailable", "message": "Mac/Linux only",
+                      "detail": caps.get("detail") or "Run controls require Mac/Linux."}, 501)
+    try:
+        payload = json.loads(body.decode("utf-8") or "{}")
+    except ValueError:
+        return _json({"error": "invalid_json"}, 400)
+    style = str(payload.get("style") or "stop_motion")
+    fmt = str(payload.get("format") or "16:9")
+    frames = int(payload.get("num_frames") or 49)
+    if not re.fullmatch(r"[a-z0-9_]{1,40}", style) or fmt not in ("16:9", "9:16", "1:1") or frames not in (33, 49, 65, 97):
+        return _json({"error": "invalid_parameters"}, 400)
+
+    mlx_home = Path(os.environ.get("MLX_STUDIO_DIR") or (Path.home() / "mlx-studio")).expanduser()
+    runner = mlx_home / "run_suite.py"
+    py_bin = mlx_home / ".venv" / "bin" / "python"
+    if not runner.is_file() or not py_bin.is_file():
+        return _json({"error": "mlx_studio_not_found", "detail": "run_suite.py or .venv/bin/python missing"}, 404)
+
+    job_id = uuid.uuid4().hex[:12]
+    run_id = f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}_{style}_{fmt.replace(':', 'x')}"
+    cmd = [str(py_bin), str(runner), "--styles", style, "--formats", fmt, "--num-frames", str(frames), "--run-id", run_id]
+    _BOARD_JOBS[job_id] = {
+        "job_id": job_id,
+        "run_id": run_id,
+        "style": style,
+        "format": fmt,
+        "num_frames": frames,
+        "status": "queued",
+        "created_at": time.time(),
+    }
+    asyncio.create_task(_run_mlx_job(job_id, cmd))
+    return _json({"job": _BOARD_JOBS[job_id]}, 202)
+
+
 def create_app() -> web.Application:
     """Resolve the repository (raises ConfigError) and build the routes."""
     configure(resolve_repo())
@@ -593,6 +713,11 @@ def create_app() -> web.Application:
     app.router.add_get("/api/canaries", canaries_handler)
     app.router.add_get("/api/file", file_handler)
     app.router.add_get("/api/capabilities", capabilities_handler)
+    app.router.add_get("/api/board", board_handler)
+    app.router.add_get("/api/board/presets", board_presets_handler)
+    app.router.add_get("/api/board/media", board_media_handler)
+    app.router.add_get("/api/board/jobs", board_jobs_handler)
+    app.router.add_post("/api/board/launch", board_launch_handler)
     # The moved studio API keeps its own signature check (secret required, POST one-shot).
     studio_bridge.mount(app, REPO)
     return app

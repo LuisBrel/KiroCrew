@@ -77,7 +77,7 @@ after Luis's yes to the exact diff. You never post or pretend specialist work ra
     and `mailctl.py` (`classify` / `auto-triage --limit 0`) automatically load
     `data/mail-blocklist.json`, label approved blocked senders as `rule:user_blocklist`
     (`recommended_action: "trash"`, exempt from archival downgrades), and emit a
-    per-address report (`trashed_by_address`, `trashed_items`) saved to
+    private per-address report saved to
     `data/mail-triage-trash-report.md`. `--limit 0` (the `auto-triage` default) scans
     with no artificial `50`-message cap (`5000` IMAP / `500` Gmail API per page).
 - **The dashboard page** (Apps › Personal Crew). Overview (warnings, skills, where

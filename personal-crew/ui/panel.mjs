@@ -1784,6 +1784,7 @@ export function mountPanel(root, opts) {
   VIEWS.finance = el => {
     let selectedArtifact = null;
     function draw() {
+      el.replaceChildren();
       el.append(...header('Finance & Energy', 'Local-only household bills, Pepe Energy consumption, and versioned HTML reports. No financial data leaves this machine.'));
       load(el, '/finance', d => {
         const wrap = h('div', {class: 'pc-stack'});

@@ -7,6 +7,10 @@ polling remain unregistered: Luis did not want scheduled account calls on
 `opportunity_watch.py` job. It uses no model and does not call Google or Apple.
 Each module is deterministic and exposes `main(ctx)`.
 
+The owner separately requested an AI radar host schedule. Its bounded command
+invokes `skills/ai-radar/scripts/radar.py`; it does not register a job through
+the app manifest or change the existing Google and Protocol schedule decisions.
+
 They moved here from the agents repository's `crons/` on 2026-10-01. Every path
 is resolved from the module's own location, so the same file works in the
 kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-crew/`).
@@ -23,7 +27,8 @@ kirocrew_apps checkout and in the installed app (`~/.kiro/crew/apps/personal-cre
 
 - The opportunity watcher is installed by copying this file to
   `~/.kiro/crew/crons/opportunity_watch.py` and registering
-  `opportunity_watch.py:main` once. It is the only approved timed job here.
+  `opportunity_watch.py:main` once. It is the only approved timed job in this directory;
+  the separate AI radar lives under `skills/ai-radar/`.
   Adding a ticket, event, travel or deal watch changes `data/alerts/`, not the
   schedule. Register it as a **script** cron with a `timeout` of at least 300
   seconds; the scheduler's default script timeout is too short for one browser

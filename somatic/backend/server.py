@@ -3,16 +3,19 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import json
 import mimetypes
 import os
 import sys
 import threading
+import time
 import uuid
-from datetime import date
+from datetime import date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
+from zoneinfo import ZoneInfo
 
 BACKEND_DIR = Path(__file__).resolve().parent
 APP_ROOT = BACKEND_DIR.parent
@@ -41,10 +44,23 @@ from plan_engine import (
     log_planned_meal,
     restore_pantry_for_ref,
     update_meal_plan_entry,
+    validate_food_allowed,
 )
 from proxy_auth import verify_proxy_request
-from reminders_bridge import export_shopping_to_reminders, list_reminder_lists
+from reminders_bridge import (
+    ReminderHookValidationError,
+    evaluate_cron_hooks,
+    evaluate_etre_countdown,
+    evaluate_hydration_pacing,
+    export_shopping_to_reminders,
+    list_reminder_lists,
+    validate_reminder_hook_payload,
+)
 from rules import BMR_HARD_FLOOR_KCAL, evaluate_diagnostics
+from vision import VisionValidationError, analyze_vision_payload
+
+MADRID_TZ = ZoneInfo("Europe/Madrid")
+MAX_BODY_BYTES = 20 * 1024 * 1024
 
 ASSETS_DIR = APP_ROOT / "assets"
 UPLOADS_DIR = APP_ROOT / "data" / "uploads" / "labels"
@@ -63,6 +79,68 @@ MIME_OVERRIDES = {
 }
 
 
+class DietaryViolation(ValueError):
+    """Raised when a payload contains an excluded food or a disallowed (HIIT) modality."""
+
+
+def _assert_food_allowed(name: object, ingredients: object = "") -> None:
+    ok, reason = validate_food_allowed(str(name or ""), str(ingredients or ""))
+    if not ok:
+        raise DietaryViolation(reason or "excluded_food")
+
+
+def _assert_no_hiit(data: dict) -> None:
+    for key in ("modality", "exercise_id", "workout_day"):
+        if "hiit" in str(data.get(key) or "").lower():
+            raise DietaryViolation("hiit_disallowed")
+
+
+def _opt_float(value: object, field: str, lo: float = 0.0, hi: float = 1e6) -> float | None:
+    """Parse an optional numeric payload field; empty string / None -> None; bad type or range -> ValueError."""
+    if value is None or (isinstance(value, str) and not value.strip()):
+        return None
+    try:
+        num = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"invalid_{field}") from exc
+    if not (lo <= num <= hi):
+        raise ValueError(f"out_of_range_{field}")
+    return num
+
+
+def _madrid_today_iso() -> str:
+    return datetime.now(MADRID_TZ).date().isoformat()
+
+
+_REMINDER_CACHE: dict = {
+    "ts": 0.0,
+    "data": {"available": False, "lists": [], "default_list": "Family Shopping", "reason": "loading"},
+    "refreshing": False,
+}
+_REMINDER_CACHE_LOCK = threading.Lock()
+
+
+def _refresh_reminder_cache() -> None:
+    try:
+        data = list_reminder_lists()
+    except Exception as exc:  # noqa: BLE001
+        data = {"available": False, "lists": [], "default_list": "Family Shopping", "reason": str(exc)}
+    with _REMINDER_CACHE_LOCK:
+        _REMINDER_CACHE["data"] = data
+        _REMINDER_CACHE["ts"] = time.monotonic()
+        _REMINDER_CACHE["refreshing"] = False
+
+
+def _cached_reminder_lists(ttl_sec: float = 60.0) -> dict:
+    """Return cached Apple Reminders lists; refresh osascript in a background thread (never blocks db_lock)."""
+    with _REMINDER_CACHE_LOCK:
+        stale = (time.monotonic() - float(_REMINDER_CACHE["ts"])) >= ttl_sec
+        if stale and not _REMINDER_CACHE["refreshing"]:
+            _REMINDER_CACHE["refreshing"] = True
+            threading.Thread(target=_refresh_reminder_cache, daemon=True).start()
+        return dict(_REMINDER_CACHE["data"])
+
+
 def _json_response(handler: BaseHTTPRequestHandler, status: int, payload: dict) -> None:
     raw = json.dumps(payload).encode("utf-8")
     handler.send_response(status)
@@ -72,10 +150,18 @@ def _json_response(handler: BaseHTTPRequestHandler, status: int, payload: dict) 
     handler.wfile.write(raw)
 
 
-def _file_response(handler: BaseHTTPRequestHandler, path: Path) -> None:
+def _file_response(handler: BaseHTTPRequestHandler, path: Path, base: Path | None = None) -> None:
     if not path.is_file():
         _json_response(handler, 404, {"error": "file_not_found"})
         return
+    if base is not None:
+        try:
+            if not path.resolve().is_relative_to(base.resolve()):
+                _json_response(handler, 404, {"error": "file_not_found"})
+                return
+        except (OSError, ValueError):
+            _json_response(handler, 404, {"error": "file_not_found"})
+            return
     data = path.read_bytes()
     total = len(data)
     mime = MIME_OVERRIDES.get(path.suffix.lower()) or mimetypes.guess_type(str(path))[0] or "application/octet-stream"
@@ -112,12 +198,54 @@ def _file_response(handler: BaseHTTPRequestHandler, path: Path) -> None:
 def _clamp_req_date(req_date: str | None) -> str | None:
     if not req_date:
         return None
-    today_iso = date.today().isoformat()
+    try:
+        req_date = date.fromisoformat(req_date).isoformat()
+    except ValueError:
+        return None
+    today_iso = _madrid_today_iso()
     if req_date < APP_LAUNCH_DATE:
         return APP_LAUNCH_DATE
     if req_date > today_iso:
         return today_iso
     return req_date
+
+
+def _apply_profile_update(conn, data: dict) -> tuple[int, dict] | None:
+    """Apply allowed profile fields. Returns (status, error_payload) on rejection, else None."""
+    if "bmr_floor_kcal" in data:
+        try:
+            floor = int(data["bmr_floor_kcal"])
+        except (TypeError, ValueError):
+            return 400, {"error": "invalid_bmr_floor_kcal"}
+        if floor < BMR_HARD_FLOOR_KCAL:
+            return 400, {"error": "bmr_floor_violation", "min_kcal": BMR_HARD_FLOOR_KCAL}
+        conn.execute(
+            "UPDATE user_profile SET bmr_floor_kcal = ?, updated_at = ? WHERE id = 'primary'",
+            (floor, utc_now_iso()),
+        )
+    for key in ("eating_window_start", "eating_window_end"):
+        if key in data:
+            raw = str(data[key] or "")
+            try:
+                hh, mm = raw.split(":", 1)
+                if not (0 <= int(hh) <= 23 and 0 <= int(mm) <= 59):
+                    raise ValueError
+            except ValueError:
+                return 400, {"error": f"invalid_{key}"}
+            conn.execute(
+                f"UPDATE user_profile SET {key} = ?, updated_at = ? WHERE id = 'primary'",
+                (f"{int(hh):02d}:{int(mm):02d}", utc_now_iso()),
+            )
+    if "protocol_week" in data:
+        try:
+            wk = max(1, min(24, int(data["protocol_week"])))
+        except (TypeError, ValueError):
+            return 400, {"error": "invalid_protocol_week"}
+        conn.execute(
+            "UPDATE user_profile SET protocol_week = ?, updated_at = ? WHERE id = 'primary'",
+            (wk, utc_now_iso()),
+        )
+    return None
 
 
 def _delete_workout_or_strength(conn, row_id: str) -> None:
@@ -201,16 +329,22 @@ def create_handler(conn):
             return verify_proxy_request(sig, method=method, target=target, body=body, secret=secret)
 
         def _read_json(self) -> tuple[dict, bytes] | tuple[None, bytes]:
-            length = int(self.headers.get("Content-Length", "0") or "0")
-            if length > 20 * 1024 * 1024:
+            try:
+                length = int(self.headers.get("Content-Length", "0") or "0")
+            except ValueError:
+                return None, b""
+            if length < 0 or length > MAX_BODY_BYTES:
                 return None, b""
             body = self.rfile.read(length) if length > 0 else b""
             if not body:
                 return {}, body
             try:
-                return json.loads(body.decode("utf-8")), body
-            except json.JSONDecodeError:
+                parsed_json = json.loads(body.decode("utf-8"))
+            except (json.JSONDecodeError, UnicodeDecodeError):
                 return None, body
+            if not isinstance(parsed_json, dict):
+                return None, body
+            return parsed_json, body
 
         def _state_payload(self, target_date: str | None = None) -> dict:
             state = fetch_state(conn, target_date)
@@ -230,7 +364,7 @@ def create_handler(conn):
                 "days": week_shop["days"],
                 "pantry": week_shop["pantry"],
                 "shopping_list": week_shop["shopping_list"],
-                "reminders": list_reminder_lists(),
+                "reminders": _cached_reminder_lists(),
             }
 
         def _route_leaf(self, raw_path: str) -> str:
@@ -279,7 +413,52 @@ def create_handler(conn):
                 _json_response(self, 200, payload)
                 return
             if leaf == "/reminders/lists":
-                _json_response(self, 200, list_reminder_lists())
+                _json_response(self, 200, _cached_reminder_lists())
+                return
+            if leaf in ("/reminders/hydration", "/reminders/etre", "/reminders/hooks"):
+                req_date = _clamp_req_date((qs.get("date") or [None])[0])
+                now_hhmm = (qs.get("now") or [None])[0]
+                target_ml_raw = (qs.get("target_ml") or [None])[0]
+                try:
+                    target_ml = int(target_ml_raw) if target_ml_raw is not None else 3750
+                except (ValueError, TypeError):
+                    _json_response(
+                        self,
+                        422,
+                        {"error": "invalid_target_ml", "detail": "target_ml must be an integer between 1000 and 8000."},
+                    )
+                    return
+                with db_lock:
+                    state_payload = self._state_payload(req_date)
+                try:
+                    if leaf == "/reminders/hydration":
+                        payload = evaluate_hydration_pacing(
+                            state_payload.get("water_today") or [],
+                            target_ml=target_ml,
+                            now_hhmm=now_hhmm,
+                        )
+                    elif leaf == "/reminders/etre":
+                        prof = state_payload.get("profile") or {}
+                        payload = evaluate_etre_countdown(
+                            eating_start=str(prof.get("eating_window_start") or "11:30"),
+                            eating_end=str(prof.get("eating_window_end") or "19:30"),
+                            caffeine_cutoff=str(prof.get("caffeine_cutoff") or "14:00"),
+                            screens_off=str(prof.get("screens_off_target") or "21:30"),
+                            now_hhmm=now_hhmm,
+                        )
+                    else:
+                        hook_name = str((qs.get("hook") or ["all"])[0] or "all")
+                        payload = evaluate_cron_hooks(
+                            state_payload,
+                            hook=hook_name,
+                            now_hhmm=now_hhmm,
+                            target_ml=target_ml,
+                            dry_run=True,
+                        )
+                except ReminderHookValidationError as exc:
+                    _json_response(self, 422, exc.to_dict())
+                    return
+                _json_response(self, 200, payload)
                 return
             if leaf.startswith("/assets/exercises/"):
                 raw_name = Path(leaf[len("/assets/exercises/"):]).name
@@ -292,41 +471,98 @@ def create_handler(conn):
                         if cand.is_file():
                             target = cand
                             break
-                _file_response(self, target)
+                _file_response(self, target, ASSETS_DIR)
                 return
             if leaf.startswith("/assets/"):
                 safe_name = Path(leaf[len("/assets/"):]).name
-                _file_response(self, ASSETS_DIR / safe_name)
+                _file_response(self, ASSETS_DIR / safe_name, ASSETS_DIR)
                 return
             if leaf.startswith("/uploads/"):
                 safe_name = Path(leaf[len("/uploads/"):]).name
-                _file_response(self, UPLOADS_DIR / safe_name)
+                _file_response(self, UPLOADS_DIR / safe_name, UPLOADS_DIR)
                 return
             if leaf.startswith("/voice/"):
                 safe_name = Path(leaf[len("/voice/"):]).name
-                _file_response(self, VOICE_UPLOADS_DIR / safe_name)
+                _file_response(self, VOICE_UPLOADS_DIR / safe_name, VOICE_UPLOADS_DIR)
                 return
             _json_response(self, 404, {"error": "not_found"})
 
-        def do_POST(self) -> None:  # noqa: N802
-            with db_lock:
-                try:
-                    self._do_post_inner()
-                except Exception:
-                    conn.rollback()
-                    raise
+        def _resolve_today(self, data: dict) -> str:
+            raw = data.get("date")
+            if not raw:
+                return _madrid_today_iso()
+            iso = date.fromisoformat(str(raw)).isoformat()
+            clamped = _clamp_req_date(iso)
+            return clamped or _madrid_today_iso()
 
-        def _do_post_inner(self) -> None:
+        def _handle_export_reminders(self, data: dict) -> None:
+            """Apple Reminders export runs strictly OUTSIDE db_lock (osascript can take up to 35s)."""
+            try:
+                today = self._resolve_today(data)
+                wk = int(data.get("week_number") or 1)
+            except (TypeError, ValueError):
+                _json_response(self, 400, {"error": "invalid_request"})
+                return
+            list_name = str(data.get("list_name") or "Family Shopping")
+            lines = data.get("lines")
+            if not lines:
+                with db_lock:
+                    plan_data = self._plan_payload(wk, today)
+                lines = [it["reminder_text"] for it in plan_data["shopping_list"]["items"]]
+            res = export_shopping_to_reminders(list_name, [str(x) for x in lines])
+            _json_response(self, 200, res)
+
+        def do_POST(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
-            data, body = self._read_json()
+            data, body = self._read_json()  # network I/O strictly outside db_lock
             if not self._authorize("POST", self.path, body):
                 _json_response(self, 401, {"error": "unauthorized_proxy_signature"})
                 return
             if data is None:
                 _json_response(self, 400, {"error": "invalid_json_or_too_large"})
                 return
+            if self._route_leaf(parsed.path) == "/shopping/export-reminders":
+                self._handle_export_reminders(data)
+                return
+            if self._route_leaf(parsed.path) == "/vision/analyze":
+                try:
+                    res = analyze_vision_payload(data)
+                except VisionValidationError as exc:
+                    _json_response(self, 422, exc.to_dict())
+                    return
+                _json_response(self, 200, res)
+                return
+            self._written_files: list[Path] = []
+            with db_lock:
+                try:
+                    self._do_post_inner(parsed, data)
+                except (VisionValidationError, ReminderHookValidationError) as exc:
+                    conn.rollback()
+                    self._cleanup_written_files()
+                    _json_response(self, 422, exc.to_dict())
+                except DietaryViolation as exc:
+                    conn.rollback()
+                    self._cleanup_written_files()
+                    _json_response(self, 422, {"error": str(exc)})
+                except (ValueError, TypeError, KeyError, binascii.Error) as exc:
+                    conn.rollback()
+                    self._cleanup_written_files()
+                    _json_response(self, 400, {"error": "invalid_request", "detail": str(exc)})
+                except Exception:  # noqa: BLE001
+                    conn.rollback()
+                    self._cleanup_written_files()
+                    _json_response(self, 500, {"error": "internal_error"})
 
-            today = data.get("date") or date.today().isoformat()
+        def _cleanup_written_files(self) -> None:
+            for fp in getattr(self, "_written_files", []):
+                try:
+                    fp.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            self._written_files = []
+
+        def _do_post_inner(self, parsed, data: dict) -> None:
+            today = self._resolve_today(data)
             mutation_id = data.get("mutation_id")
             now = utc_now_iso()
             leaf = self._route_leaf(parsed.path)
@@ -344,6 +580,9 @@ def create_handler(conn):
                 return
 
             if leaf == "/water":
+                amount_ml = int(data.get("amount_ml", 250))
+                if not (1 <= amount_ml <= 5000):
+                    raise ValueError("amount_ml_out_of_range")
                 conn.execute(
                     """
                     INSERT INTO water_logs (
@@ -354,7 +593,7 @@ def create_handler(conn):
                         f"wat_{uuid.uuid4().hex[:10]}",
                         data.get("timestamp") or now,
                         today,
-                        int(data.get("amount_ml", 250)),
+                        amount_ml,
                         data.get("beverage_type", "water"),
                         data.get("source", "quick_preset"),
                         data.get("photo_uri"),
@@ -364,6 +603,13 @@ def create_handler(conn):
                 )
             elif leaf == "/food":
                 items = data.get("items", [])
+                if not isinstance(items, list):
+                    raise ValueError("items_must_be_list")
+                for it in items:
+                    if isinstance(it, dict):
+                        _assert_food_allowed(it.get("name"), it.get("ingredients_text"))
+                        if it.get("food_id"):
+                            _assert_food_allowed(str(it["food_id"]).replace("_", " "))
                 micros = data.get("micronutrients") or {}
                 if not micros and items:
                     from nutrition import MICRONUTRIENT_KEYS
@@ -412,6 +658,7 @@ def create_handler(conn):
                 deduct_pantry_for_items(conn, items, ref_id=food_id, idempotency_prefix=mutation_id)
             elif leaf == "/labels/upload":
                 food_name = str(data.get("food_name") or "Custom Label").strip() or "Custom Label"
+                _assert_food_allowed(food_name)
                 grams = data.get("grams")
                 mime_type = str(data.get("mime_type") or "image/jpeg")
                 ext = ".png" if "png" in mime_type else ".webp" if "webp" in mime_type else ".jpg"
@@ -422,11 +669,12 @@ def create_handler(conn):
                 lbl_id = f"lbl_{uuid.uuid4().hex[:10]}"
                 filename = f"{lbl_id}{ext}"
                 if raw_b64:
-                    decoded = base64.b64decode(raw_b64)
+                    decoded = base64.b64decode(raw_b64, validate=True)
                     if len(decoded) > 8 * 1024 * 1024:
                         _json_response(self, 400, {"error": "image_exceeds_8mb"})
                         return
                     (UPLOADS_DIR / filename).write_bytes(decoded)
+                    self._written_files.append(UPLOADS_DIR / filename)
                 conn.execute(
                     """
                     INSERT INTO pending_label_photos (
@@ -477,6 +725,7 @@ def create_handler(conn):
                         ),
                     )
             elif leaf in ("/workout", "/strength/log"):
+                _assert_no_hiit(data)
                 if data.get("action") == "delete":
                     row_id = str(data.get("id") or "")
                     with db_lock:
@@ -621,6 +870,10 @@ def create_handler(conn):
                         ),
                     )
             elif leaf == "/habits":
+                if "sleep_hours" in data and not (0.0 <= float(data["sleep_hours"]) <= 24.0):
+                    raise ValueError("sleep_hours_out_of_range")
+                if "steps_count" in data and int(data["steps_count"]) < 0:
+                    raise ValueError("steps_count_out_of_range")
                 cur = ensure_habit_row(conn, today)
                 prev_work = bool(cur["commute_to_work"])
                 prev_home = bool(cur["commute_to_home"])
@@ -693,15 +946,13 @@ def create_handler(conn):
                     ),
                 )
             elif leaf == "/measurements":
-                try:
-                    profile = dict(conn.execute("SELECT height_cm FROM user_profile LIMIT 1").fetchone())
-                    height_cm = float(profile["height_cm"])
-                    waist_cm = float(data["waist_cm"])
-                    weight_kg = float(data["weight_kg"])
-                    neck_cm = float(data.get("neck_cm") or 41.0)
-                except (KeyError, TypeError, ValueError):
-                    _json_response(self, 400, {"error": "invalid_measurement_payload"})
-                    return
+                profile = dict(conn.execute("SELECT height_cm FROM user_profile LIMIT 1").fetchone())
+                height_cm = float(profile["height_cm"])
+                waist_cm = float(data["waist_cm"])
+                weight_kg = float(data["weight_kg"])
+                neck_cm = float(data.get("neck_cm") or 41.0)
+                if weight_kg <= 0 or not (0 < neck_cm < waist_cm):
+                    raise ValueError("invalid_measurement_range")
                 navy = compute_navy_bf_pct(waist_cm, neck_cm, height_cm)
                 conn.execute(
                     """
@@ -732,7 +983,7 @@ def create_handler(conn):
                 if raw_voice:
                     if "," in raw_voice:
                         raw_voice = raw_voice.split(",", 1)[1]
-                    decoded_voice = base64.b64decode(raw_voice)
+                    decoded_voice = base64.b64decode(raw_voice, validate=True)
                     if len(decoded_voice) > 12 * 1024 * 1024:
                         _json_response(self, 400, {"error": "audio_exceeds_12mb"})
                         return
@@ -741,6 +992,7 @@ def create_handler(conn):
                     VOICE_UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
                     voice_filename = f"voice_{uuid.uuid4().hex[:10]}{v_ext}"
                     (VOICE_UPLOADS_DIR / voice_filename).write_bytes(decoded_voice)
+                    self._written_files.append(VOICE_UPLOADS_DIR / voice_filename)
 
                 conn.execute(
                     """
@@ -812,21 +1064,12 @@ def create_handler(conn):
                     conn.rollback()
                     _json_response(self, 422, {"error": str(exc)})
                 return
-            elif leaf == "/shopping/export-reminders":
-                wk = int(data.get("week_number") or 1)
-                list_name = str(data.get("list_name") or "Family Shopping")
-                plan_data = self._plan_payload(wk, today)
-                lines = data.get("lines") or [it["reminder_text"] for it in plan_data["shopping_list"]["items"]]
-                res = export_shopping_to_reminders(list_name, lines)
-                _json_response(self, 200, res)
-                return
             elif leaf == "/water/delete":
                 row_id = str(data.get("id") or "")
                 conn.execute("DELETE FROM water_logs WHERE id = ?", (row_id,))
             elif leaf == "/workout/delete":
                 row_id = str(data.get("id") or "")
-                with db_lock:
-                    _delete_workout_or_strength(conn, row_id)
+                _delete_workout_or_strength(conn, row_id)
             elif leaf == "/mood/delete":
                 row_id = str(data.get("id") or "")
                 row = conn.execute("SELECT voice_filename FROM mood_checkins WHERE id = ?", (row_id,)).fetchone()
@@ -836,9 +1079,15 @@ def create_handler(conn):
                         v_path.unlink(missing_ok=True)
                 conn.execute("DELETE FROM mood_checkins WHERE id = ?", (row_id,))
             elif leaf == "/labs":
-                g = data.get("fasting_glucose_mg_dl")
-                ins = data.get("fasting_insulin_uiu_ml")
-                homa = round((float(g) * float(ins)) / 405.0, 2) if (g is not None and ins is not None) else data.get("homa_ir")
+                alt_val = _opt_float(data.get("alt_u_l"), "alt_u_l", 0.0, 5000.0)
+                tg_val = _opt_float(data.get("fasting_triglycerides_mg_dl"), "triglycerides", 0.0, 5000.0)
+                g = _opt_float(data.get("fasting_glucose_mg_dl"), "glucose", 0.0, 1000.0)
+                ins = _opt_float(data.get("fasting_insulin_uiu_ml"), "insulin", 0.0, 1000.0)
+                hba1c_val = _opt_float(data.get("hba1c_pct"), "hba1c", 0.0, 25.0)
+                if g is not None and ins is not None:
+                    homa = round((g * ins) / 405.0, 2)
+                else:
+                    homa = _opt_float(data.get("homa_ir"), "homa_ir", 0.0, 500.0)
                 conn.execute(
                     """
                     INSERT INTO clinical_labs (
@@ -850,24 +1099,34 @@ def create_handler(conn):
                         f"lab_{uuid.uuid4().hex[:10]}",
                         today,
                         data.get("phase", "baseline"),
-                        data.get("alt_u_l"),
-                        data.get("fasting_triglycerides_mg_dl"),
+                        alt_val,
+                        tg_val,
                         g,
                         ins,
                         homa,
-                        data.get("hba1c_pct"),
+                        hba1c_val,
                         now,
                     ),
                 )
             elif leaf == "/profile":
-                if "bmr_floor_kcal" in data and int(data["bmr_floor_kcal"]) < BMR_HARD_FLOOR_KCAL:
-                    _json_response(self, 400, {"error": "bmr_floor_violation", "min_kcal": BMR_HARD_FLOOR_KCAL})
+                rejection = _apply_profile_update(conn, data)
+                if rejection is not None:
+                    conn.rollback()
+                    _json_response(self, rejection[0], rejection[1])
                     return
-                if "protocol_week" in data:
-                    conn.execute(
-                        "UPDATE user_profile SET protocol_week = ?, updated_at = ? WHERE id = 'primary'",
-                        (max(1, min(24, int(data["protocol_week"]))), utc_now_iso()),
-                    )
+            elif leaf in ("/reminders/hooks", "/reminders/cron"):
+                validated = validate_reminder_hook_payload(data)
+                hook_date = validated["date"] or today
+                hook_state = self._state_payload(hook_date)
+                hook_res = evaluate_cron_hooks(
+                    hook_state,
+                    hook=validated["hook"],
+                    now_hhmm=validated["now_hhmm"],
+                    target_ml=validated["target_ml"],
+                    dry_run=validated["dry_run"],
+                )
+                _json_response(self, 200, hook_res)
+                return
             else:
                 _json_response(self, 404, {"error": "not_found"})
                 return
@@ -886,17 +1145,19 @@ def create_handler(conn):
                 _json_response(self, 400, {"error": "invalid_json"})
                 return
             if self._route_leaf(parsed.path) == "/profile":
-                if "bmr_floor_kcal" in data and int(data["bmr_floor_kcal"]) < BMR_HARD_FLOOR_KCAL:
-                    _json_response(self, 400, {"error": "bmr_floor_violation", "min_kcal": BMR_HARD_FLOOR_KCAL})
-                    return
                 with db_lock:
-                    if "protocol_week" in data:
-                        conn.execute(
-                            "UPDATE user_profile SET protocol_week = ?, updated_at = ? WHERE id = 'primary'",
-                            (max(1, min(24, int(data["protocol_week"]))), utc_now_iso()),
-                        )
+                    try:
+                        rejection = _apply_profile_update(conn, data)
+                        if rejection is not None:
+                            conn.rollback()
+                            _json_response(self, rejection[0], rejection[1])
+                            return
                         conn.commit()
-                    payload = self._state_payload()
+                        payload = self._state_payload()
+                    except Exception:  # noqa: BLE001
+                        conn.rollback()
+                        _json_response(self, 400, {"error": "invalid_request"})
+                        return
                 _json_response(self, 200, payload)
                 return
             _json_response(self, 404, {"error": "not_found"})

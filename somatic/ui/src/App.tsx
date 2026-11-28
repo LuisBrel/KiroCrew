@@ -23,7 +23,13 @@ import {
   TrainNavIcon,
   TrashIcon,
 } from './components/SomaticIcons'
-import { APP_LAUNCH_DATE, HistoryDaySummary, PlanPayload, SomaticState, formatDisplayDate } from './types'
+import { APP_LAUNCH_DATE, HistoryDaySummary, PlanPayload, SomaticState, VisionAnalysisResponse, VisionMode, formatDisplayDate } from './types'
+import {
+  countOutboxMutations,
+  enqueueOutboxMutation,
+  flushSyncOutbox,
+  isRetryableSyncError,
+} from './syncOutbox'
 
 type Tab = 'body' | 'plan' | 'train' | 'signals' | 'mind'
 const API_BASE = '/apps/somatic/api'
@@ -66,6 +72,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [planError, setPlanError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [outboxCount, setOutboxCount] = useState<number>(0)
+  const [syncingOutbox, setSyncingOutbox] = useState<boolean>(false)
 
   const clampDate = useCallback(
     (iso: string) => {
@@ -159,68 +167,149 @@ export default function App() {
     refresh(selectedDate)
   }, [refresh, selectedDate])
 
+  const sendServerPost = useCallback(
+    async <T = Record<string, unknown>>(endpoint: string, body: Record<string, unknown>): Promise<T> => {
+      if (api && typeof api.post === 'function') {
+        return (await api.post(`${API_BASE}/${endpoint}`, body)) as unknown as T
+      }
+      const res = await fetch(`${API_BASE}/${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      if (!res.ok) {
+        let detail = `POST ${endpoint} failed (${res.status})`
+        try {
+          const parsed = (await res.json()) as { error?: string }
+          if (parsed?.error) detail = parsed.error
+        } catch {
+          // Ignore non-JSON error body
+        }
+        const err = new Error(detail) as Error & { status?: number }
+        err.status = res.status
+        throw err
+      }
+      return (await res.json()) as T
+    },
+    [api],
+  )
+
+  const refreshOutboxCount = useCallback(async () => {
+    try {
+      const count = await countOutboxMutations()
+      setOutboxCount(count)
+    } catch {
+      // Non-blocking IndexedDB read
+    }
+  }, [])
+
+  const flushOutboxQueue = useCallback(async () => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+    setSyncingOutbox(true)
+    try {
+      const result = await flushSyncOutbox(async (endpoint, payload) => {
+        await sendServerPost(endpoint, payload)
+      })
+      setOutboxCount(result.remaining)
+      if (result.sent > 0) {
+        setNotice(`Synced ${result.sent} offline mutation${result.sent === 1 ? '' : 's'} from sync_outbox.`)
+        await refresh(selectedDate)
+      }
+    } finally {
+      setSyncingOutbox(false)
+    }
+  }, [refresh, selectedDate, sendServerPost])
+
+  useEffect(() => {
+    refreshOutboxCount().then(() => {
+      flushOutboxQueue()
+    })
+    const onOnline = () => {
+      flushOutboxQueue()
+    }
+    window.addEventListener('online', onOnline)
+    return () => window.removeEventListener('online', onOnline)
+  }, [flushOutboxQueue, refreshOutboxCount])
+
   const postMutation = useCallback(
     async (endpoint: string, payload: Record<string, unknown>) => {
+      const mutationId = `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
       const body = {
         ...payload,
         date: payload.date ?? selectedDate,
-        mutation_id: `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        mutation_id: mutationId,
       }
-      let json: SomaticState
-      if (api && typeof api.post === 'function') {
-        json = await api.post(`${API_BASE}/${endpoint}`, body)
-      } else {
-        const res = await fetch(`${API_BASE}/${endpoint}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        })
-        if (!res.ok) throw new Error(`POST ${endpoint} failed (${res.status})`)
-        json = (await res.json()) as SomaticState
+      try {
+        const json = await sendServerPost<SomaticState>(endpoint, body)
+        setState(json)
+        setError(null)
+        refreshHistory()
+        refreshPlan(weekNumber, selectedDate)
+      } catch (err) {
+        if (isRetryableSyncError(err)) {
+          await enqueueOutboxMutation(endpoint, body)
+          const pending = await countOutboxMutations()
+          setOutboxCount(pending)
+          setNotice(`Saved offline to sync_outbox (${pending} pending) — will auto-retry when online.`)
+          return
+        }
+        throw err
       }
-      setState(json)
-      refreshHistory()
-      refreshPlan(weekNumber, selectedDate)
     },
-    [api, refreshHistory, refreshPlan, selectedDate, weekNumber],
+    [refreshHistory, refreshPlan, selectedDate, sendServerPost, weekNumber],
   )
 
   const postPlanAction = useCallback(
     async (endpoint: string, payload: Record<string, unknown>) => {
+      const mutationId = `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
       const body = {
         ...payload,
         date: payload.date ?? selectedDate,
         week_number: payload.week_number ?? weekNumber,
-        mutation_id: `mut_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        mutation_id: mutationId,
       }
-      let json: { state?: SomaticState; plan?: PlanPayload } & Record<string, unknown>
-      if (api && typeof api.post === 'function') {
-        json = (await api.post(`${API_BASE}/${endpoint}`, body)) as unknown as {
-          state?: SomaticState
-          plan?: PlanPayload
-        } & Record<string, unknown>
-      } else {
-        const res = await fetch(`${API_BASE}/${endpoint}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        })
-        if (!res.ok) throw new Error(`POST ${endpoint} failed (${res.status})`)
-        json = (await res.json()) as { state?: SomaticState; plan?: PlanPayload } & Record<string, unknown>
+      try {
+        const json = await sendServerPost<{ state?: SomaticState; plan?: PlanPayload } & Record<string, unknown>>(endpoint, body)
+        if (json.state) setState(json.state)
+        if (json.plan) setPlan(json.plan)
+        if (Array.isArray(json.shortfalls) && json.shortfalls.length > 0) {
+          const names = (json.shortfalls as Array<{ food_id?: string; name?: string; shortfall_grams?: number }>)
+            .map((s) => `${s.name || s.food_id || 'Item'}${s.shortfall_grams ? ` (-${s.shortfall_grams}g)` : ''}`)
+            .slice(0, 3)
+            .join(', ')
+          setNotice(`Pantry low after logging: ${names || 'check Plan → Pantry'}`)
+        }
+        refreshHistory()
+        return json
+      } catch (err) {
+        if (isRetryableSyncError(err)) {
+          await enqueueOutboxMutation(endpoint, body)
+          const pending = await countOutboxMutations()
+          setOutboxCount(pending)
+          setNotice(`Saved offline to sync_outbox (${pending} pending) — will auto-retry when online.`)
+          return { queued: true, outbox_count: pending }
+        }
+        throw err
       }
-      if (json.state) setState(json.state)
-      if (json.plan) setPlan(json.plan)
-      if (Array.isArray(json.shortfalls) && json.shortfalls.length > 0) {
-        const names = (json.shortfalls as Array<{ food_id?: string; name?: string; shortfall_grams?: number }>)
-          .map((s) => `${s.name || s.food_id || 'Item'}${s.shortfall_grams ? ` (-${s.shortfall_grams}g)` : ''}`)
-          .slice(0, 3)
-          .join(', ')
-        setNotice(`Pantry low after logging: ${names || 'check Plan → Pantry'}`)
-      }
-      refreshHistory()
-      return json
     },
-    [api, refreshHistory, selectedDate, weekNumber],
+    [refreshHistory, selectedDate, sendServerPost, weekNumber],
+  )
+
+  const analyzeVision = useCallback(
+    async (payload: {
+      mode: VisionMode
+      image_base64: string
+      mime_type?: string
+      hint?: string
+      grams_override?: number
+      date?: string
+    }): Promise<VisionAnalysisResponse> => {
+      return sendServerPost<VisionAnalysisResponse>('vision/analyze', {
+        ...payload,
+        date: payload.date ?? selectedDate,
+      })
+    },
+    [selectedDate, sendServerPost],
   )
 
   const handleChangeWeek = useCallback(
@@ -370,7 +459,9 @@ export default function App() {
                   <span className="somatic-pill somatic-mono" style={{ fontSize: 10 }}>
                     {state?.diagnostics.effective_day_mode === 'med_survival'
                       ? 'MED Survival'
-                      : `${state?.diagnostics.effective_day_mode === 'rest' ? 'Rest' : 'Train'} · ${targets.kcal.toLocaleString()} kcal`}
+                      : state?.diagnostics.effective_day_mode === 'leptin_refeed'
+                        ? `Leptin Refeed · ${targets.kcal.toLocaleString()} kcal`
+                        : `${state?.diagnostics.effective_day_mode === 'rest' ? 'Rest' : 'Train'} · ${targets.kcal.toLocaleString()} kcal`}
                   </span>
                   <span className={`somatic-pill somatic-mono ${inEatingWindow ? 'somatic-pill-sage' : ''}`} style={{ fontSize: 10 }}>
                     {inEatingWindow ? '16:8 Open (→19:30)' : '16:8 Fasted'}
@@ -456,6 +547,22 @@ export default function App() {
             <span>{planError}</span>
             <button type="button" onClick={() => refreshPlan(weekNumber, selectedDate)} className="somatic-chip" style={{ minHeight: 36 }}>
               Retry
+            </button>
+          </div>
+        )}
+        {outboxCount > 0 && (
+          <div className="somatic-banner-amber" style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <span className="somatic-mono" style={{ fontSize: 11 }}>
+              Offline sync_outbox: {outboxCount} mutation{outboxCount === 1 ? '' : 's'} queued for retry.
+            </span>
+            <button
+              type="button"
+              disabled={syncingOutbox}
+              onClick={() => flushOutboxQueue()}
+              className="somatic-chip"
+              style={{ minHeight: 36 }}
+            >
+              {syncingOutbox ? 'Syncing…' : 'Retry Sync'}
             </button>
           </div>
         )}
@@ -749,6 +856,13 @@ export default function App() {
                 plan={plan}
                 weekNumber={weekNumber}
                 onChangeWeek={handleChangeWeek}
+                effectiveDayMode={state.diagnostics.effective_day_mode}
+                baseDayMode={habitToday?.day_mode}
+                daysUntilLeptinRefeed={state.diagnostics.days_until_leptin_refeed}
+                dietStartDate={state.profile.diet_start_date}
+                onSetDayMode={async (mode) => {
+                  await postMutation('habits', { day_mode: mode })
+                }}
                 onLogPlannedMeal={async (mealEntryId) => {
                   await postPlanAction('plan/log-meal', { meal_entry_id: mealEntryId })
                 }}
@@ -860,6 +974,7 @@ export default function App() {
         onLogWater={(ml, beverageType) => postMutation('water', { amount_ml: ml, beverage_type: beverageType })}
         onLogFood={(payload) => postMutation('food', payload)}
         onUploadLabel={(payload) => postMutation('labels/upload', payload)}
+        onAnalyzeVision={analyzeVision}
       />
     </div>
     </SomaticThemeContext.Provider>

@@ -429,7 +429,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                   type="button"
                   onClick={() => toggleTag(t.id)}
                   className={`somatic-chip ${selectedTags.includes(t.id) ? 'somatic-chip-active' : ''}`}
-                  style={{ fontSize: 11, minHeight: 30 }}
+                  style={{ fontSize: 11, minHeight: 36 }}
                 >
                   {t.label}
                 </button>
@@ -461,7 +461,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                     setPromptIndex((i) => i + 1)
                   }}
                   className="somatic-chip"
-                  style={{ fontSize: 10, minHeight: 28, padding: '2px 8px', color: 'var(--s-ink)' }}
+                  style={{ fontSize: 10, minHeight: 36, padding: '2px 8px', color: 'var(--s-ink)' }}
                 >
                   <RefreshIcon size={11} />
                   Next Question
@@ -470,7 +470,7 @@ export default function MindView({ state, onLogMood, onDeleteMood }: Props) {
                   type="button"
                   onClick={() => setShowPromptBank((v) => !v)}
                   className="somatic-chip"
-                  style={{ fontSize: 10, minHeight: 28, padding: '2px 8px', color: 'var(--s-ink)' }}
+                  style={{ fontSize: 10, minHeight: 36, padding: '2px 8px', color: 'var(--s-ink)' }}
                 >
                   {showPromptBank ? 'Hide Bank' : 'Prompt Bank'}
                 </button>

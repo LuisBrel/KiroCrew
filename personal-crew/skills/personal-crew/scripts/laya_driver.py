@@ -84,12 +84,12 @@ def _load_mail_blocklist() -> set[str]:
 
 
 def get_laya_agent():
-    """Lazy-load and cache the Laya MLX decision encoder."""
+    """Lazy-load the verified app-owned Laya encoder; never download during a run."""
     global _AGENT_CACHE
     if _AGENT_CACHE is None:
-        import laya_mlx as laya  # noqa: PLC0415
+        from laya_categories import load_local_classifier  # noqa: PLC0415
 
-        _AGENT_CACHE = laya.load(MODEL_ID)
+        _AGENT_CACHE = load_local_classifier(Path(__file__).resolve().parents[3])
     return _AGENT_CACHE
 
 
@@ -397,6 +397,10 @@ def main(argv: list[str] | None = None) -> int:
     p_route.add_argument("--goal", required=True)
     p_route.add_argument("--url", default="")
 
+    p_vision = sub.add_parser("vision", help="Read an image with the local vision model and classify its description with text Laya")
+    p_vision.add_argument("--image", required=True, help="Local PNG or JPEG file")
+    p_vision.add_argument("--text", default="", help="Optional untrusted context")
+
     args = ap.parse_args(argv)
     if args.cmd == "email":
         print(json.dumps(classify_email(args.sender, args.subject, args.snippet), ensure_ascii=False))
@@ -410,6 +414,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "route-site":
         print(json.dumps(route_site_pack(args.goal, args.url), ensure_ascii=False))
+        return 0
+    if args.cmd == "vision":
+        from laya_categories import classify_text, load_local_classifier
+        from laya_vision import analyze
+
+        result = analyze(args.text, Path(args.image))
+        agent = load_local_classifier(Path(__file__).resolve().parents[3])
+        category = classify_text(agent, result["subject"] + "\n" + result["summary"])
+        print(json.dumps({"analysis": result, "category_estimate": category,
+                          "vision_model": "inkling-2-mini-oq4e-mtp", "decision_model": MODEL_ID}, ensure_ascii=False))
         return 0
     return 2
 

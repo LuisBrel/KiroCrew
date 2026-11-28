@@ -36,6 +36,65 @@ interface Props {
     error?: string
     fallback_text?: string
   }>
+  effectiveDayMode?: string
+  baseDayMode?: string
+  daysUntilLeptinRefeed?: number
+  dietStartDate?: string
+  onSetDayMode?: (mode: 'training' | 'rest' | 'leptin_refeed') => Promise<void>
+}
+
+interface RefeedCycleRow {
+  cycle: number
+  protocolWeek: number
+  dayStartOffset: number
+  dayEndOffset: number
+  startDate: string
+  endDate: string
+  status: 'Completed' | 'Active' | 'Upcoming'
+}
+
+const REFEED_TARGETS = {
+  kcal: 3000,
+  protein_g: 205,
+  carbs_g: 380,
+  fat_g: 72,
+  training_kcal: 2670,
+  training_carbs_g: 282,
+  rest_kcal: 2400,
+  rest_carbs_g: 236,
+} as const
+
+function addDaysIso(isoDate: string, deltaDays: number): string {
+  const d = new Date(`${isoDate}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return isoDate
+  d.setDate(d.getDate() + deltaDays)
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
+
+function computeRefeedCycles(dietStartIso: string, referenceIso: string): RefeedCycleRow[] {
+  const rows: RefeedCycleRow[] = []
+  for (let cycle = 1; cycle <= 4; cycle += 1) {
+    const dayStartOffset = cycle * 42
+    const dayEndOffset = dayStartOffset + 4
+    const startDate = addDaysIso(dietStartIso, dayStartOffset)
+    const endDate = addDaysIso(dietStartIso, dayEndOffset)
+    let status: RefeedCycleRow['status'] = 'Upcoming'
+    if (referenceIso > endDate) status = 'Completed'
+    else if (referenceIso >= startDate && referenceIso <= endDate) status = 'Active'
+    rows.push({
+      cycle,
+      protocolWeek: cycle * 6 + 1,
+      dayStartOffset,
+      dayEndOffset,
+      startDate,
+      endDate,
+      status,
+    })
+  }
+  return rows
 }
 
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -62,6 +121,11 @@ export default function PlanView({
   onUpdatePlannedMeal,
   onRestockPantry,
   onExportReminders,
+  effectiveDayMode,
+  baseDayMode,
+  daysUntilLeptinRefeed,
+  dietStartDate,
+  onSetDayMode,
 }: Props) {
   const [subTab, setSubTab] = useState<'intake' | 'meals' | 'pantry' | 'audit'>('intake')
   const [selectedDay, setSelectedDay] = useState<number>(() => (plan ? isoWeekday(plan.date) : 1))
@@ -201,7 +265,7 @@ export default function PlanView({
               onClick={() => onChangeWeek(Math.max(1, weekNumber - 1))}
               aria-label="Previous week"
               className="somatic-chip"
-              style={{ minHeight: 30, padding: '3px 8px', color: 'var(--s-ink)', opacity: weekNumber <= 1 ? 0.35 : 1 }}
+              style={{ minHeight: 36, padding: '3px 8px', color: 'var(--s-ink)', opacity: weekNumber <= 1 ? 0.35 : 1 }}
             >
               <ChevronLeftIcon size={13} />
             </button>
@@ -224,7 +288,7 @@ export default function PlanView({
               onClick={() => onChangeWeek(Math.min(24, weekNumber + 1))}
               aria-label="Next week"
               className="somatic-chip"
-              style={{ minHeight: 30, padding: '3px 8px', color: 'var(--s-ink)', opacity: weekNumber >= 24 ? 0.35 : 1 }}
+              style={{ minHeight: 36, padding: '3px 8px', color: 'var(--s-ink)', opacity: weekNumber >= 24 ? 0.35 : 1 }}
             >
               <ChevronRightIcon size={13} />
             </button>
@@ -317,6 +381,162 @@ export default function PlanView({
           </div>
         </div>
       )}
+
+      {subTab === 'intake' && (() => {
+        const refStart = dietStartDate || plan.date
+        const refeedCycles = computeRefeedCycles(refStart, plan.date)
+        const isRefeedActive = effectiveDayMode === 'leptin_refeed' || baseDayMode === 'leptin_refeed'
+        const activeMode = baseDayMode || effectiveDayMode || 'training'
+        const daysRemaining = typeof daysUntilLeptinRefeed === 'number' ? daysUntilLeptinRefeed : 42
+        const trainCarbBump = REFEED_TARGETS.carbs_g - REFEED_TARGETS.training_carbs_g
+        const trainKcalBump = REFEED_TARGETS.kcal - REFEED_TARGETS.training_kcal
+        const restCarbBump = REFEED_TARGETS.carbs_g - REFEED_TARGETS.rest_carbs_g
+        const restKcalBump = REFEED_TARGETS.kcal - REFEED_TARGETS.rest_kcal
+
+        return (
+          <div className="somatic-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }}>
+              <div>
+                <div className="somatic-mono" style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--s-muted)' }}>
+                  6-Week Metabolic Reset (Every 42 Days · 5-Day Window)
+                </div>
+                <h3 className="somatic-serif" style={{ fontSize: 17, fontWeight: 600, margin: '2px 0 0' }}>
+                  Leptin Refeed Scheduler &amp; Maintenance Carb Bump
+                </h3>
+              </div>
+              <span
+                className={`somatic-pill somatic-mono ${isRefeedActive ? 'somatic-pill-sage' : ''}`}
+                style={{ fontSize: 11, fontWeight: 600 }}
+              >
+                {isRefeedActive ? 'Active Refeed Window · 3,000 kcal' : `Next Auto-Refeed in ${daysRemaining}d`}
+              </span>
+            </div>
+
+            {/* Maintenance Carb Bump Display */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
+              <div style={{ padding: 10, borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', textTransform: 'uppercase' }}>
+                  Maintenance Refeed Target
+                </div>
+                <div className="somatic-mono" style={{ fontSize: 16, fontWeight: 700, color: 'var(--s-sage)', marginTop: 3 }}>
+                  {REFEED_TARGETS.kcal.toLocaleString()} kcal · {REFEED_TARGETS.carbs_g}g Carbs
+                </div>
+                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 3 }}>
+                  {REFEED_TARGETS.protein_g}g Protein · {REFEED_TARGETS.fat_g}g Fat (low-fat leptin restore)
+                </div>
+              </div>
+
+              <div style={{ padding: 10, borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', textTransform: 'uppercase' }}>
+                  Carb Bump vs Training Day
+                </div>
+                <div className="somatic-mono" style={{ fontSize: 16, fontWeight: 700, color: 'var(--s-ink)', marginTop: 3 }}>
+                  +{trainCarbBump}g Carbs (+{trainKcalBump} kcal)
+                </div>
+                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 3 }}>
+                  From {REFEED_TARGETS.training_carbs_g}g C / {REFEED_TARGETS.training_kcal.toLocaleString()} kcal → {REFEED_TARGETS.carbs_g}g C
+                </div>
+              </div>
+
+              <div style={{ padding: 10, borderRadius: 14, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', textTransform: 'uppercase' }}>
+                  Carb Bump vs Rest Day
+                </div>
+                <div className="somatic-mono" style={{ fontSize: 16, fontWeight: 700, color: 'var(--s-ink)', marginTop: 3 }}>
+                  +{restCarbBump}g Carbs (+{restKcalBump} kcal)
+                </div>
+                <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', marginTop: 3 }}>
+                  From {REFEED_TARGETS.rest_carbs_g}g C / {REFEED_TARGETS.rest_kcal.toLocaleString()} kcal → {REFEED_TARGETS.carbs_g}g C
+                </div>
+              </div>
+            </div>
+
+            {onSetDayMode && (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                <span className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-muted)' }}>
+                  Today Day Mode Override ({formatDisplayDate(plan.date)}):
+                </span>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {(
+                    [
+                      { id: 'training', label: 'Training (282g C)' },
+                      { id: 'rest', label: 'Rest (236g C)' },
+                      { id: 'leptin_refeed', label: 'Leptin Refeed (380g C)' },
+                    ] as const
+                  ).map(({ id, label }) => {
+                    const selected = activeMode === id
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        disabled={busyId === 'day_mode'}
+                        onClick={async () => {
+                          setBusyId('day_mode')
+                          try {
+                            await onSetDayMode(id)
+                          } finally {
+                            setBusyId(null)
+                          }
+                        }}
+                        className={`somatic-chip ${selected ? 'somatic-chip-active' : ''}`}
+                        style={{ minHeight: 36, fontSize: 11 }}
+                      >
+                        {label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 6-Week Refeed Schedule Table */}
+            <div style={{ overflowX: 'auto' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                <thead>
+                  <tr className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)', textAlign: 'left', borderBottom: '1px solid var(--s-border)' }}>
+                    <th style={{ padding: '6px 8px' }}>Cycle</th>
+                    <th style={{ padding: '6px 8px' }}>Day Window</th>
+                    <th style={{ padding: '6px 8px' }}>Dates</th>
+                    <th style={{ padding: '6px 8px' }}>Target &amp; Carb Bump</th>
+                    <th style={{ padding: '6px 8px' }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {refeedCycles.map((row) => {
+                    const badgeStyle =
+                      row.status === 'Active'
+                        ? { background: 'rgba(75, 99, 68, 0.16)', color: 'var(--s-sage)', borderColor: 'rgba(75, 99, 68, 0.4)' }
+                        : row.status === 'Completed'
+                          ? { opacity: 0.72 }
+                          : {}
+                    return (
+                      <tr key={row.cycle} style={{ borderBottom: '1px solid var(--s-border)' }}>
+                        <td className="somatic-mono" style={{ padding: '8px', fontWeight: 600 }}>
+                          Cycle {row.cycle} (Wk {row.protocolWeek})
+                        </td>
+                        <td className="somatic-mono" style={{ padding: '8px', color: 'var(--s-muted)' }}>
+                          Days {row.dayStartOffset}–{row.dayEndOffset}
+                        </td>
+                        <td className="somatic-mono" style={{ padding: '8px' }}>
+                          {formatDisplayDate(row.startDate)} → {formatDisplayDate(row.endDate)}
+                        </td>
+                        <td className="somatic-mono" style={{ padding: '8px' }}>
+                          {REFEED_TARGETS.kcal.toLocaleString()} kcal · {REFEED_TARGETS.carbs_g}g C (+{trainCarbBump}g / +{restCarbBump}g)
+                        </td>
+                        <td style={{ padding: '8px' }}>
+                          <span className="somatic-pill somatic-mono" style={{ fontSize: 10, ...badgeStyle }}>
+                            {row.status}
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )
+      })()}
 
       {/* SUBVIEW 2: WEEK N MON-SUN MEAL PLAN */}
       {subTab === 'meals' && (
@@ -550,7 +770,7 @@ export default function PlanView({
                               onRestockPantry([{ food_id: it.food_id, grams: it.deficit_grams, store: it.store }], 'add')
                             }
                             className="somatic-chip"
-                            style={{ fontSize: 10, minHeight: 24, padding: '2px 7px', color: 'var(--s-sage)', borderColor: 'var(--s-sage)' }}
+                            style={{ fontSize: 10, minHeight: 36, padding: '2px 7px', color: 'var(--s-sage)', borderColor: 'var(--s-sage)' }}
                           >
                             Bought
                           </button>
@@ -577,7 +797,7 @@ export default function PlanView({
                   type="button"
                   onClick={() => setPantryFilter('all')}
                   className={`somatic-chip ${pantryFilter === 'all' ? 'somatic-chip-active' : ''}`}
-                  style={{ fontSize: 10, minHeight: 26, padding: '2px 8px' }}
+                  style={{ fontSize: 10, minHeight: 36, padding: '2px 8px' }}
                 >
                   All
                 </button>
@@ -585,7 +805,7 @@ export default function PlanView({
                   type="button"
                   onClick={() => setPantryFilter('needed')}
                   className={`somatic-chip ${pantryFilter === 'needed' ? 'somatic-chip-active' : ''}`}
-                  style={{ fontSize: 10, minHeight: 26, padding: '2px 8px' }}
+                  style={{ fontSize: 10, minHeight: 36, padding: '2px 8px' }}
                 >
                   In Plan
                 </button>
@@ -669,7 +889,7 @@ export default function PlanView({
                       }
                       aria-label={`Decrease ${p.name}`}
                       className="somatic-chip"
-                      style={{ minHeight: 26, padding: '2px 6px', color: 'var(--s-ink)' }}
+                      style={{ minHeight: 36, padding: '2px 6px', color: 'var(--s-ink)' }}
                     >
                       <MinusIcon size={11} />
                     </button>
@@ -678,7 +898,7 @@ export default function PlanView({
                       onClick={() => onRestockPantry([{ food_id: p.food_id, grams: p.default_pack_grams }], 'add')}
                       aria-label={`Add pack of ${p.name}`}
                       className="somatic-chip"
-                      style={{ minHeight: 26, padding: '2px 7px', color: 'var(--s-sage)', borderColor: 'var(--s-sage)', fontSize: 10 }}
+                      style={{ minHeight: 36, padding: '2px 7px', color: 'var(--s-sage)', borderColor: 'var(--s-sage)', fontSize: 10 }}
                     >
                       <PlusIcon size={11} />
                       Pack

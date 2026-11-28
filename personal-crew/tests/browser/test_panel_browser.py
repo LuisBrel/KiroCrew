@@ -19,6 +19,7 @@ from playwright.sync_api import expect  # noqa: E402
 
 VIEWS = [  # nav label, view id, page heading
     ("Overview", "overview", "Overview"), ("Daily brief", "brief", "Daily brief"),
+    ("Projects & Goals", "portfolio", "Projects & Goals"), ("Finance & Energy", "finance", "Finance & Energy"),
     ("Sources", "sources", "Briefing sources"), ("Topics", "topics", "Topics"),
     ("Discover", "discover", "Discover proposals"), ("Source health", "health", "Source health"),
     ("Skills", "skills", "Skills"), ("Parameters", "params", "Parameters"), ("Your edits", "edits", "Your edits"),
@@ -933,6 +934,64 @@ def test_an_outside_change_is_not_called_an_app_update(pc):
     expect(dlg).not_to_contain_text("update")
     dlg.get_by_role("button", name="Cancel").click()
     expect(edits_row(page, OWN)).to_contain_text("Changed outside the panel")
+
+
+# ------------------------------------------------------ finance and portfolio
+def test_finance_artifact_view_and_refresh_are_local(pc):
+    artifact = pc.root / "data/finance/artifacts/dashboard/sample.html"
+    artifact.parent.mkdir(parents=True, exist_ok=True)
+    artifact.write_text("<h1>Fixture financial report</h1>", encoding="utf-8")
+    page = pc.open("finance")
+    wait_loaded(page)
+    expect(page.frame_locator('iframe[title="Personal Finance Overview"]').locator("h1")).to_have_text("Fixture financial report")
+    page.get_by_role("button", name="Refresh artifact locally").click()
+    toast(page, "refreshed locally")
+    expect(page.locator("main h2")).to_have_count(1)
+    heading(page, "Finance & Energy")
+
+
+def test_portfolio_routes_accept_and_persist_synthetic_workflow(pc):
+    page = pc.open("portfolio")
+    wait_loaded(page)
+    page.get_by_role("button", name="+ New project").click()
+    dlg = page.locator("dialog.pc-dialog")
+    dlg.get_by_placeholder("e.g. ESP32 Voice Bridge").fill("Fixture Project")
+    dlg.get_by_role("button", name="Create project").click()
+    expect(page.locator("main")).to_contain_text("Fixture Project")
+    page.get_by_role("button", name="+ New goal").click()
+    dlg = page.locator("dialog.pc-dialog")
+    dlg.get_by_placeholder("e.g. Kubernetes CKA Exam").fill("Fixture Goal")
+    dlg.get_by_role("button", name="Create goal").click()
+    expect(page.locator("main")).to_contain_text("Fixture Goal")
+    # Exercise the remaining routes from this browser against the isolated
+    # fixture server; the visible create controls were exercised above.
+    result = page.evaluate("""async () => {
+      const base = '/api/apps/personal-crew';
+      async function post(path, value) {
+        const r = await fetch(base + path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(value)});
+        const data = await r.json();
+        if (!r.ok) throw new Error(path + ': ' + JSON.stringify(data));
+        return data;
+      }
+      const pid='fixture-project', gid='fixture-goal';
+      await post('/portfolio/project/update', {id:pid, status:'waiting'});
+      await post('/portfolio/project/swap', {activate_id:pid, pause_id:'personal-ai-kirocrew'});
+      await post('/portfolio/step/add', {project_id:pid, title:'Fixture step', step_id:'fixture-step'});
+      await post('/portfolio/step/status', {project_id:pid, step_id:'fixture-step', status:'done'});
+      let v = await post('/portfolio/followup/add', {project_id:pid, text:'Fixture follow up'});
+      let followup = v.projects.find(p => p.id === pid).follow_ups.find(f => f.text === 'Fixture follow up');
+      await post('/portfolio/followup/toggle', {project_id:pid, followup_id:followup.id, done:true});
+      await post('/portfolio/log-time', {id:pid, minutes:15, kind:'project'});
+      await post('/portfolio/log-cost', {id:pid, amount_eur:2, kind:'project'});
+      await post('/portfolio/goal/update', {id:gid, progress_pct:20});
+      return await post('/portfolio/learn', {note:'Fixture lesson', section:'Decisions'});
+    }""")
+    project = next(p for p in result["projects"] if p["id"] == "fixture-project")
+    goal = next(g for g in result["goals"] if g["id"] == "fixture-goal")
+    assert project["status"] == "active"
+    assert project["follow_ups"][0]["done"] is True
+    assert goal["progress_pct"] == 20
+    assert "Fixture lesson" in result["memory"]
 
 
 # ------------------------------------------------------------------ coverage of the routes

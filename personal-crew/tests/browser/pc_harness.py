@@ -222,7 +222,11 @@ class PanelServer:
             return resp
 
         app = web.Application(middlewares=[dashboard_user])
-        for method, path, handler in build_routes(Panel(self.root)):
+        panel = Panel(self.root)
+        # Finance refresh normally invokes a KiroCrew artifact publisher in a
+        # subprocess. Browser fixtures must never publish outside this copy.
+        panel.finance.refresh_artifact = lambda: {"ok": True, "overview": panel.finance.overview()}
+        for method, path, handler in build_routes(panel):
             app.router.add_route(method, self.BASE + path, handler)
         pages = {"/harness.html": (HARNESS, "text/html; charset=utf-8"), "/index.html": (INDEX, "text/html; charset=utf-8"),
                  "/shim/react.mjs": (REACT_SHIM, JS), "/shim/sdk.mjs": (SDK_SHIM, JS)}

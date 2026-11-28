@@ -109,7 +109,8 @@ CREATE TABLE IF NOT EXISTS strength_set_logs (
     rpe REAL NOT NULL,
     set_details_json TEXT NOT NULL DEFAULT '[]',
     notes TEXT,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (workout_id) REFERENCES workout_sessions(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS habit_logs (

@@ -1,14 +1,14 @@
 Gemini said
 Kirocrew // SOMATIC — Consolidated Architecture & Implementation Specification
 
-App Root: ~/Desktop/kirocrew_apps/somatic/
+App Root: somatic/
 
 Target Runtime: KiroCrew Gateway (ES Module UI mount + FastAPI subprocess backend) with Phase 2 Capacitor iOS/Android shell.
 
 Clinical Target Profile: 27yo male, 192 cm, 104.0 kg baseline (BMI 28.21 kg/m², L4–L5 waist 101.0 cm, WHtR 0.526) transitioning to 88.0–92.0 kg, clinical waist under 96.0 cm (WHtR under 0.50), athletic waist 88.0 cm.
 
 1. KiroCrew Gateway Integration & Tech Stack
-1.1 App Manifest (~/Desktop/kirocrew_apps/somatic/app.json)
+1.1 App Manifest (somatic/app.json)
 
 The KiroCrew Gateway discovers somatic via app.json, dynamically assigns an ephemeral loopback port ("auto"), injects KIROCREW_PROXY_SECRET and PORT into the FastAPI process environment, proxies /api/apps/somatic/*, and dynamically imports ui/dist/index.mjs.
 
@@ -220,7 +220,7 @@ if (isWatch) {
 
 1.4 Persistence, Offline-First Sync & Vision Proxy Architecture
 
-Server Authority: SQLite at ~/Desktop/kirocrew_apps/somatic/data/somatic.db running in WAL mode (PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;).
+Server Authority: SQLite at somatic/data/somatic.db running in WAL mode (PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;).
 
 Client Cache & Outbox: IndexedDB (somatic_local_v1) managed via a zero-dependency typed wrapper (ui/src/sync/idb.ts).
 
@@ -1168,7 +1168,7 @@ Goal: Production-usable standalone KiroCrew Gateway app accessible on desktop an
 Exact File List:
 
 Plaintext
-~/Desktop/kirocrew_apps/somatic/
+somatic/
 ├── app.json
 ├── assets/
 │   └── icon.svg
@@ -1232,7 +1232,7 @@ Goal: Seamless zero-latency logging in gyms/supermarkets with flaky connectivity
 Exact File List:
 
 Plaintext
-~/Desktop/kirocrew_apps/somatic/
+somatic/
 ├── ui/src/
 │   ├── sync/
 │   │   ├── idb.ts               # IndexedDB somatic_local_v1 stores & outbox queue
@@ -1266,7 +1266,7 @@ Goal: Close the 12-to-24-week feedback loop with adaptive projection calibration
 Exact File List:
 
 Plaintext
-~/Desktop/kirocrew_apps/somatic/
+somatic/
 ├── backend/
 │   ├── analytics_service.py     # Bayesian linear/exponential waist & VAT trajectory fitter
 │   └── export_service.py        # JSON full backup, CSV telemetry, Printable HTML/PDF clinical report

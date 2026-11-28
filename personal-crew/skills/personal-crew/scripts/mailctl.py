@@ -94,6 +94,20 @@ class UsageError(RuntimeError):
     pass
 
 
+def _write_private_text(path: Path, text: str) -> None:
+    """Write private mail data without exposing it through filesystem modes."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(path, flags, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            fd = -1
+            stream.write(text)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
 def emit(obj) -> None:
     print(json.dumps(obj, indent=2, ensure_ascii=False, default=str))
 
@@ -923,7 +937,7 @@ def cmd_fetch_triage(args) -> dict:
     if getattr(args, "out", ""):
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(out_obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        _write_private_text(out_path, json.dumps(out_obj, indent=2, ensure_ascii=False) + "\n")
         out_obj["saved_to"] = str(out_path)
     return out_obj
 
@@ -1113,7 +1127,7 @@ def cmd_classify(args) -> dict:
     if getattr(args, "out", ""):
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        _write_private_text(out_path, json.dumps(plan, indent=2, ensure_ascii=False) + "\n")
         plan["saved_to"] = str(out_path)
     return plan
 
@@ -1269,7 +1283,7 @@ def cmd_auto_triage(args) -> dict:
             )
     else:
         lines.append("- None")
-    trash_report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _write_private_text(trash_report_path, "\n".join(lines) + "\n")
 
     laya_or_rule = clf_breakdown.get("rule", 0) + clf_breakdown.get("laya", 0)
     return {
@@ -1282,8 +1296,7 @@ def cmd_auto_triage(args) -> dict:
         "laya_or_rule_pct": round(100.0 * laya_or_rule / total_processed, 1) if total_processed else 100.0,
         "action_counts": action_counts,
         "executed": total_executed,
-        "trashed_by_address": trashed_by_address,
-        "trashed_items": trashed_items,
+        "trash_matched": len(trashed_items),
         "trash_report_path": str(trash_report_path),
         "report_path": str(report_path),
         "elapsed_ms": round((time.time() - t0) * 1000.0, 1),

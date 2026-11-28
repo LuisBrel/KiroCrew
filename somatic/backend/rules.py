@@ -329,7 +329,7 @@ def evaluate_diagnostics(state: dict) -> dict:
     sedentary_stagnation = activity_tier == "sedentary" and not worked_out_today
     stiffness_warning_active = not morning_stretch_done
 
-    if not in_leptin_refeed and not med_survival_active:
+    if not in_leptin_refeed and base_mode != "leptin_refeed" and not med_survival_active:
         if worked_out_today:
             targets["kcal"] = 2670
             targets["kcal_reason"] = "Training session logged"

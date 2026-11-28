@@ -109,6 +109,8 @@ export function mountPipelineStudio(root, options = {}) {
     // R31 P10: the publish drafts, read only when their view is first opened.
     publish: {state: 'idle', rows: [], uploadEnabled: false, error: null},
     draft: {state: 'idle', id: null, data: null, error: null},
+    board: {state: 'idle', data: null, presets: null, error: null},
+    boardRunId: '', boardFormat: 'all', boardSafeZone: false,
     selectedId: null, graph: {state: 'idle', data: null, error: null}, selectedNode: null,
     taskMode: 'all', taskQuery: '', wfQuery: '',
     appearance: ['auto', 'light', 'dark'].includes(store.get(APPEARANCE_KEY)) ? store.get(APPEARANCE_KEY) : 'auto',
@@ -121,6 +123,7 @@ export function mountPipelineStudio(root, options = {}) {
   const latestAssets = M.createLatest();
   const latestPublish = M.createLatest();
   const latestDraft = M.createLatest();
+  const latestBoard = M.createLatest();
   let disposed = false;
   let opener = null;
   let wfListSlot = null, wfDetailSlot = null, graphObserver = null;
@@ -157,12 +160,13 @@ export function mountPipelineStudio(root, options = {}) {
   const dialog = buildDialog();
 
   const nav = h('nav', {class: 'ps-nav', 'aria-label': 'Pipeline Studio sections'},
+    navGroup('Visual studio', [['board', 'Studio board', 'clapper']]),
     navGroup('The program', [['overview', 'Overview', 'overview']]),
-    navGroup('The pipeline', [['workflows', 'Workflows', 'graph']]),
     navGroup('The results', [['outputs', 'Outputs', 'film']]),
     navGroup('The library', [['assets', 'Assets', 'image']]),
     navGroup('Publishing', [['publish', 'Publish drafts', 'external']]),
-    production ? navGroup('Production', [['production', prodLabel, 'video']]) : null);
+    production ? navGroup('Production', [['production', prodLabel, 'video']]) : null,
+    navGroup('Legacy archive (ComfyUI)', [['workflows', 'Workflows', 'graph']]));
 
   const runtimeTitle = h('strong', {text: production ? 'Run controls: checking' : 'Read-only view'});
   const runtimeDetail = h('span', {text: production ? 'Views are read-only; production runs need Mac/Linux' : 'No run control \u00b7 nothing is written'});
@@ -246,6 +250,29 @@ export function mountPipelineStudio(root, options = {}) {
     if (announceDone) announce(state.status.state === 'ready' ? 'Refreshed from the repository.' : `Refreshed. ${state.status.error?.title || ''}`);
     if (state.assets.state !== 'idle') await loadAssets(false);
     if (state.publish.state !== 'idle') await loadPublish(false);
+    if (state.board.state !== 'idle') await loadBoard(false);
+  }
+  async function loadBoard(announceIt) {
+    const token = latestBoard.next();
+    state.board = {...state.board, state: 'loading', error: null};
+    renderNav();
+    if (state.view === 'board') keepFocus(renderView);
+    try {
+      const [data, presets] = await Promise.all([
+        get(M.ROUTES.board),
+        get(M.ROUTES.boardPresets).catch(() => ({formats: {}, styles: {}})),
+      ]);
+      if (disposed || !latestBoard.isCurrent(token)) return;
+      const runs = Array.isArray(data?.runs) ? data.runs : [];
+      if (!state.boardRunId && runs.length) state.boardRunId = runs[0].id;
+      state.board = {state: runs.length ? 'ready' : 'empty', data, presets, error: null};
+    } catch (err) {
+      if (disposed || !latestBoard.isCurrent(token)) return;
+      state.board = {state: 'unavailable', data: null, presets: null, error: M.describeError(err)};
+    }
+    renderNav();
+    if (state.view === 'board') keepFocus(renderView);
+    if (announceIt) announce(state.board.state === 'unavailable' ? `Studio board unavailable. ${state.board.error.title}.` : 'Studio board loaded.');
   }
   /** Read the publish drafts through GET /studio/publish/drafts; a newer read wins. */
   async function loadPublish(announceIt) {
@@ -358,7 +385,9 @@ export function mountPipelineStudio(root, options = {}) {
     setCount(navCounts.assets, lib.state === 'ready' || lib.state === 'empty' ? String(lib.rows.length) : lib.state === 'unavailable' ? '!' : '');
     const pub = state.publish;
     setCount(navCounts.publish, pub.state === 'ready' || pub.state === 'empty' ? String(pub.rows.length) : pub.state === 'unavailable' ? '!' : '');
-    crumb.textContent = {overview: 'Overview', workflows: 'Workflows', outputs: 'Outputs', assets: 'Assets', publish: 'Publish drafts', production: prodLabel}[state.view];
+    const brd = state.board;
+    setCount(navCounts.board, brd.state === 'ready' || brd.state === 'empty' ? String((brd.data?.runs || []).length) : brd.state === 'unavailable' ? '!' : '');
+    crumb.textContent = {overview: 'Overview', board: 'Studio board', workflows: 'Workflows', outputs: 'Outputs', assets: 'Assets', publish: 'Publish drafts', production: prodLabel}[state.view];
     repoLine.textContent = st.state === 'ready' ? `Ledger read \u00b7 status ${st.data.status || 'not stated'}`
       : st.state === 'loading' ? 'Reading the repository\u2026' : 'Ledger not readable';
     repoLine.dataset.tone = st.state === 'unavailable' ? 'danger' : '';
@@ -379,6 +408,7 @@ export function mountPipelineStudio(root, options = {}) {
     focusTitle();
     if (view === 'assets' && state.assets.state !== 'loading') loadAssets(true);
     if (view === 'publish' && state.publish.state !== 'loading') loadPublish(true);
+    if (view === 'board' && state.board.state !== 'loading') loadBoard(true);
   }
   function focusTitle() {
     if (state.view === 'production' && prodSlot) { prodSlot.focus({preventScroll: false}); return; }
@@ -449,7 +479,7 @@ export function mountPipelineStudio(root, options = {}) {
       if (!prodOpened) { prodOpened = true; production.onOpen?.(); }
       return;
     }
-    const view = {overview: viewOverview, workflows: viewWorkflows, outputs: viewOutputs, assets: viewAssets,
+    const view = {overview: viewOverview, board: viewBoard, workflows: viewWorkflows, outputs: viewOutputs, assets: viewAssets,
       publish: viewPublish}[state.view]();
     viewSlot.replaceChildren(view);
   }
@@ -458,6 +488,179 @@ export function mountPipelineStudio(root, options = {}) {
       h('div', {class: 'ps-kicker', text: kicker}),
       h('h1', {id: `${uid}-title`, class: 'ps-title', tabindex: '-1', text: title}),
       lede ? h('p', {class: 'ps-lede', text: lede}) : null));
+  }
+
+  // ------------------------------------------------------------ studio visual board
+  function safeZoneSvg(fmt) {
+    const isVert = fmt === '9:16';
+    const bottomH = isVert ? 26 : fmt === '1:1' ? 14 : 12;
+    const rightW = isVert ? 15 : 4;
+    return s('svg', {class: 'ps-board-safe', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true'},
+      s('rect', {x: 0, y: 100 - bottomH, width: 100, height: bottomH, fill: 'rgba(220, 38, 38, 0.24)'}),
+      s('rect', {x: 100 - rightW, y: 10, width: rightW, height: 90 - bottomH, fill: 'rgba(245, 158, 11, 0.20)'}),
+      s('rect', {x: 4, y: 5, width: 92 - rightW, height: 95 - bottomH, fill: 'none', stroke: 'rgba(34, 197, 94, 0.78)', 'stroke-width': '0.8', 'stroke-dasharray': '3 2'}));
+  }
+
+  function openBoardInspector(card, lane) {
+    const url = M.boardMediaUrl(card.root, card.rel);
+    const titleText = `${lane.style_label || lane.style} \u00b7 ${card.role || card.name}`;
+    dialog.title.textContent = titleText;
+    dialog.path.textContent = `${card.root}:${card.rel}`;
+    dialog.open.setAttribute('href', url || '#');
+    dialog.open.setAttribute('aria-label', `Open ${card.name} in a new tab`);
+
+    const mediaWrap = h('div', {class: 'ps-board-inspect-media'});
+    if (card.kind === 'image') {
+      mediaWrap.append(h('img', {src: url, alt: titleText}));
+    } else if (card.kind === 'video') {
+      mediaWrap.append(h('video', {src: url, controls: true, autoplay: true, loop: true, playsinline: true, 'aria-label': titleText}));
+    }
+    if (state.boardSafeZone) mediaWrap.append(safeZoneSvg(lane.format_preset || '16:9'));
+
+    const fp = card.ffprobe || {};
+    const gr = card.gate_report;
+    const gateEntries = gr && gr.gates ? Object.entries(gr.gates) : [];
+    const facts = h('dl', {class: 'ps-facts'},
+      h('div', null, h('dt', {text: 'Model'}), h('dd', {text: card.model_key || 'unknown'})),
+      h('div', null, h('dt', {text: 'Format'}), h('dd', {text: lane.format_preset || card.format_preset || '16:9'})),
+      h('div', null, h('dt', {text: 'Resolution / FPS'}), h('dd', {text: fp.width ? `${fp.width}\u00d7${fp.height}${fp.fps ? ` \u00b7 ${fp.fps} fps` : ''}` : '\u2014'})),
+      h('div', null, h('dt', {text: 'Duration / Elapsed'}), h('dd', {text: `${fp.duration_sec != null ? `${fp.duration_sec}s` : '\u2014'} / ${card.elapsed_sec != null ? `${card.elapsed_sec}s` : '\u2014'}`})),
+      gateEntries.length ? h('div', null, h('dt', {text: 'Quality gates'}), h('dd', null,
+        h('span', {class: `ps-badge ${gr.overall_pass ? 'ps-tone-success' : 'ps-tone-warning'}`, text: gr.overall_pass ? 'ALL GATES PASS' : 'NEEDS REVIEW'}),
+        h('ul', {class: 'ps-list'}, gateEntries.map(([k, g]) =>
+          h('li', {class: 'ps-small', text: `${g.pass ? 'PASS' : 'FAIL'} · ${k}: ${g.value} (${g.threshold})`}))))) : null,
+      card.cmd ? h('div', null, h('dt', {text: 'Command'}), h('dd', null, h('pre', {class: 'ps-small ps-mono', text: card.cmd.join(' ')}))) : null,
+      lane.subtitle_cues?.length ? h('div', null, h('dt', {text: 'Subtitle cues'}), h('dd', null,
+        h('ul', {class: 'ps-list'}, lane.subtitle_cues.map(c => h('li', {class: 'ps-small', text: `[${c.start}s\u2013${c.end}s] ${c.text}`}))))) : null);
+
+    dialog.body.replaceChildren(mediaWrap, facts);
+    dialog.el.showModal();
+    dialog.title.focus();
+  }
+
+  function boardSlotCard(label, stepNum, card, lane) {
+    if (!card) {
+      return h('div', {class: 'ps-board-card is-empty'},
+        h('div', {class: 'ps-board-card-head'},
+          h('span', {class: 'ps-kicker', text: `${stepNum}. ${label}`}),
+          h('span', {class: 'ps-badge ps-tone-muted', text: 'Not run'})),
+        h('div', {class: 'ps-board-empty-frame', text: 'Awaiting generation'}));
+    }
+    const url = M.boardMediaUrl(card.root, card.rel);
+    const fp = card.ffprobe || {};
+    const dims = fp.width ? `${fp.width}\u00d7${fp.height}` : '';
+    const timing = fp.fps ? `${fp.fps}fps${fp.duration_sec ? ` \u00b7 ${fp.duration_sec}s` : ''}` : card.elapsed_sec ? `${card.elapsed_sec}s` : '';
+    const mediaEl = card.kind === 'image'
+      ? h('img', {src: url, alt: `${lane.style} ${label}`, loading: 'lazy'})
+      : h('video', {
+          src: url, preload: 'metadata', muted: true, loop: true, playsinline: true,
+          onmouseenter: e => { e.currentTarget.play().catch(() => {}); },
+          onmouseleave: e => { e.currentTarget.pause(); },
+        });
+    const gr = card.gate_report;
+    const gateBadge = gr ? h('span', {
+      class: `ps-badge ${gr.overall_pass ? 'ps-tone-success' : 'ps-tone-warning'}`,
+      text: gr.overall_pass ? 'PASS' : 'REVIEW',
+    }) : null;
+    return h('button', {
+      type: 'button',
+      class: 'ps-board-card',
+      'data-key': `board:${lane.id}:${label}`,
+      onclick: () => openBoardInspector(card, lane),
+    },
+    h('div', {class: 'ps-board-card-head'},
+      h('span', {class: 'ps-kicker', text: `${stepNum}. ${label}`}),
+      h('div', {class: 'ps-row'}, gateBadge, h('span', {class: 'ps-badge ps-tone-accent', text: card.model_key || card.kind}))),
+    h('div', {class: 'ps-board-thumb'}, mediaEl, state.boardSafeZone ? safeZoneSvg(lane.format_preset || '16:9') : null),
+    h('div', {class: 'ps-board-card-foot'},
+      h('span', {class: 'ps-mono', text: dims || card.name}),
+      h('span', {class: 'ps-muted', text: timing})));
+  }
+
+  function viewBoard() {
+    const brd = state.board;
+    const head = header('Visual studio \u00b7 production wallboard', 'Studio visual board',
+      'Image-to-video, FLF2V transitions, physics/dynamics, multi-format safe zones and burned-in subtitles across MLX runs.');
+    if (brd.state === 'loading' || brd.state === 'idle') return h('div', null, head, loadingCard('Scanning MLX runs and media roots\u2026', 4));
+    if (brd.state === 'unavailable') return h('div', null, head, errorBanner(brd.error, () => loadBoard(true), 'board'));
+
+    const data = brd.data || {};
+    const runs = Array.isArray(data.runs) ? data.runs : [];
+    const audit = data.audit || {};
+    const mlxModels = Array.isArray(audit.mlx_models) ? audit.mlx_models : [];
+
+    const auditBar = h('div', {class: 'ps-card ps-board-audit'},
+      h('div', {class: 'ps-row ps-between'},
+        h('div', {class: 'ps-row'},
+          h('strong', {text: 'Local MLX runtime'}),
+          ...mlxModels.map(m => h('span', {
+            class: `ps-badge ${m.installed ? 'ps-tone-success' : 'ps-tone-muted'}`,
+            text: `${m.model_key} (${(m.capabilities || []).join('/')})`,
+          }))),
+        h('span', {
+          class: 'ps-badge ps-tone-muted',
+          text: `Legacy ComfyUI catalog: ${audit.comfyui_catalog_total || 0} archived (${audit.comfyui_blocked_count || 0} blocked)`,
+        })));
+
+    if (!runs.length) {
+      return h('div', {class: 'ps-stack'}, head, auditBar,
+        emptyState('clapper', 'No studio runs found', 'Run ~/mlx-studio/run_suite.py or configure board_roots in data/config.json.'));
+    }
+
+    const activeRun = runs.find(r => r.id === state.boardRunId) || runs[0];
+    const formats = ['all', '16:9', '9:16', '1:1'];
+    const toolbar = h('div', {class: 'ps-card ps-board-toolbar'},
+      h('label', {class: 'ps-board-select'},
+        h('span', {class: 'ps-label', text: 'Run'}),
+        h('select', {
+          'aria-label': 'Select studio run',
+          onchange: e => { state.boardRunId = e.target.value; keepFocus(renderView); },
+        }, ...runs.map(r => h('option', {value: r.id, selected: r.id === activeRun.id, text: `${r.run_id} (${r.root})`})))),
+      h('div', {class: 'ps-segmented', role: 'group', 'aria-label': 'Format filter'},
+        ...formats.map(f => h('button', {
+          type: 'button',
+          'aria-pressed': String(state.boardFormat === f),
+          onclick: () => { state.boardFormat = f; keepFocus(renderView); },
+          text: f === 'all' ? 'All formats' : f,
+        }))),
+      h('button', {
+        type: 'button',
+        class: 'ps-btn',
+        'aria-pressed': String(state.boardSafeZone),
+        onclick: () => { state.boardSafeZone = !state.boardSafeZone; keepFocus(renderView); },
+        text: state.boardSafeZone ? 'Safe-zone overlay: ON' : 'Safe-zone overlay: OFF',
+      }));
+
+    const lanes = (activeRun.lanes || []).filter(l => state.boardFormat === 'all' || l.format_preset === state.boardFormat);
+    const laneCards = lanes.length ? lanes.map(lane => {
+      const cards = lane.cards || {};
+      const bible = lane.bible || {};
+      const bibleStrip = (bible.character_sheet || bible.environment_plate)
+        ? h('div', {class: 'ps-board-bible'},
+          bible.character_sheet ? boardSlotCard('Character Sheet', 'B1', bible.character_sheet, lane) : null,
+          bible.environment_plate ? boardSlotCard('Environment Plate', 'B2', bible.environment_plate, lane) : null)
+        : null;
+      const slots = [
+        boardSlotCard('Keyframe', 1, cards.keyframe, lane),
+        boardSlotCard('Motion (I2V / LTX)', 2, cards.motion, lane),
+        cards.wan_motion
+          ? boardSlotCard('Motion (Wan 2.2)', 3, cards.wan_motion, lane)
+          : boardSlotCard('Transition (FLF2V)', 3, cards.transition, lane),
+        boardSlotCard('Subtitle & Final', 4, cards.subtitle, lane),
+      ];
+      return h('section', {class: 'ps-card ps-board-lane', 'data-key': `board-lane:${lane.id}`},
+        h('div', {class: 'ps-board-lane-head'},
+          h('div', {class: 'ps-row'},
+            h('h2', {text: lane.style_label || lane.style}),
+            h('span', {class: 'ps-badge ps-tone-accent', text: lane.format_preset || '16:9'}),
+            lane.seed != null ? h('span', {class: 'ps-badge ps-tone-muted', text: `seed ${lane.seed}`}) : null),
+          lane.physics_notes?.length ? h('div', {class: 'ps-row'},
+            ...lane.physics_notes.map(n => h('span', {class: 'ps-chip', text: n}))) : null),
+        bibleStrip,
+        h('div', {class: 'ps-board-strip'}, ...slots));
+    }) : [emptyState('film', 'No lanes match this format', 'Switch the format filter above to view all lanes in this run.')];
+
+    return h('div', {class: 'ps-stack'}, head, auditBar, toolbar, ...laneCards);
   }
 
   function viewOverview() {

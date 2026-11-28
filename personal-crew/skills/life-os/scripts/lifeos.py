@@ -225,13 +225,16 @@ def pace_line(s: dict) -> str:
     t = targets()
     remaining = int(t.get("ects_remaining", 150))
     graduation = date.fromisoformat(t.get("graduation", "2028-03-17"))
-    weeks = max(1.0, (graduation - today()).days / 7.0)
+    calendar_weeks = (graduation - today()).days / 7.0
+    weeks = max(1.0, calendar_weeks)
     per_week = remaining / weeks
-    modules = remaining // max(1, int(t.get("ects_per_module", 5)))
-    return "150 ECTS to %s: %.2f ECTS/week, %d modules at 5 ECTS (14-day sprints give ~10 weeks of slack)" % (
-        graduation.isoformat(),
-        per_week,
-        modules,
+    ects_per_module = max(1, int(t.get("ects_per_module", 5)))
+    modules = max(0, (remaining + ects_per_module - 1) // ects_per_module)
+    slack = calendar_weeks - modules * 2
+    timing = ("leave ~%.1f weeks of slack" % slack if slack >= 0
+              else "end ~%.1f weeks after graduation" % -slack)
+    return "%d ECTS to %s: %.2f ECTS/week, %d modules at %d ECTS (14-day sprints %s)" % (
+        remaining, graduation.isoformat(), per_week, modules, ects_per_module, timing,
     )
 
 

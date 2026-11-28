@@ -53,6 +53,7 @@ def test_plan_falls_back_to_green_and_weekend_has_one_shape(tmp_path, monkeypatc
 
 def test_sprint_line_and_pace_are_computed_from_the_start_date(tmp_path, monkeypatch):
     m = load(tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "today", lambda: date(2026, 11, 13))
     m.ensure()
     start = (m.today() - timedelta(days=4)).isoformat()
     s = m.sprint()
@@ -63,6 +64,22 @@ def test_sprint_line_and_pace_are_computed_from_the_start_date(tmp_path, monkeyp
     assert "day 5/14" in line
     assert "~%.1f days per unit" % ((14 - 5 + 1) / 4.0) in line
     assert "2.14 ECTS/week" in m.pace_line(s) or "2.1" in m.pace_line(s)
+
+
+def test_pace_uses_current_targets_and_computes_slack(tmp_path, monkeypatch):
+    m = load(tmp_path, monkeypatch)
+    today = date(2026, 11, 13)
+    monkeypatch.setattr(m, "today", lambda: today)
+    monkeypatch.setattr(m, "targets", lambda: {"ects_remaining": 7, "ects_per_module": 5,
+                                              "graduation": (today + timedelta(weeks=10)).isoformat()})
+    line = m.pace_line({})
+    assert "7 ECTS" in line
+    assert "0.70 ECTS/week" in line
+    assert "2 modules at 5 ECTS" in line
+    assert "~6.0 weeks of slack" in line
+    monkeypatch.setattr(m, "targets", lambda: {"ects_remaining": 7, "ects_per_module": 5,
+                                              "graduation": (today + timedelta(weeks=2)).isoformat()})
+    assert "~2.0 weeks after graduation" in m.pace_line({})
 
 
 def test_log_writes_daily_record_and_sheet_row(tmp_path, monkeypatch):

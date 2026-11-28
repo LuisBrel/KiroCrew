@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-APP_ROOT = Path("/Users/luisbrel/Desktop/kirocrew_apps/personal-crew")
+APP_ROOT = Path(os.environ.get("PERSONAL_CREW_APP_ROOT", Path(__file__).resolve().parents[1])).expanduser()
 DATA_DIR = APP_ROOT / "data" / "finance"
 ARTIFACTS_DIR = DATA_DIR / "artifacts"
 DASHBOARD_DIR = ARTIFACTS_DIR / "dashboard"
@@ -374,11 +374,15 @@ def _md_to_html(md_text: str) -> str:
     return "\n".join(out)
 
 
+def _format_eur(value: object) -> str:
+    return "{:,.2f} EUR".format(value) if value is not None else "unavailable"
+
+
 def _render_html(stats: dict, narrative_md: str) -> str:
     month_trs = "".join(
         f'<tr><td class="mono">{_e(r["label"])}</td>'
         f'<td class="mono">{r["kwh"]:,.2f} kWh</td>'
-        f'<td class="mono">{f"{r["cost_eur"]:,.2f} EUR" if r["cost_eur"] is not None else "unavailable"}</td>'
+        f'<td class="mono">{_format_eur(r["cost_eur"])}</td>'
         f'<td class="mono">{r["mean_day_kwh"]:,.2f} kWh/day</td>'
         f'<td class="mono">{r["max_day_kwh"]:,.2f} kWh</td>'
         f'<td><span class="pill {"peak" if r["is_peak"] else ""}">{"PEAK" if r["is_peak"] else "Normal"}</span></td></tr>'
@@ -453,8 +457,8 @@ def _render_html(stats: dict, narrative_md: str) -> str:
     <p class="muted">Updated <span class="mono">{_e(stats["generated_at"])}</span> · Coverage <span class="mono">{_e(stats["date_min"])} → {_e(stats["date_max"])}</span> ({stats["days_count"]} days, {stats["bills_count"]} bills)</p>
     <div class="kpis">
       <div class="kpi"><div class="k">All-Time Usage</div><div class="v">{stats["total_kwh"]:,.1f} kWh</div></div>
-      <div class="kpi"><div class="k">Total Billed</div><div class="v">{f"{stats['total_billed_eur']:,.2f} EUR" if stats["total_billed_eur"] is not None else "unavailable"}</div></div>
-      <div class="kpi"><div class="k">Avg Monthly Bill</div><div class="v">{f"{stats['avg_bill_eur']:,.2f} EUR" if stats["avg_bill_eur"] is not None else "unavailable"}</div></div>
+      <div class="kpi"><div class="k">Total Billed</div><div class="v">{_format_eur(stats["total_billed_eur"])}</div></div>
+      <div class="kpi"><div class="k">Avg Monthly Bill</div><div class="v">{_format_eur(stats["avg_bill_eur"])}</div></div>
       <div class="kpi"><div class="k">Daily Mean / Median</div><div class="v">{stats["mean_day_kwh"]:.2f} / {stats["median_day_kwh"]:.2f} kWh</div></div>
       <div class="kpi"><div class="k">Punta (Expensive) Share</div><div class="v">{stats["tariff_share"].get("Punta (P1)", 0):.1f}%</div></div>
       <div class="kpi"><div class="k">Max Demand (P1 / P2)</div><div class="v">{_e(ps.get("max_demand_p1") or "-")} / {_e(ps.get("max_demand_p2") or "-")} kW</div></div>

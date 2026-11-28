@@ -318,8 +318,8 @@ def fetch_state(conn: sqlite3.Connection, target_date: str | None = None) -> dic
     moods_all = [
         dict(r)
         for r in conn.execute(
-            "SELECT * FROM mood_checkins WHERE date >= ? ORDER BY timestamp DESC LIMIT 40",
-            (APP_LAUNCH_DATE,),
+            "SELECT * FROM mood_checkins WHERE date >= ? AND date <= ? ORDER BY timestamp DESC LIMIT 40",
+            (APP_LAUNCH_DATE, today),
         ).fetchall()
     ]
     for m in moods_all:
@@ -327,7 +327,9 @@ def fetch_state(conn: sqlite3.Connection, target_date: str | None = None) -> dic
 
     labs = [
         dict(r)
-        for r in conn.execute("SELECT * FROM clinical_labs ORDER BY date ASC").fetchall()
+        for r in conn.execute(
+            "SELECT * FROM clinical_labs WHERE date <= ? ORDER BY date ASC, created_at ASC", (today,)
+        ).fetchall()
     ]
     pending_labels = [
         dict(r)
@@ -348,7 +350,7 @@ def fetch_state(conn: sqlite3.Connection, target_date: str | None = None) -> dic
         "habits_14d": habits_14d,
         "moods_14d": moods_14d,
         "moods_all": moods_all,
-        "mood_analytics": compute_mood_analytics(conn, min_date=APP_LAUNCH_DATE),
+        "mood_analytics": compute_mood_analytics(conn, min_date=APP_LAUNCH_DATE, max_date=today),
         "strength_progress": fetch_strength_progress(conn, today),
         "labs": labs,
         "pending_labels": pending_labels,
@@ -443,7 +445,7 @@ CHALLENGING_MOODS = {
 }
 
 
-def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_DATE) -> dict:
+def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_DATE, max_date: str | None = None) -> dict:
     """Aggregate emotional valence, triggers, voice notes, and physiology correlations."""
     rows = conn.execute(
         """
@@ -453,10 +455,10 @@ def compute_mood_analytics(conn: sqlite3.Connection, min_date: str = APP_LAUNCH_
                COALESCE((SELECT COUNT(*) FROM workout_sessions ws WHERE ws.date = m.date AND ws.completed = 1), 0) AS workouts_cnt
         FROM mood_checkins m
         LEFT JOIN habit_logs h ON h.date = m.date
-        WHERE m.date >= ?
+        WHERE m.date >= ? AND m.date <= ?
         ORDER BY m.timestamp DESC
         """,
-        (min_date,),
+        (min_date, max_date or "9999-12-31"),
     ).fetchall()
 
     total = len(rows)

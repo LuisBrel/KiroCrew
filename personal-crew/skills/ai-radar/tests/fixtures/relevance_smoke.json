@@ -1,0 +1,14 @@
+[
+ {"id":"model_weights","expected_relevance":"relevant","expected_category":"AI model release","text":"NVIDIA releases a new open vision model that runs locally on 6GB RAM. GGUF model weights and a guide are available."},
+ {"id":"paper","expected_relevance":"relevant","expected_category":"research paper","text":"Our research paper introduces a memory for optimizing agent harnesses and compares the results across models and benchmarks."},
+ {"id":"repo","expected_relevance":"relevant","expected_category":"code repository or tool","text":"We open-sourced a GitHub repository containing an agent harness framework with a README, code and documentation."},
+ {"id":"engineering","expected_relevance":"relevant","expected_category":"AI engineering technique","text":"A guide explains how to reduce the context used by MCP tools by filtering data inside a sandbox before passing results to the model."},
+ {"id":"ai_course","expected_relevance":"relevant","expected_category":"career or learning","text":"A free self-paced learning path for Claude forward-deployed engineers covers agents, MCP, evaluations, and customer deployments."},
+ {"id":"ai_job","expected_relevance":"relevant","expected_category":"career or learning","text":"A company is hiring a forward-deployed AI engineer to build production generative AI applications and evaluate customer rollouts."},
+ {"id":"benchmark","expected_relevance":"relevant","expected_category":"research paper","text":"A research paper compares model performance across reasoning benchmarks and provides code, experimental details and limitations."},
+ {"id":"warehouse_job","expected_relevance":"unrelated","expected_category":null,"text":"A logistics company is hiring a warehouse dispatcher to coordinate shipments and delivery schedules."},
+ {"id":"personal_update","expected_relevance":"unrelated","expected_category":null,"text":"After many years in procurement I am leaving my employer and starting a new position in the packaging industry."},
+ {"id":"satire","expected_relevance":"unrelated","expected_category":null,"text":"A satirical joke claims a fake command-line tool can turn a company into an AI company and magically raise its valuation."},
+ {"id":"business_event","expected_relevance":"unrelated","expected_category":null,"text":"Photos from a networking meeting of law firms celebrate the people who attended and thank the event sponsors."},
+ {"id":"python_tutorial","expected_relevance":"uncertain","expected_category":null,"text":"A tutorial explains why mutable Python default arguments are shared between function calls and recommends using None instead."}
+]

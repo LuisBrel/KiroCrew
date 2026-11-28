@@ -6,6 +6,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 import unittest
+from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "skills" / "personal-crew" / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
@@ -32,6 +33,15 @@ class _FakeAgent:
 
 
 class LayaDriverTests(unittest.TestCase):
+    def test_laya_agent_loads_verified_app_copy_once(self) -> None:
+        import laya_categories
+        fake = object()
+        with mock.patch.object(ld, '_AGENT_CACHE', None), \
+             mock.patch.object(laya_categories, 'load_local_classifier', return_value=fake) as load:
+            self.assertIs(ld.get_laya_agent(), fake)
+            self.assertIs(ld.get_laya_agent(), fake)
+            load.assert_called_once_with(Path(ld.__file__).resolve().parents[3])
+
     def test_ego_safety_wall_stops_before_model(self) -> None:
         res = ld.decide_ego_step(
             "Check Booking.com hotel prices",

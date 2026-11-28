@@ -1,7 +1,7 @@
 # Kirocrew // SOMATIC — Status Log
 
 ## 2026-11-22 — Architecture Planning & Red-Team Consolidation
-- **Mode:** Planning & Architecture (`~/Desktop/kirocrew_apps/somatic/`). No application code generated yet.
+- **Mode:** Planning & Architecture (`somatic/`). No application code generated yet.
 - **Primary Architect:** Gemini Web `Neon High` (`@antigravity-spec-architect`, `primary` account `luismachadoesp@gmail.com`, chat `https://gemini.google.com/u/0/app/87131edb980317b9`) → [docs/SOMATIC_SPEC_NEON_HIGH.md](docs/SOMATIC_SPEC_NEON_HIGH.md).
 - **Cross-Model Red-Team:** Local `occamy-1.0-oq6e-mtp` (`--effort high`, `116.9 tok/s`) → [docs/SOMATIC_SPEC_REDTEAM.md](docs/SOMATIC_SPEC_REDTEAM.md).
   - **Verdict:** `REJECT` on raw-file provenance (expected at pre-scaffold planning stage) + caught 5 concrete engineering issues:

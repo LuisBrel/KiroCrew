@@ -49,6 +49,9 @@ live beside them in `data/ego-browser/`.
 
 ## Local changes
 
+- 2026-11-26 (Personal Crew): documented the local vision and Laya text
+  classification workflow in `references/sites/vision/guide.md` and
+  linked it from the local router. This does not modify the vendor skill.
 - 2026-10-01 (agents repository): the `description` was narrowed. The vendor
   text told agents to read this skill by default for any browser need, to prefer
   it over other browser tools, to use the user's logged-in sites and personal

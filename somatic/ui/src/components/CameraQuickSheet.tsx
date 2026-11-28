@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { BLUEPRINT_MEALS, BlueprintMeal, PlanMealEntry } from '../types'
+import { BLUEPRINT_MEALS, BlueprintMeal, PlanMealEntry, VisionAnalysisResponse, VisionMode } from '../types'
 import { FOOD_DATABASE, FoodCategory, ScaledFoodItem, scaleFoodEntry } from '../nutritionDb'
 import SomaticModal from './SomaticModal'
 import {
@@ -21,6 +21,7 @@ interface Props {
   onLogWater: (amountMl: number, beverageType: string) => Promise<void>
   onLogFood: (payload: Record<string, unknown>) => Promise<void>
   onUploadLabel?: (payload: Record<string, unknown>) => Promise<void>
+  onAnalyzeVision?: (payload: Record<string, unknown>) => Promise<VisionAnalysisResponse>
 }
 
 const CATEGORIES: Array<{ id: FoodCategory | 'all'; label: string }> = [
@@ -54,6 +55,7 @@ export default function CameraQuickSheet({
   onLogWater,
   onLogFood,
   onUploadLabel,
+  onAnalyzeVision,
 }: Props) {
   const [tab, setTab] = useState<'water' | 'blueprint' | 'manual'>(initialTab)
   const [manualMode, setManualMode] = useState<'database' | 'custom'>('database')
@@ -61,6 +63,12 @@ export default function CameraQuickSheet({
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedFoodId, setSelectedFoodId] = useState<string>(initialFoodId || 'potato_oven_190c')
   const [grams, setGrams] = useState<number>(250)
+  const [visionMode, setVisionMode] = useState<VisionMode>('label')
+  const [visionModalOpen, setVisionModalOpen] = useState(false)
+  const [visionBusy, setVisionBusy] = useState(false)
+  const [visionError, setVisionError] = useState<string | null>(null)
+  const [visionResult, setVisionResult] = useState<VisionAnalysisResponse | null>(null)
+  const [cookedDryChoice, setCookedDryChoice] = useState<'cooked' | 'dry'>('cooked')
 
   useEffect(() => {
     if (!open) return
@@ -281,6 +289,7 @@ export default function CameraQuickSheet({
     setLabelFileName(file.name)
     setLabelMime(file.type || 'image/jpeg')
     setUploadStatus(null)
+    setVisionError(null)
     const reader = new FileReader()
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -288,6 +297,160 @@ export default function CameraQuickSheet({
       }
     }
     reader.readAsDataURL(file)
+  }
+
+  const runVisionAnalysis = async (
+    overrideImage?: string,
+    overrideMime?: string,
+    overrideMode?: VisionMode,
+  ) => {
+    const imageB64 = overrideImage ?? labelPreview
+    if (!imageB64) {
+      setVisionError('Please attach or capture a photo first.')
+      return
+    }
+    const modeToUse = overrideMode ?? visionMode
+    const mimeToUse = overrideMime ?? (labelMime || 'image/jpeg')
+    setVisionBusy(true)
+    setVisionError(null)
+    try {
+      const payload: Record<string, unknown> = {
+        mode: modeToUse,
+        image_base64: imageB64,
+        mime_type: mimeToUse,
+        meal_slot: mealSlot,
+      }
+      const hintText = (customName || customNotes).trim()
+      if (hintText) payload.hint = hintText
+      let res: VisionAnalysisResponse
+      if (onAnalyzeVision) {
+        res = await onAnalyzeVision(payload)
+      } else {
+        const resp = await fetch('/apps/somatic/api/vision/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        })
+        const json = await resp.json()
+        if (!resp.ok) {
+          throw new Error(json?.detail || json?.error || `Vision HTTP ${resp.status}`)
+        }
+        res = json as VisionAnalysisResponse
+      }
+      setVisionResult(res)
+      setCookedDryChoice('cooked')
+      setVisionModalOpen(true)
+    } catch (err) {
+      setVisionError(err instanceof Error ? err.message : 'Vision analysis failed')
+    } finally {
+      setVisionBusy(false)
+    }
+  }
+
+  const handleQuickVisionFile = (e: React.ChangeEvent<HTMLInputElement>, targetMode: VisionMode) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const mime = file.type || 'image/jpeg'
+    setLabelFileName(file.name)
+    setLabelMime(mime)
+    setVisionMode(targetMode)
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setLabelPreview(reader.result)
+        void runVisionAnalysis(reader.result, mime, targetMode)
+      }
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const applyVisionToCustomForm = () => {
+    if (!visionResult) return
+    const lbl = visionResult.label_nutrition
+    if (lbl) {
+      const factor = (lbl.serving_grams || 100) / 100
+      setCustomName(lbl.product_name)
+      setCustomGrams(String(lbl.serving_grams || 100))
+      setCustomKcal(String(Math.round(lbl.kcal_per_100g * factor)))
+      setCustomProtein(String(Number((lbl.protein_per_100g * factor).toFixed(1))))
+      setCustomCarbs(String(Number((lbl.carbs_per_100g * factor).toFixed(1))))
+      setCustomFat(String(Number((lbl.fat_per_100g * factor).toFixed(1))))
+      setCustomSfa(String(Number((lbl.sfa_per_100g * factor).toFixed(2))))
+    } else if (visionResult.detected_items.length > 0) {
+      const totalGrams = visionResult.detected_items.reduce((acc, it) => acc + it.estimated_grams, 0)
+      setCustomName(visionResult.detected_items.map((it) => it.name).join(' + '))
+      setCustomGrams(String(Math.round(totalGrams)))
+      setCustomKcal(String(Math.round(visionResult.totals.kcal)))
+      setCustomProtein(String(Number(visionResult.totals.protein_g.toFixed(1))))
+      setCustomCarbs(String(Number(visionResult.totals.carbs_g.toFixed(1))))
+      setCustomFat(String(Number(visionResult.totals.fat_g.toFixed(1))))
+      setCustomSfa(String(Number(visionResult.totals.sfa_g.toFixed(2))))
+    }
+    setTab('manual')
+    setManualMode('custom')
+    setVisionModalOpen(false)
+    setUploadStatus('Vision macros copied into Custom form. Review and save.')
+  }
+
+  const submitVisionResult = async () => {
+    if (!visionResult) return
+    setBusy(true)
+    try {
+      if (visionResult.mode === 'water' && visionResult.water_estimate) {
+        await onLogWater(
+          visionResult.water_estimate.amount_ml,
+          visionResult.water_estimate.beverage_type || 'water',
+        )
+        setVisionModalOpen(false)
+        onClose()
+        return
+      }
+      if (visionResult.mode === 'label' && visionResult.label_nutrition) {
+        const lbl = visionResult.label_nutrition
+        const factor = (lbl.serving_grams || 100) / 100
+        await onLogFood({
+          meal_slot: mealSlot,
+          source: 'vision',
+          total_kcal: Math.round(lbl.kcal_per_100g * factor),
+          total_protein_g: Number((lbl.protein_per_100g * factor).toFixed(1)),
+          total_carbs_g: Number((lbl.carbs_per_100g * factor).toFixed(1)),
+          total_fat_g: Number((lbl.fat_per_100g * factor).toFixed(1)),
+          total_sfa_g: Number((lbl.sfa_per_100g * factor).toFixed(2)),
+          total_fiber_g: Number((lbl.fiber_per_100g * factor).toFixed(1)),
+          total_soluble_fiber_g: Number((lbl.soluble_fiber_per_100g * factor).toFixed(1)),
+          total_epa_dha_mg: Math.round(lbl.epa_dha_mg_per_100g * factor),
+          items: [{ name: lbl.product_name, grams: lbl.serving_grams, kcal: Math.round(lbl.kcal_per_100g * factor) }],
+        })
+        setVisionModalOpen(false)
+        onClose()
+        return
+      }
+      await onLogFood({
+        meal_slot: mealSlot,
+        source: 'vision',
+        total_kcal: Math.round(visionResult.totals.kcal),
+        total_protein_g: Number(visionResult.totals.protein_g.toFixed(1)),
+        total_carbs_g: Number(visionResult.totals.carbs_g.toFixed(1)),
+        total_fat_g: Number(visionResult.totals.fat_g.toFixed(1)),
+        total_sfa_g: Number(visionResult.totals.sfa_g.toFixed(2)),
+        total_fiber_g: Number(visionResult.totals.fiber_g.toFixed(1)),
+        total_soluble_fiber_g: Number(visionResult.totals.soluble_fiber_g.toFixed(1)),
+        total_epa_dha_mg: 0,
+        cooked_state_confirmed: visionResult.requires_cooked_dry_confirmation ? cookedDryChoice : undefined,
+        items: visionResult.detected_items.map((it) => ({
+          food_id: it.food_id,
+          name: visionResult.requires_cooked_dry_confirmation
+            ? `${it.name} (${cookedDryChoice})`
+            : it.name,
+          grams: it.estimated_grams,
+          kcal: it.kcal,
+        })),
+      })
+      setVisionModalOpen(false)
+      onClose()
+    } finally {
+      setBusy(false)
+    }
   }
 
   const submitCustomFoodOrLabel = async (logMealImmediately: boolean) => {
@@ -661,7 +824,7 @@ export default function CameraQuickSheet({
                     type="button"
                     onClick={() => setGrams(w.value)}
                     className={`somatic-chip somatic-mono ${grams === w.value ? 'somatic-btn-active' : ''}`}
-                    style={{ fontSize: 11, minHeight: 28, padding: '2px 9px' }}
+                    style={{ fontSize: 11, minHeight: 36, padding: '2px 9px' }}
                   >
                     {w.label}
                   </button>
@@ -880,24 +1043,82 @@ export default function CameraQuickSheet({
               </label>
 
               {labelPreview && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 8, borderRadius: 12, border: '1px solid var(--s-border)' }}>
-                  <img
-                    src={labelPreview}
-                    alt="Nutrition label preview"
-                    style={{ width: 54, height: 54, objectFit: 'cover', borderRadius: 8 }}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 8, borderRadius: 12, border: '1px solid var(--s-border)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <img
+                      src={labelPreview}
+                      alt="Nutrition label preview"
+                      style={{ width: 54, height: 54, objectFit: 'cover', borderRadius: 8 }}
+                    />
+                    <div style={{ flex: 1, fontSize: 11, color: 'var(--s-muted)' }}>Ready to upload ({labelMime})</div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLabelPreview('')
+                        setLabelFileName('')
+                      }}
+                      className="somatic-chip"
+                      style={{ fontSize: 11, minHeight: 36, padding: '4px 10px' }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <select
+                      value={visionMode}
+                      onChange={(e) => setVisionMode(e.target.value as VisionMode)}
+                      className="somatic-select"
+                      style={{ flex: 1, fontSize: 11 }}
+                      aria-label="Vision scan mode"
+                    >
+                      <option value="label">Nutrition Label</option>
+                      <option value="meal">Meal Plate</option>
+                      <option value="water">Water Bottle</option>
+                      <option value="scale">Body Scale</option>
+                    </select>
+                    <button
+                      type="button"
+                      disabled={visionBusy}
+                      onClick={() => void runVisionAnalysis()}
+                      className="somatic-btn-primary"
+                      style={{ fontSize: 11, minHeight: 36, padding: '6px 12px', flexShrink: 0 }}
+                    >
+                      {visionBusy ? 'Analyzing…' : 'Analyze Photo'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  padding: '8px 10px',
+                  borderRadius: 12,
+                  border: '1px solid var(--s-border)',
+                  background: 'var(--s-bg)',
+                }}
+              >
+                <div style={{ fontSize: 11, color: 'var(--s-muted)' }}>
+                  Instant Plate Vision Scan (<span className="somatic-mono">POST /vision/analyze</span>)
+                </div>
+                <label className="somatic-chip somatic-chip-active" style={{ cursor: 'pointer', minHeight: 36, fontSize: 11 }}>
+                  <span>Scan Meal Photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => handleQuickVisionFile(e, 'meal')}
+                    style={{ display: 'none' }}
                   />
-                  <div style={{ flex: 1, fontSize: 11, color: 'var(--s-muted)' }}>Ready to upload ({labelMime})</div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLabelPreview('')
-                      setLabelFileName('')
-                    }}
-                    className="somatic-chip"
-                    style={{ fontSize: 11, minHeight: 36, padding: '4px 10px' }}
-                  >
-                    Remove
-                  </button>
+                </label>
+              </div>
+
+              {visionError && (
+                <div className="somatic-banner-rust" style={{ fontSize: 11, padding: '8px 10px' }}>
+                  {visionError}
                 </div>
               )}
 
@@ -918,6 +1139,183 @@ export default function CameraQuickSheet({
           )}
         </div>
       )}
+
+      {/* VISION ANALYSIS RESULTS MODAL */}
+      <SomaticModal
+        open={visionModalOpen}
+        onClose={() => setVisionModalOpen(false)}
+        eyebrow={
+          visionResult?.is_placeholder
+            ? `Vision Preview · ${visionResult.provider}`
+            : 'Vision Analysis'
+        }
+        title={
+          visionResult
+            ? `Vision Scan (${visionResult.mode.toUpperCase()})`
+            : 'Vision Results'
+        }
+        maxWidth={500}
+        footer={
+          visionResult && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <button
+                type="button"
+                onClick={() => setVisionModalOpen(false)}
+                className="somatic-btn-ghost"
+              >
+                Close
+              </button>
+              {visionResult.mode !== 'water' && visionResult.mode !== 'scale' && (
+                <button
+                  type="button"
+                  onClick={applyVisionToCustomForm}
+                  className="somatic-btn"
+                  style={{ fontSize: 12 }}
+                >
+                  Copy to Custom
+                </button>
+              )}
+              {visionResult.mode !== 'scale' && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void submitVisionResult()}
+                  className="somatic-btn-primary"
+                  style={{ flex: 1 }}
+                >
+                  {visionResult.mode === 'water' && visionResult.water_estimate
+                    ? `Log +${visionResult.water_estimate.amount_ml} ml`
+                    : 'Apply & Log'}
+                </button>
+              )}
+            </div>
+          )
+        }
+      >
+        {visionResult && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {visionResult.is_placeholder && (
+              <div className="somatic-banner-amber" style={{ fontSize: 11, padding: '8px 10px' }}>
+                <strong>Placeholder Vision Estimator:</strong> Review values before logging ({visionResult.schema_version}).
+              </div>
+            )}
+
+            {visionResult.requires_cooked_dry_confirmation && (
+              <div style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid var(--s-amber)', background: 'var(--s-bg)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--s-amber)' }}>
+                  Cooked vs. Dry Grain Safeguard Confirmation
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button
+                    type="button"
+                    onClick={() => setCookedDryChoice('cooked')}
+                    className={`somatic-chip ${cookedDryChoice === 'cooked' ? 'somatic-chip-active' : ''}`}
+                    style={{ flex: 1, minHeight: 36, fontSize: 11 }}
+                  >
+                    Cooked Weight (1×)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCookedDryChoice('dry')}
+                    className={`somatic-chip ${cookedDryChoice === 'dry' ? 'somatic-chip-active' : ''}`}
+                    style={{ flex: 1, minHeight: 36, fontSize: 11 }}
+                  >
+                    Dry Raw Weight
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {visionResult.detected_items.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--s-muted)' }}>
+                  Detected Plate Items ({visionResult.detected_items.length})
+                </div>
+                {visionResult.detected_items.map((it) => (
+                  <div
+                    key={`${it.food_id}-${it.name}`}
+                    style={{
+                      padding: '8px 10px',
+                      borderRadius: 12,
+                      border: '1px solid var(--s-border)',
+                      background: 'var(--s-bg)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 12, fontWeight: 600 }}>{it.name}</div>
+                      <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
+                        {it.portion_label} · {it.estimated_grams}g · P {it.protein_g}g · C {it.carbs_g}g · F {it.fat_g}g (SFA {it.sfa_g}g)
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                      <div className="somatic-mono" style={{ fontSize: 12, fontWeight: 700, color: 'var(--s-sage)' }}>
+                        {Math.round(it.kcal)} kcal
+                      </div>
+                      <div className="somatic-mono" style={{ fontSize: 10, color: 'var(--s-muted)' }}>
+                        {Math.round(it.confidence * 100)}% conf
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <div className="somatic-mono" style={{ fontSize: 11, padding: '6px 10px', borderRadius: 10, background: 'var(--s-bg)', border: '1px solid var(--s-border)', display: 'flex', justifyContent: 'space-between' }}>
+                  <span>Total</span>
+                  <span>
+                    {Math.round(visionResult.totals.kcal)} kcal · {visionResult.totals.protein_g}g P · {visionResult.totals.carbs_g}g C · {visionResult.totals.fat_g}g F
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {visionResult.water_estimate && (
+              <div style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>
+                  {visionResult.water_estimate.amount_ml} ml ({visionResult.water_estimate.beverage_type})
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--s-muted)', marginTop: 2 }}>
+                  Container: {visionResult.water_estimate.container_type} · Confidence {Math.round(visionResult.water_estimate.confidence * 100)}%
+                </div>
+              </div>
+            )}
+
+            {visionResult.label_nutrition && (
+              <div style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid var(--s-border)', background: 'var(--s-bg)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{visionResult.label_nutrition.product_name}</div>
+                <div className="somatic-mono" style={{ fontSize: 11, color: 'var(--s-sage)' }}>
+                  Per 100g: {visionResult.label_nutrition.kcal_per_100g} kcal · P {visionResult.label_nutrition.protein_per_100g}g · C {visionResult.label_nutrition.carbs_per_100g}g · F {visionResult.label_nutrition.fat_per_100g}g (SFA {visionResult.label_nutrition.sfa_per_100g}g)
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--s-muted)' }}>
+                  Default serving: {visionResult.label_nutrition.serving_grams}g · NOVA {visionResult.label_nutrition.nova_group}
+                </div>
+              </div>
+            )}
+
+            {visionResult.scale_reading && (
+              <div style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid var(--s-border)', background: 'var(--s-bg)' }}>
+                <div className="somatic-mono" style={{ fontSize: 22, fontWeight: 700, color: 'var(--s-sage)' }}>
+                  {visionResult.scale_reading.weight_kg} {visionResult.scale_reading.unit}
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--s-muted)' }}>
+                  Confidence {Math.round(visionResult.scale_reading.confidence * 100)}%
+                </div>
+              </div>
+            )}
+
+            {visionResult.warnings.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {visionResult.warnings.map((w, i) => (
+                  <div key={i} style={{ fontSize: 11, color: 'var(--s-muted)', lineHeight: 1.4 }}>
+                    • {w}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </SomaticModal>
     </SomaticModal>
   )
 }
