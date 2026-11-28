@@ -1260,8 +1260,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     }
     if (s.phase === 'error') {
       stopElapsed();
+      const errText = s.error === 'This could not be found. It may have been moved or removed.'
+        ? 'The tutor service or saved session could not be reached. Click Try again to start a fresh chat, or check that the gateway is running.'
+        : s.error;
       replace(statusBox, h('section', {class: 'lh-banner error', attrs: {role: 'alert'}, dataset: {state: 'tutor-error'}}, icon('alert'),
-        h('div', null, h('h2', {text: 'The tutor could not connect'}), h('p', {text: s.error}),
+        h('div', null, h('h2', {text: 'The tutor could not connect'}), h('p', {text: errText}),
           h('div', {class: 'lh-row'}, button('Try again', {icon: 'retry', primary: true, onClick: () => session.retry()})))));
     } else if (s.phase === 'binding' || (s.phase === 'ready' && !s.everRead && !s.readError)) {
       stopElapsed();

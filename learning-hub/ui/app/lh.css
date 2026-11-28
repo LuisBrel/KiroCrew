@@ -929,15 +929,6 @@
   .lh-app .lh-tutor-side { display: none; }
   .lh-app .lh-tutor .lh-tutor-chats { display: inline-flex; }
 }
-.lh-app .lh-tutor[data-guided-open="true"] .lh-chat {
-  height: auto;
-  max-height: none;
-}
-.lh-app .lh-tutor[data-guided-open="true"] .lh-chat-body > .lh-log {
-  max-height: none;
-  overflow-y: visible;
-  padding-bottom: 12px;
-}
 @container (max-width: 620px) {
   .lh-app .lh-tutor .lh-chat {
     height: clamp(460px, calc(100dvh - var(--lh-embed-offset) - 185px), 680px);
@@ -949,7 +940,7 @@
     max-height: none;
   }
   .lh-app .lh-chat-body > .lh-log { min-height: 110px; max-height: none; }
-  .lh-app .lh-tutor[data-guided-open="true"] .lh-chat-body > .lh-log { max-height: none; overflow-y: visible; }
+  .lh-app .lh-tutor[data-guided-open="true"] .lh-chat-body > .lh-log { max-height: min(68dvh, 620px); overflow-y: auto; }
   .lh-app .lh-chat-controls {
     flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 0 12px 2px;
     scroll-padding-inline: 12px; -webkit-overflow-scrolling: touch;

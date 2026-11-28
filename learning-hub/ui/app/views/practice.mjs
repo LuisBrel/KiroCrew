@@ -288,7 +288,8 @@ export function mount(el, ctx) {
       else if (!target) why = 'this part is not in the study guide';
       else if (!count) why = `the study guide has no ${k.noun} here`;
       if (why) reasons.push(`${SCOPE_WORDS[key]}: ${why}.`);
-      const b = button(SCOPE_WORDS[key], {primary: i === 0 && !why, attrs: {title: why ? '' : `${count} from the study guide`},
+      const label = !why && count > 0 ? `${SCOPE_WORDS[key]} (${count})` : SCOPE_WORDS[key];
+      const b = button(label, {primary: i === 0 && !why, attrs: {title: why ? '' : `${count} from the study guide`},
         onClick: () => model.start(kind, {scope: target.scope, title: target.title})});
       b.disabled = !!why;
       b.dataset.scope = key;
