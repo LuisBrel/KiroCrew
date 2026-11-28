@@ -75,7 +75,7 @@ def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None
         if not script.is_file():
             return 404, {"ok": False, "error": "sync_notebook_drive.py not found"}
         try:
-            proc = subprocess.run([sys.executable, str(script), "--dry-run", "--json"], capture_output=True, text=True, timeout=30, cwd=cwd)
+            proc = subprocess.run([sys.executable, str(script), "--dry-run", "--json"], capture_output=True, text=True, timeout=30, cwd=cwd, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return 504, {"ok": False, "returncode": 124, "output": "sync-check timed out after 30s."}
         return 200, {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": (proc.stdout or proc.stderr).strip()}
@@ -95,7 +95,7 @@ def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None
     if experiment_id:
         env["ARB_EXPERIMENT_ID"] = str(experiment_id)
     try:
-        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=45, env=env, cwd=cwd)
+        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=20, env=env, cwd=cwd, stdin=subprocess.DEVNULL)
         out = "\n".join(x for x in (proc.stdout.strip(), proc.stderr.strip()) if x)
         return 200, {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": out or "(no output)"}
     except subprocess.TimeoutExpired:
@@ -118,7 +118,7 @@ def generate_briefs(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
     if script is None:
         return 404, {"ok": False, "error": "generate_research_briefs.py not found"}
     try:
-        proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30, cwd=str(_repo_cwd(cfg)))
+        proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30, cwd=str(_repo_cwd(cfg)), stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return 504, {"ok": False, "returncode": 124, "error": "generate_research_briefs.py timed out after 30s"}
     out = (proc.stdout or proc.stderr or "").strip()
@@ -135,7 +135,7 @@ def sync_notebook(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
     if not script.is_file():
         return 404, {"ok": False, "error": "sync_notebook_drive.py not found"}
     try:
-        proc = subprocess.run([sys.executable, str(script), "--push", "--json"], capture_output=True, text=True, timeout=90, cwd=str(_repo_cwd(cfg)))
+        proc = subprocess.run([sys.executable, str(script), "--push", "--json"], capture_output=True, text=True, timeout=90, cwd=str(_repo_cwd(cfg)), stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
         return 504, {"ok": False, "returncode": 124, "error": "sync_notebook_drive.py timed out after 90s"}
     raw = (proc.stdout or proc.stderr or "").strip()
