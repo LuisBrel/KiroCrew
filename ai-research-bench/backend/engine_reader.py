@@ -445,17 +445,8 @@ def list_projects(cfg: RuntimeConfig) -> list[dict[str, Any]]:
         meta = _read_json(p / "PROJECT_METADATA.json") or {}
         evals_dir = p / "02_findings_and_evaluations"
         scorecard_count = len(list(evals_dir.glob("*.json"))) if evals_dir.is_dir() else 0
-        is_nemotron = "proto" in p.name.lower() or "nemotron" in p.name.lower()
-        default_name = (
-            "Proto: Zero-Regression Nemotron 3.5 Lightning"
-            if "proto" in p.name.lower()
-            else ("Nemotron 3.5 Lightning RSI" if is_nemotron else "Jimmy-4B Zero-Regression")
-        )
-        default_arch = (
-            "Hybrid Mamba-2 SSM + Sparse MoE (128 routed + 1 shared)"
-            if is_nemotron
-            else "Google Gemma-4 Dense Transformer"
-        )
+        default_name = p.name.replace("_", " ").replace("-", " ").title()
+        default_arch = meta.get("architecture") or "MLX Model Campaign"
         items.append({
             "id": p.name,
             "name": meta.get("display_name") or default_name,

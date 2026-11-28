@@ -22,6 +22,25 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
   }, [])
   useEffect(() => { void loadAdapters() }, [loadAdapters])
   const [showLogs, setShowLogs] = useState(true)
+  const [pipeBusy, setPipeBusy] = useState('')
+  const [pipeResult, setPipeResult] = useState<string | null>(null)
+  const [exportTarget, setExportTarget] = useState<'hf' | 'paper' | 'linkedin'>('hf')
+
+  async function runPipeline(action: string, path: string, payload: Record<string, unknown> = {}) {
+    setPipeBusy(action)
+    setPipeResult(null)
+    try {
+      const res = await apiRef.current.post<Record<string, any>>(`${API}${path}`, {
+        experiment_id: data.active_project,
+        ...payload,
+      })
+      setPipeResult(res.message || JSON.stringify(res).slice(0, 260))
+    } catch (err) {
+      setPipeResult(`Pipeline error: ${err instanceof Error ? err.message : String(err)}`)
+    } finally {
+      setPipeBusy('')
+    }
+  }
   const swarm = data.live_swarm
   const workerOnline = data.worker.state === 'online'
 
@@ -49,7 +68,7 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
             {[['Harkness Studio', 'harkness_studio', 8420], ['MLX Daemon', 'mlx_daemon', 8000]].map(([label, key, port]) => <div className="bb-between" key={String(key)}><span>{label} · :{port}</span><Badge variant={fusion?.services?.[String(key)]?.status === 'online' ? 'ok' : 'muted'}>{fusion?.services?.[String(key)]?.status ?? 'unknown'}</Badge></div>)}
             <div className="bb-between"><span>OMLX · :8199</span><span><Badge variant={fusion?.local_models?.status === 'online' ? 'ok' : 'muted'}>{fusion?.local_models?.status ?? 'unknown'}</Badge> <span className="bb-muted">· {fusion?.local_models?.resident_routes == null ? 'unknown routes' : `${fusion.local_models.resident_routes.length} ${fusion.local_models.resident_routes.length === 1 ? 'route' : 'routes'}`} · {fusion?.local_models?.total_resident_gb == null ? 'unknown' : `${fmtNum(fusion.local_models.total_resident_gb)} GB`}</span></span></div>
             <div className="bb-between"><span>MLX Worker · :{data.worker.port}</span><Badge variant={workerOnline ? 'ok' : 'muted'}>{data.worker.state}</Badge></div>
-            <div className="bb-between"><span className="bb-mono">metal_lease.json</span><Badge variant={fusion?.metal_lease ? 'warn' : 'muted'}>{fusion?.metal_lease ? 'available' : 'unknown'}</Badge></div>
+            <div className="bb-between"><span className="bb-mono">metal_lease.json</span><Badge variant={fusion?.metal_lease ? 'warn' : fusion ? 'ok' : 'muted'}>{fusion === null ? 'unknown' : fusion.metal_lease ? 'held' : 'idle'}</Badge></div>
           </div>
           <div style={{ marginTop: 12 }}><a href="/apps/local-models">Open Local Models ↗</a></div>
         </Card>
@@ -65,6 +84,49 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
           </div>}
         </Card>
       </div>
+      <Card>
+        <div className="bb-between">
+          <div>
+            <CardTitle>End-to-End Research &amp; Publishing Pipeline</CardTitle>
+            <div className="bb-muted">
+              Automates briefs, NotebookLM &amp; Drive sync, heavy-file GDrive offload (&gt;50 MB), Gemini Neon High audit packs, and HF / Paper / LinkedIn staging.
+            </div>
+          </div>
+          <div className="bb-row">
+            <Btn disabled={!!pipeBusy} onClick={() => void runPipeline('briefs', '/fusion/pipeline/briefs')}>
+              {pipeBusy === 'briefs' ? 'Generating…' : 'Generate Briefs'}
+            </Btn>
+            <Btn disabled={!!pipeBusy} onClick={() => void runPipeline('sync', '/fusion/pipeline/notebook/sync')}>
+              {pipeBusy === 'sync' ? 'Syncing…' : 'Sync NotebookLM'}
+            </Btn>
+            <Btn disabled={!!pipeBusy} onClick={() => void runPipeline('offload', '/fusion/pipeline/offload', { dry_run: true })}>
+              {pipeBusy === 'offload' ? 'Scanning…' : 'Scan Heavy Files'}
+            </Btn>
+            <Btn disabled={!!pipeBusy} onClick={() => void runPipeline('audit', '/fusion/pipeline/audit')}>
+              {pipeBusy === 'audit' ? 'Building…' : 'Gemini Review Pack'}
+            </Btn>
+            <select
+              className="bb-select"
+              aria-label="Export target"
+              value={exportTarget}
+              onChange={(e) => setExportTarget(e.target.value as 'hf' | 'paper' | 'linkedin')}
+            >
+              <option value="hf">Hugging Face Card</option>
+              <option value="paper">Academic Paper (LaTeX)</option>
+              <option value="linkedin">LinkedIn Editorial Pack</option>
+            </select>
+            <Btn primary disabled={!!pipeBusy} onClick={() => void runPipeline('export', '/fusion/pipeline/export', { target: exportTarget })}>
+              {pipeBusy === 'export' ? 'Staging…' : 'Stage Export'}
+            </Btn>
+          </div>
+        </div>
+        {pipeResult && (
+          <div className="bb-notice" style={{ marginTop: 10 }}>
+            {pipeResult}
+          </div>
+        )}
+      </Card>
+
       <Card>
         <div className="bb-between">
           <div>
@@ -117,9 +179,9 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
       <Card>
         <div className="bb-between" style={{ marginBottom: 10 }}>
           <div>
-            <CardTitle>Tournament Generation Ledger</CardTitle>
+            <CardTitle>Iteration &amp; Promotion Ledger</CardTitle>
             <div className="bb-muted">
-              Disk-verified scorecards from outputs/{data.active_project}/02_findings_and_evaluations/ · Gate: crowned = promoted, shielded = baseline retained (0.0% regression)
+              Disk-verified scorecards from outputs/{data.active_project}/02_findings_and_evaluations/ · Gate: promoted vs retained (0.0% regression)
             </div>
           </div>
           <Badge variant="muted">{data.generations.length} generations</Badge>
@@ -149,7 +211,7 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
                     <td className="bb-mono">{fmtPct(g.baseline_score)} → {fmtPct(g.champion_score)}</td>
                     <td>
                       <Badge variant={g.promoted ? 'ok' : 'muted'}>
-                        {g.promoted ? 'crowned' : 'shielded'}
+                        {g.promoted ? 'promoted' : 'retained'}
                       </Badge>
                     </td>
                   </tr>

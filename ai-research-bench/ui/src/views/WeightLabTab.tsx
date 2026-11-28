@@ -132,10 +132,8 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
             <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
               Target Weight Source
               <select className="bb-select" value={project} onChange={(e) => { setProject(e.target.value); setPreflight(null); setResult(null); setError(null) }}>
-                <option value="qwen2">qwen2 (configured worker default)</option>
+                <option value="qwen2">Worker Default Checkpoint</option>
                 {models.map((m) => <option key={m.resolved_path} value={m.resolved_path}>{m.id} · {m.source} · {m.weights_status}</option>)}
-                <option value="proto">Proto Nemotron 3.5</option>
-                <option value="jimmy">Jimmy Gemma-4</option>
               </select>
             </label>
             <div className="bb-notice">Estimated Metal: {fmtNum(estimate, 2)} GB · Headroom: {fmtNum(headroom, 2)} GB <span className="bb-muted">(serialized weights baseline; excludes runtime overhead)</span>{estimate != null && headroom != null && estimate > headroom && <div className="bb-warning">Estimated footprint exceeds reported headroom.</div>}</div>

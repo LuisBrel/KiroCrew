@@ -23,6 +23,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 import engine_reader
 import mlx_worker_bridge
+import pipeline_orchestrator
 import proxy_auth
 from runtime_config import RuntimeConfig, load_config
 
@@ -223,6 +224,52 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
 
+        if route == "/fusion/harkness/command":
+            code, res = pipeline_orchestrator.run_harkness_cli(
+                CFG, str(payload.get("command") or ""), payload.get("experiment_id")
+            )
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/briefs":
+            code, res = pipeline_orchestrator.generate_briefs(CFG)
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/notebook/sync":
+            code, res = pipeline_orchestrator.sync_notebook(CFG)
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/notebook/ask":
+            code, res = pipeline_orchestrator.ask_notebook(
+                CFG, str(payload.get("question") or ""), payload.get("experiment_id")
+            )
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/offload":
+            code, res = pipeline_orchestrator.scan_or_offload_heavy(
+                CFG, dry_run=bool(payload.get("dry_run", True))
+            )
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/audit":
+            code, res = pipeline_orchestrator.build_gemini_audit_pack(CFG, payload.get("experiment_id"))
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/export":
+            code, res = pipeline_orchestrator.stage_export(
+                CFG,
+                target=str(payload.get("target") or "hf"),
+                experiment_id=payload.get("experiment_id"),
+                rel_path=payload.get("rel_path"),
+            )
+            self._json(code, res)
+            return
+
         self._json(404, {"error": f"not found: {route}"})
 
     def do_POST(self) -> None:
@@ -320,6 +367,52 @@ class Handler(BaseHTTPRequestHandler):
 
         if route in ("/swarm/stop", "/stop_swarm"):
             code, res = mlx_worker_bridge.proxy_json(CFG, "POST", "/api/jimmy/stop", payload, timeout=15.0)
+            self._json(code, res)
+            return
+
+        if route == "/fusion/harkness/command":
+            code, res = pipeline_orchestrator.run_harkness_cli(
+                CFG, str(payload.get("command") or ""), payload.get("experiment_id")
+            )
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/briefs":
+            code, res = pipeline_orchestrator.generate_briefs(CFG)
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/notebook/sync":
+            code, res = pipeline_orchestrator.sync_notebook(CFG)
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/notebook/ask":
+            code, res = pipeline_orchestrator.ask_notebook(
+                CFG, str(payload.get("question") or ""), payload.get("experiment_id")
+            )
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/offload":
+            code, res = pipeline_orchestrator.scan_or_offload_heavy(
+                CFG, dry_run=bool(payload.get("dry_run", True))
+            )
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/audit":
+            code, res = pipeline_orchestrator.build_gemini_audit_pack(CFG, payload.get("experiment_id"))
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/export":
+            code, res = pipeline_orchestrator.stage_export(
+                CFG,
+                target=str(payload.get("target") or "hf"),
+                experiment_id=payload.get("experiment_id"),
+                rel_path=payload.get("rel_path"),
+            )
             self._json(code, res)
             return
 

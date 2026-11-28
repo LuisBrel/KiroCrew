@@ -99,7 +99,7 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
           onChange={(v) => setSub(v as SubView)}
           segments={[
             { key: 'matrix', label: 'Scorecard Matrix' },
-            { key: 'runner', label: `15-Suite Runner (${suites.length})` },
+            { key: 'runner', label: `Suite Runner (${suites.length})` },
             { key: 'traces', label: `Traces (${traces.length}) & Pelican` },
           ]}
         />
@@ -172,10 +172,9 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>
                 Candidate
                 <select className="bb-select" value={candidate} onChange={(e) => setCandidate(e.target.value)}>
-                  <option value="jimmy_zero_regression_champion">Jimmy Zero-Regression Champion</option>
-                  <option value="proto_nemotron">Proto Nemotron 3.5</option>
-                  <option value="gemma4_base">Gemma-4 Base</option>
-                  <option value="qwen2-0.5b-abliterated">Qwen2-0.5B-Abliterated</option>
+                  <option value={activeProject}>{activeProject} (active campaign)</option>
+                  <option value="qwen2-0.5b-abliterated">qwen2-0.5b-abliterated</option>
+                  <option value="gemma4_base">gemma4_base</option>
                 </select>
               </label>
               <label style={{ display: 'grid', gap: 4, fontSize: 12 }}>

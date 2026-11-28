@@ -817,3 +817,41 @@ def test_consolidated_real_engine_if_present() -> None:
     assert len(list(notes_dir.glob("*.md"))) >= 5
     assert len(engine_reader.read_benchmarks_15()["suites"]) == 15
     assert len(engine_reader.read_library(cfg)["items"]) > 0
+
+
+def test_signed_pipeline_and_cli_routes(gateway_request, fusion_config: runtime_config.RuntimeConfig, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write(
+        fusion_config.engine_root / "STATUS.md",
+        "# Status\njimmy pelican BenderBench run at /Users/fixture/secret and 100.64.1.2\n",
+    )
+    monkeypatch.setattr("pipeline_orchestrator.urllib.request.urlopen", lambda *a, **kw: (_ for _ in ()).throw(OSError("offline")))
+    code, bad_cli = gateway_request("POST", "/fusion/harkness/command", {"command": "rm -rf /"})
+    assert code == 400
+    assert bad_cli["ok"] is False
+
+    code, ask = gateway_request("POST", "/fusion/pipeline/notebook/ask", {"question": "What is in Status?"})
+    assert code == 200
+    assert ask["ok"] is True
+    assert "STATUS.md" in ask["citations"]
+
+    code, offload = gateway_request("POST", "/fusion/pipeline/offload", {"dry_run": True})
+    assert code == 200
+    assert offload["dry_run"] is True
+
+    code, audit = gateway_request("POST", "/fusion/pipeline/audit", {"experiment_id": "exp_demo"})
+    assert code == 200
+    assert audit["ok"] is True
+    assert set(audit["redacted_terms"]) >= {"jimmy", "pelican", "benderbench"}
+
+    code, exp = gateway_request("POST", "/fusion/pipeline/export", {"target": "hf", "experiment_id": "exp_demo"})
+    assert code == 200
+    staged_text = Path(exp["staged_path"]).read_text(encoding="utf-8")
+    assert "jimmy" not in staged_text.lower()
+    assert "pelican" not in staged_text.lower()
+    assert "/Users/" not in staged_text
+
+
+def test_built_ui_bundle_is_agnostic_and_portable() -> None:
+    bundle = (BENDER_APP / "ui" / "dist" / "index.mjs").read_text(encoding="utf-8")
+    for forbidden in ("Proto: Zero-Regression Nemotron", "15-Suite Runner", "127.0.0.1:8420", "/Users/"):
+        assert forbidden not in bundle

@@ -1,0 +1,280 @@
+"""End-to-end research, Harkness CLI, NotebookLM, Drive offload & export pipeline (stdlib only)."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from runtime_config import RuntimeConfig
+
+_INTERNAL_TERMS_RE = re.compile(r"\b(jimmy|pelican|bender[\s_-]?bench)\b", re.IGNORECASE)
+_ABS_HOME_RE = re.compile(r"(/Users/[^\s`'\"]+|/home/[^\s`'\"]+)")
+_IP_RE = re.compile(r"\b(?:100\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3})\b")
+
+
+def _redact_public(text: str) -> tuple[str, list[str]]:
+    hits: list[str] = []
+    for m in _INTERNAL_TERMS_RE.findall(text):
+        if m.lower() not in hits:
+            hits.append(m.lower())
+    cleaned = _INTERNAL_TERMS_RE.sub("target-campaign", text)
+    cleaned = _ABS_HOME_RE.sub("~/<workspace>", cleaned)
+    cleaned = _IP_RE.sub("[REDACTED_HOST]", cleaned)
+    return cleaned, hits
+
+
+def _harkness_bin(cfg: RuntimeConfig) -> list[str] | None:
+    found = shutil.which("harkness")
+    if found:
+        return [found]
+    cli_py = cfg.harkness_root / "packages" / "harness_cli" / "cli.py"
+    if cli_py.is_file():
+        return [sys.executable, str(cli_py)]
+    return None
+
+
+def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None = None) -> tuple[int, dict[str, Any]]:
+    raw = (command or "").strip()
+    if not raw:
+        return 400, {"ok": False, "error": "command required"}
+
+    parts = raw.split()
+    head = parts[0].lower()
+    if head == "briefs":
+        return generate_briefs(cfg)
+    if head == "sync-check":
+        script = cfg.engine_root / "scripts" / "sync_notebook_drive.py"
+        if not script.is_file():
+            return 404, {"ok": False, "error": "sync_notebook_drive.py not found"}
+        proc = subprocess.run([sys.executable, str(script), "--dry-run", "--json"], capture_output=True, text=True, timeout=30)
+        return 200, {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": (proc.stdout or proc.stderr).strip()}
+
+    allowed = {"status", "doctor", "mlx", "research", "version", "--help", "-h"}
+    if head not in allowed:
+        return 400, {
+            "ok": False,
+            "error": f"Unsupported CLI verb '{head}'. Allowed: status, doctor, mlx, research, briefs, sync-check.",
+        }
+
+    cmd_prefix = _harkness_bin(cfg)
+    if cmd_prefix is None:
+        return 503, {"ok": False, "error": "harkness CLI executable not found on host"}
+
+    env = dict(os.environ)
+    if experiment_id:
+        env["ARB_EXPERIMENT_ID"] = experiment_id
+    try:
+        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=30, env=env)
+        out = "\n".join(x for x in (proc.stdout.strip(), proc.stderr.strip()) if x)
+        return 200, {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": out or "(no output)"}
+    except subprocess.TimeoutExpired:
+        return 504, {"ok": False, "returncode": 124, "output": "Command timed out after 30s."}
+
+
+def generate_briefs(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
+    script = cfg.engine_root / "scripts" / "generate_research_briefs.py"
+    if not script.is_file():
+        return 404, {"ok": False, "error": "generate_research_briefs.py not found"}
+    proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30)
+    out = (proc.stdout or proc.stderr or "").strip()
+    return 200 if proc.returncode == 0 else 500, {
+        "ok": proc.returncode == 0,
+        "returncode": proc.returncode,
+        "output": out,
+        "message": out.splitlines()[-1] if out else "Research briefs regenerated.",
+    }
+
+
+def sync_notebook(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
+    script = cfg.engine_root / "scripts" / "sync_notebook_drive.py"
+    if not script.is_file():
+        return 404, {"ok": False, "error": "sync_notebook_drive.py not found"}
+    proc = subprocess.run([sys.executable, str(script), "--push", "--json"], capture_output=True, text=True, timeout=90)
+    raw = (proc.stdout or proc.stderr or "").strip()
+    return 200 if proc.returncode == 0 else 500, {
+        "ok": proc.returncode == 0,
+        "returncode": proc.returncode,
+        "output": raw,
+        "message": "Synced primary Drive & NotebookLM AI Research Hub." if proc.returncode == 0 else raw[:240],
+    }
+
+
+def _collect_grounded_snippets(cfg: RuntimeConfig, question: str) -> list[tuple[str, str]]:
+    terms = [t.lower() for t in re.findall(r"[a-zA-Z0-9_.-]{3,}", question)]
+    candidates: list[Path] = []
+    for rel in ("STATUS.md",):
+        p = cfg.engine_root / rel
+        if p.is_file():
+            candidates.append(p)
+    atlas = cfg.engine_root.parent / "PLATFORM_ATLAS.md"
+    if atlas.is_file():
+        candidates.append(atlas)
+    notes_dir = cfg.engine_root / "docs" / "research_notes"
+    if notes_dir.is_dir():
+        candidates.extend(sorted(notes_dir.glob("*.md"), reverse=True)[:12])
+    briefs_dir = cfg.engine_root / "docs"
+    if briefs_dir.is_dir():
+        candidates.extend(sorted(briefs_dir.glob("BRIEF_*.md"), reverse=True)[:6])
+
+    scored: list[tuple[int, str, str]] = []
+    for path in candidates:
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        low = text.lower()
+        hits = sum(low.count(t) for t in terms) if terms else 1
+        if hits > 0:
+            snippet = text[:1400].strip()
+            scored.append((hits, path.name, snippet))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [(name, snip) for _, name, snip in scored[:4]]
+
+
+def ask_notebook(cfg: RuntimeConfig, question: str, experiment_id: str | None = None) -> tuple[int, dict[str, Any]]:
+    q = (question or "").strip()
+    if not q:
+        return 400, {"ok": False, "error": "question required"}
+
+    snippets = _collect_grounded_snippets(cfg, q)
+    citations = [name for name, _ in snippets]
+    context_block = "\n\n---\n\n".join(f"[{name}]\n{snip}" for name, snip in snippets)
+
+    # Try local gateway/oMLX synthesis over verified local corpus so Q&A never blocks on web rate limits.
+    payload = {
+        "model": "occamy-1.0-oq6e-mtp",
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "Answer strictly from the provided local AI Research Hub sources. "
+                    "Cite filenames in brackets [file]. Never invent numbers not present in the sources."
+                ),
+            },
+            {
+                "role": "user",
+                "content": f"Experiment: {experiment_id or 'all'}\nQuestion: {q}\n\nSources:\n{context_block or '(no matching files)'}",
+            },
+        ],
+        "max_tokens": 500,
+        "temperature": 0.2,
+    }
+    try:
+        req = urllib.request.Request(
+            "http://127.0.0.1:8199/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            ans = data["choices"][0]["message"]["content"]
+            return 200, {"ok": True, "mode": "grounded-local-hub", "answer": ans, "citations": citations}
+    except (urllib.error.URLError, OSError, TimeoutError, KeyError, IndexError, ValueError):
+        pass
+
+    fallback = (
+        f"Grounded sources matching '{q}':\n\n" + "\n\n".join(f"• {name}: {snip[:280]}…" for name, snip in snippets)
+        if snippets
+        else f"No local sources matched '{q}'."
+    )
+    return 200, {"ok": True, "mode": "extractive-index", "answer": fallback, "citations": citations}
+
+
+def scan_or_offload_heavy(cfg: RuntimeConfig, *, dry_run: bool = True, min_mb: int = 50) -> tuple[int, dict[str, Any]]:
+    threshold = min_mb * 1024 * 1024
+    roots = [cfg.engine_root / "outputs", cfg.harness_dir / "loras" / "_quarantine"]
+    exts = {".safetensors", ".npz", ".gguf", ".bin", ".mp4"}
+    heavy: list[dict[str, Any]] = []
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for p in root.rglob("*"):
+            if p.is_file() and p.suffix.lower() in exts:
+                try:
+                    sz = p.stat().st_size
+                except OSError:
+                    continue
+                if sz >= threshold:
+                    heavy.append({"path": p.name, "size_mb": round(sz / (1024 * 1024), 1), "dir": p.parent.name})
+    total_gb = round(sum(x["size_mb"] for x in heavy) / 1024, 2)
+    return 200, {
+        "ok": True,
+        "dry_run": dry_run,
+        "count": len(heavy),
+        "total_gb": total_gb,
+        "candidates": heavy[:20],
+        "message": f"Found {len(heavy)} heavy artifact(s) >= {min_mb} MB ({total_gb} GB total) eligible for GDrive offload.",
+    }
+
+
+def build_gemini_audit_pack(cfg: RuntimeConfig, experiment_id: str | None = None) -> tuple[int, dict[str, Any]]:
+    staged_dir = cfg.data_dir / "staged_exports"
+    staged_dir.mkdir(parents=True, exist_ok=True)
+    status_path = cfg.engine_root / "STATUS.md"
+    status_text = status_path.read_text(encoding="utf-8", errors="replace")[:8000] if status_path.is_file() else "STATUS.md unavailable."
+    redacted, hits = _redact_public(status_text)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    out_file = staged_dir / f"gemini_review_pack_{stamp}.md"
+    out_file.write_text(
+        f"# Gemini Neon High Review Pack ({experiment_id or 'active'})\n\n"
+        f"Generated: {datetime.now(timezone.utc).isoformat()}\n\n"
+        f"## Status Digest (Redacted)\n\n{redacted}\n",
+        encoding="utf-8",
+    )
+    return 200, {
+        "ok": True,
+        "staged_path": str(out_file),
+        "redacted_terms": hits,
+        "message": f"Built Gemini Neon High review pack ({out_file.name}, {len(hits)} internal term(s) scrubbed).",
+    }
+
+
+def stage_export(
+    cfg: RuntimeConfig,
+    *,
+    target: str,
+    experiment_id: str | None = None,
+    rel_path: str | None = None,
+) -> tuple[int, dict[str, Any]]:
+    if target not in ("hf", "paper", "linkedin"):
+        return 400, {"ok": False, "error": "target must be one of hf, paper, linkedin"}
+
+    staged_dir = cfg.data_dir / "staged_exports" / target
+    staged_dir.mkdir(parents=True, exist_ok=True)
+    source_text = ""
+    if rel_path:
+        cand = (cfg.engine_root / rel_path).resolve()
+        if str(cand).startswith(str(cfg.engine_root.resolve())) and cand.is_file():
+            source_text = cand.read_text(encoding="utf-8", errors="replace")[:6000]
+    if not source_text:
+        st = cfg.engine_root / "STATUS.md"
+        if st.is_file():
+            source_text = st.read_text(encoding="utf-8", errors="replace")[:4000]
+
+    safe_text, hits = _redact_public(source_text)
+    ext = "tex" if target == "paper" else "md"
+    out_file = staged_dir / f"{experiment_id or 'campaign'}_{target}_staged.{ext}"
+    if target == "hf":
+        body = f"---\nlicense: apache-2.0\ntags:\n- mlx\n- weight-surgery\n---\n\n# Model Card ({experiment_id or 'campaign'})\n\n{safe_text}\n"
+    elif target == "paper":
+        body = f"\\section{{Empirical Summary ({experiment_id or 'campaign'})}}\n% Public-safe scrubbed draft\n{safe_text[:2500]}\n"
+    else:
+        body = f"# LinkedIn Editorial Draft ({experiment_id or 'campaign'})\n\n{safe_text[:1800]}\n"
+    out_file.write_text(body, encoding="utf-8")
+    return 200, {
+        "ok": True,
+        "target": target,
+        "staged_path": str(out_file),
+        "redacted_terms": hits,
+        "message": f"Staged {target.upper()} draft at {out_file.name} (scrubbed {len(hits)} internal term(s); review before publish).",
+    }
