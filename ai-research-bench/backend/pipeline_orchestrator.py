@@ -84,8 +84,19 @@ def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None
 
 
 def generate_briefs(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
-    script = cfg.engine_root / "scripts" / "generate_research_briefs.py"
-    if not script.is_file():
+    script = next(
+        (
+            p
+            for p in (
+                cfg.engine_root / "scripts" / "generate_research_briefs.py",
+                cfg.engine_root.parent / "scripts" / "generate_research_briefs.py",
+                cfg.harkness_root / "scripts" / "generate_research_briefs.py",
+            )
+            if p.is_file()
+        ),
+        None,
+    )
+    if script is None:
         return 404, {"ok": False, "error": "generate_research_briefs.py not found"}
     proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True, timeout=30)
     out = (proc.stdout or proc.stderr or "").strip()
