@@ -1,5 +1,5 @@
 import { useAppApi } from '@kirocrew/app-sdk'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react'
 import { API, type Json } from '../api'
 
 interface Props {
@@ -31,6 +31,38 @@ const CHAT_STARTERS = [
   'What are our open research blockers?',
 ]
 
+function renderMessageText(text: string): ReactNode {
+  const lines = text.replace(/\r\n/g, '\n').split('\n')
+  return lines.map((line, idx) => {
+    const tokens: ReactNode[] = []
+    const re = /(`[^`]+`|\*\*[^*]+\*\*)/g
+    let last = 0
+    let k = 0
+    for (const m of line.matchAll(re)) {
+      const start = m.index ?? 0
+      if (start > last) tokens.push(line.slice(last, start))
+      const raw = m[0]
+      if (raw.startsWith('`')) {
+        tokens.push(
+          <code key={k++} style={{ padding: '1px 4px', borderRadius: 4, background: 'rgba(128,128,128,0.2)', fontFamily: 'ui-monospace, monospace', fontSize: '0.9em' }}>
+            {raw.slice(1, -1)}
+          </code>,
+        )
+      } else {
+        tokens.push(<strong key={k++}>{raw.slice(2, -2)}</strong>)
+      }
+      last = start + raw.length
+    }
+    if (last < line.length) tokens.push(line.slice(last))
+    return (
+      <Fragment key={idx}>
+        {idx > 0 && <br />}
+        {tokens}
+      </Fragment>
+    )
+  })
+}
+
 export default function HarknessDrawer({ open, activeProject, onClose }: Props) {
   const api = useAppApi()
   const apiRef = useRef(api)
@@ -46,7 +78,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
     {
       role: 'assistant',
       meta: 'Harkness · Nocturne',
-      text: 'Connected via server-side host auth (no token prompt needed). Chat in natural language, run CLI diagnostics, or ask your grounded AI Research Notebook.',
+      text: 'Connected via host auth (no token prompt). Chat naturally, run **CLI** diagnostics, or ask your grounded **Notebook**.',
     },
   ])
 
@@ -105,7 +137,12 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
           prompt: activeMode === 'chat' ? raw : '',
           experiment_id: activeProject,
         })
-        const tag = res.routed_as === 'cli' ? `CLI · exit ${res.returncode ?? 0}` : `Harkness · exit ${res.returncode ?? 0}`
+        const tag =
+          res.routed_as === 'omlx_chat_fallback'
+            ? `Harkness · ${res.model || 'oMLX'}`
+            : res.routed_as === 'cli'
+              ? `CLI · exit ${res.returncode ?? 0}`
+              : `Harkness · exit ${res.returncode ?? 0}`
         setMessages((prev) => [
           ...prev,
           {
@@ -134,14 +171,29 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
     <>
       <div className="bb-drawer-backdrop" onClick={onClose} aria-hidden="true" />
       <aside className="bb-cli-drawer" data-hd-theme={hdTheme} aria-label="Harkness Nocturne & CLI Drawer">
-        <div className="bb-between">
-          <div>
-            <strong className="bb-serif" style={{ fontSize: 16 }}>
-              ✦ Harkness {studioOnline ? '· Online' : ''}
-            </strong>
-            <div className="bb-muted">{activeProject ? `Campaign: ${activeProject}` : 'Monorepo workspace'}</div>
+        <div style={{ display: 'grid', gap: 8 }}>
+          <div className="bb-between">
+            <div>
+              <strong className="bb-serif" style={{ fontSize: 16 }}>
+                ✦ Harkness {studioOnline ? '· Online' : ''}
+              </strong>
+              <div className="bb-muted">{activeProject ? `Campaign: ${activeProject}` : 'Monorepo workspace'}</div>
+            </div>
+            <div className="bb-row">
+              <button
+                type="button"
+                className="bb-drawer-close"
+                onClick={() => setHdTheme((t) => (t === 'nocturne' ? 'grimoire' : 'nocturne'))}
+              >
+                {hdTheme === 'nocturne' ? 'Grimoire' : 'Nocturne'}
+              </button>
+              <button type="button" className="bb-drawer-close" onClick={onClose}>
+                Close
+              </button>
+            </div>
           </div>
-          <div className="bb-row">
+
+          <div className="bb-row" style={{ gap: 6 }}>
             {(['chat', 'cli', 'notebook'] as const).map((m) => (
               <button
                 key={m}
@@ -149,26 +201,17 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
                 className="bb-chip"
                 onClick={() => setMode(m)}
                 aria-pressed={mode === m}
-                style={
-                  mode === m
+                style={{
+                  flex: 1,
+                  textAlign: 'center',
+                  ...(mode === m
                     ? { background: 'var(--hd-accent)', color: 'var(--hd-accent-ink)', borderColor: 'var(--hd-accent)' }
-                    : undefined
-                }
+                    : {}),
+                }}
               >
                 {m === 'chat' ? 'Chat' : m === 'cli' ? 'CLI' : 'Notebook'}
               </button>
             ))}
-            <button
-              type="button"
-              className="bb-drawer-close"
-              onClick={() => setHdTheme((t) => (t === 'nocturne' ? 'grimoire' : 'nocturne'))}
-              title="Toggle Nocturne / Grimoire theme"
-            >
-              {hdTheme === 'nocturne' ? 'Grimoire' : 'Nocturne'}
-            </button>
-            <button type="button" className="bb-drawer-close" onClick={onClose}>
-              Close
-            </button>
           </div>
         </div>
 
@@ -204,7 +247,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
           {messages.map((m, idx) => (
             <div key={idx} className={`bb-msg ${m.role}`}>
               <div className="bb-msg-meta">{m.meta}</div>
-              <div>{m.text}</div>
+              <div>{renderMessageText(m.text)}</div>
               {m.citations && m.citations.length > 0 && (
                 <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid var(--hd-border)', fontSize: 11.5 }}>
                   <strong>Sources:</strong> {m.citations.join(' · ')}

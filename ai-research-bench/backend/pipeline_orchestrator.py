@@ -140,14 +140,42 @@ def run_harkness_cli(
         return 503, {"ok": False, "error": "harkness CLI executable not found on host"}
 
     env = dict(os.environ)
+    env["PYTHONWARNINGS"] = "ignore::SyntaxWarning"
     if experiment_id:
         env["ARB_EXPERIMENT_ID"] = str(experiment_id)
     try:
-        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=35, env=env, cwd=cwd, stdin=subprocess.DEVNULL)
+        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=25, env=env, cwd=cwd, stdin=subprocess.DEVNULL)
         out = "\n".join(x for x in (proc.stdout.strip(), proc.stderr.strip()) if x)
+        if proc.returncode != 0 and routed_as == "chat_prompt":
+            # Fallback to oMLX :8199 when :8000 is occupied (e.g. ComfyUI 405) or mlx_daemon is offline
+            try:
+                model_id = _pick_omlx_model()
+                req = urllib.request.Request(
+                    "http://127.0.0.1:8199/v1/chat/completions",
+                    data=json.dumps({
+                        "model": model_id,
+                        "messages": [
+                            {"role": "system", "content": "You are Harkness, an AI research & coding assistant on Apple Silicon MLX. Be concise and helpful."},
+                            {"role": "user", "content": raw},
+                        ],
+                        "max_tokens": 400,
+                        "temperature": 0.4,
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=20.0) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    reply = data["choices"][0]["message"]["content"]
+                    return 200, {"ok": True, "routed_as": "omlx_chat_fallback", "model": model_id, "returncode": 0, "output": reply}
+            except (urllib.error.URLError, OSError, TimeoutError, KeyError, IndexError, ValueError):
+                pass
+        if proc.returncode != 0 and "Traceback (most recent call last)" in out:
+            last_line = next((ln.strip() for ln in reversed(out.splitlines()) if ln.strip()), "Command failed")
+            out = f"{last_line}\n(Note: port 8000 may be occupied by another local service; check Services status.)"
         return 200, {"ok": proc.returncode == 0, "routed_as": routed_as, "argv": ["harkness", *parts], "returncode": proc.returncode, "output": out or "(no output)"}
     except subprocess.TimeoutExpired:
-        return 504, {"ok": False, "routed_as": routed_as, "returncode": 124, "output": "Command timed out after 35s."}
+        return 504, {"ok": False, "routed_as": routed_as, "returncode": 124, "output": "Command timed out after 25s."}
 
 
 def generate_briefs(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:

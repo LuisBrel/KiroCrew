@@ -24,6 +24,7 @@ export default function AIResearchBench() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [cliOpen, setCliOpen] = useState(false)
+  const [healthOpen, setHealthOpen] = useState(false)
   const [theme, setTheme] = useState<'pearl' | 'night'>(() => {
     try {
       return localStorage.getItem('arb_theme') === 'night' ? 'night' : 'pearl'
@@ -35,7 +36,11 @@ export default function AIResearchBench() {
   function toggleTheme() {
     setTheme((prev) => {
       const next = prev === 'pearl' ? 'night' : 'pearl'
-      try { localStorage.setItem('arb_theme', next) } catch {}
+      try {
+        localStorage.setItem('arb_theme', next)
+      } catch {
+        // ignore storage restrictions
+      }
       return next
     })
   }
@@ -116,11 +121,12 @@ export default function AIResearchBench() {
 
   const workerOnline = overview?.worker?.state === 'online'
   const lockBusy = Boolean((overview?.worker as any)?.kernel_lock?.busy)
-  const lockOp = (overview?.worker as any)?.kernel_lock?.op
   const leaseLabel = fusion === null ? 'unknown' : fusion.metal_lease ? 'held' : 'idle'
-  const activeArch = (overview?.project as any)?.base_architecture
-  const subtitle = activeArch
-    ? `Active Campaign: ${overview?.project?.name ?? overview?.active_project} · ${activeArch}`
+  const studioStatus = fusion?.services?.harkness_studio?.status ?? 'unknown'
+  const mlxDaemonStatus = fusion?.services?.mlx_daemon?.status ?? 'unknown'
+  const omlxStatus = fusion?.local_models?.status ?? 'unknown'
+  const subtitle = overview?.project?.name
+    ? `Campaign: ${overview.project.name}`
     : 'Apple Silicon MLX Weight Surgery, Self-Improvement & Research Hub'
 
   return (
@@ -133,33 +139,20 @@ export default function AIResearchBench() {
             subtitle={subtitle}
             actions={
               <div className="bb-row">
-                <span className="bb-hide-mobile">
-                  <Badge variant={workerOnline ? 'ok' : 'muted'}>
-                    {workerOnline ? `MLX Worker :${overview?.worker?.port}` : 'MLX Worker offline'}
-                  </Badge>
-                </span>
-                <span className="bb-hide-mobile">
-                  <Badge variant={lockBusy ? 'warn' : 'muted'}>
-                    {lockBusy ? `Kernel Busy · ${lockOp || 'op'}` : 'Kernel Idle'}
-                  </Badge>
-                </span>
-                <Badge variant={fusion?.metal_lease ? 'warn' : fusion ? 'ok' : 'muted'}>
-                  Metal · {leaseLabel}
-                </Badge>
-                <span className="bb-hide-mobile">
-                  <Badge variant={fusion?.services?.harkness_studio?.status === 'online' ? 'ok' : 'muted'}>
-                    Harkness · {fusion?.services?.harkness_studio?.status ?? 'unknown'}
-                  </Badge>
-                </span>
-                {lastSynced && <span className="bb-mono bb-muted bb-hide-mobile">Synced {lastSynced}</span>}
-                <Btn onClick={toggleTheme}>
-                  {theme === 'pearl' ? 'Night' : 'Pearl'}
-                </Btn>
+                <button
+                  type="button"
+                  className={`bb-chip ${healthOpen ? 'active' : ''}`}
+                  onClick={() => setHealthOpen((v) => !v)}
+                  aria-expanded={healthOpen}
+                >
+                  {workerOnline ? 'MLX :8437 Ready' : 'Disk Mode'} · Metal {leaseLabel} {healthOpen ? '▴' : '▾'}
+                </button>
+                <Btn onClick={toggleTheme}>{theme === 'pearl' ? 'Night' : 'Pearl'}</Btn>
                 <Btn onClick={() => void refresh()} disabled={!!busy}>
                   Refresh
                 </Btn>
                 <Btn onClick={() => setCliOpen((v) => !v)}>
-                  {cliOpen ? 'Hide Harkness' : 'Harkness'}
+                  {cliOpen ? 'Hide Harkness' : '✦ Harkness'}
                 </Btn>
                 <Btn
                   primary
@@ -176,6 +169,25 @@ export default function AIResearchBench() {
               </div>
             }
           />
+
+          {healthOpen && (
+            <Card>
+              <div className="bb-between" style={{ marginBottom: 8 }}>
+                <strong>Platform Services &amp; Leases</strong>
+                {lastSynced && <span className="bb-mono bb-muted">Synced {lastSynced}</span>}
+              </div>
+              <div className="bb-row">
+                <Badge variant={workerOnline ? 'ok' : 'muted'}>MLX Worker :8437 · {overview?.worker?.state ?? 'unknown'}</Badge>
+                <Badge variant={lockBusy ? 'warn' : 'muted'}>Kernel · {lockBusy ? 'busy' : 'idle'}</Badge>
+                <Badge variant={fusion?.metal_lease ? 'warn' : fusion ? 'ok' : 'muted'}>Metal Lease · {leaseLabel}</Badge>
+                <Badge variant={studioStatus === 'online' ? 'ok' : 'muted'}>Harkness :8420 · {studioStatus}</Badge>
+                <Badge variant={omlxStatus === 'online' ? 'ok' : 'muted'}>oMLX :8199 · {omlxStatus}</Badge>
+                <Badge variant={mlxDaemonStatus === 'online' ? 'ok' : mlxDaemonStatus === 'port_conflict' ? 'warn' : 'muted'}>
+                  MLX Daemon :8000 · {mlxDaemonStatus === 'port_conflict' ? 'port in use (ComfyUI)' : mlxDaemonStatus}
+                </Badge>
+              </div>
+            </Card>
+          )}
 
           {error && (
             <Card>

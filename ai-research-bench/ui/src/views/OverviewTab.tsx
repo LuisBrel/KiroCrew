@@ -21,7 +21,9 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
     try { setAdapters(await apiRef.current.get<FusionAdapters>(`${API}/fusion/adapters`)) } catch { setAdapters(null) }
   }, [])
   useEffect(() => { void loadAdapters() }, [loadAdapters])
-  const [showLogs, setShowLogs] = useState(true)
+  const [showLogs, setShowLogs] = useState(false)
+  const [showQuarantine, setShowQuarantine] = useState(false)
+  const [showAllRuns, setShowAllRuns] = useState(false)
   const [pipeBusy, setPipeBusy] = useState('')
   const [pipeResult, setPipeResult] = useState<string | null>(null)
   const [exportTarget, setExportTarget] = useState<'hf' | 'paper' | 'linkedin'>('hf')
@@ -74,14 +76,48 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
         </Card>
         <Card>
           <div className="bb-between"><CardTitle>Adapter Promotion Pipeline</CardTitle><Btn onClick={() => void loadAdapters()}>Refresh</Btn></div>
-          <div className="bb-pipeline">{[['_staging', adapters?.staging], ['ACTIVE', adapters?.active], ['_quarantine', adapters?.quarantine]].map(([label, value]) => <div className="bb-pipeline-stage" key={String(label)}><strong>{String(label)}</strong><div className="bb-mono bb-muted">{value == null ? 'unknown' : Array.isArray(value) ? (value.length ? value.join(', ') : 'empty') : typeof value === 'object' ? ((value as any).adapter_name || `${Object.keys(value).length} active entry`) : String(value)}</div></div>)}</div>
-          {adapters?.serving_candidate && <div style={{ marginTop: 10, display: 'grid', gap: 4 }}>
-            <div><Badge variant="ok">Serving Candidate Ready</Badge></div>
-            <div className="bb-mono bb-muted" style={{ fontSize: 12 }}>
-              {adapters.serving_candidate.adapter_name ?? 'unknown adapter'} · {adapters.serving_candidate.base_model ?? 'unknown base model'}
+          <div className="bb-pipeline">
+            <div className="bb-pipeline-stage">
+              <strong>_staging</strong>
+              <div className="bb-mono bb-muted">
+                {adapters?.staging == null ? 'unknown' : adapters.staging.length ? `${adapters.staging.length} staged` : 'empty'}
+              </div>
             </div>
-            {adapters.serving_candidate.omlx_cli_hint && <div className="bb-mono bb-muted" style={{ fontSize: 12 }}>{adapters.serving_candidate.omlx_cli_hint}</div>}
-          </div>}
+            <div className="bb-pipeline-stage">
+              <strong>ACTIVE</strong>
+              <div className="bb-mono bb-muted">
+                {adapters?.active == null ? 'none' : typeof adapters.active === 'object' ? ((adapters.active as any).adapter_name || 'active') : String(adapters.active)}
+              </div>
+            </div>
+            <div className="bb-pipeline-stage">
+              <strong>_quarantine</strong>
+              <div className="bb-row">
+                <span className="bb-mono bb-muted">
+                  {adapters?.quarantine == null ? 'unknown' : `${adapters.quarantine.length} quarantined`}
+                </span>
+                {Array.isArray(adapters?.quarantine) && adapters.quarantine.length > 0 && (
+                  <button type="button" className="bb-chip" onClick={() => setShowQuarantine((v) => !v)}>
+                    {showQuarantine ? 'Hide' : 'List'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+          {showQuarantine && Array.isArray(adapters?.quarantine) && (
+            <div className="bb-notice bb-mono bb-muted" style={{ marginTop: 8 }}>
+              {adapters.quarantine.join(' · ')}
+            </div>
+          )}
+          {adapters?.serving_candidate && (
+            <div style={{ marginTop: 10, display: 'grid', gap: 4 }}>
+              <div className="bb-row">
+                <Badge variant="ok">Serving Candidate Ready</Badge>
+                <span className="bb-mono bb-muted" style={{ fontSize: 12 }}>
+                  {adapters.serving_candidate.adapter_name ?? 'unknown'} · {adapters.serving_candidate.base_model ?? 'unknown'}
+                </span>
+              </div>
+            </div>
+          )}
         </Card>
       </div>
       <Card>
@@ -226,7 +262,11 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
         <Card>
           <div className="bb-between" style={{ marginBottom: 10 }}>
             <CardTitle>Verified Flight Runs ({data.runs_count})</CardTitle>
-            <Badge variant="muted">SQLite + Ledger</Badge>
+            {data.recent_runs.length > 5 && (
+              <Btn onClick={() => setShowAllRuns((v) => !v)}>
+                {showAllRuns ? 'Top 5' : `Show all (${data.recent_runs.length})`}
+              </Btn>
+            )}
           </div>
           {data.recent_runs.length === 0 ? (
             <EmptyState title="No recorded flight runs" />
@@ -241,7 +281,7 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
                   </tr>
                 </thead>
                 <tbody>
-                  {data.recent_runs.map((r) => (
+                  {(showAllRuns ? data.recent_runs : data.recent_runs.slice(0, 5)).map((r) => (
                     <tr key={String(r.run_id)}>
                       <td>
                         <div>{r.name || r.run_id}</div>

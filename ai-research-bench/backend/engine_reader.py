@@ -212,13 +212,21 @@ def read_fusion_status(cfg: RuntimeConfig) -> dict[str, Any]:
         lease = None
 
     ports = {"harkness_studio": 8420, "mlx_daemon": 8000, "omlx": 8199}
+    services: dict[str, dict[str, Any]] = {}
+    for name, port in ports.items():
+        st = _loopback_status(port)
+        if name == "mlx_daemon" and st == "online":
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/v1/models", timeout=0.4) as resp:
+                    if resp.status != 200:
+                        st = "port_conflict"
+            except (urllib.error.URLError, OSError, TimeoutError):
+                st = "port_conflict"
+        services[name] = {"status": st, "host": "127.0.0.1", "port": port}
     return {
         "metal_lease": lease,
         "lease_status": "available" if lease is not None else "unknown",
-        "services": {
-            name: {"status": _loopback_status(port), "host": "127.0.0.1", "port": port}
-            for name, port in ports.items()
-        },
+        "services": services,
         "local_models": read_local_models_status(),
     }
 

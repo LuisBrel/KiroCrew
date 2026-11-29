@@ -92,7 +92,7 @@ export function fmtBytes(bytes: number | null | undefined): string {
   return `${b} B`
 }
 
-export type Availability = 'online' | 'offline' | 'unknown'
+export type Availability = 'online' | 'offline' | 'port_conflict' | 'unknown'
 export interface FusionStatus {
   metal_lease: Json | null
   lease_status: string
