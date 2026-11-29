@@ -27,7 +27,7 @@ function playedAudio(audio) {
   return false;
 }
 
-export function mountListeningStudios(host, studios, {source, onPlay = () => {}, groupByLevel = false} = {}) {
+export function mountListeningStudios(host, studios, {source, onPlay = () => {}, groupByLevel = false, saveResult} = {}) {
   const doc = host.ownerDocument;
   const available = Array.isArray(studios) ? studios.filter(playable) : [];
   const audioPlayers = [];
@@ -108,6 +108,49 @@ export function mountListeningStudios(host, studios, {source, onPlay = () => {},
     result.setAttribute('role', 'status');
     result.dataset.part = 'listening-result';
     form.append(submit, result);
+    const saveButton = element(doc, 'button', 'lh-btn', 'Save practice result');
+    const saveStatus = element(doc, 'p', 'lh-small');
+    saveButton.type = 'button';
+    saveButton.hidden = true;
+    saveButton.style.minHeight = '44px';
+    saveStatus.setAttribute('role', 'status');
+    let pendingResult = null;
+    let saving = false;
+    let saveStarted = false;
+    let savedSignature = '';
+    if (saveResult) {
+      form.append(saveButton, saveStatus);
+      form.addEventListener('change', () => {
+        if (saveStarted) return;
+        pendingResult = null;
+        saveButton.hidden = true;
+        saveStatus.textContent = '';
+      });
+      saveButton.addEventListener('click', async () => {
+        if (!pendingResult || saving) return;
+        saveStarted = true;
+        saving = true;
+        submit.disabled = true;
+        saveButton.setAttribute('aria-disabled', 'true');
+        saveStatus.textContent = 'Saving practice result…';
+        try {
+          const receipt = await saveResult(studio.id, pendingResult);
+          if (receipt?.attempt_id !== pendingResult.attempt_id) throw new Error('Missing save receipt');
+          savedSignature = JSON.stringify([pendingResult.mode, pendingResult.answers]);
+          pendingResult = null;
+          saveStarted = false;
+          saveButton.textContent = 'Result saved';
+          saveStatus.textContent = 'Saved to this lesson’s study evidence.';
+          submit.disabled = false;
+        } catch {
+          saveButton.textContent = 'Retry saving this result';
+          saveButton.removeAttribute('aria-disabled');
+          saveStatus.textContent = 'The save could not be confirmed. Retry to check the same result.';
+        } finally {
+          saving = false;
+        }
+      });
+    }
 
     const transcript = element(doc, 'details', 'lh-listening-transcript');
     const summary = element(doc, 'summary', '', 'Show transcript');
@@ -126,6 +169,7 @@ export function mountListeningStudios(host, studios, {source, onPlay = () => {},
 
     form.addEventListener('submit', event => {
       event.preventDefault();
+      if (saveStarted) return;
       const answers = questions.map(({field}) => field.querySelector('input:checked')?.value);
       if (answers.includes(undefined)) {
         result.textContent = 'Answer every question before checking.';
@@ -145,11 +189,37 @@ export function mountListeningStudios(host, studios, {source, onPlay = () => {},
         }
         feedback.hidden = false;
       });
-      const condition = !playedAudio(audio) ? 'Answer practice. Play the recording to try a listening check.'
-        : transcriptOpened || transcript.open || playbackRateChanged || checked ? 'Assisted practice after playback.'
-        : 'Audio played before this check.';
+      const sawTranscript = transcriptOpened || transcript.open;
+      const mode = playedAudio(audio) ?
+        (sawTranscript || playbackRateChanged || checked ? 'assisted_after_playback' : 'audio_played') :
+        (sawTranscript ? 'transcript_without_playback' : 'answers_without_playback');
+      const condition = {
+        audio_played: 'Audio played before this check.',
+        assisted_after_playback: 'Assisted practice after playback.',
+        transcript_without_playback: 'Transcript practice without playback.',
+        answers_without_playback: 'Answer practice. Play the recording to try a listening check.',
+      }[mode];
       result.textContent = `${correct} of ${questions.length} correct. ${condition}`;
       checked = true;
+      if (saveResult) {
+        const selected = answers.map(Number);
+        const signature = JSON.stringify([mode, selected]);
+        if (signature === savedSignature) {
+          pendingResult = null;
+          saveButton.textContent = 'Result saved';
+          saveButton.setAttribute('aria-disabled', 'true');
+          saveButton.hidden = false;
+          saveStatus.textContent = 'Saved to this lesson’s study evidence.';
+          return;
+        }
+        const random = doc.defaultView.crypto.getRandomValues(new Uint8Array(16));
+        const attemptId = Array.from(random, byte => byte.toString(16).padStart(2, '0')).join('');
+        pendingResult = {attempt_id: attemptId, mode, answers: selected};
+        saveButton.textContent = 'Save practice result';
+        saveButton.removeAttribute('aria-disabled');
+        saveButton.hidden = false;
+        saveStatus.textContent = 'Save the score and practice condition for your tutor to use with history enabled.';
+      }
     });
     card.append(form, transcript);
     if (groupByLevel) {

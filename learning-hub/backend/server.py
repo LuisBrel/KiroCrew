@@ -63,10 +63,10 @@ def attempt_payload(payload):
 
 
 def render_route(parts):
-    """``POST /render`` and ``GET /courses/<id>/study/<section_id>`` (render_bridge, B4)."""
+    """Render, Study and scoped lesson-listening routes."""
     return parts == ["render"] or (
         len(parts) >= 4 and parts[0] == "courses" and parts[2] == "study"
-        and (len(parts) == 4 or (len(parts) == 6 and parts[4] == "listening"))
+        and (len(parts) == 4 or (len(parts) in (6, 7) and parts[4] == "listening"))
     )
 
 

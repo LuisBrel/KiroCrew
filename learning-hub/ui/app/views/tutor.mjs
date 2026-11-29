@@ -1813,6 +1813,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         return;
       }
       const protocol = evidence.confirmed_protocol || {};
+      const listening = evidence.listening_practice?.conditions || {};
       const flash = result.flashcards;
       const rows = [
         ['Quick checks correct', pair(evidence.graded_checks)],
@@ -1823,6 +1824,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         ['Confirmed delayed retention successes', pair(protocol.delayed_retention)],
         ['Flashcards due now', Number.isSafeInteger(flash?.due_count) ? String(flash.due_count) : 'Unavailable'],
       ];
+      for (const [mode, title] of Object.entries({
+        audio_played: 'Listening questions correct after reported playback',
+        assisted_after_playback: 'Assisted listening questions correct after reported playback',
+        transcript_without_playback: 'Transcript practice questions correct',
+        answers_without_playback: 'Answer-only practice questions correct',
+      })) {
+        if (listening[mode]?.results) rows.push([title, pair(listening[mode], 'correct', 'questions')]);
+      }
       line.textContent = result.evidence_state?.history === 'session-only'
         ? `Past ${evidence.window_days} days in this conversation.`
         : `Past ${evidence.window_days} days in this lesson, with current flashcard counts.`;

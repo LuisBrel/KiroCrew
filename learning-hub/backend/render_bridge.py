@@ -2075,14 +2075,24 @@ def dispatch_render(hub, method, parts, payload, query):
         if query:
             raise ValueError("The render route takes no query")
         return render_request(payload)
-    if len(parts) == 6 and parts[0] == "courses" and parts[2] == "study" and parts[4] == "listening" and method == "GET":
+    if len(parts) >= 6 and parts[0] == "courses" and parts[2] == "study" and parts[4] == "listening":
+        recording = len(parts) == 6 and method == "GET"
+        save_result = parts[6:] == ["results"] and method == "POST"
+        if not (recording or save_result):
+            raise KeyError("Unknown listening route")
+        if query or (recording and payload):
+            raise ValueError("Unexpected listening query or body")
+        course, section, studio_id = parts[1], parts[3], parts[5]
+        studio = next((row for row in _listening_studios(course, section, None) if row["id"] == studio_id), None)
+        if studio is None:
+            raise KeyError("Unknown listening exercise for this section")
+        if save_result:
+            import listening_results
+
+            return listening_results.save(course, section, studio, payload)
         from content_routes import FileReply
 
-        if query or payload:
-            raise ValueError("Listening audio takes no query or body")
-        if not any(studio["id"] == parts[5] for studio in _listening_studios(parts[1], parts[3], None)):
-            raise KeyError("Unknown listening exercise for this section")
-        name = parts[5] + ".mp3"
+        name = studio_id + ".mp3"
         path = APP_ROOT / "ui/app/german-listening" / name
         try:
             handle = path.open("rb")

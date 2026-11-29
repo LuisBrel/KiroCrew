@@ -65,7 +65,7 @@ def learner_evidence(brief):
         result["confirmed_protocol"] = evidence["confirmed_protocol"]
     if "metrics" not in unavailable:
         result.update({key: evidence[key] for key in ("graded_checks", "assisted_checks", "independent_checks",
-                                                      "worksheet_execution") if key in evidence})
+                                                      "worksheet_execution", "listening_practice") if key in evidence})
     return result if len(result) > 2 else None
 
 

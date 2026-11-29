@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import listening_results
 import practice
 import study_timer
 from course_catalog import COURSE_TITLES, COURSES
@@ -957,6 +958,10 @@ def get_course_metrics(
                 "worksheet_execution": {"succeeded": sum(int(r["ok"]) for r in ws_sec_rows), "runs": len(ws_sec_rows)},
             },
         }
+        if course_id in ('german', 'german-c1') and section_id and not slot_key:
+            listening = listening_results.summarize(course_id, section_id, cut_30d, end, db_path=db_path)
+            if listening is not None:
+                summary['evidence']['listening_practice'] = listening
         if not (section_id or topic_id or slot_key):
             src_hash = hashlib.sha256(json.dumps(summary, sort_keys=True).encode("utf-8")).hexdigest()[:16]
             conn.execute(

@@ -2170,6 +2170,7 @@ export function mount(el, ctx, {win = window} = {}) {
       listeningStudios = mountListeningStudios(paneLesson, result.listening_studios, {
         source: id => api.paths.studyListening(s.course.id, hit.section.id, id),
         onPlay: () => stopSpeaking(),
+        saveResult: (id, body) => api.post(api.paths.studyListeningResult(s.course.id, hit.section.id, id), body),
       });
       if (listeningStudios.size) {
         const lessonHeader = paneLesson.querySelector('article.lesson > header.lh');
