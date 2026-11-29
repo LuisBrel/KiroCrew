@@ -363,7 +363,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     }});
   const {input, note} = composer;
   const fileInput = h('input', {type: 'file', accept: TEXT_ATTACHMENT_ACCEPT, hidden: true});
-  const attachButton = button('Attach file', {cls: 'lh-tutor-attach', onClick: () => fileInput.click(),
+  const attachButton = button('Attach file', {icon: 'file', cls: 'lh-tutor-attach', onClick: () => fileInput.click(),
     title: 'Attach a text or code file up to 12,000 characters'});
   attachButton.dataset.part = 'attach';
   const attachmentName = h('span', {class: 'lh-attachment-name', attrs: {role: 'status'}});
@@ -748,11 +748,21 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
    *  all in-Hub, unlike "Open in full chat" which opens a separate KiroCrew browser window. */
   function appRoot() { return el.closest('.lh-app') || null; }
   function fitChat() {
-    const top = Math.max(0, appRoot()?.getBoundingClientRect().top || 0);
-    tutorLayout.style.setProperty('--lh-chat-available', `${Math.max(280, (win.visualViewport?.height || win.innerHeight) - top - 8)}px`);
+    if (!visible || !chat.isConnected) return;
+    const viewport = win.visualViewport;
+    const root = appRoot();
+    if (root) root.toggleAttribute('data-compact-keyboard', input.ownerDocument.activeElement === input &&
+      (viewport?.height || win.innerHeight) < 540);
+    const viewportTop = viewport?.offsetTop || 0;
+    const top = Math.max(viewportTop, chat.getBoundingClientRect().top);
+    const height = viewportTop + (viewport?.height || win.innerHeight) - top - 4;
+    tutorLayout.style.setProperty('--lh-chat-available', `${Math.max(220, Math.floor(height))}px`);
   }
   win.addEventListener('resize', fitChat);
   win.visualViewport?.addEventListener('resize', fitChat);
+  win.visualViewport?.addEventListener('scroll', fitChat);
+  input.addEventListener('focus', fitChat);
+  input.addEventListener('blur', fitChat);
   function storedExpanded(id) {
     try { return storage?.getItem(EXPANDED_KEY + id) === 'true'; } catch { return false; }
   }
@@ -774,7 +784,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (root) root.dataset.tutorFocus = (chatExpanded && visible) ? 'true' : 'false';
     const findPlacement = chatExpanded && visible ? headActions : findTools || headActions;
     if (chatFind.trigger.parentNode !== findPlacement) findPlacement.append(chatFind.trigger);
-    if (chatExpanded && visible) fitChat();
+    if (visible) win.requestAnimationFrame(fitChat);
   }
   function setChatExpanded(next, {focus = false, remember = true} = {}) {
     chatExpanded = !!next;
@@ -1915,6 +1925,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         disposeJourney();
         const root = appRoot();
         if (root && root.dataset.tutorFocus === 'true') root.dataset.tutorFocus = 'false';
+        root?.removeAttribute('data-compact-keyboard');
       }
     }
     const pendingMode = st[PENDING_TUTOR_MODE];
@@ -1948,11 +1959,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     chatFind.trigger.remove();
     win.removeEventListener('resize', fitChat);
     win.visualViewport?.removeEventListener('resize', fitChat);
+    win.visualViewport?.removeEventListener('scroll', fitChat);
+    input.removeEventListener('focus', fitChat);
+    input.removeEventListener('blur', fitChat);
     stopElapsed();
     historyDialog?.close();
     el.removeEventListener('keydown', onFocusKey);
     const root = appRoot();
     if (root && root.dataset.tutorFocus) delete root.dataset.tutorFocus;
+    root?.removeAttribute('data-compact-keyboard');
     disposeJourney();
     if (unsubscribe) unsubscribe();
     destroyHooks();
