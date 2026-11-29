@@ -61,6 +61,15 @@ def _text_node(node) -> bool:
         and isinstance(node.get("detail", ""), str)
 
 
+def _grid_cell(value) -> bool:
+    return type(value) is int and 1 <= value <= 24
+
+
+def _grid_span(span) -> bool:
+    return (isinstance(span, list) and len(span) == 2 and all(map(_grid_cell, span))
+            and span[0] <= span[1])
+
+
 def problems(spec) -> list[str]:
     """Shape problems that would stop ``render``; an empty list means drawable."""
     if not isinstance(spec, dict):
@@ -117,6 +126,30 @@ def problems(spec) -> list[str]:
                 and 1 <= len(s["x"]) == len(s["y"]) <= 5000
                 and all(_number(v) for v in s["x"] + s["y"]) for s in series):
             out.append("plot needs 1-12 series of matching finite x/y samples")
+    elif kind == "architecture":
+        nodes, edges, zones = spec.get("nodes"), spec.get("edges", []), spec.get("zones", [])
+        if not isinstance(nodes, list) or not 1 <= len(nodes) <= 64 or not all(
+                isinstance(n, dict) and _text_node(n) and isinstance(n.get("id"), str) and n["id"].strip()
+                and _grid_cell(n.get("col", 1)) and _grid_cell(n.get("row", 1)) for n in nodes):
+            return ["architecture needs 1–64 labelled nodes with ids and bounded grid positions"]
+        ids = {n["id"] for n in nodes}
+        if len(ids) != len(nodes) or not isinstance(edges, list) or len(edges) > 128 or not all(
+                isinstance(e, dict) and isinstance(e.get("from"), str) and isinstance(e.get("to"), str)
+                and e["from"] in ids and e["to"] in ids for e in edges):
+            out.append("architecture connections must join unique, declared nodes")
+        if not isinstance(zones, list) or len(zones) > 24 or not all(
+                isinstance(z, dict) and _grid_span(z.get("cols")) and _grid_span(z.get("rows")) for z in zones):
+            out.append("architecture zone extents must fit the grid")
+    elif kind == "layered_stack":
+        columns, layers = spec.get("columns"), spec.get("layers")
+        if not isinstance(columns, list) or not 1 <= len(columns) <= 4 or not all(
+                isinstance(c, str) and c.strip() for c in columns):
+            return ["layered stack needs 1–4 text columns"]
+        if not isinstance(layers, list) or not 1 <= len(layers) <= 24 or not all(
+                isinstance(layer, dict) and isinstance(layer.get("label"), str) and layer["label"].strip()
+                and isinstance(layer.get("owners"), list) and len(layer["owners"]) == len(columns)
+                and all(isinstance(owner, str) and owner.strip() for owner in layer["owners"]) for layer in layers):
+            out.append("layered stack needs 1–24 labelled rows with an owner for each column")
     return out
 
 

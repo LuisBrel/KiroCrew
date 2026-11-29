@@ -1330,7 +1330,8 @@ def load_package(path: Path) -> dict:
 FORMATS = ("docx", "html")
 #: App courses whose guide comes from a programme contract rather than the ``input/<slug>`` their
 #: catalog ``source_folder`` names (``knowledge/...``).  Also used by build_learning_extensions.
-PROGRAM_SLUGS = {"german": "german_a1_b2_researched", "python": "python_zero_to_ml_ai"}
+PROGRAM_SLUGS = {"german": "german_a1_b2_researched", "python": "python_zero_to_ml_ai",
+                 "german-c1": "german_b2_c1", "spanish": "spanish_a1_b2"}
 PUBLISHED_FILES = ("Study_Guide.html", "learner_view.json", "coverage.json")
 _COURSE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 
@@ -1485,7 +1486,7 @@ def validate_for_html(package: dict, **kwargs) -> dict:
     The unified-visual checks import matplotlib (``visual_assets``); the HTML guide needs none of
     it, so a missing third-party module is reported instead of stopping the build."""
     try:
-        return validate(package, **kwargs)
+        return validate(package, portable_visuals=True, **kwargs)
     except ModuleNotFoundError as exc:
         if (exc.name or "tools").split(".")[0] == "tools":
             raise

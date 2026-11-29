@@ -4,7 +4,7 @@ from tools.annotated_teaching import reading_blocks
 from tools.visual_assets import visual_issues
 
 
-def checks(package, base_dirs=None):
+def checks(package, base_dirs=None, *, portable=False):
     errors=[]; seen=set(); candidates=[]
     if package.get('orientation_visual'): candidates.append((package['orientation_visual'],None))
     for unit in package.get('units',[]):
@@ -21,7 +21,7 @@ def checks(package, base_dirs=None):
         identifier=spec.get('id','')
         if identifier in seen: errors.append('Duplicate visual id across document scopes: '+str(identifier))
         seen.add(identifier)
-        errors.extend(visual_issues(spec))
+        errors.extend(visual_issues(spec, portable=portable))
         if package.get('meta',{}).get('visual_design')=='illustrated-learning-v2':
             for field in ('question','answer'):
                 if not isinstance(spec.get(field),str) or not spec[field].strip():

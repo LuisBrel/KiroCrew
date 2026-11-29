@@ -607,7 +607,7 @@
             {
               "id": "ex_1_1_4",
               "title": "Union that is not mutually exclusive (hidden overlap)",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "a heart or a face card",
                 "or",
@@ -697,12 +697,15 @@
               "answer": "There are $\\dfrac{10!}{3!\\,3!\\,2!}=50{,}400$ distinguishable arrangements.",
               "verification": "Python: from math import factorial; factorial(10)//(factorial(3)*factorial(3)*factorial(2))=50400 (also confirmed by Counter over 'STATISTICS').",
               "exam_tip": "If a problem gives repeated identical items, divide n! by the factorial of each repeat count, or you will overcount.",
-              "exam_phrasing": "Multi-step exam stem (Basic probability concepts): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Arrangements of a word with repeated letters'."
+              "exam_phrasing": "Multi-step exam stem (Basic probability concepts): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Arrangements of a word with repeated letters'.",
+              "hidden_cues": [
+                "«distinguishable» and the repeated S, T and I mean label permutations within each repeated letter give the same arrangement."
+              ]
             },
             {
               "id": "ex_1_1_6",
               "title": "At least one six — complement plus counting",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "at least one six",
                 "in four rolls",
@@ -1367,7 +1370,10 @@
               "answer": "There are $\\binom{6}{3}=20$ possible cups. (Not $\\binom{4}{3}=4$, which forbids repeats, nor $4^{3}=64$, which counts order.)",
               "verification": "SymPy: binomial(6,3)=20; binomial(4,3)=4; 4**3=64.",
               "exam_tip": "The multiset formula C(n+k−1,k) is the one students forget; watch for 'repeats allowed' plus 'order does not matter'.",
-              "exam_phrasing": "Multi-step exam stem (Ordered and unordered samples (with/without replacement)): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Choosing scoops — unordered WITH replacement'."
+              "exam_phrasing": "Multi-step exam stem (Ordered and unordered samples (with/without replacement)): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Choosing scoops — unordered WITH replacement'.",
+              "hidden_cues": [
+                "«May repeat» combined with «order does not matter» asks for multisets rather than ordinary combinations."
+              ]
             },
             {
               "id": "ex_1_2_5",
@@ -1409,12 +1415,15 @@
               "answer": "$P(\\text{5 spades})=\\dfrac{1287}{2598960}\\approx 0.000495=0.0495\\%$.",
               "verification": "SymPy: binomial(13,5)=1287, binomial(52,5)=2598960, float(binomial(13,5)/binomial(52,5))≈0.000495.",
               "exam_tip": "Card-hand problems are unordered/without-replacement; if you ever multiply 13/52·12/51... you must account for the 5! orderings, so combinations are cleaner.",
-              "exam_phrasing": "Multi-step exam stem (Ordered and unordered samples (with/without replacement)): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Probability of a flush from combination counts'."
+              "exam_phrasing": "Multi-step exam stem (Ordered and unordered samples (with/without replacement)): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Probability of a flush from combination counts'.",
+              "hidden_cues": [
+                "A five-card hand from a deck gives an unordered draw without replacement."
+              ]
             },
             {
               "id": "ex_1_2_6",
               "title": "Same colour without replacement (mixed count vs sequential)",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "two marbles drawn one after the other",
                 "without replacement",
@@ -1995,7 +2004,7 @@
             {
               "id": "ex_1_3_4",
               "title": "Same colour marbles — full tree with two paths",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "one after the other",
                 "without replacement",
@@ -2086,12 +2095,15 @@
               "answer": "$P(\\text{at least one yellow})=1-\\tfrac{16}{20}\\cdot\\tfrac{15}{19}=\\tfrac{7}{19}\\approx 36.84\\%$.",
               "verification": "SymPy: 1-Rational(16,20)*Rational(15,19)=7/19≈0.3684.",
               "exam_tip": "On a tree, 'at least one' is easiest as 1 minus the single 'none' path.",
-              "exam_phrasing": "Multi-step exam stem (Tree diagrams for conditional probabilities): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'At least one yellow — complement on a tree'."
+              "exam_phrasing": "Multi-step exam stem (Tree diagrams for conditional probabilities): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'At least one yellow — complement on a tree'.",
+              "hidden_cues": [
+                "«At least one» suggests counting the complement. «Without replacement» changes the second conditional probability."
+              ]
             },
             {
               "id": "ex_1_3_6",
               "title": "Reversing the condition (prosecutor's-fallacy trap)",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "sum is 8 given at least one die shows a 5",
                 "given that",
@@ -2669,7 +2681,7 @@
             {
               "id": "ex_1_4_4",
               "title": "Breathalyzer with specificity conversion",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "positive in 99.9% of cases for people who drank",
                 "3% false positive",
@@ -2760,12 +2772,15 @@
               "answer": "$P(M_1|D)=\\tfrac{5}{17}\\approx29.4\\%$, $P(M_2|D)=P(M_3|D)=\\tfrac{6}{17}\\approx35.3\\%$. M2 and M3 are tied as the most likely source, despite M1 making the most items.",
               "verification": "SymPy: P(D)=0.017; (0.5*0.01)/0.017=5/17, (0.3*0.02)/0.017=6/17, (0.2*0.03)/0.017=6/17; sum=1.",
               "exam_tip": "With several causes, the posteriors must sum to 1 — use that as a free correctness check.",
-              "exam_phrasing": "Multi-step exam stem (Bayesian statistics): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Three machines — general Bayes with a partition'."
+              "exam_phrasing": "Multi-step exam stem (Bayesian statistics): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Three machines — general Bayes with a partition'.",
+              "hidden_cues": [
+                "«Is defective» is the observed outcome. Reweight each machine’s production share by its own defect rate."
+              ]
             },
             {
               "id": "ex_1_4_6",
               "title": "Reverse Bayes — find the prevalence for a given posterior",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "for what prevalence",
                 "posterior would reach 50%",
@@ -3496,7 +3511,7 @@
             {
               "id": "ex_2_1_4",
               "title": "Expectation, variance, and a density-versus-probability trap",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "density at the mode",
                 "probability that X equals",
@@ -3575,7 +3590,10 @@
               "answer": "F is the step function 0, 1/5, 2/5, 3/5, 4/5, 1 on the intervals x<0, [0,1), [1,2), [2,3), [3,4), x>=4; and $F(2.6)=3/5=0.6$.",
               "verification": "SymPy cumulative sum of [1/5]*5 gives 1/5,2/5,3/5,4/5,1; F(2.6)=3/5 confirmed.",
               "exam_tip": "Use half-open intervals [k, k+1); a discrete CDF is right-continuous, so the jump belongs to the point itself.",
-              "exam_phrasing": "Multi-step exam stem (Continuous and discrete random variables): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Build a CDF piecewise from a discrete PMF'."
+              "exam_phrasing": "Multi-step exam stem (Continuous and discrete random variables): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Build a CDF piecewise from a discrete PMF'.",
+              "hidden_cues": [
+                "At each support point, the CDF includes that point. Between support points the CDF remains constant."
+              ]
             },
             {
               "id": "ex_2_1_6",
@@ -3608,7 +3626,10 @@
               "answer": "$f(x)=3x^2$ on [0,1]; $P(0.5\\le X\\le0.8)=0.387$; $E[X]=3/4=0.75$.",
               "verification": "SymPy: diff(x**3)=3x^2; 0.8**3-0.5**3=0.387; integral_0^1 x*3x^2 = 3/4.",
               "exam_tip": "When the CDF is in closed form, use F(b)-F(a) rather than integrating the PDF - fewer chances to slip.",
-              "exam_phrasing": "Multi-step exam stem (Continuous and discrete random variables): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Mixed: derive PDF from CDF then compute an interval probability'."
+              "exam_phrasing": "Multi-step exam stem (Continuous and discrete random variables): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Mixed: derive PDF from CDF then compute an interval probability'.",
+              "hidden_cues": [
+                "The CDF is flat outside its support. Its derivative inside gives density, while CDF differences give interval probabilities."
+              ]
             }
           ],
           "practice_problems": [
@@ -4098,7 +4119,7 @@
             {
               "id": "ex_2_2_4",
               "title": "Range trap and full distribution of the maximum",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "what values can X take",
                 "how many outcomes",
@@ -4167,7 +4188,10 @@
               "answer": "$P(X=1)=0.48$; dividing the count 2 by 4 would wrongly give 0.5 because the outcomes are not equally likely.",
               "verification": "Python: Bin(2,0.6) k=1 = 2*0.6*0.4 = 0.48.",
               "exam_tip": "Only use |X^{-1}(y)|/|Omega| when EVERY outcome is equally likely; otherwise weight and sum.",
-              "exam_phrasing": "Multi-step exam stem (Range and original image): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Non-uniform inverse image (weighted outcomes)'."
+              "exam_phrasing": "Multi-step exam stem (Range and original image): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Non-uniform inverse image (weighted outcomes)'.",
+              "hidden_cues": [
+                "«Biased coin» makes the four sequences unequal in probability. The inverse image is the two ordered sequences HT and TH."
+              ]
             },
             {
               "id": "ex_2_2_6",
@@ -4199,7 +4223,10 @@
               "answer": "$P(S\\le4)=F(4)=6/36=1/6\\approx0.167$.",
               "verification": "Python: counts 1+2+3=6 over 36 = 1/6.",
               "exam_tip": "A CDF value is just the inverse image of a whole range {min,...,k} counted and divided.",
-              "exam_phrasing": "Multi-step exam stem (Range and original image): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Inverse image of a set feeding a CDF'."
+              "exam_phrasing": "Multi-step exam stem (Range and original image): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Inverse image of a set feeding a CDF'.",
+              "hidden_cues": [
+                "«Sum at most 4» refers to a set of values. Enumerate ordered roll pairs mapping into that set."
+              ]
             }
           ],
           "practice_problems": [
@@ -4698,7 +4725,7 @@
             {
               "id": "ex_2_3_4",
               "title": "Quality control: at least two defectives",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "at least two",
                 "defective rate",
@@ -4746,7 +4773,7 @@
             {
               "id": "ex_2_3_5",
               "title": "Reverse problem: how many trials for 90% chance",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "revealing_phrases": [
                 "how many times",
                 "at least a 90% chance",
@@ -4820,7 +4847,10 @@
               "answer": "$E[X]=20$ made shots, $\\operatorname{Var}(X)=4$, SD $=2$; $P(X=20)\\approx0.196$.",
               "verification": "Python: 25*0.8=20; 25*0.8*0.2=4; comb(25,20)*0.8**20*0.2**5=0.19601.",
               "exam_tip": "Even at the mean the exact-value probability is modest (~0.2); most mass is spread nearby.",
-              "exam_phrasing": "Multi-step exam stem (Binomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Binomial mean/variance with an interpretation and a shape check'."
+              "exam_phrasing": "Multi-step exam stem (Binomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Binomial mean/variance with an interpretation and a shape check'.",
+              "hidden_cues": [
+                "«Independently» with fixed chance and fixed attempt count identifies a binomial model."
+              ]
             }
           ],
           "practice_problems": [
@@ -5428,12 +5458,15 @@
               "answer": "$P(10\\text{ min}<T<20\\text{ min})=e^{-2/3}-e^{-4/3}\\approx0.2498$ (about 25%).",
               "verification": "Python: exp(-4/6)-exp(-4/3)=0.24981998091686525.",
               "exam_tip": "The trigger 'waiting time until the next' flips you from the Poisson count to the exponential wait; always convert the interval into the rate's time unit first.",
-              "exam_phrasing": "Multi-step exam stem (Poisson and exponential distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Linking count and wait: gap between events'."
+              "exam_phrasing": "Multi-step exam stem (Poisson and exponential distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Linking count and wait: gap between events'.",
+              "hidden_cues": [
+                "The question asks for the next waiting time, so convert minutes to fractions of an hour before using the exponential survival function."
+              ]
             },
             {
               "id": "ex_2_4_5",
               "title": "Memorylessness of a used component",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "Both equal $e^{-1}\\approx0.3679$",
               "revealing_phrases": [
                 "has already lasted",
@@ -5515,7 +5548,10 @@
               "answer": "(a) $\\lambda=9$ accidents/day on average. (b) $P(X=0)=e^{-9}\\approx0.000123$ (about 0.012%).",
               "verification": "Python: 3**2=9; exp(-9)=0.00012340980408667956 equals scipy.stats.poisson.pmf(0,9).",
               "exam_tip": "A Poisson question that gives you a standard deviation is really handing you $\\sqrt{\\lambda}$; square it before doing anything else.",
-              "exam_phrasing": "Multi-step exam stem (Poisson and exponential distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Standard deviation reveals the Poisson rate'."
+              "exam_phrasing": "Multi-step exam stem (Poisson and exponential distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Standard deviation reveals the Poisson rate'.",
+              "hidden_cues": [
+                "For a Poisson variable the variance equals the mean. Square the reported standard deviation before calculating the zero count probability."
+              ]
             }
           ],
           "practice_problems": [
@@ -6090,7 +6126,7 @@
             {
               "id": "ex_2_5_4",
               "title": "Reverse problem: the 95th percentile",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$x_{95}\\approx124.67$",
               "revealing_phrases": [
                 "separates the top 5%",
@@ -6174,7 +6210,10 @@
               "answer": "$P(A+B>85)\\approx0.1587$ (about 15.87%).",
               "verification": "Python: var 9+16=25, sd 5; 1-norm.cdf(85,80,5)=0.15865525393145707.",
               "exam_tip": "The classic trap is $\\sigma_A+\\sigma_B=7$; the correct spread is $\\sqrt{\\sigma_A^{2}+\\sigma_B^{2}}=5$.",
-              "exam_phrasing": "Multi-step exam stem (Normal distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Sum of two independent normal scores'."
+              "exam_phrasing": "Multi-step exam stem (Normal distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Sum of two independent normal scores'.",
+              "hidden_cues": [
+                "«Independent» makes variances add when combining the two scores. Standardize using the square root of their sum."
+              ]
             },
             {
               "id": "ex_2_5_6",
@@ -6208,7 +6247,10 @@
               "answer": "About $0.0455$, i.e. $4.55\\%$ of bolts are rejected.",
               "verification": "Python: 1-(norm.cdf(2)-norm.cdf(-2))=0.04550026389635842.",
               "exam_tip": "When tolerance limits land on $\\mu\\pm k\\sigma$, subtract the empirical central probability from 1 to get the reject rate.",
-              "exam_phrasing": "Multi-step exam stem (Normal distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Two-sided specification and reject rate'."
+              "exam_phrasing": "Multi-step exam stem (Normal distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Two-sided specification and reject rate'.",
+              "hidden_cues": [
+                "«Outside» means combining both tails. The specification is centered at the mean, so the two tail probabilities agree."
+              ]
             }
           ],
           "practice_problems": [
@@ -6764,7 +6806,7 @@
             {
               "id": "ex_2_6_4",
               "title": "Reverse wording: exactly ten trials for the third success",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$P\\approx0.0800$",
               "revealing_phrases": [
                 "exactly the tenth trial",
@@ -6847,7 +6889,10 @@
               "answer": "(a) 20 good components on average; (b) 25 inspected in total; (c) standard deviation $=10$.",
               "verification": "Python: 5*0.8/0.2=20; 5*0.8/0.2**2=100; $\\sqrt{100}$=10; scipy nbinom(5,0.2) mean 20, var 100.",
               "exam_tip": "Read which outcome is the 'success': the failure count is what the mean $n(1-p)/p$ gives; add $n$ only for total trials.",
-              "exam_phrasing": "Multi-step exam stem (Negative binomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Expected trials, variance and interpretation'."
+              "exam_phrasing": "Multi-step exam stem (Negative binomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Expected trials, variance and interpretation'.",
+              "hidden_cues": [
+                "The stopping rule fixes the fifth defective. The requested good components count excludes all five defective components."
+              ]
             },
             {
               "id": "ex_2_6_6",
@@ -6886,7 +6931,10 @@
               "answer": "$P(X=2)=(0.85)^{2}(0.15)\\approx0.1084$ (about 10.84%), matching the geometric result.",
               "verification": "Python: 0.85**2*0.15=0.108375 equals scipy.stats.nbinom.pmf(2,1,0.15).",
               "exam_tip": "If only ONE success is awaited, drop straight to the geometric PMF $(1-p)^{x}p$; it is the $n=1$ negative binomial.",
-              "exam_phrasing": "Multi-step exam stem (Negative binomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Geometric special case recovered'."
+              "exam_phrasing": "Multi-step exam stem (Negative binomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Geometric special case recovered'.",
+              "hidden_cues": [
+                "«Until the first» sets the target success count to one. Exactly three encounters means two failures, then a success."
+              ]
             }
           ],
           "practice_problems": [
@@ -7431,7 +7479,10 @@
               "answer": "$P(6,1,1)\\approx0.1318$ (about 13.18%).",
               "verification": "Python: 56*0.7**6*0.2*0.1=0.13176687999999998 equals scipy.stats.multinomial.pmf([6,1,1],8,[0.7,0.2,0.1]).",
               "exam_tip": "'The rest split as ...' is a cue to fill in the remaining counts so they total $n$; then it is a routine multinomial.",
-              "exam_phrasing": "Multi-step exam stem (Multinomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Grade distribution with a combined event'."
+              "exam_phrasing": "Multi-step exam stem (Multinomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Grade distribution with a combined event'.",
+              "hidden_cues": [
+                "The three category counts are constrained together, and their arrangements need a multinomial coefficient."
+              ]
             },
             {
               "id": "ex_2_7_5",
@@ -7469,12 +7520,15 @@
               "answer": "(a) $E[X_A]=50$, $\\operatorname{Var}(X_A)=25$; (b) $\\operatorname{Cov}(X_A,X_B)=-15$.",
               "verification": "Python: 100*0.5=50; 100*0.5*0.5=25; -100*0.5*0.3=-15.",
               "exam_tip": "For one category think binomial; for a pair the covariance is always negative because the counts share the fixed total $n$.",
-              "exam_phrasing": "Multi-step exam stem (Multinomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Marginal mean, variance and covariance in a poll'."
+              "exam_phrasing": "Multi-step exam stem (Multinomial distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Marginal mean, variance and covariance in a poll'.",
+              "hidden_cues": [
+                "The counts compete within the same fixed sample, so their covariance is negative under the multinomial model."
+              ]
             },
             {
               "id": "ex_2_7_6",
               "title": "Reducing to a binomial by merging categories",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$P(X_1=3)=0.2304$",
               "revealing_phrases": [
                 "only care about one colour",
@@ -8105,7 +8159,10 @@
               "answer": "$P(X\\le3)\\approx0.7149$ (about 71.49%).",
               "verification": "Python: 1-sum_{i=0}^{4} exp(-6)*6**i/factorial(i)=0.7149434996833688 equals scipy gamma.cdf(3,5,scale=1/2) and 1-poisson.cdf(4,6).",
               "exam_tip": "For 'the $n$th event by time $t$', set the Poisson mean $\\lambda t$ and sum the first $n$ Poisson terms, then subtract from 1.",
-              "exam_phrasing": "Multi-step exam stem (Erlang and gamma distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Waiting time to the fifth customer'."
+              "exam_phrasing": "Multi-step exam stem (Erlang and gamma distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Waiting time to the fifth customer'.",
+              "hidden_cues": [
+                "A fifth arrival within three hours is equivalent to at least five Poisson arrivals during that interval."
+              ]
             },
             {
               "id": "ex_2_8_5",
@@ -8144,12 +8201,15 @@
               "answer": "Mean $6$ cm, variance $18$; $P(X>10)\\approx0.1546$ (about 15.46%).",
               "verification": "Python: 2*3=6, 2*9=18; exp(-10/3)*(1+10/3)=0.15458730 equals scipy gamma.sf(10,2,scale=3).",
               "exam_tip": "For integer shape you can always cross-check a gamma tail against a Poisson sum; for non-integer shape you must use software.",
-              "exam_phrasing": "Multi-step exam stem (Erlang and gamma distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Rainfall amount via a general gamma tail'."
+              "exam_phrasing": "Multi-step exam stem (Erlang and gamma distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Rainfall amount via a general gamma tail'.",
+              "hidden_cues": [
+                "The problem supplies a scale of 3 and a rate of 1/3. Use one parameterization consistently in the survival function."
+              ]
             },
             {
               "id": "ex_2_8_6",
               "title": "Gamma function evaluation with half-integer shape",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$\\Gamma(5/2)=\\tfrac34\\sqrt{\\pi}\\approx1.3293$",
               "revealing_phrases": [
                 "shape 5/2",
@@ -8851,7 +8911,7 @@
             {
               "id": "ex_3_1_4",
               "title": "Non-rectangular region: integrate over a triangle",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$P(X+3Y\\le 3)=3/16$",
               "question": "$(X,Y)$ is uniform on $[0,4]\\times[0,2]$ with density $\\tfrac18$. Find $P(X+3Y\\le 3)$.",
               "revealing_phrases": [
@@ -8943,7 +9003,10 @@
               "answer": "(a) $f_{X,Y}(x,y)=\\tfrac1x$ on $\\{0\\le y\\le x,\\ 1\\le x\\le 2\\}$. (b) $f_Y(y)=\\ln 2$ for $0\\le y\\le 1$ and $f_Y(y)=\\ln 2-\\ln y$ for $1<y\\le 2$.",
               "verification": "SymPy: integrate(1/x,(x,1,2))=log(2); integrate(1/x,(x,y,2))=log(2/y)=ln2-ln y; total integral of f_Y over support = 1.",
               "exam_tip": "When a limit depends on the other variable, split the marginal into pieces at the value where the limit switches (here y=1).",
-              "exam_phrasing": "Multi-step exam stem (Joint distributions, marginals, and conditionals): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Build a joint from a conditional and a marginal, then get the other marginal'."
+              "exam_phrasing": "Multi-step exam stem (Joint distributions, marginals, and conditionals): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Build a joint from a conditional and a marginal, then get the other marginal'.",
+              "hidden_cues": [
+                "The upper limit for Y is x, so for fixed y the integral in x starts at the larger of 1 and y."
+              ]
             },
             {
               "id": "ex_3_1_6",
@@ -8987,7 +9050,10 @@
               "answer": "(a) $f_{X,Y}(2,0)=\\tfrac{1}{12},\\ f_{X,Y}(1,1)=\\tfrac12,\\ f_{X,Y}(0,2)=\\tfrac{5}{12}$. (b) $P(X\\ge 1)=\\tfrac{7}{12}$.",
               "verification": "Python: 1/12+1/2+5/12=1; 1/2+1/12=7/12. (These equal the hypergeometric values C(3,x)C(6,2-x)/C(9,2).)",
               "exam_tip": "Use the constraint X+Y=n to shrink the number of cells you must compute, and add disjoint outcomes into the same (x,y) cell.",
-              "exam_phrasing": "Multi-step exam stem (Joint distributions, marginals, and conditionals): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Joint PMF from an experiment, then a probability question'."
+              "exam_phrasing": "Multi-step exam stem (Joint distributions, marginals, and conditionals): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Joint PMF from an experiment, then a probability question'.",
+              "hidden_cues": [
+                "Exactly two balls are drawn, so the joint PMF has support only where the green and blue counts sum to two."
+              ]
             }
           ],
           "practice_problems": [
@@ -9549,7 +9615,7 @@
             {
               "id": "ex_3_2_4",
               "title": "Lottery: matching in a 6-of-49 draw",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$P(\\text{match exactly }3)=8815/499422\\approx 0.01765$",
               "question": "In a 6-of-49 lottery, 6 numbers are drawn without replacement from 49. Your ticket picks 6 numbers, splitting the 49 into 6 'winning' and 43 'losing'. What is the probability your ticket matches exactly 3 of the drawn numbers?",
               "revealing_phrases": [
@@ -9636,12 +9702,15 @@
               "answer": "(a) Feasible: (0,3),(1,2),(2,1),(3,0). (b) $f(3,0)=\\tfrac{1}{84}$, $f(0,3)=\\tfrac{5}{21}$. (c) $f(3,1)=0$ because $3+1\\ne 3$. Total $=1$.",
               "verification": "Python: values (0,3)=5/21,(1,2)=15/28,(2,1)=3/14,(3,0)=1/84; sum = 1.",
               "exam_tip": "Before plugging numbers, reject any tuple whose counts do not add to n — it saves time and avoids nonsense answers.",
-              "exam_phrasing": "Multi-step exam stem (Multivariate hypergeometric distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Impossible tuple and a full-table check'."
+              "exam_phrasing": "Multi-step exam stem (Multivariate hypergeometric distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Impossible tuple and a full-table check'.",
+              "hidden_cues": [
+                "A count tuple must have nonnegative feasible entries that sum to the three draws."
+              ]
             },
             {
               "id": "ex_3_2_6",
               "title": "Reverse problem: solve for a category count from a target probability",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$r=3$ red balls make $P(2\\text{ red})=1/2$? No — the consistent value is checked to be $r=3$ gives $3/10$; correct solve gives no integer, so answer is the feasibility analysis",
               "question": "A box has 4 white balls and r red balls. Two balls are drawn without replacement. It is given that P(exactly 1 white and 1 red) = 8/15. Find r.",
               "revealing_phrases": [
@@ -10288,7 +10357,10 @@
               "answer": "(a) Yes, independent (zero covariance for jointly normal variables). (b) $f_{X,Y}=f_X f_Y$ with $X\\sim N(5,1)$, $Y\\sim N(4,1)$.",
               "verification": "SymPy: with Sigma=I and mu=(5,4), 1/(2pi) exp(-((x-5)^2+(y-4)^2)/2) = product of N(5,1) and N(4,1) densities (difference simplifies to 0).",
               "exam_tip": "State the caveat: 'uncorrelated => independent' is special to jointly normal variables; in general it is false.",
-              "exam_phrasing": "Multi-step exam stem (Multivariate normal distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Independence check via the covariance matrix'."
+              "exam_phrasing": "Multi-step exam stem (Multivariate normal distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Independence check via the covariance matrix'.",
+              "hidden_cues": [
+                "The question specifies a jointly normal pair, where zero off-diagonal covariance is sufficient for independence."
+              ]
             },
             {
               "id": "ex_3_3_5",
@@ -10332,12 +10404,15 @@
               "answer": "$X\\mid Y=y\\sim N(\\rho y,\\ 1-\\rho^2)$; for $\\rho=0.5,\\ y=2$ this is $N(1,\\ 0.75)$.",
               "verification": "SymPy: simplify(f_{X,Y}/f_Y) minus the N(rho*y,1-rho^2) density = 0.",
               "exam_tip": "Conditioning on a correlated normal both SHIFTS the mean (toward rho*y) and SHRINKS the variance (by factor 1-rho^2); both effects earn marks.",
-              "exam_phrasing": "Multi-step exam stem (Multivariate normal distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Conditional distribution of a bivariate normal'."
+              "exam_phrasing": "Multi-step exam stem (Multivariate normal distribution): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Conditional distribution of a bivariate normal'.",
+              "hidden_cues": [
+                "The means are zero and both standard deviations are one. Conditioning changes the mean by the observed value times the correlation."
+              ]
             },
             {
               "id": "ex_3_3_6",
               "title": "Validity of a covariance matrix and effect of correlation",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "valid iff $|\\sigma_{12}|<\\sqrt{6}$; $\\sigma_{12}=3$ invalid, $=2$ valid",
               "question": "Consider $\\Sigma=\\begin{pmatrix}2&\\sigma_{12}\\\\ \\sigma_{12}&3\\end{pmatrix}$ as a candidate covariance matrix for a bivariate normal. (a) For which $\\sigma_{12}$ is $\\Sigma$ a valid (positive-determinant) covariance matrix? (b) Is $\\sigma_{12}=3$ allowed? (c) What correlation does $\\sigma_{12}=2$ give?",
               "revealing_phrases": [
@@ -10923,7 +10998,7 @@
             {
               "id": "ex_3_4_4",
               "title": "Reconstruct a full joint/conditional table from partial data",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "joint (E,R): .35,.15,.45,.05; $f_{R|E}(0|1)=0.75$",
               "question": "In an hour, P(see eagle)=0.2, P(see rabbit)=0.5, P(see both)=0.05. Let E,R be 0/1 indicators. (a) Complete the joint PMF and marginals. (b) Find the conditional PMFs of R given E=1.",
               "revealing_phrases": [
@@ -11010,12 +11085,15 @@
               "answer": "$f_{Y\\mid X}(y\\mid x)=\\dfrac{x+y}{2(x+1)}$ (integrates to 1); $P(Y<1\\mid X=0.5)=\\tfrac13$.",
               "verification": "SymPy: ((x+y)/3)/((2/3)(x+1))=(x+y)/(2(x+1)); integrate over y 0..2 =1; integrate at x=1/2 over y 0..1 = 1/3.",
               "exam_tip": "Always confirm the conditional integrates/sums to 1 before using it to compute a probability.",
-              "exam_phrasing": "Multi-step exam stem (Independence and conditional distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Conditional density from a continuous joint (with normalisation check)'."
+              "exam_phrasing": "Multi-step exam stem (Independence and conditional distributions): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Conditional density from a continuous joint (with normalisation check)'.",
+              "hidden_cues": [
+                "The conditional density is joint divided by the marginal at the fixed x. Integrate only over the stated y support."
+              ]
             },
             {
               "id": "ex_3_4_6",
               "title": "Independence for a continuous joint: factorisation and support trap",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$f=4xy$ on unit square: independent; $f=1/x$ on wedge: dependent",
               "question": "(a) For $f_{X,Y}(x,y)=4xy$ on $[0,1]\\times[0,1]$, are X and Y independent? (b) For $f_{X,Y}(x,y)=\\tfrac1x$ on $\\{0\\le y\\le x,\\ 1\\le x\\le 2\\}$, are they independent?",
               "revealing_phrases": [
@@ -11584,7 +11662,7 @@
             {
               "id": "ex_3_5_4",
               "title": "Dependence without causation: common-cause confounding",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "A,B dependent yet neither causes the other (common cause C)",
               "question": "A fair die is rolled once. Let $C$='roll is even'. Define $A$='roll is in {2,4}' and $B$='roll is in {4,6}'. (a) Show A and B are stochastically dependent. (b) Explain why this dependence is NOT evidence that A causes B.",
               "revealing_phrases": [
@@ -11671,7 +11749,10 @@
               "answer": "$E(\\text{No,UG})=80$, $E(\\text{No,Grad})=72$; observed (100, 50) differ from these, so education and belief are not exactly independent — a chi-square test would quantify the departure.",
               "verification": "Python: 200*200/500=80; 200*180/500=72; marginals p=(0.24,0.4,0.36),(0.4,0.6) reproduce these expected counts.",
               "exam_tip": "For real tables use expected = row total x column total / grand total; never expect an exact product-rule match.",
-              "exam_phrasing": "Multi-step exam stem (Stochastic independence and causality): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Approximate independence in real count data'."
+              "exam_phrasing": "Multi-step exam stem (Stochastic independence and causality): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Approximate independence in real count data'.",
+              "hidden_cues": [
+                "Compare the observed table with expected counts under the independence model. A numerical difference alone does not establish population association."
+              ]
             },
             {
               "id": "ex_3_5_6",
@@ -11710,7 +11791,10 @@
               "answer": "(a) Independent: $P(A\\cap B)=\\tfrac14=P(A)P(B)$. (b) Independence only means the product rule holds; it makes no statement about cause and effect.",
               "verification": "Python enumeration: P(A)=1/2, P(B)=1/2, P(A and B)=1/4 (both even, 9 outcomes).",
               "exam_tip": "Independence and causality are orthogonal: an exam answer should test the product rule for the former and reason about mechanism separately for the latter.",
-              "exam_phrasing": "Multi-step exam stem (Stochastic independence and causality): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Independence can coexist with a causal-style setup'."
+              "exam_phrasing": "Multi-step exam stem (Stochastic independence and causality): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Independence can coexist with a causal-style setup'.",
+              "hidden_cues": [
+                "List the ordered outcomes satisfying both events and compare with the product of the two marginal probabilities."
+              ]
             }
           ],
           "practice_problems": [
@@ -12406,7 +12490,10 @@
               "answer": "$E[X_1X_2+X_2^2]=\\tfrac{7}{9}\\approx0.778$.",
               "verification": "SymPy: integrate(integrate((x1*x2+x2**2)*(2/3)*(x1+2*x2),(x1,0,1)),(x2,0,1)) = 7/9",
               "exam_tip": "Integrate the inner variable fully to a function of the outer one before doing the outer integral; label which variable you integrate first.",
-              "exam_phrasing": "Multi-step exam stem (Calculation of expected values): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Function of a random vector via a double integral'."
+              "exam_phrasing": "Multi-step exam stem (Calculation of expected values): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Function of a random vector via a double integral'.",
+              "hidden_cues": [
+                "For a function of a pair, average that function against the joint density over its stated square support."
+              ]
             },
             {
               "id": "ex_4_1_5",
@@ -12449,12 +12536,15 @@
               "answer": "$E[X\\mid Y]=\\dfrac{3y+4}{6(y+1)}$; at $y=\\tfrac13$ it equals $\\tfrac58=0.625$.",
               "verification": "SymPy: f_Y=(2/3)(y+1); E[X|Y]=(3y+4)/(6(y+1)); subs y=1/3 -> 5/8",
               "exam_tip": "Always divide by the marginal f_Y(y); forgetting it is the classic lost method mark in conditional expectation.",
-              "exam_phrasing": "Multi-step exam stem (Calculation of expected values): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Conditional expectation E[X|Y=y]'."
+              "exam_phrasing": "Multi-step exam stem (Calculation of expected values): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Conditional expectation E[X|Y=y]'.",
+              "hidden_cues": [
+                "Fix y first, divide by its marginal, then integrate x times the resulting density. Evaluate at y=1/3 last."
+              ]
             },
             {
               "id": "ex_4_1_6",
               "title": "Decision game: mixed E[g(X)] with linearity and interpretation",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$E[\\text{gain}]=0.50$ dollars, so the game is favourable; and $E[2X+3]=7$ on $\\mathrm{Unif}(-2,6)$",
               "question": "(a) A four-faced die is rolled: rolling 1, 2, or 3 pays the face value in dollars, but rolling 4 forces the player to pay 4 dollars. Each face is equally likely. Find the expected gain and decide whether to play. (b) For X ~ Uniform(-2,6), use linearity to compute E[2X+3].",
               "revealing_phrases": [
@@ -13198,7 +13288,7 @@
             {
               "id": "ex_4_2_4",
               "title": "Cov = 0 but not independent (dependence trap)",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$\\mathrm{Cov}(X,Y)=0$ yet $X,Y$ dependent",
               "question": "The joint PMF of (X,Y) is: P(0,0)=1/3, P(2,0)=1/3, P(1,1)=1/3 (all other cells 0). Show Cov(X,Y)=0 but that X and Y are not independent.",
               "revealing_phrases": [
@@ -13278,12 +13368,15 @@
               "answer": "$\\mathrm{Var}(X+Y)=\\tfrac{5}{36}\\approx0.139$ and $\\mathrm{Var}(2X+3Y)=\\tfrac{151}{162}\\approx0.932$.",
               "verification": "SymPy: 23/324+13/162+2*(-1/162)=5/36; 4*(23/324)+9*(13/162)+12*(-1/162)=151/162",
               "exam_tip": "The covariance is negative here, so it reduces the variance of the sum; keep its sign when substituting.",
-              "exam_phrasing": "Multi-step exam stem (Covariance, moments, and moment generating function): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Variance of a linear combination with covariance'."
+              "exam_phrasing": "Multi-step exam stem (Covariance, moments, and moment generating function): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Variance of a linear combination with covariance'.",
+              "hidden_cues": [
+                "The covariance contributes twice the product of the two linear coefficients; it does not disappear in a weighted sum."
+              ]
             },
             {
               "id": "ex_4_2_6",
               "title": "MGF of a gamma: derive mean and variance (reparametrization trap)",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$E[X]=\\alpha/\\beta,\\ \\mathrm{Var}(X)=\\alpha/\\beta^2$",
               "question": "For X ~ Gamma(alpha, beta) with MGF mgf(t)=(1 - t/beta)^{-alpha} for t<beta, use the MGF to show E[X]=alpha/beta and Var(X)=alpha/beta^2.",
               "revealing_phrases": [
@@ -13968,7 +14061,10 @@
               "answer": "$\\mathrm{Skew}=2$ (strong right skew) and $\\mathrm{Kurt}=9$ (much heavier tails than the normal's 3), independent of lambda.",
               "verification": "SymPy: for Exp(lambda), skew = 2 and kurt = 9 for all lambda (also numerically at lambda=1)",
               "exam_tip": "Note both shape numbers are scale-free (lambda cancels); the exponential is a canonical heavy-right-tail example.",
-              "exam_phrasing": "Multi-step exam stem (Skewness and kurtosis): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Skewness and kurtosis of the exponential distribution'."
+              "exam_phrasing": "Multi-step exam stem (Skewness and kurtosis): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Skewness and kurtosis of the exponential distribution'.",
+              "hidden_cues": [
+                "Skewness and kurtosis are standardized central moments. A positive rescaling of an exponential variable leaves them unchanged."
+              ]
             },
             {
               "id": "ex_4_3_5",
@@ -14006,12 +14102,15 @@
               "answer": "$\\mathrm{Kurt}=\\tfrac{9}{5}=1.8<3$: light tails. No value can exceed $\\sqrt{3}\\approx1.73$ standard deviations from the mean, so outliers are impossible.",
               "verification": "SymPy: Uniform(a,b) kurtosis = 9/5; Uniform(0,1) sigma ~ 0.2887 so max |X-mu|/sigma = 0.5/0.2887 ~ 1.73",
               "exam_tip": "Because kurtosis is scale-free, the endpoints a,b never appear in the answer.",
-              "exam_phrasing": "Multi-step exam stem (Skewness and kurtosis): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Kurtosis of the uniform distribution (light-tail case)'."
+              "exam_phrasing": "Multi-step exam stem (Skewness and kurtosis): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Kurtosis of the uniform distribution (light-tail case)'.",
+              "hidden_cues": [
+                "Bound the distance from the midpoint by half the interval width, then divide by the uniform standard deviation."
+              ]
             },
             {
               "id": "ex_4_3_6",
               "title": "Discrete skewness assembled from raw moments",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$\\mathrm{Skew}=\\dfrac{496\\sqrt{129}}{5547}\\approx1.016$",
               "question": "A discrete X has PMF f(0)=0.5, f(1)=0.3, f(3)=0.2. Compute the skewness using the raw-moment assembly E[(X-mu)^3]=E[X^3]-3mu E[X^2]+2mu^3.",
               "revealing_phrases": [
@@ -14429,7 +14528,7 @@
           "summary": "Markov's inequality bounds the upper-tail probability of a non-negative random variable using nothing but its mean: $P(X\\ge t)\\le E[X]/t$. By feeding a well-chosen non-negative transform into Markov's inequality you obtain the absolute-value version, the moment-generating (Chernoff) version, and the second-moment version, and from the second-moment version applied to $X-\\mu$ you get Chebyshev's inequality $P(|X-\\mu|\\ge t)\\le \\sigma^2/t^2$. These are worst-case guarantees that hold for any distribution meeting the assumptions, so they are usually loose but always valid.",
           "intuition": "Think of probability mass as weight sitting on the number line and the mean as the balance point. If the average is small, only a little weight can sit far out to the right, because a tiny bit of mass placed very far away would drag the mean up. Markov turns that squeeze into a number. Chebyshev applies the same squeeze to the squared distance from the mean: a small variance means little weight can live far from the centre in either direction.",
           "why_it_matters": "Use these inequalities when you know a summary of a distribution (mean, or mean and variance, or the MGF) but not the distribution itself, and you still need a guaranteed ceiling on the chance of an extreme deviation, for example bounding the error of an estimate or certifying a machine-learning accuracy. Their limitation is looseness: because they must hold for the worst distribution consistent with the given moments, the true probability is often far below the bound, so never report a Markov/Chebyshev bound as the actual probability.",
-          "explanation": "Markov requires two things: X non-negative and a finite mean. Its one-line proof splits the expectation integral at t and replaces X by the smaller constant t on the tail: $E[X]\\ge \\int_t^\\infty t\\,f(x)\\,dx = t\\,P(X\\ge t)$. To handle a general (possibly negative) random variable, apply Markov to a non-negative transform g(X) with g strictly increasing, because then $\\{X\\ge t\\}=\\{g(X)\\ge g(t)\\}$ and $P(X\\ge t)\\le E[g(X)]/g(t)$. For a two-sided event, instead apply Markov directly to the non-negative variable |X|; the absolute-value function is not strictly increasing on the whole real line. This gives $P(|X|\\ge t)\\le E|X|/t$; choosing $g(x)=e^{sx}$ gives the Chernoff bound $P(X\\ge t)\\le E[e^{sX}]/e^{st}$, which you then minimise over $s>0$; choosing $g(x)=x^2$ on $|X-\\mu|$ gives Chebyshev. Chebyshev's $k$-standard-deviation form, $P(|X-\\mu|\\ge k\\sigma)\\le 1/k^2$, is worth memorising.",
+          "explanation": "Markov requires two things: X non-negative and a finite mean. Its one-line proof splits the expectation integral at t and replaces X by the smaller constant t on the tail: $E[X]\\ge \\int_t^\\infty t\\,f(x)\\,dx = t\\,P(X\\ge t)$. To handle a general (possibly negative) random variable, apply Markov to a non-negative transform g(X) with g strictly increasing, because then $\\{X\\ge t\\}=\\{g(X)\\ge g(t)\\}$ and $P(X\\ge t)\\le E[g(X)]/g(t)$. For a two-sided event, instead apply Markov directly to the non-negative variable |X|; the absolute-value function is not strictly increasing on the whole real line. This gives $P(|X|\\ge t)\\le E|X|/t$; choosing $g(x)=e^{sx}$ gives the Chernoff bound $P(X\\ge t)\\le E[e^{sX}]/e^{st}$, which you then minimise over $s>0$; choosing $g(x)=x^2$ on $|X-\\mu|$ gives Chebyshev. Chebyshev's $k$-standard-deviation form, $P(|X-\\mu|\\ge k\\sigma)\\le 1/k^2$, is worth memorising.\n\nIf observations are independent, identically distributed, and all lie between $a$ and $b$ with $a<b$, Hoeffding gives a bound on the sample mean without requiring the variance. For a positive tolerance $t$, $P(|\\bar{X}-\\mu|\\ge t)\\le 2\\exp(-2nt^2/(b-a)^2)$. The width $b-a$ comes from the population bounds, not the smallest and largest observed values. For 200 independent pass/fail trials recorded as 0 or 1 and tolerance 0.10, the bound is $2e^{-4}\\approx0.0366$. This is an upper bound on repeated-sample error.",
           "connections": "Markov's inequality is the root from which the absolute-value, Chernoff/MGF, second-moment, and Chebyshev inequalities all grow, so it links back to Unit 4's moments and moment generating functions (the Chernoff step needs the MGF). Chebyshev in turn is the engine that proves the weak law of large numbers in Section 5.2. Hoeffding's inequality gives exponentially tighter bounds when the variables are bounded.",
           "misconceptions": [
             {
@@ -14450,7 +14549,8 @@
             "Use plain Markov P(X>=t)<=E[X]/t when X>=0 and only the mean is known.",
             "Use the absolute-value Markov P(|X|>=t)<=E|X|/t when X can be negative but you only know E|X|.",
             "Use the MGF/Chernoff form P(X>=t)<=E[e^{sX}]/e^{st}, minimised over s>0, when the moment generating function is available and you want the tightest exponential tail bound.",
-            "Use the second-moment form P(|X|>=t)<=E[X^2]/t^2 for a mean-zero variable, and Chebyshev P(|X-mu|>=t)<=sigma^2/t^2 (or the k-sigma form <=1/k^2) whenever mean and variance are both known and the deviation is measured from the mean."
+            "Use the second-moment form P(|X|>=t)<=E[X^2]/t^2 for a mean-zero variable, and Chebyshev P(|X-mu|>=t)<=sigma^2/t^2 (or the k-sigma form <=1/k^2) whenever mean and variance are both known and the deviation is measured from the mean.",
+            "Consider Hoeffding for a sample mean when independence and a known bounded range are justified. For a weak bound greater than 1, report the trivial upper bound of 1."
           ],
           "considerations": [
             "Confirm X>=0 before using plain Markov; otherwise switch to |X|, e^{sX}, or (X-mu)^2.",
@@ -14834,7 +14934,10 @@
               "answer": "The Chernoff bound is $5e^{-4}\\approx0.0916$, substantially tighter than plain Markov's $0.2$; the exact tail is $e^{-5}\\approx0.00674$.",
               "verification": "SymPy: E[e^{sX}]=1/(1-s); solve(diff(exp(-s*5)/(1-s),s),s)=[4/5]; bound at s*=5*exp(-4)=0.091578; plain Markov 1/5=0.2; exact exp(-5)=0.006738.",
               "exam_tip": "State the equivalence of events {X>=t} and {e^{sX}>=e^{st}} explicitly; that justification is the method mark for the whole Chernoff argument.",
-              "exam_phrasing": "Multi-step exam stem (Inequalities (Markov's inequality)): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Chernoff/MGF tightening of a Markov tail bound'."
+              "exam_phrasing": "Multi-step exam stem (Inequalities (Markov's inequality)): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Chernoff/MGF tightening of a Markov tail bound'.",
+              "hidden_cues": [
+                "A strictly increasing exponential transform preserves the tail event for positive transform parameter. Optimize only where the MGF is finite."
+              ]
             },
             {
               "id": "ex_5_1_5",
@@ -14881,12 +14984,15 @@
               "answer": "With $n=2500$ the guarantee is $\\ge1-\\tfrac{125}{4\\cdot2500}=0.9875$ (98.75%). For $\\ge95\\%$ we need $\\tfrac{125}{4n}\\le0.05$, i.e. $n\\ge625$.",
               "verification": "Python: 1-125/(4*2500)=0.9875 (matches coursebook p.176); solving 125/(4n)=0.05 gives n=625, so n>=625 guarantees >=95%.",
               "exam_tip": "The step 'p(1-p)<=1/4' is essential when p is unknown; without it the bound depends on the very parameter you are estimating.",
-              "exam_phrasing": "Multi-step exam stem (Inequalities (Markov's inequality)): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Chebyshev sample-mean bound and its reverse sample-size problem'."
+              "exam_phrasing": "Multi-step exam stem (Inequalities (Markov's inequality)): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Chebyshev sample-mean bound and its reverse sample-size problem'.",
+              "hidden_cues": [
+                "Use the worst-case bound on the binomial variance because p is unknown. The variance of an independent average is divided by its sample size."
+              ]
             },
             {
               "id": "ex_5_1_6",
               "title": "Chebyshev with a support (domain) trap for an exponential",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$P(|X-1|\\ge3)\\le\\tfrac19\\approx0.111$; exact $=e^{-4}\\approx0.0183$",
               "question": "Let X ~ Exponential(1), so mu=1 and sigma^2=1. Bound P(|X-1|>=3) with Chebyshev, then compute the exact probability, being careful about which part of the deviation region the exponential can actually reach.",
               "revealing_phrases": [
@@ -15006,6 +15112,12 @@
               "question": "What transform gives the Chernoff bound and why is it valid for Markov?",
               "answer": "$g(x)=e^{sx}$: it is non-negative and strictly increasing, so $\\{X\\ge t\\}=\\{e^{sX}\\ge e^{st}\\}$ and Markov applies to $e^{sX}$, giving $P(X\\ge t)\\le E[e^{sX}]/e^{st}$.",
               "type": "explain"
+            },
+            {
+              "question": "Why would you not use the sample minimum and maximum as the only justification for applying Hoeffding?",
+              "answer": "Hoeffding uses bounds on what each observation can be under the model. The sample extrema only describe the observations that happened to occur.",
+              "answer_explanation": "An unobserved rare value could be outside the sample range. The exponential bound uses the full guaranteed range, so substituting a range from the same sample can make the result too optimistic.",
+              "answer_example": "Recording a success as 1 and a failure as 0 guarantees the range in advance, including for a batch in which all observations happen to be successes."
             }
           ],
           "source_refs": [
@@ -15571,7 +15683,7 @@
             {
               "id": "ex_5_2_4",
               "title": "Reverse problem: sample size for a target accuracy",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "result_summary": "$n\\ge1600$ guarantees the required accuracy",
               "question": "Observations are i.i.d. with variance sigma^2=4 and unknown mean mu. How large must the sample be so that, by Chebyshev, the sample mean lies within 0.5 of mu with probability at least 99%?",
               "revealing_phrases": [
@@ -15650,7 +15762,10 @@
               "answer": "A sample of $n\\ge2000$ tosses guarantees the sample mean estimates p to within 0.05 with probability at least 95%, whatever p is.",
               "verification": "Python: 1/(4*0.05*0.05**2) = 2000.0.",
               "exam_tip": "The p(1-p)<=1/4 bound is the key move for any unknown-proportion sample-size question; state it explicitly.",
-              "exam_phrasing": "Multi-step exam stem (The law of large numbers): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Coin-polling sample size via the worst-case Bernoulli variance'."
+              "exam_phrasing": "Multi-step exam stem (The law of large numbers): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Coin-polling sample size via the worst-case Bernoulli variance'.",
+              "hidden_cues": [
+                "The Bernoulli variance is at most 1/4 for every unknown p. Choose the sample size from that worst case."
+              ]
             },
             {
               "id": "ex_5_2_6",
@@ -15690,7 +15805,10 @@
               "answer": "Since $0\\le P(|\\bar X-p|>t)\\le \\tfrac{1}{4nt^2}\\to0$ as $n\\to\\infty$ for every fixed $t>0$, the sample mean converges in probability to p, proving the WLLN for Bernoulli trials.",
               "verification": "SymPy: limit(1/(4*n*t**2), n, oo) = 0 for fixed t>0; sanity check n=10000,t=0.01 gives 1/(4*10000*0.0001)=0.25 (finite, decreasing in n).",
               "exam_tip": "Name the final line 'convergence in probability': the WLLN is a statement about a limit of probabilities, and the examiner wants that phrase.",
-              "exam_phrasing": "Multi-step exam stem (The law of large numbers): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Proving the WLLN for Bernoulli trials via Chebyshev and a limit'."
+              "exam_phrasing": "Multi-step exam stem (The law of large numbers): Justify why the rule applies, combine the required probability/distribution steps cleanly, and verify bounds for 'Proving the WLLN for Bernoulli trials via Chebyshev and a limit'.",
+              "hidden_cues": [
+                "For every fixed positive tolerance, Chebyshev’s upper bound decreases to zero with n. This is convergence in probability."
+              ]
             }
           ],
           "practice_problems": [
@@ -16308,7 +16426,10 @@
               "answer": "|Cov(X,Y)|≤6; independence was not required.",
               "verification": "If Y=1.5 X plus a constant, this bound can be attained when Var(X)=4.",
               "exam_tip": "Exam tip (Bound covariance without independence): separate the formula line from numbers so Section 5.3 method marks stay clear even under arithmetic slips.",
-              "exam_phrasing": "Exam stems for 'Bound covariance without independence' (5.3 · Hard): identify the target distribution/moment quantity in Expectation inequalities: Cauchy–Schwarz and Jensen, verify assumptions (i.i.d., finite moments, scale vs. rate), then compute and interpret [5.3 #4]."
+              "exam_phrasing": "Exam stems for 'Bound covariance without independence' (5.3 · Hard): identify the target distribution/moment quantity in Expectation inequalities: Cauchy–Schwarz and Jensen, verify assumptions (i.i.d., finite moments, scale vs. rate), then compute and interpret [5.3 #4].",
+              "hidden_cues": [
+                "Apply Cauchy–Schwarz to the centered variables, so the required second moments are their variances."
+              ]
             },
             {
               "id": "ex_5_3_concave",
@@ -16372,12 +16493,15 @@
               "answer": "E[sqrt(X)]≤sqrt(E[X]); convex-Jensen direction would be wrong here.",
               "verification": "Squaring the nonnegative values gives 1≤2.",
               "exam_tip": "Exam tip (Reverse the direction for a concave function): separate the formula line from numbers so Section 5.3 method marks stay clear even under arithmetic slips.",
-              "exam_phrasing": "Exam stems for 'Reverse the direction for a concave function' (5.3 · Hard): identify the target distribution/moment quantity in Expectation inequalities: Cauchy–Schwarz and Jensen, verify assumptions (i.i.d., finite moments, scale vs. rate), then compute and interpret [5.3 #5]."
+              "exam_phrasing": "Exam stems for 'Reverse the direction for a concave function' (5.3 · Hard): identify the target distribution/moment quantity in Expectation inequalities: Cauchy–Schwarz and Jensen, verify assumptions (i.i.d., finite moments, scale vs. rate), then compute and interpret [5.3 #5].",
+              "hidden_cues": [
+                "The square root is concave on nonnegative inputs; its value at the average bounds the average of the square roots from above."
+              ]
             },
             {
               "id": "ex_5_3_equality",
               "title": "Recognize equality and limits of the information",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "question": "E[X²]=4 and Y=3 X. Find both sides of Cauchy–Schwarz.",
               "exam_plan": "Step 0 (Recognize equality and limits of the information): uncover hidden constraints/indexing in Section 5.3, rewrite explicit hypotheses, execute, then check each trap.",
               "knowns": [
@@ -17038,7 +17162,7 @@
             {
               "id": "ex_5_4_sum",
               "title": "Distinguish a sum from an average",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "question": "For 25 i.i.d. observations with μ=4 and σ=3, find the mean and standard deviation of their sum and average.",
               "exam_plan": "Step 0 (Distinguish a sum from an average): uncover hidden constraints/indexing in Section 5.4, rewrite explicit hypotheses, execute, then check each trap.",
               "knowns": [
@@ -17173,12 +17297,15 @@
               "answer": "Z=1 and the normal sampling distribution is exact under the stated model, even at n=4.",
               "verification": "10+1×2=12. The CLT is not needed to assert normality in this case.",
               "exam_tip": "Exam tip (Check whether a CLT approximation is needed): separate the formula line from numbers so Section 5.4 method marks stay clear even under arithmetic slips.",
-              "exam_phrasing": "Exam stems for 'Check whether a CLT approximation is needed' (5.4 · Hard): identify the target distribution/moment quantity in The central limit theorem and sample means, verify assumptions (i.i.d., finite moments, scale vs. rate), then compute and interpret [5.4 #5]."
+              "exam_phrasing": "Exam stems for 'Check whether a CLT approximation is needed' (5.4 · Hard): identify the target distribution/moment quantity in The central limit theorem and sample means, verify assumptions (i.i.d., finite moments, scale vs. rate), then compute and interpret [5.4 #5].",
+              "hidden_cues": [
+                "Normally distributed independent observations give an exactly normal sample mean. Its standard deviation is the population standard deviation divided by the square root of n."
+              ]
             },
             {
               "id": "ex_5_4_conditions",
               "title": "Reject an unjustified approximation",
-              "difficulty": "Tricky (Hidden Element)",
+              "difficulty": "Hard (Hidden Element)",
               "question": "A population has no finite variance. Can you apply the classical i.i.d. finite-variance CLT just because n=1000?",
               "exam_plan": "Step 0 (Reject an unjustified approximation): uncover hidden constraints/indexing in Section 5.4, rewrite explicit hypotheses, execute, then check each trap.",
               "knowns": [
@@ -17465,7 +17592,11 @@
                   ]
                 }
               ],
-              "note": "Shaded right tail equals P(Z >= 1.645 | H_0) = 0.05 under the CLT normal approximation."
+              "note": "The reference area is approximately 0.05 under a standard normal null distribution. Check whether your standardized statistic follows that distribution exactly or approximately.",
+              "purpose": "Connect a one-sided upper critical value to the tail probability beyond it.",
+              "caption": "For a standard normal variable, approximately five percent of probability lies to the right of 1.645. The plot shows the visible part of that tail.",
+              "question": "If the cutoff increases, what happens to the probability of values beyond it?",
+              "answer": "The upper tail shrinks. For example, the probability beyond 2 is about 2.3 percent."
             }
           ],
           "comparisons": [
@@ -18034,14 +18165,16 @@
     "overview": "The assessment is a written exam on probability and statistics. It tests definitions and axioms, counting, conditional probability and Bayes, the standard discrete and continuous distributions (with their means and variances), joint/multivariate distributions and independence, expectation and moments, and the limit theorems and inequalities. Numeric answers must show the setup, the substituted formula, and a final value.",
     "signals": [
       "The Review Book grades questions Easy/Medium/Difficult across all five units.",
-      "Every unit builds on Unit 1's definitions, counting, and Bayes."
+      "Every unit builds on Unit 1's definitions, counting, and Bayes.",
+      "Supplied IU model paper (DLBDSSPDS01-01): 20 questions and 90 points. The first 14 items are worth 3 points each, and the six written items are worth 6, 6, 8, 8, 10 and 10. Use that split to rehearse the sample-paper format."
     ],
     "task_types": [
       "Compute a probability from a named distribution given its parameters.",
       "Choose the correct distribution/counting scheme from a word problem.",
       "Apply Bayes' theorem to update a prior into a posterior.",
       "Derive or use an expectation, variance, covariance, or moment.",
-      "State and apply an inequality or a limit theorem."
+      "State and apply an inequality or a limit theorem.",
+      "For a written response, identify the joint, marginal or conditional quantity, state any needed modelling assumptions, and show the substitution and interpretation. Practise the same structure for moment and Bayes problems."
     ],
     "where_marks_are": [
       "Selecting the right distribution/counting scheme (order? replacement? discrete/continuous?).",
@@ -18176,7 +18309,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "7d15968d8a1ced3c794f784665d43631d4027aabc9417d7f859931982ca026a9",
+    "content_sha256": "7b5b332999239ff4f029daec97e8a2033917d8c030f3f431072ecddf0efacbcd",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner request in this workflow: use AI knowledge and web search as needed, verify and label outside additions; 2026-09-06."

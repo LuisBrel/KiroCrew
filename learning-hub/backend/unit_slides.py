@@ -39,6 +39,13 @@ _DECKS = {
         Deck("session-5", "Session_05_DLBDSCC01_05_Data_science_in_the_cloud.pdf",
              "79c6f38863053f9703d380d6ede7c4df3f58f7257a21887025030398c24eb506",
              (("u5", "Data Science in the Cloud", 3, "Data science in the cloud"),)),
+        Deck("course-recap", "Session_06_DLBDSCC01_06_OverallWrapUp.pdf",
+             "f81ce2da23333799d5e94900d38b3c06ca52f065dc8e39fa29ef4a5f054c000e",
+             (("u1", "Introduction to Cloud Computing", 6, "Course recap — cloud delivery models"),
+              ("u2", "Enabling Technologies", 8, "Course recap — Docker and containers"),
+              ("u3", "Serverless Computing", 11, "Course recap — serverless functions"),
+              ("u4", "Established Cloud Platforms", 14, "Course recap — platform comparison"),
+              ("u5", "Data Science in the Cloud", 15, "Course recap — data science on AWS"))),
     ),
     "statistics": (
         Deck("session-1", "Session_01_DLBDSSPDS01-01.pdf",

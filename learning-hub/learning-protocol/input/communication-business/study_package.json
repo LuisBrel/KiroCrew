@@ -86,6 +86,39 @@
               "question": "What three elements should remain clearly separated in a concise status or client message?",
               "answer": "Main conclusion/claim, supporting evidence with qualifications, and the requested next step."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.clear-writing"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Clear writing and message structure · learning map",
+              "root": "Clear writing and message structure",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Start with the reader and the decision or action they need to take."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Separate the main point, the evidence and the requested next step."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Prefer concrete terms over impressive-sounding claims, and preserve important qualifications."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Clear writing and message structure includes: Key idea: Start with the reader and the decision or action they need to take.; Key idea: Separate the main point, the evidence and the requested next step.; Key idea: Prefer concrete terms over impressive-sounding claims, and preserve important qualifications..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -131,6 +164,39 @@
               "type": "recall",
               "question": "Why is an AI persona simulation never equivalent to a real customer interview?",
               "answer": "A simulated persona cannot supply real-world workflow facts, constraints, or authentic buyer behavior."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.listening"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Listening and accurate summaries · learning map",
+              "root": "Listening and accurate summaries",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A useful summary reflects what was actually said and marks uncertainty."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Ask a check-back question before treating your interpretation as a requirement."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Listening is not agreement, and a simulation is not evidence of a real customer interview."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Listening and accurate summaries includes: Key idea: A useful summary reflects what was actually said and marks uncertainty.; Key idea: Ask a check-back question before treating your interpretation as a requirement.; Key idea: Listening is not agreement, and a simulation is not evidence of a real customer interview..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -179,6 +245,39 @@
               "question": "How do you prevent an analogy or simple example from misleading a non-technical stakeholder?",
               "answer": "Define unfamiliar terms simply, give one concrete example, state where the example breaks, and preserve key risks."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.explain"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Explaining technical ideas · learning map",
+              "root": "Explaining technical ideas",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Choose the detail the audience needs to make a decision."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Define unfamiliar terms, use an example, then state the example's limits."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Do not remove a material risk just to make an explanation sound simpler."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Explaining technical ideas includes: Key idea: Choose the detail the audience needs to make a decision.; Key idea: Define unfamiliar terms, use an example, then state the example's limits.; Key idea: Do not remove a material risk just to make an explanation sound simpler..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -224,6 +323,39 @@
               "type": "recall",
               "question": "Why should interviewers keep verbatim answers separate from interpretations in discovery notes?",
               "answer": "Separating raw quotes from hypotheses prevents confirmation bias from overwriting disconfirming evidence."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.questions"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Neutral questions and interview practice · learning map",
+              "root": "Neutral questions and interview practice",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Ask about concrete past behavior before asking whether someone likes a proposed feature."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Avoid putting the desired answer into the question."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Record evidence and interpretations separately, including cases that contradict the proposed solution."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Neutral questions and interview practice includes: Key idea: Ask about concrete past behavior before asking whether someone likes a proposed feature.; Key idea: Avoid putting the desired answer into the question.; Key idea: Record evidence and interpretations separately, including cases that contradict the proposed solution..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -272,6 +404,39 @@
               "question": "Name the four elements of a complete problem-discovery record.",
               "answer": "Who experiences it, when it occurs, current workarounds used, and measurable consequences."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-5-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.discovery"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Customer discovery and problem evidence · learning map",
+              "root": "Customer discovery and problem evidence",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Describe who experiences the problem, when it occurs, current workarounds and consequences."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A plausible persona produced by an agent does not validate a problem hypothesis."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Decide what observation would weaken the hypothesis."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Customer discovery and problem evidence includes: Key idea: Describe who experiences the problem, when it occurs, current workarounds and consequences.; Key idea: A plausible persona produced by an agent does not validate a problem hypothesis.; Key idea: Decide what observation would weaken the hypothesis..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -318,6 +483,39 @@
               "type": "recall",
               "question": "Why must acceptance criteria cover denied and failure cases alongside happy paths?",
               "answer": "Security, validation, and reliability failures usually happen at permission boundaries and invalid-input paths."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-6-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.requirements"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Requirements and acceptance criteria · learning map",
+              "root": "Requirements and acceptance criteria",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A requirement states an outcome or constraint."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Acceptance criteria describe observable conditions for deciding whether it was met."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Include denied and failure cases, not just successful use."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Requirements and acceptance criteria includes: Key idea: A requirement states an outcome or constraint.; Key idea: Acceptance criteria describe observable conditions for deciding whether it was met.; Key idea: Include denied and failure cases, not just successful use..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -366,6 +564,39 @@
               "question": "List the four lists every clean scope statement should include.",
               "answer": "Included deliverables, explicit exclusions, key assumptions, and open/undecided items."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-7-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.scope"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Scope, exclusions and change control · learning map",
+              "root": "Scope, exclusions and change control",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "State what is included, excluded, assumed and still undecided."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A new request can change time, cost or risk."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A change record shows the proposal and its impact before the owner agrees to it."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Scope, exclusions and change control includes: Key idea: State what is included, excluded, assumed and still undecided.; Key idea: A new request can change time, cost or risk.; Key idea: A change record shows the proposal and its impact before the owner agrees to it..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -413,6 +644,39 @@
               "question": "Why should an offer never promise revenue outcomes outside the team's control?",
               "answer": "Client sales depend on market demand, execution, and pricing factors beyond a single deliverable."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-8-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.offers"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Service offers and product outcomes · learning map",
+              "root": "Service offers and product outcomes",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A useful offer connects a specific customer problem to a bounded deliverable."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Define what the customer receives and how it will be evaluated."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Do not promise an outcome that depends on conditions you do not control."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Service offers and product outcomes includes: Key idea: A useful offer connects a specific customer problem to a bounded deliverable.; Key idea: Define what the customer receives and how it will be evaluated.; Key idea: Do not promise an outcome that depends on conditions you do not control..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -458,6 +722,35 @@
               "type": "recall",
               "question": "List at least five sections a clear decision-ready proposal packet contains.",
               "answer": "Problem, options, recommendation, scope, assumptions, risks, and the next decision needed."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-9-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.proposals"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Proposals and decision packets · learning map",
+              "root": "Proposals and decision packets",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A proposal makes the choice understandable: problem, options, recommendation, scope, assumptions, risks and next decision."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Keep pricing assumptions and contractual commitments visibly separate from internal draft analysis."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Proposals and decision packets includes: Key idea: A proposal makes the choice understandable: problem, options, recommendation, scope, assumptions, risks and next decision.; Key idea: Keep pricing assumptions and contractual commitments visibly separate from internal draft analysis..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -506,6 +799,39 @@
               "question": "Why use low/base/high demand scenarios in unit economics rather than one point forecast?",
               "answer": "Because future volume is uncertain, scenarios reveal sensitivity and break-even thresholds honestly."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-10-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.economics"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Pricing reasoning and unit economics · learning map",
+              "root": "Pricing reasoning and unit economics",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Start with explicit costs and units."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Revenue is not profit, and cash received is not the same as an earned margin."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Use scenarios instead of pretending uncertain demand is known."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Pricing reasoning and unit economics includes: Key idea: Start with explicit costs and units.; Key idea: Revenue is not profit, and cash received is not the same as an earned margin.; Key idea: Use scenarios instead of pretending uncertain demand is known..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -552,6 +878,39 @@
               "type": "recall",
               "question": "Why doesn't one smooth recorded walkthrough prove system reliability?",
               "answer": "A single golden path hides concurrency, network errors, invalid input recovery, and real operational constraints."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-11-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.demo"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Presentations and demonstrations · learning map",
+              "root": "Presentations and demonstrations",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Demonstrate the intended task with realistic permitted data."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Show what is working, what is simulated and what fails."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A smooth recorded demo does not establish reliability under all conditions."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Presentations and demonstrations includes: Key idea: Demonstrate the intended task with realistic permitted data.; Key idea: Show what is working, what is simulated and what fails.; Key idea: A smooth recorded demo does not establish reliability under all conditions..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -600,6 +959,39 @@
               "question": "What four elements belong on a negotiation preparation sheet?",
               "answer": "Interests, constraints/limits, alternatives (fallback options), and open questions to clarify."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-12-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.negotiation"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Negotiation preparation · learning map",
+              "root": "Negotiation preparation",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Clarify interests, constraints, alternatives and the decisions you are authorized to make."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Prepare questions and trade-offs instead of inventing leverage."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Do not let a role-play become an external commitment."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Negotiation preparation includes: Key idea: Clarify interests, constraints, alternatives and the decisions you are authorized to make.; Key idea: Prepare questions and trade-offs instead of inventing leverage.; Key idea: Do not let a role-play become an external commitment..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -646,6 +1038,39 @@
               "type": "recall",
               "question": "Why is acknowledging a real limitation stronger than claiming universal perfection?",
               "answer": "Overpromising destroys credibility at the first failure, whereas naming controls and limits builds durable trust."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-13-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.objections"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Responding to objections · learning map",
+              "root": "Responding to objections",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Treat an objection as information to clarify."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Acknowledge it, ask about the underlying concern, and respond with relevant evidence or a clear limitation."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Avoid pressure or unsupported certainty."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Responding to objections includes: Key idea: Treat an objection as information to clarify.; Key idea: Acknowledge it, ask about the underlying concern, and respond with relevant evidence or a clear limitation.; Key idea: Avoid pressure or unsupported certainty..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -694,6 +1119,39 @@
               "question": "What four state labels prevent progress updates from exaggerating completion?",
               "answer": "Done, verified, blocked, and planned."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-14-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.stakeholders"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Stakeholder and progress communication · learning map",
+              "root": "Stakeholder and progress communication",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Different stakeholders need different detail, but facts should remain consistent."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Surface blocked decisions and risks early."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "An update distinguishes done, verified, blocked and planned."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Stakeholder and progress communication includes: Key idea: Different stakeholders need different detail, but facts should remain consistent.; Key idea: Surface blocked decisions and risks early.; Key idea: An update distinguishes done, verified, blocked and planned..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -741,6 +1199,39 @@
               "question": "Why must secrets/credentials never be written into handover case studies?",
               "answer": "Case studies and documentation often circulate widely; credentials belong strictly in the owner's secure custody."
             }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-15-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.delivery"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Client delivery, handover and support · learning map",
+              "root": "Client delivery, handover and support",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A handover includes the agreed deliverable, acceptance evidence, operation instructions, ownership and known limits."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Decide who handles support and changes."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Do not confuse a successful release with permanent maintenance."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Client delivery, handover and support includes: Key idea: A handover includes the agreed deliverable, acceptance evidence, operation instructions, ownership and known limits.; Key idea: Decide who handles support and changes.; Key idea: Do not confuse a successful release with permanent maintenance..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -786,6 +1277,39 @@
               "type": "recall",
               "question": "Name three safeguards required before launching any outreach or monetization pilot.",
               "answer": "A bounded budget, explicit stop/failure criteria, and explicit owner approval before any external action or spend."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "communication-business-section-1-16-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "communication-business.monetization"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Ethical monetization experiments · learning map",
+              "root": "Ethical monetization experiments",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A monetization experiment tests a specific value and willingness-to-pay hypothesis within a bounded budget."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Define success, failure and a stopping condition before acting."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "No outreach, publication, spend or commitment occurs without the relevant approval."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Ethical monetization experiments includes: Key idea: A monetization experiment tests a specific value and willingness-to-pay hypothesis within a bounded budget.; Key idea: Define success, failure and a stopping condition before acting.; Key idea: No outreach, publication, spend or commitment occurs without the relevant approval..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         }
@@ -907,7 +1431,7 @@
   "source_and_evidence_boundaries": "The explanations and examples above are original teaching material. Hypothetical examples are not business results. External sources must be reviewed before claiming external verification. Domain-specific legal, medical, financial, historical or current factual questions require appropriate sources; this guide is not professional advice.",
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "92cc929d6984fa5b5833895e36161b71bfd951881cbc875cd3e1c760826b9dd8",
+    "content_sha256": "87b6288300c247f2f1f4d1c15b853217f23bf0c69935f05a16a367fab8fb5f50",
     "policy": {
       "mode": "source_only",
       "authorization": ""

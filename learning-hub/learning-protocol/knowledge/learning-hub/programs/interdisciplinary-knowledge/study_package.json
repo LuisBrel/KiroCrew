@@ -85,6 +85,39 @@
               "question": "Why is a missing observation not automatic proof that an event did not happen?",
               "answer": "Absence of a record can reflect a missing check, blind spot, or logging gap rather than proof of non-occurrence."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.evidence"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Claims, evidence and uncertainty · learning map",
+              "root": "Claims, evidence and uncertainty",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A claim says something about the world; evidence can support or challenge it; an interpretation connects evidence to a claim."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Keep claim, evidence and interpretation separate."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A missing observation is not automatically evidence that something did not happen."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Claims, evidence and uncertainty includes: Key idea: A claim says something about the world; evidence can support or challenge it; an interpretation connects evidence to a claim.; Key idea: Keep claim, evidence and interpretation separate.; Key idea: A missing observation is not automatically evidence that something did not happen..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -132,6 +165,39 @@
               "question": "Name the four elements every technical measurement needs to remain meaningful.",
               "answer": "Quantity, unit, measurement method, and context."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.measurement"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Measurement, units and comparisons · learning map",
+              "root": "Measurement, units and comparisons",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A number needs a quantity, unit, method and context."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Comparing two measurements is meaningful only when those definitions are compatible."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Precision in the displayed digits is different from accuracy of the measurement."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Measurement, units and comparisons includes: Key idea: A number needs a quantity, unit, method and context.; Key idea: Comparing two measurements is meaningful only when those definitions are compatible.; Key idea: Precision in the displayed digits is different from accuracy of the measurement..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -177,6 +243,39 @@
               "type": "recall",
               "question": "What two questions should you ask before forming a ratio or percentage?",
               "answer": "Ask what is counted in the numerator and what the denominator total actually includes."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.quantitative"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Quantitative reasoning foundations · learning map",
+              "root": "Quantitative reasoning foundations",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Start with counts and units before ratios or percentages."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Ask what is counted, what the total includes, and which arithmetic operation answers the question."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "When fractions or percentages are prerequisites, revisit the Mathematics course."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Quantitative reasoning foundations includes: Key idea: Start with counts and units before ratios or percentages.; Key idea: Ask what is counted, what the total includes, and which arithmetic operation answers the question.; Key idea: When fractions or percentages are prerequisites, revisit the Mathematics course..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -225,6 +324,39 @@
               "question": "Name three alternative reasons two variables can move together without A causing B.",
               "answer": "A common cause, reverse causation (B causing A), or selection effects."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.causality"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Correlation, causation and experiments · learning map",
+              "root": "Correlation, causation and experiments",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Two variables changing together does not by itself show that one causes the other."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Consider a common cause, reverse direction and selection effects."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A useful experiment states a prediction and a comparison before looking at its result."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Correlation, causation and experiments includes: Key idea: Two variables changing together does not by itself show that one causes the other.; Key idea: Consider a common cause, reverse direction and selection effects.; Key idea: A useful experiment states a prediction and a comparison before looking at its result..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -272,6 +404,39 @@
               "question": "Contrast stabilizing feedback with reinforcing feedback in one sentence each.",
               "answer": "Stabilizing feedback dampens deviations to restore target levels, whereas reinforcing feedback amplifies changes over successive cycles."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-5-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.feedback"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Feedback and systems · learning map",
+              "root": "Feedback and systems",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A system has parts and interactions; in a feedback loop, a result changes later inputs."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Stabilizing feedback counteracts a deviation; reinforcing feedback amplifies a change."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Delays can make a reasonable response arrive too late."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Feedback and systems includes: Key idea: A system has parts and interactions; in a feedback loop, a result changes later inputs.; Key idea: Stabilizing feedback counteracts a deviation; reinforcing feedback amplifies a change.; Key idea: Delays can make a reasonable response arrive too late..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -318,6 +483,39 @@
               "question": "Why are scientific models deliberately limited representations?",
               "answer": "They simplify reality to match a chosen scale and question, so tracking assumptions and boundaries prevents misuse."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-6-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.physical-science"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Matter, energy and models · learning map",
+              "root": "Matter, energy and models",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A scientific model is a deliberately limited representation suited to the scale and question."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Track what enters, leaves and changes in the system before reasoning about a balance."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Everyday words such as energy need explicit scientific definitions in a technical calculation."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Matter, energy and models includes: Key idea: A scientific model is a deliberately limited representation suited to the scale and question.; Key idea: Track what enters, leaves and changes in the system before reasoning about a balance.; Key idea: Everyday words such as energy need explicit scientific definitions in a technical calculation..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -362,6 +560,35 @@
               "type": "recall",
               "question": "List the five biological levels of organization connected by biological explanations in this unit.",
               "answer": "Molecules, cells, organisms, populations, and environments."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-7-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.life-science"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Life, variation and adaptation · learning map",
+              "root": "Life, variation and adaptation",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Biological explanations connect mechanisms and levels: molecules, cells, organisms, populations and environments."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Evolutionary adaptation concerns changes in populations across generations; an individual learning a habit is not the same process."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Life, variation and adaptation includes: Key idea: Biological explanations connect mechanisms and levels: molecules, cells, organisms, populations and environments.; Key idea: Evolutionary adaptation concerns changes in populations across generations; an individual learning a habit is not the same process..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -409,6 +636,39 @@
               "question": "What four dimensions must an environmental improvement claim specify?",
               "answer": "Resources used, material flows, time scale, and who bears each cost across a defined boundary."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-8-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.ecology"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Ecosystems and environmental trade-offs · learning map",
+              "root": "Ecosystems and environmental trade-offs",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "An environmental intervention can have effects beyond the immediate boundary."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Identify resources, material flows, time scale and who bears each cost."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A claim of improvement needs a stated comparison and evidence, not merely a favorable label."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Ecosystems and environmental trade-offs includes: Key idea: An environmental intervention can have effects beyond the immediate boundary.; Key idea: Identify resources, material flows, time scale and who bears each cost.; Key idea: A claim of improvement needs a stated comparison and evidence, not merely a favorable label..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -454,6 +714,39 @@
               "type": "recall",
               "question": "What three things should every clean software or component interface contract specify?",
               "answer": "Expected inputs, valid outputs, and explicit failure/error cases."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-9-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.computing"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Information, computation and abstraction · learning map",
+              "root": "Information, computation and abstraction",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Software represents information and transforms it according to rules."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "An abstraction exposes selected behavior while hiding detail."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A clear interface states inputs, outputs and failures."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Information, computation and abstraction includes: Key idea: Software represents information and transforms it according to rules.; Key idea: An abstraction exposes selected behavior while hiding detail.; Key idea: A clear interface states inputs, outputs and failures..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -502,6 +795,39 @@
               "question": "Why can incentives diverge from an organization's stated goal?",
               "answer": "People optimize what is rewarded or penalized in practice, which can differ from high-level stated goals."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-10-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.economics"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Scarcity, opportunity cost and incentives · learning map",
+              "root": "Scarcity, opportunity cost and incentives",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Choosing one use of a limited resource usually excludes another."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Opportunity cost is the value of the next-best alternative forgone, not simply the amount paid."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Incentives can shape behavior in ways that differ from the stated goal."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Scarcity, opportunity cost and incentives includes: Key idea: Choosing one use of a limited resource usually excludes another.; Key idea: Opportunity cost is the value of the next-best alternative forgone, not simply the amount paid.; Key idea: Incentives can shape behavior in ways that differ from the stated goal..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -547,6 +873,39 @@
               "type": "recall",
               "question": "Why should behavioral explanations be treated as hypotheses instead of diagnoses?",
               "answer": "Because direct observations can have multiple underlying causes, so inference must remain distinct from observed evidence."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-11-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.psychology"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Memory, attention and judgment · learning map",
+              "root": "Memory, attention and judgment",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Treat explanations of behavior as hypotheses rather than diagnoses."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Distinguish what you observed from what you inferred about a person."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Test what can be recalled or performed without help instead of inferring knowledge from familiarity."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Memory, attention and judgment includes: Key idea: Treat explanations of behavior as hypotheses rather than diagnoses.; Key idea: Distinguish what you observed from what you inferred about a person.; Key idea: Test what can be recalled or performed without help instead of inferring knowledge from familiarity..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -595,6 +954,39 @@
               "question": "Name the three layers to separate when analyzing an institution or team rule.",
               "answer": "The stated rule on paper, the enforcement mechanism in practice, and the observed outcomes."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-12-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.institutions"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Institutions, rules and collective decisions · learning map",
+              "root": "Institutions, rules and collective decisions",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Institutions include rules, practices and organizations that coordinate people."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Separate a rule on paper from how it is enforced and from observed outcomes."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A policy discussion should state whose interests and constraints it considers."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Institutions, rules and collective decisions includes: Key idea: Institutions include rules, practices and organizations that coordinate people.; Key idea: Separate a rule on paper from how it is enforced and from observed outcomes.; Key idea: A policy discussion should state whose interests and constraints it considers..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -641,6 +1033,39 @@
               "type": "recall",
               "question": "List three questions to ask of any historical source before citing it as fact.",
               "answer": "Who produced it, when and for what audience it was created, and what it can directly establish versus omit."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-13-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.history"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Historical sources and perspective · learning map",
+              "root": "Historical sources and perspective",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A source was produced by someone, for an audience, in a context."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Ask when it was created, what it directly records and what it cannot establish."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Compare independent sources and distinguish a later interpretation from a contemporary record."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Historical sources and perspective includes: Key idea: A source was produced by someone, for an audience, in a context.; Key idea: Ask when it was created, what it directly records and what it cannot establish.; Key idea: Compare independent sources and distinguish a later interpretation from a contemporary record..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -689,6 +1114,39 @@
               "question": "Explain what 'a map is not the territory' means for data analysis.",
               "answer": "Every map or summary table selects categories and scale, leaving out details that may matter for local decisions."
             }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-14-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.geography"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Place, scale and spatial reasoning · learning map",
+              "root": "Place, scale and spatial reasoning",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A map is a selected representation, not the territory itself."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Scale and category boundaries affect what patterns can be seen."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Avoid transferring a regional average directly to every individual location."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Place, scale and spatial reasoning includes: Key idea: A map is a selected representation, not the territory itself.; Key idea: Scale and category boundaries affect what patterns can be seen.; Key idea: Avoid transferring a regional average directly to every individual location..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -734,6 +1192,39 @@
               "type": "recall",
               "question": "What is the difference between an argument being logically valid and its premises being true?",
               "answer": "Validity checks whether the conclusion follows if the premises hold; truth checks whether those premises match reality."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-15-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.philosophy"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Logic, ethics and justified decisions · learning map",
+              "root": "Logic, ethics and justified decisions",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Separate whether an argument follows from its premises from whether its premises are true."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "In ethical decisions, identify the values, affected people and competing obligations."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "An analogy can suggest a question but does not prove the conclusion."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Logic, ethics and justified decisions includes: Key idea: Separate whether an argument follows from its premises from whether its premises are true.; Key idea: In ethical decisions, identify the values, affected people and competing obligations.; Key idea: An analogy can suggest a question but does not prove the conclusion..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -781,6 +1272,39 @@
               "type": "recall",
               "question": "Name the three steps required for disciplined cross-domain synthesis and transfer.",
               "answer": "Name the shared structure, state where the analogy breaks, and test whether the transferred idea works in practice."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "interdisciplinary-knowledge-section-1-16-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/guide.md",
+                  "location": "interdisciplinary-knowledge.synthesis"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Cross-domain synthesis and transfer · learning map",
+              "root": "Cross-domain synthesis and transfer",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Transfer means applying an idea beyond the example in which it was learned."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Name the shared structure, map its parts, and then identify where the comparison breaks."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Test the proposed use rather than treating a clever analogy as a result."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Cross-domain synthesis and transfer includes: Key idea: Transfer means applying an idea beyond the example in which it was learned.; Key idea: Name the shared structure, map its parts, and then identify where the comparison breaks.; Key idea: Test the proposed use rather than treating a clever analogy as a result..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         }
@@ -937,7 +1461,7 @@
   "source_and_evidence_boundaries": "The explanations and examples above are original teaching material. Hypothetical examples are not business results. External sources must be reviewed before claiming external verification. Domain-specific legal, medical, financial, historical or current factual questions require appropriate sources; this guide is not professional advice.",
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "e9ee6584667d29d651ed13b6f9079ceceae1c37b3b5de2c2131e7e4f23d8a6d2",
+    "content_sha256": "1898f0970cd5ebd4589cb13450707892b6395ca016e826b21de60e222ff40d7c",
     "policy": {
       "mode": "source_only",
       "authorization": ""

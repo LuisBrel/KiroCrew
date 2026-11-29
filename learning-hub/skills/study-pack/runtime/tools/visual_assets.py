@@ -21,10 +21,11 @@ from tools.visual_scenes import SCENE_KINDS
 from tools.learning_diagrams import KINDS as LEARNING_KINDS
 from tools.concept_illustrations import KINDS as ILLUSTRATION_KINDS
 KINDS = {"concept_map", "mind_map", "flow", "sequence", "contrast", "matrix", "plot", "camera", "image_comparison"} | SCENE_KINDS | LEARNING_KINDS | ILLUSTRATION_KINDS | {"image_asset"}
+PORTABLE_KINDS = {"architecture", "layered_stack"}
 INK, ACCENT, PAPER, WARM = "#221B16", "#D66A1F", "#FFFFFF", "#FBF8F2"
 
 
-def visual_issues(spec: dict) -> list[str]:
+def visual_issues(spec: dict, *, portable: bool = False) -> list[str]:
     """Report malformed JSON as validation errors, not Python tracebacks."""
     if not isinstance(spec, dict):
         return ["visual must be an object"]
@@ -34,13 +35,17 @@ def visual_issues(spec: dict) -> list[str]:
         if not isinstance(value, str) or not value.strip():
             problems.append(f"visual.{field} must be non-empty text")
     kind = spec.get("kind")
-    if not isinstance(kind, str) or kind not in KINDS:
+    available = KINDS | PORTABLE_KINDS if portable else KINDS
+    if not isinstance(kind, str) or kind not in available:
         return problems + ["unsupported visual kind"]
     limits = {"id": 180, "title": 150, "purpose": 4000, "caption": 12000, "alt_text": 120000}
     for field, maximum in limits.items():
         value = spec.get(field)
         if isinstance(value, str) and len(value) > maximum:
             problems.append(f"visual.{field} exceeds {maximum} characters; author a bounded visual")
+    if kind in PORTABLE_KINDS:
+        from tools.guide_html.svg import problems as svg_problems
+        problems.extend(svg_problems(spec))
 
     def finite(value):
         if not isinstance(value, (int, float)) or isinstance(value, bool):

@@ -108,13 +108,13 @@
           "priority": "HIGH",
           "priority_rationale": "Delivery-model terminology is tested directly (practice-exam Q6, public cloud) and underpins the shared-responsibility item (Q2). The coursebook opens Unit 1 with these definitions.",
           "summary": "Imagine that your website outgrows one computer. You can run it on machines you own, rent capacity from a cloud provider, or combine the two. Deployment models describe where computing and data run and who controls the infrastructure. They include local computing, on-premises, private cloud, public cloud, hybrid cloud, multi-cloud, and poly-cloud. Each makes different trade-offs between control and convenience. Horizontal scaling spreads work across additional machines. Keeping redundant copies of data can improve reliability. Section 1.2 covers the service models IaaS, PaaS, and SaaS, which describe what the provider manages for you.",
-          "intuition": "Picture a slider from 'everything in my own room' to 'everything rented over the internet'. Local = a laptop; on-premises = my own server room; private cloud = a data centre reserved for me by a provider; public cloud = shared, internet-delivered, pay-as-you-go; hybrid = mix on-prem with cloud; multi-cloud = several providers doing the SAME job (be cloud-agnostic); poly-cloud = several providers each doing a DIFFERENT job (best part from each brand).",
+          "intuition": "Deployment asks where infrastructure is located, which organization operates it, and which parts communicate. A private cloud is dedicated to one organization and may run in its own facilities or at a provider. Hybrid cloud joins private or on-premises resources with public cloud. Multi-cloud uses more than one cloud provider. An organization can make systems interchangeable across providers or choose a distinct service from each. The coursebook calls the latter pattern poly-cloud. The name is less standardized than multi-cloud.",
           "why_it_matters": "Use the public cloud when demand is spiky or unpredictable and you want no upfront hardware; its limitation is a hard dependency on the internet plus possible vendor lock-in and cost traps. Use on-premises/private when you need full control, offline access or strict data residency; the limitation is high upfront CapEx, slow procurement and you carry all security. Hybrid suits edge pre-processing plus a cloud 'overflow basin'; poly/multi-cloud reduce lock-in but multiply management complexity and inter-cloud network cost.",
           "connections": "Horizontal vs vertical scaling reappears in scalability benefits (1.3) and serverless elasticity (Unit 3). Availability Zones and Regions here return in AWS/Azure/GCP global infrastructure (Unit 4). Virtualization, the technology that makes shared public-cloud hardware possible, is Unit 2.",
           "misconceptions": [
             {
-              "misconception": "Multi-cloud and poly-cloud are the same thing.",
-              "correction": "Multi-cloud uses two or more providers offering COMPARABLE, interchangeable services (goal: cloud-agnostic, avoid lock-in). Poly-cloud uses individual BEST-of-breed components from different providers for ONE application (e.g. data on one cloud, VMs on another)."
+              "misconception": "Multi-cloud requires an identical copy of every service at each provider.",
+              "correction": "A multi-cloud design can use interchangeable services, separate services, or both. Test failover and portability only where the architecture requires them."
             },
             {
               "misconception": "Private cloud always means hardware dedicated to one organisation.",
@@ -144,15 +144,15 @@
             },
             {
               "term": "Hybrid cloud",
-              "definition": "A computing environment combining on-premises/private with public cloud; the critical task is orchestrating and integrating the parts for a seamless transition (analogy: a hybrid car)."
+              "definition": "A deployment combining private or on-premises infrastructure with public cloud and integrating the participating environments."
             },
             {
               "term": "Multi-cloud",
-              "definition": "Using two or more providers of the same technology to stay cloud-agnostic, avoid vendor lock-in and raise availability (analogy: a car fleet from different makers)."
+              "definition": "Use of more than one cloud provider. The coursebook illustrates it with interchangeable services, which is one possible design."
             },
             {
               "term": "Poly-cloud",
-              "definition": "Using only individual components of different providers for a single application, picking the best part of each (analogy: one car built from different brands' parts)."
+              "definition": "The coursebook term for using selected components across different cloud platforms in one application. Usage varies across sources."
             },
             {
               "term": "Cloud-native",
@@ -205,13 +205,13 @@
                 ],
                 [
                   "Multi-cloud",
-                  "Two+ providers, same job",
-                  "Avoid lock-in; higher availability",
+                  "Two or more providers; services may overlap or differ",
+                  "Potential portability or service choice",
                   "Complex to manage; security effort"
                 ],
                 [
                   "Poly-cloud",
-                  "Two+ providers, different jobs",
+                  "Best-fit components across providers in one application (coursebook usage)",
                   "Best component per need; cost efficiency",
                   "Needs fast low-latency inter-cloud links; complex"
                 ]
@@ -227,9 +227,11 @@
           ],
           "recall_questions": [
             {
-              "question": "Distinguish multi-cloud from poly-cloud in one sentence each.",
-              "answer": "Multi-cloud: several providers offering interchangeable services so you stay cloud-agnostic and avoid lock-in. Poly-cloud: individual best-of-breed components from different providers combined into one application.",
-              "type": "explain"
+              "question": "A company keeps a local records system, processes events in one public cloud and uses another public cloud for analytics. Which deployment terms apply?",
+              "answer": "It is hybrid because local and public infrastructure are integrated, and multi-cloud because it uses two public providers. The coursebook also describes cross-provider component selection as poly-cloud.",
+              "type": "explain",
+              "answer_explanation": "Hybrid describes the mix of private and public infrastructure. Multi-cloud describes the number of public providers. The labels can apply at the same time.",
+              "answer_example": "A service with local storage plus compute in one public cloud can be hybrid with only one public vendor. A service running solely in two public clouds can be multi-cloud with no local component."
             },
             {
               "question": "What is the difference between a Region and an Availability Zone?",
@@ -266,8 +268,8 @@
           ],
           "traps": [
             {
-              "mistake": "Multi-cloud and poly-cloud are the same thing.",
-              "avoid": "Multi-cloud uses two or more providers offering COMPARABLE, interchangeable services (goal: cloud-agnostic, avoid lock-in). Poly-cloud uses individual BEST-of-breed components from different providers for ONE application (e.g. data on one cloud, VMs on another)."
+              "mistake": "Multi-cloud requires an identical copy of every service at each provider.",
+              "avoid": "A multi-cloud design can use interchangeable services, separate services, or both. Test failover and portability only where the architecture requires them."
             },
             {
               "mistake": "Private cloud always means hardware dedicated to one organisation.",
@@ -359,6 +361,67 @@
               ],
               "answer": "In IaaS, patching the VM operating system is strictly the customer's responsibility (AWS only manages underlying hardware/hypervisor).",
               "exam_tip": "Tricky guard (1.1 · 'Cloud delivery models (IaaS, PaaS, SaaS): IaaS vs. PaaS vs. SaaS'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/nist-sp-800-145.md",
+                  "role": "primary",
+                  "location": "Part: The NIST Definition of Cloud Computing; PDF page 7"
+                },
+                {
+                  "file": "sources/nist-sp-800-145.md",
+                  "role": "supporting",
+                  "location": "Part: The NIST Definition of Cloud Computing; PDF page 6"
+                },
+                {
+                  "file": "sources/ucb-eecs-2009-28.md",
+                  "role": "supporting",
+                  "location": "Part: Above the Clouds: A Berkeley View of Cloud Computing; PDF page 3"
+                }
+              ],
+              "kind": "contrast",
+              "title": "Delivery models: location, control and internet dependence",
+              "nodes": [
+                {
+                  "label": "Model: Local computing",
+                  "detail": "Who owns the hardware: You, at one site · Main advantage: Cheap, fast, works offline · Main limitation: Local users only; minimal resources"
+                },
+                {
+                  "label": "Model: On-premises",
+                  "detail": "Who owns the hardware: You (own or rented DC) · Main advantage: Full control; own security · Main limitation: High upfront CapEx; slow procurement"
+                },
+                {
+                  "label": "Model: Private cloud",
+                  "detail": "Who owns the hardware: Provider, dedicated to you · Main advantage: Higher availability; no surprise maintenance · Main limitation: Limited to provider resources; can be costly"
+                },
+                {
+                  "label": "Model: Public cloud",
+                  "detail": "Who owns the hardware: Provider, shared · Main advantage: No upfront cost; near-limitless elastic scaling · Main limitation: Needs internet; cost/security traps; lock-in"
+                },
+                {
+                  "label": "Model: Hybrid cloud",
+                  "detail": "Who owns the hardware: Mix of on-prem + cloud · Main advantage: Reduced upfront cost; keep sensitive data on-prem · Main limitation: Higher setup effort; possible lock-in"
+                },
+                {
+                  "label": "Model: Multi-cloud",
+                  "detail": "Two or more providers; services may overlap or differ · Potential portability or service choice · Complex to manage; security effort"
+                },
+                {
+                  "label": "Model: Poly-cloud",
+                  "detail": "Best-fit components across providers in one application (coursebook usage) · Best component per need; cost efficiency · Needs fast low-latency inter-cloud links; complex"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Model: Local computing: Who owns the hardware: You, at one site · Main advantage: Cheap, fast, works offline · Main limitation: Local users only; minimal resources · Model: On-premises: Who owns the hardware: You (own or rented DC) · Main advantage: Full control; own security · Main limitation: High upfront CapEx; slow procurement · Model: Private cloud: Who owns the hardware: Provider, dedicated to you · Main advantage: Higher availability; no surprise maintenance · Main limitation: Limited to provider resources; can be costly · Model: Public cloud: Who owns the hardware: Provider, shared · Main advantage: No upfront cost; near-limitless elastic scaling · Main limitation: Needs internet; cost/security traps; lock-in · Model: Hybrid cloud: Who owns the hardware: Mix of on-prem + cloud · Main advantage: Reduced upfront cost; keep sensitive data on-prem · Main limitation: Higher setup effort; possible lock-in · Model: Multi-cloud: Two or more providers; services may overlap or differ · Potential portability or service choice · Complex to manage; security effort · Model: Poly-cloud: Best-fit components across providers in one application (coursebook usage) · Best component per need; cost efficiency · Needs fast low-latency inter-cloud links; complex",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "Assuming SaaS-level OS ownership on raw VMs leaves guest OS CVEs unpatched.",
+              "answer_example": "A startup deploys EC2 instances (IaaS) and leaves Linux kernel security patching to the cloud vendor, assuming AWS patches inside the VM like RDS or Lambda. Why is the instance breached?\n\nIn IaaS, patching the VM operating system is strictly the customer's responsibility (AWS only manages underlying hardware/hypervisor)."
             }
           ]
         },
@@ -654,7 +717,11 @@
                   ]
                 }
               ],
-              "note": "As you move from On-Prem toward SaaS, operational overhead shifts to the provider, while Data & IAM remain your responsibility."
+              "note": "The cells show a teaching model. Data governance and access decisions still require customer attention in every column. Check the actual service agreement.",
+              "purpose": "Compare the provider and customer boundary as the service model changes.",
+              "caption": "The cells show a teaching model. Data governance and access decisions still require customer attention in every column. Check the actual service agreement.",
+              "question": "Which new layer does the provider manage when moving from IaaS to the PaaS model shown?",
+              "answer": "The provider takes on the managed runtime and operating system. The customer still controls application code and data access in the diagram."
             }
           ]
         },
@@ -939,6 +1006,59 @@
               ],
               "answer": "Egress costs USD `900` vs. storage USD `230` — keeping compute co-located in the same cloud region avoids hidden data gravity lock-in.",
               "exam_tip": "Tricky guard (1.3 · 'Cloud provider market overview: Vendor Lock-In Egress Pricing'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-1-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/nist-sp-500-292.md",
+                  "role": "primary",
+                  "location": "Part: NIST Cloud Computing Reference Architecture; PDF page 7"
+                },
+                {
+                  "file": "sources/ucb-eecs-2009-28.md",
+                  "role": "supporting",
+                  "location": "Part: Above the Clouds: A Berkeley View of Cloud Computing; PDF page 16"
+                },
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "supporting",
+                  "location": "Part: Shared responsibility in the cloud; section Division of responsibility"
+                }
+              ],
+              "kind": "contrast",
+              "title": "Benefits vs risks of moving to the public cloud",
+              "nodes": [
+                {
+                  "label": "Dimension: Cost",
+                  "detail": "Benefit: OpEx model, PAYG, economies of scale, savings plans · Paired risk / limitation: ~32% waste; egress fees; idle reserved commitments"
+                },
+                {
+                  "label": "Dimension: Scalability",
+                  "detail": "Benefit: Near-unlimited elastic scale beyond own planning · Paired risk / limitation: Costs accrue if not right-sized"
+                },
+                {
+                  "label": "Dimension: Reliability",
+                  "detail": "Benefit: 99.9-99.999% availability; SLA refunds · Paired risk / limitation: Still not 100%; depends on architecture"
+                },
+                {
+                  "label": "Dimension: Security",
+                  "detail": "Benefit: Specialist teams, physical protection zones, certificates · Paired risk / limitation: Shared responsibility - you own data/access/config"
+                },
+                {
+                  "label": "Dimension: Compliance",
+                  "detail": "Benefit: Regional hosting, access control, certificates · Paired risk / limitation: Data sovereignty (GDPR vs Cloud Act vs CSL); cert gaps"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Dimension: Cost: Benefit: OpEx model, PAYG, economies of scale, savings plans · Paired risk / limitation: ~32% waste; egress fees; idle reserved commitments; Dimension: Scalability: Benefit: Near-unlimited elastic scale beyond own planning · Paired risk / limitation: Costs accrue if not right-sized; Dimension: Reliability: Benefit: 99.9-99.999% availability; SLA refunds · Paired risk / limitation: Still not 100%; depends on architecture; Dimension: Security: Benefit: Specialist teams, physical protection zones, certificates · Paired risk / limitation: Shared responsibility - you own data/access/config; Dimension: Compliance: Benefit: Regional hosting, access control, certificates · Paired risk / limitation: Data sovereignty (GDPR vs Cloud Act vs CSL); cert gaps.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "Internet egress (USD 900/mo) exceeds storage cost nearly 4x!",
+              "answer_example": "Team stores 10 TB in cloud object storage (`USD 0.023/GB-mo = USD 230/mo`) and streams all 10 TB/month to an external on-prem server at `USD 0.09/GB` egress. Compare storage cost vs. egress bill!\n\nEgress costs USD `900` vs. storage USD `230` — keeping compute co-located in the same cloud region avoids hidden data gravity lock-in."
             }
           ]
         },
@@ -1237,7 +1357,11 @@
                   "dashed": true
                 }
               ],
-              "note": "Multi-AZ placement eliminates single-zone failure while stateless app nodes scale horizontally behind the load balancer."
+              "note": "Both web instances route to the primary database. The standby has a distinct role and needs failover before serving writes.",
+              "purpose": "Trace user requests and database replication across two availability zones.",
+              "caption": "Both web instances route to the primary database. The standby has a distinct role and needs failover before serving writes.",
+              "question": "If the primary database fails, which connection must change after failover?",
+              "answer": "The app tier must reach the promoted writer, commonly through the managed database endpoint. Two app instances alone do not restore the database."
             }
           ]
         }
@@ -1630,7 +1754,7 @@
               "difficulty": "Tricky (Hidden Element)",
               "hidden_element_type": "Docker Layer Cache Invalidation & Copy-on-Write Secret Leak",
               "exam_phrasing": "Identify why a seemingly valid solution in Containerization with Docker fails when docker layer cache invalidation & copy-on-write secret leak occurs.",
-              "question": "A `Dockerfile` runs `RUN echo API_KEY=xyz > .env`, then later runs `RUN rm .env` before pushing. Why can anyone still extract `API_KEY=xyz` with `docker history`?",
+              "question": "A build writes credentials into a file in one image layer, then deletes the file in a later layer. Does the finished image exclude those credentials, and how should the build supply them?",
               "hidden_cues": [
                 "Copying frequently changing files before dependency install invalidates downstream cache; deleting a secret in a later `RUN` layer STILL leaves it in image history!"
               ],
@@ -1645,8 +1769,9 @@
                   "reason": "Files deleted in subsequent layers stay permanently recoverable inside earlier layer tarballs."
                 }
               ],
-              "answer": "Each Docker layer is immutable: deleting secrets in a later `RUN` leaves them inside the prior layer; use multi-stage builds or BuildKit `--mount=type=secret`.",
-              "exam_tip": "Tricky guard (2.1 · 'Containerization with Docker: Docker Layer Cache Invalidation &'): highlight the violated default assumption first before showing the corrected derivation."
+              "answer": "The earlier layer still contains the file. Pass credentials using a temporary BuildKit secret mount. Read them only during the build step and keep them out of all layer output and logs.",
+              "exam_tip": "Tricky guard (2.1 · 'Containerization with Docker: Docker Layer Cache Invalidation &'): highlight the violated default assumption first before showing the corrected derivation.",
+              "verification": "Docker’s build secret documentation describes the mount’s lifetime and examples: https://docs.docker.com/build/building/secrets/."
             }
           ],
           "recall_questions": [
@@ -1809,7 +1934,11 @@
                   ]
                 }
               ],
-              "note": "Containers share the host kernel via namespaces & cgroups, starting in milliseconds vs. minutes for full guest VMs."
+              "note": "Follow the application down to its kernel in each column. Container startup depends on the workload and image, among other factors.",
+              "purpose": "Distinguish an OS boundary per virtual machine from kernel sharing by containers.",
+              "caption": "Follow the application down to its kernel in each column. Container startup depends on the workload and image, among other factors.",
+              "question": "Which part differs when both workloads run the same application libraries?",
+              "answer": "The VM includes its own guest kernel. The container process uses the host kernel through isolation and resource controls."
             }
           ]
         },
@@ -2019,6 +2148,60 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Working with Docker - applied examples; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (2.2 · 'solve Working with Docker - applied examples questions systematically'): plug a tiny boundary check from Working with Docker - applied examples and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-2-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/docker-reference.md",
+                  "role": "primary",
+                  "location": "Part: Dockerfile reference; section WORKDIR"
+                },
+                {
+                  "file": "sources/docker-reference.md",
+                  "role": "supporting",
+                  "location": "Part: docker container run; section Publish or expose port (-p, --expose)"
+                },
+                {
+                  "file": "sources/flask-docs.md",
+                  "role": "supporting",
+                  "location": "Part: Quickstart; section A Minimal Application"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Working with Docker - applied examples · learning map",
+              "root": "Working with Docker - applied examples",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Typical model-serving Dockerfile: FROM python:<version> -> WORKDIR -> COPY . . -> RUN pip install -r requirements.txt -> CMD to launch the Flask app."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Build with `docker build -t flasktask .` (mind the trailing dot); verify with `docker images`."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Run with `docker run -d -p 8000:5000 flasktask` (-d detached; publish Flask's port 5000 to host 8000)."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Test a GET route (hello) in a browser; test the POST /predict route with Postman by sending flower measurements as JSON and reading back the predicted class (0/1/2)."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "The container is portable: the identical image can be deployed to a cluster for parallel inference or to the cloud."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Working with Docker - applied examples includes: Key idea: Typical model-serving Dockerfile: FROM python:<version> -> WORKDIR -> COPY . . -> RUN pip install -r requirements.txt -> CMD to launch the Flask app.; Key idea: Build with `docker build -t flasktask .` (mind the trailing dot); verify with `docker images`.; Key idea: Run with `docker run -d -p 8000:5000 flasktask` (-d detached; publish Flask's port 5000 to host 8000).; Key idea: Test a GET route (hello) in a browser; test the POST /predict route with Postman by sending flower measurements as JSON and reading back the predicted class (0/1/2).; Key idea: The container is portable: the identical image can be deployed to a cluster for parallel inference or to the cloud..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson.",
+              "answer_explanation": "Base Python image; set a working dir; copy model+code; install pinned dependencies; run the Flask app so the container serves the API. Build the image from the current directory (trailing dot is the build context). Run detached and map host port 8000 to Flask's internal port 5000 so the API is reachable from outside. Current docs: Flask's development server is reachable only from the same machine unless it listens on all interfaces (host 0.0.0.0), so inside the container the app must be started that way for the port mapping to reach it (Flask quickstart, Externally Visible Server). Send data with the POST method; the model returns the predicted plant number (0, 1 or 2).",
+              "answer_example": "You have model_1.pkl (an IRIS random-forest classifier) and app.py (a Flask API with /predict). Write the Dockerfile and the build/run commands so a client can POST measurements and get a prediction.\n\nThe image bundles model + code + dependencies; after `docker build -t flasktask .` and `docker run -d -p 8000:5000 flasktask`, a Postman POST to /predict returns the predicted flower class. Portable to any host or the cloud."
             }
           ]
         },
@@ -2376,6 +2559,64 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Flask in practice; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (2.3 · 'solve Flask in practice questions systematically'): plug a tiny boundary check from Flask in practice and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-2-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/flask-restful-docs.md",
+                  "role": "primary",
+                  "location": "Part: Quickstart; section Resourceful Routing"
+                },
+                {
+                  "file": "sources/rfc-9110-http-semantics.md",
+                  "role": "supporting",
+                  "location": "Part: RFC 9110 HTTP Semantics (STD 97)"
+                },
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "supporting",
+                  "location": "Part: What is Azure Load Balancer?"
+                },
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "supporting",
+                  "location": "Part: What is Azure Application Gateway?; section Features"
+                }
+              ],
+              "kind": "contrast",
+              "title": "Block vs File vs Object storage",
+              "nodes": [
+                {
+                  "label": "Aspect: Structure",
+                  "detail": "Block: Fixed-size blocks (SAN) · File: Hierarchical folders · Object: Objects: ID + data + metadata"
+                },
+                {
+                  "label": "Aspect: Access",
+                  "detail": "Block: Near-hardware · File: NFS / SMB · Object: RESTful HTTP"
+                },
+                {
+                  "label": "Aspect: Best for",
+                  "detail": "Block: Frequent random read/write · File: Collaboration; mounted drives · Object: Write once, read many; large objects"
+                },
+                {
+                  "label": "Aspect: Typical use",
+                  "detail": "Block: Cloud databases · File: Shared drives; VM/container volumes · Object: Video streaming; ML training data"
+                },
+                {
+                  "label": "Aspect: Cost",
+                  "detail": "Block: Higher · File: Medium · Object: Often cheapest"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Aspect: Structure: Block: Fixed-size blocks (SAN) · File: Hierarchical folders · Object: Objects: ID + data + metadata; Aspect: Access: Block: Near-hardware · File: NFS / SMB · Object: RESTful HTTP; Aspect: Best for: Block: Frequent random read/write · File: Collaboration; mounted drives · Object: Write once, read many; large objects; Aspect: Typical use: Block: Cloud databases · File: Shared drives; VM/container volumes · Object: Video streaming; ML training data; Aspect: Cost: Block: Higher · File: Medium · Object: Often cheapest.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "Load the trained model and create the Flask application object once at start-up. Define a POST route; extract the JSON values into a single feature row, predict, and return the class as JSON (POST is used because we send data). Start the server (defaults to 127.0.0.1:5000); can also be deployed to the cloud. Send a sample; the API returns e.g. predicted plant number 2, one of three classes.",
+              "answer_example": "Expose a trained IRIS random-forest model (model_1.pkl) as a REST API using Flask so a client can POST measurements and receive the predicted class.\n\nThe Flask app loads the model, defines a POST /predict route that reads JSON, predicts and returns the class as JSON; Postman POSTs a sample and gets back the predicted plant number. Any Python logic can be exposed this way, not just ML."
             }
           ]
         }
@@ -2821,7 +3062,11 @@
                   "label": "Read / Write"
                 }
               ],
-              "note": "Functions scale to zero when idle and bill per invocation/ms; durable state lives outside the function in managed storage."
+              "note": "The HTTP caller waits for a response. Object storage events can be handled independently, with retries governed by the event source and invocation configuration.",
+              "purpose": "Compare synchronous HTTP invocation, asynchronous events and durable writes.",
+              "caption": "The HTTP caller waits for a response. Object storage events can be handled independently, with retries governed by the event source and invocation configuration.",
+              "question": "Why should the asynchronous handler tolerate repeated events?",
+              "answer": "A retry or repeated delivery can invoke it more than once. Store a stable event identity and make the write safe to repeat."
             }
           ]
         },
@@ -3122,6 +3367,63 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Serverless function in practice; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (3.2 · 'solve Serverless function in practice questions systematically'): plug a tiny boundary check from Serverless function in practice and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-3-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "primary",
+                  "location": "Part: Develop Azure Functions locally by using Core Tools; section v2"
+                },
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "supporting",
+                  "location": "Part: Develop Azure Functions locally by using Core Tools; section Deploy project files"
+                },
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "supporting",
+                  "location": "Part: Develop Azure Functions locally by using Core Tools; section In-process model"
+                }
+              ],
+              "kind": "contrast",
+              "title": "Serverless benefits vs their paired limitations",
+              "nodes": [
+                {
+                  "label": "Benefit: No server/OS/runtime management (CSP patches)",
+                  "detail": "Paired limitation: Forced runtime updates can break version-specific code; versions skipped"
+                },
+                {
+                  "label": "Benefit: Pay-per-use; cheap at scale",
+                  "detail": "Paired limitation: Long-running/heavy tasks get expensive - use containers"
+                },
+                {
+                  "label": "Benefit: Massive scalability & fault tolerance (stateless)",
+                  "detail": "Paired limitation: Statelessness makes chaining/waiting inefficient"
+                },
+                {
+                  "label": "Benefit: Low latency via global deployment",
+                  "detail": "Paired limitation: Cold starts add latency after idle (up to ~a minute)"
+                },
+                {
+                  "label": "Benefit: Agile deploys; deployment slots & rollback",
+                  "detail": "Paired limitation: Harder testing/debugging (incomplete emulators)"
+                },
+                {
+                  "label": "Benefit: Managed shared infrastructure",
+                  "detail": "Paired limitation: Vendor lock-in (SDKs); noisy-neighbour & shared-hardware exploits"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Benefit: No server/OS/runtime management (CSP patches): Paired limitation: Forced runtime updates can break version-specific code; versions skipped; Benefit: Pay-per-use; cheap at scale: Paired limitation: Long-running/heavy tasks get expensive - use containers; Benefit: Massive scalability & fault tolerance (stateless): Paired limitation: Statelessness makes chaining/waiting inefficient; Benefit: Low latency via global deployment: Paired limitation: Cold starts add latency after idle (up to ~a minute); Benefit: Agile deploys; deployment slots & rollback: Paired limitation: Harder testing/debugging (incomplete emulators); Benefit: Managed shared infrastructure: Paired limitation: Vendor lock-in (SDKs); noisy-neighbour & shared-hardware exploits.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "Scaffold the project and create a function with an HTTP trigger; a function file (e.g. function_app.py / __init__.py) is generated. Implement the logic; the HTTP trigger delivers input via the request (no separate input binding needed). Run locally in the Azure emulator; the terminal shows the URL, e.g. http://localhost:7071/api/hello. Current docs: the Core Tools guide writes this command as func start. Deploy to Azure (needs a subscription/Connect-AzAccount); or deploy via CI/CD or one click in VS Code.",
+              "answer_example": "Create a Python Azure Function with an HTTP trigger that greets a caller by name, test it locally, and state how to deploy it.\n\nScaffold with func init/func new (HTTP trigger), implement the greeting, run `func host start` and call http://localhost:7071/api/hello?name=... to verify, then `func azure functionapp publish` (or a VS Code click) to deploy. The trigger is what invokes the function."
             }
           ]
         }
@@ -3527,7 +3829,11 @@
                   "label": "Encrypted I/O"
                 }
               ],
-              "note": "Attach IAM roles to compute services rather than embedding static access keys."
+              "note": "The role mediates permission for the application. Encryption of the data path depends on the actual protocol and service configuration.",
+              "purpose": "Separate the network request path from the role granting compute access to a data service.",
+              "caption": "The role mediates permission for the application. Encryption of the data path depends on the actual protocol and service configuration.",
+              "question": "Where should permission to write to a particular bucket be scoped?",
+              "answer": "Grant the application role the required action on the intended object resources. Network reachability and TLS decisions are checked separately."
             }
           ]
         },
@@ -3730,7 +4036,70 @@
             }
           ],
           "teaching_mode": "concept",
-          "worked_examples": []
+          "worked_examples": [],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-4-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "primary",
+                  "location": "Part: Introduction to Azure Blob Storage; section Blobs"
+                },
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "supporting",
+                  "location": "Part: Overview of storage accounts; section Types of storage accounts"
+                },
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "supporting",
+                  "location": "Part: What is Azure Load Balancer?"
+                }
+              ],
+              "kind": "contrast",
+              "title": "Azure core services by function",
+              "nodes": [
+                {
+                  "label": "Function: Virtual machine (compute)",
+                  "detail": "Azure service: Azure Virtual Machines · Notes: IaaS; Spot VMs save up to 90%"
+                },
+                {
+                  "label": "Function: Serverless functions",
+                  "detail": "Azure service: Azure Functions · Notes: Triggers/bindings, deployment slots, Durable Functions"
+                },
+                {
+                  "label": "Function: Object storage",
+                  "detail": "Azure service: Blob Storage (Block/Append Blobs) · Notes: Part of Storage Account; tiering Hot/Cool/Archive"
+                },
+                {
+                  "label": "Function: Block storage",
+                  "detail": "Azure service: Page Blobs / Disk Storage / Elastic SAN · Notes: Page Blobs underpin Disk Storage"
+                },
+                {
+                  "label": "Function: File / messaging",
+                  "detail": "Azure service: File Storage / Queue Storage · Notes: NFS/SMB files; async message queue"
+                },
+                {
+                  "label": "Function: Relational / NoSQL DB",
+                  "detail": "Azure service: SQL Database / Cosmos DB · Notes: SQL on Page Blobs; Cosmos multimodel, 5 consistency levels"
+                },
+                {
+                  "label": "Function: Networking / LB",
+                  "detail": "Azure service: VNet, Load Balancer (L4), Application Gateway (L7) · Notes: Firewall, DNS, Notification Hubs"
+                },
+                {
+                  "label": "Function: Data processing",
+                  "detail": "Azure service: Data Factory / Synapse Analytics · Notes: Serverless ETL / lake+warehouse analytics"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Function: Virtual machine (compute): Azure service: Azure Virtual Machines · Notes: IaaS; Spot VMs save up to 90%; Function: Serverless functions: Azure service: Azure Functions · Notes: Triggers/bindings, deployment slots, Durable Functions; Function: Object storage: Azure service: Blob Storage (Block/Append Blobs) · Notes: Part of Storage Account; tiering Hot/Cool/Archive; Function: Block storage: Azure service: Page Blobs / Disk Storage / Elastic SAN · Notes: Page Blobs underpin Disk Storage; Function: File / messaging: Azure service: File Storage / Queue Storage · Notes: NFS/SMB files; async message queue; Function: Relational / NoSQL DB: Azure service: SQL Database / Cosmos DB · Notes: SQL on Page Blobs; Cosmos multimodel, 5 consistency levels; Function: Networking / LB: Azure service: VNet, Load Balancer (L4), Application Gateway (L7) · Notes: Firewall, DNS, Notification Hubs; Function: Data processing: Azure service: Data Factory / Synapse Analytics · Notes: Serverless ETL / lake+warehouse analytics.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction."
+            }
+          ]
         },
         {
           "number": "4.3",
@@ -4053,6 +4422,71 @@
               ],
               "answer": "Every production bucket under that folder inherits full admin rights via downward IAM inheritance.",
               "exam_tip": "Tricky guard (4.3 · 'Google Cloud Platform (GCP) - Storage, Compute, Analysis: GCP'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-4-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/google-cloud-docs.md",
+                  "role": "primary",
+                  "location": "Part: Compute Engine overview"
+                },
+                {
+                  "file": "sources/google-cloud-docs.md",
+                  "role": "supporting",
+                  "location": "Part: BigQuery overview"
+                },
+                {
+                  "file": "sources/google-cloud-docs.md",
+                  "role": "supporting",
+                  "location": "Part: Introduction to Cloud TPU"
+                }
+              ],
+              "kind": "contrast",
+              "title": "GCP core services by function",
+              "nodes": [
+                {
+                  "label": "Function: Virtual machine (compute)",
+                  "detail": "GCP service: Compute Engine · Notes: IaaS; Deep Learning VMs for ML control"
+                },
+                {
+                  "label": "Function: Serverless functions",
+                  "detail": "GCP service: Cloud Functions · Notes: HTTP + pub/sub; fewer triggers than Lambda/Azure"
+                },
+                {
+                  "label": "Function: Object storage",
+                  "detail": "GCP service: Cloud Storage · Notes: Buckets; Standard/Nearline/Coldline/Archive"
+                },
+                {
+                  "label": "Function: Block storage",
+                  "detail": "GCP service: Persistent Disk · Notes: HDD/SSD; shareable across VMs"
+                },
+                {
+                  "label": "Function: Relational DB",
+                  "detail": "GCP service: Cloud SQL / Spanner · Notes: Cloud SQL OLTP; Spanner globally scalable + ACID"
+                },
+                {
+                  "label": "Function: Networking / LB",
+                  "detail": "GCP service: VPC, Cloud DNS, Cloud Load Balancing · Notes: Global, firewall rules, single-IP LB"
+                },
+                {
+                  "label": "Function: Messaging",
+                  "detail": "GCP service: Pub/Sub · Notes: At-least-once / exactly-once"
+                },
+                {
+                  "label": "Function: Data processing / warehouse",
+                  "detail": "GCP service: Dataflow, Cloud Composer / BigQuery · Notes: Beam/Airflow pipelines; serverless SQL warehouse"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Function: Virtual machine (compute): GCP service: Compute Engine · Notes: IaaS; Deep Learning VMs for ML control; Function: Serverless functions: GCP service: Cloud Functions · Notes: HTTP + pub/sub; fewer triggers than Lambda/Azure; Function: Object storage: GCP service: Cloud Storage · Notes: Buckets; Standard/Nearline/Coldline/Archive; Function: Block storage: GCP service: Persistent Disk · Notes: HDD/SSD; shareable across VMs; Function: Relational DB: GCP service: Cloud SQL / Spanner · Notes: Cloud SQL OLTP; Spanner globally scalable + ACID; Function: Networking / LB: GCP service: VPC, Cloud DNS, Cloud Load Balancing · Notes: Global, firewall rules, single-IP LB; Function: Messaging: GCP service: Pub/Sub · Notes: At-least-once / exactly-once; Function: Data processing / warehouse: GCP service: Dataflow, Cloud Composer / BigQuery · Notes: Beam/Airflow pipelines; serverless SQL warehouse.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "GCP IAM policies are additive downward; least privilege binds roles at narrowest project/bucket scope.",
+              "answer_example": "A GCP team grants `roles/storage.admin` at the Organization folder level instead of the dev bucket/project. Which production buckets silently inherit write/delete access?\n\nEvery production bucket under that folder inherits full admin rights via downward IAM inheritance."
             }
           ]
         }
@@ -4454,6 +4888,59 @@
               "exam_sheet": "Write explicit shapes/assumptions at line 1, intermediate trace table in center, final verified output boxed.",
               "catch_and_fix": "Catch & fix (5.1 · 'solve Data Science on AWS (SageMaker) questions systematically'): plug a tiny boundary check from Data Science on AWS (SageMaker) and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-5-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/aws-docs-github.md",
+                  "role": "primary",
+                  "location": "Part: What Is Amazon SageMaker?"
+                },
+                {
+                  "file": "sources/aws-docs-github.md",
+                  "role": "supporting",
+                  "location": "Part: Use Amazon SageMaker Ground Truth to Label Data"
+                },
+                {
+                  "file": "sources/aws-docs-github.md",
+                  "role": "supporting",
+                  "location": "Part: Amazon SageMaker Clarify fairness and explainability; section What Is Fairness and Model Explainability for Machine Learning Predictions?"
+                }
+              ],
+              "kind": "contrast",
+              "title": "AWS data-science options on the control-vs-convenience spectrum",
+              "nodes": [
+                {
+                  "label": "Option: EC2",
+                  "detail": "Control / responsibility: Highest (own the VM/OS) · Convenience: Lowest · Use when: You need full environment control"
+                },
+                {
+                  "label": "Option: ECS / EKS",
+                  "detail": "Control / responsibility: High (containers) · Convenience: Low-medium · Use when: Portable containerized pipelines"
+                },
+                {
+                  "label": "Option: EMR",
+                  "detail": "Control / responsibility: Medium · Convenience: Medium · Use when: Managed big-data Spark/Hive/Presto"
+                },
+                {
+                  "label": "Option: SageMaker",
+                  "detail": "Control / responsibility: Medium (middle ground) · Convenience: High · Use when: Data-science project without managing infra"
+                },
+                {
+                  "label": "Option: Ready-to-use APIs",
+                  "detail": "Control / responsibility: Lowest · Convenience: Highest · Use when: Fast cycles with pre-trained models"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Option: EC2: Control / responsibility: Highest (own the VM/OS) · Convenience: Lowest · Use when: You need full environment control; Option: ECS / EKS: Control / responsibility: High (containers) · Convenience: Low-medium · Use when: Portable containerized pipelines; Option: EMR: Control / responsibility: Medium · Convenience: Medium · Use when: Managed big-data Spark/Hive/Presto; Option: SageMaker: Control / responsibility: Medium (middle ground) · Convenience: High · Use when: Data-science project without managing infra; Option: Ready-to-use APIs: Control / responsibility: Lowest · Convenience: Highest · Use when: Fast cycles with pre-trained models.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "It is a family of data-science services fitting the described middle ground (3 marks). These give data-science-specific productivity without raw infrastructure work (1 mark). Shows the (a) extreme and why it is heavier (3 marks). Shows the (b) extreme and its trade-off (3 marks).",
+              "answer_example": "An organisation must train a demand-prediction model using an AWS data-science service that is a middle ground between (a) full control with infrastructure management and (b) ease of use with fast cycles. Recommend one and justify by comparing alternatives. (Practice-exam Q20, 10 marks.)\n\nAmazon SageMaker - the data-science middle ground: more managed than EC2 (which adds infrastructure burden) yet more controllable than ready-to-use pre-trained APIs (Comprehend/Rekognition/Polly/Kendra), with pre-installed frameworks, AutoML and notebooks."
+            }
           ]
         },
         {
@@ -4762,6 +5249,59 @@
               "exam_sheet": "1) State preconditions/units explicitly for Data Science on Azure; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (5.2 · 'solve Data Science on Azure questions systematically'): plug a tiny boundary check from Data Science on Azure and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-5-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/azure-ml-docs.md",
+                  "role": "primary",
+                  "location": "Part: What are compute targets in Azure Machine Learning?; section Compute targets for inference"
+                },
+                {
+                  "file": "sources/azure-ml-docs.md",
+                  "role": "supporting",
+                  "location": "Part: What is Azure Machine Learning?; section Studio"
+                },
+                {
+                  "file": "sources/azure-ml-docs.md",
+                  "role": "supporting",
+                  "location": "Part: What is an Azure Machine Learning workspace?; section Subresources"
+                }
+              ],
+              "kind": "contrast",
+              "title": "Azure ML: no-code vs code-first",
+              "nodes": [
+                {
+                  "label": "Aspect: Tool",
+                  "detail": "No-code: Designer (drag-and-drop) + AutoML · Code-first: Notebooks (Jupyter/RStudio), VS Code"
+                },
+                {
+                  "label": "Aspect: Skill needed",
+                  "detail": "No-code: Limited/none · Code-first: Python or R"
+                },
+                {
+                  "label": "Aspect: Flexibility",
+                  "detail": "No-code: Lower (can embed code snippets) · Code-first: Full"
+                },
+                {
+                  "label": "Aspect: Compute",
+                  "detail": "No-code: Compute Instance / Cluster · Code-first: Compute Instance / Cluster"
+                },
+                {
+                  "label": "Aspect: Use when",
+                  "detail": "No-code: Fast first models, limited coding staff · Code-first: Custom pipelines, reproducibility, Git"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Aspect: Tool: No-code: Designer (drag-and-drop) + AutoML · Code-first: Notebooks (Jupyter/RStudio), VS Code; Aspect: Skill needed: No-code: Limited/none · Code-first: Python or R; Aspect: Flexibility: No-code: Lower (can embed code snippets) · Code-first: Full; Aspect: Compute: No-code: Compute Instance / Cluster · Code-first: Compute Instance / Cluster; Aspect: Use when: No-code: Fast first models, limited coding staff · Code-first: Custom pipelines, reproducibility, Git.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "Version-controls the model for deployment (1 mark). Packages model + dependencies portably (3 marks). The image can then be loaded into several production environments (2 marks). ACI is the lightweight test target (1 mark). AKS is the scalable production target (1 mark).",
+              "answer_example": "You deploy an Azure ML model with a few commands. Explain the background steps, how the model is packaged, and name two target services with the right use case for each. (Practice-exam Q19, 10 marks.)\n\nThe model is registered, containerized with Docker, its image pushed to the Azure Container Registry, then run on ACI (testing) or AKS (production). Packaging = Docker container image; ACI for test, AKS for production."
+            }
           ]
         },
         {
@@ -4901,7 +5441,7 @@
               "difficulty": "Tricky (Hidden Element)",
               "hidden_element_type": "GCP BigQuery Full-Table Scan Cost vs. Partition Pruning",
               "exam_phrasing": "Identify why a seemingly valid solution in Data Science on GCP fails when gcp bigquery full-table scan cost vs. partition pruning occurs.",
-              "question": "A 5 TB BigQuery table is partitioned by `event_date` across 1000 days (~5 GB/day). Compare `SELECT user_id FROM events WHERE event_date = '2026-11-18' LIMIT 10` vs `SELECT * FROM events LIMIT 10`.",
+              "question": "A non-clustered 5 TB BigQuery table has 1,000 equal daily partitions on `event_date`. Compare `SELECT user_id FROM events WHERE event_date = '2026-11-18' LIMIT 10` with `SELECT * FROM events LIMIT 10`. What drives bytes read?",
               "hidden_cues": [
                 "`SELECT *` on an unpartitioned date table scans every column and terabytes even when `LIMIT` is applied."
               ],
@@ -4916,8 +5456,9 @@
                   "reason": "Columnar pricing bills bytes read across selected columns & unpruned partitions before applying `LIMIT`."
                 }
               ],
-              "answer": "Filtering on partition key + selecting needed columns slashes scanned bytes by ~1000x (`LIMIT` alone does NOT save scan cost).",
-              "exam_tip": "Tricky guard (5.3 · 'Data Science on GCP: GCP BigQuery Full-Table Scan Cost vs.'): highlight the violated default assumption first before showing the corrected derivation."
+              "answer": "The date filter selects one partition. In this simplified example, partition pruning reduces the potential scan from 5 TB to 5 GB, a 1000x ratio before column projection. Selecting only user_id reduces the columns read. Run the query as a dry run to estimate the actual bytes.",
+              "exam_tip": "Tricky guard (5.3 · 'Data Science on GCP: GCP BigQuery Full-Table Scan Cost vs.'): highlight the violated default assumption first before showing the corrected derivation.",
+              "verification": "Check the partition filter and columns in the query plan, then compare dry-run estimates. See https://docs.cloud.google.com/bigquery/docs/best-practices-performance-compute#reduce_data_processed."
             }
           ],
           "recall_questions": [
@@ -5024,6 +5565,55 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Data Science on GCP; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (5.3 · 'solve Data Science on GCP questions systematically'): plug a tiny boundary check from Data Science on GCP and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-5-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/google-cloud-docs.md",
+                  "role": "primary",
+                  "location": "Part: Introduction to Deep Learning VM"
+                },
+                {
+                  "file": "sources/google-cloud-docs.md",
+                  "role": "supporting",
+                  "location": "Part: Introduction to Vertex AI"
+                },
+                {
+                  "file": "sources/azure-docs.md",
+                  "role": "supporting",
+                  "location": "Part: What is Azure HDInsight?"
+                }
+              ],
+              "kind": "contrast",
+              "title": "GCP data-science options on the control-vs-convenience spectrum",
+              "nodes": [
+                {
+                  "label": "Option: Compute Engine / Deep Learning VM / GKE",
+                  "detail": "Control: Highest · Convenience: Lower · Use when: Maximum training-environment control"
+                },
+                {
+                  "label": "Option: Dataflow / Composer / Dataproc / BigQuery ML",
+                  "detail": "Control: Medium · Convenience: Medium · Use when: Managed data processing / SQL ML"
+                },
+                {
+                  "label": "Option: Vertex AI / Cloud AI Platform",
+                  "detail": "Control: Medium (middle ground) · Convenience: High · Use when: Managed lifecycle, AutoML, endpoints"
+                },
+                {
+                  "label": "Option: Ready-to-use APIs (Vision, NL, Video, ...)",
+                  "detail": "Control: Lowest · Convenience: Highest · Use when: Instant pre-trained predictions"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Option: Compute Engine / Deep Learning VM / GKE: Control: Highest · Convenience: Lower · Use when: Maximum training-environment control; Option: Dataflow / Composer / Dataproc / BigQuery ML: Control: Medium · Convenience: Medium · Use when: Managed data processing / SQL ML; Option: Vertex AI / Cloud AI Platform: Control: Medium (middle ground) · Convenience: High · Use when: Managed lifecycle, AutoML, endpoints; Option: Ready-to-use APIs (Vision, NL, Video, ...): Control: Lowest · Convenience: Highest · Use when: Instant pre-trained predictions.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "It is a managed platform and lacks complete control of the training environment (2 marks). It is a pre-trained model offering no training influence (2 marks). It gives environment control but is an AWS service, not offered by GCP (2 marks). It allows significant control but is a Microsoft Azure service (2 marks). These give full control on GCP - the only fit.",
+              "answer_example": "An organisation wants to train an ML model on GCP with maximum control over the training environment. For each recommended service - Vertex AI, Natural Language AI, EC2, HDInsight - say whether it is suitable and why. (Practice-exam Q18, 8 marks.)\n\nNone of the four is suitable: Vertex AI (managed, no full control), Natural Language AI (pre-trained, no training control), EC2 (AWS), HDInsight (Azure). The correct GCP choice for maximum control is Compute Engine / a Deep Learning VM."
             }
           ]
         },
@@ -5234,6 +5824,46 @@
               ],
               "answer": "`df.collect()` crashes the single 16 GB driver with `OutOfMemoryError`; aggregate on workers or use `.take(n)` / `.limit(n)` first.",
               "exam_tip": "Tricky guard (5.4 · 'Introduction to Databricks: Databricks Driver-Node OOM From'): highlight the violated default assumption first before showing the corrected derivation."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-5-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/delta-spark-docs.md",
+                  "role": "primary",
+                  "location": "Part: Delta Lake README"
+                },
+                {
+                  "file": "sources/delta-spark-docs.md",
+                  "role": "supporting",
+                  "location": "Part: RDD Programming Guide; section Overview"
+                }
+              ],
+              "kind": "contrast",
+              "title": "Databricks environments and their focus",
+              "nodes": [
+                {
+                  "label": "Environment: Databricks SQL",
+                  "detail": "Focus: SQL queries over cluster data (even unstructured, via Spark SQL)"
+                },
+                {
+                  "label": "Environment: Data Science & Engineering",
+                  "detail": "Focus: Batch and streaming data pipelines"
+                },
+                {
+                  "label": "Environment: Machine Learning",
+                  "detail": "Focus: Train/track/deploy models via MLflow + AutoML"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Environment: Databricks SQL: Focus: SQL queries over cluster data (even unstructured, via Spark SQL); Environment: Data Science & Engineering: Focus: Batch and streaming data pipelines; Environment: Machine Learning: Focus: Train/track/deploy models via MLflow + AutoML.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction.",
+              "answer_explanation": "Worker parallel RAM doesn't save the single driver node during unconditional `.collect()`.",
+              "answer_example": "A Spark cluster with 20 workers holds 80 GB across worker memory while the single driver node has 16 GB RAM. Calling `df.collect()` vs `df.limit(100).collect()` triggers what crash?\n\n`df.collect()` crashes the single 16 GB driver with `OutOfMemoryError`; aggregate on workers or use `.take(n)` / `.limit(n)` first."
             }
           ]
         }
@@ -5769,7 +6399,11 @@
                   "label": "Deploy"
                 }
               ],
-              "note": "Separating experiment tracking from staged model promotion guarantees reproducible rollbacks."
+              "note": "Tracking records a run. The registry records the artifact identity. Serving uses an approved version, with deployment and environment details recorded separately.",
+              "purpose": "Distinguish experiment records, version approval and the deployed artifact.",
+              "caption": "Tracking records a run. The registry records the artifact identity. Serving uses an approved version, with deployment and environment details recorded separately.",
+              "question": "What must be retained for a reproducible rollback?",
+              "answer": "Keep the old artifact, its version and serving configuration plus the approval and deployment record. Run metrics alone cannot recreate the environment."
             }
           ]
         },
@@ -5988,6 +6622,60 @@
               "exam_sheet": "1) State preconditions/units explicitly for MLflow projects - applied examples; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (6.2 · 'solve MLflow projects - applied examples questions systematically'): plug a tiny boundary check from MLflow projects - applied examples and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-6-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/mlflow-example.md",
+                  "role": "primary",
+                  "location": "Part: MLproject"
+                },
+                {
+                  "file": "sources/mlflow-example.md",
+                  "role": "supporting",
+                  "location": "Part: train.py"
+                },
+                {
+                  "file": "sources/mlflow-docs.md",
+                  "role": "supporting",
+                  "location": "Part: MLflow Projects; section Running Your First Project"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "MLflow projects - applied examples · learning map",
+              "root": "MLflow projects - applied examples",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Project contents: training script, Conda environment file, data, licence/README, and the MLproject file (name + environment + entry points + parameters)."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Run remotely: `mlflow run https://github.com/mlflow/mlflow-example.git` (passing alpha set to 0.4 with `-P`) installs deps, pulls code, trains with $alpha=0.4$."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "The script reads hyperparameters (alpha, l1_ratio) as arguments from the calling instance and logs metrics (RMSE, MAE, R2) and the model automatically."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Metrics and the trained model are stored on the (possibly remote) MLflow server alongside the run."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Purpose: reproducibility and easy collaborative hyperparameter sweeps without rewriting/re-executing code."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "MLflow projects - applied examples includes: Key idea: Project contents: training script, Conda environment file, data, licence/README, and the MLproject file (name + environment + entry points + parameters).; Key idea: Run remotely: `mlflow run https://github.com/mlflow/mlflow-example.git` (passing alpha set to 0.4 with `-P`) installs deps, pulls code, trains with $alpha=0.4$.; Key idea: The script reads hyperparameters (alpha, l1_ratio) as arguments from the calling instance and logs metrics (RMSE, MAE, R2) and the model automatically.; Key idea: Metrics and the trained model are stored on the (possibly remote) MLflow server alongside the run.; Key idea: Purpose: reproducibility and easy collaborative hyperparameter sweeps without rewriting/re-executing code..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson.",
+              "answer_explanation": "The MLproject file makes hyperparameters injectable and the environment reproducible. Point mlflow run at the remote repo and pass the parameter; no code editing needed. Guarantees the run is reproducible with the intended dependencies and code version. Results are tracked automatically for comparison, even on a remote server.",
+              "answer_example": "A colleague pushed an elastic-net training script to a Git repo set up as an MLflow Project. Re-run it with $alpha=0.4$ without editing the code, and say what happens.\n\nRun `mlflow run <git-repo-url>` (passing alpha set to 0.4 with `-P`); MLflow installs the Conda environment, pulls the latest code, trains the elastic-net with $alpha=0.4$, prints RMSE/MAE/R2 and logs the metrics and model to the (possibly remote) MLflow server - all without rewriting code."
+            }
           ]
         },
         {
@@ -6152,7 +6840,53 @@
             }
           ],
           "teaching_mode": "concept",
-          "worked_examples": []
+          "worked_examples": [],
+          "visuals": [
+            {
+              "id": "cloud-computing-section-6-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/nist-sp-500-292.md",
+                  "role": "primary",
+                  "location": "Part: NIST Cloud Computing Reference Architecture; PDF page 13"
+                },
+                {
+                  "file": "sources/nist-sp-500-292.md",
+                  "role": "supporting",
+                  "location": "Part: NIST Cloud Computing Reference Architecture; PDF page 13"
+                }
+              ],
+              "kind": "contrast",
+              "title": "The five fundamental cloud roles",
+              "nodes": [
+                {
+                  "label": "Role: Cloud Solution Architect",
+                  "detail": "Focus: High-level design (What/Why) · Signature responsibility: Business needs -> high-level architecture diagram"
+                },
+                {
+                  "label": "Role: Cloud Architect",
+                  "detail": "Focus: Detailed implementation · Signature responsibility: Concrete provider-specific services, containers, scripting"
+                },
+                {
+                  "label": "Role: Cloud Engineer",
+                  "detail": "Focus: Operations / admin · Signature responsibility: Maintain, patch, update services; RBAC; run clusters"
+                },
+                {
+                  "label": "Role: Cloud Developer",
+                  "detail": "Focus: Application code · Signature responsibility: Program apps that consume cloud services via APIs"
+                },
+                {
+                  "label": "Role: Cloud Consultant",
+                  "detail": "Focus: Business value / strategy · Signature responsibility: Advise, build roadmaps, define cloud strategy"
+                }
+              ],
+              "purpose": "Inspect the first authored comparison with every row and dimension labelled.",
+              "caption": "Complete rows from the first lesson comparison table. Header/value associations are preserved; the layout does not infer a ranking or assume that columns name alternatives.",
+              "alt_text": "Role: Cloud Solution Architect: Focus: High-level design (What/Why) · Signature responsibility: Business needs -> high-level architecture diagram; Role: Cloud Architect: Focus: Detailed implementation · Signature responsibility: Concrete provider-specific services, containers, scripting; Role: Cloud Engineer: Focus: Operations / admin · Signature responsibility: Maintain, patch, update services; RBAC; run clusters; Role: Cloud Developer: Focus: Application code · Signature responsibility: Program apps that consume cloud services via APIs; Role: Cloud Consultant: Focus: Business value / strategy · Signature responsibility: Advise, build roadmaps, define cloud strategy.",
+              "question": "Choose one row and explain a labelled distinction using the lesson.",
+              "answer": "Preserve the row label, comparison dimension and stated conditions when explaining the distinction."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -6522,12 +7256,13 @@
     }
   ],
   "assessment": {
-    "overview": "The assessment is a written final exam (IU practice exam DLBDSCC01, 20 questions). The practice paper shows a mix of scenario multiple-choice items marked 3 points each (Q1-Q14) and short written-answer questions marked 6-10 points (Q15-Q20). It is conceptual: it tests whether you can CHOOSE and JUSTIFY the right delivery/service model, technology, provider service or role for a described scenario, not memorise reference tables. Total on the practice paper is roughly 90 marks across the 20 items.",
+    "overview": "The assessment is a written final exam (IU practice exam DLBDSCC01, 20 questions). The practice paper shows a mix of scenario multiple-choice items marked 3 points each (Q1-Q14) and short written-answer questions marked 6-10 points (Q15-Q20). It is conceptual: it tests whether you can CHOOSE and JUSTIFY the right delivery/service model, technology, provider service or role for a described scenario, not memorise reference tables. Total on the practice paper is 90 points in the supplied model solution across the 20 items.",
     "signals": [
       "Practice exam: 20 questions; MCQs 3 marks (Q1-14), written answers 6-10 marks (Q15-20).",
       "Heavy scenario framing: 'In which scenario is X appropriate?', 'Which service fits?', 'Which role?', 'Which is NOT a component/appropriate service?'.",
       "Written answers are point-itemised (the mark scheme awards each distinct correct claim), so structure answers as separate justified points.",
-      "The coursebook explicitly says the big provider comparison tables are NOT to be memorised - only the core services described in prose."
+      "The coursebook explicitly says the big provider comparison tables are NOT to be memorised - only the core services described in prose.",
+      "The model solution for DLBDSCC01 has 90 total points. Its written responses are worth 6, 6, 8, 8, 10 and 10 points. Practise selecting a service and justifying it against operating responsibility, availability, cost or control as the scenario requires."
     ],
     "task_types": [
       "Single-best-answer scenario MCQs choosing a delivery/service model, service, or role.",
@@ -6693,7 +7428,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "2825a8b11d2a5cebbebdcdd94cba49f744d0f9680fbc78fdd0ed01a3bcfeb0d6",
+    "content_sha256": "c9581944977096bfd0e5615484adcce22019825cfc3d5f2ee731e393fd36b067",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner request in this workflow: use AI knowledge and web search as needed, verify and label outside additions; 2026-09-06."

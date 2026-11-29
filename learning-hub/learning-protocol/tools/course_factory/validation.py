@@ -21,7 +21,8 @@ def _third_party(exc: ModuleNotFoundError) -> bool:
 def validate_contract(contract: dict, *, course_dir=None, manifest_path=None, figure_base_dirs=None) -> dict:
     from tools.validate_study_package import validate
 
-    kwargs = {"course_dir": course_dir, "manifest_path": manifest_path, "figure_base_dirs": figure_base_dirs}
+    kwargs = {"course_dir": course_dir, "manifest_path": manifest_path,
+              "figure_base_dirs": figure_base_dirs, "portable_visuals": True}
     try:
         report = validate(contract, **kwargs)
         report.update(mode="full", not_checked=[], reason="every validator check ran")

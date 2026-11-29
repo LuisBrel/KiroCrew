@@ -760,7 +760,8 @@
                 }
               ],
               "answer": "$(a_n)$ diverges to $+\\infty$ ($L = 1$ is invalid); $\\lim_{n\\to\\infty}(\\sqrt{n^2+3n}-n) = \\frac{3}{2}$.",
-              "exam_tip": "Always check monotonicity + boundedness BEFORE solving $L = g(L)$, and rationalize $\\sqrt{A} - \\sqrt{B}$ instead of guessing $0$."
+              "exam_tip": "Always check monotonicity + boundedness BEFORE solving $L = g(L)$, and rationalize $\\sqrt{A} - \\sqrt{B}$ instead of guessing $0$.",
+              "verification": "Inductively $a_n-1=2^{n-1}$, which grows without bound. Rationalize the second expression to $3/(\\sqrt{1+3/n}+1)$ before taking the limit."
             },
             {
               "title": "Bounded Oscillating Sequence With Two Distinct Accumulation Subsequences",
@@ -793,7 +794,8 @@
                 }
               ],
               "answer": "Diverges: even subsequence approaches $+1$ while odd approaches $-1$; accumulation gap equals $2 \\neq 0$.",
-              "exam_tip": "Boundedness is only half of the Monotone Convergence Theorem — without monotonicity, accumulation points can split."
+              "exam_tip": "Boundedness is only half of the Monotone Convergence Theorem — without monotonicity, accumulation points can split.",
+              "verification": "Along $n=2k$ the term is $1+1/(2k)$. Along $n=2k+1$ it is $-1-1/(2k+1)$. A single limit would require the same limit on both subsequences."
             }
           ],
           "traps": [
@@ -1087,20 +1089,24 @@
                   "y": [
                     1.0,
                     2.5,
-                    1.67,
+                    1.6666666666666667,
                     2.25,
                     1.8,
-                    2.17,
-                    1.86,
-                    2.13,
-                    1.89,
+                    2.1666666666666665,
+                    1.8571428571428572,
+                    2.125,
+                    1.8888888888888888,
                     2.1,
-                    1.91,
-                    2.08
+                    1.9090909090909092,
+                    2.0833333333333335
                   ]
                 }
               ],
-              "note": "For every index n >= N(epsilon) = 6, |a_n - 2| < 0.2 stays strictly inside the shaded tube."
+              "note": "For every index n >= N(epsilon) = 6, |a_n - 2| < 0.2 stays strictly inside the shaded tube.",
+              "purpose": "Read the term index separately from the term value and test the strict tolerance condition.",
+              "caption": "Each marker is one term at an integer index. The shaded band is the tolerance around the proposed limit 2.",
+              "question": "Why is the point at index 5 insufficient for a strict tolerance of 0.2, and why does index 6 work?",
+              "answer": "At index 5 the error is exactly 0.2. Every index from 6 onward has error 1/n, at most 1/6 and strictly below 0.2."
             }
           ],
           "symbol_reference": [
@@ -1821,7 +1827,8 @@
                 }
               ],
               "answer": "First series diverges despite $a_n \\to 0$; second series equals $1$ (not $2$).",
-              "exam_tip": "Check lower summation limit ($n=0$ vs $n=1$) BEFORE plugging into $\\frac{a_0}{1-q}$, and NEVER cite $a_n \\to 0$ as proof of convergence."
+              "exam_tip": "Check lower summation limit ($n=0$ vs $n=1$) BEFORE plugging into $\\frac{a_0}{1-q}$, and NEVER cite $a_n \\to 0$ as proof of convergence.",
+              "verification": "The first partial sum telescopes to $\\sqrt{N+1}-1$. The second equals $1-2^{-N}$ at index $N$. Their limits give different conclusions."
             },
             {
               "title": "Shifted Start-Index Geometric Sum & Telescoping Tail Boundary",
@@ -1854,7 +1861,8 @@
                 }
               ],
               "answer": "Exact sum is $\\frac{1}{6}$ (naive $\\frac{1}{1-1/3} = \\frac{3}{2}$ erroneously adds $1 + 1/3$).",
-              "exam_tip": "Always memorize the geometric sum formula as **(First term) / (1 - ratio)**, never '1 / (1 - q)'."
+              "exam_tip": "Always memorize the geometric sum formula as **(First term) / (1 - ratio)**, never '1 / (1 - q)'.",
+              "verification": "The finite geometric partial sum is $(1/6)(1-3^{-(N-1)})$ for $k=2,\\ldots,N$. Its limit is $1/6$."
             }
           ],
           "traps": [
@@ -3009,7 +3017,8 @@
                 }
               ],
               "answer": "Interval of convergence is $[-1, 5)$ (includes $-1$, excludes $5$).",
-              "exam_tip": "Whenever Ratio/Root Test gives $|u| < R$, ALWAYS plug $u = +R$ and $u = -R$ back into the original series separately."
+              "exam_tip": "Whenever Ratio/Root Test gives $|u| < R$, ALWAYS plug $u = +R$ and $u = -R$ back into the original series separately.",
+              "verification": "Inside $|x-2|<3$, the ratio limit is $|x-2|/3$. At $x=-1$ the alternating harmonic series converges. At $x=5$ it is the divergent harmonic series."
             },
             {
               "title": "Alternating-Sign Term Count & Zero-Indexed Finite Geometric Off-by-One",
@@ -3041,7 +3050,8 @@
                 }
               ],
               "answer": "$S = 11$ ($1 - 2 + 4 - 8 + 16 = 11$). Using $N=4$ erroneously returns $-5$.",
-              "exam_tip": "Verify any small finite sum by explicitly writing its 5 terms when time permits."
+              "exam_tip": "Verify any small finite sum by explicitly writing its 5 terms when time permits.",
+              "verification": "Listing the five indices $0,1,2,3,4$ gives $1-2+4-8+16=11$; $(1-(-2)^5)/(1-(-2))$ agrees."
             }
           ],
           "traps": [
@@ -3958,7 +3968,8 @@
                 }
               ],
               "answer": "$f^{-1}(x) = 2 - \\sqrt{x - 1}$ for $x \\in [1, \\infty)$.",
-              "exam_tip": "Always check which side of the vertex the domain sits on before choosing $+$ or $-$ on $\\pm\\sqrt{\\dots}$."
+              "exam_tip": "Always check which side of the vertex the domain sits on before choosing $+$ or $-$ on $\\pm\\sqrt{\\dots}$.",
+              "verification": "For $y\\ge1$, substitution of $2-\\sqrt{y-1}$ into $f$ gives $y$. On the branch $x\\le2$, $\\sqrt{(x-2)^2}=2-x$ gives the other composition."
             },
             {
               "title": "Removable Hole vs. Vertical Asymptote in Rational Domain Simplification",
@@ -3991,7 +4002,8 @@
                 }
               ],
               "answer": "Domain is $\\mathbb{R} \\setminus \\{2\\}$; limit at $x=2$ is $4$ (removable hole, NOT a vertical asymptote).",
-              "exam_tip": "Never simplify a rational function before writing its domain exclusion box."
+              "exam_tip": "Never simplify a rational function before writing its domain exclusion box.",
+              "verification": "$x^2-4=(x-2)(x+2)$; the quotient agrees with $x+2$ at every $x\\ne2$ and is undefined at $2$. Both one-sided limits are $4$."
             }
           ],
           "traps": [
@@ -4820,7 +4832,8 @@
                 }
               ],
               "answer": "$x = 3$ only.",
-              "exam_tip": "Apply $\\ln(u) > 0$-domain checks to EVERY term in the original equation before combining sums of logs."
+              "exam_tip": "Apply $\\ln(u) > 0$-domain checks to EVERY term in the original equation before combining sums of logs.",
+              "verification": "At $x=3$, both logarithm arguments are positive and their product is $8$. At $x=-3$, neither logarithm has a real value."
             },
             {
               "title": "Inequality Sign Flip When Solving Base-Less-Than-One & Negative-Logarithm Constraints",
@@ -4852,7 +4865,8 @@
                 }
               ],
               "answer": "Smallest integer is $n = 4$ ($0.5^4 = 1/16 < 1/8$; forgetting to flip or strictness gives $n \\le 3$).",
-              "exam_tip": "Check $n=3$ vs $n=4$ by plugging straight back into the original inequality."
+              "exam_tip": "Check $n=3$ vs $n=4$ by plugging straight back into the original inequality.",
+              "verification": "$2^{-3}=1/8$ fails the strict inequality and $2^{-4}=1/16$ satisfies it. Because $2^{-n}$ decreases, no smaller positive integer can work."
             }
           ],
           "traps": [
@@ -5636,7 +5650,7 @@
               "difficulty": "Tricky (Hidden Element)",
               "hidden_element_type": "Trigonometric principal-value truncation ($\\arcsin$ misses second quadrant)",
               "exam_phrasing": "Determine all solutions of sin(k x) = c on a bounded interval such as [0, 2π), accounting for both principal-angle branches (θ and π - θ) plus full 2πk shifts before dividing by k.",
-              "question": "Find ALL solutions $x \\in [0, 2\\pi)$ of $\\sin(2x) = \\frac{1}{2}$. Why does giving only $x = \\pi/12$ lose 75\\% of the marks?",
+              "question": "Find ALL solutions $x \\in [0, 2\\pi)$ of $\\sin(2x) = \\frac{1}{2}$. Why does giving only $x = \\pi/12$ leave out three valid roots?",
               "hidden_cues": [
                 "Inner scaling $2x$ doubles the search range to $2x \\in [0, 4\\pi)$, AND sine hits $+1/2$ in BOTH Quadrant I and Quadrant II."
               ],
@@ -5665,7 +5679,8 @@
                 }
               ],
               "answer": "$x \\in \\{\\frac{\\pi}{12}, \\frac{5\\pi}{12}, \\frac{13\\pi}{12}, \\frac{17\\pi}{12}\\}$.",
-              "exam_tip": "When solving $\\sin(kx) = c$ on $[a, b)$, ALWAYS scale the interval to $kx \\in [ka, kb)$ FIRST before dividing by $k$."
+              "exam_tip": "When solving $\\sin(kx) = c$ on $[a, b)$, ALWAYS scale the interval to $kx \\in [ka, kb)$ FIRST before dividing by $k$.",
+              "verification": "Recover the four roots by taking both reference-angle solutions of $\\sin t=1/2$ in each of two periods of $t=2x$ on $[0,4\\pi)$."
             },
             {
               "title": "Hidden Asymptote Division-by-Cosine Extraneous Root & Periodicity Filter",
@@ -5697,7 +5712,8 @@
                 }
               ],
               "answer": "Complete solution set on $[0, 2\\pi)$ is $x \\in \\{\\frac{\\pi}{2},\\, \\frac{3\\pi}{2}\\}$ (2 distinct roots).",
-              "exam_tip": "Factor instead of dividing whenever a trig factor can equal zero."
+              "exam_tip": "Factor instead of dividing whenever a trig factor can equal zero.",
+              "verification": "Each of $\\pi/2$ and $3\\pi/2$ makes $\\cos x=0$ and satisfies the original equation. The other factor $\\sin x-1$ vanishes only at the first of those points."
             }
           ],
           "traps": [
@@ -6532,7 +6548,8 @@
                 }
               ],
               "answer": "$f$ is continuous at $x = 1$, but NOT differentiable at $x = 1$.",
-              "exam_tip": "Never differentiate inside $|g(x)|$ blindly at zeros of $g(x)$: check left and right difference quotients separately."
+              "exam_tip": "Never differentiate inside $|g(x)|$ blindly at zeros of $g(x)$: check left and right difference quotients separately.",
+              "verification": "For small $h$, the difference quotient is $|h(2+h)|/h$. Its limits are $-2$ on the left and $2$ on the right, although the numerator tends to $0$."
             },
             {
               "title": "Continuous Vertical Tangent Cusp ($x^{1/3}$ Infinite Slope)",
@@ -6563,8 +6580,9 @@
                   "reason": "Vertical tangent gives infinite (non-finite) slope, so $f'(0)$ does NOT exist!"
                 }
               ],
-              "answer": "$f$ is continuous at $x=0$ with value $0$, but NOT differentiable ($f'(0) = +\\infty$, vertical tangent).",
-              "exam_tip": "Don't only check for left/right sign flips — also check denominator $x^{2/3} \\to 0$ causing blowup."
+              "answer": "$f$ is continuous at $x=0$ with value $0$, but NOT differentiable (the difference quotient grows without bound, giving a vertical tangent).",
+              "exam_tip": "Don't only check for left/right sign flips — also check denominator $x^{2/3} \\to 0$ causing blowup.",
+              "verification": "The difference quotient is $h^{1/3}/h=|h|^{-2/3}$ for $h\\ne0$. It grows without bound on both sides, so no finite derivative exists."
             }
           ],
           "traps": [
@@ -7348,7 +7366,8 @@
                 }
               ],
               "answer": "$f'(x) = x^x(\\ln x + 1)$; second limit equals $1$ directly (L'Hôpital invalid).",
-              "exam_tip": "Convert $u(x)^{v(x)}$ to $e^{v(x)\\ln u(x)}$ immediately, and verify $0/0$ or $\\infty/\\infty$ BEFORE every L'Hôpital step."
+              "exam_tip": "Convert $u(x)^{v(x)}$ to $e^{v(x)\\ln u(x)}$ immediately, and verify $0/0$ or $\\infty/\\infty$ BEFORE every L'Hôpital step.",
+              "verification": "Rewrite $x^x=\\exp(x\\ln x)$ and use the chain rule on $x>0$. The separate quotient is continuous at $0$ because its denominator equals $1$ there."
             },
             {
               "title": "Derivative of the Inverse Function Using $y_0 = f(x_0)$ Pre-Image Confusion",
@@ -7380,7 +7399,8 @@
                 }
               ],
               "answer": "$(f^{-1})'(3) = \\frac{1}{4} = 0.25$.",
-              "exam_tip": "Write $(x_0, y_0) = (1, 3)$ cleanly at top right before taking $1/f'(x_0)$."
+              "exam_tip": "Write $(x_0, y_0) = (1, 3)$ cleanly at top right before taking $1/f'(x_0)$.",
+              "verification": "Check $f(1)=3$ and $f\\prime(1)=4$. Differentiating $f(f^{-1}(y))=y$ at $y=3$ yields the reciprocal $1/4$."
             }
           ],
           "traps": [
@@ -8036,7 +8056,8 @@
                 }
               ],
               "answer": "$T_2(x) = (x - 1) - \\frac{1}{2}(x - 1)^2$; $T_2(1.2) = 0.18$.",
-              "exam_tip": "Circle the expansion point $x_0$ first and check every term uses $(x - x_0)^k / k!$."
+              "exam_tip": "Circle the expansion point $x_0$ first and check every term uses $(x - x_0)^k / k!$.",
+              "verification": "At $x=1$, $T_2$ and $\\ln x$ share value $0$, first derivative $1$ and second derivative $-1$. At $1.2$ the two polynomial terms give $0.2-0.02$."
             },
             {
               "title": "Lagrange Remainder Worst-Case Bound on Derivative Instead of Taylor Endpoint",
@@ -8063,7 +8084,8 @@
                 }
               ],
               "answer": "Worst-case Lagrange remainder is $\\frac{e}{6} < 0.5$ (replacing $e^\\xi$ by $1$ underestimates actual error at $x=1$!).",
-              "exam_tip": "For Lagrange error bounds, NEVER plug $\\xi = x_0$; maximize $|f^{(n+1)}(\\xi)|$ at the worst endpoint."
+              "exam_tip": "For Lagrange error bounds, NEVER plug $\\xi = x_0$; maximize $|f^{(n+1)}(\\xi)|$ at the worst endpoint.",
+              "verification": "For some $\\xi$ between $0$ and $x$, the absolute remainder is $e^\\xi|x|^3/6\\le e/6$. At $x=1$, $e-2.5>1/6$, so using $f^{(3)}(0)$ alone fails."
             }
           ],
           "traps": [
@@ -8856,8 +8878,9 @@
                   "reason": "By Extreme Value Theorem, evaluate $f$ at critical points AND closed endpoints $x = -1, 3$."
                 }
               ],
-              "answer": "No local extremum at $x = 1$ (saddle point); global min $f(-1) = -7$, global max $f(3) = 9$.",
-              "exam_tip": "Never assume $f'(c) = 0$ means local extremum: check sign change of $f'$ (or $f''(c) \\neq 0$), and ALWAYS compare closed-interval endpoints."
+              "answer": "No local extremum at $x = 1$ (stationary inflection point); global min $f(-1) = -7$, global max $f(3) = 9$.",
+              "exam_tip": "Never assume $f'(c) = 0$ means local extremum: check sign change of $f'$ (or $f''(c) \\neq 0$), and ALWAYS compare closed-interval endpoints.",
+              "verification": "$f(x)=(x-1)^3+1$ is strictly increasing across the whole interval, including $1$. Direct substitution gives $-7$ at $-1$ and $9$ at $3$."
             },
             {
               "title": "Open-Interval vs. Closed-Interval Global Extrema Non-Existence",
@@ -8889,7 +8912,8 @@
                 }
               ],
               "answer": "Global minimum is $-1$ at $x=1$; NO global maximum exists on open $(0,4)$ (supremum is $8$, unattained).",
-              "exam_tip": "Check square brackets `[a, b]` vs round parentheses `(a, b)` before declaring endpoint maxima."
+              "exam_tip": "Check square brackets `[a, b]` vs round parentheses `(a, b)` before declaring endpoint maxima.",
+              "verification": "The square vanishes at the contained point $1$. For every $x\\in(0,4)$ the square is less than $9$, and values approach $9$ as $x\\to4^-$."
             }
           ],
           "traps": [
@@ -9619,7 +9643,8 @@
                 }
               ],
               "answer": "$\\partial_x f = 2xy + yx^{y-1}$; $\\partial_y f = x^2 + x^y \\ln x$.",
-              "exam_tip": "Underline the differentiation variable before applying ANY rule to $x^y$ terms."
+              "exam_tip": "Underline the differentiation variable before applying ANY rule to $x^y$ terms.",
+              "verification": "Holding $y=1$ gives $f(x,1)=x^2+x$, matching $\\partial_x f(x,1)=2x+1$. Holding $x=1$ gives $f(1,y)=y+1$, matching $\\partial_y f(1,y)=1$."
             },
             {
               "title": "Indefinite 2D Hessian Determinant $\\det H < 0$ (Critical Saddle Point)",
@@ -9651,7 +9676,8 @@
                 }
               ],
               "answer": "$(0,0)$ is a **saddle point** ($\\det H = -12 < 0$), NOT a local minimum despite $f_{xx} = f_{yy} = 2 > 0$.",
-              "exam_tip": "Always compute $f_{xx} f_{yy} - f_{xy}^2$ — never stop at $f_{xx} > 0$ and $f_{yy} > 0$!"
+              "exam_tip": "Always compute $f_{xx} f_{yy} - f_{xy}^2$ — never stop at $f_{xx} > 0$ and $f_{yy} > 0$!",
+              "verification": "Along $y=x=t$, $f=6t^2>0$ for $t\\ne0$. Along $x=t,y=-t$, $f=-2t^2<0$. Both paths approach the origin."
             }
           ],
           "traps": [
@@ -10603,7 +10629,8 @@
                 }
               ],
               "answer": "$\\frac{1}{2}\\ln|x^2 - 9| + C$.",
-              "exam_tip": "Keep $|\\cdot|$ inside $\\ln|u|$ for every $\\int u^{-1}\\,du$ until you explicitly prove $u > 0$ on the entire domain."
+              "exam_tip": "Keep $|\\cdot|$ inside $\\ln|u|$ for every $\\int u^{-1}\\,du$ until you explicitly prove $u > 0$ on the entire domain.",
+              "verification": "Inside $(-3,3)$, $|x^2-9|=9-x^2$. Differentiating the logarithm gives $-x/(9-x^2)=x/(x^2-9)$."
             },
             {
               "title": "Hidden Factor $v' = 1$ in Integration by Parts for $\\int \\ln x\\,dx$",
@@ -10635,7 +10662,8 @@
                 }
               ],
               "answer": "$\\int_1^e \\ln x\\,dx = 1$ (antiderivative is $x\\ln x - x + C$, NOT $\\frac{1}{x}$!).",
-              "exam_tip": "Whenever integrating standalone $\\ln x$, $\\arcsin x$, or $\\arctan x$, multiply by hidden `1` and use parts."
+              "exam_tip": "Whenever integrating standalone $\\ln x$, $\\arcsin x$, or $\\arctan x$, multiply by hidden `1` and use parts.",
+              "verification": "Differentiate $x\\ln x-x$ on $x>0$ to recover $\\ln x$. Its endpoint values are $0$ at $e$ and $-1$ at $1$."
             }
           ],
           "traps": [
@@ -11487,7 +11515,8 @@
                 }
               ],
               "answer": "Diverges ($+\\infty$); naive FTC result $-2$ is invalid because $1/x^2$ is unbounded at $x = 0 \\in [-1, 1]$.",
-              "exam_tip": "Check EVERY point of $[a, b]$ for denominator zeros BEFORE applying $F(b) - F(a)$."
+              "exam_tip": "Check EVERY point of $[a, b]$ for denominator zeros BEFORE applying $F(b) - F(a)$.",
+              "verification": "The integral over $[\\delta,1]$ is $1/\\delta-1\\to\\infty$ as $\\delta\\to0^+$. The integrand is nonnegative, so there is no cancellation across $0$."
             },
             {
               "title": "Symmetry Cancellation vs. Unchanged Bounds Trap Under Definite $u$-Substitution",
@@ -11519,7 +11548,8 @@
                 }
               ],
               "answer": "$I_1 = 0$ by odd symmetry; $I_2 = e^9 - 1$ (converting limits avoids $e^3 - 1$ trap).",
-              "exam_tip": "Never write $\\int_0^3 e^u\\,du$ — replace limits `[0, 3]` with `[u(0), u(3)] = [0, 9]` on the very same line as `du`."
+              "exam_tip": "Never write $\\int_0^3 e^u\\,du$ — replace limits `[0, 3]` with `[u(0), u(3)] = [0, 9]` on the very same line as `du`.",
+              "verification": "The first integrand is odd and continuous, so opposite halves cancel. For the second, $\\frac{d}{dx}e^{x^2}=2xe^{x^2}$ and the original endpoints give $e^9-1$."
             }
           ],
           "traps": [
@@ -12300,7 +12330,8 @@
                 }
               ],
               "answer": "$V = \\frac{7\\pi}{15}$.",
-              "exam_tip": "Sketch axis $y = c$ explicitly and draw two perpendicular arrows: $R = |\\text{outer} - c|$ and $r = |\\text{inner} - c|$."
+              "exam_tip": "Sketch axis $y = c$ explicitly and draw two perpendicular arrows: $R = |\\text{outer} - c|$ and $r = |\\text{inner} - c|$.",
+              "verification": "Expanding the difference of squared radii gives $2x-x^2-x^4$. Its integral on $[0,1]$ is $1-1/3-1/5=7/15$."
             },
             {
               "title": "Surface Area of Revolution $2\\pi y\\sqrt{1+(y')^2}$ Missing Arc-Length Root",
@@ -12332,7 +12363,8 @@
                 }
               ],
               "answer": "True lateral area is $18\\sqrt{5}\\pi$ (omitting $\\sqrt{1+(y')^2}$ loses the factor $\\sqrt{5}$).",
-              "exam_tip": "Cross-check straight-line surface integrals with geometry formula $A = \\pi(R_1 + R_2)\\ell$."
+              "exam_tip": "Cross-check straight-line surface integrals with geometry formula $A = \\pi(R_1 + R_2)\\ell$.",
+              "verification": "The cone has radius $6$ and slant height $\\sqrt{3^2+6^2}=3\\sqrt5$. Its lateral area $\\pi r\\ell$ agrees with the integral."
             }
           ],
           "traps": [
@@ -13102,7 +13134,8 @@
                 }
               ],
               "answer": "$y(x) \\equiv 2$ identically (via $C = 0$).",
-              "exam_tip": "Before dividing by $h(y)$ in ANY separable ODE, check $h(y^*) = 0$ FIRST to catch constant equilibria."
+              "exam_tip": "Before dividing by $h(y)$ in ANY separable ODE, check $h(y^*) = 0$ FIRST to catch constant equilibria.",
+              "verification": "Substitution of $y=2$ gives zero on both sides and meets $y(0)=2$. The right-hand side has continuous $y$ derivative $\\cos x$, so local uniqueness holds."
             },
             {
               "title": "Hidden Order/Linearity Disguised Inside Implicit Algebraic Form",
@@ -13134,7 +13167,8 @@
                 }
               ],
               "answer": "(A) is 2nd-order linear; (B) is 1st-order nonlinear due to $y^2$. Complex $x$-coefficients NEVER make an ODE nonlinear.",
-              "exam_tip": "Mask out all functions of $x$ alone visually; inspect ONLY how $y$ and its derivatives enter."
+              "exam_tip": "Mask out all functions of $x$ alone visually; inspect ONLY how $y$ and its derivatives enter.",
+              "verification": "In (A) the unknown and all its derivatives occur to the first power with coefficients depending only on $x>0$. In (B) the $y^2$ term prevents linearity even away from $x=0$."
             }
           ],
           "traps": [
@@ -13840,7 +13874,8 @@
                 }
               ],
               "answer": "$y(x) = -3e^{-x^2}$.",
-              "exam_tip": "Always write $|y|$ until exponentiation turns $\\pm e^K$ and $0$ into unrestricted $C \\in \\mathbb{R}$."
+              "exam_tip": "Always write $|y|$ until exponentiation turns $\\pm e^K$ and $0$ into unrestricted $C \\in \\mathbb{R}$.",
+              "verification": "For $y=-3e^{-x^2}$, $y\\prime=-2xy$ and $y(0)=-3$, so the differential equation and initial value both hold."
             },
             {
               "title": "Non-Normalized Leading Coefficient Trap Before Integrating Homogeneous ODE",
@@ -13872,7 +13907,8 @@
                 }
               ],
               "answer": "$y(x) = \\frac{5}{x^2}$ (forgetting to divide by $x$ wrongly gives $5e^{2(1-x)}$).",
-              "exam_tip": "Step 1 of EVERY linear ODE: ensure coefficient of $y'$ is strictly `1`."
+              "exam_tip": "Step 1 of EVERY linear ODE: ensure coefficient of $y'$ is strictly `1`.",
+              "verification": "$y=5/x^2$ gives $xy\\prime=-10/x^2$ and $2y=10/x^2$ for $x>0$. At $x=1$ the result is $5$."
             }
           ],
           "traps": [
@@ -14661,7 +14697,8 @@
                 }
               ],
               "answer": "$y(x) = C e^{3x} + 5 x e^{3x}$.",
-              "exam_tip": "Never write a particular ansatz before solving $y_h$ — if the forcing matches a homogeneous term, multiply by $x$ (or $x^m$)."
+              "exam_tip": "Never write a particular ansatz before solving $y_h$ — if the forcing matches a homogeneous term, multiply by $x$ (or $x^m$).",
+              "verification": "Differentiating $5xe^{3x}$ and subtracting $3(5xe^{3x})$ leaves $5e^{3x}$ as required. The added $Ce^{3x}$ gives zero under the same operator."
             },
             {
               "title": "Non-Constant Coefficient Forced RHS Requiring Variation of Parameters (NOT Undetermined Coefficients)",
@@ -14693,7 +14730,8 @@
                 }
               ],
               "answer": "$y(x) = x^2 + \\frac{1}{x}$.",
-              "exam_tip": "Undetermined coefficients only works cleanly for constant coefficients; use $\\mu(x) = e^{\\int p(x)dx}$ whenever $p(x)$ varies."
+              "exam_tip": "Undetermined coefficients only works cleanly for constant coefficients; use $\\mu(x) = e^{\\int p(x)dx}$ whenever $p(x)$ varies.",
+              "verification": "$y=x^2+x^{-1}$ gives $y\\prime=2x-x^{-2}$. Adding $y/x=x+x^{-2}$ leaves $3x$, and at $1$ the solution equals $2$."
             }
           ],
           "traps": [
@@ -15420,7 +15458,8 @@
                 }
               ],
               "answer": "$\\lambda_n = -(n\\pi/L)^2$ and $X_n(x) = \\sin(n\\pi x/L)$ for $n \\in \\mathbb{N}$ ($\\lambda \\ge 0$ gives trivial $X \\equiv 0$).",
-              "exam_tip": "Show all 3 separation-constant regimes ($\\lambda > 0$, $\\lambda = 0$, $\\lambda < 0$) on PDE separation problems."
+              "exam_tip": "Show all 3 separation-constant regimes ($\\lambda > 0$, $\\lambda = 0$, $\\lambda < 0$) on PDE separation problems.",
+              "verification": "$\\sin(n\\pi x/L)$ vanishes at each endpoint and differentiating twice yields $-(n\\pi/L)^2$ times the same function. If $\\lambda\\ge0$, integration by parts gives $\\lambda\\int X^2=-\\int (X\\prime)^2$, forcing the trivial solution."
             },
             {
               "title": "Insulated Neumann Boundary ($u_x(0,t)=u_x(L,t)=0$) Retaining Zero Mode $\\lambda_0 = 0$",
@@ -15453,7 +15492,8 @@
                 }
               ],
               "answer": "Eigenvalues are $\\lambda_n = -(n\\pi/L)^2$ for ALL $n \\ge 0$ (including $\\lambda_0 = 0$ constant steady state $X_0(x)=1$).",
-              "exam_tip": "Dirichlet ($u=0$) gives $\\sin$ with $n \\ge 1$; Neumann ($u_x=0$) gives $\\cos$ with $n \\ge 0$!"
+              "exam_tip": "Dirichlet ($u=0$) gives $\\sin$ with $n \\ge 1$; Neumann ($u_x=0$) gives $\\cos$ with $n \\ge 0$!",
+              "verification": "$X_n=\\cos(n\\pi x/L)$ has zero endpoint derivatives and satisfies the equation, including $X_0=1$. Integration by parts under zero derivative boundary conditions also gives $\\lambda\\int X^2\\le0$."
             }
           ],
           "traps": [
@@ -16204,7 +16244,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "5014ab561426bf93d0a32d01c2c9e2592ed8731b83a7609afe1ce958bdab20b6",
+    "content_sha256": "6b0254cfa2828889ae6f68a02da264416fe702dda3bd4560b8eff0da3ad5d3f8",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner request in this workflow: use AI knowledge and web search as needed, verify and label outside additions; 2026-09-06."

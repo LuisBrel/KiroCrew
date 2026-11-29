@@ -1,4 +1,4 @@
-"""Language views (German).
+"""Views for language study guides.
 
 * Vocabulary and lexicon entries become word cards: the article coloured by gender (der / die / das),
   the plural, the word class, the meaning and one example on the card, and the full grammar entry
@@ -50,8 +50,13 @@ def _is_vocab(rows) -> bool:
     return bool(rows) and hits >= 0.6 * len(rows)
 
 
-def _de(fragment: str) -> str:
-    return add_attr(fragment, 'lang="de"') if fragment else ""
+def _target_language(view) -> str:
+    language = str((view.get("meta") or {}).get("language") or "").lower()
+    return "es" if language.replace("_", "-").split("-", 1)[0] == "es" else "de"
+
+
+def _localized(fragment: str, language: str) -> str:
+    return add_attr(fragment, f'lang="{language}"') if fragment else ""
 
 
 def _card(r, ctx) -> tuple[str, str]:
@@ -64,22 +69,23 @@ def _card(r, ctx) -> tuple[str, str]:
     gtext = (gender or by.get("/dictionary_forms/article") or {}).get("text", "")
     g = gender_class(gtext)
     shown = {id(x) for x in (term, plural, meaning, example, pos) if x}
+    language = _target_language(ctx.view)
     head = ""
     ttext = (term or {}).get("text", "")
     first = ttext.split(" ", 1)
     if term and term.get("kind") == "head" and gender and len(first) == 2 and first[0].lower() == gtext.strip().lower():
-        head = (f'<h5 class="term" lang="de"{ctx.atom_attr(term)}><span class="art art-{g}">{esc(first[0])}</span> '
+        head = (f'<h5 class="term" lang="{language}"{ctx.atom_attr(term)}><span class="art art-{g}">{esc(first[0])}</span> '
                 f'{esc(first[1])}</h5>')
     else:
         if gender and gender.get("kind") != "ref":
-            head = _de(ctx.leaf(gender, "span", f"art art-{g}", label=""))
+            head = _localized(ctx.leaf(gender, "span", f"art art-{g}", label=""), language)
             shown.add(id(gender))
-        head += _de(ctx.leaf(term, "h5", "term", label="")) if term else ""
-    head += _de(ctx.leaf(plural, "span", "vpl", label="")) if plural else ""
+        head += _localized(ctx.leaf(term, "h5", "term", label=""), language) if term else ""
+    head += _localized(ctx.leaf(plural, "span", "vpl", label=""), language) if plural else ""
     head += ctx.leaf(pos, "span", "tag vpos", label="") if pos else ""
     body = f'<div class="vhead">{head}</div>'
     body += ctx.leaf(meaning, "p", "vmean", label="") if meaning else ""
-    body += _de(ctx.leaf(example, "p", "vex", label="")) if example else ""
+    body += _localized(ctx.leaf(example, "p", "vex", label=""), language) if example else ""
     rest = [f for f in facts if id(f) not in shown]
     if rest:
         dl = "".join(f'<div><dt>{esc(data(f).get("label") or "")}</dt>{ctx.leaf(f, "dd", label="")}</div>'
@@ -119,7 +125,8 @@ def vocabulary(b, ctx):
 
 @view("dialogue", "language")
 def dialogue(b, ctx):
-    return re.sub(r'<(p|div) class="line\b', r'<\1 lang="de" class="line', ctx.builtin(b))
+    language = _target_language(ctx.view)
+    return re.sub(r'<(p|div) class="line\b', rf'<\1 lang="{language}" class="line', ctx.builtin(b))
 
 
 def _is_paradigm(d) -> bool:
@@ -165,14 +172,16 @@ guide_view("grammar", "Grammar companion", "language", test=_has_grammar)
 
 @page_hook("language")
 def language_page(v, fills):
-    fills["{{LANG}}"] = "en"          # chrome and teaching text are English; German text is marked
-    payload = json.dumps(CHROME_DE, ensure_ascii=False).replace("</", "<\\/")
+    fills["{{LANG}}"] = "en"          # chrome and teaching text are English
     main = fills.get("{{MAIN}}", "")
     prog = (v.get("meta") or {}).get("program")
     if prog:
         from .levels import program_nav, program_tail
         main = program_nav(prog) + main + program_tail(prog)
-    fills["{{MAIN}}"] = main + f'<script type="application/json" id="lh-chrome" data-lang="de">{payload}</script>'
+    if _target_language(v) == "de":
+        payload = json.dumps(CHROME_DE, ensure_ascii=False).replace("</", "<\\/")
+        main += f'<script type="application/json" id="lh-chrome" data-lang="de">{payload}</script>'
+    fills["{{MAIN}}"] = main
 
 
 __all__ = ["gender_class", "render_program"]

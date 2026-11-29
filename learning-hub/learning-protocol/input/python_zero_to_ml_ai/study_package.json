@@ -321,7 +321,49 @@
                 "text": "Programmer ownership means you can explain each state change, locate a failure and modify behavior while preserving the contract. A generated solution is a candidate. Demonstrate ownership by predicting an unseen example and repairing a deliberately inserted error without asking the generator to replace the entire program."
               }
             ]
-          }
+          },
+          "visuals": [
+            {
+              "id": "python-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-AI-NOVICES; PY-AI-LEARNING; PY-NIST-SSDF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Computational ownership and specifications · learning map",
+              "root": "Computational ownership and specifications",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "The learner owns the specification and test oracle"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Observable behavior comes before syntax"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Invariants describe what must remain true"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A small reviewable task is safer than a giant generated patch"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Changed-context performance reveals whether understanding transfers"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Computational ownership and specifications includes: Key idea: The learner owns the specification and test oracle; Key idea: Observable behavior comes before syntax; Key idea: Invariants describe what must remain true; Key idea: A small reviewable task is safer than a giant generated patch; Key idea: Changed-context performance reveals whether understanding transfers.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "1.2",
@@ -484,7 +526,49 @@
                 "text": "During a closed-assistance gate, implement a changed task and explain why it works. Assisted work remains useful practice, but it must not be relabelled as independent performance. Keep uncertainty visible when you cannot explain a line or validate a claimed API behavior."
               }
             ]
-          }
+          },
+          "visuals": [
+            {
+              "id": "python-section-1-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-NIST-SSDF; PY-OWASP; PY-OPENSSF; PY-AI-NOVICES",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Progressive AI permissions and verification · learning map",
+              "root": "Progressive AI permissions and verification",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Instructions to a model are not enforced permissions"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Tests should be derived independently from generated implementation"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Every dependency requires authenticity and necessity review"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Read generated code before running it"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Human review and independent tools remain accountable gates"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Progressive AI permissions and verification includes: Key idea: Instructions to a model are not enforced permissions; Key idea: Tests should be derived independently from generated implementation; Key idea: Every dependency requires authenticity and necessity review; Key idea: Read generated code before running it; Key idea: Human review and independent tools remain accountable gates.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -672,6 +756,12 @@
               "question": "What evidence would convince you that the behavior is correct?",
               "answer": "Independent expected results, meaningful automated or manual checks, failure-path evidence, and a changed-context retry.",
               "type": "application"
+            },
+            {
+              "question": "Choose an interface for each task: inspect an unfamiliar operation, run a repeatable file conversion, and combine a graph with analysis prose.",
+              "answer": "Use IPython for interactive inspection, a Python script for repeatable conversion, and a Jupyter notebook for the analysis narrative.",
+              "answer_explanation": "An interactive shell retains session state. A script can be run from explicit inputs. A notebook is a separate interface around a kernel and should still pass a clean run.",
+              "answer_example": "Use `str.split?` at the IPython prompt. Move the final conversion into a script, then restart the notebook kernel and rerun the analysis from the top."
             }
           ],
           "knowledge_gate": {
@@ -743,7 +833,7 @@
             "record": "knowledge/document-design/concept-teaching-notes.json"
           },
           "teaching_mode": "programming",
-          "explanation": "A terminal starts processes. The current working directory affects relative file paths; it is not necessarily the directory containing the script. The Python executable determines which interpreter and installed packages are used. Before diagnosing an import problem, print the interpreter path and inspect the active environment rather than installing the same package repeatedly into unrelated interpreters.\n\nCreate a project directory, a virtual environment and one small script that prints a result. Run it from the terminal, then from a different working directory. That experiment separates module location from working-directory assumptions. A virtual environment isolates Python packages; it is not an operating-system security sandbox and does not make unknown code safe.\n\nRecord the Python version and dependency set needed to reproduce a result. Separate commands to install tools from commands that execute your application. A notebook, editor and terminal can each point at a different interpreter, so confirm the interpreter actually used by the failing operation.",
+          "explanation": "A terminal starts processes. The current working directory affects relative file paths; it is not necessarily the directory containing the script. The Python executable determines which interpreter and installed packages are used. Before diagnosing an import problem, print the interpreter path and inspect the active environment rather than installing the same package repeatedly into unrelated interpreters.\n\nCreate a project directory, a virtual environment and one small script that prints a result. Run it from the terminal, then from a different working directory. That experiment separates module location from working-directory assumptions. A virtual environment isolates Python packages; it is not an operating-system security sandbox and does not make unknown code safe.\n\nRecord the Python version and dependency set needed to reproduce a result. Separate commands to install tools from commands that execute your application. A notebook, editor and terminal can each point at a different interpreter, so confirm the interpreter actually used by the failing operation.\n\nIPython is an enhanced interactive Python shell. Its tab completion and object help, such as `str.split?`, are useful for exploring an unfamiliar tool. Jupyter is a notebook interface that sends cells to a kernel. A Python notebook usually uses the IPython kernel. Save reusable Python in a script or module and use a clean run to check that it does not depend on an earlier command or cell.",
           "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
           "reading_views": {
             "explanation": [
@@ -758,6 +848,10 @@
               {
                 "title": "Record the environment that produced the result",
                 "text": "Record the Python version and dependency set needed to reproduce a result. Separate commands to install tools from commands that execute your application. A notebook, editor and terminal can each point at a different interpreter, so confirm the interpreter actually used by the failing operation."
+              },
+              {
+                "title": "Choose the right interactive environment",
+                "text": "IPython is an enhanced interactive Python shell. Its tab completion and object help, such as `str.split?`, are useful for exploring an unfamiliar tool. Jupyter is a notebook interface that sends cells to a kernel. A Python notebook usually uses the IPython kernel. Save reusable Python in a script or module and use a clean run to check that it does not depend on an earlier command or cell."
               }
             ]
           },
@@ -787,6 +881,47 @@
               ],
               "exam_sheet": "Exam sheet (2.1 · Terminal, interpreter, scripts, and virtual environments): box knowns first, write 'solve Terminal, interpreter, scripts, and virtual environments' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (2.1 · 'solve Terminal, interpreter, scripts, and virtual environments'): plug a tiny boundary check from Terminal, interpreter, scripts, and virtual environments and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-2-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-PACKAGING",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Terminal, interpreter, scripts, and virtual environments · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
             }
           ]
         },
@@ -951,7 +1086,49 @@
                 "text": "Notebook execution order is independent of visible cell order. Restart the kernel and execute from the first cell to test whether the notebook actually describes a reproducible computation. Remove hidden state, record input versions and retain meaningful outputs. Compare the clean run with a script when execution order is difficult to inspect."
               }
             ]
-          }
+          },
+          "visuals": [
+            {
+              "id": "python-section-2-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-GIT; PY-JUPYTER",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Git snapshots and Jupyter reproducibility · learning map",
+              "root": "Git snapshots and Jupyter reproducibility",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "The working tree, index, commit history, and remote are distinct states"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A coherent commit records one reasoned change"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Review diffs before committing"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A notebook is reproducible only after restart and run-all"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Reusable logic belongs in importable modules"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Git snapshots and Jupyter reproducibility includes: Key idea: The working tree, index, commit history, and remote are distinct states; Key idea: A coherent commit records one reasoned change; Key idea: Review diffs before committing; Key idea: A notebook is reproducible only after restart and run-all; Key idea: Reusable logic belongs in importable modules.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -1146,6 +1323,12 @@
               "question": "What evidence would convince you that the behavior is correct?",
               "answer": "Independent expected results, meaningful automated or manual checks, failure-path evidence, and a changed-context retry.",
               "type": "application"
+            },
+            {
+              "question": "Predict `left` and `right` after `left = right = [2]` and then `left += [7]`.",
+              "answer": "Both names refer to `[2, 7]`.",
+              "answer_explanation": "The initial assignment binds both names to one list. The list’s in-place addition changes that object, so the update is visible through both names.",
+              "answer_example": "If the second line were `left = left + [7]`, `left` would refer to a new list `[2, 7]` while `right` would still refer to `[2]`."
             }
           ],
           "knowledge_gate": {
@@ -1217,7 +1400,7 @@
             "record": "knowledge/document-design/concept-teaching-notes.json"
           },
           "teaching_mode": "programming",
-          "explanation": "An object has a type and identity; a name is a binding to an object. After a = 4 and b = a, assigning a = 7 changes what a refers to but does not update b. With a mutable list, however, two names can still reach one object and both observe a mutation. These are different operations: rebinding a name versus changing an object's state.\n\nExpressions have precedence and type-dependent behavior. Multiplication precedes addition, but parentheses should clarify an intended grouping. The expression '3' * 2 repeats text, while 3 * 2 multiplies integers. Type annotations do not change those runtime operations.\n\nBinary floating-point cannot represent every decimal fraction exactly. Use tolerances appropriate to a numerical claim rather than demanding exact equality by habit. For exact money-in-cents examples, integers avoid introducing an unrelated representation issue. Do not solve every numerical problem with the same datatype: choose its range, precision and failure policy deliberately.",
+          "explanation": "An object has a type and identity; a name is a binding to an object. After a = 4 and b = a, assigning a = 7 changes what a refers to but does not update b. With a mutable list, however, two names can still reach one object and both observe a mutation. These are different operations: rebinding a name versus changing an object's state.\n\nExpressions have precedence and type-dependent behavior. Multiplication precedes addition, but parentheses should clarify an intended grouping. The expression '3' * 2 repeats text, while 3 * 2 multiplies integers. Type annotations do not change those runtime operations.\n\nBinary floating-point cannot represent every decimal fraction exactly. Use tolerances appropriate to a numerical claim rather than demanding exact equality by habit. For exact money-in-cents examples, integers avoid introducing an unrelated representation issue. Do not solve every numerical problem with the same datatype: choose its range, precision and failure policy deliberately.\n\nRead `total += amount` as an update to an existing target. For numbers, the result is a new number bound to the target. For lists, `+=` can change the same list that other names refer to. In `left = right = []`, Python creates one list and binds both names to it. Use two separate list expressions if the two names need independent lists.",
           "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
           "reading_views": {
             "explanation": [
@@ -1232,6 +1415,10 @@
               {
                 "title": "Choose a numerical representation deliberately",
                 "text": "Binary floating-point cannot represent every decimal fraction exactly. Use tolerances appropriate to a numerical claim rather than demanding exact equality by habit. For exact money-in-cents examples, integers avoid introducing an unrelated representation issue. Do not solve every numerical problem with the same datatype: choose its range, precision and failure policy deliberately."
+              },
+              {
+                "title": "Predict an assignment or in-place update",
+                "text": "Read `total += amount` as an update to an existing target. For numbers, the result is a new number bound to the target. For lists, `+=` can change the same list that other names refer to. In `left = right = []`, Python creates one list and binds both names to it. Use two separate list expressions if the two names need independent lists."
               }
             ]
           },
@@ -1261,6 +1448,47 @@
               ],
               "exam_sheet": "Exam sheet (3.1 · Values, names, types, operators, and floating point): box knowns first, write 'solve Values, names, types, operators, and floating point questions' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (3.1 · 'solve Values, names, types, operators, and floating point questions'): plug a tiny boundary check from Values, names, types, operators, and floating point and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-3-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-DATAMODEL",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Values, names, types, operators, and floating point · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
             }
           ]
         },
@@ -1525,6 +1753,47 @@
               ],
               "exam_sheet": "Exam sheet (3.2 · Branches, loops, input validation, and tracebacks): box knowns first, write 'solve Branches, loops, input validation, and tracebacks questions' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (3.2 · 'solve Branches, loops, input validation, and tracebacks questions'): plug a tiny boundary check from Branches, loops, input validation, and tracebacks and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-3-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Branches, loops, input validation, and tracebacks · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
             }
           ]
         }
@@ -1997,6 +2266,47 @@
               "exam_sheet": "Exam sheet (4.1 · Lists, tuples, dictionaries, sets, and copying): box knowns first, write 'solve Lists, tuples, dictionaries, sets, and copying questions' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (4.1 · 'solve Lists, tuples, dictionaries, sets, and copying questions'): plug a tiny boundary check from Lists, tuples, dictionaries, sets, and copying and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-4-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-DATAMODEL",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Lists, tuples, dictionaries, sets, and copying · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         },
         {
@@ -2320,6 +2630,47 @@
               "meaning": "Computes a comparison key once per element before `sorted()`/`min()`/`max()` runs (Decorate-Sort-Undecorate).",
               "where_seen": "4.2 Sorting contracts",
               "common_trap": "Calling `xs.sort()` expecting a new list returned: `.sort()` mutates in place and returns `None`."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-4-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-DATAMODEL",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Iteration, comprehensions, sorting, and qualitative complexity · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
             }
           ]
         }
@@ -3144,6 +3495,47 @@
               "exam_sheet": "1) State preconditions/units explicitly for Pure core, input/output shell, closures, and maintainable boundaries; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (5.2 · 'solve Pure core, input/output shell, closures, and maintainable'): plug a tiny boundary check from Pure core, input/output shell, closures, and maintainable boundaries and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-5-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-PEP8",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Pure core, input/output shell, closures, and maintainable boundaries · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         }
       ],
@@ -3420,6 +3812,47 @@
               ],
               "exam_sheet": "Exam sheet (6.1 · Paths, text, bytes, CSV, JSON, and data boundaries): box knowns first, write 'solve Paths, text, bytes, CSV, JSON, and data boundaries questions' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (6.1 · 'solve Paths, text, bytes, CSV, JSON, and data boundaries questions'): plug a tiny boundary check from Paths, text, bytes, CSV, JSON, and data boundaries and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-6-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Paths, text, bytes, CSV, JSON, and data boundaries · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
             }
           ]
         },
@@ -3776,6 +4209,47 @@
               "exam_sheet": "Exam sheet (6.2 · Exceptions, tracebacks, logging, and evidence-driven debugging): box knowns first, write 'solve Exceptions, tracebacks, logging, and evidence-driven debugging' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (6.2 · 'solve Exceptions, tracebacks, logging, and evidence-driven debugging'): plug a tiny boundary check from Exceptions, tracebacks, logging, and evidence-driven debugging and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-6-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-NIST-SSDF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Exceptions, tracebacks, logging, and evidence-driven debugging · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         }
       ],
@@ -3937,6 +4411,12 @@
               "question": "What evidence would convince you that the behavior is correct?",
               "answer": "Independent expected results, meaningful automated or manual checks, failure-path evidence, and a changed-context retry.",
               "type": "application"
+            },
+            {
+              "question": "You imported `parse_amount` from a module. What can you inspect before you call it with an empty string?",
+              "answer": "Use `help(parse_amount)` to inspect its signature and docstring, then check the implementation or tests if the empty-input behavior is undocumented.",
+              "answer_explanation": "Python exposes docstrings at runtime. A descriptive name and a type annotation can help, but neither specifies how a program handles an empty string.",
+              "answer_example": "A docstring can say “Return the amount as an integer. Raise ValueError on missing input.” Test that policy separately from the happy path."
             }
           ],
           "knowledge_gate": {
@@ -3968,7 +4448,7 @@
             "record": "knowledge/document-design/concept-teaching-notes.json"
           },
           "teaching_mode": "programming",
-          "explanation": "A module is executable Python code with a namespace. Importing it can execute top-level statements, so network requests, model loading and destructive writes should not occur merely because another module imports a helper. Place command-line execution behind an explicit entry point, and keep reusable functions importable without triggering a whole application.\n\nPackages organize modules and define import relationships. Avoid relying on whichever directory happened to be first on a machine's import path. A local file named like a standard-library module can shadow the expected module and produce confusing failures. Inspect the imported module's location when behavior differs across environments.\n\nDependencies include versioned behavior and transitive packages, not just the one name typed into an installer. Record the environment, keep secrets outside the source tree and test a clean installation. A successful import in a developer checkout does not prove that a built distribution contains every required file.",
+          "explanation": "A module is executable Python code with a namespace. Importing it can execute top-level statements, so network requests, model loading and destructive writes should not occur merely because another module imports a helper. Place command-line execution behind an explicit entry point, and keep reusable functions importable without triggering a whole application.\n\nPackages organize modules and define import relationships. Avoid relying on whichever directory happened to be first on a machine's import path. A local file named like a standard-library module can shadow the expected module and produce confusing failures. Inspect the imported module's location when behavior differs across environments.\n\nDependencies include versioned behavior and transitive packages, not just the one name typed into an installer. Record the environment, keep secrets outside the source tree and test a clean installation. A successful import in a developer checkout does not prove that a built distribution contains every required file.\n\nA docstring is a string literal placed as the first statement in a module, class, or function. Python exposes it as `__doc__`. Use `help()` on an imported object to read its signature and documentation. Write docstrings that explain what callers need: the accepted input, return value, side effects, and important errors. Use comments to explain local design choices.",
           "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
           "reading_views": {
             "explanation": [
@@ -3983,6 +4463,10 @@
               {
                 "title": "Reproduce the installed dependency graph",
                 "text": "Dependencies include versioned behavior and transitive packages, not just the one name typed into an installer. Record the environment, keep secrets outside the source tree and test a clean installation. A successful import in a developer checkout does not prove that a built distribution contains every required file."
+              },
+              {
+                "title": "Inspect the documentation before calling an imported function",
+                "text": "A docstring is a string literal placed as the first statement in a module, class, or function. Python exposes it as `__doc__`. Use `help()` on an imported object to read its signature and documentation. Write docstrings that explain what callers need: the accepted input, return value, side effects, and important errors. Use comments to explain local design choices."
               }
             ]
           },
@@ -4012,6 +4496,48 @@
               ],
               "exam_sheet": "Exam sheet (7.1 · Modules, import execution, package structure, and dependencies): box knowns first, write 'solve Modules, import execution, package structure, and dependencies' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (7.1 · 'solve Modules, import execution, package structure, and dependencies'): plug a tiny boundary check from Modules, import execution, package structure, and dependencies and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-7-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-PACKAGING",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Modules, import execution, package structure, and dependencies · learning map",
+              "root": "Modules, import execution, package structure, and dependencies",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Import locates, initializes, caches, and binds a module"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Top-level import side effects make code fragile"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Packages organize importable code"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "python -m runs a module through the selected interpreter"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Dependency isolation and packaging solve different problems"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Modules, import execution, package structure, and dependencies includes: Key idea: Import locates, initializes, caches, and binds a module; Key idea: Top-level import side effects make code fragile; Key idea: Packages organize importable code; Key idea: python -m runs a module through the selected interpreter; Key idea: Dependency isolation and packaging solve different problems.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -4275,6 +4801,47 @@
               ],
               "exam_sheet": "Exam sheet (7.2 · CLI contracts, streams, exit status, branches, diffs, and merges): box knowns first, write 'solve CLI contracts, streams, exit status, branches, diffs, and merges' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (7.2 · 'solve CLI contracts, streams, exit status, branches, diffs, and merges'): plug a tiny boundary check from CLI contracts, streams, exit status, branches, diffs, and merges and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-7-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-GIT; PY-NIST-SSDF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "CLI contracts, streams, exit status, branches, diffs, and merges · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
             }
           ]
         }
@@ -4587,6 +5154,47 @@
               ],
               "exam_sheet": "Exam sheet (8.1 · Classes, data classes, composition, inheritance, and invariants): box knowns first, write 'solve Classes, data classes, composition, inheritance, and invariants' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (8.1 · 'solve Classes, data classes, composition, inheritance, and invariants'): plug a tiny boundary check from Classes, data classes, composition, inheritance, and invariants and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-8-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-DATAMODEL",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Classes, data classes, composition, inheritance, and invariants · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
             }
           ]
         },
@@ -5009,6 +5617,47 @@
               "exam_sheet": "1) State preconditions/units explicitly for Iterables, iterators, generators, higher-order functions, and lazy pipelines; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (8.2 · 'solve Iterables, iterators, generators, higher-order functions, and'): plug a tiny boundary check from Iterables, iterators, generators, higher-order functions, and lazy pipelines and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-8-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-DATAMODEL",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Iterables, iterators, generators, higher-order functions, and lazy pipelines · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         }
       ],
@@ -5314,6 +5963,47 @@
               "exam_sheet": "Exam sheet (9.1 · pytest, fixtures, parametrization, isolation, and mutation thinking): box knowns first, write 'solve pytest, fixtures, parametrization, isolation, and mutation' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (9.1 · 'solve pytest, fixtures, parametrization, isolation, and mutation'): plug a tiny boundary check from pytest, fixtures, parametrization, isolation, and mutation thinking and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-9-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-PYTEST; PY-NIST-SSDF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "pytest, fixtures, parametrization, isolation, and mutation thinking · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         },
         {
@@ -5562,6 +6252,47 @@
               "exam_sheet": "Exam sheet (9.2 · Type hints, protocols, generic interfaces, and runtime validation): box knowns first, write 'solve Type hints, protocols, generic interfaces, and runtime validation' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (9.2 · 'solve Type hints, protocols, generic interfaces, and runtime validation'): plug a tiny boundary check from Type hints, protocols, generic interfaces, and runtime validation and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-9-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TYPING; PY-TUTORIAL",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Type hints, protocols, generic interfaces, and runtime validation · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         },
         {
@@ -5784,6 +6515,48 @@
               ],
               "exam_sheet": "Exam sheet (9.3 · pyproject, builds, wheels, source distributions, and clean installation): box knowns first, write 'solve pyproject, builds, wheels, source distributions, and clean' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (9.3 · 'solve pyproject, builds, wheels, source distributions, and clean'): plug a tiny boundary check from pyproject, builds, wheels, source distributions, and clean installation and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-9-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-PACKAGING; PY-PYTEST",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "pyproject, builds, wheels, source distributions, and clean installation · learning map",
+              "root": "pyproject, builds, wheels, source distributions, and clean installation",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "An import package differs from a distribution project"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "pyproject.toml declares build and project metadata"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A wheel is a built distribution"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A source distribution must build and install independently"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Tests should run against the installed package"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "pyproject, builds, wheels, source distributions, and clean installation includes: Key idea: An import package differs from a distribution project; Key idea: pyproject.toml declares build and project metadata; Key idea: A wheel is a built distribution; Key idea: A source distribution must build and install independently; Key idea: Tests should run against the installed package.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         }
@@ -6098,6 +6871,47 @@
               "exam_sheet": "Exam sheet (10.1 · Complexity, benchmarking, profiling, and memory evidence): box knowns first, write 'solve Complexity, benchmarking, profiling, and memory evidence' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (10.1 · 'solve Complexity, benchmarking, profiling, and memory evidence'): plug a tiny boundary check from Complexity, benchmarking, profiling, and memory evidence and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-10-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-NIST-SSDF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Complexity, benchmarking, profiling, and memory evidence · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         },
         {
@@ -6321,6 +7135,52 @@
               ],
               "exam_sheet": "Exam sheet (10.2 · Input safety, secrets, dependencies, provenance, and least privilege): box knowns first, write 'solve Input safety, secrets, dependencies, provenance, and least' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (10.2 · 'solve Input safety, secrets, dependencies, provenance, and least'): plug a tiny boundary check from Input safety, secrets, dependencies, provenance, and least privilege and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-10-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-OWASP; PY-NIST-SSDF; PY-OPENSSF; PY-SQLITE",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Input safety, secrets, dependencies, provenance, and least privilege · learning map",
+              "root": "Input safety, secrets, dependencies, provenance, and least privilege",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Validation belongs at trust boundaries"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Parameterized queries separate data from SQL structure"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Secrets can leak through implicit assistant context and logs"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Dependency installation is a security decision"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Least privilege must be enforced by the environment"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Security categories need tests or controls"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Input safety, secrets, dependencies, provenance, and least privilege includes: Key idea: Validation belongs at trust boundaries; Key idea: Parameterized queries separate data from SQL structure; Key idea: Secrets can leak through implicit assistant context and logs; Key idea: Dependency installation is a security decision; Key idea: Least privilege must be enforced by the environment; Key idea: Security categories need tests or controls.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         }
@@ -7139,6 +7999,52 @@
               "exam_sheet": "Exam sheet (11.2 · Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives): box knowns first, write 'solve Jupyter reasoning, Matplotlib visual grammar, and reproducible' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (11.2 · 'solve Jupyter reasoning, Matplotlib visual grammar, and reproducible'): plug a tiny boundary check from Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-11-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-JUPYTER; PY-MATPLOTLIB",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives · learning map",
+              "root": "Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Notebook order must match execution dependencies"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Hidden state invalidates reproducibility"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Reusable logic belongs in modules"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Plot type follows variable and question"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Axes, units, legends, and uncertainty carry meaning"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A chart can be technically correct and rhetorically misleading"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Jupyter reasoning, Matplotlib visual grammar, and reproducible narratives includes: Key idea: Notebook order must match execution dependencies; Key idea: Hidden state invalidates reproducibility; Key idea: Reusable logic belongs in modules; Key idea: Plot type follows variable and question; Key idea: Axes, units, legends, and uncertainty carry meaning; Key idea: A chart can be technically correct and rhetorically misleading.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         }
       ],
@@ -7430,6 +8336,52 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (12.1 · 'solve pandas indexes, dtypes, missing values, joins, groupby, and tidy'): plug a tiny boundary check from pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-12-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-PANDAS; PY-NUMPY",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations · learning map",
+              "root": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Indexes align labels, not merely positions"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Nullable dtypes preserve missing-value meaning"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Join cardinality must be asserted"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Groupby follows split-apply-combine"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Method chains need named checkpoints for auditability"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Row counts and key uniqueness are invariants"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "pandas indexes, dtypes, missing values, joins, groupby, and tidy transformations includes: Key idea: Indexes align labels, not merely positions; Key idea: Nullable dtypes preserve missing-value meaning; Key idea: Join cardinality must be asserted; Key idea: Groupby follows split-apply-combine; Key idea: Method chains need named checkpoints for auditability; Key idea: Row counts and key uniqueness are invariants.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         },
@@ -7779,6 +8731,47 @@
               "exam_sheet": "Exam sheet (12.2 · SQL boundaries, data contracts, provenance, and reproducible pipelines): box knowns first, write 'solve SQL boundaries, data contracts, provenance, and reproducible' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (12.2 · 'solve SQL boundaries, data contracts, provenance, and reproducible'): plug a tiny boundary check from SQL boundaries, data contracts, provenance, and reproducible pipelines and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-12-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-SQLITE; PY-PANDAS; PY-NIST-SSDF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "SQL boundaries, data contracts, provenance, and reproducible pipelines · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         }
       ],
@@ -8086,6 +9079,47 @@
               "exam_sheet": "Exam sheet (13.1 · Distributions, sampling, uncertainty, estimation, and simulation): box knowns first, write 'solve Distributions, sampling, uncertainty, estimation, and simulation' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (13.1 · 'solve Distributions, sampling, uncertainty, estimation, and simulation'): plug a tiny boundary check from Distributions, sampling, uncertainty, estimation, and simulation and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-13-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-SCIPY; PY-NUMPY",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Distributions, sampling, uncertainty, estimation, and simulation · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         },
         {
@@ -8294,6 +9328,52 @@
               ],
               "exam_sheet": "Exam sheet (13.2 · Hypothesis tests, effect sizes, multiple comparisons, and practical significance): box knowns first, write 'solve Hypothesis tests, effect sizes, multiple comparisons, and' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (13.2 · 'solve Hypothesis tests, effect sizes, multiple comparisons, and'): plug a tiny boundary check from Hypothesis tests, effect sizes, multiple comparisons, and practical significance and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-13-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-SCIPY",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Hypothesis tests, effect sizes, multiple comparisons, and practical significance · learning map",
+              "root": "Hypothesis tests, effect sizes, multiple comparisons, and practical significance",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "A p-value is conditional on the null model and procedure"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Effect size and uncertainty carry substantive meaning"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Assumptions include independence and design"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Repeated optional testing changes error rates"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Multiplicity needs a declared strategy"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Statistical and practical significance differ"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Hypothesis tests, effect sizes, multiple comparisons, and practical significance includes: Key idea: A p-value is conditional on the null model and procedure; Key idea: Effect size and uncertainty carry substantive meaning; Key idea: Assumptions include independence and design; Key idea: Repeated optional testing changes error rates; Key idea: Multiplicity needs a declared strategy; Key idea: Statistical and practical significance differ.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         }
@@ -9234,6 +10314,47 @@
               "exam_sheet": "1) State preconditions/units explicitly for Metrics, cross-validation, uncertainty, thresholding, and error analysis; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (14.2 · 'solve Metrics, cross-validation, uncertainty, thresholding, and error'): plug a tiny boundary check from Metrics, cross-validation, uncertainty, thresholding, and error analysis and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-14-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-SKLEARN; PY-NIST-AIRMF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Metrics, cross-validation, uncertainty, thresholding, and error analysis · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         }
       ],
@@ -9504,6 +10625,52 @@
               "exam_sheet": "Exam sheet (15.1 · Pipelines, model families, regularization, and reproducibility): box knowns first, write 'solve Pipelines, model families, regularization, and reproducibility' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (15.1 · 'solve Pipelines, model families, regularization, and reproducibility'): plug a tiny boundary check from Pipelines, model families, regularization, and reproducibility and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-15-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-SKLEARN",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Pipelines, model families, regularization, and reproducibility · learning map",
+              "root": "Pipelines, model families, regularization, and reproducibility",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Pipelines enforce fit/transform boundaries"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "ColumnTransformer handles heterogeneous features"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Regularization trades fit for stability"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Model family assumptions matter"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Random states are necessary but not sufficient"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Experiments record data, code, environment, parameters, and seeds"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Pipelines, model families, regularization, and reproducibility includes: Key idea: Pipelines enforce fit/transform boundaries; Key idea: ColumnTransformer handles heterogeneous features; Key idea: Regularization trades fit for stability; Key idea: Model family assumptions matter; Key idea: Random states are necessary but not sufficient; Key idea: Experiments record data, code, environment, parameters, and seeds.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -9736,6 +10903,56 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Hyperparameter search, calibration, inspection, fairness slices, and model cards; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix (15.2 · 'solve Hyperparameter search, calibration, inspection, fairness slices'): plug a tiny boundary check from Hyperparameter search, calibration, inspection, fairness slices, and model cards and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-15-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-SKLEARN; PY-NIST-AIRMF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Hyperparameter search, calibration, inspection, fairness slices, and model cards · learning map",
+              "root": "Hyperparameter search, calibration, inspection, fairness slices, and model cards",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Search spaces encode assumptions"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Nested evaluation prevents selection optimism"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Calibration may need held-out data"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Permutation importance is affected by correlated features"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Interpretability is not causality"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Subgroup metrics need sample sizes and uncertainty"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Model cards expose use boundaries"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Hyperparameter search, calibration, inspection, fairness slices, and model cards includes: Key idea: Search spaces encode assumptions; Key idea: Nested evaluation prevents selection optimism; Key idea: Calibration may need held-out data; Key idea: Permutation importance is affected by correlated features; Key idea: Interpretability is not causality; Key idea: Subgroup metrics need sample sizes and uncertainty; Key idea: Model cards expose use boundaries.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         }
@@ -10555,6 +11772,47 @@
               "exam_sheet": "Exam sheet (16.2 · Training loops, optimization, checkpoints, reproducibility, and diagnosis): box knowns first, write 'solve Training loops, optimization, checkpoints, reproducibility, and' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (16.2 · 'solve Training loops, optimization, checkpoints, reproducibility, and'): plug a tiny boundary check from Training loops, optimization, checkpoints, reproducibility, and diagnosis and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-16-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-PYTORCH; PY-NIST-AIRMF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Training loops, optimization, checkpoints, reproducibility, and diagnosis · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict before running. Work: Expected output or behavior + one reason."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the reviewed example exactly. Work: Actual stdout, result, or error."
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Modify one condition. Work: New prediction, changed code/input, and observed result."
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check."
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict before running. Work: Expected output or behavior + one reason.; Step 2: Run the reviewed example exactly. Work: Actual stdout, result, or error.; Step 3: Explain the mechanism. Work: State what each important name, state change, shape, branch, or boundary does.; Step 4: Modify one condition. Work: New prediction, changed code/input, and observed result.; Step 5: Debug or test a boundary. Work: Minimal failing case → cause → fix → regression check..",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson."
+            }
           ]
         }
       ],
@@ -10826,6 +12084,56 @@
               "exam_sheet": "Exam sheet (17.1 · Prediction interfaces, APIs, containers, observability, and operational testing): box knowns first, write 'solve Prediction interfaces, APIs, containers, observability, and' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (17.1 · 'solve Prediction interfaces, APIs, containers, observability, and'): plug a tiny boundary check from Prediction interfaces, APIs, containers, observability, and operational testing and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-17-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-PACKAGING; PY-NIST-SSDF; PY-OWASP",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Prediction interfaces, APIs, containers, observability, and operational testing · learning map",
+              "root": "Prediction interfaces, APIs, containers, observability, and operational testing",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "The prediction contract includes schema and semantics"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Preprocessing is serialized with the model"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Health and readiness answer different questions"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Logs need correlation without sensitive payloads"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Latency includes queueing and preprocessing"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Rollback is designed before release"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Operational tests include malformed inputs"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Prediction interfaces, APIs, containers, observability, and operational testing includes: Key idea: The prediction contract includes schema and semantics; Key idea: Preprocessing is serialized with the model; Key idea: Health and readiness answer different questions; Key idea: Logs need correlation without sensitive payloads; Key idea: Latency includes queueing and preprocessing; Key idea: Rollback is designed before release; Key idea: Operational tests include malformed inputs.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -11035,6 +12343,56 @@
               ],
               "exam_sheet": "Exam sheet (17.2 · Risk, privacy, security, drift, human oversight, and incident response): box knowns first, write 'solve Risk, privacy, security, drift, human oversight, and incident' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (17.2 · 'solve Risk, privacy, security, drift, human oversight, and incident'): plug a tiny boundary check from Risk, privacy, security, drift, human oversight, and incident response and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-17-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-NIST-AIRMF; PY-NIST-SSDF; PY-OWASP",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Risk, privacy, security, drift, human oversight, and incident response · learning map",
+              "root": "Risk, privacy, security, drift, human oversight, and incident response",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Risk combines likelihood, severity, exposure, and detectability"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Privacy includes collection, context, retention, access, and inference"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Drift is not one phenomenon"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Monitoring needs thresholds and owners"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Human oversight requires authority and fallback"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Feedback loops change future data"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Incidents require evidence preservation and communication"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Risk, privacy, security, drift, human oversight, and incident response includes: Key idea: Risk combines likelihood, severity, exposure, and detectability; Key idea: Privacy includes collection, context, retention, access, and inference; Key idea: Drift is not one phenomenon; Key idea: Monitoring needs thresholds and owners; Key idea: Human oversight requires authority and fallback; Key idea: Feedback loops change future data; Key idea: Incidents require evidence preservation and communication.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         }
@@ -11334,6 +12692,52 @@
               "exam_sheet": "Exam sheet (18.1 · The five-project ladder and evidence-based portfolio defense): box knowns first, write 'solve The five-project ladder and evidence-based portfolio defense' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (18.1 · 'solve The five-project ladder and evidence-based portfolio defense'): plug a tiny boundary check from The five-project ladder and evidence-based portfolio defense and re-verify signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-18-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-TUTORIAL; PY-PACKAGING; PY-SKLEARN; PY-PYTORCH; PY-NIST-SSDF; PY-NIST-AIRMF",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "The five-project ladder and evidence-based portfolio defense · learning map",
+              "root": "The five-project ladder and evidence-based portfolio defense",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Projects increase integration and ambiguity"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Artifacts need provenance and reproduction instructions"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A decision log exposes reasoning"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Tests and baselines make claims falsifiable"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A defense checks understanding that polish cannot"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Maintenance work is evidence"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "The five-project ladder and evidence-based portfolio defense includes: Key idea: Projects increase integration and ambiguity; Key idea: Artifacts need provenance and reproduction instructions; Key idea: A decision log exposes reasoning; Key idea: Tests and baselines make claims falsifiable; Key idea: A defense checks understanding that polish cannot; Key idea: Maintenance work is evidence.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -11543,6 +12947,56 @@
               ],
               "exam_sheet": "Exam sheet (18.2 · AI-assisted coding contract, progressive permissions, and long-term practice): box knowns first, write 'solve AI-assisted coding contract, progressive permissions, and' cleanly across 3 step(s), then verify units/bounds.",
               "catch_and_fix": "Catch & fix (18.2 · 'solve AI-assisted coding contract, progressive permissions, and'): plug a tiny boundary check from AI-assisted coding contract, progressive permissions, and long-term practice and re-verify signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "python-section-18-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "PY-NIST-SSDF; PY-OWASP; PY-OPENSSF; PY-TYPING; PY-PYTEST",
+                  "role": "primary"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "AI-assisted coding contract, progressive permissions, and long-term practice · learning map",
+              "root": "AI-assisted coding contract, progressive permissions, and long-term practice",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "The learner owns specification and acceptance criteria"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Tests should not inherit the implementation's assumptions"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Generated dependencies and commands are untrusted proposals"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Permissions expand only after review skill"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Diff review is necessary but not sufficient"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "No-AI retrieval prevents fluency illusions"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Maintenance proves durable ownership"
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "AI-assisted coding contract, progressive permissions, and long-term practice includes: Key idea: The learner owns specification and acceptance criteria; Key idea: Tests should not inherit the implementation's assumptions; Key idea: Generated dependencies and commands are untrusted proposals; Key idea: Permissions expand only after review skill; Key idea: Diff review is necessary but not sufficient; Key idea: No-AI retrieval prevents fluency illusions; Key idea: Maintenance proves durable ownership.",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ]
         }
@@ -16086,13 +17540,19 @@
       "No external exam: assessment is an internal curriculum design, not an external certification. [Source: study_package.json /assessment/overview; COURSE_PROJECT.md line 5.]",
       "Unit gate: one cold no-AI production task, one live explanation, one seeded-fault repair, and one delayed retention check. [Source: study_package.json /assessment/unit_gate.]",
       "Final: defend architecture, trace an end-to-end result, make an independent change, repair a fault and explain risk boundaries. [Source: study_package.json /assessment/final.]",
-      "Assistant-supported success is practice evidence only. A gate passes after independent execution, transfer, and delayed retention. [Source: study_package.json /assessment/mastery_rule.]"
+      "Assistant-supported success is practice evidence only. A gate passes after independent execution, transfer, and delayed retention. [Source: study_package.json /assessment/mastery_rule.]",
+      "Supplemental IU introductory Python practice paper (DLBDSIPWP01): 20 questions, 90 points. The supplied model solution allocates 3 points to each of the first 14 questions and 6, 6, 8, 8, 10 and 10 to the six written responses. The portfolio and independent defense above assess the broader Learning Hub program."
     ],
     "formative": "Section retrieval, explain-back, implementation drills, tests, code reviews, and fault diagnosis.",
     "unit_gate": "One cold no-AI production task, one live explanation, one seeded-fault repair, and one delayed retention check.",
     "portfolio": "Use the retained foundation portfolio and the complete P00–P14 project ladder. Each required artifact needs clean reproduction, tests, decision logs, limitations and maintenance evidence; the five foundation projects do not replace the later phase projects.",
     "final": "The foundation responsible-ML defense is followed by the advanced phase requirements and the PY14 production-AI capstone. Defend architecture, trace an end-to-end result, make an independent change, repair a fault and explain risk boundaries. These are authored program requirements, not official third-party exam rules.",
-    "mastery_rule": "Assistant-supported success is practice evidence only. A gate passes after independent execution, transfer, and delayed retention."
+    "mastery_rule": "Assistant-supported success is practice evidence only. A gate passes after independent execution, transfer, and delayed retention.",
+    "supplemental_iu_practice": [
+      "Trace a small program and explain the resulting type or value before running it. Practise assignment, numeric and string values, collections and simple input.",
+      "For a short written response, state the rule, give a fresh example, and explain any consequence for readability, data choice or correctness.",
+      "For a seeded error exercise, correct each fault and explain its effect. Use the supplied IU model paper to practise its format and the current assessment instructions for the actual exam."
+    ]
   },
   "content_profile": "unified-visual-v1",
   "reference_sections": [
@@ -16508,7 +17968,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "e67f0f556e51b7b3424265ff287892dddfc44903b044b5aa00c79e946d8e5c0b",
+    "content_sha256": "6a78610cc2b7c06f865d9636a2f398dddecae1b68164b9fd74ecb7b557690871",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
@@ -17169,7 +18629,7 @@
           "context": [
             {
               "pointer": "/units/20/sections/1/worked_examples/0",
-              "sha256": "c79069fce78a2e3628f4f554d3e32591408f732e01a5b1d7b27409e541125d88"
+              "sha256": "b98ab68d46b1fe2adbc43125f56a214a3e85a91ed07cd3f9acb8221693bc0bf4"
             }
           ]
         },
@@ -17190,8 +18650,8 @@
         "review": {
           "reviewer": "ChatGPT source comparison and exact arithmetic after adjudicating a second-model candidate",
           "reviewed_on": "2026-09-07",
-          "rationale": "Read the whole section and the two primary transfer-learning scenarios. The old summary named the distinction without a concrete example; this addition makes it explicit without changing earlier facts or claims.",
-          "binding_sha256": "4c23f385f74ee0ae3687e6e3e0c48457952d5f80f0cc96a6ec71842f0c41a2e0"
+          "rationale": "Read the whole section and the two primary transfer-learning scenarios. The old summary named the distinction without a concrete example; this addition makes it explicit without changing earlier facts or claims. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+          "binding_sha256": "faf650d3e7810ec41d0a7c0747266e75aa9a473348c34938d1661fc0a99027f3"
         }
       }
     ],

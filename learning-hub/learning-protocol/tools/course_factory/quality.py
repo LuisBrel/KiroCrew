@@ -222,6 +222,10 @@ def _leaves(value, pointer=""):
         yield pointer, value
 
 
+_INLINE_CODE = re.compile(r"(?<![\\`])(?P<delimiter>`+)(?!`).*?(?<!`)(?P=delimiter)(?!`)", re.S)
+_BARE_ARROWS = {"->", "→", "=>", "⇒"}
+
+
 def rubric_math(contract: dict, html: str | None = None) -> dict:
     """Plain-text math in the fields where the HTML guide reads it: the renderer's own
     ``plain_math_course`` / ``plain_math_field`` rules choose the fields, ``auto_math_segments`` (the
@@ -244,11 +248,12 @@ def rubric_math(contract: dict, html: str | None = None) -> dict:
         if not plain_math_field(pointer):
             continue
         read += 1
-        for kind, value in auto_math_segments(text, split=_explicit_spans):
-            if kind == "auto":
-                where = path_of(pointer)
-                fixes.append(f"{where}: plain-text math '{value.strip()}' -> write the whole expression inside $..$ "
-                             f"(for example ${plain_tex(value.strip())}$) in study_package.json, {see('math_delimited')}")
+        for prose in _INLINE_CODE.sub("\0", text).split("\0"):
+            for kind, value in auto_math_segments(prose, split=_explicit_spans):
+                if kind == "auto" and value.strip() not in _BARE_ARROWS:
+                    where = path_of(pointer)
+                    fixes.append(f"{where}: plain-text math '{value.strip()}' -> write the whole expression inside $..$ "
+                                 f"(for example ${plain_tex(value.strip())}$) in study_package.json, {see('math_delimited')}")
     if fixes:
         return row("math_delimited", FAIL, f"{len(fixes)} plain-text math span(s) in {read} prose strings", fixes)
     return row("math_delimited", PASS, f"0 plain-text math spans in {read} prose strings: math is delimited at the source")
@@ -286,7 +291,13 @@ def _raw_math_in_page(page: str, plain_math_field, explicit_spans) -> list[tuple
             elif atom:
                 pointer = atom if atom.startswith("/") else ("/units/0/sections/0/" if in_lesson else "/units/0/") + atom
                 buf = [] if plain_math_field(pointer) else None
-            skip = tag in _NOT_PROSE or bool(self.stack and self.stack[-1][3])
+            parent_skipped = bool(self.stack and self.stack[-1][3])
+            skip = tag in _NOT_PROSE or parent_skipped
+            if tag in {"code", "pre"} and not parent_skipped:
+                for _, _, parent_buf, _ in reversed(self.stack):
+                    if parent_buf is not None:
+                        parent_buf.append("\0")
+                        break
             self.stack.append([tag, atom, buf, skip])
 
         def handle_endtag(self, tag):
@@ -295,9 +306,9 @@ def _raw_math_in_page(page: str, plain_math_field, explicit_spans) -> list[tuple
             while self.stack:
                 t, atom, buf, _ = self.stack.pop()
                 if buf is not None:
-                    text = "".join(buf)
-                    found.extend((atom, v.strip()) for k, v in auto_math_segments(text, split=explicit_spans)
-                                 if k == "auto" and v.strip())
+                    for text in "".join(buf).split("\0"):
+                        found.extend((atom, v.strip()) for k, v in auto_math_segments(text, split=explicit_spans)
+                                     if k == "auto" and v.strip() and v.strip() not in _BARE_ARROWS)
                 if t == tag:
                     break
 
@@ -327,10 +338,11 @@ def _rubric_math_output(contract: dict, page: str, explicit_spans, plain_math_fi
             continue
         read += 1
         # merged the way the guide merges them (render.plain_with_math), so a span is the guide's own unit
-        segs = merge_math_segments(auto_math_segments(text, split=explicit_spans), math=("auto",), keep=("tex",))
-        for kind, value in segs:
-            if kind == "auto" and value.strip():
-                expected.append((pointer, value.strip(), plain_tex(value.strip())))
+        for prose in _INLINE_CODE.sub("\0", text).split("\0"):
+            segs = merge_math_segments(auto_math_segments(prose, split=explicit_spans), math=("auto",), keep=("tex",))
+            for kind, value in segs:
+                if kind == "auto" and value.strip() and value.strip() not in _BARE_ARROWS:
+                    expected.append((pointer, value.strip(), plain_tex(value.strip())))
     # 1. every formula the contract writes as plain text is drawn as math somewhere in the guide
     fixes = [f"{path_of(pointer)}: plain-text math '{core}' is left raw in Study_Guide.html -> write the whole "
              f"expression inside $..$ (for example ${tex}$) in study_package.json, {see('math_delimited')}"
@@ -375,6 +387,9 @@ def rubric_teaching_depth(report: dict, contract: dict) -> dict:
 
 
 def rubric_python_checks(contract: dict, *, course_dir=None, slug: str = "", run_checks: bool = True) -> dict:
+    course_type = str((contract.get("meta") or {}).get("course_type") or "").lower()
+    if course_type == "language":
+        return row("python_checks", PASS, "Language examples use counts and timings as prompts. Their responses are assessed with language rubrics.")
     try:
         cards = importlib.import_module("tools.method_cards")
     except ModuleNotFoundError as exc:
@@ -387,7 +402,6 @@ def rubric_python_checks(contract: dict, *, course_dir=None, slug: str = "", run
         return row("python_checks", FAIL, f"the method-card overlay is invalid: {exc}",
                    [f"fix input/{slug}/method_cards.json: {exc}, {see('python_checks')}"])
     examples = cards.check_coverage(contract, cards=data)["examples"]
-    course_type = str((contract.get("meta") or {}).get("course_type") or "").lower()
     if not examples["found"]:
         if course_type == "procedural":
             return row("python_checks", FAIL, "a procedural course with no worked example that has a number",

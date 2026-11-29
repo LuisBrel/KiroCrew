@@ -77,6 +77,7 @@ def audit_course(course_dir: Path) -> dict:
         course_dir=course_dir,
         manifest_path=manifest if manifest.is_file() else None,
         figure_base_dirs=figure_bases,
+        portable_visuals=True,
     )
     provenance = _provenance_status(course_dir, package, manifest)
     warnings = list(result.get("warnings", []))

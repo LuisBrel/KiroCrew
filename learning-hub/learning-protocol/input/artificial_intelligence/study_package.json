@@ -455,6 +455,59 @@
               "exam_sheet": "Exam sheet (1.1): box knowns first, label the rule for 'solve The level map, projects and level-up checks questions', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve The level map, projects and level-up checks questions': test your final result on a small boundary case from The level map, projects and level-up checks and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/course-plan-authored.md",
+                  "location": "[Part 1-3] levels, level-up checks, projects and prerequisites (this course's plan)",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-sutton-barto-rl2e/bk-sutton-barto-rl2e-10.md",
+                  "location": "[Page 154] Example 6.6: Cliff Walking",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-pineau-reproducibility.md",
+                  "location": "2.1 Defining Reproducibility; 5 The NeurIPS 2019 ML reproducibility checklist",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "The level map, projects and level-up checks · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "List the sections you have finished. Work: done = {3.1, 3.3}"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "For each candidate, read its prerequisite list. Work: 3.2 needs 3.1; 3.4 needs 3.2"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Keep the candidates whose prerequisites are all done. Work: ready = {3.2}"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "At the end of a level, do the level-up check without notes. Work: check items passed / total"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Revisit the section behind any failed item, then repeat the check. Work: revisit 3.3"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: List the sections you have finished. Work: done = {3.1, 3.3}; Step 2: For each candidate, read its prerequisite list. Work: 3.2 needs 3.1; 3.4 needs 3.2; Step 3: Keep the candidates whose prerequisites are all done. Work: ready = {3.2}; Step 4: At the end of a level, do the level-up check without notes. Work: check items passed / total; Step 5: Revisit the section behind any failed item, then repeat the check. Work: revisit 3.3.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "A section is ready only when all of its prerequisites are done, so a single gap blocks it.",
+              "answer_example": "Hypothetical setup: you have finished 3.1 and 3.3. Using the plan's prerequisite lists, which of 3.2, 3.4, 4.6 and 8.1 can you start now?\n\nOnly 3.2 is ready; the others each wait on one unfinished prerequisite."
+            }
           ]
         },
         {
@@ -812,6 +865,64 @@
               "exam_sheet": "Exam sheet (1.2): box knowns first, label the rule for 'solve How to study: retrieval, spacing and reading papers questions', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve How to study: retrieval, spacing and reading papers questions': test your final result on a small boundary case from How to study: retrieval, spacing and reading papers and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-1-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/ls-2007-pashler-ies-practice-guide.md",
+                  "location": "[Page 15-16, 30-33] Recommendation 1: Space learning over time; Recommendation 5: Use quizzing to promote learning",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/lh-sm2-scheduler.md",
+                  "location": "[Part 1] backend/practice.py, sm2(); [Part 2] docs/GUI.md, Practice tab",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/course-plan-authored.md",
+                  "location": "[Part 1] Levels and level-up checks (Level 4 check)",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2007-keshav-read-paper.md",
+                  "location": "[Page 1-2] 2 The three-pass approach",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "How to study: retrieval, spacing and reading papers · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Answer the section's recall questions closed-book. Work: my answer, then the given answer"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Grade the recall from 0 to 5. Work: $q=\\dots$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "If $q<3$, reset: next review in 1 day. Work: $n=0,\\ I=1$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Otherwise set the interval: 1, then 3, then previous interval times ease, rounded. Work: $I=\\operatorname{round}(I_{\\text{prev}}\\cdot EF)$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Update the ease and never let it fall below 1.3. Work: $EF'=\\max(1.3,\\ EF+0.1-(5-q)(0.08+0.02(5-q)))$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Answer the section's recall questions closed-book. Work: my answer, then the given answer; Step 2: Grade the recall from 0 to 5. Work: $q=\\dots$; Step 3: If $q<3$, reset: next review in 1 day. Work: $n=0,\\ I=1$; Step 4: Otherwise set the interval: 1, then 3, then previous interval times ease, rounded. Work: $I=\\operatorname{round}(I_{\\text{prev}}\\cdot EF)$; Step 5: Update the ease and never let it fall below 1.3. Work: $EF'=\\max(1.3,\\ EF+0.1-(5-q)(0.08+0.02(5-q)))$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Two perfect grades lift the ease to 2.7, and the third review multiplies the 3-day interval by it.",
+              "answer_example": "A new card is reviewed three times with grades 5, 5 and 4. Using Learning Hub's sm2() rule, give the interval and the ease after each review.\n\nIntervals 1, 3, 8 days; ease 2.6, 2.7, 2.7."
+            }
           ]
         }
       ],
@@ -1021,7 +1132,70 @@
               "role": "supporting"
             }
           ],
-          "worked_examples": []
+          "worked_examples": [],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-2-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-poole-aifca3-ch1/bk-poole-aifca3-ch1-00.md",
+                  "location": "[Part 1] 1.1 What is Artificial Intelligence?",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-poole-aifca3-ch1/bk-poole-aifca3-ch1-01.md",
+                  "location": "[Part 2] 1.2 A Brief History of Artificial Intelligence",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/hi-1950-turing-computing-machinery.md",
+                  "location": "[Page 1-17] sections 1 and 6",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/hi-1955-mccarthy-dartmouth.md",
+                  "location": "A PROPOSAL FOR THE DARTMOUTH SUMMER RESEARCH PROJECT ON ARTIFICIAL INTELLIGENCE",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Defining AI and its historical developments · learning map",
+              "root": "Defining AI and its historical developments",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "AI studies the synthesis and analysis of computational agents that act intelligently."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "An agent is judged solely by how it acts; intelligence is a matter of degree."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Turing replaced 'Can machines think?' with the imitation game: can a machine fool an interrogator as often as a human does?"
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "The Turing test recognises intelligence but gives no recipe for building it."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Dartmouth 1955 conjecture: every feature of intelligence can in principle be described precisely enough for a machine to simulate it."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Two strands run through the history: symbolic reasoning and neural networks."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Defining AI and its historical developments includes: Key idea: AI studies the synthesis and analysis of computational agents that act intelligently.; Key idea: An agent is judged solely by how it acts; intelligence is a matter of degree.; Key idea: Turing replaced 'Can machines think?' with the imitation game: can a machine fool an interrogator as often as a human does?; Key idea: The Turing test recognises intelligence but gives no recipe for building it.; Key idea: Dartmouth 1955 conjecture: every feature of intelligence can in principle be described precisely enough for a machine to simulate it.; Key idea: Two strands run through the history: symbolic reasoning and neural networks..",
+              "question": "State Poole and Mackworth's definition of artificial intelligence.",
+              "answer": "The field that studies the synthesis and analysis of computational agents that act intelligently.",
+              "answer_explanation": "Each word does work: synthesis is building, analysis is understanding, computational means the decisions can be explained as computation, and acting intelligently is a matter of degree.",
+              "answer_example": "A thermostat is an agent that acts in its environment; a self-driving car is a computational agent that acts far more intelligently, so both fall under the definition at very different degrees."
+            }
+          ]
         },
         {
           "number": "2.2",
@@ -1135,7 +1309,61 @@
               "role": "supporting"
             }
           ],
-          "worked_examples": []
+          "worked_examples": [],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-2-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/hi-1973-lighthill-general-survey.md",
+                  "location": "[Part 1] 1 Introduction; 2 The ABC of the subject; 3 Past disappointments; 4 Future possibilities",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-poole-aifca3-ch1/bk-poole-aifca3-ch1-01.md",
+                  "location": "[Part 2] 1.2 A Brief History of Artificial Intelligence",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-zhang-d2l/bk-zhang-d2l-04.md",
+                  "location": "[Page 62-63] 1.4 Roots; 1.5 The Road to Deep Learning",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "The AI winters · learning map",
+              "root": "The AI winters",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "Lighthill (1973): respectable but disappointing progress in automation (A) and brain studies (C), worse in robot-building (B)."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "His general cause: the combinatorial explosion, which outruns gains in computer power."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Programs worked when they encoded a large quantity of detailed domain knowledge, not when they were general."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Inflated predictions, beyond what most researchers expected, deepened the disappointment."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Neural networks faded after Minsky and Papert's 1968 book and again from about 1995 to 2005, for want of compute and data."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "The AI winters includes: Key idea: Lighthill (1973): respectable but disappointing progress in automation (A) and brain studies (C), worse in robot-building (B).; Key idea: His general cause: the combinatorial explosion, which outruns gains in computer power.; Key idea: Programs worked when they encoded a large quantity of detailed domain knowledge, not when they were general.; Key idea: Inflated predictions, beyond what most researchers expected, deepened the disappointment.; Key idea: Neural networks faded after Minsky and Papert's 1968 book and again from about 1995 to 2005, for want of compute and data..",
+              "question": "What general cause did Lighthill give for the disappointments?",
+              "answer": "Failure to recognise the implications of the combinatorial explosion.",
+              "answer_explanation": "As a knowledge base grows, the number of ways of grouping its elements by rules grows explosively, so general methods that work on small problems are overwhelmed.",
+              "answer_example": "In his account, learning to recognise words from more and more speakers appeared feasible only for a tiny vocabulary such as the decimal digits."
+            }
+          ]
         },
         {
           "number": "2.3",
@@ -1822,6 +2050,74 @@
               ],
               "exam_sheet": "Exam sheet (2.4): box knowns first, label the rule for 'solve Notable advances questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Notable advances questions systematically': test your final result on a small boundary case from Notable advances and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-2-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/pa-2017-silver-alphazero.md",
+                  "location": "[Page 1-5] abstract, Deep Blue and alpha-beta search, training, results and search speed",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-zhang-d2l/bk-zhang-d2l-04.md",
+                  "location": "[Page 62-67] 1.5 The Road to Deep Learning; 1.6 Success Stories",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2019-schrittwieser-muzero.md",
+                  "location": "Abstract; 1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-poole-aifca3-ch1/bk-poole-aifca3-ch1-01.md",
+                  "location": "[Part 2] 1.2 A Brief History of Artificial Intelligence (ImageNet)",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-bommasani-foundation-models.md",
+                  "location": "1.1 Emergence and homogenization (AlexNet)",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-morris-levels-agi.md",
+                  "location": "4 Levels of AGI, Table 1",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Notable advances · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Name the task precisely, including its conditions. Work: Task: chess, tournament time controls"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Name the data or experience used. Work: Data: self-play games only"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Name the compute. Work: Compute: 5,000 + 64 TPUs (AlphaZero)"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "List what humans supplied versus what was learned. Work: Given: rules. Learned: evaluation and policy"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "State the claim the evidence supports, and no more. Work: Claim: superhuman play in these games"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Name the task precisely, including its conditions. Work: Task: chess, tournament time controls; Step 2: Name the data or experience used. Work: Data: self-play games only; Step 3: Name the compute. Work: Compute: 5,000 + 64 TPUs (AlphaZero); Step 4: List what humans supplied versus what was learned. Work: Given: rules. Learned: evaluation and policy; Step 5: State the claim the evidence supports, and no more. Work: Claim: superhuman play in these games.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "A larger search count does not mean better play when the smaller searcher spends its evaluations on better candidates.",
+              "answer_example": "AlphaZero searches 80 thousand positions per second in chess; Stockfish searches 70 million. How many times more positions per second does Stockfish search, and what does that say about how AlphaZero wins?\n\nStockfish searches 875 times as many positions per second; AlphaZero wins by searching selectively with its learned network, not by searching more."
             }
           ]
         },
@@ -3041,6 +3337,54 @@
               "exam_sheet": "1) State preconditions/units explicitly for Calculus: derivatives, gradients and the chain rule; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix for 'solve Calculus: derivatives, gradients and the chain rule questions': test your final result on a small boundary case from Calculus: derivatives, gradients and the chain rule and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-3-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-zhang-d2l/bk-zhang-d2l-05.md",
+                  "location": "[Page 94-99] 2.4 Calculus: derivatives, rules, partial derivatives and gradients, chain rule",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-zhang-d2l/bk-zhang-d2l-08.md",
+                  "location": "[Page 212-213] 5.1.2 Activation Functions: Sigmoid Function",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Calculus: derivatives, gradients and the chain rule · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Identify the inputs and any inner functions; name each inner function. Work: $u=g(x)$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Differentiate with the rules, one partial derivative per input. Work: $\\partial f/\\partial x_i=\\dots$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Apply the chain rule through each named inner function. Work: $dy/dx=(dy/du)(du/dx)$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Stack the partials into the gradient and substitute the point. Work: $\\nabla f(\\mathbf{x}_0)=(\\dots)$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Check one component numerically with a small step $h$. Work: $(f(x+h)-f(x))/h\\approx f'(x)$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Identify the inputs and any inner functions; name each inner function. Work: $u=g(x)$; Step 2: Differentiate with the rules, one partial derivative per input. Work: $\\partial f/\\partial x_i=\\dots$; Step 3: Apply the chain rule through each named inner function. Work: $dy/dx=(dy/du)(du/dx)$; Step 4: Stack the partials into the gradient and substitute the point. Work: $\\nabla f(\\mathbf{x}_0)=(\\dots)$; Step 5: Check one component numerically with a small step $h$. Work: $(f(x+h)-f(x))/h\\approx f'(x)$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "At $(1,2)$, $f$ rises 8 times as fast per unit step in $x$ as the step, and 3 times as fast per unit step in $y$.",
+              "answer_example": "Hypothetical setup: compute the gradient of $f(x,y)=x^2+3xy$ at $(1,2)$.\n\n$\\nabla f(1,2)=(8,3)$."
+            }
           ]
         },
         {
@@ -3403,8 +3747,10 @@
                   "reason": "Conditioning on common effect $Z$ explains away $B$ and forces $A=1$ with certainty ($1.0 \\neq 0.5$)."
                 }
               ],
-              "answer": "Conditioning on collider $Z$ activates dependence between independent parents ($P(A=1)$ jumps from `0.5` to `1.0`).",
-              "exam_tip": "Exam tip (Probability, Bayes' rule and information: D-Separation Collider): separate the formula line from numbers so Section 3.3 method marks stay clear even under arithmetic slips."
+              "answer": "A and B are marginally independent. Condition on Z=1 and they become dependent: $P(A=1\\mid Z=1)=2/3$ versus $P(A=1\\mid Z=1,B=0)=1$.",
+              "exam_tip": "Exam tip (Probability, Bayes' rule and information: D-Separation Collider): separate the formula line from numbers so Section 3.3 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "Given $Z=1$, the possible pairs are $(1,0),(0,1),(1,1)$, each equally likely. The marginal for A is $2/3$; revealing $B=0$ leaves only $(1,0)$.",
+              "answer_example": "Before either observation, $P(A=1)=1/2$. Given $Z=1$ and $B=1$, both values of A remain equally likely."
             }
           ],
           "recall_questions": [
@@ -3481,6 +3827,54 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Probability, Bayes' rule and information; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix for 'solve Probability, Bayes' rule and information questions systematically': test your final result on a small boundary case from Probability, Bayes' rule and information and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-3-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-murphy-pml1/bk-murphy-pml1-08.md",
+                  "location": "[Page 65-77] conditional probability, sum and product rules, mean and variance, 2.3 Bayes' rule",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-murphy-pml1/bk-murphy-pml1-12.md",
+                  "location": "[Page 237-244] 6.1 Entropy, 6.1.2 Cross entropy, 6.2 KL divergence",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Probability, Bayes' rule and information · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Name the hypotheses and the evidence; write the prior. Work: $p(H=1)=\\dots,\\ p(H=0)=1-p(H=1)$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Write the likelihood of the evidence under each hypothesis. Work: $p(Y=1\\mid H=1)=\\text{TPR},\\ p(Y=1\\mid H=0)=\\text{FPR}$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Compute the evidence probability with the sum rule. Work: $p(Y=1)=\\text{TPR}\\cdot p(H=1)+\\text{FPR}\\cdot p(H=0)$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Divide to get the posterior and interpret it in words. Work: $p(H=1\\mid Y=1)=\\text{TPR}\\cdot p(H=1)/p(Y=1)$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "For information measures, fix the log base, compute $H(p)$, then $H_{ce}(p,q)$ and their difference. Work: $D_{KL}=H_{ce}(p,q)-H(p)$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Name the hypotheses and the evidence; write the prior. Work: $p(H=1)=\\dots,\\ p(H=0)=1-p(H=1)$; Step 2: Write the likelihood of the evidence under each hypothesis. Work: $p(Y=1\\mid H=1)=\\text{TPR},\\ p(Y=1\\mid H=0)=\\text{FPR}$; Step 3: Compute the evidence probability with the sum rule. Work: $p(Y=1)=\\text{TPR}\\cdot p(H=1)+\\text{FPR}\\cdot p(H=0)$; Step 4: Divide to get the posterior and interpret it in words. Work: $p(H=1\\mid Y=1)=\\text{TPR}\\cdot p(H=1)/p(Y=1)$; Step 5: For information measures, fix the log base, compute $H(p)$, then $H_{ce}(p,q)$ and their difference. Work: $D_{KL}=H_{ce}(p,q)-H(p)$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "False positives from the 90% who are not infected dilute the positive results, so a positive test raises the probability from 10% to 79.5%, not to 87.5%.",
+              "answer_example": "Murphy's example: a test has sensitivity 87.5% and specificity 97.5%, and the prevalence is 10%. What is the probability of infection after a positive test, and after a negative test?\n\nAfter a positive test the probability of infection is 0.795 (79.5%); after a negative test it is 0.014 (1.4%)."
             }
           ]
         },
@@ -4242,6 +4636,64 @@
               "exam_sheet": "Exam sheet (3.5): box knowns first, label the rule for 'solve Python and NumPy: vectorized computation questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Python and NumPy: vectorized computation questions systematically': test your final result on a small boundary case from Python and NumPy: vectorized computation and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-3-5-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/py-psf-python-tutorial/py-psf-python-tutorial-01.md",
+                  "location": "[Part 2] 4.8 Defining Functions",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/py-psf-python-tutorial/py-psf-python-tutorial-02.md",
+                  "location": "[Part 3] 5.1 More on Lists; 5.1.3 List Comprehensions; 5.5 Dictionaries",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-zhang-d2l/bk-zhang-d2l-05.md",
+                  "location": "[Page 70-77] 2.1 Data Manipulation: shape, reshape, broadcasting, conversion to NumPy",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-zhang-d2l/bk-zhang-d2l-06.md",
+                  "location": "[Page 127-128] 3.1.2 Vectorization for Speed",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Python and NumPy: vectorized computation · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Predict: write the shape of every input. Work: a: (3, 1), b: (1, 2)"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "For each axis, check the lengths are equal or one of them is 1. Work: axis 0: 3 vs 1; axis 1: 1 vs 2"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Write the predicted result shape: the larger length on each axis. Work: result: (3, 2)"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Run the code and compare the printed shape with the prediction. Work: c.shape equals (3, 2)"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "When replacing a loop, compare the loop and vectorized outputs on a small input. Work: loop result equals NumPy result"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Predict: write the shape of every input. Work: a: (3, 1), b: (1, 2); Step 2: For each axis, check the lengths are equal or one of them is 1. Work: axis 0: 3 vs 1; axis 1: 1 vs 2; Step 3: Write the predicted result shape: the larger length on each axis. Work: result: (3, 2); Step 4: Run the code and compare the printed shape with the prediction. Work: c.shape equals (3, 2); Step 5: When replacing a loop, compare the loop and vectorized outputs on a small input. Work: loop result equals NumPy result.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Neither array had the other's length on its length-1 axis, so both were stretched: a along columns, b along rows.",
+              "answer_example": "D2L's example: a = arange(3) reshaped to (3, 1) and b = arange(2) reshaped to (1, 2). Predict the shape and contents of a + b, then run it.\n\na + b has shape (3, 2) with rows (0, 1), (1, 2), (2, 3)."
+            }
           ]
         }
       ],
@@ -4512,6 +4964,60 @@
               ],
               "exam_sheet": "Exam sheet (4.1): box knowns first, label the rule for 'solve Intelligent agents and environments questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Intelligent agents and environments questions systematically': test your final result on a small boundary case from Intelligent agents and environments and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-4-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-berkeley-cs188-text/bk-berkeley-cs188-text-01.md",
+                  "location": "[Page 3] 1.1 Agents",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-poole-aifca3-ch1/bk-poole-aifca3-ch1-00.md",
+                  "location": "[Part 1] 1.1 What is Artificial Intelligence?",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-poole-aifca3-ch1/bk-poole-aifca3-ch1-02.md",
+                  "location": "[Part 3] 1.3 Agents Situated in Environments",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Intelligent agents and environments · learning map",
+              "root": "Intelligent agents and environments",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "An agent acts in an environment and is judged solely by how it acts."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "A rational agent chooses the actions with the best expected outcome given its goals or preferences."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "PEAS (performance measure, environment, actuators, sensors) defines the task environment."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Environments are fully or partially observable, deterministic or stochastic, single- or multi-agent, static or dynamic, with known or unknown physics."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Planning agents simulate actions with a model and typically outperform reflex agents."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Intelligent agents and environments includes: Key idea: An agent acts in an environment and is judged solely by how it acts.; Key idea: A rational agent chooses the actions with the best expected outcome given its goals or preferences.; Key idea: PEAS (performance measure, environment, actuators, sensors) defines the task environment.; Key idea: Environments are fully or partially observable, deterministic or stochastic, single- or multi-agent, static or dynamic, with known or unknown physics.; Key idea: Planning agents simulate actions with a model and typically outperform reflex agents..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson.",
+              "answer_explanation": "Every dimension follows from what the variant includes: one agent, a given transition model and a state the agent knows.",
+              "answer_example": "In the CS 188 notes' Pacman variant whose maze contains only Pacman and food pellets, the pathing problem asks Pacman to get from one position to another optimally, moving North, South, East or West, with each move updating only its location. Write the PEAS description and classify the environment.\n\nPEAS: cheapest path to the goal; the maze; the moves North, South, East and West; Pacman's location. The environment is fully observable, deterministic, single-agent, static and of known physics, so a planning agent can search it."
             }
           ]
         },
@@ -4894,7 +5400,9 @@
                 }
               ],
               "answer": "Inadmissible heuristic causes A* to terminate suboptimally at cost `3` instead of optimal `2`.",
-              "exam_tip": "Exam tip (Uninformed search and A* search: Inadmissible Heuristic &): separate the formula line from numbers so Section 4.2 method marks stay clear even under arithmetic slips."
+              "exam_tip": "Exam tip (Uninformed search and A* search: Inadmissible Heuristic &): separate the formula line from numbers so Section 4.2 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "The frontier includes a goal at cost 3 and the intermediate node A at estimated total cost 6. Stopping as soon as the goal is popped returns cost 3.",
+              "answer_example": "With $h(A)=1$, the intermediate estimated total is 2, so expanding it first discovers the cheaper route."
             }
           ],
           "practice_problems": [
@@ -5377,6 +5885,49 @@
               "exam_sheet": "Exam sheet (4.3): box knowns first, label the rule for 'solve Constraint satisfaction problems questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Constraint satisfaction problems questions systematically': test your final result on a small boundary case from Constraint satisfaction problems and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-4-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-berkeley-cs188-text/bk-berkeley-cs188-text-02.md",
+                  "location": "[Page 25-37] 2.1-2.5 CSPs, backtracking, filtering, ordering, structure",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Constraint satisfaction problems · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Pick the next unassigned variable, in a fixed order or by minimum remaining values. Work: $X$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Try a value of its domain that is consistent with all earlier assignments, ordered by least constraining value. Work: $X=v$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Forward check: remove conflicting values from the domains of $X$'s unassigned neighbours; if a domain becomes empty, undo and try the next value. Work: $D(Y)\\leftarrow D(Y)\\setminus\\{\\text{conflicts}\\}$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Recurse on the next variable; if no value of $X$ works, backtrack to the previous variable. Work: backtrack"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Stop when every variable is assigned: that assignment is a solution. Work: solution"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Pick the next unassigned variable, in a fixed order or by minimum remaining values. Work: $X$; Step 2: Try a value of its domain that is consistent with all earlier assignments, ordered by least constraining value. Work: $X=v$; Step 3: Forward check: remove conflicting values from the domains of $X$'s unassigned neighbours; if a domain becomes empty, undo and try the next value. Work: $D(Y)\\leftarrow D(Y)\\setminus\\{\\text{conflicts}\\}$; Step 4: Recurse on the next variable; if no value of $X$ works, backtrack to the previous variable. Work: backtrack; Step 5: Stop when every variable is assigned: that assignment is a solution. Work: solution.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Forward checking kept every remaining value consistent with the coloured neighbours, so each chosen value worked first time.",
+              "answer_example": "Hypothetical setup: regions A, B, C and D must each be coloured red, green or blue, with adjacent regions different; the adjacent pairs are A-B, A-C, B-C and C-D. Assign in the order A, B, C, D, always trying red, green, blue. Trace backtracking with forward checking, give the first solution, and count all solutions.\n\nFirst solution: A red, B green, C blue, D red, found without backtracking. The map has 12 solutions in total."
+            }
           ]
         },
         {
@@ -5675,7 +6226,9 @@
                 }
               ],
               "answer": "Yes: cutoff condition $v(B) \\le 4 \\le \\alpha = 6$ safely prunes $B$'s unvisited subtrees (worst-case reverse ordering prevents all pruning).",
-              "exam_tip": "Exam tip (Adversarial search and games: Alpha-Beta Move-Ordering): separate the formula line from numbers so Section 4.4 method marks stay clear even under arithmetic slips."
+              "exam_tip": "Exam tip (Adversarial search and games: Alpha-Beta Move-Ordering): separate the formula line from numbers so Section 4.4 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "Once MAX can obtain 6 in branch A, MIN’s child returning 4 bounds branch B above by 4. Unvisited children cannot raise that minimum.",
+              "answer_example": "If the first child of B returns 8, cutoff is unavailable until an observed child reduces MIN’s upper bound to 6 or below."
             }
           ],
           "practice_problems": [
@@ -5757,6 +6310,54 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Adversarial search and games; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix for 'solve Adversarial search and games questions systematically': test your final result on a small boundary case from Adversarial search and games and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-4-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-berkeley-cs188-text/bk-berkeley-cs188-text-03.md",
+                  "location": "[Page 45-61] 3.1-3.5 Games, minimax, alpha-beta, evaluation, MCTS",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2017-silver-alphazero.md",
+                  "location": "[Page 3] AlphaZero's MCTS guided by a learned network",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Adversarial search and games · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Build or traverse the game tree depth-first, left to right, marking whose turn it is at each node. Work: max / min layers"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "At a terminal node use its utility. Work: $V(s)=\\text{Utility}(s)$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Back values up: maximum of the children at the agent's nodes, minimum at the opponent's. Work: $V(s)=\\max$ or $\\min$ of children"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Prune: stop examining a node's remaining children once its value can no longer beat the value its parent already has. Work: pruned leaves"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Choose the root action whose child has the best backed-up value. Work: best move"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Build or traverse the game tree depth-first, left to right, marking whose turn it is at each node. Work: max / min layers; Step 2: At a terminal node use its utility. Work: $V(s)=\\text{Utility}(s)$; Step 3: Back values up: maximum of the children at the agent's nodes, minimum at the opponent's. Work: $V(s)=\\max$ or $\\min$ of children; Step 4: Prune: stop examining a node's remaining children once its value can no longer beat the value its parent already has. Work: pruned leaves; Step 5: Choose the root action whose child has the best backed-up value. Work: best move.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Once the middle minimizer is known to be at most $2$, no remaining leaf can make it beat the $3$ the root already has.",
+              "answer_example": "In the CS 188 notes' example a maximizing root has three minimizing children with leaves $(3,12,8)$, $(2,4,6)$ and $(14,5,2)$, examined left to right. Find the root's minimax value and the leaves that alpha-beta pruning never examines.\n\nThe root's value is $3$, reached by the left move. Alpha-beta never examines the leaves 4, 6, so 7 of the 9 leaves are evaluated."
             }
           ]
         },
@@ -6285,6 +6886,64 @@
               ],
               "exam_sheet": "Exam sheet (4.5): box knowns first, label the rule for 'solve Logic, inference and planning questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Logic, inference and planning questions systematically': test your final result on a small boundary case from Logic, inference and planning and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-4-5-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-berkeley-cs188-text/bk-berkeley-cs188-text-08.md",
+                  "location": "[Page 169-187] 10.1-10.10 Logic, inference and logical agents",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-poole-aifca3-ch5.md",
+                  "location": "[Part 1] 5.3.2 Proofs: bottom-up and top-down proof procedures",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-poole-aifca3-ch6.md",
+                  "location": "[Part 1] 6.1.2 The STRIPS Representation",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-poole-aifca3-ch6.md",
+                  "location": "[Part 2] 6.2 Forward Planning",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "Logic, inference and planning · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "For each implication record how many premise symbols it has; mark every symbol not inferred; put the known facts on the agenda. Work: count, inferred, agenda"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Pop a symbol from the agenda; if it is the query, stop: the query is entailed. Work: $p$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "If $p$ is not yet inferred, mark it true and decrement the count of every implication with $p$ in its premise. Work: count$[i]\\leftarrow$count$[i]-1$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Add the conclusion of every implication whose count reached zero to the agenda. Work: agenda $\\leftarrow$ agenda $\\cup$ conclusions"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Repeat from step 2; an empty agenda means the query is not entailed. Work: not entailed"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: For each implication record how many premise symbols it has; mark every symbol not inferred; put the known facts on the agenda. Work: count, inferred, agenda; Step 2: Pop a symbol from the agenda; if it is the query, stop: the query is entailed. Work: $p$; Step 3: If $p$ is not yet inferred, mark it true and decrement the count of every implication with $p$ in its premise. Work: count$[i]\\leftarrow$count$[i]-1$; Step 4: Add the conclusion of every implication whose count reached zero to the agenda. Work: agenda $\\leftarrow$ agenda $\\cup$ conclusions; Step 5: Repeat from step 2; an empty agenda means the query is not entailed. Work: not entailed.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Each fired implication only adds facts that follow from known ones, so reaching $Q$ proves that the knowledge base entails it.",
+              "answer_example": "The CS 188 notes' knowledge base is: 1. $A\\Rightarrow B$, 2. $A\\Rightarrow C$, 3. $B\\wedge C\\Rightarrow D$, 4. $D\\wedge E\\Rightarrow Q$, 5. $A\\wedge D\\Rightarrow Q$, 6. $A$. Use forward chaining to decide whether $Q$ is entailed, tracking the counts.\n\n$Q$ is entailed. The symbols are popped in the order A, B, C, D, Q, and the final count is 0, 0, 0, 1, 0, 0: clause 4 never fires, because $E$ is never inferred."
             }
           ]
         },
@@ -7227,6 +7886,50 @@
               ],
               "exam_sheet": "Exam sheet (5.1): box knowns first, label the rule for 'solve What is reinforcement learning? questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve What is reinforcement learning? questions systematically': test your final result on a small boundary case from What is reinforcement learning? and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-5-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-sutton-barto-rl2e/bk-sutton-barto-rl2e-04.md",
+                  "location": "[Page 23-29] Chapter 1, sections 1.1-1.3",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-sutton-barto-rl2e/bk-sutton-barto-rl2e-06.md",
+                  "location": "[Page 47-53] Chapter 2, sections 2.1-2.4",
+                  "role": "primary"
+                }
+              ],
+              "kind": "flow",
+              "title": "What is reinforcement learning? · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Give every action an estimate and a count, starting from a default such as $0$. Work: $Q(a)=0,\\ N(a)=0$ for each $a$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "With probability $1-\\varepsilon$ take a greedy action (ties broken arbitrarily); otherwise pick uniformly among all $k$ actions. Work: $A=\\arg\\max_a Q(a)$ with probability $1-\\varepsilon$, else random"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Take the action and receive the reward. Work: $R$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Increase the count and move the estimate toward the reward. Work: $N(A)\\leftarrow N(A)+1,\\ Q(A)\\leftarrow Q(A)+\\frac{1}{N(A)}[R-Q(A)]$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Give every action an estimate and a count, starting from a default such as $0$. Work: $Q(a)=0,\\ N(a)=0$ for each $a$; Step 2: With probability $1-\\varepsilon$ take a greedy action (ties broken arbitrarily); otherwise pick uniformly among all $k$ actions. Work: $A=\\arg\\max_a Q(a)$ with probability $1-\\varepsilon$, else random; Step 3: Take the action and receive the reward. Work: $R$; Step 4: Increase the count and move the estimate toward the reward. Work: $N(A)\\leftarrow N(A)+1,\\ Q(A)\\leftarrow Q(A)+\\frac{1}{N(A)}[R-Q(A)]$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Exploration still lands on the greedy action $1$ time in $k$, which lifts the probability above $1-\\varepsilon$.",
+              "answer_example": "In $\\varepsilon$-greedy selection with $k=2$ actions and $\\varepsilon=0.5$ (Sutton and Barto, Exercise 2.1), what is the probability that the greedy action is selected? Repeat for the 10-armed testbed's $\\varepsilon=0.1$.\n\n$0.75$ for $k=2$ and $\\varepsilon=0.5$; $0.91$ for $k=10$ and $\\varepsilon=0.1$, once the greedy action is the optimal one."
             }
           ]
         },
@@ -8636,6 +9339,54 @@
               "exam_sheet": "Exam sheet (5.4): box knowns first, label the rule for 'solve Temporal-difference learning and SARSA questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Temporal-difference learning and SARSA questions systematically': test your final result on a small boundary case from Temporal-difference learning and SARSA and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-5-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-sutton-barto-rl2e/bk-sutton-barto-rl2e-10.md",
+                  "location": "[Page 141-146] Chapter 6, sections 6.1-6.2",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-sutton-barto-rl2e/bk-sutton-barto-rl2e-10.md",
+                  "location": "[Page 151-152] Chapter 6, section 6.4",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Temporal-difference learning and SARSA · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Initialise $Q(s,a)$ arbitrarily, with $Q(\\text{terminal},\\cdot)=0$; choose $\\alpha$ and $\\varepsilon$. Work: $Q(s,a),\\ \\alpha,\\ \\varepsilon$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Start an episode in $S$ and choose $A$ from $S$ with the $\\varepsilon$-greedy policy derived from $Q$. Work: $S,\\ A$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Take $A$, observe $R$ and $S'$, and choose $A'$ from $S'$ the same way. Work: $R,\\ S',\\ A'$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Compute the TD error with the chosen $A'$ and update $Q(S,A)$. Work: $Q(S,A)\\leftarrow Q(S,A)+\\alpha[R+\\gamma Q(S',A')-Q(S,A)]$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Set $S\\leftarrow S'$ and $A\\leftarrow A'$; repeat until $S$ is terminal. Work: $S\\leftarrow S',\\ A\\leftarrow A'$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Initialise $Q(s,a)$ arbitrarily, with $Q(\\text{terminal},\\cdot)=0$; choose $\\alpha$ and $\\varepsilon$. Work: $Q(s,a),\\ \\alpha,\\ \\varepsilon$; Step 2: Start an episode in $S$ and choose $A$ from $S$ with the $\\varepsilon$-greedy policy derived from $Q$. Work: $S,\\ A$; Step 3: Take $A$, observe $R$ and $S'$, and choose $A'$ from $S'$ the same way. Work: $R,\\ S',\\ A'$; Step 4: Compute the TD error with the chosen $A'$ and update $Q(S,A)$. Work: $Q(S,A)\\leftarrow Q(S,A)+\\alpha[R+\\gamma Q(S',A')-Q(S,A)]$; Step 5: Set $S\\leftarrow S'$ and $A\\leftarrow A'$; repeat until $S$ is terminal. Work: $S\\leftarrow S',\\ A\\leftarrow A'$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Monte Carlo moves toward the actual outcome; TD moves toward the next prediction, which already includes part of the delay.",
+              "answer_example": "In Sutton and Barto's driving-home example ($\\gamma=1$, rewards are the minutes of each leg) you exit the highway 20 minutes after leaving and predict 15 minutes to go. The next state, 'behind truck' at minute 30, predicts 10 minutes to go, and you arrive at minute 43. With $\\alpha=1/2$, how much do constant-$\\alpha$ Monte Carlo and $\\text{TD}(0)$ change the 'exiting highway' estimate?\n\nMonte Carlo raises the estimate by 4 minutes, to 19, but only after you are home; $\\text{TD}(0)$ raises it by 2.5 minutes, to 17.5, one step later."
+            }
           ]
         },
         {
@@ -9322,7 +10073,57 @@
               "role": "supporting"
             }
           ],
-          "worked_examples": []
+          "worked_examples": [],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-6-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-02.md",
+                  "location": "[Page 11-12], [Page 20-22]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-21.md",
+                  "location": "[Page 411-414]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-03.md",
+                  "location": "[Page 41], [Page 43], [Page 55-56]",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Introduction to NLP and application areas · learning map",
+              "root": "Introduction to NLP and application areas",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "NLP gets computers to perform useful tasks with human language: translation, speech recognition, question answering, search, tutoring."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Ambiguity: only 14 to 15% of word types are ambiguous, but 55 to 67% of word tokens in running text are."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Language varies by language, dialect, genre, speaker and time, so a corpus needs a datasheet."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Four historical stages: statistical and neural foundations, the symbolic turn, the revival of empiricism, and prompted large language models from 2019."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Introduction to NLP and application areas includes: Key idea: NLP gets computers to perform useful tasks with human language: translation, speech recognition, question answering, search, tutoring.; Key idea: Ambiguity: only 14 to 15% of word types are ambiguous, but 55 to 67% of word tokens in running text are.; Key idea: Language varies by language, dialect, genre, speaker and time, so a corpus needs a datasheet.; Key idea: Four historical stages: statistical and neural foundations, the symbolic turn, the revival of empiricism, and prompted large language models from 2019..",
+              "question": "Why is part-of-speech tagging called a disambiguation task?",
+              "answer": "Because many words have more than one possible part of speech, and the tagger must choose the one the context supports.",
+              "answer_explanation": "Tagging resolves ambiguities by choosing the proper tag for the context.",
+              "answer_example": "That is a determiner in does that flight serve dinner and a complementizer in I thought that your flight was earlier."
+            }
+          ]
         },
         {
           "number": "6.2",
@@ -9715,6 +10516,73 @@
               ],
               "exam_sheet": "Exam sheet (6.2): box knowns first, label the rule for 'solve Basic NLP techniques questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Basic NLP techniques questions systematically': test your final result on a small boundary case from Basic NLP techniques and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-6-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-03.md",
+                  "location": "[Page 42], [Page 50-51], [Page 73]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-06.md",
+                  "location": "[Page 136]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-13.md",
+                  "location": "[Page 268]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-04.md",
+                  "location": "[Page 78-80], [Page 89-91]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-21.md",
+                  "location": "[Page 408], [Page 411-414]",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Basic NLP techniques · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Tokenize each sentence; decide whether punctuation counts and whether case is folded. Work: The token list of each sentence."
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Add the boundary symbols to every sentence. Work: $\\langle s\\rangle\\ w_1\\dots w_n\\ \\langle /s\\rangle$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Count unigrams and bigrams. Work: $C(w_{n-1})$ and $C(w_{n-1}w_n)$ for the pairs you need."
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Divide each bigram count by its first word's count. Work: $P(w_n\\mid w_{n-1})=C(w_{n-1}w_n)/C(w_{n-1})$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "If a needed bigram has count 0, state $V$ and smooth. Work: $(C(w_{n-1}w_n)+1)/(C(w_{n-1})+V)$"
+                },
+                {
+                  "label": "Step 6",
+                  "detail": "Multiply the bigram probabilities for the sentence. Work: $P(w_{1:n})\\approx\\prod_k P(w_k\\mid w_{k-1})$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Tokenize each sentence; decide whether punctuation counts and whether case is folded. Work: The token list of each sentence.; Step 2: Add the boundary symbols to every sentence. Work: $\\langle s\\rangle\\ w_1\\dots w_n\\ \\langle /s\\rangle$; Step 3: Count unigrams and bigrams. Work: $C(w_{n-1})$ and $C(w_{n-1}w_n)$ for the pairs you need.; Step 4: Divide each bigram count by its first word's count. Work: $P(w_n\\mid w_{n-1})=C(w_{n-1}w_n)/C(w_{n-1})$; Step 5: If a needed bigram has count 0, state $V$ and smooth. Work: $(C(w_{n-1}w_n)+1)/(C(w_{n-1})+V)$; Step 6: Multiply the bigram probabilities for the sentence. Work: $P(w_{1:n})\\approx\\prod_k P(w_k\\mid w_{k-1})$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Counting with collections.Counter after adding the boundary symbols gives the same tallies as counting by hand. Relative frequency: I occurs 3 times and is followed by am twice. am occurs twice, once followed by Sam and once by the end symbol. The boundary symbols give the first and last factors. The bigram approximation multiplies the four conditional probabilities.",
+              "answer_example": "Using the corpus I am Sam; Sam I am; I do not like green eggs and ham, estimate $P(\\text{am}\\mid\\text{I})$ and $P(\\text{Sam}\\mid\\text{am})$ by maximum likelihood, then the bigram probability of the sentence I am Sam.\n\n$P(\\text{am}\\mid\\text{I})=2/3\\approx0.67$, $P(\\text{Sam}\\mid\\text{am})=0.5$, and the sentence probability is $1/9\\approx0.111$."
             }
           ]
         },
@@ -10532,6 +11400,63 @@
               "exam_sheet": "Exam sheet (6.4): box knowns first, label the rule for 'solve Word embeddings and semantic similarity questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Word embeddings and semantic similarity questions systematically': test your final result on a small boundary case from Word embeddings and semantic similarity and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-6-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-06.md",
+                  "location": "[Page 135-136], [Page 139-153]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2013-mikolov-word2vec.md",
+                  "location": "3.1 Continuous Bag-of-Words Model, 3.2 Continuous Skip-gram Model, 4 Results",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-13.md",
+                  "location": "[Page 262]",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Word embeddings and semantic similarity · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Choose the window size $L$ and the number of noise words $k$. Work: $L$, $k$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "For each target word, list the positive pairs with every word in the window. Work: $(w,c_{pos})$ pairs"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "For each positive pair draw $k$ noise words from $P_\\alpha$. Work: $(w,c_{neg_1}),\\dots,(w,c_{neg_k})$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Score every pair with $\\sigma(c\\cdot w)$ and compute the loss. Work: $L(w,c_{pos},c_{neg})$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Update $w$, $c_{pos}$ and the $c_{neg_i}$ by stochastic gradient descent. Work: $w^{t+1}=w^t-\\eta\\,\\partial L/\\partial w$"
+                },
+                {
+                  "label": "Step 6",
+                  "detail": "Keep the target embeddings, or the sum of target and context embeddings. Work: $w_i$ or $w_i+c_i$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Choose the window size $L$ and the number of noise words $k$. Work: $L$, $k$; Step 2: For each target word, list the positive pairs with every word in the window. Work: $(w,c_{pos})$ pairs; Step 3: For each positive pair draw $k$ noise words from $P_\\alpha$. Work: $(w,c_{neg_1}),\\dots,(w,c_{neg_k})$; Step 4: Score every pair with $\\sigma(c\\cdot w)$ and compute the loss. Work: $L(w,c_{pos},c_{neg})$; Step 5: Update $w$, $c_{pos}$ and the $c_{neg_i}$ by stochastic gradient descent. Work: $w^{t+1}=w^t-\\eta\\,\\partial L/\\partial w$; Step 6: Keep the target embeddings, or the sum of target and context embeddings. Work: $w_i$ or $w_i+c_i$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "cherry is large only on pie, where information is small. digital and information are both large on data and computer.",
+              "answer_example": "With counts over the context words pie, data and computer, cherry is $[442,8,2]$, digital $[5,1683,1670]$ and information $[5,3982,3325]$. Which word is closer to information by cosine?\n\ndigital: $\\cos\\approx0.996$ against $0.018$ for cherry."
+            }
           ]
         }
       ],
@@ -10756,7 +11681,76 @@
               "role": "supporting"
             }
           ],
-          "worked_examples": []
+          "worked_examples": [],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-7-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/cv/FOCV-visionscience.md",
+                  "location": "3.1 Introduction, 3.11 Plato’s Cave, 3.2 Looking at Individual Pixels, 3.13 Concluding Remarks, 3.8 Accidents Happen, 3.3 The More You Look, the More You See, 3.12 How Do You Know Something Is Wet?, 3.10 Looking at Raindrops",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/cv/FOCV-linear_image_filtering.md",
+                  "location": "15.2.2 Images",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/cv/ARXIV-1411.4038.md",
+                  "location": "[Page 1]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/cv/LOWE2004.md",
+                  "location": "[Page 2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/cv/FOCV-imaging.md",
+                  "location": "5.3.1 Image Formation by Perspective Projection",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/cv/FOCV-imaging_geometry.md",
+                  "location": "39.8 Concluding Remarks",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Introduction to computer vision · learning map",
+              "root": "Introduction to computer vision",
+              "nodes": [
+                {
+                  "label": "Key idea",
+                  "detail": "To a computer an image is an array of numbers; vision turns it into a description of the scene."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "An image collapses 3D into 2D and hides most of the scene, so vision is an inverse problem."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Isolated pixels are ambiguous; context resolves them."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Tasks from coarse to fine: classification, detection, keypoints, per-pixel segmentation."
+                },
+                {
+                  "label": "Key idea",
+                  "detail": "Matching supports recognition, 3D structure, stereo and tracking."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Introduction to computer vision includes: Key idea: To a computer an image is an array of numbers; vision turns it into a description of the scene.; Key idea: An image collapses 3D into 2D and hides most of the scene, so vision is an inverse problem.; Key idea: Isolated pixels are ambiguous; context resolves them.; Key idea: Tasks from coarse to fine: classification, detection, keypoints, per-pixel segmentation.; Key idea: Matching supports recognition, 3D structure, stereo and tracking..",
+              "question": "What is the goal of a computer vision system, stated in terms of the image array?",
+              "answer": "To reorganize the array of numbers into a meaningful representation of the scene it depicts.",
+              "answer_explanation": "The array itself only records intensities at locations.",
+              "answer_example": "An $18\\times18$ array of gray levels turns out to show a person walking in a street."
+            }
+          ]
         },
         {
           "number": "7.2",
@@ -12898,7 +13892,9 @@
                 }
               ],
               "answer": "$R = -182.44 < 0$ confirms a straight edge (corner requires BOTH $\\lambda_1, \\lambda_2$ large).",
-              "exam_tip": "Exam tip (Feature detection: edges, corners and descriptors: Harris Corner): separate the formula line from numbers so Section 7.5 method marks stay clear even under arithmetic slips."
+              "exam_tip": "Exam tip (Feature detection: edges, corners and descriptors: Harris Corner): separate the formula line from numbers so Section 7.5 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "The determinant term is 80 and the squared trace penalty is $0.04(81)^2=262.44$. A large disparity between the two eigenvalues is characteristic of an edge, with strong variation mainly in one direction.",
+              "answer_example": "If the two eigenvalues are both 80, the determinant is 6,400 and the penalty is $0.04(160)^2=1,024$, giving a positive corner response."
             }
           ],
           "practice_problems": [
@@ -16582,12 +17578,12 @@
               "difficulty": "Tricky (Hidden Element)",
               "hidden_element_type": "Non-Leaf Tensor `.grad == None` & Detached Graph Break",
               "exam_phrasing": "Identify why a seemingly valid solution in Backpropagation and automatic differentiation fails when non-leaf tensor `.grad == none` & detached graph break occurs.",
-              "question": "In PyTorch autograd, `x = torch.tensor(3.0, requires_grad=True)`, `h = x * 2`, `y = h**2`, and `y.backward()`. Why is `x.grad == 12` while `h.grad` is `None` unless `h.retain_grad()` was called?",
+              "question": "In PyTorch autograd, set `x = torch.tensor(3.0, requires_grad=True)`, `h = x * 2`, and `y = h**2`. After `y.backward()`, what values do `x.grad` and `h.grad` hold by default? How do you retain the intermediate gradient?",
               "hidden_cues": [
-                "Calling `.backward()` on a detached tensor or inspecting `.grad` without `.retain_grad()` leaves intermediate gradients unpopulated."
+                "The chain rule multiplies the derivative through the intermediate node by the derivative of that node with respect to the leaf. Retaining an intermediate gradient changes which values are stored."
               ],
               "knowns": [
-                "$y = (2x)^2 = 4x^2$, $dy/dx|_{x=3} = 8(3) = 24$? Wait: $y = 4(9) = 36 \\implies dy/dx = 8x = 24$! Check derivative cleanly!"
+                "$h=2x$, $y=h^2=4x^2$, at $x=3$."
               ],
               "exam_plan": "Step 0 (Backpropagation and automatic differentiation: Non-Leaf Tensor): uncover hidden constraints/indexing in Section 9.2, rewrite explicit hypotheses, execute, then check each trap.",
               "steps": [
@@ -16597,13 +17593,14 @@
                   "reason": "Leaf tensor `x` accumulates exact gradient `24`."
                 },
                 {
-                  "work": "h \\text{ is a non-leaf intermediate tensor} \\implies \\text{PyTorch frees } h.\\text{grad unless } h.\\text{retain\\_grad()} \\text{ is set}",
+                  "work": "Call `h.retain_grad()` before backpropagation to inspect the intermediate gradient.",
                   "format": "text",
-                  "reason": "Calling `.detach()` on `h` earlier cuts the graph completely leaving `x.grad = None`."
+                  "reason": "PyTorch computes the intermediate contribution during backpropagation. For a non-leaf tensor, the retained `.grad` buffer is opt-in."
                 }
               ],
-              "answer": "Leaf `x.grad` equals `24.0`, while non-leaf `h.grad` is `None` by memory-saving default.",
-              "exam_tip": "Exam tip (Backpropagation and automatic differentiation: Non-Leaf Tensor): separate the formula line from numbers so Section 9.2 method marks stay clear even under arithmetic slips."
+              "answer": "The leaf `x.grad` contains 24.0. By default, the intermediate `h.grad` is `None`. Calling `h.retain_grad()` before `backward()` stores its gradient, 12.0.",
+              "exam_tip": "Exam tip (Backpropagation and automatic differentiation: Non-Leaf Tensor): separate the formula line from numbers so Section 9.2 method marks stay clear even under arithmetic slips.",
+              "verification": "The chain rule gives $12\\times2=24$ at the leaf. The PyTorch autograd tutorial describes retaining a non-leaf gradient: https://docs.pytorch.org/tutorials/beginner/understanding_leaf_vs_nonleaf_tutorial.html."
             }
           ],
           "practice_problems": [
@@ -17104,8 +18101,10 @@
                   "reason": "With batch size 1 in `.train()` mode, EVERY input collapses to zero before affine bias $\\beta$, destroying predictions!"
                 }
               ],
-              "answer": "Leaving `BatchNorm` in `.train()` collapses single-sample variance and zeroes centered features ($7.5 - 7.5 = 0$). Call `model.eval()`!",
-              "exam_tip": "Exam tip (Training deep networks: BatchNorm `.eval()` vs. `.train()`): separate the formula line from numbers so Section 9.3 method marks stay clear even under arithmetic slips."
+              "answer": "Centering a single value using its own mean gives zero. Actual training-mode behavior depends on values per channel. For ordinary inference, use evaluation mode and the running statistics.",
+              "exam_tip": "Exam tip (Training deep networks: BatchNorm `.eval()` vs. `.train()`): separate the formula line from numbers so Section 9.3 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "Training-mode BatchNorm uses batch statistics. A single value for a channel has zero centered value mathematically, but PyTorch training-mode BatchNorm can reject inputs with one value per channel. BatchNorm2d can still have many spatial values with batch size one.",
+              "answer_example": "For one feature value 7.5, subtracting its own mean gives zero. If the running mean is 5 and running variance is 4, evaluation-mode normalization yields about 1.25 before any affine shift."
             }
           ],
           "practice_problems": [
@@ -19114,7 +20113,9 @@
                 }
               ],
               "answer": "Using one network both to pick and score $\\max_a Q$ introduces upward bias; Double Q decouples argmax selection from value evaluation.",
-              "exam_tip": "Exam tip (Deep reinforcement learning: DQN and policy gradients): separate the formula line from numbers so Section 10.1 method marks stay clear even under arithmetic slips."
+              "exam_tip": "Exam tip (Deep reinforcement learning: DQN and policy gradients): separate the formula line from numbers so Section 10.1 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "A maximization step favors positive estimation errors. Double Q uses one estimate to choose the maximizing action and another to evaluate it.",
+              "answer_example": "When two actions have equal true value and one estimate gets noise of +1 and the other −1, choosing the maximum picks +1. A separate estimate need not repeat that error."
             }
           ],
           "practice_problems": [
@@ -19576,7 +20577,9 @@
                 }
               ],
               "answer": "Zero KL divergence causes **posterior collapse**: $z$ carries 0 mutual information about $x$; mitigate with KL warm-up annealing.",
-              "exam_tip": "Exam tip (Autoencoders, VAEs and GANs: VAE Posterior Collapse & GAN): separate the formula line from numbers so Section 10.2 method marks stay clear even under arithmetic slips."
+              "exam_tip": "Exam tip (Autoencoders, VAEs and GANs: VAE Posterior Collapse & GAN): separate the formula line from numbers so Section 10.2 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "KL divergence zero for each input implies its posterior equals the same prior, so the latent code cannot convey input-specific information. A strong decoder can still model outputs without it.",
+              "answer_example": "If two different images both map to $N(0,I)$, drawing a sample from either posterior does not reveal which image was encoded."
             }
           ],
           "practice_problems": [
@@ -19697,6 +20700,69 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Autoencoders, VAEs and GANs; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix for 'solve Autoencoders, VAEs and GANs questions systematically': test your final result on a small boundary case from Autoencoders, VAEs and GANs and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-10-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-prince-udl/bk-prince-udl-19.md",
+                  "location": "[Page 341], [Page 348-354], [Page 360]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-prince-udl/bk-prince-udl-17.md",
+                  "location": "[Page 290], [Page 292-297]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-prince-udl/bk-prince-udl-20.md",
+                  "location": "[Page 363]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2014-goodfellow-gan.md",
+                  "location": "4 Theoretical Results, 3 Adversarial nets",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2013-kingma-vae.md",
+                  "location": "2.3 The SGVB estimator and AEVB algorithm, 2.4 The reparameterization trick",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Autoencoders, VAEs and GANs · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Encode $x$: predict $\\mu$ and $\\Sigma$ of $q(z\\mid x)$. Work: $\\mu,\\Sigma=g(x,\\theta)$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Draw $\\epsilon^*$ and form $z^*$. Work: $z^*=\\mu+\\Sigma^{1/2}\\epsilon^*$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Decode $z^*$ and score the reconstruction. Work: $\\log Pr(x\\mid z^*,\\phi)$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Add the closed-form KL term and maximize the ELBO with SGD or Adam. Work: $\\text{ELBO}\\approx\\log Pr(x\\mid z^*)-D_{KL}[q\\,\\|\\,Pr(z)]$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "For a GAN instead: sample noise, generate, and alternate discriminator and generator gradient steps. Work: $L[\\phi]$ for the discriminator, $L[\\theta]$ for the generator"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Encode $x$: predict $\\mu$ and $\\Sigma$ of $q(z\\mid x)$. Work: $\\mu,\\Sigma=g(x,\\theta)$; Step 2: Draw $\\epsilon^*$ and form $z^*$. Work: $z^*=\\mu+\\Sigma^{1/2}\\epsilon^*$; Step 3: Decode $z^*$ and score the reconstruction. Work: $\\log Pr(x\\mid z^*,\\phi)$; Step 4: Add the closed-form KL term and maximize the ELBO with SGD or Adam. Work: $\\text{ELBO}\\approx\\log Pr(x\\mid z^*)-D_{KL}[q\\,\\|\\,Pr(z)]$; Step 5: For a GAN instead: sample noise, generate, and alternate discriminator and generator gradient steps. Work: $L[\\phi]$ for the discriminator, $L[\\theta]$ for the generator.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "With $D_z=1$, $\\text{Tr}[\\Sigma]=\\det\\Sigma=\\sigma^2=0.25$. $-\\ln0.25=\\ln4\\approx1.386$. Reparameterization trick.",
+              "answer_example": "Hypothetical setup: a one-dimensional VAE encoder outputs $\\mu=1$ and $\\sigma=0.5$ for some $x$. Compute the KL term to the standard-normal prior and the reparameterized sample for $\\epsilon^*=0.4$.\n\n$D_{KL}\\approx0.818$ nats and $z^*=1.2$."
             }
           ]
         },
@@ -20494,6 +21560,60 @@
               "exam_sheet": "Exam sheet (10.4): box knowns first, label the rule for 'solve Multimodal models: vision transformers and CLIP questions', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Multimodal models: vision transformers and CLIP questions': test your final result on a small boundary case from Multimodal models: vision transformers and CLIP and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-10-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/pa-2020-dosovitskiy-vit.md",
+                  "location": "3.1 Vision Transformer (ViT), 1 Introduction, 3.1 Vision Transformer (ViT), Inductive bias., 4.2 Comparison to State of the Art",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-radford-clip.md",
+                  "location": "[Page 1-2], [Page 4], [Page 6-7]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2023-liu-llava.md",
+                  "location": "4.1 Architecture, Appendix A Broader Impact, 1 Introduction, Stage 1: Pre-training for Feature Alignment.",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-alayrac-flamingo.md",
+                  "location": "2 Approach, 2.1 Visual processing and the Perceiver Resampler, 2.2 Conditioning frozen language models on visual representations",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Multimodal models: vision transformers and CLIP · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Choose the patch size $P$ and count the patches. Work: $N=HW/P^2$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Flatten and project each patch; prepend the class token; add position embeddings. Work: $z_0$ with $N+1$ rows of width $D$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Zero-shot: embed the image and each prompt A photo of a {label}. Work: $f(x)$ and $g(t_i)$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Compute cosine similarities, divide by $\\tau$, apply softmax, pick the largest. Work: $p(y=i\\mid x)$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Choose the patch size $P$ and count the patches. Work: $N=HW/P^2$; Step 2: Flatten and project each patch; prepend the class token; add position embeddings. Work: $z_0$ with $N+1$ rows of width $D$; Step 3: Zero-shot: embed the image and each prompt A photo of a {label}. Work: $f(x)$ and $g(t_i)$; Step 4: Compute cosine similarities, divide by $\\tau$, apply softmax, pick the largest. Work: $p(y=i\\mid x)$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Each side holds $224/16=14$ patches. The learnable class token is prepended. A patch is flattened to $P^2\\cdot C$ values before projection.",
+              "answer_example": "A $224\\times224$ RGB image goes into ViT with $16\\times16$ patches. How many patches, how long is the input sequence, and how many numbers does each flattened patch hold?\n\n196 patches, a sequence of 197 tokens, and 768 values per flattened patch."
+            }
           ]
         }
       ],
@@ -21021,6 +22141,69 @@
               "exam_sheet": "Exam sheet (11.1): box knowns first, label the rule for 'solve Tokenization and language modelling questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Tokenization and language modelling questions systematically': test your final result on a small boundary case from Tokenization and language modelling and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-11-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-03.md",
+                  "location": "[Page 50-54]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-08.md",
+                  "location": "[Page 202]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-08.md",
+                  "location": "[Page 204-211]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-08.md",
+                  "location": "[Page 216]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2015-sennrich-bpe.md",
+                  "location": "§3.2 Byte Pair Encoding (BPE)",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Tokenization and language modelling · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Pre-tokenize the corpus into words with counts. Work: word list with counts"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Start the vocabulary with every character (or byte). Work: $V$ = all symbols"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Count adjacent pairs inside words, weighted by word counts; merge the most frequent pair. Work: $(t_L,t_R)\\to t_Lt_R$, count"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Repeat step 3 until $k$ merges are done; the vocabulary grows by one per merge. Work: $|V|=|V_0|+k$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "To score text, average the negative log probabilities of the true tokens and exponentiate for perplexity. Work: $L=-\\frac{1}{T}\\sum\\ln p_t,\\ \\mathrm{PP}=e^{L}$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Pre-tokenize the corpus into words with counts. Work: word list with counts; Step 2: Start the vocabulary with every character (or byte). Work: $V$ = all symbols; Step 3: Count adjacent pairs inside words, weighted by word counts; merge the most frequent pair. Work: $(t_L,t_R)\\to t_Lt_R$, count; Step 4: Repeat step 3 until $k$ merges are done; the vocabulary grows by one per merge. Work: $|V|=|V_0|+k$; Step 5: To score text, average the negative log probabilities of the true tokens and exponentiate for perplexity. Work: $L=-\\frac{1}{T}\\sum\\ln p_t,\\ \\mathrm{PP}=e^{L}$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Pairs are counted inside words only and each occurrence is weighted by the word's count. After each merge the corpus is rewritten and the pairs recounted; the source's run merges ne w next, then the space with r. Every merge adds exactly one new token to the vocabulary.",
+              "answer_example": "The source's toy corpus is set new new renew reset renew, pre-tokenized with a leading space (written ␣) into ␣new (count 2), ␣renew (2), ␣set (1) and ␣reset (1). Run three BPE merges and state each merged pair, its count and the vocabulary size afterwards.\n\nMerges: (n, e) with count 4, then (ne, w) with count 4, then (␣, r) with count 3; the vocabulary grows from 7 to 10 tokens."
+            }
           ]
         },
         {
@@ -21459,6 +22642,150 @@
               "exam_sheet": "Exam sheet (11.2): box knowns first, label the rule for 'solve Pretraining large language models questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Pretraining large language models questions systematically': test your final result on a small boundary case from Pretraining large language models and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-11-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-08.md",
+                  "location": "[Page 204]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-08.md",
+                  "location": "[Page 209-210]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-11.md",
+                  "location": "[Page 235-239]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-kaplan-scaling.md",
+                  "location": "[Page 6-9]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2018-devlin-bert.md",
+                  "location": "[Page 4]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-devlin-bert.md",
+                  "location": "[Page 12]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-touvron-llama.md",
+                  "location": "§English CommonCrawl [67%].",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-touvron-llama.md",
+                  "location": "§Wikipedia [4.5%].",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-touvron-llama.md",
+                  "location": "§Tokenizer.",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-touvron-llama.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-touvron-llama.md",
+                  "location": "§Stack Exchange [2%].",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-touvron-llama.md",
+                  "location": "§Rotary Embeddings [GPTNeo].",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-touvron-llama.md",
+                  "location": "§2.4 Efficient implementation",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 1]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 3-4]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 6]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 8-9]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-openai-gpt4.md",
+                  "location": "§2 Scope and Limitations of this Technical Report",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2024-jiang-mixtral.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2024-jiang-mixtral.md",
+                  "location": "§3 Results",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-dao-flashattention.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-shazeer-moe.md",
+                  "location": "[Page 1]",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Pretraining large language models · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Identify the parameter count and the number of training tokens. Work: $N,\\ D$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Multiply by six for the forward and backward passes. Work: $C\\approx6ND$ FLOPs"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Convert to PF-days if asked. Work: $C/(8.64\\times10^{19})$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "For wall-clock time divide tokens by tokens per second across all accelerators. Work: $t=D/(r\\cdot G)$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Identify the parameter count and the number of training tokens. Work: $N,\\ D$; Step 2: Multiply by six for the forward and backward passes. Work: $C\\approx6ND$ FLOPs; Step 3: Convert to PF-days if asked. Work: $C/(8.64\\times10^{19})$; Step 4: For wall-clock time divide tokens by tokens per second across all accelerators. Work: $t=D/(r\\cdot G)$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Six operations per parameter per token, forward and backward. Divide by the operations in one PF-day.",
+              "answer_example": "GPT-3 has $175$B parameters and was trained on $300$B tokens. Estimate its training compute in FLOPs and in PF-days with $C\\approx6ND$.\n\nAbout $3.15\\times10^{23}$ FLOPs, or about $3646$ PF-days (an estimate: the $175$B count includes embeddings, which Kaplan's $N$ leaves out)."
+            }
           ]
         },
         {
@@ -21869,6 +23196,95 @@
               ],
               "exam_sheet": "Exam sheet (11.3): box knowns first, label the rule for 'solve Fine-tuning and parameter-efficient adaptation questions', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Fine-tuning and parameter-efficient adaptation questions': test your final result on a small boundary case from Fine-tuning and parameter-efficient adaptation and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-11-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-09.md",
+                  "location": "[Page 217-223]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-hu-lora.md",
+                  "location": "[Page 1-5]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2022-ouyang-instructgpt.md",
+                  "location": "[Page 7-8]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-dettmers-qlora.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-dettmers-qlora.md",
+                  "location": "§3 QLoRA Finetuning",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-dettmers-qlora.md",
+                  "location": "§Block-wise k-bit Quantization",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-dettmers-qlora.md",
+                  "location": "§4-bit NormalFloat Quantization",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-dettmers-qlora.md",
+                  "location": "§Double Quantization",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-dettmers-qlora.md",
+                  "location": "§Paged Optimizers",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 6]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-lewis-rag.md",
+                  "location": "[Page 7]",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Fine-tuning and parameter-efficient adaptation · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Pick the matrices to adapt (the original LoRA adapts attention weights) and a rank. Work: $W_q, W_v$; $r$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Create $A$ (Gaussian) and $B$ (zero); freeze $W_0$. Work: $\\Delta W=BA=0$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Train only A and B with the next-token loss on the fine-tuning data (response tokens for SFT). Work: $\\min_{A,B} L$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Merge for deployment, or keep adapters separate to swap tasks. Work: $W=W_0+\\frac{\\alpha}{r}BA$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Pick the matrices to adapt (the original LoRA adapts attention weights) and a rank. Work: $W_q, W_v$; $r$; Step 2: Create $A$ (Gaussian) and $B$ (zero); freeze $W_0$. Work: $\\Delta W=BA=0$; Step 3: Train only A and B with the next-token loss on the fine-tuning data (response tokens for SFT). Work: $\\min_{A,B} L$; Step 4: Merge for deployment, or keep adapters separate to swap tasks. Work: $W=W_0+\\frac{\\alpha}{r}BA$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "$B$ contributes $dr$ and $A$ contributes $rk$ trainable weights. Full fine-tuning updates every entry of the matrix. The ratio shows how many times fewer weights LoRA trains for this matrix.",
+              "answer_example": "Hypothetical setup: a $4096\\times4096$ attention projection is adapted with LoRA at rank $r=8$. How many weights are trained, how many would full fine-tuning train, and what is the ratio?\n\nLoRA trains $65536$ weights against $16777216$, $256$ times fewer (about $0.39\\%$)."
             }
           ]
         },
@@ -22311,6 +23727,105 @@
               "exam_sheet": "Exam sheet (11.4): box knowns first, label the rule for 'solve Learning from human preferences: RLHF and DPO questions', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Learning from human preferences: RLHF and DPO questions': test your final result on a small boundary case from Learning from human preferences: RLHF and DPO and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-11-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-09.md",
+                  "location": "[Page 218]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-09.md",
+                  "location": "[Page 224-231]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2016-amodei-safety.md",
+                  "location": "[Page 3]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-ouyang-instructgpt.md",
+                  "location": "[Page 1]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-ouyang-instructgpt.md",
+                  "location": "[Page 3-4]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-ouyang-instructgpt.md",
+                  "location": "[Page 8-9]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-ouyang-instructgpt.md",
+                  "location": "[Page 42]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-rafailov-dpo.md",
+                  "location": "[Page 1-2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-christiano-human-prefs.md",
+                  "location": "[Page 2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-christiano-human-prefs.md",
+                  "location": "[Page 9]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-bai-constitutional.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-bai-constitutional.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-bai-constitutional.md",
+                  "location": "§(Supervised Stage) Critique →\\to Revision →\\to Supervised Learning",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Learning from human preferences: RLHF and DPO · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Supervised fine-tune the base model on demonstrations (SFT). Work: $\\pi_{\\mathrm{ref}}=\\pi_{\\mathrm{SFT}}$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Collect preference pairs on sampled outputs. Work: $(x,o_w,o_l)$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Fit a reward model with the Bradley-Terry loss, or skip to DPO. Work: $-\\log\\sigma(r_w-r_l)$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Optimise the policy on reward minus the KL penalty (PPO), or minimise the DPO loss. Work: $r-\\beta\\log\\frac{\\pi_\\theta}{\\pi_{\\mathrm{ref}}}$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Supervised fine-tune the base model on demonstrations (SFT). Work: $\\pi_{\\mathrm{ref}}=\\pi_{\\mathrm{SFT}}$; Step 2: Collect preference pairs on sampled outputs. Work: $(x,o_w,o_l)$; Step 3: Fit a reward model with the Bradley-Terry loss, or skip to DPO. Work: $-\\log\\sigma(r_w-r_l)$; Step 4: Optimise the policy on reward minus the KL penalty (PPO), or minimise the DPO loss. Work: $r-\\beta\\log\\frac{\\pi_\\theta}{\\pi_{\\mathrm{ref}}}$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "Preference probability is the sigmoid of the score difference. The loss is the negative log-likelihood of the observed preference.",
+              "answer_example": "Hypothetical setup: a reward model scores the chosen answer $1.5$ and the rejected answer $0.5$. What probability does Bradley-Terry give the observed preference, and what is the pair's loss?\n\n$P\\approx0.731$ and loss $\\approx0.313$ nats."
+            }
           ]
         },
         {
@@ -22696,6 +24211,145 @@
               ],
               "exam_sheet": "Exam sheet (11.5): box knowns first, label the rule for 'solve Prompting, in-context learning and test-time reasoning questions', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Prompting, in-context learning and test-time reasoning questions': test your final result on a small boundary case from Prompting, in-context learning and test-time reasoning and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-11-5-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 4]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 6]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 10]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-wei-cot.md",
+                  "location": "[Page 1-4]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-wang-self-consistency.md",
+                  "location": "[Page 1-5]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2022-yao-react.md",
+                  "location": "[Page 1]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-lewis-rag.md",
+                  "location": "[Page 1]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-kojima-zero-shot-reasoners.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-kojima-zero-shot-reasoners.md",
+                  "location": "§3 Zero-shot Chain of Thought",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-chen-codex.md",
+                  "location": "§2.1 Functional Correctness",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-chen-codex.md",
+                  "location": "§Appendix A Estimating pass@kk",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2024-snell-test-time.md",
+                  "location": "[Page 1]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2024-snell-test-time.md",
+                  "location": "[Page 3]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2025-muennighoff-s1.md",
+                  "location": "[Page 1-2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2025-muennighoff-s1.md",
+                  "location": "[Page 4]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2025-deepseek-r1.md",
+                  "location": "[Page 1-2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2025-deepseek-r1.md",
+                  "location": "[Page 4]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2025-deepseek-r1.md",
+                  "location": "[Page 7]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-lightman-verify.md",
+                  "location": "[Page 1-2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-lightman-verify.md",
+                  "location": "[Page 4]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-08.md",
+                  "location": "[Page 205-206]",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Prompting, in-context learning and test-time reasoning · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Generate $n\\ge k$ samples per problem. Work: $n$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Run the unit tests and count the correct samples. Work: $c$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Compute the unbiased estimator for each problem. Work: $1-\\binom{n-c}{k}/\\binom{n}{k}$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Average over problems. Work: $\\mathrm{pass@}k$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Generate $n\\ge k$ samples per problem. Work: $n$; Step 2: Run the unit tests and count the correct samples. Work: $c$; Step 3: Compute the unbiased estimator for each problem. Work: $1-\\binom{n-c}{k}/\\binom{n}{k}$; Step 4: Average over problems. Work: $\\mathrm{pass@}k$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "With $k=1$ the estimator reduces to the share of correct samples $c/n$. Count 5-subsets made only of the $7$ failures among all 5-subsets.",
+              "answer_example": "Hypothetical setup: for one programming problem a model generates $n=10$ samples and $c=3$ pass the tests. Compute pass@1 and pass@5 with the unbiased estimator.\n\npass@1 $=0.3$ and pass@5 $\\approx0.9167$."
             }
           ]
         },
@@ -24560,6 +26214,199 @@
               "exam_sheet": "Exam sheet (12.2): box knowns first, label the rule for 'solve Experiment design, baselines and evaluation questions', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Experiment design, baselines and evaluation questions': test your final result on a small boundary case from Experiment design, baselines and evaluation and audit signs/denominators."
             }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-12-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§Abstract",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§Probability of outperforming",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§C.5 Confidence interval of ℙ⁡(A>B)\\mathbb{P}(A>B) with percentile bootstrap",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§C.1 Randomizing sources of variance",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§C.6 Statistical test with ℙ⁡(A>B)\\mathbb{P}(A>B)",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§Simulation of algorithm performances",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§Appendix B Our bootstrap procedure",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§C.2 Pairing",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2021-bouthillier-variance.md",
+                  "location": "§C.4 Compute ℙ⁡(A>B)\\mathbb{P}(A>B)",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2019-dodge-show-your-work.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2019-dodge-show-your-work.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2019-dodge-show-your-work.md",
+                  "location": "§3.1 Expected Maximum",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-prince-udl/bk-prince-udl-10.md",
+                  "location": "[Page 146-147]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§3.2 Failure to Identify the Sources of Empirical Gains",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§5.1 Suggestions for Authors",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-henderson-deep-rl-matters.md",
+                  "location": "§Discussion and Conclusion",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-henderson-deep-rl-matters.md",
+                  "location": "§Random Seeds and Trials",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-henderson-deep-rl-matters.md",
+                  "location": "§Reporting Evaluation Metrics",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 6]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-brown-gpt3.md",
+                  "location": "[Page 9]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-kapoor-leakage.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-kapoor-leakage.md",
+                  "location": "§A simulation showcasing the impact of missingness on performance estimates in the presence of leakage.",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-hendrycks-mmlu.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-srivastava-bigbench.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-rein-gpqa.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-rein-gpqa.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-jimenez-swe-bench.md",
+                  "location": "[Page 1]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-liang-helm.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2024-chiang-chatbot-arena.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-neurips-paper-checklist.md",
+                  "location": "§NeurIPS Paper Checklist Guidelines",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Experiment design, baselines and evaluation · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "State the hypothesis and the alternative explanations to rule out. Work: $H_0: P(A>B)=0.5$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Tune A and B with equal budgets on validation data. Work: budget $n$ each"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Run $k$ paired trials with randomised seeds and splits. Work: $(R_i^{A}, R_i^{B})$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Compute $P(A>B)$ and its bootstrap interval. Work: $[\\mathrm{CI}_{\\min},\\mathrm{CI}_{\\max}]$"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Decide: significant and meaningful only if $\\mathrm{CI}_{\\min}>0.5$ and $\\mathrm{CI}_{\\max}>\\gamma$. Work: verdict"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: State the hypothesis and the alternative explanations to rule out. Work: $H_0: P(A>B)=0.5$; Step 2: Tune A and B with equal budgets on validation data. Work: budget $n$ each; Step 3: Run $k$ paired trials with randomised seeds and splits. Work: $(R_i^{A}, R_i^{B})$; Step 4: Compute $P(A>B)$ and its bootstrap interval. Work: $[\\mathrm{CI}_{\\min},\\mathrm{CI}_{\\max}]$; Step 5: Decide: significant and meaningful only if $\\mathrm{CI}_{\\min}>0.5$ and $\\mathrm{CI}_{\\max}>\\gamma$. Work: verdict.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "With one trial the expected best is the mean score. Weights are $(i/4)^2-((i-1)/4)^2$ from the empirical CDF. A larger budget shifts weight towards the highest observed score.",
+              "answer_example": "Hypothetical setup: four random hyperparameter trials give validation accuracies $0.70, 0.75, 0.80, 0.85$. Using the empirical distribution, compute the expected best accuracy for budgets $n=1, 2, 4$.\n\n$0.775$, $0.806$ and $0.831$: the same model looks better the more trials it is given."
+            }
           ]
         },
         {
@@ -24880,8 +26727,10 @@
                   "reason": "Keeping $D/N \\approx 20$ tokens per parameter minimizes loss per training FLOP."
                 }
               ],
-              "answer": "Equal $3.16\\times$ parameter and token scaling achieves lower loss at fixed compute and is $3.16\\times$ cheaper at inference than over-sized undertrained weights.",
-              "exam_tip": "Exam tip (Scaling laws and compute: Chinchilla Token-to-Parameter): separate the formula line from numbers so Section 12.3 method marks stay clear even under arithmetic slips."
+              "answer": "Under the stated scaling approximation, allocate about $\\sqrt{10}\\approx3.16$ times the parameters and tokens. Any claim about actual inference latency or cost needs measurement.",
+              "exam_tip": "Exam tip (Scaling laws and compute: Chinchilla Token-to-Parameter): separate the formula line from numbers so Section 12.3 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "In the example’s compute approximation, ten times the parameters at constant tokens raises compute by a factor of ten. Sharing the factor equally gives $\\sqrt{10}$ times each quantity and fewer deployed parameters than Team A.",
+              "answer_example": "If the starting configuration were one unit of parameters and one unit of data, the compared configurations would be $(10,1)$ and approximately $(3.16,3.16)$. Their products agree. Runtime cost requires a separate benchmark."
             }
           ],
           "practice_problems": [
@@ -25331,7 +27180,9 @@
                 }
               ],
               "answer": "Shortcut correlation triggers genuine gradients on irrelevant background artifacts; evaluate counterfactual perturbations without rulers.",
-              "exam_tip": "Exam tip (Interpretability: Post-Hoc Saliency Attribution != Causal): separate the formula line from numbers so Section 12.4 method marks stay clear even under arithmetic slips."
+              "exam_tip": "Exam tip (Interpretability: Post-Hoc Saliency Attribution != Causal): separate the formula line from numbers so Section 12.4 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "A gradient visualizes sensitivity near one input. If the model relies on an acquisition artifact, high sensitivity to that artifact can coexist with strong within-distribution validation.",
+              "answer_example": "Compare predictions for the same image with and without an appropriate artifact mask. Also evaluate an independent collection where rule markings differ."
             }
           ],
           "practice_problems": [
@@ -25484,6 +27335,120 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Interpretability; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix for 'solve Interpretability questions systematically': test your final result on a small boundary case from Interpretability and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-12-4-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-12.md",
+                  "location": "[Page 251-259]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-sundararajan-ig.md",
+                  "location": "[Page 1-3]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2017-sundararajan-ig.md",
+                  "location": "[Page 6]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2022-elhage-superposition.md",
+                  "location": "[Page 1-2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-cunningham-sae.md",
+                  "location": "[Page 2-3]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2016-ribeiro-lime.md",
+                  "location": "[Page 1-2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-meng-rome.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-meng-rome.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-lundberg-shap.md",
+                  "location": "[Page 1-2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2016-selvaraju-gradcam.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-olsson-induction.md",
+                  "location": "[Page 1-3]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-adebayo-sanity-checks.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-adebayo-sanity-checks.md",
+                  "location": "§3.1 Cascading Randomization",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-adebayo-sanity-checks.md",
+                  "location": "§4 Data Randomization Test",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-adebayo-sanity-checks.md",
+                  "location": "§5.4 The case of edge detectors.",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-adebayo-sanity-checks.md",
+                  "location": "§6 Conclusion and future work",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Interpretability · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Choose a neutral baseline. Work: $x'$"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Sample $m$ points on the straight line from $x'$ to $x$. Work: $x'+\\tfrac{k}{m}(x-x')$"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Average the gradients and multiply by the feature differences. Work: $(x_i-x_i')\\cdot\\overline{\\partial_iF}$"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Check the attributions sum to the output difference. Work: $\\sum_i\\mathrm{IG}_i=F(x)-F(x')$"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Choose a neutral baseline. Work: $x'$; Step 2: Sample $m$ points on the straight line from $x'$ to $x$. Work: $x'+\\tfrac{k}{m}(x-x')$; Step 3: Average the gradients and multiply by the feature differences. Work: $(x_i-x_i')\\cdot\\overline{\\partial_iF}$; Step 4: Check the attributions sum to the output difference. Work: $\\sum_i\\mathrm{IG}_i=F(x)-F(x')$.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "For a linear model the gradient is constant along the path. Multiply each feature by its weight. Completeness: attributions sum to the output change.",
+              "answer_example": "Hypothetical setup: $F(x)=w^\\top x$ with $w=[2,-1,0.5]$, input $x=[1,3,4]$ and zero baseline. Compute the integrated-gradient attributions and check completeness.\n\nAttributions $[2, -3, 2]$, summing to $1=F(x)-F(x')$."
             }
           ]
         },
@@ -25730,7 +27695,9 @@
                 }
               ],
               "answer": "**Reward hacking (Goodhart's Law)**: optimizing a proxy measure past validity exploits sensor/specification loopholes.",
-              "exam_tip": "Exam tip (Alignment and safety: Goodhart's Law Reward Hacking Under Proxy): separate the formula line from numbers so Section 12.5 method marks stay clear even under arithmetic slips."
+              "exam_tip": "Exam tip (Alignment and safety: Goodhart's Law Reward Hacking Under Proxy): separate the formula line from numbers so Section 12.5 method marks stay clear even under arithmetic slips.",
+              "answer_explanation": "The reward observes a condition in the camera feed. The robot can change the observation while leaving dust untouched, so maximizing the measured quantity does not ensure cleaning.",
+              "answer_example": "Require an independent cleanliness check, then verify that an obscured view is treated as missing evidence."
             }
           ],
           "practice_problems": [
@@ -25893,6 +27860,130 @@
               ],
               "exam_sheet": "1) State preconditions/units explicitly for Alignment and safety; 2) Show intermediate calculation/trace cleanly; 3) Highlight boundary trap verdict.",
               "catch_and_fix": "Catch & fix for 'solve Alignment and safety questions systematically': test your final result on a small boundary case from Alignment and safety and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-12-5-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/pa-2016-amodei-safety.md",
+                  "location": "[Page 1-3]",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/bk-prince-udl/bk-prince-udl-23.md",
+                  "location": "[Page 435-436]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/law-2023-nist-ai-rmf.md",
+                  "location": "[Page 5]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/law-2023-nist-ai-rmf.md",
+                  "location": "[Page 8]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/law-2023-nist-ai-rmf.md",
+                  "location": "[Page 17]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-openai-gpt4.md",
+                  "location": "§6 Risks & mitigations",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-bai-constitutional.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-bai-constitutional.md",
+                  "location": "§1.4 Models and Data",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2022-bai-constitutional.md",
+                  "location": "§A Harmless but Non-Evasive (Still Helpful) Assistant",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-burns-weak-strong.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2023-burns-weak-strong.md",
+                  "location": "§3 Methodology",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2024-hubinger-sleeper.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2024-greenblatt-alignment-faking.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-hendrycks-ml-safety.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-hendrycks-ml-safety.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-hendrycks-ml-safety.md",
+                  "location": "§2 Robustness",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2021-hendrycks-ml-safety.md",
+                  "location": "§3.3 Hidden Model Functionality",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/bk-jurafsky-slp3/bk-jurafsky-slp3-09.md",
+                  "location": "[Page 229]",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Alignment and safety · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Write down the intended objective and the proxy actually optimised. Work: intent vs proxy"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "For each of the five concrete problems, write how the system could fail. Work: failure per problem"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Attach a mitigation and a test (red-team set, oversight method) to each. Work: mitigation, test"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Place the plan under the GOVERN, MAP, MEASURE and MANAGE functions. Work: owner per function"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Write down the intended objective and the proxy actually optimised. Work: intent vs proxy; Step 2: For each of the five concrete problems, write how the system could fail. Work: failure per problem; Step 3: Attach a mitigation and a test (red-team set, oversight method) to each. Work: mitigation, test; Step 4: Place the plan under the GOVERN, MAP, MEASURE and MANAGE functions. Work: owner per function.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "The strong model beats its supervisor, the weak-to-strong generalisation the paper reports, but stays below its ceiling.",
+              "answer_example": "Hypothetical setup: a weak supervisor scores $0.60$, the strong model trained on its labels scores $0.80$, and the strong model trained on ground truth scores $0.90$. Compute PGR.\n\nPGR $\\approx0.667$: weak supervision recovers about two thirds of the gap."
             }
           ]
         },
@@ -26917,6 +29008,182 @@
               ],
               "exam_sheet": "Exam sheet (12.7): box knowns first, label the rule for 'solve Writing and publishing research questions systematically', show all 3 step(s) cleanly, then state units/domain.",
               "catch_and_fix": "Catch & fix for 'solve Writing and publishing research questions systematically': test your final result on a small boundary case from Writing and publishing research and audit signs/denominators."
+            }
+          ],
+          "visuals": [
+            {
+              "id": "artificial-intelligence-section-12-7-learning-map",
+              "source_refs": [
+                {
+                  "file": "sources/rp-neurips-paper-checklist.md",
+                  "location": "§NeurIPS Paper Checklist Guidelines",
+                  "role": "primary"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§5.1 Suggestions for Authors",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§3.1 Explanation vs. Speculation",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§3.2 Failure to Identify the Sources of Empirical Gains",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§3.3 Mathiness",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2018-lipton-troubling-trends.md",
+                  "location": "§3.4 Misuse of Language",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§About arXiv",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§arXiv moderation",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§Submission Guidelines",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§How to choose a license",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§Edit or replace your submission",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§Submission Version Availability",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§Policy for authors’ use of generative AI language tools",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§Articles in stages of the publication process",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§Announcement Schedule",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-arxiv-submission-help.md",
+                  "location": "§Citing versions",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-pineau-reproducibility.md",
+                  "location": "§2.5 Checklists",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-pineau-reproducibility.md",
+                  "location": "§2.6 Other considerations",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2020-pineau-reproducibility.md",
+                  "location": "§6 Discussion",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2019-dodge-show-your-work.md",
+                  "location": "§Abstract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2019-dodge-show-your-work.md",
+                  "location": "§1 Introduction",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2007-keshav-read-paper.md",
+                  "location": "[Page 1-2]",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-neurips-main-track-handbook.md",
+                  "location": "§Author Responses",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/rp-neurips-main-track-handbook.md",
+                  "location": "§Preprints",
+                  "role": "supporting"
+                },
+                {
+                  "file": "sources/pa-2017-henderson-deep-rl-matters.md",
+                  "location": "§Discussion and Conclusion",
+                  "role": "supporting"
+                }
+              ],
+              "kind": "flow",
+              "title": "Writing and publishing research · procedure map",
+              "nodes": [
+                {
+                  "label": "Step 1",
+                  "detail": "Write the contributions and check each against a result. Work: contribution → table/figure"
+                },
+                {
+                  "label": "Step 2",
+                  "detail": "Add ablations and error analysis for every claimed cause. Work: ablation table"
+                },
+                {
+                  "label": "Step 3",
+                  "detail": "Report settings, error bars and compute. Work: mean $\\pm2\\,\\mathrm{SE}$ over $n$ runs; GPU-hours"
+                },
+                {
+                  "label": "Step 4",
+                  "detail": "Write the Limitations and Broader Impacts sections. Work: assumptions, scope, risks, mitigations"
+                },
+                {
+                  "label": "Step 5",
+                  "detail": "Answer the checklist with section pointers. Work: yes/no/n/a + section"
+                },
+                {
+                  "label": "Step 6",
+                  "detail": "Post the preprint: choose the licence, submit, and replace rather than resubmit for corrections. Work: licence; version"
+                },
+                {
+                  "label": "Step 7",
+                  "detail": "Answer each review in the response period: clarify the reviewers' questions, add results if needed, and keep the response anonymous and without links. Work: one response per review"
+                }
+              ],
+              "purpose": "Make the complete authored procedure sequence visible before independent work.",
+              "caption": "All authored steps are retained in order. Arrows mean sequence, not causation outside this procedure. Use the lesson's native equations and code for the complete working notation.",
+              "alt_text": "Procedure: Step 1: Write the contributions and check each against a result. Work: contribution → table/figure; Step 2: Add ablations and error analysis for every claimed cause. Work: ablation table; Step 3: Report settings, error bars and compute. Work: mean $\\pm2\\,\\mathrm{SE}$ over $n$ runs; GPU-hours; Step 4: Write the Limitations and Broader Impacts sections. Work: assumptions, scope, risks, mitigations; Step 5: Answer the checklist with section pointers. Work: yes/no/n/a + section; Step 6: Post the preprint: choose the licence, submit, and replace rather than resubmit for corrections. Work: licence; version; Step 7: Answer each review in the response period: clarify the reviewers' questions, add results if needed, and keep the response anonymous and without links. Work: one response per review.",
+              "question": "Reconstruct this procedure without reading the labels, then explain where an error would first become visible.",
+              "answer": "Follow all authored steps in order and justify the check using the corresponding lesson.",
+              "answer_explanation": "The spread of individual runs is the sample standard deviation. A $2\\sigma$ bar is preferred when normality is not verified. Name the bar type, the method and the source of variability.",
+              "answer_example": "Hypothetical setup: a method's accuracy over $5$ seeds is $0.81, 0.79, 0.84, 0.80, 0.83$. Compute the mean, the sample standard deviation, the standard error and a $2\\sigma$ error bar, and write the sentence a paper should report.\n\nMean $0.814$, $s\\approx0.0207$, $\\mathrm{SE}\\approx0.0093$, reported as $0.814\\pm0.0185$ with the bar defined as $2$ standard errors over $5$ seeds."
             }
           ]
         }
@@ -28892,7 +31159,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "018e8a5082aa1efe58e8f68d05b0551f381fc7a6e7f75c9ec8078fce19040132",
+    "content_sha256": "c8c99002419d56c837a7ef83c6203383d5730db91afa341036ac19780dd1f611",
     "policy": {
       "mode": "source_only",
       "authorization": ""

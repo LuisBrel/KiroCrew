@@ -222,6 +222,20 @@ def test_math_rubric_leaves_typed_math_and_code_alone():
     assert quality.rubric_math(good)["status"] == "pass"
 
 
+def test_math_rubric_does_not_combine_prose_across_literal_code():
+    from tools.course_factory import quality
+    from tools.guide_html.learner_view import learner_view
+    from tools.guide_html.render import render_guide
+
+    good = contract()
+    good["units"][0]["sections"][0]["worked_examples"][0]["answer"] = (
+        "Choose the matching options (`alpha`/`beta`) and inspect `x == 12`."
+    )
+    assert quality.rubric_math(good)["status"] == "pass"
+    report = quality.rubric_math(good, html=render_guide(learner_view(good)))
+    assert report["status"] == "pass", report
+
+
 def test_scorecard_reuses_the_gate_and_validator_code(monkeypatch, tmp_path):
     from tools.course_factory import gates, quality, validation
 

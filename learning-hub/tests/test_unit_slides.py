@@ -37,7 +37,7 @@ def ingested(monkeypatch, tmp_path):
 
 def test_study_units_use_deck_topics_instead_of_session_numbers(ingested):
     expected = {
-        "cloud-computing": {f"u{i}": [f"session-{i}"] for i in range(1, 6)},
+        "cloud-computing": {f"u{i}": [f"session-{i}", "course-recap"] for i in range(1, 6)},
         "statistics": {"u1": ["session-1"], "u2": ["session-2"], "u3": ["session-3"],
                        "u4": ["session-4", "session-5"], "u5": ["session-6"]},
         "python": {"u2": ["session-1"], "u3": ["session-2", "session-3"], "u4": ["session-2", "session-3"],

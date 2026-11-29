@@ -144,6 +144,29 @@ def test_reference_graph_draws_one_arrow_per_link_and_sentence_lanes_mark_the_ve
     assert render(lanes).count('class="tint"') == 2  # header + cell of the verb column
 
 
+def test_architecture_requires_connections_and_grid_to_match_nodes():
+    spec = {"kind": "architecture", "nodes": [
+        {"id": "client", "label": "Client", "col": 1},
+        {"id": "api", "label": "API", "col": 2},
+    ], "edges": [{"from": "client", "to": "api"}]}
+    assert "API" in visible_text(parse(render(spec)))
+    spec["edges"][0]["to"] = "unresolved"
+    with pytest.raises(UnsupportedVisual, match="declared nodes"):
+        render(spec)
+    spec["nodes"][0]["col"] = 0
+    with pytest.raises(UnsupportedVisual, match="bounded grid positions"):
+        render(spec)
+
+
+def test_layered_stack_requires_explicit_owners_for_every_column():
+    spec = {"kind": "layered_stack", "columns": ["IaaS", "PaaS"],
+            "layers": [{"label": "Runtime", "owners": ["customer", "provider"]}]}
+    assert "Provider" in visible_text(parse(render(spec)))
+    spec["layers"][0]["owners"].pop()
+    with pytest.raises(UnsupportedVisual, match="owner for each column"):
+        render(spec)
+
+
 def test_text_is_escaped_inside_svg():
     spec = {"kind": "contrast", "id": "x", "title": "<b>T</b> & \"q\"", "alt_text": "<script>",
             "nodes": [{"label": "<script>alert(1)</script>", "detail": "a & b < c"}]}

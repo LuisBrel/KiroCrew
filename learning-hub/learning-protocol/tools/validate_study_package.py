@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a model-generated study_package.json before rendering DOCX files."""
+"""Validate a study package for a standalone guide or a DOCX export."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.gen_utils import get_assets_dir, get_course_path, get_output_dir
+from tools.labels import _primary_subtag
 
 
 # The section-structure block is normally headed "## Required structure", but
@@ -131,7 +132,8 @@ _STRONG_VERB_HINT = re.compile(
 )
 
 
-def _vocab_property_issues(item: dict, sec_no: str, idx: int) -> tuple[list[str], list[str]]:
+def _vocab_property_issues(item: dict, sec_no: str, idx: int, *,
+                           language: str = "de") -> tuple[list[str], list[str]]:
     """Return (errors, warnings) for a vocabulary entry missing the grammatical properties
     its part of speech requires. Language courses only; keyed on the entry's `pos`."""
     errors: list[str] = []
@@ -147,15 +149,15 @@ def _vocab_property_issues(item: dict, sec_no: str, idx: int) -> tuple[list[str]
     is_pronoun = "pronoun" in pos
     is_verb = ("verb" in pos) and not is_adverb
     is_noun = ("noun" in pos) and not is_pronoun
-    is_adj = "adject" in pos
-
     if is_noun:
         if not str(item.get("gender") or item.get("article") or "").strip():
-            errors.append(f"Section {sec_no} noun '{term}' is missing its gender/article (der/die/das)")
+            articles = {"de": " (der/die/das)", "es": " (el/la/los/las)"}
+            errors.append(f"Section {sec_no} noun '{term}' is missing its gender/article"
+                          + articles.get(language, ""))
         plural_only = "plural" in pos or "pl." in pos
         if not str(item.get("plural") or "").strip() and not plural_only:
             warnings.append(f"Section {sec_no} noun '{term}' is missing its plural form")
-    elif is_verb:
+    elif is_verb and language == "de":
         has_parts = bool(str(item.get("principal_parts") or item.get("forms") or "").strip())
         term_l = term.strip().lower()
         irregular = (
@@ -176,7 +178,11 @@ def _vocab_property_issues(item: dict, sec_no: str, idx: int) -> tuple[list[str]
                 f"Section {sec_no} irregular/strong/separable verb '{term}' does not "
                 "state its auxiliary (haben/sein)"
             )
-    elif "prepos" in pos:
+    elif is_verb and language == "es" and ("irregular" in pos or "stem-change" in pos):
+        if not str(item.get("forms") or "").strip():
+            errors.append(f"Section {sec_no} irregular Spanish verb '{term}' is missing its forms "
+                          "(supply the forms practised in this lesson)")
+    elif "prepos" in pos and language == "de":
         if not str(item.get("case") or item.get("forms") or "").strip():
             warnings.append(f"Section {sec_no} preposition '{term}' does not state the case it governs")
     return errors, warnings
@@ -184,7 +190,8 @@ def _vocab_property_issues(item: dict, sec_no: str, idx: int) -> tuple[list[str]
 
 def validate(package: dict, *, course_dir: Path | None = None,
              manifest_path: Path | None = None,
-             figure_base_dirs: list[Path] | None = None) -> dict:
+             figure_base_dirs: list[Path] | None = None,
+             portable_visuals: bool = False) -> dict:
     errors: list[str] = []
     warnings: list[str] = []
     stats = {
@@ -217,6 +224,7 @@ def validate(package: dict, *, course_dir: Path | None = None,
             errors.append(f"meta.{key} is required")
     if meta.get("course_type") not in {"conceptual", "procedural", "hybrid", "language"}:
         errors.append("meta.course_type must be conceptual, procedural, hybrid, or language")
+    language = _primary_subtag(meta.get("target_language") or meta.get("language"))
 
     units = package.get("units")
     if not isinstance(units, list) or not units:
@@ -291,7 +299,7 @@ def validate(package: dict, *, course_dir: Path | None = None,
             for vi, vitem in enumerate(section.get("vocabulary", []) or section.get("vocab", []), start=1):
                 if not isinstance(vitem, dict):
                     continue
-                err, warn = _vocab_property_issues(vitem, sec_no, vi)
+                err, warn = _vocab_property_issues(vitem, sec_no, vi, language=language)
                 errors.extend(err)
                 warnings.extend(warn)
             # Figures referenced by a section/example must resolve on disk (checked after
@@ -586,7 +594,7 @@ def validate(package: dict, *, course_dir: Path | None = None,
             for lesson in reference.get("lessons", []):
                 visuals.extend(lesson.get("visuals", []))
         for spec in visuals:
-            errors.extend(visual_issues(spec))
+            errors.extend(visual_issues(spec, portable=portable_visuals))
             if spec.get("kind") == "image_asset" and figure_base_dirs:
                 from tools.visual_image_assets import locate
                 try: locate(spec,figure_base_dirs)
@@ -626,9 +634,10 @@ def validate(package: dict, *, course_dir: Path | None = None,
                 if studio.get('code') and ('expected_stdout' not in studio or not studio.get('prediction')):
                     errors.append('Execution studio needs prediction and expected_stdout: '+str(sid))
                 from tools.visual_assets import visual_issues
-                for spec in studio.get('visuals', []): errors.extend(visual_issues(spec))
+                for spec in studio.get('visuals', []):
+                    errors.extend(visual_issues(spec, portable=portable_visuals))
     from tools.visual_content_checks import checks as all_visual_checks
-    errors.extend(all_visual_checks(package, figure_base_dirs))
+    errors.extend(all_visual_checks(package, figure_base_dirs, portable=portable_visuals))
     stats['learning_studios'] = len(studio_ids)
 
     from tools.claim_evidence import audit as evidence_audit
@@ -662,6 +671,7 @@ def main() -> int:
     parser.add_argument("--course-dir", type=Path)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--format", choices=("html", "docx"), default="html")
     args = parser.parse_args()
     if not args.package.is_file():
         print(
@@ -691,7 +701,7 @@ def main() -> int:
                             course_dir / "figures"]
     try:
         report = validate(package, course_dir=course_dir, manifest_path=args.manifest,
-                          figure_base_dirs=figure_base_dirs)
+                          figure_base_dirs=figure_base_dirs, portable_visuals=args.format == "html")
     except ModuleNotFoundError as exc:
         from tools.not_checked import NOT_CHECKED, message, missing_library
         name = missing_library(exc)

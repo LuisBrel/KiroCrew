@@ -39,6 +39,8 @@ UNIVERSITY_ROOT = Path(
 INPUT_DIR = UNIVERSITY_ROOT / "input"
 OUTPUT_DIR = UNIVERSITY_ROOT / "output"
 TOOLS_DIR = UNIVERSITY_ROOT / "tools"
+PROGRAMS_DIR = UNIVERSITY_ROOT / "knowledge" / "learning-hub" / "programs"
+PROGRAM_INPUTS = {"german_b2_c1": "german-c1", "spanish_a1_b2": "spanish"}
 
 CONTENT_WIDTH_DXA = 9360
 TABLE_INDENT_DXA = 120
@@ -78,7 +80,12 @@ def _safe_slug(slug: str) -> str:
 
 
 def get_course_path(slug: str) -> str:
-    return str(INPUT_DIR / _safe_slug(slug))
+    slug = _safe_slug(slug)
+    course = INPUT_DIR / slug
+    program = PROGRAMS_DIR / PROGRAM_INPUTS.get(slug, slug)
+    if not (course / "COURSE_PROJECT.md").is_file() and (program / "COURSE_PROJECT.md").is_file():
+        return str(program)
+    return str(course)
 
 
 def get_output_dir(slug: str, *, create: bool = True) -> str:
@@ -104,13 +111,11 @@ def get_roadmap_dir(slug: str, *, create: bool = True) -> str:
 
 
 def list_available_courses() -> list[str]:
-    if not INPUT_DIR.is_dir():
-        return []
-    return sorted(
-        p.name
-        for p in INPUT_DIR.iterdir()
-        if p.is_dir() and not p.name.startswith((".", "_"))
-    )
+    inputs = {p.name for p in INPUT_DIR.iterdir() if p.is_dir() and not p.name.startswith((".", "_"))} \
+        if INPUT_DIR.is_dir() else set()
+    programs = {slug for slug in PROGRAM_INPUTS.values()
+                if (PROGRAMS_DIR / slug / "COURSE_PROJECT.md").is_file()}
+    return sorted(inputs | programs)
 
 
 def _set_style_font(style, name: str = FONT_BODY) -> None:

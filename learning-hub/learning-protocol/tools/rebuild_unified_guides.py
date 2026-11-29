@@ -17,6 +17,10 @@ import subprocess
 import sys
 import tempfile
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.gen_utils import get_course_path, get_output_dir, list_available_courses
 
 
 def _level_stages(folder: Path) -> list:
@@ -52,16 +56,17 @@ def main() -> int:
         parser.error('--render reads output/<slug>; it cannot be combined with --out')
     if args.render and not args.office:
         parser.error('--render requires --office or LEARNING_OFFICE')
-    available = sorted(p.parent.name for p in (ROOT/'input').glob('*/study_package.json'))
+    available = [slug for slug in list_available_courses()
+                 if (Path(get_course_path(slug)) / 'study_package.json').is_file()]
     courses = list(dict.fromkeys(args.courses or available))
     if not courses:
         parser.error('No authored course contracts found; no courses were built')
     if any(not re.fullmatch(r'[A-Za-z0-9_-]+', slug) for slug in courses):
         parser.error('Course names must be simple repository slugs')
-    missing = [slug for slug in courses if slug not in available]
+    missing = [slug for slug in courses if not (Path(get_course_path(slug)) / 'study_package.json').is_file()]
     if missing:
         parser.error('Missing authored course contracts: ' + ', '.join(missing))
-    out_root = args.out.resolve() if args.out else ROOT/'output'
+    out_root = args.out.resolve() if args.out else Path(get_output_dir('batch', create=False)).parent
     results = []
     for slug in courses:
         folder = out_root/slug
@@ -70,7 +75,7 @@ def main() -> int:
             stages = [('build', [sys.executable, str(ROOT/'tools/build_docs.py'), slug, '--format', 'html',
                                  '--output-dir', str(folder)]),
                       ('coverage', [sys.executable, str(ROOT/'tools/guide_coverage.py'),
-                                    str(ROOT/'input'/slug/'study_package.json'), str(folder/'Study_Guide.html'),
+                                    str(Path(get_course_path(slug))/'study_package.json'), str(folder/'Study_Guide.html'),
                                     '--out', str(assets/'coverage.json')])]
         else:
             build = [sys.executable, str(ROOT/'tools/build_docs.py'), slug]
@@ -102,8 +107,7 @@ def main() -> int:
                 stages.extend(_level_stages(folder))
         results.append(entry)
         print(json.dumps(entry), flush=True)
-    pending = sorted(p.parent.name for p in (ROOT/'input').glob('*/COURSE_PROJECT.md')
-                     if not (p.parent/'study_package.json').is_file())
+    pending = sorted(set(list_available_courses()) - set(available))
     report = {'generated_at': datetime.now(timezone.utc).isoformat(), 'format': args.format, 'courses': results,
               'pending_authored_contracts': pending, 'courses_attempted': len(results),
               'courses_succeeded': sum(x['status'] == 'pass' for x in results),

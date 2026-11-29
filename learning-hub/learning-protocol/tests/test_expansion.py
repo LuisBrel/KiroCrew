@@ -523,6 +523,24 @@ class VocabPropertyGateTests(unittest.TestCase):
         err, _ = _vocab_property_issues({"term": "gehen", "pos": "verb", "meaning": "to go"}, "1.1", 1)
         self.assertTrue(any("principal_parts" in e for e in err))
 
+    def test_spanish_uses_its_own_morphology_requirements(self):
+        data = package("language")
+        data["meta"]["language"] = "es-ES"
+        section = data["units"][0]["sections"][0]
+        section["vocabulary"] = [
+            {"term": "ser", "pos": "verb (irregular)", "forms": "soy, era, fui, sea"},
+            {"term": "el agua", "pos": "noun", "article": "el", "gender": "feminine", "plural": "las aguas"},
+            {"term": "por", "pos": "preposition"},
+            {"term": "jugar", "pos": "verb (stem-change)"},
+        ]
+        report = validate(data)
+        lexical_errors = [e for e in report["errors"] if "missing its" in e]
+        self.assertEqual(lexical_errors, [
+            f"Section {section['number']} irregular Spanish verb 'jugar' is missing its forms "
+            "(supply the forms practised in this lesson)",
+        ])
+        self.assertFalse(any("haben/sein" in w or "governs" in w for w in report["warnings"]))
+
     def test_regular_weak_verb_does_not_require_predictable_principal_parts(self):
         from tools.validate_study_package import _vocab_property_issues
         err, warn = _vocab_property_issues(
