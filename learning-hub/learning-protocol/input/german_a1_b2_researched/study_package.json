@@ -168875,8 +168875,8 @@
           "type": "grammar"
         },
         {
-          "question": "Formuliere „Der Fehler kann behoben werden.\" mit (a) sich lassen + Infinitiv, (b) sein + zu + Infinitiv und (c) einem -bar-Adjektiv.",
-          "answer": "(a) Der Fehler lässt sich beheben. (b) Der Fehler ist zu beheben. (c) Der Fehler ist behebbar.",
+          "question": "Schreibe „Der Fehler kann behoben werden“ mit sich lassen und einem -bar-Adjektiv um. Welche der beiden sein-zu-Formen drückt eine Pflicht aus? „Der Fehler ist leicht zu beheben.“ / „Der Fehler ist bis Freitag zu beheben.“",
+          "answer": "Der Fehler lässt sich beheben. Der Fehler ist behebbar. „Der Fehler ist leicht zu beheben.“ drückt die Möglichkeit einer leichten Behebung aus. „Der Fehler ist bis Freitag zu beheben.“ formuliert eine Frist und damit eine Pflicht. Leicht ist eine Zusatzinformation. Setze es nur ein, wenn die Quelle auch die Leichtigkeit nennt.",
           "type": "grammar"
         },
         {
@@ -181070,8 +181070,8 @@
               ]
             },
             {
-              "title": "Passiversatzformen — „Man kann den Antrag online stellen.\" (four ways to say the same thing)",
-              "note": "All four express a passive-like meaning; most also carry a modal nuance of possibility (können) or necessity (müssen). Choose by register and emphasis: man is neutral, sein+zu+Inf. is formal, sich lassen is common in speech, and -bar packs it into one adjective.",
+              "title": "Passiversatzformen bei Möglichkeit und Notwendigkeit",
+              "note": "Preserve the action and the modal meaning of the source. Man kann, sich lassen and behebbar express the possibility of repairing the fault in these examples. Sein + zu expresses possibility with leicht and a requirement with the Friday deadline below. Leicht adds ease. Use it in a paraphrase only if the source supports that detail.",
               "headers": [
                 "Form",
                 "Bedeutung/Nuance",
@@ -181079,29 +181079,29 @@
               ],
               "rows": [
                 [
-                  "Passiv + können/müssen",
-                  "neutral base form",
-                  "Der Antrag kann online gestellt werden."
+                  "Passiv + können",
+                  "possibility",
+                  "Der Fehler kann behoben werden."
                 ],
                 [
-                  "man + Aktiv",
-                  "neutral, spoken & written",
-                  "Man kann den Antrag online stellen."
+                  "man + Modalverb + Infinitiv",
+                  "possibility",
+                  "Man kann den Fehler beheben."
                 ],
                 [
                   "sein + zu + Infinitiv",
-                  "formal; = können ODER müssen (Kontext!)",
-                  "Der Antrag ist online zu stellen. (= muss/kann)"
+                  "Possibility with leicht or obligation with a deadline in these examples.",
+                  "Der Fehler ist leicht zu beheben. / Der Fehler ist bis Freitag zu beheben."
                 ],
                 [
                   "sich lassen + Infinitiv",
-                  "= können; frequent in speech",
-                  "Der Antrag lässt sich online stellen."
+                  "possibility",
+                  "Der Fehler lässt sich beheben."
                 ],
                 [
                   "-bar-Adjektiv",
-                  "= können, very compact",
-                  "Der Antrag ist online abrufbar / das Problem ist lösbar."
+                  "possibility",
+                  "Der Fehler ist behebbar."
                 ]
               ]
             },
@@ -181272,8 +181272,8 @@
               "type": "short-answer"
             },
             {
-              "question": "Nenne die vier Passiversatzformen für „Der Fehler kann behoben werden.\"",
-              "answer": "1) man: Man kann den Fehler beheben. 2) sein + zu + Infinitiv: Der Fehler ist zu beheben. 3) sich lassen + Infinitiv: Der Fehler lässt sich beheben. 4) -bar-Adjektiv: Der Fehler ist behebbar.",
+              "question": "Welche drei Alternativen erhalten die Möglichkeit in „Der Fehler kann behoben werden“? Erkläre den Unterschied zwischen „Der Fehler ist leicht zu beheben“ und „Der Fehler ist bis Freitag zu beheben“.",
+              "answer": "„Man kann den Fehler beheben“, „Der Fehler lässt sich beheben“ und „Der Fehler ist behebbar“ geben in diesem Kontext die Möglichkeit wieder. „Der Fehler ist leicht zu beheben.“ drückt die Möglichkeit einer leichten Behebung aus. „Der Fehler ist bis Freitag zu beheben.“ formuliert eine Frist und damit eine Pflicht. Leicht ist eine Zusatzinformation. Setze es nur ein, wenn die Quelle auch die Leichtigkeit nennt.",
               "type": "short-answer"
             },
             {
@@ -182736,8 +182736,8 @@
                   "detail": "Vorgangspassiv (werden) = the action is happening/being done. Zustandspassiv (sein) = the action is finished and a resulting state now holds. Compare: 'Die Tür wird geschlossen' (someone is closing it) vs. 'Die Tür ist geschlossen' (it is now shut)."
                 },
                 {
-                  "label": "Passiversatzformen — „Man kann den Antrag online stellen.\" (four ways to say the same thing)",
-                  "detail": "All four express a passive-like meaning; most also carry a modal nuance of possibility (können) or necessity (müssen). Choose by register and emphasis: man is neutral, sein+zu+Inf. is formal, sich lassen is common in speech, and -bar packs it into one adjective."
+                  "label": "Passiversatzformen bei Möglichkeit und Notwendigkeit",
+                  "detail": "Preserve the action and the modal meaning of the source. Man kann, sich lassen and behebbar express the possibility of repairing the fault in these examples. Sein + zu expresses possibility with leicht and a requirement with the Friday deadline below. Leicht adds ease. Use it in a paraphrase only if the source supports that detail."
                 },
                 {
                   "label": "Subjektive Modalverben — Wahrscheinlichkeit ausdrücken (modal verbs for probability)",
@@ -182754,7 +182754,7 @@
               ],
               "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
               "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
-              "alt_text": "Passiversatzformen und Modalität (Passive alternatives and modality) includes: Can do: Distinguish and use the Vorgangspassiv and the Zustandspassiv correctly across the main tenses.; Can do: Replace a werden-passive with the appropriate Passiversatzform (sein+zu+Inf., sich lassen+Inf., -bar adjective, man).; Can do: Express graded probability with the subjective use of modal verbs (muss, duerfte, koennte, mag).; Can do: Report and distance yourself from others' claims using subjective soll and will.; Vorgangspassiv (werden-Passiv) über die Zeiten — prüfen: „Der Antrag wird geprüft.\": The Vorgangspassiv = a form of werden + Partizip II. It focuses on the action, not the agent; the agent, if named, appears with von (person/cause) or durch (means). In the Perfekt/Plusquamperfekt the participle of werden is 'worden' (not 'geworden').; Vorgangspassiv vs. Zustandspassiv (action vs. resulting state): Vorgangspassiv (werden) = the action is happening/being done. Zustandspassiv (sein) = the action is finished and a resulting state now holds. Compare: 'Die Tür wird geschlossen' (someone is closing it) vs. 'Die Tür ist geschlossen' (it is now shut).; Passiversatzformen — „Man kann den Antrag online stellen.\" (four ways to say the same thing): All four express a passive-like meaning; most also carry a modal nuance of possibility (können) or necessity (müssen). Choose by register and emphasis: man is neutral, sein+zu+Inf. is formal, sich lassen is common in speech, and -bar packs it into one adjective.; Subjektive Modalverben — Wahrscheinlichkeit ausdrücken (modal verbs for probability): The SAME modal verbs, used 'subjectively', express the speaker's assessment of how likely something is, or report someone else's claim. Compare objective 'Er muss arbeiten' (obligation) with subjective 'Er muss krank sein' (= surely/certainly ill). For the past, use modal + Infinitiv Perfekt: 'Er muss krank gewesen sein.'; Interaction: A citizen, Frau Ricci, deals with an official, Herr Baumann, about submitting an application — a natural showcase for the passive and its alternatives.; Interaction: Two co-workers, Nadia and Piet, speculate about a delayed political decision — a showcase for subjective modal verbs..",
+              "alt_text": "Passiversatzformen und Modalität (Passive alternatives and modality) includes: Can do: Distinguish and use the Vorgangspassiv and the Zustandspassiv correctly across the main tenses.; Can do: Replace a werden-passive with the appropriate Passiversatzform (sein+zu+Inf., sich lassen+Inf., -bar adjective, man).; Can do: Express graded probability with the subjective use of modal verbs (muss, duerfte, koennte, mag).; Can do: Report and distance yourself from others' claims using subjective soll and will.; Vorgangspassiv (werden-Passiv) über die Zeiten — prüfen: „Der Antrag wird geprüft.\": The Vorgangspassiv = a form of werden + Partizip II. It focuses on the action, not the agent; the agent, if named, appears with von (person/cause) or durch (means). In the Perfekt/Plusquamperfekt the participle of werden is 'worden' (not 'geworden').; Vorgangspassiv vs. Zustandspassiv (action vs. resulting state): Vorgangspassiv (werden) = the action is happening/being done. Zustandspassiv (sein) = the action is finished and a resulting state now holds. Compare: 'Die Tür wird geschlossen' (someone is closing it) vs. 'Die Tür ist geschlossen' (it is now shut).; Passiversatzformen bei Möglichkeit und Notwendigkeit: Preserve the action and the modal meaning of the source. Man kann, sich lassen and behebbar express the possibility of repairing the fault in these examples. Sein + zu expresses possibility with leicht and a requirement with the Friday deadline below. Leicht adds ease. Use it in a paraphrase only if the source supports that detail.; Subjektive Modalverben — Wahrscheinlichkeit ausdrücken (modal verbs for probability): The SAME modal verbs, used 'subjectively', express the speaker's assessment of how likely something is, or report someone else's claim. Compare objective 'Er muss arbeiten' (obligation) with subjective 'Er muss krank sein' (= surely/certainly ill). For the past, use modal + Infinitiv Perfekt: 'Er muss krank gewesen sein.'; Interaction: A citizen, Frau Ricci, deals with an official, Herr Baumann, about submitting an application — a natural showcase for the passive and its alternatives.; Interaction: Two co-workers, Nadia and Piet, speculate about a delayed political decision — a showcase for subjective modal verbs..",
               "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
               "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
@@ -358794,7 +358794,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "cbff446981df7a27c60257242d65aff0064c7c74d628f32b767193bee7d25fd2",
+    "content_sha256": "4678b733aca4a4e0e6a7fc21795b9f41b72aec665ce6352749aa3e54a1d8ff3d",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

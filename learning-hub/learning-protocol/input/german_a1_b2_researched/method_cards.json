@@ -1716,20 +1716,20 @@
    ],
    "checks": [
     "ist zu + infinitive can mean must OR can: check the context.",
-    "-bar only for transitive verbs."
+    "In this example, lösbar preserves the repair meaning. Choose the adjective for the stated sense and construction."
    ],
    "pitfalls": [
     "*Der Antrag ist online stellen.*",
     "*Das Problem lässt sich lösen werden.*"
    ],
    "example": {
-    "task": "Rewrite three ways: Man kann das Problem lösen.",
+    "task": "Use sich lassen and -bar to preserve the possibility in „Man kann das Problem lösen“. Then explain the difference between „Das Problem ist leicht zu lösen“ and „Das Problem ist bis Freitag zu lösen“.",
     "lines": [
-     "lässt sich lösen.",
-     "ist lösbar.",
-     "ist zu lösen."
+     "Das Problem lässt sich lösen.",
+     "Das Problem ist lösbar.",
+     "Das Problem ist leicht zu lösen. / Das Problem ist bis Freitag zu lösen."
     ],
-    "answer": "Das Problem lässt sich lösen. / Das Problem ist lösbar. / Das Problem ist zu lösen."
+    "answer": "„Das Problem lässt sich lösen“ und „Das Problem ist lösbar“ erhalten die Möglichkeit. „Das Problem ist leicht zu lösen“ nennt eine leicht umsetzbare Lösung. „Das Problem ist bis Freitag zu lösen“ formuliert eine Pflicht mit Frist. Leicht ergänzt eine Information, die in der ursprünglichen Aussage fehlt."
    },
    "sheet": [
     "Meaning.",
@@ -1737,9 +1737,9 @@
     "Word order."
    ],
    "pattern": [
-    "man + verb (Man kann den Antrag online stellen)",
-    "sein + zu + infinitive (Der Antrag ist online zu stellen = must/can)",
-    "sich lassen + infinitive; adjective -bar (Das lässt sich lösen / Das ist lösbar)"
+    "Possibility: Man kann den Fehler beheben. Der Fehler lässt sich beheben. Der Fehler ist behebbar.",
+    "Sein + zu as possibility in context: Der Fehler ist leicht zu beheben.",
+    "Sein + zu as obligation in context: Der Fehler ist bis Freitag zu beheben."
    ]
   },
   {

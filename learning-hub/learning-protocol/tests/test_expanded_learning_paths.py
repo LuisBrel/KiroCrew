@@ -147,3 +147,37 @@ def test_general_c1_rendered_method_cards_follow_corrected_source_models():
     review=render_section(view,'s-30-1')
     assert 'Der Ablauf geriet ins Stocken' not in review
     assert 'Laut Rezension fielen drei Proben aus' in review
+
+
+def test_b2_recap_and_method_card_preserve_passive_modal_scope():
+    from tools.guide_html.learner_view import learner_view
+    from tools.guide_html.render import render_section
+
+    root=ROOT/'input'
+    general=root/'german_a1_b2_researched'
+    possibility='Der Fehler ist leicht zu beheben.'
+    obligation='Der Fehler ist bis Freitag zu beheben.'
+    for package_path,number in (
+        (general/'study_package.json','23.2'),
+        (root/'german_b2/study_package.json','4.2'),
+    ):
+        package=json.loads(package_path.read_text())
+        unit=next(u for u in package['units'] if any(s['number']==number for s in u['sections']))
+        section=next(s for s in unit['sections'] if s['number']==number)
+        recall=next(q for q in section['recall_questions'] if 'Der Fehler kann behoben werden' in q['question'])
+        test=next(q for q in unit['unit_self_test'] if 'Der Fehler kann behoben werden' in q['question'])
+        for answer in (recall['answer'],test['answer']):
+            assert possibility in answer and obligation in answer
+            assert 'Leicht ist eine Zusatzinformation' in answer
+            assert 'Der Fehler ist zu beheben.' not in answer
+        view=learner_view(package,course_type='language')
+        page=render_section(view,'s-'+number.replace('.','-'))
+        assert 'Passiversatzformen bei Möglichkeit und Notwendigkeit' in page
+        assert possibility in page and obligation in page
+        assert 'four ways to say the same thing' not in page
+
+    cards=json.loads((general/'method_cards.json').read_text())['cards']
+    card=next(c for c in cards if c['id']=='DE-23.2')
+    assert '„Das Problem ist leicht zu lösen“' in card['example']['answer']
+    assert '„Das Problem ist bis Freitag zu lösen“' in card['example']['answer']
+    assert 'Leicht ergänzt eine Information' in card['example']['answer']
