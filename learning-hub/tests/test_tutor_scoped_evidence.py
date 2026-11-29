@@ -413,6 +413,20 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         assert (practice["mode"], practice["approach"]) == ("auto", "apply")
         assert practice.get("suggestion") is None
         assert "Keep the whole activity in this conversation" in sent[-1]
+        message = ("I copied a complete answer on one attempt and worked alone on the other. "
+                   "Explain what each can show and give me a fresh check about joining records.")
+        response = json.loads((await gateway_routes.send(request(message=message))).body)
+        await slot.task
+        assert (response["mode"], response["approach"]) == ("auto", "apply")
+        prompt = sent[-1]
+        assert "Copying alone establishes neither the ability to follow the method nor understanding of any step" in prompt
+        assert "A correct unaided attempt shows current performance on that task" in prompt
+        assert "fresh check while comparing assisted and unaided work" in prompt
+        assert "Give the task's inputs and say what to submit" in prompt
+        assert "Keep the tested rule, procedure, answer, hints, worked examples" in prompt
+        assert "For an unaided check, the criteria describe what to submit and leave the tested method and result" in prompt
+        assert prompt.endswith("Learner message:\n" + message)
+        assert messages[-1] == {"role": "user", "content": message}
         selected = json.loads((await gateway_routes.mode(request(mode="coach"))).body)
         assert selected["mode"] == "coach"
         # An older browser can send a conflicting one-turn mode, but the persisted manual pin wins.
@@ -428,7 +442,7 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         refused = await gateway_routes.send(request(message="Start from zero"))
         assert refused.status == 409
         assert "shared-library search disabled" in json.loads(refused.body)["error"]
-        assert len(sent) == 5
+        assert len(sent) == 6
 
     asyncio.run(flow())
 

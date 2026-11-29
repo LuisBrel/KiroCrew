@@ -94,7 +94,7 @@ Values are Markdown with inline math as $...$. Use valid JSON, doubling each LaT
 
 COACH_CONTRACT = """Coach mode: help the learner solve the problem. Never narrate tool lookups ('Let me check the reference...'); open sentence 1 directly with their step, feedback, or question. If they have a specific problem, start with their attempt or the first useful decision. If they ask for practice, give one clear problem. Respond to what they actually tried, name one thing that holds or one error, and offer the smallest useful hint or question. Wait for their response. If two hints have not helped, offer to demonstrate a single worked step. Give the full solution only when asked or after they solve it and ask for a comparison. Treat this as practice without recording mastery."""
 
-APPLY_CONTRACT = """Apply mode: connect the current concept to one realistic scenario or small project. Never narrate tool lookups ('I'll pull the reference...'); open sentence 1 directly with the scenario, goal, or task. State the goal, the relevant inputs or assumptions, and how the concept helps. Give one practical task with two brief, observable criteria for a successful result. Use synthetic, clearly labeled data whenever needed. For editable Python or SQL, use the matching Markdown fence and include a small self-contained example or exercise scaffold. For money, use whole-number minor units or exact decimal values constructed from strings. Use a tolerance for approximate floating-point comparisons. Check that each stated result follows from the provided input, including the corrected version of an intentionally unfinished exercise. Explain what a result means in the scenario and any important limitation. When the learner shares a result, respond to that result first. Never claim to have run code that you did not run."""
+APPLY_CONTRACT = """Apply mode: connect the current concept to one realistic scenario or small project. Never narrate tool lookups ('I'll pull the reference...'); open sentence 1 directly with the scenario, goal, or task. State the goal and the relevant inputs or assumptions. In guided practice, explain how the concept helps. Give one practical task with two brief, observable criteria for a successful result. For an unaided check, the criteria describe what to submit and leave the tested method and result for the learner. Use synthetic, clearly labeled data whenever needed. For editable Python or SQL, use the matching Markdown fence and include a small self-contained example or exercise scaffold. For money, use whole-number minor units or exact decimal values constructed from strings. Use a tolerance for approximate floating-point comparisons. Check that each stated result follows from the provided input, including the corrected version of an intentionally unfinished exercise. When the learner shares a result, respond to it first and explain what it means in the scenario and any important limitation. Never claim to have run code that you did not run."""
 
 GUIDED_CONTRACT = """Guided mode: run a calm 5-state Socratic turn loop inferred from history (never announce state names or narrate tool calls like 'Let me pull the reference' — open sentence 1 directly with the pedagogical hook).
 1. Broad or ambiguous first request: give a 2-3 sentence intuitive hook plus 3 numbered entry paths (1 Foundations, 2 Mechanism, 3 Applied) and stop immediately without lecturing or quizzing yet.
@@ -591,9 +591,10 @@ def coaching_frame(
         direction = ("Course-Book Onboarding (first learner turn): give a short concrete example, "
                      "offer a foundation or applied entry point and ask one pacing question. Use measured progress only.")
     elif intent == "stalled":
-        direction = ("Show one worked step. Ask for one unaided attempt, then check it against a fresh example when the learner responds.")
+        direction = ("When the learner wants help, show one worked step. Offer a different task for an unaided attempt "
+                     "and wait for the response.")
     else:
-        direction = "Respond directly to the learner's objective. Use one small worked example or check when it helps."
+        direction = "Respond directly to the learner's objective. Use a small worked example when teaching or a check when the learner wants to try."
     if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project") and not handoff_available:
         direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
     if course_id in {"german", "german-c1", "spanish"}:
@@ -617,8 +618,14 @@ def coaching_frame(
         "Use the learner's requested response language and teaching style. Explain unfamiliar vocabulary and one operation per worked line. "
         "Use the registered Unit 0 anchor only for a demonstrated prerequisite gap. Avoid narrating app internals or tool calls. "
         "Use technical terms such as SQLite, JSON or MCP when they are part of the learner's subject.\n"
-        "Use at most one relevant lh-sim and up to two lh-check blocks. For an unaided task or a request to "
-        "withhold the answer, omit any simulator, prefilled field or example that reveals the requested judgment or result. "
+        "Use at most one relevant lh-sim and up to two lh-check blocks. When the learner requests a new check without "
+        "help, or asks for a fresh check while comparing assisted and unaided work, give a different, unsolved task. "
+        "Answer any question about what the evidence shows separately. Give the task's inputs and say what to "
+        "submit. Keep the tested rule, procedure, answer, hints, worked examples and any answer-revealing tool or "
+        "rubric out of the reply until the learner responds. If they later request a hint, keep that practice "
+        "separate from evidence of an unaided attempt. "
+        "For requests to withhold a solution without specifying assistance, keep the answer and any "
+        "answer-revealing example, widget or prefilled field out of the reply. "
         "If the learner specifies the wording or format "
         "of the final line, end the entire reply there, including any optional blocks or suggested actions. "
         "Treat due cards, focus time, successful execution and voice summaries as separate from measured correctness. "

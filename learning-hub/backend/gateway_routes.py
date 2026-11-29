@@ -695,7 +695,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                     "The following excerpt is teaching material for the guide section in study_location. "
                     "Before replying, check the proposed explanation against its conditions and exceptions. "
                     "Start a misconception repair with the supplied correction when it matches the learner’s claim. State its qualification where the rule is first introduced. "
-                    "Use a matching course definition for the first explanation of that term, including in examples and hints. "
+                    "When the learner asks for an explanation, use a matching course definition for the first explanation of that term. "
                     "Preserve every qualification when translating it or adapting it for the learner.\n"
                     "<section_reference>\n" + excerpt + "\n</section_reference>\n")
         except (OSError, ValueError, RuntimeError, TypeError, KeyError):
@@ -776,7 +776,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "speaking proficiency or later retention. Distinguish transcript-assisted and answer-only results from audio practice. "
         "Confirmed Protocol attempts and scored inline checks are separate sources. Only assisted_attempts and "
         "independent_attempts explicitly classify confirmed Protocol work. An unclassified attempt carries no "
-        "evidence of independence. A copied solution is assisted practice; an immediate unassisted retry is "
+        "evidence of independence. A submission that consists of a copied solution shows that the learner used "
+        "a worked solution. Copying alone establishes neither the ability to follow the method nor understanding "
+        "of any step. Attribute demonstrated understanding to the learner's own work and state the support used. "
+        "A correct unaided attempt shows current performance on that task. An immediate unaided retry still gives "
         "current evidence only. Delayed retention needs an unaided check in a later session after the elapsed "
         "review interval. When suggesting a return date, use the latest_independent_practice interval when present. "
         f"Otherwise suggest the course default of {_tutor_engine.RETENTION_DELAY_DAYS} days. Distinguish eligibility from an appointment. "
