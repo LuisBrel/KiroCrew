@@ -412,3 +412,25 @@ def test_phone_tutor_has_room_to_read_and_send(harness, size, min_log_height):
         field.blur()
         page.wait_for_function("!document.querySelector('.lh-app').hasAttribute('data-compact-keyboard')")
         assert field.input_value() == 'Explain this step.'
+
+
+def test_short_landscape_dashboard_keeps_the_tutor_send_button_visible(harness):
+    h = harness(viewport=(750, 280), is_mobile=True, has_touch=True)
+    page = h.open({'mode': 'host', **FIXTURES}, '#/math-analysis/unit-1/sec-1-1/tutor')
+    page.wait_for_selector('#lh-panel-tutor[data-state="ready"]')
+    page.evaluate("""() => {
+      const dashboard = document.createElement('div');
+      dashboard.style.height = '42px';
+      document.querySelector('#app').before(dashboard);
+      window.dispatchEvent(new Event('resize'));
+    }""")
+    page.wait_for_function("""() => {
+      const send = document.querySelector('.lh-send').getBoundingClientRect();
+      return send.height >= 44 && send.bottom <= visualViewport.height;
+    }""")
+    field = page.locator('#lh-panel-tutor .lh-composer-input')
+    field.fill('Keep this draft.')
+    field.blur()
+    assert field.input_value() == 'Keep this draft.'
+    assert page.locator('#lh-panel-tutor .lh-log').bounding_box()['height'] >= 100
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
