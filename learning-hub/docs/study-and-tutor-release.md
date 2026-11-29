@@ -25,4 +25,12 @@ The original live sweep on commit `510da86` returned 130 answers across 13 cours
 
 The first mobile correction increased the Tutor transcript from 253 to 480 CSS pixels in the 390 × 844 fixture. All 26 signed Study and Tutor course entries opened in mobile WebKit. Twelve signed listening placements and their byte ranges passed at the next edition. The private mobile route requires the learner's normal gateway authentication. A physical iPhone 17e remains a separate verification condition.
 
-The consultant collector is maintained in its own Git repository. Its local revision and any remote publication are tracked separately from this application.
+The owner selected local-only delivery for the separate consultant collector. Its verified local commit is `55df86b`. The Learning Hub release uses its own remote.
+
+### Results of the third run and targeted repairs
+
+The third independent run on `8a7c41e1` returned all 130 native replies. Semantic review recorded 106 full passes, 23 partial passes and one failure. The provider reported a minimum of 960,804 remaining context tokens. General German, Mathematics, Statistics and Computer Vision passed all ten cases each. In the specialist German failure, a formal rewrite reassigned a colleague’s promise to the learner.
+
+The next revision aligned each language tutor’s onboarding with its own curriculum, corrected a B2 modal explanation and clarified the Python, AI, SQL and OOP learning sources. The focused run on `03e2c71a` produced 30 full passes and ten partial passes across 40 actual replies. The specialist German retest preserved speaker, audience and deadline. SQL, Spanish and Cloud passed all five retests each. Some generated explanations still generalize from an example to a false rule about Python bindings, give an imprecise MDP formula, expand MRO incorrectly or overstate a German rule. The reviewed source and the generated answer have separate verification records.
+
+The two independent one-day retrieval controls are enrolled on isolated synthetic gateways. All 13 courses in each cohort showed zero premature delayed credit. Their last cases become eligible on 30 November 2026 at 17:51 UTC and 18:22 UTC, respectively. Verify actual later attempts and the daily learner snapshot before production promotion.
