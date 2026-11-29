@@ -71,30 +71,76 @@ _GUIDELINE_WARNINGS = {
 _GENERAL_GUIDELINES = {"academic-formatting", "citation-guidelines", "plagiarism-guidelines", "ai-usage-guidelines"}
 
 
-def topic_readiness(attempts, *, topic_id=None) -> dict:
-    """Report the highest confirmed stage checked and the accuracy without assistance."""
+_READINESS_ALIAS_INDEX = {}
+
+
+def _readiness_alias_index(course_id):
+    """Index only the identifiers registered for this course's foundations."""
+    from render_bridge import _load_unit0_rich, _u0_micro_steps, _u0_items, SAFE_ID
+    rich = _load_unit0_rich(course=course_id)
+    cached = _READINESS_ALIAS_INDEX.get(course_id)
+    if cached and cached[0] is rich:
+        return cached[1]
+    groups = []
+    for canonical, topic in rich.items():
+        ids = {canonical}
+        for field in ("aliases", "legacy_ids"):
+            ids.update(a for a in _u0_items(topic.get(field)) if isinstance(a, str) and SAFE_ID.fullmatch(a))
+        for step_id, step in _u0_micro_steps(topic):
+            ids.add(step_id)
+            ids.update(a for a in _u0_items(step.get("aliases")) if isinstance(a, str) and SAFE_ID.fullmatch(a))
+        groups.append(ids)
+    index = {}
+    for ids in groups:
+        for identifier in ids:
+            index.setdefault(identifier, []).append(ids)
+    # Ambiguous aliases cannot grant evidence across topics.
+    index = {identifier: frozenset(rows[0]) for identifier, rows in index.items() if len(rows) == 1}
+    _READINESS_ALIAS_INDEX[course_id] = (rich, index)
+    return index
+
+
+def topic_readiness(attempts, *, topic_id=None, course_id: str | None = None) -> dict:
+    """Report confirmed stages and independent accuracy from distinct recent attempts."""
     highest = None
     independent = []
+    matching_ids = {topic_id}
+    if topic_id is not None and course_id is not None:
+        matching_ids = _readiness_alias_index(course_id).get(topic_id, matching_ids)
+    eligible = []
     for attempt in attempts or ():
         if not isinstance(attempt, dict) or attempt.get("confirmed") is not True:
             continue
-        if topic_id is not None and attempt.get("topic_id") != topic_id:
+        if topic_id is not None and attempt.get("topic_id") not in matching_ids:
             continue
-        stage, result = attempt.get("stage"), attempt.get("result")
-        if stage not in STAGES or result not in (*SCORED, "not_passed"):
+        if attempt.get("stage") not in STAGES or attempt.get("result") not in (*SCORED, "not_passed"):
             continue
+        eligible.append(attempt)
+    def sort_key(attempt):
+        created, identifier = attempt.get("created_at"), attempt.get("id")
+        return (created if isinstance(created, str) else "", identifier if isinstance(identifier, str) else "")
+    seen = set()
+    for attempt in sorted(eligible, key=sort_key):
+        identifier = attempt.get("id")
+        if isinstance(identifier, str) and identifier.strip():
+            if identifier in seen:
+                continue
+            seen.add(identifier)
+        stage, result = attempt["stage"], attempt["result"]
         rank = STAGES.index(stage)
-        unassisted = attempt.get("support_used") == []
+        unassisted = isinstance(attempt.get("support_used"), list) and len(attempt["support_used"]) == 0
         observed = rank if unassisted else min(rank, INDEPENDENT_FROM - 1)
-        highest = observed if highest is None else max(highest, observed)
+        if result == "pass":
+            highest = observed if highest is None else max(highest, observed)
         if rank >= INDEPENDENT_FROM and unassisted:
             score = attempt.get("score")
             if type(score) not in (int, float) or not 0 <= score <= 1:
                 score = 1.0 - SCORED.get(result, 1.0)
-            independent.append(score)
-    accuracy = sum(independent) / len(independent) if independent else None
+            independent.append((score, result == "pass"))
+    independent = independent[-5:]
+    accuracy = sum(score for score, _ in independent) / len(independent) if independent else None
     status = ("needs_independent_check" if accuracy is None else
-              "ready" if accuracy >= READINESS_TARGET else "in_progress")
+              "ready" if accuracy >= READINESS_TARGET and sum(passed for _, passed in independent) >= 2 else "in_progress")
     return {"stage": STAGES[highest] if highest is not None else None,
             "independent_accuracy": accuracy, "target_accuracy": READINESS_TARGET, "status": status}
 

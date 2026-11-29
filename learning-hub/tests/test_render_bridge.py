@@ -344,3 +344,33 @@ def test_inline_math_steering_strip_and_all_24_unit0_topics_render_safely(eng):
         assert rb.safe_fragment(frag), f"{topic['id']} failed safe_fragment"
         assert "md-math-error" not in frag, f"{topic['id']} had md-math-error"
         assert "$$" not in frag, f"{topic['id']} had raw $$"
+
+
+def test_foundation_body_keys_and_stage_case(eng):
+    topic = {"id": "PY0.1", "title": "Example", "summary": "A simple start.",
+             "stage": "Stage A — Basic SQL", "deep_formal_note": {"code": "CODEMARK", "sql": "SQLMARK",
+             "problem": "PROBLEMMARK", "solution": "SOLUTIONMARK", "steps": ["STEPMARK"]},
+             "tiered_examples": {"everyday": {"problem": "TIERMARK"}}}
+    rendered = rb._render_unit0_fragment(topic, 0, 1, eng=eng, course="python")
+    for value in ("Stage A — Basic SQL", "CODEMARK", "SQLMARK", "PROBLEMMARK", "SOLUTIONMARK", "STEPMARK", "TIERMARK"):
+        assert value in rendered
+
+
+def test_inline_unit0_and_strict_pedagogy(eng):
+    module = eng["learner_view"]
+    contract = {"unit0": {"topics": [{"id": "PY0.1", "title": "Start", "summary": "Foundation content"}]}, "units": []}
+    view = module.learner_view(contract)
+    assert view["units"][0]["id"] == "unit-0-foundations"
+    assert "Foundation content" in json.dumps(view["units"])
+    assert "Foundation content" not in json.dumps(view["back"])
+    sys.path.insert(0, str(ROOT / "learning-protocol"))
+    from tools.course_factory.pedagogy_gate import gate_pedagogy, FORWARD_JARGON
+    topic = {"id": "x", "summary": "Start here.", "intuitive_explanation": "An example.",
+             "worked_examples": [{"title": "empty"}], "watch_out": [{"mistake": "Error"}],
+             "exercises": [{"question": "Question"}],
+             "tiered_examples": {tier: {"title": "Empty"} for tier in ("everyday", "academic", "domain")}}
+    fixes = gate_pedagogy({"topics": [topic]})
+    assert sum("SCH01" in f for f in fixes) >= 3
+    assert any("EXM01" in f for f in fixes)
+    for term in ("field properties", "real analysis", "university-level analysis", "pyodide", "schwa"):
+        assert FORWARD_JARGON.search(term) and rb._UNIT0_DENSE.search(term)

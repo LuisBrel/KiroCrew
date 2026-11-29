@@ -36,6 +36,18 @@ class LearningHub:
         from family_courses import merge_catalog
         catalog = merge_catalog(read_json(CATALOG))
         self.courses = {c["id"]: c for c in catalog["courses"]}
+        for path in sorted((ROOT.parent / "setup").glob("unit0-*.json")):
+            foundation = read_json(path)
+            course_id = foundation.get("course_id") or ("math-analysis" if path.name == "unit0-math-foundations.json" else None)
+            course = self.courses.get(course_id)
+            if course is None:
+                continue
+            topics = course.setdefault("topics", [])
+            seen = {topic["id"] for topic in topics}
+            for topic in foundation.get("topics", []):
+                if isinstance(topic, dict) and topic.get("id") and topic["id"] not in seen:
+                    topics.append(topic)
+                    seen.add(topic["id"])
 
     def catalog(self):
         return {"courses": list(self.courses.values()), "degree": read_json(ROOT / "knowledge/learning-hub/degree.json"),

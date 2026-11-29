@@ -1495,7 +1495,7 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None, *, cou
         if isinstance(value, dict):
             heading = f'<h5>{fmt(value["title"])}</h5>' if value.get("title") else ""
             return heading + "".join(text_blocks(value.get(key)) for key in (
-                "text", "summary", "scenario", "question", "example", "explanation", "reasoning", "answer"
+                "text", "summary", "scenario", "question", "example", "explanation", "reasoning", "answer", "code", "sql", "problem", "solution", "steps"
             ))
         return ""
 
@@ -1531,7 +1531,9 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None, *, cou
     stage = topic.get("stage")
     tier = str(topic.get("tier") or "").lower()
     if stage:
-        stage_label = re.sub(r"[_-]+", " ", str(stage)).capitalize()
+        stage_label = str(stage)
+        if re.fullmatch(r"[a-z]+(?:[_-][a-z]+)*", stage_label):
+            stage_label = re.sub(r"[_-]+", " ", stage_label).capitalize()
         badges.append(f'<span class="u0-stage-pill">{_esc_u0(stage_label)}</span>')
     if tier in {"essential", "supporting", "enrichment"}:
         badges.append(f'<span class="u0-tier-pill" data-tier="{tier}">{tier.title()}</span>')
@@ -1969,7 +1971,7 @@ def dispatch_render(hub, method, parts, payload, query):
             try:
                 record = hub.resume(course)
                 attempts = (record.get("progress") or {}).get("attempts") or []
-                section["readiness"] = topic_readiness(attempts, topic_id=section["id"])
+                section["readiness"] = topic_readiness(attempts, topic_id=section["id"], course_id=course)
             except Exception:  # advisory telemetry must never interrupt reading
                 pass
         return result

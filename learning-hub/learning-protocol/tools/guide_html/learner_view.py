@@ -1425,7 +1425,15 @@ def learner_view(contract: dict, *, course_type: str | None = None) -> dict:
     bld = _Builder(contract)
     front = bld.front()
     units = [bld.unit(u, ui) for ui, u in enumerate(contract.get("units") or []) if isinstance(u, dict)]
-    back = bld.back(_HANDLED)
+    inline = contract.get("unit0")
+    if isinstance(inline, dict) and isinstance(inline.get("topics"), list) and inline["topics"]:
+        unit = {"id": "unit-0-foundations", "number": "0", "number_atom": None,
+                "title": inline.get("unit_title") or "Unit 0 · Foundations", "title_atom": None,
+                "priority": None, "kind": "unit", "ptr": pointer(("unit0",)), "blocks": [], "end": []}
+        unit["sections"] = [bld.section(topic, ("unit0", "topics", i), unit["id"], i)
+                            for i, topic in enumerate(inline["topics"]) if isinstance(topic, dict)]
+        units.insert(0, unit)
+    back = bld.back(_HANDLED | {"unit0"} if isinstance(inline, dict) and isinstance(inline.get("topics"), list) and inline["topics"] else _HANDLED)
     glossary = bld.glossary()
     view = {
         "meta": {"title": meta.get("course_name") if isinstance(meta.get("course_name"), str) else "Study guide",

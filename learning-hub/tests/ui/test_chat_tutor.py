@@ -179,6 +179,137 @@ def assert_clean(h):
     assert h.app_errors() == []
 
 
+def test_study_unit0_alias_focus_and_refreshed_readiness(harness, tmp_path):
+    (tmp_path / 'chat-fixture.mjs').write_text(CHAT_FIXTURE, encoding='utf-8')
+    overrides = r"""
+window.__u0 = {reads: 0, confirmed: false};
+const u0 = [
+  {method: 'GET', pattern: /\/courses\/math-analysis\/outline$/, handle: () => ({course_id: 'math-analysis', units: [
+    {id: 'unit-0-foundations', title: 'Foundations', sections: [{id: 'P0.1', title: 'Numbers'}, {id: 'P0.2', title: 'Fractions'}]}]})},
+  {method: 'GET', pattern: /\/courses\/math-analysis\/study\/([^/?]+)$/, handle: m => {
+    const id = decodeURIComponent(m[1]); window.__u0.reads++;
+    if (!['P0.1', 'P0.1.place-value', 'old-place', 'P0.2'].includes(id)) { const e = new Error('missing'); e.status = 404; throw e; }
+    const parent = id === 'P0.2' ? 'P0.2' : 'P0.1';
+    return {state: 'ready', source: 'contract', section: {id: parent, unit_id: 'unit-0-foundations',
+      readiness: {stage: 'recall', status: 'learning', independent_accuracy: window.__u0.confirmed ? 0.9 : null, target_accuracy: 0.8}},
+      anchor: ['P0.1.place-value', 'old-place'].includes(id) ? 'P0.1.place-value' : null,
+      html: `<p id="section-${parent}">Section ${parent}</p><p><a href="#local-target">Jump locally</a></p><h2 id="P0.1.place-value">Place value</h2><p id="local-target" tabindex="0">Local target</p>`, glossary: {}};
+  }}
+];
+"""
+    source = PAGE.format(css=(LH / 'ui' / 'app' / 'lh.css').as_uri(), fix=FIX.as_uri(),
+                         main=(LH / 'ui' / 'app' / 'main.mjs').as_uri())
+    source = source.replace('const table = [...chat.routes', overrides + '\nconst table = [...u0, ...chat.routes')
+    page_file = tmp_path / 'unit0.html'
+    page_file.write_text(source, encoding='utf-8')
+    h = harness()
+    page = h.page
+    page.expose_function('lhRender', lambda body: rb.render_request(body))
+    page.goto(page_file.as_uri() + '#/math-analysis/unit-0-foundations/P0.1.place-value/study')
+    page.wait_for_function("document.activeElement.id === 'P0.1.place-value'")
+    assert page.evaluate('location.hash').endswith('/P0.1/study')
+    assert page.locator('[id="P0.1.place-value"]').get_attribute('tabindex') == '-1'
+    assert 'Independent check pending' in page.locator('.u0-readiness-badge').inner_text()
+    page.get_by_text('Jump locally').click()
+    assert page.evaluate('document.activeElement.id') == 'local-target'
+    assert page.locator('#local-target').get_attribute('tabindex') == '0'
+    page.evaluate("window.__u0.confirmed = true; location.hash = '#/math-analysis/unit-0-foundations/P0.2/study'")
+    page.wait_for_function("location.hash.endsWith('/P0.2/study') && document.getElementById('section-P0.2')")
+    page.evaluate("location.hash = '#/math-analysis/unit-0-foundations/old-place/study'")
+    page.wait_for_function("location.hash.endsWith('/P0.1/study') && document.activeElement.id === 'P0.1.place-value'")
+    assert 'Independent accuracy 90%' in page.locator('.u0-readiness-badge').inner_text()
+    page.evaluate("location.hash = '#/math-analysis/unit-0-foundations/P0.2/study'")
+    page.wait_for_function("location.hash.endsWith('/P0.2/study') && document.getElementById('section-P0.2')")
+    page.evaluate("location.hash = '#/math-analysis/unit-0-foundations/old-place/study'")
+    page.wait_for_function("location.hash.endsWith('/P0.1/study') && document.activeElement.id === 'P0.1.place-value'")
+    assert 'Independent accuracy 90%' in page.locator('.u0-readiness-badge').inner_text()
+    reads = page.evaluate('window.__u0.reads')
+    page.evaluate("window.__u0.confirmed = false; location.hash = '#/math-analysis/unit-0-foundations/P0.1/home'")
+    page.wait_for_function("location.hash.endsWith('/home')")
+    page.evaluate("location.hash = '#/math-analysis/unit-0-foundations/P0.1/study'")
+    page.wait_for_function("n => window.__u0.reads > n && document.querySelector('.u0-readiness-badge')?.textContent.includes('Independent check pending')", arg=reads)
+    assert_clean(h)
+
+
+def test_study_refreshes_ordinary_html_metadata_and_discards_failed_anchor(harness, tmp_path):
+    (tmp_path / 'chat-fixture.mjs').write_text(CHAT_FIXTURE, encoding='utf-8')
+    overrides = r"""
+window.__refresh = {version: 1, fail: true};
+const fresh = [
+  {method: 'GET', pattern: /\/courses\/math-analysis\/outline$/, handle: () => ({course_id: 'math-analysis', units: [
+    {id: 'unit-1', title: 'Unit', sections: [{id: 'sec-1-1', title: 'One'}, {id: 'sec-1-2', title: 'Two'}]}]})},
+  {method: 'GET', pattern: /\/courses\/math-analysis\/study\/([^/?]+)$/, handle: m => {
+    const id = decodeURIComponent(m[1]);
+    if (id === 'sec-1-2' && window.__refresh.fail) { const e = new Error('failed'); e.status = 500; throw e; }
+    return {state: 'ready', section: {id, readiness: {stage: 'recall', status: 'in_progress',
+      independent_accuracy: window.__refresh.version / 10, target_accuracy: 0.9}},
+      html: `<p id="version">Version ${window.__refresh.version}</p>${id === "sec-1-1" ? '<a href="#sec-1-2">Go to 1.2</a>' : '<p id="sec-1-2" tabindex="0">Target</p>'}`, glossary: {}};
+  }}
+];
+"""
+    source = PAGE.format(css=(LH / 'ui' / 'app' / 'lh.css').as_uri(), fix=FIX.as_uri(), main=(LH / 'ui' / 'app' / 'main.mjs').as_uri())
+    source = source.replace('const table = [...chat.routes', overrides + '\nconst table = [...fresh, ...chat.routes')
+    page_file = tmp_path / 'refresh.html'
+    page_file.write_text(source, encoding='utf-8')
+    h = harness()
+    page = h.page
+    page.expose_function('lhRender', lambda body: rb.render_request(body))
+    page.goto(page_file.as_uri() + '#/math-analysis/unit-1/sec-1-1/study')
+    page.wait_for_selector('#version')
+    assert '10%' in page.locator('.u0-readiness-badge').inner_text()
+    page.evaluate("window.__refresh.version = 2")
+    page.get_by_text("Go to 1.2").click()
+    page.get_by_text('This section could not open').wait_for()
+    page.evaluate("window.__refresh.fail = false; location.hash = '#/math-analysis/unit-1/sec-1-1/study'")
+    page.wait_for_function("document.querySelector('#version')?.textContent === 'Version 2'")
+    assert '20%' in page.locator('.u0-readiness-badge').inner_text()
+    page.evaluate("location.hash = '#/math-analysis/unit-1/sec-1-2/study'")
+    page.wait_for_selector('#sec-1-2')
+    assert page.locator('#sec-1-2').get_attribute('tabindex') == '0'
+    assert page.evaluate("document.activeElement.id") != 'sec-1-2'
+    assert_clean(h)
+
+
+def test_study_readiness_from_real_confirmed_protocol(harness, tmp_path):
+    import service
+    config = tmp_path / 'config.json'
+    config.write_text(json.dumps({'protocol_root': str(LH / 'learning-protocol'), 'state_root': str(tmp_path / 'state')}))
+    hub, _ = service.load_hub(config)
+    course, topic = 'math-analysis', 'P0.1'
+    hub.initialize(course, 'learner')
+    session = service.call(hub, course, 'start_session', {'topic_id': topic, 'title': 'Foundation'})['session']['id']
+    ids = [service.call(hub, course, 'record_attempt', {'session_id': session, 'topic_id': topic,
+           'learner_output': 'Answer', 'result': 'pass', 'support_used': []})['attempt']['id'] for _ in range(2)]
+    def study():
+        return rb.dispatch_render(hub, 'GET', ['courses', course, 'study', topic], {}, '')
+    assert study()['section']['readiness']['status'] == 'needs_independent_check'
+    (tmp_path / 'chat-fixture.mjs').write_text(CHAT_FIXTURE, encoding='utf-8')
+    overrides = r"""
+const live = [
+ {method: 'GET', pattern: /\/courses\/math-analysis\/outline$/, handle: () => ({course_id:'math-analysis', units:[{id:'unit-0-foundations', title:'Foundations', sections:[{id:'P0.1', title:'Numbers'}]}]})},
+ {method: 'GET', pattern: /\/courses\/math-analysis\/study\/P0\.1$/, handle: () => window.lhStudy()}
+];
+"""
+    source = PAGE.format(css=(LH / 'ui' / 'app' / 'lh.css').as_uri(), fix=FIX.as_uri(), main=(LH / 'ui' / 'app' / 'main.mjs').as_uri())
+    source = source.replace('const table = [...chat.routes', overrides + '\nconst table = [...live, ...chat.routes')
+    page_file = tmp_path / 'live.html'
+    page_file.write_text(source, encoding='utf-8')
+    h = harness()
+    page = h.page
+    page.expose_function('lhRender', lambda body: rb.render_request(body))
+    page.expose_function('lhStudy', study)
+    page.goto(page_file.as_uri() + '#/math-analysis/unit-0-foundations/P0.1/study')
+    page.get_by_text('Independent check pending', exact=False).wait_for()
+    for identifier in ids:
+        service.call(hub, course, 'confirm_attempt', {'attempt_id': identifier})
+    page.evaluate("location.hash = '#/math-analysis/unit-0-foundations/P0.1/home'")
+    page.wait_for_function("location.hash.endsWith('/home')")
+    page.evaluate("location.hash = '#/math-analysis/unit-0-foundations/P0.1/study'")
+    page.wait_for_function("document.querySelector('.u0-readiness-badge')?.textContent.includes('Independent accuracy 100%')")
+    assert study()['section']['readiness']['status'] == 'ready'
+    assert_clean(h)
+
+
 def assert_no_credential(h, page):
     """No call carries an extra argument (headers, options) or a credential; nothing stored."""
     state = page.evaluate("({calls: window.__g4.calls, local: Object.entries(localStorage), session: Object.entries(sessionStorage), cookie: document.cookie})")

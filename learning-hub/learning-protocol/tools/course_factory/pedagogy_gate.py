@@ -16,7 +16,7 @@ from xml.etree import ElementTree
 
 TIERS = ("everyday", "academic", "domain")
 FORWARD_JARGON = re.compile(
-    r"\b(?:field\s+axioms?|taylor\s+series|bounds[-\s]+checking|bytecode|"
+    r"\b(?:field\s+(?:axioms?|properties)|(?:real|university(?:-level)?)\s+analysis|taylor\s+series|bounds[-\s]+checking|bytecode|"
     r"cpython\s+vm|pyodide|three[-\s]+valued\s+logic|schwas?|pro[-\s]+drop|hypervisors?)\b",
     re.I,
 )
@@ -161,13 +161,25 @@ def _lint(document, source: str) -> list[str]:
         intuition = topic.get("intuitive_explanation")
         if not isinstance(intuition, str) or not intuition.strip():
             fix("SCH01", loc, "add intuitive_explanation")
-        for required in ("worked_examples", "watch_out", "exercises"):
+        requirements = {
+            "worked_examples": (("steps", "solution"),),
+            "watch_out": (("mistake",), ("fix",)),
+            "exercises": (("prompt", "question", "problem"), ("answer", "solution")),
+        }
+        for required, groups in requirements.items():
             value = topic.get(required)
-            if not isinstance(value, list) or not any(_text_leaves(value)):
-                fix("SCH01", loc, f"add a non-empty {required} list")
+            if not isinstance(value, list) or not value or any(
+                not isinstance(item, dict) or any(
+                    not any(any(_text_leaves(item.get(key))) for key in group) for group in groups
+                ) for item in value
+            ):
+                fix("SCH01", loc, f"add substantive {required} entries")
         tiers = topic.get("tiered_examples")
         tiers = tiers if isinstance(tiers, dict) else {}
-        missing = [tier for tier in TIERS if not any(_text_leaves(tiers.get(tier)))]
+        missing = [tier for tier in TIERS if not any(
+            any(_text_leaves({k: v for k, v in example.items() if k not in {"title", "label"}}
+                             if isinstance(example, dict) else example))
+            for example in _items(tiers.get(tier)))]
         if missing:
             fix("EXM01", loc, f"add tiered_examples for {', '.join(missing)}")
         for tier in TIERS:

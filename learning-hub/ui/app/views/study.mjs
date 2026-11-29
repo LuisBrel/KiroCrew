@@ -632,10 +632,11 @@ export function mount(el, ctx, {win = window} = {}) {
   ensureStyles(el);
   const storage = safeStorage(win);
   const cache = new Map();
+  const lessonCache = new Map();
   const speech = win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' ? win.speechSynthesis : null;
   const isFileHarness = win.location?.protocol === 'file:';
   let seq = 0, shownKey = '', speaking = false, speakRunId = 0, activeAudio = null;
-  let narrationReady = null, voiceCfgCache = null, disposed = false, pop = null, data = null;
+  let narrationReady = null, voiceCfgCache = null, disposed = false, pop = null, data = null, pendingAnchor = null;
 
   const onVoiceChanged = () => { voiceCfgCache = null; narrationReady = null; };
   try { win.addEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }
@@ -1069,6 +1070,16 @@ export function mount(el, ctx, {win = window} = {}) {
   }
 
   function closePop() { if (pop) { pop.remove(); pop = null; } }
+  function focusAnchor(id) {
+    const target = Array.from(reader.querySelectorAll('[id]')).find(n => n.id === id);
+    if (!target) return false;
+    if (paneWorked.contains(target)) setStudyTab('worked');
+    else if (paneExercises.contains(target)) setStudyTab('exercises');
+    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+    target.scrollIntoView({block: 'center'});
+    target.focus({preventScroll: true});
+    return true;
+  }
   reader.addEventListener('click', e => {
     const zoom = e.target.closest('button.zoom');
     if (zoom && reader.contains(zoom)) {
@@ -1097,9 +1108,7 @@ export function mount(el, ctx, {win = window} = {}) {
       }
       return;
     }
-    const target = Array.from(reader.querySelectorAll('[id]')).find(n => n.id === id);
-    if (target) {
-      target.scrollIntoView({block: 'center'});
+    if (focusAnchor(id)) {
       if (guideDock.isOpen()) {
         const hit = current(store.get());
         if (hit) guideDock.syncSection(sectionSpec(hit, id));
@@ -1114,6 +1123,7 @@ export function mount(el, ctx, {win = window} = {}) {
       number: numMatch ? numMatch[1] : '',
     });
     if (match) {
+      pendingAnchor = {course: store.get().course.id, section: match.section.id, id};
       guideDock.syncSection(sectionSpec(match, id));
       navigate({unit: match.unit.id, section: match.section.id, view: 'study'});
     }
@@ -2204,6 +2214,9 @@ export function mount(el, ctx, {win = window} = {}) {
     loadSynteaSectionPane(hit, synteaCountPill);
     applySearchJump(s.reading?.searchJump, hit);
     listen.disabled = !speech && isFileHarness;
+    const anchor = result.anchor || (pendingAnchor?.course === s.course.id && pendingAnchor?.section === hit.section.id ? pendingAnchor.id : '');
+    pendingAnchor = null;
+    if (anchor) focusAnchor(anchor);
   }
 
   /** One secondary "Ask the tutor" per practice question card, after its Answer fold.
@@ -2354,11 +2367,13 @@ export function mount(el, ctx, {win = window} = {}) {
   }
 
   async function load(s) {
-    const hit = current(s);
+    let hit = current(s);
+    const unresolved = !hit && s.route.unit === 'unit-0-foundations' && s.route.section;
     const mine = ++seq;
+    if (pendingAnchor && (pendingAnchor.course !== s.course.id || pendingAnchor.section !== s.route.section)) pendingAnchor = null;
     stopSpeaking({clearDone: true}); closePop();
     side.hidden = !hit;
-    if (!hit) {
+    if (!hit && !unresolved) {
       data = null; nav.replaceChildren(); upNext.replaceChildren();
       const unitFirst = s.route.unit ? findSection(s.course.outline, s.route.unit, null)?.unit?.sections?.[0] : null;
       const fallbackNext = !unitFirst ? nextSection(s.course.outline) : null;
@@ -2368,15 +2383,15 @@ export function mount(el, ctx, {win = window} = {}) {
         targetSec ? [button(`Start with ${targetSec.title}`, {icon: 'arrow', primary: true, onClick: () => navigate({unit: targetUnit, section: targetSec.id, view: 'study'})})] : [], 'pick');
       return;
     }
-    renderSide(s, hit);
-    const key = `${s.course.id}/${hit.section.id}`;
-    if (cache.has(key)) { showSection(s, hit, cache.get(key)); return; }
+    if (hit) renderSide(s, hit);
+    const key = `${s.course.id}/${s.route.section}`;
     reader.replaceChildren(); meta.replaceChildren();
-    replace(status, h('div', {class: 'lh-skeleton', attrs: {'aria-label': `Opening ${hit.section.title}`}}, h('span'), h('span'), h('span')));
+    replace(status, h('div', {class: 'lh-skeleton', attrs: {'aria-label': `Opening ${hit?.section.title || 'section'}`}}, h('span'), h('span'), h('span')));
     let result;
-    try { result = await api.get(api.paths.studySection(s.course.id, hit.section.id)); }
+    try { result = await api.get(api.paths.studySection(s.course.id, s.route.section)); }
     catch (err) {
       if (disposed || mine !== seq) return;
+      pendingAnchor = null;
       const missing = err?.kind === 'not-found';
       showMessage(missing ? 'This section is not ready to read yet' : 'This section could not open',
         missing ? 'Its reading guide has not been published. The tutor can still explain it, and practice still works.' : friendlyError(err),
@@ -2386,12 +2401,28 @@ export function mount(el, ctx, {win = window} = {}) {
     }
     if (disposed || mine !== seq) return;
     if (!result || result.state !== 'ready' || typeof result.html !== 'string') {
+      pendingAnchor = null;
       showMessage('This section is not ready to read yet', 'Its reading guide has not been published. The tutor can still explain it, and practice still works.',
         [button('Ask the tutor about it', {icon: 'chat', primary: true, onClick: () => navigate({view: 'tutor'})})], 'not-published');
       return;
     }
-    cache.set(key, result);
+    if (!hit) {
+      hit = findSection(s.course.outline, s.route.unit, result.section?.id);
+      if (!hit?.section) {
+        showMessage('This section is not ready to read yet', 'Its reading guide could not be resolved.', [], 'not-published');
+        return;
+      }
+      pendingAnchor = result.anchor ? {course: s.course.id, section: hit.section.id, id: result.anchor} : null;
+      navigate({unit: hit.unit.id, section: hit.section.id, view: 'study'}, {replace: true});
+      return;
+    }
+    const lessonKey = `${s.course.id}/${hit.section.id}`;
+    if (result?.html) lessonCache.set(lessonKey, result.html);
+    const {html, ...metadata} = result;
+    cache.set(key, metadata);
     if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
+    if (lessonCache.size > CACHE_MAX) lessonCache.delete(lessonCache.keys().next().value);
+    result = {...metadata, html: lessonCache.get(lessonKey) || html};
     showSection(s, hit, result);
   }
 
@@ -2409,9 +2440,9 @@ export function mount(el, ctx, {win = window} = {}) {
     guideDock.syncCourse(s.course.id, s.course.detail?.title || '');
     if ((!prev || s.course.outline !== prev.course?.outline) && keepTicks(s)) return;
     renderTick(s);
-    if (s.route.view !== 'study') { if (speaking && s.route !== prev?.route) stopSpeaking(); return; }
+    if (s.route.view !== 'study') { pendingAnchor = null; if (shownKey) { shownKey = ''; seq++; } if (speaking && s.route !== prev?.route) stopSpeaking(); return; }
     const hit = current(s);
-    const key = hit ? `${s.course.id}/${hit.section.id}` : `${s.course.id}/${s.route.unit || "-"}/-`;
+    const key = `${s.course.id}/${s.route.unit || '-'}/${s.route.section || '-'}`;
     if (key !== shownKey) {
       shownKey = key;
       guideDock.syncSection(sectionSpec(hit));

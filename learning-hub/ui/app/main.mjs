@@ -144,7 +144,7 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
     if (course.state !== 'ready' || course.id !== route.course || !route.unit) return;
     const hit = findSection(course.outline, route.unit, route.section);
     if (!hit) router.navigate({unit: null}, {replace: true});
-    else if (route.section && !hit.section) router.navigate({section: null}, {replace: true});
+    else if (route.section && !hit.section && !(route.view === 'study' && route.unit === 'unit-0-foundations')) router.navigate({section: null}, {replace: true});
   }
 
   const unsubscribe = store.subscribe((s, prev) => {

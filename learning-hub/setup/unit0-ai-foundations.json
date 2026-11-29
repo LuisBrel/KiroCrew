@@ -84,7 +84,7 @@
       ],
       "exercises": [
         {
-          "question": "On the diagram, which open tile can you reach in one move from the start?",
+          "question": "On this 3×3 grid, rows top to bottom are [1, 9, 2], [0, 0, 0], [0, 0, 0]. 1 is the start, 2 the exit, 9 blocked and 0 open. Moving up, down, left or right, which open tile can you reach in one move from the start?",
           "type": "foundation",
           "hint": "Check horizontal and vertical neighbors only.",
           "answer": "Row 2, column 1."

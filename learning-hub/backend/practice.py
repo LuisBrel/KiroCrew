@@ -588,6 +588,10 @@ def guide(course, *, package=None, root=None) -> dict:
     root = protocol_root(root)
     contract, label, key = _load_contract(course, package, root)
     if not isinstance(contract, dict):
+        foundation = _foundation_practice(course)
+        if foundation:
+            return {"state": "ready", "course_id": course, "source": None, "learner_view": False,
+                    "units": [foundation], "course_quiz": [], "course_cards": []}
         return {"state": "not-available", "course_id": course,
                 "detail": "This course has no study_package.json in the configured Learning Protocol catalog."}
     module = learner_view_module(root)
@@ -599,7 +603,8 @@ def guide(course, *, package=None, root=None) -> dict:
         try:
             view = module.learner_view(contract)
             texts = module.atom_texts(view)
-            view_sections = [[s.get("id") for s in u.get("sections", [])] for u in view.get("units", [])]
+            view_sections = [[s.get("id") for s in u.get("sections", [])] for u in view.get("units", [])
+                             if u.get("id") != "unit-0-foundations"]
         except Exception:
             texts, view_sections = None, None
     layout = _layout(contract)
@@ -634,6 +639,11 @@ def guide(course, *, package=None, root=None) -> dict:
         units.append({"id": uid, "number": unum, "title": u.get("title") if isinstance(u.get("title"), str) else "",
                       "topic_id": utopic, "sections": sections,
                       "quiz": _tag(uquiz, unit_id=uid, topic_id=utopic), "cards": _tag(ucards, unit_id=uid, topic_id=utopic)})
+    from render_bridge import UNIT0_ID, UNIT0_SPEC
+    if course in UNIT0_SPEC and not any(unit.get("id") == UNIT0_ID for unit in units):
+        foundation = _foundation_practice(course)
+        if foundation:
+            units.insert(0, foundation)
     course_quiz = _qa_list(contract, ("practice_exam", "diagnostic"), (), texts) \
         if any(isinstance(contract.get(k), list) for k in ("practice_exam", "diagnostic")) else []
     loose = [it for gi, g in enumerate(glossary) if gi not in used_gloss
@@ -1128,13 +1138,13 @@ def topic_summary(course, *, now=None, kind=None, attempts=()) -> dict:
             row["last_reviewed_at"] = event.get("reviewed_at")
     by_topic = {}
     for attempt in attempts or ():
-        if isinstance(attempt, dict) and isinstance(attempt.get("topic_id"), str):
+        if isinstance(attempt, dict) and isinstance(attempt.get("topic_id"), str) and attempt["topic_id"].strip():
             by_topic.setdefault(attempt["topic_id"], []).append(attempt)
     for topic_id in by_topic:
         out.setdefault(topic_id, {"reviews": 0, "lapses": 0, "misses": {}, "event_ids": [],
                                   "card_ids": [], "due_cards": [], "last_reviewed_at": None})
     for topic_id, row in out.items():
-        row["readiness"] = topic_readiness(by_topic.get(topic_id))
+        row["readiness"] = topic_readiness(by_topic.get(topic_id), topic_id=topic_id, course_id=course)
         for card in row["card_ids"]:
             due = study_timer.parse_iso(latest[card].get("due_at"))
             if due is not None and due <= moment.timestamp():

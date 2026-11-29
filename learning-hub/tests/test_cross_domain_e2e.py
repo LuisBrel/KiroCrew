@@ -39,7 +39,7 @@ def test_practice_explainer_widgets_and_tutor_styles_cover_requested_domains():
     assert all(report["tutor_pedagogy"]["turn2_bindings"].values())
     assert all(report["tutor_pedagogy"]["course_agents"].values())
     assert all(row["state"] == "ready" for row in report["practice"].values())
-    assert report["practice"]["german"]["units"] == 25
+    assert report["practice"]["german"]["units"] == 26
     assert all(row["course_spec"] for row in report["explaining"].values())
     assert report["gaps"] == []
     assert report["ok"] is True

@@ -334,3 +334,98 @@ def test_the_conductor_get_weak_areas_tool_returns_real_data(data, monkeypatch):
         conductor.invoke("dismiss_proposal", {"proposal_id": pid}, load=None)
     every = conductor.invoke("get_weak_areas", {}, load=lambda: hub)
     assert len(every["courses"]) == len(tutor_engine.COURSES)
+
+
+def test_readiness_uses_recent_independent_passes_and_aliases():
+    import render_bridge
+    topic = next(t for t in render_bridge._load_unit0_rich(course="math-analysis").values() if t.get("micro_steps"))
+    tid = topic["id"]
+    step = next(render_bridge._u0_micro_steps(topic))[0]
+    events = [attempt(tid, "fail", stage="delayed-retention", days_ago=10-i) for i in range(5)]
+    events += [attempt(step, "pass", days_ago=4), attempt(tid, "pass", days_ago=3)]
+    assert tutor_engine.topic_readiness(events, topic_id=tid, course_id=COURSE)["status"] == "in_progress"
+    events += [attempt(step, "pass", days_ago=i) for i in (2, 1, 0)]
+    result = tutor_engine.topic_readiness(events, topic_id=tid, course_id=COURSE)
+    assert result["status"] == "ready" and result["independent_accuracy"] == 1
+    assert result["stage"] == "independent-execution"
+    assert tutor_engine.topic_readiness([attempt(tid, "pass", score=1)], topic_id=tid)["status"] != "ready"
+    assert tutor_engine.topic_readiness([attempt(tid, "fail", stage="transfer")], topic_id=tid)["stage"] is None
+
+
+def test_readiness_rejects_missing_support_and_replayed_ids():
+    for value in (None, False, "", {}):
+        event = attempt("topic", "pass")
+        event["support_used"] = value
+        assert tutor_engine.topic_readiness([event, dict(event)], topic_id="topic")["independent_accuracy"] is None
+    event = attempt("topic", "pass")
+    del event["support_used"]
+    assert tutor_engine.topic_readiness([event], topic_id="topic")["independent_accuracy"] is None
+    event = attempt("topic", "pass")
+    assert tutor_engine.topic_readiness([event, dict(event)], topic_id="topic")["status"] == "in_progress"
+
+
+def test_readiness_sorts_before_rolling_window():
+    events = [attempt("topic", "pass", days_ago=i) for i in (1, 2, 3, 4, 5)]
+    events += [attempt("topic", "fail", days_ago=20)]
+    assert tutor_engine.topic_readiness(events, topic_id="topic")["status"] == "ready"
+
+
+def test_readiness_scopes_aliases_and_rejects_unregistered_steps(monkeypatch):
+    import render_bridge
+    courses = {"one": {"A": {"id": "A", "aliases": ["shared"], "micro_steps": [{"id": "A.real"}]}},
+               "two": {"B": {"id": "B", "aliases": ["shared"]}}}
+    monkeypatch.setattr(render_bridge, "_load_unit0_rich", lambda *, course: courses[course])
+    tutor_engine._READINESS_ALIAS_INDEX.clear()
+    events = [attempt("shared", "pass"), attempt("B", "pass")]
+    assert tutor_engine.topic_readiness(events, topic_id="B", course_id="two")["status"] == "ready"
+    assert tutor_engine.topic_readiness(events, topic_id="A", course_id="one")["status"] == "in_progress"
+    assert tutor_engine.topic_readiness([attempt("A.fake", "pass")], topic_id="A", course_id="one")["independent_accuracy"] is None
+    assert tutor_engine.topic_readiness([attempt("A.fake", "pass")], topic_id="A")["independent_accuracy"] is None
+
+
+def test_practice_foundation_fallback_and_empty_topic(monkeypatch, tmp_path):
+    monkeypatch.setattr(practice, "published_guide", lambda course: None)
+    monkeypatch.setattr(practice, "_load_contract", lambda *args: (None, None, None))
+    assert practice.guide("python", root=tmp_path)["units"][0]["id"] == "unit-0-foundations"
+    monkeypatch.setattr(practice, "card_events", lambda course: [])
+    assert not practice.topic_summary("python", attempts=[attempt(" ", "pass")])
+
+
+def test_all_foundation_topics_are_recordable(tmp_path, monkeypatch):
+    scripts = str(ROOT / "learning-protocol" / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import learning_hub
+    ticks = itertools.count()
+    monkeypatch.setattr(learning_hub, "utc_now", lambda: (NOW + timedelta(seconds=next(ticks))).isoformat())
+    hub = learning_hub.LearningHub(tmp_path)
+    paths = sorted((ROOT / "setup").glob("unit0-*.json"))
+    assert len(paths) == 13
+    for path in paths:
+        foundation = json.loads(path.read_text())
+        course = foundation.get("course_id") or "math-analysis"
+        ids = [t["id"] for t in hub.courses[course]["topics"]]
+        assert len(ids) == len(set(ids))
+        hub.initialize(course, "learner")
+        for row in foundation["topics"]:
+            topic = row["id"]
+            session = hub.start_session(course, topic, "Foundation")["session"]["id"]
+            recorded = [hub.record_attempt(course, session, topic, "Answer", "pass", [])["attempt"] for _ in range(2)]
+            assert len({a["id"] for a in recorded}) == 2
+            assert len({a["created_at"] for a in recorded}) == 2
+            for event in recorded:
+                hub.confirm_attempt(course, event["id"])
+            events = hub.resume(course)["progress"]["attempts"]
+            assert tutor_engine.topic_readiness(events, topic_id=topic, course_id=course)["status"] == "ready"
+
+
+def test_contract_practice_adds_foundations_once_before_cache(monkeypatch, tmp_path):
+    contract = {"units": [{"number": "1", "title": "First", "sections": []}]}
+    monkeypatch.setattr(practice, "_load_contract", lambda *args: (contract, "test", "foundation-test"))
+    monkeypatch.setattr(practice, "learner_view_module", lambda root: None)
+    practice._GUIDES.clear()
+    result = practice.guide("python", root=tmp_path)
+    assert [u["id"] for u in result["units"]].count("unit-0-foundations") == 1
+    assert result["units"][0]["id"] == "unit-0-foundations"
+    assert practice.guide("python", root=tmp_path) is result
+    practice._GUIDES.clear()

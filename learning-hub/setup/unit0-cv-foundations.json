@@ -118,7 +118,7 @@
       ],
       "exercises": [
         {
-          "question": "What are the brightness values at row 1, column 3 and row 3, column 3?",
+          "question": "For this 5×5 brightness matrix, rows top to bottom are [0, 0, 128, 0, 0], [0, 128, 255, 128, 0], [128, 255, 255, 255, 128], [0, 128, 255, 128, 0], [0, 0, 128, 0, 0]. What are the values at row 1, column 3 and row 3, column 3?",
           "type": "foundation",
           "hint": "Read each row first, then count across.",
           "answer": "128 and 255."
