@@ -3073,10 +3073,15 @@
                     "value": "No ordinary plural for a person’s age. Lebensalter can denote distinct ages or stages.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Restricted to the everyday meaning and example taught on this card."
+                  },
+                  "plural": {
+                    "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "61c9ba359a25caefbacc86f74c8b41c6ca91f8a911236c29a4bfb981711d2aa8"
+                "binding_sha256": "48ce0de4159d5981c4374adb43283fe8e0a10f4f7155cb409326d443fee0e848"
               }
             },
             {
@@ -23464,10 +23469,15 @@
                 "value": "No ordinary plural for a person’s age. Lebensalter can denote distinct ages or stages.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Restricted to the everyday meaning and example taught on this card."
+              },
+              "plural": {
+                "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "61c9ba359a25caefbacc86f74c8b41c6ca91f8a911236c29a4bfb981711d2aa8"
+            "binding_sha256": "48ce0de4159d5981c4374adb43283fe8e0a10f4f7155cb409326d443fee0e848"
           }
         },
         {
@@ -43252,7 +43262,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "352e311e54077a1ab767c640b6a86f97148ae8f084e48564ab0963dc680d569d",
+    "content_sha256": "df9c0037e3855d5c1459eb6140775dd95c9f751405ff805256f3af8f87c0feb5",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

@@ -548,10 +548,10 @@
   {
    "id": "DE-8.2",
    "section": "8.2",
-   "lesson_title": "Das Praeteritum von sein, haben, Modalverben (Simple past of common verbs)",
+   "lesson_title": "Das Präteritum von sein, haben, Modalverben (Simple past of common verbs)",
    "title": "Präteritum of sein, haben and the modal verbs",
    "covers": [
-    "Das Praeteritum von sein, haben, Modalverben (Simple past of common verbs)#rule"
+    "Das Präteritum von sein, haben, Modalverben (Simple past of common verbs)#rule"
    ],
    "when": [
     "Saying where you were, what you had, what you could/had to do."
@@ -1911,7 +1911,7 @@
     "Nach der Prüfung entscheidet die Verwaltung.",
     "Die Verwaltung prüft die Unterlagen.",
     "Prüfung der eingereichten Unterlagen",
-    "Fehlt eine Anlage, meldet sich die Verwaltung."
+    "Fehlt eine Anlage, bleibt das weitere Vorgehen im Hinweis offen."
    ],
    "example": {
     "task": "Write two lines for the applicant and a formal heading for the process. Use the scenario to explain what the authority can do after reviewing a complete application. Does the source say what happens if an attachment is missing?",
@@ -2239,7 +2239,7 @@
    "sheet": [
     "Die Formulierung könnte ironisch gemeint sein.",
     "Dafür spricht der anschließende Gegensatz.",
-    "Der Ablauf geriet ins Stocken.",
+    "Laut Rezension fielen drei Proben aus.",
     "Aus dem Text geht die Absicht nicht eindeutig hervor."
    ],
    "example": {
@@ -2248,7 +2248,7 @@
     "lines": [
      "Die Formulierung könnte ironisch gemeint sein.",
      "Dafür spricht der anschließende Gegensatz.",
-     "Der Ablauf geriet ins Stocken.",
+     "Laut Rezension fielen drei Proben aus.",
      "Aus dem Text geht die Absicht nicht eindeutig hervor."
     ]
    }

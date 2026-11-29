@@ -5543,10 +5543,15 @@
                     "value": "No ordinary plural for a person’s age. Lebensalter can denote distinct ages or stages.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Restricted to the everyday meaning and example taught on this card."
+                  },
+                  "plural": {
+                    "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "61c9ba359a25caefbacc86f74c8b41c6ca91f8a911236c29a4bfb981711d2aa8"
+                "binding_sha256": "48ce0de4159d5981c4374adb43283fe8e0a10f4f7155cb409326d443fee0e848"
               }
             },
             {
@@ -37513,10 +37518,15 @@
                     "value": "The everyday symptom takes singular agreement. Medical names can distinguish types of fever.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Restricted to the everyday meaning and example taught on this card."
+                  },
+                  "plural": {
+                    "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "40f1212e7d91bc3a261a3ac0800524cc34e766c328120eb5ebeb52b5c3c4f4b4"
+                "binding_sha256": "a79bbfcf606a1b806480fa678b9722bb4e0016a2596ec4777e4f65377b1ac8b7"
               }
             },
             {
@@ -39549,10 +39559,15 @@
                     "value": "The everyday symptom takes singular agreement. Medical names can distinguish types of fever.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Restricted to the everyday meaning and example taught on this card."
+                  },
+                  "plural": {
+                    "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "40f1212e7d91bc3a261a3ac0800524cc34e766c328120eb5ebeb52b5c3c4f4b4"
+                "binding_sha256": "a79bbfcf606a1b806480fa678b9722bb4e0016a2596ec4777e4f65377b1ac8b7"
               }
             },
             {
@@ -49239,10 +49254,15 @@
                     "value": "The everyday symptom takes singular agreement. Count an episode with Hustenanfall.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Restricted to the everyday meaning and example taught on this card."
+                  },
+                  "plural": {
+                    "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "737f0b4ba8fac9f2b53cd4c6590bae7ef529bf97a779360eb625cdf226385062"
+                "binding_sha256": "278d90b10af31c88114ce05652e7aff3bbc0766077a9ff0b0fd1903e44c85ae3"
               }
             },
             {
@@ -49259,10 +49279,15 @@
                     "value": "The everyday symptom takes singular agreement. Specify an episode or type when needed.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Restricted to the everyday meaning and example taught on this card."
+                  },
+                  "plural": {
+                    "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "b445d7a61424f6a78ce50a5d18fdda16d717ed5a318c876fccf76d1922023805"
+                "binding_sha256": "1fdcc4ac28059ef9c2ea2d70ab389703c3244405a670814fca786dea482d505b"
               }
             },
             {
@@ -51941,10 +51966,15 @@
                     "value": "The everyday symptom takes singular agreement. Count an episode with Hustenanfall.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Restricted to the everyday meaning and example taught on this card."
+                  },
+                  "plural": {
+                    "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "737f0b4ba8fac9f2b53cd4c6590bae7ef529bf97a779360eb625cdf226385062"
+                "binding_sha256": "278d90b10af31c88114ce05652e7aff3bbc0766077a9ff0b0fd1903e44c85ae3"
               }
             },
             {
@@ -51961,10 +51991,15 @@
                     "value": "The everyday symptom takes singular agreement. Specify an episode or type when needed.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Restricted to the everyday meaning and example taught on this card."
+                  },
+                  "plural": {
+                    "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "b445d7a61424f6a78ce50a5d18fdda16d717ed5a318c876fccf76d1922023805"
+                "binding_sha256": "1fdcc4ac28059ef9c2ea2d70ab389703c3244405a670814fca786dea482d505b"
               }
             },
             {
@@ -195996,7 +196031,7 @@
                 ],
                 [
                   "neutral collocation",
-                  "Der Ablauf geriet ins Stocken.",
+                  "Laut Rezension fielen drei Proben aus.",
                   "describe process"
                 ],
                 [
@@ -202700,10 +202735,15 @@
                 "value": "No ordinary plural for a person’s age. Lebensalter can denote distinct ages or stages.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Restricted to the everyday meaning and example taught on this card."
+              },
+              "plural": {
+                "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "61c9ba359a25caefbacc86f74c8b41c6ca91f8a911236c29a4bfb981711d2aa8"
+            "binding_sha256": "48ce0de4159d5981c4374adb43283fe8e0a10f4f7155cb409326d443fee0e848"
           }
         },
         {
@@ -225129,10 +225169,15 @@
                 "value": "The everyday symptom takes singular agreement. Medical names can distinguish types of fever.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Restricted to the everyday meaning and example taught on this card."
+              },
+              "plural": {
+                "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "40f1212e7d91bc3a261a3ac0800524cc34e766c328120eb5ebeb52b5c3c4f4b4"
+            "binding_sha256": "a79bbfcf606a1b806480fa678b9722bb4e0016a2596ec4777e4f65377b1ac8b7"
           }
         },
         {
@@ -228056,10 +228101,15 @@
                 "value": "The everyday symptom takes singular agreement. Count an episode with Hustenanfall.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Restricted to the everyday meaning and example taught on this card."
+              },
+              "plural": {
+                "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "737f0b4ba8fac9f2b53cd4c6590bae7ef529bf97a779360eb625cdf226385062"
+            "binding_sha256": "278d90b10af31c88114ce05652e7aff3bbc0766077a9ff0b0fd1903e44c85ae3"
           }
         },
         {
@@ -229189,10 +229239,15 @@
                 "value": "The everyday symptom takes singular agreement. Specify an episode or type when needed.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Restricted to the everyday meaning and example taught on this card."
+              },
+              "plural": {
+                "value": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "b445d7a61424f6a78ce50a5d18fdda16d717ed5a318c876fccf76d1922023805"
+            "binding_sha256": "1fdcc4ac28059ef9c2ea2d70ab389703c3244405a670814fca786dea482d505b"
           }
         },
         {
@@ -358739,7 +358794,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "2a01fd5242cdf510683f73439c82c69954450f076d660012e0bf9555d6af57a2",
+    "content_sha256": "cbff446981df7a27c60257242d65aff0064c7c74d628f32b767193bee7d25fd2",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
@@ -361667,10 +361722,10 @@
       "de.a2.0079.durfte",
       "de.a2.0080.sollte",
       "de.a2.0081.mochte",
-      "de.a2.0082.können",
-      "de.a2.0083.müssen",
+      "de.a2.0082.koennen",
+      "de.a2.0083.muessen",
       "de.a2.0084.wollen",
-      "de.a2.0085.dürfen",
+      "de.a2.0085.duerfen",
       "de.a2.0086.sollen",
       "de.a2.0087.damals",
       "de.a2.0088.frueher",
