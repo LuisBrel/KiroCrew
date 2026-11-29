@@ -2,7 +2,7 @@ import copy,json
 from pathlib import Path
 import pytest
 from tools.lexical_completion import make,errors
-from tools.german_lexical import project
+from tools.german_lexical import audit,entries,project
 from tools.prepare_lexical_completion import dictionary_fields,field,derive_verb
 from tools.claim_evidence import field_inventory
 from tools.german_catalogue import Catalogue,group,row_values
@@ -68,8 +68,10 @@ def test_all_canonical_required_properties_are_present_with_traceable_types():
     assert len(rows)==3590
     assert all(not project(r)['missing'] and not project(r)['errors'] for r in rows)
     supplements=[r for r in rows if r.get('lexical_completion')]
-    assert len(supplements)==909
-    assert {v['basis_type'] for r in supplements for v in r['lexical_completion']['fields'].values()}=={'dictionary-transcription','author-construction-analysis','grammar-inference'}
+    assert len(supplements)==910
+    assert {v['basis_type'] for r in supplements for v in r['lexical_completion']['fields'].values()}=={
+        'dictionary-transcription','author-construction-analysis','grammar-inference','scoped-reference-review',
+    }
 
 
 def test_plural_only_entry_is_not_labelled_feminine_singular():
@@ -89,3 +91,35 @@ def test_finite_forms_and_ascii_aliases_are_not_counted_as_new_infinitives():
     item=next(r for r in cat.rows if r['term']=='waren')
     assert group(item)=='finite'
     assert 'sein' in row_values(item,cat)[0][1]
+
+
+def test_rat_keeps_the_advice_sense_in_the_canonical_row_and_published_sources():
+    lexicon=ROOT/'knowledge/german-a1-b2/lexicon/a2.jsonl'
+    headword='de.a2.0199.rat'
+    source=next(row for row in map(json.loads,lexicon.read_text().splitlines()) if row['id']==headword)
+    sources=[source]
+    for slug,expected_count in [('german_a2',2),('german_a1_b2_researched',3)]:
+        package=json.loads((ROOT/'input'/slug/'study_package.json').read_text())
+        found=[row for _,row in entries(package) if row.get('term')=='der Rat' and row.get('meaning')=='advice']
+        assert len(found)==expected_count
+        sources.extend(found)
+    for item in sources:
+        projected=project(item)
+        assert not projected['missing'] and not projected['errors']
+        assert 'Ohne Plural' in projected['values']['plural']
+        assert 'eigene' in projected['values']['number_scope'] and 'Ratschlag' in projected['values']['number_scope']
+        assert projected['origins']['plural']=='scoped-reference-review'
+
+
+def test_specialist_c1_lesson_and_bank_use_the_same_complete_sense_metadata():
+    package=json.loads((ROOT/'knowledge/learning-hub/programs/german-c1/study_package.json').read_text())
+    report=audit(package)
+    assert report['metadata_complete'] and report['errors']==[]
+    groups={}
+    for _,item in entries(package):
+        groups.setdefault(item['id'],[]).append(item)
+    assert all(len(rows)==2 and rows[0]==rows[1] for rows in groups.values())
+    modal=project(groups['dec1.c1.bec9ec3491'][0])
+    assert 'Konjunktiv II' in modal['values']['verb_role']
+    assert 'Ersatzinfinitiv' in modal['values']['partizip_ii']
+    assert '%' not in groups['dec1.c1.bec9ec3491'][0]['meaning']

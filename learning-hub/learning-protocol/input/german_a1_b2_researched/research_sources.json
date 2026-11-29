@@ -410,6 +410,123 @@
           ]
         }
       ]
+    },
+    {
+      "id": "DE-CEFR-C1-DESCRIPTORS",
+      "title": "CEFR descriptors",
+      "owner": "Council of Europe",
+      "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors",
+      "authority": "standard",
+      "published_or_updated": "CEFR Companion Volume, 2020",
+      "accessed_at": "2026-11-29T18:00:00+01:00",
+      "rights_note": "Link and paraphrase; original lesson samples are locally authored.",
+      "claims": [
+        {
+          "summary": "C1 outcomes guide demanding input, precise expression, mediation and interaction.",
+          "evidence": "direct",
+          "used_in": [
+            "program-roadmap",
+            "C1 portfolio",
+            "26.1–31.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-GOETHE-C1",
+      "title": "Goethe-Zertifikat C1 practice materials",
+      "owner": "Goethe-Institut",
+      "url": "https://www.goethe.de/en/spr/prf/ueb/pc1.html",
+      "authority": "official-assessment",
+      "published_or_updated": "Current provider preparation page",
+      "accessed_at": "2026-11-29T18:00:00+01:00",
+      "rights_note": "Link and paraphrase, with official practice administered separately.",
+      "claims": [
+        {
+          "summary": "The provider offers official C1 materials for four assessment modules.",
+          "evidence": "direct",
+          "used_in": [
+            "assessment",
+            "31.1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-IDS-VOWELS",
+      "title": "German vowel spelling and sound correspondences",
+      "owner": "Leibniz-Institut für Deutsche Sprache",
+      "url": "https://grammis.ids-mannheim.de/rechtschreibung/6145",
+      "authority": "standard",
+      "published_or_updated": "Publisher edition current at review",
+      "accessed_at": "2026-11-29T18:00:00+01:00",
+      "rights_note": "Link and paraphrase; audio remains with its publisher.",
+      "claims": [
+        {
+          "summary": "The vowel table distinguishes ei, a diphthong, from ie, a long vowel.",
+          "evidence": "direct",
+          "used_in": [
+            "2.1 pronunciation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-DUDEN-TCHUESS",
+      "title": "Tschüs – richtig ausgesprochen",
+      "owner": "Duden",
+      "url": "https://www.duden.de/sprachwissen/sprachratgeber/Tsch%C3%BCs-%E2%80%93-richtig-ausgesprochen",
+      "authority": "reviewed-secondary",
+      "published_or_updated": "Publisher edition current at review",
+      "accessed_at": "2026-11-29T18:00:00+01:00",
+      "rights_note": "Link and paraphrase; audio remains with its publisher.",
+      "claims": [
+        {
+          "summary": "The pronunciation dictionary reports a long rounded variant, alongside the short form on the lexical entry.",
+          "evidence": "direct",
+          "used_in": [
+            "2.1 pronunciation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-DUDEN-WIEDERSEHEN",
+      "title": "Wiedersehen pronunciation",
+      "owner": "Duden",
+      "url": "https://www.duden.de/rechtschreibung/Wiedersehen",
+      "authority": "reviewed-secondary",
+      "published_or_updated": "Publisher edition current at review",
+      "accessed_at": "2026-11-29T18:00:00+01:00",
+      "rights_note": "Link and paraphrase; audio remains with its publisher.",
+      "claims": [
+        {
+          "summary": "The written pronunciation and audio model distinguish the first vowel from the vowel in sehen.",
+          "evidence": "direct",
+          "used_in": [
+            "2.1 pronunciation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DE-DUDEN-TSCHUESS",
+      "title": "Tschüss short variant",
+      "owner": "Duden",
+      "url": "https://www.duden.de/rechtschreibung/Tschuess",
+      "authority": "reviewed-secondary",
+      "published_or_updated": "Publisher edition current at review",
+      "accessed_at": "2026-11-29T18:00:00+01:00",
+      "rights_note": "Link and paraphrase; audio remains with its publisher.",
+      "claims": [
+        {
+          "summary": "The lexical entry provides a short rounded variant.",
+          "evidence": "direct",
+          "used_in": [
+            "2.1 pronunciation"
+          ]
+        }
+      ]
     }
   ],
   "conflicts": [],

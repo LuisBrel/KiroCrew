@@ -14,7 +14,7 @@ from tools.method_cards import cli, core, discover, latexlite, overlay as ov, re
 
 LP = Path(__file__).resolve().parents[1]
 COURSES = {"math_analysis": 189, "statistics": 163, "introduction_to_computer_vision": 17, "python_zero_to_ml_ai": 22,
-           "german_a1_b2_researched": 41, "german_a1": 11, "german_a2": 10, "german_b1": 10, "german_b2": 10,
+           "german_a1_b2_researched": 52, "german_a1": 11, "german_a2": 10, "german_b1": 10, "german_b2": 10,
            "artificial_intelligence": 273}   # R24 B8: 55 cards cover all 273 formulas and procedures
 NUMERIC = {"math_analysis": 138, "statistics": 141, "introduction_to_computer_vision": 41, "python_zero_to_ml_ai": 8,
            "cloud_computing": 16,   # R24 + tricky: all numeric worked examples with recorded checks

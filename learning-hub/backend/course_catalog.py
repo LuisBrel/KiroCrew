@@ -4,7 +4,7 @@ COURSE_TITLES = {
     "computer-vision": "Computer Vision",
     "statistics": "Statistics",
     "artificial-intelligence": "Artificial Intelligence",
-    "german": "German",
+    "german": "German A1 to C1",
     "python": "Python",
     "cloud-computing": "Cloud Computing",
     "oop-functional-python": "Object Oriented and Functional Programming with Python",

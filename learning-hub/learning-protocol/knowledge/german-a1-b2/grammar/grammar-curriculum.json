@@ -50,8 +50,8 @@
         ],
         "explanation": "The **nominative** marks the subject; the **accusative** commonly marks the direct object. The visible article change at A1 is mainly masculine: der/ein becomes den/einen.",
         "patterns": [
-          "Ask: who performs the action? That noun phrase is nominative.",
-          "Ask: whom or what does the action affect? That phrase is accusative.",
+          "Find the noun phrase that agrees with the finite verb: Mir gefällt das Buch, but Mir gefallen die Bücher. The subject can be a person or a thing and normally takes nominative case.",
+          "Use the verb’s pattern to identify its object. Sehen takes an accusative object (Ich sehe den Hund); gefallen takes a dative experiencer (Der Hund gefällt mir).",
           "Feminine, neuter, and plural definite articles do not change between these two cases."
         ],
         "examples": [
@@ -530,7 +530,7 @@
           "1.1",
           "4.1"
         ],
-        "explanation": "The conversational past normally uses **Perfekt**: a present-tense auxiliary plus Partizip II at the clause end. Most verbs take haben; movement or change-of-state intransitives often take sein.",
+        "explanation": "The conversational past normally uses **Perfekt**: a present-tense auxiliary plus Partizip II at the clause end. Most verbs take haben; movement or change-of-state intransitives often take sein. Compare the same verb with different constructions: moving oneself to a destination usually uses sein in these examples. A direct-object construction can use haben, as when someone drives a particular vehicle.",
         "patterns": [
           "Finite haben/sein in position 2; participle at the end.",
           "Weak participle: ge- + stem + -t; strong participles often end -en.",
@@ -548,6 +548,18 @@
           {
             "de": "Sie hat eingekauft.",
             "en": "She shopped."
+          },
+          {
+            "de": "Ich bin nach Hause gefahren.",
+            "en": "I drove home."
+          },
+          {
+            "de": "Ich habe das Auto in die Garage gefahren.",
+            "en": "I drove the car into the garage."
+          },
+          {
+            "de": "Ich bin zu Hause geblieben.",
+            "en": "I stayed home."
           }
         ],
         "common_error": "Do not choose sein merely because a sentence mentions a place; auxiliary choice belongs to the verb's use.",
@@ -712,7 +724,7 @@
           "2.1",
           "4.2"
         ],
-        "explanation": "An adjective before a noun carries an ending that helps signal gender, number, and case. The determiner and adjective share the job of showing this information.",
+        "explanation": "An adjective before a noun carries an ending that helps signal gender, number, and case. The determiner and adjective share the job of showing this information. Choose the case from the phrase’s role and its governing word before selecting the adjective ending. Compare an object with a location.",
         "patterns": [
           "After a definite article, adjective endings are mostly -e or -en.",
           "After ein-words, the adjective supplies information not visible on the determiner.",
@@ -730,6 +742,14 @@
           {
             "de": "mit einer netten Kollegin",
             "en": "with a nice colleague"
+          },
+          {
+            "de": "Ich suche eine günstige Wohnung.",
+            "en": "I am looking for an affordable apartment."
+          },
+          {
+            "de": "Ich wohne in einer günstigen Wohnung.",
+            "en": "I live in an affordable apartment."
           }
         ],
         "common_error": "Do not select the ending from gender alone; case and determiner type also matter.",

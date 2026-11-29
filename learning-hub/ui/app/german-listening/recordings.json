@@ -1,0 +1,57 @@
+{
+  "voice": "Piper de_DE-thorsten-medium",
+  "model_card": "https://huggingface.co/rhasspy/piper-voices/blob/main/de/de_DE/thorsten/medium/MODEL_CARD",
+  "model_sha256": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
+  "recordings": {
+    "DE-LISTEN-A1-PLAN": {
+      "sha256": "12f11a5646c93202d490032c6b8fd7d71f288e971bbbe355d780f36fd7b7d681",
+      "transcript_sha256": "9ffe22c88b4512cb973fa34baefd0a081c8dc6ac6d29e14920433b055e0d744a",
+      "seconds": 13.63
+    },
+    "DE-LISTEN-A1-SHOP": {
+      "sha256": "e9394cdb14ef67f8da6433663b971d3fedfd3a96e0a2b2cb89a3346937774c07",
+      "transcript_sha256": "312f38abe60f8b2870b48a95a2671123a6ec8fa207488e4ae61476de2fa164bc",
+      "seconds": 14.85
+    },
+    "DE-LISTEN-A2-TRAVEL": {
+      "sha256": "5ba691ca9a7dfbc2fc50ba8f76f8195f647534e205733e328891be715123a2c4",
+      "transcript_sha256": "586d56c88713d12a3112df0732aa67b658d58f51b30f2ec33a9887259feb73d4",
+      "seconds": 20.47
+    },
+    "DE-LISTEN-A2-APPOINTMENT": {
+      "sha256": "e6c3a34074fb3bc0c326168ce6c75f457e3d1c3693bfef8a82d53d57f6bdbc90",
+      "transcript_sha256": "0a40670ce6bfb766d88c87316c0095ae1aad497cfc0439c1364a0e1d1f3af87d",
+      "seconds": 20.11
+    },
+    "DE-LISTEN-B1-WORK": {
+      "sha256": "33e9221fb606add6fbb8567a9c649d2a449096e5910d38f32b3d7fba89a5c575",
+      "transcript_sha256": "6117a3ccbfb661a16e07092748be9eb19055ebf2975f498429557f3aaf1e68f7",
+      "seconds": 29.99
+    },
+    "DE-LISTEN-B1-REPAIR": {
+      "sha256": "4e24c00a8966f58fa4a9453570df777b289c6591204a8ad89ad599524326f072",
+      "transcript_sha256": "df6bebc2a721287d829afe416a341a803f0ef1c9122f8634b50668db1ecee75d",
+      "seconds": 25.61
+    },
+    "DE-LISTEN-B2-EVIDENCE": {
+      "sha256": "6c4bc854be697c67cdd8d1c08f1a7c2c578c18fee5924d101ee49b5ee7fe33ac",
+      "transcript_sha256": "87023652bdc0af91bd0c9d1357d8786f094f994bfaab9fe5be82f33e75555591",
+      "seconds": 39.93
+    },
+    "DE-LISTEN-B2-POSITIONS": {
+      "sha256": "03d0749809ab95a8cc0034b9424d971114331ef9172840f961f9837ac8bb0489",
+      "transcript_sha256": "3c111d551b0b73beba19806446d89e7a8c08f6edb9e203b20b60d87f0c9aa3a7",
+      "seconds": 42.23
+    },
+    "DE-LISTEN-C1-AUSWERTUNG": {
+      "sha256": "7e4ab90a85255e593bc58917a22579d6f6e2b347906c3304b14588affefbef1a",
+      "transcript_sha256": "8a71a06db424124b71234dc52c5d7026269450caafb6e8052209486686e2ea96",
+      "seconds": 42.25
+    },
+    "DE-LISTEN-C1-ABSPRACHE": {
+      "sha256": "4349f844697baa79833e90d013f408c2c441abf259d39e4b121445fad03e4958",
+      "transcript_sha256": "db6af1e8ed6120be74750c3bb43d8a44c78fd45395d7f05627575b397c4212d3",
+      "seconds": 44.22
+    }
+  }
+}

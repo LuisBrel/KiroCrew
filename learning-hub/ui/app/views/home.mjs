@@ -67,7 +67,7 @@ export function germanB2Pulse(raw) {
   const level = object(data.cefr_evidence);
   return {
     title: typeof data.course_title === 'string' && data.course_title.trim()
-      ? data.course_title.trim() : 'German A1 to B2',
+      ? data.course_title.trim() : 'German',
     target: typeof data.target_level === 'string' && data.target_level.trim() ? data.target_level.trim() : 'B2',
     guideState: typeof guide.state === 'string' ? guide.state : 'unavailable',
     units: typeof guide.state === 'string' && guide.state !== 'ready' ? null : number(guide.units),
@@ -287,7 +287,7 @@ export function mount(el, ctx) {
     germanCard.dataset.state = 'ready';
     replace(germanCard,
       h('div', {class: 'lh-german-head'},
-        h('div', null, h('p', {class: 'lh-kicker', text: 'German route'}), h('h2', {id: ids.german, text: 'Toward B2'})),
+        h('div', null, h('p', {class: 'lh-kicker', text: p.title}), h('h2', {id: ids.german, text: 'Toward B2'})),
         h('span', {class: 'lh-badge', text: 'Planning estimate'})),
       h('div', {class: 'lh-german-grid'},
         h('div', {class: 'lh-german-stat'},
@@ -314,7 +314,7 @@ export function mount(el, ctx) {
         button('Open German', {icon: 'book', primary: true,
           onClick: () => navigate({course: 'german', unit: null, section: null, view: 'home'})}),
         button('Gemini Live German coach', {icon: 'mic', attrs: {'data-part': 'german-live-prompt',
-          title: 'Copy a tailored German A1-B2 live-voice prompt for Gemini Live'},
+          title: 'Copy a German live-voice prompt for your current lesson'},
           onClick: () => copyGeminiLivePrompt(ctx, {courseId: 'german'})}),
         button('Open Degree metrics', {icon: 'cap', onClick: () => navigate({view: 'degree'})})));
   }

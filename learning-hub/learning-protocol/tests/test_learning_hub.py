@@ -30,6 +30,20 @@ class LearningHubTests(unittest.TestCase):
         args.update(kwargs)
         return self.hub.record_attempt(**args)["attempt"]
 
+    def test_confirmed_typed_german_attempt_carries_no_audio_verification(self):
+        self.hub.initialize("german", "test-learner")
+        session = self.hub.start_session("german", "DE0.1", "German sounds")["session"]["id"]
+        attempt = self.hub.record_attempt("german", session, "DE0.1", "fühlen and füllen", "pass", [])["attempt"]
+        self.assertEqual(attempt["submission_modality"], "text")
+        self.assertFalse(attempt["audio_evidence_verified"])
+        self.hub.confirm_attempt("german", attempt["id"])
+        progress = self.hub.resume("german")["progress"]
+        evidence = progress["evidence"][-1]
+        self.assertEqual(evidence["submission_modality"], "text")
+        self.assertFalse(evidence["audio_evidence_verified"])
+        self.assertFalse(evidence["mastery_certified"])
+        self.assertEqual(progress["topics"]["DE0.1"]["status"], "practising")
+
     def test_review_and_focus_resolution_requires_confirmed_independent_retry(self):
         initial = self.attempt(result="fail", feedback="Flipped the first fraction")
         self.hub.confirm_attempt("math-analysis", initial["id"])

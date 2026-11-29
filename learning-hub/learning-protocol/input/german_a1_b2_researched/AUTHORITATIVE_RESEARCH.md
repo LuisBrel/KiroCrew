@@ -148,3 +148,28 @@
 - Authority: primary-research
 - URL: https://doi.org/10.1017/S0272263109990520
 - Curriculum use: Prompting self-repair can produce durable learning effects and informs the feedback sequence.
+
+### DE-CEFR-C1-DESCRIPTORS - C1 communicative activities and competences
+
+- Owner: Council of Europe
+- Authority: standard
+- URL: https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors
+- Curriculum use: Calibrate demanding input, implied meaning, flexible expression, mediation and interaction. The programme authors sequence German forms and select lesson vocabulary for these tasks.
+
+### DE-GOETHE-C1 - Official Goethe-Zertifikat C1 preparation and practice materials
+
+- Owner: Goethe-Institut
+- Authority: official-assessment
+- URL: https://www.goethe.de/en/spr/prf/ueb/pc1.html
+- Curriculum use: External calibration with the provider’s current reading, listening, writing and speaking study materials. Local lesson scenarios, rubrics and delays are programme decisions.
+
+### DE-IDS-VOWELS; DE-DUDEN-PRONUNCIATION - A1 listening and pronunciation
+
+- German vowel spelling and sound correspondences, Leibniz-Institut für Deutsche Sprache: https://grammis.ids-mannheim.de/rechtschreibung/6145
+  The vowel table distinguishes ei, a diphthong, from ie, a long vowel.
+- Tschüs – richtig ausgesprochen, Duden: https://www.duden.de/sprachwissen/sprachratgeber/Tsch%C3%BCs-%E2%80%93-richtig-ausgesprochen
+  The pronunciation dictionary reports a long rounded variant, alongside the short form on the lexical entry.
+- Wiedersehen pronunciation, Duden: https://www.duden.de/rechtschreibung/Wiedersehen
+  The written pronunciation and audio model distinguish the first vowel from the vowel in sehen.
+- Tschüss short variant, Duden: https://www.duden.de/rechtschreibung/Tschuess
+  The lexical entry provides a short rounded variant.

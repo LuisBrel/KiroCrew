@@ -810,7 +810,7 @@
     },
     {
       "id": "german",
-      "title": "German A1 to B2",
+      "title": "German A1 to C1",
       "program_id": "german-a1-b2",
       "source_folder": "knowledge/german-a1-b2",
       "topics": [
@@ -1557,6 +1557,61 @@
         {
           "id": "de.b2.lexicon.workplace-regulation-and-conflict",
           "title": "workplace regulation and conflict",
+          "kind": "topic"
+        },
+        {
+          "id": "section-26.1",
+          "title": "Kasus, Rektion und belastbare Kollokationen",
+          "kind": "topic"
+        },
+        {
+          "id": "section-26.2",
+          "title": "Nominalstil, Satzklammer und Informationsstruktur",
+          "kind": "topic"
+        },
+        {
+          "id": "section-27.1",
+          "title": "Indirekte Rede und Evidenz abstufen",
+          "kind": "topic"
+        },
+        {
+          "id": "section-27.2",
+          "title": "Zwei Quellen auswerten und eine Empfehlung begrenzen",
+          "kind": "topic"
+        },
+        {
+          "id": "section-28.1",
+          "title": "Eine formelle Mitteilung für zwei Zielgruppen vermitteln",
+          "kind": "topic"
+        },
+        {
+          "id": "section-28.2",
+          "title": "Einwände moderieren und Vereinbarungen sichern",
+          "kind": "topic"
+        },
+        {
+          "id": "section-29.1",
+          "title": "Einen längeren Vortrag erschließen und zusammenfassen",
+          "kind": "topic"
+        },
+        {
+          "id": "section-29.2",
+          "title": "Institutionelle Texte prüfen und begründet antworten",
+          "kind": "topic"
+        },
+        {
+          "id": "section-30.1",
+          "title": "Implizite Wertung, Kollokationen und Stilwechsel",
+          "kind": "topic"
+        },
+        {
+          "id": "section-30.2",
+          "title": "Interaktion mit Fokusakzent, Pausen und Reparatur steuern",
+          "kind": "topic"
+        },
+        {
+          "id": "section-31.1",
+          "title": "C1-Abschlussprojekt mit neuer Quellenlage und mündlicher Verteidigung",
           "kind": "topic"
         }
       ],

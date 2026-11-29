@@ -21,65 +21,43 @@
       "pronoun-determiner": 21,
       "question-phrase": 1
     },
-    "entries_with_missing_required_metadata": 146,
-    "missing_fields": {
-      "plural": 26,
-      "number_scope": 26,
-      "comparative": 26,
-      "comparison_scope": 32,
-      "separability": 78,
-      "reflexivity": 88,
-      "verb_role": 88,
-      "government": 88,
-      "superlative": 24,
-      "inflection_class": 2
-    },
+    "entries_with_missing_required_metadata": 0,
+    "missing_fields": {},
     "withheld_rule_inferences": 0,
     "errors": [],
-    "metadata_complete": false,
+    "metadata_complete": true,
     "scope": "Occurrences include repeated reference-bank entries; not a count of distinct words or verified claims."
   },
   {
     "course": "german_a1_b2_researched",
     "version": "german-lexical-v1",
-    "entries": 8636,
+    "entries": 8947,
     "by_part_of_speech": {
       "interjection": 12,
       "phrase": 259,
-      "adverb": 422,
-      "noun": 4776,
+      "adverb": 452,
+      "noun": 4820,
       "question word": 13,
-      "verb": 1524,
+      "verb": 1609,
       "pronoun": 15,
-      "conjunction": 118,
-      "preposition": 84,
-      "adjective": 1038,
+      "conjunction": 150,
+      "preposition": 114,
+      "adjective": 1099,
       "number": 107,
       "possessive": 7,
       "question phrase": 1,
       "determiner": 1,
-      "participle": 117,
+      "participle": 116,
+      "idiom": 130,
       "collocation": 18,
-      "idiom": 100,
       "pronoun-determiner": 23,
       "question-phrase": 1
     },
-    "entries_with_missing_required_metadata": 2087,
-    "missing_fields": {
-      "plural": 385,
-      "number_scope": 385,
-      "comparative": 327,
-      "comparison_scope": 343,
-      "separability": 1030,
-      "reflexivity": 1278,
-      "verb_role": 1359,
-      "government": 1359,
-      "superlative": 313,
-      "inflection_class": 101
-    },
+    "entries_with_missing_required_metadata": 0,
+    "missing_fields": {},
     "withheld_rule_inferences": 0,
     "errors": [],
-    "metadata_complete": false,
+    "metadata_complete": true,
     "scope": "Occurrences include repeated reference-bank entries; not a count of distinct words or verified claims."
   },
   {
@@ -98,22 +76,11 @@
       "conjunction": 16,
       "pronoun-determiner": 2
     },
-    "entries_with_missing_required_metadata": 299,
-    "missing_fields": {
-      "separability": 210,
-      "reflexivity": 219,
-      "verb_role": 251,
-      "government": 251,
-      "inflection_class": 42,
-      "plural": 18,
-      "number_scope": 18,
-      "comparative": 28,
-      "superlative": 28,
-      "comparison_scope": 30
-    },
+    "entries_with_missing_required_metadata": 0,
+    "missing_fields": {},
     "withheld_rule_inferences": 0,
     "errors": [],
-    "metadata_complete": false,
+    "metadata_complete": true,
     "scope": "Occurrences include repeated reference-bank entries; not a count of distinct words or verified claims."
   },
   {
@@ -129,22 +96,11 @@
       "adjective": 242,
       "preposition": 24
     },
-    "entries_with_missing_required_metadata": 632,
-    "missing_fields": {
-      "plural": 96,
-      "number_scope": 96,
-      "separability": 338,
-      "reflexivity": 434,
-      "verb_role": 466,
-      "government": 466,
-      "inflection_class": 26,
-      "comparative": 70,
-      "superlative": 60,
-      "comparison_scope": 70
-    },
+    "entries_with_missing_required_metadata": 0,
+    "missing_fields": {},
     "withheld_rule_inferences": 0,
     "errors": [],
-    "metadata_complete": false,
+    "metadata_complete": true,
     "scope": "Occurrences include repeated reference-bank entries; not a count of distinct words or verified claims."
   },
   {
@@ -162,22 +118,11 @@
       "collocation": 18,
       "idiom": 100
     },
-    "entries_with_missing_required_metadata": 758,
-    "missing_fields": {
-      "plural": 184,
-      "number_scope": 184,
-      "separability": 276,
-      "reflexivity": 392,
-      "verb_role": 396,
-      "government": 396,
-      "inflection_class": 6,
-      "comparative": 174,
-      "superlative": 170,
-      "comparison_scope": 178
-    },
+    "entries_with_missing_required_metadata": 0,
+    "missing_fields": {},
     "withheld_rule_inferences": 0,
     "errors": [],
-    "metadata_complete": false,
+    "metadata_complete": true,
     "scope": "Occurrences include repeated reference-bank entries; not a count of distinct words or verified claims."
   }
 ]

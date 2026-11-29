@@ -596,6 +596,10 @@ def coaching_frame(
         direction = "Respond directly to the learner's objective. Use one small worked example or check when it helps."
     if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project") and not handoff_available:
         direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
+    if course_id in {"german", "german-c1", "spanish"}:
+        direction += (" Use submitted text as evidence of written language or knowledge. Keep pronunciation, oral "
+                      "interaction and listening outcomes unassessed until appropriate evidence is observed. "
+                      "Treat imported report scores as reported observations only.")
     tools = brief.get("available_tools") or {}
     if intent == "mock" and (tools.get("mock_eligibility") or {}).get("status") == "not-enough-practice":
         direction += " A timed paper needs two topics practised separately. Offer one independent practice question on the current objective."

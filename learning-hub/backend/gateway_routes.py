@@ -628,6 +628,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             scope["study_location"] = {"unit": unit["title"], "section": section["title"] if section else None,
                                        "guide_section_id": section["id"] if section else None,
                                        "source": outline.get("source")}
+            if unit.get("level") in ("A1", "A2", "B1", "B2", "C1", "C2"):
+                scope["study_location"]["cefr_level"] = unit["level"]
     foundation = next((row for row in outline.get("units", []) if row.get("id") == "unit-0-foundations"), None)
     if foundation and foundation.get("sections"):
         scope["foundation_anchor"] = {"unit": foundation["id"], "section_id": foundation["sections"][0]["id"]}

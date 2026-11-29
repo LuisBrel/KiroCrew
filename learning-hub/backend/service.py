@@ -181,6 +181,9 @@ def _outline_units(view):
         row = {"id": unit["id"], "title": str(unit.get("title") or ""), "sections": sections}
         if unit.get("number") is not None:
             row["number"] = unit["number"]
+        level = unit.get("level")
+        if level in ("A1", "A2", "B1", "B2", "C1", "C2"):
+            row["level"] = level
         units.append(row)
     return units
 

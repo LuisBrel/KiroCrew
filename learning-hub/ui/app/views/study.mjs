@@ -11,6 +11,7 @@ import {createUnitSlides} from './unit-slides.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
 import {openGuide, createGuideDock} from '../guide.mjs';
 import {createLessonFind} from '../lesson-find.mjs';
+import {mountListeningStudios} from '../listening-studio.mjs';
 import {askTutor, recordReview, GRADES} from '../quiz.mjs';
 import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
 import {SYNTEA_SORT_OPTIONS, filterSynteaQuestions, computeDeckStats, loadSynteaRun, saveSynteaRun, createSynteaQuestionCard, openSynteaDeck, renderRichInto} from '../syntea-deck.mjs';
@@ -22,6 +23,7 @@ const PRIORITY = [[/^high|critical|foundational/i, 'High priority', 'danger'], [
 
 /* ----- practice cards: ask the tutor about this one (never the answer) ----- */
 const ASK_CHARS = 300;
+const SKIP_SPEECH_SEL = 'details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"], [data-part="recall-launcher"], [data-part="recall-player"], [data-part="listening-studios"]';
 const flat = v => String(v ?? '').replace(/\s+/g, ' ').trim();
 const readableText = node => {
   if (!node) return '';
@@ -587,7 +589,7 @@ export function neighbours(outline, sectionId) {
 /** Plain text to read aloud: the lesson without hidden answers, math sources or drawings. */
 export function listenText(root) {
   const copy = root.cloneNode(true);
-  copy.querySelectorAll('details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"], [data-part="recall-launcher"], [data-part="recall-player"]').forEach(n => n.remove());
+  copy.querySelectorAll(SKIP_SPEECH_SEL).forEach(n => n.remove());
   copy.querySelectorAll('p, li, h4, h5, dt, dd, tr').forEach(n => n.append('. '));
   return copy.textContent.replace(/\s+/g, ' ').replace(/(\.\s*){2,}/g, '. ').trim();
 }
@@ -617,6 +619,7 @@ export function mount(el, ctx, {win = window} = {}) {
   const speech = win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' ? win.speechSynthesis : null;
   const isFileHarness = win.location?.protocol === 'file:';
   let seq = 0, shownKey = '', speaking = false, speakRunId = 0, activeAudio = null;
+  let listeningStudios = null;
   let narrationReady = null, voiceCfgCache = null, disposed = false, pop = null, data = null, pendingAnchor = null;
 
   const onVoiceChanged = () => { voiceCfgCache = null; narrationReady = null; };
@@ -749,8 +752,6 @@ export function mount(el, ctx, {win = window} = {}) {
   const side = h('aside', {class: 'lh-study-side', attrs: {'aria-label': 'Next steps'}}, practise, upNext);
   studyWrap.append(card, guideDock.el, side);
   el.append(lessonFind.bar, studyWrap);
-
-  const SKIP_SPEECH_SEL = 'details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"], [data-part="recall-launcher"], [data-part="recall-player"]';
 
   function cleanNodeSpeechText(node) {
     const copy = node.cloneNode(true);
@@ -894,7 +895,7 @@ export function mount(el, ctx, {win = window} = {}) {
     markSpeechSegment(segments, startIndex);
     for (let i = startIndex; i < segments.length; i += 1) {
       const u = new win.SpeechSynthesisUtterance(segments[i].text);
-      u.lang = store.get().course.id === 'german' ? 'de' : ((el.closest('[lang]')?.getAttribute('lang')) || 'en');
+      u.lang = ['german', 'german-c1'].includes(store.get().course.id) ? 'de' : ((el.closest('[lang]')?.getAttribute('lang')) || 'en');
       u.onstart = () => {
         if (speaking && runId === speakRunId) markSpeechSegment(segments, i);
       };
@@ -908,7 +909,7 @@ export function mount(el, ctx, {win = window} = {}) {
   }
 
   async function speakWithNeuralModel(segments, runId) {
-    const lang = store.get().course.id === 'german' ? 'de' : 'en';
+    const lang = ['german', 'german-c1'].includes(store.get().course.id) ? 'de' : 'en';
     const cfg = await resolveNeuralVoice(lang);
     if (disposed || !speaking || runId !== speakRunId) return;
     let nextAudioPromise = synthesizeNeuralChunk(segments[0].text, lang, cfg, runId);
@@ -951,6 +952,7 @@ export function mount(el, ctx, {win = window} = {}) {
 
   function toggleListen() {
     if (speaking) { stopSpeaking(); return; }
+    listeningStudios?.stop();
     const rawChunks = speechChunks(listenText(reader));
     if (!rawChunks.length) return;
     const prepared = prepareSpeechSegments();
@@ -1210,6 +1212,7 @@ export function mount(el, ctx, {win = window} = {}) {
   function setStudyTab(nextTab) {
     activeStudyTab = nextTab;
     stopSpeaking({clearDone: true});
+    if (nextTab !== 'lesson') listeningStudios?.stop();
     paneLesson.hidden = activeStudyTab !== 'lesson';
     paneWorked.hidden = activeStudyTab !== 'worked';
     paneExercises.hidden = activeStudyTab !== 'exercises';
@@ -2163,6 +2166,12 @@ export function mount(el, ctx, {win = window} = {}) {
     const recallCount = practiceNodes.reduce((acc, sec) => acc + sec.querySelectorAll('.qa').length, 0);
 
     paneLesson.replaceChildren(frag);
+    if (Array.isArray(result.listening_studios) && result.listening_studios.length) {
+      listeningStudios = mountListeningStudios(paneLesson, result.listening_studios, {
+        source: id => new URL(`../german-listening/${id}.mp3`, import.meta.url).href,
+        onPlay: () => stopSpeaking(),
+      });
+    }
     if (workedCount > 0 || recallCount > 0) {
       paneLesson.appendChild(h('div', {class: 'lh-lesson-bridge'},
         workedCount > 0 ? button(`Worked examples (${workedCount})`, {icon: 'arrow', onClick: () => setStudyTab('worked')}) : null,
@@ -2196,12 +2205,18 @@ export function mount(el, ctx, {win = window} = {}) {
     setStudyTab('lesson');
     const readiness = result.section?.readiness;
     const accuracy = readiness?.independent_accuracy;
+    const practiceScope = ['german', 'german-c1', 'spanish'].includes(s.course.id) ? ' written' : '';
     const readinessText = typeof accuracy === 'number'
-      ? `Independent accuracy ${(accuracy * 100).toFixed(1).replace(/\.0$/, '')}% · ${Math.round(readiness.target_accuracy * 100)}% target`
-      : 'Independent check pending';
+      ? `Independent${practiceScope} accuracy ${(accuracy * 100).toFixed(1).replace(/\.0$/, '')}% · ${Math.round(readiness.target_accuracy * 100)}% target`
+      : `Independent${practiceScope} check pending`;
     const readinessStage = readiness?.stage?.replaceAll('-', ' ');
+    const companion = result.section?.specialist_companion;
     replace(meta, priorityBadge(result.section?.priority),
       h('span', {class: 'lh-badge', text: `Section ${hit.sectionIndex + 1} of ${hit.unit.sections.length}`}),
+      s.course.id === 'german' && companion?.course_id === 'german-c1'
+        ? button(`Specialist C1 lesson: ${companion.title}`, {icon: 'arrow', attrs: {'data-part': 'specialist-companion'},
+          onClick: () => navigate({course: companion.course_id, unit: companion.unit_id, section: companion.section_id, view: 'study'})})
+        : null,
       readiness ? h('span', {class: 'u0-readiness-badge', dataset: {status: readiness.status},
         text: readinessStage ? `${readinessStage} · ${readinessText}` : readinessText}) : null,
       result.source === 'contract' ? h('span', {class: 'lh-badge', attrs: {title: 'Shown from the course contract until the reading guide is published'}, text: 'Draft reading view'}) : null);
@@ -2368,6 +2383,8 @@ export function mount(el, ctx, {win = window} = {}) {
     const unresolved = !hit && s.route.unit === 'unit-0-foundations' && s.route.section;
     const mine = ++seq;
     if (pendingAnchor && (pendingAnchor.course !== s.course.id || pendingAnchor.section !== s.route.section)) pendingAnchor = null;
+    listeningStudios?.dispose();
+    listeningStudios = null;
     stopSpeaking({clearDone: true}); closePop();
     side.hidden = !hit;
     if (!hit && !unresolved) {
@@ -2430,12 +2447,15 @@ export function mount(el, ctx, {win = window} = {}) {
     if (!inStudy) {
       lessonFind.setPane(null);
       unitSlides.clear();
+      if (shownKey) { shownKey = ''; seq++; }
+      listeningStudios?.dispose();
+      listeningStudios = null;
     }
     if (s.course.state !== 'ready' || s.course.id !== s.route.course) return;
     guideDock.syncCourse(s.course.id, s.course.detail?.title || '');
     if ((!prev || s.course.outline !== prev.course?.outline) && keepTicks(s)) return;
     renderTick(s);
-    if (s.route.view !== 'study') { pendingAnchor = null; if (shownKey) { shownKey = ''; seq++; } if (speaking && s.route !== prev?.route) stopSpeaking(); return; }
+    if (s.route.view !== 'study') { pendingAnchor = null; if (speaking && s.route !== prev?.route) stopSpeaking(); return; }
     const hit = current(s);
     unitSlides.show(s.course.id, hit?.unit.id || s.route.unit);
     const key = `${s.course.id}/${s.route.unit || '-'}/${s.route.section || '-'}`;
@@ -2468,6 +2488,7 @@ export function mount(el, ctx, {win = window} = {}) {
     if (studyTools) { studyTools.hidden = true; studyTools.replaceChildren(); }
     if (studyMedia) { studyMedia.hidden = true; studyMedia.replaceChildren(); }
     unitSlides.clear();
+    listeningStudios?.dispose();
     disposed = true; unsubscribe(); stopSpeaking({clearDone: true}); closePop(); closeConceptPop(); guideDock.dispose();
     try { win.removeEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }
     el.ownerDocument.removeEventListener('keydown', onKey);

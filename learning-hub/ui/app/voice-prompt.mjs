@@ -28,7 +28,8 @@ function clean(text, limit = 260) {
 function activeGermanBand(german, sectionInfo) {
   const levels = Array.isArray(german?.guide?.levels) ? german.guide.levels : [];
   const unitTitle = clean(sectionInfo?.unit?.title || '', 120);
-  const match = /\b(A1|A2|B1|B2|C1|C2)\b/i.exec(unitTitle);
+  const bandPattern = /\b(A1|A2|B1|B2|C1|C2)\b/i;
+  const match = bandPattern.exec(clean(sectionInfo?.unit?.level, 16)) || bandPattern.exec(unitTitle);
   if (match) {
     const code = match[1].toUpperCase();
     return levels.find(l => String(l.level || '').toUpperCase() === code) || {level: code};
@@ -133,7 +134,6 @@ export function buildGeminiLivePrompt({
   }
   if (isGermanSession) {
     const pacing = includeHistory && courseId === 'german' ? german : null;
-    const targetLevel = courseId === 'german-c1' ? 'C1' : 'B2';
     const band = activeGermanBand(pacing, sec);
     const bandCode = clean(band?.level || (courseId === 'german-c1' ? 'C1' : 'A1'), 16);
     const immersion = /^[BC][12]/i.test(bandCode)
@@ -145,7 +145,7 @@ export function buildGeminiLivePrompt({
     const pace = pacing?.current_rate?.minutes_per_day;
     lines.push(
       GERMAN_COURSES.has(courseId)
-        ? `Act as my live voice German coach for Gemini Live (${courseTitle}, target ${targetLevel}, mode: "${canonicalMode}").`
+        ? `Act as my live voice German coach for Gemini Live (${courseTitle}, target C1, mode: "${canonicalMode}").`
         : `Act as my bilingual German/English study coach for Gemini Live while reviewing "${courseTitle}".`,
       `Working curriculum placement: ${bandCode} (treat this as study placement, not certified CEFR mastery).`
     );
@@ -253,9 +253,9 @@ function scoredSpeechCount(ingested) {
 export function voiceOutcomeText(ingested) {
   const count = scoredSpeechCount(ingested);
   if (count > 0) {
-    return `The imported report lists ${count} scored spoken ${count === 1 ? 'response' : 'responses'}.`;
+    return `The imported report lists ${count} scored spoken ${count === 1 ? 'response' : 'responses'}. Audio verification is unavailable.`;
   }
-  return ingested?.outcome_status === 'provisional' ? 'Saved as provisional speaking evidence.' : 'The speaking outcome is unknown.';
+  return ingested?.outcome_status === 'provisional' ? 'Saved as a provisional report. Audio verification is unavailable.' : 'The speaking outcome is unknown.';
 }
 
 export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt', includeHistory = true,

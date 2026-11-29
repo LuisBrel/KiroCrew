@@ -1970,6 +1970,40 @@ def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) 
     return {**(view or {}), "units": [{"id": UNIT0_ID, "number": 0, "title": unit0_title, "sections": sections}, *units]}
 
 
+def _listening_studios(course, section_id, root):
+    if course not in {"german", "german-c1"}:
+        return []
+    catalog = protocol_root(root) / "knowledge/german-a1-b2/listening-studios.json"
+    try:
+        data = _read_view(catalog)
+    except (OSError, ValueError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    locations = data.get("study_locations")
+    by_section = locations.get(course) if isinstance(locations, dict) else None
+    selected = by_section.get(section_id) if isinstance(by_section, dict) else None
+    if not isinstance(selected, list) or not isinstance(data.get("studios"), list):
+        return []
+    studios = {row["id"]: row for row in data["studios"] if isinstance(row, dict)
+               and isinstance(row.get("id"), str) and re.fullmatch(r"DE-LISTEN-[A-Z0-9-]{1,60}", row["id"])}
+    return [studios[key] for key in selected if isinstance(key, str) and key in studios]
+
+
+def _specialist_companion(course, section, *, root, data_root, engines):
+    companion = section.get("specialist_companion")
+    if course != "german" or not isinstance(companion, dict) or companion.get("course_id") != "german-c1":
+        return None
+    target_view, _ = guide_view("german-c1", root=root, data_root=data_root, engines=engines)
+    targets = [(unit, lesson) for unit, lesson in _order(target_view or {})
+               if unit.get("id") == companion.get("unit_id") and lesson["id"] == companion.get("section_id")]
+    if len(targets) != 1:
+        return None
+    unit, lesson = targets[0]
+    return {"course_id": "german-c1", "unit_id": unit["id"], "section_id": lesson["id"],
+            "title": str(lesson.get("title") or "Specialist C1 lesson")}
+
+
 def study_section(course: str, section_id: str, *, root=None, data_root=None, engines=None) -> dict:
     """``GET courses/<id>/study/<section_id>``: one section as the guide shows it."""
     if course not in COURSES:
@@ -2009,11 +2043,16 @@ def study_section(course: str, section_id: str, *, root=None, data_root=None, en
                 "detail": "This section could not be shown safely, so it is not displayed."}
     unit, sec = rows[index]
     units = view.get("units", [])
+    companion = _specialist_companion(course, sec, root=root, data_root=data_root, engines=eng)
+    level = unit.get("level")
     return {
         "state": "ready", "course_id": course, "source": source or "foundations",
+        "listening_studios": _listening_studios(course, sec["id"], root),
         "section": {**_brief(unit, sec), "priority": str(sec.get("priority") or ""),
                     "unit_title": str(unit.get("title") or ""), "unit_index": units.index(unit),
-                    "index": index, "count": len(rows)},
+                    "index": index, "count": len(rows),
+                    **({"level": level} if level in ("A1", "A2", "B1", "B2", "C1", "C2") else {}),
+                    **({"specialist_companion": companion} if companion else {})},
         "prev": _brief(*rows[index - 1]) if index > 0 else None,
         "next": _brief(*rows[index + 1]) if index + 1 < len(rows) else None,
         "html": fragment,

@@ -1360,7 +1360,7 @@ export function mount(el, ctx) {
   }
 
   function languageLabel(b) {
-    const language = courseId() === 'german' ? 'German' : 'English';
+    const language = ['german', 'german-c1'].includes(courseId()) ? 'German' : 'English';
     const voices = b?.words?.kind === 'podcast' ? 'two voices' : 'one voice';
     return `${voices} · ${language}, from the course`;
   }

@@ -73,6 +73,33 @@ def test_search_course_guide_covers_all_unit0_topics_and_body_fields():
     assert api_res["matches"] and len(api_res["matches"]) <= 5
 
 
+def test_german_voice_report_scores_are_retained_without_certifying_audio_or_mastery(isolated_data):
+    report = {
+        "audio_evidence_verified": True,
+        "units_and_topics_practiced": [{"topic": "Pronunciation"}],
+        "mastered": [{"topic": "Pronunciation", "subtopic": "Vowel length"}],
+        "scored_responses": [{"topic": "Pronunciation", "response": "fühlen und füllen", "criterion": "Vowel length",
+                              "score": 1, "assisted": False, "modality": "spoken"}],
+    }
+    pasted = f"{voice_sessions.REPORT_START}\n```json\n{json.dumps(report)}\n```\n{voice_sessions.REPORT_END}"
+    imported = tutor_routes.dispatch_tutor(
+        _FakeHub(), "POST", ["courses", "german", "voice-sessions", "ingest"],
+        {"mode": "paste", "raw_text": pasted}, None,
+    )
+    receipt = imported["ingested"]
+    assert receipt["outcome_status"] == "scored" and receipt["scored_responses"] == 1
+    assert receipt["audio_evidence_verified"] is False
+    assert receipt["mastered_count"] is None and receipt["reported_mastered_count"] == 1
+    archived = voice_sessions.load_sessions("german")[0]
+    assert archived["audio_evidence_verified"] is False and archived["report"]["mastered"]
+    coaching = voice_sessions.recent_for_tutor("german")
+    assert coaching["count"] == 1 and "Mastered:" not in coaching["markdown"]
+    assert "mastered" not in coaching["sessions"][0]["report"]
+    scoped = voice_sessions.recent_for_tutor("german", topics={"Pronunciation"})
+    assert scoped["count"] == 1 and not scoped["sessions"][0]["report"].get("mastered")
+    assert scoped["sessions"][0]["audio_evidence_verified"] is False
+
+
 def test_voice_sessions_ingest_parse_ranking_and_tutor_sync(isolated_data):
     hub = _FakeHub()
     payload_report = {

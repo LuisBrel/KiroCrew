@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 VERSION='german-listening-v1'
-LEVELS=('A1','A2','B1','B2')
+LEVELS=('A1','A2','B1','B2','C1')
 
 
 def validate(studios):
@@ -42,7 +42,7 @@ def validate(studios):
         pronunciation=s.get('pronunciation')
         if not isinstance(pronunciation,dict) or not all(isinstance(pronunciation.get(k),str) and pronunciation[k].strip() for k in ('focus','prompt','repair')):
             errors.append('Missing speaking/repair task')
-        if not isinstance(s.get('external_practice'),str) or not re.fullmatch(r'https://www\.goethe\.de/de/spr/prf/ueb/p[ab][12]\.html',s.get('external_practice','')):
+        if not isinstance(s.get('external_practice'),str) or not re.fullmatch(r'https://www\.goethe\.de/de/spr/prf/ueb/p(?:[ab][12]|c1)\.html',s.get('external_practice','')):
             errors.append('Unexpected official-practice destination')
     return errors
 
@@ -57,7 +57,7 @@ def add_to_doc(doc,studios,task):
     doc.add_heading('Listening, pronunciation and communication repair',level=1)
     add_bookmark(doc.paragraphs[-1],'listening_studios')
     add_callout(doc,'Use the audio panel in the complete HTML edition or an explicitly prepared local recording. Answer before opening the transcript. Reading the script is a different practice condition, not listening evidence.',label='Listen before reading',kind='prompt',auto_math=False)
-    doc.add_paragraph('These are original fictional scripts with instructional A1–B2 placement, not official examination tasks. Synthesized speech is controlled practice, not proof of natural-speech readiness. Use the linked official material for additional speakers and assessment conditions.')
+    doc.add_paragraph('The curriculum places original fictional scripts by level. Use synthesized speech for controlled practice and the linked official material for additional speakers and assessment conditions.')
     add_table_with_header(doc,['Evidence condition','What the result can show'],[
         ['Audio only, normal speed, transcript hidden','Comprehension of this particular recording under the recorded replay conditions.'],
         ['Slower audio or transcript opened','Assisted practice; keep it separate from the first listening attempt.'],

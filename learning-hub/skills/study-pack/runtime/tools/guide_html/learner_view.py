@@ -93,6 +93,7 @@ EXCLUDED_FIELDS = {
     "lexical id list": "lexical_inventory: lists of lexicon ids only.",
     "render setting": "meta document/layout/language/proofing settings consumed by the renderer.",
     "speech setting": "Text-to-speech voice name for listening studios.",
+    "lesson route metadata": "Validated app navigation for a specialist lesson. The independent guide shows the authored connection.",
 }
 
 _ID_KEYS = {"id", "base_lexical_id", "review_of", "spelling_alias_of", "verification_id",
@@ -112,6 +113,8 @@ def exclusion_rule(parts) -> str | None:
     strs = [p for p in parts if isinstance(p, str)]
     if strs and strs[0] == "lexical_inventory":
         return "lexical id list"
+    if strs[:3] == ["units", "sections", "specialist_companion"]:
+        return "lesson route metadata"
     if key in _ID_KEYS or (key.endswith("_id") and key != "id"):
         return "identifier"
     if "sha256" in key or key == "hash":
@@ -1062,6 +1065,9 @@ class _Builder:
                 "title_atom": pointer(parts + ("title",)) if isinstance(u.get("title"), str) and u["title"].strip() else None,
                 "priority": u.get("exam_priority") if isinstance(u.get("exam_priority"), str) else None,
                 "kind": "unit", "ptr": pointer(parts)}
+        level = u.get("level")
+        if isinstance(level, str) and re.fullmatch(r"[ABC][12]", level):
+            unit["level"] = level
         used = {"number", "title", "sections", "unit_self_test", "exam_priority", "priority_rationale"}
         blocks = self.focus(u, parts, "exam_priority", ("priority_rationale",))
         for k in ("summary", "objectives", "visuals"):
@@ -1079,7 +1085,7 @@ class _Builder:
 
     def section(self, s, parts, unit_id, si):
         num, title = s.get("number"), s.get("title")
-        return {"id": s["id"].strip() if unit_id == "unit-0-foundations" and isinstance(s.get("id"), str) and s["id"].strip() else None, "unit_id": unit_id,
+        section = {"id": s["id"].strip() if unit_id == "unit-0-foundations" and isinstance(s.get("id"), str) and s["id"].strip() else None, "unit_id": unit_id,
                 **({"_foundation_fingerprint": foundation_fingerprint(s)} if unit_id == "unit-0-foundations" else {}),
                 "number": num if isinstance(num, str) else (str(num) if num is not None else None),
                 "number_atom": pointer(parts + ("number",)) if isinstance(num, str) and num.strip() else None,
@@ -1088,6 +1094,17 @@ class _Builder:
                 "priority": s.get("priority") if isinstance(s.get("priority"), str) else None,
                 "blocks": self.lesson(s, parts, f"{num or ''} {title or ''}".strip()),
                 "ptr": pointer(parts)}
+        companion = s.get("specialist_companion")
+        if isinstance(companion, dict) and companion.get("course_id") == "german-c1":
+            target_unit, target_section = companion.get("unit_id"), companion.get("section_id")
+            if (isinstance(target_unit, str) and re.fullmatch(r"u[1-9]\d*", target_unit)
+                    and isinstance(target_section, str) and re.fullmatch(r"s-\d+(?:-\d+)+", target_section)):
+                section["specialist_companion"] = {"course_id": "german-c1", "unit_id": target_unit,
+                                                   "section_id": target_section}
+                label = companion.get("title")
+                if isinstance(label, str) and label.strip():
+                    section["specialist_companion"]["title"] = label.strip()
+        return section
 
     # ---- front matter (kept short; optional material is collapsed)
     _META_FRONT = ("course_code", "institution", "assessment_type", "course_type")

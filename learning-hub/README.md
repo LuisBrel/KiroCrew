@@ -47,7 +47,7 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
   module order, prerequisite availability, recognized equivalents, streak, daily
   minimum and an exact next module. See
   [degree progress](docs/DEGREE_PROGRESS.md).
-- **German A1-to-B2 planning pace**: a compact Home card below the degree position
+- **B2 planning checkpoint for the German A1–C1 course**: a compact Home card below the degree position
   shows the roadmap's 450-600-hour planning range, timer-recorded German time, the
   rolling 30-day rate, a current-rate ETA only when that rate is observed, and a
   daily-goal ETA. It counts the published 25-unit/48-section guide without treating

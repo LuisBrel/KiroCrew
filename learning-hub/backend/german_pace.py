@@ -1,4 +1,4 @@
-"""Planning-only German A1-to-B2 workload and recorded-pace metrics.
+"""German guide coverage and planning-only B2 workload metrics.
 
 The curriculum roadmap gives a cumulative 600-800 teaching-unit range to B2 at
 45 minutes per teaching unit. That is a planning estimate, not evidence that a
@@ -71,6 +71,8 @@ def _summarize_guide(view) -> dict:
         for row in plan.get("levels", []) if isinstance(row, dict) and isinstance(row.get("level"), str)
     }
     total_units = total_sections = system_units = 0
+    c1 = {"level": "C1", "units": 0, "sections": 0, "unit_from": None, "unit_to": None,
+          "cumulative_teaching_units": None}
     for unit in view["units"]:
         if not isinstance(unit, dict):
             continue
@@ -78,6 +80,13 @@ def _summarize_guide(view) -> dict:
         sections = [s for s in unit.get("sections") or [] if isinstance(s, dict)]
         total_sections += len(sections)
         number = _number(unit.get("number"))
+        if unit.get("level") == "C1":
+            c1["units"] += 1
+            c1["sections"] += len(sections)
+            if number is not None:
+                c1["unit_from"] = min(c1["unit_from"], number) if c1["unit_from"] is not None else number
+                c1["unit_to"] = max(c1["unit_to"], number) if c1["unit_to"] is not None else number
+            continue
         match = next((row for row in plan.get("levels", [])
                       if isinstance(row, dict) and number is not None
                       and type(row.get("unit_from")) is int and type(row.get("unit_to")) is int
@@ -93,7 +102,9 @@ def _summarize_guide(view) -> dict:
             levels.append({**level_rows[row["level"]],
                            "unit_from": row["unit_from"], "unit_to": row["unit_to"],
                            "cumulative_teaching_units": row.get("cumulative_teaching_units")})
-    return {"state": "ready", "title": "German A1 to B2", "units": total_units,
+    if c1["units"]:
+        levels.append(c1)
+    return {"state": "ready", "title": f"German A1 to {'C1' if c1['units'] else 'B2'}", "units": total_units,
             "sections": total_sections, "system_units": system_units, "levels": levels}
 
 
@@ -192,10 +203,11 @@ def view(*, entries, prefs, now=None, learner_view=None) -> dict:
     goal_eta = _eta(remaining, goal_minutes, today)
     if goal_eta["state"] == "unavailable":
         goal_eta["state"] = "no-daily-goal" if goal_minutes is None else "unavailable"
+    guide = guide_summary(learner_view)
     return {
         "schema_version": "learning-hub.german-b2-pace/v1",
         "course_id": COURSE_ID,
-        "course_title": "German A1 to B2",
+        "course_title": guide.get("title", "German"),
         "target_level": "B2",
         "state": "ready",
         "as_of": today,
@@ -229,6 +241,6 @@ def view(*, entries, prefs, now=None, learner_view=None) -> dict:
             "state": "not-recorded",
             "detail": "No evidence-backed CEFR level is recorded. Official four-skill calibration and human review remain separate.",
         },
-        "guide": guide_summary(learner_view),
+        "guide": guide,
         "caveat": plan["certification_boundary"],
     }

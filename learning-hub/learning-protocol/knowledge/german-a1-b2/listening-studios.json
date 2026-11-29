@@ -403,6 +403,148 @@
         "repair": "Ask each listener to identify both concerns. A retained accent is not a failure if meaning, contrast and qualifications remain intelligible."
       },
       "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pb2.html"
+    },
+    {
+      "id": "DE-LISTEN-C1-AUSWERTUNG",
+      "level": "C1",
+      "title": "Eine Zahl, zwei Deutungen",
+      "voice": "Anna",
+      "rate": 175,
+      "transcript": "Bevor wir über die Verlängerung des Projekts abstimmen, möchte ich einen Satz im Entwurf präzisieren. Dort steht, seit Einführung der Beratung seien die Abbrüche deutlich zurückgegangen. Das stimmt für die beiden befragten Standorte. Allerdings wurden gerade diese Standorte ausgewählt, weil ihre Leitungen schon zuvor zusätzliche Sprechstunden angeboten hatten. Ob die neue Beratung den Ausschlag gab, können wir deshalb nicht sagen. Nun wäre es genauso voreilig, das Projekt für wirkungslos zu erklären. Mein Vorschlag lautet: Wir führen die Beratung im Winter fort, erfassen aber auch Standorte ohne zusätzliche Sprechstunde. Den Abschlussbericht sollten wir erst danach veröffentlichen. Die kurze Mitteilung für die Familien kann hingegen nächste Woche erscheinen, sofern sie nur beschreibt, wo sie einen Beratungstermin bekommen.",
+      "gist": "Trenne Beobachtung, Erklärung und Entscheidung. Achte darauf, welche Veröffentlichung warten soll.",
+      "questions": [
+        {
+          "question": "Welche Aussage belegt die Erhebung?",
+          "options": [
+            "Die Beratung verhinderte Abbrüche an allen Standorten.",
+            "An zwei ausgewählten Standorten gingen die Abbrüche zurück.",
+            "Die zusätzlichen Sprechstunden waren wirkungslos."
+          ],
+          "correct": 1,
+          "evidence": "Das stimmt für die beiden befragten Standorte.",
+          "reason": "Beobachtet wurde ein Rückgang in einer ausgewählten Gruppe. Seine Ursache bleibt offen."
+        },
+        {
+          "question": "Warum erwähnt die Sprecherin die früheren Sprechstunden?",
+          "options": [
+            "Sie nennt eine mögliche andere Erklärung.",
+            "Sie kündigt deren Abschaffung an.",
+            "Sie begründet eine bereits bewiesene Ursache."
+          ],
+          "correct": 0,
+          "evidence": "weil ihre Leitungen schon zuvor zusätzliche Sprechstunden angeboten hatten",
+          "reason": "Die Auswahl erschwert die Zuordnung des Rückgangs zur neuen Beratung."
+        },
+        {
+          "question": "Was darf schon nächste Woche erscheinen?",
+          "options": [
+            "Der Abschlussbericht mit kausaler Auswertung.",
+            "Eine Empfehlung, das Projekt auszuweiten.",
+            "Eine Mitteilung mit Informationen zur Terminvereinbarung."
+          ],
+          "correct": 2,
+          "evidence": "sofern sie nur beschreibt, wo sie einen Beratungstermin bekommen",
+          "reason": "Die Bedingung beschränkt Inhalt und Zweck dieser Mitteilung."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Markiere den Gegensatz zwischen Beobachtung und Erklärung.",
+        "prompt": "Fasse den Befund für eine Familie in zwei Sätzen zusammen.",
+        "repair": "Bitte dein Gegenüber zu sagen, was sicher feststeht und was offenbleibt."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pc1.html"
+    },
+    {
+      "id": "DE-LISTEN-C1-ABSPRACHE",
+      "level": "C1",
+      "title": "Zwischen Zustimmung und Vorbehalt",
+      "voice": "Anna",
+      "rate": 175,
+      "transcript": "Im Protokoll lese ich, die Anwohner hätten der neuen Lieferregelung zugestimmt. So eindeutig war unser Gespräch gestern nicht. Niemand wollte den Versuch von vornherein ausschließen; mehrere Nachbarn waren sogar bereit, einen Monat lang Rückmeldungen zu sammeln. Ihr Einwand bezog sich auf den Beginn um sechs Uhr. Frau Berger meinte, sie könne sich eine frühere Anlieferung vorstellen, sofern die Fahrzeuge den Innenhof erst nach sieben befahren. Das ist weder ein generelles Einverständnis noch eine Ablehnung. Ich würde im Protokoll daher festhalten, dass ein zeitlich begrenzter Versuch unter dieser Bedingung zur Diskussion steht. Bevor wir die Firmen anschreiben, sollten die Anwohner die Formulierung bis Donnerstag prüfen können. Antwortet bis dahin niemand, bedeutet das lediglich, dass keine Rückmeldung vorliegt. Den Versuch beschließen müssen wir in der nächsten Sitzung.",
+      "gist": "Unterscheide eine bedingte Bereitschaft von einem Beschluss. Notiere, wer welchen Schritt übernimmt.",
+      "questions": [
+        {
+          "question": "Welche Formulierung trifft die Haltung der Anwohner am besten?",
+          "options": [
+            "Sie haben den Versuch unterzeichnet.",
+            "Sie lehnen jede frühe Lieferung ab.",
+            "Sie erwägen einen Versuch unter einer zeitlichen Bedingung."
+          ],
+          "correct": 2,
+          "evidence": "unter dieser Bedingung zur Diskussion steht",
+          "reason": "Die Sprecherin korrigiert die zu starke Behauptung einer Zustimmung."
+        },
+        {
+          "question": "Welche Grenze setzt Frau Berger?",
+          "options": [
+            "Keine Fahrzeuge im Innenhof vor sieben Uhr.",
+            "Keine Rückmeldungen nach sieben Uhr.",
+            "Keine Anlieferung außerhalb des Innenhofs."
+          ],
+          "correct": 0,
+          "evidence": "sofern die Fahrzeuge den Innenhof erst nach sieben befahren",
+          "reason": "Die Einschränkung gilt für das Befahren des Innenhofs."
+        },
+        {
+          "question": "Wie soll Schweigen bis Donnerstag behandelt werden?",
+          "options": [
+            "Als einstimmige Zustimmung.",
+            "Als ausbleibende Rückmeldung, ohne den Beschluss vorwegzunehmen.",
+            "Als Auftrag, den Versuch sofort abzusagen."
+          ],
+          "correct": 1,
+          "evidence": "dass keine Rückmeldung vorliegt",
+          "reason": "Über den Versuch entscheidet erst die nächste Sitzung."
+        }
+      ],
+      "pronunciation": {
+        "focus": "Betone Bedingung und Vorbehalt so, dass der Unterschied hörbar wird.",
+        "prompt": "Formuliere für eine Firma eine sachliche Rückfrage ohne eine Zustimmung zu unterstellen.",
+        "repair": "Lass dir die Bedingung wiedergeben und präzisiere bei Bedarf den Ort oder die Uhrzeit."
+      },
+      "external_practice": "https://www.goethe.de/de/spr/prf/ueb/pc1.html"
     }
-  ]
+  ],
+  "study_locations": {
+    "german": {
+      "s-4-1": [
+        "DE-LISTEN-A1-PLAN"
+      ],
+      "s-5-2": [
+        "DE-LISTEN-A1-SHOP"
+      ],
+      "s-11-1": [
+        "DE-LISTEN-A2-TRAVEL"
+      ],
+      "s-10-1": [
+        "DE-LISTEN-A2-APPOINTMENT"
+      ],
+      "s-17-1": [
+        "DE-LISTEN-B1-WORK"
+      ],
+      "s-19-1": [
+        "DE-LISTEN-B1-REPAIR"
+      ],
+      "s-22-1": [
+        "DE-LISTEN-B2-EVIDENCE"
+      ],
+      "s-25-1": [
+        "DE-LISTEN-B2-POSITIONS"
+      ],
+      "s-29-1": [
+        "DE-LISTEN-C1-AUSWERTUNG"
+      ],
+      "s-28-2": [
+        "DE-LISTEN-C1-ABSPRACHE"
+      ]
+    },
+    "german-c1": {
+      "s-11-2": [
+        "DE-LISTEN-C1-AUSWERTUNG"
+      ],
+      "s-10-2": [
+        "DE-LISTEN-C1-ABSPRACHE"
+      ]
+    }
+  }
 }

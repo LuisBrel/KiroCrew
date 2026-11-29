@@ -13,9 +13,9 @@
       "audience_tier": "b2_ready",
       "prereq_ids": [],
       "prerequisites": {
-        "title": "B2 Readiness Self-Check",
-        "required": true,
-        "instructions": "Answer all four prompts before opening the worked solution. Score one point per criterion fully met on your first unaided attempt.",
+        "title": "Local syntax diagnostic",
+        "required": false,
+        "instructions": "Try these four grammatical prompts without help before revealing the examples. Mark which forms need rehearsal.",
         "rubric": [
           {
             "skill": "Main and subordinate clause order",
@@ -44,14 +44,15 @@
         ],
         "pass_score": 4,
         "max_score": 4,
-        "pass_criteria": "Continue to DEC0.1 only once all four criteria are met independently.",
-        "if_not_ready": "Review the B2 skill for each missed criterion and retry with fresh sentences before proceeding."
+        "pass_criteria": "Four successful forms show control of this narrow syntax set. Assess the other B2 skills separately before drawing a level conclusion.",
+        "if_not_ready": "Practise each missed form with a new example. One syntax item does not settle overall readiness."
       },
       "plain_english_hook": "In conversation you might say why a delivery arrived late. A report can name the same reason in a short phrase and give the reader the outcome right away.",
       "summary": "Convert clauses into compact noun phrases and back, preserving the logical relation, participants, and relevant timing.",
       "intuitive_explanation": "Begin by naming the relation between the two events. A causal `weil`-clause can become `wegen` or `aufgrund` plus a noun phrase. A concession with `obwohl` can become a `trotz` phrase. In the new sentence, keep the details the reader needs to recover who did what and when. An explicit clause gives you more room to state those details.",
       "key_points": [
-        "Mandatory B2 Readiness Self-Check. Complete the first worked example before starting the lesson transformations. Continue at 4/4 on an unaided attempt."
+        "Use the four prompts to choose what to revise before practising clause compression.",
+        "Collect separate evidence from unseen reading, listening, writing, spoken production and interaction, and mediation."
       ],
       "tiered_examples": {
         "everyday": "In a text message, `Weil es stark regnet, bleiben wir zu Hause` sounds conversational. The shorter `Wegen des starken Regens bleiben wir zu Hause` puts the weather in one compact phrase.",
@@ -83,16 +84,16 @@
       },
       "worked_examples": [
         {
-          "title": "B2 Readiness Self-Check",
-          "difficulty": "B2 prerequisite",
-          "question": "Answer all four prompts before opening the worked solution. Score one point per criterion fully met on your first unaided attempt. 1. Start `Wir verschieben den Termin, weil der Raum belegt ist` with the weil-clause. 2. Fill in `mit ___ neu___ Plan` using the definite article, then name the case. 3. Complete `Der Bericht, der gestern ___ ___, liegt vor` using `prüfen` in the Präteritum passive. 4. Rewrite `Ich habe keine Zeit und komme nicht mit` as a hypothetical condition and result with `wenn`.",
+          "title": "Local syntax diagnostic",
+          "difficulty": "B2 syntax",
+          "question": "Attempt the local syntax questions before revealing the model. 1. Start `Wir verschieben den Termin, weil der Raum belegt ist` with the weil-clause. 2. Fill in `mit ___ neu___ Plan` using the definite article, then name the case. 3. Complete `Der Bericht, der gestern ___ ___, liegt vor` using `prüfen` in the Präteritum passive. 4. Rewrite `Ich habe keine Zeit und komme nicht mit` as a hypothetical condition and result with `wenn`.",
           "steps": [
             "Main and subordinate clause order. `Weil der Raum belegt ist, verschieben wir den Termin.` Keep `ist` at the end of the weil-clause and put `verschieben` immediately after the comma.",
             "Case and adjective endings. `mit dem neuen Plan` (Dativ) Supply `dem` and `-en` and identify the dative.",
             "Past passive and relative clauses. `Der Bericht, der gestern geprüft wurde, liegt vor.` Use the participle and the past passive auxiliary in the right order.",
             "Hypothetical conditions. `Wenn ich Zeit hätte, würde ich mitkommen.` Also accept `käme ich mit`. Use Konjunktiv II for both the hypothetical condition and its result."
           ],
-          "answer": "Required score 4/4. Continue to DEC0.1 only once all four criteria are met independently. Review the B2 skill for each missed criterion and retry with fresh sentences before proceeding."
+          "answer": "Four successful forms show control of this narrow syntax set. Assess the other B2 skills separately before drawing a level conclusion. Practise each missed form with a new example. One syntax item does not settle overall readiness."
         },
         {
           "title": "Compress a cause and preserve the affected group",
@@ -124,6 +125,12 @@
           "type": "standard",
           "hint": "Turn `steigender Nachfrage` into a subject and a past verb.",
           "answer": "`Obwohl die Nachfrage stieg, blieben die Preise stabil.`"
+        },
+        {
+          "question": "Choose a public issue and collect B2 entry evidence using one unread article and one unheard recording.",
+          "type": "standard",
+          "hint": "Perform each component independently and change the topic for the repetition.",
+          "answer": "Use notes to show you located the claim, evidence and a limitation separately in the article and recording. Write a concise position with a reason and counterpoint. Give a recorded two-minute account, then reply to an unplanned partner objection. Relay the main point in a short message for a colleague who did not see the source. Mark each component separately as ready for this task, needs practice or unassessed. Agree on targeted review for weaker skills and repeat after a gap. A text transcript is not an audio sample. Ask a proficient reviewer to assess consequential judgments."
         }
       ],
       "deep_formal_note": "Check the new preposition’s case. `Aufgrund der Unterbrechung` and `trotz des Anstiegs` show the genitive, and `nach der Freigabe` shows the dative. Nominalizations leave tense and voice implicit, while prepositions like `nach` can preserve temporal relations. When reversing a nominalization, use context to recover tense, voice, and arguments. A noun like `Prüfung` can leave the examiner implicit, or it can name one with `durch`."
@@ -275,7 +282,7 @@
           "answer": "`mit dem gestern neu kalibrierten Sensor`"
         }
       ],
-      "deep_formal_note": "An attributive participle inflects like an adjective, so its ending depends on case, gender, number, and the determiner. Partizip I typically attributes an active process (`die wartenden Gäste`). Partizip II can have passive or resultative force (`das reparierte Gerät`) and can also describe a completed change involving the noun itself (`die verblühte Blume`). Its availability depends on the verb and the noun’s semantic role. The attributive gerundive (`die zu prüfenden Daten`) can encode necessity or possibility according to context. Recover concrete tense and voice from context when expanding any of these phrases."
+      "deep_formal_note": "An attributive participle inflects like an adjective, so its ending depends on case, gender, number, and the determiner. Partizip I typically attributes an active process (`die wartenden Gäste`). Partizip II can have passive or resultative force (`das reparierte Gerät`) and can also describe a completed change involving the noun itself (`die verblühte Blume`). Its availability depends on the verb and the noun’s semantic role. The attributive gerundive (`die zu prüfenden Daten`) can encode necessity or possibility according to context. Recover concrete tense and voice from context when expanding any of these phrases. Expand an attribute to a relative clause to inspect what still transfers. Die gestern veröffentlichte Studie becomes die Studie, die gestern veröffentlicht wurde. If you require a specific actor, sequence or distinction between a required and a completed action, retain enough language to express it when compressing or expanding."
     }
   ]
 }

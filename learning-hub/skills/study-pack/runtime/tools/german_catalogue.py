@@ -15,7 +15,7 @@ from tools.german_lexical import project, word_class, UNKNOWN
 from docx.shared import Pt
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 
-LEVELS=('A1','A2','B1','B2')
+LEVELS=('A1','A2','B1','B2','C1')
 GROUPS=(('verb','Verbs'),('noun','Nouns'),('adjective','Adjectives'),
         ('adverb','Adverbs'),('preposition','Prepositions'),
         ('pronoun-determiner','Pronouns and determiners'),('conjunction','Conjunctions'),
@@ -45,7 +45,7 @@ def group_anchor(reference_id,pos):
 
 
 def level_of(reference):
-    found=re.fullmatch(r'DE-LEXICON-(A1|A2|B1|B2)',str(reference.get('id','')))
+    found=re.fullmatch(r'DE-LEXICON-(A1|A2|B1|B2|C1)',str(reference.get('id','')))
     return found.group(1) if found else None
 
 
@@ -99,8 +99,8 @@ class Catalogue:
                 elif word_class(target.get('pos'))!=word_class(item.get('pos')):
                     self.errors.append('Review changes the word class: '+term(item))
         expected=package.get('meta',{}).get('lexical_levels',self.levels)
-        if list(expected)!=sorted(set(expected),key=lambda x:LEVELS.index(x) if x in LEVELS else 99):
-            self.errors.append('Expected lexical levels must be unique and ordered A1 to B2')
+        if any(level not in LEVELS for level in expected) or list(expected)!=[level for level in LEVELS if level in expected]:
+            self.errors.append('Expected lexical levels must be unique and ordered from A1 through C1')
         if set(expected)!=set(self.levels):self.errors.append('Declared levels do not match the available lexical banks')
         inventory=package.get('lexical_inventory')
         if package.get('meta',{}).get('lexical_layout')=='level-wordclass-v2' and not inventory:
@@ -345,9 +345,9 @@ def add_roadmap(doc,catalogue):
         rows.append([level,str(counts['headword_entries']),str(parts.get('verb',0)),str(parts.get('noun',0)),str(counts['entries']-counts['headword_entries'])])
     doc.add_heading('Progressive vocabulary: one first-introduction record',level=2)
     add_table_with_header(doc,['Level','Headword / phrase records','Verb infinitives','Nouns','Inflected forms / review aliases'],rows,widths_dxa=[800,2490,1810,1390,2870],auto_math=False)
-    add_callout(doc,'A1 introduces the first group; A2, B1 and B2 add new records and reuse earlier language in more demanding tasks. Repeated practice is intentional review, not a second new-word introduction. Participle and finite-form records and explicit spelling aliases are counted separately from headwords.',label='How the levels connect',kind='info',auto_math=False)
+    add_callout(doc,'Later levels add new records and reuse earlier language in more demanding tasks. Participle and finite-form records and explicit spelling aliases are counted separately from headwords.',label='How the levels connect',kind='info',auto_math=False)
     doc.add_paragraph('Within each level use verbs, nouns, adjectives and the other word-class sections. Learn meaning and the relevant forms together; produce a changed sentence, revisit it later and distinguish recognition from independent use.')
-    doc.add_paragraph('These are authored curriculum levels. The inventory is not certified to contain every German word needed by every A1–B2 learner. Source-list coverage, grammar, reading, listening, speaking and writing need separate evidence; a vocabulary count is not a CEFR certificate.')
+    doc.add_paragraph('These records are selected for the curriculum. Source-list coverage, grammar, reading, listening, speaking and writing each need evidence. CEFR performance is assessed separately from vocabulary counts.')
     if report['missing_metadata_entries']:
         doc.add_paragraph(str(report['missing_metadata_entries'])+' canonical entries still lack at least one required property. Missing cells are explicit review tasks; they must not be interpreted as "no", "regular" or "not applicable".')
     return report

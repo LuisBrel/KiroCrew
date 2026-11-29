@@ -1826,6 +1826,523 @@
     "Idioms are fixed: verb and valency stay (jemandem auf die Nerven gehen)",
     "Connotation: neutral vs loaded words"
    ]
+  },
+  {
+   "id": "DE-26.1",
+   "section": "26.1",
+   "lesson_title": "Kasus, Rektion und belastbare Kollokationen",
+   "title": "Kasus, Rektion und belastbare Kollokationen",
+   "covers": [
+    "Kasus, Rektion und belastbare Kollokationen#rule"
+   ],
+   "when": [
+    "Revise a meeting note so the reader can recover who participated, what the proposal depends on, and whose objection is recorded."
+   ],
+   "pattern": [
+    "an der Anhörung teilnehmen",
+    "sich auf den Einwand beziehen",
+    "von einem glaubwürdigen Zeugen abhängen",
+    "aufgrund eines glaubwürdigen Zeugen"
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "dative",
+    "accusative",
+    "dative with weak noun",
+    "genitive in this formal pattern"
+   ],
+   "pitfalls": [
+    "Der Bericht bezieht sich auf den Einwand. Sich beziehen auf requires accusative. Compare teilnehmen an der Anhörung, with dative."
+   ],
+   "sheet": [
+    "an der Anhörung teilnehmen",
+    "sich auf den Einwand beziehen",
+    "von einem glaubwürdigen Zeugen abhängen",
+    "aufgrund eines glaubwürdigen Zeugen"
+   ],
+   "example": {
+    "task": "Rewrite the same note for a public summary. Keep the source of the statement clear and use teilnehmen an, sich beziehen auf, abhängen von and the dative form of Zeuge.",
+    "answer": "A possible rewrite: Der Ausschuss bezieht sich auf den Einwand. An der Sitzung nahm ein Zeuge teil. Der nächste Schritt hängt von seiner Aussage ab. Der Ausschuss hört einem glaubwürdigen Zeugen zu. The forms den Einwand, der Sitzung and einem glaubwürdigen Zeugen follow their own government. Ensure the paraphrase preserves that a decision still depends on evidence.",
+    "lines": [
+     "an der Anhörung teilnehmen",
+     "sich auf den Einwand beziehen",
+     "von einem glaubwürdigen Zeugen abhängen",
+     "aufgrund eines glaubwürdigen Zeugen"
+    ]
+   }
+  },
+  {
+   "id": "DE-26.2",
+   "section": "26.2",
+   "lesson_title": "Nominalstil, Satzklammer und Informationsstruktur",
+   "title": "Nominalstil, Satzklammer und Informationsstruktur",
+   "covers": [
+    "Nominalstil, Satzklammer und Informationsstruktur#rule"
+   ],
+   "when": [
+    "Move from a compact institutional formulation to plain instructions and back, preserving responsibility, sequence and eligibility."
+   ],
+   "pattern": [
+    "Nach der Prüfung entscheidet die Verwaltung.",
+    "Die Verwaltung prüft die Unterlagen.",
+    "Prüfung der eingereichten Unterlagen",
+    "Fehlt eine Anlage, meldet sich die Verwaltung."
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "one initial constituent, followed by finite verb",
+    "actor and action explicit",
+    "genitive plus adjectival ending",
+    "connected conditional clauses"
+   ],
+   "pitfalls": [
+    "The finite clause names who acts and whose documents are involved. The shorter nominal phrase works as a heading when the message supplies those details."
+   ],
+   "sheet": [
+    "Nach der Prüfung entscheidet die Verwaltung.",
+    "Die Verwaltung prüft die Unterlagen.",
+    "Prüfung der eingereichten Unterlagen",
+    "Fehlt eine Anlage, meldet sich die Verwaltung."
+   ],
+   "example": {
+    "task": "Write a two-line service update and a formal heading for the same process. State what happens when an attachment is missing.",
+    "answer": "Status: Ihre Unterlagen sind eingegangen. Fehlt eine Anlage, meldet sich die Verwaltung vor der Entscheidung bei Ihnen. Heading: Prüfung eingereichter Antragsunterlagen. Keep the actor, sequence and condition clear. A heading can be compact because the details remain in the message.",
+    "lines": [
+     "Nach der Prüfung entscheidet die Verwaltung.",
+     "Die Verwaltung prüft die Unterlagen.",
+     "Prüfung der eingereichten Unterlagen",
+     "Fehlt eine Anlage, meldet sich die Verwaltung."
+    ]
+   }
+  },
+  {
+   "id": "DE-27.1",
+   "section": "27.1",
+   "lesson_title": "Indirekte Rede und Evidenz abstufen",
+   "title": "Indirekte Rede und Evidenz abstufen",
+   "covers": [
+    "Indirekte Rede und Evidenz abstufen#rule"
+   ],
+   "when": [
+    "Write a balanced account of a claim, a confirmed observation and a remaining verification question."
+   ],
+   "pattern": [
+    "der Dienst sei stabil",
+    "man habe Fehler behoben",
+    "Laut Protokoll ist der Neustart belegt.",
+    "Ob der Dienst dauerhaft stabil läuft, bleibt offen."
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "Konjunktiv I",
+    "Konjunktiv I auxiliary + participle",
+    "independent source, indicative",
+    "question embedded without an answer"
+   ],
+   "pitfalls": [
+    "Die Sprecherin sagte, der Betrieb sei stabil. The claim is still attributed to the speaker. A separate source is required to verify stability."
+   ],
+   "sheet": [
+    "der Dienst sei stabil",
+    "man habe Fehler behoben",
+    "Laut Protokoll ist der Neustart belegt.",
+    "Ob der Dienst dauerhaft stabil läuft, bleibt offen."
+   ],
+   "example": {
+    "task": "Report the two speaker claims indirectly, then state the independently confirmed fact and one remaining uncertainty.",
+    "answer": "Die Sprecherin sagte, der Dienst sei wieder stabil und man habe am Dienstag zwei Fehler behoben. Bestätigt ist laut Betriebsprotokoll der Neustart. Ob der Dienst dauerhaft stabil läuft, bleibt offen. Separate attribution, corroboration and uncertainty.",
+    "lines": [
+     "der Dienst sei stabil",
+     "man habe Fehler behoben",
+     "Laut Protokoll ist der Neustart belegt.",
+     "Ob der Dienst dauerhaft stabil läuft, bleibt offen."
+    ]
+   }
+  },
+  {
+   "id": "DE-27.2",
+   "section": "27.2",
+   "lesson_title": "Zwei Quellen auswerten und eine Empfehlung begrenzen",
+   "title": "Zwei Quellen auswerten und eine Empfehlung begrenzen",
+   "covers": [
+    "Zwei Quellen auswerten und eine Empfehlung begrenzen#rule"
+   ],
+   "when": [
+    "Compare two accounts of the same small pilot and make a defensible recommendation with a clear limitation."
+   ],
+   "pattern": [
+    "Die Wartezeit sank zwar, doch die Teilnahme war freiwillig.",
+    "Das gilt insofern, als nur Team Nord untersucht wurde.",
+    "Wir empfehlen den Versuch unter der Voraussetzung, dass Rückfragen erfasst werden.",
+    "Sollten die Rückfragen steigen, prüfen wir den Ablauf erneut."
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "acknowledge both observations",
+    "narrow the application",
+    "stated decision condition",
+    "observable revision trigger"
+   ],
+   "pitfalls": [
+    "No causal effect follows from this pilot alone. Only one team participated, and participation was voluntary. Recommend a comparison and specify a stopping condition."
+   ],
+   "sheet": [
+    "Die Wartezeit sank zwar, doch die Teilnahme war freiwillig.",
+    "Das gilt insofern, als nur Team Nord untersucht wurde.",
+    "Wir empfehlen den Versuch unter der Voraussetzung, dass Rückfragen erfasst werden.",
+    "Sollten die Rückfragen steigen, prüfen wir den Ablauf erneut."
+   ],
+   "example": {
+    "task": "Write an executive note that acknowledges both sources, recommends a next step and specifies what would count against it.",
+    "answer": "Im Team Nord gingen die Wartezeiten zurück. Der Personalrat weist darauf hin, dass die Teilnahme freiwillig war. Deshalb empfehle ich einen zweiten Pilotversuch mit einem anderen Team. Bleiben die Wartezeiten dort unverändert oder steigen die Rückfragen, sollten wir die Einführung neu bewerten. Avoid presenting the observed decline as a verified causal effect.",
+    "lines": [
+     "Die Wartezeit sank zwar, doch die Teilnahme war freiwillig.",
+     "Das gilt insofern, als nur Team Nord untersucht wurde.",
+     "Wir empfehlen den Versuch unter der Voraussetzung, dass Rückfragen erfasst werden.",
+     "Sollten die Rückfragen steigen, prüfen wir den Ablauf erneut."
+    ]
+   }
+  },
+  {
+   "id": "DE-28.1",
+   "section": "28.1",
+   "lesson_title": "Eine formelle Mitteilung für zwei Zielgruppen vermitteln",
+   "title": "Eine formelle Mitteilung für zwei Zielgruppen vermitteln",
+   "covers": [
+    "Eine formelle Mitteilung für zwei Zielgruppen vermitteln#rule"
+   ],
+   "when": [
+    "Preserve the relevant source meaning while giving an administrator and a colleague the information each needs."
+   ],
+   "pattern": [
+    "Ich bitte um eine Verlängerung bis Montag.",
+    "Wegen der Wartung kann ich am Donnerstag nichts hochladen.",
+    "Die Verlängerung wird individuell geprüft.",
+    "Bitte teilen Sie mir mit, ob ich am Montag einreichen darf."
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "clear action and date",
+    "preserve operational fact",
+    "no guarantee",
+    "confirmation request"
+   ],
+   "pitfalls": [
+    "Learners with upload difficulties should contact the office by Wednesday. It reviews extensions individually. Friday remains the general deadline."
+   ],
+   "sheet": [
+    "Ich bitte um eine Verlängerung bis Montag.",
+    "Wegen der Wartung kann ich am Donnerstag nichts hochladen.",
+    "Die Verlängerung wird individuell geprüft.",
+    "Bitte teilen Sie mir mit, ob ich am Montag einreichen darf."
+   ],
+   "example": {
+    "task": "Write a formal request for submission on Monday and a message to a colleague. Preserve the reporting deadline and avoid turning an individual decision into a general extension.",
+    "answer": "Formal: Sehr geehrte Damen und Herren, wegen der angekündigten Systemwartung bitte ich um eine Verlängerung meiner Antragsfrist bis Montag. Könnten Sie mir bis Mittwoch mitteilen, ob das möglich ist? Colleague: Donnerstag fällt der Upload aus. Melde dich bei Schwierigkeiten bis Mittwoch beim Sekretariat. Eine Verlängerung gilt erst nach individueller Bestätigung.",
+    "lines": [
+     "Ich bitte um eine Verlängerung bis Montag.",
+     "Wegen der Wartung kann ich am Donnerstag nichts hochladen.",
+     "Die Verlängerung wird individuell geprüft.",
+     "Bitte teilen Sie mir mit, ob ich am Montag einreichen darf."
+    ]
+   }
+  },
+  {
+   "id": "DE-28.2",
+   "section": "28.2",
+   "lesson_title": "Einwände moderieren und Vereinbarungen sichern",
+   "title": "Einwände moderieren und Vereinbarungen sichern",
+   "covers": [
+    "Einwände moderieren und Vereinbarungen sichern#rule"
+   ],
+   "when": [
+    "Surface two interests, reformulate a disagreement fairly, and record the resulting conditional agreement or unresolved point."
+   ],
+   "pattern": [
+    "Wenn ich Sie richtig verstehe, geht es um …",
+    "Einerseits …, andererseits …",
+    "Wäre ein Wechselmodell denkbar?",
+    "Für Donnerstag fehlt noch eine Zusage."
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "allow correction",
+    "preserve both interests",
+    "ask rather than presume",
+    "name the open condition"
+   ],
+   "pitfalls": [
+    "Donnerstag wurde vorgeschlagen, aber noch nicht bestätigt. Ask for explicit confirmation and retain the open item."
+   ],
+   "sheet": [
+    "Wenn ich Sie richtig verstehe, geht es um …",
+    "Einerseits …, andererseits …",
+    "Wäre ein Wechselmodell denkbar?",
+    "Für Donnerstag fehlt noch eine Zusage."
+   ],
+   "example": {
+    "task": "As moderator, ask one neutral question, propose a split schedule and record the response only if the parties explicitly agree.",
+    "answer": "Welche Nachmittage benötigen Sie zwingend? Wäre ein Wechselmodell an zwei Tagen denkbar? Eine tragfähige Zusammenfassung lautet: Einen Test am Dienstag haben beide bestätigt. Für Donnerstag fehlt noch eine Zusage. Keep the unresolved point visible.",
+    "lines": [
+     "Wenn ich Sie richtig verstehe, geht es um …",
+     "Einerseits …, andererseits …",
+     "Wäre ein Wechselmodell denkbar?",
+     "Für Donnerstag fehlt noch eine Zusage."
+    ]
+   }
+  },
+  {
+   "id": "DE-29.1",
+   "section": "29.1",
+   "lesson_title": "Einen längeren Vortrag erschließen und zusammenfassen",
+   "title": "Einen längeren Vortrag erschließen und zusammenfassen",
+   "covers": [
+    "Einen längeren Vortrag erschließen und zusammenfassen#rule"
+   ],
+   "when": [
+    "Recover a speaker’s claim, example and reservation from an original briefing. Report them in a short spoken or written synthesis."
+   ],
+   "pattern": [
+    "Im Bericht geht es um die Frage, ob …",
+    "Ausschlaggebend ist, ob …",
+    "Die Daten stammen aus einer einzigen Niederlassung.",
+    "Der Bericht empfiehlt daher zunächst …"
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "framing subordinate clause",
+    "identify decisive criterion",
+    "scope of evidence",
+    "restate the proposed action"
+   ],
+   "pitfalls": [
+    "More employed callers could phone before work. Whether the existing staff can cover added demand remains open. The pilot sampled one branch."
+   ],
+   "sheet": [
+    "Im Bericht geht es um die Frage, ob …",
+    "Ausschlaggebend ist, ob …",
+    "Die Daten stammen aus einer einzigen Niederlassung.",
+    "Der Bericht empfiehlt daher zunächst …"
+   ],
+   "example": {
+    "task": "With the script hidden, listen to a partner read the briefing and write claim, example and limitation. Then give a spontaneous 60–90 second synthesis or a separate written one if audio is unavailable.",
+    "answer": "Main proposal: test earlier phone advice in two further locations. Pilot reason: more working people could call before work. Limit: one site and uncertain capacity. The planned experiment is not a permanent decision. Keep reception and production samples separately and label reading appropriately if text was used.",
+    "lines": [
+     "Im Bericht geht es um die Frage, ob …",
+     "Ausschlaggebend ist, ob …",
+     "Die Daten stammen aus einer einzigen Niederlassung.",
+     "Der Bericht empfiehlt daher zunächst …"
+    ]
+   }
+  },
+  {
+   "id": "DE-29.2",
+   "section": "29.2",
+   "lesson_title": "Institutionelle Texte prüfen und begründet antworten",
+   "title": "Institutionelle Texte prüfen und begründet antworten",
+   "covers": [
+    "Institutionelle Texte prüfen und begründet antworten#rule"
+   ],
+   "when": [
+    "Read a fictional institutional decision for its exact scope and respond with evidence, an explicit request and the relevant condition."
+   ],
+   "pattern": [
+    "sofern die Teilnahmebestätigung vorliegt",
+    "anhand der Upload-Bestätigung",
+    "Das Büro kann eine Nachreichung zulassen.",
+    "Ich bitte darum, den Vorgang zu prüfen."
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "finite verb last",
+    "fixed phrase with genitive",
+    "potential permission",
+    "specific request plus infinitive phrase"
+   ],
+   "pitfalls": [
+    "Bei nachgewiesenem technischem Ausfall kann das Büro eine Nachreichung zulassen. This preserves discretion and its stated condition."
+   ],
+   "sheet": [
+    "sofern die Teilnahmebestätigung vorliegt",
+    "anhand der Upload-Bestätigung",
+    "Das Büro kann eine Nachreichung zulassen.",
+    "Ich bitte darum, den Vorgang zu prüfen."
+   ],
+   "example": {
+    "task": "Draft a reply requesting review because your confirmation was uploaded before the deadline. Give evidence and a next step without asserting any guaranteed exception.",
+    "answer": "Sehr geehrte Damen und Herren, laut Upload-Bestätigung habe ich den Nachweis vor Ablauf der Frist eingereicht. Die Bestätigung füge ich bei. Ich bitte darum, die Zurückstellung zu prüfen und mir mitzuteilen, ob weitere Unterlagen erforderlich sind. Keep the request and evidence distinct. The source grants no automatic approval.",
+    "lines": [
+     "sofern die Teilnahmebestätigung vorliegt",
+     "anhand der Upload-Bestätigung",
+     "Das Büro kann eine Nachreichung zulassen.",
+     "Ich bitte darum, den Vorgang zu prüfen."
+    ]
+   }
+  },
+  {
+   "id": "DE-30.1",
+   "section": "30.1",
+   "lesson_title": "Implizite Wertung, Kollokationen und Stilwechsel",
+   "title": "Implizite Wertung, Kollokationen und Stilwechsel",
+   "covers": [
+    "Implizite Wertung, Kollokationen und Stilwechsel#rule"
+   ],
+   "when": [
+    "Identify the evidence for an implied stance and adapt an evaluation to a report or interpersonal conversation."
+   ],
+   "pattern": [
+    "Die Formulierung könnte ironisch gemeint sein.",
+    "Dafür spricht der anschließende Gegensatz.",
+    "Der Ablauf geriet ins Stocken.",
+    "Aus dem Text geht die Absicht nicht eindeutig hervor."
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "qualified modal",
+    "observable textual cue",
+    "describe process",
+    "mark evidential limit"
+   ],
+   "pitfalls": [
+    "The contrast between „ausgesprochen gelungen“ and the subsequent cancelled rehearsals supports the reading. It leaves the reviewer’s intent uncertain."
+   ],
+   "sheet": [
+    "Die Formulierung könnte ironisch gemeint sein.",
+    "Dafür spricht der anschließende Gegensatz.",
+    "Der Ablauf geriet ins Stocken.",
+    "Aus dem Text geht die Absicht nicht eindeutig hervor."
+   ],
+   "example": {
+    "task": "Give one evidence-grounded interpretation of the review, then rewrite the internal version with a neutral collocation. Preserve uncertainty about the reviewer’s intention.",
+    "answer": "Die positive Formulierung könnte wegen des anschließenden Gegensatzes ironisch gemeint sein. Sachbericht: Der Ablauf geriet nach mehreren ausgefallenen Proben ins Stocken, und eine Rolle musste kurzfristig neu besetzt werden. Attribute interpretation and keep facts separate.",
+    "lines": [
+     "Die Formulierung könnte ironisch gemeint sein.",
+     "Dafür spricht der anschließende Gegensatz.",
+     "Der Ablauf geriet ins Stocken.",
+     "Aus dem Text geht die Absicht nicht eindeutig hervor."
+    ]
+   }
+  },
+  {
+   "id": "DE-30.2",
+   "section": "30.2",
+   "lesson_title": "Interaktion mit Fokusakzent, Pausen und Reparatur steuern",
+   "title": "Interaktion mit Fokusakzent, Pausen und Reparatur steuern",
+   "covers": [
+    "Interaktion mit Fokusakzent, Pausen und Reparatur steuern#rule"
+   ],
+   "when": [
+    "Clarify a misunderstanding, emphasize the relevant contrast and handle an unplanned follow-up."
+   ],
+   "pattern": [
+    "AM MONTAG geht er raus.",
+    "Lassen Sie mich das präzisieren.",
+    "Meinen Sie den Termin oder die Frist?",
+    "Können Sie die Änderung kurz wiederholen?"
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "emphasize the corrected item",
+    "announce a correction",
+    "ask targeted clarification",
+    "test shared understanding"
+   ],
+   "pitfalls": [
+    "Put audible prominence on Herr Nowak. A contrast such as Nicht Frau Weber, sondern Herr Nowak makes the repair explicit. Ask the listener to repeat the corrected owner."
+   ],
+   "sheet": [
+    "AM MONTAG geht er raus.",
+    "Lassen Sie mich das präzisieren.",
+    "Meinen Sie den Termin oder die Frist?",
+    "Können Sie die Änderung kurz wiederholen?"
+   ],
+   "example": {
+    "task": "Record a two-minute exchange. Repair a misunderstood date and a misunderstood person. Without reading a script, answer a partner’s unexpected question about a moved meeting.",
+    "answer": "One possible clarification: Nicht Frau Weber, sondern Herr Nowak schickt den Bericht. AM MONTAG geht er raus. If the listener can correctly repeat both details, annotate the exact line and pause that helped. A written script alone cannot evaluate intelligibility or spontaneous follow-up.",
+    "lines": [
+     "AM MONTAG geht er raus.",
+     "Lassen Sie mich das präzisieren.",
+     "Meinen Sie den Termin oder die Frist?",
+     "Können Sie die Änderung kurz wiederholen?"
+    ]
+   }
+  },
+  {
+   "id": "DE-31.1",
+   "section": "31.1",
+   "lesson_title": "C1-Abschlussprojekt mit neuer Quellenlage und mündlicher Verteidigung",
+   "title": "C1-Abschlussprojekt mit neuer Quellenlage und mündlicher Verteidigung",
+   "covers": [
+    "C1-Abschlussprojekt mit neuer Quellenlage und mündlicher Verteidigung#rule"
+   ],
+   "when": [
+    "Produce two audience-adapted messages, a source-based recommendation and a genuinely spontaneous oral response, then repeat with new sources."
+   ],
+   "pattern": [
+    "Laut den Pilotdaten wurden mehr Termine gebucht.",
+    "Die Absagen blieben jedoch unverändert.",
+    "Eine Fortsetzung käme nur bei gesicherter Finanzierung infrage.",
+    "Sollte das Budget auslaufen, müssten wir …"
+   ],
+   "steps": [
+    "Identify the source fact, speaker or intended message.",
+    "Choose the relevant form and check its function in the revised context."
+   ],
+   "checks": [
+    "scope and attribution",
+    "avoid overstating benefit",
+    "conditional decision",
+    "respond to changed facts"
+   ],
+   "pitfalls": [
+    "The sources support more bookings and the same number of cancellations. They do not report attendance or the cause of increased bookings. Staffing and funding are separate limits."
+   ],
+   "sheet": [
+    "Laut den Pilotdaten wurden mehr Termine gebucht.",
+    "Die Absagen blieben jedoch unverändert.",
+    "Eine Fortsetzung käme nur bei gesicherter Finanzierung infrage.",
+    "Sollte das Budget auslaufen, müssten wir …"
+   ],
+   "example": {
+    "task": "Compare both sources. Write a concise recommendation to management and a practical update for residents. Defend one trade-off in a live exchange, respond to a changed budget condition, then repeat with unseen source material after a gap.",
+    "answer": "A strong response distinguishes bookings from attendance, names staffing and time-limited funding, and proposes a reviewable next move. A management brief can propose a limited continuation with measured overtime. A resident message says whether appointments are available and when to check again. In a live defence, preserve the distinction under an unplanned objection.",
+    "lines": [
+     "Laut den Pilotdaten wurden mehr Termine gebucht.",
+     "Die Absagen blieben jedoch unverändert.",
+     "Eine Fortsetzung käme nur bei gesicherter Finanzierung infrage.",
+     "Sollte das Budget auslaufen, müssten wir …"
+    ]
+   }
   }
  ],
  "checks": []

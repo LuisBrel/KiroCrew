@@ -5,19 +5,61 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
+from datetime import date
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools import german_lexical
 
 
 def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def write_json(path: Path, value):
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def refresh_lexical_reports(german_root, records, projections, lexical_counts, incomplete):
+    coverage_path = german_root / "coverage-report.json"
+    coverage = load(coverage_path)
+    count = sum(lexical_counts.values())
+    coverage.update({
+        "generated_at": date.today().isoformat(),
+        "unique_lexical_records": count,
+        "counts_by_level": lexical_counts,
+        "part_of_speech_counts": {level: dict(Counter(row["pos"] for row in items))
+                                 for level, items in projections.items()},
+        "rule_inferred_regular_verb_records": sum(row.get("morphology_provenance") == "rule-derived-regular"
+                                                   for row in records),
+        "records_missing_required_metadata": len(incomplete),
+        "missing_metadata_sample": incomplete[:100],
+        "lexical_requirements_version": german_lexical.VERSION,
+        "primary_dictionary_transcriptions": sum(bool(row.get("dictionary_forms")) for row in records),
+        "selected_lexical_review_records": sum(bool(row["reviewed_fields"])
+                                              for items in projections.values() for row in items),
+        "metadata_complete": not incomplete,
+        "canonical_lexical_records": count,
+        "canonical_by_level": lexical_counts,
+    })
+    contracts = []
+    for slug in ("german_a1", "german_a1_b2_researched", "german_a2", "german_b1", "german_b2"):
+        report = german_lexical.audit(load(ROOT / "input" / slug / "study_package.json"))
+        contracts.append({"course": slug, **{key: value for key, value in report.items() if key != "pending"}})
+    write_json(coverage_path, coverage)
+    write_json(german_root / "lexical-requirements-report.json", contracts)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--published", action="store_true")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--refresh-lexical-reports", action="store_true",
+                        help="recompute the checked-in German lexical coverage from the current records and contracts")
     args = parser.parse_args()
     errors, warnings = [], []
     german_root = ROOT / "knowledge/german-a1-b2"
@@ -30,18 +72,30 @@ def main() -> int:
     python_sources = load(python_root / "source-manifest.json")
     expected = {"A1": 500, "A2": 500, "B1": 1000, "B2": 1400}
     lexical_counts = {}
-    all_lemmas = set()
+    all_lexemes = set()
     missing = Counter()
+    records, projections, incomplete = [], {}, []
     for level, target in expected.items():
         path = german_root / "lexicon" / f"{level.lower()}.jsonl"
         rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         lexical_counts[level] = len(rows)
+        projections[level] = []
+        records.extend(rows)
         if len(rows) < target: errors.append(f"{level}: {len(rows)} records below internal planning target {target}")
         for row in rows:
             lemma = row.get("normalized_lemma")
-            if lemma in all_lemmas: errors.append(f"duplicate cross-level lemma: {lemma}")
-            all_lemmas.add(lemma)
-            for field in row.get("missing_required_metadata", []): missing[field] += 1
+            projected = german_lexical.project(row)
+            # A lexical base can share its spelling with a separately taught form, such as vergessen.
+            key = (lemma, projected["pos"])
+            if key in all_lexemes: errors.append(f"duplicate cross-level lexical entry: {lemma} ({projected['pos']})")
+            all_lexemes.add(key)
+            projections[level].append(projected)
+            errors.extend(f"{row.get('id')}: {issue}" for issue in projected["errors"])
+            if row.get("missing_required_metadata", []) != projected["missing"]:
+                errors.append(f"{row.get('id')}: stored required fields differ from the current lexical projection")
+            if projected["missing"] or projected["withheld_inferred_forms"]:
+                incomplete.append({"id": row.get("id"), "lemma": projected["term"], "missing": projected["missing"]})
+            missing.update(projected["missing"])
     if missing: warnings.append(f"explicit morphology/government enrichment queue: {dict(missing)}")
     for phase in german.get("phases", []):
         if not phase.get("topic_ids") or not phase.get("pronunciation"): errors.append(f"German phase incomplete: {phase.get('id')}")
@@ -88,10 +142,12 @@ def main() -> int:
             for legacy in ('Worked_Examples.docx','Revision_Companion.docx','Assessment_Companion.docx'):
                 if (root/legacy).is_file(): errors.append('Unexpected learner-facing companion: '+slug+'/'+legacy)
             if not (root/'assets/study_package.json').is_file():errors.append('Missing internal contract: '+slug)
-    report = {"ok": not errors, "errors": errors, "warnings": warnings, "german_unique_lexical_records": len(all_lemmas), "german_counts": lexical_counts, "german_grammar_lessons": grammar_counts, "python_phases": len(python.get("phases", [])), "python_matrix_phases": len(matrix_phase_ids), "python_projects": len(projects), "python_sources": len(python_sources.get("sources", []))}
+    if args.refresh_lexical_reports and not errors:
+        refresh_lexical_reports(german_root, records, projections, lexical_counts, incomplete)
+    report = {"ok": not errors, "errors": errors, "warnings": warnings, "german_unique_lexical_records": len(all_lexemes), "german_counts": lexical_counts, "german_lexical_records_missing_required_metadata": len(incomplete), "german_grammar_lessons": grammar_counts, "python_phases": len(python.get("phases", [])), "python_matrix_phases": len(matrix_phase_ids), "python_projects": len(projects), "python_sources": len(python_sources.get("sources", []))}
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
-        args.report.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json(args.report, report)
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if not errors else 1
 

@@ -14,7 +14,7 @@ Learning app beside `skills/` (`../../learning-protocol/` from this file); every
 
 - Complete source-to-mastery system: use the protocol runtime, local
   `source-to-mastery` and `learning-orchestrator` skills, and W04/W31/W34.
-- German A1-B2 or Python-to-AI program: use maintained `knowledge/` manifests,
+- German A1–C1 or Python-to-AI program: use maintained `knowledge/` manifests,
   not only the long-form study documents.
 - For Python, preserve the foundation topic IDs and build one integrated study
   guide (`Study_Guide.html`; a DOCX export only on an explicit learner request)

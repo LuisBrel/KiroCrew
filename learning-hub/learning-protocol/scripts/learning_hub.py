@@ -298,6 +298,7 @@ class LearningHub:
             self._session(data, session_id)
             attempt = {"id": "attempt-" + uuid.uuid4().hex, "course_id": course_id, "session_id": session_id, "topic_id": topic_id,
                 "learner_output": learner_output, "result": result, "support_used": support_used,
+                "submission_modality": "text", "audio_evidence_verified": False,
                 "confidence": confidence, "feedback": feedback, "review_days": review_days,
                 "stage": stage, "difficulty": difficulty, "confirmed": False, "created_at": utc_now()}
             data["progress"]["attempts"].append(attempt)

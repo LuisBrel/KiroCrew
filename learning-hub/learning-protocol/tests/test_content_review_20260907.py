@@ -39,9 +39,9 @@ def studios():
 
 
 def test_all_levels_have_original_audio_tasks_and_exact_answer_evidence(studios):
-    assert len(studios)==8 and not validate(studios)
-    for level in ('A1','A2','B1','B2'):assert sum(s['level']==level for s in studios)==2
-    assert sum(len(s['questions']) for s in studios)==24
+    assert len(studios)==10 and not validate(studios)
+    for level in ('A1','A2','B1','B2','C1'):assert sum(s['level']==level for s in studios)==2
+    assert sum(len(s['questions']) for s in studios)==30
     for s in studios:
         assert all(q['evidence'] in s['transcript'] for q in s['questions'])
         assert all(s['pronunciation'][k] for k in ('focus','prompt','repair'))

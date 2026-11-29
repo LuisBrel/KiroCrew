@@ -332,4 +332,4 @@ def test_fresh_voice_prompt_excludes_progress_and_preserves_the_course_language(
     assert 'target C1' in result['german'] and 'spoken mediation' in result['german']
     assert 'unknown' in result['unknown'] and 'provisional' in result['provisional']
     assert result['spanish'].startswith('Learning Hub activity reference: sg-0123456789abcdef01234567/2')
-    assert result['scored'] == 'The imported report lists 2 scored spoken responses.'
+    assert result['scored'] == 'The imported report lists 2 scored spoken responses. Audio verification is unavailable.'

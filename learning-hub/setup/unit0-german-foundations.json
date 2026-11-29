@@ -88,7 +88,7 @@
       ],
       "plain_english_hook": "When a friend asks about your plans, you can start with who is going or when you are going. In a simple German statement that can stand on its own, the action word keeps the same place either way.",
       "summary": "In German declarative main clauses, V2 keeps the verb that changes with the subject in the second position.",
-      "intuitive_explanation": "Say `Ich lerne Deutsch` (‘I study German’). Start with `Heute` (‘today’) and you get `Heute lerne ich Deutsch`. The first position holds one meaningful piece, which can be several words. In declarative main clauses, the finite verb (the form that changes with the subject) takes the second position. This is called verb-second, or V2.",
+      "intuitive_explanation": "Say `Ich lerne Deutsch` (‘I study German’). Start with `Heute` (‘today’) and you get `Heute lerne ich Deutsch`. The first position holds one meaningful piece, which can be several words. In declarative main clauses, the finite verb (the form that changes with the subject) takes the second position. This is called verb-second, or V2. Count sentence parts, not words. Compare Ich lerne. Heute lerne ich. Heute Morgen lerne ich. Heute Morgen moves together as one time expression, so lerne is still the second part.",
       "tiered_examples": {
         "everyday": "Texting a friend, `Ich komme später` means ‘I’ll come later.’ With the time up front, `Später komme ich` keeps `komme` in its usual statement position.",
         "academic": "A textbook describes a trip with `Die Klasse fährt nach Bonn`. To set the scene, write `Am Freitag fährt die Klasse nach Bonn`. `Am Freitag` fills one opening position.",
@@ -332,7 +332,7 @@
       ],
       "plain_english_hook": "Who spots whom when a dog and a boy meet? In German, the little word before each name can help you tell.",
       "summary": "Distinguish the subject and direct object in everyday phrases and use the matching article.",
-      "intuitive_explanation": "In `Der Hund sieht den Jungen` (‘The dog sees the boy’), the dog is the one seeing. The subject has the Nominativ form. The person or thing seen is the direct object of `sehen`, so it has the Akkusativ form. Look for these two roles first, then check the articles.",
+      "intuitive_explanation": "In `Der Hund sieht den Jungen` (‘The dog sees the boy’), the dog is the one seeing. The subject has the Nominativ form. The person or thing seen is the direct object of `sehen`, so it has the Akkusativ form. Look for these two roles first, then check the articles. The subject need not act or come first. Compare Mir gefällt das Buch and Mir gefallen die Bücher. The verb changes from gefällt to gefallen with the subject, while mir stays dative.",
       "key_points": [
         "The masculine singular article changes from `der` to `den`. The feminine singular and plural stay `die`, and the neuter singular stays `das`."
       ],

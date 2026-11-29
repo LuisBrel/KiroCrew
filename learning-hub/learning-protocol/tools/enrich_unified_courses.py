@@ -26,7 +26,8 @@ def save(path,data):
     if retired:raise ValueError('Authoring would invalidate reviewed content; apply and journal the correction explicitly first.')
     if data.get('meta',{}).get('target_language')=='de':
         raw=load(ROOT/'knowledge/german-a1-b2/listening-studios.json')
-        levels=data.get('meta',{}).get('lexical_levels',[])
+        levels=set(data.get('meta',{}).get('lexical_levels',[]))
+        levels.update(unit.get('level') for unit in data.get('units',[]) if isinstance(unit,dict))
         data['listening_studios']=[s for s in raw['studios'] if s['level'] in levels]
         data['listening_policy']={key:raw[key] for key in ('version','provenance','boundary','rubric_source')}
     from tools.claim_evidence import content_hash

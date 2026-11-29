@@ -1,4 +1,4 @@
-# German A1-B2 Comprehensive Learning Program
+# German A1–C1 Comprehensive Learning Program
 
 - Course Code: GER-A1-B2-RESEARCH
 - Course Type: language
@@ -59,3 +59,16 @@ Written by K7 (R17) from this course's study_package.json: one line per section,
 - 24.1 Kunst, Literatur und Medienkritik (Art, literature, media critique)
 - 24.2 Redewendungen und Stilebenen (Idioms and register)
 - 25.1 Evidence dossier and moderated forum
+- 26.1 Kasus, Rektion und belastbare Kollokationen
+- 26.2 Nominalstil, Satzklammer und Informationsstruktur
+- 27.1 Indirekte Rede und Evidenz abstufen
+- 27.2 Zwei Quellen auswerten und eine Empfehlung begrenzen
+- 28.1 Eine formelle Mitteilung für zwei Zielgruppen vermitteln
+- 28.2 Einwände moderieren und Vereinbarungen sichern
+- 29.1 Einen längeren Vortrag erschließen und zusammenfassen
+- 29.2 Institutionelle Texte prüfen und begründet antworten
+- 30.1 Implizite Wertung, Kollokationen und Stilwechsel
+- 30.2 Interaktion mit Fokusakzent, Pausen und Reparatur steuern
+- 31.1 C1-Abschlussprojekt mit neuer Quellenlage und mündlicher Verteidigung
+
+C1 extends the general programme following B2 and shares exact companion lessons with the separate German C1 specialist programme. Local progress identifiers for all existing units are retained.

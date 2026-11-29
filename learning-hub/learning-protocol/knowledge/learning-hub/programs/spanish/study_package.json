@@ -19293,7 +19293,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "5061210779252f87d2db4a21e11bf90d4a14d1bfd14b31637d13c7a67d90818f",
+    "content_sha256": "15b6354778fc996405097d6918e83fc87bfbe7690d6c101d0958b728fd91110c",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."
