@@ -195811,7 +195811,7 @@
                 ],
                 [
                   "limited discretion",
-                  "Das Büro kann eine Nachreichung zulassen.",
+                  "Bei nachgewiesenem technischem Ausfall kann das Büro eine Nachreichung zulassen.",
                   "potential permission"
                 ],
                 [
@@ -358794,7 +358794,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "4678b733aca4a4e0e6a7fc21795b9f41b72aec665ce6352749aa3e54a1d8ff3d",
+    "content_sha256": "53329653981c6b502e49bcb8d7b9a7c72873e9dd1c6ac927018452453ae15ee1",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

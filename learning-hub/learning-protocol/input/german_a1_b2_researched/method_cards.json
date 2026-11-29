@@ -2173,7 +2173,7 @@
    "pattern": [
     "sofern die Teilnahmebestätigung vorliegt",
     "anhand der Upload-Bestätigung",
-    "Das Büro kann eine Nachreichung zulassen.",
+    "Bei nachgewiesenem technischem Ausfall kann das Büro eine Nachreichung zulassen.",
     "Ich bitte darum, den Vorgang zu prüfen."
    ],
    "steps": [
@@ -2192,7 +2192,7 @@
    "sheet": [
     "sofern die Teilnahmebestätigung vorliegt",
     "anhand der Upload-Bestätigung",
-    "Das Büro kann eine Nachreichung zulassen.",
+    "Bei nachgewiesenem technischem Ausfall kann das Büro eine Nachreichung zulassen.",
     "Ich bitte darum, den Vorgang zu prüfen."
    ],
    "example": {
@@ -2201,7 +2201,7 @@
     "lines": [
      "sofern die Teilnahmebestätigung vorliegt",
      "anhand der Upload-Bestätigung",
-     "Das Büro kann eine Nachreichung zulassen.",
+     "Bei nachgewiesenem technischem Ausfall kann das Büro eine Nachreichung zulassen.",
      "Ich bitte darum, den Vorgang zu prüfen."
     ]
    }

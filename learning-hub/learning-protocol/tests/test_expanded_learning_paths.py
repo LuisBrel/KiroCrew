@@ -144,6 +144,13 @@ def test_general_c1_rendered_method_cards_follow_corrected_source_models():
     negotiation=render_section(view,'s-28-2')
     assert 'Einen Test am Dienstag haben beide bestätigt' not in negotiation
     assert 'Das vorgeschlagene Wechselmodell ist von keiner Seite bestätigt' in negotiation
+    permission='Bei nachgewiesenem technischem Ausfall kann das Büro eine Nachreichung zulassen.'
+    notice=render_section(view,'s-29-2')
+    assert permission in notice
+    assert 'Das Büro kann eine Nachreichung zulassen.' not in notice
+    card=cards['29.2']
+    assert permission in card['pattern'] and permission in card['sheet']
+    assert permission in card['example']['lines']
     review=render_section(view,'s-30-1')
     assert 'Der Ablauf geriet ins Stocken' not in review
     assert 'Laut Rezension fielen drei Proben aus' in review
