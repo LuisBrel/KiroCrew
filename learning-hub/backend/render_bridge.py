@@ -2075,6 +2075,20 @@ def dispatch_render(hub, method, parts, payload, query):
         if query:
             raise ValueError("The render route takes no query")
         return render_request(payload)
+    if len(parts) == 6 and parts[0] == "courses" and parts[2] == "study" and parts[4] == "listening" and method == "GET":
+        from content_routes import FileReply
+
+        if query or payload:
+            raise ValueError("Listening audio takes no query or body")
+        if not any(studio["id"] == parts[5] for studio in _listening_studios(parts[1], parts[3], None)):
+            raise KeyError("Unknown listening exercise for this section")
+        name = parts[5] + ".mp3"
+        path = APP_ROOT / "ui/app/german-listening" / name
+        try:
+            handle = path.open("rb")
+        except FileNotFoundError:
+            raise KeyError("Listening recording unavailable") from None
+        return FileReply("audio/mpeg", name, handle=handle, size=os.fstat(handle.fileno()).st_size)
     if len(parts) == 4 and parts[0] == "courses" and parts[2] == "study" and method == "GET":
         if parse_qs(query or ""):
             raise ValueError("The study route takes no query")

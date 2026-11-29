@@ -45,6 +45,7 @@ export function mountListeningStudios(host, studios, {source, onPlay = () => {},
     card.dataset.part = 'listening-studio';
     const title = element(doc, 'h3', '', `${studio.level} · ${studio.title}`);
     title.id = `${studio.id}-heading`;
+    title.tabIndex = -1;
     card.setAttribute('aria-labelledby', title.id);
     const intro = element(doc, 'p', 'lh-small', studio.gist || '');
     const audio = element(doc, 'audio');
@@ -102,6 +103,7 @@ export function mountListeningStudios(host, studios, {source, onPlay = () => {},
     });
     const submit = element(doc, 'button', 'lh-btn lh-btn-primary', 'Check answers');
     submit.type = 'submit';
+    submit.style.minHeight = '44px';
     const result = element(doc, 'p', 'lh-small');
     result.setAttribute('role', 'status');
     result.dataset.part = 'listening-result';
@@ -109,6 +111,7 @@ export function mountListeningStudios(host, studios, {source, onPlay = () => {},
 
     const transcript = element(doc, 'details', 'lh-listening-transcript');
     const summary = element(doc, 'summary', '', 'Show transcript');
+    summary.style.minHeight = '44px';
     const transcriptText = element(doc, 'p', '', studio.transcript);
     transcriptText.lang = 'de';
     transcriptText.style.whiteSpace = 'pre-wrap';
@@ -133,14 +136,18 @@ export function mountListeningStudios(host, studios, {source, onPlay = () => {},
       questions.forEach(({question, feedback}, index) => {
         const right = Number(answers[index]) === question.correct;
         correct += Number(right);
-        const explanation = [right ? 'Correct.' : `Answer: ${question.options[question.correct]}.`,
-          question.reason, question.evidence ? `Recording: “${question.evidence}”` : ''].filter(Boolean);
+        const explanation = [right ? 'Correct.' : `Answer: ${question.options[question.correct]}.`, question.reason].filter(Boolean);
         feedback.textContent = explanation.join(' ');
+        if (question.evidence) {
+          const quote = element(doc, 'q', '', question.evidence);
+          quote.lang = 'de';
+          feedback.append(' Recording: ', quote);
+        }
         feedback.hidden = false;
       });
-      const condition = !playedAudio(audio) ? 'Answer practice. Audio playback was unobserved.'
-        : transcriptOpened || transcript.open || playbackRateChanged || checked ? 'Assisted practice.'
-        : 'First check with audio playback recorded.';
+      const condition = !playedAudio(audio) ? 'Answer practice. Play the recording to try a listening check.'
+        : transcriptOpened || transcript.open || playbackRateChanged || checked ? 'Assisted practice after playback.'
+        : 'Audio played before this check.';
       result.textContent = `${correct} of ${questions.length} correct. ${condition}`;
       checked = true;
     });
@@ -165,6 +172,12 @@ export function mountListeningStudios(host, studios, {source, onPlay = () => {},
     for (const audio of audioPlayers) audio.pause();
   }
   return {
+    get size() { return validIds.size; },
+    focus() {
+      const heading = root.querySelector('.lh-listening-card h3');
+      heading?.focus();
+      heading?.scrollIntoView({block: 'start'});
+    },
     stop,
     dispose() {
       stop();

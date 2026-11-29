@@ -23,7 +23,7 @@ const PRIORITY = [[/^high|critical|foundational/i, 'High priority', 'danger'], [
 
 /* ----- practice cards: ask the tutor about this one (never the answer) ----- */
 const ASK_CHARS = 300;
-const SKIP_SPEECH_SEL = 'details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"], [data-part="recall-launcher"], [data-part="recall-player"], [data-part="listening-studios"]';
+const SKIP_SPEECH_SEL = 'details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"], [data-part="recall-launcher"], [data-part="recall-player"], [data-part="listening-studios"], [data-part="listening-jump"]';
 const flat = v => String(v ?? '').replace(/\s+/g, ' ').trim();
 const readableText = node => {
   if (!node) return '';
@@ -2168,9 +2168,16 @@ export function mount(el, ctx, {win = window} = {}) {
     paneLesson.replaceChildren(frag);
     if (Array.isArray(result.listening_studios) && result.listening_studios.length) {
       listeningStudios = mountListeningStudios(paneLesson, result.listening_studios, {
-        source: id => new URL(`../german-listening/${id}.mp3`, import.meta.url).href,
+        source: id => api.paths.studyListening(s.course.id, hit.section.id, id),
         onPlay: () => stopSpeaking(),
       });
+      if (listeningStudios.size) {
+        const lessonHeader = paneLesson.querySelector('article.lesson > header.lh');
+        const jump = h('div', {class: 'lh-row'},
+          button('Listening practice', {onClick: () => listeningStudios?.focus(), attrs: {'data-part': 'listening-jump'}}));
+        if (lessonHeader) lessonHeader.after(jump);
+        else paneLesson.prepend(jump);
+      }
     }
     if (workedCount > 0 || recallCount > 0) {
       paneLesson.appendChild(h('div', {class: 'lh-lesson-bridge'},

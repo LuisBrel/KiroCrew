@@ -68,3 +68,45 @@ def test_general_c1_practice_and_guide_coverage_are_separate_from_b2_estimate(pu
     assert (c1["level"], c1["units"], c1["sections"]) == ("C1", 6, 11)
     assert c1["cumulative_teaching_units"] is None
     assert card["course_title"] == "German A1 to C1" and card["target_level"] == "B2"
+
+
+def test_section_audio_matches_the_published_lesson_and_recorded_script(published_german):
+    from collections import Counter
+    from hashlib import sha256
+
+    data, engines = published_german
+    catalog = json.loads((PROTOCOL / "knowledge/german-a1-b2/listening-studios.json").read_bytes())
+    audio = ROOT / "ui/app/german-listening"
+    recorded = json.loads((audio / "recordings.json").read_bytes())["recordings"]
+    by_id = {studio["id"]: studio for studio in catalog["studios"]}
+    assert set(recorded) == set(by_id)
+    assert Counter(s["level"] for s in by_id.values()) == dict.fromkeys(("A1", "A2", "B1", "B2", "C1"), 2)
+    for key, studio in by_id.items():
+        assert sha256((audio / f"{key}.mp3").read_bytes()).hexdigest() == recorded[key]["sha256"]
+        assert sha256(studio["transcript"].encode()).hexdigest() == recorded[key]["transcript_sha256"]
+    for course, anchors in catalog["study_locations"].items():
+        routed = []
+        for section, keys in anchors.items():
+            payload = render_bridge.study_section(course, section, root=PROTOCOL, data_root=data, engines=engines)
+            assert [studio["id"] for studio in payload["listening_studios"]] == keys
+            routed.extend(keys)
+        assert sorted(routed) == sorted(key for key in by_id if course == "german" or by_id[key]["level"] == "C1")
+    assert render_bridge._listening_studios("german", "unknown", PROTOCOL) == []
+    assert render_bridge._listening_studios("spanish", "s-11-2", PROTOCOL) == []
+
+
+def test_signed_study_recording_route_streams_only_the_selected_sections_audio(monkeypatch):
+    import server
+    monkeypatch.setattr(render_bridge, "protocol_root", lambda explicit=None: PROTOCOL)
+    cid = "DE-LISTEN-A1-PLAN"
+    url = "/api/courses/german/study/s-4-1/listening/" + cid
+    assert not server.needs_hub(url.split("/")[2:])
+    with server.dispatch(None, "GET", url, {}) as media:
+        assert media.content_type == "audio/mpeg"
+        assert media.name == cid + ".mp3"
+        expected = (ROOT / "ui/app/german-listening" / media.name).read_bytes()
+        assert media.size == len(expected)
+        assert b"".join(media.chunks(start=2, end=7)) == expected[2:8]
+    for other in (url.replace("german", "spanish"), url.replace("s-4-1", "s-5-1"), url + "0"):
+        with pytest.raises(KeyError):
+            server.dispatch(None, "GET", other, {})
