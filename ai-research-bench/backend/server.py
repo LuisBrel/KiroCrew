@@ -100,6 +100,11 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, engine_reader.read_fusion_status(CFG))
             return
 
+        if route == "/fusion/harkness/studio_state":
+            code, res = pipeline_orchestrator.fetch_harkness_studio_state(CFG)
+            self._json(code, res)
+            return
+
         if route == "/fusion/receipts":
             track = qs.get("track", [None])[0]
             try:

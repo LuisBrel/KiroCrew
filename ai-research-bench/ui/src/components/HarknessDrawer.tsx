@@ -33,7 +33,11 @@ const CHAT_STARTERS = [
 
 export default function HarknessDrawer({ open, activeProject, onClose }: Props) {
   const api = useAppApi()
+  const apiRef = useRef(api)
+  apiRef.current = api
   const [mode, setMode] = useState<DrawerMode>('chat')
+  const [hdTheme, setHdTheme] = useState<'nocturne' | 'grimoire'>('nocturne')
+  const [studioOnline, setStudioOnline] = useState<boolean | null>(null)
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const inFlightRef = useRef(false)
@@ -41,10 +45,18 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
   const [messages, setMessages] = useState<FeedMessage[]>([
     {
       role: 'assistant',
-      meta: 'Harkness · Ready',
-      text: 'Ask anything in natural language (Chat), run host diagnostics (CLI), or query your grounded AI Research Notebook with citations.',
+      meta: 'Harkness · Nocturne',
+      text: 'Connected via server-side host auth (no token prompt needed). Chat in natural language, run CLI diagnostics, or ask your grounded AI Research Notebook.',
     },
   ])
+
+  useEffect(() => {
+    if (!open) return
+    void apiRef.current
+      .get<Json>(`${API}/fusion/harkness/studio_state`)
+      .then((res) => setStudioOnline(Boolean(res?.studio_online)))
+      .catch(() => setStudioOnline(false))
+  }, [open])
 
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -93,7 +105,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
           prompt: activeMode === 'chat' ? raw : '',
           experiment_id: activeProject,
         })
-        const tag = res.routed_as === 'cli' ? `CLI · exit ${res.returncode ?? 0}` : `Harkness Chat · exit ${res.returncode ?? 0}`
+        const tag = res.routed_as === 'cli' ? `CLI · exit ${res.returncode ?? 0}` : `Harkness · exit ${res.returncode ?? 0}`
         setMessages((prev) => [
           ...prev,
           {
@@ -121,21 +133,38 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
   return (
     <>
       <div className="bb-drawer-backdrop" onClick={onClose} aria-hidden="true" />
-      <aside className="bb-cli-drawer" aria-label="Harkness Assistant & CLI Drawer">
+      <aside className="bb-cli-drawer" data-hd-theme={hdTheme} aria-label="Harkness Nocturne & CLI Drawer">
         <div className="bb-between">
           <div>
-            <strong className="bb-serif" style={{ fontSize: 16 }}>Harkness Panel</strong>
+            <strong className="bb-serif" style={{ fontSize: 16 }}>
+              ✦ Harkness {studioOnline ? '· Online' : ''}
+            </strong>
             <div className="bb-muted">{activeProject ? `Campaign: ${activeProject}` : 'Monorepo workspace'}</div>
           </div>
           <div className="bb-row">
-            <button type="button" className="bb-chip" onClick={() => setMode('chat')} aria-pressed={mode === 'chat'} style={mode === 'chat' ? { background: 'var(--bb-accent)', color: 'var(--bb-accent-ink)', borderColor: 'var(--bb-accent)' } : undefined}>
-              Chat
-            </button>
-            <button type="button" className="bb-chip" onClick={() => setMode('cli')} aria-pressed={mode === 'cli'} style={mode === 'cli' ? { background: 'var(--bb-accent)', color: 'var(--bb-accent-ink)', borderColor: 'var(--bb-accent)' } : undefined}>
-              CLI
-            </button>
-            <button type="button" className="bb-chip" onClick={() => setMode('notebook')} aria-pressed={mode === 'notebook'} style={mode === 'notebook' ? { background: 'var(--bb-accent)', color: 'var(--bb-accent-ink)', borderColor: 'var(--bb-accent)' } : undefined}>
-              Notebook
+            {(['chat', 'cli', 'notebook'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                className="bb-chip"
+                onClick={() => setMode(m)}
+                aria-pressed={mode === m}
+                style={
+                  mode === m
+                    ? { background: 'var(--hd-accent)', color: 'var(--hd-accent-ink)', borderColor: 'var(--hd-accent)' }
+                    : undefined
+                }
+              >
+                {m === 'chat' ? 'Chat' : m === 'cli' ? 'CLI' : 'Notebook'}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="bb-drawer-close"
+              onClick={() => setHdTheme((t) => (t === 'nocturne' ? 'grimoire' : 'nocturne'))}
+              title="Toggle Nocturne / Grimoire theme"
+            >
+              {hdTheme === 'nocturne' ? 'Grimoire' : 'Nocturne'}
             </button>
             <button type="button" className="bb-drawer-close" onClick={onClose}>
               Close
@@ -177,7 +206,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
               <div className="bb-msg-meta">{m.meta}</div>
               <div>{m.text}</div>
               {m.citations && m.citations.length > 0 && (
-                <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid var(--bb-border)', fontSize: 11.5 }}>
+                <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid var(--hd-border)', fontSize: 11.5 }}>
                   <strong>Sources:</strong> {m.citations.join(' · ')}
                 </div>
               )}

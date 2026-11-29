@@ -41,6 +41,27 @@ def _repo_cwd(cfg: RuntimeConfig) -> Path:
     return cfg.app_root
 
 
+def fetch_harkness_studio_state(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
+    """Fetch Harkness Studio (:8420) state server-side using ~/.harness/web_token without exposing the token."""
+    tok_path = cfg.harness_dir / "web_token"
+    if not tok_path.is_file():
+        return 200, {"ok": False, "studio_online": False, "error": "web_token not found on host", "conversations": []}
+    token = tok_path.read_text(encoding="utf-8").strip()
+    headers = {"Authorization": f"Bearer {token}"}
+    convs: list[dict[str, Any]] = []
+    try:
+        req = urllib.request.Request("http://127.0.0.1:8420/v1/conversations", headers=headers)
+        with urllib.request.urlopen(req, timeout=2.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            raw_list = data if isinstance(data, list) else data.get("conversations", [])
+            for c in raw_list[:8]:
+                if isinstance(c, dict):
+                    convs.append({"id": c.get("id"), "title": c.get("title") or c.get("id") or "Session"})
+        return 200, {"ok": True, "studio_online": True, "conversations": convs}
+    except (urllib.error.URLError, OSError, TimeoutError, ValueError) as exc:
+        return 200, {"ok": False, "studio_online": False, "error": str(exc), "conversations": []}
+
+
 def _harkness_bin(cfg: RuntimeConfig) -> list[str] | None:
     venv_bin = cfg.harkness_root / ".venv" / "bin" / "harkness"
     if venv_bin.is_file():

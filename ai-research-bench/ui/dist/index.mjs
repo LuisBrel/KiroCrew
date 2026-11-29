@@ -482,34 +482,69 @@ var BENDER_CSS = `
   top: 56px;
   right: 16px;
   bottom: 16px;
-  width: min(440px, calc(100vw - 32px));
+  width: min(450px, calc(100vw - 32px));
   z-index: 60;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 10px;
   padding: 16px;
   border-radius: 16px;
-  border: 1px solid var(--bb-border);
-  background: var(--bb-bg);
-  color: var(--bb-text);
-  box-shadow: var(--bb-shadow);
+  --hd-bg: #0f0d16;
+  --hd-card: #191625;
+  --hd-surface: #14111e;
+  --hd-text: #ede9f8;
+  --hd-muted: #a69ec0;
+  --hd-border: rgba(168, 127, 251, 0.25);
+  --hd-accent: #a87ffb;
+  --hd-accent-ink: #130f1e;
+  --hd-sage: rgba(168, 127, 251, 0.16);
+  border: 1px solid var(--hd-border);
+  background: radial-gradient(circle at top center, rgba(168, 127, 251, 0.12), transparent 60%), var(--hd-bg);
+  color: var(--hd-text);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
   min-width: 0;
+}
+.bb-cli-drawer[data-hd-theme="grimoire"] {
+  --hd-bg: #f7f6f2;
+  --hd-card: #ffffff;
+  --hd-surface: #eeede7;
+  --hd-text: #242824;
+  --hd-muted: #5c635a;
+  --hd-border: rgba(36, 40, 36, 0.16);
+  --hd-accent: #506344;
+  --hd-accent-ink: #f7f6f2;
+  --hd-sage: #dce3d4;
+  background: var(--hd-bg);
+  box-shadow: 0 14px 38px rgba(36, 40, 36, 0.16);
+}
+.bb-cli-drawer .bb-muted {
+  color: var(--hd-muted);
+}
+.bb-cli-drawer .bb-chip {
+  background: var(--hd-card);
+  color: var(--hd-text);
+  border-color: var(--hd-border);
+}
+.bb-cli-drawer .bb-input {
+  background: var(--hd-card);
+  color: var(--hd-text);
+  border-color: var(--hd-border);
 }
 .bb-drawer-close,
 .bb-send-btn {
   padding: 6px 12px;
   border-radius: 8px;
-  border: 1px solid var(--bb-border);
-  background: var(--bb-card);
-  color: var(--bb-text);
+  border: 1px solid var(--hd-border);
+  background: var(--hd-card);
+  color: var(--hd-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 .bb-send-btn.primary {
-  background: var(--bb-accent);
-  border-color: var(--bb-accent);
-  color: var(--bb-accent-ink);
+  background: var(--hd-accent);
+  border-color: var(--hd-accent);
+  color: var(--hd-accent-ink);
 }
 .bb-send-btn:disabled,
 .bb-drawer-close:disabled {
@@ -523,34 +558,34 @@ var BENDER_CSS = `
   gap: 10px;
   padding: 10px;
   border-radius: 12px;
-  background: var(--bb-surface);
-  border: 1px solid var(--bb-border);
+  background: var(--hd-surface);
+  border: 1px solid var(--hd-border);
   min-height: 0;
 }
 .bb-msg {
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 10px;
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
 }
 .bb-msg.user {
   justify-self: end;
   max-width: 88%;
-  background: var(--bb-sage);
-  color: var(--bb-text);
-  border: 1px solid rgba(80, 99, 68, 0.28);
+  background: var(--hd-sage);
+  color: var(--hd-text);
+  border: 1px solid var(--hd-border);
 }
 .bb-msg.assistant {
   justify-self: stretch;
-  background: var(--bb-card);
-  color: var(--bb-text);
-  border: 1px solid var(--bb-border);
+  background: var(--hd-card);
+  color: var(--hd-text);
+  border: 1px solid var(--hd-border);
 }
 .bb-msg-meta {
   font-size: 10.5px;
-  color: var(--bb-muted);
+  color: var(--hd-muted);
   margin-bottom: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -600,7 +635,11 @@ var CHAT_STARTERS = [
 ];
 function HarknessDrawer({ open, activeProject, onClose }) {
   const api = useAppApi();
+  const apiRef = useRef(api);
+  apiRef.current = api;
   const [mode, setMode] = useState("chat");
+  const [hdTheme, setHdTheme] = useState("nocturne");
+  const [studioOnline, setStudioOnline] = useState(null);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const inFlightRef = useRef(false);
@@ -608,10 +647,14 @@ function HarknessDrawer({ open, activeProject, onClose }) {
   const [messages, setMessages] = useState([
     {
       role: "assistant",
-      meta: "Harkness \xB7 Ready",
-      text: "Ask anything in natural language (Chat), run host diagnostics (CLI), or query your grounded AI Research Notebook with citations."
+      meta: "Harkness \xB7 Nocturne",
+      text: "Connected via server-side host auth (no token prompt needed). Chat in natural language, run CLI diagnostics, or ask your grounded AI Research Notebook."
     }
   ]);
+  useEffect(() => {
+    if (!open) return;
+    void apiRef.current.get(`${API}/fusion/harkness/studio_state`).then((res) => setStudioOnline(Boolean(res?.studio_online))).catch(() => setStudioOnline(false));
+  }, [open]);
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open]);
@@ -654,7 +697,7 @@ function HarknessDrawer({ open, activeProject, onClose }) {
           prompt: activeMode === "chat" ? raw : "",
           experiment_id: activeProject
         });
-        const tag = res.routed_as === "cli" ? `CLI \xB7 exit ${res.returncode ?? 0}` : `Harkness Chat \xB7 exit ${res.returncode ?? 0}`;
+        const tag = res.routed_as === "cli" ? `CLI \xB7 exit ${res.returncode ?? 0}` : `Harkness \xB7 exit ${res.returncode ?? 0}`;
         setMessages((prev) => [
           ...prev,
           {
@@ -680,16 +723,38 @@ function HarknessDrawer({ open, activeProject, onClose }) {
   }
   return /* @__PURE__ */ jsxs(Fragment, { children: [
     /* @__PURE__ */ jsx("div", { className: "bb-drawer-backdrop", onClick: onClose, "aria-hidden": "true" }),
-    /* @__PURE__ */ jsxs("aside", { className: "bb-cli-drawer", "aria-label": "Harkness Assistant & CLI Drawer", children: [
+    /* @__PURE__ */ jsxs("aside", { className: "bb-cli-drawer", "data-hd-theme": hdTheme, "aria-label": "Harkness Nocturne & CLI Drawer", children: [
       /* @__PURE__ */ jsxs("div", { className: "bb-between", children: [
         /* @__PURE__ */ jsxs("div", { children: [
-          /* @__PURE__ */ jsx("strong", { className: "bb-serif", style: { fontSize: 16 }, children: "Harkness Panel" }),
+          /* @__PURE__ */ jsxs("strong", { className: "bb-serif", style: { fontSize: 16 }, children: [
+            "\u2726 Harkness ",
+            studioOnline ? "\xB7 Online" : ""
+          ] }),
           /* @__PURE__ */ jsx("div", { className: "bb-muted", children: activeProject ? `Campaign: ${activeProject}` : "Monorepo workspace" })
         ] }),
         /* @__PURE__ */ jsxs("div", { className: "bb-row", children: [
-          /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", onClick: () => setMode("chat"), "aria-pressed": mode === "chat", style: mode === "chat" ? { background: "var(--bb-accent)", color: "var(--bb-accent-ink)", borderColor: "var(--bb-accent)" } : void 0, children: "Chat" }),
-          /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", onClick: () => setMode("cli"), "aria-pressed": mode === "cli", style: mode === "cli" ? { background: "var(--bb-accent)", color: "var(--bb-accent-ink)", borderColor: "var(--bb-accent)" } : void 0, children: "CLI" }),
-          /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", onClick: () => setMode("notebook"), "aria-pressed": mode === "notebook", style: mode === "notebook" ? { background: "var(--bb-accent)", color: "var(--bb-accent-ink)", borderColor: "var(--bb-accent)" } : void 0, children: "Notebook" }),
+          ["chat", "cli", "notebook"].map((m) => /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              className: "bb-chip",
+              onClick: () => setMode(m),
+              "aria-pressed": mode === m,
+              style: mode === m ? { background: "var(--hd-accent)", color: "var(--hd-accent-ink)", borderColor: "var(--hd-accent)" } : void 0,
+              children: m === "chat" ? "Chat" : m === "cli" ? "CLI" : "Notebook"
+            },
+            m
+          )),
+          /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              className: "bb-drawer-close",
+              onClick: () => setHdTheme((t) => t === "nocturne" ? "grimoire" : "nocturne"),
+              title: "Toggle Nocturne / Grimoire theme",
+              children: hdTheme === "nocturne" ? "Grimoire" : "Nocturne"
+            }
+          ),
           /* @__PURE__ */ jsx("button", { type: "button", className: "bb-drawer-close", onClick: onClose, children: "Close" })
         ] })
       ] }),
@@ -712,7 +777,7 @@ function HarknessDrawer({ open, activeProject, onClose }) {
         messages.map((m, idx) => /* @__PURE__ */ jsxs("div", { className: `bb-msg ${m.role}`, children: [
           /* @__PURE__ */ jsx("div", { className: "bb-msg-meta", children: m.meta }),
           /* @__PURE__ */ jsx("div", { children: m.text }),
-          m.citations && m.citations.length > 0 && /* @__PURE__ */ jsxs("div", { style: { marginTop: 8, paddingTop: 6, borderTop: "1px solid var(--bb-border)", fontSize: 11.5 }, children: [
+          m.citations && m.citations.length > 0 && /* @__PURE__ */ jsxs("div", { style: { marginTop: 8, paddingTop: 6, borderTop: "1px solid var(--hd-border)", fontSize: 11.5 }, children: [
             /* @__PURE__ */ jsx("strong", { children: "Sources:" }),
             " ",
             m.citations.join(" \xB7 ")

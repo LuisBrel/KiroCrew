@@ -455,34 +455,69 @@ export const BENDER_CSS = `
   top: 56px;
   right: 16px;
   bottom: 16px;
-  width: min(440px, calc(100vw - 32px));
+  width: min(450px, calc(100vw - 32px));
   z-index: 60;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 10px;
   padding: 16px;
   border-radius: 16px;
-  border: 1px solid var(--bb-border);
-  background: var(--bb-bg);
-  color: var(--bb-text);
-  box-shadow: var(--bb-shadow);
+  --hd-bg: #0f0d16;
+  --hd-card: #191625;
+  --hd-surface: #14111e;
+  --hd-text: #ede9f8;
+  --hd-muted: #a69ec0;
+  --hd-border: rgba(168, 127, 251, 0.25);
+  --hd-accent: #a87ffb;
+  --hd-accent-ink: #130f1e;
+  --hd-sage: rgba(168, 127, 251, 0.16);
+  border: 1px solid var(--hd-border);
+  background: radial-gradient(circle at top center, rgba(168, 127, 251, 0.12), transparent 60%), var(--hd-bg);
+  color: var(--hd-text);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
   min-width: 0;
+}
+.bb-cli-drawer[data-hd-theme="grimoire"] {
+  --hd-bg: #f7f6f2;
+  --hd-card: #ffffff;
+  --hd-surface: #eeede7;
+  --hd-text: #242824;
+  --hd-muted: #5c635a;
+  --hd-border: rgba(36, 40, 36, 0.16);
+  --hd-accent: #506344;
+  --hd-accent-ink: #f7f6f2;
+  --hd-sage: #dce3d4;
+  background: var(--hd-bg);
+  box-shadow: 0 14px 38px rgba(36, 40, 36, 0.16);
+}
+.bb-cli-drawer .bb-muted {
+  color: var(--hd-muted);
+}
+.bb-cli-drawer .bb-chip {
+  background: var(--hd-card);
+  color: var(--hd-text);
+  border-color: var(--hd-border);
+}
+.bb-cli-drawer .bb-input {
+  background: var(--hd-card);
+  color: var(--hd-text);
+  border-color: var(--hd-border);
 }
 .bb-drawer-close,
 .bb-send-btn {
   padding: 6px 12px;
   border-radius: 8px;
-  border: 1px solid var(--bb-border);
-  background: var(--bb-card);
-  color: var(--bb-text);
+  border: 1px solid var(--hd-border);
+  background: var(--hd-card);
+  color: var(--hd-text);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 .bb-send-btn.primary {
-  background: var(--bb-accent);
-  border-color: var(--bb-accent);
-  color: var(--bb-accent-ink);
+  background: var(--hd-accent);
+  border-color: var(--hd-accent);
+  color: var(--hd-accent-ink);
 }
 .bb-send-btn:disabled,
 .bb-drawer-close:disabled {
@@ -496,34 +531,34 @@ export const BENDER_CSS = `
   gap: 10px;
   padding: 10px;
   border-radius: 12px;
-  background: var(--bb-surface);
-  border: 1px solid var(--bb-border);
+  background: var(--hd-surface);
+  border: 1px solid var(--hd-border);
   min-height: 0;
 }
 .bb-msg {
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 10px;
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-word;
 }
 .bb-msg.user {
   justify-self: end;
   max-width: 88%;
-  background: var(--bb-sage);
-  color: var(--bb-text);
-  border: 1px solid rgba(80, 99, 68, 0.28);
+  background: var(--hd-sage);
+  color: var(--hd-text);
+  border: 1px solid var(--hd-border);
 }
 .bb-msg.assistant {
   justify-self: stretch;
-  background: var(--bb-card);
-  color: var(--bb-text);
-  border: 1px solid var(--bb-border);
+  background: var(--hd-card);
+  color: var(--hd-text);
+  border: 1px solid var(--hd-border);
 }
 .bb-msg-meta {
   font-size: 10.5px;
-  color: var(--bb-muted);
+  color: var(--hd-muted);
   margin-bottom: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
