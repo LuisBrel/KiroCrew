@@ -7939,7 +7939,7 @@
           "priority": "HIGH",
           "priority_rationale": "Covers IU DLBDSEAIS01 3.2 Markov Decision Process and Value Function, per the course project's IU-scope map; 5.3 lists it as a prerequisite.",
           "summary": "At time $t$, an agent in state $S_t$ selects action $A_t$, receives reward $R_{t+1}$, and moves to state $S_{t+1}$. In a Markov decision process, the joint probability $p(s\\prime,r\\mid s,a)$ of the next state and reward depends on the current state and chosen action. The current state captures the relevant history. Compare actions by their expected return, including both the immediate reward and continuation rewards. At $\\gamma=0$, the largest expected immediate reward is enough. With $\\gamma>0$, that action can still be optimal, for example when all actions have the same expected continuation value. An undiscounted episode with a finite horizon can use $\\gamma=1$. For a continuing task with bounded rewards, $0\\le\\gamma<1$ guarantees that the discounted sum is finite.",
-          "intuition": "Picture a board game in which the current position tells you all you need about the future: how you reached it no longer matters. The return is the score still to come from now on, and the discount rate $\\gamma$ says what a point arriving later is worth today. With $\\gamma=0$ the agent is myopic; as $\\gamma$ approaches $1$ it becomes farsighted.",
+          "intuition": "Picture a board game in which the current position tells you all you need about the future: how you reached it no longer matters. The return is the score still to come from now on, and the discount rate $\\gamma$ says what a point arriving later is worth today. With $\\gamma=0$ the agent is myopic; as $\\gamma$ approaches $1$ it becomes farsighted. In a finite episode with a discount of one, equal rewards at different times carry equal weight. If different outcomes can follow the same move, take their probability-weighted average.",
           "why_it_matters": "The MDP is the problem that the methods of 5.3 to 5.5 solve, so stating its states, actions, dynamics, rewards and $\\gamma$ is the first step of any reinforcement-learning task. Rewards must say what to achieve, not how: a chess agent rewarded for taking pieces may take them and lose the game. The framework's limit is the Markov property itself, because the state must carry every aspect of the past that matters for the future.",
           "explanation": "The agent and the environment interact at discrete time steps $t=0,1,2,\\dots$. The agent receives a state $S_t$, selects an action $A_t$, and one step later receives the reward $R_{t+1}$ and the next state $S_{t+1}$, giving the trajectory $S_0,A_0,R_1,S_1,A_1,R_2,\\dots$. Writing $R_{t+1}$ for the reward due to $A_t$ stresses that the next reward and the next state are determined jointly.\n\nIn a finite MDP the sets of states, actions and rewards are finite, and the dynamics function $p(s',r\\mid s,a)$ gives the probability of each next state and reward given the preceding state and action; for every $s$ and $a$ these probabilities sum to $1$. From $p$ one can compute the state-transition probabilities $p(s'\\mid s,a)$ or the expected rewards. That the probabilities depend only on $S_{t-1}$ and $A_{t-1}$ is a restriction on the state, not on the decision process: the state must include all aspects of the past interaction that make a difference for the future. Such a state has the Markov property.\n\nThe reward hypothesis: goals can be thought of as maximizing the expected cumulative sum of a scalar reward. A maze robot gets $-1$ per step until it escapes; a chess agent gets $+1$, $-1$ or $0$.\n\nIn an episodic task the return is $G_t=R_{t+1}+\\dots+R_T$, where $T$ is the final step; each episode ends in a terminal state, and $T$ varies from episode to episode. In a continuing task $T=\\infty$ and that sum could be infinite, so the agent maximizes the discounted return $G_t=\\sum_{k=0}^{\\infty}\\gamma^{k}R_{t+k+1}$ with $0\\le\\gamma<1$ to guarantee convergence for bounded rewards. A reward received $k$ steps in the future is worth $\\gamma^{k-1}$ times its immediate value; if $\\gamma<1$ and rewards are bounded, the sum is finite. Returns satisfy $G_t=R_{t+1}+\\gamma G_{t+1}$ with $G_T=0$, and a constant reward of $+1$ gives $1/(1-\\gamma)$.\n\nTreating termination as an absorbing state that yields only zero rewards unifies both cases: $G_t=\\sum_{k=t+1}^{T}\\gamma^{k-t-1}R_k$, allowing $\\gamma=1$ for a finite episode. In a continuing task, an undiscounted sum needs additional assumptions on the rewards to converge.",
           "connections": "Extends the bandit of 5.1 with states, so actions also change the next situation, and reuses the conditional probabilities of 4.6 in $p(s',r\\mid s,a)$. Section 5.3 defines value functions as expected returns, and the recursion $G_t=R_{t+1}+\\gamma G_{t+1}$ becomes the Bellman equations there and the targets of TD learning (5.4) and Q-learning (5.5).",
@@ -7955,14 +7955,18 @@
             {
               "misconception": "A reward received $k$ steps in the future is weighted $\\gamma^{k}$.",
               "correction": "The first reward $R_{t+1}$ has weight $\\gamma^{0}=1$, so a reward $k$ steps in the future is weighted $\\gamma^{k-1}$."
+            },
+            {
+              "misconception": "The action with the largest immediate reward always has the largest expected return.",
+              "correction": "Compare expected immediate reward plus discounted expected continuation. When the discount is zero, only expected immediate reward matters. With a positive discount, a high immediate reward can still win, but another action can win if its expected continuation is large enough."
             }
           ],
           "recognition": "States, actions, probabilistic outcomes and rewards over time, where the present situation is all that matters for what happens next, describe an MDP. Plays of a game or trips through a maze signal an episodic task; an ongoing process-control task signals a continuing one that needs $\\gamma<1$.",
           "method_selection": [
             "Episodic task with a natural end: the plain sum $G_t=R_{t+1}+\\dots+R_T$, or a discounted sum if later rewards should count less.",
-            "Continuing task: the discounted return with $\\gamma<1$, so the return stays finite.",
+            "Continuing task with bounded rewards: the discounted return with $\\gamma<1$, so the return stays finite.",
             "A given reward sequence: work backwards with $G_t=R_{t+1}+\\gamma G_{t+1}$, starting from $G_T=0$.",
-            "A constant reward forever: the geometric sum, $\\frac{c}{1-\\gamma}$ for a constant reward $c$."
+            "A constant reward forever with a discount below one: the geometric sum, $\\frac{c}{1-\\gamma}$ for a constant reward $c$."
           ],
           "considerations": [
             "A $\\gamma$ near $1$ weights future rewards strongly; $\\gamma=0$ maximizes only $R_{t+1}$.",
@@ -7989,6 +7993,18 @@
             {
               "term": "Discount factor",
               "definition": "The parameter $\\gamma$, $0\\le\\gamma\\le1$, called the discount rate by Sutton and Barto, that sets the present value of future rewards: a reward $k$ steps ahead is worth $\\gamma^{k-1}$ times its immediate value."
+            },
+            {
+              "term": "Immediate reward",
+              "definition": "The reward received on the current transition. If the outcome is uncertain, compare actions using their expected rewards."
+            },
+            {
+              "term": "State value",
+              "definition": "The expected return starting in a state and following a given policy. With a discount below one, later rewards receive smaller weights. A finite episode may instead use a discount of one."
+            },
+            {
+              "term": "Action value",
+              "definition": "The expected return when you take one specified action and then follow the policy. Average the immediate reward plus the discounted next-state value over the possible outcomes."
             }
           ],
           "key_points": [
@@ -31159,7 +31175,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "07a7ad3f01e08a335d6e97da9b70c5c6013e19ed5c6ed7bd7f89f7c184aead65",
+    "content_sha256": "5df180dcb8e0d1ecd093bed4938cc627f53fe2ae45ed1d9f49081662e57fafa4",
     "policy": {
       "mode": "source_only",
       "authorization": ""
