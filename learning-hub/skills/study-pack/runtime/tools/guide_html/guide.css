@@ -165,7 +165,7 @@ a.ref{text-decoration:none;font-size:.88em;color:var(--lh-muted);border-bottom:1
 .app-part{border:1px solid var(--lh-line);border-radius:.4rem;padding:.3rem .7rem;margin:.5rem 0}
 .app-part>summary{font-weight:650}.app-note{color:var(--lh-muted);font-size:.88rem}
 .appendix .grp>h4{font-size:.9rem;color:var(--lh-muted)}
-.pop{position:absolute;z-index:30;max-width:24rem;background:var(--lh-card);color:var(--lh-fg);
+.pop{position:absolute;z-index:30;width:max-content;max-width:min(24rem,calc(100% - 1rem));overflow-wrap:anywhere;background:var(--lh-card);color:var(--lh-fg);
 border:1px solid var(--lh-line);border-radius:.4rem;padding:.45rem .6rem;font-size:.86rem;
 box-shadow:0 4px 14px var(--lh-shadow)}
 .lesson.is-done .lh h3::after{content:" ✓";color:var(--lh-example-line)}

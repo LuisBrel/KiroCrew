@@ -267,6 +267,33 @@ def test_narrow_guide_keeps_long_paths_math_and_tables_readable(browser, tmp_pat
     p.ctx.close()
 
 
+@pytest.mark.parametrize("width", (320, 390, 1440))
+def test_keyboard_glossary_popup_stays_in_view_at_reading_edge(browser, tmp_path, tiny, width):
+    _, _, html = tiny
+    fixture = (
+        '<p style="text-align:right"><button id="before-term">Previous control</button> '
+        '<a class="gl" id="edge-term" href="#glossary-edge">Poisson</a></p>'
+        '<dl id="glossary-edge"><dt>Poisson</dt><dd>A discrete model for counting events '
+        'within a fixed interval when the events occur independently at a constant rate.</dd></dl>'
+    )
+    path = tmp_path / "Study_Guide.html"
+    path.write_text(html.replace("</article>", fixture + "</article>", 1), encoding="utf-8")
+    p = Page(browser, path, viewport={"width": width, "height": 740})
+    pg = p.page
+    pg.locator("#before-term").focus()
+    pg.keyboard.press("Tab")
+    assert pg.evaluate("document.activeElement.id") == "edge-term"
+    pop = pg.locator("#pop")
+    assert pop.is_visible() and "counting events" in pop.inner_text()
+    assert pop.evaluate("el => el.getBoundingClientRect().right <= document.documentElement.clientWidth")
+    assert pop.evaluate("el => el.scrollWidth === el.clientWidth")
+    assert pg.evaluate("document.documentElement.scrollWidth") == width
+    pg.keyboard.press("Escape")
+    assert pop.is_hidden() and pg.evaluate("document.activeElement.id") == "edge-term"
+    p.clean()
+    p.ctx.close()
+
+
 def test_units_collapse_by_mouse_and_keyboard_and_all_at_once(browser, stats):
     p = Page(browser, stats[0])
     pg = p.page

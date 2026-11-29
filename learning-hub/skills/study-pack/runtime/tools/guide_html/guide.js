@@ -267,8 +267,13 @@
     pop.textContent = text.trim();
     pop.hidden = false;
     var r = a.getBoundingClientRect();
-    pop.style.left = Math.max(8, r.left + window.scrollX) + "px";
-    pop.style.top = (r.bottom + window.scrollY + 6) + "px";
+    var left = Math.min(r.left, root.clientWidth - pop.offsetWidth - 8);
+    var top = r.bottom + 6;
+    if (top + pop.offsetHeight > root.clientHeight && r.top >= pop.offsetHeight + 14) {
+      top = r.top - pop.offsetHeight - 6;
+    }
+    pop.style.left = (Math.max(8, left) + window.scrollX) + "px";
+    pop.style.top = (top + window.scrollY) + "px";
   }
   function hidePop() { if (pop) { pop.hidden = true; } }
   doc.querySelectorAll("a.gl").forEach(function (a) {
