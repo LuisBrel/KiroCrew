@@ -391,7 +391,7 @@ def test_iphone_17e_views_touch_targets_composer_and_search(harness):
     assert h.non_file_requests() == [] and h.app_errors() == []
 
 
-@pytest.mark.parametrize("size,min_log_height", [((390, 844), 400), ((320, 650), 210), ((844, 390), 175)])
+@pytest.mark.parametrize("size,min_log_height", [((390, 844), 400), ((320, 650), 210), ((844, 390), 175), ((750, 280), 120)])
 def test_phone_tutor_has_room_to_read_and_send(harness, size, min_log_height):
     h = harness(viewport=size, is_mobile=True, has_touch=True)
     page = h.open(FIXTURES, '#/math-analysis/unit-1/sec-1-1/tutor')
@@ -401,6 +401,7 @@ def test_phone_tutor_has_room_to_read_and_send(harness, size, min_log_height):
                            arg=min_log_height)
     send = page.locator('#lh-panel-tutor .lh-send')
     assert send.bounding_box()['y'] + send.bounding_box()['height'] <= size[1]
+    assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1')
     if size[0] == 390:
         field = page.locator('#lh-panel-tutor .lh-composer-input')
         field.fill('Explain this step.')

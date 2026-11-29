@@ -2334,14 +2334,22 @@
 }
 @media (pointer: coarse) and (min-width: 620px) and (max-width: 960px) and (max-height: 520px) and (orientation: landscape) {
   .lh-shell[data-view="tutor"] .lh-tabs { display: none; }
+  .lh-shell[data-view="tutor"] .lh-topbar { flex-wrap: nowrap; gap: 6px; min-height: 56px; padding: 6px 10px; }
+  .lh-shell[data-view="tutor"] .lh-topbar-start { flex: none; }
+  .lh-shell[data-view="tutor"] .lh-top-tools { flex: 1; min-width: 0; flex-wrap: nowrap; }
+  .lh-shell[data-view="tutor"] .lh-top-search { flex: 1; }
+  .lh-shell[data-view="tutor"] .lh-top-search input { width: 100%; min-width: 48px; }
   .lh-app .lh-tutor:not([data-guided-open="true"]) .lh-chat {
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
     column-gap: 12px;
   }
   .lh-app .lh-tutor:not([data-guided-open="true"]) .lh-chat-head { grid-area: 1 / 1 / 2 / -1; align-items: center; }
   .lh-app .lh-tutor:not([data-guided-open="true"]) .lh-chat-body { grid-area: 2 / 1 / 4 / 2; }
   .lh-app .lh-tutor:not([data-guided-open="true"]) .lh-chat-controls { grid-area: 2 / 2; }
-  .lh-app .lh-tutor:not([data-guided-open="true"]) .lh-composer { grid-area: 3 / 2; align-self: end; }
+  .lh-app .lh-tutor:not([data-guided-open="true"]) .lh-composer {
+    grid-area: 3 / 2; align-self: end; min-width: 0; grid-template-columns: minmax(0, 1fr);
+  }
+  .lh-app .lh-tutor .lh-composer-bar { flex-wrap: wrap; gap: 4px; padding-inline: 6px; }
   .lh-app .lh-tutor .lh-composer-options { display: none; }
   .lh-app .lh-tutor .lh-tutor-options-button { display: inline-flex; }
   .lh-app .lh-tutor .lh-tutor-attach { width: 44px; padding: 0; justify-content: center; }
