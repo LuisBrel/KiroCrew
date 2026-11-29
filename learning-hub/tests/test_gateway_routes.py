@@ -252,12 +252,13 @@ class HostContractTests(unittest.IsolatedAsyncioTestCase):
         # admission and audit disk writes, never the application's isolation gate.
         with patch("kiro_crew.apps.module_loader.app_execution_denied", return_value=None), patch("kiro_crew.apps.module_loader.sel", return_value=audit), patch("kiro_crew.apps.route_registry.sel", return_value=audit):
             routes = await registry.register_app_routes("learning-hub", root, "backend.gateway_routes:register_routes", ctx)
-            # Pin the exact table, not a count: 4 tutor routes, the guide, and publication's 4
-            # (propose, list, review, approve). A count let a swapped or dropped route pass.
+            # Pin the ordered registry so a swapped or missing handler is caught.
             base = "/api/apps/learning-hub"
             self.assertEqual(routes, [f"POST {base}/tutor/{{course_id}}/resume", f"POST {base}/tutor/{{course_id}}/send",
                                       f"POST {base}/tutor/{{course_id}}/model",
                                       f"POST {base}/tutor/{{course_id}}/effort",
+                                      f"POST {base}/tutor/{{course_id}}/mode",
+                                      f"POST {base}/tutor/{{course_id}}/suggestion",
                                       f"GET {base}/worksheet/frame",
                                       f"GET {base}/worksheet/assets/{{name}}",
                                       f"GET {base}/guide/{{course_id}}",
