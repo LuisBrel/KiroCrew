@@ -19,6 +19,44 @@ ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
 from tools.claim_evidence import resolve, stable_hash
 
+REVIEW_ROOT = Path('knowledge/priority-review-20260906')
+SOURCE_EDITION = REVIEW_ROOT / 'source-edition-review-20261129.json'
+
+
+def load_review_cases(root: Path = ROOT):
+    cases = json.loads((root / REVIEW_ROOT / 'numerical-review.json').read_text())['cases']
+    edition_path = root / SOURCE_EDITION
+    if not edition_path.is_file():
+        return cases
+    edition = json.loads(edition_path.read_text())
+    contexts = {(case['id'], entry['pointer']): entry for case in cases for entry in case['context']}
+    for case in edition['cases']:
+        for entry in case['context']:
+            historical = contexts.get((case['id'], entry['pointer']))
+            if historical is None or historical['sha256'] != entry['original_sha256'] or 'source_edition' in historical:
+                raise ValueError('Source-edition review does not reference a unique historical binding: ' + case['id'])
+            historical['source_edition'] = {**entry, 'reviewed_on': edition['reviewed_on']}
+    return cases
+
+
+def _historical_context(current, projection):
+    """Recover only the signed core from the explicitly reviewed CV edition."""
+    retained = copy.deepcopy(current)
+    if not isinstance(retained, dict):
+        raise ValueError('Reviewed context is not an object')
+    if projection == 'worked-example':
+        for field in ('exam_phrasing', 'exam_plan', 'exam_tip'):
+            retained.pop(field, None)
+        retained['difficulty'] = retained['difficulty'].lower()
+    elif projection == 'formula':
+        for field in ('exam_clues', 'real_world_example', 'when_to_use', 'when_not_to_use'):
+            retained.pop(field, None)
+        for symbol in retained['symbols']:
+            symbol.pop('spoken', None)
+    else:
+        raise ValueError('Unknown source-edition projection')
+    return retained
+
 
 def reference(identifier):
     """Maintained finite oracle corpus. Each case was inspected before inclusion."""
@@ -147,14 +185,25 @@ def validate_binding(package, case):
     for entry in case['context']:
         try:current=resolve(package,entry['pointer'])
         except (KeyError,IndexError,ValueError):errors.append('Missing reviewed target: '+entry['pointer']);continue
-        if stable_hash(current)!=entry['sha256']:errors.append('Reviewed content changed: '+entry['pointer'])
+        edition = entry.get('source_edition')
+        if edition is None:
+            if stable_hash(current) != entry['sha256']:
+                errors.append('Reviewed content changed: ' + entry['pointer'])
+            continue
+        if stable_hash(current) != edition['sha256']:
+            errors.append('Reviewed source edition changed: ' + entry['pointer'])
+        try:
+            retained = _historical_context(current, edition['projection'])
+            if stable_hash(retained) != entry['sha256']:
+                errors.append('Historically reviewed question, answer or conditions changed: ' + entry['pointer'])
+        except (KeyError, ValueError, TypeError, AttributeError):
+            errors.append('Reviewed source edition cannot be compared to the historical context: ' + entry['pointer'])
     return errors
 
 
 def verify(root:Path=ROOT):
-    data=json.loads((root/'knowledge/priority-review-20260906/numerical-review.json').read_text())
     packages={};results=[]
-    for case in data['cases']:
+    for case in load_review_cases(root):
         slug=case['course']
         if slug not in packages:packages[slug]=json.loads((root/'input'/slug/'study_package.json').read_text())
         errors=validate_binding(packages[slug],case)
@@ -162,8 +211,10 @@ def verify(root:Path=ROOT):
         if not errors:
             actual=reference(case['id'])
             if not equivalent(actual,case['expected']):errors.append('Reference result differs from the reviewed expected result')
-        results.append({'id':case['id'],'course':slug,'passed':not errors,'actual':actual,'expected':case['expected'],'errors':errors})
-    journal=json.loads((root/'knowledge/priority-review-20260906/corrections.json').read_text())
+        edition_date = next((entry['source_edition']['reviewed_on'] for entry in case['context'] if 'source_edition' in entry), None)
+        results.append({'id':case['id'],'course':slug,'passed':not errors,'actual':actual,'expected':case['expected'],
+                        'source_edition_reviewed_on':edition_date,'errors':errors})
+    journal=json.loads((root / REVIEW_ROOT / 'corrections.json').read_text())
     corrections=[]
     for record in journal['changes']:
         slug=record['course']

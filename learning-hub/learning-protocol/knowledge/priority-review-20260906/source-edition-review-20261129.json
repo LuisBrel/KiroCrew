@@ -1,0 +1,1167 @@
+{
+  "reviewed_on": "2026-11-29",
+  "reviewer": "Codex: comparison against the exact prior contexts and independent recomputation",
+  "original_context_revision": "ca694caa5413b79b81235ab598bfb6cb9ace5051",
+  "baseline_revision": "48b838d02cab900ce1b22defa8e83f05cafd2d6c",
+  "scope": "Rechecked retained numerical examples and formula terms only. Prior signatures remain historical. Alternative exam stems for the same questions were corrected where the prior edition added generic or malformed prompts. Additional exam plans, tips, formula usage cues and examples are edition metadata, not new source-backed claims.",
+  "cases": [
+    {
+      "id": "CV-OPTICAL-POWER",
+      "observation": "50 mm is 0.05 m. The reciprocal is +20 inverse metres for this converging lens.",
+      "context": [
+        {
+          "pointer": "/units/0/sections/0/worked_examples/0",
+          "original_sha256": "174afd7cfb3d6d57b6e7c7f94499badc1ee53f1cca7ae81394c9ddc0fc78a727",
+          "baseline_sha256": "f6f708afd90bca77211b95aedf80c8b9b8e1c71ee88948e155a2f50d7a725891",
+          "sha256": "1bbe60c81e3e731d7abb1dcb0b0baddebb59e456967e9697cefac3192b9e92ea",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-PROJECTION",
+      "observation": "Similar triangles give −50 × 100 / 1000 = −5 mm. The negative sign denotes an inverted image.",
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/worked_examples/0",
+          "original_sha256": "0d6905e27480c9d6fcf108c67036afdc5d6c80e7e4830355694a03c87673ca4e",
+          "baseline_sha256": "4b8b436725fd4e9c50071136fe23e3bd76e3b62585617ee63744b0a85101a89d",
+          "sha256": "b2d5a9e7cf31a3fe4d5fbc398777b62e3b4f58d5d7c6ad4d98eb868719c4068b",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-APERTURE",
+      "observation": "50 / 4 = 12.5 mm and 50 / 8 = 6.25 mm. Squaring the diameter ratio gives 1/4 at fixed exposure under the ideal area model.",
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/worked_examples/1",
+          "original_sha256": "09757c5e9d284826a54acca069870aaa420d097e5d68fef51e2ffec6683c3b04",
+          "baseline_sha256": "65315eb60265befb36154ce0997455c2ef56c45dfb9cec2259dc56564af12deb",
+          "sha256": "db8c663147cb496e492bb3e0f4e6280d7e6dda1136ac230ec0fb57ffa683f0a1",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-IMAGE-STORAGE",
+      "observation": "640 × 480 = 307,200 pixels. Three one-byte samples per pixel give 921,600 samples and 921,600 bytes.",
+      "context": [
+        {
+          "pointer": "/units/0/sections/2/worked_examples/0",
+          "original_sha256": "b493fa1911cef024c1f61c77d6562852671d085343a69bf25354177e0552e2e1",
+          "baseline_sha256": "3c01647fb404b343aa88ea1a9225cc7f7c4a15cb08b9deee8f2f5201accc586e",
+          "sha256": "1ea32d7c0b4adca0e6808a4b3f65b27f9153af183b70db7e440d7eaead200d51",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-FILTER-PATCH",
+      "observation": "The box weights give (8 × 2 + 6) / 9 = 22/9. The displayed weighted kernel gives (8 + 16 + 24) / 16 = 3. The sharpening kernel gives 5 × 6 − 4 × 2 = 22.",
+      "context": [
+        {
+          "pointer": "/units/1/sections/0/worked_examples/0",
+          "original_sha256": "c1d0ea42a1c088eed730a0427374eaba9a647dea08459921a491b91af28f5007",
+          "baseline_sha256": "cd867cb7aad51270423ea7418e10ccb0873794d5e4d3103e7edbeee96e543d69",
+          "sha256": "18895d422e422e7d07141272738e7c37c0d7ef5c052b9bc4ba8d9dd8cedac600",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-DFT-DC",
+      "observation": "The four DC weights are 1, so the coefficient is 8 and dividing by four samples gives mean 2.",
+      "context": [
+        {
+          "pointer": "/units/1/sections/1/worked_examples/0",
+          "original_sha256": "0047d5a31a4e51ee3af426cd32ab597cee62e59ce78990aaf635af43296e61f9",
+          "baseline_sha256": "facd8f27db8a700d3ffee2c3a0af647a2bd80a49872e71482a513d2bd4334cc6",
+          "sha256": "b67d5a3a6ce8f3a02a3091408b94fbafa465670012e6b5e8ea4ef021f33e4140",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-MEDIAN-MODE",
+      "observation": "The nine samples sum to 325, so the mean is 325/9. The fifth sorted sample is 10, which is also the mode with seven occurrences.",
+      "context": [
+        {
+          "pointer": "/units/1/sections/2/worked_examples/0",
+          "original_sha256": "ced07e7ec3e310a7ba970452cae150f66b90675b118a3ce5ceb9e67f6086b781",
+          "baseline_sha256": "7320ccdd3f96b7410ed0812069a7bbd9c97502ab792f81eabf3a4b3a7cd5dd54",
+          "sha256": "24e3d24ab91f6e3a052e5dfb12d26b331dc035e84159168285d1c5e99ab29289",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-HESSIAN",
+      "observation": "The determinant is 3 × 2 − 1² = 5. The Laplacian is 3 + 2 = 5. A product difference and a trace are different operators.",
+      "context": [
+        {
+          "pointer": "/units/2/sections/0/worked_examples/0",
+          "original_sha256": "472a1f229a9cdd2f0610e9d75c8068aca1d5635aff5d295ca78e60ed35a64243",
+          "baseline_sha256": "7a0ffe69d4cd74034e9f53989f07f9af13269a0f5ce56ff76aeb086c90cd11fb",
+          "sha256": "b67546514bc55e1f9572fe5b17f286e8ea66c1e3937bac314c09fec47aeb4d47",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-DERIVATIVES",
+      "observation": "The forward difference is 8 − 5 = 3. The central second difference is 8 − 2 × 5 + 2 = 0.",
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/0",
+          "original_sha256": "0fc122715cb0e881075e652f57210f1375cd09f9756bb686341c52f1354a3d7a",
+          "baseline_sha256": "eef1fd9f3c5c1487a2d237cd6679885ae0013d74355a95b6be185ba58608fed2",
+          "sha256": "e99c470379c55c72e66869f91b911afc337ea5464cd3894db5dce569be74161b",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-GRADIENT",
+      "observation": "The norm is √(9 + 16) = 5. The gradient is the edge-normal direction under the stated local edge model.",
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/1",
+          "original_sha256": "ab58c063f1544dcc7ddccbabe8cb347acb2df6fbc73403c62cb66ca4d02a43a2",
+          "baseline_sha256": "57b8b76e3119f45f51ff1b91e7a49a9d4e07c6082bb2d1bdd032b2576620ab74",
+          "sha256": "26b377400190b201ccc348f96a52f4f3760c37f18aeb4210c1ee92793eceb599",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-HOUGH",
+      "observation": "At θ = 0 the normal points along +x, so ρ = 3 for y = −20, 0, and 7, as for every y on that line.",
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/2",
+          "original_sha256": "5ef4cd401caebef1362bb3ac54886d9eaabfeb026789571be2967196cb85a638",
+          "baseline_sha256": "6539614c4e9c7b66893dae3c9da247c141e8604a0eb25eed1e6a11bbb83eec61",
+          "sha256": "ae19cef101ab73b673678d54691822b9fc4d8840ef39a5fb303c379e09ed0bd4",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-HARRIS",
+      "observation": "Determinant 12 and trace 7 give Harris response 12 − 0.04 × 49 = 10.04. The smaller eigenvalue is 3.",
+      "context": [
+        {
+          "pointer": "/units/2/sections/2/worked_examples/0",
+          "original_sha256": "032a6718eb37474dabdc49f065d660132a2218e9131f412bf4750d3534dee732",
+          "baseline_sha256": "d7b30e953701e35f309001890b98d3405ce1b2fa69893dbba377e9f0f00e36a5",
+          "sha256": "17a4d33130548b5d2b3889efb544900dafc2fd21bdbf74c34f4386a296a79e83",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-MORPHOLOGY",
+      "observation": "The centred offset set covers nine image locations in dilation. No 3 by 3 neighbourhood is wholly foreground for erosion.",
+      "context": [
+        {
+          "pointer": "/units/2/sections/2/worked_examples/1",
+          "original_sha256": "c0dff6ff9d4d4c0666f227726e8c538127047518f59e60b0c3f3b3a2d877141b",
+          "baseline_sha256": "fb62de73c21aa650bbf411fb010109cde7d9e5171c0619aa5006b176be78ea45",
+          "sha256": "86026b7d4fa8e68c2690ca40fa0b0e486789ffe428e4ac48c8d540a0f03569ef",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-NEURON",
+      "observation": "The affine result is 0.5 × 2 + 1 × (−1) + 1 = 1. ReLU gives 1 and the squared error is (1 − 3)² = 4.",
+      "context": [
+        {
+          "pointer": "/units/3/sections/0/worked_examples/0",
+          "original_sha256": "2c5c447b4325ad2337dd85380d14d72ebe66eba5097095a0a5f1a62f78cdf05e",
+          "baseline_sha256": "fe9a602986d80a46be1a70982217837f6d7f5724898b37a41e0bfc619f2d7389",
+          "sha256": "38541496a153688b7458dbe81a5e0092e2238761b00f78246d7dd3075152a84c",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-POOLING",
+      "observation": "Max is 6, min is 0, sum is 11, and the four-entry average is 11/4 = 2.75. None of these scalar reductions retains all positions.",
+      "context": [
+        {
+          "pointer": "/units/3/sections/0/worked_examples/1",
+          "original_sha256": "a240e742bf0578b111b19bd51d0f66b29463f6b6a8bf23506dab665888659561",
+          "baseline_sha256": "4a28a1bafd55dd3fc285a0930acb65cf724a06a545a8d72ddccc941e2e00adfd",
+          "sha256": "b2115134fe945696d8a7ffc1d4ea366d43875bff3625977114245d2ba4a0d9d9",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-CLASS-METRICS",
+      "observation": "Precision uses ten predicted positives and is 8/10. Recall uses twelve actual positives and is 8/12.",
+      "context": [
+        {
+          "pointer": "/units/3/sections/1/worked_examples/0",
+          "original_sha256": "ebf7e7f53af65ede46c6f30366d160dcfa7a6a5d1cd69240d903e2d117d4350a",
+          "baseline_sha256": "459a8a584fe36b44bc0a4341599895503290d6e3d03243d5f30f7a736a7ee2a7",
+          "sha256": "18c9280d3bc999991104a2a6a0d1fc65712dbd1826ab25695dfdd43b7b071e80",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-SEGMENT-IOU",
+      "observation": "The union is 6 + 8 − 5 = 9, so the intersection over union is 5/9.",
+      "context": [
+        {
+          "pointer": "/units/3/sections/2/worked_examples/0",
+          "original_sha256": "f215fb5560f7c859075460d7930f5df9fa9036e1053e8d1b295b19932c6ab0dd",
+          "baseline_sha256": "6044bb53d48a032e37007670eb3f5e16e611284814e2e183647813fc11fea66e",
+          "sha256": "392627662b01e4d3ee17531de862dba6569451c3efa4fe36723537a0ca9e19fb",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-DILATION",
+      "observation": "The offsets are 0, 2, and 4. The inclusive span is five input positions and only three positions are sampled.",
+      "context": [
+        {
+          "pointer": "/units/3/sections/2/worked_examples/1",
+          "original_sha256": "53f5d3745722a65fa8587a6a0f4f883cad2df5ebee3da8dff65d8d1c5eba3253",
+          "baseline_sha256": "7bec40004b241a53471d583f8f76e3051f765ab1b194473ee88c670dcc8e6fe6",
+          "sha256": "67a11a096c8ca7299f4884c8fead9cdc48a927529187160f08c370af13428093",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-BOX-IOU",
+      "observation": "Each box has area 12; the 2 by 2 intersection has area 4; the union is 20. Thus IoU is 4/20 = 0.2 under the continuous extent convention.",
+      "context": [
+        {
+          "pointer": "/units/3/sections/3/worked_examples/0",
+          "original_sha256": "f6d4395c95c73798c2e435492929e1f570985ead980589f74ffce7e42eb9f1a5",
+          "baseline_sha256": "c429543748a7d57caad45b0d74d54ac3b1b07e09b06ee52f952451cbefa7511b",
+          "sha256": "da952ebebb8097e04d1d9eef8562cb4e618449326b08819be937885d5792a126",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-VIDEO-RATE",
+      "observation": "1920 × 1080 × 3 = 6,220,800 bytes/frame. At 30 frames/s this is 186,624,000 bytes/s.",
+      "context": [
+        {
+          "pointer": "/units/4/sections/0/worked_examples/0",
+          "original_sha256": "2a9a5fca342196ba0a20fe38116224e53e1de9d79ef85d38735fc79e38335764",
+          "baseline_sha256": "f23582d932598436ad3f5dd000128a42c1c6fa91f0fbc1f8791c17d0d79ee671",
+          "sha256": "538e6b6a5a35c8bb2b50f852e478b90cc41643e3ee0580c93fbab6e8e3ce9d95",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-FLOW",
+      "observation": "The first constraint is 2u − 6 = 0, giving u = 3 and leaving v free. The second is 2v − 4 = 0, giving v = 2 with shared motion.",
+      "context": [
+        {
+          "pointer": "/units/4/sections/0/worked_examples/1",
+          "original_sha256": "3c1cf2bf36f4872c8b03fde036f809acdf88ed4d6538a2676d354de3337af09f",
+          "baseline_sha256": "e2db89439aec1dd70c73ff42606224a98ef36e1f66418725a9ccbd3b807900d5",
+          "sha256": "85eb00294b5cbdd7c6860b36535df3c7179692a2f143f1a34d5b2abdb91e0a5e",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-TRACK-PREDICT",
+      "observation": "The observed velocity is 4/0.2 = 20 pixels/s. Constant velocity predicts 14 + 20 × 0.2 = 18 pixels, not a confirmed measurement.",
+      "context": [
+        {
+          "pointer": "/units/4/sections/1/worked_examples/0",
+          "original_sha256": "93a742a1c4b30c5da8199273a4acbe5d00a5a8618002d5836797598dbaf2aa64",
+          "baseline_sha256": "35587d6eb427d736e9f2b8235ce6fdc485cc65e904ff4a33c1ab8b06b2e821bd",
+          "sha256": "48073b715bd9798f6da2c0d1e569c0a7addbe1dd660442e935b45872f33a283a",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-ASSOCIATION",
+      "observation": "The diagonal assignment costs 1 + 2 = 3 and the cross assignment costs 4 + 3 = 7 under the required one-to-one toy contract.",
+      "context": [
+        {
+          "pointer": "/units/4/sections/1/worked_examples/1",
+          "original_sha256": "bf4563b677dbbf070754d4a510db23b781ddc2ec497a8942d860c277a357c471",
+          "baseline_sha256": "7b80dae39030ca7eb8f38dbd832d0ecd4b74db3d9d2003318b2251c26453e81e",
+          "sha256": "e6bb9c5a9e1b26c5e301d2fc454c550f80a9215142bbe89c10879998601db34e",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-TEMPORAL-IOU",
+      "observation": "The overlap lasts 2 seconds and the union lasts 6, giving IoU 1/3. The context remains an authored extension rather than an official assessment claim.",
+      "context": [
+        {
+          "pointer": "/units/4/sections/2/worked_examples/1",
+          "original_sha256": "942cbcb6bb6d67c4be665b0d8ee6f4cc8f7c42a35b1c455cfabeb0d84c481617",
+          "baseline_sha256": "d18a66cd4da3694312523234627945c92e668a6dd39332c6e8fe43f14017b14b",
+          "sha256": "2533f1df5ae91764521586404b3f483ee90c96dee71fbe7b798084a9c53be3af",
+          "projection": "worked-example"
+        }
+      ]
+    },
+    {
+      "id": "CV-THIN-LENS-IDENTITY",
+      "observation": "Using the retained positive-distance real-object/real-image convention, solve for v = fu/(u − f). For f = 50 mm and u = 100 mm, v = 100 mm and 1/100 + 1/100 = 1/50 inverse mm. The finite-object formula and assumptions are unchanged.",
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/formulas/1",
+          "original_sha256": "e38487a573a42ab6b956e87b2fb57d45492742b371b0a92cd40fa3a9ca391a66",
+          "baseline_sha256": "b112b20f57abd31b4b10ec0dd99f06b773493ec915ee48004c34bfb6601d5eec",
+          "sha256": "b112b20f57abd31b4b10ec0dd99f06b773493ec915ee48004c34bfb6601d5eec",
+          "projection": "formula"
+        }
+      ]
+    },
+    {
+      "id": "CV-GAUSSIAN-NORMALIZATION",
+      "observation": "For σ > 0, the continuous 1D density integrates to one, the product of same-scale independent factors matches the 2D isotropic expression, and dG/dx = −xG/σ². At σ = 1 the 1D and 2D peaks are 1/√(2π) and 1/(2π), respectively. The retained expressions and finite-kernel renormalization caveat are unchanged.",
+      "context": [
+        {
+          "pointer": "/units/1/sections/2/formulas/0",
+          "original_sha256": "3a81afe4b7fa75ab27b729673a40d33ad86b36e7fc703cb4a90a3ddc591dbb7a",
+          "baseline_sha256": "2a86a3f55d1e2bd4f4906b23d8a9165206b14bcd4df5653cab4b2d5126b33117",
+          "sha256": "2a86a3f55d1e2bd4f4906b23d8a9165206b14bcd4df5653cab4b2d5126b33117",
+          "projection": "formula"
+        },
+        {
+          "pointer": "/units/1/sections/2/formulas/1",
+          "original_sha256": "b11a3289fa14af3fbb73a494f329d8d125a061cd9832beaad93cbf37bf704d94",
+          "baseline_sha256": "3dc6178f91f9b3f91323785c6c0178dd195f03b230634b138e4d474d1ffff9a3",
+          "sha256": "3dc6178f91f9b3f91323785c6c0178dd195f03b230634b138e4d474d1ffff9a3",
+          "projection": "formula"
+        }
+      ]
+    }
+  ],
+  "claim_rebindings": [
+    {
+      "id": "REVIEW-CV-OPTICAL-POWER",
+      "context": [
+        {
+          "pointer": "/units/0/sections/0/worked_examples/0",
+          "before_sha256": "f6f708afd90bca77211b95aedf80c8b9b8e1c71ee88948e155a2f50d7a725891",
+          "after_sha256": "1bbe60c81e3e731d7abb1dcb0b0baddebb59e456967e9697cefac3192b9e92ea"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-OPTICAL-POWER oracle recomputes 20. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "6442739410a17edd5a14800bce3807994357feb9d78a955d1e1760b645e68e2d"
+      },
+      "edition_binding_sha256": "f7c8248f0a86122426e229d5d7335ee0776834bd9adc15a2a1ec9171f80b3841"
+    },
+    {
+      "id": "REVIEW-CV-PROJECTION",
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/worked_examples/0",
+          "before_sha256": "4b8b436725fd4e9c50071136fe23e3bd76e3b62585617ee63744b0a85101a89d",
+          "after_sha256": "b2d5a9e7cf31a3fe4d5fbc398777b62e3b4f58d5d7c6ad4d98eb868719c4068b"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-PROJECTION oracle recomputes -5. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "9bf0ab2008c32327af247eaf8566c604895ce3578d9927b406de00474bf0600e"
+      },
+      "edition_binding_sha256": "904536d60542cf59954805d56acac51b566885421be500e72d041ec4863bafcb"
+    },
+    {
+      "id": "REVIEW-CV-APERTURE",
+      "context": [
+        {
+          "pointer": "/units/0/sections/1/worked_examples/1",
+          "before_sha256": "65315eb60265befb36154ce0997455c2ef56c45dfb9cec2259dc56564af12deb",
+          "after_sha256": "db8c663147cb496e492bb3e0f4e6280d7e6dda1136ac230ec0fb57ffa683f0a1"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-APERTURE oracle recomputes [12.5, 0.25]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "687f9e7749d377b7fe43110c1c596b4a32bfd365c57a88d56d82ad08824e5a3d"
+      },
+      "edition_binding_sha256": "33a3ae9ffa30692ed547c47e8ad1ff3f95ceada880fb9d261559f7f66ca92031"
+    },
+    {
+      "id": "REVIEW-CV-IMAGE-STORAGE",
+      "context": [
+        {
+          "pointer": "/units/0/sections/2/worked_examples/0",
+          "before_sha256": "3c01647fb404b343aa88ea1a9225cc7f7c4a15cb08b9deee8f2f5201accc586e",
+          "after_sha256": "1ea32d7c0b4adca0e6808a4b3f65b27f9153af183b70db7e440d7eaead200d51"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-IMAGE-STORAGE oracle recomputes [307200, 921600, 921600]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "d9b518406358d6b7d6ea7a06581adf5d643b040c9184ce381ca6e0d7a78b3cfe"
+      },
+      "edition_binding_sha256": "07713a8812c91351c214930dc1fa73c54fc5822d671aa6755f8bb27a938bb0cb"
+    },
+    {
+      "id": "REVIEW-CV-FILTER-PATCH",
+      "context": [
+        {
+          "pointer": "/units/1/sections/0/worked_examples/0",
+          "before_sha256": "cd867cb7aad51270423ea7418e10ccb0873794d5e4d3103e7edbeee96e543d69",
+          "after_sha256": "18895d422e422e7d07141272738e7c37c0d7ef5c052b9bc4ba8d9dd8cedac600"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-FILTER-PATCH oracle recomputes [2.4444444444444446, 3, 22]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "e69f9eec27351cff4bcd312b57cd0a73d2129e166c8b671f30c57f56f659297a"
+      },
+      "edition_binding_sha256": "50a67f641778323111fd4660fc3ea612c80e1ef6cb882d3a5d6bc697dcdbea8f"
+    },
+    {
+      "id": "REVIEW-CV-DFT-DC",
+      "context": [
+        {
+          "pointer": "/units/1/sections/1/worked_examples/0",
+          "before_sha256": "facd8f27db8a700d3ffee2c3a0af647a2bd80a49872e71482a513d2bd4334cc6",
+          "after_sha256": "b67d5a3a6ce8f3a02a3091408b94fbafa465670012e6b5e8ea4ef021f33e4140"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-DFT-DC oracle recomputes [8, 2]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "7d309a20b86a10fd058300a8593868deb47f2a605fc42cab5d301d3658b6fd27"
+      },
+      "edition_binding_sha256": "22653df4161e2ee459c530b061ae5fdd09f0a85bc8e49ab3f39773ad8dc66667"
+    },
+    {
+      "id": "REVIEW-CV-MEDIAN-MODE",
+      "context": [
+        {
+          "pointer": "/units/1/sections/2/worked_examples/0",
+          "before_sha256": "7320ccdd3f96b7410ed0812069a7bbd9c97502ab792f81eabf3a4b3a7cd5dd54",
+          "after_sha256": "24e3d24ab91f6e3a052e5dfb12d26b331dc035e84159168285d1c5e99ab29289"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-MEDIAN-MODE oracle recomputes [36.111111111111114, 10, 10]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "213976a52ff29f01971d36a8807842c8295b6c05ff55721a9da3693767f98630"
+      },
+      "edition_binding_sha256": "3385c0858ff4d5ab5a642becc638d474f2af65fd2d694d1eac9994ddb3f92ed1"
+    },
+    {
+      "id": "REVIEW-CV-HESSIAN",
+      "context": [
+        {
+          "pointer": "/units/2/sections/0/worked_examples/0",
+          "before_sha256": "7a0ffe69d4cd74034e9f53989f07f9af13269a0f5ce56ff76aeb086c90cd11fb",
+          "after_sha256": "b67546514bc55e1f9572fe5b17f286e8ea66c1e3937bac314c09fec47aeb4d47"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-HESSIAN oracle recomputes [5, 5]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "abd3daf1e0712ffc7700339ea8a1c690ce096d6b4841e6c47fb9812b76698362"
+      },
+      "edition_binding_sha256": "8a09c7459097eb54c4399eee585e3b321c647b8757fbd433df7ec4b4ed455aef"
+    },
+    {
+      "id": "REVIEW-CV-DERIVATIVES",
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/0",
+          "before_sha256": "eef1fd9f3c5c1487a2d237cd6679885ae0013d74355a95b6be185ba58608fed2",
+          "after_sha256": "e99c470379c55c72e66869f91b911afc337ea5464cd3894db5dce569be74161b"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-DERIVATIVES oracle recomputes [3, 0]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "3eb7189520915fbd58e4892a59c20323cdf1f260591eecc4a5a3b53c684c877f"
+      },
+      "edition_binding_sha256": "a6f56b36b109c3801a7dee47ea3fcbda877059769f581c0c986718b6b270871b"
+    },
+    {
+      "id": "REVIEW-CV-GRADIENT",
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/1",
+          "before_sha256": "57b8b76e3119f45f51ff1b91e7a49a9d4e07c6082bb2d1bdd032b2576620ab74",
+          "after_sha256": "26b377400190b201ccc348f96a52f4f3760c37f18aeb4210c1ee92793eceb599"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-GRADIENT oracle recomputes 5. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "374b7c4af525a37deed1bbfcf13500c0db39a86bd8b2b9fe3360bdce56d2c0a0"
+      },
+      "edition_binding_sha256": "1b2802ad77007899db721629353a836513fdcd9fd8ef58e1c9a9811ca8030923"
+    },
+    {
+      "id": "REVIEW-CV-HOUGH",
+      "context": [
+        {
+          "pointer": "/units/2/sections/1/worked_examples/2",
+          "before_sha256": "6539614c4e9c7b66893dae3c9da247c141e8604a0eb25eed1e6a11bbb83eec61",
+          "after_sha256": "ae19cef101ab73b673678d54691822b9fc4d8840ef39a5fb303c379e09ed0bd4"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-HOUGH oracle recomputes [3, 3, 3]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "af5caf18934718299a70dce56dca0563d56b3f14b98eedafe47b997ca72e598a"
+      },
+      "edition_binding_sha256": "b93b93a879d77381fb3f66471cf5efafe897248a1f8f827deb1dc1e9f1ca8f8b"
+    },
+    {
+      "id": "REVIEW-CV-HARRIS",
+      "context": [
+        {
+          "pointer": "/units/2/sections/2/worked_examples/0",
+          "before_sha256": "d7b30e953701e35f309001890b98d3405ce1b2fa69893dbba377e9f0f00e36a5",
+          "after_sha256": "17a4d33130548b5d2b3889efb544900dafc2fd21bdbf74c34f4386a296a79e83"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-HARRIS oracle recomputes [10.04, 3]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "78ca621cbffc6670177f8d35da174738d7ec907a4de9e07df7bf116bd6bdb762"
+      },
+      "edition_binding_sha256": "843ebd61db602ce1fbf34f2d3d49bf881342ad70cb355884edc5402cca41e3e1"
+    },
+    {
+      "id": "REVIEW-CV-MORPHOLOGY",
+      "context": [
+        {
+          "pointer": "/units/2/sections/2/worked_examples/1",
+          "before_sha256": "fb62de73c21aa650bbf411fb010109cde7d9e5171c0619aa5006b176be78ea45",
+          "after_sha256": "86026b7d4fa8e68c2690ca40fa0b0e486789ffe428e4ac48c8d540a0f03569ef"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-MORPHOLOGY oracle recomputes [9, 0]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "9550e3d186f3c5f860d7567c457c122026c0148010add59c280bdf753764a2cd"
+      },
+      "edition_binding_sha256": "fa61ec66536001db673c22d39aec8d6939ddc9a9a6df9dfc8b253e6e1c6e1eef"
+    },
+    {
+      "id": "REVIEW-CV-NEURON",
+      "context": [
+        {
+          "pointer": "/units/3/sections/0/worked_examples/0",
+          "before_sha256": "fe9a602986d80a46be1a70982217837f6d7f5724898b37a41e0bfc619f2d7389",
+          "after_sha256": "38541496a153688b7458dbe81a5e0092e2238761b00f78246d7dd3075152a84c"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-NEURON oracle recomputes [1, 1, 4]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "92f4c39014aba4f2c49d8706ee7c7f34688115ff038e669795e3b16bcbbbed04"
+      },
+      "edition_binding_sha256": "97605b0faf84818ee3fe388d7a81dbfb6f05050e772c763ee95f226139d68cea"
+    },
+    {
+      "id": "REVIEW-CV-POOLING",
+      "context": [
+        {
+          "pointer": "/units/3/sections/0/worked_examples/1",
+          "before_sha256": "4a28a1bafd55dd3fc285a0930acb65cf724a06a545a8d72ddccc941e2e00adfd",
+          "after_sha256": "b2115134fe945696d8a7ffc1d4ea366d43875bff3625977114245d2ba4a0d9d9"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-POOLING oracle recomputes [6, 0, 2.75, 11]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "b986eefe20d533d5f11b5d0938ba47e46fafff5a21f80066b38251d6e5bafa29"
+      },
+      "edition_binding_sha256": "8f6434ecc0361a5683b8bf8fad034c270ab22d8ea796cb23a88aaa3b53d90312"
+    },
+    {
+      "id": "REVIEW-CV-CLASS-METRICS",
+      "context": [
+        {
+          "pointer": "/units/3/sections/1/worked_examples/0",
+          "before_sha256": "459a8a584fe36b44bc0a4341599895503290d6e3d03243d5f30f7a736a7ee2a7",
+          "after_sha256": "18c9280d3bc999991104a2a6a0d1fc65712dbd1826ab25695dfdd43b7b071e80"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-CLASS-METRICS oracle recomputes [0.8, 0.6666666666666666]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "dc654ef107ee68edd84ed5f3a298d57f0a9dd50d1a002cd6b6e80ee82248085e"
+      },
+      "edition_binding_sha256": "80d3645900cdd63295ccde3691074732889d2a4882a131f553b114ef14b416f0"
+    },
+    {
+      "id": "REVIEW-CV-SEGMENT-IOU",
+      "context": [
+        {
+          "pointer": "/units/3/sections/2/worked_examples/0",
+          "before_sha256": "6044bb53d48a032e37007670eb3f5e16e611284814e2e183647813fc11fea66e",
+          "after_sha256": "392627662b01e4d3ee17531de862dba6569451c3efa4fe36723537a0ca9e19fb"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-SEGMENT-IOU oracle recomputes 0.5555555555555556. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "5a90af8fe055d1ee02c079d79b0f591812b9dd0255103f4c4b60a52ee40362d2"
+      },
+      "edition_binding_sha256": "780cbbe18937089a66992d95084984e00a68dcb80b5cf79dccef45044d7f8ceb"
+    },
+    {
+      "id": "REVIEW-CV-DILATION",
+      "context": [
+        {
+          "pointer": "/units/3/sections/2/worked_examples/1",
+          "before_sha256": "7bec40004b241a53471d583f8f76e3051f765ab1b194473ee88c670dcc8e6fe6",
+          "after_sha256": "67a11a096c8ca7299f4884c8fead9cdc48a927529187160f08c370af13428093"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-DILATION oracle recomputes 5. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "e882fa1612e0a9edc57c85f1e534db733f5437bc8e90f8e8270e9962a6412efb"
+      },
+      "edition_binding_sha256": "e26bbf8d3c9f41ee4032fac155db3a78dbc8f42744499ca26ed5b585063821de"
+    },
+    {
+      "id": "REVIEW-CV-BOX-IOU",
+      "context": [
+        {
+          "pointer": "/units/3/sections/3/worked_examples/0",
+          "before_sha256": "c429543748a7d57caad45b0d74d54ac3b1b07e09b06ee52f952451cbefa7511b",
+          "after_sha256": "da952ebebb8097e04d1d9eef8562cb4e618449326b08819be937885d5792a126"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-BOX-IOU oracle recomputes 0.2. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "071a95d542a24f4bb283c08b9deb16759a12c3ca29d8dba96c6699d0a98e6dd5"
+      },
+      "edition_binding_sha256": "d1a3b1b4d60fc11aab5be733bd4553647f7c63563e629b511e8f01c70ac77da9"
+    },
+    {
+      "id": "REVIEW-CV-VIDEO-RATE",
+      "context": [
+        {
+          "pointer": "/units/4/sections/0/worked_examples/0",
+          "before_sha256": "f23582d932598436ad3f5dd000128a42c1c6fa91f0fbc1f8791c17d0d79ee671",
+          "after_sha256": "538e6b6a5a35c8bb2b50f852e478b90cc41643e3ee0580c93fbab6e8e3ce9d95"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-VIDEO-RATE oracle recomputes [6220800, 186624000]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "8bc674b5493d0c1e06acdb60e5c35faece8af0594a1b865c01857cf0b93e4846"
+      },
+      "edition_binding_sha256": "0fd528e03f3fd512d30d27feb69ef3af0afcfe72200d976c30fc5fe1bd149e23"
+    },
+    {
+      "id": "REVIEW-CV-FLOW",
+      "context": [
+        {
+          "pointer": "/units/4/sections/0/worked_examples/1",
+          "before_sha256": "e2db89439aec1dd70c73ff42606224a98ef36e1f66418725a9ccbd3b807900d5",
+          "after_sha256": "85eb00294b5cbdd7c6860b36535df3c7179692a2f143f1a34d5b2abdb91e0a5e"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-FLOW oracle recomputes [3, 2]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "c2062cabf473df10a6608f6860048d3598ec6881d415631e6407e09df85f0612"
+      },
+      "edition_binding_sha256": "ee3ad3b9497c4a21df289537ec5535e26100369a8f750a1149736edb54351a16"
+    },
+    {
+      "id": "REVIEW-CV-TRACK-PREDICT",
+      "context": [
+        {
+          "pointer": "/units/4/sections/1/worked_examples/0",
+          "before_sha256": "35587d6eb427d736e9f2b8235ce6fdc485cc65e904ff4a33c1ab8b06b2e821bd",
+          "after_sha256": "48073b715bd9798f6da2c0d1e569c0a7addbe1dd660442e935b45872f33a283a"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-TRACK-PREDICT oracle recomputes 18. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "6e30e7e6b5da9e43dd8e48db800bf84dc097e6367cc3485a59bfa5b803a88b84"
+      },
+      "edition_binding_sha256": "b7be52850131bb8ec36de4db1f360e08dc112fca7e1f38cd0a44827fbcba179e"
+    },
+    {
+      "id": "REVIEW-CV-ASSOCIATION",
+      "context": [
+        {
+          "pointer": "/units/4/sections/1/worked_examples/1",
+          "before_sha256": "7b80dae39030ca7eb8f38dbd832d0ecd4b74db3d9d2003318b2251c26453e81e",
+          "after_sha256": "e6bb9c5a9e1b26c5e301d2fc454c550f80a9215142bbe89c10879998601db34e"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-ASSOCIATION oracle recomputes [3, 7]. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "311be24b5b7f0880d3d5b15fef0e11b32d3414cd89176f7c2721535a80ace609"
+      },
+      "edition_binding_sha256": "4517b60d9bc63bfd924e7aa6bdd7e81320d896153611410ab4744aeb79edea78"
+    },
+    {
+      "id": "REVIEW-CV-TEMPORAL-IOU",
+      "context": [
+        {
+          "pointer": "/units/4/sections/2/worked_examples/1",
+          "before_sha256": "d18a66cd4da3694312523234627945c92e668a6dd39332c6e8fe43f14017b14b",
+          "after_sha256": "2533f1df5ae91764521586404b3f483ee90c96dee71fbe7b798084a9c53be3af"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-TEMPORAL-IOU oracle recomputes 0.3333333333333333. Exact question/solution hashes are bound in the numerical-review manifest. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "6349d729179a4531bde6da68ab779ce2583ac4cc75234bcc2f1383213699849b"
+      },
+      "edition_binding_sha256": "cca2b96cc3a97bc7a67e0971b9561d36d48f73342705d9afb082edab0eb1353d"
+    },
+    {
+      "id": "CV-REVIEW-DFT",
+      "context": [
+        {
+          "pointer": "/units/1/sections/1/worked_examples/0",
+          "before_sha256": "facd8f27db8a700d3ffee2c3a0af647a2bd80a49872e71482a513d2bd4334cc6",
+          "after_sha256": "b67d5a3a6ce8f3a02a3091408b94fbafa465670012e6b5e8ea4ef021f33e4140"
+        }
+      ],
+      "prior_review": {
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The four input samples sum to 8. With the unscaled forward transform this is F(0); dividing by N=4 yields mean 2. The separate oracle compares a direct complex sum with NumPy FFT. Review explicitly includes the related question/table/formula context, not the answer label alone. Rechecked the unchanged technical content against the prior reviewed record after companion annotations were added.",
+        "binding_sha256": "8e2ba6d4754d031614fb2e7e810dcacad88b38c7a27b52b468834c558bbedcd0"
+      },
+      "edition_binding_sha256": "806524474a00eb19debf3067df63db9420fbc3908b84e4abe7508317262b0889"
+    }
+  ],
+  "field_rebindings": [
+    {
+      "pointer": "/units/0/sections/0/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/0/sections/0/worked_examples/0/answer",
+        "text_sha256": "100761271f8627782fbe86f7a76bef7a99d08ef54e2f6d9bf1422deee47a241b",
+        "claim_ids": [
+          "REVIEW-CV-OPTICAL-POWER"
+        ],
+        "claims_sha256": "632ca12acead1f7162cbc4722a306c5e130de17ba807cc372138100d2c52af8e",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-OPTICAL-POWER oracle recomputes 20. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "2e35b9e386a808d185382d27130386a94e90926723f71ab827251b1828f138ef"
+    },
+    {
+      "pointer": "/units/0/sections/1/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/0/sections/1/worked_examples/0/answer",
+        "text_sha256": "a856d00e60e37d2a7d7118c605e7279fcba8c5a6e7267103d776b7c4ba6fcc87",
+        "claim_ids": [
+          "REVIEW-CV-PROJECTION"
+        ],
+        "claims_sha256": "c029a339bfa374f148b48787668e8c9038175537df4eeafda277a30f992319e3",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-PROJECTION oracle recomputes -5. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "1aae0b08b5d13d883c2bb6ba70bd6bf671f3831b3beec66459bbec04c31e2ca6"
+    },
+    {
+      "pointer": "/units/0/sections/1/worked_examples/1/answer",
+      "prior_review": {
+        "pointer": "/units/0/sections/1/worked_examples/1/answer",
+        "text_sha256": "33287b93a8eafd2d0d8cb8b685a06cda26cf8c1c58d0b565b6c2c94c919fbeab",
+        "claim_ids": [
+          "REVIEW-CV-APERTURE"
+        ],
+        "claims_sha256": "ef61cccb4ee629fd33faf7bb9352db56e6ed8e15dbee46b499e6ca0fb44ec9b6",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-APERTURE oracle recomputes [12.5, 0.25]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "88ec1e033cea3284f01e9e0537e5982b6a2bd28618ebc89f7d4aa2582e9e26b7"
+    },
+    {
+      "pointer": "/units/0/sections/2/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/0/sections/2/worked_examples/0/answer",
+        "text_sha256": "a77cee0d57ed308bcc0f6ae7b6bf4ce7a91c3983063c3010382c50f8b0b8de1c",
+        "claim_ids": [
+          "REVIEW-CV-IMAGE-STORAGE"
+        ],
+        "claims_sha256": "ce09cd67f3d4f3db303f675c0e9f42e61f5a8dcc6ea19fea79a44549ab7ddd94",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-IMAGE-STORAGE oracle recomputes [307200, 921600, 921600]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "c591120a7f02dd89b8aedbecbfcdf8ea82d2e4821db07a51ac79b4161efcdcc2"
+    },
+    {
+      "pointer": "/units/1/sections/0/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/1/sections/0/worked_examples/0/answer",
+        "text_sha256": "68d2a2be2061cbe5ea8e6eb8b07dc0faa53bc75ed37502f3470d485d2d97e663",
+        "claim_ids": [
+          "REVIEW-CV-FILTER-PATCH"
+        ],
+        "claims_sha256": "3e6a7ebf003986c2772a176b45aa3351e2e6400c861e91e12ec1b9e6ed47bdf7",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-FILTER-PATCH oracle recomputes [2.4444444444444446, 3, 22]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "1bda0b7e300b1e77abe6e49ec43470e89184e026a2c0d02d5d398a7afb617236"
+    },
+    {
+      "pointer": "/units/1/sections/1/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/1/sections/1/worked_examples/0/answer",
+        "text_sha256": "91d07a3caca513eb2ae3f608fa8592561a189f20c64dc6bf5159e5f178437af4",
+        "claim_ids": [
+          "REVIEW-CV-DFT-DC"
+        ],
+        "claims_sha256": "bf036f40798ee7b948ac24d8a1256a232cf41b92d09355b51f90efb1be2fe39f",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-DFT-DC oracle recomputes [8, 2]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "619e385d03eddc19244f08fc96f3714c6161e78d0a2a8be9334fdd688ca7bb62"
+    },
+    {
+      "pointer": "/units/1/sections/2/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/1/sections/2/worked_examples/0/answer",
+        "text_sha256": "88d716d8095a4e3fcd2a95c50defe627471b3d828bd6e9652f9b2dbb400d25e3",
+        "claim_ids": [
+          "REVIEW-CV-MEDIAN-MODE"
+        ],
+        "claims_sha256": "7fa82d4d65d2723a5a7ba29b637eb6dbc83177d59398c574e7cf05bf32ff6ec9",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-MEDIAN-MODE oracle recomputes [36.111111111111114, 10, 10]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "1bdbe6ccf519ffcd2ed307cc45c1694037fe3a83054e85cb6ef5c82a79e8ce24"
+    },
+    {
+      "pointer": "/units/2/sections/0/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/2/sections/0/worked_examples/0/answer",
+        "text_sha256": "f2c7eeedb006d2db2e3a16d874c4fba21ebf7526f8ab58bf51210f600ab74d16",
+        "claim_ids": [
+          "REVIEW-CV-HESSIAN"
+        ],
+        "claims_sha256": "96f84b95e9cb8e206ba7d26f832820e927af8ccd42424917d1604f4d8e8c7d19",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-HESSIAN oracle recomputes [5, 5]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "d9e924650455446be899a0b3cd5daa9c7d918d4f4e28d5489daf1d64c39edce4"
+    },
+    {
+      "pointer": "/units/2/sections/1/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/2/sections/1/worked_examples/0/answer",
+        "text_sha256": "d4f1775dc73d0feef02acec1292991440f9ef5f97fde84085e25f5d29b20469e",
+        "claim_ids": [
+          "REVIEW-CV-DERIVATIVES"
+        ],
+        "claims_sha256": "b00cac1e79bb692521ed262413b8b7eb97923edd406147c78494a7d696ee9a4f",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-DERIVATIVES oracle recomputes [3, 0]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "f2234fe3a0031654898acaa6b6e89fd6f1bf2ee176d56d56983b6c8ead385361"
+    },
+    {
+      "pointer": "/units/2/sections/1/worked_examples/1/answer",
+      "prior_review": {
+        "pointer": "/units/2/sections/1/worked_examples/1/answer",
+        "text_sha256": "e64d18521a5d6f0c4a41ad5015b1b022b1f409c30108f6c11e4855bbdfb3689c",
+        "claim_ids": [
+          "REVIEW-CV-GRADIENT"
+        ],
+        "claims_sha256": "ecd9f8a473192ac3703f91997073c28fcfe71a5175767910a68a12b45a8ec164",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-GRADIENT oracle recomputes 5. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "b1d29824eaf498f732f8aa0106ed32c2c0924a5f730ad4aae2c79d394cd5531a"
+    },
+    {
+      "pointer": "/units/2/sections/1/worked_examples/2/answer",
+      "prior_review": {
+        "pointer": "/units/2/sections/1/worked_examples/2/answer",
+        "text_sha256": "c1a31090e6df13326ec9a29e002f3fad55d2e99fa8068a5e6824dedb49dbfa62",
+        "claim_ids": [
+          "REVIEW-CV-HOUGH"
+        ],
+        "claims_sha256": "b30f2bb3cc320d3e557c198ca0ef450bb09ea088e8e91cb9df3002c2a22ac7b6",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-HOUGH oracle recomputes [3, 3, 3]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "05cf3d96b26d1853736c971e6fe66f73349bf6c9fd5ee891581cecfb77bc4e63"
+    },
+    {
+      "pointer": "/units/2/sections/2/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/2/sections/2/worked_examples/0/answer",
+        "text_sha256": "fbd9ad145b8c049d7b6d27f6e3dc2209083a37bcef81f155fb99c4c36c9e4c2f",
+        "claim_ids": [
+          "REVIEW-CV-HARRIS"
+        ],
+        "claims_sha256": "9cf0a1c4f5fab995ae6cdc43e807009da553b2bd46a45c0e69ade3337b44e515",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-HARRIS oracle recomputes [10.04, 3]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "a34197904cd2155a699d76caf442025b6e605ee9dbdd160c6def31447c85f6f1"
+    },
+    {
+      "pointer": "/units/2/sections/2/worked_examples/1/answer",
+      "prior_review": {
+        "pointer": "/units/2/sections/2/worked_examples/1/answer",
+        "text_sha256": "16c155d290a76c23fb2a84595d8e92e6e38db50cd7462e3175c3b3445ba0411e",
+        "claim_ids": [
+          "REVIEW-CV-MORPHOLOGY"
+        ],
+        "claims_sha256": "c4930b9ee5a7c270554ec2591555780a485df957fda121f12126eacc1939437e",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-MORPHOLOGY oracle recomputes [9, 0]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "95a194f05265f8341f286701e50c7c0785bf1fd71bdc430ebc3f39aad40628ec"
+    },
+    {
+      "pointer": "/units/3/sections/0/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/3/sections/0/worked_examples/0/answer",
+        "text_sha256": "b7915cfd04d268c9cf778153f6dc8d329bccb4291d590aafbef7c1ae8fc6dda9",
+        "claim_ids": [
+          "REVIEW-CV-NEURON"
+        ],
+        "claims_sha256": "a3c9bc1a42e16f4dbdf69e92748a1a7ff2416f00a0a9900d9c0578b98c0bcbcc",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-NEURON oracle recomputes [1, 1, 4]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "82ae160376e0a4e478e20da37dba7af4be2aa85a1376b205c6206e3f3db0df36"
+    },
+    {
+      "pointer": "/units/3/sections/0/worked_examples/1/answer",
+      "prior_review": {
+        "pointer": "/units/3/sections/0/worked_examples/1/answer",
+        "text_sha256": "e87baa5d49eb4d1607f5a93de130e3e9d60ca3b9ded84c77c92e51842460883b",
+        "claim_ids": [
+          "REVIEW-CV-POOLING"
+        ],
+        "claims_sha256": "a79480398488646c2e8806981f53d804c6cf12f73aef877b04cd0b8d8808f966",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-POOLING oracle recomputes [6, 0, 2.75, 11]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "f7faa3736216d40c8775148c4d4cd37ccc8d5fa8a70e5f1519c652ccd69afc82"
+    },
+    {
+      "pointer": "/units/3/sections/1/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/3/sections/1/worked_examples/0/answer",
+        "text_sha256": "d7053f4a3ae0776e7e931331d9eb5d8d3bcbe73420f2e4801311b3dc16d53f07",
+        "claim_ids": [
+          "REVIEW-CV-CLASS-METRICS"
+        ],
+        "claims_sha256": "cc036f932ee759d1879b7d7a8a5bda0f4984716912dbb323a2bac6c0e7bbc210",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-CLASS-METRICS oracle recomputes [0.8, 0.6666666666666666]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "389a86a433b8524e2560a5312b1b2661877ce1f8c5b9955a41162551732aa4d2"
+    },
+    {
+      "pointer": "/units/3/sections/2/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/3/sections/2/worked_examples/0/answer",
+        "text_sha256": "b58af1cf28b1af6e9d59dfc70eb074fa1e46db85f1ee1933d0825c71b12fafc5",
+        "claim_ids": [
+          "REVIEW-CV-SEGMENT-IOU"
+        ],
+        "claims_sha256": "03f02b413859a50f4163006cc42f8f5f8390d95f02d4fa6d4de0320a8721f3d9",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-SEGMENT-IOU oracle recomputes 0.5555555555555556. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "6f8400dad4741a078abdcf1f671cfce793f02f621ed293f3533dbdc402d4ad92"
+    },
+    {
+      "pointer": "/units/3/sections/2/worked_examples/1/answer",
+      "prior_review": {
+        "pointer": "/units/3/sections/2/worked_examples/1/answer",
+        "text_sha256": "97a475e6d04aca7a381ea84a225b177f2c3050d72e4805c0d745894722f80009",
+        "claim_ids": [
+          "REVIEW-CV-DILATION"
+        ],
+        "claims_sha256": "fa3db46a2f358eea41848463ac1290f1a4396cf93b30604d9007716b4a894b3b",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-DILATION oracle recomputes 5. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "5ace39831c40daf461409f44e1f7c4a2f1cc2be285afb9df20e31247361d1ce4"
+    },
+    {
+      "pointer": "/units/3/sections/3/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/3/sections/3/worked_examples/0/answer",
+        "text_sha256": "3056f28fa9eeb87aec3c32e0c84b26ff79643eef91d5ea1d9a72631871422daa",
+        "claim_ids": [
+          "REVIEW-CV-BOX-IOU"
+        ],
+        "claims_sha256": "4b40675263612a17ae05fd79bbc4ba8f70f89b45754e8e33c8c5ec53fa5f47f3",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-BOX-IOU oracle recomputes 0.2. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "d3386eda0ffe0d448c39d4845caaec508670947f851367347988117e75adbbce"
+    },
+    {
+      "pointer": "/units/4/sections/0/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/4/sections/0/worked_examples/0/answer",
+        "text_sha256": "aff5526dd9997e145d9816d6e1834d7ce41be407e710202f945807cea0a0ccb4",
+        "claim_ids": [
+          "REVIEW-CV-VIDEO-RATE"
+        ],
+        "claims_sha256": "99483ec1251c4086d9079b5db4e874569042f7660e94a6cfd02626cdd4222aae",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-VIDEO-RATE oracle recomputes [6220800, 186624000]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "47735e3526eaee0dd2f5873972413c9548314c767b4680ff21a1ec3bd3f6efe5"
+    },
+    {
+      "pointer": "/units/4/sections/0/worked_examples/1/answer",
+      "prior_review": {
+        "pointer": "/units/4/sections/0/worked_examples/1/answer",
+        "text_sha256": "865593001071a8e26a705c685464a61521456000559c2bc7ccc0b782972caf21",
+        "claim_ids": [
+          "REVIEW-CV-FLOW"
+        ],
+        "claims_sha256": "a4f239138665d20c6b143c2305b89222c83b0028ba920f556428d477f81e05ff",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-FLOW oracle recomputes [3, 2]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "f8563bf421d749ab9413c8dc5a09632e43c63bc936963016820ae9c4bca1d34f"
+    },
+    {
+      "pointer": "/units/4/sections/1/worked_examples/0/answer",
+      "prior_review": {
+        "pointer": "/units/4/sections/1/worked_examples/0/answer",
+        "text_sha256": "1f5b5a24a2e98568063cddc193c9469426dc623cbca140f5c51edd13602ba790",
+        "claim_ids": [
+          "REVIEW-CV-TRACK-PREDICT"
+        ],
+        "claims_sha256": "c8dc9ff820f9af74dd7741f50f20a079eca90ef32630ba8574c356abda25652b",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-TRACK-PREDICT oracle recomputes 18. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "04d7b09093ffe63f841d87eb9a850c9be1ca3318facc2a36dae68f6dc8e98970"
+    },
+    {
+      "pointer": "/units/4/sections/1/worked_examples/1/answer",
+      "prior_review": {
+        "pointer": "/units/4/sections/1/worked_examples/1/answer",
+        "text_sha256": "c8509df31f49c58a7bd48aefaf5dd857938bb84b2cdd32997053cf8e68f3adff",
+        "claim_ids": [
+          "REVIEW-CV-ASSOCIATION"
+        ],
+        "claims_sha256": "a3b45ab7ed902363b0a2d78d6e6ce4987be35dd43e4940e1f25fcefe93df0235",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-ASSOCIATION oracle recomputes [3, 7]. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "2105ce72110c7a646009d3228ae0a75bc0aee70107855ec65f0436b96c733f9c"
+    },
+    {
+      "pointer": "/units/4/sections/2/worked_examples/1/answer",
+      "prior_review": {
+        "pointer": "/units/4/sections/2/worked_examples/1/answer",
+        "text_sha256": "57e418c9df1c31ec781592c141a61b2644996ee59cc14255b9eb2452cdc956c9",
+        "claim_ids": [
+          "REVIEW-CV-TEMPORAL-IOU"
+        ],
+        "claims_sha256": "e35107295ba1573356be796a0111416315fc87fd587f7fc5acc7cceb9db2b613",
+        "classification": "instruction_or_example",
+        "reviewer": "ChatGPT: explicit source comparison and counterexample review, not independent expert certification",
+        "reviewed_on": "2026-09-06",
+        "rationale": "The given values, displayed solution and conditions were inspected. The fixed CV-TEMPORAL-IOU oracle recomputes 0.3333333333333333. Exact question/solution hashes are bound in the numerical-review manifest."
+      },
+      "edition_claims_sha256": "74a6b1cad43b800828c69f75294d81492644c1f08b6b962a4813575d34aaccd4"
+    }
+  ]
+}

@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 import pytest
 import yaml
-from tools.claim_evidence import audit,content_hash,field_inventory,new_ledger,stable_hash
+from tools.claim_evidence import audit,content_hash,field_inventory,new_ledger,resolve,stable_hash
 from tools.review_priorities import priority_targets
-from tools.verify_priority_review import reference,equivalent,validate_binding,verify
+from tools.verify_priority_review import SOURCE_EDITION,load_review_cases,reference,equivalent,validate_binding,verify
 from tools.apply_priority_review import review_course
 import importlib.util as _importlib_util
 import pytest as _pytest
@@ -13,7 +13,7 @@ NEEDS_MATPLOTLIB = _pytest.mark.skipif(_importlib_util.find_spec('matplotlib') i
                                        reason='draws with matplotlib (learning-hub/requirements.txt)')
 ROOT=Path(__file__).resolve().parents[1]
 BATCH=ROOT/'knowledge/priority-review-20260906'
-CASES=json.loads((BATCH/'numerical-review.json').read_text())['cases']
+CASES=load_review_cases(ROOT)
 
 
 @pytest.mark.parametrize('case',CASES,ids=[c['id'] for c in CASES])
@@ -92,6 +92,41 @@ def test_priority_regressions_and_journal_match():
     assert result['passed'],result
     assert len(result['numerical_and_behavior_cases'])==35
     assert len(result['correction_bindings'])==48
+
+
+def test_edition_review_keeps_original_numeric_claim_and_binds_new_scaffolding():
+    package = json.loads((ROOT / 'input/introduction_to_computer_vision/study_package.json').read_text())
+    case = copy.deepcopy(next(case for case in CASES if case['id'] == 'CV-IMAGE-STORAGE'))
+    binding = case['context'][0]
+    item = resolve(package, binding['pointer'])
+    assert '640 by 480 uncompressed RGB pixels' in item['exam_phrasing']
+    item['exam_phrasing'] += ' Additional alternative wording.'
+    assert validate_binding(package, case) == ['Reviewed source edition changed: ' + binding['pointer']]
+    item['answer'] = '640 bytes.'
+    binding['source_edition']['sha256'] = stable_hash(item)
+    assert validate_binding(package, case) == [
+        'Historically reviewed question, answer or conditions changed: ' + binding['pointer'],
+    ]
+
+
+def test_cv_source_edition_points_to_current_claim_and_field_reviews():
+    package = json.loads((ROOT / 'input/introduction_to_computer_vision/study_package.json').read_text())
+    edition = json.loads((ROOT / SOURCE_EDITION).read_text())
+    assert all(case['observation'] for case in edition['cases'])
+    claims = {row['id']: row for row in package['grounding']['claims']}
+    fields = {row['pointer']: row for row in package['grounding']['field_reviews']}
+    for rebound in edition['claim_rebindings']:
+        claim = claims[rebound['id']]
+        for context in rebound['context']:
+            assert context['before_sha256'] != context['after_sha256']
+            assert {'pointer': context['pointer'], 'sha256': context['after_sha256']} in claim['target']['context']
+        if rebound['prior_review']:
+            assert claim['review']['binding_sha256'] == rebound['edition_binding_sha256']
+            assert rebound['edition_binding_sha256'] != rebound['prior_review']['binding_sha256']
+    for rebound in edition['field_rebindings']:
+        field = fields[rebound['pointer']]
+        assert field['text_sha256'] == rebound['prior_review']['text_sha256']
+        assert field['claims_sha256'] == rebound['edition_claims_sha256']
 
 
 def test_ci_default_does_not_install_or_run_the_full_renderer():
