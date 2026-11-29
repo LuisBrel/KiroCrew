@@ -88,7 +88,8 @@ function mount() {
     composerSlot: document.getElementById('composer-slot'), headerSlot: null, settingsSlot: document.getElementById('settings'),
     appendCard(card) { t.appends += 1; const li = document.createElement('li'); li.className = 'h3-card'; li.append(card); log.append(li); },
     onReply(fn) { t.fns.push(fn); return () => { t.fns = t.fns.filter(f => f !== fn); }; }};
-  t.handle = mountOffers(ctx, {createResource, autoDelayMs: cfg.autoDelayMs ?? 300});
+  const delayOptions = cfg.defaultAutoDelay ? {} : {autoDelayMs: cfg.autoDelayMs ?? 300};
+  t.handle = mountOffers(ctx, {createResource, ...delayOptions});
 }
 function bubble(text) {
   const li = document.createElement('li');
@@ -126,10 +127,12 @@ def page_file(tmp_path):
 
 @pytest.fixture
 def open_page(harness, page_file):
-    def go(config=None, scheme="light"):
+    def go(config=None, scheme="light", *, clock=False):
         cfg = dict(config or {})
         cfg.setdefault("theme", scheme)
         h = harness(viewport=(1180, 760), color_scheme=scheme)
+        if clock:
+            h.page.clock.install(time="2026-10-02T10:00:00Z")
         h.page.add_init_script("window.__h3 = " + json.dumps(cfg) + ";")
         h.page.goto(page_file.as_uri(), timeout=20000)
         h.page.wait_for_function("window.__lhReady === true", timeout=15000)
@@ -312,14 +315,18 @@ def test_dismissals_are_remembered_per_reply_across_rerender_reopen_and_reload(o
 # ------------------------------------------------------------------ Auto
 
 def test_auto_makes_each_offer_once_after_a_visible_note_that_can_be_cancelled(open_page):
-    h = open_page({"mode": "auto", "autoDelayMs": 700})
+    auto_delay_ms, create_ms = 5000, 60
+    half_delay_ms = auto_delay_ms // 2
+    h = open_page({"mode": "auto", "defaultAutoDelay": True, "createMs": create_ms}, clock=True)
     page = h.page
     page.wait_for_function("document.querySelector('input[value=auto]').checked")
+    page.clock.pause_at("2026-10-02T11:00:00Z")
     rid = live_reply(page, TEXT, [BAYES, CARDS])
     notes = page.locator(f"#{rid} .lh-offer-note[data-state=auto]")
     notes.nth(1).wait_for()
     assert "A diagram of Bayes' rule will be made in a few seconds." in notes.nth(0).inner_text()
     assert notes.nth(0).get_attribute("role") == "status"
+    page.clock.run_for(half_delay_ms)
     page.evaluate("id => { window.__t.rerender(id); window.__t.rerender(id); }", rid)   # a poll mid-countdown
     assert page.locator(".lh-offer-note[data-state=auto]").count() == 2
 
@@ -328,18 +335,22 @@ def test_auto_makes_each_offer_once_after_a_visible_note_that_can_be_cancelled(o
     cancelled.wait_for()                                        # back to a chip the learner can still use
     assert page.evaluate("() => document.activeElement.closest('.lh-offer')?.dataset.kind") == "flashcards"
 
-    page.wait_for_function("window.__t.cards === 1")
-    page.wait_for_timeout(900)
+    page.clock.run_for(auto_delay_ms - half_delay_ms - 1)
+    assert t(page, "calls") == []
+    page.clock.run_for(1)
     assert [c["kind"] for c in t(page, "calls")] == ["diagram"]
+    page.clock.run_for(create_ms)
+    assert t(page, "cards") == 1
     page.locator(f"#{rid} .lh-offer-note[data-state=made]").wait_for()
 
     page.evaluate("id => window.__t.rerender(id)", rid)
     page.evaluate("() => window.__t.reopen()")
-    page.wait_for_timeout(1000)
+    page.clock.run_for(auto_delay_ms)
     assert [c["kind"] for c in t(page, "calls")] == ["diagram"]  # never twice, not even after a reopen
 
     page.get_by_role("button", name="Make flashcards on conditional probability?", exact=True).click()
-    page.wait_for_function("window.__t.cards === 2")
+    page.clock.run_for(create_ms)
+    assert t(page, "cards") == 2
     assert [c["kind"] for c in t(page, "calls")] == ["diagram", "flashcards"]
     clean(h)
 
