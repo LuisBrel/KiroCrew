@@ -675,6 +675,9 @@ def coaching_frame(
         + recall_rule
         + project_rule
         + artifact_rule +
+        "Modality Decision Ladder: Choose what fits the learning task. Use MathML (`$...$` or `\\[...\\]`) for formulas, "
+        "one `visual` SVG for static structure, contrast, or plots, `lh-sim` (max 2 per reply) for interactive exploration, "
+        "`lh-check` for active recall, `lh-debate` for argumentation, and `lh-project` or the worksheet for code/SQL.\n"
         "Keep consistency tracking transparent (explicit focus timer minutes, SRS due cards, optional Tutor settings gear -> Reminders & iMessage).\n"
         "Style Parity: all 7 explanation styles (analogy, simpler_words, step_by_step, picture, story, questions, exam_answer) remain valid inside every mode, Exam Prep, and Voice-informed turn without breaking mode rules.\n"
         + mode_rule +

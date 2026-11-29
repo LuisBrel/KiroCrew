@@ -16,7 +16,7 @@ into ``server.dispatch`` (hot spot 5.2):
   offers (R16 H3): it is lifted out before markdown runs, never shown, validated, and
   returned as ``offers`` (at most three; invalid ones are dropped). The key is absent when
   a reply offers nothing, so the answer keeps its old shape. A fenced ``lh-debate`` block (one
-  debate-mode turn, R17 K9) is drawn as position / counter / "your turn" or verdict cards,
+  debate-mode turn, R17 K9) is drawn as position / counter / verdict / "your turn" cards,
   each field through the same markdown engine and ``safe_fragment`` check.
 * ``GET courses/<id>/study/<section_id>`` -- one study section: the published guide's
   ``learner_view.json`` (F5, written by C3) when it exists, else the course contract
@@ -34,6 +34,7 @@ from html.parser import HTMLParser
 import importlib
 import importlib.util
 import json
+import math
 import os
 import re
 import secrets
@@ -512,6 +513,53 @@ def split_offers(text: str):
     return cleaned, offers
 
 
+def _normalize_plot_series(series: dict) -> dict:
+    result = dict(series)
+    if "label" not in result and "name" in result:
+        result["label"] = result["name"]
+    if "x" not in result and "y" not in result:
+        points = result.get("points", result.get("data"))
+        if not isinstance(points, list) or not points or any(
+                not isinstance(pair, list) or len(pair) != 2 for pair in points):
+            raise ValueError("plot points must be x/y pairs")
+        x, y = zip(*points)
+        result.update(x=list(x), y=list(y))
+    return result
+
+
+def _normalize_visual_payload(spec: dict) -> dict:
+    """Translate tutor shorthand, then let the guide renderer validate the canonical fields."""
+    kind = spec.get("kind")
+    if kind == "matrix" and "panels" not in spec:
+        for key in ("rows", "values", "data"):
+            if key in spec:
+                return {**spec, "panels": [{"title": spec.get("title", ""), "values": spec[key]}]}
+    elif kind == "plot":
+        series = spec.get("series") if "series" in spec else [
+            {key: spec[key] for key in ("points", "x", "y", "label", "name", "mode") if key in spec}
+        ]
+        if not isinstance(series, list) or any(not isinstance(item, dict) for item in series):
+            raise ValueError("plot series must be objects")
+        # The renderer checks sample coordinates. It reads these optional coordinates directly.
+        for key, coordinates in (("bands", ("from", "to")), ("guides", ("value",)), ("annotations", ("x", "y"))):
+            for item in spec.get(key) or ():
+                if isinstance(item, dict) and any(
+                        axis in item and not math.isfinite(float(item[axis])) for axis in coordinates):
+                    raise ValueError("plot coordinates must be finite")
+        return {"x_label": "x", "y_label": "y", **spec,
+                "series": [_normalize_plot_series(item) for item in series]}
+    elif kind == "contrast" and "nodes" not in spec:
+        for left, right in (("left", "right"), ("a", "b"), ("before", "after")):
+            if left in spec and right in spec:
+                nodes = [spec[left], spec[right]]
+                return {**spec, "nodes": [
+                    {"label": node.get("label", node.get("title")),
+                     "detail": node.get("detail", node.get("text", node.get("description", "")))}
+                    if isinstance(node, dict) else node for node in nodes
+                ]}
+    return spec
+
+
 def _visual_html(eng: dict, body: str) -> str:
     """One visual spec as A4's SVG figure, or its JSON shown as code with a plain note."""
     try:
@@ -520,6 +568,7 @@ def _visual_html(eng: dict, body: str) -> str:
         spec = json.loads(body)
         if not isinstance(spec, dict) or eng.get("svg") is None:
             raise ValueError("not drawable here")
+        spec = _normalize_visual_payload(spec)
         drawn = eng["svg"].render(spec)
         if not safe_fragment(drawn):
             raise ValueError("unsafe")
@@ -550,6 +599,11 @@ def _markdown_html(eng: dict, text: str) -> str:
 DEBATE_LANG = "lh-debate"   # one fenced JSON debate turn (tutor_modes.DEBATE_CONTRACT), drawn as cards
 DEBATE_FIELDS = frozenset({"claim", "position", "counter", "your_turn", "verdict"})
 DEBATE_RATINGS = {"strong": "Strong reasoning", "partial": "Partly sound", "weak": "Needs work"}
+_DEBATE_RATING_ALIASES = {
+    "strong": "strong", "solid": "strong", "sound": "strong", "pass": "strong",
+    "partial": "partial", "mixed": "partial", "developing": "partial",
+    "weak": "weak", "flawed": "weak", "fallacy": "weak", "fail": "weak",
+}
 MAX_DEBATES = 3
 MAX_DEBATE_JSON = 16_000
 MAX_DEBATE_CLAIM = 300
@@ -585,17 +639,32 @@ def _escape_debate_math(body: str) -> str:
     return _JSON_STRING.sub(lambda m: _DEBATE_MATH.sub(repair_math, m[0]), body)
 
 
+def _normalize_debate_payload(spec: dict) -> dict:
+    verdict = spec.get("verdict")
+    if not isinstance(verdict, str):
+        return spec
+    text = verdict.strip()
+    leading_word = re.match(r"[a-z]+\b", text.casefold())
+    rating = _DEBATE_RATING_ALIASES.get(leading_word[0], "partial") if leading_word else "partial"
+    if not text or text.casefold() in _DEBATE_RATING_ALIASES:
+        text = DEBATE_RATINGS[rating]
+    return {**spec, "verdict": {"rating": rating, "text": text}}
+
+
 def parse_debate(body):
     """One ``lh-debate`` body -> ``{position, claim?, counter?, your_turn?, verdict?}``, or None
-    when it is not exactly that: one JSON object, no other or repeated keys, bounded strings,
-    and a verdict of ``{rating: strong|partial|weak, text}``."""
+    for invalid input. A verdict string is normalized to ``{rating: strong|partial|weak, text}``
+    before checking the allowed keys and bounded strings."""
     if not isinstance(body, str) or not body.strip() or len(body) > MAX_DEBATE_JSON:
         return None
     try:
         data = json.loads(_escape_debate_math(body), object_pairs_hook=_unique_pairs)
     except (ValueError, RecursionError):
         return None
-    if not isinstance(data, dict) or not set(data) <= DEBATE_FIELDS or "position" not in data:
+    if not isinstance(data, dict):
+        return None
+    data = _normalize_debate_payload(data)
+    if not set(data) <= DEBATE_FIELDS or "position" not in data:
         return None
     out = {}
     for key, limit in (("position", MAX_DEBATE_TEXT), ("counter", MAX_DEBATE_TEXT), ("your_turn", MAX_DEBATE_TURN)):

@@ -125,7 +125,7 @@ def verify() -> dict:
     registry = (ROOT / "ui" / "app" / "artifacts" / "sims" / "registry.mjs").read_text(encoding="utf-8")
     style_source = (ROOT / "backend" / "coaching_engine.py").read_text(encoding="utf-8")
     widgets = {
-        "lh-sim": all(s in render_sims.SIM_IDS for s in SIMS.values()) and bool(render_bridge._SIM_FENCE.search("```lh-sim\n{}\n```")) and all(s in registry for s in SIMS.values()),
+        "lh-sim": all(s in render_sims.SIM_IDS for s in SIMS.values()) and ("lh-sim" in render_bridge.render_text("```lh-sim\n{}\n```", kind="markdown").get("html", "")) and all(s in registry for s in SIMS.values()),
         "lh-check": "lh-check" in bridge_source and (ROOT / "ui" / "app" / "views" / "tutor-checks.mjs").is_file(),
         "lh-action": all(k in tutor_modes.ACTION_KINDS for k in ("open_worksheet", "start_quiz", "start_mock_exam")) and "lh-action" in bridge_source and "draft_reminders_preview" in tutor_view,
         "writing-scratchpad": "scratchpad" in worksheet_source and "Writing scratchpad" in worksheet_source,

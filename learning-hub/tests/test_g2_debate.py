@@ -67,7 +67,7 @@ def test_a_verdict_closes_the_debate_with_its_rating():
 def test_invalid_blocks_show_escaped_never_raw():
     bad = ['{not json', json.dumps([TURN]), json.dumps({**TURN, 'html': '<b>x</b>'}), json.dumps({'counter': 'only'}),
            json.dumps({**TURN, 'position': ''}), json.dumps({**TURN, 'verdict': {'rating': 'great', 'text': 'x'}}),
-           json.dumps({**TURN, 'verdict': 'strong'}), '{"position": "a", "position": "b"}',
+           json.dumps({**TURN, 'verdict': 1}), '{"position": "a", "position": "b"}',
            json.dumps({**TURN, 'position': 'x' * (rb.MAX_DEBATE_TEXT + 1)}), json.dumps({**TURN, 'claim': 'x' * (rb.MAX_DEBATE_CLAIM + 1)})]
     for body in bad:
         h = html_of('Intro.\n\n' + fence(body))['html']
