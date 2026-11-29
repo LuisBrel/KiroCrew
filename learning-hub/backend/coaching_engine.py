@@ -583,6 +583,12 @@ def _protocol_attempts(progress, course_id, topic_id, section_id=None, session_i
                 groups["unknown_assistance"] += 1
             elif stage in ("independent-execution", "transfer", "delayed-retention"):
                 keys.append("independent_attempts")
+                if result == "pass" and row.get("session_id") and stage in ("independent-execution", "transfer"):
+                    days = tutor_engine.retention_interval_days(row)
+                    eligible_at = practice.as_datetime(row["created_at"]) + timedelta(days=days)
+                    groups["latest_independent_practice"] = {
+                        "interval_days": days, "eligible_for_later_check_at": practice.iso(eligible_at)
+                    }
                 if stage == "transfer":
                     keys.append("transfer")
                 elif identifier in retention_ids:

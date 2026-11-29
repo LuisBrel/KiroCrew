@@ -84,7 +84,7 @@ def test_native_provider_prompt_uses_only_scoped_confirmed_attempts(tmp_path, mo
     fresh = session("fresh", carry_context=False)
     progress = {"course_id": course, "sessions": [earlier, other, current, fresh], "attempts": [
         attempt("copied", "current", ["worked solution"], "guided-execution"),
-        attempt("unaided", "earlier", [], "independent-execution"),
+        {**attempt("unaided", "earlier", [], "independent-execution"), "review_days": 3},
         attempt("outside", "other", [], "independent-execution", result="fail"),
         attempt("outside2", "other", [], "independent-execution", result="fail"),
         attempt("pending", "current", [], "independent-execution", result="fail", confirmed=False),
@@ -113,6 +113,8 @@ def test_native_provider_prompt_uses_only_scoped_confirmed_attempts(tmp_path, mo
     assert "only when asked or needed to check a claim" in prompt
     assert "later session after the elapsed review interval" in prompt
     assert "Record assessment only after the learner submits work for feedback" in prompt
+    assert data["learner_evidence"]["confirmed_protocol"]["latest_independent_practice"]["interval_days"] == 3
+    assert "default of 7 days" in prompt
 
     progress["attempts"].append(attempt("legacy-placeholder", "current", ["none"], "independent-execution"))
     _, data = render(current, "Was my earlier work assisted?")

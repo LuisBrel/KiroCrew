@@ -118,6 +118,11 @@ def concrete_support(label):
     return bool(normalized) and normalized not in _NON_SUPPORT_LABELS
 
 
+def retention_interval_days(attempt):
+    days = attempt.get("review_days")
+    return days if type(days) is int and 1 <= days <= 365 else RETENTION_DELAY_DAYS
+
+
 def delayed_retention_ids(ordered_attempts):
     """Delayed attempts require a prior independent success and a later session after its review interval."""
     ready, seen, practice_by_topic = set(), set(), {}
@@ -135,9 +140,7 @@ def delayed_retention_ids(ordered_attempts):
         if stage == "delayed-retention" and any(origin != session and created >= due for origin, due in prior.items()):
             ready.add(identifier)
         if stage in ("independent-execution", "transfer") and attempt.get("result") == "pass":
-            days = attempt.get("review_days")
-            days = days if type(days) is int and 1 <= days <= 365 else RETENTION_DELAY_DAYS
-            due = created + days * 86400
+            due = created + retention_interval_days(attempt) * 86400
             prior[session] = min(due, prior.get(session, due))
     return ready
 

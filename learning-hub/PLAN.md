@@ -1,5 +1,7 @@
 # Learning Hub v0.26.28 — Execution Plan (Objectives 1–4)
 
+The current Study and Tutor release work is tracked in [Study and Tutor implementation and verification](docs/study-and-tutor-release.md).
+
 ## Ground-Truth Baseline (Verified 2026-11-24)
 - **Repo:** `learning-hub` (`main @ 1804258`)
 - **Backend:** `BaseHTTPRequestHandler` in `backend/server.py` dispatching `tutor_routes.py` (`handles(parts)` / `dispatch_tutor(...)`), `study_routes.py`, and gateway hooks in `backend/gateway_routes.py`.
