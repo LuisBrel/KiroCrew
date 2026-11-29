@@ -60,14 +60,19 @@ def _folders_text(decl: dict) -> str:
     return "{\n" + head + ',\n  "folders": [\n' + rows + "\n  ]\n}\n"
 
 
-def catalog(root: Path) -> tuple[dict, tuple]:
-    """COURSE_TITLES and FAMILY_IDS, read from the source without importing it."""
+def _catalog_literals(root: Path) -> dict:
+    """Read the course registry constants without importing the target tree."""
     tree = ast.parse((root / CATALOG_PY).read_text(encoding="utf-8"))
     values = {}
     for node in tree.body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            if node.targets[0].id in ("COURSE_TITLES", "FAMILY_IDS"):
+            if node.targets[0].id in ("COURSE_TITLES", "FAMILY_IDS", "SESSION_FOLDER_LABELS"):
                 values[node.targets[0].id] = ast.literal_eval(node.value)
+    return values
+
+
+def catalog(root: Path) -> tuple[dict, tuple]:
+    values = _catalog_literals(root)
     return values["COURSE_TITLES"], tuple(values["FAMILY_IDS"])
 
 
@@ -122,11 +127,14 @@ def add(root: Path, course: str, title: str, source_folder: str, template_id: st
         raise ValueError("title must be a trimmed folder-safe name of at most 100 characters")
     if not SOURCE_FOLDER.fullmatch(source_folder):
         raise ValueError("source folder must be input/<slug>")
-    titles, families = catalog(root)
+    values = _catalog_literals(root)
+    titles, families = values["COURSE_TITLES"], values["FAMILY_IDS"]
     if course in titles:
         raise ValueError(f"{course} is already registered")
     if title in titles.values():
         raise ValueError(f"title {title!r} is already used")
+    if title in values.get("SESSION_FOLDER_LABELS", {}).values():
+        raise ValueError(f"session folder {title!r} is already used")
     if template_id not in titles or template_id in families:
         raise ValueError("template must be an existing source-course tutor")
     hub = _json(root, HUB_CATALOG)
@@ -173,7 +181,9 @@ def add(root: Path, course: str, title: str, source_folder: str, template_id: st
 
 def check(root: Path) -> list[str]:
     """Every way the carriers disagree with ``backend/course_catalog.py``; empty when in sync."""
-    titles, families = catalog(root)
+    values = _catalog_literals(root)
+    titles, families = values["COURSE_TITLES"], values["FAMILY_IDS"]
+    stable_labels = values.get("SESSION_FOLDER_LABELS", {})
     courses = set(titles)
     errors = []
     manifest = _json(root, APP_JSON)
@@ -206,8 +216,8 @@ def check(root: Path) -> list[str]:
     rows = _json(root, FOLDERS).get("folders", [])
     paths = {f.get("path"): f.get("default_agent") for f in rows}
     for course in sorted(courses):
-        for path in (f"Learning Hub/Courses/{titles[course]}",
-                     f"Learning Hub/Courses/{titles[course]}/Tutor chats"):
+        folder = f"Learning Hub/Courses/{stable_labels.get(course, titles[course])}"
+        for path in (folder, f"{folder}/Tutor chats"):
             if paths.get(path) != course:
                 errors.append(f"session-folders.json needs {path!r} -> {course}")
     return errors

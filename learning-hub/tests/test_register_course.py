@@ -77,6 +77,7 @@ def test_add_writes_every_carrier_from_one_record(tree):
     ({"course": "cloud-computing"}, "already registered"),
     ({"course": "Bad_Id"}, "lowercase"),
     ({"title": "Statistics"}, "already used"),
+    ({"title": "German"}, "session folder 'German' is already used"),
     ({"source_folder": "../escape"}, "input/<slug>"),
     ({"template": "communication-business"}, "template"),
 ])

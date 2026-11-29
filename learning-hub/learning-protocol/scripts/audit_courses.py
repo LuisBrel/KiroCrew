@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -23,15 +24,23 @@ def _provenance_status(course_dir: Path, package: dict, manifest: Path) -> dict:
     proprietary coursebook is not redistributed in this repository.
     """
     generated = [str(item) for item in package.get("meta", {}).get("generated_from", [])]
-    missing = []
-    for relative in generated:
-        source = course_dir / relative
-        if not source.exists():
-            missing.append(relative)
+    local = []
+    web_references = []
+    for source in generated:
+        if source.startswith(("https://", "http://")):
+            try:
+                is_web_reference = bool(urlsplit(source).hostname)
+            except ValueError:
+                is_web_reference = False
+            if is_web_reference:
+                web_references.append(source)
+                continue
+        local.append(source)
+    missing = [relative for relative in local if not (course_dir / relative).exists()]
     if manifest.is_file():
         status = "intake_manifest"
         grounded = True
-    elif generated and not missing:
+    elif local and not missing:
         status = "local_sources_complete"
         grounded = True
     else:
@@ -41,6 +50,7 @@ def _provenance_status(course_dir: Path, package: dict, manifest: Path) -> dict:
         "provenance_status": status,
         "reproducibly_grounded": grounded,
         "generated_source_count": len(generated),
+        "web_source_references": web_references,
         "missing_generated_sources": missing,
     }
 
@@ -83,9 +93,8 @@ def audit_course(course_dir: Path) -> dict:
     warnings = list(result.get("warnings", []))
     if not provenance["reproducibly_grounded"]:
         warnings.append(
-            "Contract is structurally valid but original generated_from sources "
-            "are not all present locally; rerun intake with those sources before "
-            "claiming source-reproducible regeneration."
+            "Contract is structurally valid. Source-reproducible regeneration "
+            "requires a local source set or an intake manifest."
         )
     result = {**result, "warnings": warnings}
     return {

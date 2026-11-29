@@ -99,7 +99,8 @@ def test_conductor_prompt_explains_the_app_modes_tools_and_routing(monkeypatch):
         assert view in prompt, view
     assert "Guided Study Loop appears as an inline card" in prompt
     assert "same transcript" in prompt
-    assert "31 sidebar folders" in prompt and "Guided study inside every course folder" in prompt
+    assert "30 sidebar folders" in prompt and "a Tutor chats child for each course" in prompt
+    assert "returned tutor_folder" in prompt
     assert "Add content imports a local file" in prompt
     # Round 2 (G7): every view exists, so the prompt no longer promises a "not built yet" card.
     assert "All learner views are built." in prompt and "not built yet" not in prompt
@@ -150,10 +151,11 @@ def test_session_folders_declare_the_grouped_course_tree(monkeypatch):
     assert rows["Learning Hub/Conductor"] == "learning-hub-conductor"
     assert rows["Learning Hub/Study Coach"] == "learning-hub-study-coach"
     assert rows["Learning Hub/Courses"] is None
-    titles = load_module(monkeypatch, "lh_titles", "backend/course_catalog.py").COURSE_TITLES
+    catalog = load_module(monkeypatch, "lh_titles", "backend/course_catalog.py")
     for course in COURSES:
-        assert rows[f"Learning Hub/Courses/{titles[course]}"] == course
-        assert rows[f"Learning Hub/Courses/{titles[course]}/Tutor chats"] == course
+        label = catalog.SESSION_FOLDER_LABELS.get(course, catalog.COURSE_TITLES[course])
+        assert rows[f"Learning Hub/Courses/{label}"] == course
+        assert rows[f"Learning Hub/Courses/{label}/Tutor chats"] == course
         assert not any(path.endswith("/Guided study") for path in rows)
 
 

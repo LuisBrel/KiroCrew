@@ -100,10 +100,9 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
 - **Skills (5)**, all declared in `app.json`: `skills/course-tutor`,
   `skills/learning-protocol`, `skills/study-pack`, `skills/course-factory` and
   `setup/session-folders`.
-- **Session folders (22)**: `setup/session-folders.json` declares a grouped KiroCrew
-  sidebar tree with `Conductor`, `Study Coach`, and `Courses/<course title>` plus a
-  `Tutor chats` folder for each course. A tutor session files itself into the matching
-  course chat folder; the app never silently moves another session.
+- **Session folders (30)**. `setup/session-folders.json` declares the grouped KiroCrew
+  sidebar tree. Use the tutor folder returned by `list_courses` to find a course chat.
+  The German A1 to C1 course keeps its installed `Courses/German/Tutor chats` location.
 
 ## Bundled Learning Protocol
 

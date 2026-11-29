@@ -28,7 +28,7 @@ if str(BACKEND) not in sys.path:
 if str(APP_ROOT) not in sys.path:
     sys.path.append(str(APP_ROOT))
 
-from course_catalog import COURSE_TITLES, COURSES, FAMILY_IDS  # noqa: E402
+from course_catalog import COURSE_TITLES, COURSES, FAMILY_IDS, SESSION_FOLDER_LABELS  # noqa: E402
 
 TEAM = "Learning Hub"
 PLANNER = "setup/session-folders/session_folders.py"
@@ -146,12 +146,16 @@ def planner(root=None):
 
 
 def list_courses():
-    return {"team": TEAM, "courses": [
-        {"id": cid, "title": COURSE_TITLES[cid], "tutor": cid, "family": cid in FAMILY_IDS,
-         "folder": f"{TEAM}/Courses/{COURSE_TITLES[cid]}",
-         "tutor_folder": f"{TEAM}/Courses/{COURSE_TITLES[cid]}/Tutor chats",
-         "guided_folder": f"{TEAM}/Courses/{COURSE_TITLES[cid]}/Tutor chats"}
-        for cid in COURSES]}
+    courses = []
+    for cid in COURSES:
+        title = COURSE_TITLES[cid]
+        folder = f"{TEAM}/Courses/{SESSION_FOLDER_LABELS.get(cid, title)}"
+        tutor_folder = f"{folder}/Tutor chats"
+        courses.append({
+            "id": cid, "title": title, "tutor": cid, "family": cid in FAMILY_IDS,
+            "folder": folder, "tutor_folder": tutor_folder, "guided_folder": tutor_folder,
+        })
+    return {"team": TEAM, "courses": courses}
 
 
 def study_summary(hub):

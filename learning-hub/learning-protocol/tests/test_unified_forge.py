@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts.audit_courses import _provenance_status
+
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON = sys.executable
 # german_a1's intake sources (R17 K7's real intake): output/german_a1/assets/intake/manifest.json and the contract's
@@ -162,12 +164,10 @@ class UnifiedForgeTests(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertEqual(report["summary"]["invalid"], 0)
         self.assertGreaterEqual(report["summary"]["valid"], 8)
-        self.assertGreaterEqual(report["summary"]["reproducibly_grounded"], 4)
-        # Ignored output/ is absent in a clean checkout. Four tracked German source sets
-        # are reproducible locally; the other nine contracts correctly report missing
-        # generated sources instead of pretending they are present.
-        self.assertEqual(report["summary"]["reproducibly_grounded"], 4)
-        self.assertEqual(report["summary"]["contract_only"], 9)
+        # The four split German courses and Python ship their declared local source files.
+        # The other eight contracts retain source paths absent from a clean checkout.
+        self.assertEqual(report["summary"]["reproducibly_grounded"], 5)
+        self.assertEqual(report["summary"]["contract_only"], 8)
         self.assertEqual(report["pending_synthesis"], [])
         by_slug = {row["slug"]: row for row in report["courses"]}
         # german_a1 has all seven tracked source files, so its content contract is
@@ -182,6 +182,21 @@ class UnifiedForgeTests(unittest.TestCase):
         self.assertEqual(sorted(package["meta"]["generated_from"]), GERMAN_A1_SOURCES)
         for source in GERMAN_A1_SOURCES:
             self.assertTrue((course / source).is_file(), source)
+        for slug in ("german_a2", "german_b1", "german_b2"):
+            row = by_slug[slug]
+            self.assertEqual(row["provenance_status"], "local_sources_complete")
+            self.assertEqual(row["missing_generated_sources"], [])
+            self.assertTrue(row["web_source_references"])
+        python = by_slug["python_zero_to_ml_ai"]
+        self.assertEqual(python["provenance_status"], "local_sources_complete")
+        self.assertEqual(python["missing_generated_sources"], [])
+        self.assertTrue(python["web_source_references"])
+        general_german = by_slug["german_a1_b2_researched"]
+        self.assertEqual(general_german["provenance_status"], "contract_only")
+        self.assertEqual(
+            general_german["missing_generated_sources"],
+            [f"sources/CEFR_{level}_German_Reference.md" for level in ("A1", "A2", "B1", "B2")],
+        )
         # math_analysis remains structurally valid but not reproducible in a clean
         # checkout because neither the IU originals nor the source excerpts are tracked.
         ma = by_slug["math_analysis"]
@@ -203,6 +218,27 @@ class UnifiedForgeTests(unittest.TestCase):
         self.assertFalse(ai["reproducibly_grounded"])
         self.assertEqual(ai["generated_source_count"], 195)
         self.assertEqual(len(ai["missing_generated_sources"]), 195)
+
+    def test_course_audit_keeps_web_references_separate_from_local_sources(self):
+        citation = "https://example.invalid/source"
+        package = {"meta": {"generated_from": [citation]}}
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            manifest = folder / "manifest.json"
+            audit = _provenance_status(folder, package, manifest)
+            self.assertFalse(audit["reproducibly_grounded"])
+            self.assertEqual(audit["web_source_references"], [citation])
+            self.assertEqual(audit["missing_generated_sources"], [])
+
+            package["meta"]["generated_from"].append("source.md")
+            audit = _provenance_status(folder, package, manifest)
+            self.assertFalse(audit["reproducibly_grounded"])
+            self.assertEqual(audit["missing_generated_sources"], ["source.md"])
+
+            (folder / "source.md").write_text("Local source note", encoding="utf-8")
+            audit = _provenance_status(folder, package, manifest)
+            self.assertEqual(audit["provenance_status"], "local_sources_complete")
+            self.assertTrue(audit["reproducibly_grounded"])
 
     def test_workspace_template_contains_unified_directories(self):
         for rel in ["courses", "artifacts", "skills", "compilation", "curricula"]:

@@ -116,6 +116,10 @@ def test_list_courses_names_every_course_tutor_and_declared_folder(conductor):
         assert declared[row["folder"]] == row["tutor"] == row["id"]
         assert declared[row["tutor_folder"]] == row["tutor"]
         assert declared[row["guided_folder"]] == row["tutor"]
+    german = next(row for row in result["courses"] if row["id"] == "german")
+    assert german["title"] == "German A1 to C1"
+    assert german["folder"] == "Learning Hub/Courses/German"
+    assert german["tutor_folder"] == german["guided_folder"] == "Learning Hub/Courses/German/Tutor chats"
 
 
 def test_session_folders_check_and_plan_use_the_vendored_planner(conductor):

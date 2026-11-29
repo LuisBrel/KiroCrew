@@ -1,4 +1,4 @@
-"""Approved course identities and display titles; no learner state or host settings."""
+"""Approved course identities, display titles and stable session folder labels."""
 COURSE_TITLES = {
     "math-analysis": "Mathematics: Analysis",
     "computer-vision": "Computer Vision",
@@ -16,6 +16,9 @@ COURSE_TITLES = {
 }
 COURSES = tuple(COURSE_TITLES)
 FAMILY_IDS = ("interdisciplinary-knowledge", "communication-business")
+
+# Keep a previously installed folder label here when its course title changes.
+SESSION_FOLDER_LABELS = {"german": "German"}
 
 # Formats of the IU modules linked to these courses. The app's course tools use
 # this catalog without requiring a learner's private degree progress file.
