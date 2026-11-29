@@ -221,6 +221,25 @@ def test_authored_notes_cover_relevant_concepts_and_stay_in_course(course, unit,
     assert select("sql-databases", unit, section, question, "lookup") == []
 
 
+@pytest.mark.parametrize("course,unit,section,question,intent,expected", [
+    ("python", "u5", "s-5-1", "If the function assigns a counter, can its caller read the change?",
+     "lookup", "python-function-scope"),
+    ("python", "u5", "s-5-1", "A factory returns a callable. Will it remember the name I initialized?",
+     "lookup", "python-function-scope"),
+    ("german", "unit-0-foundations", "DE0.2", "What should I practise next to understand where the verb belongs?",
+     "planning", "german-verb-second"),
+    ("german-c1", "u7", "s-7-1", "Give me a practice task and coach me through the opening of my request letter.",
+     "practice", "german-salutation-capitalization"),
+    ("python", "u5", "s-5-1", "How do I call a function with a keyword argument?", "lookup", None),
+    ("german-c1", "u7", "s-7-1", "Give me an exercise on an opening line. Let me try first.", "practice", None),
+    ("german-c1", "u7", "s-7-1", "Give me a practice task on a formal letter.", "practice", None),
+])
+def test_references_use_concept_signals_and_require_help_for_practice(course, unit, section, question, intent, expected):
+    assert coaching_engine.turn_intent(question) == intent
+    notes = gateway_routes._tutor_references.select(course, unit, section, question, intent)
+    assert [note["id"] for note in notes] == ([expected] if expected else [])
+
+
 @pytest.mark.parametrize("course,prefix", [("communication-business", "CB0."), ("interdisciplinary-knowledge", "IK0.")])
 def test_foundation_anchor_and_capabilities_match_real_course(course, prefix, isolated_data):
     from service import course_outline

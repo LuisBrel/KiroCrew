@@ -10,24 +10,48 @@ from urllib.parse import urlsplit
 _PATH = Path(__file__).resolve().parents[1] / "setup" / "tutor-references.json"
 _WORDS = re.compile(r"[^\W_]+")
 _INDEPENDENT = re.compile(
-    r"\b(?:independent(?:ly)?|unaided|on my own|selbstständig|alleine|por mi cuenta)\b|"
+    r"\b(?:independent(?:ly)?|unaided|on my own|by myself|selbstständig|alleine|por mi cuenta)\b|"
+    r"\b(?:let me (?:try|answer|solve) first|wait for my (?:attempt|answer)|(?:do not|don['’]t) solve)\b|"
     r"\b(?:no|without|withhold|hide|hold back|do not|don['’]t)\b(?:\W+\w+){0,5}?\W+"
     r"(?:hints?|answers?|solutions?|help|spoilers?)\b|"
     r"\b(?:ohne|keine?\w*) (?:hilfe|hinweise?|lösungen?|antworten?)\b|"
     r"\b(?:sin|no me (?:des|digas)) (?:ayuda|pistas?|soluci[oó]n(?:es)?|respuestas?)\b",
     re.I,
 )
-_ASKS_TO_TEACH = re.compile(r"\b(?:explain|explanation|teach|help me|understand|erklär\w*|hilf mir|explica\w*|ayúdame)\b", re.I)
+_ASKS_TO_TEACH = re.compile(
+    r"\b(?:explain|explanation|teach|help me|understand|coach me|guide me|walk me through|"
+    r"guided practice|step by step|feedback|erklär\w*|hilf mir|schritt für schritt|"
+    r"explica\w*|ayúdame|paso a paso)\b",
+    re.I,
+)
 _ASKS_FOR_EXERCISE = re.compile(
     r"\b(?:give|set|pose|prepare|write|gib|stell|dame|ponme)\b[^.!?\n]{0,120}"
     r"\b(?:task|exercise|problem|drill|aufgabe|übung|ejercicio)\b",
     re.I,
 )
-_TEACHING = frozenset({"beginner", "debate", "in_chat", "lookup", "stalled", "teaching"})
+_TEACHING = frozenset({"beginner", "debate", "in_chat", "lookup", "planning", "practice", "stalled", "teaching"})
 
 
 def _phrase(value):
     return " " + " ".join(_WORDS.findall(value.casefold())) + " "
+
+
+def _mentions(terms, wording):
+    return isinstance(terms, list) and any(
+        isinstance(term, str) and (phrase := _phrase(term)).strip() and phrase in wording for term in terms
+    )
+
+
+def _matches(row, wording):
+    if _mentions(row.get("terms"), wording):
+        return True
+    # Each group describes a concept through co-occurring signals. One synonym
+    # from each part of a group suffices, even if the learner uses a paraphrase.
+    groups = row.get("signal_groups")
+    return isinstance(groups, list) and any(
+        isinstance(group, list) and group and all(_mentions(terms, wording) for terms in group)
+        for group in groups
+    )
 
 
 def _public_note(row):
@@ -58,7 +82,7 @@ def select(course, unit, section, message, intent):
     """Return bounded notes for this exact lesson and an explicitly named concept."""
     if intent not in _TEACHING or _INDEPENDENT.search(message):
         return []
-    if (intent == "in_chat" or _ASKS_FOR_EXERCISE.search(message)) and not _ASKS_TO_TEACH.search(message):
+    if (intent in {"in_chat", "practice"} or _ASKS_FOR_EXERCISE.search(message)) and not _ASKS_TO_TEACH.search(message):
         return []
     try:
         stamp = _PATH.stat()
@@ -72,10 +96,7 @@ def select(course, unit, section, message, intent):
     for row in rows if isinstance(rows, list) else []:
         if not isinstance(row, dict) or (row.get("unit"), row.get("section")) != (unit, section):
             continue
-        terms = row.get("terms")
-        if not isinstance(terms, list) or not any(
-            isinstance(term, str) and (phrase := _phrase(term)).strip() and phrase in wording for term in terms
-        ):
+        if not _matches(row, wording):
             continue
         if note := _public_note(row):
             result.append(note)

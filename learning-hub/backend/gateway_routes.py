@@ -682,7 +682,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     section_reference = ""
     references = []
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
-            and intent in {"lookup", "teaching", "stalled", "beginner", "practice", "in_chat", "debate"}
+            and intent in {"lookup", "teaching", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
             and f"@learning-hub:{course}" in tools):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
                                              message, intent)

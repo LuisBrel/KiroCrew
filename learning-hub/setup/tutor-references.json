@@ -5,6 +5,11 @@
       "unit": "u5",
       "section": "s-5-1",
       "terms": ["local", "locals", "locally", "function scope", "closure", "closures", "captured name", "captured binding", "enclosing function", "nested function", "inner function", "outer function", "free variable", "outside the function", "after it returns", "shadow", "shadowing", "global", "nonlocal", "module variable", "module name", "module binding"],
+      "signal_groups": [
+        [["assign", "assigns", "assigning", "assignment", "reassign", "reassigns", "rebind", "rebinding", "overwrite", "overwrites"], ["function", "def", "inside"]],
+        [["change", "changes", "update", "updates", "same name", "same variable"], ["inside", "function", "outer"], ["outside", "before the call", "before calling", "top level", "same name", "same variable", "module"]],
+        [["callback", "callable", "nested", "inner", "reader"], ["return", "returns", "returning", "returned", "after"], ["outer", "enclosing", "variable", "binding", "name", "remember", "capture"]]
+      ],
       "title": "Function scope and name binding",
       "text": "Each call has its own local bindings. A nested function can read an enclosing binding and keep using it after the outer call returns. A bare assignment in a function normally binds a local name. Use global to rebind a module name or nonlocal to rebind an existing name in an enclosing function.",
       "url": "https://docs.python.org/3/reference/executionmodel.html#resolution-of-names"
@@ -47,6 +52,10 @@
       "unit": "unit-0-foundations",
       "section": "DE0.2",
       "terms": ["word order", "finite verb", "verb second", "second position", "before the verb", "after the verb", "main clause", "v2", "subject position", "satzstellung", "wortstellung", "finites verb", "verbzweitstellung", "vorfeld", "hauptsatz"],
+      "signal_groups": [
+        [["verb", "verbs", "verbform"], ["position", "first", "second", "start", "begin", "where", "wo", "erste", "zweite"]],
+        [["statement", "declarative", "aussagesatz"], ["order", "begin", "place", "start", "position", "zuerst"]]
+      ],
       "title": "Verb-second word order",
       "text": "In a standard German declarative main clause, one constituent comes before the finite verb. That constituent can contain several words. If the subject comes after the verb, another constituent can intervene, as in Heute hilft mir der Nachbar.",
       "url": "https://grammis.ids-mannheim.de/vggf/2286"
@@ -66,7 +75,11 @@
       "id": "german-salutation-capitalization",
       "unit": "u7",
       "section": "s-7-1",
-      "terms": ["register", "salutation", "greeting", "formal email", "business email", "capitalization", "capitalisation", "uppercase", "lowercase", "anrede", "formelle e mail", "großschreibung", "kleinschreibung"],
+      "terms": ["register", "salutation", "greeting", "formal email", "formal letter", "business email", "capitalization", "capitalisation", "uppercase", "lowercase", "anrede", "formelle e mail", "großschreibung", "kleinschreibung"],
+      "signal_groups": [
+        [["email", "e mail", "letter", "message", "brief", "nachricht"], ["opening", "begin", "start", "opening line", "first line", "anfang", "erste zeile"]],
+        [["comma", "komma"], ["first word", "next word", "opening word", "erste wort", "erste zeile"]]
+      ],
       "title": "Capitalization after a German salutation",
       "text": "After a salutation ending in a comma, the next line follows normal within-sentence capitalization. Use lowercase for a word such as ich. A noun, proper name or formal address pronoun such as Sie, Ihnen or Ihr keeps its capital letter.",
       "url": "https://gfds.de/anreden-grussformeln-schlusssaetze-in-briefen-und-e-mails/"
