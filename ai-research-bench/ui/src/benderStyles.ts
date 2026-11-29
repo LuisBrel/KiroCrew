@@ -444,19 +444,26 @@ export const BENDER_CSS = `
 }
 
 /* Fixed Slide-Over Harkness Drawer (zero layout reflow/clipping) */
+.bb-path {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
 .bb-drawer-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 55;
-  background: rgba(24, 28, 23, 0.24);
+  z-index: 9998;
+  background: rgba(24, 28, 23, 0.28);
 }
 .bb-cli-drawer {
   position: fixed;
-  top: 56px;
+  top: 12px;
   right: 16px;
-  bottom: 16px;
-  width: min(450px, calc(100vw - 32px));
-  z-index: 60;
+  bottom: 12px;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  z-index: 9999;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 10px;
@@ -476,6 +483,35 @@ export const BENDER_CSS = `
   color: var(--hd-text);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
   min-width: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+}
+.bb-slash-menu {
+  display: grid;
+  gap: 4px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+}
+.bb-slash-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--hd-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.bb-slash-item:hover {
+  background: var(--hd-sage);
 }
 .bb-cli-drawer[data-hd-theme="grimoire"] {
   --hd-bg: #f7f6f2;

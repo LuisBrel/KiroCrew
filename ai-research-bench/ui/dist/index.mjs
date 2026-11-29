@@ -471,19 +471,26 @@ var BENDER_CSS = `
 }
 
 /* Fixed Slide-Over Harkness Drawer (zero layout reflow/clipping) */
+.bb-path {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
 .bb-drawer-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 55;
-  background: rgba(24, 28, 23, 0.24);
+  z-index: 9998;
+  background: rgba(24, 28, 23, 0.28);
 }
 .bb-cli-drawer {
   position: fixed;
-  top: 56px;
+  top: 12px;
   right: 16px;
-  bottom: 16px;
-  width: min(450px, calc(100vw - 32px));
-  z-index: 60;
+  bottom: 12px;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  z-index: 9999;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 10px;
@@ -503,6 +510,35 @@ var BENDER_CSS = `
   color: var(--hd-text);
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.52);
   min-width: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+}
+.bb-slash-menu {
+  display: grid;
+  gap: 4px;
+  max-height: 210px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+}
+.bb-slash-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--hd-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.bb-slash-item:hover {
+  background: var(--hd-sage);
 }
 .bb-cli-drawer[data-hd-theme="grimoire"] {
   --hd-bg: #f7f6f2;
@@ -619,17 +655,30 @@ var BENDER_CSS = `
 
 // src/components/HarknessDrawer.tsx
 import { useAppApi } from "@kirocrew/app-sdk";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Fragment as Fragment2, jsx, jsxs } from "react/jsx-runtime";
+var SLASH_COMMANDS = [
+  { cmd: "/help", desc: "Show all Harkness slash commands", autoRun: true },
+  { cmd: "/doctor", desc: "Host RAM, SSD, model & endpoint diagnostics", autoRun: true },
+  { cmd: "/mlx list", desc: "List local MLX models", autoRun: true },
+  { cmd: "/mlx memory", desc: "Show 128 GB unified memory breakdown", autoRun: true },
+  { cmd: "/mlx slots", desc: "Inspect active MLX KV cache slots", autoRun: true },
+  { cmd: "/briefs", desc: "Regenerate research briefs from receipts", autoRun: true },
+  { cmd: "/sync-check", desc: "Dry-run Google Drive & NotebookLM sync", autoRun: true },
+  { cmd: "/plan ", desc: "Read-only architectural plan prompt", autoRun: false },
+  { cmd: "/act ", desc: "Actionable implementation steps prompt", autoRun: false },
+  { cmd: "/ask ", desc: "Direct natural-language query", autoRun: false }
+];
 var CLI_PRESETS = [
-  { label: "doctor", cmd: "doctor" },
-  { label: "mlx list", cmd: "mlx list" },
-  { label: "mlx memory", cmd: "mlx memory" },
-  { label: "mlx slots", cmd: "mlx slots" },
-  { label: "briefs", cmd: "briefs" },
-  { label: "sync-check", cmd: "sync-check" }
+  { label: "/doctor", cmd: "/doctor" },
+  { label: "/mlx memory", cmd: "/mlx memory" },
+  { label: "/mlx list", cmd: "/mlx list" },
+  { label: "/briefs", cmd: "/briefs" },
+  { label: "/sync-check", cmd: "/sync-check" }
 ];
 var CHAT_STARTERS = [
+  "/help",
   "Summarize active campaign & latest receipts",
   "What are our open research blockers?"
 ];
@@ -667,6 +716,8 @@ function HarknessDrawer({ open, activeProject, onClose }) {
   const [mode, setMode] = useState("chat");
   const [hdTheme, setHdTheme] = useState("nocturne");
   const [studioOnline, setStudioOnline] = useState(null);
+  const [sessions, setSessions] = useState([]);
+  const [activeSessionId, setActiveSessionId] = useState("");
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const inFlightRef = useRef(false);
@@ -675,13 +726,17 @@ function HarknessDrawer({ open, activeProject, onClose }) {
     {
       role: "assistant",
       meta: "Harkness \xB7 Nocturne",
-      text: "Connected via host auth (no token prompt). Chat naturally, run **CLI** diagnostics, or ask your grounded **Notebook**."
+      text: "Connected via host auth (no token prompt). Type `/` for **slash commands** (`/help`, `/doctor`, `/mlx memory`, `/plan`), chat naturally, or query your **Notebook**."
     }
   ]);
   useEffect(() => {
     if (!open) return;
-    void apiRef.current.get(`${API}/fusion/harkness/studio_state`).then((res) => setStudioOnline(Boolean(res?.studio_online))).catch(() => setStudioOnline(false));
-  }, [open]);
+    void apiRef.current.get(`${API}/fusion/harkness/sessions`).then((res) => {
+      setStudioOnline(Boolean(res?.studio_online));
+      setSessions(Array.isArray(res?.sessions) ? res.sessions : []);
+      if (res?.active_session_id && !activeSessionId) setActiveSessionId(String(res.active_session_id));
+    }).catch(() => setStudioOnline(false));
+  }, [open, activeSessionId]);
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open]);
@@ -693,7 +748,25 @@ function HarknessDrawer({ open, activeProject, onClose }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
+  const slashMatches = useMemo(() => {
+    const trimmed = input.trimStart();
+    if (!trimmed.startsWith("/")) return [];
+    const q = trimmed.toLowerCase();
+    return SLASH_COMMANDS.filter((c) => c.cmd.toLowerCase().startsWith(q) || q === "/");
+  }, [input]);
   if (!open) return null;
+  async function newSession() {
+    try {
+      const res = await api.post(`${API}/fusion/harkness/sessions`, {});
+      const sid = res?.session?.id;
+      if (sid) {
+        setActiveSessionId(String(sid));
+        setSessions((prev) => [res.session, ...prev]);
+        setMessages([{ role: "assistant", meta: `Session ${String(sid).slice(0, 8)}`, text: "Started a fresh Harkness session." }]);
+      }
+    } catch {
+    }
+  }
   async function dispatch(textOverride, forcedMode) {
     const activeMode = forcedMode ?? mode;
     const raw = (textOverride ?? input).trim();
@@ -720,11 +793,11 @@ function HarknessDrawer({ open, activeProject, onClose }) {
       } else {
         const res = await api.post(`${API}/fusion/harkness/command`, {
           mode: activeMode,
-          command: activeMode === "cli" ? raw : "",
-          prompt: activeMode === "chat" ? raw : "",
+          command: activeMode === "cli" || raw.startsWith("/") ? raw : "",
+          prompt: activeMode === "chat" && !raw.startsWith("/") ? raw : "",
           experiment_id: activeProject
         });
-        const tag = res.routed_as === "omlx_chat_fallback" ? `Harkness \xB7 ${res.model || "oMLX"}` : res.routed_as === "cli" ? `CLI \xB7 exit ${res.returncode ?? 0}` : `Harkness \xB7 exit ${res.returncode ?? 0}`;
+        const tag = res.routed_as === "slash_help" ? "Harkness \xB7 Slash Help" : res.routed_as === "omlx_chat_fallback" ? `Harkness \xB7 ${res.model || "oMLX"}` : res.routed_as === "cli" ? `CLI \xB7 exit ${res.returncode ?? 0}` : `Harkness \xB7 exit ${res.returncode ?? 0}`;
         setMessages((prev) => [
           ...prev,
           {
@@ -748,19 +821,23 @@ function HarknessDrawer({ open, activeProject, onClose }) {
       setBusy(false);
     }
   }
-  return /* @__PURE__ */ jsxs(Fragment2, { children: [
+  const drawerNode = /* @__PURE__ */ jsxs(Fragment2, { children: [
     /* @__PURE__ */ jsx("div", { className: "bb-drawer-backdrop", onClick: onClose, "aria-hidden": "true" }),
     /* @__PURE__ */ jsxs("aside", { className: "bb-cli-drawer", "data-hd-theme": hdTheme, "aria-label": "Harkness Nocturne & CLI Drawer", children: [
       /* @__PURE__ */ jsxs("div", { style: { display: "grid", gap: 8 }, children: [
-        /* @__PURE__ */ jsxs("div", { className: "bb-between", children: [
-          /* @__PURE__ */ jsxs("div", { children: [
-            /* @__PURE__ */ jsxs("strong", { className: "bb-serif", style: { fontSize: 16 }, children: [
+        /* @__PURE__ */ jsxs("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
+          /* @__PURE__ */ jsxs("div", { style: { minWidth: 0 }, children: [
+            /* @__PURE__ */ jsxs("strong", { style: { fontFamily: "Georgia, serif", fontSize: 16 }, children: [
               "\u2726 Harkness ",
               studioOnline ? "\xB7 Online" : ""
             ] }),
-            /* @__PURE__ */ jsx("div", { className: "bb-muted", children: activeProject ? `Campaign: ${activeProject}` : "Monorepo workspace" })
+            /* @__PURE__ */ jsxs("div", { style: { fontSize: 11.5, color: "var(--hd-muted)" }, children: [
+              activeProject ? `Campaign: ${activeProject}` : "Workspace",
+              sessions.length > 0 ? ` \xB7 ${sessions.length} Studio sessions` : ""
+            ] })
           ] }),
-          /* @__PURE__ */ jsxs("div", { className: "bb-row", children: [
+          /* @__PURE__ */ jsxs("div", { style: { display: "flex", gap: 6, flexShrink: 0 }, children: [
+            /* @__PURE__ */ jsx("button", { type: "button", className: "bb-drawer-close", onClick: () => void newSession(), title: "New Harkness session", children: "+ New" }),
             /* @__PURE__ */ jsx(
               "button",
               {
@@ -773,7 +850,7 @@ function HarknessDrawer({ open, activeProject, onClose }) {
             /* @__PURE__ */ jsx("button", { type: "button", className: "bb-drawer-close", onClick: onClose, children: "Close" })
           ] })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "bb-row", style: { gap: 6 }, children: ["chat", "cli", "notebook"].map((m) => /* @__PURE__ */ jsx(
+        /* @__PURE__ */ jsx("div", { style: { display: "flex", gap: 6 }, children: ["chat", "cli", "notebook"].map((m) => /* @__PURE__ */ jsx(
           "button",
           {
             type: "button",
@@ -790,17 +867,7 @@ function HarknessDrawer({ open, activeProject, onClose }) {
           m
         )) })
       ] }),
-      mode === "cli" ? /* @__PURE__ */ jsx("div", { className: "bb-preset-rail", children: CLI_PRESETS.map((p) => /* @__PURE__ */ jsx(
-        "button",
-        {
-          type: "button",
-          className: "bb-chip",
-          disabled: busy,
-          onClick: () => void dispatch(p.cmd, "cli"),
-          children: p.label
-        },
-        p.cmd
-      )) }) : mode === "chat" ? /* @__PURE__ */ jsx("div", { className: "bb-preset-rail", children: CHAT_STARTERS.map((s) => /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", disabled: busy, onClick: () => void dispatch(s, "chat"), children: s }, s)) }) : /* @__PURE__ */ jsxs("div", { className: "bb-muted", children: [
+      mode === "cli" ? /* @__PURE__ */ jsx("div", { className: "bb-preset-rail", children: CLI_PRESETS.map((p) => /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", disabled: busy, onClick: () => void dispatch(p.cmd, "cli"), children: p.label }, p.cmd)) }) : mode === "chat" ? /* @__PURE__ */ jsx("div", { className: "bb-preset-rail", children: CHAT_STARTERS.map((s) => /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", disabled: busy, onClick: () => void dispatch(s, "chat"), children: s }, s)) }) : /* @__PURE__ */ jsxs("div", { style: { fontSize: 12, color: "var(--hd-muted)" }, children: [
         "Grounded Q&A over ",
         /* @__PURE__ */ jsx("strong", { children: "AI Research (Gemini Hub)" }),
         " & local verified receipts."
@@ -817,30 +884,54 @@ function HarknessDrawer({ open, activeProject, onClose }) {
         ] }, idx)),
         /* @__PURE__ */ jsx("div", { ref: feedEndRef })
       ] }),
-      /* @__PURE__ */ jsxs(
-        "form",
-        {
-          className: "bb-row",
-          onSubmit: (e) => {
-            e.preventDefault();
-            void dispatch();
-          },
-          children: [
-            /* @__PURE__ */ jsx(
-              "input",
-              {
-                className: `bb-input ${mode === "cli" ? "bb-mono" : ""}`,
-                placeholder: mode === "chat" ? "Chat with Harkness\u2026" : mode === "cli" ? "doctor | mlx memory | or ask anything\u2026" : "Ask grounded AI Research Notebook\u2026",
-                value: input,
-                onChange: (e) => setInput(e.target.value)
+      /* @__PURE__ */ jsxs("div", { style: { display: "grid", gap: 6 }, children: [
+        slashMatches.length > 0 && /* @__PURE__ */ jsx("div", { className: "bb-slash-menu", role: "listbox", "aria-label": "Harkness Slash Commands", children: slashMatches.map((item) => /* @__PURE__ */ jsxs(
+          "button",
+          {
+            type: "button",
+            className: "bb-slash-item",
+            onClick: () => {
+              if (item.autoRun) {
+                setInput("");
+                void dispatch(item.cmd, "cli");
+              } else {
+                setInput(item.cmd);
               }
-            ),
-            /* @__PURE__ */ jsx("button", { type: "submit", className: "bb-send-btn primary", disabled: busy || !input.trim(), children: busy ? "Sending\u2026" : mode === "cli" ? "Run" : "Send" })
-          ]
-        }
-      )
+            },
+            children: [
+              /* @__PURE__ */ jsx("strong", { style: { fontFamily: "ui-monospace, monospace" }, children: item.cmd.trim() }),
+              /* @__PURE__ */ jsx("span", { style: { color: "var(--hd-muted)" }, children: item.desc })
+            ]
+          },
+          item.cmd
+        )) }),
+        /* @__PURE__ */ jsxs(
+          "form",
+          {
+            style: { display: "flex", gap: 8, alignItems: "center" },
+            onSubmit: (e) => {
+              e.preventDefault();
+              void dispatch();
+            },
+            children: [
+              /* @__PURE__ */ jsx(
+                "input",
+                {
+                  className: `bb-input ${mode === "cli" ? "bb-mono" : ""}`,
+                  style: { flex: 1, minWidth: 0, padding: "8px 10px", borderRadius: 8, border: "1px solid var(--hd-border)", background: "var(--hd-card)", color: "var(--hd-text)" },
+                  placeholder: mode === "chat" ? "Type / for slash commands, or chat naturally\u2026" : mode === "cli" ? "/doctor | /mlx memory | /briefs\u2026" : "Ask grounded AI Research Notebook\u2026",
+                  value: input,
+                  onChange: (e) => setInput(e.target.value)
+                }
+              ),
+              /* @__PURE__ */ jsx("button", { type: "submit", className: "bb-send-btn primary", disabled: busy || !input.trim(), children: busy ? "Sending\u2026" : mode === "cli" ? "Run" : "Send" })
+            ]
+          }
+        )
+      ] })
     ] })
   ] });
+  return typeof document !== "undefined" ? createPortal(drawerNode, document.body) : drawerNode;
 }
 
 // src/views/BenchmarksTab.tsx
@@ -931,7 +1022,7 @@ function BenchmarksTab({ activeProject, workerOnline }) {
   }
   const rows = comparison?.rows ?? [];
   const pelicanModels = pelican?.models ?? [];
-  return /* @__PURE__ */ jsxs2("div", { style: { display: "grid", gap: 14 }, children: [
+  return /* @__PURE__ */ jsxs2("div", { className: "bb-stack", children: [
     /* @__PURE__ */ jsxs2(Card, { children: [
       /* @__PURE__ */ jsxs2("div", { className: "bb-between", children: [
         /* @__PURE__ */ jsxs2("div", { children: [
@@ -1171,7 +1262,7 @@ function BenchmarksTab({ activeProject, workerOnline }) {
 // src/views/LibraryTab.tsx
 import { useAppApi as useAppApi3 } from "@kirocrew/app-sdk";
 import { Badge as Badge2, Btn as Btn3, Card as Card2, CardTitle as CardTitle2, EmptyState as EmptyState2 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback2, useEffect as useEffect3, useMemo, useRef as useRef3, useState as useState4 } from "react";
+import { useCallback as useCallback2, useEffect as useEffect3, useMemo as useMemo2, useRef as useRef3, useState as useState4 } from "react";
 
 // src/components/MarkdownReader.tsx
 import { Btn as Btn2 } from "@kirocrew/app-sdk/ui";
@@ -1411,12 +1502,12 @@ function LibraryTab({ activeProject }) {
   useEffect3(() => {
     void load();
   }, [load]);
-  const availableSources = useMemo(() => {
+  const availableSources = useMemo2(() => {
     const keys = /* @__PURE__ */ new Set(["all"]);
     for (const it of items) keys.add(it.source);
     return Array.from(keys).map((k) => [k, SOURCE_LABELS[k] ?? k]);
   }, [items]);
-  const filtered = useMemo(
+  const filtered = useMemo2(
     () => items.filter(
       (item) => (source === "all" || item.source === source) && `${item.title} ${item.rel_path} ${item.source}`.toLowerCase().includes(query.trim().toLowerCase())
     ),
@@ -1946,7 +2037,7 @@ function StorageTab() {
   const routes = fusion?.local_models?.resident_routes;
   const dirs = breakdown?.directories ?? [];
   const totalBytes = Number(breakdown?.total_bytes || 0) || 1;
-  return /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gap: 14 }, children: [
+  return /* @__PURE__ */ jsxs6("div", { className: "bb-stack", children: [
     error && /* @__PURE__ */ jsxs6(Card4, { children: [
       /* @__PURE__ */ jsx6(Badge4, { variant: "warn", children: "error" }),
       " ",
@@ -2233,7 +2324,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
   const estimate = preflight?.estimated_metal_gb ?? selected?.estimated_metal_gb;
   const sv = result?.top_singular_values ?? [];
   const maxSv = Math.max(...sv, 1e-6);
-  return /* @__PURE__ */ jsxs7("div", { style: { display: "grid", gap: 14 }, children: [
+  return /* @__PURE__ */ jsxs7("div", { className: "bb-stack", children: [
     /* @__PURE__ */ jsxs7(Card5, { children: [
       /* @__PURE__ */ jsxs7("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
         /* @__PURE__ */ jsxs7(CardTitle5, { children: [
@@ -2247,22 +2338,24 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
         "div",
         {
           style: {
-            border: "1px solid var(--border, rgba(128,128,128,0.22))",
+            border: "1px solid var(--bb-border)",
             borderRadius: 10,
             padding: 12,
             display: "grid",
-            gap: 6
+            gap: 6,
+            minWidth: 0,
+            maxWidth: "100%"
           },
           children: [
             /* @__PURE__ */ jsxs7("div", { className: "bb-between", children: [
-              /* @__PURE__ */ jsx7("strong", { children: m.id }),
+              /* @__PURE__ */ jsx7("strong", { className: "bb-path", children: m.id }),
               /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
                 /* @__PURE__ */ jsx7(Badge5, { variant: "muted", children: m.architecture ?? "unknown" }),
                 /* @__PURE__ */ jsx7(Badge5, { variant: "muted", children: m.quantized == null ? "quantization unknown" : m.quantized ? "quantized" : "unquantized" }),
                 /* @__PURE__ */ jsx7(Badge5, { variant: m.weights_status === "weights_ready" ? "ok" : "warn", children: m.weights_status })
               ] })
             ] }),
-            /* @__PURE__ */ jsxs7("div", { className: "bb-mono bb-muted", children: [
+            /* @__PURE__ */ jsxs7("div", { className: "bb-mono bb-muted bb-path", children: [
               m.source,
               " \xB7 ",
               m.model_type,
@@ -2275,7 +2368,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               " \xB7 ",
               fmtBytes(m.size_bytes)
             ] }),
-            /* @__PURE__ */ jsx7("div", { className: "bb-mono bb-muted", children: m.resolved_path })
+            /* @__PURE__ */ jsx7("div", { className: "bb-mono bb-muted bb-path", children: m.resolved_path })
           ]
         },
         m.resolved_path

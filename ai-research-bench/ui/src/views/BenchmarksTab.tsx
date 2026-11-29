@@ -91,7 +91,7 @@ export default function BenchmarksTab({ activeProject, workerOnline }: Props) {
   const pelicanModels: Json[] = pelican?.models ?? []
 
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
+    <div className="bb-stack">
       <Card>
         <div className="bb-between"><div><CardTitle>Evaluation Receipt Ledger</CardTitle><div className="bb-muted bb-mono">eval_receipt_v1.jsonl · paired McNemar gate · n=150</div></div><SegmentedControl value={track} onChange={(v) => { setTrack(v); setOffset(0) }} segments={[{ key: 'all', label: 'All' }, { key: 'agent', label: 'Agent Track' }, { key: 'weight', label: 'Weight Track' }]} /></div>
         {ledgerError ? <p className="bb-muted">Ledger unavailable: {ledgerError}</p> : !ledger ? <p className="bb-muted">Loading ledger…</p> : ledger.status !== 'available' ? <p className="bb-muted">Ledger status: {ledger.status}</p> : ledger.receipts.length === 0 ? <EmptyState title="No receipts found" /> : <div className="bb-table-wrap"><table className="bb-table"><thead><tr><th>Receipt</th><th>Track</th><th>McNemar Gate · n=150</th><th>Provenance</th></tr></thead><tbody>{ledger.receipts.map((r, i) => <tr key={offset + i}><td>{String(r.run_id ?? r.id ?? r.timestamp ?? `Receipt ${offset + i + 1}`)}</td><td><Badge variant="muted">{String(r.track ?? 'unknown')}</Badge></td><td><Badge variant="muted">{String(r.mcnemar_verdict ?? r.mcnemar_gate ?? 'unknown')} · n={String(r.n ?? r.sample_size ?? 'unknown')}</Badge></td><td><details><summary>View provenance</summary><div className="bb-mono">git_sha: {String(r.git_sha ?? 'unknown')}<br />occamy_verdict: {String(r.occamy_verdict ?? 'unknown')}</div></details></td></tr>)}</tbody></table></div>}

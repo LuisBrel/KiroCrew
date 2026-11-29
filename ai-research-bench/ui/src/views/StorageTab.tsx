@@ -83,7 +83,7 @@ export default function StorageTab() {
   const totalBytes = Number(breakdown?.total_bytes || 0) || 1
 
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
+    <div className="bb-stack">
       {error && (
         <Card>
           <Badge variant="warn">error</Badge> {error}

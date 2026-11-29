@@ -41,25 +41,70 @@ def _repo_cwd(cfg: RuntimeConfig) -> Path:
     return cfg.app_root
 
 
-def fetch_harkness_studio_state(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
-    """Fetch Harkness Studio (:8420) state server-side using ~/.harness/web_token without exposing the token."""
+_SESSION_ID_RE = re.compile(r"^[a-zA-Z0-9_.-]{1,128}$")
+
+
+def _read_harkness_token(cfg: RuntimeConfig) -> str | None:
     tok_path = cfg.harness_dir / "web_token"
     if not tok_path.is_file():
-        return 200, {"ok": False, "studio_online": False, "error": "web_token not found on host", "conversations": []}
-    token = tok_path.read_text(encoding="utf-8").strip()
+        return None
+    val = tok_path.read_text(encoding="utf-8").strip()
+    return val or None
+
+
+def fetch_harkness_studio_state(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
+    """Fetch Harkness Studio (:8420) state server-side using ~/.harness/web_token without exposing the token."""
+    token = _read_harkness_token(cfg)
+    if not token:
+        return 200, {"ok": False, "studio_online": False, "error": "web_token not found on host", "sessions": []}
     headers = {"Authorization": f"Bearer {token}"}
-    convs: list[dict[str, Any]] = []
     try:
-        req = urllib.request.Request("http://127.0.0.1:8420/v1/conversations", headers=headers)
+        req = urllib.request.Request("http://127.0.0.1:8420/v1/sessions", headers=headers)
         with urllib.request.urlopen(req, timeout=2.5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            raw_list = data if isinstance(data, list) else data.get("conversations", [])
-            for c in raw_list[:8]:
-                if isinstance(c, dict):
-                    convs.append({"id": c.get("id"), "title": c.get("title") or c.get("id") or "Session"})
-        return 200, {"ok": True, "studio_online": True, "conversations": convs}
+            sessions = data.get("sessions", []) if isinstance(data, dict) else []
+            return 200, {
+                "ok": True,
+                "studio_online": True,
+                "active_session_id": data.get("active_session_id") if isinstance(data, dict) else None,
+                "sessions": sessions[:25],
+            }
     except (urllib.error.URLError, OSError, TimeoutError, ValueError) as exc:
-        return 200, {"ok": False, "studio_online": False, "error": str(exc), "conversations": []}
+        return 200, {"ok": False, "studio_online": False, "error": str(exc), "sessions": []}
+
+
+def create_harkness_session(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
+    token = _read_harkness_token(cfg)
+    if not token:
+        return 503, {"ok": False, "error": "web_token not found on host"}
+    try:
+        req = urllib.request.Request(
+            "http://127.0.0.1:8420/v1/sessions",
+            data=b"{}",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
+            return 200, json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, OSError, TimeoutError, ValueError) as exc:
+        return 502, {"ok": False, "error": str(exc)}
+
+
+def get_harkness_session(cfg: RuntimeConfig, session_id: str) -> tuple[int, dict[str, Any]]:
+    if not _SESSION_ID_RE.fullmatch(session_id or ""):
+        return 400, {"ok": False, "error": "invalid session_id"}
+    token = _read_harkness_token(cfg)
+    if not token:
+        return 503, {"ok": False, "error": "web_token not found on host"}
+    try:
+        req = urllib.request.Request(
+            f"http://127.0.0.1:8420/v1/sessions/{session_id}",
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        with urllib.request.urlopen(req, timeout=3.0) as resp:
+            return 200, json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, OSError, TimeoutError, ValueError) as exc:
+        return 502, {"ok": False, "error": str(exc)}
 
 
 def _harkness_bin(cfg: RuntimeConfig) -> list[str] | None:
@@ -83,6 +128,31 @@ def build_harkness_argv(mode: str | None, command: str | None, prompt: str | Non
     text = (prompt or command or "").strip()
     if not text:
         raise ValueError("Empty command or prompt")
+
+    # Normalize Harkness slash commands (/help, /doctor, /mlx ..., /briefs, /sync-check, /plan, /act, /ask)
+    if text.startswith("/"):
+        try:
+            stoks = shlex.split(text)
+        except ValueError:
+            stoks = text.split()
+        cmd = stoks[0].lower()
+        rest = " ".join(stoks[1:]).strip()
+        if cmd == "/help":
+            return (["__help__"], "slash_help")
+        if cmd in ("/doctor", "/briefs", "/sync-check"):
+            return ([cmd[1:]], "cli")
+        if cmd == "/mlx":
+            sub = stoks[1].lower() if len(stoks) > 1 else "list"
+            if sub in _ALLOWED_MLX_SUBS:
+                return (["mlx", sub], "cli")
+            raise ValueError("Unsupported /mlx subcommand. Allowed: /mlx list | /mlx slots | /mlx memory")
+        if cmd == "/plan":
+            return (["-p", f"[PLAN MODE — read-only architectural plan]\n{rest or 'Summarize current architecture and next steps.'}"], "slash_plan")
+        if cmd == "/act":
+            return (["-p", f"[ACT MODE — concrete actionable steps]\n{rest or 'List concrete next actions.'}"], "slash_act")
+        if cmd == "/ask":
+            return (["-p", rest or "Summarize active campaign status."], "chat_prompt")
+
     if mode == "chat" or (prompt and not command):
         return (["-p", text], "chat_prompt")
     try:
@@ -120,6 +190,24 @@ def run_harkness_cli(
     except ValueError as exc:
         return 400, {"ok": False, "error": str(exc)}
 
+    if routed_as == "slash_help":
+        return 200, {
+            "ok": True,
+            "routed_as": "slash_help",
+            "returncode": 0,
+            "output": (
+                "**Harkness Slash Commands:**\n"
+                "- `/help` — Show this command reference\n"
+                "- `/doctor` — Run host RAM, SSD, model & endpoint diagnostics\n"
+                "- `/mlx [list|memory|slots]` — Inspect MLX models, memory, and KV slots\n"
+                "- `/briefs` — Regenerate auto-research briefs from receipts\n"
+                "- `/sync-check` — Dry-run check of Google Drive & NotebookLM sync\n"
+                "- `/plan <task>` — Ask Harkness for a read-only architectural plan\n"
+                "- `/act <task>` — Ask Harkness for concrete implementation steps\n"
+                "- `/ask <question>` — Direct natural-language query"
+            ),
+        }
+
     head = parts[0].lower()
     cwd = str(_repo_cwd(cfg))
     if routed_as == "cli" and head == "briefs":
@@ -146,8 +234,8 @@ def run_harkness_cli(
     try:
         proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=25, env=env, cwd=cwd, stdin=subprocess.DEVNULL)
         out = "\n".join(x for x in (proc.stdout.strip(), proc.stderr.strip()) if x)
-        if proc.returncode != 0 and routed_as == "chat_prompt":
-            # Fallback to oMLX :8199 when :8000 is occupied (e.g. ComfyUI 405) or mlx_daemon is offline
+        if proc.returncode != 0 and routed_as in ("chat_prompt", "slash_plan", "slash_act"):
+            prompt_text = parts[1] if len(parts) > 1 else raw
             try:
                 model_id = _pick_omlx_model()
                 req = urllib.request.Request(
@@ -156,9 +244,9 @@ def run_harkness_cli(
                         "model": model_id,
                         "messages": [
                             {"role": "system", "content": "You are Harkness, an AI research & coding assistant on Apple Silicon MLX. Be concise and helpful."},
-                            {"role": "user", "content": raw},
+                            {"role": "user", "content": prompt_text},
                         ],
-                        "max_tokens": 400,
+                        "max_tokens": 450,
                         "temperature": 0.4,
                     }).encode("utf-8"),
                     headers={"Content-Type": "application/json"},

@@ -1,5 +1,6 @@
 import { useAppApi } from '@kirocrew/app-sdk'
-import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { API, type Json } from '../api'
 
 interface Props {
@@ -17,16 +18,29 @@ interface FeedMessage {
   citations?: string[]
 }
 
+const SLASH_COMMANDS = [
+  { cmd: '/help', desc: 'Show all Harkness slash commands', autoRun: true },
+  { cmd: '/doctor', desc: 'Host RAM, SSD, model & endpoint diagnostics', autoRun: true },
+  { cmd: '/mlx list', desc: 'List local MLX models', autoRun: true },
+  { cmd: '/mlx memory', desc: 'Show 128 GB unified memory breakdown', autoRun: true },
+  { cmd: '/mlx slots', desc: 'Inspect active MLX KV cache slots', autoRun: true },
+  { cmd: '/briefs', desc: 'Regenerate research briefs from receipts', autoRun: true },
+  { cmd: '/sync-check', desc: 'Dry-run Google Drive & NotebookLM sync', autoRun: true },
+  { cmd: '/plan ', desc: 'Read-only architectural plan prompt', autoRun: false },
+  { cmd: '/act ', desc: 'Actionable implementation steps prompt', autoRun: false },
+  { cmd: '/ask ', desc: 'Direct natural-language query', autoRun: false },
+]
+
 const CLI_PRESETS = [
-  { label: 'doctor', cmd: 'doctor' },
-  { label: 'mlx list', cmd: 'mlx list' },
-  { label: 'mlx memory', cmd: 'mlx memory' },
-  { label: 'mlx slots', cmd: 'mlx slots' },
-  { label: 'briefs', cmd: 'briefs' },
-  { label: 'sync-check', cmd: 'sync-check' },
+  { label: '/doctor', cmd: '/doctor' },
+  { label: '/mlx memory', cmd: '/mlx memory' },
+  { label: '/mlx list', cmd: '/mlx list' },
+  { label: '/briefs', cmd: '/briefs' },
+  { label: '/sync-check', cmd: '/sync-check' },
 ]
 
 const CHAT_STARTERS = [
+  '/help',
   'Summarize active campaign & latest receipts',
   'What are our open research blockers?',
 ]
@@ -70,6 +84,8 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
   const [mode, setMode] = useState<DrawerMode>('chat')
   const [hdTheme, setHdTheme] = useState<'nocturne' | 'grimoire'>('nocturne')
   const [studioOnline, setStudioOnline] = useState<boolean | null>(null)
+  const [sessions, setSessions] = useState<Json[]>([])
+  const [activeSessionId, setActiveSessionId] = useState<string>('')
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const inFlightRef = useRef(false)
@@ -78,17 +94,21 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
     {
       role: 'assistant',
       meta: 'Harkness · Nocturne',
-      text: 'Connected via host auth (no token prompt). Chat naturally, run **CLI** diagnostics, or ask your grounded **Notebook**.',
+      text: 'Connected via host auth (no token prompt). Type `/` for **slash commands** (`/help`, `/doctor`, `/mlx memory`, `/plan`), chat naturally, or query your **Notebook**.',
     },
   ])
 
   useEffect(() => {
     if (!open) return
     void apiRef.current
-      .get<Json>(`${API}/fusion/harkness/studio_state`)
-      .then((res) => setStudioOnline(Boolean(res?.studio_online)))
+      .get<Json>(`${API}/fusion/harkness/sessions`)
+      .then((res) => {
+        setStudioOnline(Boolean(res?.studio_online))
+        setSessions(Array.isArray(res?.sessions) ? res.sessions : [])
+        if (res?.active_session_id && !activeSessionId) setActiveSessionId(String(res.active_session_id))
+      })
       .catch(() => setStudioOnline(false))
-  }, [open])
+  }, [open, activeSessionId])
 
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -103,7 +123,28 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
 
+  const slashMatches = useMemo(() => {
+    const trimmed = input.trimStart()
+    if (!trimmed.startsWith('/')) return []
+    const q = trimmed.toLowerCase()
+    return SLASH_COMMANDS.filter((c) => c.cmd.toLowerCase().startsWith(q) || q === '/')
+  }, [input])
+
   if (!open) return null
+
+  async function newSession() {
+    try {
+      const res = await api.post<Json>(`${API}/fusion/harkness/sessions`, {})
+      const sid = res?.session?.id
+      if (sid) {
+        setActiveSessionId(String(sid))
+        setSessions((prev) => [res.session, ...prev])
+        setMessages([{ role: 'assistant', meta: `Session ${String(sid).slice(0, 8)}`, text: 'Started a fresh Harkness session.' }])
+      }
+    } catch {
+      // ignore if studio offline
+    }
+  }
 
   async function dispatch(textOverride?: string, forcedMode?: DrawerMode) {
     const activeMode = forcedMode ?? mode
@@ -133,16 +174,18 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
       } else {
         const res = await api.post<Json>(`${API}/fusion/harkness/command`, {
           mode: activeMode,
-          command: activeMode === 'cli' ? raw : '',
-          prompt: activeMode === 'chat' ? raw : '',
+          command: activeMode === 'cli' || raw.startsWith('/') ? raw : '',
+          prompt: activeMode === 'chat' && !raw.startsWith('/') ? raw : '',
           experiment_id: activeProject,
         })
         const tag =
-          res.routed_as === 'omlx_chat_fallback'
-            ? `Harkness · ${res.model || 'oMLX'}`
-            : res.routed_as === 'cli'
-              ? `CLI · exit ${res.returncode ?? 0}`
-              : `Harkness · exit ${res.returncode ?? 0}`
+          res.routed_as === 'slash_help'
+            ? 'Harkness · Slash Help'
+            : res.routed_as === 'omlx_chat_fallback'
+              ? `Harkness · ${res.model || 'oMLX'}`
+              : res.routed_as === 'cli'
+                ? `CLI · exit ${res.returncode ?? 0}`
+                : `Harkness · exit ${res.returncode ?? 0}`
         setMessages((prev) => [
           ...prev,
           {
@@ -167,19 +210,25 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
     }
   }
 
-  return (
+  const drawerNode = (
     <>
       <div className="bb-drawer-backdrop" onClick={onClose} aria-hidden="true" />
       <aside className="bb-cli-drawer" data-hd-theme={hdTheme} aria-label="Harkness Nocturne & CLI Drawer">
         <div style={{ display: 'grid', gap: 8 }}>
-          <div className="bb-between">
-            <div>
-              <strong className="bb-serif" style={{ fontSize: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <div style={{ minWidth: 0 }}>
+              <strong style={{ fontFamily: 'Georgia, serif', fontSize: 16 }}>
                 ✦ Harkness {studioOnline ? '· Online' : ''}
               </strong>
-              <div className="bb-muted">{activeProject ? `Campaign: ${activeProject}` : 'Monorepo workspace'}</div>
+              <div style={{ fontSize: 11.5, color: 'var(--hd-muted)' }}>
+                {activeProject ? `Campaign: ${activeProject}` : 'Workspace'}
+                {sessions.length > 0 ? ` · ${sessions.length} Studio sessions` : ''}
+              </div>
             </div>
-            <div className="bb-row">
+            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+              <button type="button" className="bb-drawer-close" onClick={() => void newSession()} title="New Harkness session">
+                + New
+              </button>
               <button
                 type="button"
                 className="bb-drawer-close"
@@ -193,7 +242,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
             </div>
           </div>
 
-          <div className="bb-row" style={{ gap: 6 }}>
+          <div style={{ display: 'flex', gap: 6 }}>
             {(['chat', 'cli', 'notebook'] as const).map((m) => (
               <button
                 key={m}
@@ -218,13 +267,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
         {mode === 'cli' ? (
           <div className="bb-preset-rail">
             {CLI_PRESETS.map((p) => (
-              <button
-                key={p.cmd}
-                type="button"
-                className="bb-chip"
-                disabled={busy}
-                onClick={() => void dispatch(p.cmd, 'cli')}
-              >
+              <button key={p.cmd} type="button" className="bb-chip" disabled={busy} onClick={() => void dispatch(p.cmd, 'cli')}>
                 {p.label}
               </button>
             ))}
@@ -238,7 +281,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
             ))}
           </div>
         ) : (
-          <div className="bb-muted">
+          <div style={{ fontSize: 12, color: 'var(--hd-muted)' }}>
             Grounded Q&amp;A over <strong>AI Research (Gemini Hub)</strong> &amp; local verified receipts.
           </div>
         )}
@@ -258,30 +301,58 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
           <div ref={feedEndRef} />
         </div>
 
-        <form
-          className="bb-row"
-          onSubmit={(e) => {
-            e.preventDefault()
-            void dispatch()
-          }}
-        >
-          <input
-            className={`bb-input ${mode === 'cli' ? 'bb-mono' : ''}`}
-            placeholder={
-              mode === 'chat'
-                ? 'Chat with Harkness…'
-                : mode === 'cli'
-                  ? 'doctor | mlx memory | or ask anything…'
-                  : 'Ask grounded AI Research Notebook…'
-            }
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
-          <button type="submit" className="bb-send-btn primary" disabled={busy || !input.trim()}>
-            {busy ? 'Sending…' : mode === 'cli' ? 'Run' : 'Send'}
-          </button>
-        </form>
+        <div style={{ display: 'grid', gap: 6 }}>
+          {slashMatches.length > 0 && (
+            <div className="bb-slash-menu" role="listbox" aria-label="Harkness Slash Commands">
+              {slashMatches.map((item) => (
+                <button
+                  key={item.cmd}
+                  type="button"
+                  className="bb-slash-item"
+                  onClick={() => {
+                    if (item.autoRun) {
+                      setInput('')
+                      void dispatch(item.cmd, 'cli')
+                    } else {
+                      setInput(item.cmd)
+                    }
+                  }}
+                >
+                  <strong style={{ fontFamily: 'ui-monospace, monospace' }}>{item.cmd.trim()}</strong>
+                  <span style={{ color: 'var(--hd-muted)' }}>{item.desc}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form
+            style={{ display: 'flex', gap: 8, alignItems: 'center' }}
+            onSubmit={(e) => {
+              e.preventDefault()
+              void dispatch()
+            }}
+          >
+            <input
+              className={`bb-input ${mode === 'cli' ? 'bb-mono' : ''}`}
+              style={{ flex: 1, minWidth: 0, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--hd-border)', background: 'var(--hd-card)', color: 'var(--hd-text)' }}
+              placeholder={
+                mode === 'chat'
+                  ? 'Type / for slash commands, or chat naturally…'
+                  : mode === 'cli'
+                    ? '/doctor | /mlx memory | /briefs…'
+                    : 'Ask grounded AI Research Notebook…'
+              }
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
+            <button type="submit" className="bb-send-btn primary" disabled={busy || !input.trim()}>
+              {busy ? 'Sending…' : mode === 'cli' ? 'Run' : 'Send'}
+            </button>
+          </form>
+        </div>
       </aside>
     </>
   )
+
+  return typeof document !== 'undefined' ? createPortal(drawerNode, document.body) : drawerNode
 }

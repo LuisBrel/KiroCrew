@@ -105,6 +105,17 @@ class Handler(BaseHTTPRequestHandler):
             self._json(code, res)
             return
 
+        if route == "/fusion/harkness/sessions":
+            code, res = pipeline_orchestrator.fetch_harkness_studio_state(CFG)
+            self._json(code, res)
+            return
+
+        if route.startswith("/fusion/harkness/sessions/"):
+            sid = route[len("/fusion/harkness/sessions/") :]
+            code, res = pipeline_orchestrator.get_harkness_session(CFG, sid)
+            self._json(code, res)
+            return
+
         if route == "/fusion/receipts":
             track = qs.get("track", [None])[0]
             try:
@@ -349,6 +360,11 @@ class Handler(BaseHTTPRequestHandler):
                 mode=payload.get("mode"),
                 prompt=payload.get("prompt"),
             )
+            self._json(code, res)
+            return
+
+        if route == "/fusion/harkness/sessions":
+            code, res = pipeline_orchestrator.create_harkness_session(CFG)
             self._json(code, res)
             return
 

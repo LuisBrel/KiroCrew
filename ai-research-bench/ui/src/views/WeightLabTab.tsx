@@ -86,7 +86,7 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
   const maxSv = Math.max(...sv, 1e-6)
 
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
+    <div className="bb-stack">
       <Card>
         <div className="bb-between" style={{ marginBottom: 10 }}>
           <CardTitle>Local Model Store Inventory ({models.length})</CardTitle>
@@ -100,23 +100,27 @@ export default function WeightLabTab({ workerOnline, onOpenStorage }: Props) {
               <div
                 key={m.resolved_path}
                 style={{
-                  border: '1px solid var(--border, rgba(128,128,128,0.22))',
+                  border: '1px solid var(--bb-border)',
                   borderRadius: 10,
                   padding: 12,
                   display: 'grid',
                   gap: 6,
+                  minWidth: 0,
+                  maxWidth: '100%',
                 }}
               >
                 <div className="bb-between">
-                  <strong>{m.id}</strong>
-                  <div className="bb-row"><Badge variant="muted">{m.architecture ?? 'unknown'}</Badge><Badge variant="muted">{m.quantized == null ? 'quantization unknown' : m.quantized ? 'quantized' : 'unquantized'}</Badge><Badge variant={m.weights_status === 'weights_ready' ? 'ok' : 'warn'}>
-                    {m.weights_status}
-                  </Badge></div>
+                  <strong className="bb-path">{m.id}</strong>
+                  <div className="bb-row">
+                    <Badge variant="muted">{m.architecture ?? 'unknown'}</Badge>
+                    <Badge variant="muted">{m.quantized == null ? 'quantization unknown' : m.quantized ? 'quantized' : 'unquantized'}</Badge>
+                    <Badge variant={m.weights_status === 'weights_ready' ? 'ok' : 'warn'}>{m.weights_status}</Badge>
+                  </div>
                 </div>
-                <div className="bb-mono bb-muted">
+                <div className="bb-mono bb-muted bb-path">
                   {m.source} · {m.model_type} · estimated Metal {fmtNum(m.estimated_metal_gb, 2)} GB · {m.num_hidden_layers ?? '?'}L · dim {m.hidden_size ?? '?'} · {fmtBytes(m.size_bytes)}
                 </div>
-                <div className="bb-mono bb-muted">{m.resolved_path}</div>
+                <div className="bb-mono bb-muted bb-path">{m.resolved_path}</div>
               </div>
             ))}
           </div>
