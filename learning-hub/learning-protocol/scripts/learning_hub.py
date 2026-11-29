@@ -43,7 +43,7 @@ class LearningHub:
             if course is None:
                 continue
             topics = course.setdefault("topics", [])
-            seen = {topic["id"] for topic in topics}
+            seen = {topic["id"] for topic in topics if isinstance(topic, dict) and topic.get("id")}
             for topic in foundation.get("topics", []):
                 if isinstance(topic, dict) and topic.get("id") and topic["id"] not in seen:
                     topics.append(topic)

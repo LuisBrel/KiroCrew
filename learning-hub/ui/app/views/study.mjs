@@ -631,7 +631,6 @@ export function mount(el, ctx, {win = window} = {}) {
   const {api, store, navigate, toast} = ctx;
   ensureStyles(el);
   const storage = safeStorage(win);
-  const cache = new Map();
   const lessonCache = new Map();
   const speech = win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' ? win.speechSynthesis : null;
   const isFileHarness = win.location?.protocol === 'file:';
@@ -1078,7 +1077,7 @@ export function mount(el, ctx, {win = window} = {}) {
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     target.scrollIntoView({block: 'center'});
     target.focus({preventScroll: true});
-    return true;
+    return document.activeElement === target;
   }
   reader.addEventListener('click', e => {
     const zoom = e.target.closest('button.zoom');
@@ -2384,7 +2383,6 @@ export function mount(el, ctx, {win = window} = {}) {
       return;
     }
     if (hit) renderSide(s, hit);
-    const key = `${s.course.id}/${s.route.section}`;
     reader.replaceChildren(); meta.replaceChildren();
     replace(status, h('div', {class: 'lh-skeleton', attrs: {'aria-label': `Opening ${hit?.section.title || 'section'}`}}, h('span'), h('span'), h('span')));
     let result;
@@ -2417,12 +2415,10 @@ export function mount(el, ctx, {win = window} = {}) {
       return;
     }
     const lessonKey = `${s.course.id}/${hit.section.id}`;
-    if (result?.html) lessonCache.set(lessonKey, result.html);
+    if (typeof result?.html === 'string') lessonCache.set(lessonKey, result.html);
     const {html, ...metadata} = result;
-    cache.set(key, metadata);
-    if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value);
     if (lessonCache.size > CACHE_MAX) lessonCache.delete(lessonCache.keys().next().value);
-    result = {...metadata, html: lessonCache.get(lessonKey) || html};
+    result = {...metadata, html: lessonCache.get(lessonKey) ?? html};
     showSection(s, hit, result);
   }
 

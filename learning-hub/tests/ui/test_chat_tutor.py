@@ -243,7 +243,7 @@ const fresh = [
     if (id === 'sec-1-2' && window.__refresh.fail) { const e = new Error('failed'); e.status = 500; throw e; }
     return {state: 'ready', section: {id, readiness: {stage: 'recall', status: 'in_progress',
       independent_accuracy: window.__refresh.version / 10, target_accuracy: 0.9}},
-      html: `<p id="version">Version ${window.__refresh.version}</p>${id === "sec-1-1" ? '<a href="#sec-1-2">Go to 1.2</a>' : '<p id="sec-1-2" tabindex="0">Target</p>'}`, glossary: {}};
+      html: window.__refresh.version === 3 && id === 'sec-1-1' ? '' : `<p id="version">Version ${window.__refresh.version}</p>${id === "sec-1-1" ? '<a href="#sec-1-2">Go to 1.2</a>' : '<p id="sec-1-2" tabindex="0">Target</p>'}`, glossary: {}};
   }}
 ];
 """
@@ -267,6 +267,9 @@ const fresh = [
     page.wait_for_selector('#sec-1-2')
     assert page.locator('#sec-1-2').get_attribute('tabindex') == '0'
     assert page.evaluate("document.activeElement.id") != 'sec-1-2'
+    page.evaluate("window.__refresh.version = 3; location.hash = '#/math-analysis/unit-1/sec-1-1/study'")
+    page.wait_for_function("document.querySelector('.u0-readiness-badge')?.textContent.includes('30%')")
+    assert page.locator('#version').count() == 0
     assert_clean(h)
 
 

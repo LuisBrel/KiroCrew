@@ -94,10 +94,12 @@ def _readiness_alias_index(course_id):
     for ids in groups:
         for identifier in ids:
             index.setdefault(identifier, []).append(ids)
-    # Ambiguous aliases cannot grant evidence across topics.
-    index = {identifier: frozenset(rows[0]) for identifier, rows in index.items() if len(rows) == 1}
-    _READINESS_ALIAS_INDEX[course_id] = (rich, index)
-    return index
+    ambiguous = frozenset(identifier for identifier, rows in index.items() if len(rows) > 1)
+    index = {identifier: frozenset(rows[0] - ambiguous) for identifier, rows in index.items()
+             if identifier not in ambiguous}
+    result = (index, ambiguous)
+    _READINESS_ALIAS_INDEX[course_id] = (rich, result)
+    return result
 
 
 def topic_readiness(attempts, *, topic_id=None, course_id: str | None = None) -> dict:
@@ -105,27 +107,36 @@ def topic_readiness(attempts, *, topic_id=None, course_id: str | None = None) ->
     highest = None
     independent = []
     matching_ids = {topic_id}
-    if topic_id is not None and course_id is not None:
-        matching_ids = _readiness_alias_index(course_id).get(topic_id, matching_ids)
+    ambiguous = frozenset()
+    if course_id is not None:
+        index, ambiguous = _readiness_alias_index(course_id)
+        if topic_id in ambiguous:
+            matching_ids = set()
+        elif topic_id is not None:
+            matching_ids = index.get(topic_id, matching_ids)
     eligible = []
     for attempt in attempts or ():
         if not isinstance(attempt, dict) or attempt.get("confirmed") is not True:
+            continue
+        identifier = attempt.get("id")
+        if not isinstance(identifier, str) or not identifier.strip():
+            continue
+        if course_id is not None and attempt.get("course_id") and attempt["course_id"] != course_id:
+            continue
+        if isinstance(attempt.get("topic_id"), str) and attempt["topic_id"] in ambiguous:
             continue
         if topic_id is not None and attempt.get("topic_id") not in matching_ids:
             continue
         if attempt.get("stage") not in STAGES or attempt.get("result") not in (*SCORED, "not_passed"):
             continue
-        eligible.append(attempt)
-    def sort_key(attempt):
-        created, identifier = attempt.get("created_at"), attempt.get("id")
-        return (created if isinstance(created, str) else "", identifier if isinstance(identifier, str) else "")
+        created = study_timer.parse_iso(attempt.get("created_at"))
+        if created is not None:
+            eligible.append((created, identifier, attempt))
     seen = set()
-    for attempt in sorted(eligible, key=sort_key):
-        identifier = attempt.get("id")
-        if isinstance(identifier, str) and identifier.strip():
-            if identifier in seen:
-                continue
-            seen.add(identifier)
+    for _, identifier, attempt in sorted(eligible, key=lambda item: (item[0], item[1])):
+        if identifier in seen:
+            continue
+        seen.add(identifier)
         stage, result = attempt["stage"], attempt["result"]
         rank = STAGES.index(stage)
         unassisted = isinstance(attempt.get("support_used"), list) and len(attempt["support_used"]) == 0

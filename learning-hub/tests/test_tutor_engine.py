@@ -383,6 +383,45 @@ def test_readiness_scopes_aliases_and_rejects_unregistered_steps(monkeypatch):
     assert tutor_engine.topic_readiness([attempt("A.fake", "pass")], topic_id="A")["independent_accuracy"] is None
 
 
+def test_readiness_rejects_ambiguous_ids_and_foreign_courses(monkeypatch):
+    import render_bridge
+    topics = {"A": {"id": "A", "aliases": ["shared", "B"]},
+              "B": {"id": "B", "aliases": ["shared"]}}
+    monkeypatch.setattr(render_bridge, "_load_unit0_rich", lambda *, course: topics)
+    tutor_engine._READINESS_ALIAS_INDEX.clear()
+    events = [attempt("shared", "pass"), attempt("shared", "pass"),
+              attempt("B", "pass"), attempt("B", "pass")]
+    for topic in ("A", "B", "shared"):
+        assert tutor_engine.topic_readiness(events, topic_id=topic, course_id="one")["independent_accuracy"] is None
+    foreign = [attempt("A", "pass", course_id="two") for _ in range(2)]
+    assert tutor_engine.topic_readiness(foreign, topic_id="A", course_id="one")["independent_accuracy"] is None
+
+
+def test_readiness_rejects_invalid_ids_and_timestamps():
+    events = [attempt("topic", "pass", id=value) for value in (None, "", "  ", 1)]
+    events.append(attempt("topic", "pass", created_at="invalid"))
+    assert tutor_engine.topic_readiness(events, topic_id="topic")["independent_accuracy"] is None
+
+
+def test_readiness_sorts_timezone_offsets_chronologically():
+    events = [attempt("topic", "pass", created_at=f"2026-01-01T0{i}:00:00Z") for i in range(2, 7)]
+    events.append(attempt("topic", "fail", created_at="2026-01-01T03:30:00+02:00"))
+    assert tutor_engine.topic_readiness(events, topic_id="topic")["status"] == "ready"
+
+
+def test_practice_readiness_merges_registered_aliases(monkeypatch):
+    import render_bridge
+    topics = {"A": {"id": "A", "aliases": ["alias"]}}
+    monkeypatch.setattr(render_bridge, "_load_unit0_rich", lambda *, course: topics)
+    monkeypatch.setattr(practice, "card_events", lambda course: [])
+    tutor_engine._READINESS_ALIAS_INDEX.clear()
+    events = [attempt("A", "pass"), attempt("alias", "pass")]
+    summary = practice.topic_summary("one", attempts=events)
+    for topic in ("A", "alias"):
+        assert summary[topic]["readiness"] == tutor_engine.topic_readiness(events, topic_id=topic, course_id="one")
+        assert summary[topic]["readiness"]["status"] == "ready"
+
+
 def test_practice_foundation_fallback_and_empty_topic(monkeypatch, tmp_path):
     monkeypatch.setattr(practice, "published_guide", lambda course: None)
     monkeypatch.setattr(practice, "_load_contract", lambda *args: (None, None, None))

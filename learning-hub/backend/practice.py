@@ -1120,6 +1120,7 @@ def topic_summary(course, *, now=None, kind=None, attempts=()) -> dict:
     from tutor_engine import topic_readiness
 
     moment = as_datetime(now)
+    attempts = tuple(attempts or ())
     out, latest = {}, {}
     for event in card_events(course):
         latest[event["card_id"]] = event
@@ -1144,7 +1145,7 @@ def topic_summary(course, *, now=None, kind=None, attempts=()) -> dict:
         out.setdefault(topic_id, {"reviews": 0, "lapses": 0, "misses": {}, "event_ids": [],
                                   "card_ids": [], "due_cards": [], "last_reviewed_at": None})
     for topic_id, row in out.items():
-        row["readiness"] = topic_readiness(by_topic.get(topic_id), topic_id=topic_id, course_id=course)
+        row["readiness"] = topic_readiness(attempts, topic_id=topic_id, course_id=course)
         for card in row["card_ids"]:
             due = study_timer.parse_iso(latest[card].get("due_at"))
             if due is not None and due <= moment.timestamp():
