@@ -12,6 +12,7 @@
       ],
       "title": "Function scope and name binding",
       "text": "Each call has its own local bindings. A nested function can read an enclosing binding and keep using it after the outer call returns. A bare assignment in a function normally binds a local name. Use global to rebind a module name or nonlocal to rebind an existing name in an enclosing function.",
+      "check": "When explaining local scope, distinguish per-call bindings from the continued accessibility of a captured binding. Check that no opening sentence or code comment says all locals vanish on return or only the defining function can use them. For name assignment, say which name is rebound. Global and nonlocal declarations redirect binding, not visibility of a local.",
       "url": "https://docs.python.org/3/reference/executionmodel.html#resolution-of-names"
     }
   ],
@@ -23,6 +24,7 @@
       "terms": ["method resolution order", "mro", "method dispatch", "override", "overrides", "overriding", "parent method", "base method", "base class", "subclass", "super"],
       "title": "Method resolution order in Python",
       "text": "For an unshadowed instance method, Python searches the instance's class and its bases in method resolution order (MRO). A subclass override can be the first match. In an override, zero-argument super() searches the MRO after the class defining that method. The override can also call a named base implementation directly.",
+      "check": "Spell out method resolution order if using MRO. Present super() and an explicit base call as examples of delegation. Check that your trace names the first match in its stated hierarchy and that its timing follows from the example code.",
       "url": "https://docs.python.org/3/library/functions.html#super"
     }
   ],
@@ -34,6 +36,7 @@
       "terms": ["reward", "rewards", "payoff", "state value", "value of a state", "discount", "discounted", "gamma", "γ", "bellman", "action value", "stochastic return", "stochastic transitions", "expected return"],
       "title": "Reward, return and value in an MDP",
       "text": "The immediate reward is the reward observed on one transition. Under a policy, a state's value is the expected sum of rewards to come, applying the task's discount. Future rewards carry successive powers of γ, and γ = 1 gives them equal time weights in a finite episode. In a stochastic Bellman calculation, average both the next reward and the continuation value over their possible joint outcomes.",
+      "check": "For value versus a single reward, name the policy and distinguish a realized one-step reward from a return averaged over outcomes. If you describe later rewards as discounted by a smaller weight, say when γ is less than 1 and include the finite-episode γ = 1 case. Any general Bellman equation must average both reward and next-state value.",
       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=84"
     },
     {
@@ -43,6 +46,7 @@
       "terms": ["highest immediate reward", "largest immediate reward", "highest reward", "greedy", "bellman optimality", "expected continuation", "action values", "best action", "optimal action", "next move"],
       "title": "Choosing actions by expected return",
       "text": "Compare actions using expected immediate reward plus discounted expected continuation value. Maximizing expected immediate reward suffices when γ = 0 or when the expected continuation value is equal across the actions being compared.",
+      "check": "Use zero discount and equal expected continuation as sufficient cases. In the equal-continuation case the common term still contributes to the return. Its contribution is the same for each action, so the ranking depends on expected immediate reward.",
       "url": "https://web.stanford.edu/class/psych209/Readings/SuttonBartoIPRLBook2ndEd.pdf#page=90"
     }
   ],
@@ -58,6 +62,7 @@
       ],
       "title": "Verb-second word order",
       "text": "In a standard German declarative main clause, one constituent comes before the finite verb. That constituent can contain several words. If the subject comes after the verb, another constituent can intervene, as in Heute hilft mir der Nachbar.",
+      "check": "Name the clause type and count constituents rather than words when assigning verb position. Verify any word count in your actual example. If you display a template, allow an intervening constituent between the finite verb and a postverbal subject.",
       "url": "https://grammis.ids-mannheim.de/vggf/2286"
     },
     {
@@ -67,6 +72,7 @@
       "terms": ["word order", "subject", "subjects", "doer", "subjekt", "satzstellung", "wortstellung"],
       "title": "The grammatical subject",
       "text": "The grammatical subject typically agrees with the finite verb in person and number. It can name an agent, a person affected by an action, or something in a state. In Die Tür ist offen, die Tür is the subject.",
+      "check": "Define subject by grammatical agreement if you explain how to find it. An actor in a particular example can be its subject. Avoid a general definition such as 'who does it', including parenthetical glosses or worksheet labels.",
       "url": "https://grammis.ids-mannheim.de/sgt/2278?termini=term"
     }
   ],
@@ -82,6 +88,7 @@
       ],
       "title": "Capitalization after a German salutation",
       "text": "After a salutation ending in a comma, the next line follows normal within-sentence capitalization. Use lowercase for a word such as ich. A noun, proper name or formal address pronoun such as Sie, Ihnen or Ihr keeps its capital letter.",
+      "check": "If you mention the capitalization rule in teaching, feedback or a rubric, ensure the rule permits an opening noun, proper name or formal address pronoun to remain capitalized. Treat a lowercase opening such as ich as one example.",
       "url": "https://gfds.de/anreden-grussformeln-schlusssaetze-in-briefen-und-e-mails/"
     }
   ]

@@ -162,10 +162,11 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
 
 def test_native_prompt_passes_the_same_source_note_the_transcript_receives(isolated_data, monkeypatch):
     course, unit, section = "python", "u5", "s-5-1"
-    selected = {"id": "fresh", "topic_id": "functions", "carry_context": False,
+    agent = f"learning-hub--{course}"
+    slot = SimpleNamespace(key="learning-python-fresh", running=False, messages=[])
+    selected = {"id": "fresh", "topic_id": "functions", "carry_context": False, "slot_key": slot.key, "agent": agent,
                 "guide_location": {"unit": unit, "section": section}}
-    record = {"course": {"title": "Python"}}
-    slot = SimpleNamespace(key="learning-python-fresh", messages=[])
+    record = {"course": {"title": "Python"}, "progress": {"sessions": [selected]}}
     outline = {"source": "published", "units": [{"id": unit, "title": "Functions",
                "sections": [{"id": section, "title": "Names and scope"}]}]}
     monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: outline)
@@ -178,12 +179,47 @@ def test_native_prompt_passes_the_same_source_note_the_transcript_receives(isola
 
     message = "Can an inner function read that name after return?"
     tools = (f"@learning-hub:{course}",)
-    prompt, *_, notes = turn(message, tools=tools)
+    verified = {"agent": agent, "tool_grants": tools}
+    hub = SimpleNamespace(resume=lambda course: record)
+    state = SimpleNamespace(_background_tasks=set(), push_slots_update=lambda: None)
+    slot.append = lambda role, content, *, meta: slot.messages.append(
+        {"role": role, "content": content, "meta": meta})
+    monkeypatch.setattr(gateway_routes, "_admit", AsyncMock(return_value=(course, verified)))
+    monkeypatch.setattr(gateway_routes, "load_hub", lambda: (hub, {"state_root": isolated_data}))
+    monkeypatch.setattr(gateway_routes, "_slot", AsyncMock(return_value=(state, slot)))
+    monkeypatch.setattr(gateway_routes, "check_slot", lambda *args: None)
+    monkeypatch.setattr(gateway_routes, "inspect_host", lambda course: verified)
+    monkeypatch.setattr(gateway_routes, "_slot_effort_capabilities", lambda *args: (False, []))
+    runner = AsyncMock()
+
+    async def dispatch(turn, **kwargs):
+        await turn
+
+    monkeypatch.setitem(sys.modules, "kiro_crew.dashboard.chat_runner", SimpleNamespace(_run_chat=runner))
+    monkeypatch.setitem(sys.modules, "kiro_crew.dashboard.turn_dispatch", SimpleNamespace(bounded_chat_turn=dispatch))
+    request = SimpleNamespace(json=AsyncMock(return_value={"slot_key": slot.key, "message": message}))
+
+    async def send():
+        assert (await gateway_routes.send(request)).status == 200
+        await slot.task
+
+    asyncio.run(send())
+    runner.assert_awaited_once()
+    assert runner.await_args.args[:2] == (state, slot)
+    prompt = runner.await_args.args[2]
+    assert len(slot.messages) == 1
+    row = slot.messages[0]
+    assert (row["role"], row["content"]) == ("user", message)
+    notes = row["meta"]["learningHubReferences"]
     source = prompt.split("<course_source_notes>\n", 1)[1].split("\n</course_source_notes>", 1)[0]
     assert json.loads(source) == notes
     assert notes[0]["id"] == "python-function-scope"
     assert "each" in notes[0]["text"].lower() and "outer call returns" in notes[0]["text"]
-    assert prompt.endswith(message)
+    assert "check" not in notes[0]
+    checks = prompt.split("<source_accuracy_checks>\n", 1)[1].split("\n</source_accuracy_checks>", 1)[0]
+    assert "continued accessibility of a captured binding" in json.loads(checks)[0]
+    assert prompt.index("<course_source_notes>") < prompt.index("<source_accuracy_checks>") < prompt.index("Learner message:")
+    assert prompt.endswith("Learner message:\n" + message)
 
     for message, mode, extras in (
         (message, "portfolio", {"tools": tools}),
@@ -195,7 +231,7 @@ def test_native_prompt_passes_the_same_source_note_the_transcript_receives(isola
         ("What is a keyword argument?", "default", {"tools": tools}),
     ):
         prompt, *_, notes = turn(message, mode, **extras)
-        assert notes == [] and "<course_source_notes>" not in prompt
+        assert notes == [] and "<course_source_notes>" not in prompt and "<source_accuracy_checks>" not in prompt
 
     selected["guide_location"]["section"] = "s-5-2"
     prompt, *_, notes = turn("What are closures?", tools=tools)
@@ -343,8 +379,7 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
     sent = []
     messages = [{"role": "system"}, {"role": "tool"}]
     slot = SimpleNamespace(key=SLOT, running=False, messages=messages,
-                           append=lambda role, content, *, meta=None: messages.append(
-                               {"role": role, "content": content, "meta": meta}))
+                           append=lambda role, content: messages.append({"role": role, "content": content}))
     state = SimpleNamespace(_background_tasks=set(), push_slots_update=lambda: None)
     monkeypatch.setattr(gateway_routes, "_admit", AsyncMock(return_value=(COURSE, verified)))
     monkeypatch.setattr(gateway_routes, "load_hub", lambda: (hub, {"state_root": isolated_data}))
@@ -370,7 +405,6 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         first = json.loads((await gateway_routes.send(request(message="What does NULL mean?"))).body)
         await slot.task
         assert (first["mode"], first["approach"]) == ("auto", "default")
-        assert messages[-1]["meta"] is None
         starter = json.loads((await gateway_routes.send(request(message="I'm new to SQL. Teach me the first useful idea."))).body)
         await slot.task
         assert (starter["mode"], starter["approach"]) == ("auto", "guided")

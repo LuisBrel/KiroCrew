@@ -54,7 +54,7 @@ def _matches(row, wording):
     )
 
 
-def _public_note(row):
+def _validated_note(row):
     if not isinstance(row, dict):
         return None
     note = {key: row.get(key) for key in ("id", "title", "text", "url")}
@@ -68,6 +68,9 @@ def _public_note(row):
             or len(note["url"]) > 300 or url.scheme != "https" or not url.hostname
             or url.username is not None or url.password is not None):
         return None
+    check = row.get("check")
+    if isinstance(check, str) and 0 < len(check.strip()) <= 400:
+        note["check"] = check
     return note
 
 
@@ -98,7 +101,7 @@ def select(course, unit, section, message, intent):
             continue
         if not _matches(row, wording):
             continue
-        if note := _public_note(row):
+        if note := _validated_note(row):
             result.append(note)
         if len(result) == 2:
             break

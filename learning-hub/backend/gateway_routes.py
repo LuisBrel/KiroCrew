@@ -701,17 +701,23 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         except (OSError, ValueError, RuntimeError, TypeError, KeyError):
             _logger.warning("Tutor section teaching reference unavailable", exc_info=True)
     if references:
+        checks = [note["check"] for note in references if "check" in note]
+        references = [{key: value for key, value in note.items() if key != "check"} for note in references]
         notes = json.dumps(references, ensure_ascii=False).replace("<", "\\u003c")
         section_reference += (
             "These source notes are displayed alongside your reply. When explaining a matched concept, "
-            "use the relevant note's qualified rule as your first explanation of that concept. Include the "
-            "qualification in the rule itself. Translate faithfully if needed and keep the requested format. "
-            "Use that same rule in every later explanation, hint, worked example and scoring criterion. "
-            "State any assumptions before using a simplified version of a rule in an example. "
-            "For a short lookup, answer the question directly using the relevant parts of the note. "
-            "For practice, keep the exercise unsolved and use the note only to check the task and rubric.\n"
+            "reuse the relevant clause from the note in your first statement of the rule, with its qualification. "
+            "Use the note's condition when a guide example leaves it implicit. "
+            "Translate it directly if needed and keep the requested format. In a short answer, omit an "
+            "optional example before dropping a condition that makes a rule true. Preserve the rule in later "
+            "explanations, code comments, table cells, hints and scoring criteria. Check the consistency and "
+            "assumptions of your examples. For practice, keep the exercise unsolved. "
+            "Apply the listed accuracy checks before sending the answer. Keep the checks out of the reply.\n"
             "<course_source_notes>\n" + notes + "\n</course_source_notes>\n"
         )
+        if checks:
+            excerpt = json.dumps(checks, ensure_ascii=False).replace("<", "\\u003c")
+            section_reference += "<source_accuracy_checks>\n" + excerpt + "\n</source_accuracy_checks>\n"
 
     if learner_evidence := _tutor_context.learner_evidence(brief):
         scope["learner_evidence"] = learner_evidence
@@ -855,7 +861,10 @@ async def send(request, ctx=None):
             if grant:
                 prompt = (f"For this turn's explicitly requested earlier study only, use history_grant {grant} "
                           "with the supplied session_id. Keep the grant out of the learner-facing reply.\n" + prompt)
-            slot.append("user", message, meta={"learningHubReferences": references} if references else None)
+            if references:
+                slot.append("user", message, meta={"learningHubReferences": references})
+            else:
+                slot.append("user", message)
             task = asyncio.create_task(bounded_chat_turn(_run_with_history_grant(_run_chat, state, slot, prompt, grant),
                                                         state=state, slot=slot))
             slot.task = task
