@@ -580,8 +580,10 @@ class Renderer:
         rows = "".join(f"<tr><td>{self.blocks(w)}</td><td>{self.blocks(r)}</td></tr>"
                        + (f'<tr class="more"><td colspan="2">{self.blocks(x)}</td></tr>' if x else "")
                        for w, r, x in d.get("steps", []))
-        table = f'<table class="steps"><thead><tr><th>Work</th><th>Reason</th></tr></thead><tbody>{rows}</tbody></table>' \
-            if rows else ""
+        table = (
+            '<div class="scroll"><table class="steps"><thead><tr><th>Work</th><th>Reason</th></tr></thead>'
+            f'<tbody>{rows}</tbody></table></div>'
+        ) if rows else ""
         reveal = table + self.blocks(d.get("reveal"))
         reveal = f'<details class="solution"><summary>Worked solution</summary>{reveal}</details>' if reveal else ""
         tags = "".join(self.leaf(t, "span", "tag") for t in d.get("tags", []))

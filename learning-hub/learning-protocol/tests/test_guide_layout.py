@@ -267,6 +267,27 @@ def test_narrow_guide_keeps_long_paths_math_and_tables_readable(browser, tmp_pat
     p.ctx.close()
 
 
+def test_open_worked_solution_table_scrolls_within_narrow_guide(browser, tmp_path):
+    contract = tiny_contract()
+    step = contract["units"][0]["sections"][0]["worked_examples"][0]["steps"][0]
+    step["reason"] = "See sources/" + "checkpoint_" * 20 + "results.txt."
+    view = lv.learner_view(contract, course_type="language")
+    path = tmp_path / "Study_Guide.html"
+    path.write_text(render.render_guide(view), encoding="utf-8")
+    p = Page(browser, path, viewport={"width": 320, "height": 740})
+    solution = p.page.locator("details.solution").first
+    assert solution.locator("table.steps").is_hidden()
+    solution.locator("summary").click()
+    assert solution.locator("table.steps").is_visible()
+    assert p.page.evaluate("document.documentElement.scrollWidth") == 320
+    assert solution.locator(".scroll").evaluate("""el => {
+        el.scrollLeft = el.scrollWidth;
+        return el.scrollWidth > el.clientWidth && el.scrollLeft > 0;
+    }""")
+    p.clean()
+    p.ctx.close()
+
+
 @pytest.mark.parametrize("width", (320, 390, 1440))
 def test_keyboard_glossary_popup_stays_in_view_at_reading_edge(browser, tmp_path, tiny, width):
     _, _, html = tiny
