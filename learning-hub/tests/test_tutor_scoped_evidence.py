@@ -138,6 +138,7 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
         hub, COURSE, record, session, slot, "auto", request, tools=(f"@learning-hub:{COURSE}",)))
     assert MARKER not in prompt and prompt.endswith(request)
     assert reference["summary"] in prompt
+    assert prompt.index("</tutor_coaching>") < prompt.index("<section_reference>") < prompt.index("Learner message:")
     assert approach == "default" and trigger == "quick_lookup" and proposal is None
     assert "Answer the specific question" in prompt and '"use_earlier_study": false' in prompt
     assert gateway_routes._learner_turn_count(slot.messages) == 1
@@ -149,6 +150,7 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
             hub, COURSE, record, session, slot, mode, request, resource=resource, tools=grants))
         assert MARKER not in prompt and "Do not call resume_learning" in prompt
         assert reference["summary"] not in prompt
+        assert "<section_reference>" not in prompt
         assert "For assessed coursework" in prompt
     for tool in ("get_weak_areas", "get_learning_coach_brief"):
         assert MCP.invoke(hub, COURSE, tool, {"session_id": "fresh"})["status"] == "history-disabled"

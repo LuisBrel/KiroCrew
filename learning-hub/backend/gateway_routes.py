@@ -675,13 +675,20 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             except (OSError, ValueError, RuntimeError, TypeError, KeyError, sqlite3.Error):
                 _logger.warning("Tutor handoff availability could not be resolved", exc_info=True)
 
+    section_reference = ""
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "stalled", "beginner", "practice", "in_chat", "debate"}
             and f"@learning-hub:{course}" in tools):
         try:
             reference = await asyncio.to_thread(_render_bridge.teaching_reference, course, unit["id"], section["id"])
             if reference:
-                scope["study_location"]["teaching_reference"] = reference
+                excerpt = json.dumps(reference, ensure_ascii=False).replace("<", "\\u003c")
+                section_reference = (
+                    "The following excerpt is teaching material for the guide section in study_location. "
+                    "Before replying, check the proposed explanation against its conditions and exceptions. "
+                    "Use the exception whenever a shorter explanation would make a false general claim. "
+                    "For definitions, preserve the distinction that the lesson makes, even in a two-sentence reply.\n"
+                    "<section_reference>\n" + excerpt + "\n</section_reference>\n")
         except (OSError, ValueError, RuntimeError, TypeError, KeyError):
             _logger.warning("Tutor section teaching reference unavailable", exc_info=True)
 
@@ -727,7 +734,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     prompt = (
         "Answer the learner's objective and preserve their requested response language. "
         "The course-tutor guidance is already loaded. Use only the granted course tools and approved sources. "
-        "Use the relevant facts in study_location.teaching_reference when answering. For missing course details, "
+        "Use relevant facts from the current study section. For missing course details, "
         "use the granted get_study_section tool with view=overview. Check hypotheses and exceptions before saying "
         "a rule always holds or is the only way. Preserve the learner's stated conditions when making an example. "
         "Verify that its inputs, steps, outputs and questions agree. When adapting a message for a new "
@@ -749,7 +756,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "your own example or a request for an exercise as teaching input. List help actually used and use an empty list for known unaided work. "
         "If support is uncertain, ask before proposing a grade. Say a checkpoint was saved only after its tool confirms "
         "the write.\n<course_record>\n" + context +
-        "\n</course_record>\n" + tail + "Learner message:\n" + message
+        "\n</course_record>\n" + tail + section_reference + "Learner message:\n" + message
     )
     return prompt, approach, trigger, suggestion, (brief.get("metrics") or {}).get("evidence")
 
