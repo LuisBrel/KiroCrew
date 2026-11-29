@@ -751,11 +751,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (!visible || !chat.isConnected) return;
     const viewport = win.visualViewport;
     const root = appRoot();
-    if (root) root.toggleAttribute('data-compact-keyboard', input.ownerDocument.activeElement === input &&
-      (viewport?.height || win.innerHeight) < 540);
+    const viewportHeight = viewport?.height || win.innerHeight;
+    const compactKeyboard = input.ownerDocument.activeElement === input && viewportHeight < 540;
+    if (root) root.toggleAttribute('data-compact-keyboard', compactKeyboard);
     const viewportTop = viewport?.offsetTop || 0;
+    // Safari can pan both the layout and visual viewports to the old textarea location.
+    // The compact chat already fits the keyboard viewport; keep it at the document origin.
+    if (compactKeyboard && viewportTop > 0 && win.scrollY > 0) win.scrollTo({top: 0, behavior: 'instant'});
     const top = Math.max(viewportTop, chat.getBoundingClientRect().top);
-    const height = viewportTop + (viewport?.height || win.innerHeight) - top - 4;
+    const height = viewportTop + viewportHeight - top - 4;
     tutorLayout.style.setProperty('--lh-chat-available', `${Math.max(220, Math.floor(height))}px`);
   }
   win.addEventListener('resize', fitChat);
