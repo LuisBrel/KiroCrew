@@ -1,7 +1,7 @@
 // src/App.tsx
 import { useAppApi as useAppApi7, useChatLauncher } from "@kirocrew/app-sdk";
-import { Badge as Badge7, Btn as Btn8, Card as Card6, EmptyState as EmptyState6, PageHeader, SegmentedControl as SegmentedControl2 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback6, useEffect as useEffect6, useRef as useRef7, useState as useState8 } from "react";
+import { Badge as Badge6, Btn as Btn7, Card as Card6, EmptyState as EmptyState6, PageHeader, SegmentedControl as SegmentedControl2 } from "@kirocrew/app-sdk/ui";
+import { useCallback as useCallback6, useEffect as useEffect7, useRef as useRef7, useState as useState8 } from "react";
 
 // src/api.ts
 var API = "/apps/ai-research-bench/api";
@@ -34,14 +34,19 @@ var BENDER_CSS = `
 }
 .bb-root {
   --bb-bg: #f7f6f2;
+  --bb-card: #ffffff;
   --bb-surface: #eeede7;
   --bb-text: #242824;
-  --bb-muted: #656b63;
-  --bb-border: rgba(36, 40, 36, 0.16);
+  --bb-muted: #5c635a;
+  --bb-border: rgba(36, 40, 36, 0.14);
   --bb-sage: #dce3d4;
   --bb-accent: #506344;
+  --bb-accent-ink: #f7f6f2;
   --bb-info: #4a6785;
   --bb-warn: #b8623b;
+  --bb-code-bg: #20251f;
+  --bb-code-ink: #f4f4e9;
+  --bb-shadow: 0 12px 36px rgba(36, 40, 36, 0.14);
   --accent: #506344;
 
   display: grid;
@@ -50,31 +55,43 @@ var BENDER_CSS = `
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  padding: clamp(10px, 1.8vw, 20px);
+  border-radius: 14px;
+  background: var(--bb-bg);
+  color: var(--bb-text);
   overflow-x: clip;
-  color: var(--text, var(--bb-text));
   font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
 }
+.bb-root[data-theme="night"] {
+  --bb-bg: #20251f;
+  --bb-card: #262c25;
+  --bb-surface: #181c17;
+  --bb-text: #f4f4e9;
+  --bb-muted: #a6afa2;
+  --bb-border: rgba(244, 244, 233, 0.14);
+  --bb-sage: rgba(140, 168, 122, 0.2);
+  --bb-accent: #7f9e6b;
+  --bb-accent-ink: #161a15;
+  --bb-info: #8bb0d4;
+  --bb-warn: #e08d67;
+  --bb-code-bg: #141813;
+  --bb-code-ink: #f4f4e9;
+  --bb-shadow: 0 16px 44px rgba(0, 0, 0, 0.45);
+  --accent: #7f9e6b;
+}
+/* Permanently single-column shell: slide-over drawer never compresses or clips main UI */
 .bb-shell {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  align-items: start;
-}
-.bb-shell.cli-open {
-  grid-template-columns: minmax(0, 1fr) clamp(320px, 32vw, 440px);
-}
-@media (max-width: 1023px) {
-  .bb-shell.cli-open {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .bb-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  width: 100%;
   min-width: 0;
   max-width: 100%;
 }
@@ -83,12 +100,14 @@ var BENDER_CSS = `
 .bb-stack > *,
 .bb-split > *,
 .bb-grid-2 > *,
-.bb-grid-4 > * {
+.bb-grid-4 > *,
+.bb-root [class*="card"] {
   min-width: 0;
   max-width: 100%;
 }
 .bb-serif {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  letter-spacing: -0.015em;
 }
 .bb-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -113,7 +132,7 @@ var BENDER_CSS = `
 }
 .bb-grid-4 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: 12px;
   min-width: 0;
 }
@@ -136,15 +155,16 @@ var BENDER_CSS = `
 }
 .bb-muted {
   font-size: 12px;
-  opacity: 0.78;
+  color: var(--bb-muted);
 }
 .bb-table-wrap {
   width: 100%;
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid var(--border, var(--bb-border));
+  border: 1px solid var(--bb-border);
   border-radius: 10px;
+  background: var(--bb-card);
 }
 .bb-table {
   width: 100%;
@@ -155,14 +175,18 @@ var BENDER_CSS = `
 .bb-table td {
   padding: 8px 10px;
   text-align: left;
-  border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+  border-bottom: 1px solid var(--bb-border);
   vertical-align: top;
 }
 .bb-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bb-surface);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  opacity: 0.72;
+  color: var(--bb-muted);
 }
 .bb-input,
 .bb-select {
@@ -170,29 +194,31 @@ var BENDER_CSS = `
   max-width: 100%;
   padding: 7px 10px;
   border-radius: 8px;
-  border: 1px solid var(--border, rgba(128, 128, 128, 0.3));
-  background: transparent;
-  color: inherit;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-card);
+  color: var(--bb-text);
   font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .bb-input {
-  width: min(240px, 100%);
+  width: min(260px, 100%);
   flex: 1 1 160px;
 }
 @media (max-width: 768px) {
   .bb-input,
   .bb-select {
     font-size: 16px;
-    min-height: 40px;
+    min-height: 44px;
   }
 }
 .bb-pre {
   margin: 0;
   padding: 12px;
   border-radius: 10px;
-  border: 1px solid var(--border, var(--bb-border));
-  background: rgba(32, 37, 31, 0.94);
-  color: #f4f4e9;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-code-bg);
+  color: var(--bb-code-ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   line-height: 1.55;
@@ -212,16 +238,16 @@ var BENDER_CSS = `
   text-align: left;
   padding: 10px;
   border: none;
-  border-bottom: 1px solid var(--border, rgba(128, 128, 128, 0.16));
+  border-bottom: 1px solid var(--bb-border);
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
 .bb-list-item:hover {
-  background: rgba(80, 99, 68, 0.1);
+  background: rgba(80, 99, 68, 0.08);
 }
 .bb-list-item.active {
-  background: rgba(80, 99, 68, 0.18);
+  background: var(--bb-sage);
 }
 .bb-bar-track {
   width: 100%;
@@ -233,7 +259,7 @@ var BENDER_CSS = `
 .bb-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: var(--bb-accent, #506344);
+  background: var(--bb-accent);
 }
 .bb-stack {
   display: grid;
@@ -243,7 +269,7 @@ var BENDER_CSS = `
   max-width: 100%;
 }
 .bb-link {
-  color: var(--bb-info, #4a6785);
+  color: var(--bb-info);
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
@@ -265,9 +291,9 @@ var BENDER_CSS = `
 .bb-pipeline-stage,
 .bb-notice {
   padding: 10px;
-  border: 1px solid var(--border, var(--bb-border));
+  border: 1px solid var(--bb-border);
   border-radius: 10px;
-  background: var(--surface, rgba(128, 128, 128, 0.06));
+  background: var(--bb-surface);
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -276,49 +302,49 @@ var BENDER_CSS = `
   margin-bottom: 5px;
 }
 .bb-warning {
-  color: var(--bb-warn, #b8623b);
+  color: var(--bb-warn);
   font-weight: 600;
 }
-.bb-chip-rail {
+.bb-chip-rail,
+.bb-preset-rail {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 6px;
   min-width: 0;
   max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 2px;
 }
-@media (max-width: 768px) {
-  .bb-chip-rail {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 4px;
-  }
-  .bb-chip-rail::-webkit-scrollbar {
-    display: none;
-  }
+.bb-chip-rail::-webkit-scrollbar,
+.bb-preset-rail::-webkit-scrollbar {
+  display: none;
 }
 .bb-chip {
   flex: 0 0 auto;
-  border: 1px solid var(--border, rgba(128, 128, 128, 0.3));
+  border: 1px solid var(--bb-border);
   border-radius: 999px;
-  padding: 6px 11px;
-  background: transparent;
-  color: inherit;
+  padding: 6px 12px;
+  background: var(--bb-card);
+  color: var(--bb-text);
   cursor: pointer;
   font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 }
 .bb-chip.active {
-  background: var(--bb-accent, #506344);
-  border-color: var(--bb-accent, #506344);
-  color: #f7f6f2;
+  background: var(--bb-accent);
+  border-color: var(--bb-accent);
+  color: var(--bb-accent-ink);
 }
 .bb-chip:focus-visible,
 .bb-link:focus-visible,
-.bb-list-item:focus-visible {
-  outline: 2px solid var(--bb-accent, #506344);
+.bb-list-item:focus-visible,
+.bb-drawer-close:focus-visible,
+.bb-send-btn:focus-visible {
+  outline: 2px solid var(--bb-accent);
   outline-offset: 2px;
 }
 .bb-document-list {
@@ -338,7 +364,7 @@ var BENDER_CSS = `
 }
 .bb-memory-fill {
   height: 100%;
-  background: var(--bb-accent, #506344);
+  background: var(--bb-accent);
 }
 .bb-tabs-scroll {
   width: 100%;
@@ -355,7 +381,7 @@ var BENDER_CSS = `
 .bb-md-surface {
   padding: 16px 18px;
   border-radius: 12px;
-  border: 1px solid var(--border, var(--bb-border));
+  border: 1px solid var(--bb-border);
   background: #f7f6f2;
   color: #242824;
   max-height: 620px;
@@ -374,7 +400,7 @@ var BENDER_CSS = `
 .bb-md-surface h2,
 .bb-md-surface h3,
 .bb-md-surface h4 {
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
   margin: 1.1em 0 0.45em;
   line-height: 1.25;
 }
@@ -393,7 +419,7 @@ var BENDER_CSS = `
 .bb-md-surface blockquote {
   margin: 0.7em 0;
   padding: 6px 12px;
-  border-left: 3px solid var(--bb-accent, #506344);
+  border-left: 3px solid var(--bb-accent);
   background: rgba(80, 99, 68, 0.08);
   border-radius: 0 8px 8px 0;
 }
@@ -408,8 +434,8 @@ var BENDER_CSS = `
   margin: 0.8em 0;
   padding: 12px;
   border-radius: 10px;
-  background: #1b201a;
-  color: #f4f4e9;
+  background: var(--bb-code-bg);
+  color: var(--bb-code-ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   line-height: 1.5;
@@ -427,68 +453,124 @@ var BENDER_CSS = `
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 11px;
+  padding: 8px 12px;
   border-radius: 8px;
   font-size: 11.5px;
   font-weight: 600;
   margin-bottom: 10px;
 }
 .bb-visibility-banner.safe {
-  background: rgba(80, 99, 68, 0.14);
-  color: #3e5034;
+  background: var(--bb-sage);
+  color: var(--bb-accent);
   border: 1px solid rgba(80, 99, 68, 0.35);
 }
 .bb-visibility-banner.internal {
   background: rgba(184, 98, 59, 0.12);
-  color: #9e4b27;
+  color: var(--bb-warn);
   border: 1px solid rgba(184, 98, 59, 0.32);
 }
 
-/* Collapsible Harkness CLI Side Panel */
+/* Fixed Slide-Over Harkness Drawer (zero layout reflow/clipping) */
+.bb-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(24, 28, 23, 0.24);
+}
 .bb-cli-drawer {
-  position: sticky;
-  top: 12px;
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  bottom: 16px;
+  width: min(440px, calc(100vw - 32px));
+  z-index: 60;
   display: grid;
-  grid-template-rows: auto auto minmax(180px, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: 10px;
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border, var(--bb-border));
-  background: #20251f;
-  color: #f4f4e9;
-  max-height: calc(100vh - 36px);
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-bg);
+  color: var(--bb-text);
+  box-shadow: var(--bb-shadow);
   min-width: 0;
 }
-.bb-cli-output {
-  overflow: auto;
+.bb-drawer-close,
+.bb-send-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--bb-border);
+  background: var(--bb-card);
+  color: var(--bb-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bb-send-btn.primary {
+  background: var(--bb-accent);
+  border-color: var(--bb-accent);
+  color: var(--bb-accent-ink);
+}
+.bb-send-btn:disabled,
+.bb-drawer-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.bb-chat-feed {
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 10px;
   padding: 10px;
+  border-radius: 12px;
+  background: var(--bb-surface);
+  border: 1px solid var(--bb-border);
+  min-height: 0;
+}
+.bb-msg {
+  padding: 9px 12px;
   border-radius: 10px;
-  background: #161a15;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
-  min-height: 180px;
-  max-height: 460px;
 }
-@media (max-width: 1023px) {
-  .bb-cli-drawer {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: auto;
-    z-index: 60;
-    height: 76dvh;
-    max-height: 76dvh;
-    border-radius: 18px 18px 0 0;
-    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.35);
-  }
+.bb-msg.user {
+  justify-self: end;
+  max-width: 88%;
+  background: var(--bb-sage);
+  color: var(--bb-text);
+  border: 1px solid rgba(80, 99, 68, 0.28);
+}
+.bb-msg.assistant {
+  justify-self: stretch;
+  background: var(--bb-card);
+  color: var(--bb-text);
+  border: 1px solid var(--bb-border);
+}
+.bb-msg-meta {
+  font-size: 10.5px;
+  color: var(--bb-muted);
+  margin-bottom: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 @media (max-width: 768px) {
+  .bb-cli-drawer {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    height: 82dvh;
+    max-height: 82dvh;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .bb-drawer-close,
+  .bb-send-btn,
+  .bb-chip {
+    min-height: 40px;
+  }
   .bb-hide-mobile {
     display: none !important;
   }
@@ -502,9 +584,8 @@ var BENDER_CSS = `
 
 // src/components/HarknessDrawer.tsx
 import { useAppApi } from "@kirocrew/app-sdk";
-import { Badge, Btn } from "@kirocrew/app-sdk/ui";
-import { useRef, useState } from "react";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { useEffect, useRef, useState } from "react";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 var CLI_PRESETS = [
   { label: "doctor", cmd: "doctor" },
   { label: "mlx list", cmd: "mlx list" },
@@ -513,163 +594,162 @@ var CLI_PRESETS = [
   { label: "briefs", cmd: "briefs" },
   { label: "sync-check", cmd: "sync-check" }
 ];
+var CHAT_STARTERS = [
+  "Summarize active campaign & latest receipts",
+  "What are our open research blockers?"
+];
 function HarknessDrawer({ open, activeProject, onClose }) {
   const api = useAppApi();
-  const [mode, setMode] = useState("cli");
-  const [command, setCommand] = useState("doctor");
-  const [question, setQuestion] = useState("");
+  const [mode, setMode] = useState("chat");
+  const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const inFlightRef = useRef(false);
-  const [output, setOutput] = useState('Ready. Run a Harkness CLI command (e.g. doctor, mlx memory, -p "...") or ask the grounded AI Research Notebook.');
-  const [citations, setCitations] = useState([]);
+  const feedEndRef = useRef(null);
+  const [messages, setMessages] = useState([
+    {
+      role: "assistant",
+      meta: "Harkness \xB7 Ready",
+      text: "Ask anything in natural language (Chat), run host diagnostics (CLI), or query your grounded AI Research Notebook with citations."
+    }
+  ]);
+  useEffect(() => {
+    feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
   if (!open) return null;
-  async function runCli(cmdOverride) {
-    const cmd = (cmdOverride ?? command).trim();
-    if (!cmd || inFlightRef.current) return;
+  async function dispatch(textOverride, forcedMode) {
+    const activeMode = forcedMode ?? mode;
+    const raw = (textOverride ?? input).trim();
+    if (!raw || inFlightRef.current) return;
     inFlightRef.current = true;
     setBusy(true);
-    setCitations([]);
+    if (!textOverride) setInput("");
+    setMessages((prev) => [...prev, { role: "user", meta: activeMode.toUpperCase(), text: raw }]);
     try {
-      const res = await api.post(`${API}/fusion/harkness/command`, {
-        command: cmd,
-        experiment_id: activeProject
-      });
-      const header = `$ harkness ${cmd} (exit ${res.returncode ?? 0})
-`;
-      setOutput(header + (res.output || res.error || "(no output)"));
+      if (activeMode === "notebook") {
+        const res = await api.post(`${API}/fusion/pipeline/notebook/ask`, {
+          question: raw,
+          experiment_id: activeProject
+        });
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            meta: `NotebookLM \xB7 ${res.mode || "grounded"}`,
+            text: res.answer || res.error || "No response from grounded notebook.",
+            citations: Array.isArray(res.citations) ? res.citations : []
+          }
+        ]);
+      } else {
+        const res = await api.post(`${API}/fusion/harkness/command`, {
+          mode: activeMode,
+          command: activeMode === "cli" ? raw : "",
+          prompt: activeMode === "chat" ? raw : "",
+          experiment_id: activeProject
+        });
+        const tag = res.routed_as === "cli" ? `CLI \xB7 exit ${res.returncode ?? 0}` : `Harkness Chat \xB7 exit ${res.returncode ?? 0}`;
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            meta: tag,
+            text: res.output || res.error || "(no output)"
+          }
+        ]);
+      }
     } catch (err) {
-      setOutput(`Error: ${err instanceof Error ? err.message : String(err)}`);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          meta: "Error",
+          text: err instanceof Error ? err.message : String(err)
+        }
+      ]);
     } finally {
       inFlightRef.current = false;
       setBusy(false);
     }
   }
-  async function askNotebook() {
-    const q = question.trim();
-    if (!q || inFlightRef.current) return;
-    inFlightRef.current = true;
-    setBusy(true);
-    setCitations([]);
-    try {
-      const res = await api.post(`${API}/fusion/pipeline/notebook/ask`, {
-        question: q,
-        experiment_id: activeProject
-      });
-      setOutput(res.answer || res.error || "No response from grounded notebook.");
-      setCitations(Array.isArray(res.citations) ? res.citations : []);
-    } catch (err) {
-      setCitations([]);
-      setOutput(`Error: ${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      inFlightRef.current = false;
-      setBusy(false);
-    }
-  }
-  return /* @__PURE__ */ jsxs("aside", { className: "bb-cli-drawer", "aria-label": "Harkness CLI & NotebookLM Panel", children: [
-    /* @__PURE__ */ jsxs("div", { className: "bb-between", children: [
-      /* @__PURE__ */ jsxs("div", { className: "bb-row", children: [
-        /* @__PURE__ */ jsx("strong", { children: "Harkness Side Panel" }),
-        /* @__PURE__ */ jsx(Badge, { variant: "ok", children: mode === "cli" ? "CLI" : "NotebookLM" })
+  return /* @__PURE__ */ jsxs(Fragment, { children: [
+    /* @__PURE__ */ jsx("div", { className: "bb-drawer-backdrop", onClick: onClose, "aria-hidden": "true" }),
+    /* @__PURE__ */ jsxs("aside", { className: "bb-cli-drawer", "aria-label": "Harkness Assistant & CLI Drawer", children: [
+      /* @__PURE__ */ jsxs("div", { className: "bb-between", children: [
+        /* @__PURE__ */ jsxs("div", { children: [
+          /* @__PURE__ */ jsx("strong", { className: "bb-serif", style: { fontSize: 16 }, children: "Harkness Panel" }),
+          /* @__PURE__ */ jsx("div", { className: "bb-muted", children: activeProject ? `Campaign: ${activeProject}` : "Monorepo workspace" })
+        ] }),
+        /* @__PURE__ */ jsxs("div", { className: "bb-row", children: [
+          /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", onClick: () => setMode("chat"), "aria-pressed": mode === "chat", style: mode === "chat" ? { background: "var(--bb-accent)", color: "var(--bb-accent-ink)", borderColor: "var(--bb-accent)" } : void 0, children: "Chat" }),
+          /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", onClick: () => setMode("cli"), "aria-pressed": mode === "cli", style: mode === "cli" ? { background: "var(--bb-accent)", color: "var(--bb-accent-ink)", borderColor: "var(--bb-accent)" } : void 0, children: "CLI" }),
+          /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", onClick: () => setMode("notebook"), "aria-pressed": mode === "notebook", style: mode === "notebook" ? { background: "var(--bb-accent)", color: "var(--bb-accent-ink)", borderColor: "var(--bb-accent)" } : void 0, children: "Notebook" }),
+          /* @__PURE__ */ jsx("button", { type: "button", className: "bb-drawer-close", onClick: onClose, children: "Close" })
+        ] })
       ] }),
-      /* @__PURE__ */ jsxs("div", { className: "bb-row", children: [
-        /* @__PURE__ */ jsx(
-          "button",
-          {
-            type: "button",
-            className: `bb-chip ${mode === "cli" ? "active" : ""}`,
-            onClick: () => setMode("cli"),
-            children: "Harkness CLI"
-          }
-        ),
-        /* @__PURE__ */ jsx(
-          "button",
-          {
-            type: "button",
-            className: `bb-chip ${mode === "notebook" ? "active" : ""}`,
-            onClick: () => setMode("notebook"),
-            children: "Ask Notebook"
-          }
-        ),
-        /* @__PURE__ */ jsx(Btn, { onClick: onClose, children: "Close" })
-      ] })
-    ] }),
-    mode === "cli" ? /* @__PURE__ */ jsx("div", { className: "bb-chip-rail", children: CLI_PRESETS.map((p) => /* @__PURE__ */ jsx(
-      "button",
-      {
-        type: "button",
-        className: "bb-chip",
-        disabled: busy,
-        onClick: () => {
-          setCommand(p.cmd);
-          void runCli(p.cmd);
+      mode === "cli" ? /* @__PURE__ */ jsx("div", { className: "bb-preset-rail", children: CLI_PRESETS.map((p) => /* @__PURE__ */ jsx(
+        "button",
+        {
+          type: "button",
+          className: "bb-chip",
+          disabled: busy,
+          onClick: () => void dispatch(p.cmd, "cli"),
+          children: p.label
         },
-        children: p.label
-      },
-      p.cmd
-    )) }) : /* @__PURE__ */ jsxs("div", { style: { fontSize: 12, opacity: 0.85 }, children: [
-      "Grounded Q&A over ",
-      /* @__PURE__ */ jsx("strong", { children: "AI Research (Gemini Hub)" }),
-      " + local Vault & receipts."
-    ] }),
-    /* @__PURE__ */ jsxs("div", { className: "bb-cli-output", children: [
-      output,
-      citations.length > 0 && /* @__PURE__ */ jsxs("div", { style: { marginTop: 10, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.12)" }, children: [
-        /* @__PURE__ */ jsx("strong", { children: "Grounded Sources:" }),
-        /* @__PURE__ */ jsx("ul", { style: { margin: "4px 0 0", paddingLeft: 16 }, children: citations.map((c, i) => /* @__PURE__ */ jsx("li", { children: c }, i)) })
-      ] })
-    ] }),
-    mode === "cli" ? /* @__PURE__ */ jsxs(
-      "form",
-      {
-        className: "bb-row",
-        onSubmit: (e) => {
-          e.preventDefault();
-          void runCli();
-        },
-        children: [
-          /* @__PURE__ */ jsx(
-            "input",
-            {
-              className: "bb-input bb-mono",
-              style: { background: "#161a15", color: "#f4f4e9" },
-              placeholder: 'doctor | mlx memory | -p "summarize status"',
-              value: command,
-              onChange: (e) => setCommand(e.target.value)
-            }
-          ),
-          /* @__PURE__ */ jsx("button", { type: "submit", className: "bb-chip active", disabled: busy || !command.trim(), children: busy ? "Running\u2026" : "Run" })
-        ]
-      }
-    ) : /* @__PURE__ */ jsxs(
-      "form",
-      {
-        className: "bb-row",
-        onSubmit: (e) => {
-          e.preventDefault();
-          void askNotebook();
-        },
-        children: [
-          /* @__PURE__ */ jsx(
-            "input",
-            {
-              className: "bb-input",
-              style: { background: "#161a15", color: "#f4f4e9" },
-              placeholder: "Ask grounded AI Research Notebook\u2026",
-              value: question,
-              onChange: (e) => setQuestion(e.target.value)
-            }
-          ),
-          /* @__PURE__ */ jsx("button", { type: "submit", className: "bb-chip active", disabled: busy || !question.trim(), children: busy ? "Asking\u2026" : "Ask" })
-        ]
-      }
-    )
+        p.cmd
+      )) }) : mode === "chat" ? /* @__PURE__ */ jsx("div", { className: "bb-preset-rail", children: CHAT_STARTERS.map((s) => /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", disabled: busy, onClick: () => void dispatch(s, "chat"), children: s }, s)) }) : /* @__PURE__ */ jsxs("div", { className: "bb-muted", children: [
+        "Grounded Q&A over ",
+        /* @__PURE__ */ jsx("strong", { children: "AI Research (Gemini Hub)" }),
+        " & local verified receipts."
+      ] }),
+      /* @__PURE__ */ jsxs("div", { className: "bb-chat-feed", role: "log", "aria-live": "polite", children: [
+        messages.map((m, idx) => /* @__PURE__ */ jsxs("div", { className: `bb-msg ${m.role}`, children: [
+          /* @__PURE__ */ jsx("div", { className: "bb-msg-meta", children: m.meta }),
+          /* @__PURE__ */ jsx("div", { children: m.text }),
+          m.citations && m.citations.length > 0 && /* @__PURE__ */ jsxs("div", { style: { marginTop: 8, paddingTop: 6, borderTop: "1px solid var(--bb-border)", fontSize: 11.5 }, children: [
+            /* @__PURE__ */ jsx("strong", { children: "Sources:" }),
+            " ",
+            m.citations.join(" \xB7 ")
+          ] })
+        ] }, idx)),
+        /* @__PURE__ */ jsx("div", { ref: feedEndRef })
+      ] }),
+      /* @__PURE__ */ jsxs(
+        "form",
+        {
+          className: "bb-row",
+          onSubmit: (e) => {
+            e.preventDefault();
+            void dispatch();
+          },
+          children: [
+            /* @__PURE__ */ jsx(
+              "input",
+              {
+                className: `bb-input ${mode === "cli" ? "bb-mono" : ""}`,
+                placeholder: mode === "chat" ? "Chat with Harkness\u2026" : mode === "cli" ? "doctor | mlx memory | or ask anything\u2026" : "Ask grounded AI Research Notebook\u2026",
+                value: input,
+                onChange: (e) => setInput(e.target.value)
+              }
+            ),
+            /* @__PURE__ */ jsx("button", { type: "submit", className: "bb-send-btn primary", disabled: busy || !input.trim(), children: busy ? "Sending\u2026" : mode === "cli" ? "Run" : "Send" })
+          ]
+        }
+      )
+    ] })
   ] });
 }
 
 // src/views/BenchmarksTab.tsx
 import { useAppApi as useAppApi2 } from "@kirocrew/app-sdk";
-import { Badge as Badge2, Btn as Btn2, Card, CardTitle, EmptyState, SegmentedControl } from "@kirocrew/app-sdk/ui";
-import { useCallback, useEffect, useRef as useRef2, useState as useState2 } from "react";
+import { Badge, Btn, Card, CardTitle, EmptyState, SegmentedControl } from "@kirocrew/app-sdk/ui";
+import { useCallback, useEffect as useEffect2, useRef as useRef2, useState as useState2 } from "react";
 import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 function BenchmarksTab({ activeProject, workerOnline }) {
   const api = useAppApi2();
@@ -687,7 +767,7 @@ function BenchmarksTab({ activeProject, workerOnline }) {
   const [suite, setSuite] = useState2("gsm8k");
   const [candidate, setCandidate] = useState2(activeProject || "qwen2-0.5b-abliterated");
   const [limit, setLimit] = useState2(10);
-  useEffect(() => {
+  useEffect2(() => {
     if (activeProject) setCandidate(activeProject);
   }, [activeProject]);
   const [liveEval, setLiveEval] = useState2(false);
@@ -712,10 +792,10 @@ function BenchmarksTab({ activeProject, workerOnline }) {
       setError(err instanceof Error ? err.message : String(err));
     }
   }, [activeProject]);
-  useEffect(() => {
+  useEffect2(() => {
     void load();
   }, [load]);
-  useEffect(() => {
+  useEffect2(() => {
     let current = true;
     const query = new URLSearchParams({ limit: "20", offset: String(offset) });
     if (track !== "all") query.set("track", track);
@@ -781,8 +861,8 @@ function BenchmarksTab({ activeProject, workerOnline }) {
         ] }) }),
         /* @__PURE__ */ jsx2("tbody", { children: ledger.receipts.map((r, i) => /* @__PURE__ */ jsxs2("tr", { children: [
           /* @__PURE__ */ jsx2("td", { children: String(r.run_id ?? r.id ?? r.timestamp ?? `Receipt ${offset + i + 1}`) }),
-          /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsx2(Badge2, { variant: "muted", children: String(r.track ?? "unknown") }) }),
-          /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsxs2(Badge2, { variant: "muted", children: [
+          /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsx2(Badge, { variant: "muted", children: String(r.track ?? "unknown") }) }),
+          /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsxs2(Badge, { variant: "muted", children: [
             String(r.mcnemar_verdict ?? r.mcnemar_gate ?? "unknown"),
             " \xB7 n=",
             String(r.n ?? r.sample_size ?? "unknown")
@@ -802,8 +882,8 @@ function BenchmarksTab({ activeProject, workerOnline }) {
       ledger?.status === "available" && /* @__PURE__ */ jsxs2("div", { className: "bb-between bb-pagination", children: [
         /* @__PURE__ */ jsx2("span", { className: "bb-muted", children: ledger.total ? `${offset + 1}\u2013${Math.min(offset + ledger.receipts.length, ledger.total)} of ${ledger.total}` : "0 receipts" }),
         /* @__PURE__ */ jsxs2("div", { className: "bb-row", children: [
-          /* @__PURE__ */ jsx2(Btn2, { disabled: offset === 0, onClick: () => setOffset(Math.max(0, offset - 20)), children: "Previous" }),
-          /* @__PURE__ */ jsx2(Btn2, { disabled: offset + 20 >= ledger.total, onClick: () => setOffset(offset + 20), children: "Next" })
+          /* @__PURE__ */ jsx2(Btn, { disabled: offset === 0, onClick: () => setOffset(Math.max(0, offset - 20)), children: "Previous" }),
+          /* @__PURE__ */ jsx2(Btn, { disabled: offset + 20 >= ledger.total, onClick: () => setOffset(offset + 20), children: "Next" })
         ] })
       ] })
     ] }),
@@ -820,10 +900,10 @@ function BenchmarksTab({ activeProject, workerOnline }) {
           ]
         }
       ),
-      /* @__PURE__ */ jsx2(Btn2, { onClick: () => void load(), children: "Refresh" })
+      /* @__PURE__ */ jsx2(Btn, { onClick: () => void load(), children: "Refresh" })
     ] }),
     error && /* @__PURE__ */ jsxs2(Card, { children: [
-      /* @__PURE__ */ jsx2(Badge2, { variant: "warn", children: "error" }),
+      /* @__PURE__ */ jsx2(Badge, { variant: "warn", children: "error" }),
       " ",
       error
     ] }),
@@ -857,7 +937,7 @@ function BenchmarksTab({ activeProject, workerOnline }) {
           /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: fmtPct(r.base) }),
           /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: fmtPct(r.champion) }),
           /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: r.delta != null ? `${Number(r.delta) >= 0 ? "+" : ""}${Number(r.delta).toFixed(1)}%` : "unknown" }),
-          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: /* @__PURE__ */ jsx2(Badge2, { variant: r.mcnemar_p != null && Number(r.mcnemar_p) < 0.05 ? "ok" : "muted", children: r.mcnemar_p != null ? `p=${Number(r.mcnemar_p).toFixed(4)}` : "untested" }) })
+          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: /* @__PURE__ */ jsx2(Badge, { variant: r.mcnemar_p != null && Number(r.mcnemar_p) < 0.05 ? "ok" : "muted", children: r.mcnemar_p != null ? `p=${Number(r.mcnemar_p).toFixed(4)}` : "untested" }) })
         ] }, r.suite)) })
       ] }) })
     ] }),
@@ -913,10 +993,10 @@ function BenchmarksTab({ activeProject, workerOnline }) {
             "Run live on MLX worker (requires online) ",
             !workerOnline ? "\u2014 worker offline" : ""
           ] }),
-          /* @__PURE__ */ jsx2(Btn2, { primary: true, disabled: running || !workerOnline, onClick: () => void runFlight(), children: running ? "Evaluating\u2026" : workerOnline ? "Run Verification Flight" : "Start MLX Worker in Overview" })
+          /* @__PURE__ */ jsx2(Btn, { primary: true, disabled: running || !workerOnline, onClick: () => void runFlight(), children: running ? "Evaluating\u2026" : workerOnline ? "Run Verification Flight" : "Start MLX Worker in Overview" })
         ] }),
         runResult && /* @__PURE__ */ jsxs2("div", { style: { marginTop: 12 }, children: [
-          /* @__PURE__ */ jsx2(Badge2, { variant: runResult.status === "ok" ? "ok" : "warn", children: runResult.status }),
+          /* @__PURE__ */ jsx2(Badge, { variant: runResult.status === "ok" ? "ok" : "warn", children: runResult.status }),
           /* @__PURE__ */ jsx2("div", { className: "bb-mono", style: { marginTop: 6, fontSize: 12 }, children: runResult.status === "ok" ? `${fmtPct(runResult.accuracy)} (${runResult.passed_samples}/${runResult.evaluated_samples})${runResult.latency_ms != null ? ` \xB7 ${runResult.latency_ms} ms` : ""}${runResult.source ? ` \xB7 ${runResult.source}` : ""}` : runResult.message || runResult.error || "No cached samples" })
         ] })
       ] }),
@@ -935,13 +1015,13 @@ function BenchmarksTab({ activeProject, workerOnline }) {
             children: [
               /* @__PURE__ */ jsxs2("div", { className: "bb-between", children: [
                 /* @__PURE__ */ jsx2("strong", { style: { fontSize: 13 }, children: s.name }),
-                /* @__PURE__ */ jsxs2(Badge2, { variant: "muted", children: [
+                /* @__PURE__ */ jsxs2(Badge, { variant: "muted", children: [
                   s.default_samples,
                   "n"
                 ] })
               ] }),
               /* @__PURE__ */ jsx2("div", { className: "bb-muted", children: s.category }),
-              /* @__PURE__ */ jsx2(Btn2, { onClick: () => setSuite(s.id), children: "Select" })
+              /* @__PURE__ */ jsx2(Btn, { onClick: () => setSuite(s.id), children: "Select" })
             ]
           },
           s.id
@@ -966,7 +1046,7 @@ function BenchmarksTab({ activeProject, workerOnline }) {
             /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: t.suite || "unknown" }),
             /* @__PURE__ */ jsx2("td", { children: String(t.prompt || "").slice(0, 90) }),
             /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: String(t.expected || "").slice(0, 30) }),
-            /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsx2(Badge2, { variant: t.passed ? "ok" : "warn", children: t.passed ? "PASS" : "FAIL" }) })
+            /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsx2(Badge, { variant: t.passed ? "ok" : "warn", children: t.passed ? "PASS" : "FAIL" }) })
           ] }, i)) })
         ] }) })
       ] }),
@@ -993,13 +1073,13 @@ function BenchmarksTab({ activeProject, workerOnline }) {
 
 // src/views/LibraryTab.tsx
 import { useAppApi as useAppApi3 } from "@kirocrew/app-sdk";
-import { Badge as Badge3, Btn as Btn4, Card as Card2, CardTitle as CardTitle2, EmptyState as EmptyState2 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback2, useEffect as useEffect2, useMemo, useRef as useRef3, useState as useState4 } from "react";
+import { Badge as Badge2, Btn as Btn3, Card as Card2, CardTitle as CardTitle2, EmptyState as EmptyState2 } from "@kirocrew/app-sdk/ui";
+import { useCallback as useCallback2, useEffect as useEffect3, useMemo, useRef as useRef3, useState as useState4 } from "react";
 
 // src/components/MarkdownReader.tsx
-import { Btn as Btn3 } from "@kirocrew/app-sdk/ui";
-import { Fragment, useState as useState3 } from "react";
-import { Fragment as Fragment2, jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+import { Btn as Btn2 } from "@kirocrew/app-sdk/ui";
+import { Fragment as Fragment2, useState as useState3 } from "react";
+import { Fragment as Fragment3, jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 function renderInline(text) {
   const tokens = [];
   const re = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/g;
@@ -1130,7 +1210,7 @@ function renderMarkdownBlocks(md) {
       i++;
     }
     out.push(
-      /* @__PURE__ */ jsx3("p", { children: pLines.map((pl, idx) => /* @__PURE__ */ jsxs3(Fragment, { children: [
+      /* @__PURE__ */ jsx3("p", { children: pLines.map((pl, idx) => /* @__PURE__ */ jsxs3(Fragment2, { children: [
         idx > 0 && " ",
         renderInline(pl)
       ] }, idx)) }, k++)
@@ -1159,9 +1239,9 @@ function MarkdownReader({ content, relPath, publicSafe, onSyncNotebook, onStageE
       /* @__PURE__ */ jsxs3("div", { className: "bb-row", children: [
         isMarkdown && /* @__PURE__ */ jsx3("button", { type: "button", className: `bb-chip ${rawMode ? "active" : ""}`, onClick: () => setRawMode((v) => !v), children: rawMode ? "Raw" : "Formatted" }),
         /* @__PURE__ */ jsx3("button", { type: "button", className: `bb-chip ${night ? "active" : ""}`, onClick: () => setNight((v) => !v), children: night ? "Night" : "Pearl" }),
-        /* @__PURE__ */ jsx3(Btn3, { onClick: () => void copyContent(), children: copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Clipboard blocked" : "Copy" }),
-        onSyncNotebook && /* @__PURE__ */ jsx3(Btn3, { disabled: !!pipelineBusy, onClick: onSyncNotebook, children: pipelineBusy === "notebook-sync" ? "Syncing\u2026" : "Sync Notebook" }),
-        onStageExport && /* @__PURE__ */ jsxs3(Fragment2, { children: [
+        /* @__PURE__ */ jsx3(Btn2, { onClick: () => void copyContent(), children: copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Clipboard blocked" : "Copy" }),
+        onSyncNotebook && /* @__PURE__ */ jsx3(Btn2, { disabled: !!pipelineBusy, onClick: onSyncNotebook, children: pipelineBusy === "notebook-sync" ? "Syncing\u2026" : "Sync Notebook" }),
+        onStageExport && /* @__PURE__ */ jsxs3(Fragment3, { children: [
           /* @__PURE__ */ jsxs3(
             "select",
             {
@@ -1176,7 +1256,7 @@ function MarkdownReader({ content, relPath, publicSafe, onSyncNotebook, onStageE
               ]
             }
           ),
-          /* @__PURE__ */ jsx3(Btn3, { disabled: !!pipelineBusy, onClick: () => onStageExport(exportTarget), children: pipelineBusy?.startsWith("export-") ? "Staging\u2026" : "Stage Export" })
+          /* @__PURE__ */ jsx3(Btn2, { disabled: !!pipelineBusy, onClick: () => onStageExport(exportTarget), children: pipelineBusy?.startsWith("export-") ? "Staging\u2026" : "Stage Export" })
         ] })
       ] })
     ] }),
@@ -1231,7 +1311,7 @@ function LibraryTab({ activeProject }) {
       ].filter(Boolean).join(" \xB7 ") || null
     );
   }, []);
-  useEffect2(() => {
+  useEffect3(() => {
     void load();
   }, [load]);
   const availableSources = useMemo(() => {
@@ -1333,16 +1413,16 @@ function LibraryTab({ activeProject }) {
             onChange: (e) => setQuery(e.target.value)
           }
         ),
-        /* @__PURE__ */ jsx4(Btn4, { onClick: () => void load(), children: "Refresh" })
+        /* @__PURE__ */ jsx4(Btn3, { onClick: () => void load(), children: "Refresh" })
       ] })
     ] }),
     error && /* @__PURE__ */ jsxs4(Card2, { children: [
-      /* @__PURE__ */ jsx4(Badge3, { variant: "warn", children: "unavailable" }),
+      /* @__PURE__ */ jsx4(Badge2, { variant: "warn", children: "unavailable" }),
       " ",
       error
     ] }),
     pipelineNotice && /* @__PURE__ */ jsxs4(Card2, { children: [
-      /* @__PURE__ */ jsx4(Badge3, { variant: /error/i.test(pipelineNotice) ? "warn" : "ok", children: "pipeline" }),
+      /* @__PURE__ */ jsx4(Badge2, { variant: /error/i.test(pipelineNotice) ? "warn" : "ok", children: "pipeline" }),
       " ",
       pipelineNotice
     ] }),
@@ -1369,8 +1449,8 @@ function LibraryTab({ activeProject }) {
                 /* @__PURE__ */ jsx4("strong", { style: { overflowWrap: "anywhere" }, children: item.title })
               ] }),
               /* @__PURE__ */ jsxs4("div", { className: "bb-row", style: { flexShrink: 0 }, children: [
-                /* @__PURE__ */ jsx4(Badge3, { variant: item.visibility === "Public-Safe" ? "ok" : "warn", children: item.visibility }),
-                /* @__PURE__ */ jsx4(Badge3, { variant: "muted", children: fmtBytes(item.size_bytes) })
+                /* @__PURE__ */ jsx4(Badge2, { variant: item.visibility === "Public-Safe" ? "ok" : "warn", children: item.visibility }),
+                /* @__PURE__ */ jsx4(Badge2, { variant: "muted", children: fmtBytes(item.size_bytes) })
               ] })
             ]
           },
@@ -1381,7 +1461,7 @@ function LibraryTab({ activeProject }) {
       /* @__PURE__ */ jsxs4(Card2, { children: [
         /* @__PURE__ */ jsxs4("div", { className: "bb-between", style: { marginBottom: 8 }, children: [
           /* @__PURE__ */ jsxs4("div", { className: "bb-row", children: [
-            selected && /* @__PURE__ */ jsx4("span", { className: "bb-mobile-only", children: /* @__PURE__ */ jsxs4(Btn4, { onClick: () => setSelected(null), children: [
+            selected && /* @__PURE__ */ jsx4("span", { className: "bb-mobile-only", children: /* @__PURE__ */ jsxs4(Btn3, { onClick: () => setSelected(null), children: [
               "\u2190 Documents (",
               filtered.length,
               ")"
@@ -1417,8 +1497,8 @@ function LibraryTab({ activeProject }) {
 }
 
 // src/views/OverviewTab.tsx
-import { Badge as Badge4, Btn as Btn5, Card as Card3, CardTitle as CardTitle3, EmptyState as EmptyState3, StatCard } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback3, useEffect as useEffect3, useRef as useRef4, useState as useState5 } from "react";
+import { Badge as Badge3, Btn as Btn4, Card as Card3, CardTitle as CardTitle3, EmptyState as EmptyState3, StatCard } from "@kirocrew/app-sdk/ui";
+import { useCallback as useCallback3, useEffect as useEffect4, useRef as useRef4, useState as useState5 } from "react";
 import { useAppApi as useAppApi4 } from "@kirocrew/app-sdk";
 import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
 function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSwarmAction }) {
@@ -1433,7 +1513,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
       setAdapters(null);
     }
   }, []);
-  useEffect3(() => {
+  useEffect4(() => {
     void loadAdapters();
   }, [loadAdapters]);
   const [showLogs, setShowLogs] = useState5(true);
@@ -1460,7 +1540,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
   const genVal = swarm.current_generation != null && swarm.total_generations != null ? `${swarm.current_generation} / ${swarm.total_generations}` : `${data.generations.length} logged`;
   const tokVal = swarm.tokens_processed != null ? `${Number(swarm.tokens_processed).toLocaleString()} (${fmtNum(swarm.tokens_per_second)} tok/s)` : "unknown";
   const hwVal = swarm.m4_max_watts != null || swarm.peak_memory_mb != null ? `${fmtNum(swarm.m4_max_watts)} W \xB7 ${swarm.peak_memory_mb != null ? (swarm.peak_memory_mb / 1024).toFixed(1) : "unknown"} GB` : "unknown";
-  return /* @__PURE__ */ jsxs5("div", { style: { display: "grid", gap: 14 }, children: [
+  return /* @__PURE__ */ jsxs5("div", { className: "bb-stack", children: [
     /* @__PURE__ */ jsxs5("div", { className: "bb-grid-2", children: [
       /* @__PURE__ */ jsxs5(Card3, { children: [
         /* @__PURE__ */ jsx5(CardTitle3, { children: "Unified Platform Co-Residency" }),
@@ -1471,12 +1551,12 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
               " \xB7 :",
               port
             ] }),
-            /* @__PURE__ */ jsx5(Badge4, { variant: fusion?.services?.[String(key)]?.status === "online" ? "ok" : "muted", children: fusion?.services?.[String(key)]?.status ?? "unknown" })
+            /* @__PURE__ */ jsx5(Badge3, { variant: fusion?.services?.[String(key)]?.status === "online" ? "ok" : "muted", children: fusion?.services?.[String(key)]?.status ?? "unknown" })
           ] }, String(key))),
           /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
             /* @__PURE__ */ jsx5("span", { children: "OMLX \xB7 :8199" }),
             /* @__PURE__ */ jsxs5("span", { children: [
-              /* @__PURE__ */ jsx5(Badge4, { variant: fusion?.local_models?.status === "online" ? "ok" : "muted", children: fusion?.local_models?.status ?? "unknown" }),
+              /* @__PURE__ */ jsx5(Badge3, { variant: fusion?.local_models?.status === "online" ? "ok" : "muted", children: fusion?.local_models?.status ?? "unknown" }),
               " ",
               /* @__PURE__ */ jsxs5("span", { className: "bb-muted", children: [
                 "\xB7 ",
@@ -1491,11 +1571,11 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
               "MLX Worker \xB7 :",
               data.worker.port
             ] }),
-            /* @__PURE__ */ jsx5(Badge4, { variant: workerOnline ? "ok" : "muted", children: data.worker.state })
+            /* @__PURE__ */ jsx5(Badge3, { variant: workerOnline ? "ok" : "muted", children: data.worker.state })
           ] }),
           /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
             /* @__PURE__ */ jsx5("span", { className: "bb-mono", children: "metal_lease.json" }),
-            /* @__PURE__ */ jsx5(Badge4, { variant: fusion?.metal_lease ? "warn" : fusion ? "ok" : "muted", children: fusion === null ? "unknown" : fusion.metal_lease ? "held" : "idle" })
+            /* @__PURE__ */ jsx5(Badge3, { variant: fusion?.metal_lease ? "warn" : fusion ? "ok" : "muted", children: fusion === null ? "unknown" : fusion.metal_lease ? "held" : "idle" })
           ] })
         ] }),
         /* @__PURE__ */ jsx5("div", { style: { marginTop: 12 }, children: /* @__PURE__ */ jsx5("a", { className: "bb-link", href: "/apps/local-models", children: "Open Local Models \u2197" }) })
@@ -1503,14 +1583,14 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
       /* @__PURE__ */ jsxs5(Card3, { children: [
         /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
           /* @__PURE__ */ jsx5(CardTitle3, { children: "Adapter Promotion Pipeline" }),
-          /* @__PURE__ */ jsx5(Btn5, { onClick: () => void loadAdapters(), children: "Refresh" })
+          /* @__PURE__ */ jsx5(Btn4, { onClick: () => void loadAdapters(), children: "Refresh" })
         ] }),
         /* @__PURE__ */ jsx5("div", { className: "bb-pipeline", children: [["_staging", adapters?.staging], ["ACTIVE", adapters?.active], ["_quarantine", adapters?.quarantine]].map(([label, value]) => /* @__PURE__ */ jsxs5("div", { className: "bb-pipeline-stage", children: [
           /* @__PURE__ */ jsx5("strong", { children: String(label) }),
           /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", children: value == null ? "unknown" : Array.isArray(value) ? value.length ? value.join(", ") : "empty" : typeof value === "object" ? value.adapter_name || `${Object.keys(value).length} active entry` : String(value) })
         ] }, String(label))) }),
         adapters?.serving_candidate && /* @__PURE__ */ jsxs5("div", { style: { marginTop: 10, display: "grid", gap: 4 }, children: [
-          /* @__PURE__ */ jsx5("div", { children: /* @__PURE__ */ jsx5(Badge4, { variant: "ok", children: "Serving Candidate Ready" }) }),
+          /* @__PURE__ */ jsx5("div", { children: /* @__PURE__ */ jsx5(Badge3, { variant: "ok", children: "Serving Candidate Ready" }) }),
           /* @__PURE__ */ jsxs5("div", { className: "bb-mono bb-muted", style: { fontSize: 12 }, children: [
             adapters.serving_candidate.adapter_name ?? "unknown adapter",
             " \xB7 ",
@@ -1527,10 +1607,10 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
           /* @__PURE__ */ jsx5("div", { className: "bb-muted", children: "Automates briefs, NotebookLM & Drive sync, heavy-file GDrive offload (>50 MB), Gemini Neon High audit packs, and HF / Paper / LinkedIn staging." })
         ] }),
         /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
-          /* @__PURE__ */ jsx5(Btn5, { disabled: !!pipeBusy, onClick: () => void runPipeline("briefs", "/fusion/pipeline/briefs"), children: pipeBusy === "briefs" ? "Generating\u2026" : "Generate Briefs" }),
-          /* @__PURE__ */ jsx5(Btn5, { disabled: !!pipeBusy, onClick: () => void runPipeline("sync", "/fusion/pipeline/notebook/sync"), children: pipeBusy === "sync" ? "Syncing\u2026" : "Sync NotebookLM" }),
-          /* @__PURE__ */ jsx5(Btn5, { disabled: !!pipeBusy, onClick: () => void runPipeline("offload", "/fusion/pipeline/offload", { dry_run: true }), children: pipeBusy === "offload" ? "Scanning\u2026" : "Scan Heavy Files" }),
-          /* @__PURE__ */ jsx5(Btn5, { disabled: !!pipeBusy, onClick: () => void runPipeline("audit", "/fusion/pipeline/audit"), children: pipeBusy === "audit" ? "Building\u2026" : "Gemini Review Pack" }),
+          /* @__PURE__ */ jsx5(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("briefs", "/fusion/pipeline/briefs"), children: pipeBusy === "briefs" ? "Generating\u2026" : "Generate Briefs" }),
+          /* @__PURE__ */ jsx5(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("sync", "/fusion/pipeline/notebook/sync"), children: pipeBusy === "sync" ? "Syncing\u2026" : "Sync NotebookLM" }),
+          /* @__PURE__ */ jsx5(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("offload", "/fusion/pipeline/offload", { dry_run: true }), children: pipeBusy === "offload" ? "Scanning\u2026" : "Scan Heavy Files" }),
+          /* @__PURE__ */ jsx5(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("audit", "/fusion/pipeline/audit"), children: pipeBusy === "audit" ? "Building\u2026" : "Gemini Review Pack" }),
           /* @__PURE__ */ jsxs5(
             "select",
             {
@@ -1545,7 +1625,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
               ]
             }
           ),
-          /* @__PURE__ */ jsx5(Btn5, { primary: true, disabled: !!pipeBusy, onClick: () => void runPipeline("export", "/fusion/pipeline/export", { target: exportTarget }), children: pipeBusy === "export" ? "Staging\u2026" : "Stage Export" })
+          /* @__PURE__ */ jsx5(Btn4, { primary: true, disabled: !!pipeBusy, onClick: () => void runPipeline("export", "/fusion/pipeline/export", { target: exportTarget }), children: pipeBusy === "export" ? "Staging\u2026" : "Stage Export" })
         ] })
       ] }),
       pipeResult && /* @__PURE__ */ jsx5("div", { className: "bb-notice", style: { marginTop: 10 }, children: pipeResult })
@@ -1578,8 +1658,8 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             ] }, p.id))
           }
         ),
-        workerOnline ? /* @__PURE__ */ jsx5(Btn5, { disabled: !!busy, onClick: () => onWorkerAction("stop"), children: busy === "worker:stop" ? "Stopping\u2026" : "Stop MLX Worker" }) : /* @__PURE__ */ jsx5(Btn5, { primary: true, disabled: !!busy || !data.worker.mlx_python_exists, onClick: () => onWorkerAction("start"), children: busy === "worker:start" ? "Starting\u2026" : "Start MLX Worker" }),
-        workerOnline && (swarm.is_running ? /* @__PURE__ */ jsx5(Btn5, { disabled: !!busy, onClick: () => onSwarmAction("stop"), children: "Stop Swarm" }) : /* @__PURE__ */ jsx5(Btn5, { disabled: !!busy, onClick: () => onSwarmAction("start"), children: "Launch Swarm" }))
+        workerOnline ? /* @__PURE__ */ jsx5(Btn4, { disabled: !!busy, onClick: () => onWorkerAction("stop"), children: busy === "worker:stop" ? "Stopping\u2026" : "Stop MLX Worker" }) : /* @__PURE__ */ jsx5(Btn4, { primary: true, disabled: !!busy || !data.worker.mlx_python_exists, onClick: () => onWorkerAction("start"), children: busy === "worker:start" ? "Starting\u2026" : "Start MLX Worker" }),
+        workerOnline && (swarm.is_running ? /* @__PURE__ */ jsx5(Btn4, { disabled: !!busy, onClick: () => onSwarmAction("stop"), children: "Stop Swarm" }) : /* @__PURE__ */ jsx5(Btn4, { disabled: !!busy, onClick: () => onSwarmAction("start"), children: "Launch Swarm" }))
       ] })
     ] }) }),
     /* @__PURE__ */ jsxs5("div", { className: "bb-grid-4", children: [
@@ -1598,7 +1678,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             "/02_findings_and_evaluations/ \xB7 Gate: promoted vs retained (0.0% regression)"
           ] })
         ] }),
-        /* @__PURE__ */ jsxs5(Badge4, { variant: "muted", children: [
+        /* @__PURE__ */ jsxs5(Badge3, { variant: "muted", children: [
           data.generations.length,
           " generations"
         ] })
@@ -1625,7 +1705,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             " \u2192 ",
             fmtPct(g.champion_score)
           ] }),
-          /* @__PURE__ */ jsx5("td", { children: /* @__PURE__ */ jsx5(Badge4, { variant: g.promoted ? "ok" : "muted", children: g.promoted ? "promoted" : "retained" }) })
+          /* @__PURE__ */ jsx5("td", { children: /* @__PURE__ */ jsx5(Badge3, { variant: g.promoted ? "ok" : "muted", children: g.promoted ? "promoted" : "retained" }) })
         ] }, String(g.generation))) })
       ] }) })
     ] }),
@@ -1637,7 +1717,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             data.runs_count,
             ")"
           ] }),
-          /* @__PURE__ */ jsx5(Badge4, { variant: "muted", children: "SQLite + Ledger" })
+          /* @__PURE__ */ jsx5(Badge3, { variant: "muted", children: "SQLite + Ledger" })
         ] }),
         data.recent_runs.length === 0 ? /* @__PURE__ */ jsx5(EmptyState3, { title: "No recorded flight runs" }) : /* @__PURE__ */ jsx5("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs5("table", { className: "bb-table", children: [
           /* @__PURE__ */ jsx5("thead", { children: /* @__PURE__ */ jsxs5("tr", { children: [
@@ -1651,14 +1731,14 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
               /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", children: r.run_id })
             ] }),
             /* @__PURE__ */ jsx5("td", { className: "bb-mono", children: r.type || "unknown" }),
-            /* @__PURE__ */ jsx5("td", { children: /* @__PURE__ */ jsx5(Badge4, { variant: r.status === "COMPLETED" || r.status === "PROMOTED" ? "ok" : "muted", children: r.status || "unknown" }) })
+            /* @__PURE__ */ jsx5("td", { children: /* @__PURE__ */ jsx5(Badge3, { variant: r.status === "COMPLETED" || r.status === "PROMOTED" ? "ok" : "muted", children: r.status || "unknown" }) })
           ] }, String(r.run_id))) })
         ] }) })
       ] }),
       /* @__PURE__ */ jsxs5(Card3, { children: [
         /* @__PURE__ */ jsxs5("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
           /* @__PURE__ */ jsx5(CardTitle3, { children: "Live Activity Log" }),
-          /* @__PURE__ */ jsx5(Btn5, { onClick: () => setShowLogs((v) => !v), children: showLogs ? "Hide" : "Show" })
+          /* @__PURE__ */ jsx5(Btn4, { onClick: () => setShowLogs((v) => !v), children: showLogs ? "Hide" : "Show" })
         ] }),
         showLogs && /* @__PURE__ */ jsx5("pre", { className: "bb-pre", children: data.logs.length > 0 ? data.logs.slice(-40).join("\n") : "No active log lines recorded." })
       ] })
@@ -1668,9 +1748,9 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
 
 // src/views/StorageTab.tsx
 import { useAppApi as useAppApi5 } from "@kirocrew/app-sdk";
-import { Badge as Badge5, Btn as Btn6, Card as Card4, CardTitle as CardTitle4, EmptyState as EmptyState4 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback4, useEffect as useEffect4, useRef as useRef5, useState as useState6 } from "react";
-import { Fragment as Fragment3, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
+import { Badge as Badge4, Btn as Btn5, Card as Card4, CardTitle as CardTitle4, EmptyState as EmptyState4 } from "@kirocrew/app-sdk/ui";
+import { useCallback as useCallback4, useEffect as useEffect5, useRef as useRef5, useState as useState6 } from "react";
+import { Fragment as Fragment4, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 function StorageTab() {
   const api = useAppApi5();
   const apiRef = useRef5(api);
@@ -1703,7 +1783,7 @@ function StorageTab() {
       setError(err instanceof Error ? err.message : String(err));
     }
   }, []);
-  useEffect4(() => {
+  useEffect5(() => {
     void load();
   }, [load]);
   async function runPrune(dryRun) {
@@ -1756,7 +1836,7 @@ function StorageTab() {
   const totalBytes = Number(breakdown?.total_bytes || 0) || 1;
   return /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gap: 14 }, children: [
     error && /* @__PURE__ */ jsxs6(Card4, { children: [
-      /* @__PURE__ */ jsx6(Badge5, { variant: "warn", children: "error" }),
+      /* @__PURE__ */ jsx6(Badge4, { variant: "warn", children: "error" }),
       " ",
       error
     ] }),
@@ -1802,10 +1882,10 @@ function StorageTab() {
         ] }),
         /* @__PURE__ */ jsxs6("div", { className: "bb-row", style: { marginTop: 12 }, children: [
           /* @__PURE__ */ jsx6("a", { className: "bb-link", href: "/apps/local-models", children: "Open Local Models \u2197" }),
-          confirmAction === "unload" ? /* @__PURE__ */ jsxs6(Fragment3, { children: [
-            /* @__PURE__ */ jsx6(Btn6, { primary: true, disabled: busy, onClick: () => void unloadIdle(), children: "Confirm Unload" }),
-            /* @__PURE__ */ jsx6(Btn6, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
-          ] }) : /* @__PURE__ */ jsx6(Btn6, { disabled: busy, onClick: () => setConfirmAction("unload"), children: "Unload Idle oMLX Routes\u2026" })
+          confirmAction === "unload" ? /* @__PURE__ */ jsxs6(Fragment4, { children: [
+            /* @__PURE__ */ jsx6(Btn5, { primary: true, disabled: busy, onClick: () => void unloadIdle(), children: "Confirm Unload" }),
+            /* @__PURE__ */ jsx6(Btn5, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
+          ] }) : /* @__PURE__ */ jsx6(Btn5, { disabled: busy, onClick: () => setConfirmAction("unload"), children: "Unload Idle oMLX Routes\u2026" })
         ] }),
         unloadResult && /* @__PURE__ */ jsxs6("div", { role: "status", className: "bb-muted", style: { marginTop: 10 }, children: [
           unloadResult.ok ? "Unload request completed." : "Unload request reported errors.",
@@ -1813,7 +1893,7 @@ function StorageTab() {
           unloadResult.unloaded.length ? unloadResult.unloaded.join(", ") : "none",
           " \xB7 Skipped busy: ",
           unloadResult.skipped_busy.length ? unloadResult.skipped_busy.join(", ") : "none",
-          unloadResult.errors.length > 0 && /* @__PURE__ */ jsxs6(Fragment3, { children: [
+          unloadResult.errors.length > 0 && /* @__PURE__ */ jsxs6(Fragment4, { children: [
             " \xB7 Errors: ",
             JSON.stringify(unloadResult.errors)
           ] })
@@ -1824,9 +1904,9 @@ function StorageTab() {
         /* @__PURE__ */ jsxs6("div", { className: "bb-between", children: [
           /* @__PURE__ */ jsx6(CardTitle4, { children: "metal_lease.json Inspector" }),
           confirmAction === "lease" ? /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
-            /* @__PURE__ */ jsx6(Btn6, { primary: true, disabled: busy, onClick: () => void releaseLease(), children: "Confirm Release" }),
-            /* @__PURE__ */ jsx6(Btn6, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
-          ] }) : /* @__PURE__ */ jsx6(Btn6, { disabled: busy || !fusion?.metal_lease, onClick: () => setConfirmAction("lease"), children: "Release Stale Lease\u2026" })
+            /* @__PURE__ */ jsx6(Btn5, { primary: true, disabled: busy, onClick: () => void releaseLease(), children: "Confirm Release" }),
+            /* @__PURE__ */ jsx6(Btn5, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
+          ] }) : /* @__PURE__ */ jsx6(Btn5, { disabled: busy || !fusion?.metal_lease, onClick: () => setConfirmAction("lease"), children: "Release Stale Lease\u2026" })
         ] }),
         /* @__PURE__ */ jsx6("div", { className: "bb-muted", children: "The gateway verifies staleness before release." }),
         /* @__PURE__ */ jsx6("pre", { className: "bb-pre", children: fusion === null ? "unknown" : fusion.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : "idle (no active lease)" }),
@@ -1860,7 +1940,7 @@ function StorageTab() {
               fmtBytes(breakdown?.total_bytes)
             ] })
           ] }),
-          /* @__PURE__ */ jsx6(Btn6, { onClick: () => void load(), children: "Refresh" })
+          /* @__PURE__ */ jsx6(Btn5, { onClick: () => void load(), children: "Refresh" })
         ] }),
         dirs.length === 0 ? /* @__PURE__ */ jsx6(EmptyState4, { title: "Storage breakdown unavailable" }) : /* @__PURE__ */ jsx6("div", { style: { display: "grid", gap: 8 }, children: dirs.map((d) => /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gap: 4 }, children: [
           /* @__PURE__ */ jsxs6("div", { className: "bb-between", style: { fontSize: 12 }, children: [
@@ -1885,9 +1965,9 @@ function StorageTab() {
           /* @__PURE__ */ jsx6(CardTitle4, { children: "Safe Prune (Caches & Temp Only)" }),
           /* @__PURE__ */ jsx6("div", { className: "bb-muted", style: { margin: "6px 0 12px" }, children: "Targets __pycache__, .pytest_cache, and outputs/tmp*. Never deletes models, papers, ledger, or docs." }),
           /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
-            /* @__PURE__ */ jsx6(Btn6, { disabled: busy, onClick: () => void runPrune(true), children: "Preview Dry-Run" }),
+            /* @__PURE__ */ jsx6(Btn5, { disabled: busy, onClick: () => void runPrune(true), children: "Preview Dry-Run" }),
             /* @__PURE__ */ jsx6(
-              Btn6,
+              Btn5,
               {
                 primary: true,
                 disabled: busy || !dryRunResult || dryRunResult.count === 0 || !dryRunResult.dry_run,
@@ -1962,8 +2042,8 @@ function StorageTab() {
 
 // src/views/WeightLabTab.tsx
 import { useAppApi as useAppApi6 } from "@kirocrew/app-sdk";
-import { Badge as Badge6, Btn as Btn7, Card as Card5, CardTitle as CardTitle5, EmptyState as EmptyState5 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback5, useEffect as useEffect5, useRef as useRef6, useState as useState7 } from "react";
+import { Badge as Badge5, Btn as Btn6, Card as Card5, CardTitle as CardTitle5, EmptyState as EmptyState5 } from "@kirocrew/app-sdk/ui";
+import { useCallback as useCallback5, useEffect as useEffect6, useRef as useRef6, useState as useState7 } from "react";
 import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
 var COHORT_HINTS = {
   pure_svd: "Truncates the plastic tail of the SVD spectrum with Smooth Tanh windowing.",
@@ -1997,7 +2077,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
       setError(err instanceof Error ? err.message : String(err));
     }
   }, []);
-  useEffect5(() => {
+  useEffect6(() => {
     void loadModels();
   }, [loadModels]);
   async function runPreflight() {
@@ -2049,7 +2129,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
           models.length,
           ")"
         ] }),
-        /* @__PURE__ */ jsx7(Btn7, { onClick: () => void loadModels(), children: "Refresh" })
+        /* @__PURE__ */ jsx7(Btn6, { onClick: () => void loadModels(), children: "Refresh" })
       ] }),
       models.length === 0 ? /* @__PURE__ */ jsx7(EmptyState5, { title: "No local model directories found" }) : /* @__PURE__ */ jsx7("div", { className: "bb-grid-2", children: models.map((m) => /* @__PURE__ */ jsxs7(
         "div",
@@ -2065,9 +2145,9 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             /* @__PURE__ */ jsxs7("div", { className: "bb-between", children: [
               /* @__PURE__ */ jsx7("strong", { children: m.id }),
               /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
-                /* @__PURE__ */ jsx7(Badge6, { variant: "muted", children: m.architecture ?? "unknown" }),
-                /* @__PURE__ */ jsx7(Badge6, { variant: "muted", children: m.quantized == null ? "quantization unknown" : m.quantized ? "quantized" : "unquantized" }),
-                /* @__PURE__ */ jsx7(Badge6, { variant: m.weights_status === "weights_ready" ? "ok" : "warn", children: m.weights_status })
+                /* @__PURE__ */ jsx7(Badge5, { variant: "muted", children: m.architecture ?? "unknown" }),
+                /* @__PURE__ */ jsx7(Badge5, { variant: "muted", children: m.quantized == null ? "quantization unknown" : m.quantized ? "quantized" : "unquantized" }),
+                /* @__PURE__ */ jsx7(Badge5, { variant: m.weights_status === "weights_ready" ? "ok" : "warn", children: m.weights_status })
               ] })
             ] }),
             /* @__PURE__ */ jsxs7("div", { className: "bb-mono bb-muted", children: [
@@ -2121,14 +2201,14 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             /* @__PURE__ */ jsx7("span", { className: "bb-muted", children: "(serialized weights baseline; excludes runtime overhead)" }),
             estimate != null && headroom != null && estimate > headroom && /* @__PURE__ */ jsx7("div", { className: "bb-warning", children: "Estimated footprint exceeds reported headroom." })
           ] }),
-          /* @__PURE__ */ jsx7(Btn7, { disabled: busy || !workerOnline, onClick: () => void runPreflight(), children: "Preflight Check" }),
+          /* @__PURE__ */ jsx7(Btn6, { disabled: busy || !workerOnline, onClick: () => void runPreflight(), children: "Preflight Check" }),
           preflight && /* @__PURE__ */ jsxs7("div", { className: "bb-notice", children: [
             /* @__PURE__ */ jsxs7("div", { className: "bb-between", children: [
-              /* @__PURE__ */ jsxs7(Badge6, { variant: preflight.ok ? "ok" : "warn", children: [
+              /* @__PURE__ */ jsxs7(Badge5, { variant: preflight.ok ? "ok" : "warn", children: [
                 "Preflight \xB7 ",
                 preflight.status ?? "unknown"
               ] }),
-              !preflight.ok && onOpenStorage && /* @__PURE__ */ jsx7(Btn7, { onClick: onOpenStorage, children: "Open Storage & Health" })
+              !preflight.ok && onOpenStorage && /* @__PURE__ */ jsx7(Btn6, { onClick: onOpenStorage, children: "Open Storage & Health" })
             ] }),
             !preflight.ok && /* @__PURE__ */ jsx7("p", { className: "bb-muted", children: "Inspect the model shards and memory headroom before running a kernel." }),
             /* @__PURE__ */ jsx7("pre", { className: "bb-pre", children: JSON.stringify(preflight, null, 2) })
@@ -2198,9 +2278,9 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               }
             ),
             /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
-              /* @__PURE__ */ jsx7(Btn7, { onClick: () => setAlpha(5e-4), children: "0.0005 Conservative" }),
-              /* @__PURE__ */ jsx7(Btn7, { onClick: () => setAlpha(2e-3), children: "0.002 Balanced" }),
-              /* @__PURE__ */ jsx7(Btn7, { onClick: () => setAlpha(8e-3), children: "0.008 Aggressive" })
+              /* @__PURE__ */ jsx7(Btn6, { onClick: () => setAlpha(5e-4), children: "0.0005 Conservative" }),
+              /* @__PURE__ */ jsx7(Btn6, { onClick: () => setAlpha(2e-3), children: "0.002 Balanced" }),
+              /* @__PURE__ */ jsx7(Btn6, { onClick: () => setAlpha(8e-3), children: "0.008 Aggressive" })
             ] })
           ] }),
           /* @__PURE__ */ jsxs7("label", { className: "bb-row", style: { fontSize: 12 }, children: [
@@ -2216,7 +2296,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               /* @__PURE__ */ jsx7("option", { value: "requant_4bit", children: "4-Bit Requantized" })
             ] })
           ] }),
-          /* @__PURE__ */ jsx7(Btn7, { primary: true, disabled: busy || !workerOnline, onClick: () => void executeKernel(), children: busyOp === "kernel" ? "Computing SVD\u2026" : workerOnline ? "Execute Physical MLX Kernel" : "Start MLX Worker in Overview" })
+          /* @__PURE__ */ jsx7(Btn6, { primary: true, disabled: busy || !workerOnline, onClick: () => void executeKernel(), children: busyOp === "kernel" ? "Computing SVD\u2026" : workerOnline ? "Execute Physical MLX Kernel" : "Start MLX Worker in Overview" })
         ] })
       ] }),
       /* @__PURE__ */ jsxs7(Card5, { children: [
@@ -2235,8 +2315,8 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             },
             children: [
               /* @__PURE__ */ jsxs7("div", { className: "bb-between", children: [
-                /* @__PURE__ */ jsx7(Badge6, { variant: "warn", children: error.includes("409") || error.includes("kernel_busy") ? "409 \xB7 Resource busy" : error.includes("422") || error.includes("weights_unavailable") || error.includes("non_finite") ? "422 \xB7 Preflight or weights" : "Request error" }),
-                onOpenStorage && /* @__PURE__ */ jsx7(Btn7, { onClick: onOpenStorage, children: "Open Storage & Health" })
+                /* @__PURE__ */ jsx7(Badge5, { variant: "warn", children: error.includes("409") || error.includes("kernel_busy") ? "409 \xB7 Resource busy" : error.includes("422") || error.includes("weights_unavailable") || error.includes("non_finite") ? "422 \xB7 Preflight or weights" : "Request error" }),
+                onOpenStorage && /* @__PURE__ */ jsx7(Btn6, { onClick: onOpenStorage, children: "Open Storage & Health" })
               ] }),
               /* @__PURE__ */ jsx7("div", { className: "bb-mono", style: { fontSize: 12 }, children: error }),
               /* @__PURE__ */ jsx7("div", { className: "bb-muted", children: "Check model shards and available memory; if a lease is blocking work, inspect its holder in Storage & Health." })
@@ -2252,41 +2332,41 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
         ),
         result && /* @__PURE__ */ jsxs7("div", { style: { display: "grid", gap: 12, marginTop: 10 }, children: [
           /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "ok", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "ok", children: [
               fmtNum(result.latency_ms, 2),
               " ms"
             ] }),
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
               "Shape [",
               (result.tensor_shape || []).join(" \xD7 "),
               "]"
             ] }),
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
               "\u2016\u0394W\u2016_F ",
               fmtNum(result.frobenius_norm, 6)
             ] }),
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
               "Retained ",
               fmtNum(result.retained_energy_pct, 2),
               "%"
             ] }),
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
               "BF16 drift ",
               result.bf16_drift_pct == null ? "unknown" : `${fmtNum(result.bf16_drift_pct, 6)}%`
             ] }),
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
               "Adapter overhead ",
               result.adapter_overhead_kb == null ? "unknown" : `${fmtNum(result.adapter_overhead_kb, 2)} KB`
             ] }),
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
               "Compression ratio ",
               result.compression_ratio == null ? "unknown" : fmtNum(result.compression_ratio, 2)
             ] }),
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
               "Signal survival cosine ",
               fmtNum(result.signal_survival_cos, 6)
             ] }),
-            /* @__PURE__ */ jsxs7(Badge6, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
               "Predicted anchor drift ",
               fmtNum(result.predicted_anchor_drift_pct, 6),
               "%"
@@ -2325,7 +2405,7 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
 }
 
 // src/App.tsx
-import { Fragment as Fragment4, jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Fragment as Fragment5, jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
 function AIResearchBench() {
   const api = useAppApi7();
   const apiRef = useRef7(api);
@@ -2338,6 +2418,23 @@ function AIResearchBench() {
   const [busy, setBusy] = useState8("");
   const [error, setError] = useState8(null);
   const [cliOpen, setCliOpen] = useState8(false);
+  const [theme, setTheme] = useState8(() => {
+    try {
+      return localStorage.getItem("arb_theme") === "night" ? "night" : "pearl";
+    } catch {
+      return "pearl";
+    }
+  });
+  function toggleTheme() {
+    setTheme((prev) => {
+      const next = prev === "pearl" ? "night" : "pearl";
+      try {
+        localStorage.setItem("arb_theme", next);
+      } catch {
+      }
+      return next;
+    });
+  }
   const refresh = useCallback6(async () => {
     try {
       const next = await apiRef.current.get(`${API}/overview`);
@@ -2353,14 +2450,14 @@ function AIResearchBench() {
       setError(err instanceof Error ? err.message : String(err));
     }
   }, []);
-  useEffect6(() => {
+  useEffect7(() => {
     void refresh();
     const timer = window.setInterval(() => {
       if (!document.hidden) void refresh();
     }, 5e3);
     return () => window.clearInterval(timer);
   }, [refresh]);
-  useEffect6(() => {
+  useEffect7(() => {
     function onKey(e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "j") {
         e.preventDefault();
@@ -2412,9 +2509,9 @@ function AIResearchBench() {
   const leaseLabel = fusion === null ? "unknown" : fusion.metal_lease ? "held" : "idle";
   const activeArch = overview?.project?.base_architecture;
   const subtitle = activeArch ? `Active Campaign: ${overview?.project?.name ?? overview?.active_project} \xB7 ${activeArch}` : "Apple Silicon MLX Weight Surgery, Self-Improvement & Research Hub";
-  return /* @__PURE__ */ jsxs8("div", { className: "bb-root", children: [
+  return /* @__PURE__ */ jsxs8("div", { className: "bb-root", "data-theme": theme, children: [
     /* @__PURE__ */ jsx8("style", { children: BENDER_CSS }),
-    /* @__PURE__ */ jsxs8("div", { className: `bb-shell ${cliOpen ? "cli-open" : ""}`, children: [
+    /* @__PURE__ */ jsxs8("div", { className: "bb-shell", children: [
       /* @__PURE__ */ jsxs8("div", { className: "bb-main", children: [
         /* @__PURE__ */ jsx8(
           PageHeader,
@@ -2422,13 +2519,13 @@ function AIResearchBench() {
             title: "AI Research Bench",
             subtitle,
             actions: /* @__PURE__ */ jsxs8("div", { className: "bb-row", children: [
-              /* @__PURE__ */ jsx8("span", { className: "bb-hide-mobile", children: /* @__PURE__ */ jsx8(Badge7, { variant: workerOnline ? "ok" : "muted", children: workerOnline ? `MLX Worker :${overview?.worker?.port}` : "MLX Worker offline" }) }),
-              /* @__PURE__ */ jsx8("span", { className: "bb-hide-mobile", children: /* @__PURE__ */ jsx8(Badge7, { variant: lockBusy ? "warn" : "muted", children: lockBusy ? `Kernel Busy \xB7 ${lockOp || "op"}` : "Kernel Idle" }) }),
-              /* @__PURE__ */ jsxs8(Badge7, { variant: fusion?.metal_lease ? "warn" : fusion ? "ok" : "muted", children: [
+              /* @__PURE__ */ jsx8("span", { className: "bb-hide-mobile", children: /* @__PURE__ */ jsx8(Badge6, { variant: workerOnline ? "ok" : "muted", children: workerOnline ? `MLX Worker :${overview?.worker?.port}` : "MLX Worker offline" }) }),
+              /* @__PURE__ */ jsx8("span", { className: "bb-hide-mobile", children: /* @__PURE__ */ jsx8(Badge6, { variant: lockBusy ? "warn" : "muted", children: lockBusy ? `Kernel Busy \xB7 ${lockOp || "op"}` : "Kernel Idle" }) }),
+              /* @__PURE__ */ jsxs8(Badge6, { variant: fusion?.metal_lease ? "warn" : fusion ? "ok" : "muted", children: [
                 "Metal \xB7 ",
                 leaseLabel
               ] }),
-              /* @__PURE__ */ jsx8("span", { className: "bb-hide-mobile", children: /* @__PURE__ */ jsxs8(Badge7, { variant: fusion?.services?.harkness_studio?.status === "online" ? "ok" : "muted", children: [
+              /* @__PURE__ */ jsx8("span", { className: "bb-hide-mobile", children: /* @__PURE__ */ jsxs8(Badge6, { variant: fusion?.services?.harkness_studio?.status === "online" ? "ok" : "muted", children: [
                 "Harkness \xB7 ",
                 fusion?.services?.harkness_studio?.status ?? "unknown"
               ] }) }),
@@ -2436,10 +2533,11 @@ function AIResearchBench() {
                 "Synced ",
                 lastSynced
               ] }),
-              /* @__PURE__ */ jsx8(Btn8, { onClick: () => void refresh(), disabled: !!busy, children: "Refresh" }),
-              /* @__PURE__ */ jsx8(Btn8, { onClick: () => setCliOpen((v) => !v), children: cliOpen ? "Hide Harkness" : "Harkness CLI" }),
+              /* @__PURE__ */ jsx8(Btn7, { onClick: toggleTheme, children: theme === "pearl" ? "Night" : "Pearl" }),
+              /* @__PURE__ */ jsx8(Btn7, { onClick: () => void refresh(), disabled: !!busy, children: "Refresh" }),
+              /* @__PURE__ */ jsx8(Btn7, { onClick: () => setCliOpen((v) => !v), children: cliOpen ? "Hide Harkness" : "Harkness" }),
               /* @__PURE__ */ jsx8(
-                Btn8,
+                Btn7,
                 {
                   primary: true,
                   onClick: () => openChat({
@@ -2454,7 +2552,7 @@ function AIResearchBench() {
           }
         ),
         error && /* @__PURE__ */ jsxs8(Card6, { children: [
-          /* @__PURE__ */ jsx8(Badge7, { variant: "warn", children: "error" }),
+          /* @__PURE__ */ jsx8(Badge6, { variant: "warn", children: "error" }),
           " ",
           error
         ] }),
@@ -2478,7 +2576,7 @@ function AIResearchBench() {
             title: "Loading AI Research Bench workspace",
             description: "Reading consolidated engine state via KiroCrew gateway."
           }
-        ) : /* @__PURE__ */ jsxs8(Fragment4, { children: [
+        ) : /* @__PURE__ */ jsxs8(Fragment5, { children: [
           tab === "overview" && /* @__PURE__ */ jsx8(
             OverviewTab,
             {

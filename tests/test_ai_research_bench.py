@@ -825,9 +825,13 @@ def test_signed_pipeline_and_cli_routes(gateway_request, fusion_config: runtime_
         "# Status\njimmy pelican BenderBench run at /Users/fixture/secret and 100.64.1.2\n",
     )
     monkeypatch.setattr("pipeline_orchestrator.urllib.request.urlopen", lambda *a, **kw: (_ for _ in ()).throw(OSError("offline")))
-    code, bad_cli = gateway_request("POST", "/fusion/harkness/command", {"command": "rm -rf /"})
+    code, bad_cli = gateway_request("POST", "/fusion/harkness/command", {"command": "mlx badsub"})
     assert code == 400
     assert bad_cli["ok"] is False
+
+    import pipeline_orchestrator as po
+    argv, kind = po.build_harkness_argv(None, "helloe", None)
+    assert argv == ["-p", "helloe"] and kind == "chat_prompt"
 
     code, ask = gateway_request("POST", "/fusion/pipeline/notebook/ask", {"question": "What is in Status?"})
     assert code == 200

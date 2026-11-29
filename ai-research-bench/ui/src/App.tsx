@@ -24,6 +24,21 @@ export default function AIResearchBench() {
   const [busy, setBusy] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [cliOpen, setCliOpen] = useState(false)
+  const [theme, setTheme] = useState<'pearl' | 'night'>(() => {
+    try {
+      return localStorage.getItem('arb_theme') === 'night' ? 'night' : 'pearl'
+    } catch {
+      return 'pearl'
+    }
+  })
+
+  function toggleTheme() {
+    setTheme((prev) => {
+      const next = prev === 'pearl' ? 'night' : 'pearl'
+      try { localStorage.setItem('arb_theme', next) } catch {}
+      return next
+    })
+  }
 
   const refresh = useCallback(async () => {
     try {
@@ -109,9 +124,9 @@ export default function AIResearchBench() {
     : 'Apple Silicon MLX Weight Surgery, Self-Improvement & Research Hub'
 
   return (
-    <div className="bb-root">
+    <div className="bb-root" data-theme={theme}>
       <style>{BENDER_CSS}</style>
-      <div className={`bb-shell ${cliOpen ? 'cli-open' : ''}`}>
+      <div className="bb-shell">
         <div className="bb-main">
           <PageHeader
             title="AI Research Bench"
@@ -137,11 +152,14 @@ export default function AIResearchBench() {
                   </Badge>
                 </span>
                 {lastSynced && <span className="bb-mono bb-muted bb-hide-mobile">Synced {lastSynced}</span>}
+                <Btn onClick={toggleTheme}>
+                  {theme === 'pearl' ? 'Night' : 'Pearl'}
+                </Btn>
                 <Btn onClick={() => void refresh()} disabled={!!busy}>
                   Refresh
                 </Btn>
                 <Btn onClick={() => setCliOpen((v) => !v)}>
-                  {cliOpen ? 'Hide Harkness' : 'Harkness CLI'}
+                  {cliOpen ? 'Hide Harkness' : 'Harkness'}
                 </Btn>
                 <Btn
                   primary

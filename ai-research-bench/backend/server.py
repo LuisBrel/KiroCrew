@@ -338,7 +338,11 @@ class Handler(BaseHTTPRequestHandler):
 
         if route == "/fusion/harkness/command":
             code, res = pipeline_orchestrator.run_harkness_cli(
-                CFG, str(payload.get("command") or ""), payload.get("experiment_id")
+                CFG,
+                str(payload.get("command") or ""),
+                payload.get("experiment_id"),
+                mode=payload.get("mode"),
+                prompt=payload.get("prompt"),
             )
             self._json(code, res)
             return
@@ -364,6 +368,11 @@ class Handler(BaseHTTPRequestHandler):
             code, res = pipeline_orchestrator.scan_or_offload_heavy(
                 CFG, dry_run=bool(payload.get("dry_run", True))
             )
+            self._json(code, res)
+            return
+
+        if route == "/fusion/pipeline/hydrate":
+            code, res = pipeline_orchestrator.hydrate_heavy(CFG, str(payload.get("tombstone_path") or ""))
             self._json(code, res)
             return
 

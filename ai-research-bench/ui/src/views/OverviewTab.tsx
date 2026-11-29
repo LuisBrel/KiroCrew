@@ -60,7 +60,7 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
       : 'unknown'
 
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
+    <div className="bb-stack">
       <div className="bb-grid-2">
         <Card>
           <CardTitle>Unified Platform Co-Residency</CardTitle>

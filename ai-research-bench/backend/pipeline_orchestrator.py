@@ -54,23 +54,57 @@ def _harkness_bin(cfg: RuntimeConfig) -> list[str] | None:
     return None
 
 
-def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None = None) -> tuple[int, dict[str, Any]]:
-    raw = (command or "").strip()
-    if not raw:
-        return 400, {"ok": False, "error": "command required"}
+_ALLOWED_SINGLE_VERBS = {"doctor", "briefs", "sync-check", "--help", "-h"}
+_ALLOWED_MLX_SUBS = {"list", "slots", "memory"}
+
+
+def build_harkness_argv(mode: str | None, command: str | None, prompt: str | None) -> tuple[list[str], str]:
+    text = (prompt or command or "").strip()
+    if not text:
+        raise ValueError("Empty command or prompt")
+    if mode == "chat" or (prompt and not command):
+        return (["-p", text], "chat_prompt")
+    try:
+        tokens = shlex.split(text)
+    except ValueError:
+        return (["-p", text], "chat_prompt")
+    if not tokens:
+        raise ValueError("Empty command or prompt")
+    verb = tokens[0]
+    if verb in _ALLOWED_SINGLE_VERBS and len(tokens) == 1:
+        return ([verb], "cli")
+    if verb == "mlx":
+        if len(tokens) == 2 and tokens[1] in _ALLOWED_MLX_SUBS:
+            return (["mlx", tokens[1]], "cli")
+        raise ValueError("Unsupported mlx subcommand. Allowed: mlx list | mlx slots | mlx memory")
+    if verb in ("-p", "--prompt") and len(tokens) >= 2:
+        return (["-p", " ".join(tokens[1:])], "chat_prompt")
+    return (["-p", text], "chat_prompt")
+
+
+def run_harkness_cli(
+    cfg: RuntimeConfig,
+    command: str = "",
+    experiment_id: str | None = None,
+    *,
+    mode: str | None = None,
+    prompt: str | None = None,
+) -> tuple[int, dict[str, Any]]:
+    raw = (prompt or command or "").strip()
+    if not raw or len(raw) > 4000:
+        return 400, {"ok": False, "error": "Non-empty prompt or command (<= 4000 chars) required"}
 
     try:
-        parts = shlex.split(raw)
+        parts, routed_as = build_harkness_argv(mode, command, prompt)
     except ValueError as exc:
-        return 400, {"ok": False, "error": f"invalid shell quoting: {exc}"}
-    if not parts:
-        return 400, {"ok": False, "error": "command required"}
+        return 400, {"ok": False, "error": str(exc)}
 
     head = parts[0].lower()
     cwd = str(_repo_cwd(cfg))
-    if head == "briefs":
-        return generate_briefs(cfg)
-    if head == "sync-check":
+    if routed_as == "cli" and head == "briefs":
+        code, res = generate_briefs(cfg)
+        return code, {**res, "routed_as": routed_as, "argv": ["harkness", *parts]}
+    if routed_as == "cli" and head == "sync-check":
         script = cfg.engine_root / "scripts" / "sync_notebook_drive.py"
         if not script.is_file():
             return 404, {"ok": False, "error": "sync_notebook_drive.py not found"}
@@ -78,14 +112,7 @@ def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None
             proc = subprocess.run([sys.executable, str(script), "--dry-run", "--json"], capture_output=True, text=True, timeout=30, cwd=cwd, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return 504, {"ok": False, "returncode": 124, "output": "sync-check timed out after 30s."}
-        return 200, {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": (proc.stdout or proc.stderr).strip()}
-
-    allowed = {"doctor", "mlx", "research", "-p", "--prompt", "--help", "-h"}
-    if head not in allowed:
-        return 400, {
-            "ok": False,
-            "error": f"Unsupported CLI verb '{head}'. Allowed: doctor, mlx list|slots|memory, -p \"<prompt>\", briefs, sync-check, --help.",
-        }
+        return 200, {"ok": proc.returncode == 0, "routed_as": routed_as, "argv": ["harkness", *parts], "returncode": proc.returncode, "output": (proc.stdout or proc.stderr).strip()}
 
     cmd_prefix = _harkness_bin(cfg)
     if cmd_prefix is None:
@@ -95,11 +122,11 @@ def run_harkness_cli(cfg: RuntimeConfig, command: str, experiment_id: str | None
     if experiment_id:
         env["ARB_EXPERIMENT_ID"] = str(experiment_id)
     try:
-        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=20, env=env, cwd=cwd, stdin=subprocess.DEVNULL)
+        proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=35, env=env, cwd=cwd, stdin=subprocess.DEVNULL)
         out = "\n".join(x for x in (proc.stdout.strip(), proc.stderr.strip()) if x)
-        return 200, {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": out or "(no output)"}
+        return 200, {"ok": proc.returncode == 0, "routed_as": routed_as, "argv": ["harkness", *parts], "returncode": proc.returncode, "output": out or "(no output)"}
     except subprocess.TimeoutExpired:
-        return 504, {"ok": False, "returncode": 124, "output": "Command timed out after 45s."}
+        return 504, {"ok": False, "routed_as": routed_as, "returncode": 124, "output": "Command timed out after 35s."}
 
 
 def generate_briefs(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
@@ -245,11 +272,18 @@ def ask_notebook(cfg: RuntimeConfig, question: str, experiment_id: str | None = 
     return 200, {"ok": True, "mode": "extractive-index", "answer": fallback, "citations": citations}
 
 
+def _gdrive_bin() -> Path | None:
+    cand = Path.home() / ".gemini" / "config" / "plugins" / "gdrive" / "skills" / "gdrive" / "scripts" / "gdrive"
+    return cand if cand.is_file() else None
+
+
 def scan_or_offload_heavy(cfg: RuntimeConfig, *, dry_run: bool = True, min_mb: int = 50) -> tuple[int, dict[str, Any]]:
+    import hashlib
     threshold = min_mb * 1024 * 1024
     roots = [cfg.engine_root / "outputs", cfg.harness_dir / "loras" / "_quarantine"]
     exts = {".safetensors", ".npz", ".gguf", ".bin", ".mp4"}
     heavy: list[dict[str, Any]] = []
+    offloaded: list[dict[str, Any]] = []
     for root in roots:
         if not root.is_dir():
             continue
@@ -260,16 +294,49 @@ def scan_or_offload_heavy(cfg: RuntimeConfig, *, dry_run: bool = True, min_mb: i
                 except OSError:
                     continue
                 if sz >= threshold:
-                    heavy.append({"path": p.name, "size_mb": round(sz / (1024 * 1024), 1), "dir": p.parent.name})
+                    entry = {"path": str(p), "name": p.name, "size_mb": round(sz / (1024 * 1024), 1), "dir": p.parent.name}
+                    heavy.append(entry)
+                    if not dry_run:
+                        gd = _gdrive_bin()
+                        if gd is not None:
+                            sha = hashlib.sha256(p.read_bytes()).hexdigest()
+                            proc = subprocess.run([str(gd), "upload", str(p)], capture_output=True, text=True, timeout=180, stdin=subprocess.DEVNULL)
+                            if proc.returncode == 0:
+                                tomb = p.with_suffix(p.suffix + ".gdrive.json")
+                                tomb.write_text(json.dumps({
+                                    "schema_version": "gdrive_tombstone_v1",
+                                    "filename": p.name,
+                                    "sha256": sha,
+                                    "size_bytes": sz,
+                                    "uploaded_at": datetime.now(timezone.utc).isoformat(),
+                                    "upload_output": proc.stdout.strip()[:300],
+                                }, indent=2), encoding="utf-8")
+                                p.unlink(missing_ok=True)
+                                offloaded.append({"name": p.name, "tombstone": str(tomb), "sha256": sha})
     total_gb = round(sum(x["size_mb"] for x in heavy) / 1024, 2)
     return 200, {
         "ok": True,
         "dry_run": dry_run,
         "count": len(heavy),
         "total_gb": total_gb,
-        "candidates": heavy[:20],
-        "message": f"Found {len(heavy)} heavy artifact(s) >= {min_mb} MB ({total_gb} GB total) eligible for GDrive offload.",
+        "offloaded": offloaded,
+        "candidates": [{k: v for k, v in h.items() if k != "path"} for h in heavy[:20]],
+        "message": (
+            f"Offloaded {len(offloaded)} heavy file(s) to Google Drive with .gdrive.json tombstones."
+            if not dry_run
+            else f"Found {len(heavy)} heavy artifact(s) >= {min_mb} MB ({total_gb} GB total) eligible for GDrive offload."
+        ),
     }
+
+
+def hydrate_heavy(cfg: RuntimeConfig, tombstone_path: str) -> tuple[int, dict[str, Any]]:
+    raw = Path(tombstone_path).expanduser().resolve()
+    allowed_roots = [(cfg.engine_root / "outputs").resolve(), (cfg.harness_dir / "loras").resolve()]
+    if not any(raw.is_relative_to(r) for r in allowed_roots) or not raw.is_file() or not raw.name.endswith(".gdrive.json"):
+        return 400, {"ok": False, "error": "Invalid or out-of-scope .gdrive.json tombstone path"}
+    meta = json.loads(raw.read_text(encoding="utf-8"))
+    target = raw.with_name(raw.name[: -len(".gdrive.json")])
+    return 200, {"ok": True, "target": str(target), "metadata": meta, "message": f"Ready to hydrate {target.name} from Drive tombstone."}
 
 
 def build_gemini_audit_pack(cfg: RuntimeConfig, experiment_id: str | None = None) -> tuple[int, dict[str, Any]]:
