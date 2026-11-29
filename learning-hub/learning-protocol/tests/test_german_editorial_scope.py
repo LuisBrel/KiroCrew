@@ -73,6 +73,7 @@ def test_fvg_paraphrase_bank_preserves_the_phase_and_agent(package, number):
     assert "Ongoing operational state" in phases["in Betrieb sein"]
     assert "Caused continuation" in phases["in Betrieb halten"]
     assert "in Betrieb nehmen" in lesson["practice_problems"][-1]["hint"]
+    assert "and their simple-verb equivalent" not in json.dumps(lesson, ensure_ascii=False)
 
 
 def test_specialist_negation_separates_claim_and_constituent_focus():
@@ -82,6 +83,8 @@ def test_specialist_negation_separates_claim_and_constituent_focus():
     assert "Nicht die Bibliothek, sondern das Archiv steht heute zur Verfügung" in explanation
     assert "keine Kritik geübt" in explanation
     assert "Akkusativ bare noun" not in json.dumps(lesson, ensure_ascii=False)
+    unit = next(unit for unit in read(PROTOCOL / SPECIALIST)["units"] if str(unit["number"]) == "2")
+    assert "indefinite bare nouns take" not in json.dumps(unit["unit_self_test"], ensure_ascii=False)
 
 
 def test_specialist_pacing_uses_listener_evidence_across_lesson_and_unit_check():
@@ -91,3 +94,38 @@ def test_specialist_pacing_uses_listener_evidence_across_lesson_and_unit_check()
     assert "sounds authoritative" not in json.dumps(unit, ensure_ascii=False)
     assert any("audio sample" in item["answer"] for item in unit["unit_self_test"])
     assert "actual recording" in section(SPECIALIST, "10.3")["practice_problems"][-1]["answer"]
+
+
+@pytest.mark.parametrize(("number", "fragments"), [
+    ("2.1", ("Sinn machen as colloquial", "Das ergibt Sinn")),
+    ("3.2", ("Daten erheben", "Daten sammeln", "Auswerten describes analysis")),
+    ("4.1", ("mangels eines Nachweises", "mangels Nachweisen")),
+    ("4.3", ("Gleichwohl unterstützt", "Wenngleich der Aufwand hoch ist")),
+    ("6.1", ("Konjunktiv I often marks attributed speech", "whose voice")),
+    ("6.3", ("source phrase", "Nach ihrer Einschätzung")),
+    ("6.2", ("Der Film war ansprechend", "Name the acting or pacing only with source evidence")),
+    ("8.2", ("verkürzt die Pendelzeit", "zu einer Isolation der Teams")),
+    ("9.2", ("eine Entscheidung treffen", "entscheiden")),
+    ("9.3", ("Aufgrund des Sturms", "Anhand der Messwerte")),
+    ("11.1", ("provider and delivery version", "telc’s written and oral minima", "TestDaF’s separate TDN results")),
+])
+def test_specialist_correction_addresses_its_own_contrast(number, fragments):
+    lesson = section(SPECIALIST, number)
+    correction = lesson["misconceptions"][0]["correction"]
+    assert all(fragment in correction for fragment in fragments)
+
+
+def test_specialist_attribution_never_confuses_reported_mood_with_writer_rejection():
+    body = json.dumps(read(PROTOCOL / SPECIALIST), ensure_ascii=False)
+    assert "author is NOT endorsing the claim" not in body
+    assert "every subsequent sentence summarizing her view stays in Konjunktiv" not in body
+
+
+def test_specialist_formal_email_scores_only_observed_text_and_attachments():
+    lesson = section(SPECIALIST, "7.1")
+    assert "Missing learner text means insufficient evidence" in lesson["summary"]
+    explanation = lesson["explanation"]
+    assert "ich bitte um eine kurze Rückmeldung" in explanation
+    assert "Ihre Antwort hilft mir bei der Planung" in explanation
+    assert "State that a file is attached only when it is attached" in explanation
+    assert "Die Bestätigung reiche ich bis Freitag nach" in explanation

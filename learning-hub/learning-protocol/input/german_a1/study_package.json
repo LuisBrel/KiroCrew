@@ -3042,7 +3042,7 @@
               "pos": "noun",
               "gender": "das",
               "example": "Wie ist Ihr Alter, bitte?",
-              "plural": "die Alter",
+              "plural": "Ohne gewöhnlichen Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "das",
                 "gender": "neuter (neutrum)",
@@ -3065,6 +3065,18 @@
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "9ee400d78c2f34739afb1c1a1c2db97fa09d62036bff538b9c1e4b2b553f5d2c"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "number_scope": {
+                    "value": "No ordinary plural for a person’s age. Lebensalter can denote distinct ages or stages.",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "61c9ba359a25caefbacc86f74c8b41c6ca91f8a911236c29a4bfb981711d2aa8"
               }
             },
             {
@@ -3756,7 +3768,7 @@
               "pos": "noun",
               "gender": "die (plural only)",
               "example": "Meine Eltern wohnen in München. (My parents live in Munich.)",
-              "plural": "—",
+              "plural": "die Eltern",
               "dictionary_forms": {
                 "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
                 "plural": "die Eltern"
@@ -4714,7 +4726,7 @@
               "pos": "noun",
               "gender": "die (plural only)",
               "example": "Die Leute hier sind freundlich. (The people here are friendly.)",
-              "plural": "—",
+              "plural": "die Leute",
               "dictionary_forms": {
                 "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
                 "plural": "die Leute"
@@ -11921,11 +11933,11 @@
               }
             },
             {
-              "term": "das Getraenk",
+              "term": "das Getränk",
               "meaning": "drink, beverage",
               "pos": "noun",
               "gender": "das",
-              "example": "Was möchten Sie als Getraenk?",
+              "example": "Was möchten Sie als Getränk?",
               "plural": "die Getränke"
             },
             {
@@ -12081,7 +12093,7 @@
               "pos": "modal verb",
               "example": "Ich möchte einen Apfel, bitte.",
               "auxiliary": "haben",
-              "forms": "ich möchte, du moechtest, er/sie/es möchte (Konjunktiv II von mögen)",
+              "forms": "ich möchte, du möchtest, er/sie/es möchte (Konjunktiv II von mögen)",
               "lexical_details": {
                 "present_3sg": "möchte (Konjunktiv II of mögen)",
                 "preterite_3sg": "No independent series; do not present mochte as its past tense",
@@ -12119,7 +12131,7 @@
               "term": "mögen",
               "meaning": "to like",
               "pos": "verb",
-              "example": "Ich mag Kaese sehr.",
+              "example": "Ich mag Käse sehr.",
               "principal_parts": "mag – mochte – gemocht",
               "auxiliary": "haben",
               "lexical_details": {
@@ -12303,7 +12315,7 @@
               "term": "probieren",
               "meaning": "to try, to taste",
               "pos": "verb",
-              "example": "Moechten Sie den Wein probieren?",
+              "example": "Möchten Sie den Wein probieren?",
               "auxiliary": "haben",
               "dictionary_forms": {
                 "auxiliary": "haben",
@@ -12341,21 +12353,21 @@
                     "value": "jemanden/etwas (Akkusativ) probieren, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                    "example": "Moechten Sie den Wein probieren?",
+                    "example": "Möchten Sie den Wein probieren?",
                     "meaning": "to try, to taste"
                   },
                   "reflexivity": {
                     "value": "non-reflexive in this taught construction; other senses are separate",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                    "example": "Moechten Sie den Wein probieren?",
+                    "example": "Möchten Sie den Wein probieren?",
                     "meaning": "to try, to taste"
                   },
                   "verb_role": {
                     "value": "lexical/full verb in this taught construction",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                    "example": "Moechten Sie den Wein probieren?",
+                    "example": "Möchten Sie den Wein probieren?",
                     "meaning": "to try, to taste"
                   },
                   "separability": {
@@ -12368,7 +12380,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "03b7f937f851acc51af104811cc2006b6de5b7bbb1a9b77c170a6f81f40d49ee"
+                "binding_sha256": "827b74d7c820f912d440dacf4e15331faaf45d7a0a682556621b4e3cbba2c099"
               }
             },
             {
@@ -12652,11 +12664,11 @@
               }
             },
             {
-              "term": "das Fruehstueck",
+              "term": "das Frühstück",
               "meaning": "breakfast",
               "pos": "noun",
               "gender": "das",
-              "example": "Zum Fruehstueck esse ich ein Broetchen.",
+              "example": "Zum Frühstück esse ich ein Brötchen.",
               "plural": "die Fruehstuecke"
             },
             {
@@ -12752,19 +12764,19 @@
               }
             },
             {
-              "term": "das Broetchen",
+              "term": "das Brötchen",
               "meaning": "bread roll",
               "pos": "noun",
               "gender": "das",
-              "example": "Ich esse zwei Broetchen.",
-              "plural": "die Broetchen"
+              "example": "Ich esse zwei Brötchen.",
+              "plural": "die Brötchen"
             },
             {
               "term": "die Butter",
               "meaning": "butter",
               "pos": "noun",
               "gender": "die",
-              "example": "Moechtest du Butter auf das Brot?",
+              "example": "Möchtest du Butter auf das Brot?",
               "plural": "—",
               "lexical_completion": {
                 "version": "lexical-completion-v1",
@@ -12785,15 +12797,15 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "cf36bb655c34f0c08aaa09bde340a24c292afb9b308acd09149e9737441b8d49"
+                "binding_sha256": "262530842637314aadc272623d445278aa9e4fe24bc0d7692a7a9f908cae6770"
               }
             },
             {
-              "term": "der Kaese",
+              "term": "der Käse",
               "meaning": "cheese",
               "pos": "noun",
               "gender": "der",
-              "example": "Ich mag Kaese gern.",
+              "example": "Ich mag Käse gern.",
               "plural": "—",
               "lexical_completion": {
                 "version": "lexical-completion-v1",
@@ -12814,7 +12826,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "7ed9b9f56f651fe23e5f6b69e2acd6173d47faa9eee0724c1eea1d68517825d2"
+                "binding_sha256": "ec617f18ab2151780dc137ff4dd297d70ae07858034df70b979043e081403460"
               },
               "display_spelling": "der Käse"
             },
@@ -12854,7 +12866,7 @@
               "meaning": "egg",
               "pos": "noun",
               "gender": "das",
-              "example": "Zum Fruehstueck esse ich ein Ei.",
+              "example": "Zum Frühstück esse ich ein Ei.",
               "plural": "die Eier",
               "dictionary_forms": {
                 "article": "das",
@@ -13441,7 +13453,7 @@
               "meaning": "tea",
               "pos": "noun",
               "gender": "der",
-              "example": "Moechtest du Tee?",
+              "example": "Möchtest du Tee?",
               "plural": "die Tees"
             },
             {
@@ -13692,7 +13704,7 @@
               "meaning": "yoghurt",
               "pos": "noun",
               "gender": "der",
-              "example": "Zum Fruehstueck esse ich einen Joghurt.",
+              "example": "Zum Frühstück esse ich einen Joghurt.",
               "plural": "die Joghurts",
               "dictionary_forms": {
                 "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
@@ -13958,7 +13970,7 @@
                 ],
                 [
                   "du",
-                  "moechtest",
+                  "möchtest",
                   "magst"
                 ],
                 [
@@ -13982,7 +13994,7 @@
                   "mögen"
                 ]
               ],
-              "note": "Use möchten for a polite request or order (Ich möchte einen Kaffee = I would like a coffee). Use mögen for general liking (Ich mag Kaese = I like cheese). Note that ich and er/sie/es share the same form in both verbs (möchte; mag)."
+              "note": "Use möchten for a polite request or order (Ich möchte einen Kaffee = I would like a coffee). Use mögen for general liking (Ich mag Käse = I like cheese). Note that ich and er/sie/es share the same form in both verbs (möchte; mag)."
             }
           ],
           "dialogues": [
@@ -14023,17 +14035,17 @@
               ]
             },
             {
-              "title": "Beim Fruehstueck (At breakfast)",
+              "title": "Beim Frühstück (At breakfast)",
               "context": "Two friends, Lena and Jonas, talk about what they eat and drink for breakfast. They use the informal du.",
               "turns": [
                 {
                   "speaker": "Lena",
-                  "line": "Was isst du zum Fruehstueck?",
+                  "line": "Was isst du zum Frühstück?",
                   "translation": "What do you eat for breakfast?"
                 },
                 {
                   "speaker": "Jonas",
-                  "line": "Ich esse ein Broetchen mit Butter und Kaese. Und du?",
+                  "line": "Ich esse ein Brötchen mit Butter und Käse. Und du?",
                   "translation": "I eat a roll with butter and cheese. And you?"
                 },
                 {
@@ -14053,13 +14065,13 @@
                 },
                 {
                   "speaker": "Jonas",
-                  "line": "Ich habe Hunger! Das Fruehstueck schmeckt gut.",
+                  "line": "Ich habe Hunger! Das Frühstück schmeckt gut.",
                   "translation": "I'm hungry! Breakfast tastes good."
                 }
               ]
             }
           ],
-          "pronunciation": "Watch the umlauts and special sounds in this section. ae in Kaese and Haehnchen sounds like the 'e' in 'bed'; oe in Loeffel and Broetchen is a rounded 'e'; ue in Gemüse and Fruehstueck is a rounded 'ee'. The ss/ss in suess is a sharp 's' after a long vowel. The 'ch' has two sounds: soft after i/e (Milch, Broetchen) and hard after a/o/u (Kuchen). The letter z in Zucker and Salz is pronounced 'ts', and 'ei' in Fleisch and Ei sounds like English 'eye'. The final -er in Kellner, Teller, Zucker, Butter is a soft, vowel-like 'uh'.",
+          "pronunciation": "Watch the umlauts and special sounds in this section. ae in Käse and Haehnchen sounds like the 'e' in 'bed'; oe in Loeffel and Brötchen is a rounded 'e'; ue in Gemüse and Frühstück is a rounded 'ee'. The ss/ss in suess is a sharp 's' after a long vowel. The 'ch' has two sounds: soft after i/e (Milch, Brötchen) and hard after a/o/u (Kuchen). The letter z in Zucker and Salz is pronounced 'ts', and 'ei' in Fleisch and Ei sounds like English 'eye'. The final -er in Kellner, Teller, Zucker, Butter is a soft, vowel-like 'uh'.",
           "practice_problems": [
             {
               "problem": "Add the correct definite article (der/die/das): ___ Apfel, ___ Milch, ___ Brot, ___ Suppe.",
@@ -14082,7 +14094,7 @@
             {
               "problem": "Translate into German: 'I am hungry. I would like a soup and a bread roll. It tastes delicious.'",
               "hint": "Use 'Ich habe Hunger', the modal möchten, and schmecken with lecker.",
-              "answer": "Ich habe Hunger. Ich möchte eine Suppe und ein Broetchen. Es schmeckt lecker.",
+              "answer": "Ich habe Hunger. Ich möchte eine Suppe und ein Brötchen. Es schmeckt lecker.",
               "difficulty": "hard"
             }
           ],
@@ -14098,8 +14110,8 @@
               "type": "production"
             },
             {
-              "question": "Give the articles for der/die/das: Kaese, Wurst, Ei.",
-              "answer": "der Kaese, die Wurst, das Ei.",
+              "question": "Give the articles for der/die/das: Käse, Wurst, Ei.",
+              "answer": "der Käse, die Wurst, das Ei.",
               "type": "recall"
             }
           ],
@@ -14178,7 +14190,7 @@
           "summary": "This section takes the food vocabulary of 4.1 into a real shopping situation and teaches the grammar that goes with it: the accusative case. When a noun is the direct object of a verb like kaufen, brauchen, or nehmen, the masculine article changes (der -> den, ein -> einen, kein -> keinen), while feminine, neuter, and plural forms stay the same. You will learn shop and market vocabulary, quantities and packaging, and how to ask about and understand prices, so you can complete a whole shopping exchange and pay in cash or by card.",
           "cando": [
             "Name common shops and places to buy food (Geschäft, Markt, Bäckerei, Supermarkt, Kaufhaus).",
-            "Ask for goods with a quantity or packaging: ein Kilo Kartoffeln, hundert Gramm Kaese, eine Flasche Wasser, ein Stück Kuchen.",
+            "Ask for goods with a quantity or packaging: ein Kilo Kartoffeln, hundert Gramm Käse, eine Flasche Wasser, ein Stück Kuchen.",
             "Ask about and understand a price and pay (Wie viel kostet das? Ich möchte bezahlen. Bar oder mit Karte?).",
             "Use the accusative for the direct object: den/einen/keinen for masculine, and the unchanged die/das/eine/kein forms.",
             "Negate an order or statement with kein/keine (Ich möchte keinen Salat / Ich habe kein Kleingeld)."
@@ -14235,7 +14247,7 @@
               "meaning": "bakery",
               "pos": "noun",
               "gender": "die",
-              "example": "Ich kaufe Broetchen in der Bäckerei.",
+              "example": "Ich kaufe Brötchen in der Bäckerei.",
               "plural": "die Baeckereien",
               "dictionary_forms": {
                 "article": "die",
@@ -14901,7 +14913,7 @@
               "term": "nehmen",
               "meaning": "to take",
               "pos": "verb",
-              "example": "Ich nehme den Kaese.",
+              "example": "Ich nehme den Käse.",
               "principal_parts": "nimmt – nahm – genommen",
               "auxiliary": "haben",
               "dictionary_forms": {
@@ -14940,21 +14952,21 @@
                     "value": "jemanden/etwas (Akkusativ) nehmen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                    "example": "Ich nehme den Kaese.",
+                    "example": "Ich nehme den Käse.",
                     "meaning": "to take"
                   },
                   "reflexivity": {
                     "value": "non-reflexive in this taught construction; other senses are separate",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                    "example": "Ich nehme den Kaese.",
+                    "example": "Ich nehme den Käse.",
                     "meaning": "to take"
                   },
                   "verb_role": {
                     "value": "lexical/full verb in this taught construction",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                    "example": "Ich nehme den Kaese.",
+                    "example": "Ich nehme den Käse.",
                     "meaning": "to take"
                   },
                   "separability": {
@@ -14967,7 +14979,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "c49b753f8c3519a8e83e27e4820233518ed521a164381e5b26f39e61184b3de6"
+                "binding_sha256": "27c52aba1ddb0f3c483949b3c9d2699bccce228f5f9fc9d5defd139675d5396d"
               }
             },
             {
@@ -15194,7 +15206,7 @@
               "meaning": "bag",
               "pos": "noun",
               "gender": "die",
-              "example": "Moechten Sie eine Tüte?",
+              "example": "Möchten Sie eine Tüte?",
               "plural": "die Tueten",
               "dictionary_forms": {
                 "article": "die",
@@ -15254,7 +15266,7 @@
               "meaning": "gram",
               "pos": "noun",
               "gender": "das",
-              "example": "Hundert Gramm Kaese, bitte.",
+              "example": "Hundert Gramm Käse, bitte.",
               "plural": "die Gramm",
               "dictionary_forms": {
                 "article": "das",
@@ -15613,7 +15625,7 @@
               "meaning": "offer, deal",
               "pos": "noun",
               "gender": "das",
-              "example": "Heute ist der Kaese im Angebot.",
+              "example": "Heute ist der Käse im Angebot.",
               "plural": "die Angebote",
               "dictionary_forms": {
                 "article": "das",
@@ -15761,7 +15773,7 @@
               "meaning": "receipt",
               "pos": "noun",
               "gender": "die",
-              "example": "Moechten Sie eine Quittung?",
+              "example": "Möchten Sie eine Quittung?",
               "plural": "die Quittungen",
               "dictionary_forms": {
                 "article": "die",
@@ -16053,7 +16065,7 @@
               "term": "etwas",
               "meaning": "something, some",
               "pos": "pronoun",
-              "example": "Moechten Sie etwas trinken?",
+              "example": "Möchten Sie etwas trinken?",
               "forms": "unveränderlich (indefinites Pronomen)"
             },
             {
@@ -16252,7 +16264,7 @@
                   "masculine (m)",
                   "der",
                   "den",
-                  "Ich kaufe den Kaese."
+                  "Ich kaufe den Käse."
                 ],
                 [
                   "neuter (n)",
@@ -16270,7 +16282,7 @@
                   "plural (pl)",
                   "die",
                   "die",
-                  "Ich kaufe die Broetchen."
+                  "Ich kaufe die Brötchen."
                 ]
               ],
               "note": "The accusative is the case of the direct object (the thing that gets bought, eaten, needed, taken). Only the masculine article changes: der -> den. Neuter, feminine, and plural articles stay exactly the same. This is the single most important A1 case rule."
@@ -16304,9 +16316,9 @@
                 ],
                 [
                   "plural (pl)",
-                  "-- Broetchen",
-                  "-- Broetchen",
-                  "keine Broetchen"
+                  "-- Brötchen",
+                  "-- Brötchen",
+                  "keine Brötchen"
                 ]
               ],
               "note": "In the accusative, masculine ein becomes einen and kein becomes keinen. All other forms are unchanged: ein/eine/kein/keine. Use kein/keine to say you do not want or do not have a noun: Ich möchte keinen Kaffee; Ich habe kein Kleingeld. (Remember: nicht negates verbs and adjectives, kein negates a noun.)"
@@ -16343,7 +16355,7 @@
                   "nehmen"
                 ]
               ],
-              "note": "nehmen is a stem-changing verb like essen: the vowel changes to i and the consonant doubles in the du and er/sie/es forms (du nimmst, er nimmt). It is very common in shops: Ich nehme den Kaese und eine Flasche Wasser (I'll take the cheese and a bottle of water)."
+              "note": "nehmen is a stem-changing verb like essen: the vowel changes to i and the consonant doubles in the du and er/sie/es forms (du nimmst, er nimmt). It is very common in shops: Ich nehme den Käse und eine Flasche Wasser (I'll take the cheese and a bottle of water)."
             }
           ],
           "dialogues": [
@@ -16409,7 +16421,7 @@
                 },
                 {
                   "speaker": "Verkäuferin",
-                  "line": "Kein Problem. Moechten Sie eine Quittung?",
+                  "line": "Kein Problem. Möchten Sie eine Quittung?",
                   "translation": "No problem. Would you like a receipt?"
                 },
                 {
@@ -16474,7 +16486,7 @@
           "key_points": [
             "This section takes the food vocabulary of 4.1 into a real shopping situation and teaches the grammar that goes with it: the accusative case. ",
             "Name common shops and places to buy food (Geschäft, Markt, Bäckerei, Supermarkt, Kaufhaus).",
-            "Ask for goods with a quantity or packaging: ein Kilo Kartoffeln, hundert Gramm Kaese, eine Flasche Wasser, ein Stück Kuchen."
+            "Ask for goods with a quantity or packaging: ein Kilo Kartoffeln, hundert Gramm Käse, eine Flasche Wasser, ein Stück Kuchen."
           ],
           "generated_scaffold_replacements": [
             {
@@ -23411,7 +23423,7 @@
           "meaning": "age",
           "pos": "noun",
           "gender": "das",
-          "plural": "die Alter",
+          "plural": "Ohne gewöhnlichen Plural in dieser Bedeutung",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -23444,6 +23456,18 @@
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
             "binding_sha256": "9ee400d78c2f34739afb1c1a1c2db97fa09d62036bff538b9c1e4b2b553f5d2c"
+          },
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "number_scope": {
+                "value": "No ordinary plural for a person’s age. Lebensalter can denote distinct ages or stages.",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "61c9ba359a25caefbacc86f74c8b41c6ca91f8a911236c29a4bfb981711d2aa8"
           }
         },
         {
@@ -23458,7 +23482,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Heute ist der Kaese im Angebot.",
+          "example": "Heute ist der Käse im Angebot.",
           "id": "de.a1.0421.angebot",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -23802,18 +23826,18 @@
           }
         },
         {
-          "term": "das Broetchen",
+          "term": "das Brötchen",
           "meaning": "bread roll",
           "pos": "noun",
           "gender": "das",
-          "plural": "die Broetchen",
+          "plural": "die Brötchen",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Ich esse zwei Broetchen.",
+          "example": "Ich esse zwei Brötchen.",
           "id": "de.a1.0342.broetchen",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending"
@@ -23981,7 +24005,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Zum Fruehstueck esse ich ein Ei.",
+          "example": "Zum Frühstück esse ich ein Ei.",
           "id": "de.a1.0346.ei",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -24281,7 +24305,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "das Fruehstueck",
+          "term": "das Frühstück",
           "meaning": "breakfast",
           "pos": "noun",
           "gender": "das",
@@ -24292,7 +24316,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Zum Fruehstueck esse ich ein Broetchen.",
+          "example": "Zum Frühstück esse ich ein Brötchen.",
           "id": "de.a1.0338.fruehstueck",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending"
@@ -24416,7 +24440,7 @@
           }
         },
         {
-          "term": "das Getraenk",
+          "term": "das Getränk",
           "meaning": "drink, beverage",
           "pos": "noun",
           "gender": "das",
@@ -24427,7 +24451,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Was möchten Sie als Getraenk?",
+          "example": "Was möchten Sie als Getränk?",
           "id": "de.a1.0323.getraenk",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending"
@@ -24461,7 +24485,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Hundert Gramm Kaese, bitte.",
+          "example": "Hundert Gramm Käse, bitte.",
           "id": "de.a1.0409.gramm",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -27490,7 +27514,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Zum Fruehstueck esse ich einen Joghurt.",
+          "example": "Zum Frühstück esse ich einen Joghurt.",
           "id": "de.a1.0376.joghurt",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -27556,7 +27580,7 @@
           }
         },
         {
-          "term": "der Kaese",
+          "term": "der Käse",
           "meaning": "cheese",
           "pos": "noun",
           "gender": "der",
@@ -27567,7 +27591,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Ich mag Kaese gern.",
+          "example": "Ich mag Käse gern.",
           "id": "de.a1.0344.kaese",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -27590,7 +27614,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "7ed9b9f56f651fe23e5f6b69e2acd6173d47faa9eee0724c1eea1d68517825d2"
+            "binding_sha256": "ec617f18ab2151780dc137ff4dd297d70ae07858034df70b979043e081403460"
           },
           "display_spelling": "der Käse"
         },
@@ -29248,7 +29272,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Moechtest du Tee?",
+          "example": "Möchtest du Tee?",
           "id": "de.a1.0367.tee",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending"
@@ -30346,7 +30370,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Moechtest du Butter auf das Brot?",
+          "example": "Möchtest du Butter auf das Brot?",
           "id": "de.a1.0343.butter",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -30369,7 +30393,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "cf36bb655c34f0c08aaa09bde340a24c292afb9b308acd09149e9737441b8d49"
+            "binding_sha256": "262530842637314aadc272623d445278aa9e4fe24bc0d7692a7a9f908cae6770"
           }
         },
         {
@@ -30384,7 +30408,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Ich kaufe Broetchen in der Bäckerei.",
+          "example": "Ich kaufe Brötchen in der Bäckerei.",
           "id": "de.a1.0389.b-ckerei",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -30657,7 +30681,7 @@
           "meaning": "parents",
           "pos": "noun",
           "gender": "die (plural only)",
-          "plural": "—",
+          "plural": "die Eltern",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -31772,7 +31796,7 @@
           "meaning": "people",
           "pos": "noun",
           "gender": "die (plural only)",
-          "plural": "—",
+          "plural": "die Leute",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -32665,7 +32689,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Moechten Sie eine Quittung?",
+          "example": "Möchten Sie eine Quittung?",
           "id": "de.a1.0426.quittung",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -33545,7 +33569,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Moechten Sie eine Tüte?",
+          "example": "Möchten Sie eine Tüte?",
           "id": "de.a1.0407.t-te",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending",
@@ -34581,7 +34605,7 @@
           "reflexive": null,
           "forms": "unveränderlich (indefinites Pronomen)",
           "case": "",
-          "example": "Moechten Sie etwas trinken?",
+          "example": "Möchten Sie etwas trinken?",
           "id": "de.a1.0439.etwas",
           "level": "A1",
           "morphology_provenance": "not-applicable-or-pending"
@@ -37974,7 +37998,7 @@
           "auxiliary": "haben",
           "separable": null,
           "reflexive": null,
-          "forms": "ich möchte, du moechtest, er/sie/es möchte (Konjunktiv II von mögen)",
+          "forms": "ich möchte, du möchtest, er/sie/es möchte (Konjunktiv II von mögen)",
           "case": "",
           "example": "Ich möchte einen Apfel, bitte.",
           "id": "de.a1.0326.m-chten",
@@ -38025,7 +38049,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Ich mag Kaese sehr.",
+          "example": "Ich mag Käse sehr.",
           "id": "de.a1.0327.m-gen",
           "level": "A1",
           "morphology_provenance": "authored",
@@ -38201,7 +38225,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Ich nehme den Kaese.",
+          "example": "Ich nehme den Käse.",
           "id": "de.a1.0400.nehmen",
           "level": "A1",
           "morphology_provenance": "authored",
@@ -38241,21 +38265,21 @@
                 "value": "jemanden/etwas (Akkusativ) nehmen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                "example": "Ich nehme den Kaese.",
+                "example": "Ich nehme den Käse.",
                 "meaning": "to take"
               },
               "reflexivity": {
                 "value": "non-reflexive in this taught construction; other senses are separate",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                "example": "Ich nehme den Kaese.",
+                "example": "Ich nehme den Käse.",
                 "meaning": "to take"
               },
               "verb_role": {
                 "value": "lexical/full verb in this taught construction",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                "example": "Ich nehme den Kaese.",
+                "example": "Ich nehme den Käse.",
                 "meaning": "to take"
               },
               "separability": {
@@ -38268,7 +38292,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "c49b753f8c3519a8e83e27e4820233518ed521a164381e5b26f39e61184b3de6"
+            "binding_sha256": "27c52aba1ddb0f3c483949b3c9d2699bccce228f5f9fc9d5defd139675d5396d"
           }
         },
         {
@@ -38581,7 +38605,7 @@
           "reflexive": null,
           "forms": "",
           "case": "",
-          "example": "Moechten Sie den Wein probieren?",
+          "example": "Möchten Sie den Wein probieren?",
           "id": "de.a1.0330.probieren",
           "level": "A1",
           "morphology_provenance": "withheld-rule-inference",
@@ -38621,21 +38645,21 @@
                 "value": "jemanden/etwas (Akkusativ) probieren, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                "example": "Moechten Sie den Wein probieren?",
+                "example": "Möchten Sie den Wein probieren?",
                 "meaning": "to try, to taste"
               },
               "reflexivity": {
                 "value": "non-reflexive in this taught construction; other senses are separate",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                "example": "Moechten Sie den Wein probieren?",
+                "example": "Möchten Sie den Wein probieren?",
                 "meaning": "to try, to taste"
               },
               "verb_role": {
                 "value": "lexical/full verb in this taught construction",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-                "example": "Moechten Sie den Wein probieren?",
+                "example": "Möchten Sie den Wein probieren?",
                 "meaning": "to try, to taste"
               },
               "separability": {
@@ -38648,7 +38672,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "03b7f937f851acc51af104811cc2006b6de5b7bbb1a9b77c170a6f81f40d49ee"
+            "binding_sha256": "827b74d7c820f912d440dacf4e15331faaf45d7a0a682556621b4e3cbba2c099"
           }
         },
         {
@@ -43228,7 +43252,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "627adcdb01920a8d80e19a4360cc6c28ec676a1f10a708e62bf97facce884b2d",
+    "content_sha256": "352e311e54077a1ab767c640b6a86f97148ae8f084e48564ab0963dc680d569d",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

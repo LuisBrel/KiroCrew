@@ -43,7 +43,15 @@
       "evidence/testdaf-digital-scoring.md",
       "evidence/ids-fvg-negation.md",
       "https://grammis.ids-mannheim.de/kontrastive-grammatik/4427",
-      "https://grammis.ids-mannheim.de/terminologie/85"
+      "https://grammis.ids-mannheim.de/terminologie/85",
+      "evidence/c1-contrast-corrections.md",
+      "https://www.duden.de/rechtschreibung/Sinn",
+      "https://www.duden.de/sprachwissen/sprachratgeber/%E2%80%9Ewegen%E2%80%9C/%E2%80%9Eaufgrund%E2%80%9C",
+      "https://grammis.ids-mannheim.de/konnektoren/406864",
+      "https://grammis.ids-mannheim.de/systematische-grammatik/2841",
+      "https://www.duden.de/rechtschreibung/vermeintlich",
+      "https://grammis.ids-mannheim.de/fragen/6829",
+      "https://grammis.ids-mannheim.de/rechtschreibung/6202"
     ]
   },
   "how_to_use": "Use the B2-to-C1 foundations in Learning Hub if you need a bridge. In this guide, work through academic argumentation and syntax, then adapt the model responses for a different audience. Use Units 10–11 to select and rehearse one exam format at a time. For listening, use the Study player or open listening/index.html in the offline archive. Listen with the transcript closed and compare with the key after your first attempt.",
@@ -97,17 +105,17 @@
                 "Use `sein + -bar`: `Die Hypothese ist empirisch belegbar.`"
               ],
               "answer": "`Die Hypothese lässt sich empirisch belegen.` / `... ist empirisch belegbar.`",
-              "exam_tip": "Watch out: Never mix `lassen` with `zu`: `lässt sich zu belegen` is ungrammatical."
+              "exam_tip": "Check this in your own response: Write Die Hypothese lässt sich empirisch belegen. The infinitive belegen has no zu in this construction. Compare Die Hypothese ist empirisch belegbar."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Never mix `lassen` with `zu`: `lässt sich zu belegen` is ungrammatical.",
-              "correction": "`Die Hypothese lässt sich empirisch belegen.` / `... ist empirisch belegbar.`"
+              "misconception": "Using zu in the possibility pattern sich lassen + infinitive.",
+              "correction": "Write Die Hypothese lässt sich empirisch belegen. The infinitive belegen has no zu in this construction. Compare Die Hypothese ist empirisch belegbar."
             }
           ],
           "traps": [
-            "Never mix `lassen` with `zu`: `lässt sich zu belegen` is ungrammatical."
+            "Using zu in the possibility pattern sich lassen + infinitive."
           ],
           "recall_questions": [
             {
@@ -1323,17 +1331,17 @@
                 "`auf 15 %` = final level reached (15%)."
               ],
               "answer": "`um` = change amount; `auf` = target value.",
-              "exam_tip": "Watch out: Confusing `um` (delta) with `auf` (final value) or `ansteigen` with `sinken`."
+              "exam_tip": "Check this in your own response: Die Quote stieg von 40 auf 45 Prozent: 45 Prozent is the final value and the rise was um fünf Prozentpunkte. Sinkt sie später auf 42 Prozent, that is a fall of three percentage points."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Confusing `um` (delta) with `auf` (final value) or `ansteigen` with `sinken`.",
-              "correction": "`um` = change amount; `auf` = target value."
+              "misconception": "Reading um as the final value, auf as the change, or ansteigen as a decrease.",
+              "correction": "Die Quote stieg von 40 auf 45 Prozent: 45 Prozent is the final value and the rise was um fünf Prozentpunkte. Sinkt sie später auf 42 Prozent, that is a fall of three percentage points."
             }
           ],
           "traps": [
-            "Confusing `um` (delta) with `auf` (final value) or `ansteigen` with `sinken`."
+            "Reading um as the final value, auf as the change, or ansteigen as a decrease."
           ],
           "recall_questions": [
             {
@@ -1504,7 +1512,7 @@
               "level": "C1",
               "example": "Die Kurve erreichte im dritten Quartal einen Höchststand.",
               "gender": "der",
-              "plural": "Höchststandstände"
+              "plural": "Höchststände"
             },
             {
               "id": "dec1.c1.193b7a97e6",
@@ -1996,21 +2004,21 @@
               "difficulty": "C1",
               "question": "Distinguish `in Kraft treten` vs `in Kraft setzen`.",
               "steps": [
-                "`treten` = inchoative/intransitive (comes into force by itself).",
+                "`treten` = inchoative/intransitive (comes into force, with no actor specified).",
                 "`setzen` = causative/transitive (authorities put it into force)."
               ],
               "answer": "`Das Gesetz tritt in Kraft` vs `Der Minister setzt das Gesetz in Kraft`.",
-              "exam_tip": "Watch out: Translating `make sense` as `Sinn machen` instead of formal `Sinn ergeben`."
+              "exam_tip": "Check this in your own response: Duden records Sinn machen as colloquial. In a formal explanation, Das ist sinnvoll or Das ergibt Sinn may suit the register. Keep this choice separate from in Kraft treten versus in Kraft setzen, which contrasts a rule taking effect with someone putting it into effect."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Translating `make sense` as `Sinn machen` instead of formal `Sinn ergeben`.",
-              "correction": "`Das Gesetz tritt in Kraft` vs `Der Minister setzt das Gesetz in Kraft`."
+              "misconception": "Assuming Sinn machen is ungrammatical, or choosing it without considering the setting.",
+              "correction": "Duden records Sinn machen as colloquial. In a formal explanation, Das ist sinnvoll or Das ergibt Sinn may suit the register. Keep this choice separate from in Kraft treten versus in Kraft setzen, which contrasts a rule taking effect with someone putting it into effect."
             }
           ],
           "traps": [
-            "Translating `make sense` as `Sinn machen` instead of formal `Sinn ergeben`."
+            "Assuming Sinn machen is ungrammatical, or choosing it without considering the setting."
           ],
           "recall_questions": [
             {
@@ -2281,6 +2289,11 @@
               "file": "evidence/cefr.md",
               "location": "C1 communicative or grammatical scope",
               "role": "alignment"
+            },
+            {
+              "file": "evidence/c1-contrast-corrections.md",
+              "location": "2.1",
+              "role": "primary"
             }
           ],
           "generated_scaffold_replacements": [],
@@ -2294,7 +2307,7 @@
               "title": "2.1 · From prompt to response",
               "purpose": "Trace the decisions that connect the prompt to the model response.",
               "caption": "Read the prompt and predict the first move before tracing the model.",
-              "alt_text": "Prompt: Distinguish `in Kraft treten` vs `in Kraft setzen`. → Move 1: `treten` = inchoative/intransitive (comes into force by itself). → Move 2: `setzen` = causative/transitive (authorities put it into force). → Model response: `Das Gesetz tritt in Kraft` vs `Der Minister setzt das Gesetz in Kraft`.",
+              "alt_text": "Prompt: Distinguish `in Kraft treten` vs `in Kraft setzen`. → Move 1: `treten` = inchoative/intransitive (comes into force, with no actor specified). → Move 2: `setzen` = causative/transitive (authorities put it into force). → Model response: `Das Gesetz tritt in Kraft` vs `Der Minister setzt das Gesetz in Kraft`.",
               "nodes": [
                 {
                   "label": "Prompt",
@@ -2302,7 +2315,7 @@
                 },
                 {
                   "label": "Move 1",
-                  "detail": "`treten` = inchoative/intransitive (comes into force by itself)."
+                  "detail": "`treten` = inchoative/intransitive (comes into force, with no actor specified)."
                 },
                 {
                   "label": "Move 2",
@@ -2660,17 +2673,17 @@
                 "Convert `erfolgte die Freigabe` -> `gaben wir das System frei`."
               ],
               "answer": "`Nachdem wir die Prüfung durchgeführt hatten, gaben wir das System frei.`",
-              "exam_tip": "Watch out: Stacking 3+ `-ung` nouns in one clause (`Substantivitis`)."
+              "exam_tip": "Check this in your own response: Replace Nach Durchführung der Prüfung erfolgte die Freigabe des Systems with Nachdem wir das System geprüft hatten, gaben wir es frei, if wir is the known actor. Retain the two events and their order."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Stacking 3+ `-ung` nouns in one clause (`Substantivitis`).",
-              "correction": "`Nachdem wir die Prüfung durchgeführt hatten, gaben wir das System frei.`"
+              "misconception": "Stacking nominalizations where the reader needs to recover an actor and a sequence.",
+              "correction": "Replace Nach Durchführung der Prüfung erfolgte die Freigabe des Systems with Nachdem wir das System geprüft hatten, gaben wir es frei, if wir is the known actor. Retain the two events and their order."
             }
           ],
           "traps": [
-            "Stacking 3+ `-ung` nouns in one clause (`Substantivitis`)."
+            "Stacking nominalizations where the reader needs to recover an actor and a sequence."
           ],
           "recall_questions": [
             {
@@ -3042,7 +3055,7 @@
         {
           "question": "How do you negate `zur Verfügung stehen`?",
           "answer": "`nicht zur Verfügung stehen`.",
-          "hint": "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`)."
+          "hint": "Keep zur Verfügung fixed and deny the availability claim. In a different construction, such as Rücksicht nehmen, use keine Rücksicht."
         },
         {
           "question": "When should you prefer verbal style over Nominalstil?",
@@ -3110,17 +3123,17 @@
                 "`einschneidende Maßnahmen` = drastic/far-reaching measures."
               ],
               "answer": "`Die Kosten belaufen sich auf Milliarden, weshalb einschneidende Maßnahmen erforderlich sind.`",
-              "exam_tip": "Watch out: Using `kosten` for macro budget totals instead of `sich belaufen auf`."
+              "exam_tip": "Check this in your own response: Die Sanierung kostet zwei Millionen Euro is valid. Die Kosten belaufen sich auf zwei Millionen Euro presents the amount as an accumulated or stated total. Choose by focus and register."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Using `kosten` for macro budget totals instead of `sich belaufen auf`.",
-              "correction": "`Die Kosten belaufen sich auf Milliarden, weshalb einschneidende Maßnahmen erforderlich sind.`"
+              "misconception": "Treating sich belaufen auf as obligatory whenever reporting a cost total.",
+              "correction": "Die Sanierung kostet zwei Millionen Euro is valid. Die Kosten belaufen sich auf zwei Millionen Euro presents the amount as an accumulated or stated total. Choose by focus and register."
             }
           ],
           "traps": [
-            "Using `kosten` for macro budget totals instead of `sich belaufen auf`."
+            "Treating sich belaufen auf as obligatory whenever reporting a cost total."
           ],
           "recall_questions": [
             {
@@ -3577,17 +3590,17 @@
                 "`erheben` = collect; `auswerten` = evaluate/analyze; `Datenschutz gewährleisten` = guarantee data protection."
               ],
               "answer": "`Unternehmen dürfen Daten nur auswerten, sofern sie den Datenschutz gewährleisten.`",
-              "exam_tip": "Watch out: Using English calque `Daten sammeln` in formal legal/regulatory prose instead of `Daten erheben`."
+              "exam_tip": "Check this in your own response: Use Daten erheben when describing data collected under the study method: Das Team erhob Daten mithilfe eines Fragebogens. Daten sammeln can be appropriate for collecting existing material: Das Team sammelte bereits veröffentlichte Datensätze. Auswerten describes analysis, a separate step."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Using English calque `Daten sammeln` in formal legal/regulatory prose instead of `Daten erheben`.",
-              "correction": "`Unternehmen dürfen Daten nur auswerten, sofern sie den Datenschutz gewährleisten.`"
+              "misconception": "Treating Daten sammeln and Daten erheben as interchangeable in a methods description.",
+              "correction": "Use Daten erheben when describing data collected under the study method: Das Team erhob Daten mithilfe eines Fragebogens. Daten sammeln can be appropriate for collecting existing material: Das Team sammelte bereits veröffentlichte Datensätze. Auswerten describes analysis, a separate step."
             }
           ],
           "traps": [
-            "Using English calque `Daten sammeln` in formal legal/regulatory prose instead of `Daten erheben`."
+            "Treating Daten sammeln and Daten erheben as interchangeable in a methods description."
           ],
           "recall_questions": [
             {
@@ -4130,17 +4143,17 @@
                 "Keep the main clause verb right after the comma (V2 slot): `... sinken die Kosten.`"
               ],
               "answer": "`Sollte diese Maßnahme greifen, sinken die Kosten.`",
-              "exam_tip": "Watch out: Forgetting verb-first inversion in the main clause after a fronted `Sollte...` clause."
+              "exam_tip": "Check this in your own response: Write Sollte die Maßnahme greifen, sinken die Kosten. The whole condition occupies the first position and sinken is the finite verb of the main clause."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Forgetting verb-first inversion in the main clause after a fronted `Sollte...` clause.",
-              "correction": "`Sollte diese Maßnahme greifen, sinken die Kosten.`"
+              "misconception": "Placing another constituent before the finite verb after a fronted formal condition.",
+              "correction": "Write Sollte die Maßnahme greifen, sinken die Kosten. The whole condition occupies the first position and sinken is the finite verb of the main clause."
             }
           ],
           "traps": [
-            "Forgetting verb-first inversion in the main clause after a fronted `Sollte...` clause."
+            "Placing another constituent before the finite verb after a fronted formal condition."
           ],
           "recall_questions": [
             {
@@ -4151,7 +4164,7 @@
             },
             {
               "question": "Use `sofern` (provided that (subordinating, verb-final)) in a grammatically accurate sentence.",
-              "answer": "Das Modell ist zulässig, sofern alle Prüfungen bestehen.",
+              "answer": "Das Modell ist zulässig, sofern es alle Prüfungen besteht.",
               "hint": "Part of speech: conjunction (C1).",
               "why": "Master formal conditionals: `sofern`, `vorausgesetzt (dass)`, `es sei denn`, `insofern als`, and verb-first headless conditionals (`Sollte...`)."
             },
@@ -4169,7 +4182,7 @@
               "meaning": "provided that (subordinating, verb-final)",
               "pos": "conjunction",
               "level": "C1",
-              "example": "Das Modell ist zulässig, sofern alle Prüfungen bestehen."
+              "example": "Das Modell ist zulässig, sofern es alle Prüfungen besteht."
             },
             {
               "id": "dec1.c1.1ae3fbd8f0",
@@ -4449,17 +4462,17 @@
                 "Add `des Ausschusses`: `vorbehaltlich der Zustimmung des Ausschusses`."
               ],
               "answer": "`vorbehaltlich der Zustimmung des Ausschusses`",
-              "exam_tip": "Watch out: Using Dativ after `angesichts` or `mangels` in formal C1 exams."
+              "exam_tip": "Check this in your own response: These examples use clear genitives: angesichts des erheblichen Risikos and mangels eines Nachweises. Bare plurals can use a dative where no genitive is visible, as in mangels Nachweisen. Evaluate the phrase rather than its register alone."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Using Dativ after `angesichts` or `mangels` in formal C1 exams.",
-              "correction": "`vorbehaltlich der Zustimmung des Ausschusses`"
+              "misconception": "Applying the singular article pattern mechanically to all nouns after angesichts and mangels.",
+              "correction": "These examples use clear genitives: angesichts des erheblichen Risikos and mangels eines Nachweises. Bare plurals can use a dative where no genitive is visible, as in mangels Nachweisen. Evaluate the phrase rather than its register alone."
             }
           ],
           "traps": [
-            "Using Dativ after `angesichts` or `mangels` in formal C1 exams."
+            "Applying the singular article pattern mechanically to all nouns after angesichts and mangels."
           ],
           "recall_questions": [
             {
@@ -4735,6 +4748,11 @@
               "file": "evidence/cefr.md",
               "location": "C1 communicative or grammatical scope",
               "role": "alignment"
+            },
+            {
+              "file": "evidence/c1-contrast-corrections.md",
+              "location": "4.1",
+              "role": "primary"
             }
           ],
           "generated_scaffold_replacements": [],
@@ -5239,17 +5257,17 @@
                 "Or use main-clause `gleichwohl`: `Die Idee ist vielversprechend; gleichwohl übersteigen die Kosten das Budget.`"
               ],
               "answer": "`Wenngleich die Idee vielversprechend ist, übersteigen die Kosten das Budget.`",
-              "exam_tip": "Watch out: Placing `gleichwohl` as a subordinating conjunction (verb-final) instead of an adverb (V2 inversion)."
+              "exam_tip": "Check this in your own response: Write Der Aufwand ist hoch. Gleichwohl unterstützt der Ausschuss den Vorschlag. In this use, gleichwohl occupies first position and unterstützt is second. Compare a subordinate clause with Wenngleich der Aufwand hoch ist, …"
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Placing `gleichwohl` as a subordinating conjunction (verb-final) instead of an adverb (V2 inversion).",
-              "correction": "`Wenngleich die Idee vielversprechend ist, übersteigen die Kosten das Budget.`"
+              "misconception": "Putting the conjugated verb last when gleichwohl functions as the fronted connective adverb in this exercise.",
+              "correction": "Write Der Aufwand ist hoch. Gleichwohl unterstützt der Ausschuss den Vorschlag. In this use, gleichwohl occupies first position and unterstützt is second. Compare a subordinate clause with Wenngleich der Aufwand hoch ist, …"
             }
           ],
           "traps": [
-            "Placing `gleichwohl` as a subordinating conjunction (verb-final) instead of an adverb (V2 inversion)."
+            "Putting the conjugated verb last when gleichwohl functions as the fronted connective adverb in this exercise."
           ],
           "recall_questions": [
             {
@@ -5465,6 +5483,11 @@
               "file": "evidence/cefr.md",
               "location": "C1 communicative or grammatical scope",
               "role": "alignment"
+            },
+            {
+              "file": "evidence/c1-contrast-corrections.md",
+              "location": "4.3",
+              "role": "primary"
             }
           ],
           "generated_scaffold_replacements": [],
@@ -5580,17 +5603,17 @@
                 "Replace `schnell klären` -> `zeitnah einer Lösung zuführen` / `umgehend klären`."
               ],
               "answer": "`Dieses Anliegen ist von zentraler Bedeutung und bedarf einer umgehenden Klärung.`",
-              "exam_tip": "Watch out: Dropping slang particles into formal Schreiben T1/T2."
+              "exam_tip": "Check this in your own response: Replace Könnt ihr mir das mal schicken? with Könnten Sie mir die Unterlagen zusenden? when addressing a formal office. Keep the same request and choose the degree of formality for the recipient."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Dropping slang particles into formal Schreiben T1/T2.",
-              "correction": "`Dieses Anliegen ist von zentraler Bedeutung und bedarf einer umgehenden Klärung.`"
+              "misconception": "Carrying an intimate expression into an institutional request without adapting the relationship.",
+              "correction": "Replace Könnt ihr mir das mal schicken? with Könnten Sie mir die Unterlagen zusenden? when addressing a formal office. Keep the same request and choose the degree of formality for the recipient."
             }
           ],
           "traps": [
-            "Dropping slang particles into formal Schreiben T1/T2."
+            "Carrying an intimate expression into an institutional request without adapting the relationship."
           ],
           "recall_questions": [
             {
@@ -5882,11 +5905,11 @@
           "priority": "medium",
           "priority_rationale": "Practise after the core form or task for this level. Use the model to check the lesson-specific contrast.",
           "summary": "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`).",
-          "intuition": "Modal particles sit in the Mittelfeld (unstressed) and signal shared knowledge (`ja`), contradiction (`doch`), or resigned acceptance (`eben/halt`).",
+          "intuition": "Many modal-particle uses in the middle field are unstressed. Ja can signal shared knowledge or surprise, doch can recall common ground or correct an assumption, and eben or halt can convey acceptance in context.",
           "why_it_matters": "Directly tested in Goethe C1 Hören & Sprechen reading, writing, and speaking rubrics.",
           "key_points": [
             "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`).",
-            "Modal particles sit in the Mittelfeld (unstressed) and signal shared knowledge (`ja`), contradiction (`doch`), or resigned acceptance (`eben/halt`)."
+            "Many modal-particle uses in the middle field are unstressed. Ja can signal shared knowledge or surprise, doch can recall common ground or correct an assumption, and eben or halt can convey acceptance in context."
           ],
           "worked_examples": [
             {
@@ -5896,24 +5919,24 @@
               "steps": [
                 "Unstressed `ja` in a statement signals surprise or shared obviousness."
               ],
-              "answer": "`ja` adds surprise at an immediately observable fact ('Why, that's expensive!').",
-              "exam_tip": "Watch out: Stressing `ja` or `doch` in neutral assertions (which flips the meaning to stubborn emphasis)."
+              "answer": "In this exclamation ja can convey surprise. In another setting it can present the price as evident or shared.",
+              "exam_tip": "Check this in your own response: In Das ist ja teuer, ja can convey surprise or present the price as obvious. In Er ist doch schon da, doch can recall shared information or respond to a contrary assumption. Compare a separate affirmative Ja, er ist da. Interpret prosody and context together."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Stressing `ja` or `doch` in neutral assertions (which flips the meaning to stubborn emphasis).",
-              "correction": "`ja` adds surprise at an immediately observable fact ('Why, that's expensive!')."
+              "misconception": "Assuming ja and doch always express surprise or that stressed forms have one fixed effect.",
+              "correction": "In Das ist ja teuer, ja can convey surprise or present the price as obvious. In Er ist doch schon da, doch can recall shared information or respond to a contrary assumption. Compare a separate affirmative Ja, er ist da. Interpret prosody and context together."
             }
           ],
           "traps": [
-            "Stressing `ja` or `doch` in neutral assertions (which flips the meaning to stubborn emphasis)."
+            "Assuming ja and doch always express surprise or that stressed forms have one fixed effect."
           ],
           "recall_questions": [
             {
               "question": "What does `etwa` signal in a yes/no question (`Hast du das etwa vergessen?`)?",
               "answer": "Incredulity or hoping the answer is 'no' ('Did you seriously forget that?').",
-              "hint": "Modal particles sit in the Mittelfeld (unstressed) and signal shared knowledge (`ja`), contradiction (`doch`), or resigned acceptance (`eben/halt`).",
+              "hint": "Many modal-particle uses in the middle field are unstressed. Ja can signal shared knowledge or surprise, doch can recall common ground or correct an assumption, and eben or halt can convey acceptance in context.",
               "why": "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`)."
             },
             {
@@ -6085,6 +6108,11 @@
               "file": "evidence/cefr.md",
               "location": "C1 communicative or grammatical scope",
               "role": "alignment"
+            },
+            {
+              "file": "evidence/c1-contrast-corrections.md",
+              "location": "5.2",
+              "role": "primary"
             }
           ],
           "generated_scaffold_replacements": [],
@@ -6098,7 +6126,7 @@
               "title": "5.2 · From prompt to response",
               "purpose": "Trace the decisions that connect the prompt to the model response.",
               "caption": "Read the prompt and predict the first move before tracing the model.",
-              "alt_text": "Prompt: Explain the pragmatic difference between `Das ist teuer.` and `Das ist ja teuer!` → Move 1: Unstressed `ja` in a statement signals surprise or shared obviousness. → Model response: `ja` adds surprise at an immediately observable fact ('Why, that's expensive!').",
+              "alt_text": "Prompt: Explain the pragmatic difference between `Das ist teuer.` and `Das ist ja teuer!` → Move 1: Unstressed `ja` in a statement signals surprise or shared obviousness. → Model response: In this exclamation ja can convey surprise. In another setting it can present the price as evident or shared.",
               "nodes": [
                 {
                   "label": "Prompt",
@@ -6110,11 +6138,11 @@
                 },
                 {
                   "label": "Model response",
-                  "detail": "`ja` adds surprise at an immediately observable fact ('Why, that's expensive!')."
+                  "detail": "In this exclamation ja can convey surprise. In another setting it can present the price as evident or shared."
                 }
               ],
               "question": "Explain the pragmatic difference between `Das ist teuer.` and `Das ist ja teuer!`",
-              "answer": "`ja` adds surprise at an immediately observable fact ('Why, that's expensive!')."
+              "answer": "In this exclamation ja can convey surprise. In another setting it can present the price as evident or shared."
             }
           ]
         },
@@ -6566,7 +6594,7 @@
         {
           "question": "What does `etwa` signal in a yes/no question (`Hast du das etwa vergessen?`)?",
           "answer": "Incredulity or hoping the answer is 'no' ('Did you seriously forget that?').",
-          "hint": "Modal particles sit in the Mittelfeld (unstressed) and signal shared knowledge (`ja`), contradiction (`doch`), or resigned acceptance (`eben/halt`)."
+          "hint": "Many modal-particle uses in the middle field are unstressed. Ja can signal shared knowledge or surprise, doch can recall common ground or correct an assumption, and eben or halt can convey acceptance in context."
         },
         {
           "question": "Give two polite C1 phrases to introduce a counterargument.",
@@ -6618,11 +6646,11 @@
           "priority": "medium",
           "priority_rationale": "Practise after the core form or task for this level. Use the model to check the lesson-specific contrast.",
           "summary": "Detect authorial stance, irony, and distance markers in essays, commentaries, and reading passages.",
-          "intuition": "Watch scare quotes, `angeblich`, `vermeintlich`, and `Konjunktiv I`—they signal the author is NOT endorsing the claim.",
+          "intuition": "Identify whose voice uses a cue. Quotation marks, angeblich and vermeintlich can signal distance. Konjunktiv I is a common marker of reported speech and alone does not establish the author’s stance.",
           "why_it_matters": "Directly tested in Goethe C1 Lesen T2–4 / Hören T2–3 reading, writing, and speaking rubrics.",
           "key_points": [
             "Detect authorial stance, irony, and distance markers in essays, commentaries, and reading passages.",
-            "Watch scare quotes, `angeblich`, `vermeintlich`, and `Konjunktiv I`—they signal the author is NOT endorsing the claim."
+            "Identify whose voice uses a cue. Quotation marks, angeblich and vermeintlich can signal distance. Konjunktiv I is a common marker of reported speech and alone does not establish the author’s stance."
           ],
           "worked_examples": [
             {
@@ -6630,26 +6658,26 @@
               "difficulty": "C1",
               "question": "What does `die vermeintliche Lösung` signal?",
               "steps": [
-                "`vermeintlich` means 'supposed/alleged'—the author believes it is NOT a real solution."
+                "The label Lösung is presented as supposed. Determine whose perspective that wording reflects before judging the author’s position."
               ],
-              "answer": "It signals authorial skepticism: the author rejects the solution as merely alleged.",
-              "exam_tip": "Watch out: Taking a quoted `Konjunktiv I` or `angeblich` claim as the author's own opinion in Lesen T2."
+              "answer": "It presents this as a supposed solution. The surrounding text helps you identify whose skepticism is expressed and whether the proposal is rejected.",
+              "exam_tip": "Check this in your own response: Konjunktiv I often marks attributed speech. Angeblich or vermeintlich can suggest distance. First locate whose voice uses the expression and look for supporting cues before inferring rejection. Die Sprecherin sagte, der Dienst sei stabil tells you whose claim it is, without establishing the writer’s own position."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Taking a quoted `Konjunktiv I` or `angeblich` claim as the author's own opinion in Lesen T2.",
-              "correction": "It signals authorial skepticism: the author rejects the solution as merely alleged."
+              "misconception": "Treating Konjunktiv I or a distancing expression as proof that the current writer rejects a claim.",
+              "correction": "Konjunktiv I often marks attributed speech. Angeblich or vermeintlich can suggest distance. First locate whose voice uses the expression and look for supporting cues before inferring rejection. Die Sprecherin sagte, der Dienst sei stabil tells you whose claim it is, without establishing the writer’s own position."
             }
           ],
           "traps": [
-            "Taking a quoted `Konjunktiv I` or `angeblich` claim as the author's own opinion in Lesen T2."
+            "Treating Konjunktiv I or a distancing expression as proof that the current writer rejects a claim."
           ],
           "recall_questions": [
             {
               "question": "What does `vermeintlich` signal in a newspaper commentary?",
-              "answer": "That the claim or label is only supposed/alleged and doubted by the writer.",
-              "hint": "Watch scare quotes, `angeblich`, `vermeintlich`, and `Konjunktiv I`—they signal the author is NOT endorsing the claim.",
+              "answer": "It presents the label as supposed rather than straightforwardly established. Check whose perspective is being expressed before inferring the writer’s own position.",
+              "hint": "Identify whose voice uses a cue. Quotation marks, angeblich and vermeintlich can signal distance. Konjunktiv I is a common marker of reported speech and alone does not establish the author’s stance.",
               "why": "Detect authorial stance, irony, and distance markers in essays, commentaries, and reading passages."
             },
             {
@@ -6904,6 +6932,11 @@
               "file": "evidence/cefr.md",
               "location": "C1 communicative or grammatical scope",
               "role": "alignment"
+            },
+            {
+              "file": "evidence/c1-contrast-corrections.md",
+              "location": "6.1",
+              "role": "primary"
             }
           ],
           "generated_scaffold_replacements": [],
@@ -6917,7 +6950,7 @@
               "title": "6.1 · From prompt to response",
               "purpose": "Trace the decisions that connect the prompt to the model response.",
               "caption": "Read the prompt and predict the first move before tracing the model.",
-              "alt_text": "Prompt: What does `die vermeintliche Lösung` signal? → Move 1: `vermeintlich` means 'supposed/alleged'—the author believes it is NOT a real solution. → Model response: It signals authorial skepticism: the author rejects the solution as merely alleged.",
+              "alt_text": "Prompt: What does `die vermeintliche Lösung` signal? → Move 1: The label Lösung is presented as supposed. Determine whose perspective that wording reflects before judging the author’s position. → Model response: It presents this as a supposed solution. The surrounding text helps you identify whose skepticism is expressed and whether the proposal is rejected.",
               "nodes": [
                 {
                   "label": "Prompt",
@@ -6925,15 +6958,15 @@
                 },
                 {
                   "label": "Move 1",
-                  "detail": "`vermeintlich` means 'supposed/alleged'—the author believes it is NOT a real solution."
+                  "detail": "The label Lösung is presented as supposed. Determine whose perspective that wording reflects before judging the author’s position."
                 },
                 {
                   "label": "Model response",
-                  "detail": "It signals authorial skepticism: the author rejects the solution as merely alleged."
+                  "detail": "It presents this as a supposed solution. The surrounding text helps you identify whose skepticism is expressed and whether the proposal is rejected."
                 }
               ],
               "question": "What does `die vermeintliche Lösung` signal?",
-              "answer": "It signals authorial skepticism: the author rejects the solution as merely alleged."
+              "answer": "It presents this as a supposed solution. The surrounding text helps you identify whose skepticism is expressed and whether the proposal is rejected."
             }
           ]
         },
@@ -6964,12 +6997,12 @@
           ],
           "misconceptions": [
             {
-              "misconception": "Repeating `gut`, `schlecht`, `interessant` in cultural reviews.",
-              "correction": "`Obwohl der Film visuell pointiert inszeniert ist, bleibt die Figurenentwicklung stellenweise eindimensional.`"
+              "misconception": "Inventing a specific criticism to replace general evaluative wording with more polished vocabulary.",
+              "correction": "Der Film war ansprechend, blieb jedoch inhaltlich etwas oberflächlich keeps the original overall evaluation and the qualification etwas. Name the acting or pacing only with source evidence."
             }
           ],
           "traps": [
-            "Repeating `gut`, `schlecht`, `interessant` in cultural reviews."
+            "Inventing a specific criticism to replace general evaluative wording with more polished vocabulary."
           ],
           "recall_questions": [
             {
@@ -7258,7 +7291,7 @@
               "title": "6.2 · From prompt to response",
               "purpose": "Trace the decisions that connect the prompt to the model response.",
               "caption": "Read the prompt and predict the first move before tracing the model.",
-              "alt_text": "Prompt: Upgrade `Der Film war interessant, aber etwas oberflächlich.` → Move 1: Use `vielschichtig` / `pointiert` / `oberflächlich` / `eindimensional`. → Model response: `Obwohl der Film visuell pointiert inszeniert ist, bleibt die Figurenentwicklung stellenweise eindimensional.`",
+              "alt_text": "Prompt: Upgrade `Der Film war interessant, aber etwas oberflächlich.` → Move 1: Use `vielschichtig` / `pointiert` / `oberflächlich` / `eindimensional`. → Model response: Der Film war ansprechend, blieb jedoch inhaltlich etwas oberflächlich.",
               "nodes": [
                 {
                   "label": "Prompt",
@@ -7270,11 +7303,11 @@
                 },
                 {
                   "label": "Model response",
-                  "detail": "`Obwohl der Film visuell pointiert inszeniert ist, bleibt die Figurenentwicklung stellenweise eindimensional.`"
+                  "detail": "Der Film war ansprechend, blieb jedoch inhaltlich etwas oberflächlich."
                 }
               ],
               "question": "Upgrade `Der Film war interessant, aber etwas oberflächlich.`",
-              "answer": "`Obwohl der Film visuell pointiert inszeniert ist, bleibt die Figurenentwicklung stellenweise eindimensional.`"
+              "answer": "Der Film war ansprechend, blieb jedoch inhaltlich etwas oberflächlich."
             }
           ]
         },
@@ -7284,11 +7317,11 @@
           "priority": "medium",
           "priority_rationale": "Practise after the core form or task for this level. Use the model to check the lesson-specific contrast.",
           "summary": "Track multiple voices across multi-paragraph media reports using Konjunktiv I/II chains cleanly.",
-          "intuition": "Once you open indirect speech (`Laut Kritikerin X...`), every subsequent sentence summarizing her view stays in Konjunktiv I/II.",
+          "intuition": "Maintain attribution across sentences. Konjunktiv I or a distinctive fallback form can help, as can repeating a source phrase or using an explicitly attributed dass clause. Renew the attribution when the source changes.",
           "why_it_matters": "Directly tested in Goethe C1 Lesen T2–4 / Hören T2–3 reading, writing, and speaking rubrics.",
           "key_points": [
             "Track multiple voices across multi-paragraph media reports using Konjunktiv I/II chains cleanly.",
-            "Once you open indirect speech (`Laut Kritikerin X...`), every subsequent sentence summarizing her view stays in Konjunktiv I/II."
+            "Maintain attribution across sentences. Konjunktiv I or a distinctive fallback form can help, as can repeating a source phrase or using an explicitly attributed dass clause. Renew the attribution when the source changes."
           ],
           "worked_examples": [
             {
@@ -7299,23 +7332,23 @@
                 "Second sentence still reports her view -> keep Konjunktiv I: `Er habe aber Längen.`"
               ],
               "answer": "`Sie erklärte, der Roman sei stark. Er habe aber Längen.`",
-              "exam_tip": "Watch out: Dropping back into Indicative in sentence 2 of a summary, blurring who said what."
+              "exam_tip": "Check this in your own response: Konjunktiv I and a clear source phrase are two attribution tools. Die Kritikerin erklärte, der Roman sei überzeugend. Nach ihrer Einschätzung hat er jedoch Längen. Renew the attribution when the source changes or the reader could lose it."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Dropping back into Indicative in sentence 2 of a summary, blurring who said what.",
-              "correction": "`Sie erklärte, der Roman sei stark. Er habe aber Längen.`"
+              "misconception": "Letting source attribution go unclear when the report moves to a second sentence or another speaker.",
+              "correction": "Konjunktiv I and a clear source phrase are two attribution tools. Die Kritikerin erklärte, der Roman sei überzeugend. Nach ihrer Einschätzung hat er jedoch Längen. Renew the attribution when the source changes or the reader could lose it."
             }
           ],
           "traps": [
-            "Dropping back into Indicative in sentence 2 of a summary, blurring who said what."
+            "Letting source attribution go unclear when the report moves to a second sentence or another speaker."
           ],
           "recall_questions": [
             {
               "question": "Why must sentence 2 stay in Konjunktiv I when summarizing a speaker?",
               "answer": "To signal that the claim is still attributed to the quoted source rather than stated as the reporter's own fact.",
-              "hint": "Once you open indirect speech (`Laut Kritikerin X...`), every subsequent sentence summarizing her view stays in Konjunktiv I/II.",
+              "hint": "Maintain attribution across sentences. Konjunktiv I or a distinctive fallback form can help, as can repeating a source phrase or using an explicitly attributed dass clause. Renew the attribution when the source changes.",
               "why": "Track multiple voices across multi-paragraph media reports using Konjunktiv I/II chains cleanly."
             },
             {
@@ -7577,6 +7610,11 @@
               "file": "evidence/duden.md",
               "location": "Forms in the vocabulary cards",
               "role": "morphology"
+            },
+            {
+              "file": "evidence/c1-contrast-corrections.md",
+              "location": "6.3",
+              "role": "primary"
             }
           ],
           "generated_scaffold_replacements": [],
@@ -7614,8 +7652,8 @@
       "unit_self_test": [
         {
           "question": "What does `vermeintlich` signal in a newspaper commentary?",
-          "answer": "That the claim or label is only supposed/alleged and doubted by the writer.",
-          "hint": "Watch scare quotes, `angeblich`, `vermeintlich`, and `Konjunktiv I`—they signal the author is NOT endorsing the claim."
+          "answer": "It presents the label as supposed rather than straightforwardly established. Check whose perspective is being expressed before inferring the writer’s own position.",
+          "hint": "Identify whose voice uses a cue. Quotation marks, angeblich and vermeintlich can signal distance. Konjunktiv I is a common marker of reported speech and alone does not establish the author’s stance."
         },
         {
           "question": "What is the opposite of a `differenzierte Darstellung`?",
@@ -7625,7 +7663,7 @@
         {
           "question": "Why must sentence 2 stay in Konjunktiv I when summarizing a speaker?",
           "answer": "To signal that the claim is still attributed to the quoted source rather than stated as the reporter's own fact.",
-          "hint": "Once you open indirect speech (`Laut Kritikerin X...`), every subsequent sentence summarizing her view stays in Konjunktiv I/II."
+          "hint": "Maintain attribution across sentences. Konjunktiv I or a distinctive fallback form can help, as can repeating a source phrase or using an explicitly attributed dass clause. Renew the attribution when the source changes."
         }
       ],
       "visuals": [
@@ -7671,7 +7709,7 @@
           "title": "Formelle E-Mail, Widerspruch, Antrag & Beschwerde",
           "priority": "high",
           "priority_rationale": "Practise early and revisit in a fresh exchange or timed task.",
-          "summary": "Write a concise formal email or letter with a precise greeting, purpose, reason, requested outcome and closing. In written mediation, preserve the source's facts and intended meaning while selecting and organizing what matters to the new audience. Adjust register and supply relevant context without inventing details.",
+          "summary": "Write a concise formal email or letter with a precise greeting, purpose, reason, requested outcome and closing. In written mediation, preserve the source's facts and intended meaning while selecting and organizing what matters to the new audience. Adjust register and supply relevant context without inventing details. After a salutation ending in a comma, follow normal capitalization: ich bitte begins lower-case, but formal Ihre in Ihre Antwort remains upper-case. Missing learner text means insufficient evidence to grade the message’s register, clarity or factual fidelity.",
           "intuition": "For a deadline extension, name the current deadline, ask politely for a specific new date, give a short reason and state the next step. A colleague may need a brief proposal for a compromise, while an official recipient may need the dates and full justification. Judge the written response on register, clarity and faithful mediation. Assess speaking fluency and pronunciation from an actual spoken sample.",
           "why_it_matters": "The same situation may require formal written production, written mediation or a spoken discussion. Each task provides evidence about the work the learner actually produced.",
           "key_points": [
@@ -7687,17 +7725,17 @@
                 "State reason + request politely in `Konjunktiv II`: `Hiermit möchte ich höflich um eine Fristverlängerung bis zum ... bitten.`"
               ],
               "answer": "`Hiermit möchte ich höflich um eine Fristverlängerung für ... bitten.`",
-              "exam_tip": "Watch out: Using `Liebe/r` or `Ich brauche...` in an institutional `Schreiben T2` task."
+              "exam_tip": "Check this in your own response: Use an appropriate opening such as Sehr geehrte Damen und Herren and name a concrete action: Ich bitte um eine Verlängerung meiner Frist bis Montag. Use a familiar greeting only when the relationship supports it."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Using `Liebe/r` or `Ich brauche...` in an institutional `Schreiben T2` task.",
-              "correction": "`Hiermit möchte ich höflich um eine Fristverlängerung für ... bitten.`"
+              "misconception": "Using a familiar opening with an unknown institutional recipient or leaving the requested action vague.",
+              "correction": "Use an appropriate opening such as Sehr geehrte Damen und Herren and name a concrete action: Ich bitte um eine Verlängerung meiner Frist bis Montag. Use a familiar greeting only when the relationship supports it."
             }
           ],
           "traps": [
-            "Using `Liebe/r` or `Ich brauche...` in an institutional `Schreiben T2` task."
+            "Using a familiar opening with an unknown institutional recipient or leaving the requested action vague."
           ],
           "recall_questions": [
             {
@@ -7717,6 +7755,11 @@
               "answer": "First replace Konjunktiv I with Konjunktiv II (\"sie hätten / sie kämen\"); only if Konjunktiv II is identical to Präteritum Indikativ (regular verbs) or sounds archaic, replace it with \"würde + Infinitiv\".",
               "hint": "Follow the 3-step chain: Konj. I -> Konj. II -> würde + Infinitiv.",
               "why": "C1 Indirekte Rede"
+            },
+            {
+              "question": "A sender has promised to obtain a confirmation by Friday. Should the message say Die Bestätigung füge ich bei?",
+              "answer": "If the confirmation is still pending, write Die Bestätigung reiche ich bis Freitag nach. Die Bestätigung füge ich bei means the document accompanies the message. Check the actual enclosure before sending.",
+              "hint": "Distinguish a stated plan from a completed attachment."
             }
           ],
           "vocabulary": [
@@ -7915,6 +7958,11 @@
               "file": "evidence/duden.md",
               "location": "Forms in the vocabulary cards",
               "role": "morphology"
+            },
+            {
+              "file": "evidence/c1-contrast-corrections.md",
+              "location": "7.1",
+              "role": "primary"
             }
           ],
           "generated_scaffold_replacements": [],
@@ -7980,7 +8028,8 @@
               "answer": "Betreff: Bitte um Ersatztermin für die Pflichtschulung. Sehr geehrte Damen und Herren, da der Dienstagstermin entfällt, bitte ich um einen Platz in der Schulung am kommenden Montag. Teilen Sie mir bitte mit, ob ich mich dafür bis Donnerstag gesondert anmelden muss. Mit freundlichen Grüßen, Alex Bauer. The original deadline and open decision remain visible.",
               "difficulty": "hard"
             }
-          ]
+          ],
+          "explanation": "Sehr geehrte Frau König,\n\nich bitte um eine kurze Rückmeldung. Contrast Sehr geehrte Frau König,\n\nIhre Antwort hilft mir bei der Planung. A comma does not start a new sentence, so ich remains lower-case and the formal possessive Ihre remains upper-case. State that a file is attached only when it is attached. If you are still waiting for it, write Die Bestätigung reiche ich bis Freitag nach."
         },
         {
           "number": "7.2",
@@ -8227,17 +8276,17 @@
                 "Start next sentence with known topic (`Dabei`, `In diesen Betrieben`): `In diesen Betrieben zeigte sich ein deutlicher Fachkräftemangel.`"
               ],
               "answer": "`In diesen Betrieben zeigte sich ein deutlicher Fachkräftemangel.`",
-              "exam_tip": "Watch out: Starting every sentence with `Es gibt...` or the same subject."
+              "exam_tip": "Check this in your own response: Start with the known topic and add the new information: In diesen Betrieben zeigte sich ein Fachkräftemangel. Dieser Mangel betraf vor allem die Nachtschicht, if the source gives that detail."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Starting every sentence with `Es gibt...` or the same subject.",
-              "correction": "`In diesen Betrieben zeigte sich ein deutlicher Fachkräftemangel.`"
+              "misconception": "Starting every sentence with Es gibt even where an established detail could orient the reader.",
+              "correction": "Start with the known topic and add the new information: In diesen Betrieben zeigte sich ein Fachkräftemangel. Dieser Mangel betraf vor allem die Nachtschicht, if the source gives that detail."
             }
           ],
           "traps": [
-            "Starting every sentence with `Es gibt...` or the same subject."
+            "Starting every sentence with Es gibt even where an established detail could orient the reader."
           ],
           "recall_questions": [
             {
@@ -8540,17 +8589,17 @@
                 "Decisive -> `Entscheidend fällt jedoch ins Gewicht, dass...`"
               ],
               "answer": "Escalate from initial point -> additive point -> decisive argument (`entscheidend fällt ins Gewicht`).",
-              "exam_tip": "Watch out: Listing pros and cons as disconnected bullet paragraphs without a synthesis."
+              "exam_tip": "Check this in your own response: State a position, acknowledge the strongest competing point, and make the recommendation depend on the resulting trade-off: Die Beratung ist gut erreichbar. Wegen des Personalaufwands empfehle ich zunächst einen begrenzten Versuch."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Listing pros and cons as disconnected bullet paragraphs without a synthesis.",
-              "correction": "Escalate from initial point -> additive point -> decisive argument (`entscheidend fällt ins Gewicht`)."
+              "misconception": "Listing advantages and limitations without relating them to a conclusion.",
+              "correction": "State a position, acknowledge the strongest competing point, and make the recommendation depend on the resulting trade-off: Die Beratung ist gut erreichbar. Wegen des Personalaufwands empfehle ich zunächst einen begrenzten Versuch."
             }
           ],
           "traps": [
-            "Listing pros and cons as disconnected bullet paragraphs without a synthesis."
+            "Listing advantages and limitations without relating them to a conclusion."
           ],
           "recall_questions": [
             {
@@ -8874,12 +8923,12 @@
           ],
           "misconceptions": [
             {
-              "misconception": "Copying whole phrases verbatim from the exam prompt.",
-              "correction": "`Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung.`"
+              "misconception": "Replacing source wording in a way that also changes how strongly the source claims an effect.",
+              "correction": "Source: Homeoffice spart Pendelzeit, isoliert aber Teams. Paraphrase: Die Arbeit im Homeoffice verkürzt die Pendelzeit, führt laut dem Text jedoch zugleich zu einer Isolation der Teams. Evaluate the evidence separately."
             }
           ],
           "traps": [
-            "Copying whole phrases verbatim from the exam prompt."
+            "Replacing source wording in a way that also changes how strongly the source claims an effect."
           ],
           "recall_questions": [
             {
@@ -9053,7 +9102,7 @@
               "title": "8.2 · From prompt to response",
               "purpose": "Trace the decisions that connect the prompt to the model response.",
               "caption": "Read the prompt and predict the first move before tracing the model.",
-              "alt_text": "Prompt: Paraphrase `Homeoffice spart Pendelzeit, isoliert aber Teams.` → Move 1: Nominalize/reframe: `Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung im Kollegium.` → Model response: `Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung.`",
+              "alt_text": "Prompt: Paraphrase `Homeoffice spart Pendelzeit, isoliert aber Teams.` → Move 1: Nominalize/reframe: `Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung im Kollegium.` → Model response: Die Arbeit im Homeoffice verkürzt die Pendelzeit, führt laut dem Text jedoch zugleich zu einer Isolation der Teams.",
               "nodes": [
                 {
                   "label": "Prompt",
@@ -9065,11 +9114,11 @@
                 },
                 {
                   "label": "Model response",
-                  "detail": "`Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung.`"
+                  "detail": "Die Arbeit im Homeoffice verkürzt die Pendelzeit, führt laut dem Text jedoch zugleich zu einer Isolation der Teams."
                 }
               ],
               "question": "Paraphrase `Homeoffice spart Pendelzeit, isoliert aber Teams.`",
-              "answer": "`Während mobiles Arbeiten Wegezeiten reduziert, birgt es das Risiko sozialer Entfremdung.`"
+              "answer": "Die Arbeit im Homeoffice verkürzt die Pendelzeit, führt laut dem Text jedoch zugleich zu einer Isolation der Teams."
             }
           ],
           "learning_studios": [
@@ -9433,7 +9482,7 @@
         },
         {
           "question": "Why must you paraphrase the stimulus prompt in Schreiben T1?",
-          "answer": "Copied phrases are discounted from your lexical/syntactic range score.",
+          "answer": "Use your own phrasing to demonstrate source processing. Follow the selected provider’s official rubric for scoring.",
           "hint": "Paraphrase the stimulus claim in 2–3 sentences (`Der Autor vertritt die These, ...`), anchor 1–2 chart numbers, then argue your stance."
         },
         {
@@ -9739,17 +9788,17 @@
                 "`Maßnahmen ergreifen` (not `nehmen`)."
               ],
               "answer": "`einen Beitrag leisten`; `Maßnahmen ergreifen`.",
-              "exam_tip": "Watch out: Using `machen` as a universal verb (`eine Entscheidung machen` -> `treffen`)."
+              "exam_tip": "Check this in your own response: In this phrase use eine Entscheidung treffen or the single verb entscheiden. Learn other combinations on their own: einen Beitrag leisten and Maßnahmen ergreifen."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Using `machen` as a universal verb (`eine Entscheidung machen` -> `treffen`).",
-              "correction": "`einen Beitrag leisten`; `Maßnahmen ergreifen`."
+              "misconception": "Using machen as a default in established noun–verb expressions.",
+              "correction": "In this phrase use eine Entscheidung treffen or the single verb entscheiden. Learn other combinations on their own: einen Beitrag leisten and Maßnahmen ergreifen."
             }
           ],
           "traps": [
-            "Using `machen` as a universal verb (`eine Entscheidung machen` -> `treffen`)."
+            "Using machen as a default in established noun–verb expressions."
           ],
           "recall_questions": [
             {
@@ -10098,17 +10147,17 @@
                 "Looking ahead toward a future exam -> `im Hinblick auf` (+ Akk.)."
               ],
               "answer": "`Im Hinblick auf die kommende Prüfung lerne ich täglich.`",
-              "exam_tip": "Watch out: Confusing `aufgrund` (because of) with `anhand` (by means of/using)."
+              "exam_tip": "Check this in your own response: Aufgrund des Sturms wurde die Fahrt abgesagt gives the cause. Anhand der Messwerte prüften wir die Anlage describes the basis for an assessment. Anhand von Messwerten is also possible."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Confusing `aufgrund` (because of) with `anhand` (by means of/using).",
-              "correction": "`Im Hinblick auf die kommende Prüfung lerne ich täglich.`"
+              "misconception": "Confusing the reason why something happened with how a source or method was used.",
+              "correction": "Aufgrund des Sturms wurde die Fahrt abgesagt gives the cause. Anhand der Messwerte prüften wir die Anlage describes the basis for an assessment. Anhand von Messwerten is also possible."
             }
           ],
           "traps": [
-            "Confusing `aufgrund` (because of) with `anhand` (by means of/using)."
+            "Confusing the reason why something happened with how a source or method was used."
           ],
           "recall_questions": [
             {
@@ -10463,17 +10512,17 @@
                 "`Im Folgenden möchte ich zunächst auf ... eingehen und anschließend abwägen, inwiefern ...`"
               ],
               "answer": "`Im Folgenden möchte ich zunächst auf ... eingehen...`",
-              "exam_tip": "Watch out: Reading full written sentences off scrap paper instead of speaking from keywords."
+              "exam_tip": "Check this in your own response: Mark your claim, two examples and the conclusion on a short outline. Speak from the notes and respond to a question the partner picked after hearing the presentation. Use the recorded or observed performance to assess fluency."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Reading full written sentences off scrap paper instead of speaking from keywords.",
-              "correction": "`Im Folgenden möchte ich zunächst auf ... eingehen...`"
+              "misconception": "Reading a full script in an exercise intended to demonstrate spontaneous speaking.",
+              "correction": "Mark your claim, two examples and the conclusion on a short outline. Speak from the notes and respond to a question the partner picked after hearing the presentation. Use the recorded or observed performance to assess fluency."
             }
           ],
           "traps": [
-            "Reading full written sentences off scrap paper instead of speaking from keywords."
+            "Reading a full script in an exercise intended to demonstrate spontaneous speaking."
           ],
           "recall_questions": [
             {
@@ -10610,13 +10659,23 @@
             },
             {
               "id": "dec1.c1.0817001e03",
-              "term": "die Hausarbeit, -en / das Referat, -e",
-              "meaning": "term paper / oral seminar presentation (Hochschulalltag)",
+              "term": "die Hausarbeit",
+              "meaning": "term paper",
               "pos": "noun",
               "level": "C1",
-              "example": "Für das Seminar muss ich ein Referat und eine Hausarbeit abgeben.",
+              "example": "Für das Seminar muss ich eine Hausarbeit abgeben.",
               "gender": "die",
-              "plural": "Hausarbeiten / das Referat, -e"
+              "plural": "Hausarbeiten"
+            },
+            {
+              "id": "dec1.c1.referat",
+              "term": "das Referat",
+              "meaning": "oral seminar presentation",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Nächste Woche halte ich im Seminar ein Referat.",
+              "gender": "das",
+              "plural": "Referate"
             },
             {
               "id": "dec1.c1.41e816cf8b",
@@ -10805,17 +10864,17 @@
                 "`Beide Ansätze haben berechtigte Punkte; ein tragfähiger Kompromiss könnte darin bestehen, dass...`"
               ],
               "answer": "`Ein tragfähiger Kompromiss könnte darin bestehen, dass...`",
-              "exam_tip": "Watch out: Giving a second monologue instead of reacting to your partner's arguments."
+              "exam_tip": "Check this in your own response: First restate the partner’s concern and respond to it: Sie brauchen einen späten Termin. Bei knapper Besetzung könnten wir zunächst einen spät geöffneten Abend erproben. Check the partner’s reply before calling it an agreement."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Giving a second monologue instead of reacting to your partner's arguments.",
-              "correction": "`Ein tragfähiger Kompromiss könnte darin bestehen, dass...`"
+              "misconception": "Giving a new monologue that leaves the partner’s point unanswered.",
+              "correction": "First restate the partner’s concern and respond to it: Sie brauchen einen späten Termin. Bei knapper Besetzung könnten wir zunächst einen spät geöffneten Abend erproben. Check the partner’s reply before calling it an agreement."
             }
           ],
           "traps": [
-            "Giving a second monologue instead of reacting to your partner's arguments."
+            "Giving a new monologue that leaves the partner’s point unanswered."
           ],
           "recall_questions": [
             {
@@ -10924,13 +10983,23 @@
             },
             {
               "id": "dec1.c1.b1bc4e9496",
-              "term": "das Prüfungsamt / das Tutorium",
-              "meaning": "examination office / tutorial session (Hochschulalltag)",
+              "term": "das Prüfungsamt",
+              "meaning": "examination office",
               "pos": "noun",
               "level": "C1",
               "example": "Die Fristverlängerung muss beim Prüfungsamt beantragt werden.",
               "gender": "das",
-              "plural": "Prüfungsämter / Tutorien"
+              "plural": "Prüfungsämter"
+            },
+            {
+              "id": "dec1.c1.tutorium",
+              "term": "das Tutorium",
+              "meaning": "tutorial session",
+              "pos": "noun",
+              "level": "C1",
+              "example": "Im Tutorium besprechen wir die Aufgaben aus der Vorlesung.",
+              "gender": "das",
+              "plural": "Tutorien"
             },
             {
               "id": "dec1.c1.6f0e0ae0a9",
@@ -11468,17 +11537,17 @@
                 "Lesen (65m), Hören (40m), Schreiben (75m), Sprechen (20 minutes)."
               ],
               "answer": "Lesen 65m · Hören 40m · Schreiben 75m · Sprechen 20 minutes.",
-              "exam_tip": "Watch out: Preparing without timing yourself under strict exam clocks."
+              "exam_tip": "Check this in your own response: Choose the provider and delivery version, then use its published model and timings. Goethe’s modular threshold, telc’s written and oral minima, and TestDaF’s separate TDN results apply to their respective systems."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Preparing without timing yourself under strict exam clocks.",
-              "correction": "Lesen 65m · Hören 40m · Schreiben 75m · Sprechen 20 minutes."
+              "misconception": "Using the same timing, task format or pass threshold for different providers.",
+              "correction": "Choose the provider and delivery version, then use its published model and timings. Goethe’s modular threshold, telc’s written and oral minima, and TestDaF’s separate TDN results apply to their respective systems."
             }
           ],
           "traps": [
-            "Preparing without timing yourself under strict exam clocks."
+            "Using the same timing, task format or pass threshold for different providers."
           ],
           "recall_questions": [
             {
@@ -11792,7 +11861,7 @@
               "answer": "Lesen 65m · Hören 40m · Schreiben 75m · Sprechen 20 minutes."
             }
           ],
-          "explanation": "Goethe-Zertifikat C1: Lesen 65 minutes, Hören about 40, Schreiben 75, Sprechen 20. Writing includes a forum contribution and a formal message. Speaking includes a short presentation and paired discussion. Score each module using the Goethe rules. A module passes at 60/100. Official model: https://bfu.goethe.de/c1mod/\n\ntelc Deutsch C1 Hochschule: Reading and Sprachbausteine together 90 minutes, listening 40, writing 70, paired speaking about 16, with 20 minutes to prepare the speaking part. Practise a presentation, the partner’s summary and questions, and discussion. In the official Übungstest 1 scoring table, 99 of 166 written points and 29 of 48 oral points are needed; the full threshold is 128 of 214. Check both component minima and use the pronunciation and intonation criterion for the oral task. Use the current official mock, rubric and accompanying audio: https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-c1-hochschule/\n\nDigital TestDaF: approximate reading, listening, writing and speaking times are 55, 40, 60 and 35 minutes. Short listening responses and writing are typed; speech is recorded in response to presented prompts. Use the digital task instructions and separate skill results: https://www.testdaf.de/de/teilnehmende/der-digitale-testdaf/vorbereitung-auf-den-digitalen-testdaf/\n\nPaper TestDaF: 60, 40, 60 and 35 minutes for reading, listening, writing and speaking respectively. Writing is one handwritten task combining data description with argumentation. Speaking responses are still recorded in the test centre. Use the separate paper model and its scoring: https://www.testdaf.de/de/teilnehmende/der-papierbasierte-testdaf/vorbereitung-auf-den-papierbasierten-testdaf/\n\nFor digital TestDaF the provider also offers a combined certificate from eligible digital results. Check the target institution’s acceptance and required result for each skill separately.",
+          "explanation": "Goethe-Zertifikat C1: Lesen 65 minutes, Hören about 40, Schreiben 75, Sprechen 20. Writing includes a forum contribution and a formal message. Speaking includes a short presentation and paired discussion. Score each module using the Goethe rules. A module passes at 60/100. Official model: https://bfu.goethe.de/c1mod/\n\ntelc Deutsch C1 Hochschule: Reading and Sprachbausteine together 90 minutes, listening 40, writing 70, paired speaking about 16, with 20 minutes to prepare the speaking part. Practise a presentation, the partner’s summary and questions, and discussion. In the official Übungstest 1 scoring table, 99 of 166 written points and 29 of 48 oral points are needed; the full threshold is 128 of 214. Check both component minima and use the pronunciation and intonation criterion for the oral task. Use the current official mock, rubric and accompanying audio: https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-c1-hochschule/\n\nDigital TestDaF: approximate reading, listening, writing and speaking times are 55, 40, 60 and 35 minutes. Short listening responses and writing are typed; speech is recorded in response to presented prompts. Use the digital task instructions and separate skill results: https://www.testdaf.de/de/teilnehmende/der-digitale-testdaf/vorbereitung-auf-den-digitalen-testdaf/\n\nPaper TestDaF: 60, 40, 60 and 35 minutes for reading, listening, writing and speaking respectively. Writing is one handwritten task combining data description with argumentation. Speaking responses are still recorded in the test centre. Use the separate paper model and its scoring: https://www.testdaf.de/de/teilnehmende/der-papierbasierte-testdaf/vorbereitung-auf-den-papierbasierten-testdaf/\n\nFor digital TestDaF the provider also offers a combined certificate from eligible digital results. Check the target institution’s acceptance and required result for each skill separately.\n\nDigital TestDaF reports a separate scaled score from 0 to 20 for each skill in its scoring materials. Interpret the TDN level per skill using that provider’s conversion and your institution’s requirements.",
           "practice_problems": [
             {
               "problem": "Choose two different provider versions and write the first item on a rehearsal plan for each.",
@@ -13420,13 +13489,23 @@
       "unit": "C1"
     },
     {
-      "term": "die Hausarbeit, -en / das Referat, -e",
-      "definition": "term paper / oral seminar presentation (Hochschulalltag)",
+      "term": "die Hausarbeit",
+      "definition": "term paper",
       "unit": "C1"
     },
     {
-      "term": "das Prüfungsamt / das Tutorium",
-      "definition": "examination office / tutorial session (Hochschulalltag)",
+      "term": "das Referat",
+      "definition": "oral seminar presentation",
+      "unit": "C1"
+    },
+    {
+      "term": "das Prüfungsamt",
+      "definition": "examination office",
+      "unit": "C1"
+    },
+    {
+      "term": "das Tutorium",
+      "definition": "tutorial session",
       "unit": "C1"
     },
     {
@@ -15433,7 +15512,7 @@
           "level": "C1",
           "example": "Die Kurve erreichte im dritten Quartal einen Höchststand.",
           "gender": "der",
-          "plural": "Höchststandstände"
+          "plural": "Höchststände"
         },
         {
           "id": "dec1.c1.193b7a97e6",
@@ -17307,7 +17386,7 @@
           "meaning": "provided that (subordinating, verb-final)",
           "pos": "conjunction",
           "level": "C1",
-          "example": "Das Modell ist zulässig, sofern alle Prüfungen bestehen."
+          "example": "Das Modell ist zulässig, sofern es alle Prüfungen besteht."
         },
         {
           "id": "dec1.c1.1ae3fbd8f0",
@@ -21222,13 +21301,23 @@
         },
         {
           "id": "dec1.c1.0817001e03",
-          "term": "die Hausarbeit, -en / das Referat, -e",
-          "meaning": "term paper / oral seminar presentation (Hochschulalltag)",
+          "term": "die Hausarbeit",
+          "meaning": "term paper",
           "pos": "noun",
           "level": "C1",
-          "example": "Für das Seminar muss ich ein Referat und eine Hausarbeit abgeben.",
+          "example": "Für das Seminar muss ich eine Hausarbeit abgeben.",
           "gender": "die",
-          "plural": "Hausarbeiten / das Referat, -e"
+          "plural": "Hausarbeiten"
+        },
+        {
+          "id": "dec1.c1.referat",
+          "term": "das Referat",
+          "meaning": "oral seminar presentation",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Nächste Woche halte ich im Seminar ein Referat.",
+          "gender": "das",
+          "plural": "Referate"
         },
         {
           "id": "dec1.c1.41e816cf8b",
@@ -21424,13 +21513,23 @@
         },
         {
           "id": "dec1.c1.b1bc4e9496",
-          "term": "das Prüfungsamt / das Tutorium",
-          "meaning": "examination office / tutorial session (Hochschulalltag)",
+          "term": "das Prüfungsamt",
+          "meaning": "examination office",
           "pos": "noun",
           "level": "C1",
           "example": "Die Fristverlängerung muss beim Prüfungsamt beantragt werden.",
           "gender": "das",
-          "plural": "Prüfungsämter / Tutorien"
+          "plural": "Prüfungsämter"
+        },
+        {
+          "id": "dec1.c1.tutorium",
+          "term": "das Tutorium",
+          "meaning": "tutorial session",
+          "pos": "noun",
+          "level": "C1",
+          "example": "Im Tutorium besprechen wir die Aufgaben aus der Vorlesung.",
+          "gender": "das",
+          "plural": "Tutorien"
         },
         {
           "id": "dec1.c1.6f0e0ae0a9",
@@ -22403,7 +22502,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "df1e8f747761284be1b42d85728d81b296ab999604e175ce6655a1250ece40a8",
+    "content_sha256": "76a9a0db1719d8d9695ce4ac68672ab2af36b33099e5cfb5ede8f8e9b326a31b",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."

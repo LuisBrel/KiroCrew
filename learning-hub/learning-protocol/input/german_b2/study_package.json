@@ -20942,8 +20942,8 @@
                   "das lächelnde Kind"
                 ],
                 [
-                  "beschlieÞn",
-                  "beschlieÞnd",
+                  "beschließen",
+                  "beschließend",
                   "beschlossen",
                   "das beschlossene Gesetz"
                 ],
@@ -31277,10 +31277,10 @@
         {
           "number": "4.1",
           "title": "Politik und Recht (Politics and law)",
-          "summary": "This section equips you to follow and take part in political and legal discussion at B2. You build a precise vocabulary for the state, its institutions, elections, parties and the justice system, and you learn to speak about them in the formal register that news reports, articles and debates actually use. Two grammar tools make that register accessible: the genitive prepositions of officialese (aufgrund, gemaess, mittels, ungeachtet) and the function-verb constructions (Funktionsverbgefuege) that pepper political language (Klage erheben, in Kraft treten, zur Abstimmung stellen). By the end you can summarise a political controversy, state a position and describe how a law comes into being.",
+          "summary": "This section equips you to follow and take part in political and legal discussion at B2. You build a precise vocabulary for the state, its institutions, elections, parties and the justice system, and you learn to speak about them in the formal register that news reports, articles and debates actually use. Two grammar tools make that register accessible: the genitive prepositions of officialese (aufgrund, gemäß, mittels, ungeachtet) and the function-verb constructions (Funktionsverbgefuege) that pepper political language (Klage erheben, in Kraft treten, zur Abstimmung stellen). By the end you can summarise a political controversy, state a position and describe how a law comes into being.",
           "cando": [
             "Understand the main stance and arguments in current-affairs articles and reports on politics and law.",
-            "Describe the German system of government (Gewaltenteilung, Bund/Laender, Bundestag/Bundesrat) in your own words.",
+            "Describe the German system of government (Gewaltenteilung, Bund/Länder, Bundestag/Bundesrat) in your own words.",
             "Take part in a discussion about an election, a reform or a court case, stating and defending a viewpoint.",
             "Use genitive prepositions and function-verb constructions to reach a formal, written-style register."
           ],
@@ -31918,7 +31918,7 @@
             },
             {
               "term": "der Bundesrat",
-              "meaning": "Federal Council (chamber of the Laender)",
+              "meaning": "Federal Council (chamber of the Länder)",
               "pos": "noun",
               "gender": "der",
               "example": "Ohne Zustimmung des Bundesrats kann das Gesetz nicht in Kraft treten.",
@@ -31943,7 +31943,7 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "7d9d4e4600cc3e41a986a045841e030bb66a2c4afa5a5c2daccc5e4679d28dcb"
+                "binding_sha256": "ebcfa0c22e348fcdc620c6fa518322d6bc2facb7c6c41a6ae224d1b65425451e"
               }
             },
             {
@@ -36295,7 +36295,7 @@
           "paradigms": [
             {
               "title": "Genitivpräpositionen im Rechts- und Verwaltungsstil (genitive prepositions of formal register)",
-              "note": "These prepositions belong to written, official and journalistic German and mostly take the genitive. Note the exceptions: laut and gemaess normally take the dative; ungeachtet may precede or follow its noun; trotz/wegen are dative in casual speech but genitive in this register.",
+              "note": "These prepositions belong to written, official and journalistic German and mostly take the genitive. Note the exceptions: laut and gemäß normally take the dative; ungeachtet may precede or follow its noun; trotz/wegen are dative in casual speech but genitive in this register.",
               "headers": [
                 "Präposition",
                 "Kasus",
@@ -36592,7 +36592,7 @@
           "key_points": [
             "This section equips you to follow and take part in political and legal discussion at B2. ",
             "Understand the main stance and arguments in current-affairs articles and reports on politics and law.",
-            "Describe the German system of government (Gewaltenteilung, Bund/Laender, Bundestag/Bundesrat) in your own words."
+            "Describe the German system of government (Gewaltenteilung, Bund/Länder, Bundestag/Bundesrat) in your own words."
           ],
           "generated_scaffold_replacements": [
             {
@@ -42267,7 +42267,7 @@
             },
             {
               "title": "Vorgangspassiv vs. Zustandspassiv (action vs. resulting state)",
-              "note": "Vorgangspassiv (werden) = the action is happening/being done. Zustandspassiv (sein) = the action is finished and a resulting state now holds. Compare: 'Die Tuer wird geschlossen' (someone is closing it) vs. 'Die Tuer ist geschlossen' (it is now shut).",
+              "note": "Vorgangspassiv (werden) = the action is happening/being done. Zustandspassiv (sein) = the action is finished and a resulting state now holds. Compare: 'Die Tür wird geschlossen' (someone is closing it) vs. 'Die Tür ist geschlossen' (it is now shut).",
               "headers": [
                 "Situation",
                 "Vorgangspassiv (werden)",
@@ -42298,7 +42298,7 @@
             },
             {
               "title": "Passiversatzformen — „Man kann den Antrag online stellen.\" (four ways to say the same thing)",
-              "note": "All four express a passive-like meaning; most also carry a modal nuance of possibility (koennen) or necessity (muessen). Choose by register and emphasis: man is neutral, sein+zu+Inf. is formal, sich lassen is common in speech, and -bar packs it into one adjective.",
+              "note": "All four express a passive-like meaning; most also carry a modal nuance of possibility (können) or necessity (müssen). Choose by register and emphasis: man is neutral, sein+zu+Inf. is formal, sich lassen is common in speech, and -bar packs it into one adjective.",
               "headers": [
                 "Form",
                 "Bedeutung/Nuance",
@@ -63877,7 +63877,7 @@
         },
         {
           "term": "der Bundesrat",
-          "meaning": "Federal Council (chamber of the Laender)",
+          "meaning": "Federal Council (chamber of the Länder)",
           "pos": "noun",
           "gender": "der",
           "plural": "—",
@@ -63911,7 +63911,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "7d9d4e4600cc3e41a986a045841e030bb66a2c4afa5a5c2daccc5e4679d28dcb"
+            "binding_sha256": "ebcfa0c22e348fcdc620c6fa518322d6bc2facb7c6c41a6ae224d1b65425451e"
           }
         },
         {
@@ -112595,7 +112595,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "514d992021dc888759d57a0eeb471b4ec5ec27b4935f012c4b1a58f1c4b63adb",
+    "content_sha256": "b95c8b5134afbbd84878d720b9d7f8b8f2da38045c93ad107179cb265406cf79",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

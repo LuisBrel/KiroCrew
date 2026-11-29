@@ -115,3 +115,35 @@ def test_general_german_c1_models_keep_source_facts_and_modal_scope():
     assert '28 June at 14:10' in first('29.2')['problem'] and '28. Juni um 14:10 Uhr' in first('29.2')['answer']
     assert all(name in first('30.2')['problem'] for name in ('Frau Weber','Herr Nowak'))
     assert 'noch nicht bestätigt' in first('31.1')['answer']
+
+def test_general_c1_rendered_method_cards_follow_corrected_source_models():
+    from tools.guide_html.learner_view import learner_view
+    from tools.guide_html.render import render_section
+
+    root=ROOT/'input/german_a1_b2_researched'
+    package=json.loads((root/'study_package.json').read_text())
+    sidecar=json.loads((root/'method_cards.json').read_text())
+    lessons={s['number']:s for u in package['units'] if u['title'].startswith('C1 -') for s in u['sections']}
+    cards={c['section']:c for c in sidecar['cards'] if c['section'] in lessons}
+    assert len(cards)==len(lessons)==11
+    for number,card in cards.items():
+        if number=='29.1':
+            assert 'one site and uncertain capacity' in card['example']['answer']
+            continue
+        primary=lessons[number]['practice_problems'][0]
+        assert card['example']['answer']==primary['answer']
+        assert card['example']['task']==primary['problem']
+
+    view=learner_view(package,course_type='language')
+    meeting=render_section(view,'s-26-1')
+    assert 'Der Ausschuss hört einem glaubwürdigen Zeugen zu' not in meeting
+    assert 'Die Arbeitsgruppe bezieht sich auf den schriftlichen Einwand' in meeting
+    service=render_section(view,'s-26-2')
+    assert 'meldet sich die Verwaltung' not in service
+    assert 'Fehlt eine Anlage, bleibt das weitere Vorgehen im Hinweis offen' in service
+    negotiation=render_section(view,'s-28-2')
+    assert 'Einen Test am Dienstag haben beide bestätigt' not in negotiation
+    assert 'Das vorgeschlagene Wechselmodell ist von keiner Seite bestätigt' in negotiation
+    review=render_section(view,'s-30-1')
+    assert 'Der Ablauf geriet ins Stocken' not in review
+    assert 'Laut Rezension fielen drei Proben aus' in review

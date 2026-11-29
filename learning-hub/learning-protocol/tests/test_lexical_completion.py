@@ -68,7 +68,7 @@ def test_all_canonical_required_properties_are_present_with_traceable_types():
     assert len(rows)==3590
     assert all(not project(r)['missing'] and not project(r)['errors'] for r in rows)
     supplements=[r for r in rows if r.get('lexical_completion')]
-    assert len(supplements)==910
+    assert len(supplements)==914
     assert {v['basis_type'] for r in supplements for v in r['lexical_completion']['fields'].values()}=={
         'dictionary-transcription','author-construction-analysis','grammar-inference','scoped-reference-review',
     }
@@ -124,3 +124,50 @@ def test_specialist_c1_lesson_and_bank_use_the_same_complete_sense_metadata():
     assert 'Ersatzinfinitiv' in modal['values']['partizip_ii']
     assert '%' not in groups['dec1.c1.bec9ec3491'][0]['meaning']
     assert groups['dec1.c1.d34507dd84'][0]['meaning']=='intentional or deliberate (legal context)'
+
+def test_reviewed_noun_forms_and_spelling_survive_in_learner_projections():
+    canonical=ROOT/'knowledge/german-a1-b2/lexicon'
+    rows={row['id']:row for level in ('a1','a2','b1','b2')
+          for row in map(json.loads,(canonical/f'{level}.jsonl').read_text().splitlines())}
+    expected={
+        'de.a1.0107.alter':'das Alter',
+        'de.a2.0100.fieber':'das Fieber',
+        'de.a2.0238.husten':'der Husten',
+        'de.a2.0239.schnupfen':'der Schnupfen',
+    }
+    for word_id,term in expected.items():
+        assert rows[word_id]['lemma']==term
+        assert 'Ohne gewöhnlichen Plural' in project(rows[word_id])['values']['plural']
+    for word_id,plural in (
+        ('de.a1.0117.eltern','die Eltern'),('de.a1.0149.leute','die Leute'),
+        ('de.b1.0572.daten','die Daten'),
+    ):
+        values=project(rows[word_id])['values']
+        assert values['plural']==plural
+        assert 'plural' in values['article']
+    assert rows['de.a1.0342.broetchen']['lemma']=='das Brötchen'
+    assert 'Käse' in rows['de.a1.0327.m-gen']['example']
+    assert rows['de.a2.0010.schliesslich']['lemma']=='schließlich'
+    for word_id,row in rows.items():
+        parts=word_id.split('.')
+        if parts[1]=='b1' and parts[2].isdigit() and 628<=int(parts[2])<=643:
+            assert row['lemma'].split(' ')[0]==row['forms']['article_or_gender']
+
+    specialist=json.loads((ROOT/'knowledge/learning-hub/programs/german-c1/study_package.json').read_text())
+    forms={
+        'dec1.c1.64bdf8cbdb':'Höchststände','dec1.c1.0817001e03':'Hausarbeiten',
+        'dec1.c1.referat':'Referate','dec1.c1.b1bc4e9496':'Prüfungsämter',
+        'dec1.c1.tutorium':'Tutorien',
+    }
+    for word_id,plural in forms.items():
+        matches=[item for _,item in entries(specialist) if item['id']==word_id]
+        assert len(matches)==2
+        assert all(project(item)['values']['plural']==plural for item in matches)
+    for _,item in entries(specialist):
+        if item['term']=='sofern':
+            assert 'sofern es alle Prüfungen besteht' in item['example']
+
+    for slug in ('german_b2','german_a1_b2_researched'):
+        package=(ROOT/'input'/slug/'study_package.json').read_text()
+        assert 'beschlieÞ' not in package
+        assert 'beschließend' in package

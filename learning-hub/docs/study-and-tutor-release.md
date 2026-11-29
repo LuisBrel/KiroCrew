@@ -21,7 +21,7 @@ GPT‑6.2 Astra with extra-high reasoning owns integration, regression fixes and
 
 ## Verification record
 
-The original live sweep on commit `510da86` returned 130 answers across 13 courses. Review found 71 passes, 31 partial passes and 28 failures. The corrections cover evidence scoping, assistance labels, false generalizations in teaching, source retrieval, Auto routing and honoring declined activities. A second 130-case sweep runs on `c229b80`. Later corrections must be checked against the impacted courses, same registered criteria and updated publications. A provider answer and a software test supply different evidence.
+The original live sweep on commit `510da86` returned 130 answers across 13 courses. Review found 71 passes, 31 partial passes and 28 failures. The corrections cover evidence scoping, assistance labels, false generalizations in teaching, source retrieval, Auto routing and honoring declined activities. A second 130-case sweep on `c229b80` returned 94 passes and 36 partial passes on semantic review. Remaining issues included missing review intervals, unqualified rules and source drift in generated practice. Later corrections must be checked against the impacted courses, same registered criteria and updated publications. A provider answer and a software test supply different evidence.
 
 The first mobile correction increased the Tutor transcript from 253 to 480 CSS pixels in the 390 × 844 fixture. All 26 signed Study and Tutor course entries opened in mobile WebKit. Twelve signed listening placements and their byte ranges passed at the next edition. The private mobile route requires the learner's normal gateway authentication. A physical iPhone 17e remains a separate verification condition.
 

@@ -1868,7 +1868,7 @@
    ],
    "example": {
     "task": "Rewrite the same note for a public summary. Keep the source of the statement clear and use teilnehmen an, sich beziehen auf, abhängen von and the dative form of Zeuge.",
-    "answer": "A possible rewrite: Der Ausschuss bezieht sich auf den Einwand. An der Sitzung nahm ein Zeuge teil. Der nächste Schritt hängt von seiner Aussage ab. Der Ausschuss hört einem glaubwürdigen Zeugen zu. The forms den Einwand, der Sitzung and einem glaubwürdigen Zeugen follow their own government. Ensure the paraphrase preserves that a decision still depends on evidence.",
+    "answer": "Die Arbeitsgruppe bezieht sich auf den schriftlichen Einwand. An der Anhörung nahm ein glaubwürdiger Zeuge teil. Die Aussage stammt von diesem glaubwürdigen Zeugen. Von seiner Aussage hängt ab, ob die Untersuchung fortgesetzt wird. Die schriftliche Einwendung bleibt davon unberührt. An der Anhörung and von diesem glaubwürdigen Zeugen use dative. Auf den schriftlichen Einwand uses accusative.",
     "lines": [
      "an der Anhörung teilnehmen",
      "sich auf den Einwand beziehen",
@@ -1889,10 +1889,10 @@
     "Move from a compact institutional formulation to plain instructions and back, preserving responsibility, sequence and eligibility."
    ],
    "pattern": [
-    "Nach der Prüfung entscheidet die Verwaltung.",
+    "Nach der Prüfung kann die Verwaltung entscheiden.",
     "Die Verwaltung prüft die Unterlagen.",
     "Prüfung der eingereichten Unterlagen",
-    "Fehlt eine Anlage, meldet sich die Verwaltung."
+    "Fehlt eine Anlage, bleibt das weitere Vorgehen im Hinweis offen."
    ],
    "steps": [
     "Identify the source fact, speaker or intended message.",
@@ -1914,13 +1914,13 @@
     "Fehlt eine Anlage, meldet sich die Verwaltung."
    ],
    "example": {
-    "task": "Write a two-line service update and a formal heading for the same process. State what happens when an attachment is missing.",
-    "answer": "Status: Ihre Unterlagen sind eingegangen. Fehlt eine Anlage, meldet sich die Verwaltung vor der Entscheidung bei Ihnen. Heading: Prüfung eingereichter Antragsunterlagen. Keep the actor, sequence and condition clear. A heading can be compact because the details remain in the message.",
+    "task": "Write two lines for the applicant and a formal heading for the process. Use the scenario to explain what the authority can do after reviewing a complete application. Does the source say what happens if an attachment is missing?",
+    "answer": "Status: Reichen Sie bitte zuerst alle Unterlagen ein. Nach der Prüfung kann die Verwaltung über Ihren Antrag entscheiden. Heading: Prüfung vollständig eingereichter Antragsunterlagen. The source gives no instruction for a missing attachment.",
     "lines": [
      "Nach der Prüfung entscheidet die Verwaltung.",
      "Die Verwaltung prüft die Unterlagen.",
      "Prüfung der eingereichten Unterlagen",
-     "Fehlt eine Anlage, meldet sich die Verwaltung."
+     "Fehlt eine Anlage, bleibt das weitere Vorgehen im Hinweis offen."
     ]
    }
   },
@@ -1938,7 +1938,7 @@
    "pattern": [
     "der Dienst sei stabil",
     "man habe Fehler behoben",
-    "Laut Protokoll ist der Neustart belegt.",
+    "Laut Betriebsprotokoll ist der Zeitpunkt des Neustarts belegt.",
     "Ob der Dienst dauerhaft stabil läuft, bleibt offen."
    ],
    "steps": [
@@ -1962,7 +1962,7 @@
    ],
    "example": {
     "task": "Report the two speaker claims indirectly, then state the independently confirmed fact and one remaining uncertainty.",
-    "answer": "Die Sprecherin sagte, der Dienst sei wieder stabil und man habe am Dienstag zwei Fehler behoben. Bestätigt ist laut Betriebsprotokoll der Neustart. Ob der Dienst dauerhaft stabil läuft, bleibt offen. Separate attribution, corroboration and uncertainty.",
+    "answer": "Die Sprecherin sagte, der Dienst sei wieder stabil und man habe am Dienstag zwei Fehler behoben. Das Betriebsprotokoll bestätigt den Zeitpunkt des Neustarts. Ob der Dienst dauerhaft stabil läuft, bleibt offen. Separate attribution, corroboration and uncertainty.",
     "lines": [
      "der Dienst sei stabil",
      "man habe Fehler behoben",
@@ -1983,7 +1983,7 @@
     "Compare two accounts of the same small pilot and make a defensible recommendation with a clear limitation."
    ],
    "pattern": [
-    "Die Wartezeit sank zwar, doch die Teilnahme war freiwillig.",
+    "Die mittlere Wartezeit sank zwar, doch die Teilnahme war freiwillig.",
     "Das gilt insofern, als nur Team Nord untersucht wurde.",
     "Wir empfehlen den Versuch unter der Voraussetzung, dass Rückfragen erfasst werden.",
     "Sollten die Rückfragen steigen, prüfen wir den Ablauf erneut."
@@ -2009,7 +2009,7 @@
    ],
    "example": {
     "task": "Write an executive note that acknowledges both sources, recommends a next step and specifies what would count against it.",
-    "answer": "Im Team Nord gingen die Wartezeiten zurück. Der Personalrat weist darauf hin, dass die Teilnahme freiwillig war. Deshalb empfehle ich einen zweiten Pilotversuch mit einem anderen Team. Bleiben die Wartezeiten dort unverändert oder steigen die Rückfragen, sollten wir die Einführung neu bewerten. Avoid presenting the observed decline as a verified causal effect.",
+    "answer": "Der internen Notiz zufolge sank im Team Nord während der vierwöchigen Testphase die mittlere Wartezeit. Andere Teams wurden nicht untersucht. Der Personalrat weist auf die freiwillige Teilnahme und mögliche zusätzliche Rückfragen bei einer Einführung für alle hin. Ich empfehle einen zweiten Pilotversuch mit einem anderen Team. Bleibt die mittlere Wartezeit dort unverändert oder nehmen die Rückfragen zu, sollten wir die Einführung neu bewerten.",
     "lines": [
      "Die Wartezeit sank zwar, doch die Teilnahme war freiwillig.",
      "Das gilt insofern, als nur Team Nord untersucht wurde.",
@@ -2056,7 +2056,7 @@
    ],
    "example": {
     "task": "Write a formal request for submission on Monday and a message to a colleague. Preserve the reporting deadline and avoid turning an individual decision into a general extension.",
-    "answer": "Formal: Sehr geehrte Damen und Herren, wegen der angekündigten Systemwartung bitte ich um eine Verlängerung meiner Antragsfrist bis Montag. Könnten Sie mir bis Mittwoch mitteilen, ob das möglich ist? Colleague: Donnerstag fällt der Upload aus. Melde dich bei Schwierigkeiten bis Mittwoch beim Sekretariat. Eine Verlängerung gilt erst nach individueller Bestätigung.",
+    "answer": "Formal, send by Wednesday: Sehr geehrte Damen und Herren, meine Antragsfrist endet am Freitag. Wegen der angekündigten Systemwartung am Donnerstag melde ich mich beim Sekretariat und bitte um eine Einzelfallprüfung, ob ich meine Unterlagen am Montag einreichen darf. Colleague: Der Upload ist am Donnerstag wegen der Wartung nicht möglich. Melde dich bei Schwierigkeiten bis Mittwoch beim Sekretariat. Eine Verlängerung wird für jeden Fall einzeln geprüft.",
     "lines": [
      "Ich bitte um eine Verlängerung bis Montag.",
      "Wegen der Wartung kann ich am Donnerstag nichts hochladen.",
@@ -2080,7 +2080,7 @@
     "Wenn ich Sie richtig verstehe, geht es um …",
     "Einerseits …, andererseits …",
     "Wäre ein Wechselmodell denkbar?",
-    "Für Donnerstag fehlt noch eine Zusage."
+    "Für das vorgeschlagene Wechselmodell liegt noch keine Zustimmung vor."
    ],
    "steps": [
     "Identify the source fact, speaker or intended message.",
@@ -2102,8 +2102,8 @@
     "Für Donnerstag fehlt noch eine Zusage."
    ],
    "example": {
-    "task": "As moderator, ask one neutral question, propose a split schedule and record the response only if the parties explicitly agree.",
-    "answer": "Welche Nachmittage benötigen Sie zwingend? Wäre ein Wechselmodell an zwei Tagen denkbar? Eine tragfähige Zusammenfassung lautet: Einen Test am Dienstag haben beide bestätigt. Für Donnerstag fehlt noch eine Zusage. Keep the unresolved point visible.",
+    "task": "As moderator, ask one neutral question, propose a split schedule and write a decision record based only on the supplied dialogue.",
+    "answer": "Klärungsfrage: Welche Nachmittage brauchen Sie unbedingt für den Zugang? Vorschlag: Könnte Gruppe A den Raum dienstags nutzen und Gruppe B donnerstags ungestört arbeiten? Protokoll: Die Arbeitszeiten und der Zugang sind noch zu klären. Das vorgeschlagene Wechselmodell ist von keiner Seite bestätigt.",
     "lines": [
      "Wenn ich Sie richtig verstehe, geht es um …",
      "Einerseits …, andererseits …",
@@ -2196,8 +2196,8 @@
     "Ich bitte darum, den Vorgang zu prüfen."
    ],
    "example": {
-    "task": "Draft a reply requesting review because your confirmation was uploaded before the deadline. Give evidence and a next step without asserting any guaranteed exception.",
-    "answer": "Sehr geehrte Damen und Herren, laut Upload-Bestätigung habe ich den Nachweis vor Ablauf der Frist eingereicht. Die Bestätigung füge ich bei. Ich bitte darum, die Zurückstellung zu prüfen und mir mitzuteilen, ob weitere Unterlagen erforderlich sind. Keep the request and evidence distinct. The source grants no automatic approval.",
+    "task": "Your fictional case file shows a 30 June deadline. The upload confirmation records receipt of the attendance certificate on 28 June at 14:10. Ask the office to review the decision, cite the evidence and name a next step. Leave any exception open.",
+    "answer": "Sehr geehrte Damen und Herren, die beigefügte Upload-Bestätigung weist den Eingang meiner Teilnahmebestätigung am 28. Juni um 14:10 Uhr aus. Die Frist endete am 30. Juni. Ich bitte Sie, die Zurückstellung zu prüfen und mir mitzuteilen, ob weitere Unterlagen erforderlich sind. The receipt supplies the evidence, and a review remains a request.",
     "lines": [
      "sofern die Teilnahmebestätigung vorliegt",
      "anhand der Upload-Bestätigung",
@@ -2220,7 +2220,7 @@
    "pattern": [
     "Die Formulierung könnte ironisch gemeint sein.",
     "Dafür spricht der anschließende Gegensatz.",
-    "Der Ablauf geriet ins Stocken.",
+    "Laut Rezension fielen drei Proben aus.",
     "Aus dem Text geht die Absicht nicht eindeutig hervor."
    ],
    "steps": [
@@ -2244,7 +2244,7 @@
    ],
    "example": {
     "task": "Give one evidence-grounded interpretation of the review, then rewrite the internal version with a neutral collocation. Preserve uncertainty about the reviewer’s intention.",
-    "answer": "Die positive Formulierung könnte wegen des anschließenden Gegensatzes ironisch gemeint sein. Sachbericht: Der Ablauf geriet nach mehreren ausgefallenen Proben ins Stocken, und eine Rolle musste kurzfristig neu besetzt werden. Attribute interpretation and keep facts separate.",
+    "answer": "Die positive Formulierung könnte wegen des anschließenden Gegensatzes ironisch gemeint sein. Sachbericht: Laut Rezension fielen drei Proben aus. Zudem kam es kurzfristig zu einer Neubesetzung. The possible irony remains an interpretation. The cancellation count and the recasting are attributed facts.",
     "lines": [
      "Die Formulierung könnte ironisch gemeint sein.",
      "Dafür spricht der anschließende Gegensatz.",
@@ -2290,7 +2290,7 @@
     "Können Sie die Änderung kurz wiederholen?"
    ],
    "example": {
-    "task": "Record a two-minute exchange. Repair a misunderstood date and a misunderstood person. Without reading a script, answer a partner’s unexpected question about a moved meeting.",
+    "task": "Your partner thinks Frau Weber sends the report on Tuesday. The current note says that Herr Nowak sends it on Monday. Record a two-minute exchange that corrects both details. Then respond to an unplanned question from the partner about a moved meeting.",
     "answer": "One possible clarification: Nicht Frau Weber, sondern Herr Nowak schickt den Bericht. AM MONTAG geht er raus. If the listener can correctly repeat both details, annotate the exact line and pause that helped. A written script alone cannot evaluate intelligibility or spontaneous follow-up.",
     "lines": [
      "AM MONTAG geht er raus.",
@@ -2338,7 +2338,7 @@
    ],
    "example": {
     "task": "Compare both sources. Write a concise recommendation to management and a practical update for residents. Defend one trade-off in a live exchange, respond to a changed budget condition, then repeat with unseen source material after a gap.",
-    "answer": "A strong response distinguishes bookings from attendance, names staffing and time-limited funding, and proposes a reviewable next move. A management brief can propose a limited continuation with measured overtime. A resident message says whether appointments are available and when to check again. In a live defence, preserve the distinction under an unplanned objection.",
+    "answer": "A strong response distinguishes bookings from attendance, names the reported overtime and time-limited pilot funding, and proposes a reviewable next move. Management: Ich empfehle, den Versuch nur befristet fortzusetzen und die Überstunden sowie Buchungen und tatsächliche Teilnahme auszuwerten. Residents: Ob die Abendtermine weiter angeboten werden, ist noch nicht bestätigt. Bitte erkundigen Sie sich bei der Stadt nach den aktuellen Buchungsmöglichkeiten. In the oral defence, respond to the newly supplied budget condition before revising either message.",
     "lines": [
      "Laut den Pilotdaten wurden mehr Termine gebucht.",
      "Die Absagen blieben jedoch unverändert.",

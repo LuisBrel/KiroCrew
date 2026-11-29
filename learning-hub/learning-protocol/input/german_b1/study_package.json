@@ -24839,9 +24839,9 @@
               "term": "die Daten",
               "meaning": "data",
               "pos": "noun",
-              "gender": "die",
+              "gender": "die (plural form)",
               "example": "Persönliche Daten müssen geschützt werden.",
-              "plural": "—",
+              "plural": "die Daten",
               "dictionary_forms": {
                 "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
                 "plural": "die Daten"
@@ -28321,7 +28321,7 @@
               }
             },
             {
-              "term": "Vorschrift",
+              "term": "die Vorschrift",
               "meaning": "regulation, rule",
               "pos": "noun",
               "gender": "die",
@@ -28348,11 +28348,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "0ce420b458f335d3b9f05a6c63ce2dfa8adac300ca5fbda35b1b939bafbb31d4"
+                "binding_sha256": "b4cbf590680c89824cf9c7b194c5b15a867ccce3c6a26a167985214cc85c2073"
               }
             },
             {
-              "term": "Richtlinie",
+              "term": "die Richtlinie",
               "meaning": "guideline, directive",
               "pos": "noun",
               "gender": "die",
@@ -28379,11 +28379,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "644f0d5e0435d4cb0057be5523fcbd2a65fcd5d39b658f9c5e2db8e010c7f9ff"
+                "binding_sha256": "fa92f0b108fc01067a6840ac8aa2980d274a4dc95159b72d042740fda220aa9b"
               }
             },
             {
-              "term": "Zuschuss",
+              "term": "der Zuschuss",
               "meaning": "subsidy, grant",
               "pos": "noun",
               "gender": "der",
@@ -28410,11 +28410,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "0b5cc16f09451ed2d53c2653c41881435bd938b07b7bbf561d217af41c9749f4"
+                "binding_sha256": "19df8ba70e5042c06fa7868aad0abe03be2544cfda45a5c960eddf18d8f8b9b2"
               }
             },
             {
-              "term": "Verordnung",
+              "term": "die Verordnung",
               "meaning": "ordinance, regulation",
               "pos": "noun",
               "gender": "die",
@@ -28441,11 +28441,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "6b065c4a4da902a21d3559f748b162f5e49cc6056816b73540e0e70fdb30c7ed"
+                "binding_sha256": "4d7001c8e2f8d899986497d9dd44278ddc6e3edfd731a8f9422026237caad124"
               }
             },
             {
-              "term": "Erlass",
+              "term": "der Erlass",
               "meaning": "decree, edict",
               "pos": "noun",
               "gender": "der",
@@ -28472,11 +28472,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "a6426f4d4df1ee7dcc0d48a3bd41f09ee5f156d6f9688e95833538f3d72fefe3"
+                "binding_sha256": "931f7b44e32b9317b09747a1959d87cc3bab5a7a443aa0e872c364527b78b384"
               }
             },
             {
-              "term": "Bestimmung",
+              "term": "die Bestimmung",
               "meaning": "provision, rule",
               "pos": "noun",
               "gender": "die",
@@ -28503,11 +28503,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "96be51d80bc95f252bfde19f505cf73a25ccf7ab43949cadaaf3953cf8916839"
+                "binding_sha256": "ad7c3475fc87963e8a77266d9c084edd4b8ba0b1343e391cedff01f8f590abf0"
               }
             },
             {
-              "term": "Behörde",
+              "term": "die Behörde",
               "meaning": "authority, public agency",
               "pos": "noun",
               "gender": "die",
@@ -28534,11 +28534,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "6a82a44db6bcf567fea0aa9fe2ca4db696ed528f2338e54d0e7911be26615242"
+                "binding_sha256": "2eab118d62e2c26bc0144c4299667cf7294f98ccd45281fb878aa95a9008b419"
               }
             },
             {
-              "term": "Verwaltung",
+              "term": "die Verwaltung",
               "meaning": "administration",
               "pos": "noun",
               "gender": "die",
@@ -28565,11 +28565,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "babab03b19ff1b7f2ba9a3760dc64e3c4d74f476dd3bf317b0b9fe57f400b3c9"
+                "binding_sha256": "19fccc9e9541a2d307f7ae99bf9fa5033c13401db5dea0745845376a1c774c23"
               }
             },
             {
-              "term": "Auflage",
+              "term": "die Auflage",
               "meaning": "condition, requirement",
               "pos": "noun",
               "gender": "die",
@@ -28596,11 +28596,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "620e32d51a5f97c884619a249fc461f889b56b3a0af6199535b6286bc87c2d1b"
+                "binding_sha256": "138f0d5d4c1b26fde6313f42cd91e8d6d8a3e4beef491866ce623afa600efedc"
               }
             },
             {
-              "term": "Vorgabe",
+              "term": "die Vorgabe",
               "meaning": "specification, requirement",
               "pos": "noun",
               "gender": "die",
@@ -28627,11 +28627,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "f8c554c478280552acc07d801eafa63ff0c717e67d3f524d78adfa5fad66b722"
+                "binding_sha256": "7f3e922c5f5ab63a5cf9265db2049ea9ce998dbb72f01b9005267256074b3fdd"
               }
             },
             {
-              "term": "Subvention",
+              "term": "die Subvention",
               "meaning": "subsidy",
               "pos": "noun",
               "gender": "die",
@@ -28658,11 +28658,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "7cb374bf35c2cf65bec270750663f5dbc6bc7357f6dc4d9b3d7ad5ce51200bb6"
+                "binding_sha256": "e1db4d25c35d6e69803294219d70d323b4db009ad17441b4cf1ed4ea19a05743"
               }
             },
             {
-              "term": "Haushalt",
+              "term": "der Haushalt",
               "meaning": "budget (public finances)",
               "pos": "noun",
               "gender": "der",
@@ -28688,11 +28688,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "5b64faae8023cc22ca7b96569de2c66fd6c68d1af605af39d842c4707cab5ca1"
+                "binding_sha256": "9a90a894ae76bf28c6ef8f33d9f5a452a8fef0c6a25a3daed2589c8e0082adce"
               }
             },
             {
-              "term": "Zulassung",
+              "term": "die Zulassung",
               "meaning": "authorization, approval",
               "pos": "noun",
               "gender": "die",
@@ -28719,11 +28719,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "bd48eba70602ec8e794450b63e9dc7dd44220e9cb9edfb8c4aa6960bac4e24b3"
+                "binding_sha256": "1c7a05b12352d534642cd7d58afbd0ec151e96af4ec42a6a9dcd44b8914cd25d"
               }
             },
             {
-              "term": "Schadstoff",
+              "term": "der Schadstoff",
               "meaning": "pollutant, harmful substance",
               "pos": "noun",
               "gender": "der",
@@ -28749,11 +28749,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "6b57f44a07e5281d8f4066e35f46694590c4a6853dc7d53705973600a34f8923"
+                "binding_sha256": "ab930c5c203cd8f09255668e605dc892f296646a6a354b69dbbf95dff7d63ea7"
               }
             },
             {
-              "term": "Grenzwert",
+              "term": "der Grenzwert",
               "meaning": "limit value, threshold",
               "pos": "noun",
               "gender": "der",
@@ -28779,11 +28779,11 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "85a8eb20e5e7a2a720ed388d2f8c3cadc2866cf99a0fb703f40891652a0f8219"
+                "binding_sha256": "7a438ae9127c867e9002fbb78b35ecd9770e85c5fede8b4a0eddc332a5ae132c"
               }
             },
             {
-              "term": "Abgabe",
+              "term": "die Abgabe",
               "meaning": "levy, duty",
               "pos": "noun",
               "gender": "die",
@@ -28810,7 +28810,7 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "2cfac0cfe30cb0c445fdf507f2eea24cf4370063bdf538bfc439f603dda6a2d2"
+                "binding_sha256": "8e3fbc6bfd05f76b04f1b4b9eb0424815ceab012861e7dcc6055fb738b1da60a"
               }
             }
           ],
@@ -45109,7 +45109,7 @@
       "introduction": "A curriculum vocabulary bank, not a claim to contain every German word or an official universal CEFR vocabulary count. Track recognition, independent production and delayed use separately. Entries retain the canonical forms and their known limitations.",
       "lexicon": [
         {
-          "term": "Abgabe",
+          "term": "die Abgabe",
           "meaning": "levy, duty",
           "pos": "noun",
           "gender": "die",
@@ -45145,7 +45145,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "2cfac0cfe30cb0c445fdf507f2eea24cf4370063bdf538bfc439f603dda6a2d2"
+            "binding_sha256": "8e3fbc6bfd05f76b04f1b4b9eb0424815ceab012861e7dcc6055fb738b1da60a"
           }
         },
         {
@@ -46272,7 +46272,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "Auflage",
+          "term": "die Auflage",
           "meaning": "condition, requirement",
           "pos": "noun",
           "gender": "die",
@@ -46308,7 +46308,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "620e32d51a5f97c884619a249fc461f889b56b3a0af6199535b6286bc87c2d1b"
+            "binding_sha256": "138f0d5d4c1b26fde6313f42cd91e8d6d8a3e4beef491866ce623afa600efedc"
           }
         },
         {
@@ -48111,7 +48111,7 @@
           }
         },
         {
-          "term": "Behörde",
+          "term": "die Behörde",
           "meaning": "authority, public agency",
           "pos": "noun",
           "gender": "die",
@@ -48147,7 +48147,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "6a82a44db6bcf567fea0aa9fe2ca4db696ed528f2338e54d0e7911be26615242"
+            "binding_sha256": "2eab118d62e2c26bc0144c4299667cf7294f98ccd45281fb878aa95a9008b419"
           }
         },
         {
@@ -49181,7 +49181,7 @@
           }
         },
         {
-          "term": "Bestimmung",
+          "term": "die Bestimmung",
           "meaning": "provision, rule",
           "pos": "noun",
           "gender": "die",
@@ -49217,7 +49217,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "96be51d80bc95f252bfde19f505cf73a25ccf7ab43949cadaaf3953cf8916839"
+            "binding_sha256": "ad7c3475fc87963e8a77266d9c084edd4b8ba0b1343e391cedff01f8f590abf0"
           }
         },
         {
@@ -62682,8 +62682,8 @@
           "term": "die Daten",
           "meaning": "data",
           "pos": "noun",
-          "gender": "die",
-          "plural": "—",
+          "gender": "die (plural form)",
+          "plural": "die Daten",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -74376,7 +74376,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "Erlass",
+          "term": "der Erlass",
           "meaning": "decree, edict",
           "pos": "noun",
           "gender": "der",
@@ -74412,7 +74412,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "a6426f4d4df1ee7dcc0d48a3bd41f09ee5f156d6f9688e95833538f3d72fefe3"
+            "binding_sha256": "931f7b44e32b9317b09747a1959d87cc3bab5a7a443aa0e872c364527b78b384"
           }
         },
         {
@@ -77513,7 +77513,7 @@
           }
         },
         {
-          "term": "Grenzwert",
+          "term": "der Grenzwert",
           "meaning": "limit value, threshold",
           "pos": "noun",
           "gender": "der",
@@ -77548,7 +77548,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "85a8eb20e5e7a2a720ed388d2f8c3cadc2866cf99a0fb703f40891652a0f8219"
+            "binding_sha256": "7a438ae9127c867e9002fbb78b35ecd9770e85c5fede8b4a0eddc332a5ae132c"
           }
         },
         {
@@ -77711,7 +77711,7 @@
           }
         },
         {
-          "term": "Haushalt",
+          "term": "der Haushalt",
           "meaning": "budget (public finances)",
           "pos": "noun",
           "gender": "der",
@@ -77746,7 +77746,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "5b64faae8023cc22ca7b96569de2c66fd6c68d1af605af39d842c4707cab5ca1"
+            "binding_sha256": "9a90a894ae76bf28c6ef8f33d9f5a452a8fef0c6a25a3daed2589c8e0082adce"
           }
         },
         {
@@ -82091,7 +82091,7 @@
           }
         },
         {
-          "term": "Richtlinie",
+          "term": "die Richtlinie",
           "meaning": "guideline, directive",
           "pos": "noun",
           "gender": "die",
@@ -82127,7 +82127,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "644f0d5e0435d4cb0057be5523fcbd2a65fcd5d39b658f9c5e2db8e010c7f9ff"
+            "binding_sha256": "fa92f0b108fc01067a6840ac8aa2980d274a4dc95159b72d042740fda220aa9b"
           }
         },
         {
@@ -82529,7 +82529,7 @@
           }
         },
         {
-          "term": "Schadstoff",
+          "term": "der Schadstoff",
           "meaning": "pollutant, harmful substance",
           "pos": "noun",
           "gender": "der",
@@ -82564,7 +82564,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "6b57f44a07e5281d8f4066e35f46694590c4a6853dc7d53705973600a34f8923"
+            "binding_sha256": "ab930c5c203cd8f09255668e605dc892f296646a6a354b69dbbf95dff7d63ea7"
           }
         },
         {
@@ -85380,7 +85380,7 @@
           }
         },
         {
-          "term": "Subvention",
+          "term": "die Subvention",
           "meaning": "subsidy",
           "pos": "noun",
           "gender": "die",
@@ -85416,7 +85416,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "7cb374bf35c2cf65bec270750663f5dbc6bc7357f6dc4d9b3d7ad5ce51200bb6"
+            "binding_sha256": "e1db4d25c35d6e69803294219d70d323b4db009ad17441b4cf1ed4ea19a05743"
           }
         },
         {
@@ -89053,7 +89053,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "Verordnung",
+          "term": "die Verordnung",
           "meaning": "ordinance, regulation",
           "pos": "noun",
           "gender": "die",
@@ -89089,7 +89089,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "6b065c4a4da902a21d3559f748b162f5e49cc6056816b73540e0e70fdb30c7ed"
+            "binding_sha256": "4d7001c8e2f8d899986497d9dd44278ddc6e3edfd731a8f9422026237caad124"
           }
         },
         {
@@ -89575,7 +89575,7 @@
           }
         },
         {
-          "term": "Verwaltung",
+          "term": "die Verwaltung",
           "meaning": "administration",
           "pos": "noun",
           "gender": "die",
@@ -89611,7 +89611,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "babab03b19ff1b7f2ba9a3760dc64e3c4d74f476dd3bf317b0b9fe57f400b3c9"
+            "binding_sha256": "19fccc9e9541a2d307f7ae99bf9fa5033c13401db5dea0745845376a1c774c23"
           }
         },
         {
@@ -90474,7 +90474,7 @@
           }
         },
         {
-          "term": "Vorgabe",
+          "term": "die Vorgabe",
           "meaning": "specification, requirement",
           "pos": "noun",
           "gender": "die",
@@ -90510,7 +90510,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "f8c554c478280552acc07d801eafa63ff0c717e67d3f524d78adfa5fad66b722"
+            "binding_sha256": "7f3e922c5f5ab63a5cf9265db2049ea9ce998dbb72f01b9005267256074b3fdd"
           }
         },
         {
@@ -90719,7 +90719,7 @@
           }
         },
         {
-          "term": "Vorschrift",
+          "term": "die Vorschrift",
           "meaning": "regulation, rule",
           "pos": "noun",
           "gender": "die",
@@ -90755,7 +90755,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "0ce420b458f335d3b9f05a6c63ce2dfa8adac300ca5fbda35b1b939bafbb31d4"
+            "binding_sha256": "b4cbf590680c89824cf9c7b194c5b15a867ccce3c6a26a167985214cc85c2073"
           }
         },
         {
@@ -91963,7 +91963,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "Zulassung",
+          "term": "die Zulassung",
           "meaning": "authorization, approval",
           "pos": "noun",
           "gender": "die",
@@ -91999,7 +91999,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "bd48eba70602ec8e794450b63e9dc7dd44220e9cb9edfb8c4aa6960bac4e24b3"
+            "binding_sha256": "1c7a05b12352d534642cd7d58afbd0ec151e96af4ec42a6a9dcd44b8914cd25d"
           }
         },
         {
@@ -92616,7 +92616,7 @@
           }
         },
         {
-          "term": "Zuschuss",
+          "term": "der Zuschuss",
           "meaning": "subsidy, grant",
           "pos": "noun",
           "gender": "der",
@@ -92652,7 +92652,7 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "0b5cc16f09451ed2d53c2653c41881435bd938b07b7bbf561d217af41c9749f4"
+            "binding_sha256": "19df8ba70e5042c06fa7868aad0abe03be2544cfda45a5c960eddf18d8f8b9b2"
           }
         },
         {
@@ -94161,7 +94161,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "938d86cde30fab905583858bcb38ab63314dbec75edb3a378070de7ec119b74e",
+    "content_sha256": "a7a4bb35c734b37acc840f3f06650b60cc6fde8fb5edf4fe073ef4b3b20abc4a",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

@@ -54,9 +54,9 @@
       "objectives": [
         "Form the German perfect tense (Perfekt) correctly with the right auxiliary (haben or sein) plus a past participle.",
         "Build regular (ge...t), irregular (ge...en), separable (aufgestanden) and non-ge- (besucht, verstanden) past participles of high-frequency A2 verbs.",
-        "Narrate a sequence of past everyday events using time markers such as gestern, letzte Woche, zuerst, danach and schlieSSlich.",
-        "Conjugate sein, haben and the modal verbs (koennen, muessen, wollen, duerfen, sollen, mögen) in the simple past (Praeteritum).",
-        "Choose between Perfekt and Praeteritum in spoken narration the way native speakers do (Perfekt for most verbs, Praeteritum for sein/haben/modals)."
+        "Narrate a sequence of past everyday events using time markers such as gestern, letzte Woche, zuerst, danach and schließlich.",
+        "Conjugate sein, haben and the modal verbs (können, müssen, wollen, dürfen, sollen, mögen) in the simple past (Präteritum).",
+        "Choose between Perfekt and Präteritum in spoken narration the way native speakers do (Perfekt for most verbs, Präteritum for sein/haben/modals)."
       ],
       "sections": [
         {
@@ -164,7 +164,7 @@
               "review_of": "de.a1.0247.sp-ter"
             },
             {
-              "term": "schlieSSlich",
+              "term": "schließlich",
               "meaning": "finally, in the end",
               "pos": "adverb",
               "gender": "",
@@ -1564,16 +1564,16 @@
         },
         {
           "number": "1.2",
-          "title": "Das Praeteritum von sein, haben, Modalverben (Simple past of common verbs)",
-          "summary": "While most verbs use the Perfekt in spoken German, a small group of very frequent verbs prefers the simple past (Praeteritum) even in conversation: sein (war), haben (hatte) and the modal verbs (konnte, musste, wollte, durfte, sollte, mochte). These forms are essential for describing past states, feelings and abilities ('I was tired', 'I had no time', 'I couldn't come'). This section drills their conjugation and shows how they combine with an infinitive at the end of the sentence.",
+          "title": "Das Präteritum von sein, haben, Modalverben (Simple past of common verbs)",
+          "summary": "While most verbs use the Perfekt in spoken German, a small group of very frequent verbs prefers the simple past (Präteritum) even in conversation: sein (war), haben (hatte) and the modal verbs (konnte, musste, wollte, durfte, sollte, mochte). These forms are essential for describing past states, feelings and abilities ('I was tired', 'I had no time', 'I couldn't come'). This section drills their conjugation and shows how they combine with an infinitive at the end of the sentence.",
           "cando": [
             "I can describe past states and feelings with war and hatte (I was ill, I had no time).",
-            "I can say what I could, had to, wanted to or was allowed to do in the past using modal verbs in the Praeteritum.",
-            "I can combine the past narration in Perfekt with sein/haben/modals in the Praeteritum, the way native speakers do."
+            "I can say what I could, had to, wanted to or was allowed to do in the past using modal verbs in the Präteritum.",
+            "I can combine the past narration in Perfekt with sein/haben/modals in the Präteritum, the way native speakers do."
           ],
           "vocabulary": [
             {
-              "term": "das Praeteritum",
+              "term": "das Präteritum",
               "meaning": "the simple past (tense)",
               "pos": "noun",
               "gender": "das",
@@ -1582,7 +1582,7 @@
             },
             {
               "term": "war",
-              "meaning": "was (Praeteritum of sein)",
+              "meaning": "was (Präteritum of sein)",
               "pos": "verb",
               "gender": "",
               "example": "Ich war gestern sehr müde.",
@@ -1596,21 +1596,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich war gestern sehr müde.",
-                    "meaning": "was (Praeteritum of sein)"
+                    "meaning": "was (Präteritum of sein)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich war gestern sehr müde.",
-                    "meaning": "was (Praeteritum of sein)"
+                    "meaning": "was (Präteritum of sein)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of sein; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich war gestern sehr müde.",
-                    "meaning": "was (Praeteritum of sein)"
+                    "meaning": "was (Präteritum of sein)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -1628,14 +1628,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "031f77ccc144b75db0bfe28d166e9456d5f9e9eaf7d631fa46d301fcb65d5930"
+                "binding_sha256": "5021b654c56703a43e0a1026b2abb7ce00c73ca37379a72ce218928d27924cea"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "sein"
             },
             {
               "term": "waren",
-              "meaning": "were (Praeteritum of sein, plural)",
+              "meaning": "were (Präteritum of sein, plural)",
               "pos": "verb",
               "gender": "",
               "example": "Wir waren letztes Jahr in Österreich.",
@@ -1649,21 +1649,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Wir waren letztes Jahr in Österreich.",
-                    "meaning": "were (Praeteritum of sein, plural)"
+                    "meaning": "were (Präteritum of sein, plural)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Wir waren letztes Jahr in Österreich.",
-                    "meaning": "were (Praeteritum of sein, plural)"
+                    "meaning": "were (Präteritum of sein, plural)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of sein; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Wir waren letztes Jahr in Österreich.",
-                    "meaning": "were (Praeteritum of sein, plural)"
+                    "meaning": "were (Präteritum of sein, plural)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -1681,14 +1681,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "59cf137131439626f8feb330a083628e9e982536138ad80ab87ba6939682312f"
+                "binding_sha256": "b822466f0b8fc2170ed3fcd5057749480f6640bb06afcc60aa2f5d9435cdc7d2"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "sein"
             },
             {
               "term": "hatte",
-              "meaning": "had (Praeteritum of haben)",
+              "meaning": "had (Präteritum of haben)",
               "pos": "verb",
               "gender": "",
               "example": "Ich hatte keine Zeit.",
@@ -1702,21 +1702,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich hatte keine Zeit.",
-                    "meaning": "had (Praeteritum of haben)"
+                    "meaning": "had (Präteritum of haben)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich hatte keine Zeit.",
-                    "meaning": "had (Praeteritum of haben)"
+                    "meaning": "had (Präteritum of haben)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of haben; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich hatte keine Zeit.",
-                    "meaning": "had (Praeteritum of haben)"
+                    "meaning": "had (Präteritum of haben)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -1734,14 +1734,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "762dbf4f7aa854a904f2ea3efd2c6222c25c302074182e3af08694516b5b1fbc"
+                "binding_sha256": "ebec275e45bb27310411fe659600af75a5c4f255a188a8df31989d6c06285bc2"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "haben"
             },
             {
               "term": "hatten",
-              "meaning": "had (Praeteritum of haben, plural)",
+              "meaning": "had (Präteritum of haben, plural)",
               "pos": "verb",
               "gender": "",
               "example": "Wir hatten viel Spaß.",
@@ -1755,21 +1755,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Wir hatten viel Spaß.",
-                    "meaning": "had (Praeteritum of haben, plural)"
+                    "meaning": "had (Präteritum of haben, plural)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Wir hatten viel Spaß.",
-                    "meaning": "had (Praeteritum of haben, plural)"
+                    "meaning": "had (Präteritum of haben, plural)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of haben; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Wir hatten viel Spaß.",
-                    "meaning": "had (Praeteritum of haben, plural)"
+                    "meaning": "had (Präteritum of haben, plural)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -1787,14 +1787,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "cdd58c1da4b45ee8f5d76ae2a731562d00ee671f092e3f9d1a21df0532ce0da2"
+                "binding_sha256": "8c6c9cefde04e9e8f91c51f5b79c5574af20f0195e38fdf72b2000731c5bb4c6"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "haben"
             },
             {
               "term": "konnte",
-              "meaning": "could, was able to (Praeteritum of koennen)",
+              "meaning": "could, was able to (Präteritum of können)",
               "pos": "verb",
               "gender": "",
               "example": "Ich konnte gestern nicht kommen.",
@@ -1808,21 +1808,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich konnte gestern nicht kommen.",
-                    "meaning": "could, was able to (Praeteritum of koennen)"
+                    "meaning": "could, was able to (Präteritum of können)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich konnte gestern nicht kommen.",
-                    "meaning": "could, was able to (Praeteritum of koennen)"
+                    "meaning": "could, was able to (Präteritum of können)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of können; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich konnte gestern nicht kommen.",
-                    "meaning": "could, was able to (Praeteritum of koennen)"
+                    "meaning": "could, was able to (Präteritum of können)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -1840,14 +1840,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "d6bc703e7342873fb78bd76d825756d137761b0e3ac405609d8f21eb1a1d9f38"
+                "binding_sha256": "3853c4bfcb3ddfbd1bd813d0043739b57bf8094c02f53be13e6d97a9a097c87e"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "können"
             },
             {
               "term": "musste",
-              "meaning": "had to (Praeteritum of muessen)",
+              "meaning": "had to (Präteritum of müssen)",
               "pos": "verb",
               "gender": "",
               "example": "Er musste lange arbeiten.",
@@ -1861,21 +1861,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Er musste lange arbeiten.",
-                    "meaning": "had to (Praeteritum of muessen)"
+                    "meaning": "had to (Präteritum of müssen)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Er musste lange arbeiten.",
-                    "meaning": "had to (Praeteritum of muessen)"
+                    "meaning": "had to (Präteritum of müssen)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of müssen; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Er musste lange arbeiten.",
-                    "meaning": "had to (Praeteritum of muessen)"
+                    "meaning": "had to (Präteritum of müssen)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -1893,14 +1893,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "c18ab2fcebe2a77e31ff46861afe08b3a13c0ffd4def72d17b9439b193dbf9f3"
+                "binding_sha256": "d6cebe53dae7949c180633c1c89cc88b24feeb387f4c711998b9425a836a8e6a"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "müssen"
             },
             {
               "term": "wollte",
-              "meaning": "wanted to (Praeteritum of wollen)",
+              "meaning": "wanted to (Präteritum of wollen)",
               "pos": "verb",
               "gender": "",
               "example": "Sie wollte ins Kino gehen.",
@@ -1914,21 +1914,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Sie wollte ins Kino gehen.",
-                    "meaning": "wanted to (Praeteritum of wollen)"
+                    "meaning": "wanted to (Präteritum of wollen)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Sie wollte ins Kino gehen.",
-                    "meaning": "wanted to (Praeteritum of wollen)"
+                    "meaning": "wanted to (Präteritum of wollen)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of wollen; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Sie wollte ins Kino gehen.",
-                    "meaning": "wanted to (Praeteritum of wollen)"
+                    "meaning": "wanted to (Präteritum of wollen)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -1946,14 +1946,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "397ef0994159cf4addbd770f99e11613f614851f3bbad57b7679fae4101293a2"
+                "binding_sha256": "2e6d1b6dd948cf45430e0a9483edf681ddae94f875168d01c61b33b9c8fec254"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "wollen"
             },
             {
               "term": "durfte",
-              "meaning": "was allowed to (Praeteritum of duerfen)",
+              "meaning": "was allowed to (Präteritum of dürfen)",
               "pos": "verb",
               "gender": "",
               "example": "Als Kind durfte ich nicht lange fernsehen.",
@@ -1967,21 +1967,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Als Kind durfte ich nicht lange fernsehen.",
-                    "meaning": "was allowed to (Praeteritum of duerfen)"
+                    "meaning": "was allowed to (Präteritum of dürfen)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Als Kind durfte ich nicht lange fernsehen.",
-                    "meaning": "was allowed to (Praeteritum of duerfen)"
+                    "meaning": "was allowed to (Präteritum of dürfen)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of dürfen; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Als Kind durfte ich nicht lange fernsehen.",
-                    "meaning": "was allowed to (Praeteritum of duerfen)"
+                    "meaning": "was allowed to (Präteritum of dürfen)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -1999,14 +1999,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "94b2f6b3a3e0f8bea689ed1233e3323161d011614e685dacdd35b906cc285978"
+                "binding_sha256": "3eb3f3c10a15439de8516261ce80d90e3af96ad2ab70ee639f3c94ab4d11ad04"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "dürfen"
             },
             {
               "term": "sollte",
-              "meaning": "was supposed to, should (Praeteritum of sollen)",
+              "meaning": "was supposed to, should (Präteritum of sollen)",
               "pos": "verb",
               "gender": "",
               "example": "Ich sollte den Arzt anrufen.",
@@ -2020,21 +2020,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich sollte den Arzt anrufen.",
-                    "meaning": "was supposed to, should (Praeteritum of sollen)"
+                    "meaning": "was supposed to, should (Präteritum of sollen)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich sollte den Arzt anrufen.",
-                    "meaning": "was supposed to, should (Praeteritum of sollen)"
+                    "meaning": "was supposed to, should (Präteritum of sollen)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of sollen; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Ich sollte den Arzt anrufen.",
-                    "meaning": "was supposed to, should (Praeteritum of sollen)"
+                    "meaning": "was supposed to, should (Präteritum of sollen)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -2052,14 +2052,14 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "aa1f8edf19fcf32616a8c3b56bbfae8fb4e2d5610e9881faab1a6562c55138b2"
+                "binding_sha256": "bf8145cd567fc9d6d2e63db3670fca924285b4cc41297c5e4c2c84b11705df4e"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "sollen"
             },
             {
               "term": "mochte",
-              "meaning": "liked (Praeteritum of mögen)",
+              "meaning": "liked (Präteritum of mögen)",
               "pos": "verb",
               "gender": "",
               "example": "Als Kind mochte ich kein Gemüse.",
@@ -2073,21 +2073,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Als Kind mochte ich kein Gemüse.",
-                    "meaning": "liked (Praeteritum of mögen)"
+                    "meaning": "liked (Präteritum of mögen)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Als Kind mochte ich kein Gemüse.",
-                    "meaning": "liked (Praeteritum of mögen)"
+                    "meaning": "liked (Präteritum of mögen)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of mögen; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Als Kind mochte ich kein Gemüse.",
-                    "meaning": "liked (Praeteritum of mögen)"
+                    "meaning": "liked (Präteritum of mögen)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -2105,13 +2105,13 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "83bff678e1cd7a8e55f3a6c76348a1c0e0f3854200fed8144c962c2fe3e8952d"
+                "binding_sha256": "ee7ec0d2939476fe90ef785d0252b5a2e3a3831e508dc1ce684c7fc4df8d814d"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "mögen"
             },
             {
-              "term": "koennen",
+              "term": "können",
               "meaning": "to be able to, can",
               "pos": "modal verb",
               "gender": "",
@@ -2158,11 +2158,11 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "3e59322c85675879c81e6802153383efec64cb8b1924a799888a2f0dcdc408a2"
+                "binding_sha256": "5b0c488f89dd490f272dac11dceda9ef5c41f37933bc8674eaa01cd65b907678"
               }
             },
             {
-              "term": "muessen",
+              "term": "müssen",
               "meaning": "to have to, must",
               "pos": "modal verb",
               "gender": "",
@@ -2209,7 +2209,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "130d0730732d2d7bd2a0e48981c1e74857ef2142e7e570168a5c7b52202ff6f6"
+                "binding_sha256": "b994d4d76cf6fd9558313ed3b32b050ac9f44a8efc0868c49fd01e1690c0cd8f"
               }
             },
             {
@@ -2286,7 +2286,7 @@
               }
             },
             {
-              "term": "duerfen",
+              "term": "dürfen",
               "meaning": "to be allowed to, may",
               "pos": "modal verb",
               "gender": "",
@@ -2333,7 +2333,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "f9d2a4edc90198785fe8affb45e307d1cfe6f40fc1549361eec51f8f915d4401"
+                "binding_sha256": "c35b5537ad2e7762353fd374db4fcc29220fbba2748a86cdf3af46551fd44a37"
               }
             },
             {
@@ -2625,7 +2625,7 @@
               }
             },
             {
-              "term": "das Glueck",
+              "term": "das Glück",
               "meaning": "the luck; happiness",
               "pos": "noun",
               "gender": "das",
@@ -2650,7 +2650,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "651f8b3209e8c9034dc1625ef65546b784bc1a87859fa54303d8c4dc18bf50d5"
+                "binding_sha256": "fc57a603e6258ffe5f9de6e6582cfaeca27ddc87e6b7ddcad13c0bf01ab9c9f2"
               },
               "display_spelling": "das Glück"
             },
@@ -2690,7 +2690,7 @@
               "pos": "noun",
               "gender": "das",
               "example": "Ich konnte nicht kommen, weil ich Fieber hatte.",
-              "plural": "die Fieber",
+              "plural": "Ohne gewöhnlichen Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "das",
                 "gender": "neuter (neutrum)",
@@ -2713,6 +2713,18 @@
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
                 "binding_sha256": "de5c60f0b9326538faccdf40aa022f0dd003af11240db15b37b90fa5f0405f01"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "number_scope": {
+                    "value": "The everyday symptom takes singular agreement. Medical names can distinguish types of fever.",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "40f1212e7d91bc3a261a3ac0800524cc34e766c328120eb5ebeb52b5c3c4f4b4"
               }
             },
             {
@@ -3002,14 +3014,14 @@
             },
             {
               "term": "es gab",
-              "meaning": "there was / there were (Praeteritum of es gibt)",
+              "meaning": "there was / there were (Präteritum of es gibt)",
               "pos": "phrase",
               "gender": "",
               "example": "Damals gab es kein Handy."
             },
             {
               "term": "wurde",
-              "meaning": "became (Praeteritum of werden)",
+              "meaning": "became (Präteritum of werden)",
               "pos": "verb",
               "gender": "",
               "example": "Das Wetter wurde plötzlich schlecht.",
@@ -3023,21 +3035,21 @@
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Das Wetter wurde plötzlich schlecht.",
-                    "meaning": "became (Praeteritum of werden)"
+                    "meaning": "became (Präteritum of werden)"
                   },
                   "reflexivity": {
                     "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Das Wetter wurde plötzlich schlecht.",
-                    "meaning": "became (Praeteritum of werden)"
+                    "meaning": "became (Präteritum of werden)"
                   },
                   "verb_role": {
                     "value": "Finite Präteritum form of werden; not an infinitive or new headword",
                     "basis_type": "author-construction-analysis",
                     "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                     "example": "Das Wetter wurde plötzlich schlecht.",
-                    "meaning": "became (Praeteritum of werden)"
+                    "meaning": "became (Präteritum of werden)"
                   },
                   "separability": {
                     "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -3055,7 +3067,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "3896732f077198c747dfae983508deb7d3b1c122a6a9a5bf45e0bdd4120fe070"
+                "binding_sha256": "845ca360f8a5ba37930e51c782ba30c3f1c1ab75311749e91c57080752a04bd0"
               },
               "lexical_form_type": "finite-past",
               "base_infinitive": "werden"
@@ -3139,7 +3151,7 @@
           ],
           "paradigms": [
             {
-              "title": "sein - Praeteritum (was/were)",
+              "title": "sein - Präteritum (was/were)",
               "headers": [
                 "Person",
                 "Form",
@@ -3179,7 +3191,7 @@
               ]
             },
             {
-              "title": "haben - Praeteritum (had)",
+              "title": "haben - Präteritum (had)",
               "headers": [
                 "Person",
                 "Form",
@@ -3219,8 +3231,8 @@
               ]
             },
             {
-              "title": "Modal verbs - Praeteritum (ich / er-sie-es form, no umlaut)",
-              "note": "In the Praeteritum modal verbs LOSE the umlaut and add a -t-: koennen -> konnte, muessen -> musste, duerfen -> durfte, mögen -> mochte. The ich and er/sie/es forms are identical.",
+              "title": "Modal verbs - Präteritum (ich / er-sie-es form, no umlaut)",
+              "note": "In the Präteritum modal verbs LOSE the umlaut and add a -t-: können -> konnte, müssen -> musste, dürfen -> durfte, mögen -> mochte. The ich and er/sie/es forms are identical.",
               "headers": [
                 "Infinitive",
                 "Meaning",
@@ -3229,13 +3241,13 @@
               ],
               "rows": [
                 [
-                  "koennen",
+                  "können",
                   "could / was able to",
                   "konnte",
                   "konnten"
                 ],
                 [
-                  "muessen",
+                  "müssen",
                   "had to",
                   "musste",
                   "mussten"
@@ -3247,7 +3259,7 @@
                   "wollten"
                 ],
                 [
-                  "duerfen",
+                  "dürfen",
                   "was allowed to",
                   "durfte",
                   "durften"
@@ -3267,7 +3279,7 @@
               ]
             },
             {
-              "title": "koennen - full Praeteritum conjugation",
+              "title": "können - full Präteritum conjugation",
               "headers": [
                 "Person",
                 "Form"
@@ -3300,7 +3312,7 @@
               ]
             },
             {
-              "title": "Modal verb + infinitive at the end (Praeteritum)",
+              "title": "Modal verb + infinitive at the end (Präteritum)",
               "note": "The modal is conjugated in position 2; the main verb stays as an infinitive at the end of the clause.",
               "headers": [
                 "Subject",
@@ -3420,34 +3432,34 @@
               ]
             }
           ],
-          "pronunciation": "The double consonant in the modal Praeteritum forms signals a SHORT stressed vowel: konnte, musste, wollte, durfte, sollte, mochte are all pronounced with a short, sharp vowel (KONN-te, not 'KOH-ne'). Contrast this with the long vowels of the infinitives without umlaut change. Note the tricky pair 'war' (long open 'a', like English 'var') vs 'wahr' (true) - same sound, different word. 'hatte' has a short 'a' and a clearly doubled t. The final -e in war-te-type endings is the unstressed schwa; don't stress it.",
+          "pronunciation": "The double consonant in the modal Präteritum forms signals a SHORT stressed vowel: konnte, musste, wollte, durfte, sollte, mochte are all pronounced with a short, sharp vowel (KONN-te, not 'KOH-ne'). Contrast this with the long vowels of the infinitives without umlaut change. Note the tricky pair 'war' (long open 'a', like English 'var') vs 'wahr' (true) - same sound, different word. 'hatte' has a short 'a' and a clearly doubled t. The final -e in war-te-type endings is the unstressed schwa; don't stress it.",
           "practice_problems": [
             {
-              "problem": "Fill in the Praeteritum of sein: 'Gestern ___ ich sehr müde und meine Kinder ___ krank.'",
+              "problem": "Fill in the Präteritum of sein: 'Gestern ___ ich sehr müde und meine Kinder ___ krank.'",
               "hint": "ich -> war; plural (Kinder) -> waren.",
               "answer": "Gestern war ich sehr müde und meine Kinder waren krank.",
               "difficulty": "easy"
             },
             {
-              "problem": "Fill in the Praeteritum of haben: 'Wir ___ am Samstag keine Zeit, und du ___ Pech mit dem Wetter.'",
+              "problem": "Fill in the Präteritum of haben: 'Wir ___ am Samstag keine Zeit, und du ___ Pech mit dem Wetter.'",
               "hint": "wir -> hatten; du -> hattest.",
               "answer": "Wir hatten am Samstag keine Zeit, und du hattest Pech mit dem Wetter.",
               "difficulty": "easy"
             },
             {
-              "problem": "Put the modal into the Praeteritum: 'Ich (müssen) ___ lange arbeiten, deshalb (können) ___ ich nicht kommen.'",
+              "problem": "Put the modal into the Präteritum: 'Ich (müssen) ___ lange arbeiten, deshalb (können) ___ ich nicht kommen.'",
               "hint": "müssen -> musste; können -> konnte (no umlaut, add -t-).",
               "answer": "Ich musste lange arbeiten, deshalb konnte ich nicht kommen.",
               "difficulty": "medium"
             },
             {
-              "problem": "Complete with the correct modal in the Praeteritum: 'Als Kind ___ ich kein Gemüse (mögen), aber ich ___ es trotzdem essen (müssen).'",
+              "problem": "Complete with the correct modal in the Präteritum: 'Als Kind ___ ich kein Gemüse (mögen), aber ich ___ es trotzdem essen (müssen).'",
               "hint": "mögen -> mochte; müssen -> musste; infinitive essen goes to the end.",
               "answer": "Als Kind mochte ich kein Gemüse, aber ich musste es trotzdem essen.",
               "difficulty": "medium"
             },
             {
-              "problem": "Translate into German using the Praeteritum: 'She wanted to go to the cinema, but she wasn't allowed to, because she had no time.'",
+              "problem": "Translate into German using the Präteritum: 'She wanted to go to the cinema, but she wasn't allowed to, because she had no time.'",
               "hint": "wollen -> wollte + gehen; dürfen -> durfte (nicht); haben -> hatte; use 'weil' with verb at the end.",
               "answer": "Sie wollte ins Kino gehen, aber sie durfte nicht, weil sie keine Zeit hatte.",
               "difficulty": "hard"
@@ -3461,22 +3473,22 @@
           ],
           "recall_questions": [
             {
-              "question": "Why do sein, haben and the modal verbs usually appear in the Praeteritum rather than the Perfekt, even in speech?",
-              "answer": "These very frequent verbs sound more natural and are shorter in the Praeteritum (war, hatte, konnte...), so German speakers prefer war/hatte/konnte in conversation, while they use the Perfekt for most other verbs.",
+              "question": "Why do sein, haben and the modal verbs usually appear in the Präteritum rather than the Perfekt, even in speech?",
+              "answer": "These very frequent verbs sound more natural and are shorter in the Präteritum (war, hatte, konnte...), so German speakers prefer war/hatte/konnte in conversation, while they use the Perfekt for most other verbs.",
               "type": "grammar"
             },
             {
-              "question": "What happens to the umlaut of modal verbs in the Praeteritum? Give three examples.",
-              "answer": "Modal verbs lose the umlaut and add a -t-: koennen -> konnte, muessen -> musste, duerfen -> durfte (also mögen -> mochte). wollen and sollen have no umlaut anyway: wollte, sollte.",
+              "question": "What happens to the umlaut of modal verbs in the Präteritum? Give three examples.",
+              "answer": "Modal verbs lose the umlaut and add a -t-: können -> konnte, müssen -> musste, dürfen -> durfte (also mögen -> mochte). wollen and sollen have no umlaut anyway: wollte, sollte.",
               "type": "grammar"
             },
             {
-              "question": "Give the Praeteritum forms of sein and haben for ich, du and wir.",
+              "question": "Give the Präteritum forms of sein and haben for ich, du and wir.",
               "answer": "sein: ich war, du warst, wir waren. haben: ich hatte, du hattest, wir hatten.",
               "type": "recall"
             },
             {
-              "question": "Where does the main verb go when you use a modal verb in the Praeteritum, e.g. 'I had to work'?",
+              "question": "Where does the main verb go when you use a modal verb in the Präteritum, e.g. 'I had to work'?",
               "answer": "The modal is conjugated in position 2 and the main verb stays as an infinitive at the end of the clause: 'Ich musste arbeiten.'",
               "type": "application"
             }
@@ -3489,9 +3501,9 @@
           ],
           "voice_activity": "Use this lesson’s can-do goal and vocabulary in a short exchange. The tutor asks one question, waits, prompts one high-value repair, and changes one detail. Finish by summarizing the exchange without reading the model. Written dialogue alone is not listening evidence.",
           "key_points": [
-            "While most verbs use the Perfekt in spoken German, a small group of very frequent verbs prefers the simple past (Praeteritum) even in conversation: sein (war), haben (hatte) and the modal verbs (konnte, musste, wollte, durfte, sollte, mochte). ",
+            "While most verbs use the Perfekt in spoken German, a small group of very frequent verbs prefers the simple past (Präteritum) even in conversation: sein (war), haben (hatte) and the modal verbs (konnte, musste, wollte, durfte, sollte, mochte). ",
             "I can describe past states and feelings with war and hatte (I was ill, I had no time).",
-            "I can say what I could, had to, wanted to or was allowed to do in the past using modal verbs in the Praeteritum."
+            "I can say what I could, had to, wanted to or was allowed to do in the past using modal verbs in the Präteritum."
           ],
           "generated_scaffold_replacements": [
             {
@@ -3563,18 +3575,18 @@
           "type": "grammar"
         },
         {
-          "question": "Complete with the Praeteritum of sein and haben: 'Gestern ___ ich krank. Ich ___ Fieber und keine Kraft.'",
+          "question": "Complete with the Präteritum of sein and haben: 'Gestern ___ ich krank. Ich ___ Fieber und keine Kraft.'",
           "answer": "Gestern war ich krank. Ich hatte Fieber und keine Kraft.",
           "type": "recall"
         },
         {
-          "question": "Put the modal verbs into the Praeteritum: 'Ich (wollen) ___ kommen, aber ich (können) ___ nicht, weil ich (müssen) ___ arbeiten.'",
+          "question": "Put the modal verbs into the Präteritum: 'Ich (wollen) ___ kommen, aber ich (können) ___ nicht, weil ich (müssen) ___ arbeiten.'",
           "answer": "Ich wollte kommen, aber ich konnte nicht, weil ich arbeiten musste. (In the weil-clause the modal musste goes to the very end.)",
           "type": "application"
         },
         {
           "question": "A native speaker narrates a weekend. Which tense do they use for regular action verbs, and which for sein/haben/modals? Give a one-sentence example that mixes both.",
-          "answer": "Perfekt for most action verbs and Praeteritum for sein/haben/modals. Example: 'Am Wochenende bin ich nach Hamburg gefahren, aber das Wetter war schlecht und ich konnte nicht an den Strand gehen.'",
+          "answer": "Perfekt for most action verbs and Präteritum for sein/haben/modals. Example: 'Am Wochenende bin ich nach Hamburg gefahren, aber das Wetter war schlecht und ich konnte nicht an den Strand gehen.'",
           "type": "synthesis"
         }
       ],
@@ -9265,7 +9277,19 @@
               "pos": "noun",
               "gender": "der",
               "example": "Der Husten wird nachts schlimmer. (The cough gets worse at night.)",
-              "plural": "die Husten"
+              "plural": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "number_scope": {
+                    "value": "The everyday symptom takes singular agreement. Count an episode with Hustenanfall.",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "737f0b4ba8fac9f2b53cd4c6590bae7ef529bf97a779360eb625cdf226385062"
+              }
             },
             {
               "term": "der Schnupfen",
@@ -9273,7 +9297,19 @@
               "pos": "noun",
               "gender": "der",
               "example": "Ich habe Schnupfen und muss oft niesen. (I have a runny nose and often have to sneeze.)",
-              "plural": "die Schnupfen"
+              "plural": "Ohne gewöhnlichen Plural in dieser Bedeutung",
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "number_scope": {
+                    "value": "The everyday symptom takes singular agreement. Specify an episode or type when needed.",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Restricted to the everyday meaning and example taught on this card."
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "b445d7a61424f6a78ce50a5d18fdda16d717ed5a318c876fccf76d1922023805"
+              }
             },
             {
               "term": "die Grippe",
@@ -23401,7 +23437,7 @@
       "definition": "later"
     },
     {
-      "term": "schlieSSlich",
+      "term": "schließlich",
       "definition": "finally, in the end"
     },
     {
@@ -26577,7 +26613,7 @@
           "meaning": "the fever",
           "pos": "noun",
           "gender": "das",
-          "plural": "die Fieber",
+          "plural": "Ohne gewöhnlichen Plural in dieser Bedeutung",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -26610,6 +26646,18 @@
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
             "binding_sha256": "de5c60f0b9326538faccdf40aa022f0dd003af11240db15b37b90fa5f0405f01"
+          },
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "number_scope": {
+                "value": "The everyday symptom takes singular agreement. Medical names can distinguish types of fever.",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "40f1212e7d91bc3a261a3ac0800524cc34e766c328120eb5ebeb52b5c3c4f4b4"
           }
         },
         {
@@ -26943,7 +26991,7 @@
           }
         },
         {
-          "term": "das Glueck",
+          "term": "das Glück",
           "meaning": "the luck; happiness",
           "pos": "noun",
           "gender": "das",
@@ -26977,7 +27025,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "651f8b3209e8c9034dc1625ef65546b784bc1a87859fa54303d8c4dc18bf50d5"
+            "binding_sha256": "fc57a603e6258ffe5f9de6e6582cfaeca27ddc87e6b7ddcad13c0bf01ab9c9f2"
           },
           "display_spelling": "das Glück"
         },
@@ -27529,7 +27577,7 @@
           }
         },
         {
-          "term": "das Praeteritum",
+          "term": "das Präteritum",
           "meaning": "the simple past (tense)",
           "pos": "noun",
           "gender": "das",
@@ -29515,7 +29563,7 @@
           "meaning": "cough",
           "pos": "noun",
           "gender": "der",
-          "plural": "die Husten",
+          "plural": "Ohne gewöhnlichen Plural in dieser Bedeutung",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -29525,7 +29573,19 @@
           "example": "Der Husten wird nachts schlimmer. (The cough gets worse at night.)",
           "id": "de.a2.0238.husten",
           "level": "A2",
-          "morphology_provenance": "not-applicable-or-pending"
+          "morphology_provenance": "not-applicable-or-pending",
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "number_scope": {
+                "value": "The everyday symptom takes singular agreement. Count an episode with Hustenanfall.",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "737f0b4ba8fac9f2b53cd4c6590bae7ef529bf97a779360eb625cdf226385062"
+          }
         },
         {
           "term": "der Journalist",
@@ -30636,7 +30696,7 @@
           "meaning": "runny nose, head cold",
           "pos": "noun",
           "gender": "der",
-          "plural": "die Schnupfen",
+          "plural": "Ohne gewöhnlichen Plural in dieser Bedeutung",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -30646,7 +30706,19 @@
           "example": "Ich habe Schnupfen und muss oft niesen. (I have a runny nose and often have to sneeze.)",
           "id": "de.a2.0239.schnupfen",
           "level": "A2",
-          "morphology_provenance": "not-applicable-or-pending"
+          "morphology_provenance": "not-applicable-or-pending",
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "number_scope": {
+                "value": "The everyday symptom takes singular agreement. Specify an episode or type when needed.",
+                "basis_type": "author-construction-analysis",
+                "basis": "Restricted to the everyday meaning and example taught on this card."
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "b445d7a61424f6a78ce50a5d18fdda16d717ed5a318c876fccf76d1922023805"
+          }
         },
         {
           "term": "der Schreibtisch",
@@ -36294,7 +36366,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "duerfen",
+          "term": "dürfen",
           "meaning": "to be allowed to, may",
           "pos": "verb",
           "gender": "",
@@ -36349,14 +36421,14 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "bda4eae62197057c4b0244ff6501b6dd961d417087170fc22ad7203df7dd8c1a"
+            "binding_sha256": "2f749be504c70c26a0907de692fe96768eeff32edcec616733da64f6ec682991"
           },
           "spelling_alias_of": "de.a2.0281.d-rfen",
           "display_spelling": "dürfen"
         },
         {
           "term": "durfte",
-          "meaning": "was allowed to (Praeteritum of duerfen)",
+          "meaning": "was allowed to (Präteritum of dürfen)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -36378,21 +36450,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Als Kind durfte ich nicht lange fernsehen.",
-                "meaning": "was allowed to (Praeteritum of duerfen)"
+                "meaning": "was allowed to (Präteritum of dürfen)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Als Kind durfte ich nicht lange fernsehen.",
-                "meaning": "was allowed to (Praeteritum of duerfen)"
+                "meaning": "was allowed to (Präteritum of dürfen)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of dürfen; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Als Kind durfte ich nicht lange fernsehen.",
-                "meaning": "was allowed to (Praeteritum of duerfen)"
+                "meaning": "was allowed to (Präteritum of dürfen)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -36410,7 +36482,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "94b2f6b3a3e0f8bea689ed1233e3323161d011614e685dacdd35b906cc285978"
+            "binding_sha256": "3eb3f3c10a15439de8516261ce80d90e3af96ad2ab70ee639f3c94ab4d11ad04"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "dürfen"
@@ -37729,7 +37801,7 @@
         },
         {
           "term": "es gab",
-          "meaning": "there was / there were (Praeteritum of es gibt)",
+          "meaning": "there was / there were (Präteritum of es gibt)",
           "pos": "phrase",
           "gender": "",
           "plural": "",
@@ -39444,7 +39516,7 @@
         },
         {
           "term": "hatte",
-          "meaning": "had (Praeteritum of haben)",
+          "meaning": "had (Präteritum of haben)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -39466,21 +39538,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich hatte keine Zeit.",
-                "meaning": "had (Praeteritum of haben)"
+                "meaning": "had (Präteritum of haben)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich hatte keine Zeit.",
-                "meaning": "had (Praeteritum of haben)"
+                "meaning": "had (Präteritum of haben)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of haben; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich hatte keine Zeit.",
-                "meaning": "had (Praeteritum of haben)"
+                "meaning": "had (Präteritum of haben)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -39498,14 +39570,14 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "762dbf4f7aa854a904f2ea3efd2c6222c25c302074182e3af08694516b5b1fbc"
+            "binding_sha256": "ebec275e45bb27310411fe659600af75a5c4f255a188a8df31989d6c06285bc2"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "haben"
         },
         {
           "term": "hatten",
-          "meaning": "had (Praeteritum of haben, plural)",
+          "meaning": "had (Präteritum of haben, plural)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -39527,21 +39599,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Wir hatten viel Spaß.",
-                "meaning": "had (Praeteritum of haben, plural)"
+                "meaning": "had (Präteritum of haben, plural)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Wir hatten viel Spaß.",
-                "meaning": "had (Praeteritum of haben, plural)"
+                "meaning": "had (Präteritum of haben, plural)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of haben; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Wir hatten viel Spaß.",
-                "meaning": "had (Praeteritum of haben, plural)"
+                "meaning": "had (Präteritum of haben, plural)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -39559,7 +39631,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "cdd58c1da4b45ee8f5d76ae2a731562d00ee671f092e3f9d1a21df0532ce0da2"
+            "binding_sha256": "8c6c9cefde04e9e8f91c51f5b79c5574af20f0195e38fdf72b2000731c5bb4c6"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "haben"
@@ -40068,7 +40140,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "koennen",
+          "term": "können",
           "meaning": "to be able to, can",
           "pos": "verb",
           "gender": "",
@@ -40123,14 +40195,14 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "48b79ec0be73ae12703e97d1b9b82c905165c39c81786783df81093e1d5ee145"
+            "binding_sha256": "1255b9211fce0ce4c0b2218afced4af8648133fe918c3064dd93fec2957668c8"
           },
           "spelling_alias_of": "de.a2.0279.k-nnen",
           "display_spelling": "können"
         },
         {
           "term": "konnte",
-          "meaning": "could, was able to (Praeteritum of koennen)",
+          "meaning": "could, was able to (Präteritum of können)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -40152,21 +40224,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich konnte gestern nicht kommen.",
-                "meaning": "could, was able to (Praeteritum of koennen)"
+                "meaning": "could, was able to (Präteritum of können)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich konnte gestern nicht kommen.",
-                "meaning": "could, was able to (Praeteritum of koennen)"
+                "meaning": "could, was able to (Präteritum of können)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of können; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich konnte gestern nicht kommen.",
-                "meaning": "could, was able to (Praeteritum of koennen)"
+                "meaning": "could, was able to (Präteritum of können)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -40184,7 +40256,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "d6bc703e7342873fb78bd76d825756d137761b0e3ac405609d8f21eb1a1d9f38"
+            "binding_sha256": "3853c4bfcb3ddfbd1bd813d0043739b57bf8094c02f53be13e6d97a9a097c87e"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "können"
@@ -40943,7 +41015,7 @@
         },
         {
           "term": "mochte",
-          "meaning": "liked (Praeteritum of mögen)",
+          "meaning": "liked (Präteritum of mögen)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -40965,21 +41037,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Als Kind mochte ich kein Gemüse.",
-                "meaning": "liked (Praeteritum of mögen)"
+                "meaning": "liked (Präteritum of mögen)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Als Kind mochte ich kein Gemüse.",
-                "meaning": "liked (Praeteritum of mögen)"
+                "meaning": "liked (Präteritum of mögen)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of mögen; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Als Kind mochte ich kein Gemüse.",
-                "meaning": "liked (Praeteritum of mögen)"
+                "meaning": "liked (Präteritum of mögen)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -40997,7 +41069,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "83bff678e1cd7a8e55f3a6c76348a1c0e0f3854200fed8144c962c2fe3e8952d"
+            "binding_sha256": "ee7ec0d2939476fe90ef785d0252b5a2e3a3831e508dc1ce684c7fc4df8d814d"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "mögen"
@@ -41095,7 +41167,7 @@
           "display_spelling": "müde"
         },
         {
-          "term": "muessen",
+          "term": "müssen",
           "meaning": "to have to, must",
           "pos": "verb",
           "gender": "",
@@ -41150,14 +41222,14 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "3cf9be40417b0a495ee49df62f800581f2f1e5b2d62fcd1873d87cb480de45bc"
+            "binding_sha256": "b1211dd2b1a402dacb2aec1ef3ee51e0ddbb46751178bcd50c2ee0c2b7855e06"
           },
           "spelling_alias_of": "de.a2.0280.m-ssen",
           "display_spelling": "müssen"
         },
         {
           "term": "musste",
-          "meaning": "had to (Praeteritum of muessen)",
+          "meaning": "had to (Präteritum of müssen)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -41179,21 +41251,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Er musste lange arbeiten.",
-                "meaning": "had to (Praeteritum of muessen)"
+                "meaning": "had to (Präteritum of müssen)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Er musste lange arbeiten.",
-                "meaning": "had to (Praeteritum of muessen)"
+                "meaning": "had to (Präteritum of müssen)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of müssen; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Er musste lange arbeiten.",
-                "meaning": "had to (Praeteritum of muessen)"
+                "meaning": "had to (Präteritum of müssen)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -41211,7 +41283,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "c18ab2fcebe2a77e31ff46861afe08b3a13c0ffd4def72d17b9439b193dbf9f3"
+            "binding_sha256": "d6cebe53dae7949c180633c1c89cc88b24feeb387f4c711998b9425a836a8e6a"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "müssen"
@@ -42522,7 +42594,7 @@
           }
         },
         {
-          "term": "schlieSSlich",
+          "term": "schließlich",
           "meaning": "finally, in the end",
           "pos": "adverb",
           "gender": "",
@@ -44363,7 +44435,7 @@
         },
         {
           "term": "sollte",
-          "meaning": "was supposed to, should (Praeteritum of sollen)",
+          "meaning": "was supposed to, should (Präteritum of sollen)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -44385,21 +44457,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich sollte den Arzt anrufen.",
-                "meaning": "was supposed to, should (Praeteritum of sollen)"
+                "meaning": "was supposed to, should (Präteritum of sollen)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich sollte den Arzt anrufen.",
-                "meaning": "was supposed to, should (Praeteritum of sollen)"
+                "meaning": "was supposed to, should (Präteritum of sollen)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of sollen; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich sollte den Arzt anrufen.",
-                "meaning": "was supposed to, should (Praeteritum of sollen)"
+                "meaning": "was supposed to, should (Präteritum of sollen)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -44417,7 +44489,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "aa1f8edf19fcf32616a8c3b56bbfae8fb4e2d5610e9881faab1a6562c55138b2"
+            "binding_sha256": "bf8145cd567fc9d6d2e63db3670fca924285b4cc41297c5e4c2c84b11705df4e"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "sollen"
@@ -46586,7 +46658,7 @@
         },
         {
           "term": "war",
-          "meaning": "was (Praeteritum of sein)",
+          "meaning": "was (Präteritum of sein)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -46608,21 +46680,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich war gestern sehr müde.",
-                "meaning": "was (Praeteritum of sein)"
+                "meaning": "was (Präteritum of sein)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich war gestern sehr müde.",
-                "meaning": "was (Praeteritum of sein)"
+                "meaning": "was (Präteritum of sein)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of sein; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Ich war gestern sehr müde.",
-                "meaning": "was (Praeteritum of sein)"
+                "meaning": "was (Präteritum of sein)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -46640,14 +46712,14 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "031f77ccc144b75db0bfe28d166e9456d5f9e9eaf7d631fa46d301fcb65d5930"
+            "binding_sha256": "5021b654c56703a43e0a1026b2abb7ce00c73ca37379a72ce218928d27924cea"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "sein"
         },
         {
           "term": "waren",
-          "meaning": "were (Praeteritum of sein, plural)",
+          "meaning": "were (Präteritum of sein, plural)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -46669,21 +46741,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Wir waren letztes Jahr in Österreich.",
-                "meaning": "were (Praeteritum of sein, plural)"
+                "meaning": "were (Präteritum of sein, plural)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Wir waren letztes Jahr in Österreich.",
-                "meaning": "were (Praeteritum of sein, plural)"
+                "meaning": "were (Präteritum of sein, plural)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of sein; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Wir waren letztes Jahr in Österreich.",
-                "meaning": "were (Praeteritum of sein, plural)"
+                "meaning": "were (Präteritum of sein, plural)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -46701,7 +46773,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "59cf137131439626f8feb330a083628e9e982536138ad80ab87ba6939682312f"
+            "binding_sha256": "b822466f0b8fc2170ed3fcd5057749480f6640bb06afcc60aa2f5d9435cdc7d2"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "sein"
@@ -47017,7 +47089,7 @@
         },
         {
           "term": "wollte",
-          "meaning": "wanted to (Praeteritum of wollen)",
+          "meaning": "wanted to (Präteritum of wollen)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -47039,21 +47111,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Sie wollte ins Kino gehen.",
-                "meaning": "wanted to (Praeteritum of wollen)"
+                "meaning": "wanted to (Präteritum of wollen)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Sie wollte ins Kino gehen.",
-                "meaning": "wanted to (Praeteritum of wollen)"
+                "meaning": "wanted to (Präteritum of wollen)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of wollen; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Sie wollte ins Kino gehen.",
-                "meaning": "wanted to (Praeteritum of wollen)"
+                "meaning": "wanted to (Präteritum of wollen)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -47071,14 +47143,14 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "397ef0994159cf4addbd770f99e11613f614851f3bbad57b7679fae4101293a2"
+            "binding_sha256": "2e6d1b6dd948cf45430e0a9483edf681ddae94f875168d01c61b33b9c8fec254"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "wollen"
         },
         {
           "term": "wurde",
-          "meaning": "became (Praeteritum of werden)",
+          "meaning": "became (Präteritum of werden)",
           "pos": "verb",
           "gender": "",
           "plural": "",
@@ -47100,21 +47172,21 @@
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Das Wetter wurde plötzlich schlecht.",
-                "meaning": "became (Praeteritum of werden)"
+                "meaning": "became (Präteritum of werden)"
               },
               "reflexivity": {
                 "value": "Inherited from the base verb’s selected construction, not a separate reflexive lexeme.",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Das Wetter wurde plötzlich schlecht.",
-                "meaning": "became (Praeteritum of werden)"
+                "meaning": "became (Präteritum of werden)"
               },
               "verb_role": {
                 "value": "Finite Präteritum form of werden; not an infinitive or new headword",
                 "basis_type": "author-construction-analysis",
                 "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
                 "example": "Das Wetter wurde plötzlich schlecht.",
-                "meaning": "became (Praeteritum of werden)"
+                "meaning": "became (Präteritum of werden)"
               },
               "separability": {
                 "value": "Not a prefixed infinitive: this is a finite form of the named base verb.",
@@ -47132,7 +47204,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "3896732f077198c747dfae983508deb7d3b1c122a6a9a5bf45e0bdd4120fe070"
+            "binding_sha256": "845ca360f8a5ba37930e51c782ba30c3f1c1ab75311749e91c57080752a04bd0"
           },
           "lexical_form_type": "finite-past",
           "base_infinitive": "werden"
@@ -48375,7 +48447,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "c823245d1290f2b0ae67bbff5a9617fbad16ae6bb76ffec82897b29066b49db3",
+    "content_sha256": "200fbe24d3e97c8fc256180c337f5e8cdca462a88a8b88948894ac568158b484",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
@@ -51031,7 +51103,7 @@
         "paradigm": null
       },
       "government": null,
-      "example": "Ich nehme den Kaese.",
+      "example": "Ich nehme den Käse.",
       "notes": "",
       "morphology_provenance": "authored",
       "source_refs": [
@@ -51083,21 +51155,21 @@
             "value": "jemanden/etwas (Akkusativ) nehmen, with the object appropriate to the stated meaning; some activities also permit an omitted object.",
             "basis_type": "author-construction-analysis",
             "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-            "example": "Ich nehme den Kaese.",
+            "example": "Ich nehme den Käse.",
             "meaning": "to take"
           },
           "reflexivity": {
             "value": "non-reflexive in this taught construction; other senses are separate",
             "basis_type": "author-construction-analysis",
             "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-            "example": "Ich nehme den Kaese.",
+            "example": "Ich nehme den Käse.",
             "meaning": "to take"
           },
           "verb_role": {
             "value": "lexical/full verb in this taught construction",
             "basis_type": "author-construction-analysis",
             "basis": "Author analysis of the retained meaning and example, scoped to that construction; not independent review of all senses.",
-            "example": "Ich nehme den Kaese.",
+            "example": "Ich nehme den Käse.",
             "meaning": "to take"
           },
           "separability": {
@@ -51110,7 +51182,7 @@
           }
         },
         "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-        "binding_sha256": "c49b753f8c3519a8e83e27e4820233518ed521a164381e5b26f39e61184b3de6"
+        "binding_sha256": "27c52aba1ddb0f3c483949b3c9d2699bccce228f5f9fc9d5defd139675d5396d"
       }
     },
     {
@@ -53482,10 +53554,10 @@
       "de.a2.0079.durfte",
       "de.a2.0080.sollte",
       "de.a2.0081.mochte",
-      "de.a2.0082.koennen",
-      "de.a2.0083.muessen",
+      "de.a2.0082.können",
+      "de.a2.0083.müssen",
       "de.a2.0084.wollen",
-      "de.a2.0085.duerfen",
+      "de.a2.0085.dürfen",
       "de.a2.0086.sollen",
       "de.a2.0087.damals",
       "de.a2.0088.frueher",
