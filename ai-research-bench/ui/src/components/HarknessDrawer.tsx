@@ -1,7 +1,8 @@
 import { useAppApi } from '@kirocrew/app-sdk'
-import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { API, type Json } from '../api'
+import MarkdownRenderer from './MarkdownRenderer'
 
 interface Props {
   open: boolean
@@ -10,11 +11,24 @@ interface Props {
 }
 
 type DrawerMode = 'chat' | 'cli' | 'notebook'
+type EffortLevel = 'low' | 'medium' | 'high'
+type AgentMode = 'ask' | 'plan' | 'act' | 'auto'
+
+interface ToolCallCard {
+  id?: string
+  name: string
+  status: string
+  returncode?: number
+  duration_ms?: number
+  output?: string
+}
 
 interface FeedMessage {
   role: 'user' | 'assistant'
   meta: string
   text: string
+  reasoning?: string | null
+  tool_calls?: ToolCallCard[]
   citations?: string[]
 }
 
@@ -45,38 +59,6 @@ const CHAT_STARTERS = [
   'What are our open research blockers?',
 ]
 
-function renderMessageText(text: string): ReactNode {
-  const lines = text.replace(/\r\n/g, '\n').split('\n')
-  return lines.map((line, idx) => {
-    const tokens: ReactNode[] = []
-    const re = /(`[^`]+`|\*\*[^*]+\*\*)/g
-    let last = 0
-    let k = 0
-    for (const m of line.matchAll(re)) {
-      const start = m.index ?? 0
-      if (start > last) tokens.push(line.slice(last, start))
-      const raw = m[0]
-      if (raw.startsWith('`')) {
-        tokens.push(
-          <code key={k++} style={{ padding: '1px 4px', borderRadius: 4, background: 'rgba(128,128,128,0.2)', fontFamily: 'ui-monospace, monospace', fontSize: '0.9em' }}>
-            {raw.slice(1, -1)}
-          </code>,
-        )
-      } else {
-        tokens.push(<strong key={k++}>{raw.slice(2, -2)}</strong>)
-      }
-      last = start + raw.length
-    }
-    if (last < line.length) tokens.push(line.slice(last))
-    return (
-      <Fragment key={idx}>
-        {idx > 0 && <br />}
-        {tokens}
-      </Fragment>
-    )
-  })
-}
-
 export default function HarknessDrawer({ open, activeProject, onClose }: Props) {
   const api = useAppApi()
   const apiRef = useRef(api)
@@ -84,8 +66,14 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
   const [mode, setMode] = useState<DrawerMode>('chat')
   const [hdTheme, setHdTheme] = useState<'nocturne' | 'grimoire'>('nocturne')
   const [studioOnline, setStudioOnline] = useState<boolean | null>(null)
+  const [omlxOnline, setOmlxOnline] = useState<boolean | null>(null)
+  const [models, setModels] = useState<string[]>([])
+  const [model, setModel] = useState<string>('')
+  const [effort, setEffort] = useState<EffortLevel>('medium')
+  const [agentMode, setAgentMode] = useState<AgentMode>('ask')
   const [sessions, setSessions] = useState<Json[]>([])
   const [activeSessionId, setActiveSessionId] = useState<string>('')
+  const [lastTelemetry, setLastTelemetry] = useState<string>('Ready')
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const inFlightRef = useRef(false)
@@ -93,8 +81,8 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
   const [messages, setMessages] = useState<FeedMessage[]>([
     {
       role: 'assistant',
-      meta: 'Harkness · Nocturne',
-      text: 'Connected via host auth (no token prompt). Type `/` for **slash commands** (`/help`, `/doctor`, `/mlx memory`, `/plan`), chat naturally, or query your **Notebook**.',
+      meta: 'Harkness · TUI/Studio Parity',
+      text: 'Connected via host auth (no token prompt). Select **Model**, **Effort**, and **Mode** above, type `/` for **slash commands**, or query your grounded **Notebook**.',
     },
   ])
 
@@ -104,11 +92,16 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
       .get<Json>(`${API}/fusion/harkness/sessions`)
       .then((res) => {
         setStudioOnline(Boolean(res?.studio_online))
+        setOmlxOnline(Boolean(res?.omlx_online))
+        if (Array.isArray(res?.models) && res.models.length > 0) {
+          setModels(res.models)
+          if (!model) setModel(String(res.default_model || res.models[0]))
+        }
         setSessions(Array.isArray(res?.sessions) ? res.sessions : [])
         if (res?.active_session_id && !activeSessionId) setActiveSessionId(String(res.active_session_id))
       })
       .catch(() => setStudioOnline(false))
-  }, [open, activeSessionId])
+  }, [open, activeSessionId, model])
 
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -154,7 +147,7 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
     setBusy(true)
     if (!textOverride) setInput('')
 
-    setMessages((prev) => [...prev, { role: 'user', meta: activeMode.toUpperCase(), text: raw }])
+    setMessages((prev) => [...prev, { role: 'user', meta: `${activeMode.toUpperCase()} · ${agentMode}/${effort}`, text: raw }])
 
     try {
       if (activeMode === 'notebook') {
@@ -177,21 +170,28 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
           command: activeMode === 'cli' || raw.startsWith('/') ? raw : '',
           prompt: activeMode === 'chat' && !raw.startsWith('/') ? raw : '',
           experiment_id: activeProject,
+          model: model || undefined,
+          effort,
+          agent_mode: agentMode,
+          session_id: activeSessionId || undefined,
         })
+        const dur = res.duration_ms != null ? `${res.duration_ms}ms` : ''
+        const tok = res.usage?.total_tokens ? `${res.usage.total_tokens} tok` : ''
+        setLastTelemetry([res.model || model || 'local', res.effort || effort, res.agent_mode || agentMode, tok, dur].filter(Boolean).join(' · '))
         const tag =
           res.routed_as === 'slash_help'
             ? 'Harkness · Slash Help'
-            : res.routed_as === 'omlx_chat_fallback'
-              ? `Harkness · ${res.model || 'oMLX'}`
-              : res.routed_as === 'cli'
-                ? `CLI · exit ${res.returncode ?? 0}`
-                : `Harkness · exit ${res.returncode ?? 0}`
+            : res.routed_as === 'omlx_chat'
+              ? `Harkness · ${res.model || model} (${res.effort || effort})`
+              : `CLI · exit ${res.returncode ?? 0}${dur ? ` · ${dur}` : ''}`
         setMessages((prev) => [
           ...prev,
           {
             role: 'assistant',
             meta: tag,
             text: res.output || res.error || '(no output)',
+            reasoning: res.reasoning || null,
+            tool_calls: Array.isArray(res.tool_calls) ? res.tool_calls : undefined,
           },
         ])
       }
@@ -210,23 +210,33 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
     }
   }
 
+  const selectStyle = {
+    padding: '4px 6px',
+    borderRadius: 6,
+    border: '1px solid var(--hd-border)',
+    background: 'var(--hd-card)',
+    color: 'var(--hd-text)',
+    fontSize: 11,
+    minWidth: 0,
+    maxWidth: '100%',
+  } as const
+
   const drawerNode = (
     <>
       <div className="bb-drawer-backdrop" onClick={onClose} aria-hidden="true" />
-      <aside className="bb-cli-drawer" data-hd-theme={hdTheme} aria-label="Harkness Nocturne & CLI Drawer">
-        <div style={{ display: 'grid', gap: 8 }}>
+      <aside className="bb-cli-drawer" data-hd-theme={hdTheme} aria-label="Harkness TUI & Studio Drawer">
+        <div style={{ display: 'grid', gap: 6 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <div style={{ minWidth: 0 }}>
-              <strong style={{ fontFamily: 'Georgia, serif', fontSize: 16 }}>
-                ✦ Harkness {studioOnline ? '· Online' : ''}
+              <strong style={{ fontFamily: 'Georgia, serif', fontSize: 15 }}>
+                ✦ Harkness {studioOnline ? '· Studio' : ''} {omlxOnline ? '· MLX' : ''}
               </strong>
-              <div style={{ fontSize: 11.5, color: 'var(--hd-muted)' }}>
-                {activeProject ? `Campaign: ${activeProject}` : 'Workspace'}
-                {sessions.length > 0 ? ` · ${sessions.length} Studio sessions` : ''}
+              <div style={{ fontSize: 11, color: 'var(--hd-muted)' }}>
+                {activeProject ? `Campaign: ${activeProject}` : 'Workspace'} · {sessions.length} sessions
               </div>
             </div>
             <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-              <button type="button" className="bb-drawer-close" onClick={() => void newSession()} title="New Harkness session">
+              <button type="button" className="bb-drawer-close" onClick={() => void newSession()}>
                 + New
               </button>
               <button
@@ -240,6 +250,23 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
                 Close
               </button>
             </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) auto auto', gap: 6 }}>
+            <select aria-label="Model" style={selectStyle} value={model} onChange={(e) => setModel(e.target.value)}>
+              {models.length === 0 ? <option value="">auto-select</option> : models.map((m) => <option key={m} value={m}>{m}</option>)}
+            </select>
+            <select aria-label="Effort" style={selectStyle} value={effort} onChange={(e) => setEffort(e.target.value as EffortLevel)}>
+              <option value="low">Effort: Low</option>
+              <option value="medium">Effort: Med</option>
+              <option value="high">Effort: High</option>
+            </select>
+            <select aria-label="Agent Mode" style={selectStyle} value={agentMode} onChange={(e) => setAgentMode(e.target.value as AgentMode)}>
+              <option value="ask">ask</option>
+              <option value="plan">plan</option>
+              <option value="act">act</option>
+              <option value="auto">auto</option>
+            </select>
           </div>
 
           <div style={{ display: 'flex', gap: 6 }}>
@@ -290,7 +317,27 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
           {messages.map((m, idx) => (
             <div key={idx} className={`bb-msg ${m.role}`}>
               <div className="bb-msg-meta">{m.meta}</div>
-              <div>{renderMessageText(m.text)}</div>
+              {m.reasoning && (
+                <details style={{ marginBottom: 6, fontSize: 11.5, color: 'var(--hd-muted)' }}>
+                  <summary style={{ cursor: 'pointer' }}>Thinking trace</summary>
+                  <div style={{ marginTop: 4, whiteSpace: 'pre-wrap' }}>{m.reasoning}</div>
+                </details>
+              )}
+              {m.tool_calls && m.tool_calls.length > 0 && (
+                <div style={{ display: 'grid', gap: 4, marginBottom: 6 }}>
+                  {m.tool_calls.map((tc, ti) => (
+                    <details key={tc.id || ti} style={{ border: '1px solid var(--hd-border)', borderRadius: 7, padding: '4px 8px', fontSize: 11 }}>
+                      <summary style={{ cursor: 'pointer', fontFamily: 'ui-monospace, monospace' }}>
+                        {tc.status === 'ok' ? '✓' : '✗'} {tc.name} {tc.duration_ms != null ? `(${tc.duration_ms}ms)` : ''}
+                      </summary>
+                      {tc.output && (
+                        <pre style={{ margin: '6px 0 0', overflowX: 'auto', fontSize: 11, whiteSpace: 'pre-wrap' }}>{tc.output}</pre>
+                      )}
+                    </details>
+                  ))}
+                </div>
+              )}
+              {m.role === 'assistant' ? <MarkdownRenderer text={m.text} /> : <div>{m.text}</div>}
               {m.citations && m.citations.length > 0 && (
                 <div style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid var(--hd-border)', fontSize: 11.5 }}>
                   <strong>Sources:</strong> {m.citations.join(' · ')}
@@ -349,6 +396,11 @@ export default function HarknessDrawer({ open, activeProject, onClose }: Props) 
               {busy ? 'Sending…' : mode === 'cli' ? 'Run' : 'Send'}
             </button>
           </form>
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 10.5, color: 'var(--hd-muted)', fontFamily: 'ui-monospace, monospace' }}>
+          <span>{lastTelemetry}</span>
+          <span>:8420 {studioOnline ? 'up' : 'down'} · :8199 {omlxOnline ? 'up' : 'down'}</span>
         </div>
       </aside>
     </>

@@ -359,6 +359,10 @@ class Handler(BaseHTTPRequestHandler):
                 payload.get("experiment_id"),
                 mode=payload.get("mode"),
                 prompt=payload.get("prompt"),
+                model=payload.get("model"),
+                effort=payload.get("effort"),
+                agent_mode=payload.get("agent_mode"),
+                session_id=payload.get("session_id"),
             )
             self._json(code, res)
             return

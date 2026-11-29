@@ -63,63 +63,51 @@ export default function OverviewTab({ data, fusion, busy, onSelectProject, onWor
 
   return (
     <div className="bb-stack">
-      <div className="bb-grid-2">
-        <Card>
-          <CardTitle>Unified Platform Co-Residency</CardTitle>
-          <div className="bb-status-grid">
-            {[['Harkness Studio', 'harkness_studio', 8420], ['MLX Daemon', 'mlx_daemon', 8000]].map(([label, key, port]) => <div className="bb-between" key={String(key)}><span>{label} · :{port}</span><Badge variant={fusion?.services?.[String(key)]?.status === 'online' ? 'ok' : 'muted'}>{fusion?.services?.[String(key)]?.status ?? 'unknown'}</Badge></div>)}
-            <div className="bb-between"><span>OMLX · :8199</span><span><Badge variant={fusion?.local_models?.status === 'online' ? 'ok' : 'muted'}>{fusion?.local_models?.status ?? 'unknown'}</Badge> <span className="bb-muted">· {fusion?.local_models?.resident_routes == null ? 'unknown routes' : `${fusion.local_models.resident_routes.length} ${fusion.local_models.resident_routes.length === 1 ? 'route' : 'routes'}`} · {fusion?.local_models?.total_resident_gb == null ? 'unknown' : `${fmtNum(fusion.local_models.total_resident_gb)} GB`}</span></span></div>
-            <div className="bb-between"><span>MLX Worker · :{data.worker.port}</span><Badge variant={workerOnline ? 'ok' : 'muted'}>{data.worker.state}</Badge></div>
-            <div className="bb-between"><span className="bb-mono">metal_lease.json</span><Badge variant={fusion?.metal_lease ? 'warn' : fusion ? 'ok' : 'muted'}>{fusion === null ? 'unknown' : fusion.metal_lease ? 'held' : 'idle'}</Badge></div>
-          </div>
-          <div style={{ marginTop: 12 }}><a className="bb-link" href="/apps/local-models">Open Local Models ↗</a></div>
-        </Card>
-        <Card>
-          <div className="bb-between"><CardTitle>Adapter Promotion Pipeline</CardTitle><Btn onClick={() => void loadAdapters()}>Refresh</Btn></div>
-          <div className="bb-pipeline">
-            <div className="bb-pipeline-stage">
-              <strong>_staging</strong>
-              <div className="bb-mono bb-muted">
-                {adapters?.staging == null ? 'unknown' : adapters.staging.length ? `${adapters.staging.length} staged` : 'empty'}
-              </div>
-            </div>
-            <div className="bb-pipeline-stage">
-              <strong>ACTIVE</strong>
-              <div className="bb-mono bb-muted">
-                {adapters?.active == null ? 'none' : typeof adapters.active === 'object' ? ((adapters.active as any).adapter_name || 'active') : String(adapters.active)}
-              </div>
-            </div>
-            <div className="bb-pipeline-stage">
-              <strong>_quarantine</strong>
-              <div className="bb-row">
-                <span className="bb-mono bb-muted">
-                  {adapters?.quarantine == null ? 'unknown' : `${adapters.quarantine.length} quarantined`}
-                </span>
-                {Array.isArray(adapters?.quarantine) && adapters.quarantine.length > 0 && (
-                  <button type="button" className="bb-chip" onClick={() => setShowQuarantine((v) => !v)}>
-                    {showQuarantine ? 'Hide' : 'List'}
-                  </button>
-                )}
-              </div>
+      <Card>
+        <div className="bb-between"><CardTitle>Adapter Promotion Pipeline</CardTitle><Btn onClick={() => void loadAdapters()}>Refresh</Btn></div>
+        <div className="bb-pipeline">
+          <div className="bb-pipeline-stage">
+            <strong>_staging</strong>
+            <div className="bb-mono bb-muted">
+              {adapters?.staging == null ? 'unknown' : adapters.staging.length ? `${adapters.staging.length} staged` : 'empty'}
             </div>
           </div>
-          {showQuarantine && Array.isArray(adapters?.quarantine) && (
-            <div className="bb-notice bb-mono bb-muted" style={{ marginTop: 8 }}>
-              {adapters.quarantine.join(' · ')}
+          <div className="bb-pipeline-stage">
+            <strong>ACTIVE</strong>
+            <div className="bb-mono bb-muted">
+              {adapters?.active == null ? 'none' : typeof adapters.active === 'object' ? ((adapters.active as any).adapter_name || 'active') : String(adapters.active)}
             </div>
-          )}
-          {adapters?.serving_candidate && (
-            <div style={{ marginTop: 10, display: 'grid', gap: 4 }}>
-              <div className="bb-row">
-                <Badge variant="ok">Serving Candidate Ready</Badge>
-                <span className="bb-mono bb-muted" style={{ fontSize: 12 }}>
-                  {adapters.serving_candidate.adapter_name ?? 'unknown'} · {adapters.serving_candidate.base_model ?? 'unknown'}
-                </span>
-              </div>
+          </div>
+          <div className="bb-pipeline-stage">
+            <strong>_quarantine</strong>
+            <div className="bb-row">
+              <span className="bb-mono bb-muted">
+                {adapters?.quarantine == null ? 'unknown' : `${adapters.quarantine.length} quarantined`}
+              </span>
+              {Array.isArray(adapters?.quarantine) && adapters.quarantine.length > 0 && (
+                <button type="button" className="bb-chip" onClick={() => setShowQuarantine((v) => !v)}>
+                  {showQuarantine ? 'Hide' : 'List'}
+                </button>
+              )}
             </div>
-          )}
-        </Card>
-      </div>
+          </div>
+        </div>
+        {showQuarantine && Array.isArray(adapters?.quarantine) && (
+          <div className="bb-notice bb-mono bb-muted" style={{ marginTop: 8 }}>
+            {adapters.quarantine.join(' · ')}
+          </div>
+        )}
+        {adapters?.serving_candidate && (
+          <div style={{ marginTop: 10, display: 'grid', gap: 4 }}>
+            <div className="bb-row">
+              <Badge variant="ok">Serving Candidate Ready</Badge>
+              <span className="bb-mono bb-muted" style={{ fontSize: 12 }}>
+                {adapters.serving_candidate.adapter_name ?? 'unknown'} · {adapters.serving_candidate.base_model ?? 'unknown'}
+              </span>
+            </div>
+          </div>
+        )}
+      </Card>
       <Card>
         <div className="bb-between">
           <div>

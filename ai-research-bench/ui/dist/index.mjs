@@ -1,7 +1,7 @@
 // src/App.tsx
 import { useAppApi as useAppApi7, useChatLauncher } from "@kirocrew/app-sdk";
 import { Badge as Badge6, Btn as Btn7, Card as Card6, EmptyState as EmptyState6, PageHeader, SegmentedControl as SegmentedControl2 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback6, useEffect as useEffect7, useRef as useRef7, useState as useState8 } from "react";
+import { useCallback as useCallback6, useEffect as useEffect7, useRef as useRef7, useState as useState9 } from "react";
 
 // src/api.ts
 var API = "/apps/ai-research-bench/api";
@@ -483,18 +483,24 @@ var BENDER_CSS = `
   z-index: 9998;
   background: rgba(24, 28, 23, 0.28);
 }
+.bb-cli-drawer,
+.bb-cli-drawer *,
+.bb-cli-drawer *::before,
+.bb-cli-drawer *::after {
+  box-sizing: border-box;
+}
 .bb-cli-drawer {
   position: fixed;
   top: 12px;
   right: 16px;
   bottom: 12px;
-  width: min(460px, calc(100vw - 32px));
+  width: min(490px, calc(100vw - 32px));
   max-height: calc(100dvh - 24px);
   z-index: 9999;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: 10px;
-  padding: 16px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  padding: 14px;
   border-radius: 16px;
   --hd-bg: #0f0d16;
   --hd-card: #191625;
@@ -655,9 +661,106 @@ var BENDER_CSS = `
 
 // src/components/HarknessDrawer.tsx
 import { useAppApi } from "@kirocrew/app-sdk";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState as useState2 } from "react";
 import { createPortal } from "react-dom";
-import { Fragment as Fragment2, jsx, jsxs } from "react/jsx-runtime";
+
+// src/components/MarkdownRenderer.tsx
+import { Fragment, useState } from "react";
+import { jsx, jsxs } from "react/jsx-runtime";
+function CodeBlock({ lang, code }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1400);
+    } catch {
+    }
+  }
+  return /* @__PURE__ */ jsxs("div", { style: { margin: "8px 0", borderRadius: 8, overflow: "hidden", border: "1px solid var(--hd-border, rgba(128,128,128,0.25))", background: "#141813" }, children: [
+    /* @__PURE__ */ jsxs("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 10px", fontSize: 10.5, color: "#a6afa2", background: "rgba(255,255,255,0.04)", fontFamily: "ui-monospace, monospace" }, children: [
+      /* @__PURE__ */ jsx("span", { children: lang || "text" }),
+      /* @__PURE__ */ jsx("button", { type: "button", onClick: () => void copy(), style: { background: "transparent", border: "none", color: "#dce3d4", cursor: "pointer", fontSize: 10.5 }, children: copied ? "Copied" : "Copy" })
+    ] }),
+    /* @__PURE__ */ jsx("pre", { style: { margin: 0, padding: "8px 10px", overflowX: "auto", fontSize: 11.5, lineHeight: 1.45, color: "#f4f4e9", fontFamily: "ui-monospace, monospace" }, children: /* @__PURE__ */ jsx("code", { children: code }) })
+  ] });
+}
+function renderInline(text) {
+  const tokens = [];
+  const re = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/g;
+  let last = 0;
+  let k = 0;
+  for (const m of text.matchAll(re)) {
+    const start = m.index ?? 0;
+    if (start > last) tokens.push(text.slice(last, start));
+    const raw = m[0];
+    if (raw.startsWith("`")) {
+      tokens.push(
+        /* @__PURE__ */ jsx("code", { style: { padding: "1px 4px", borderRadius: 4, background: "rgba(128,128,128,0.2)", fontFamily: "ui-monospace, monospace", fontSize: "0.9em" }, children: raw.slice(1, -1) }, k++)
+      );
+    } else if (raw.startsWith("**")) {
+      tokens.push(/* @__PURE__ */ jsx("strong", { children: raw.slice(2, -2) }, k++));
+    } else if (raw.startsWith("*")) {
+      tokens.push(/* @__PURE__ */ jsx("em", { children: raw.slice(1, -1) }, k++));
+    } else if (m[2] && m[3]) {
+      tokens.push(
+        /* @__PURE__ */ jsx("a", { href: m[3], target: "_blank", rel: "noopener noreferrer", style: { color: "var(--hd-accent, #7f9e6b)", textDecoration: "underline" }, children: m[2] }, k++)
+      );
+    }
+    last = start + raw.length;
+  }
+  if (last < text.length) tokens.push(text.slice(last));
+  return tokens;
+}
+function MarkdownRenderer({ text }) {
+  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  const blocks = [];
+  let i = 0;
+  let key = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+    if (line.trim().startsWith("```")) {
+      const lang = line.trim().slice(3).trim();
+      const codeLines = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith("```")) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      if (i < lines.length) i++;
+      blocks.push(/* @__PURE__ */ jsx(CodeBlock, { lang, code: codeLines.join("\n") }, key++));
+      continue;
+    }
+    const hm = line.match(/^(#{1,4})\s+(.*)$/);
+    if (hm) {
+      const sz = hm[1].length === 1 ? 15 : hm[1].length === 2 ? 14 : 13;
+      blocks.push(/* @__PURE__ */ jsx("div", { style: { fontWeight: 700, fontSize: sz, margin: "6px 0 3px", fontFamily: "Georgia, serif" }, children: renderInline(hm[2]) }, key++));
+      i++;
+      continue;
+    }
+    if (/^\s*[-*+]\s+/.test(line)) {
+      const items = [];
+      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*[-*+]\s+/, ""));
+        i++;
+      }
+      blocks.push(/* @__PURE__ */ jsx("ul", { style: { margin: "4px 0 6px", paddingLeft: 18 }, children: items.map((it, idx) => /* @__PURE__ */ jsx("li", { children: renderInline(it) }, idx)) }, key++));
+      continue;
+    }
+    blocks.push(
+      /* @__PURE__ */ jsx("div", { style: { marginBottom: 4 }, children: /* @__PURE__ */ jsx(Fragment, { children: renderInline(line) }) }, key++)
+    );
+    i++;
+  }
+  return /* @__PURE__ */ jsx("div", { style: { display: "grid", gap: 2, minWidth: 0 }, children: blocks });
+}
+
+// src/components/HarknessDrawer.tsx
+import { Fragment as Fragment2, jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 var SLASH_COMMANDS = [
   { cmd: "/help", desc: "Show all Harkness slash commands", autoRun: true },
   { cmd: "/doctor", desc: "Host RAM, SSD, model & endpoint diagnostics", autoRun: true },
@@ -682,61 +785,45 @@ var CHAT_STARTERS = [
   "Summarize active campaign & latest receipts",
   "What are our open research blockers?"
 ];
-function renderMessageText(text) {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
-  return lines.map((line, idx) => {
-    const tokens = [];
-    const re = /(`[^`]+`|\*\*[^*]+\*\*)/g;
-    let last = 0;
-    let k = 0;
-    for (const m of line.matchAll(re)) {
-      const start = m.index ?? 0;
-      if (start > last) tokens.push(line.slice(last, start));
-      const raw = m[0];
-      if (raw.startsWith("`")) {
-        tokens.push(
-          /* @__PURE__ */ jsx("code", { style: { padding: "1px 4px", borderRadius: 4, background: "rgba(128,128,128,0.2)", fontFamily: "ui-monospace, monospace", fontSize: "0.9em" }, children: raw.slice(1, -1) }, k++)
-        );
-      } else {
-        tokens.push(/* @__PURE__ */ jsx("strong", { children: raw.slice(2, -2) }, k++));
-      }
-      last = start + raw.length;
-    }
-    if (last < line.length) tokens.push(line.slice(last));
-    return /* @__PURE__ */ jsxs(Fragment, { children: [
-      idx > 0 && /* @__PURE__ */ jsx("br", {}),
-      tokens
-    ] }, idx);
-  });
-}
 function HarknessDrawer({ open, activeProject, onClose }) {
   const api = useAppApi();
   const apiRef = useRef(api);
   apiRef.current = api;
-  const [mode, setMode] = useState("chat");
-  const [hdTheme, setHdTheme] = useState("nocturne");
-  const [studioOnline, setStudioOnline] = useState(null);
-  const [sessions, setSessions] = useState([]);
-  const [activeSessionId, setActiveSessionId] = useState("");
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState2("chat");
+  const [hdTheme, setHdTheme] = useState2("nocturne");
+  const [studioOnline, setStudioOnline] = useState2(null);
+  const [omlxOnline, setOmlxOnline] = useState2(null);
+  const [models, setModels] = useState2([]);
+  const [model, setModel] = useState2("");
+  const [effort, setEffort] = useState2("medium");
+  const [agentMode, setAgentMode] = useState2("ask");
+  const [sessions, setSessions] = useState2([]);
+  const [activeSessionId, setActiveSessionId] = useState2("");
+  const [lastTelemetry, setLastTelemetry] = useState2("Ready");
+  const [input, setInput] = useState2("");
+  const [busy, setBusy] = useState2(false);
   const inFlightRef = useRef(false);
   const feedEndRef = useRef(null);
-  const [messages, setMessages] = useState([
+  const [messages, setMessages] = useState2([
     {
       role: "assistant",
-      meta: "Harkness \xB7 Nocturne",
-      text: "Connected via host auth (no token prompt). Type `/` for **slash commands** (`/help`, `/doctor`, `/mlx memory`, `/plan`), chat naturally, or query your **Notebook**."
+      meta: "Harkness \xB7 TUI/Studio Parity",
+      text: "Connected via host auth (no token prompt). Select **Model**, **Effort**, and **Mode** above, type `/` for **slash commands**, or query your grounded **Notebook**."
     }
   ]);
   useEffect(() => {
     if (!open) return;
     void apiRef.current.get(`${API}/fusion/harkness/sessions`).then((res) => {
       setStudioOnline(Boolean(res?.studio_online));
+      setOmlxOnline(Boolean(res?.omlx_online));
+      if (Array.isArray(res?.models) && res.models.length > 0) {
+        setModels(res.models);
+        if (!model) setModel(String(res.default_model || res.models[0]));
+      }
       setSessions(Array.isArray(res?.sessions) ? res.sessions : []);
       if (res?.active_session_id && !activeSessionId) setActiveSessionId(String(res.active_session_id));
     }).catch(() => setStudioOnline(false));
-  }, [open, activeSessionId]);
+  }, [open, activeSessionId, model]);
   useEffect(() => {
     feedEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, open]);
@@ -774,7 +861,7 @@ function HarknessDrawer({ open, activeProject, onClose }) {
     inFlightRef.current = true;
     setBusy(true);
     if (!textOverride) setInput("");
-    setMessages((prev) => [...prev, { role: "user", meta: activeMode.toUpperCase(), text: raw }]);
+    setMessages((prev) => [...prev, { role: "user", meta: `${activeMode.toUpperCase()} \xB7 ${agentMode}/${effort}`, text: raw }]);
     try {
       if (activeMode === "notebook") {
         const res = await api.post(`${API}/fusion/pipeline/notebook/ask`, {
@@ -795,15 +882,24 @@ function HarknessDrawer({ open, activeProject, onClose }) {
           mode: activeMode,
           command: activeMode === "cli" || raw.startsWith("/") ? raw : "",
           prompt: activeMode === "chat" && !raw.startsWith("/") ? raw : "",
-          experiment_id: activeProject
+          experiment_id: activeProject,
+          model: model || void 0,
+          effort,
+          agent_mode: agentMode,
+          session_id: activeSessionId || void 0
         });
-        const tag = res.routed_as === "slash_help" ? "Harkness \xB7 Slash Help" : res.routed_as === "omlx_chat_fallback" ? `Harkness \xB7 ${res.model || "oMLX"}` : res.routed_as === "cli" ? `CLI \xB7 exit ${res.returncode ?? 0}` : `Harkness \xB7 exit ${res.returncode ?? 0}`;
+        const dur = res.duration_ms != null ? `${res.duration_ms}ms` : "";
+        const tok = res.usage?.total_tokens ? `${res.usage.total_tokens} tok` : "";
+        setLastTelemetry([res.model || model || "local", res.effort || effort, res.agent_mode || agentMode, tok, dur].filter(Boolean).join(" \xB7 "));
+        const tag = res.routed_as === "slash_help" ? "Harkness \xB7 Slash Help" : res.routed_as === "omlx_chat" ? `Harkness \xB7 ${res.model || model} (${res.effort || effort})` : `CLI \xB7 exit ${res.returncode ?? 0}${dur ? ` \xB7 ${dur}` : ""}`;
         setMessages((prev) => [
           ...prev,
           {
             role: "assistant",
             meta: tag,
-            text: res.output || res.error || "(no output)"
+            text: res.output || res.error || "(no output)",
+            reasoning: res.reasoning || null,
+            tool_calls: Array.isArray(res.tool_calls) ? res.tool_calls : void 0
           }
         ]);
       }
@@ -821,24 +917,38 @@ function HarknessDrawer({ open, activeProject, onClose }) {
       setBusy(false);
     }
   }
-  const drawerNode = /* @__PURE__ */ jsxs(Fragment2, { children: [
-    /* @__PURE__ */ jsx("div", { className: "bb-drawer-backdrop", onClick: onClose, "aria-hidden": "true" }),
-    /* @__PURE__ */ jsxs("aside", { className: "bb-cli-drawer", "data-hd-theme": hdTheme, "aria-label": "Harkness Nocturne & CLI Drawer", children: [
-      /* @__PURE__ */ jsxs("div", { style: { display: "grid", gap: 8 }, children: [
-        /* @__PURE__ */ jsxs("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
-          /* @__PURE__ */ jsxs("div", { style: { minWidth: 0 }, children: [
-            /* @__PURE__ */ jsxs("strong", { style: { fontFamily: "Georgia, serif", fontSize: 16 }, children: [
+  const selectStyle = {
+    padding: "4px 6px",
+    borderRadius: 6,
+    border: "1px solid var(--hd-border)",
+    background: "var(--hd-card)",
+    color: "var(--hd-text)",
+    fontSize: 11,
+    minWidth: 0,
+    maxWidth: "100%"
+  };
+  const drawerNode = /* @__PURE__ */ jsxs2(Fragment2, { children: [
+    /* @__PURE__ */ jsx2("div", { className: "bb-drawer-backdrop", onClick: onClose, "aria-hidden": "true" }),
+    /* @__PURE__ */ jsxs2("aside", { className: "bb-cli-drawer", "data-hd-theme": hdTheme, "aria-label": "Harkness TUI & Studio Drawer", children: [
+      /* @__PURE__ */ jsxs2("div", { style: { display: "grid", gap: 6 }, children: [
+        /* @__PURE__ */ jsxs2("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }, children: [
+          /* @__PURE__ */ jsxs2("div", { style: { minWidth: 0 }, children: [
+            /* @__PURE__ */ jsxs2("strong", { style: { fontFamily: "Georgia, serif", fontSize: 15 }, children: [
               "\u2726 Harkness ",
-              studioOnline ? "\xB7 Online" : ""
+              studioOnline ? "\xB7 Studio" : "",
+              " ",
+              omlxOnline ? "\xB7 MLX" : ""
             ] }),
-            /* @__PURE__ */ jsxs("div", { style: { fontSize: 11.5, color: "var(--hd-muted)" }, children: [
+            /* @__PURE__ */ jsxs2("div", { style: { fontSize: 11, color: "var(--hd-muted)" }, children: [
               activeProject ? `Campaign: ${activeProject}` : "Workspace",
-              sessions.length > 0 ? ` \xB7 ${sessions.length} Studio sessions` : ""
+              " \xB7 ",
+              sessions.length,
+              " sessions"
             ] })
           ] }),
-          /* @__PURE__ */ jsxs("div", { style: { display: "flex", gap: 6, flexShrink: 0 }, children: [
-            /* @__PURE__ */ jsx("button", { type: "button", className: "bb-drawer-close", onClick: () => void newSession(), title: "New Harkness session", children: "+ New" }),
-            /* @__PURE__ */ jsx(
+          /* @__PURE__ */ jsxs2("div", { style: { display: "flex", gap: 6, flexShrink: 0 }, children: [
+            /* @__PURE__ */ jsx2("button", { type: "button", className: "bb-drawer-close", onClick: () => void newSession(), children: "+ New" }),
+            /* @__PURE__ */ jsx2(
               "button",
               {
                 type: "button",
@@ -847,10 +957,24 @@ function HarknessDrawer({ open, activeProject, onClose }) {
                 children: hdTheme === "nocturne" ? "Grimoire" : "Nocturne"
               }
             ),
-            /* @__PURE__ */ jsx("button", { type: "button", className: "bb-drawer-close", onClick: onClose, children: "Close" })
+            /* @__PURE__ */ jsx2("button", { type: "button", className: "bb-drawer-close", onClick: onClose, children: "Close" })
           ] })
         ] }),
-        /* @__PURE__ */ jsx("div", { style: { display: "flex", gap: 6 }, children: ["chat", "cli", "notebook"].map((m) => /* @__PURE__ */ jsx(
+        /* @__PURE__ */ jsxs2("div", { style: { display: "grid", gridTemplateColumns: "minmax(0, 1.4fr) auto auto", gap: 6 }, children: [
+          /* @__PURE__ */ jsx2("select", { "aria-label": "Model", style: selectStyle, value: model, onChange: (e) => setModel(e.target.value), children: models.length === 0 ? /* @__PURE__ */ jsx2("option", { value: "", children: "auto-select" }) : models.map((m) => /* @__PURE__ */ jsx2("option", { value: m, children: m }, m)) }),
+          /* @__PURE__ */ jsxs2("select", { "aria-label": "Effort", style: selectStyle, value: effort, onChange: (e) => setEffort(e.target.value), children: [
+            /* @__PURE__ */ jsx2("option", { value: "low", children: "Effort: Low" }),
+            /* @__PURE__ */ jsx2("option", { value: "medium", children: "Effort: Med" }),
+            /* @__PURE__ */ jsx2("option", { value: "high", children: "Effort: High" })
+          ] }),
+          /* @__PURE__ */ jsxs2("select", { "aria-label": "Agent Mode", style: selectStyle, value: agentMode, onChange: (e) => setAgentMode(e.target.value), children: [
+            /* @__PURE__ */ jsx2("option", { value: "ask", children: "ask" }),
+            /* @__PURE__ */ jsx2("option", { value: "plan", children: "plan" }),
+            /* @__PURE__ */ jsx2("option", { value: "act", children: "act" }),
+            /* @__PURE__ */ jsx2("option", { value: "auto", children: "auto" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx2("div", { style: { display: "flex", gap: 6 }, children: ["chat", "cli", "notebook"].map((m) => /* @__PURE__ */ jsx2(
           "button",
           {
             type: "button",
@@ -867,25 +991,39 @@ function HarknessDrawer({ open, activeProject, onClose }) {
           m
         )) })
       ] }),
-      mode === "cli" ? /* @__PURE__ */ jsx("div", { className: "bb-preset-rail", children: CLI_PRESETS.map((p) => /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", disabled: busy, onClick: () => void dispatch(p.cmd, "cli"), children: p.label }, p.cmd)) }) : mode === "chat" ? /* @__PURE__ */ jsx("div", { className: "bb-preset-rail", children: CHAT_STARTERS.map((s) => /* @__PURE__ */ jsx("button", { type: "button", className: "bb-chip", disabled: busy, onClick: () => void dispatch(s, "chat"), children: s }, s)) }) : /* @__PURE__ */ jsxs("div", { style: { fontSize: 12, color: "var(--hd-muted)" }, children: [
+      mode === "cli" ? /* @__PURE__ */ jsx2("div", { className: "bb-preset-rail", children: CLI_PRESETS.map((p) => /* @__PURE__ */ jsx2("button", { type: "button", className: "bb-chip", disabled: busy, onClick: () => void dispatch(p.cmd, "cli"), children: p.label }, p.cmd)) }) : mode === "chat" ? /* @__PURE__ */ jsx2("div", { className: "bb-preset-rail", children: CHAT_STARTERS.map((s) => /* @__PURE__ */ jsx2("button", { type: "button", className: "bb-chip", disabled: busy, onClick: () => void dispatch(s, "chat"), children: s }, s)) }) : /* @__PURE__ */ jsxs2("div", { style: { fontSize: 12, color: "var(--hd-muted)" }, children: [
         "Grounded Q&A over ",
-        /* @__PURE__ */ jsx("strong", { children: "AI Research (Gemini Hub)" }),
+        /* @__PURE__ */ jsx2("strong", { children: "AI Research (Gemini Hub)" }),
         " & local verified receipts."
       ] }),
-      /* @__PURE__ */ jsxs("div", { className: "bb-chat-feed", role: "log", "aria-live": "polite", children: [
-        messages.map((m, idx) => /* @__PURE__ */ jsxs("div", { className: `bb-msg ${m.role}`, children: [
-          /* @__PURE__ */ jsx("div", { className: "bb-msg-meta", children: m.meta }),
-          /* @__PURE__ */ jsx("div", { children: renderMessageText(m.text) }),
-          m.citations && m.citations.length > 0 && /* @__PURE__ */ jsxs("div", { style: { marginTop: 8, paddingTop: 6, borderTop: "1px solid var(--hd-border)", fontSize: 11.5 }, children: [
-            /* @__PURE__ */ jsx("strong", { children: "Sources:" }),
+      /* @__PURE__ */ jsxs2("div", { className: "bb-chat-feed", role: "log", "aria-live": "polite", children: [
+        messages.map((m, idx) => /* @__PURE__ */ jsxs2("div", { className: `bb-msg ${m.role}`, children: [
+          /* @__PURE__ */ jsx2("div", { className: "bb-msg-meta", children: m.meta }),
+          m.reasoning && /* @__PURE__ */ jsxs2("details", { style: { marginBottom: 6, fontSize: 11.5, color: "var(--hd-muted)" }, children: [
+            /* @__PURE__ */ jsx2("summary", { style: { cursor: "pointer" }, children: "Thinking trace" }),
+            /* @__PURE__ */ jsx2("div", { style: { marginTop: 4, whiteSpace: "pre-wrap" }, children: m.reasoning })
+          ] }),
+          m.tool_calls && m.tool_calls.length > 0 && /* @__PURE__ */ jsx2("div", { style: { display: "grid", gap: 4, marginBottom: 6 }, children: m.tool_calls.map((tc, ti) => /* @__PURE__ */ jsxs2("details", { style: { border: "1px solid var(--hd-border)", borderRadius: 7, padding: "4px 8px", fontSize: 11 }, children: [
+            /* @__PURE__ */ jsxs2("summary", { style: { cursor: "pointer", fontFamily: "ui-monospace, monospace" }, children: [
+              tc.status === "ok" ? "\u2713" : "\u2717",
+              " ",
+              tc.name,
+              " ",
+              tc.duration_ms != null ? `(${tc.duration_ms}ms)` : ""
+            ] }),
+            tc.output && /* @__PURE__ */ jsx2("pre", { style: { margin: "6px 0 0", overflowX: "auto", fontSize: 11, whiteSpace: "pre-wrap" }, children: tc.output })
+          ] }, tc.id || ti)) }),
+          m.role === "assistant" ? /* @__PURE__ */ jsx2(MarkdownRenderer, { text: m.text }) : /* @__PURE__ */ jsx2("div", { children: m.text }),
+          m.citations && m.citations.length > 0 && /* @__PURE__ */ jsxs2("div", { style: { marginTop: 8, paddingTop: 6, borderTop: "1px solid var(--hd-border)", fontSize: 11.5 }, children: [
+            /* @__PURE__ */ jsx2("strong", { children: "Sources:" }),
             " ",
             m.citations.join(" \xB7 ")
           ] })
         ] }, idx)),
-        /* @__PURE__ */ jsx("div", { ref: feedEndRef })
+        /* @__PURE__ */ jsx2("div", { ref: feedEndRef })
       ] }),
-      /* @__PURE__ */ jsxs("div", { style: { display: "grid", gap: 6 }, children: [
-        slashMatches.length > 0 && /* @__PURE__ */ jsx("div", { className: "bb-slash-menu", role: "listbox", "aria-label": "Harkness Slash Commands", children: slashMatches.map((item) => /* @__PURE__ */ jsxs(
+      /* @__PURE__ */ jsxs2("div", { style: { display: "grid", gap: 6 }, children: [
+        slashMatches.length > 0 && /* @__PURE__ */ jsx2("div", { className: "bb-slash-menu", role: "listbox", "aria-label": "Harkness Slash Commands", children: slashMatches.map((item) => /* @__PURE__ */ jsxs2(
           "button",
           {
             type: "button",
@@ -899,13 +1037,13 @@ function HarknessDrawer({ open, activeProject, onClose }) {
               }
             },
             children: [
-              /* @__PURE__ */ jsx("strong", { style: { fontFamily: "ui-monospace, monospace" }, children: item.cmd.trim() }),
-              /* @__PURE__ */ jsx("span", { style: { color: "var(--hd-muted)" }, children: item.desc })
+              /* @__PURE__ */ jsx2("strong", { style: { fontFamily: "ui-monospace, monospace" }, children: item.cmd.trim() }),
+              /* @__PURE__ */ jsx2("span", { style: { color: "var(--hd-muted)" }, children: item.desc })
             ]
           },
           item.cmd
         )) }),
-        /* @__PURE__ */ jsxs(
+        /* @__PURE__ */ jsxs2(
           "form",
           {
             style: { display: "flex", gap: 8, alignItems: "center" },
@@ -914,7 +1052,7 @@ function HarknessDrawer({ open, activeProject, onClose }) {
               void dispatch();
             },
             children: [
-              /* @__PURE__ */ jsx(
+              /* @__PURE__ */ jsx2(
                 "input",
                 {
                   className: `bb-input ${mode === "cli" ? "bb-mono" : ""}`,
@@ -924,10 +1062,19 @@ function HarknessDrawer({ open, activeProject, onClose }) {
                   onChange: (e) => setInput(e.target.value)
                 }
               ),
-              /* @__PURE__ */ jsx("button", { type: "submit", className: "bb-send-btn primary", disabled: busy || !input.trim(), children: busy ? "Sending\u2026" : mode === "cli" ? "Run" : "Send" })
+              /* @__PURE__ */ jsx2("button", { type: "submit", className: "bb-send-btn primary", disabled: busy || !input.trim(), children: busy ? "Sending\u2026" : mode === "cli" ? "Run" : "Send" })
             ]
           }
         )
+      ] }),
+      /* @__PURE__ */ jsxs2("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 10.5, color: "var(--hd-muted)", fontFamily: "ui-monospace, monospace" }, children: [
+        /* @__PURE__ */ jsx2("span", { children: lastTelemetry }),
+        /* @__PURE__ */ jsxs2("span", { children: [
+          ":8420 ",
+          studioOnline ? "up" : "down",
+          " \xB7 :8199 ",
+          omlxOnline ? "up" : "down"
+        ] })
       ] })
     ] })
   ] });
@@ -937,31 +1084,31 @@ function HarknessDrawer({ open, activeProject, onClose }) {
 // src/views/BenchmarksTab.tsx
 import { useAppApi as useAppApi2 } from "@kirocrew/app-sdk";
 import { Badge, Btn, Card, CardTitle, EmptyState, SegmentedControl } from "@kirocrew/app-sdk/ui";
-import { useCallback, useEffect as useEffect2, useRef as useRef2, useState as useState2 } from "react";
-import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+import { useCallback, useEffect as useEffect2, useRef as useRef2, useState as useState3 } from "react";
+import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 function BenchmarksTab({ activeProject, workerOnline }) {
   const api = useAppApi2();
   const apiRef = useRef2(api);
   apiRef.current = api;
-  const [track, setTrack] = useState2("all");
-  const [offset, setOffset] = useState2(0);
-  const [ledger, setLedger] = useState2(null);
-  const [ledgerError, setLedgerError] = useState2(null);
-  const [sub, setSub] = useState2("matrix");
-  const [comparison, setComparison] = useState2(null);
-  const [suites, setSuites] = useState2([]);
-  const [traces, setTraces] = useState2([]);
-  const [pelican, setPelican] = useState2(null);
-  const [suite, setSuite] = useState2("gsm8k");
-  const [candidate, setCandidate] = useState2(activeProject || "qwen2-0.5b-abliterated");
-  const [limit, setLimit] = useState2(10);
+  const [track, setTrack] = useState3("all");
+  const [offset, setOffset] = useState3(0);
+  const [ledger, setLedger] = useState3(null);
+  const [ledgerError, setLedgerError] = useState3(null);
+  const [sub, setSub] = useState3("matrix");
+  const [comparison, setComparison] = useState3(null);
+  const [suites, setSuites] = useState3([]);
+  const [traces, setTraces] = useState3([]);
+  const [pelican, setPelican] = useState3(null);
+  const [suite, setSuite] = useState3("gsm8k");
+  const [candidate, setCandidate] = useState3(activeProject || "qwen2-0.5b-abliterated");
+  const [limit, setLimit] = useState3(10);
   useEffect2(() => {
     if (activeProject) setCandidate(activeProject);
   }, [activeProject]);
-  const [liveEval, setLiveEval] = useState2(false);
-  const [running, setRunning] = useState2(false);
-  const [runResult, setRunResult] = useState2(null);
-  const [error, setError] = useState2(null);
+  const [liveEval, setLiveEval] = useState3(false);
+  const [running, setRunning] = useState3(false);
+  const [runResult, setRunResult] = useState3(null);
+  const [error, setError] = useState3(null);
   const load = useCallback(async () => {
     try {
       const client = apiRef.current;
@@ -1022,61 +1169,61 @@ function BenchmarksTab({ activeProject, workerOnline }) {
   }
   const rows = comparison?.rows ?? [];
   const pelicanModels = pelican?.models ?? [];
-  return /* @__PURE__ */ jsxs2("div", { className: "bb-stack", children: [
-    /* @__PURE__ */ jsxs2(Card, { children: [
-      /* @__PURE__ */ jsxs2("div", { className: "bb-between", children: [
-        /* @__PURE__ */ jsxs2("div", { children: [
-          /* @__PURE__ */ jsx2(CardTitle, { children: "Evaluation Receipt Ledger" }),
-          /* @__PURE__ */ jsx2("div", { className: "bb-muted bb-mono", children: "eval_receipt_v1.jsonl \xB7 paired McNemar gate \xB7 n=150" })
+  return /* @__PURE__ */ jsxs3("div", { className: "bb-stack", children: [
+    /* @__PURE__ */ jsxs3(Card, { children: [
+      /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+        /* @__PURE__ */ jsxs3("div", { children: [
+          /* @__PURE__ */ jsx3(CardTitle, { children: "Evaluation Receipt Ledger" }),
+          /* @__PURE__ */ jsx3("div", { className: "bb-muted bb-mono", children: "eval_receipt_v1.jsonl \xB7 paired McNemar gate \xB7 n=150" })
         ] }),
-        /* @__PURE__ */ jsx2(SegmentedControl, { value: track, onChange: (v) => {
+        /* @__PURE__ */ jsx3(SegmentedControl, { value: track, onChange: (v) => {
           setTrack(v);
           setOffset(0);
         }, segments: [{ key: "all", label: "All" }, { key: "agent", label: "Agent Track" }, { key: "weight", label: "Weight Track" }] })
       ] }),
-      ledgerError ? /* @__PURE__ */ jsxs2("p", { className: "bb-muted", children: [
+      ledgerError ? /* @__PURE__ */ jsxs3("p", { className: "bb-muted", children: [
         "Ledger unavailable: ",
         ledgerError
-      ] }) : !ledger ? /* @__PURE__ */ jsx2("p", { className: "bb-muted", children: "Loading ledger\u2026" }) : ledger.status !== "available" ? /* @__PURE__ */ jsxs2("p", { className: "bb-muted", children: [
+      ] }) : !ledger ? /* @__PURE__ */ jsx3("p", { className: "bb-muted", children: "Loading ledger\u2026" }) : ledger.status !== "available" ? /* @__PURE__ */ jsxs3("p", { className: "bb-muted", children: [
         "Ledger status: ",
         ledger.status
-      ] }) : ledger.receipts.length === 0 ? /* @__PURE__ */ jsx2(EmptyState, { title: "No receipts found" }) : /* @__PURE__ */ jsx2("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs2("table", { className: "bb-table", children: [
-        /* @__PURE__ */ jsx2("thead", { children: /* @__PURE__ */ jsxs2("tr", { children: [
-          /* @__PURE__ */ jsx2("th", { children: "Receipt" }),
-          /* @__PURE__ */ jsx2("th", { children: "Track" }),
-          /* @__PURE__ */ jsx2("th", { children: "McNemar Gate \xB7 n=150" }),
-          /* @__PURE__ */ jsx2("th", { children: "Provenance" })
+      ] }) : ledger.receipts.length === 0 ? /* @__PURE__ */ jsx3(EmptyState, { title: "No receipts found" }) : /* @__PURE__ */ jsx3("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs3("table", { className: "bb-table", children: [
+        /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { children: [
+          /* @__PURE__ */ jsx3("th", { children: "Receipt" }),
+          /* @__PURE__ */ jsx3("th", { children: "Track" }),
+          /* @__PURE__ */ jsx3("th", { children: "McNemar Gate \xB7 n=150" }),
+          /* @__PURE__ */ jsx3("th", { children: "Provenance" })
         ] }) }),
-        /* @__PURE__ */ jsx2("tbody", { children: ledger.receipts.map((r, i) => /* @__PURE__ */ jsxs2("tr", { children: [
-          /* @__PURE__ */ jsx2("td", { children: String(r.run_id ?? r.id ?? r.timestamp ?? `Receipt ${offset + i + 1}`) }),
-          /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsx2(Badge, { variant: "muted", children: String(r.track ?? "unknown") }) }),
-          /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsxs2(Badge, { variant: "muted", children: [
+        /* @__PURE__ */ jsx3("tbody", { children: ledger.receipts.map((r, i) => /* @__PURE__ */ jsxs3("tr", { children: [
+          /* @__PURE__ */ jsx3("td", { children: String(r.run_id ?? r.id ?? r.timestamp ?? `Receipt ${offset + i + 1}`) }),
+          /* @__PURE__ */ jsx3("td", { children: /* @__PURE__ */ jsx3(Badge, { variant: "muted", children: String(r.track ?? "unknown") }) }),
+          /* @__PURE__ */ jsx3("td", { children: /* @__PURE__ */ jsxs3(Badge, { variant: "muted", children: [
             String(r.mcnemar_verdict ?? r.mcnemar_gate ?? "unknown"),
             " \xB7 n=",
             String(r.n ?? r.sample_size ?? "unknown")
           ] }) }),
-          /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsxs2("details", { children: [
-            /* @__PURE__ */ jsx2("summary", { children: "View provenance" }),
-            /* @__PURE__ */ jsxs2("div", { className: "bb-mono", children: [
+          /* @__PURE__ */ jsx3("td", { children: /* @__PURE__ */ jsxs3("details", { children: [
+            /* @__PURE__ */ jsx3("summary", { children: "View provenance" }),
+            /* @__PURE__ */ jsxs3("div", { className: "bb-mono", children: [
               "git_sha: ",
               String(r.git_sha ?? "unknown"),
-              /* @__PURE__ */ jsx2("br", {}),
+              /* @__PURE__ */ jsx3("br", {}),
               "occamy_verdict: ",
               String(r.occamy_verdict ?? "unknown")
             ] })
           ] }) })
         ] }, offset + i)) })
       ] }) }),
-      ledger?.status === "available" && /* @__PURE__ */ jsxs2("div", { className: "bb-between bb-pagination", children: [
-        /* @__PURE__ */ jsx2("span", { className: "bb-muted", children: ledger.total ? `${offset + 1}\u2013${Math.min(offset + ledger.receipts.length, ledger.total)} of ${ledger.total}` : "0 receipts" }),
-        /* @__PURE__ */ jsxs2("div", { className: "bb-row", children: [
-          /* @__PURE__ */ jsx2(Btn, { disabled: offset === 0, onClick: () => setOffset(Math.max(0, offset - 20)), children: "Previous" }),
-          /* @__PURE__ */ jsx2(Btn, { disabled: offset + 20 >= ledger.total, onClick: () => setOffset(offset + 20), children: "Next" })
+      ledger?.status === "available" && /* @__PURE__ */ jsxs3("div", { className: "bb-between bb-pagination", children: [
+        /* @__PURE__ */ jsx3("span", { className: "bb-muted", children: ledger.total ? `${offset + 1}\u2013${Math.min(offset + ledger.receipts.length, ledger.total)} of ${ledger.total}` : "0 receipts" }),
+        /* @__PURE__ */ jsxs3("div", { className: "bb-row", children: [
+          /* @__PURE__ */ jsx3(Btn, { disabled: offset === 0, onClick: () => setOffset(Math.max(0, offset - 20)), children: "Previous" }),
+          /* @__PURE__ */ jsx3(Btn, { disabled: offset + 20 >= ledger.total, onClick: () => setOffset(offset + 20), children: "Next" })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs2("div", { className: "bb-between", children: [
-      /* @__PURE__ */ jsx2(
+    /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+      /* @__PURE__ */ jsx3(
         SegmentedControl,
         {
           value: sub,
@@ -1088,20 +1235,20 @@ function BenchmarksTab({ activeProject, workerOnline }) {
           ]
         }
       ),
-      /* @__PURE__ */ jsx2(Btn, { onClick: () => void load(), children: "Refresh" })
+      /* @__PURE__ */ jsx3(Btn, { onClick: () => void load(), children: "Refresh" })
     ] }),
-    error && /* @__PURE__ */ jsxs2(Card, { children: [
-      /* @__PURE__ */ jsx2(Badge, { variant: "warn", children: "error" }),
+    error && /* @__PURE__ */ jsxs3(Card, { children: [
+      /* @__PURE__ */ jsx3(Badge, { variant: "warn", children: "error" }),
       " ",
       error
     ] }),
-    sub === "matrix" && /* @__PURE__ */ jsxs2(Card, { children: [
-      /* @__PURE__ */ jsx2("div", { className: "bb-between", style: { marginBottom: 10 }, children: /* @__PURE__ */ jsxs2("div", { children: [
-        /* @__PURE__ */ jsxs2(CardTitle, { children: [
+    sub === "matrix" && /* @__PURE__ */ jsxs3(Card, { children: [
+      /* @__PURE__ */ jsx3("div", { className: "bb-between", style: { marginBottom: 10 }, children: /* @__PURE__ */ jsxs3("div", { children: [
+        /* @__PURE__ */ jsxs3(CardTitle, { children: [
           "Scorecard Matrix \xB7 ",
           activeProject
         ] }),
-        /* @__PURE__ */ jsxs2("div", { className: "bb-muted", children: [
+        /* @__PURE__ */ jsxs3("div", { className: "bb-muted", children: [
           "n/suite: ",
           comparison?.n_per_suite ?? "unknown",
           " \xB7 Baseline: ",
@@ -1110,53 +1257,53 @@ function BenchmarksTab({ activeProject, workerOnline }) {
           comparison?.has_head_to_head ? "present" : "absent"
         ] })
       ] }) }),
-      rows.length === 0 ? /* @__PURE__ */ jsx2(EmptyState, { title: "No comparison scorecard on disk for this project" }) : /* @__PURE__ */ jsx2("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs2("table", { className: "bb-table", children: [
-        /* @__PURE__ */ jsx2("thead", { children: /* @__PURE__ */ jsxs2("tr", { children: [
-          /* @__PURE__ */ jsx2("th", { children: "Suite" }),
-          /* @__PURE__ */ jsx2("th", { children: "Category" }),
-          /* @__PURE__ */ jsx2("th", { children: "Base" }),
-          /* @__PURE__ */ jsx2("th", { children: "Champion" }),
-          /* @__PURE__ */ jsx2("th", { children: "Delta" }),
-          /* @__PURE__ */ jsx2("th", { children: "McNemar Gate" })
+      rows.length === 0 ? /* @__PURE__ */ jsx3(EmptyState, { title: "No comparison scorecard on disk for this project" }) : /* @__PURE__ */ jsx3("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs3("table", { className: "bb-table", children: [
+        /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { children: [
+          /* @__PURE__ */ jsx3("th", { children: "Suite" }),
+          /* @__PURE__ */ jsx3("th", { children: "Category" }),
+          /* @__PURE__ */ jsx3("th", { children: "Base" }),
+          /* @__PURE__ */ jsx3("th", { children: "Champion" }),
+          /* @__PURE__ */ jsx3("th", { children: "Delta" }),
+          /* @__PURE__ */ jsx3("th", { children: "McNemar Gate" })
         ] }) }),
-        /* @__PURE__ */ jsx2("tbody", { children: rows.map((r) => /* @__PURE__ */ jsxs2("tr", { children: [
-          /* @__PURE__ */ jsx2("td", { children: r.suite }),
-          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: r.category }),
-          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: fmtPct(r.base) }),
-          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: fmtPct(r.champion) }),
-          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: r.delta != null ? `${Number(r.delta) >= 0 ? "+" : ""}${Number(r.delta).toFixed(1)}%` : "unknown" }),
-          /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: /* @__PURE__ */ jsx2(Badge, { variant: r.mcnemar_p != null && Number(r.mcnemar_p) < 0.05 ? "ok" : "muted", children: r.mcnemar_p != null ? `p=${Number(r.mcnemar_p).toFixed(4)}` : "untested" }) })
+        /* @__PURE__ */ jsx3("tbody", { children: rows.map((r) => /* @__PURE__ */ jsxs3("tr", { children: [
+          /* @__PURE__ */ jsx3("td", { children: r.suite }),
+          /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: r.category }),
+          /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: fmtPct(r.base) }),
+          /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: fmtPct(r.champion) }),
+          /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: r.delta != null ? `${Number(r.delta) >= 0 ? "+" : ""}${Number(r.delta).toFixed(1)}%` : "unknown" }),
+          /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: /* @__PURE__ */ jsx3(Badge, { variant: r.mcnemar_p != null && Number(r.mcnemar_p) < 0.05 ? "ok" : "muted", children: r.mcnemar_p != null ? `p=${Number(r.mcnemar_p).toFixed(4)}` : "untested" }) })
         ] }, r.suite)) })
       ] }) })
     ] }),
-    sub === "runner" && /* @__PURE__ */ jsxs2("div", { className: "bb-split", children: [
-      /* @__PURE__ */ jsxs2(Card, { children: [
-        /* @__PURE__ */ jsx2(CardTitle, { children: "Ground-Truth Flight Runner" }),
-        /* @__PURE__ */ jsx2("div", { className: "bb-muted", style: { marginBottom: 12 }, children: "Requires the MLX Worker online. Uncached suites return explicit cache_miss (zero synthetic samples)." }),
-        /* @__PURE__ */ jsxs2("div", { style: { display: "grid", gap: 10 }, children: [
-          /* @__PURE__ */ jsxs2("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+    sub === "runner" && /* @__PURE__ */ jsxs3("div", { className: "bb-split", children: [
+      /* @__PURE__ */ jsxs3(Card, { children: [
+        /* @__PURE__ */ jsx3(CardTitle, { children: "Ground-Truth Flight Runner" }),
+        /* @__PURE__ */ jsx3("div", { className: "bb-muted", style: { marginBottom: 12 }, children: "Requires the MLX Worker online. Uncached suites return explicit cache_miss (zero synthetic samples)." }),
+        /* @__PURE__ */ jsxs3("div", { style: { display: "grid", gap: 10 }, children: [
+          /* @__PURE__ */ jsxs3("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Candidate",
-            /* @__PURE__ */ jsxs2("select", { className: "bb-select", value: candidate, onChange: (e) => setCandidate(e.target.value), children: [
-              /* @__PURE__ */ jsxs2("option", { value: activeProject, children: [
+            /* @__PURE__ */ jsxs3("select", { className: "bb-select", value: candidate, onChange: (e) => setCandidate(e.target.value), children: [
+              /* @__PURE__ */ jsxs3("option", { value: activeProject, children: [
                 activeProject,
                 " (active campaign)"
               ] }),
-              /* @__PURE__ */ jsx2("option", { value: "qwen2-0.5b-abliterated", children: "qwen2-0.5b-abliterated" }),
-              /* @__PURE__ */ jsx2("option", { value: "gemma4_base", children: "gemma4_base" })
+              /* @__PURE__ */ jsx3("option", { value: "qwen2-0.5b-abliterated", children: "qwen2-0.5b-abliterated" }),
+              /* @__PURE__ */ jsx3("option", { value: "gemma4_base", children: "gemma4_base" })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs2("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxs3("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Benchmark Suite",
-            /* @__PURE__ */ jsx2("select", { className: "bb-select", value: suite, onChange: (e) => setSuite(e.target.value), children: suites.map((s) => /* @__PURE__ */ jsxs2("option", { value: s.id, children: [
+            /* @__PURE__ */ jsx3("select", { className: "bb-select", value: suite, onChange: (e) => setSuite(e.target.value), children: suites.map((s) => /* @__PURE__ */ jsxs3("option", { value: s.id, children: [
               s.name,
               " (",
               s.category,
               ")"
             ] }, s.id)) })
           ] }),
-          /* @__PURE__ */ jsxs2("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxs3("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Sample Limit",
-            /* @__PURE__ */ jsx2(
+            /* @__PURE__ */ jsx3(
               "input",
               {
                 className: "bb-input bb-mono",
@@ -1168,8 +1315,8 @@ function BenchmarksTab({ activeProject, workerOnline }) {
               }
             )
           ] }),
-          /* @__PURE__ */ jsxs2("label", { className: "bb-row", style: { fontSize: 12 }, children: [
-            /* @__PURE__ */ jsx2(
+          /* @__PURE__ */ jsxs3("label", { className: "bb-row", style: { fontSize: 12 }, children: [
+            /* @__PURE__ */ jsx3(
               "input",
               {
                 type: "checkbox",
@@ -1181,16 +1328,16 @@ function BenchmarksTab({ activeProject, workerOnline }) {
             "Run live on MLX worker (requires online) ",
             !workerOnline ? "\u2014 worker offline" : ""
           ] }),
-          /* @__PURE__ */ jsx2(Btn, { primary: true, disabled: running || !workerOnline, onClick: () => void runFlight(), children: running ? "Evaluating\u2026" : workerOnline ? "Run Verification Flight" : "Start MLX Worker in Overview" })
+          /* @__PURE__ */ jsx3(Btn, { primary: true, disabled: running || !workerOnline, onClick: () => void runFlight(), children: running ? "Evaluating\u2026" : workerOnline ? "Run Verification Flight" : "Start MLX Worker in Overview" })
         ] }),
-        runResult && /* @__PURE__ */ jsxs2("div", { style: { marginTop: 12 }, children: [
-          /* @__PURE__ */ jsx2(Badge, { variant: runResult.status === "ok" ? "ok" : "warn", children: runResult.status }),
-          /* @__PURE__ */ jsx2("div", { className: "bb-mono", style: { marginTop: 6, fontSize: 12 }, children: runResult.status === "ok" ? `${fmtPct(runResult.accuracy)} (${runResult.passed_samples}/${runResult.evaluated_samples})${runResult.latency_ms != null ? ` \xB7 ${runResult.latency_ms} ms` : ""}${runResult.source ? ` \xB7 ${runResult.source}` : ""}` : runResult.message || runResult.error || "No cached samples" })
+        runResult && /* @__PURE__ */ jsxs3("div", { style: { marginTop: 12 }, children: [
+          /* @__PURE__ */ jsx3(Badge, { variant: runResult.status === "ok" ? "ok" : "warn", children: runResult.status }),
+          /* @__PURE__ */ jsx3("div", { className: "bb-mono", style: { marginTop: 6, fontSize: 12 }, children: runResult.status === "ok" ? `${fmtPct(runResult.accuracy)} (${runResult.passed_samples}/${runResult.evaluated_samples})${runResult.latency_ms != null ? ` \xB7 ${runResult.latency_ms} ms` : ""}${runResult.source ? ` \xB7 ${runResult.source}` : ""}` : runResult.message || runResult.error || "No cached samples" })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs2(Card, { children: [
-        /* @__PURE__ */ jsx2(CardTitle, { children: "15 Integrated Evaluation Suites" }),
-        /* @__PURE__ */ jsx2("div", { className: "bb-grid-4", style: { marginTop: 10 }, children: suites.map((s) => /* @__PURE__ */ jsxs2(
+      /* @__PURE__ */ jsxs3(Card, { children: [
+        /* @__PURE__ */ jsx3(CardTitle, { children: "15 Integrated Evaluation Suites" }),
+        /* @__PURE__ */ jsx3("div", { className: "bb-grid-4", style: { marginTop: 10 }, children: suites.map((s) => /* @__PURE__ */ jsxs3(
           "div",
           {
             style: {
@@ -1201,57 +1348,57 @@ function BenchmarksTab({ activeProject, workerOnline }) {
               gap: 4
             },
             children: [
-              /* @__PURE__ */ jsxs2("div", { className: "bb-between", children: [
-                /* @__PURE__ */ jsx2("strong", { style: { fontSize: 13 }, children: s.name }),
-                /* @__PURE__ */ jsxs2(Badge, { variant: "muted", children: [
+              /* @__PURE__ */ jsxs3("div", { className: "bb-between", children: [
+                /* @__PURE__ */ jsx3("strong", { style: { fontSize: 13 }, children: s.name }),
+                /* @__PURE__ */ jsxs3(Badge, { variant: "muted", children: [
                   s.default_samples,
                   "n"
                 ] })
               ] }),
-              /* @__PURE__ */ jsx2("div", { className: "bb-muted", children: s.category }),
-              /* @__PURE__ */ jsx2(Btn, { onClick: () => setSuite(s.id), children: "Select" })
+              /* @__PURE__ */ jsx3("div", { className: "bb-muted", children: s.category }),
+              /* @__PURE__ */ jsx3(Btn, { onClick: () => setSuite(s.id), children: "Select" })
             ]
           },
           s.id
         )) })
       ] })
     ] }),
-    sub === "traces" && /* @__PURE__ */ jsxs2("div", { className: "bb-grid-2", children: [
-      /* @__PURE__ */ jsxs2(Card, { children: [
-        /* @__PURE__ */ jsxs2(CardTitle, { children: [
+    sub === "traces" && /* @__PURE__ */ jsxs3("div", { className: "bb-grid-2", children: [
+      /* @__PURE__ */ jsxs3(Card, { children: [
+        /* @__PURE__ */ jsxs3(CardTitle, { children: [
           "Raw .jsonl Evaluation Traces (",
           traces.length,
           ")"
         ] }),
-        traces.length === 0 ? /* @__PURE__ */ jsx2(EmptyState, { title: "No .jsonl sample traces found" }) : /* @__PURE__ */ jsx2("div", { className: "bb-table-wrap", style: { marginTop: 10 }, children: /* @__PURE__ */ jsxs2("table", { className: "bb-table", children: [
-          /* @__PURE__ */ jsx2("thead", { children: /* @__PURE__ */ jsxs2("tr", { children: [
-            /* @__PURE__ */ jsx2("th", { children: "Suite" }),
-            /* @__PURE__ */ jsx2("th", { children: "Prompt" }),
-            /* @__PURE__ */ jsx2("th", { children: "Expected" }),
-            /* @__PURE__ */ jsx2("th", { children: "Result" })
+        traces.length === 0 ? /* @__PURE__ */ jsx3(EmptyState, { title: "No .jsonl sample traces found" }) : /* @__PURE__ */ jsx3("div", { className: "bb-table-wrap", style: { marginTop: 10 }, children: /* @__PURE__ */ jsxs3("table", { className: "bb-table", children: [
+          /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { children: [
+            /* @__PURE__ */ jsx3("th", { children: "Suite" }),
+            /* @__PURE__ */ jsx3("th", { children: "Prompt" }),
+            /* @__PURE__ */ jsx3("th", { children: "Expected" }),
+            /* @__PURE__ */ jsx3("th", { children: "Result" })
           ] }) }),
-          /* @__PURE__ */ jsx2("tbody", { children: traces.slice(0, 25).map((t, i) => /* @__PURE__ */ jsxs2("tr", { children: [
-            /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: t.suite || "unknown" }),
-            /* @__PURE__ */ jsx2("td", { children: String(t.prompt || "").slice(0, 90) }),
-            /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: String(t.expected || "").slice(0, 30) }),
-            /* @__PURE__ */ jsx2("td", { children: /* @__PURE__ */ jsx2(Badge, { variant: t.passed ? "ok" : "warn", children: t.passed ? "PASS" : "FAIL" }) })
+          /* @__PURE__ */ jsx3("tbody", { children: traces.slice(0, 25).map((t, i) => /* @__PURE__ */ jsxs3("tr", { children: [
+            /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: t.suite || "unknown" }),
+            /* @__PURE__ */ jsx3("td", { children: String(t.prompt || "").slice(0, 90) }),
+            /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: String(t.expected || "").slice(0, 30) }),
+            /* @__PURE__ */ jsx3("td", { children: /* @__PURE__ */ jsx3(Badge, { variant: t.passed ? "ok" : "warn", children: t.passed ? "PASS" : "FAIL" }) })
           ] }, i)) })
         ] }) })
       ] }),
-      /* @__PURE__ */ jsxs2(Card, { children: [
-        /* @__PURE__ */ jsx2(CardTitle, { children: "Pelican Spatial Geometry Showcase" }),
-        pelicanModels.length === 0 ? /* @__PURE__ */ jsx2(EmptyState, { title: "No Pelican showcase reports found" }) : /* @__PURE__ */ jsx2("div", { className: "bb-table-wrap", style: { marginTop: 10 }, children: /* @__PURE__ */ jsxs2("table", { className: "bb-table", children: [
-          /* @__PURE__ */ jsx2("thead", { children: /* @__PURE__ */ jsxs2("tr", { children: [
-            /* @__PURE__ */ jsx2("th", { children: "Model" }),
-            /* @__PURE__ */ jsx2("th", { children: "Structural" }),
-            /* @__PURE__ */ jsx2("th", { children: "Perceptual" }),
-            /* @__PURE__ */ jsx2("th", { children: "Rigor" })
+      /* @__PURE__ */ jsxs3(Card, { children: [
+        /* @__PURE__ */ jsx3(CardTitle, { children: "Pelican Spatial Geometry Showcase" }),
+        pelicanModels.length === 0 ? /* @__PURE__ */ jsx3(EmptyState, { title: "No Pelican showcase reports found" }) : /* @__PURE__ */ jsx3("div", { className: "bb-table-wrap", style: { marginTop: 10 }, children: /* @__PURE__ */ jsxs3("table", { className: "bb-table", children: [
+          /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsxs3("tr", { children: [
+            /* @__PURE__ */ jsx3("th", { children: "Model" }),
+            /* @__PURE__ */ jsx3("th", { children: "Structural" }),
+            /* @__PURE__ */ jsx3("th", { children: "Perceptual" }),
+            /* @__PURE__ */ jsx3("th", { children: "Rigor" })
           ] }) }),
-          /* @__PURE__ */ jsx2("tbody", { children: pelicanModels.map((m, i) => /* @__PURE__ */ jsxs2("tr", { children: [
-            /* @__PURE__ */ jsx2("td", { children: m.model || m.model_name || `Model ${i + 1}` }),
-            /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: m.structural_score ?? "unknown" }),
-            /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: m.perceptual_score ?? "unknown" }),
-            /* @__PURE__ */ jsx2("td", { className: "bb-mono", children: m.visual_rigor_score ?? "unknown" })
+          /* @__PURE__ */ jsx3("tbody", { children: pelicanModels.map((m, i) => /* @__PURE__ */ jsxs3("tr", { children: [
+            /* @__PURE__ */ jsx3("td", { children: m.model || m.model_name || `Model ${i + 1}` }),
+            /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: m.structural_score ?? "unknown" }),
+            /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: m.perceptual_score ?? "unknown" }),
+            /* @__PURE__ */ jsx3("td", { className: "bb-mono", children: m.visual_rigor_score ?? "unknown" })
           ] }, i)) })
         ] }) })
       ] })
@@ -1262,13 +1409,13 @@ function BenchmarksTab({ activeProject, workerOnline }) {
 // src/views/LibraryTab.tsx
 import { useAppApi as useAppApi3 } from "@kirocrew/app-sdk";
 import { Badge as Badge2, Btn as Btn3, Card as Card2, CardTitle as CardTitle2, EmptyState as EmptyState2 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback2, useEffect as useEffect3, useMemo as useMemo2, useRef as useRef3, useState as useState4 } from "react";
+import { useCallback as useCallback2, useEffect as useEffect3, useMemo as useMemo2, useRef as useRef3, useState as useState5 } from "react";
 
 // src/components/MarkdownReader.tsx
 import { Btn as Btn2 } from "@kirocrew/app-sdk/ui";
-import { Fragment as Fragment3, useState as useState3 } from "react";
-import { Fragment as Fragment4, jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
-function renderInline(text) {
+import { Fragment as Fragment3, useState as useState4 } from "react";
+import { Fragment as Fragment4, jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
+function renderInline2(text) {
   const tokens = [];
   const re = /(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\))/g;
   let last = 0;
@@ -1278,14 +1425,14 @@ function renderInline(text) {
     if (start > last) tokens.push(text.slice(last, start));
     const raw = m[0];
     if (raw.startsWith("`")) {
-      tokens.push(/* @__PURE__ */ jsx3("code", { children: raw.slice(1, -1) }, idx++));
+      tokens.push(/* @__PURE__ */ jsx4("code", { children: raw.slice(1, -1) }, idx++));
     } else if (raw.startsWith("**")) {
-      tokens.push(/* @__PURE__ */ jsx3("strong", { children: raw.slice(2, -2) }, idx++));
+      tokens.push(/* @__PURE__ */ jsx4("strong", { children: raw.slice(2, -2) }, idx++));
     } else if (raw.startsWith("*")) {
-      tokens.push(/* @__PURE__ */ jsx3("em", { children: raw.slice(1, -1) }, idx++));
+      tokens.push(/* @__PURE__ */ jsx4("em", { children: raw.slice(1, -1) }, idx++));
     } else if (m[2] && m[3]) {
       tokens.push(
-        /* @__PURE__ */ jsx3("a", { className: "bb-link", href: m[3], target: "_blank", rel: "noopener noreferrer", children: m[2] }, idx++)
+        /* @__PURE__ */ jsx4("a", { className: "bb-link", href: m[3], target: "_blank", rel: "noopener noreferrer", children: m[2] }, idx++)
       );
     }
     last = start + raw.length;
@@ -1325,23 +1472,23 @@ function renderMarkdownBlocks(md) {
       }
       if (i < lines.length) i++;
       out.push(
-        /* @__PURE__ */ jsx3("pre", { className: "bb-md-code", children: /* @__PURE__ */ jsx3("code", { children: codeLines.join("\n") }) }, k++)
+        /* @__PURE__ */ jsx4("pre", { className: "bb-md-code", children: /* @__PURE__ */ jsx4("code", { children: codeLines.join("\n") }) }, k++)
       );
       continue;
     }
     const hm = line.match(/^(#{1,6})\s*(.*)$/);
     if (hm) {
       const lvl = Math.min(4, hm[1].length);
-      const inner = renderInline(hm[2] || "");
-      if (lvl === 1) out.push(/* @__PURE__ */ jsx3("h1", { children: inner }, k++));
-      else if (lvl === 2) out.push(/* @__PURE__ */ jsx3("h2", { children: inner }, k++));
-      else if (lvl === 3) out.push(/* @__PURE__ */ jsx3("h3", { children: inner }, k++));
-      else out.push(/* @__PURE__ */ jsx3("h4", { children: inner }, k++));
+      const inner = renderInline2(hm[2] || "");
+      if (lvl === 1) out.push(/* @__PURE__ */ jsx4("h1", { children: inner }, k++));
+      else if (lvl === 2) out.push(/* @__PURE__ */ jsx4("h2", { children: inner }, k++));
+      else if (lvl === 3) out.push(/* @__PURE__ */ jsx4("h3", { children: inner }, k++));
+      else out.push(/* @__PURE__ */ jsx4("h4", { children: inner }, k++));
       i++;
       continue;
     }
     if (isHr(line)) {
-      out.push(/* @__PURE__ */ jsx3("hr", { style: { border: "none", borderTop: "1px solid var(--bb-border)", margin: "12px 0" } }, k++));
+      out.push(/* @__PURE__ */ jsx4("hr", { style: { border: "none", borderTop: "1px solid var(--bb-border)", margin: "12px 0" } }, k++));
       i++;
       continue;
     }
@@ -1354,9 +1501,9 @@ function renderMarkdownBlocks(md) {
         i++;
       }
       out.push(
-        /* @__PURE__ */ jsx3("div", { className: "bb-table-wrap", style: { margin: "10px 0" }, children: /* @__PURE__ */ jsxs3("table", { className: "bb-table", children: [
-          /* @__PURE__ */ jsx3("thead", { children: /* @__PURE__ */ jsx3("tr", { children: headers.map((h, ci) => /* @__PURE__ */ jsx3("th", { children: renderInline(h) }, ci)) }) }),
-          /* @__PURE__ */ jsx3("tbody", { children: rows.map((r, ri) => /* @__PURE__ */ jsx3("tr", { children: headers.map((_, ci) => /* @__PURE__ */ jsx3("td", { children: renderInline(r[ci] ?? "") }, ci)) }, ri)) })
+        /* @__PURE__ */ jsx4("div", { className: "bb-table-wrap", style: { margin: "10px 0" }, children: /* @__PURE__ */ jsxs4("table", { className: "bb-table", children: [
+          /* @__PURE__ */ jsx4("thead", { children: /* @__PURE__ */ jsx4("tr", { children: headers.map((h, ci) => /* @__PURE__ */ jsx4("th", { children: renderInline2(h) }, ci)) }) }),
+          /* @__PURE__ */ jsx4("tbody", { children: rows.map((r, ri) => /* @__PURE__ */ jsx4("tr", { children: headers.map((_, ci) => /* @__PURE__ */ jsx4("td", { children: renderInline2(r[ci] ?? "") }, ci)) }, ri)) })
         ] }) }, k++)
       );
       continue;
@@ -1367,7 +1514,7 @@ function renderMarkdownBlocks(md) {
         qLines.push(lines[i].replace(/^\s*>\s?/, ""));
         i++;
       }
-      out.push(/* @__PURE__ */ jsx3("blockquote", { children: renderInline(qLines.join(" ")) }, k++));
+      out.push(/* @__PURE__ */ jsx4("blockquote", { children: renderInline2(qLines.join(" ")) }, k++));
       continue;
     }
     if (/^\s*[-*+]\s+/.test(line)) {
@@ -1376,7 +1523,7 @@ function renderMarkdownBlocks(md) {
         items.push(lines[i].replace(/^\s*[-*+]\s+/, ""));
         i++;
       }
-      out.push(/* @__PURE__ */ jsx3("ul", { children: items.map((it, idx) => /* @__PURE__ */ jsx3("li", { children: renderInline(it) }, idx)) }, k++));
+      out.push(/* @__PURE__ */ jsx4("ul", { children: items.map((it, idx) => /* @__PURE__ */ jsx4("li", { children: renderInline2(it) }, idx)) }, k++));
       continue;
     }
     if (/^\s*\d+\.\s+/.test(line)) {
@@ -1385,7 +1532,7 @@ function renderMarkdownBlocks(md) {
         items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
         i++;
       }
-      out.push(/* @__PURE__ */ jsx3("ol", { children: items.map((it, idx) => /* @__PURE__ */ jsx3("li", { children: renderInline(it) }, idx)) }, k++));
+      out.push(/* @__PURE__ */ jsx4("ol", { children: items.map((it, idx) => /* @__PURE__ */ jsx4("li", { children: renderInline2(it) }, idx)) }, k++));
       continue;
     }
     const pLines = [];
@@ -1398,19 +1545,19 @@ function renderMarkdownBlocks(md) {
       i++;
     }
     out.push(
-      /* @__PURE__ */ jsx3("p", { children: pLines.map((pl, idx) => /* @__PURE__ */ jsxs3(Fragment3, { children: [
+      /* @__PURE__ */ jsx4("p", { children: pLines.map((pl, idx) => /* @__PURE__ */ jsxs4(Fragment3, { children: [
         idx > 0 && " ",
-        renderInline(pl)
+        renderInline2(pl)
       ] }, idx)) }, k++)
     );
   }
   return out;
 }
 function MarkdownReader({ content, relPath, publicSafe, onSyncNotebook, onStageExport, pipelineBusy }) {
-  const [rawMode, setRawMode] = useState3(false);
-  const [night, setNight] = useState3(false);
-  const [copyStatus, setCopyStatus] = useState3("idle");
-  const [exportTarget, setExportTarget] = useState3("hf");
+  const [rawMode, setRawMode] = useState4(false);
+  const [night, setNight] = useState4(false);
+  const [copyStatus, setCopyStatus] = useState4("idle");
+  const [exportTarget, setExportTarget] = useState4("hf");
   const isMarkdown = !relPath || /\.(md|mdx|txt)$/i.test(relPath);
   async function copyContent() {
     try {
@@ -1421,16 +1568,16 @@ function MarkdownReader({ content, relPath, publicSafe, onSyncNotebook, onStageE
     }
     window.setTimeout(() => setCopyStatus("idle"), 1800);
   }
-  return /* @__PURE__ */ jsxs3("div", { className: "bb-stack", style: { gap: 10 }, children: [
-    /* @__PURE__ */ jsxs3("div", { className: `bb-visibility-banner ${publicSafe ? "safe" : "internal"}`, children: [
-      /* @__PURE__ */ jsx3("span", { children: publicSafe ? "PUBLIC-SAFE REDACTED PREVIEW" : "INTERNAL ONLY \u2014 VERIFY BEFORE SHARING" }),
-      /* @__PURE__ */ jsxs3("div", { className: "bb-row", children: [
-        isMarkdown && /* @__PURE__ */ jsx3("button", { type: "button", className: `bb-chip ${rawMode ? "active" : ""}`, onClick: () => setRawMode((v) => !v), children: rawMode ? "Raw" : "Formatted" }),
-        /* @__PURE__ */ jsx3("button", { type: "button", className: `bb-chip ${night ? "active" : ""}`, onClick: () => setNight((v) => !v), children: night ? "Night" : "Pearl" }),
-        /* @__PURE__ */ jsx3(Btn2, { onClick: () => void copyContent(), children: copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Clipboard blocked" : "Copy" }),
-        onSyncNotebook && /* @__PURE__ */ jsx3(Btn2, { disabled: !!pipelineBusy, onClick: onSyncNotebook, children: pipelineBusy === "notebook-sync" ? "Syncing\u2026" : "Sync Notebook" }),
-        onStageExport && /* @__PURE__ */ jsxs3(Fragment4, { children: [
-          /* @__PURE__ */ jsxs3(
+  return /* @__PURE__ */ jsxs4("div", { className: "bb-stack", style: { gap: 10 }, children: [
+    /* @__PURE__ */ jsxs4("div", { className: `bb-visibility-banner ${publicSafe ? "safe" : "internal"}`, children: [
+      /* @__PURE__ */ jsx4("span", { children: publicSafe ? "PUBLIC-SAFE REDACTED PREVIEW" : "INTERNAL ONLY \u2014 VERIFY BEFORE SHARING" }),
+      /* @__PURE__ */ jsxs4("div", { className: "bb-row", children: [
+        isMarkdown && /* @__PURE__ */ jsx4("button", { type: "button", className: `bb-chip ${rawMode ? "active" : ""}`, onClick: () => setRawMode((v) => !v), children: rawMode ? "Raw" : "Formatted" }),
+        /* @__PURE__ */ jsx4("button", { type: "button", className: `bb-chip ${night ? "active" : ""}`, onClick: () => setNight((v) => !v), children: night ? "Night" : "Pearl" }),
+        /* @__PURE__ */ jsx4(Btn2, { onClick: () => void copyContent(), children: copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Clipboard blocked" : "Copy" }),
+        onSyncNotebook && /* @__PURE__ */ jsx4(Btn2, { disabled: !!pipelineBusy, onClick: onSyncNotebook, children: pipelineBusy === "notebook-sync" ? "Syncing\u2026" : "Sync Notebook" }),
+        onStageExport && /* @__PURE__ */ jsxs4(Fragment4, { children: [
+          /* @__PURE__ */ jsxs4(
             "select",
             {
               className: "bb-select",
@@ -1438,22 +1585,22 @@ function MarkdownReader({ content, relPath, publicSafe, onSyncNotebook, onStageE
               value: exportTarget,
               onChange: (e) => setExportTarget(e.target.value),
               children: [
-                /* @__PURE__ */ jsx3("option", { value: "hf", children: "HF" }),
-                /* @__PURE__ */ jsx3("option", { value: "paper", children: "Paper" }),
-                /* @__PURE__ */ jsx3("option", { value: "linkedin", children: "LinkedIn" })
+                /* @__PURE__ */ jsx4("option", { value: "hf", children: "HF" }),
+                /* @__PURE__ */ jsx4("option", { value: "paper", children: "Paper" }),
+                /* @__PURE__ */ jsx4("option", { value: "linkedin", children: "LinkedIn" })
               ]
             }
           ),
-          /* @__PURE__ */ jsx3(Btn2, { disabled: !!pipelineBusy, onClick: () => onStageExport(exportTarget), children: pipelineBusy?.startsWith("export-") ? "Staging\u2026" : "Stage Export" })
+          /* @__PURE__ */ jsx4(Btn2, { disabled: !!pipelineBusy, onClick: () => onStageExport(exportTarget), children: pipelineBusy?.startsWith("export-") ? "Staging\u2026" : "Stage Export" })
         ] })
       ] })
     ] }),
-    rawMode || !isMarkdown ? /* @__PURE__ */ jsx3("pre", { className: "bb-pre", children: content }) : /* @__PURE__ */ jsx3("div", { className: `bb-md-surface ${night ? "night" : ""}`, children: renderMarkdownBlocks(content) })
+    rawMode || !isMarkdown ? /* @__PURE__ */ jsx4("pre", { className: "bb-pre", children: content }) : /* @__PURE__ */ jsx4("div", { className: `bb-md-surface ${night ? "night" : ""}`, children: renderMarkdownBlocks(content) })
   ] });
 }
 
 // src/views/LibraryTab.tsx
-import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
+import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
 var SOURCE_LABELS = {
   all: "All",
   platform_atlas: "Platform Atlas",
@@ -1468,16 +1615,16 @@ function LibraryTab({ activeProject }) {
   const apiRef = useRef3(api);
   apiRef.current = api;
   const requestId = useRef3(0);
-  const [source, setSource] = useState4("all");
-  const [query, setQuery] = useState4("");
-  const [items, setItems] = useState4([]);
-  const [selected, setSelected] = useState4(null);
-  const [publicSafePreview, setPublicSafePreview] = useState4(false);
-  const [content, setContent] = useState4(null);
-  const [loading, setLoading] = useState4(false);
-  const [error, setError] = useState4(null);
-  const [pipelineBusy, setPipelineBusy] = useState4("");
-  const [pipelineNotice, setPipelineNotice] = useState4(null);
+  const [source, setSource] = useState5("all");
+  const [query, setQuery] = useState5("");
+  const [items, setItems] = useState5([]);
+  const [selected, setSelected] = useState5(null);
+  const [publicSafePreview, setPublicSafePreview] = useState5(false);
+  const [content, setContent] = useState5(null);
+  const [loading, setLoading] = useState5(false);
+  const [error, setError] = useState5(null);
+  const [pipelineBusy, setPipelineBusy] = useState5("");
+  const [pipelineNotice, setPipelineNotice] = useState5(null);
   const load = useCallback2(async () => {
     const [vault, legacy] = await Promise.allSettled([
       apiRef.current.get(`${API}/fusion/vault`),
@@ -1577,9 +1724,9 @@ function LibraryTab({ activeProject }) {
       setPipelineBusy("");
     }
   }
-  return /* @__PURE__ */ jsxs4("div", { className: "bb-stack", children: [
-    /* @__PURE__ */ jsxs4("div", { className: "bb-between", children: [
-      /* @__PURE__ */ jsx4("div", { className: "bb-chip-rail", children: availableSources.map(([key, label]) => /* @__PURE__ */ jsx4(
+  return /* @__PURE__ */ jsxs5("div", { className: "bb-stack", children: [
+    /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
+      /* @__PURE__ */ jsx5("div", { className: "bb-chip-rail", children: availableSources.map(([key, label]) => /* @__PURE__ */ jsx5(
         "button",
         {
           type: "button",
@@ -1590,8 +1737,8 @@ function LibraryTab({ activeProject }) {
         },
         key
       )) }),
-      /* @__PURE__ */ jsxs4("div", { className: "bb-row", children: [
-        /* @__PURE__ */ jsx4(
+      /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
+        /* @__PURE__ */ jsx5(
           "input",
           {
             className: "bb-input",
@@ -1601,62 +1748,62 @@ function LibraryTab({ activeProject }) {
             onChange: (e) => setQuery(e.target.value)
           }
         ),
-        /* @__PURE__ */ jsx4(Btn3, { onClick: () => void load(), children: "Refresh" })
+        /* @__PURE__ */ jsx5(Btn3, { onClick: () => void load(), children: "Refresh" })
       ] })
     ] }),
-    error && /* @__PURE__ */ jsxs4(Card2, { children: [
-      /* @__PURE__ */ jsx4(Badge2, { variant: "warn", children: "unavailable" }),
+    error && /* @__PURE__ */ jsxs5(Card2, { children: [
+      /* @__PURE__ */ jsx5(Badge2, { variant: "warn", children: "unavailable" }),
       " ",
       error
     ] }),
-    pipelineNotice && /* @__PURE__ */ jsxs4(Card2, { children: [
-      /* @__PURE__ */ jsx4(Badge2, { variant: /error/i.test(pipelineNotice) ? "warn" : "ok", children: "pipeline" }),
+    pipelineNotice && /* @__PURE__ */ jsxs5(Card2, { children: [
+      /* @__PURE__ */ jsx5(Badge2, { variant: /error/i.test(pipelineNotice) ? "warn" : "ok", children: "pipeline" }),
       " ",
       pipelineNotice
     ] }),
-    /* @__PURE__ */ jsxs4("div", { className: "bb-split", children: [
-      /* @__PURE__ */ jsx4("div", { className: selected ? "bb-hide-mobile" : "", children: /* @__PURE__ */ jsxs4(Card2, { children: [
-        /* @__PURE__ */ jsxs4(CardTitle2, { children: [
+    /* @__PURE__ */ jsxs5("div", { className: "bb-split", children: [
+      /* @__PURE__ */ jsx5("div", { className: selected ? "bb-hide-mobile" : "", children: /* @__PURE__ */ jsxs5(Card2, { children: [
+        /* @__PURE__ */ jsxs5(CardTitle2, { children: [
           "Documents (",
           filtered.length,
           ")"
         ] }),
-        /* @__PURE__ */ jsx4("div", { className: "bb-document-list", children: filtered.map((item) => /* @__PURE__ */ jsxs4(
+        /* @__PURE__ */ jsx5("div", { className: "bb-document-list", children: filtered.map((item) => /* @__PURE__ */ jsxs5(
           "button",
           {
             type: "button",
             className: `bb-list-item ${selected?.id === item.id ? "active" : ""}`,
             onClick: () => void inspect(item),
             children: [
-              /* @__PURE__ */ jsxs4("div", { style: { minWidth: 0 }, children: [
-                /* @__PURE__ */ jsxs4("div", { className: "bb-mono bb-muted", children: [
+              /* @__PURE__ */ jsxs5("div", { style: { minWidth: 0 }, children: [
+                /* @__PURE__ */ jsxs5("div", { className: "bb-mono bb-muted", children: [
                   SOURCE_LABELS[item.source] ?? item.source,
                   " \xB7 ",
                   item.type
                 ] }),
-                /* @__PURE__ */ jsx4("strong", { style: { overflowWrap: "anywhere" }, children: item.title })
+                /* @__PURE__ */ jsx5("strong", { style: { overflowWrap: "anywhere" }, children: item.title })
               ] }),
-              /* @__PURE__ */ jsxs4("div", { className: "bb-row", style: { flexShrink: 0 }, children: [
-                /* @__PURE__ */ jsx4(Badge2, { variant: item.visibility === "Public-Safe" ? "ok" : "warn", children: item.visibility }),
-                /* @__PURE__ */ jsx4(Badge2, { variant: "muted", children: fmtBytes(item.size_bytes) })
+              /* @__PURE__ */ jsxs5("div", { className: "bb-row", style: { flexShrink: 0 }, children: [
+                /* @__PURE__ */ jsx5(Badge2, { variant: item.visibility === "Public-Safe" ? "ok" : "warn", children: item.visibility }),
+                /* @__PURE__ */ jsx5(Badge2, { variant: "muted", children: fmtBytes(item.size_bytes) })
               ] })
             ]
           },
           item.id
         )) }),
-        filtered.length === 0 && /* @__PURE__ */ jsx4(EmptyState2, { title: "No matching documents" })
+        filtered.length === 0 && /* @__PURE__ */ jsx5(EmptyState2, { title: "No matching documents" })
       ] }) }),
-      /* @__PURE__ */ jsxs4(Card2, { children: [
-        /* @__PURE__ */ jsxs4("div", { className: "bb-between", style: { marginBottom: 8 }, children: [
-          /* @__PURE__ */ jsxs4("div", { className: "bb-row", children: [
-            selected && /* @__PURE__ */ jsx4("span", { className: "bb-mobile-only", children: /* @__PURE__ */ jsxs4(Btn3, { onClick: () => setSelected(null), children: [
+      /* @__PURE__ */ jsxs5(Card2, { children: [
+        /* @__PURE__ */ jsxs5("div", { className: "bb-between", style: { marginBottom: 8 }, children: [
+          /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
+            selected && /* @__PURE__ */ jsx5("span", { className: "bb-mobile-only", children: /* @__PURE__ */ jsxs5(Btn3, { onClick: () => setSelected(null), children: [
               "\u2190 Documents (",
               filtered.length,
               ")"
             ] }) }),
-            /* @__PURE__ */ jsx4(CardTitle2, { children: selected?.title ?? "Document Reader" })
+            /* @__PURE__ */ jsx5(CardTitle2, { children: selected?.title ?? "Document Reader" })
           ] }),
-          /* @__PURE__ */ jsx4(
+          /* @__PURE__ */ jsx5(
             "button",
             {
               type: "button",
@@ -1667,8 +1814,8 @@ function LibraryTab({ activeProject }) {
             }
           )
         ] }),
-        selected && /* @__PURE__ */ jsx4("div", { className: "bb-mono bb-muted", style: { marginBottom: 8, overflowWrap: "anywhere" }, children: selected.rel_path }),
-        !selected ? /* @__PURE__ */ jsx4(EmptyState2, { title: "Select a document", description: "Choose any note, brief, scorecard, or atlas entry to view formatted Markdown." }) : loading ? /* @__PURE__ */ jsx4("p", { className: "bb-muted", children: "Loading document\u2026" }) : /* @__PURE__ */ jsx4(
+        selected && /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", style: { marginBottom: 8, overflowWrap: "anywhere" }, children: selected.rel_path }),
+        !selected ? /* @__PURE__ */ jsx5(EmptyState2, { title: "Select a document", description: "Choose any note, brief, scorecard, or atlas entry to view formatted Markdown." }) : loading ? /* @__PURE__ */ jsx5("p", { className: "bb-muted", children: "Loading document\u2026" }) : /* @__PURE__ */ jsx5(
           MarkdownReader,
           {
             content: content ?? "",
@@ -1686,14 +1833,14 @@ function LibraryTab({ activeProject }) {
 
 // src/views/OverviewTab.tsx
 import { Badge as Badge3, Btn as Btn4, Card as Card3, CardTitle as CardTitle3, EmptyState as EmptyState3, StatCard } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback3, useEffect as useEffect4, useRef as useRef4, useState as useState5 } from "react";
+import { useCallback as useCallback3, useEffect as useEffect4, useRef as useRef4, useState as useState6 } from "react";
 import { useAppApi as useAppApi4 } from "@kirocrew/app-sdk";
-import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
+import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSwarmAction }) {
   const api = useAppApi4();
   const apiRef = useRef4(api);
   apiRef.current = api;
-  const [adapters, setAdapters] = useState5(null);
+  const [adapters, setAdapters] = useState6(null);
   const loadAdapters = useCallback3(async () => {
     try {
       setAdapters(await apiRef.current.get(`${API}/fusion/adapters`));
@@ -1704,12 +1851,12 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
   useEffect4(() => {
     void loadAdapters();
   }, [loadAdapters]);
-  const [showLogs, setShowLogs] = useState5(false);
-  const [showQuarantine, setShowQuarantine] = useState5(false);
-  const [showAllRuns, setShowAllRuns] = useState5(false);
-  const [pipeBusy, setPipeBusy] = useState5("");
-  const [pipeResult, setPipeResult] = useState5(null);
-  const [exportTarget, setExportTarget] = useState5("hf");
+  const [showLogs, setShowLogs] = useState6(false);
+  const [showQuarantine, setShowQuarantine] = useState6(false);
+  const [showAllRuns, setShowAllRuns] = useState6(false);
+  const [pipeBusy, setPipeBusy] = useState6("");
+  const [pipeResult, setPipeResult] = useState6(null);
+  const [exportTarget, setExportTarget] = useState6("hf");
   async function runPipeline(action, path, payload = {}) {
     setPipeBusy(action);
     setPipeResult(null);
@@ -1730,91 +1877,51 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
   const genVal = swarm.current_generation != null && swarm.total_generations != null ? `${swarm.current_generation} / ${swarm.total_generations}` : `${data.generations.length} logged`;
   const tokVal = swarm.tokens_processed != null ? `${Number(swarm.tokens_processed).toLocaleString()} (${fmtNum(swarm.tokens_per_second)} tok/s)` : "unknown";
   const hwVal = swarm.m4_max_watts != null || swarm.peak_memory_mb != null ? `${fmtNum(swarm.m4_max_watts)} W \xB7 ${swarm.peak_memory_mb != null ? (swarm.peak_memory_mb / 1024).toFixed(1) : "unknown"} GB` : "unknown";
-  return /* @__PURE__ */ jsxs5("div", { className: "bb-stack", children: [
-    /* @__PURE__ */ jsxs5("div", { className: "bb-grid-2", children: [
-      /* @__PURE__ */ jsxs5(Card3, { children: [
-        /* @__PURE__ */ jsx5(CardTitle3, { children: "Unified Platform Co-Residency" }),
-        /* @__PURE__ */ jsxs5("div", { className: "bb-status-grid", children: [
-          [["Harkness Studio", "harkness_studio", 8420], ["MLX Daemon", "mlx_daemon", 8e3]].map(([label, key, port]) => /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
-            /* @__PURE__ */ jsxs5("span", { children: [
-              label,
-              " \xB7 :",
-              port
-            ] }),
-            /* @__PURE__ */ jsx5(Badge3, { variant: fusion?.services?.[String(key)]?.status === "online" ? "ok" : "muted", children: fusion?.services?.[String(key)]?.status ?? "unknown" })
-          ] }, String(key))),
-          /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
-            /* @__PURE__ */ jsx5("span", { children: "OMLX \xB7 :8199" }),
-            /* @__PURE__ */ jsxs5("span", { children: [
-              /* @__PURE__ */ jsx5(Badge3, { variant: fusion?.local_models?.status === "online" ? "ok" : "muted", children: fusion?.local_models?.status ?? "unknown" }),
-              " ",
-              /* @__PURE__ */ jsxs5("span", { className: "bb-muted", children: [
-                "\xB7 ",
-                fusion?.local_models?.resident_routes == null ? "unknown routes" : `${fusion.local_models.resident_routes.length} ${fusion.local_models.resident_routes.length === 1 ? "route" : "routes"}`,
-                " \xB7 ",
-                fusion?.local_models?.total_resident_gb == null ? "unknown" : `${fmtNum(fusion.local_models.total_resident_gb)} GB`
-              ] })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
-            /* @__PURE__ */ jsxs5("span", { children: [
-              "MLX Worker \xB7 :",
-              data.worker.port
-            ] }),
-            /* @__PURE__ */ jsx5(Badge3, { variant: workerOnline ? "ok" : "muted", children: data.worker.state })
-          ] }),
-          /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
-            /* @__PURE__ */ jsx5("span", { className: "bb-mono", children: "metal_lease.json" }),
-            /* @__PURE__ */ jsx5(Badge3, { variant: fusion?.metal_lease ? "warn" : fusion ? "ok" : "muted", children: fusion === null ? "unknown" : fusion.metal_lease ? "held" : "idle" })
-          ] })
-        ] }),
-        /* @__PURE__ */ jsx5("div", { style: { marginTop: 12 }, children: /* @__PURE__ */ jsx5("a", { className: "bb-link", href: "/apps/local-models", children: "Open Local Models \u2197" }) })
+  return /* @__PURE__ */ jsxs6("div", { className: "bb-stack", children: [
+    /* @__PURE__ */ jsxs6(Card3, { children: [
+      /* @__PURE__ */ jsxs6("div", { className: "bb-between", children: [
+        /* @__PURE__ */ jsx6(CardTitle3, { children: "Adapter Promotion Pipeline" }),
+        /* @__PURE__ */ jsx6(Btn4, { onClick: () => void loadAdapters(), children: "Refresh" })
       ] }),
-      /* @__PURE__ */ jsxs5(Card3, { children: [
-        /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
-          /* @__PURE__ */ jsx5(CardTitle3, { children: "Adapter Promotion Pipeline" }),
-          /* @__PURE__ */ jsx5(Btn4, { onClick: () => void loadAdapters(), children: "Refresh" })
+      /* @__PURE__ */ jsxs6("div", { className: "bb-pipeline", children: [
+        /* @__PURE__ */ jsxs6("div", { className: "bb-pipeline-stage", children: [
+          /* @__PURE__ */ jsx6("strong", { children: "_staging" }),
+          /* @__PURE__ */ jsx6("div", { className: "bb-mono bb-muted", children: adapters?.staging == null ? "unknown" : adapters.staging.length ? `${adapters.staging.length} staged` : "empty" })
         ] }),
-        /* @__PURE__ */ jsxs5("div", { className: "bb-pipeline", children: [
-          /* @__PURE__ */ jsxs5("div", { className: "bb-pipeline-stage", children: [
-            /* @__PURE__ */ jsx5("strong", { children: "_staging" }),
-            /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", children: adapters?.staging == null ? "unknown" : adapters.staging.length ? `${adapters.staging.length} staged` : "empty" })
-          ] }),
-          /* @__PURE__ */ jsxs5("div", { className: "bb-pipeline-stage", children: [
-            /* @__PURE__ */ jsx5("strong", { children: "ACTIVE" }),
-            /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", children: adapters?.active == null ? "none" : typeof adapters.active === "object" ? adapters.active.adapter_name || "active" : String(adapters.active) })
-          ] }),
-          /* @__PURE__ */ jsxs5("div", { className: "bb-pipeline-stage", children: [
-            /* @__PURE__ */ jsx5("strong", { children: "_quarantine" }),
-            /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
-              /* @__PURE__ */ jsx5("span", { className: "bb-mono bb-muted", children: adapters?.quarantine == null ? "unknown" : `${adapters.quarantine.length} quarantined` }),
-              Array.isArray(adapters?.quarantine) && adapters.quarantine.length > 0 && /* @__PURE__ */ jsx5("button", { type: "button", className: "bb-chip", onClick: () => setShowQuarantine((v) => !v), children: showQuarantine ? "Hide" : "List" })
-            ] })
-          ] })
+        /* @__PURE__ */ jsxs6("div", { className: "bb-pipeline-stage", children: [
+          /* @__PURE__ */ jsx6("strong", { children: "ACTIVE" }),
+          /* @__PURE__ */ jsx6("div", { className: "bb-mono bb-muted", children: adapters?.active == null ? "none" : typeof adapters.active === "object" ? adapters.active.adapter_name || "active" : String(adapters.active) })
         ] }),
-        showQuarantine && Array.isArray(adapters?.quarantine) && /* @__PURE__ */ jsx5("div", { className: "bb-notice bb-mono bb-muted", style: { marginTop: 8 }, children: adapters.quarantine.join(" \xB7 ") }),
-        adapters?.serving_candidate && /* @__PURE__ */ jsx5("div", { style: { marginTop: 10, display: "grid", gap: 4 }, children: /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
-          /* @__PURE__ */ jsx5(Badge3, { variant: "ok", children: "Serving Candidate Ready" }),
-          /* @__PURE__ */ jsxs5("span", { className: "bb-mono bb-muted", style: { fontSize: 12 }, children: [
-            adapters.serving_candidate.adapter_name ?? "unknown",
-            " \xB7 ",
-            adapters.serving_candidate.base_model ?? "unknown"
+        /* @__PURE__ */ jsxs6("div", { className: "bb-pipeline-stage", children: [
+          /* @__PURE__ */ jsx6("strong", { children: "_quarantine" }),
+          /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
+            /* @__PURE__ */ jsx6("span", { className: "bb-mono bb-muted", children: adapters?.quarantine == null ? "unknown" : `${adapters.quarantine.length} quarantined` }),
+            Array.isArray(adapters?.quarantine) && adapters.quarantine.length > 0 && /* @__PURE__ */ jsx6("button", { type: "button", className: "bb-chip", onClick: () => setShowQuarantine((v) => !v), children: showQuarantine ? "Hide" : "List" })
           ] })
-        ] }) })
-      ] })
+        ] })
+      ] }),
+      showQuarantine && Array.isArray(adapters?.quarantine) && /* @__PURE__ */ jsx6("div", { className: "bb-notice bb-mono bb-muted", style: { marginTop: 8 }, children: adapters.quarantine.join(" \xB7 ") }),
+      adapters?.serving_candidate && /* @__PURE__ */ jsx6("div", { style: { marginTop: 10, display: "grid", gap: 4 }, children: /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
+        /* @__PURE__ */ jsx6(Badge3, { variant: "ok", children: "Serving Candidate Ready" }),
+        /* @__PURE__ */ jsxs6("span", { className: "bb-mono bb-muted", style: { fontSize: 12 }, children: [
+          adapters.serving_candidate.adapter_name ?? "unknown",
+          " \xB7 ",
+          adapters.serving_candidate.base_model ?? "unknown"
+        ] })
+      ] }) })
     ] }),
-    /* @__PURE__ */ jsxs5(Card3, { children: [
-      /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
-        /* @__PURE__ */ jsxs5("div", { children: [
-          /* @__PURE__ */ jsx5(CardTitle3, { children: "End-to-End Research & Publishing Pipeline" }),
-          /* @__PURE__ */ jsx5("div", { className: "bb-muted", children: "Automates briefs, NotebookLM & Drive sync, heavy-file GDrive offload (>50 MB), Gemini Neon High audit packs, and HF / Paper / LinkedIn staging." })
+    /* @__PURE__ */ jsxs6(Card3, { children: [
+      /* @__PURE__ */ jsxs6("div", { className: "bb-between", children: [
+        /* @__PURE__ */ jsxs6("div", { children: [
+          /* @__PURE__ */ jsx6(CardTitle3, { children: "End-to-End Research & Publishing Pipeline" }),
+          /* @__PURE__ */ jsx6("div", { className: "bb-muted", children: "Automates briefs, NotebookLM & Drive sync, heavy-file GDrive offload (>50 MB), Gemini Neon High audit packs, and HF / Paper / LinkedIn staging." })
         ] }),
-        /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
-          /* @__PURE__ */ jsx5(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("briefs", "/fusion/pipeline/briefs"), children: pipeBusy === "briefs" ? "Generating\u2026" : "Generate Briefs" }),
-          /* @__PURE__ */ jsx5(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("sync", "/fusion/pipeline/notebook/sync"), children: pipeBusy === "sync" ? "Syncing\u2026" : "Sync NotebookLM" }),
-          /* @__PURE__ */ jsx5(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("offload", "/fusion/pipeline/offload", { dry_run: true }), children: pipeBusy === "offload" ? "Scanning\u2026" : "Scan Heavy Files" }),
-          /* @__PURE__ */ jsx5(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("audit", "/fusion/pipeline/audit"), children: pipeBusy === "audit" ? "Building\u2026" : "Gemini Review Pack" }),
-          /* @__PURE__ */ jsxs5(
+        /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
+          /* @__PURE__ */ jsx6(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("briefs", "/fusion/pipeline/briefs"), children: pipeBusy === "briefs" ? "Generating\u2026" : "Generate Briefs" }),
+          /* @__PURE__ */ jsx6(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("sync", "/fusion/pipeline/notebook/sync"), children: pipeBusy === "sync" ? "Syncing\u2026" : "Sync NotebookLM" }),
+          /* @__PURE__ */ jsx6(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("offload", "/fusion/pipeline/offload", { dry_run: true }), children: pipeBusy === "offload" ? "Scanning\u2026" : "Scan Heavy Files" }),
+          /* @__PURE__ */ jsx6(Btn4, { disabled: !!pipeBusy, onClick: () => void runPipeline("audit", "/fusion/pipeline/audit"), children: pipeBusy === "audit" ? "Building\u2026" : "Gemini Review Pack" }),
+          /* @__PURE__ */ jsxs6(
             "select",
             {
               className: "bb-select",
@@ -1822,21 +1929,21 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
               value: exportTarget,
               onChange: (e) => setExportTarget(e.target.value),
               children: [
-                /* @__PURE__ */ jsx5("option", { value: "hf", children: "Hugging Face Card" }),
-                /* @__PURE__ */ jsx5("option", { value: "paper", children: "Academic Paper (LaTeX)" }),
-                /* @__PURE__ */ jsx5("option", { value: "linkedin", children: "LinkedIn Editorial Pack" })
+                /* @__PURE__ */ jsx6("option", { value: "hf", children: "Hugging Face Card" }),
+                /* @__PURE__ */ jsx6("option", { value: "paper", children: "Academic Paper (LaTeX)" }),
+                /* @__PURE__ */ jsx6("option", { value: "linkedin", children: "LinkedIn Editorial Pack" })
               ]
             }
           ),
-          /* @__PURE__ */ jsx5(Btn4, { primary: true, disabled: !!pipeBusy, onClick: () => void runPipeline("export", "/fusion/pipeline/export", { target: exportTarget }), children: pipeBusy === "export" ? "Staging\u2026" : "Stage Export" })
+          /* @__PURE__ */ jsx6(Btn4, { primary: true, disabled: !!pipeBusy, onClick: () => void runPipeline("export", "/fusion/pipeline/export", { target: exportTarget }), children: pipeBusy === "export" ? "Staging\u2026" : "Stage Export" })
         ] })
       ] }),
-      pipeResult && /* @__PURE__ */ jsx5("div", { className: "bb-notice", style: { marginTop: 10 }, children: pipeResult })
+      pipeResult && /* @__PURE__ */ jsx6("div", { className: "bb-notice", style: { marginTop: 10 }, children: pipeResult })
     ] }),
-    /* @__PURE__ */ jsx5(Card3, { children: /* @__PURE__ */ jsxs5("div", { className: "bb-between", children: [
-      /* @__PURE__ */ jsxs5("div", { children: [
-        /* @__PURE__ */ jsx5(CardTitle3, { children: "Campaign & MLX Worker Controls" }),
-        /* @__PURE__ */ jsxs5("div", { className: "bb-muted", children: [
+    /* @__PURE__ */ jsx6(Card3, { children: /* @__PURE__ */ jsxs6("div", { className: "bb-between", children: [
+      /* @__PURE__ */ jsxs6("div", { children: [
+        /* @__PURE__ */ jsx6(CardTitle3, { children: "Campaign & MLX Worker Controls" }),
+        /* @__PURE__ */ jsxs6("div", { className: "bb-muted", children: [
           "Architecture: ",
           data.project?.base_architecture || "unknown",
           " \xB7 Disk views run offline; start MLX Worker (:",
@@ -1844,8 +1951,8 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
           ") for live Metal kernels & swarm runs."
         ] })
       ] }),
-      /* @__PURE__ */ jsxs5("div", { className: "bb-row", children: [
-        /* @__PURE__ */ jsx5(
+      /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
+        /* @__PURE__ */ jsx6(
           "select",
           {
             className: "bb-select",
@@ -1853,7 +1960,7 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             value: data.active_project,
             onChange: (e) => onSelectProject(e.target.value),
             disabled: !!busy,
-            children: data.projects.map((p) => /* @__PURE__ */ jsxs5("option", { value: p.id, children: [
+            children: data.projects.map((p) => /* @__PURE__ */ jsxs6("option", { value: p.id, children: [
               p.name,
               " (",
               p.scorecards_count,
@@ -1861,89 +1968,89 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
             ] }, p.id))
           }
         ),
-        workerOnline ? /* @__PURE__ */ jsx5(Btn4, { disabled: !!busy, onClick: () => onWorkerAction("stop"), children: busy === "worker:stop" ? "Stopping\u2026" : "Stop MLX Worker" }) : /* @__PURE__ */ jsx5(Btn4, { primary: true, disabled: !!busy || !data.worker.mlx_python_exists, onClick: () => onWorkerAction("start"), children: busy === "worker:start" ? "Starting\u2026" : "Start MLX Worker" }),
-        workerOnline && (swarm.is_running ? /* @__PURE__ */ jsx5(Btn4, { disabled: !!busy, onClick: () => onSwarmAction("stop"), children: "Stop Swarm" }) : /* @__PURE__ */ jsx5(Btn4, { disabled: !!busy, onClick: () => onSwarmAction("start"), children: "Launch Swarm" }))
+        workerOnline ? /* @__PURE__ */ jsx6(Btn4, { disabled: !!busy, onClick: () => onWorkerAction("stop"), children: busy === "worker:stop" ? "Stopping\u2026" : "Stop MLX Worker" }) : /* @__PURE__ */ jsx6(Btn4, { primary: true, disabled: !!busy || !data.worker.mlx_python_exists, onClick: () => onWorkerAction("start"), children: busy === "worker:start" ? "Starting\u2026" : "Start MLX Worker" }),
+        workerOnline && (swarm.is_running ? /* @__PURE__ */ jsx6(Btn4, { disabled: !!busy, onClick: () => onSwarmAction("stop"), children: "Stop Swarm" }) : /* @__PURE__ */ jsx6(Btn4, { disabled: !!busy, onClick: () => onSwarmAction("start"), children: "Launch Swarm" }))
       ] })
     ] }) }),
-    /* @__PURE__ */ jsxs5("div", { className: "bb-grid-4", children: [
-      /* @__PURE__ */ jsx5(StatCard, { label: "Generations", value: genVal, accent: true }),
-      /* @__PURE__ */ jsx5(StatCard, { label: "MLX Worker", value: `${data.worker.state} \xB7 :${data.worker.port}` }),
-      /* @__PURE__ */ jsx5(StatCard, { label: "Swarm Telemetry", value: swarm.telemetry_available ? tokVal : "unknown" }),
-      /* @__PURE__ */ jsx5(StatCard, { label: "Silicon / Runs", value: `${hwVal} \xB7 ${data.runs_count} runs` })
+    /* @__PURE__ */ jsxs6("div", { className: "bb-grid-4", children: [
+      /* @__PURE__ */ jsx6(StatCard, { label: "Generations", value: genVal, accent: true }),
+      /* @__PURE__ */ jsx6(StatCard, { label: "MLX Worker", value: `${data.worker.state} \xB7 :${data.worker.port}` }),
+      /* @__PURE__ */ jsx6(StatCard, { label: "Swarm Telemetry", value: swarm.telemetry_available ? tokVal : "unknown" }),
+      /* @__PURE__ */ jsx6(StatCard, { label: "Silicon / Runs", value: `${hwVal} \xB7 ${data.runs_count} runs` })
     ] }),
-    /* @__PURE__ */ jsxs5(Card3, { children: [
-      /* @__PURE__ */ jsxs5("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
-        /* @__PURE__ */ jsxs5("div", { children: [
-          /* @__PURE__ */ jsx5(CardTitle3, { children: "Iteration & Promotion Ledger" }),
-          /* @__PURE__ */ jsxs5("div", { className: "bb-muted", children: [
+    /* @__PURE__ */ jsxs6(Card3, { children: [
+      /* @__PURE__ */ jsxs6("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
+        /* @__PURE__ */ jsxs6("div", { children: [
+          /* @__PURE__ */ jsx6(CardTitle3, { children: "Iteration & Promotion Ledger" }),
+          /* @__PURE__ */ jsxs6("div", { className: "bb-muted", children: [
             "Disk-verified scorecards from outputs/",
             data.active_project,
             "/02_findings_and_evaluations/ \xB7 Gate: promoted vs retained (0.0% regression)"
           ] })
         ] }),
-        /* @__PURE__ */ jsxs5(Badge3, { variant: "muted", children: [
+        /* @__PURE__ */ jsxs6(Badge3, { variant: "muted", children: [
           data.generations.length,
           " generations"
         ] })
       ] }),
-      data.generations.length === 0 ? /* @__PURE__ */ jsx5(EmptyState3, { title: "No generation scorecards found", description: "Select another campaign or run an evaluation." }) : /* @__PURE__ */ jsx5("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs5("table", { className: "bb-table", children: [
-        /* @__PURE__ */ jsx5("thead", { children: /* @__PURE__ */ jsxs5("tr", { children: [
-          /* @__PURE__ */ jsx5("th", { children: "Gen" }),
-          /* @__PURE__ */ jsx5("th", { children: "Suite" }),
-          /* @__PURE__ */ jsx5("th", { children: "Candidate" }),
-          /* @__PURE__ */ jsx5("th", { children: "Cohort" }),
-          /* @__PURE__ */ jsx5("th", { children: "Base \u2192 Champ" }),
-          /* @__PURE__ */ jsx5("th", { children: "Gate" })
+      data.generations.length === 0 ? /* @__PURE__ */ jsx6(EmptyState3, { title: "No generation scorecards found", description: "Select another campaign or run an evaluation." }) : /* @__PURE__ */ jsx6("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs6("table", { className: "bb-table", children: [
+        /* @__PURE__ */ jsx6("thead", { children: /* @__PURE__ */ jsxs6("tr", { children: [
+          /* @__PURE__ */ jsx6("th", { children: "Gen" }),
+          /* @__PURE__ */ jsx6("th", { children: "Suite" }),
+          /* @__PURE__ */ jsx6("th", { children: "Candidate" }),
+          /* @__PURE__ */ jsx6("th", { children: "Cohort" }),
+          /* @__PURE__ */ jsx6("th", { children: "Base \u2192 Champ" }),
+          /* @__PURE__ */ jsx6("th", { children: "Gate" })
         ] }) }),
-        /* @__PURE__ */ jsx5("tbody", { children: data.generations.map((g) => /* @__PURE__ */ jsxs5("tr", { children: [
-          /* @__PURE__ */ jsxs5("td", { className: "bb-mono", children: [
+        /* @__PURE__ */ jsx6("tbody", { children: data.generations.map((g) => /* @__PURE__ */ jsxs6("tr", { children: [
+          /* @__PURE__ */ jsxs6("td", { className: "bb-mono", children: [
             "Gen ",
             g.generation
           ] }),
-          /* @__PURE__ */ jsx5("td", { className: "bb-mono", children: String(g.target_suite).toUpperCase() }),
-          /* @__PURE__ */ jsx5("td", { children: g.winning_candidate }),
-          /* @__PURE__ */ jsx5("td", { className: "bb-mono", children: g.winning_cohort }),
-          /* @__PURE__ */ jsxs5("td", { className: "bb-mono", children: [
+          /* @__PURE__ */ jsx6("td", { className: "bb-mono", children: String(g.target_suite).toUpperCase() }),
+          /* @__PURE__ */ jsx6("td", { children: g.winning_candidate }),
+          /* @__PURE__ */ jsx6("td", { className: "bb-mono", children: g.winning_cohort }),
+          /* @__PURE__ */ jsxs6("td", { className: "bb-mono", children: [
             fmtPct(g.baseline_score),
             " \u2192 ",
             fmtPct(g.champion_score)
           ] }),
-          /* @__PURE__ */ jsx5("td", { children: /* @__PURE__ */ jsx5(Badge3, { variant: g.promoted ? "ok" : "muted", children: g.promoted ? "promoted" : "retained" }) })
+          /* @__PURE__ */ jsx6("td", { children: /* @__PURE__ */ jsx6(Badge3, { variant: g.promoted ? "ok" : "muted", children: g.promoted ? "promoted" : "retained" }) })
         ] }, String(g.generation))) })
       ] }) })
     ] }),
-    /* @__PURE__ */ jsxs5("div", { className: "bb-grid-2", children: [
-      /* @__PURE__ */ jsxs5(Card3, { children: [
-        /* @__PURE__ */ jsxs5("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
-          /* @__PURE__ */ jsxs5(CardTitle3, { children: [
+    /* @__PURE__ */ jsxs6("div", { className: "bb-grid-2", children: [
+      /* @__PURE__ */ jsxs6(Card3, { children: [
+        /* @__PURE__ */ jsxs6("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
+          /* @__PURE__ */ jsxs6(CardTitle3, { children: [
             "Verified Flight Runs (",
             data.runs_count,
             ")"
           ] }),
-          data.recent_runs.length > 5 && /* @__PURE__ */ jsx5(Btn4, { onClick: () => setShowAllRuns((v) => !v), children: showAllRuns ? "Top 5" : `Show all (${data.recent_runs.length})` })
+          data.recent_runs.length > 5 && /* @__PURE__ */ jsx6(Btn4, { onClick: () => setShowAllRuns((v) => !v), children: showAllRuns ? "Top 5" : `Show all (${data.recent_runs.length})` })
         ] }),
-        data.recent_runs.length === 0 ? /* @__PURE__ */ jsx5(EmptyState3, { title: "No recorded flight runs" }) : /* @__PURE__ */ jsx5("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs5("table", { className: "bb-table", children: [
-          /* @__PURE__ */ jsx5("thead", { children: /* @__PURE__ */ jsxs5("tr", { children: [
-            /* @__PURE__ */ jsx5("th", { children: "Run" }),
-            /* @__PURE__ */ jsx5("th", { children: "Type" }),
-            /* @__PURE__ */ jsx5("th", { children: "Status" })
+        data.recent_runs.length === 0 ? /* @__PURE__ */ jsx6(EmptyState3, { title: "No recorded flight runs" }) : /* @__PURE__ */ jsx6("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs6("table", { className: "bb-table", children: [
+          /* @__PURE__ */ jsx6("thead", { children: /* @__PURE__ */ jsxs6("tr", { children: [
+            /* @__PURE__ */ jsx6("th", { children: "Run" }),
+            /* @__PURE__ */ jsx6("th", { children: "Type" }),
+            /* @__PURE__ */ jsx6("th", { children: "Status" })
           ] }) }),
-          /* @__PURE__ */ jsx5("tbody", { children: (showAllRuns ? data.recent_runs : data.recent_runs.slice(0, 5)).map((r) => /* @__PURE__ */ jsxs5("tr", { children: [
-            /* @__PURE__ */ jsxs5("td", { children: [
-              /* @__PURE__ */ jsx5("div", { children: r.name || r.run_id }),
-              /* @__PURE__ */ jsx5("div", { className: "bb-mono bb-muted", children: r.run_id })
+          /* @__PURE__ */ jsx6("tbody", { children: (showAllRuns ? data.recent_runs : data.recent_runs.slice(0, 5)).map((r) => /* @__PURE__ */ jsxs6("tr", { children: [
+            /* @__PURE__ */ jsxs6("td", { children: [
+              /* @__PURE__ */ jsx6("div", { children: r.name || r.run_id }),
+              /* @__PURE__ */ jsx6("div", { className: "bb-mono bb-muted", children: r.run_id })
             ] }),
-            /* @__PURE__ */ jsx5("td", { className: "bb-mono", children: r.type || "unknown" }),
-            /* @__PURE__ */ jsx5("td", { children: /* @__PURE__ */ jsx5(Badge3, { variant: r.status === "COMPLETED" || r.status === "PROMOTED" ? "ok" : "muted", children: r.status || "unknown" }) })
+            /* @__PURE__ */ jsx6("td", { className: "bb-mono", children: r.type || "unknown" }),
+            /* @__PURE__ */ jsx6("td", { children: /* @__PURE__ */ jsx6(Badge3, { variant: r.status === "COMPLETED" || r.status === "PROMOTED" ? "ok" : "muted", children: r.status || "unknown" }) })
           ] }, String(r.run_id))) })
         ] }) })
       ] }),
-      /* @__PURE__ */ jsxs5(Card3, { children: [
-        /* @__PURE__ */ jsxs5("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
-          /* @__PURE__ */ jsx5(CardTitle3, { children: "Live Activity Log" }),
-          /* @__PURE__ */ jsx5(Btn4, { onClick: () => setShowLogs((v) => !v), children: showLogs ? "Hide" : "Show" })
+      /* @__PURE__ */ jsxs6(Card3, { children: [
+        /* @__PURE__ */ jsxs6("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
+          /* @__PURE__ */ jsx6(CardTitle3, { children: "Live Activity Log" }),
+          /* @__PURE__ */ jsx6(Btn4, { onClick: () => setShowLogs((v) => !v), children: showLogs ? "Hide" : "Show" })
         ] }),
-        showLogs && /* @__PURE__ */ jsx5("pre", { className: "bb-pre", children: data.logs.length > 0 ? data.logs.slice(-40).join("\n") : "No active log lines recorded." })
+        showLogs && /* @__PURE__ */ jsx6("pre", { className: "bb-pre", children: data.logs.length > 0 ? data.logs.slice(-40).join("\n") : "No active log lines recorded." })
       ] })
     ] })
   ] });
@@ -1952,23 +2059,23 @@ function OverviewTab({ data, fusion, busy, onSelectProject, onWorkerAction, onSw
 // src/views/StorageTab.tsx
 import { useAppApi as useAppApi5 } from "@kirocrew/app-sdk";
 import { Badge as Badge4, Btn as Btn5, Card as Card4, CardTitle as CardTitle4, EmptyState as EmptyState4 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback4, useEffect as useEffect5, useRef as useRef5, useState as useState6 } from "react";
-import { Fragment as Fragment5, jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
+import { useCallback as useCallback4, useEffect as useEffect5, useRef as useRef5, useState as useState7 } from "react";
+import { Fragment as Fragment5, jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
 function StorageTab() {
   const api = useAppApi5();
   const apiRef = useRef5(api);
   apiRef.current = api;
-  const [fusion, setFusion] = useState6(null);
-  const [harness, setHarness] = useState6(null);
-  const [leaseMessage, setLeaseMessage] = useState6(null);
-  const [unloadResult, setUnloadResult] = useState6(null);
-  const [unloadError, setUnloadError] = useState6(null);
-  const [breakdown, setBreakdown] = useState6(null);
-  const [diag, setDiag] = useState6(null);
-  const [dryRunResult, setDryRunResult] = useState6(null);
-  const [busy, setBusy] = useState6(false);
-  const [confirmAction, setConfirmAction] = useState6(null);
-  const [error, setError] = useState6(null);
+  const [fusion, setFusion] = useState7(null);
+  const [harness, setHarness] = useState7(null);
+  const [leaseMessage, setLeaseMessage] = useState7(null);
+  const [unloadResult, setUnloadResult] = useState7(null);
+  const [unloadError, setUnloadError] = useState7(null);
+  const [breakdown, setBreakdown] = useState7(null);
+  const [diag, setDiag] = useState7(null);
+  const [dryRunResult, setDryRunResult] = useState7(null);
+  const [busy, setBusy] = useState7(false);
+  const [confirmAction, setConfirmAction] = useState7(null);
+  const [error, setError] = useState7(null);
   const load = useCallback4(async () => {
     try {
       const client = apiRef.current;
@@ -2037,26 +2144,26 @@ function StorageTab() {
   const routes = fusion?.local_models?.resident_routes;
   const dirs = breakdown?.directories ?? [];
   const totalBytes = Number(breakdown?.total_bytes || 0) || 1;
-  return /* @__PURE__ */ jsxs6("div", { className: "bb-stack", children: [
-    error && /* @__PURE__ */ jsxs6(Card4, { children: [
-      /* @__PURE__ */ jsx6(Badge4, { variant: "warn", children: "error" }),
+  return /* @__PURE__ */ jsxs7("div", { className: "bb-stack", children: [
+    error && /* @__PURE__ */ jsxs7(Card4, { children: [
+      /* @__PURE__ */ jsx7(Badge4, { variant: "warn", children: "error" }),
       " ",
       error
     ] }),
-    /* @__PURE__ */ jsxs6("div", { className: "bb-grid-2", children: [
-      /* @__PURE__ */ jsxs6(Card4, { children: [
-        /* @__PURE__ */ jsx6(CardTitle4, { children: "128 GB Unified Memory Co-Residency" }),
-        /* @__PURE__ */ jsx6("div", { className: "bb-muted", children: "Plane 2 active Metal memory and oMLX resident memory each shown against 128 GB. Other processes and available headroom are unknown." }),
-        [["Plane 2 active", active], ["oMLX :8199 resident", resident]].map(([label, value]) => /* @__PURE__ */ jsxs6("div", { children: [
-          /* @__PURE__ */ jsxs6("div", { className: "bb-mono", style: { marginTop: 10 }, children: [
+    /* @__PURE__ */ jsxs7("div", { className: "bb-grid-2", children: [
+      /* @__PURE__ */ jsxs7(Card4, { children: [
+        /* @__PURE__ */ jsx7(CardTitle4, { children: "128 GB Unified Memory Co-Residency" }),
+        /* @__PURE__ */ jsx7("div", { className: "bb-muted", children: "Plane 2 active Metal memory and oMLX resident memory each shown against 128 GB. Other processes and available headroom are unknown." }),
+        [["Plane 2 active", active], ["oMLX :8199 resident", resident]].map(([label, value]) => /* @__PURE__ */ jsxs7("div", { children: [
+          /* @__PURE__ */ jsxs7("div", { className: "bb-mono", style: { marginTop: 10 }, children: [
             label,
             ": ",
             value == null ? "unknown" : `${fmtNum(Number(value), 2)} GB`,
             " / 128 GB"
           ] }),
-          /* @__PURE__ */ jsx6("div", { className: "bb-memory", role: "img", "aria-label": `${label}: ${value == null ? "unknown" : `${value} GB`} out of 128 GB`, style: { margin: "5px 0 8px" }, children: /* @__PURE__ */ jsx6("div", { className: "bb-memory-fill", style: { width: `${value == null ? 0 : Math.min(100, Math.max(0, Number(value) / 128 * 100))}%` } }) })
+          /* @__PURE__ */ jsx7("div", { className: "bb-memory", role: "img", "aria-label": `${label}: ${value == null ? "unknown" : `${value} GB`} out of 128 GB`, style: { margin: "5px 0 8px" }, children: /* @__PURE__ */ jsx7("div", { className: "bb-memory-fill", style: { width: `${value == null ? 0 : Math.min(100, Math.max(0, Number(value) / 128 * 100))}%` } }) })
         ] }, String(label))),
-        /* @__PURE__ */ jsxs6("div", { className: "bb-mono bb-muted", children: [
+        /* @__PURE__ */ jsxs7("div", { className: "bb-mono bb-muted", children: [
           "Plane 2 PID ",
           diag?.worker?.pid ?? "unknown",
           " \xB7 Cache ",
@@ -2067,94 +2174,94 @@ function StorageTab() {
           fmtNum(detail?.process_rss_mb, 1),
           " MB"
         ] }),
-        resident != null && resident > 40 && /* @__PURE__ */ jsx6("div", { className: "bb-warning", style: { marginTop: 10 }, children: "oMLX resident memory exceeds 40 GB. Check memory before heavy MLX runs." }),
-        /* @__PURE__ */ jsxs6("div", { style: { marginTop: 12 }, children: [
-          /* @__PURE__ */ jsx6("strong", { children: "Loaded :8199 routes" }),
-          routes == null ? /* @__PURE__ */ jsx6("div", { className: "bb-muted", children: "unknown" }) : routes.length === 0 ? /* @__PURE__ */ jsx6("div", { className: "bb-muted", children: "No resident routes" }) : /* @__PURE__ */ jsx6("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs6("table", { className: "bb-table", children: [
-            /* @__PURE__ */ jsx6("thead", { children: /* @__PURE__ */ jsxs6("tr", { children: [
-              /* @__PURE__ */ jsx6("th", { children: "Route" }),
-              /* @__PURE__ */ jsx6("th", { children: "Size" }),
-              /* @__PURE__ */ jsx6("th", { children: "Active requests" })
+        resident != null && resident > 40 && /* @__PURE__ */ jsx7("div", { className: "bb-warning", style: { marginTop: 10 }, children: "oMLX resident memory exceeds 40 GB. Check memory before heavy MLX runs." }),
+        /* @__PURE__ */ jsxs7("div", { style: { marginTop: 12 }, children: [
+          /* @__PURE__ */ jsx7("strong", { children: "Loaded :8199 routes" }),
+          routes == null ? /* @__PURE__ */ jsx7("div", { className: "bb-muted", children: "unknown" }) : routes.length === 0 ? /* @__PURE__ */ jsx7("div", { className: "bb-muted", children: "No resident routes" }) : /* @__PURE__ */ jsx7("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs7("table", { className: "bb-table", children: [
+            /* @__PURE__ */ jsx7("thead", { children: /* @__PURE__ */ jsxs7("tr", { children: [
+              /* @__PURE__ */ jsx7("th", { children: "Route" }),
+              /* @__PURE__ */ jsx7("th", { children: "Size" }),
+              /* @__PURE__ */ jsx7("th", { children: "Active requests" })
             ] }) }),
-            /* @__PURE__ */ jsx6("tbody", { children: routes.map((route) => /* @__PURE__ */ jsxs6("tr", { children: [
-              /* @__PURE__ */ jsx6("td", { className: "bb-mono", children: route.id }),
-              /* @__PURE__ */ jsx6("td", { children: route.size_gb == null ? "unknown" : `${fmtNum(route.size_gb, 2)} GB` }),
-              /* @__PURE__ */ jsx6("td", { children: route.active_requests ?? "unknown" })
+            /* @__PURE__ */ jsx7("tbody", { children: routes.map((route) => /* @__PURE__ */ jsxs7("tr", { children: [
+              /* @__PURE__ */ jsx7("td", { className: "bb-mono", children: route.id }),
+              /* @__PURE__ */ jsx7("td", { children: route.size_gb == null ? "unknown" : `${fmtNum(route.size_gb, 2)} GB` }),
+              /* @__PURE__ */ jsx7("td", { children: route.active_requests ?? "unknown" })
             ] }, route.id)) })
           ] }) })
         ] }),
-        /* @__PURE__ */ jsxs6("div", { className: "bb-row", style: { marginTop: 12 }, children: [
-          /* @__PURE__ */ jsx6("a", { className: "bb-link", href: "/apps/local-models", children: "Open Local Models \u2197" }),
-          confirmAction === "unload" ? /* @__PURE__ */ jsxs6(Fragment5, { children: [
-            /* @__PURE__ */ jsx6(Btn5, { primary: true, disabled: busy, onClick: () => void unloadIdle(), children: "Confirm Unload" }),
-            /* @__PURE__ */ jsx6(Btn5, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
-          ] }) : /* @__PURE__ */ jsx6(Btn5, { disabled: busy, onClick: () => setConfirmAction("unload"), children: "Unload Idle oMLX Routes\u2026" })
+        /* @__PURE__ */ jsxs7("div", { className: "bb-row", style: { marginTop: 12 }, children: [
+          /* @__PURE__ */ jsx7("a", { className: "bb-link", href: "/apps/local-models", children: "Open Local Models \u2197" }),
+          confirmAction === "unload" ? /* @__PURE__ */ jsxs7(Fragment5, { children: [
+            /* @__PURE__ */ jsx7(Btn5, { primary: true, disabled: busy, onClick: () => void unloadIdle(), children: "Confirm Unload" }),
+            /* @__PURE__ */ jsx7(Btn5, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
+          ] }) : /* @__PURE__ */ jsx7(Btn5, { disabled: busy, onClick: () => setConfirmAction("unload"), children: "Unload Idle oMLX Routes\u2026" })
         ] }),
-        unloadResult && /* @__PURE__ */ jsxs6("div", { role: "status", className: "bb-muted", style: { marginTop: 10 }, children: [
+        unloadResult && /* @__PURE__ */ jsxs7("div", { role: "status", className: "bb-muted", style: { marginTop: 10 }, children: [
           unloadResult.ok ? "Unload request completed." : "Unload request reported errors.",
           " Unloaded: ",
           unloadResult.unloaded.length ? unloadResult.unloaded.join(", ") : "none",
           " \xB7 Skipped busy: ",
           unloadResult.skipped_busy.length ? unloadResult.skipped_busy.join(", ") : "none",
-          unloadResult.errors.length > 0 && /* @__PURE__ */ jsxs6(Fragment5, { children: [
+          unloadResult.errors.length > 0 && /* @__PURE__ */ jsxs7(Fragment5, { children: [
             " \xB7 Errors: ",
             JSON.stringify(unloadResult.errors)
           ] })
         ] }),
-        unloadError && /* @__PURE__ */ jsx6("div", { role: "alert", className: "bb-warning", style: { marginTop: 10 }, children: unloadError })
+        unloadError && /* @__PURE__ */ jsx7("div", { role: "alert", className: "bb-warning", style: { marginTop: 10 }, children: unloadError })
       ] }),
-      /* @__PURE__ */ jsxs6(Card4, { children: [
-        /* @__PURE__ */ jsxs6("div", { className: "bb-between", children: [
-          /* @__PURE__ */ jsx6(CardTitle4, { children: "metal_lease.json Inspector" }),
-          confirmAction === "lease" ? /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
-            /* @__PURE__ */ jsx6(Btn5, { primary: true, disabled: busy, onClick: () => void releaseLease(), children: "Confirm Release" }),
-            /* @__PURE__ */ jsx6(Btn5, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
-          ] }) : /* @__PURE__ */ jsx6(Btn5, { disabled: busy || !fusion?.metal_lease, onClick: () => setConfirmAction("lease"), children: "Release Stale Lease\u2026" })
+      /* @__PURE__ */ jsxs7(Card4, { children: [
+        /* @__PURE__ */ jsxs7("div", { className: "bb-between", children: [
+          /* @__PURE__ */ jsx7(CardTitle4, { children: "metal_lease.json Inspector" }),
+          confirmAction === "lease" ? /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
+            /* @__PURE__ */ jsx7(Btn5, { primary: true, disabled: busy, onClick: () => void releaseLease(), children: "Confirm Release" }),
+            /* @__PURE__ */ jsx7(Btn5, { disabled: busy, onClick: () => setConfirmAction(null), children: "Cancel" })
+          ] }) : /* @__PURE__ */ jsx7(Btn5, { disabled: busy || !fusion?.metal_lease, onClick: () => setConfirmAction("lease"), children: "Release Stale Lease\u2026" })
         ] }),
-        /* @__PURE__ */ jsx6("div", { className: "bb-muted", children: "The gateway verifies staleness before release." }),
-        /* @__PURE__ */ jsx6("pre", { className: "bb-pre", children: fusion === null ? "unknown" : fusion.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : "idle (no active lease)" }),
-        leaseMessage && /* @__PURE__ */ jsx6("div", { role: "status", className: "bb-muted", children: leaseMessage })
+        /* @__PURE__ */ jsx7("div", { className: "bb-muted", children: "The gateway verifies staleness before release." }),
+        /* @__PURE__ */ jsx7("pre", { className: "bb-pre", children: fusion === null ? "unknown" : fusion.metal_lease ? JSON.stringify(fusion.metal_lease, null, 2) : "idle (no active lease)" }),
+        leaseMessage && /* @__PURE__ */ jsx7("div", { role: "status", className: "bb-muted", children: leaseMessage })
       ] })
     ] }),
-    /* @__PURE__ */ jsxs6("div", { className: "bb-grid-2", children: [
-      /* @__PURE__ */ jsxs6(Card4, { children: [
-        /* @__PURE__ */ jsx6(CardTitle4, { children: "~/.harness/ Storage \xB7 Read Only" }),
-        !harness ? /* @__PURE__ */ jsx6(EmptyState4, { title: "Harness storage unavailable" }) : /* @__PURE__ */ jsx6("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs6("table", { className: "bb-table", children: [
-          /* @__PURE__ */ jsx6("thead", { children: /* @__PURE__ */ jsxs6("tr", { children: [
-            /* @__PURE__ */ jsx6("th", { children: "Entry" }),
-            /* @__PURE__ */ jsx6("th", { children: "Status" }),
-            /* @__PURE__ */ jsx6("th", { children: "Entries" }),
-            /* @__PURE__ */ jsx6("th", { children: "Size" })
+    /* @__PURE__ */ jsxs7("div", { className: "bb-grid-2", children: [
+      /* @__PURE__ */ jsxs7(Card4, { children: [
+        /* @__PURE__ */ jsx7(CardTitle4, { children: "~/.harness/ Storage \xB7 Read Only" }),
+        !harness ? /* @__PURE__ */ jsx7(EmptyState4, { title: "Harness storage unavailable" }) : /* @__PURE__ */ jsx7("div", { className: "bb-table-wrap", children: /* @__PURE__ */ jsxs7("table", { className: "bb-table", children: [
+          /* @__PURE__ */ jsx7("thead", { children: /* @__PURE__ */ jsxs7("tr", { children: [
+            /* @__PURE__ */ jsx7("th", { children: "Entry" }),
+            /* @__PURE__ */ jsx7("th", { children: "Status" }),
+            /* @__PURE__ */ jsx7("th", { children: "Entries" }),
+            /* @__PURE__ */ jsx7("th", { children: "Size" })
           ] }) }),
-          /* @__PURE__ */ jsx6("tbody", { children: harness.entries.map((entry) => /* @__PURE__ */ jsxs6("tr", { children: [
-            /* @__PURE__ */ jsx6("td", { className: "bb-mono", children: entry.name }),
-            /* @__PURE__ */ jsx6("td", { children: entry.status }),
-            /* @__PURE__ */ jsx6("td", { children: entry.entry_count ?? "unknown" }),
-            /* @__PURE__ */ jsx6("td", { children: fmtBytes(entry.size_bytes) })
+          /* @__PURE__ */ jsx7("tbody", { children: harness.entries.map((entry) => /* @__PURE__ */ jsxs7("tr", { children: [
+            /* @__PURE__ */ jsx7("td", { className: "bb-mono", children: entry.name }),
+            /* @__PURE__ */ jsx7("td", { children: entry.status }),
+            /* @__PURE__ */ jsx7("td", { children: entry.entry_count ?? "unknown" }),
+            /* @__PURE__ */ jsx7("td", { children: fmtBytes(entry.size_bytes) })
           ] }, entry.name)) })
         ] }) })
       ] }),
-      /* @__PURE__ */ jsxs6(Card4, { children: [
-        /* @__PURE__ */ jsxs6("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
-          /* @__PURE__ */ jsxs6("div", { children: [
-            /* @__PURE__ */ jsx6(CardTitle4, { children: "Engine Disk Footprint" }),
-            /* @__PURE__ */ jsxs6("div", { className: "bb-mono bb-muted", children: [
+      /* @__PURE__ */ jsxs7(Card4, { children: [
+        /* @__PURE__ */ jsxs7("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
+          /* @__PURE__ */ jsxs7("div", { children: [
+            /* @__PURE__ */ jsx7(CardTitle4, { children: "Engine Disk Footprint" }),
+            /* @__PURE__ */ jsxs7("div", { className: "bb-mono bb-muted", children: [
               "Total: ",
               fmtBytes(breakdown?.total_bytes)
             ] })
           ] }),
-          /* @__PURE__ */ jsx6(Btn5, { onClick: () => void load(), children: "Refresh" })
+          /* @__PURE__ */ jsx7(Btn5, { onClick: () => void load(), children: "Refresh" })
         ] }),
-        dirs.length === 0 ? /* @__PURE__ */ jsx6(EmptyState4, { title: "Storage breakdown unavailable" }) : /* @__PURE__ */ jsx6("div", { style: { display: "grid", gap: 8 }, children: dirs.map((d) => /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gap: 4 }, children: [
-          /* @__PURE__ */ jsxs6("div", { className: "bb-between", style: { fontSize: 12 }, children: [
-            /* @__PURE__ */ jsxs6("span", { className: "bb-mono", children: [
+        dirs.length === 0 ? /* @__PURE__ */ jsx7(EmptyState4, { title: "Storage breakdown unavailable" }) : /* @__PURE__ */ jsx7("div", { style: { display: "grid", gap: 8 }, children: dirs.map((d) => /* @__PURE__ */ jsxs7("div", { style: { display: "grid", gap: 4 }, children: [
+          /* @__PURE__ */ jsxs7("div", { className: "bb-between", style: { fontSize: 12 }, children: [
+            /* @__PURE__ */ jsxs7("span", { className: "bb-mono", children: [
               d.name,
               "/ ",
               d.is_symlink ? "(symlink)" : ""
             ] }),
-            /* @__PURE__ */ jsx6("span", { className: "bb-mono", children: fmtBytes(d.size_bytes) })
+            /* @__PURE__ */ jsx7("span", { className: "bb-mono", children: fmtBytes(d.size_bytes) })
           ] }),
-          /* @__PURE__ */ jsx6("div", { className: "bb-bar-track", children: /* @__PURE__ */ jsx6(
+          /* @__PURE__ */ jsx7("div", { className: "bb-bar-track", children: /* @__PURE__ */ jsx7(
             "div",
             {
               className: "bb-bar-fill",
@@ -2163,13 +2270,13 @@ function StorageTab() {
           ) })
         ] }, d.name)) })
       ] }),
-      /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gap: 14 }, children: [
-        /* @__PURE__ */ jsxs6(Card4, { children: [
-          /* @__PURE__ */ jsx6(CardTitle4, { children: "Safe Prune (Caches & Temp Only)" }),
-          /* @__PURE__ */ jsx6("div", { className: "bb-muted", style: { margin: "6px 0 12px" }, children: "Targets __pycache__, .pytest_cache, and outputs/tmp*. Never deletes models, papers, ledger, or docs." }),
-          /* @__PURE__ */ jsxs6("div", { className: "bb-row", children: [
-            /* @__PURE__ */ jsx6(Btn5, { disabled: busy, onClick: () => void runPrune(true), children: "Preview Dry-Run" }),
-            /* @__PURE__ */ jsx6(
+      /* @__PURE__ */ jsxs7("div", { style: { display: "grid", gap: 14 }, children: [
+        /* @__PURE__ */ jsxs7(Card4, { children: [
+          /* @__PURE__ */ jsx7(CardTitle4, { children: "Safe Prune (Caches & Temp Only)" }),
+          /* @__PURE__ */ jsx7("div", { className: "bb-muted", style: { margin: "6px 0 12px" }, children: "Targets __pycache__, .pytest_cache, and outputs/tmp*. Never deletes models, papers, ledger, or docs." }),
+          /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
+            /* @__PURE__ */ jsx7(Btn5, { disabled: busy, onClick: () => void runPrune(true), children: "Preview Dry-Run" }),
+            /* @__PURE__ */ jsx7(
               Btn5,
               {
                 primary: true,
@@ -2179,7 +2286,7 @@ function StorageTab() {
               }
             )
           ] }),
-          dryRunResult && /* @__PURE__ */ jsxs6("div", { className: "bb-mono", style: { marginTop: 10, fontSize: 12 }, children: [
+          dryRunResult && /* @__PURE__ */ jsxs7("div", { className: "bb-mono", style: { marginTop: 10, fontSize: 12 }, children: [
             dryRunResult.dry_run ? "Preview: " : "Pruned: ",
             dryRunResult.count,
             " items (",
@@ -2187,29 +2294,29 @@ function StorageTab() {
             ")"
           ] })
         ] }),
-        /* @__PURE__ */ jsxs6(Card4, { children: [
-          /* @__PURE__ */ jsx6(CardTitle4, { children: "Runtime Diagnostics" }),
-          !diag ? /* @__PURE__ */ jsx6(EmptyState4, { title: "Diagnostics unavailable" }) : /* @__PURE__ */ jsxs6("div", { style: { display: "grid", gap: 6, marginTop: 8, fontSize: 12 }, children: [
-            /* @__PURE__ */ jsxs6("div", { children: [
-              /* @__PURE__ */ jsx6("strong", { children: "Engine root:" }),
+        /* @__PURE__ */ jsxs7(Card4, { children: [
+          /* @__PURE__ */ jsx7(CardTitle4, { children: "Runtime Diagnostics" }),
+          !diag ? /* @__PURE__ */ jsx7(EmptyState4, { title: "Diagnostics unavailable" }) : /* @__PURE__ */ jsxs7("div", { style: { display: "grid", gap: 6, marginTop: 8, fontSize: 12 }, children: [
+            /* @__PURE__ */ jsxs7("div", { children: [
+              /* @__PURE__ */ jsx7("strong", { children: "Engine root:" }),
               " ",
-              /* @__PURE__ */ jsx6("span", { className: "bb-mono", children: diag.engine_root }),
+              /* @__PURE__ */ jsx7("span", { className: "bb-mono", children: diag.engine_root }),
               " (",
               diag.engine_root_exists ? "ok" : "missing",
               ")"
             ] }),
-            /* @__PURE__ */ jsxs6("div", { children: [
-              /* @__PURE__ */ jsx6("strong", { children: "MLX Python:" }),
+            /* @__PURE__ */ jsxs7("div", { children: [
+              /* @__PURE__ */ jsx7("strong", { children: "MLX Python:" }),
               " ",
-              /* @__PURE__ */ jsx6("span", { className: "bb-mono", children: diag.mlx_python || "unknown" }),
+              /* @__PURE__ */ jsx7("span", { className: "bb-mono", children: diag.mlx_python || "unknown" }),
               " (",
               diag.mlx_python_exists ? "ok" : "missing",
               ")"
             ] }),
-            /* @__PURE__ */ jsxs6("div", { children: [
-              /* @__PURE__ */ jsx6("strong", { children: "Worker target:" }),
+            /* @__PURE__ */ jsxs7("div", { children: [
+              /* @__PURE__ */ jsx7("strong", { children: "Worker target:" }),
               " ",
-              /* @__PURE__ */ jsxs6("span", { className: "bb-mono", children: [
+              /* @__PURE__ */ jsxs7("span", { className: "bb-mono", children: [
                 diag.worker_host,
                 ":",
                 diag.worker_port
@@ -2219,7 +2326,7 @@ function StorageTab() {
               diag.worker?.pid ? ` \xB7 PID ${diag.worker.pid}` : "",
               ")"
             ] }),
-            diag.worker?.state === "online" && diag.worker?.detail && /* @__PURE__ */ jsxs6("div", { className: "bb-mono bb-muted", children: [
+            diag.worker?.state === "online" && diag.worker?.detail && /* @__PURE__ */ jsxs7("div", { className: "bb-mono bb-muted", children: [
               "MLX Active: ",
               diag.worker.detail.mlx_active_gb ?? "unknown",
               " GB \xB7 Cache: ",
@@ -2230,12 +2337,12 @@ function StorageTab() {
               diag.worker.detail.process_rss_mb ?? "unknown",
               " MB"
             ] }),
-            /* @__PURE__ */ jsxs6("div", { children: [
-              /* @__PURE__ */ jsx6("strong", { children: "Config source:" }),
+            /* @__PURE__ */ jsxs7("div", { children: [
+              /* @__PURE__ */ jsx7("strong", { children: "Config source:" }),
               " ",
-              /* @__PURE__ */ jsx6("span", { className: "bb-mono", children: diag.config_source })
+              /* @__PURE__ */ jsx7("span", { className: "bb-mono", children: diag.config_source })
             ] }),
-            /* @__PURE__ */ jsx6("div", { className: "bb-muted", children: "Precedence: env vars > data/config.json > ~/.config/bender-bench/config.json > bundled ./engine" })
+            /* @__PURE__ */ jsx7("div", { className: "bb-muted", children: "Precedence: env vars > data/config.json > ~/.config/bender-bench/config.json > bundled ./engine" })
           ] })
         ] })
       ] })
@@ -2246,8 +2353,8 @@ function StorageTab() {
 // src/views/WeightLabTab.tsx
 import { useAppApi as useAppApi6 } from "@kirocrew/app-sdk";
 import { Badge as Badge5, Btn as Btn6, Card as Card5, CardTitle as CardTitle5, EmptyState as EmptyState5 } from "@kirocrew/app-sdk/ui";
-import { useCallback as useCallback5, useEffect as useEffect6, useRef as useRef6, useState as useState7 } from "react";
-import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
+import { useCallback as useCallback5, useEffect as useEffect6, useRef as useRef6, useState as useState8 } from "react";
+import { jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
 var COHORT_HINTS = {
   pure_svd: "Truncates the plastic tail of the SVD spectrum with Smooth Tanh windowing.",
   pure_dual: "Bilinear Procrustes (Q = U V^T) alignment across attention and MLP circuits.",
@@ -2258,20 +2365,20 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
   const api = useAppApi6();
   const apiRef = useRef6(api);
   apiRef.current = api;
-  const [models, setModels] = useState7([]);
-  const [project, setProject] = useState7("qwen2");
-  const [cohort, setCohort] = useState7("pure_svd");
-  const [layer, setLayer] = useState7(7);
-  const [moduleName, setModuleName] = useState7("mlp.down_proj");
-  const [alpha, setAlpha] = useState7(5e-4);
-  const [rank, setRank] = useState7(16);
-  const [nullspace, setNullspace] = useState7(true);
-  const [storageMode, setStorageMode] = useState7("bf16_residual");
-  const [busyOp, setBusyOp] = useState7(null);
+  const [models, setModels] = useState8([]);
+  const [project, setProject] = useState8("qwen2");
+  const [cohort, setCohort] = useState8("pure_svd");
+  const [layer, setLayer] = useState8(7);
+  const [moduleName, setModuleName] = useState8("mlp.down_proj");
+  const [alpha, setAlpha] = useState8(5e-4);
+  const [rank, setRank] = useState8(16);
+  const [nullspace, setNullspace] = useState8(true);
+  const [storageMode, setStorageMode] = useState8("bf16_residual");
+  const [busyOp, setBusyOp] = useState8(null);
   const busy = busyOp !== null;
-  const [preflight, setPreflight] = useState7(null);
-  const [result, setResult] = useState7(null);
-  const [error, setError] = useState7(null);
+  const [preflight, setPreflight] = useState8(null);
+  const [result, setResult] = useState8(null);
+  const [error, setError] = useState8(null);
   const loadModels = useCallback5(async () => {
     try {
       const res = await apiRef.current.get(`${API}/models`);
@@ -2324,17 +2431,17 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
   const estimate = preflight?.estimated_metal_gb ?? selected?.estimated_metal_gb;
   const sv = result?.top_singular_values ?? [];
   const maxSv = Math.max(...sv, 1e-6);
-  return /* @__PURE__ */ jsxs7("div", { className: "bb-stack", children: [
-    /* @__PURE__ */ jsxs7(Card5, { children: [
-      /* @__PURE__ */ jsxs7("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
-        /* @__PURE__ */ jsxs7(CardTitle5, { children: [
+  return /* @__PURE__ */ jsxs8("div", { className: "bb-stack", children: [
+    /* @__PURE__ */ jsxs8(Card5, { children: [
+      /* @__PURE__ */ jsxs8("div", { className: "bb-between", style: { marginBottom: 10 }, children: [
+        /* @__PURE__ */ jsxs8(CardTitle5, { children: [
           "Local Model Store Inventory (",
           models.length,
           ")"
         ] }),
-        /* @__PURE__ */ jsx7(Btn6, { onClick: () => void loadModels(), children: "Refresh" })
+        /* @__PURE__ */ jsx8(Btn6, { onClick: () => void loadModels(), children: "Refresh" })
       ] }),
-      models.length === 0 ? /* @__PURE__ */ jsx7(EmptyState5, { title: "No local model directories found" }) : /* @__PURE__ */ jsx7("div", { className: "bb-grid-2", children: models.map((m) => /* @__PURE__ */ jsxs7(
+      models.length === 0 ? /* @__PURE__ */ jsx8(EmptyState5, { title: "No local model directories found" }) : /* @__PURE__ */ jsx8("div", { className: "bb-grid-2", children: models.map((m) => /* @__PURE__ */ jsxs8(
         "div",
         {
           style: {
@@ -2347,15 +2454,15 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
             maxWidth: "100%"
           },
           children: [
-            /* @__PURE__ */ jsxs7("div", { className: "bb-between", children: [
-              /* @__PURE__ */ jsx7("strong", { className: "bb-path", children: m.id }),
-              /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
-                /* @__PURE__ */ jsx7(Badge5, { variant: "muted", children: m.architecture ?? "unknown" }),
-                /* @__PURE__ */ jsx7(Badge5, { variant: "muted", children: m.quantized == null ? "quantization unknown" : m.quantized ? "quantized" : "unquantized" }),
-                /* @__PURE__ */ jsx7(Badge5, { variant: m.weights_status === "weights_ready" ? "ok" : "warn", children: m.weights_status })
+            /* @__PURE__ */ jsxs8("div", { className: "bb-between", children: [
+              /* @__PURE__ */ jsx8("strong", { className: "bb-path", children: m.id }),
+              /* @__PURE__ */ jsxs8("div", { className: "bb-row", children: [
+                /* @__PURE__ */ jsx8(Badge5, { variant: "muted", children: m.architecture ?? "unknown" }),
+                /* @__PURE__ */ jsx8(Badge5, { variant: "muted", children: m.quantized == null ? "quantization unknown" : m.quantized ? "quantized" : "unquantized" }),
+                /* @__PURE__ */ jsx8(Badge5, { variant: m.weights_status === "weights_ready" ? "ok" : "warn", children: m.weights_status })
               ] })
             ] }),
-            /* @__PURE__ */ jsxs7("div", { className: "bb-mono bb-muted bb-path", children: [
+            /* @__PURE__ */ jsxs8("div", { className: "bb-mono bb-muted bb-path", children: [
               m.source,
               " \xB7 ",
               m.model_type,
@@ -2368,27 +2475,27 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               " \xB7 ",
               fmtBytes(m.size_bytes)
             ] }),
-            /* @__PURE__ */ jsx7("div", { className: "bb-mono bb-muted bb-path", children: m.resolved_path })
+            /* @__PURE__ */ jsx8("div", { className: "bb-mono bb-muted bb-path", children: m.resolved_path })
           ]
         },
         m.resolved_path
       )) })
     ] }),
-    /* @__PURE__ */ jsxs7("div", { className: "bb-split", children: [
-      /* @__PURE__ */ jsxs7(Card5, { children: [
-        /* @__PURE__ */ jsx7(CardTitle5, { children: "Physical Tensor Kernel Runner" }),
-        /* @__PURE__ */ jsx7("div", { className: "bb-muted", style: { marginBottom: 12 }, children: "Slices physical safetensors shards on Apple Silicon Metal. Returns HTTP 422 if weights are absent on disk." }),
-        /* @__PURE__ */ jsxs7("div", { style: { display: "grid", gap: 10 }, children: [
-          /* @__PURE__ */ jsxs7("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+    /* @__PURE__ */ jsxs8("div", { className: "bb-split", children: [
+      /* @__PURE__ */ jsxs8(Card5, { children: [
+        /* @__PURE__ */ jsx8(CardTitle5, { children: "Physical Tensor Kernel Runner" }),
+        /* @__PURE__ */ jsx8("div", { className: "bb-muted", style: { marginBottom: 12 }, children: "Slices physical safetensors shards on Apple Silicon Metal. Returns HTTP 422 if weights are absent on disk." }),
+        /* @__PURE__ */ jsxs8("div", { style: { display: "grid", gap: 10 }, children: [
+          /* @__PURE__ */ jsxs8("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Target Weight Source",
-            /* @__PURE__ */ jsxs7("select", { className: "bb-select", value: project, onChange: (e) => {
+            /* @__PURE__ */ jsxs8("select", { className: "bb-select", value: project, onChange: (e) => {
               setProject(e.target.value);
               setPreflight(null);
               setResult(null);
               setError(null);
             }, children: [
-              /* @__PURE__ */ jsx7("option", { value: "qwen2", children: "Worker Default Checkpoint" }),
-              models.map((m) => /* @__PURE__ */ jsxs7("option", { value: m.resolved_path, children: [
+              /* @__PURE__ */ jsx8("option", { value: "qwen2", children: "Worker Default Checkpoint" }),
+              models.map((m) => /* @__PURE__ */ jsxs8("option", { value: m.resolved_path, children: [
                 m.id,
                 " \xB7 ",
                 m.source,
@@ -2397,41 +2504,41 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               ] }, m.resolved_path))
             ] })
           ] }),
-          /* @__PURE__ */ jsxs7("div", { className: "bb-notice", children: [
+          /* @__PURE__ */ jsxs8("div", { className: "bb-notice", children: [
             "Estimated Metal: ",
             fmtNum(estimate, 2),
             " GB \xB7 Headroom: ",
             fmtNum(headroom, 2),
             " GB ",
-            /* @__PURE__ */ jsx7("span", { className: "bb-muted", children: "(serialized weights baseline; excludes runtime overhead)" }),
-            estimate != null && headroom != null && estimate > headroom && /* @__PURE__ */ jsx7("div", { className: "bb-warning", children: "Estimated footprint exceeds reported headroom." })
+            /* @__PURE__ */ jsx8("span", { className: "bb-muted", children: "(serialized weights baseline; excludes runtime overhead)" }),
+            estimate != null && headroom != null && estimate > headroom && /* @__PURE__ */ jsx8("div", { className: "bb-warning", children: "Estimated footprint exceeds reported headroom." })
           ] }),
-          /* @__PURE__ */ jsx7(Btn6, { disabled: busy || !workerOnline, onClick: () => void runPreflight(), children: "Preflight Check" }),
-          preflight && /* @__PURE__ */ jsxs7("div", { className: "bb-notice", children: [
-            /* @__PURE__ */ jsxs7("div", { className: "bb-between", children: [
-              /* @__PURE__ */ jsxs7(Badge5, { variant: preflight.ok ? "ok" : "warn", children: [
+          /* @__PURE__ */ jsx8(Btn6, { disabled: busy || !workerOnline, onClick: () => void runPreflight(), children: "Preflight Check" }),
+          preflight && /* @__PURE__ */ jsxs8("div", { className: "bb-notice", children: [
+            /* @__PURE__ */ jsxs8("div", { className: "bb-between", children: [
+              /* @__PURE__ */ jsxs8(Badge5, { variant: preflight.ok ? "ok" : "warn", children: [
                 "Preflight \xB7 ",
                 preflight.status ?? "unknown"
               ] }),
-              !preflight.ok && onOpenStorage && /* @__PURE__ */ jsx7(Btn6, { onClick: onOpenStorage, children: "Open Storage & Health" })
+              !preflight.ok && onOpenStorage && /* @__PURE__ */ jsx8(Btn6, { onClick: onOpenStorage, children: "Open Storage & Health" })
             ] }),
-            !preflight.ok && /* @__PURE__ */ jsx7("p", { className: "bb-muted", children: "Inspect the model shards and memory headroom before running a kernel." }),
-            /* @__PURE__ */ jsx7("pre", { className: "bb-pre", children: JSON.stringify(preflight, null, 2) })
+            !preflight.ok && /* @__PURE__ */ jsx8("p", { className: "bb-muted", children: "Inspect the model shards and memory headroom before running a kernel." }),
+            /* @__PURE__ */ jsx8("pre", { className: "bb-pre", children: JSON.stringify(preflight, null, 2) })
           ] }),
-          /* @__PURE__ */ jsxs7("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxs8("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Operator Cohort",
-            /* @__PURE__ */ jsxs7("select", { className: "bb-select", value: cohort, onChange: (e) => setCohort(e.target.value), children: [
-              /* @__PURE__ */ jsx7("option", { value: "pure_svd", children: "Cohort 1: Plastic Tail SVD" }),
-              /* @__PURE__ */ jsx7("option", { value: "pure_dual", children: "Cohort 2: Bilinear Procrustes" }),
-              /* @__PURE__ */ jsx7("option", { value: "pure_graft", children: "Cohort 3: Subspace Blue \xB7 Optimal Transport Graft" }),
-              /* @__PURE__ */ jsx7("option", { value: "hybrid", children: "Cohort 4: Hybrid Nullspace" })
+            /* @__PURE__ */ jsxs8("select", { className: "bb-select", value: cohort, onChange: (e) => setCohort(e.target.value), children: [
+              /* @__PURE__ */ jsx8("option", { value: "pure_svd", children: "Cohort 1: Plastic Tail SVD" }),
+              /* @__PURE__ */ jsx8("option", { value: "pure_dual", children: "Cohort 2: Bilinear Procrustes" }),
+              /* @__PURE__ */ jsx8("option", { value: "pure_graft", children: "Cohort 3: Subspace Blue \xB7 Optimal Transport Graft" }),
+              /* @__PURE__ */ jsx8("option", { value: "hybrid", children: "Cohort 4: Hybrid Nullspace" })
             ] }),
-            /* @__PURE__ */ jsx7("span", { className: "bb-muted", children: COHORT_HINTS[cohort] })
+            /* @__PURE__ */ jsx8("span", { className: "bb-muted", children: COHORT_HINTS[cohort] })
           ] }),
-          /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
-            /* @__PURE__ */ jsxs7("label", { style: { display: "grid", gap: 4, fontSize: 12, flex: 1 }, children: [
+          /* @__PURE__ */ jsxs8("div", { className: "bb-row", children: [
+            /* @__PURE__ */ jsxs8("label", { style: { display: "grid", gap: 4, fontSize: 12, flex: 1 }, children: [
               "Layer",
-              /* @__PURE__ */ jsx7(
+              /* @__PURE__ */ jsx8(
                 "input",
                 {
                   className: "bb-input bb-mono",
@@ -2443,9 +2550,9 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
                 }
               )
             ] }),
-            /* @__PURE__ */ jsxs7("label", { style: { display: "grid", gap: 4, fontSize: 12, flex: 1 }, children: [
+            /* @__PURE__ */ jsxs8("label", { style: { display: "grid", gap: 4, fontSize: 12, flex: 1 }, children: [
               "Rank k",
-              /* @__PURE__ */ jsx7(
+              /* @__PURE__ */ jsx8(
                 "input",
                 {
                   className: "bb-input bb-mono",
@@ -2458,20 +2565,20 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               )
             ] })
           ] }),
-          /* @__PURE__ */ jsxs7("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxs8("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Module",
-            /* @__PURE__ */ jsxs7("select", { className: "bb-select", value: moduleName, onChange: (e) => setModuleName(e.target.value), children: [
-              /* @__PURE__ */ jsx7("option", { value: "mlp.down_proj", children: "mlp.down_proj" }),
-              /* @__PURE__ */ jsx7("option", { value: "self_attn.o_proj", children: "self_attn.o_proj" }),
-              /* @__PURE__ */ jsx7("option", { value: "mixer.shared_experts.down_proj", children: "mixer.shared_experts.down_proj" }),
-              /* @__PURE__ */ jsx7("option", { value: "mixer.o_proj", children: "mixer.o_proj" })
+            /* @__PURE__ */ jsxs8("select", { className: "bb-select", value: moduleName, onChange: (e) => setModuleName(e.target.value), children: [
+              /* @__PURE__ */ jsx8("option", { value: "mlp.down_proj", children: "mlp.down_proj" }),
+              /* @__PURE__ */ jsx8("option", { value: "self_attn.o_proj", children: "self_attn.o_proj" }),
+              /* @__PURE__ */ jsx8("option", { value: "mixer.shared_experts.down_proj", children: "mixer.shared_experts.down_proj" }),
+              /* @__PURE__ */ jsx8("option", { value: "mixer.o_proj", children: "mixer.o_proj" })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs7("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxs8("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Alpha (",
             alpha,
             ")",
-            /* @__PURE__ */ jsx7(
+            /* @__PURE__ */ jsx8(
               "input",
               {
                 type: "range",
@@ -2482,31 +2589,31 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
                 onChange: (e) => setAlpha(Number(e.target.value))
               }
             ),
-            /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
-              /* @__PURE__ */ jsx7(Btn6, { onClick: () => setAlpha(5e-4), children: "0.0005 Conservative" }),
-              /* @__PURE__ */ jsx7(Btn6, { onClick: () => setAlpha(2e-3), children: "0.002 Balanced" }),
-              /* @__PURE__ */ jsx7(Btn6, { onClick: () => setAlpha(8e-3), children: "0.008 Aggressive" })
+            /* @__PURE__ */ jsxs8("div", { className: "bb-row", children: [
+              /* @__PURE__ */ jsx8(Btn6, { onClick: () => setAlpha(5e-4), children: "0.0005 Conservative" }),
+              /* @__PURE__ */ jsx8(Btn6, { onClick: () => setAlpha(2e-3), children: "0.002 Balanced" }),
+              /* @__PURE__ */ jsx8(Btn6, { onClick: () => setAlpha(8e-3), children: "0.008 Aggressive" })
             ] })
           ] }),
-          /* @__PURE__ */ jsxs7("label", { className: "bb-row", style: { fontSize: 12 }, children: [
-            /* @__PURE__ */ jsx7("input", { type: "checkbox", checked: nullspace, onChange: (e) => setNullspace(e.target.checked) }),
+          /* @__PURE__ */ jsxs8("label", { className: "bb-row", style: { fontSize: 12 }, children: [
+            /* @__PURE__ */ jsx8("input", { type: "checkbox", checked: nullspace, onChange: (e) => setNullspace(e.target.checked) }),
             "Orthogonal Nullspace Projection"
           ] }),
-          /* @__PURE__ */ jsxs7("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxs8("label", { style: { display: "grid", gap: 4, fontSize: 12 }, children: [
             "Storage Mode",
-            /* @__PURE__ */ jsxs7("select", { className: "bb-select", value: storageMode, onChange: (e) => setStorageMode(e.target.value), children: [
-              /* @__PURE__ */ jsx7("option", { value: "bf16_residual", children: "BF16 Residual Adapter (Recommended)" }),
-              /* @__PURE__ */ jsx7("option", { value: "bf16_lowrank_residual", children: "BF16 Low-Rank Residual (Compact)" }),
-              /* @__PURE__ */ jsx7("option", { value: "baked_bf16", children: "Baked BF16" }),
-              /* @__PURE__ */ jsx7("option", { value: "requant_4bit", children: "4-Bit Requantized" })
+            /* @__PURE__ */ jsxs8("select", { className: "bb-select", value: storageMode, onChange: (e) => setStorageMode(e.target.value), children: [
+              /* @__PURE__ */ jsx8("option", { value: "bf16_residual", children: "BF16 Residual Adapter (Recommended)" }),
+              /* @__PURE__ */ jsx8("option", { value: "bf16_lowrank_residual", children: "BF16 Low-Rank Residual (Compact)" }),
+              /* @__PURE__ */ jsx8("option", { value: "baked_bf16", children: "Baked BF16" }),
+              /* @__PURE__ */ jsx8("option", { value: "requant_4bit", children: "4-Bit Requantized" })
             ] })
           ] }),
-          /* @__PURE__ */ jsx7(Btn6, { primary: true, disabled: busy || !workerOnline, onClick: () => void executeKernel(), children: busyOp === "kernel" ? "Computing SVD\u2026" : workerOnline ? "Execute Physical MLX Kernel" : "Start MLX Worker in Overview" })
+          /* @__PURE__ */ jsx8(Btn6, { primary: true, disabled: busy || !workerOnline, onClick: () => void executeKernel(), children: busyOp === "kernel" ? "Computing SVD\u2026" : workerOnline ? "Execute Physical MLX Kernel" : "Start MLX Worker in Overview" })
         ] })
       ] }),
-      /* @__PURE__ */ jsxs7(Card5, { children: [
-        /* @__PURE__ */ jsx7(CardTitle5, { children: "Singular Spectrum & Tensor Readout" }),
-        error && /* @__PURE__ */ jsxs7(
+      /* @__PURE__ */ jsxs8(Card5, { children: [
+        /* @__PURE__ */ jsx8(CardTitle5, { children: "Singular Spectrum & Tensor Readout" }),
+        error && /* @__PURE__ */ jsxs8(
           "div",
           {
             style: {
@@ -2519,64 +2626,64 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               gap: 8
             },
             children: [
-              /* @__PURE__ */ jsxs7("div", { className: "bb-between", children: [
-                /* @__PURE__ */ jsx7(Badge5, { variant: "warn", children: error.includes("409") || error.includes("kernel_busy") ? "409 \xB7 Resource busy" : error.includes("422") || error.includes("weights_unavailable") || error.includes("non_finite") ? "422 \xB7 Preflight or weights" : "Request error" }),
-                onOpenStorage && /* @__PURE__ */ jsx7(Btn6, { onClick: onOpenStorage, children: "Open Storage & Health" })
+              /* @__PURE__ */ jsxs8("div", { className: "bb-between", children: [
+                /* @__PURE__ */ jsx8(Badge5, { variant: "warn", children: error.includes("409") || error.includes("kernel_busy") ? "409 \xB7 Resource busy" : error.includes("422") || error.includes("weights_unavailable") || error.includes("non_finite") ? "422 \xB7 Preflight or weights" : "Request error" }),
+                onOpenStorage && /* @__PURE__ */ jsx8(Btn6, { onClick: onOpenStorage, children: "Open Storage & Health" })
               ] }),
-              /* @__PURE__ */ jsx7("div", { className: "bb-mono", style: { fontSize: 12 }, children: error }),
-              /* @__PURE__ */ jsx7("div", { className: "bb-muted", children: "Check model shards and available memory; if a lease is blocking work, inspect its holder in Storage & Health." })
+              /* @__PURE__ */ jsx8("div", { className: "bb-mono", style: { fontSize: 12 }, children: error }),
+              /* @__PURE__ */ jsx8("div", { className: "bb-muted", children: "Check model shards and available memory; if a lease is blocking work, inspect its holder in Storage & Health." })
             ]
           }
         ),
-        !result && !error && /* @__PURE__ */ jsx7(
+        !result && !error && /* @__PURE__ */ jsx8(
           EmptyState5,
           {
             title: workerOnline ? "Ready to slice physical weights" : "MLX Worker offline",
             description: workerOnline ? "Run a kernel on qwen2-0.5b-abliterated or another local checkpoint." : "Start the MLX Worker from Overview to slice tensors on Metal."
           }
         ),
-        result && /* @__PURE__ */ jsxs7("div", { style: { display: "grid", gap: 12, marginTop: 10 }, children: [
-          /* @__PURE__ */ jsxs7("div", { className: "bb-row", children: [
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "ok", children: [
+        result && /* @__PURE__ */ jsxs8("div", { style: { display: "grid", gap: 12, marginTop: 10 }, children: [
+          /* @__PURE__ */ jsxs8("div", { className: "bb-row", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "ok", children: [
               fmtNum(result.latency_ms, 2),
               " ms"
             ] }),
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "muted", children: [
               "Shape [",
               (result.tensor_shape || []).join(" \xD7 "),
               "]"
             ] }),
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "muted", children: [
               "\u2016\u0394W\u2016_F ",
               fmtNum(result.frobenius_norm, 6)
             ] }),
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "muted", children: [
               "Retained ",
               fmtNum(result.retained_energy_pct, 2),
               "%"
             ] }),
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "muted", children: [
               "BF16 drift ",
               result.bf16_drift_pct == null ? "unknown" : `${fmtNum(result.bf16_drift_pct, 6)}%`
             ] }),
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "muted", children: [
               "Adapter overhead ",
               result.adapter_overhead_kb == null ? "unknown" : `${fmtNum(result.adapter_overhead_kb, 2)} KB`
             ] }),
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "muted", children: [
               "Compression ratio ",
               result.compression_ratio == null ? "unknown" : fmtNum(result.compression_ratio, 2)
             ] }),
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "muted", children: [
               "Signal survival cosine ",
               fmtNum(result.signal_survival_cos, 6)
             ] }),
-            /* @__PURE__ */ jsxs7(Badge5, { variant: "muted", children: [
+            /* @__PURE__ */ jsxs8(Badge5, { variant: "muted", children: [
               "Predicted anchor drift ",
               fmtNum(result.predicted_anchor_drift_pct, 6),
               "%"
             ] }),
-            result.rank_preserved != null && /* @__PURE__ */ jsxs7(
+            result.rank_preserved != null && /* @__PURE__ */ jsxs8(
               "span",
               {
                 className: "bb-mono",
@@ -2594,15 +2701,15 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
               }
             )
           ] }),
-          /* @__PURE__ */ jsx7("div", { style: { display: "grid", gap: 6 }, children: sv.map((val, idx) => /* @__PURE__ */ jsxs7("div", { className: "bb-row", style: { gap: 10 }, children: [
-            /* @__PURE__ */ jsxs7("span", { className: "bb-mono", style: { width: 34, fontSize: 11.5 }, children: [
+          /* @__PURE__ */ jsx8("div", { style: { display: "grid", gap: 6 }, children: sv.map((val, idx) => /* @__PURE__ */ jsxs8("div", { className: "bb-row", style: { gap: 10 }, children: [
+            /* @__PURE__ */ jsxs8("span", { className: "bb-mono", style: { width: 34, fontSize: 11.5 }, children: [
               "\u03C3",
               idx + 1
             ] }),
-            /* @__PURE__ */ jsx7("div", { className: "bb-bar-track", style: { flex: 1 }, children: /* @__PURE__ */ jsx7("div", { className: "bb-bar-fill", style: { width: `${Math.max(4, val / maxSv * 100)}%` } }) }),
-            /* @__PURE__ */ jsx7("span", { className: "bb-mono", style: { width: 72, textAlign: "right", fontSize: 11.5 }, children: val.toFixed(2) })
+            /* @__PURE__ */ jsx8("div", { className: "bb-bar-track", style: { flex: 1 }, children: /* @__PURE__ */ jsx8("div", { className: "bb-bar-fill", style: { width: `${Math.max(4, val / maxSv * 100)}%` } }) }),
+            /* @__PURE__ */ jsx8("span", { className: "bb-mono", style: { width: 72, textAlign: "right", fontSize: 11.5 }, children: val.toFixed(2) })
           ] }, idx)) }),
-          /* @__PURE__ */ jsx7("pre", { className: "bb-pre", children: JSON.stringify(result, null, 2) })
+          /* @__PURE__ */ jsx8("pre", { className: "bb-pre", children: JSON.stringify(result, null, 2) })
         ] })
       ] })
     ] })
@@ -2610,21 +2717,21 @@ function WeightLabTab({ workerOnline, onOpenStorage }) {
 }
 
 // src/App.tsx
-import { Fragment as Fragment6, jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Fragment as Fragment6, jsx as jsx9, jsxs as jsxs9 } from "react/jsx-runtime";
 function AIResearchBench() {
   const api = useAppApi7();
   const apiRef = useRef7(api);
   apiRef.current = api;
   const { openChat } = useChatLauncher();
-  const [tab, setTab] = useState8("overview");
-  const [overview, setOverview] = useState8(null);
-  const [fusion, setFusion] = useState8(null);
-  const [lastSynced, setLastSynced] = useState8("");
-  const [busy, setBusy] = useState8("");
-  const [error, setError] = useState8(null);
-  const [cliOpen, setCliOpen] = useState8(false);
-  const [healthOpen, setHealthOpen] = useState8(false);
-  const [theme, setTheme] = useState8(() => {
+  const [tab, setTab] = useState9("overview");
+  const [overview, setOverview] = useState9(null);
+  const [fusion, setFusion] = useState9(null);
+  const [lastSynced, setLastSynced] = useState9("");
+  const [busy, setBusy] = useState9("");
+  const [error, setError] = useState9(null);
+  const [cliOpen, setCliOpen] = useState9(false);
+  const [healthOpen, setHealthOpen] = useState9(false);
+  const [theme, setTheme] = useState9(() => {
     try {
       return localStorage.getItem("arb_theme") === "night" ? "night" : "pearl";
     } catch {
@@ -2716,17 +2823,17 @@ function AIResearchBench() {
   const mlxDaemonStatus = fusion?.services?.mlx_daemon?.status ?? "unknown";
   const omlxStatus = fusion?.local_models?.status ?? "unknown";
   const subtitle = overview?.project?.name ? `Campaign: ${overview.project.name}` : "Apple Silicon MLX Weight Surgery, Self-Improvement & Research Hub";
-  return /* @__PURE__ */ jsxs8("div", { className: "bb-root", "data-theme": theme, children: [
-    /* @__PURE__ */ jsx8("style", { children: BENDER_CSS }),
-    /* @__PURE__ */ jsxs8("div", { className: "bb-shell", children: [
-      /* @__PURE__ */ jsxs8("div", { className: "bb-main", children: [
-        /* @__PURE__ */ jsx8(
+  return /* @__PURE__ */ jsxs9("div", { className: "bb-root", "data-theme": theme, children: [
+    /* @__PURE__ */ jsx9("style", { children: BENDER_CSS }),
+    /* @__PURE__ */ jsxs9("div", { className: "bb-shell", children: [
+      /* @__PURE__ */ jsxs9("div", { className: "bb-main", children: [
+        /* @__PURE__ */ jsx9(
           PageHeader,
           {
             title: "AI Research Bench",
             subtitle,
-            actions: /* @__PURE__ */ jsxs8("div", { className: "bb-row", children: [
-              /* @__PURE__ */ jsxs8(
+            actions: /* @__PURE__ */ jsxs9("div", { className: "bb-row", children: [
+              /* @__PURE__ */ jsxs9(
                 "button",
                 {
                   type: "button",
@@ -2742,10 +2849,10 @@ function AIResearchBench() {
                   ]
                 }
               ),
-              /* @__PURE__ */ jsx8(Btn7, { onClick: toggleTheme, children: theme === "pearl" ? "Night" : "Pearl" }),
-              /* @__PURE__ */ jsx8(Btn7, { onClick: () => void refresh(), disabled: !!busy, children: "Refresh" }),
-              /* @__PURE__ */ jsx8(Btn7, { onClick: () => setCliOpen((v) => !v), children: cliOpen ? "Hide Harkness" : "\u2726 Harkness" }),
-              /* @__PURE__ */ jsx8(
+              /* @__PURE__ */ jsx9(Btn7, { onClick: toggleTheme, children: theme === "pearl" ? "Night" : "Pearl" }),
+              /* @__PURE__ */ jsx9(Btn7, { onClick: () => void refresh(), disabled: !!busy, children: "Refresh" }),
+              /* @__PURE__ */ jsx9(Btn7, { onClick: () => setCliOpen((v) => !v), children: cliOpen ? "Hide Harkness" : "\u2726 Harkness" }),
+              /* @__PURE__ */ jsx9(
                 Btn7,
                 {
                   primary: true,
@@ -2760,47 +2867,47 @@ function AIResearchBench() {
             ] })
           }
         ),
-        healthOpen && /* @__PURE__ */ jsxs8(Card6, { children: [
-          /* @__PURE__ */ jsxs8("div", { className: "bb-between", style: { marginBottom: 8 }, children: [
-            /* @__PURE__ */ jsx8("strong", { children: "Platform Services & Leases" }),
-            lastSynced && /* @__PURE__ */ jsxs8("span", { className: "bb-mono bb-muted", children: [
+        healthOpen && /* @__PURE__ */ jsxs9(Card6, { children: [
+          /* @__PURE__ */ jsxs9("div", { className: "bb-between", style: { marginBottom: 8 }, children: [
+            /* @__PURE__ */ jsx9("strong", { children: "Platform Services & Leases" }),
+            lastSynced && /* @__PURE__ */ jsxs9("span", { className: "bb-mono bb-muted", children: [
               "Synced ",
               lastSynced
             ] })
           ] }),
-          /* @__PURE__ */ jsxs8("div", { className: "bb-row", children: [
-            /* @__PURE__ */ jsxs8(Badge6, { variant: workerOnline ? "ok" : "muted", children: [
+          /* @__PURE__ */ jsxs9("div", { className: "bb-row", children: [
+            /* @__PURE__ */ jsxs9(Badge6, { variant: workerOnline ? "ok" : "muted", children: [
               "MLX Worker :8437 \xB7 ",
               overview?.worker?.state ?? "unknown"
             ] }),
-            /* @__PURE__ */ jsxs8(Badge6, { variant: lockBusy ? "warn" : "muted", children: [
+            /* @__PURE__ */ jsxs9(Badge6, { variant: lockBusy ? "warn" : "muted", children: [
               "Kernel \xB7 ",
               lockBusy ? "busy" : "idle"
             ] }),
-            /* @__PURE__ */ jsxs8(Badge6, { variant: fusion?.metal_lease ? "warn" : fusion ? "ok" : "muted", children: [
+            /* @__PURE__ */ jsxs9(Badge6, { variant: fusion?.metal_lease ? "warn" : fusion ? "ok" : "muted", children: [
               "Metal Lease \xB7 ",
               leaseLabel
             ] }),
-            /* @__PURE__ */ jsxs8(Badge6, { variant: studioStatus === "online" ? "ok" : "muted", children: [
+            /* @__PURE__ */ jsxs9(Badge6, { variant: studioStatus === "online" ? "ok" : "muted", children: [
               "Harkness :8420 \xB7 ",
               studioStatus
             ] }),
-            /* @__PURE__ */ jsxs8(Badge6, { variant: omlxStatus === "online" ? "ok" : "muted", children: [
+            /* @__PURE__ */ jsxs9(Badge6, { variant: omlxStatus === "online" ? "ok" : "muted", children: [
               "oMLX :8199 \xB7 ",
               omlxStatus
             ] }),
-            /* @__PURE__ */ jsxs8(Badge6, { variant: mlxDaemonStatus === "online" ? "ok" : mlxDaemonStatus === "port_conflict" ? "warn" : "muted", children: [
+            /* @__PURE__ */ jsxs9(Badge6, { variant: mlxDaemonStatus === "online" ? "ok" : mlxDaemonStatus === "port_conflict" ? "warn" : "muted", children: [
               "MLX Daemon :8000 \xB7 ",
               mlxDaemonStatus === "port_conflict" ? "port in use (ComfyUI)" : mlxDaemonStatus
             ] })
           ] })
         ] }),
-        error && /* @__PURE__ */ jsxs8(Card6, { children: [
-          /* @__PURE__ */ jsx8(Badge6, { variant: "warn", children: "error" }),
+        error && /* @__PURE__ */ jsxs9(Card6, { children: [
+          /* @__PURE__ */ jsx9(Badge6, { variant: "warn", children: "error" }),
           " ",
           error
         ] }),
-        /* @__PURE__ */ jsx8("div", { className: "bb-tabs-scroll", children: /* @__PURE__ */ jsx8(
+        /* @__PURE__ */ jsx9("div", { className: "bb-tabs-scroll", children: /* @__PURE__ */ jsx9(
           SegmentedControl2,
           {
             value: tab,
@@ -2814,14 +2921,14 @@ function AIResearchBench() {
             ]
           }
         ) }),
-        !overview ? /* @__PURE__ */ jsx8(
+        !overview ? /* @__PURE__ */ jsx9(
           EmptyState6,
           {
             title: "Loading AI Research Bench workspace",
             description: "Reading consolidated engine state via KiroCrew gateway."
           }
-        ) : /* @__PURE__ */ jsxs8(Fragment6, { children: [
-          tab === "overview" && /* @__PURE__ */ jsx8(
+        ) : /* @__PURE__ */ jsxs9(Fragment6, { children: [
+          tab === "overview" && /* @__PURE__ */ jsx9(
             OverviewTab,
             {
               data: overview,
@@ -2832,13 +2939,13 @@ function AIResearchBench() {
               onSwarmAction: (a) => void swarmAction(a)
             }
           ),
-          tab === "benchmarks" && /* @__PURE__ */ jsx8(BenchmarksTab, { activeProject: overview.active_project, workerOnline }),
-          tab === "weightlab" && /* @__PURE__ */ jsx8(WeightLabTab, { workerOnline, onOpenStorage: () => setTab("storage") }),
-          tab === "library" && /* @__PURE__ */ jsx8(LibraryTab, { activeProject: overview.active_project }),
-          tab === "storage" && /* @__PURE__ */ jsx8(StorageTab, {})
+          tab === "benchmarks" && /* @__PURE__ */ jsx9(BenchmarksTab, { activeProject: overview.active_project, workerOnline }),
+          tab === "weightlab" && /* @__PURE__ */ jsx9(WeightLabTab, { workerOnline, onOpenStorage: () => setTab("storage") }),
+          tab === "library" && /* @__PURE__ */ jsx9(LibraryTab, { activeProject: overview.active_project }),
+          tab === "storage" && /* @__PURE__ */ jsx9(StorageTab, {})
         ] })
       ] }),
-      /* @__PURE__ */ jsx8(
+      /* @__PURE__ */ jsx9(
         HarknessDrawer,
         {
           open: cliOpen,

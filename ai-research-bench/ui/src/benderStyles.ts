@@ -456,18 +456,24 @@ export const BENDER_CSS = `
   z-index: 9998;
   background: rgba(24, 28, 23, 0.28);
 }
+.bb-cli-drawer,
+.bb-cli-drawer *,
+.bb-cli-drawer *::before,
+.bb-cli-drawer *::after {
+  box-sizing: border-box;
+}
 .bb-cli-drawer {
   position: fixed;
   top: 12px;
   right: 16px;
   bottom: 12px;
-  width: min(460px, calc(100vw - 32px));
+  width: min(490px, calc(100vw - 32px));
   max-height: calc(100dvh - 24px);
   z-index: 9999;
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: 10px;
-  padding: 16px;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  padding: 14px;
   border-radius: 16px;
   --hd-bg: #0f0d16;
   --hd-card: #191625;

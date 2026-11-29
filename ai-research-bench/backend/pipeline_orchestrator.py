@@ -53,10 +53,16 @@ def _read_harkness_token(cfg: RuntimeConfig) -> str | None:
 
 
 def fetch_harkness_studio_state(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
-    """Fetch Harkness Studio (:8420) state server-side using ~/.harness/web_token without exposing the token."""
+    """Fetch Harkness Studio (:8420) & live oMLX (:8199) models server-side without exposing tokens."""
+    models = _list_omlx_models()
+    default_model = _pick_omlx_model()
     token = _read_harkness_token(cfg)
     if not token:
-        return 200, {"ok": False, "studio_online": False, "error": "web_token not found on host", "sessions": []}
+        return 200, {
+            "ok": False, "studio_online": False, "omlx_online": bool(models),
+            "models": models, "default_model": default_model,
+            "error": "web_token not found on host", "sessions": [],
+        }
     headers = {"Authorization": f"Bearer {token}"}
     try:
         req = urllib.request.Request("http://127.0.0.1:8420/v1/sessions", headers=headers)
@@ -66,11 +72,18 @@ def fetch_harkness_studio_state(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]
             return 200, {
                 "ok": True,
                 "studio_online": True,
+                "omlx_online": bool(models),
+                "models": models,
+                "default_model": default_model,
                 "active_session_id": data.get("active_session_id") if isinstance(data, dict) else None,
                 "sessions": sessions[:25],
             }
     except (urllib.error.URLError, OSError, TimeoutError, ValueError) as exc:
-        return 200, {"ok": False, "studio_online": False, "error": str(exc), "sessions": []}
+        return 200, {
+            "ok": False, "studio_online": False, "omlx_online": bool(models),
+            "models": models, "default_model": default_model,
+            "error": str(exc), "sessions": [],
+        }
 
 
 def create_harkness_session(cfg: RuntimeConfig) -> tuple[int, dict[str, Any]]:
@@ -173,6 +186,66 @@ def build_harkness_argv(mode: str | None, command: str | None, prompt: str | Non
     return (["-p", text], "chat_prompt")
 
 
+_VALID_EFFORTS = {"low": 600, "medium": 1400, "high": 2800}
+_AGENT_MODE_PROMPTS = {
+    "ask": "Mode: ASK (concise, direct technical Q&A; do not propose unrequested edits).",
+    "plan": "Mode: PLAN (read-only architectural plan, trade-offs, and file checklist; no destructive commands).",
+    "act": "Mode: ACT (concrete implementation steps, exact patches, and verification commands).",
+    "auto": "Mode: AUTO (adapt between diagnosis, plan, and concrete patch as needed).",
+}
+
+
+def _omlx_chat(
+    prompt_text: str,
+    *,
+    model: str | None = None,
+    effort: str = "medium",
+    agent_mode: str = "ask",
+    experiment_id: str | None = None,
+) -> dict[str, Any]:
+    import time
+    t0 = time.monotonic()
+    eff = effort if effort in _VALID_EFFORTS else "medium"
+    am = agent_mode if agent_mode in _AGENT_MODE_PROMPTS else "ask"
+    model_id = model or _pick_omlx_model()
+    sys_msg = (
+        f"You are Harkness, an AI research & coding assistant on Apple Silicon MLX. "
+        f"{_AGENT_MODE_PROMPTS[am]} "
+        f"{f'Active campaign: {experiment_id}.' if experiment_id else ''} "
+        f"Format responses cleanly in Markdown."
+    )
+    req = urllib.request.Request(
+        "http://127.0.0.1:8199/v1/chat/completions",
+        data=json.dumps({
+            "model": model_id,
+            "messages": [
+                {"role": "system", "content": sys_msg},
+                {"role": "user", "content": prompt_text},
+            ],
+            "max_tokens": _VALID_EFFORTS[eff],
+            "temperature": 0.4,
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=30.0) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    choice_msg = (data.get("choices") or [{}])[0].get("message") or {}
+    return {
+        "ok": True,
+        "routed_as": "omlx_chat",
+        "model": model_id,
+        "effort": eff,
+        "agent_mode": am,
+        "usage": data.get("usage") or {},
+        "reasoning": choice_msg.get("reasoning_content"),
+        "tool_calls": choice_msg.get("tool_calls") or [],
+        "duration_ms": int((time.monotonic() - t0) * 1000),
+        "returncode": 0,
+        "output": choice_msg.get("content") or "",
+    }
+
+
 def run_harkness_cli(
     cfg: RuntimeConfig,
     command: str = "",
@@ -180,7 +253,13 @@ def run_harkness_cli(
     *,
     mode: str | None = None,
     prompt: str | None = None,
+    model: str | None = None,
+    effort: str | None = None,
+    agent_mode: str | None = None,
+    session_id: str | None = None,
 ) -> tuple[int, dict[str, Any]]:
+    import time
+    t0 = time.monotonic()
     raw = (prompt or command or "").strip()
     if not raw or len(raw) > 4000:
         return 400, {"ok": False, "error": "Non-empty prompt or command (<= 4000 chars) required"}
@@ -190,11 +269,19 @@ def run_harkness_cli(
     except ValueError as exc:
         return 400, {"ok": False, "error": str(exc)}
 
+    eff = (effort or "medium").lower()
+    if eff not in _VALID_EFFORTS:
+        eff = "medium"
+    am = (agent_mode or ("plan" if routed_as == "slash_plan" else "act" if routed_as == "slash_act" else "ask")).lower()
+    if am not in _AGENT_MODE_PROMPTS:
+        am = "ask"
+
     if routed_as == "slash_help":
         return 200, {
             "ok": True,
             "routed_as": "slash_help",
             "returncode": 0,
+            "duration_ms": int((time.monotonic() - t0) * 1000),
             "output": (
                 "**Harkness Slash Commands:**\n"
                 "- `/help` — Show this command reference\n"
@@ -202,17 +289,32 @@ def run_harkness_cli(
                 "- `/mlx [list|memory|slots]` — Inspect MLX models, memory, and KV slots\n"
                 "- `/briefs` — Regenerate auto-research briefs from receipts\n"
                 "- `/sync-check` — Dry-run check of Google Drive & NotebookLM sync\n"
-                "- `/plan <task>` — Ask Harkness for a read-only architectural plan\n"
-                "- `/act <task>` — Ask Harkness for concrete implementation steps\n"
+                "- `/plan <task>` — Read-only architectural plan\n"
+                "- `/act <task>` — Concrete implementation steps\n"
                 "- `/ask <question>` — Direct natural-language query"
             ),
         }
+
+    if routed_as in ("chat_prompt", "slash_plan", "slash_act"):
+        prompt_text = parts[1] if len(parts) > 1 else raw
+        try:
+            res = _omlx_chat(prompt_text, model=model, effort=eff, agent_mode=am, experiment_id=experiment_id)
+            res["session_id"] = session_id
+            return 200, res
+        except (urllib.error.URLError, OSError, TimeoutError, KeyError, IndexError, ValueError) as exc:
+            return 503, {"ok": False, "routed_as": routed_as, "returncode": 1, "error": f"Local inference (:8199) unavailable: {exc}"}
 
     head = parts[0].lower()
     cwd = str(_repo_cwd(cfg))
     if routed_as == "cli" and head == "briefs":
         code, res = generate_briefs(cfg)
-        return code, {**res, "routed_as": routed_as, "argv": ["harkness", *parts]}
+        dur = int((time.monotonic() - t0) * 1000)
+        return code, {
+            **res,
+            "routed_as": routed_as,
+            "duration_ms": dur,
+            "tool_calls": [{"id": "cli-0", "name": "harkness briefs", "status": "ok" if code == 200 else "error", "returncode": res.get("returncode", 0), "duration_ms": dur, "output": res.get("output") or res.get("message")}],
+        }
     if routed_as == "cli" and head == "sync-check":
         script = cfg.engine_root / "scripts" / "sync_notebook_drive.py"
         if not script.is_file():
@@ -221,7 +323,16 @@ def run_harkness_cli(
             proc = subprocess.run([sys.executable, str(script), "--dry-run", "--json"], capture_output=True, text=True, timeout=30, cwd=cwd, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return 504, {"ok": False, "returncode": 124, "output": "sync-check timed out after 30s."}
-        return 200, {"ok": proc.returncode == 0, "routed_as": routed_as, "argv": ["harkness", *parts], "returncode": proc.returncode, "output": (proc.stdout or proc.stderr).strip()}
+        dur = int((time.monotonic() - t0) * 1000)
+        out = (proc.stdout or proc.stderr).strip()
+        return 200, {
+            "ok": proc.returncode == 0,
+            "routed_as": routed_as,
+            "duration_ms": dur,
+            "returncode": proc.returncode,
+            "output": out,
+            "tool_calls": [{"id": "cli-0", "name": "harkness sync-check", "status": "ok" if proc.returncode == 0 else "error", "returncode": proc.returncode, "duration_ms": dur, "output": out[:1200]}],
+        }
 
     cmd_prefix = _harkness_bin(cfg)
     if cmd_prefix is None:
@@ -233,35 +344,21 @@ def run_harkness_cli(
         env["ARB_EXPERIMENT_ID"] = str(experiment_id)
     try:
         proc = subprocess.run([*cmd_prefix, *parts], capture_output=True, text=True, timeout=25, env=env, cwd=cwd, stdin=subprocess.DEVNULL)
+        dur = int((time.monotonic() - t0) * 1000)
         out = "\n".join(x for x in (proc.stdout.strip(), proc.stderr.strip()) if x)
-        if proc.returncode != 0 and routed_as in ("chat_prompt", "slash_plan", "slash_act"):
-            prompt_text = parts[1] if len(parts) > 1 else raw
-            try:
-                model_id = _pick_omlx_model()
-                req = urllib.request.Request(
-                    "http://127.0.0.1:8199/v1/chat/completions",
-                    data=json.dumps({
-                        "model": model_id,
-                        "messages": [
-                            {"role": "system", "content": "You are Harkness, an AI research & coding assistant on Apple Silicon MLX. Be concise and helpful."},
-                            {"role": "user", "content": prompt_text},
-                        ],
-                        "max_tokens": 450,
-                        "temperature": 0.4,
-                    }).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
-                    method="POST",
-                )
-                with urllib.request.urlopen(req, timeout=20.0) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    reply = data["choices"][0]["message"]["content"]
-                    return 200, {"ok": True, "routed_as": "omlx_chat_fallback", "model": model_id, "returncode": 0, "output": reply}
-            except (urllib.error.URLError, OSError, TimeoutError, KeyError, IndexError, ValueError):
-                pass
         if proc.returncode != 0 and "Traceback (most recent call last)" in out:
             last_line = next((ln.strip() for ln in reversed(out.splitlines()) if ln.strip()), "Command failed")
             out = f"{last_line}\n(Note: port 8000 may be occupied by another local service; check Services status.)"
-        return 200, {"ok": proc.returncode == 0, "routed_as": routed_as, "argv": ["harkness", *parts], "returncode": proc.returncode, "output": out or "(no output)"}
+        cmd_name = " ".join(["harkness", *parts])
+        return 200, {
+            "ok": proc.returncode == 0,
+            "routed_as": routed_as,
+            "argv": ["harkness", *parts],
+            "returncode": proc.returncode,
+            "duration_ms": dur,
+            "output": out or "(no output)",
+            "tool_calls": [{"id": "cli-0", "name": cmd_name, "status": "ok" if proc.returncode == 0 else "error", "returncode": proc.returncode, "duration_ms": dur, "output": (out or "(no output)")[:1500]}],
+        }
     except subprocess.TimeoutExpired:
         return 504, {"ok": False, "routed_as": routed_as, "returncode": 124, "output": "Command timed out after 25s."}
 
@@ -344,20 +441,22 @@ def _collect_grounded_snippets(cfg: RuntimeConfig, question: str) -> list[tuple[
     return [(name, snip) for _, name, snip in scored[:4]]
 
 
-def _pick_omlx_model() -> str:
+def _list_omlx_models() -> list[str]:
     try:
         with urllib.request.urlopen("http://127.0.0.1:8199/v1/models", timeout=1.5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            models = [m.get("id") for m in (data.get("data") or []) if isinstance(m, dict) and m.get("id")]
-            for preferred in ("occamy", "tiel", "inkling", "solstice"):
-                hit = next((m for m in models if preferred in m.lower()), None)
-                if hit:
-                    return hit
-            if models:
-                return models[0]
+            return [m.get("id") for m in (data.get("data") or []) if isinstance(m, dict) and m.get("id")]
     except (urllib.error.URLError, OSError, TimeoutError, ValueError):
-        pass
-    return "occamy-1.0-oq6e-mtp"
+        return []
+
+
+def _pick_omlx_model() -> str:
+    models = _list_omlx_models()
+    for preferred in ("occamy", "tiel", "inkling", "solstice"):
+        hit = next((m for m in models if preferred in m.lower()), None)
+        if hit:
+            return hit
+    return models[0] if models else "occamy-1.0-oq6e-mtp"
 
 
 def ask_notebook(cfg: RuntimeConfig, question: str, experiment_id: str | None = None) -> tuple[int, dict[str, Any]]:
