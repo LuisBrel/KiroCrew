@@ -173,7 +173,7 @@
         {
           "number": "1.1",
           "title": "Placement and the CEFR evidence profile",
-          "summary": "You might read a German booking confirmation easily and still find it hard to change the booking by phone. Placement checks these skills separately. The CEFR profile covers understanding what you read and hear (reception), speaking and writing (production), exchanging messages (interaction, including online interaction), and helping someone else understand a message (mediation). It also checks how easily people can understand your pronunciation. Start with the skill that is currently holding up your next real task.",
+          "summary": "You might read a German booking confirmation easily and still find it hard to change the booking by phone. Placement checks these skills separately. The CEFR profile covers understanding what you read and hear (reception), speaking and writing (production), talking or writing with other people (interaction, including online interaction), and helping people understand a text, develop an idea together or communicate across differences (mediation). It also checks how easily people can understand your pronunciation. Start with the skill that is currently holding up your next real task.",
           "cando": [
             "Complete a short four-skill diagnostic",
             "Identify uneven skills",
@@ -355462,7 +355462,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "70696d6ebe8240097a81f3f686d06da6eb1753456ac9ed95cbf6222f48fde83e",
+    "content_sha256": "3048f10608487911ada597479cd1f7ca9c4a4df659ec41576f9509f12f44ab0d",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

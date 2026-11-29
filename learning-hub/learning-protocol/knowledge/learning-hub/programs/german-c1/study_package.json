@@ -59,7 +59,7 @@
           "title": "Hypothesen, Kausalität & Passiversatzformen",
           "priority": "high",
           "priority_rationale": "Practise early and revisit in a fresh exchange or timed task.",
-          "summary": "In a research report, ‘Die Daten lassen sich prüfen’ says that the data can be checked and leaves the checker unnamed. Practise stating hypotheses and degrees of possibility or necessity using `sich lassen` plus infinitive, adjectives ending in `-bar` or `-lich`, and `sein` plus `zu` and an infinitive. These structures offer alternatives to the `werden` passive.",
+          "summary": "In a research report, ‘Die Daten lassen sich prüfen’ says that the data can be checked and leaves the checker unnamed. To describe what is possible, use `sich lassen` with an infinitive or a suitable adjective such as `prüfbar` or `verständlich`. Only some adjectives ending in `-bar` or `-lich` carry this meaning. With `sein` plus `zu` and an infinitive, the context tells you whether something can or must be done. Use these alternatives to the `werden` passive when stating a hypothesis or explaining a requirement.",
           "intuition": "C1 academic prose hides the human agent when the process or reproducibility matters more than who pressed the button.",
           "why_it_matters": "Directly tested in TestDaF / telc C1 Hochschule reading, writing, and speaking rubrics.",
           "key_points": [
@@ -11218,7 +11218,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "1e49e6fb783bd6abac4c5ca00497ae500c4525fb0cf05d82f14c3014fc7cb838",
+    "content_sha256": "81aeba712d8bf8b6ee6f0d298463b26bb779dc11a569722c3005b6416f4bdf52",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."

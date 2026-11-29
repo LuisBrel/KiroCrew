@@ -59,7 +59,7 @@
           "title": "Formal (usted) vs. informal (tú)",
           "priority": "high",
           "priority_rationale": "Practise early and revisit in a fresh exchange or timed task.",
-          "summary": "You can say ‘Me llamo Ana’ to give your name or ‘Soy Ana’ to say who you are. Choose `tú` when the relationship calls for an informal form of address and `usted` when it calls for a more formal one. Practise both ways of introducing yourself with `llamarse` and `ser`.",
+          "summary": "You can say ‘Me llamo Ana’ to give your name or ‘Soy Ana’ to say who you are. Choose `tú` when the relationship calls for an informal form of address and `usted` when it calls for a more formal one. Your own introduction stays the same. The question you ask the other person changes. Use ‘¿Cómo te llamas?’ with `tú` and ‘¿Cómo se llama usted?’ with `usted`. Practise each exchange, introducing yourself once with `llamarse` and once with `ser`.",
           "intuition": "Verb endings encode person; drop yo unless contrasting.",
           "why_it_matters": "Eliminates L1 English interference in A1 speaking and writing.",
           "key_points": [
@@ -19293,7 +19293,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "098e250f5fa11ecf61e2df2ddfa565144ae1471b167e7ddafc4c152576490517",
+    "content_sha256": "5061210779252f87d2db4a21e11bf90d4a14d1bfd14b31637d13c7a67d90818f",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."
