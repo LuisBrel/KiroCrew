@@ -30,3 +30,31 @@ def test_unit_slides_open_on_demand_above_the_lesson(harness):
     page.evaluate("location.hash = '#/math-analysis/unit-2/sec-2-1/study'")
     expect(slides).to_be_hidden()
     expect(frame).to_have_count(0)
+
+
+def test_failed_list_can_be_retried_and_missing_pdf_keeps_its_title(harness):
+    from playwright.sync_api import expect
+
+    page = harness().open({"fixtures": ["shell", "reader"]})
+    page.evaluate("""async () => {
+      const {createUnitSlides} = await import('../../../ui/app/views/unit-slides.mjs');
+      let attempts = 0;
+      const view = createUnitSlides({
+        paths: {unitSlides: () => '/slides'},
+        get: async () => {
+          if (++attempts === 1) throw new Error('offline');
+          return {course_id: 'python', unit_id: 'u3', decks: [],
+            unavailable: [{id: 'session-2', title: 'Working with strings'}]};
+        }
+      });
+      view.el.id = 'slides-under-test';
+      document.body.append(view.el);
+      await view.show('python', 'u3');
+    }""")
+    slides = page.locator("#slides-under-test")
+    retry = slides.get_by_role("button", name="Retry slides")
+    expect(retry).to_be_visible()
+    retry.press("Enter")
+    expect(slides.get_by_text("Working with strings", exact=False)).to_be_visible()
+    expect(slides.get_by_role("link")).to_have_count(0)
+    expect(slides.locator("iframe")).to_have_count(0)

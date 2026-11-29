@@ -15,6 +15,7 @@ try:
 except ImportError:  # fixed app-local direct launch
     from course_catalog import COURSES as _COURSES
 COURSES = frozenset(_COURSES)
+KNOWLEDGE_TOOL = "@kirocrew-core/local_knowledge_search"
 class IsolationError(ValueError):
     pass
 
@@ -88,28 +89,27 @@ def _same_program(actual, expected) -> bool:
     return os.path.realpath(actual) == os.path.realpath(expected)
 
 
-def verify(course, spec, ambient, member, stores, backend, sandbox_supported, expected_launch=None):
+def verify(course, spec, ambient, member, stores, backend, sandbox_supported, expected_launch=None,
+           *, knowledge_search=False, host_model=None):
     alias, server = course_identity(course)
     expected = ["@" + server]
+    if knowledge_search:
+        expected.append(KNOWLEDGE_TOOL)
     if spec.get("name") != alias:
         raise IsolationError("Course native mode name does not match its registered member")
     if backend not in ("", "kiro", "kas", "claude"):
         raise IsolationError("Course isolation currently requires the Kiro, KAS or Claude Code backend")
-    # The member must carry an explicit, concrete model pin. "auto" is normalized
-    # away by chat_runner and would inherit whatever route the host happens to have,
-    # so it stays refused.
-    #
-    # A qualified id (``provider::model``) also selects its own provider and can
-    # therefore route outside the member's ACP backend. That was refused because it
-    # leaves the private-tutor boundary; it is allowed again on the owner's explicit
-    # instruction so a member can be pinned to a provider whose quota is not
-    # exhausted while the Kiro account's monthly limit is reached. Every tool-boundary
-    # check below (own course server, disabled siblings, exact tool exposure, concrete
-    # model) is unchanged, and the model actually used is still whichever provider that
-    # id selects.
-    model = member.get("model")
+    # Existing course pins are authoritative. New course templates run directly on
+    # Core 0.13, which refuses to create a member with an installed template's name.
+    if member is not None:
+        if member.get("kiro_agent") != alias:
+            raise IsolationError("Named course member is not registered")
+        model = member.get("model")
+    else:
+        configured = spec.get("model")
+        model = host_model if configured in (None, "", "auto") else configured
     if not isinstance(model, str) or not model.strip() or model.strip().lower() == "auto" or model != model.strip():
-        raise IsolationError("Select a concrete model for this course member; inherited or blank routes are not private-tutor compatible")
+        raise IsolationError("Select a concrete model for this tutor in Kiro Crew")
     # The OS sandbox gate (``sandbox_supported`` / ``execution_confined``) guarded a
     # PRIVATE member memory store. Host KiroCrew 0.13.x refuses an app session that
     # runs on a member row or any non-shared store as a Bot
@@ -145,31 +145,26 @@ def verify(course, spec, ambient, member, stores, backend, sandbox_supported, ex
     for name in set(ambient) | set(servers):
         if name != server and not (isinstance(servers.get(name), dict) and servers[name].get("disabled") is True):
             raise IsolationError("Ambient MCP server is not disabled for this tutor")
-    if member.get("kiro_agent") != alias:
-        raise IsolationError("Named course member is not registered")
-    # The tutor runs on the app's own TEMPLATE agent on the SHARED memory store, not
-    # on the member row's private store: host KiroCrew 0.13.x refuses an app session
-    # bound to a member row or a non-shared store. The member row (verified above to
-    # exist and name this alias) still carries its own V2 store, which is LEFT
-    # UNTOUCHED as the course's history; it is simply no longer what a tutor session
-    # runs on. ``memory_store`` is returned as "" (the shared/default store) so the
-    # created slot is never stamped with a private store or a member kind.
+    # Template sessions always use the shared host store. A legacy member's
+    # private memory is separate and this route never adopts it.
     return {"agent": alias, "server": server, "memory_store": "", "backend": backend, "model": model}
 
-def declared_launch_command(root, course):
-    """The interpreter this installed app declares for the course's MCP server.
-
-    ``prepare_install.py --python`` may write a different interpreter than the
-    default ``python3``; admission must expect exactly what the app shipped.
-    Arguments stay fixed by ``verify``; only the command is read here.
-    """
+def _manifest(root):
     path = Path(root) / "app.json"
     try:
         if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
             raise IsolationError("App manifest is not a bounded regular file")
-        entry = (json.loads(path.read_text(encoding="utf-8")).get("mcpServers") or {}).get(course)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise IsolationError("App manifest must be an object")
+        return data
     except (ValueError, OSError, AttributeError) as exc:
         raise IsolationError("App manifest cannot be verified") from exc
+
+
+def declared_launch_command(root, course):
+    """Match the interpreter shipped by prepare_install, including an explicit owner choice."""
+    entry = (_manifest(root).get("mcpServers") or {}).get(course)
     command = entry.get("command") if isinstance(entry, dict) else None
     if command is None:
         return "python3"
@@ -188,8 +183,6 @@ def inspect_host(course):
     if cfg.agent.provider != "acp":
         raise IsolationError("Course tutoring requires the verified ACP provider")
     member = cfg.agents.get(alias)
-    if member is None:
-        raise IsolationError("Create the private named course member before starting tutoring")
     path = agent_spec_path(alias)
     if path is None:
         raise IsolationError("Course agent template unavailable")
@@ -197,6 +190,12 @@ def inspect_host(course):
     from kiro_crew.members import select_provider_backend
     backend = select_provider_backend("dashboard:learning-" + course, cfg.agent.member_acp_backend, cfg.agent.acp_backend)
     root = Path(__file__).resolve().parents[1]
+    if member is None:
+        # Only this installed app's tutor may bootstrap without a legacy member.
+        installed = json.loads((root / "agents" / f"{course}.json").read_text(encoding="utf-8"))
+        if (installed.get("name") != alias or not installed.get("prompt")
+                or installed["prompt"] != spec.get("prompt") or installed.get("model") != spec.get("model")):
+            raise IsolationError("Registered tutor does not match this app's installed course template")
     expected = resolve_stdio_command({"command": declared_launch_command(root, course), "args": [str(root / "mcp/course.py"), "--course", course]}, app_root=root)
     ambient_path=Path.home()/".kiro/settings/mcp.json"
     try:
@@ -212,9 +211,11 @@ def inspect_host(course):
             raise IsolationError("Ambient MCP registry cannot be verified") from exc
         if not isinstance(ambient,dict) or any(not isinstance(v,dict) for v in ambient.values()):
             raise IsolationError("Ambient MCP registry has invalid entries")
-    verified = verify(course, spec, ambient, asdict(member),
+    verified = verify(course, spec, ambient, asdict(member) if member is not None else None,
                       {name: asdict(value) for name, value in cfg.memory_stores.items()},
-                      backend, execution_confined(cfg, backend), expected_launch=expected)
+                      backend, execution_confined(cfg, backend), expected_launch=expected, host_model=cfg.agent.model,
+                      knowledge_search=KNOWLEDGE_TOOL in (_manifest(root).get("permissions") or {}).get("mcpTools", []))
+    verified["tool_grants"] = tuple(ref for ref in spec["allowedTools"] if ref in spec["tools"])
     member_effort = str(getattr(member, "reasoning_effort", "") or "").strip().lower()
     if member_effort:
         verified["reasoning_effort"] = member_effort

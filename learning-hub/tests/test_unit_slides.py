@@ -61,7 +61,11 @@ def test_deck_rechecks_file_bytes_and_unit_title(ingested, monkeypatch):
     alternative = python_decks / "Session_01_DLBDSIPWP01.pdf"
     data = alternative.read_bytes()
     alternative.write_bytes(data[:-1] + b"X")
-    assert unit_slides.list_decks("python", "u2")["decks"] == []
+    result = unit_slides.list_decks("python", "u2")
+    assert result["decks"] == []
+    assert len(result["unavailable"]) == 1
+    assert set(result["unavailable"][0]) == {"id", "title"}
+    assert result["unavailable"][0]["id"] == "session-1"
     with pytest.raises(KeyError):
         unit_slides.open_deck("python", "u2", "session-1")
 

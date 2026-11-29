@@ -69,6 +69,24 @@ class IsolationTests(unittest.TestCase):
         for backend in ("", "kiro", "kas", "claude"):
             with self.subTest(backend=backend):
                 self.assertEqual(self.verify(backend=backend)["backend"], backend)
+    def test_course_template_without_legacy_member_can_use_concrete_host_model(self):
+        for course in ("german-c1", "spanish"):
+            alias, server = m.course_identity(course)
+            spec = {"name": alias, "tools": ["@" + server], "allowedTools": ["@" + server],
+                    "model": "auto", "mcpServers": {server: {"command": "python3",
+                    "args": [str(Path(m.__file__).resolve().parents[1] / "mcp/course.py"), "--course", course]}}}
+            def admit(host_model):
+                return m.verify(course, spec, {}, None, {}, "kas", True, host_model=host_model)
+            with self.subTest(course=course):
+                self.assertEqual(admit("claude-opus-5.5")["model"], "claude-opus-5.5")
+                with self.assertRaises(m.IsolationError):
+                    admit("auto")
+                spec["model"] = "course-model"
+                self.assertEqual(admit("host-model")["model"], "course-model")
+                spec["allowedTools"].append("@unrelated:query")
+                with self.assertRaises(m.IsolationError):
+                    admit("host-model")
+
     def test_inherited_and_blank_model_routes_rejected(self):
         for model in ("", "auto", "  ", " auto ", None):
             with self.subTest(model=model):

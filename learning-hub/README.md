@@ -1,6 +1,6 @@
 # Learning
 
-Version 0.26.19 ([CHANGELOG.md](CHANGELOG.md)).
+See the [release history](CHANGELOG.md) for version details.
 
 Where to read next: [docs/README.md](docs/README.md) indexes this app's own documentation — how
 generation works, how it asks the tutor for teaching audio, the animation policy, the models, the
@@ -11,12 +11,9 @@ The narration engine is Qwen3-TTS with its own speakers (Serena for English and 
 Serena / Ryan for the two-voice podcast); the OS voice remains the shipped fallback, and Kokoro,
 Chatterbox, Higgs and VoxCPM2 stay installed and switchable.
 
-Ten course workspaces connect to the bundled Learning Protocol (`learning-protocol/`).
-All 11 course workspaces (including Mathematics: Analysis, Computer Vision, Statistics,
-Artificial Intelligence, German, Python, Cloud Computing, Object Oriented and Functional
-Programming with Python, SQL & Relational Databases, Broad Interdisciplinary Knowledge, and
-Communication & Business Practice) ship built-in guide sections, flashcards, quiz banks, and
-Guided Study quizzes. Media support depends on the installed course worker.
+The bundled Learning Protocol connects 13 course workspaces across mathematics, statistics,
+programming, databases, AI, computing, languages, communication and interdisciplinary studies.
+Each course includes a study guide and practice materials. Media support depends on the installed course worker.
 
 **Runs executable code: trust this app alone.** It ships a backend process and in-gateway Python route hooks, which KiroCrew refuses to run for a third-party app until you trust it: add `learning-hub` to `agent.apps_trusted` (and to `agent.apps_trusted_local` when installed from a local directory). Do not set `agent.apps_allow_third_party=true`, which admits every third-party app's code (KiroCrew App Kit publishing guide, section 9).
 
@@ -94,10 +91,10 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
 - **Course Radio, on demand**: generated podcast episodes are grouped by course section;
   learners can change speed, download, and jump from transcript cue to audio. The
   `radio-feature` writing method keeps one central question and one concise takeaway.
-- **Agents (11)**: `learning-hub-conductor` (explains the app and runs its setup; it
+- **Agents (15)**: `learning-hub-conductor` (explains the app and runs its setup; it
   also holds the two KiroCrew folder tools `@kirocrew-dashboard/chat_folder_tree` and
   `@kirocrew-dashboard/chat_folder_create`), `learning-hub-study-coach` (weak spots and
-  proposals) and the 9 course tutors (`agents/<course>.json`). Tutors reach only their
+  proposals) and the 13 course tutors (`agents/<course>.json`). Tutors reach only their
   own course server; read-only knowledge-library search is an opt-in install setting,
   off by default ([tutor knowledge search](docs/TUTOR_KNOWLEDGE_SEARCH.md)).
 - **Skills (5)**, all declared in `app.json`: `skills/course-tutor`,
@@ -158,7 +155,7 @@ First update kirocrew_apps, which holds the canonical contract since 2026-10-01,
 to the reviewed source revision. Read
 [shared-mode rollout](../docs/TEAM_MODE_ROLLOUT.md) and prepare a Learning candidate
 with `tools/prepare_team_modes.py` from the repository root. This adds the one
-canonical collaboration contract to the existing eight tutor definitions without
+canonical collaboration contract to the course tutor definitions without
 changing their tool grants. It does not install or create another Learning app.
 
 Then use that candidate's `prepare_install.py` with an owner-selected destination
@@ -193,13 +190,13 @@ as authored-unverified. Review its plan and never guess the learner identity.
 A multi-course setup is not a distributed transaction; interruption needs an
 idempotent retry, not a fabricated success claim.
 
-Install/update through KiroCrew's supported existing app lifecycle. Configure the
-installed app before opening tutors. Pin each member to an explicit unqualified
-native model from the host catalogue; inherited/auto models can route through a
-global external provider and are refused by private admission. Resolve stale
-workspace registrations before private-memory sandbox startup. Every
-`learning-hub--<course>` member needs its own private V2 memory. Registration is
-not acceptance: verify a fresh preflight and actual completed course-scoped turn.
+Install through KiroCrew's app lifecycle and configure the installed app before opening
+a tutor. On Core 0.13 the tutor runs as the app's installed course template. An existing
+named member keeps its model pin and private history. For a course without a legacy
+member, admission checks the registered prompt and model against the installed course
+template, then uses its concrete model or the owner's concrete host default. Every course
+goes through the same tool and launch checks. A learner can choose a model for an
+individual chat. Verify admission and a completed native turn on the installed release.
 
 ## Isolation boundary
 

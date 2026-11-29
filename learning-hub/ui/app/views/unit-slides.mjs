@@ -38,13 +38,23 @@ export function createUnitSlides(api) {
     const request = selection = {course, unit};
     let result;
     try { result = await api.get(api.paths.unitSlides(course, unit)); }
-    catch { return; }
+    catch {
+      if (selection !== request) return;
+      const retry = h('button', {class: 'lh-btn lh-btn-sm', attrs: {type: 'button'}, text: 'Retry slides'});
+      retry.addEventListener('click', () => { clear(); void show(course, unit); });
+      el.replaceChildren(h('h2', {id: label, text: 'University slides'}),
+        h('p', {text: 'The slide list could not load. You can continue with the lesson below.'}), retry);
+      el.hidden = false;
+      return;
+    }
     if (selection !== request || result?.course_id !== course || result.unit_id !== unit
         || !Array.isArray(result.decks)) return;
     const decks = result.decks.filter(deck => isSafeId(deck?.id) && Number.isSafeInteger(deck.page) && deck.page > 0);
-    if (decks.length) {
+    const unavailable = Array.isArray(result.unavailable) ? result.unavailable.filter(deck => isSafeId(deck?.id)) : [];
+    if (decks.length || unavailable.length) {
       el.replaceChildren(h('h2', {id: label, text: 'University slides'}),
-        ...decks.map(deck => slideDeck(api, course, unit, deck)));
+        ...decks.map(deck => slideDeck(api, course, unit, deck)),
+        ...unavailable.map(deck => h('p', {text: `${plainTitle(deck.title, 'University slides')} — PDF unavailable. You can continue with the lesson below.` })));
       el.hidden = false;
     }
   }

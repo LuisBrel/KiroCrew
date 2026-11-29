@@ -123,12 +123,14 @@ def _read_deck(course: str, deck: Deck) -> bytes | None:
 
 
 def list_decks(course: str, unit: str) -> dict:
-    return {
-        "course_id": course, "unit_id": unit,
-        "decks": [{"id": deck.id, "title": title, "page": page}
-                  for deck, page, title in _unit_decks(course, unit)
-                  if _read_deck(course, deck) is not None],
-    }
+    decks = []
+    unavailable = []
+    for deck, page, title in _unit_decks(course, unit):
+        if _read_deck(course, deck) is None:
+            unavailable.append({"id": deck.id, "title": title})
+        else:
+            decks.append({"id": deck.id, "title": title, "page": page})
+    return {"course_id": course, "unit_id": unit, "decks": decks, "unavailable": unavailable}
 
 
 def open_deck(course: str, unit: str, deck_id: str) -> FileReply:
