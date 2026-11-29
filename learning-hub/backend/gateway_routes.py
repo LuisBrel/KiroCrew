@@ -680,14 +680,16 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             and intent in {"lookup", "teaching", "stalled", "beginner", "practice", "in_chat", "debate"}
             and f"@learning-hub:{course}" in tools):
         try:
-            reference = await asyncio.to_thread(_render_bridge.teaching_reference, course, unit["id"], section["id"])
+            reference = await asyncio.to_thread(_render_bridge.teaching_reference, course, unit["id"], section["id"],
+                                                question=message if intent == "lookup" else "")
             if reference:
                 excerpt = json.dumps(reference, ensure_ascii=False).replace("<", "\\u003c")
                 section_reference = (
                     "The following excerpt is teaching material for the guide section in study_location. "
                     "Before replying, check the proposed explanation against its conditions and exceptions. "
                     "Use the exception whenever a shorter explanation would make a false general claim. "
-                    "For definitions, preserve the distinction that the lesson makes, even in a two-sentence reply.\n"
+                    "When the learner asks for a matching definition, use the supplied definition as your answer. "
+                    "Preserve every qualification when translating it or adapting it for the learner.\n"
                     "<section_reference>\n" + excerpt + "\n</section_reference>\n")
         except (OSError, ValueError, RuntimeError, TypeError, KeyError):
             _logger.warning("Tutor section teaching reference unavailable", exc_info=True)
