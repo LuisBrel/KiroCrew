@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import coursepack_cli  # noqa: E402
-from tools import build_docs, guide_coverage  # noqa: E402
+from tools import build_docs, gen_utils, guide_coverage  # noqa: E402
 from tools import rebuild_unified_guides as batch  # noqa: E402
 from tools.guide_html.render import render_section  # noqa: E402
 
@@ -145,6 +145,9 @@ def _batch(tmp_path, monkeypatch, argv, levels=()):
     (root / "input" / "course_a").mkdir(parents=True)
     (root / "input" / "course_a" / "study_package.json").write_text("{}", encoding="utf-8")
     monkeypatch.setattr(batch, "ROOT", root)
+    monkeypatch.setattr(gen_utils, "INPUT_DIR", root / "input")
+    monkeypatch.setattr(gen_utils, "OUTPUT_DIR", root / "output")
+    monkeypatch.setattr(gen_utils, "PROGRAMS_DIR", root / "knowledge/learning-hub/programs")
     monkeypatch.setattr(sys, "argv", ["rebuild_unified_guides.py", *argv])
     calls = []
 

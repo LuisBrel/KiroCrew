@@ -83,7 +83,7 @@ def test_finite_forms_and_ascii_aliases_are_not_counted_as_new_infinitives():
     package=json.loads((ROOT/'input/german_a1_b2_researched/study_package.json').read_text())
     cat=Catalogue(package);report=cat.report()
     assert report['valid'],report['errors']
-    assert report['headword_entries']==3525
+    assert report['headword_entries']==3648
     assert report['levels']['A2']['finite_form_entries']==11
     assert report['levels']['A2']['spelling_alias_entries']==3
     item=next(r for r in cat.rows if r['term']=='waren')

@@ -15,6 +15,7 @@ import pytest
 from tests.host_caps import symlink_to
 from scripts import check_build
 from tools import rebuild_unified_guides as batch
+from tools import gen_utils
 from tools import render_pipeline, reproducible_build
 
 
@@ -135,6 +136,9 @@ def setup_batch(tmp_path,monkeypatch,args,courses=('alpha','beta')):
     root=tmp_path/'learning-protocol';root.mkdir()
     for name in courses:
         path=root/'input'/name/'study_package.json';path.parent.mkdir(parents=True);path.write_text('{}')
+    monkeypatch.setattr(gen_utils, "INPUT_DIR", root / "input")
+    monkeypatch.setattr(gen_utils, "OUTPUT_DIR", root / "output")
+    monkeypatch.setattr(gen_utils, "PROGRAMS_DIR", root / "knowledge/learning-hub/programs")
     monkeypatch.setattr(batch,'ROOT',root);monkeypatch.setattr(sys,'argv',['rebuild_unified_guides.py',*args])
     calls=[]
     def run(command,**kw):calls.append(command);return SimpleNamespace(returncode=0)

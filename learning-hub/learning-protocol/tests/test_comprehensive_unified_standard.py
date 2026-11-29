@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from docx import Document
 
-from tools.build_docs import BuildContext
+from tools.build_docs import BuildContext, validate_for_html
 from tools.enrich_unified_courses import universalize
 from tools.gen_utils import TERRACOTTA, DEEP_TERRACOTTA, PEARL
 from tools.unified_study_guide import build_unified_guide
@@ -92,7 +92,7 @@ def test_repository_unified_contracts_meet_comprehensive_gate():
         package = json.loads(path.read_text())
         if package.get("content_profile") != "unified-visual-v1":
             continue
-        report = validate(package)
+        report = validate_for_html(package)
         assert report["valid"], f"{path.parent.name}: {report['errors'][:5]}"
         assert all(unit.get("tutor_prompt") for unit in package["units"])
         for unit in package["units"]:

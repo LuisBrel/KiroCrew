@@ -100,6 +100,11 @@ def test_labels_deutsch_switches_the_layout_chrome_and_back(browser, german_guid
     pg.reload()
     pg.wait_for_selector("#toc .tcn")
     assert _texts(pg)["widths"] == ["Schmal", "Breit", "Volle Breite"], "the label choice is remembered"
+    pg.set_viewport_size({"width": 390, "height": 844})
+    assert pg.evaluate("document.documentElement.scrollWidth") == 390
+    pg.locator("#toc a[data-sid]:visible").first.click()
+    assert pg.evaluate("""() => document.activeElement.getBoundingClientRect().top
+        >= document.querySelector('.bar').getBoundingClientRect().bottom""")
     pg.click("#chrome")
     t = _texts(pg)
     assert t["chrome"] == "Labels: English" and t["widths"] == ["Comfortable", "Wide", "Full"]

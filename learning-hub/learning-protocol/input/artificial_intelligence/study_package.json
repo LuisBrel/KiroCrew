@@ -18086,7 +18086,7 @@
               "difficulty": "Tricky (Hidden Element)",
               "hidden_element_type": "BatchNorm `.eval()` vs. `.train()` Running-Stat Mismatch",
               "exam_phrasing": "Identify why a seemingly valid solution in Training deep networks fails when batchnorm `.eval()` vs. `.train()` running-stat mismatch occurs.",
-              "question": "A model trained with `BatchNorm` evaluates on a single test image without calling `model.eval()`. Compute the mean-centered normalized output $(x_0 - \\mu_{\\text{batch}})$ when batch size is $1$!",
+              "question": "A simplified BatchNorm example has exactly one value in a channel, $x_0 = 7.5$. If the mean were computed from this value alone, what would the mean-centered value $(x_0 - \\mu_{\\text{batch}})$ be?",
               "hidden_cues": [
                 "Leaving BatchNorm in training mode on single-sample inference corrupts activations and running statistics."
               ],
@@ -18098,10 +18098,10 @@
                 {
                   "work": "x_0 - \\mu_{\\text{batch}} = 7.5 - 7.5 = 0",
                   "format": "math",
-                  "reason": "With batch size 1 in `.train()` mode, EVERY input collapses to zero before affine bias $\\beta$, destroying predictions!"
+                  "reason": "The assumed mean comes from this one scalar. It is not the batch mean of a channel with multiple spatial values."
                 }
               ],
-              "answer": "Centering a single value using its own mean gives zero. Actual training-mode behavior depends on values per channel. For ordinary inference, use evaluation mode and the running statistics.",
+              "answer": "The scalar calculation gives $7.5 - 7.5 = 0$. The real training-mode behavior depends on the number of values in the channel. A single image can supply several spatial values per channel. For ordinary inference with running statistics, use `model.eval()`.",
               "exam_tip": "Exam tip (Training deep networks: BatchNorm `.eval()` vs. `.train()`): separate the formula line from numbers so Section 9.3 method marks stay clear even under arithmetic slips.",
               "answer_explanation": "Training-mode BatchNorm uses batch statistics. A single value for a channel has zero centered value mathematically, but PyTorch training-mode BatchNorm can reject inputs with one value per channel. BatchNorm2d can still have many spatial values with batch size one.",
               "answer_example": "For one feature value 7.5, subtracting its own mean gives zero. If the running mean is 5 and running variance is 4, evaluation-mode normalization yields about 1.25 before any affine shift."
@@ -31159,7 +31159,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "c8c99002419d56c837a7ef83c6203383d5730db91afa341036ac19780dd1f611",
+    "content_sha256": "b7f4853e8673abe9c917e8bc1cf53f64dabfc3fcdab13ab7794986dae734cfbe",
     "policy": {
       "mode": "source_only",
       "authorization": ""

@@ -630,7 +630,7 @@ def validate(package: dict, *, course_dir: Path | None = None,
 _validate_path_first_base = validate
 
 
-def validate(package, *args, **kwargs):
+def validate(package, *args, portable_visuals=False, **kwargs):
     from tools.visual_assets import derive_section_visual, visual_issues
     report = _validate_path_first_base(package, *args, **kwargs)
     if package.get('content_profile') == 'unified-visual-v1':
@@ -667,7 +667,7 @@ def validate(package, *args, **kwargs):
             visuals.extend(lesson.get('visuals', []))
     ids = set()
     for visual in visuals:
-        report['errors'].extend(visual_issues(visual))
+        report['errors'].extend(visual_issues(visual, portable=portable_visuals))
         if visual.get('id') in ids:
             report['errors'].append('Duplicate visual id: ' + str(visual.get('id')))
         ids.add(visual.get('id'))
@@ -677,9 +677,9 @@ def validate(package, *args, **kwargs):
             report['errors'].extend(view_issues(section))
             for studio in section.get('learning_studios', []):
                 report['errors'].extend(view_issues(studio))
-                for visual in studio.get('visuals', []): report['errors'].extend(visual_issues(visual))
+                for visual in studio.get('visuals', []): report['errors'].extend(visual_issues(visual, portable=portable_visuals))
     from tools.visual_content_checks import checks as all_visual_checks
-    report['errors'].extend(all_visual_checks(package, kwargs.get('figure_base_dirs')))
+    report['errors'].extend(all_visual_checks(package, kwargs.get('figure_base_dirs'), portable=portable_visuals))
     from tools.claim_evidence import audit as evidence_audit
     source_root = kwargs.get('course_dir') or (Path(args[0]) if args else None)
     grounding = evidence_audit(package, root=source_root)

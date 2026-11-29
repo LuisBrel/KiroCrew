@@ -211,7 +211,6 @@
     }
   });
   window.addEventListener("hashchange", function () { reveal(decodeURIComponent(location.hash.slice(1))); });
-  if (location.hash) { reveal(decodeURIComponent(location.hash.slice(1))); }
 
   // Lesson ticks, saved on this device only.
   var key = "lh-done:" + course, done = {};
@@ -438,4 +437,12 @@
     bar.insertBefore(cbtn, themeBtn);
     setChrome(store(ckey) || "en");
   }
+
+  // The controls may wrap on narrow screens or when translated.
+  if (bar) {
+    var syncBarHeight = function () { root.style.setProperty("--lh-bar-height", bar.offsetHeight + "px"); };
+    syncBarHeight();
+    if ("ResizeObserver" in window) { new ResizeObserver(syncBarHeight).observe(bar); }
+  }
+  if (location.hash) { reveal(decodeURIComponent(location.hash.slice(1))); }
 }());

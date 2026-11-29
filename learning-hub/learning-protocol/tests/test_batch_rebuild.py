@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from docx import Document
 import pytest
 from tools import rebuild_unified_guides as batch
+from tools import gen_utils
 from tools.gen_utils import add_bookmark
 from tools.release_checks import inspect_docx
 
@@ -14,6 +15,9 @@ def test_batch_only_builds_authored_contracts_and_never_publishes(tmp_path, monk
         (course/'COURSE_PROJECT.md').write_text('# Course')
     (tmp_path/'input/course_a/study_package.json').write_text('{}')
     monkeypatch.setattr(batch, 'ROOT', tmp_path)
+    monkeypatch.setattr(gen_utils, "INPUT_DIR", tmp_path / "input")
+    monkeypatch.setattr(gen_utils, "OUTPUT_DIR", tmp_path / "output")
+    monkeypatch.setattr(gen_utils, "PROGRAMS_DIR", tmp_path / "knowledge/learning-hub/programs")
     monkeypatch.setattr(sys, 'argv', ['rebuild_unified_guides.py'])
     calls = []
     monkeypatch.setattr(batch.subprocess, 'run', lambda command, **kwargs: calls.append(command) or SimpleNamespace(returncode=0))
@@ -32,6 +36,9 @@ def test_batch_preserves_nonzero_build_status(tmp_path, monkeypatch):
     (course/'COURSE_PROJECT.md').write_text('# Course')
     (course/'study_package.json').write_text('{}')
     monkeypatch.setattr(batch, 'ROOT', tmp_path)
+    monkeypatch.setattr(gen_utils, "INPUT_DIR", tmp_path / "input")
+    monkeypatch.setattr(gen_utils, "OUTPUT_DIR", tmp_path / "output")
+    monkeypatch.setattr(gen_utils, "PROGRAMS_DIR", tmp_path / "knowledge/learning-hub/programs")
     monkeypatch.setattr(sys, 'argv', ['rebuild_unified_guides.py', 'course_a'])
     monkeypatch.setattr(batch.subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(returncode=7))
     assert batch.main() == 1
@@ -39,6 +46,9 @@ def test_batch_preserves_nonzero_build_status(tmp_path, monkeypatch):
 
 def test_batch_rejects_path_traversal_before_writing(tmp_path, monkeypatch):
     monkeypatch.setattr(batch, 'ROOT', tmp_path)
+    monkeypatch.setattr(gen_utils, "INPUT_DIR", tmp_path / "input")
+    monkeypatch.setattr(gen_utils, "OUTPUT_DIR", tmp_path / "output")
+    monkeypatch.setattr(gen_utils, "PROGRAMS_DIR", tmp_path / "knowledge/learning-hub/programs")
     monkeypatch.setattr(sys, 'argv', ['rebuild_unified_guides.py', '../elsewhere'])
     with pytest.raises(SystemExit):
         batch.main()

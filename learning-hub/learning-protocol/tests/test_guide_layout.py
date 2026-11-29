@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from tools import guide_coverage as gc
-from tools.guide_html import render
+from tools.guide_html import markdown, render
 from tools.guide_html import learner_view as lv
 from tests.test_guide_html import Tree
 from tests.test_learner_view import tiny_contract
@@ -76,7 +76,7 @@ def test_width_switch_is_in_the_bar_and_wide_is_the_default(tiny):
     assert buttons == [("comfortable", "false"), ("wide", "true"), ("full", "false")]
     css = (GH / "guide.css").read_text(encoding="utf-8")
     assert "main{--lh-col:60rem}" in css
-    assert 'html[data-width="comfortable"] main{--lh-col:72ch}' in css
+    assert 'html[data-width="comfortable"] main{--lh-col:min(72ch,700px)}' in css
     assert 'html[data-width="full"] main{--lh-col:none}' in css
     assert "main>section,.lesson{max-width:var(--lh-col);" in css
     assert "max-width:72ch" not in css, "no fixed narrow column left"
@@ -231,6 +231,35 @@ def test_width_toggle_persists_and_wide_is_the_default(browser, stats):
     pg.click('#widths button[data-w="comfortable"]')
     comfortable = p.lesson_width()
     assert comfortable < wide < full and wide >= 1000 and comfortable <= 700
+    p.clean()
+    p.ctx.close()
+
+
+def test_narrow_guide_keeps_long_paths_math_and_tables_readable(browser, tmp_path, tiny):
+    _, _, html = tiny
+    equation = "+".join(f"x_{{{i}}}" for i in range(40))
+    prose = markdown.to_html(f"Compute ${equation}$ for the model at sources/{'checkpoint_' * 14}results.txt.")
+    columns = [f"Measurement {i}" for i in range(1, 17)]
+    table = markdown.to_html("\n".join("| " + " | ".join(row) + " |" for row in (
+        columns, ["---"] * len(columns), ["15"] * len(columns),
+    )))
+    fixture = (
+        f'<ol class="howto-steps" id="long-lesson"><li>{prose}</li></ol>'
+        + table
+        + '<div class="trap-cards"><div class="trap">'
+        + f'{prose}</div></div>'
+    )
+    path = tmp_path / "Study_Guide.html"
+    path.write_text(html.replace("</article>", fixture + "</article>", 1), encoding="utf-8")
+    p = Page(browser, path, "#long-lesson", viewport={"width": 320, "height": 740})
+    assert p.page.evaluate("document.documentElement.scrollWidth") == 320
+    assert p.page.locator("#long-lesson").bounding_box()["y"] >= p.page.locator(".bar").bounding_box()["height"]
+    for scroll_region in ("#long-lesson math", ".md-table", ".trap math"):
+        assert p.page.locator(scroll_region).evaluate("""el => {
+            if (el.scrollWidth <= el.clientWidth) return false;
+            el.scrollLeft = el.scrollWidth;
+            return el.scrollLeft > 0;
+        }""")
     p.clean()
     p.ctx.close()
 
