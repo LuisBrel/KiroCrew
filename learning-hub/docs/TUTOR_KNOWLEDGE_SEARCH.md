@@ -4,6 +4,8 @@
 on lets every tutor also call KiroCrew's read-only knowledge-library search
 (`@kirocrew-core/local_knowledge_search`). Only the owner turns it on, per install.
 
+With the default grant, a fresh chat can use current course material and the current conversation. On Kiro Crew 0.13.1 the optional library grant applies to every turn by that course agent. When it is enabled, a fresh chat or a history-disabled resource request stops before the tutor receives the question. Use a history-enabled conversation for supplemental library research, or prepare an installation with the default grants for fresh chats.
+
 ## Turn it on
 
 It is an install-candidate setting, so it applies when the candidate is prepared:
