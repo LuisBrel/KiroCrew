@@ -21,12 +21,13 @@ Lead with the next action and say which step the learner is on.
    `## Required structure`; the bootstrap placeholders fail the structure gate on purpose.
 3. Copy the sources into `input/<slug>/sources/`.
 4. `python aion.py course factory <slug>`: intake, then the model brief, then exit 3 "WAITING FOR MODEL".
-5. Model step: a model follows `output/<slug>/assets/factory/model-brief.md` and writes
-   `input/<slug>/study_package.json` and `input/<slug>/method_cards.json`.
-6. `python aion.py course factory <slug> --from-stage validate`: validate, build `Study_Guide.html`,
-   run the six gates.
+5. Use `output/<slug>/assets/factory/model-brief.md` and the [model-brief template](references/model-brief.md)
+   to author `study_package.json`, `method_cards.json`, and the course's Unit 0 content.
+6. `python aion.py course factory <slug> --from-stage validate` validates, builds `Study_Guide.html`, and runs the gates.
 7. `python aion.py course quality <slug>`: the scorecard. Fix every `FIX` line until `QUALITY OK`.
-8. Publish only after that: add `--publish --data-root ~/.kiro/crew/apps/learning-hub/data` to step 6.
+8. Run `python tools/course_factory/pedagogy_gate.py <unit0-input>` for each Unit 0 carrier the course ships.
+9. Require `QUALITY OK` and a recorded Gate 7 pass before publishing a new or updated course.
+   Add `--publish --data-root ~/.kiro/crew/apps/learning-hub/data` to step 6 after both pass.
 
 Exit codes: `0` done, `1` a stage, gate or row failed, `2` usage, `3` waiting for the model,
 `4` nothing failed but a check could not run on this machine (NOT CHECKED, e.g. no matplotlib).
@@ -53,10 +54,18 @@ maintained; it is not part of this pipeline, the rulebook, the playbooks or the 
 
 ## The scorecard in one line each
 
-The six gates: coverage, structure, priorities, exam_signals, diagrams, method_cards. The rubric:
-validation, key_points, glossary, math_delimited, teaching_depth, python_checks, renderer_sync. Each
-prints `QUALITY <row>: pass|fail|not-available - <reason>`, then `FIX <where> -> <what to do>, see
-references/quality-rulebook.md#<heading>` for every miss. `not-available` never counts as a pass.
+The six base gates are coverage, structure, priorities, exam_signals, diagrams, and method_cards.
+The rubric checks validation, key_points, glossary, math_delimited, teaching_depth, python_checks,
+and renderer_sync. Fix each `FIX` line. Record unavailable checks as pending.
+
+## Gate 7: Pedagogy & Beginner-First Guardrails (`pedagogy_gate.py`)
+
+Check `study_package.json` (`unit0.topics`) and `setup/unit0-*.json` (`topics`) wherever they carry Unit 0.
+Forbid `Field Axioms`, `Taylor series`, `bytecode`, `CPython VM`, `three-valued logic`, `schwa`, and
+similar jargon in `true_zero` hooks. Require strict `prereq_ids` order, distinct `everyday`, `academic`,
+and `domain` examples with zero copy-paste boilerplate, and a drawable `visual_spec` or `diagrams` per topic.
+Keep **L0 Absolute Zero**, **L1 Foundations**, and **L2 Prerequisite Bridge** inside Unit 0 before
+**L3 Official Units**. Follow the [Gate 7 rulebook](references/quality-rulebook.md#gate-7-pedagogy--beginner-first-guardrails).
 
 ## Boundaries
 

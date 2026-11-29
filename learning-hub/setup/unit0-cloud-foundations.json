@@ -6,79 +6,298 @@
   "topics": [
     {
       "id": "CC0.1",
-      "title": "Processes, Ports, Environment Variables & Basic Shell Habits",
-      "summary": "Every cloud container or serverless function is just an isolated Linux process listening on a port and reading configuration from environment variables.",
+      "title": "Run a Program on Your Laptop or a Rented Server",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [],
+      "summary": "Run a process with settings for its environment and identify which workloads accept inbound network connections.",
+      "plain_english_hook": "A program can resize the same picture on your laptop or on a rented computer. The main change is where the work happens and how you send the picture there.",
+      "intuitive_explanation": "A running copy of a program is called a process. A shell lets you start a process by typing a command in a particular folder. Settings supplied outside the program can tell it which folder to use on each computer. If an HTTP service accepts TCP connections directly, it listens on a port, a numbered entry point for those connections. Background workers and batch jobs can run without an inbound listening port. In a typical serverless setup, the platform receives the request or scheduled event and invokes the function, so its code need not open a port.",
+      "tiered_examples": {
+        "everyday": "A photo resizer opens a file, saves a smaller copy and exits. You can run the same steps on a laptop or a rented machine with the program and input file available.",
+        "academic": "A lab runs one script twice with different output-folder settings. Each run writes its own results without changing the script.",
+        "domain": "An HTTP server listening on a port can receive web requests, while a background worker can retrieve queued reports over outbound connections and generate them without accepting connections."
+      },
+      "visual_spec": {
+        "kind": "architecture",
+        "title": "Where two programs do their work",
+        "alt_text": "A laptop browser sends a web request to an HTTP server on a rented computer. A separate background job runs on the rented computer and writes a report without taking inbound requests.",
+        "caption": "A laptop browser sends a web request to an HTTP server on a rented computer. A separate background job runs on the rented computer and writes a report without taking inbound requests.",
+        "nodes": [
+          {
+            "id": "laptop",
+            "label": "Laptop browser",
+            "col": 1,
+            "row": 1
+          },
+          {
+            "id": "http",
+            "label": "HTTP service",
+            "detail": "TCP port",
+            "col": 2,
+            "row": 1
+          },
+          {
+            "id": "batch",
+            "label": "Batch job",
+            "detail": "No inbound port",
+            "col": 2,
+            "row": 2
+          }
+        ],
+        "zones": [
+          {
+            "label": "Rented computer",
+            "cols": [
+              2,
+              2
+            ],
+            "rows": [
+              1,
+              2
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "laptop",
+            "to": "http",
+            "label": "Web request"
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Shell",
+          "definition": "A program that reads and runs commands you type."
+        },
+        {
+          "term": "Environment variable",
+          "definition": "A named setting available to a running process."
+        }
+      ],
       "worked_examples": [
         {
-          "title": "Why 12-factor cloud apps read `os.environ` instead of hardcoded hosts",
+          "title": "Move a one-off resizing job",
           "difficulty": "Foundation",
-          "question": "Why does hardcoding `127.0.0.1:5432` inside a container image fail in staging or production?",
+          "question": "A script on your laptop uses a folder named in its settings. What do you need to run it once on a rented machine?",
           "steps": [
-            "Inside a container, `127.0.0.1` refers to that container's own loopback network, NOT the database container or managed cloud DB.",
-            "Reading `DATABASE_URL` and secrets from environment variables lets the exact same immutable build run locally, in staging, and in production."
+            "Put the input picture and the program in folders the program can access on the rented machine.",
+            "Set the input and output paths for that machine and start the program from its shell.",
+            "Check the output in the new folder after the script finishes."
           ],
-          "answer": "Configure environment & secrets externally via `ENV` vars.",
-          "exam_tip": "Never bake API keys into a Docker layer—layers live in image history forever."
+          "answer": "The remote process creates the smaller picture there. The resizing job needs no inbound port.",
+          "exam_tip": "Check which machine and folder your shell is using before you run a command."
         }
       ],
       "watch_out": [
-        {"mistake": "Binding a web server inside Docker strictly to `127.0.0.1` instead of `0.0.0.0`.", "fix": "Bind `0.0.0.0` inside the container so port forwarding (`-p 8080:8080`) reaches it."}
+        {
+          "mistake": "Assuming a remote process can read a path on your laptop.",
+          "fix": "Make the file available on the machine running the process and set the correct path."
+        },
+        {
+          "mistake": "Using a local loopback address for a database running elsewhere.",
+          "fix": "Loopback refers to the process's own network context. Supply the intended database address through deployment settings."
+        }
       ],
       "exercises": [
-        {"question": "What port does HTTPS use by default?", "type": "foundation", "hint": "HTTP = 80; encrypted TLS HTTP = ?", "answer": "`443`"}
-      ]
+        {
+          "question": "Which needs an inbound listening port in this setup, a direct HTTP-over-TCP service or a batch job that reads local files?",
+          "type": "foundation",
+          "hint": "Ask which program accepts incoming connections.",
+          "answer": "The HTTP service. The local-file batch job needs no inbound port."
+        },
+        {
+          "question": "You are unsure which folder the shell is using. Which command prints its path?",
+          "type": "foundation",
+          "hint": "Think ‘print working directory’.",
+          "answer": "Use pwd."
+        }
+      ],
+      "deep_formal_note": "A TCP listener binds a local address and port. For an IPv4 service, binding to the loopback address limits reachable sources to the local network context, while binding to the wildcard address accepts connections to available local IPv4 addresses subject to network controls. A container's listener and publication of a host port are separate steps. Programs can read per-process environment variables for deployment settings. Keep secrets out of image layers and supply them through the deployment's secret mechanism."
     },
     {
       "id": "CC0.2",
-      "title": "HTTP Verbs, Status Codes, Latency & Retry Safety",
-      "summary": "APIs and microservices communicate over stateless HTTP/JSON requests with explicit idempotency guarantees and timeout/retry budgets.",
+      "title": "Web Requests, Replies and Safe Retries",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "CC0.1"
+      ],
+      "summary": "Interpret HTTP methods and status codes, then use timeouts, backoff and idempotency to reason about retries.",
+      "plain_english_hook": "When you ask a shop about a parcel, it can give you the answer, ask you to correct a detail or say it cannot help right now. These replies call for different next steps.",
+      "intuitive_explanation": "A web request asks a service to do something, such as fetch an order record. The reply contains a status code describing the outcome. First read the outcome, then decide whether to change the request, wait before trying again or check whether the first attempt already had its effect.",
+      "tiered_examples": {
+        "everyday": "If a shop says the order number is missing, look it up before asking again. If the clerk says the system is temporarily down, waiting may help.",
+        "academic": "A request for a course page returns 404 because the address uses the wrong spelling. Correcting the address addresses the problem. Sending the same request again leaves the spelling error in place.",
+        "domain": "If a shipment-creation request times out, its outcome is unknown. A client can look up the shipment or use a service-supported request identifier that makes a repeat safe."
+      },
+      "visual_spec": {
+        "kind": "timeline",
+        "title": "One bounded retry for a read",
+        "alt_text": "A client requests a page, gets a temporary 503 reply, waits, then tries once more. The second attempt returns 200.",
+        "caption": "A client requests a page, gets a temporary 503 reply, waits, then tries once more. The second attempt returns 200.",
+        "events": [
+          {
+            "label": "First request",
+            "detail": "Fetch a page."
+          },
+          {
+            "label": "Temporary reply",
+            "detail": "503 unavailable."
+          },
+          {
+            "label": "Wait",
+            "detail": "Respect the retry delay."
+          },
+          {
+            "label": "One retry",
+            "detail": "200 success."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Timeout",
+          "definition": "The limit on how long the caller waits for an attempt."
+        },
+        {
+          "term": "Backoff",
+          "definition": "Delaying later attempts, often by increasing the wait after successive failures."
+        },
+        {
+          "term": "Jitter",
+          "definition": "A small random change to the delay that spreads out retries from different clients."
+        }
+      ],
       "worked_examples": [
         {
-          "title": "Distinguishing `2xx`, `4xx`, and `5xx` for retry decisions",
+          "title": "Choose what to repeat",
           "difficulty": "Foundation",
-          "question": "Should a client retry on `400 Bad Request` or `503 Service Unavailable`?",
+          "question": "One page request returns 503. Another request returns 400 because a required field is missing. What do you do?",
           "steps": [
-            "`400 Bad Request` / `401 Unauthorized` / `404 Not Found` are client errors—retrying the exact bad payload will fail identically.",
-            "`503 Service Unavailable` / `429 Too Many Requests` are transient server/capacity errors—retry cautiously using exponential backoff + jitter + max cap."
+            "The page read can be repeated safely. If time permits, obey any Retry-After guidance and retry with a limit.",
+            "The other request is incomplete. Supply the missing field before sending it again.",
+            "Stop retrying when your attempt limit or total time is reached."
           ],
-          "answer": "Never retry `4xx` validation/auth errors; cap retries with backoff + jitter on `503`/`429`.",
-          "exam_tip": "Check idempotency (`GET`/`PUT`/`DELETE` vs non-idempotent `POST`) before automating retries."
+          "answer": "Retry the temporary page read with a limit. Repair the incomplete request first.",
+          "exam_tip": "A timeout alone tells you little about what happened on the server."
         }
       ],
       "watch_out": [
-        {"mistake": "Tight retry loops without backoff or timeout limits.", "fix": "Unbounded retries cause cascading thundering-herd outages."}
+        {
+          "mistake": "Repeating a write after losing the reply.",
+          "fix": "Check whether the service applied the first request, or use its documented repeat-safe mechanism."
+        }
       ],
       "exercises": [
-        {"question": "Why add random 'jitter' to exponential backoff delays?", "type": "conceptual", "hint": "Suppose 1,000 clients fail at the exact same millisecond.", "answer": "Jitter spreads retry timestamps out so clients do not slam the recovering server together."}
-      ]
+        {
+          "question": "A client receives 429 because it sent too many requests. Should it retry immediately?",
+          "type": "foundation",
+          "hint": "Consider how the server wants the client to change its rate.",
+          "answer": "Wait as instructed. Retry a repeat-safe request only within the time and attempt limits."
+        },
+        {
+          "question": "Why give clients slightly different retry delays?",
+          "type": "foundation",
+          "hint": "Imagine hundreds of clients whose first attempt failed together.",
+          "answer": "It spreads repeat requests over time so they are less likely to overload the service again."
+        }
+      ],
+      "deep_formal_note": "In HTTP, 2xx codes indicate success, 4xx codes indicate a problem with the request or the client's ability to use it, and 5xx codes indicate a server-side failure. Some 4xx responses, such as rate limiting with 429, can be temporary. Idempotency means repeating the same request has the same intended server-side effect, even if the replies differ. GET, PUT and DELETE have idempotent method semantics. For POST, follow the particular service's repeat-safety contract."
     },
     {
       "id": "CC0.3",
-      "title": "Virtual Machines vs. Containers & Availability Math",
-      "summary": "Clarify hypervisors/VMs vs OS-kernel containers (Docker) and serial vs parallel reliability formulas (`1 - (1 - a)^k`) before studying multi-cloud architectures.",
-      "formulas": [
-        {"name": "Parallel k-replica availability", "formula": "$$A_{\\text{parallel}} = 1 - \\prod_{i=1}^{k}(1 - A_i)$$", "meaning": "An independent redundant group stays up unless ALL $k$ replicas fail simultaneously.", "when_to_use": "Computing composite SLAs with active-active failover."}
+      "title": "Separate Workloads and Keep a Service Available",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "supporting",
+      "audience_tier": "foundation_ready",
+      "prereq_ids": [
+        "CC0.1",
+        "CC0.2"
+      ],
+      "summary": "Compare virtual machines and containers, and calculate idealized availability with replicas and required dependencies.",
+      "plain_english_hook": "A print shop with two printers can keep taking jobs when one stops. If both printers need the same power outlet, that outlet can still stop the whole shop.",
+      "intuitive_explanation": "Rented hardware can host several workloads. A virtual machine behaves like a separate computer with its own operating system. A container packages a program and its dependencies and normally shares the operating system core of its host environment. You can run a second copy so one failure leaves another copy available. That only helps when the working copy can take over and the shared parts it needs are still working.",
+      "tiered_examples": {
+        "everyday": "A venue can serve visitors at either of two desks. If both rely on the same booking list, losing the list can take both desks out of service.",
+        "academic": "Two independent replicas each fail at a randomly chosen instant with probability 0.01. Both fail with probability 0.0001, assuming the service runs whenever either is up.",
+        "domain": "Putting two web replicas on the same machine can protect against one process crashing. Spreading them across separate failure domains addresses a wider set of failures, subject to dependencies they still share."
+      },
+      "visual_spec": {
+        "kind": "contrast",
+        "title": "When a spare helps",
+        "alt_text": "A service using either copy can tolerate one failed copy. If both copies need a shared database, a database outage can still stop the service.",
+        "caption": "A service using either copy can tolerate one failed copy. If both copies need a shared database, a database outage can still stop the service.",
+        "nodes": [
+          {
+            "label": "Either copy works",
+            "detail": "Service runs as long as copy A or B is up."
+          },
+          {
+            "label": "Both need the same database",
+            "detail": "Even two healthy copies cannot serve requests if that database is down."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Availability",
+          "definition": "The fraction of time the service can be used under the stated conditions."
+        },
+        {
+          "term": "Replica",
+          "definition": "Another running copy capable of handling the same work."
+        },
+        {
+          "term": "Failure domain",
+          "definition": "A group of components that one failure can take down together."
+        }
       ],
       "worked_examples": [
         {
-          "title": "Adding one standby replica boosts 99% to 99.99%",
+          "title": "Estimate availability under ideal failover",
           "difficulty": "Foundation",
-          "question": "Two independent servers each have `99%` (`0.99`) availability behind a load balancer. What is combined availability?",
+          "question": "Two replicas each have 99% availability, their outages are independent and either replica can serve every request. What is the idealized availability of the pair?",
           "steps": [
-            "Failure probability of one server: $1 - 0.99 = 0.01$.",
-            "Probability BOTH fail independently: $0.01 \\times 0.01 = 0.0001$.",
-            "Combined availability: $1 - 0.0001 = 0.9999$ (`99.99%`)."
+            "At a given time, each replica is down with probability 1%.",
+            "Multiply 0.01 by 0.01 to get the chance both are down.",
+            "Subtract the result from one to find the chance at least one is up."
           ],
-          "answer": "`99.99%` ('four nines').",
-          "exam_tip": "Never average SLAs! Serial dependencies MULTIPLY ($A_1 \\cdot A_2$, getting worse); parallel replicas multiply FAILURE probabilities."
+          "answer": "99.99%.",
+          "exam_tip": "Check the independence and failover assumptions before applying this calculation to a deployment."
         }
       ],
       "watch_out": [
-        {"mistake": "Forgetting single points of failure (e.g., two app replicas sharing ONE un-replicated database).", "fix": "Multiply the single database's availability serially against the parallel tier."}
+        {
+          "mistake": "Assuming two copies cannot fail together.",
+          "fix": "List the components and services the copies share before treating their outages as independent."
+        },
+        {
+          "mistake": "Assuming a container includes a separate operating system core.",
+          "fix": "A container normally shares its host's kernel, which might itself run inside a virtual machine."
+        }
       ],
       "exercises": [
-        {"question": "Does putting two 99% components in SERIES raise or lower combined availability?", "type": "foundation", "hint": "Both must work at once: $0.99 \\times 0.99$.", "answer": "Lowers it to `0.9801` (`98.01%`)."}
-      ]
+        {
+          "question": "If two independent components each have 99% availability and both must be up, what is combined availability?",
+          "type": "foundation",
+          "hint": "Multiply their chances of being up.",
+          "answer": "0.99 × 0.99 = 0.9801, or 98.01%."
+        },
+        {
+          "question": "Both replicas run on the same host. What happens when that host loses power?",
+          "type": "foundation",
+          "hint": "Look for a shared dependency.",
+          "answer": "Both replicas go down."
+        }
+      ],
+      "deep_formal_note": "A hypervisor provides virtual hardware for guest operating systems. Containers typically share a kernel and use operating-system isolation and resource controls. With independent component availability $A_i$, a replica group is available with probability $1-\\prod_i(1-A_i)$ if any one working member suffices and switching is perfect. The probability that all independent required components are available is $\\prod_i A_i$. Treat shared power, networks and control planes as possible sources of correlated failures."
     }
   ]
 }

@@ -74,7 +74,8 @@ def path_of(pointer: str) -> str:
 def row(name: str, status: str, reason: str, fixes=(), kind="rubric", **details) -> dict:
     fixes = list(fixes)
     if len(fixes) > FIX_LIMIT:
-        fixes = fixes[:FIX_LIMIT] + [f"(+{len(fixes) - FIX_LIMIT} more of the same kind; {see(name)})"]
+        more = f"; {see(name)}" if name in ANCHORS else ""
+        fixes = fixes[:FIX_LIMIT] + [f"(+{len(fixes) - FIX_LIMIT} more findings{more})"]
     return {"name": name, "kind": kind, "status": status, "reason": reason, "fixes": fixes, "details": details}
 
 
@@ -96,6 +97,8 @@ def _where(contract):
 # ---------------------------------------------------------------- fixes for the six gates
 def _gate_fixes(g: dict, contract: dict, slug: str) -> list[str]:
     name, details, problems = g["gate"], g.get("details") or {}, (g.get("details") or {}).get("problems") or []
+    if name == "pedagogy":
+        return [fix.removeprefix("FIX ") for fix in details.get("fixes", ())]
     units, sections = _where(contract)
     rebuild = f"python aion.py course factory {slug} --from-stage validate"
     fixes = []
@@ -425,8 +428,9 @@ def rubric_renderer_sync() -> dict:
 
 # ---------------------------------------------------------------- the scorecard
 def scorecard(contract: dict, *, slug: str, course_dir=None, output_dir=None, manifest=None, manifest_path=None,
-              figure_base_dirs=None, run_checks: bool = True) -> dict:
-    gate_report = gates.run_gates(contract, course_dir=course_dir, output_dir=output_dir, manifest=manifest)
+              figure_base_dirs=None, run_checks: bool = True, unit0_path=None) -> dict:
+    gate_report = gates.run_gates(contract, course_dir=course_dir, output_dir=output_dir, manifest=manifest,
+                                  unit0_path=unit0_path)
     rows = [row(g["gate"], g["status"], g["reason"], _gate_fixes(g, contract, slug) if g["status"] != PASS else (),
                 kind="gate") for g in gate_report["gates"]]
     report = validation.validate_contract(contract, course_dir=course_dir, manifest_path=manifest_path,
@@ -442,7 +446,8 @@ def scorecard(contract: dict, *, slug: str, course_dir=None, output_dir=None, ma
     passed = sum(r["status"] == PASS for r in rows)
     verdict = "QUALITY FAILED" if failed else "QUALITY INCOMPLETE" if unavailable else "QUALITY OK"
     return {"verdict": verdict, "ok": not failed and not unavailable, "score": f"{passed}/{len(rows)}",
-            "failed": failed, "not_available": unavailable, "gates": list(GATES), "rubric": list(RUBRIC),
+            "failed": failed, "not_available": unavailable, "gates": [g["gate"] for g in gate_report["gates"]],
+            "rubric": list(RUBRIC),
             "rows": rows}
 
 

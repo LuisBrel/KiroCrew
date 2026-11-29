@@ -6,203 +6,560 @@
   "topics": [
     {
       "id": "S0.1",
-      "title": "Summation (Σ) & Product (Π) Notation",
-      "summary": "Expected values, variances, likelihoods, and normalizing constants are written with $\\Sigma$ (sum) and $\\Pi$ (product). Reading indices and shifting bounds prevents algebra errors in Units 1–5.",
-      "intuitive_explanation": "$\\sum_{i=1}^{n} x_i$ means a loop that adds terms as $i$ steps from $1$ to $n$; $\\prod_{i=1}^{n} p_i$ is the same loop using multiplication instead of addition.",
-      "considerations": [
-        "Constants factor out linearly from $\\Sigma$: $\\sum_{i=1}^n c x_i = c \\sum_{i=1}^n x_i$, whereas $\\sum_{i=1}^n c = nc$.",
-        "In a product $\\prod_{i=1}^n c x_i$, factoring a constant out of all $n$ factors gives $c^n \\prod_{i=1}^n x_i$, NOT $c \\prod x_i$."
-      ],
+      "title": "Count, Add and Average",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [],
+      "summary": "Build totals and means from individual observations, then read summation and product notation.",
+      "plain_english_hook": "Three jars hold two, four and six coins. If you share the coins equally among the jars, each ends up with four.",
+      "intuitive_explanation": "Counting tells you how many entries you have. Adding gives their combined amount, and dividing by the count gives the amount per entry after an equal share. Repeated multiplication answers a different question, such as how many outfits you can make by pairing each shirt with each pair of trousers.",
+      "tiered_examples": {
+        "everyday": "A shopper spends 3, 6 and 9 euros on three trips. The total is 18 euros and the mean is 6 euros per trip.",
+        "academic": "A class table lists 12 scores. Mark each passing score with a 1 and every other score with a 0. Adding the marks counts passes, while averaging the marks gives the proportion who passed.",
+        "domain": "A statistician models two independent checks with pass chances 0.9 and 0.8. Multiplication gives 0.72 as the chance that both pass."
+      },
+      "visual_spec": {
+        "kind": "flow",
+        "title": "From jar counts to an average",
+        "alt_text": "Add the jar counts to get twelve coins, then divide by three jars to get four per jar.",
+        "caption": "Add the jar counts to get twelve coins, then divide by three jars to get four per jar.",
+        "nodes": [
+          {
+            "label": "Read the counts",
+            "detail": "2, 4, 6"
+          },
+          {
+            "label": "Add them",
+            "detail": "12 coins"
+          },
+          {
+            "label": "Share equally",
+            "detail": "4 coins per jar"
+          }
+        ]
+      },
       "definitions": [
-        {"term": "Dummy index ($i, k$)", "definition": "A local loop variable inside $\\Sigma$ or $\\Pi$ whose name can be changed without altering the value."},
-        {"term": "Indicator variable $I_A$", "definition": "Equals $1$ when event $A$ occurs and $0$ otherwise; $\\sum_{i=1}^n I_{A_i}$ counts how many events occur."}
-      ],
-      "formulas": [
-        {"name": "Linearity of summation", "formula": "$$\\sum_{i=1}^{n}(a x_i + b) = a\\sum_{i=1}^{n} x_i + n b$$", "meaning": "Scaling multiplies the sum by $a$, while adding a constant $b$ adds $nb$.", "when_to_use": "Simplifying sample means, expected values, and moment equations."},
-        {"name": "Constant in product", "formula": "$$\\prod_{i=1}^{n}(c \\cdot x_i) = c^n \\prod_{i=1}^{n} x_i$$", "meaning": "Each of the $n$ factors contributes one factor of $c$.", "when_to_use": "Joint likelihoods of $n$ independent draws."}
+        {
+          "term": "Arithmetic mean",
+          "definition": "Total divided by the number of observations."
+        },
+        {
+          "term": "Indicator",
+          "definition": "A 1 when the event occurs and a 0 otherwise. Adding indicators counts occurrences."
+        }
       ],
       "worked_examples": [
         {
-          "title": "Shifting index & evaluating a likelihood product",
+          "title": "Share the total",
           "difficulty": "Foundation",
-          "question": "Evaluate $\\sum_{i=2}^{4} (3i - 1)$ and simplify $\\prod_{i=1}^{4} 2 p_i$.",
+          "question": "Four days have 3, 5, 4 and 8 deliveries. What is the daily mean?",
           "steps": [
-            "List terms for $i=2, 3, 4$: $(3\\cdot 2 - 1) + (3\\cdot 3 - 1) + (3\\cdot 4 - 1) = 5 + 8 + 11$.",
-            "Sum the integers: $5 + 8 + 11 = 24$.",
-            "For the product with $4$ factors, pull out $2$ once per factor: $2^4 \\prod_{i=1}^{4} p_i = 16 \\, p_1 p_2 p_3 p_4$."
+            "Count four days, including the day with just three deliveries.",
+            "Add the counts to get 20.",
+            "Divide 20 by 4."
           ],
-          "answer": "$24$ and $16 \\prod_{i=1}^{4} p_i$",
-          "exam_tip": "Check the number of terms $n = \\text{upper} - \\text{lower} + 1$ before multiplying a constant."
+          "answer": "5 deliveries per day.",
+          "exam_tip": "A mean can be a value that was never observed."
+        },
+        {
+          "title": "Expand a sum and a product",
+          "difficulty": "Foundation",
+          "question": "Evaluate $\\sum_{i=2}^{4}(3i-1)$ and $\\prod_{i=2}^{4}i$.",
+          "steps": [
+            "The index takes the values 2, 3 and 4.",
+            "The sum adds 5, 8 and 11.",
+            "The product multiplies 2, 3 and 4."
+          ],
+          "answer": "Both expressions happen to equal 24.",
+          "exam_tip": "Read the lower and upper limits before listing terms."
         }
       ],
       "watch_out": [
-        {"mistake": "Writing $\\sum_{i=1}^n (x_i + 5) = (\\sum x_i) + 5$.", "fix": "The $5$ is added once per index, giving $(\\sum_{i=1}^n x_i) + 5n$."},
-        {"mistake": "Confusing $(\\sum x_i)^2$ with $\\sum (x_i^2)$.", "fix": "They differ by $2\\sum_{i<j} x_i x_j$; their gap is literally what creates variance $\\text{Var}(X) = E[X^2] - (E[X])^2$."}
+        {
+          "mistake": "Dividing a total by the number of distinct values.",
+          "fix": "Count every observation. Repeated values each represent an entry."
+        }
       ],
       "exercises": [
-        {"question": "Simplify $\\sum_{k=1}^{5} 4$.", "type": "foundation", "hint": "How many terms are summed from $k=1$ to $5$?", "answer": "$5 \\times 4 = 20$"},
-        {"question": "Factor the constant $c$ out of $\\prod_{i=1}^{n} (c \\cdot y_i)$.", "type": "foundation", "hint": "Multiply $c$ once per factor.", "answer": "$c^n \\prod_{i=1}^{n} y_i$"}
-      ]
+        {
+          "question": "What is the mean of 2, 2 and 8?",
+          "type": "foundation",
+          "hint": "There are three observations.",
+          "answer": "4."
+        },
+        {
+          "question": "How many copies of 4 does $\\sum_{i=2}^{6}4$ add?",
+          "type": "foundation",
+          "hint": "Include both endpoints.",
+          "answer": "Five copies, giving 20."
+        }
+      ],
+      "deep_formal_note": "The symbols $\\Sigma$ and $\\Pi$ introduce sums and products. A constant added to each of $n$ terms contributes $n$ copies to the sum. A constant $c$ multiplying each of $n$ factors contributes $c^n$ to the product. The index name is local and can be renamed consistently."
     },
     {
       "id": "S0.2",
-      "title": "Sets, Logic, Venn Diagrams & De Morgan's Laws",
-      "summary": "Events in probability are subsets of a sample space $\\Omega$. Union ($\\cup$), intersection ($\\cap$), complement ($A^c$), and De Morgan's laws turn English word problems ('at least one', 'neither') into exact formulas.",
-      "intuitive_explanation": "Treat 'or' as union ($A \\cup B$), 'and' as intersection ($A \\cap B$), and 'neither $A$ nor $B$' as the complement $(A \\cup B)^c = A^c \\cap B^c$.",
-      "considerations": [
-        "Mutually exclusive ($A \\cap B = \\emptyset$) means $A$ and $B$ cannot both happen at once; independent ($P(A \\cap B) = P(A)P(B)$) is about information—positive-probability disjoint events are NEVER independent."
+      "title": "Sets, Overlap and Complements",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "S0.1"
       ],
+      "summary": "Translate overlap and exclusion into probability using sets, complements and De Morgan's laws.",
+      "plain_english_hook": "Some guests chose soup, some chose salad, and some chose both. To count how many chose either dish, count each guest once.",
+      "intuitive_explanation": "List the possible outcomes, then mark the ones that meet each condition. The overlap meets both. The union includes anyone who meets either condition, including those in the overlap. The complement is everything in the list that fails the named condition.",
+      "tiered_examples": {
+        "everyday": "On a contact list, three people can help on Saturday, five can help on Sunday and two can help on both days. Six different people can help at least once.",
+        "academic": "For one fair six-sided die roll, the even outcomes are 2, 4 and 6. The outcomes above 4 are 5 and 6. Their intersection is just 6.",
+        "domain": "A survey analyst counts respondents missing at least one of two answers by subtracting the number who completed both from the full respondent count."
+      },
+      "visual_spec": {
+        "kind": "matrix",
+        "title": "Soup and salad choices for ten guests",
+        "alt_text": "Rows show soup yes then no. Columns show salad yes then no. The counts are two both, three soup only, one salad only and four neither.",
+        "caption": "Rows show soup yes then no. Columns show salad yes then no. The counts are two both, three soup only, one salad only and four neither.",
+        "panels": [
+          {
+            "label": "Counts by soup and salad choice",
+            "values": [
+              [
+                2,
+                3
+              ],
+              [
+                1,
+                4
+              ]
+            ]
+          }
+        ]
+      },
       "definitions": [
-        {"term": "Sample space $\\Omega$", "definition": "The set of all possible outcomes of a random experiment."},
-        {"term": "De Morgan's Laws", "definition": "$(A \\cup B)^c = A^c \\cap B^c$ and $(A \\cap B)^c = A^c \\cup B^c$."}
+        {
+          "term": "Sample space",
+          "definition": "All possible outcomes of the experiment."
+        }
       ],
       "formulas": [
-        {"name": "Addition law (inclusion-exclusion)", "formula": "$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$", "meaning": "Subtracting $P(A \\cap B)$ prevents double-counting the overlap.", "when_to_use": "Whenever calculating $P(A \\text{ or } B)$."},
-        {"name": "At least one complement", "formula": "$$P(\\text{at least one } A_i) = 1 - P(A_1^c \\cap \\dots \\cap A_n^c)$$", "meaning": "Flipping 'at least one' into 'none of them' avoids combinatoric case splits.", "when_to_use": "Reliability, binomial, or multi-draw 'at least one success' questions."}
+        {
+          "name": "Addition rule",
+          "expression": "P(A\\cup B)=P(A)+P(B)-P(A\\cap B)",
+          "meaning": "Subtract the overlap once.",
+          "when_to_use": "Find the chance of at least one of two events."
+        }
       ],
       "worked_examples": [
         {
-          "title": "Inclusion-exclusion and 'neither' probability",
+          "title": "Count either and neither",
           "difficulty": "Foundation",
-          "question": "If $P(A) = 0.4$, $P(B) = 0.5$, and $P(A \\cap B) = 0.2$, find $P(A \\cup B)$ and $P(A^c \\cap B^c)$.",
+          "question": "Out of ten guests, five chose soup, three chose salad and two chose both. How many chose either dish? How many chose neither?",
           "steps": [
-            "Apply inclusion-exclusion: $P(A \\cup B) = 0.4 + 0.5 - 0.2 = 0.7$.",
-            "Use De Morgan's law: $A^c \\cap B^c = (A \\cup B)^c$.",
-            "Take the complement: $P(A^c \\cap B^c) = 1 - 0.7 = 0.3$."
+            "Adding five and three gives eight, counting the two guests who chose both twice.",
+            "Subtract the overlap once to get six.",
+            "Subtract six from the full group of ten."
           ],
-          "answer": "$P(A \\cup B) = 0.7$ and $P(A^c \\cap B^c) = 0.3$",
-          "exam_tip": "Draw a 4-region Venn diagram ($A\\cap B$, $A\\setminus B$, $B\\setminus A$, outside) whenever two events interact."
+          "answer": "Six chose at least one dish and four chose neither.",
+          "exam_tip": "Read ‘either’ as inclusive unless the question says exactly one."
         }
       ],
       "watch_out": [
-        {"mistake": "Assuming mutually exclusive events are independent.", "fix": "If $P(A)>0$ and $P(B)>0$ with $A\\cap B = \\emptyset$, then $P(A\\cap B)=0 \\neq P(A)P(B)$: learning $A$ happened guarantees $B$ did NOT."}
+        {
+          "mistake": "Assuming events that cannot happen together are independent.",
+          "fix": "For two events with positive probability, seeing one rules out the other. That changes its chance."
+        }
       ],
       "exercises": [
-        {"question": "True or False: For positive-probability events, disjoint implies independent.", "type": "conceptual", "hint": "Compare $P(A \\cap B)$ with $P(A)P(B)$.", "answer": "False — disjoint events are strongly dependent because one rules out the other."}
-      ]
+        {
+          "question": "What is the chance of neither event if the chance of at least one is 70%?",
+          "type": "foundation",
+          "hint": "The two cases cover all outcomes and cannot overlap.",
+          "answer": "30%."
+        },
+        {
+          "question": "On one die roll, can rolling a 1 and rolling a 6 be independent events?",
+          "type": "foundation",
+          "hint": "Ask what happens to the chance of 6 once you know it was 1.",
+          "answer": "No. Both have positive probability and they cannot occur together."
+        }
+      ],
+      "deep_formal_note": "De Morgan's laws switch union and intersection when you take a complement: $(A\\cup B)^c=A^c\\cap B^c$ and $(A\\cap B)^c=A^c\\cup B^c$. For independent events, $P(A\\cap B)=P(A)P(B)$."
     },
     {
       "id": "S0.3",
-      "title": "Factorials, Permutations & Binomial Coefficients",
-      "summary": "Unit 1 counting, Binomial, and Hypergeometric formulas depend on distinguishing when order matters ($P(n,k)$) versus when order does not matter ($\\binom{n}{k}$).",
-      "intuitive_explanation": "First count ordered arrangements $n(n-1)\\cdots(n-k+1)$, then divide by $k!$ if all $k!$ reorderings of the same team/sample count as identical.",
-      "definitions": [
-        {"term": "Factorial $n!$", "definition": "$n! = n \\cdot (n-1) \\cdots 1$, with convention $0! = 1$."},
-        {"term": "Binomial coefficient $\\binom{n}{k}$", "definition": "$\\binom{n}{k} = \\frac{n!}{k!(n-k)!}$ counts unordered subsets of size $k$ chosen from $n$ distinct items."}
+      "title": "Arrangements, Teams and Counting Choices",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "S0.1",
+        "S0.2"
       ],
-      "formulas": [
-        {"name": "Ordered vs. unordered without replacement", "formula": "$$P(n,k) = \\frac{n!}{(n-k)!}, \\qquad \\binom{n}{k} = \\frac{n!}{k!(n-k)!}$$", "meaning": "Use $P(n,k)$ for rankings/passwords; use $\\binom{n}{k}$ for committees, card hands, and Binomial outcomes.", "when_to_use": "Probability numerator/denominator counting in equally likely sample spaces."}
+      "summary": "Use factorials, permutations and binomial coefficients to count selections without replacement.",
+      "plain_english_hook": "Picking two helpers is different from choosing who goes first and who goes second. Swapping their names makes the same team, but it changes the running order.",
+      "intuitive_explanation": "For choices without replacement, fill one slot at a time and reduce the number of options after each pick. If order is irrelevant, count the ordered outcomes and divide by how many times each group appears.",
+      "tiered_examples": {
+        "everyday": "A dinner host choosing two of five games can count ten pairs. Scheduling a first and second game instead gives twenty orders.",
+        "academic": "On three labeled coin flips, exactly two heads can occur as HHT, HTH or THH. Choose the single position of the tail to see why there are three patterns.",
+        "domain": "In a simple random audit of three invoices drawn from ten, all distinct three-invoice subsets are equally likely. There are 120 possible samples."
+      },
+      "visual_spec": {
+        "kind": "contrast",
+        "title": "Three people, two places",
+        "alt_text": "From Ana, Bo and Cal, there are six ordered pairs and three unordered teams. Each team appears twice among the ordered pairs.",
+        "caption": "From Ana, Bo and Cal, there are six ordered pairs and three unordered teams. Each team appears twice among the ordered pairs.",
+        "nodes": [
+          {
+            "label": "Ordered pairs",
+            "detail": "Ana–Bo and Bo–Ana count separately. 3 × 2 = 6."
+          },
+          {
+            "label": "Unordered teams",
+            "detail": "Either order names the same team. 6 ÷ 2 = 3."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Factorial",
+          "definition": "Multiply the positive whole numbers up to the given number."
+        },
+        {
+          "term": "Combination",
+          "definition": "A selection in which order does not matter."
+        }
       ],
       "worked_examples": [
         {
-          "title": "Simplifying $\\binom{10}{3}$ by cancellation",
+          "title": "Choose three lab partners",
           "difficulty": "Foundation",
-          "question": "Compute $\\binom{10}{3}$ without computing $10!$.",
+          "question": "How many groups of three can be chosen from ten students?",
           "steps": [
-            "Write $\\binom{10}{3} = \\frac{10 \\cdot 9 \\cdot 8}{3 \\cdot 2 \\cdot 1}$.",
-            "Cancel $3$ into $9$ ($=3$) and $2$ into $8$ ($=4$).",
-            "Multiply: $10 \\cdot 3 \\cdot 4 = 120$."
+            "Pretend the three slots are labeled. There are 10 choices, then 9, then 8.",
+            "The same three students fill those slots in six orders.",
+            "Divide 720 by six."
           ],
-          "answer": "$120$",
-          "exam_tip": "Use symmetry $\\binom{n}{k} = \\binom{n}{n-k}$ so $\\binom{100}{98} = \\binom{100}{2} = 4950$."
+          "answer": "120 distinct groups.",
+          "exam_tip": "The division works because every group was counted the same number of times."
         }
       ],
       "watch_out": [
-        {"mistake": "Confusing $0! = 0$ with $0! = 1$.", "fix": "$0! = 1$ by definition so $\\binom{n}{0} = \\binom{n}{n} = 1$."}
+        {
+          "mistake": "Using the same number of choices at each step when names cannot repeat.",
+          "fix": "Reduce the available names by one after each pick."
+        }
       ],
       "exercises": [
-        {"question": "Evaluate $\\binom{8}{6}$.", "type": "foundation", "hint": "Use symmetry $\\binom{8}{6} = \\binom{8}{2}$.", "answer": "$\\frac{8 \\times 7}{2} = 28$"}
-      ]
+        {
+          "question": "How many ways can eight runners fill the first two places?",
+          "type": "foundation",
+          "hint": "The two places are distinct.",
+          "answer": "56."
+        },
+        {
+          "question": "How many ways can you choose six labels from eight?",
+          "type": "foundation",
+          "hint": "Count which two labels are left out.",
+          "answer": "28."
+        }
+      ],
+      "deep_formal_note": "For $0\\le k\\le n$, ordered selections without replacement number $n!/(n-k)!$. Unordered selections number $\\binom{n}{k}=n!/(k!(n-k)!)$. The convention $0!=1$ gives one empty ordering and one way to choose no items."
     },
     {
       "id": "S0.4",
-      "title": "Descriptive Statistics Refresher: Mean, Variance, IQR & z-Scores",
-      "summary": "Before treating expectation and variance as population properties in Unit 4, anchor them on concrete datasets: location, spread, outlier sensitivity, and standardization.",
-      "intuitive_explanation": "Mean and standard deviation measure balance and squared distance (pulled strongly by outliers), while median and IQR measure rank order and stay robust.",
-      "definitions": [
-        {"term": "Sample variance $s^2$", "definition": "Average squared deviation from the sample mean $\\bar{x}$ using Bessel's denominator $n-1$."},
-        {"term": "Standard score ($z$-score)", "definition": "$z = (x - \\mu)/\\sigma$: signed distance from the mean measured in standard deviations."}
+      "title": "Average, Spread and Standard Scores",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "S0.1"
       ],
-      "formulas": [
-        {"name": "Population variance & SD", "formula": "$$\\sigma^2 = \\frac{1}{n}\\sum_{i=1}^n (x_i - \\mu)^2, \\qquad \\sigma = \\sqrt{\\sigma^2}$$", "meaning": "Variance is in squared units; taking the square root restores the original units.", "when_to_use": "Comparing spread cleanly and standardizing into $z$-scores."}
+      "summary": "Describe location and spread with the mean, variance, interquartile range and z-scores.",
+      "plain_english_hook": "Two bus routes can both average ten minutes even if one is reliable and the other is often early or late. The average tells you where the times balance, and the spread tells you how far they tend to move from it.",
+      "intuitive_explanation": "Start with the daily times and find their mean by sharing the total equally. Subtract that mean from each time to see how far above or below it each ride was. Squaring those distances before averaging stops positive and negative differences from cancelling. Taking the square root converts the result back to minutes.",
+      "tiered_examples": {
+        "everyday": "Ride times of 9, 10 and 11 minutes balance at 10, as do 5, 10 and 15 minutes. The second set has greater spread.",
+        "academic": "Sort 2, 4, 6, 8, 10, 12, 14 and 100. Using medians of the lower and upper halves gives quartiles 5 and 13, so the middle half spans 8 units.",
+        "domain": "A quality analyst sees one reading 3 units above a baseline mean whose standard deviation is 2 units. The reading is 1.5 standard deviations above that mean."
+      },
+      "visual_spec": {
+        "kind": "plot",
+        "title": "Same mean, different ride times",
+        "alt_text": "Both routes average ten minutes over three days. The steady route ranges from nine to eleven. The variable route ranges from five to fifteen.",
+        "caption": "Both routes average ten minutes over three days. The steady route ranges from nine to eleven. The variable route ranges from five to fifteen.",
+        "x_label": "Day",
+        "y_label": "Minutes",
+        "series": [
+          {
+            "label": "Steady route",
+            "x": [
+              1,
+              2,
+              3
+            ],
+            "y": [
+              9,
+              10,
+              11
+            ]
+          },
+          {
+            "label": "Variable route",
+            "x": [
+              1,
+              2,
+              3
+            ],
+            "y": [
+              5,
+              10,
+              15
+            ]
+          }
+        ],
+        "guides": [
+          {
+            "axis": "y",
+            "value": 10,
+            "label": "Mean = 10"
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Population variance",
+          "definition": "The mean squared distance from the population mean."
+        },
+        {
+          "term": "Interquartile range",
+          "definition": "Upper quartile minus lower quartile, a measure of the middle half's spread."
+        },
+        {
+          "term": "Standard score (z-score)",
+          "definition": "Signed distance from the mean measured in standard deviations."
+        }
       ],
       "worked_examples": [
         {
-          "title": "Computing mean, population SD, and a z-score",
+          "title": "Measure one score relative to the group",
           "difficulty": "Foundation",
-          "question": "For scores $[4, 6, 6, 8]$ ($\\mu = 6$), find $\\sigma^2$, $\\sigma$, and the $z$-score of $8$.",
+          "question": "Treat 4, 6, 6 and 8 as the full group. Find its mean, population standard deviation and standard score for 8.",
           "steps": [
-            "Deviations from $\\mu=6$: $(-2, 0, 0, +2)$.",
-            "Squared deviations average to $\\sigma^2 = (4 + 0 + 0 + 4)/4 = 2$.",
-            "Standard deviation $\\sigma = \\sqrt{2} \\approx 1.414$, so $z(8) = (8 - 6)/\\sqrt{2} = \\sqrt{2} \\approx 1.414$."
+            "Add the four values and divide by four to get a mean of 6.",
+            "Square the deviations −2, 0, 0 and 2. Their average is 2, the population variance.",
+            "The standard deviation is $\\sqrt{2}$. Divide the gap above the mean, 2, by $\\sqrt{2}$."
           ],
-          "answer": "$\\sigma^2 = 2$, $\\sigma \\approx 1.414$, $z(8) \\approx 1.414$",
-          "exam_tip": "Adding $+10$ to every observation shifts mean/median by $+10$ but leaves $\\sigma^2$, $\\sigma$, and IQR unchanged."
+          "answer": "The mean is 6, the standard deviation is $\\sqrt{2}$ and the standard score for 8 is $\\sqrt{2}\\approx1.41$.",
+          "exam_tip": "A positive standard score means above the mean."
         }
       ],
       "watch_out": [
-        {"mistake": "Scaling variance linearly: thinking $\\text{Var}(3X) = 3\\text{Var}(X)$.", "fix": "Because deviations are squared, $\\text{Var}(aX + b) = a^2 \\text{Var}(X)$, so $\\text{Var}(3X) = 9\\text{Var}(X)$."}
+        {
+          "mistake": "Calling a score two units above the mean a standard score of 2.",
+          "fix": "Divide its distance from the mean by the standard deviation. A zero standard deviation leaves the score undefined."
+        }
       ],
       "exercises": [
-        {"question": "If $\\sigma = 5$, what is the $z$-score of an observation $10$ units below the mean?", "type": "foundation", "hint": "Use $z = (x - \\mu)/\\sigma$.", "answer": "$-2$"}
-      ]
+        {
+          "question": "A reading is 10 units below a mean with standard deviation 5. What is its standard score?",
+          "type": "foundation",
+          "hint": "Below the mean gives a negative difference.",
+          "answer": "−2."
+        },
+        {
+          "question": "Every data value increases by 10. What happens to the spread?",
+          "type": "foundation",
+          "hint": "Compare the new values to their new mean.",
+          "answer": "Standard deviation, variance and interquartile range stay the same."
+        }
+      ],
+      "deep_formal_note": "Use $z=(x-\\mu)/\\sigma$ for $\\sigma>0$. Standardizing changes location and scale and leaves distribution shape intact. For a sample of at least two observations, $s^2=\\sum_i(x_i-\\bar{x})^2/(n-1)$ is an unbiased estimator of population variance under independent, identically distributed sampling with finite variance."
     },
     {
       "id": "S0.5",
-      "title": "Calculus Bridge for Continuous Random Variables (PDFs & CDFs)",
-      "summary": "Unit 2 continuous distributions (Uniform, Exponential, Normal, Gamma) measure probability as area under a density curve $f(x)$ via definite integrals.",
-      "intuitive_explanation": "For a continuous variable, single points have width zero ($P(X=c)=0$). Only intervals $[a,b]$ have probability, equal to the area $\\int_a^b f(x)\\,dx = F(b) - F(a)$.",
-      "definitions": [
-        {"term": "PDF $f(x)$ vs CDF $F(x)$", "definition": "$f(x) \\ge 0$ is density height ($\\int_{-\\infty}^{\\infty} f(x)\\,dx = 1$); $F(x) = P(X \\le x) = \\int_{-\\infty}^x f(t)\\,dt$ is cumulative probability."}
+      "title": "Calculus Bridge for Continuous PDFs and CDFs",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "supporting",
+      "audience_tier": "foundation_ready",
+      "prereq_ids": [
+        "S0.2"
       ],
-      "formulas": [
-        {"name": "Fundamental Theorem bridge", "formula": "$$P(a \\le X \\le b) = \\int_a^b f(x)\\,dx = F(b) - F(a), \\qquad f(x) = F'(x)$$", "meaning": "Integrate density $f$ to get cumulative probability $F$; differentiate $F$ to recover density $f$.", "when_to_use": "Finding quantiles, normalizing constants $c$, and probabilities for Exponential/Uniform/Beta."}
+      "summary": "Use definite integrals to relate probability density functions and cumulative distribution functions.",
+      "plain_english_hook": "If a bus could arrive at any moment in the next ten minutes, you can ask how likely it is to arrive in the first two. The size of that time window matters.",
+      "intuitive_explanation": "Think of a probability curve as a way to spread one whole unit of chance over a range. For a flat curve, the chance in a window is the area of a rectangle. A definite integral gives the corresponding area when the curve changes height. Calculus prerequisite: be able to evaluate definite integrals using antiderivatives. The examples start with rectangular area so you can preview the idea before doing calculus.",
+      "tiered_examples": {
+        "everyday": "Model an arrival as equally likely across a ten-minute window. Its first two minutes occupy one fifth of that window, giving probability 0.2.",
+        "academic": "If the cumulative probability at two cutoffs is 0.35 and 0.80, the chance between them is 0.45, the portion added as the cutoff moved.",
+        "domain": "For a machine with a modeled density of service times, integrate from zero to the service target to estimate the share of jobs finishing by that target."
+      },
+      "visual_spec": {
+        "kind": "plot",
+        "title": "Area for a two-minute arrival window",
+        "alt_text": "A flat density of 0.1 per minute over ten minutes has total area one. The shaded rectangle from zero to two minutes has area 0.2.",
+        "caption": "A flat density of 0.1 per minute over ten minutes has total area one. The shaded rectangle from zero to two minutes has area 0.2.",
+        "x_label": "Minutes after the window starts",
+        "y_label": "Density per minute",
+        "series": [
+          {
+            "label": "Arrival density within the window",
+            "x": [
+              0,
+              10
+            ],
+            "y": [
+              0.1,
+              0.1
+            ]
+          },
+          {
+            "label": "First two minutes",
+            "x": [
+              0,
+              2
+            ],
+            "y": [
+              0.1,
+              0.1
+            ],
+            "mode": "area"
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Probability density function (PDF)",
+          "definition": "A nonnegative curve whose area gives probability, with total area one."
+        },
+        {
+          "term": "Cumulative distribution function (CDF)",
+          "definition": "The probability of a value at or below a cutoff."
+        }
       ],
       "worked_examples": [
         {
-          "title": "Normalizing a density and finding interval probability",
+          "title": "Normalize a rising density",
           "difficulty": "Standard",
-          "question": "For $f(x) = c x$ on $0 \\le x \\le 2$ (and $0$ elsewhere), find $c$ and $P(1 \\le X \\le 2)$.",
+          "question": "Suppose $f(x)=cx$ from 0 to 2 and zero elsewhere. Find $c$ and the chance from 1 to 2.",
           "steps": [
-            "Require total area $1$: $\\int_0^2 c x \\, dx = c \\left[\\frac{x^2}{2}\\right]_0^2 = 2c = 1 \\implies c = \\frac{1}{2}$.",
-            "Compute $P(1 \\le X \\le 2) = \\int_1^2 \\frac{1}{2} x \\, dx = \\left[\\frac{x^2}{4}\\right]_1^2 = \\frac{4}{4} - \\frac{1}{4} = \\frac{3}{4}$."
+            "The full area must be one. The integral from 0 to 2 is $[cx^2/2]_0^2=2c$, so $c=1/2$.",
+            "The cumulative area through 1 is $[x^2/4]_0^1=1/4$.",
+            "Subtract that area from the full area."
           ],
-          "answer": "$c = 1/2$, $P(1 \\le X \\le 2) = 0.75$",
-          "exam_tip": "A PDF height $f(x)$ CAN exceed $1$ on a narrow interval; only its total integral must equal $1$."
+          "answer": "$c=1/2$ and the chance from 1 to 2 is $3/4$.",
+          "exam_tip": "Use the same cutoff units as the density."
         }
       ],
       "watch_out": [
-        {"mistake": "Plugging $x$ into $f(x)$ and calling it $P(X=x)$.", "fix": "$f(x)$ is density per unit length; $P(X=x)=0$ for every continuous RV."}
+        {
+          "mistake": "Reading density height as the chance of an exact value.",
+          "fix": "Read probability from area. A single point has zero width and probability zero in a continuous model with a density."
+        }
       ],
       "exercises": [
-        {"question": "Evaluate $\\int_0^{\\infty} 2 e^{-2x}\\,dx$.", "type": "foundation", "hint": "Antiderivative of $-2e^{-2x}$ is $e^{-2x}$.", "answer": "$[-e^{-2x}]_0^{\\infty} = 0 - (-1) = 1$"}
-      ]
+        {
+          "question": "For the flat ten-minute model, what is the chance from minute 3 to minute 6?",
+          "type": "foundation",
+          "hint": "Multiply the width of that interval by 0.1.",
+          "answer": "0.3."
+        },
+        {
+          "question": "Verify that $2e^{-2x}$ for $x\\ge 0$ has area one.",
+          "type": "foundation",
+          "hint": "Use the antiderivative $-e^{-2x}$ and take the upper limit to infinity.",
+          "answer": "The upper term approaches 0, so the integral is $0-(-1)=1$."
+        }
+      ],
+      "deep_formal_note": "For a distribution with density $f$, its cumulative distribution function is $F(x)=\\int_{-\\infty}^{x}f(t)\\,dt$. Then $P(a\\le X\\le b)=F(b)-F(a)$, since the endpoints carry zero mass. Where $f$ is continuous, $F'(x)=f(x)$. Density can exceed one over a short interval."
     },
     {
       "id": "S0.6",
-      "title": "High-Yield Probability Traps Before Units 1–5",
-      "summary": "Eliminate the three classic misconceptions that trip up learners in Bayes trees, bivariate covariances, and variance calculations.",
-      "intuitive_explanation": "Conditioning flips reference sets, disjoint events forbid co-occurrence, and variance of sums depends on covariance.",
+      "title": "Conditional Probability and Combining Uncertainty",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "essential",
+      "audience_tier": "foundation_ready",
+      "prereq_ids": [
+        "S0.2",
+        "S0.4"
+      ],
+      "summary": "Identify the denominator in conditional probability and check the covariance term when combining measurements.",
+      "plain_english_hook": "A bag check catches most bags that contain a forgotten water bottle. To tell what fraction of flagged bags really contain a bottle, you also need to know how many empty bags were flagged.",
+      "intuitive_explanation": "When a question says ‘given’, restrict your count to that group first. The share of bottles that set off the check uses all bottle bags as its starting group. The share of flags explained by bottles starts with all flagged bags. After that denominator check, use the same care with spread: how two quantities vary together affects the spread of their sum or difference.",
+      "tiered_examples": {
+        "everyday": "At a station, many commuters carry umbrellas on rainy days. To judge the chance of rain when you see an umbrella, count rainy days within the umbrella observations.",
+        "academic": "In 100 records, 20 contain a label and 35 are flagged, with 15 in both groups. The conditional proportions are 15 out of 20 and 15 out of 35, depending on which group is given.",
+        "domain": "Two measurements share a calibration offset. Subtracting them can cancel that shared variation, so treating the two sources of error as independent may overstate uncertainty."
+      },
+      "visual_spec": {
+        "kind": "contrast",
+        "title": "Same overlap, two denominators",
+        "alt_text": "Fifteen records have both a label and a flag. Divide by twenty when given a label, or by thirty-five when given a flag.",
+        "caption": "Fifteen records have both a label and a flag. Divide by twenty when given a label, or by thirty-five when given a flag.",
+        "nodes": [
+          {
+            "label": "Given a label",
+            "detail": "15 of the 20 labeled records are flagged."
+          },
+          {
+            "label": "Given a flag",
+            "detail": "15 of the 35 flagged records are labeled."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Conditional probability",
+          "definition": "Probability within the outcomes that meet the given condition."
+        },
+        {
+          "term": "Covariance",
+          "definition": "A measure of how deviations from two means vary together."
+        }
+      ],
       "worked_examples": [
         {
-          "title": "Spot the base-rate inversion trap",
-          "difficulty": "Tricky",
-          "question": "A test has $99\\%$ sensitivity ($P(+|\\text{sick}) = 0.99$) and $5\\%$ false-positive rate ($P(+|\\text{healthy}) = 0.05$). Prevalence is $1\\%$. Why isn't $P(\\text{sick}|+) = 99\\%$?",
+          "title": "Count true and false flags",
+          "difficulty": "Standard",
+          "question": "Of 10,000 items, 100 have a defect. A checker flags 99% of defective items and 5% of the rest. What share of flagged items have a defect?",
           "steps": [
-            "$0.99$ conditions on ALREADY being sick ($P(+|\\text{sick})$), not on testing positive ($P(\\text{sick}|+)$).",
-            "Out of $1{,}000$ people, $10$ are sick ($\\approx 9.9$ true positives) and $990$ are healthy ($\\approx 49.5$ false positives).",
-            "Thus $P(\\text{sick}|+) \\approx \\frac{9.9}{9.9 + 49.5} = \\frac{1}{6} \\approx 16.7\\%$."
+            "Expect 99 flags among the 100 defective items.",
+            "Expect 495 flags among the other 9,900 items.",
+            "The group given is all flagged items, so use 99 plus 495 as the denominator."
           ],
-          "answer": "$16.7\\%$ (Bayes' theorem weights sensitivity by prior prevalence)",
-          "exam_tip": "Translate conditional probabilities into natural frequencies out of $1{,}000$ people to avoid prosecutor/inversion fallacies."
+          "answer": "99 out of 594, or about 16.7%.",
+          "exam_tip": "A large group can supply many false flags even at a small false-positive rate."
         }
       ],
       "watch_out": [
-        {"mistake": "Writing $\\text{Var}(X - Y) = \\text{Var}(X) - \\text{Var}(Y)$.", "fix": "Independent noises ALWAYS add variance: $\\text{Var}(X - Y) = \\text{Var}(X) + \\text{Var}(Y) - 2\\text{Cov}(X,Y)$."}
+        {
+          "mistake": "Reading a fraction of defects caught as the fraction of flags that are defects.",
+          "fix": "Name the given group before dividing."
+        },
+        {
+          "mistake": "Subtracting variances when subtracting independent measurements.",
+          "fix": "The negative sign disappears when deviations are squared. The variances add under independence."
+        }
       ],
       "exercises": [
-        {"question": "If $X$ and $Y$ are independent with $\\text{Var}(X)=3$ and $\\text{Var}(Y)=4$, what is $\\text{Var}(X-Y)$?", "type": "tricky", "hint": "$\\text{Var}(-Y) = (-1)^2 \\text{Var}(Y)$.", "answer": "$3 + 4 = 7$"}
-      ]
+        {
+          "question": "There are 24 flagged items and six are defective. What share of flags are defects?",
+          "type": "foundation",
+          "hint": "Use the flagged group as the denominator.",
+          "answer": "6/24, or 25%."
+        },
+        {
+          "question": "Two independent measurements have variances 3 and 4. What is the variance of their difference?",
+          "type": "foundation",
+          "hint": "The covariance term is zero.",
+          "answer": "7."
+        }
+      ],
+      "deep_formal_note": "Bayes' rule is $P(A\\mid B)=P(B\\mid A)P(A)/P(B)$ for $P(B)>0$. For variables with finite second moments, $\\operatorname{Var}(X\\pm Y)=\\operatorname{Var}(X)+\\operatorname{Var}(Y)\\pm2\\operatorname{Cov}(X,Y)$. Independence implies zero covariance."
     }
   ]
 }

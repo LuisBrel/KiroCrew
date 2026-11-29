@@ -25,7 +25,7 @@ Learning app beside `skills/` (`../../learning-protocol/` from this file); every
   `session-continuity`, `progress-memory`, and the governed ledger.
 - A new course or study guide from source files (inside `learning-protocol/input/` or any other
   folder): use the `course-factory` skill (`../course-factory/SKILL.md`); it owns the pipeline,
-  the `course quality` scorecard and the portable route through the `$study-pack` runtime.
+  the `course quality` scorecard, Gate 7 and the portable route through the `$study-pack` runtime.
 - Published course documents inside the full runtime: use W29/W30 and preserve
   the validated content contract.
 
@@ -41,6 +41,18 @@ For teaching assets, apply `learning-protocol/docs/design/teaching-asset-selecti
 - Apply `learning-protocol/docs/design/digestible-teaching-standard.md`: explain
   answers with why/examples, introduce vocabulary before depth, group glossary by
   unit and render complete learning routes. Keep full solutions in one guide.
+- Every new or updated course must pass `python aion.py course quality <slug>` and
+  the standalone Gate 7 (`pedagogy_gate.py`) before publication or deployment.
+  Run `python tools/course_factory/pedagogy_gate.py <unit0-input>` from
+  `learning-hub/learning-protocol/`. Check `study_package.json` when it carries `unit0.topics`
+  and the matching `setup/unit0-*.json` when Unit 0 ships separately. Record both results and
+  recheck after fixes. Follow the
+  [Gate 7 authoring rules](../course-factory/references/quality-rulebook.md#gate-7-pedagogy--beginner-first-guardrails).
+- The Unit 0 contract applies to `communication-business` and `interdisciplinary-knowledge`
+  as well. Supply **L0 Absolute Zero**, **L1 Foundations**, and **L2 Prerequisite Bridge**
+  before **L3 Official Units** (their declared syllabus). Use plain `true_zero` hooks,
+  strictly ordered `prereq_ids`, distinct `everyday`, `academic`, and `domain` examples,
+  and a `visual_spec` or `diagrams` entry per teaching topic.
 - For German A1-B2 grammar, load the canonical inventory and
   `knowledge/german-a1-b2/grammar/grammar-curriculum.json`; integrate all grammar domains and targeted checks into the unified Study Guide and never reduce grammar coverage to a short sample.
 

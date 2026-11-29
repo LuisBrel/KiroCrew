@@ -1,0 +1,272 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "communication-business",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Communication & Evidence Foundations",
+  "topics": [
+    {
+      "id": "CB0.1",
+      "title": "Audience, Goal & Context First",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [],
+      "summary": "Choose an opening and supporting details around the reader's task and prior knowledge.",
+      "plain_english_hook": "If the meeting moves rooms, a person walking there needs the new room number right away. The person updating the booking also needs the old room and the meeting time.",
+      "intuitive_explanation": "Before you write, identify who will receive the message, what they need to know or do, and what they already know. Use the goal to choose the first line. Use the situation to choose how much detail to give and how quickly the message needs to reach them.",
+      "tiered_examples": {
+        "everyday": "Tell a guest ‘Use the side door on Oak Street’ before explaining that the main entrance is being painted. The door is the detail they can use on arrival.",
+        "academic": "In a lab report for classmates, name the method and give the measurement units. In a public poster explaining the same result, start with what was measured and why it matters.",
+        "domain": "Send affected customers the revised delivery window and a way to reschedule. The dispatch team needs the affected orders, routes and handoff time."
+      },
+      "visual_spec": {
+        "kind": "concept_map",
+        "title": "What belongs in the room-change message?",
+        "alt_text": "The message plan has three branches: the person heading to the room, the action of going to room 204 and the fact that the meeting starts in ten minutes.",
+        "caption": "The message plan has three branches: the person heading to the room, the action of going to room 204 and the fact that the meeting starts in ten minutes.",
+        "nodes": [
+          {
+            "label": "Audience",
+            "detail": "Someone already on the way."
+          },
+          {
+            "label": "Goal",
+            "detail": "Send them to room 204."
+          },
+          {
+            "label": "Context",
+            "detail": "Starts in ten minutes."
+          }
+        ],
+        "root": "Room-change message"
+      },
+      "definitions": [
+        {
+          "term": "Audience",
+          "definition": "The people who receive the message."
+        },
+        {
+          "term": "Goal",
+          "definition": "What the message should help them understand or do."
+        },
+        {
+          "term": "Context",
+          "definition": "The situation and prior information that shape how the message is read."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Choose the first line",
+          "difficulty": "Foundation",
+          "question": "The 2 p.m. meeting moves from room 105 to room 204. Attendees are on their way. What should the first line say?",
+          "steps": [
+            "Name the recipient's immediate task: find the correct room.",
+            "Put the changed location first and include the time to identify the meeting.",
+            "Add directions only if people need help finding the room."
+          ],
+          "answer": "The 2 p.m. meeting has moved to room 204.",
+          "exam_tip": "Check whether someone reading only the first line can act on it."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Assuming everyone has seen the earlier message.",
+          "fix": "Include the minimum detail that identifies what changed, such as the meeting name or time."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "A colleague missed yesterday's discussion and needs to sign off today. Which context helps?",
+          "type": "foundation",
+          "hint": "Think about what they need to decide before they sign.",
+          "answer": "State the decision, summarize the proposed change, and give the deadline and reason for the request."
+        },
+        {
+          "question": "Your teammate knows all the background and needs only a go-ahead. What should come first?",
+          "type": "foundation",
+          "hint": "Name the immediate goal.",
+          "answer": "Give the go-ahead and identify the work it applies to."
+        }
+      ],
+      "deep_formal_note": "Audience design adapts content to what recipients need to interpret and act on the message. Common ground consists of information participants can reasonably treat as shared. Test important assumptions about shared knowledge when misunderstanding would affect the decision."
+    },
+    {
+      "id": "CB0.2",
+      "title": "Claim, Reason & Actionable Structure",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "CB0.1"
+      ],
+      "summary": "Explain a recommendation and specify a concrete next step for the reader.",
+      "plain_english_hook": "When you ask a housemate to close a window, they need to know which one and why it matters now. A short, specific request is easier to act on than a long story about the room.",
+      "intuitive_explanation": "Open with the claim, meaning the point you want your reader to consider. Give a reason that supports it and include evidence when the reader needs to check that reason. Finish with the next action, who owns it and when it is due. A reader should be able to tell what is settled and what still needs a decision.",
+      "tiered_examples": {
+        "everyday": "Ask the household to use the earlier bus because the later one arrives after the doors close. Agree on a time to leave home together.",
+        "academic": "In an essay paragraph, claim that a scene changes the narrator's view. Quote a short line from the scene and explain how it supports the interpretation.",
+        "domain": "In a project memo, propose a later release because a required check remains incomplete. Ask the project lead to choose a new date by the planning cutoff."
+      },
+      "visual_spec": {
+        "kind": "flow",
+        "title": "A short decision request",
+        "alt_text": "The message proposes extending the pilot, explains that a test group has not responded and asks the project lead for a decision by Thursday.",
+        "caption": "The message proposes extending the pilot, explains that a test group has not responded and asks the project lead for a decision by Thursday.",
+        "nodes": [
+          {
+            "label": "Claim",
+            "detail": "Extend the pilot by one week."
+          },
+          {
+            "label": "Reason",
+            "detail": "One test group has yet to respond."
+          },
+          {
+            "label": "Action",
+            "detail": "Project lead, please decide by Thursday."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Claim",
+          "definition": "The point the reader is asked to accept or consider."
+        },
+        {
+          "term": "Reason",
+          "definition": "Why the reader should consider the claim."
+        },
+        {
+          "term": "Action request",
+          "definition": "A specific next step for an identified person or group."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Turn a status update into a request",
+          "difficulty": "Foundation",
+          "question": "Rewrite ‘The login test failed, so the release is complicated’ as a decision request to the release lead, who must approve any delay by 3 p.m.",
+          "steps": [
+            "State the proposed decision: move the release to tomorrow.",
+            "Give the observed reason: the required login test failed this morning.",
+            "Ask the release lead to confirm the change by 3 p.m."
+          ],
+          "answer": "I propose moving the release to tomorrow because the required login test failed this morning. Please confirm the delay by 3 p.m.",
+          "exam_tip": "Keep the observed reason separate from any guess about what caused the failure."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Ending with ‘Thoughts?’ when you need a decision.",
+          "fix": "Ask a specific person for the decision and give the deadline if it matters."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Which part is missing from ‘Let's extend the trial. Maya, please confirm by Friday’?",
+          "type": "foundation",
+          "hint": "What would help Maya decide?",
+          "answer": "The reason for extending the trial."
+        },
+        {
+          "question": "Write one action line asking a named reviewer to check a draft.",
+          "type": "foundation",
+          "hint": "Include an owner, action and time.",
+          "answer": "Example: Sam, please flag factual corrections in the draft by noon on Tuesday."
+        }
+      ],
+      "deep_formal_note": "An argument can distinguish the claim, the grounds offered in support and the warrant linking the grounds to the claim. In a decision memo, the requested action is a separate element. State any assumptions the decision hinges on and qualify a claim when the evidence covers only part of it."
+    },
+    {
+      "id": "CB0.3",
+      "title": "Listening, Clarifying & Constructive Feedback",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "CB0.1",
+        "CB0.2"
+      ],
+      "summary": "Check your understanding of a request and give feedback grounded in observable behavior.",
+      "plain_english_hook": "If someone asks you to ‘send the file soon,’ you may picture a different deadline from the one they have in mind. Repeating what you heard and asking for a time can save both of you a second round of work.",
+      "intuitive_explanation": "Listen for what the speaker wants and reflect it back in your own words so they can correct your reading. Ask about the detail that affects your next step. When you give feedback, name something you observed, describe its effect and ask for a change the person can try.",
+      "tiered_examples": {
+        "everyday": "A friend says ‘let's meet earlier.’ Check whether they mean earlier on the same day or a different day before moving the booking.",
+        "academic": "In peer review, mention that a graph has no units on its vertical axis. Explain that you cannot interpret the scale and ask the author to label it.",
+        "domain": "In a handoff call, repeat the decision you heard and ask who owns the customer update. Record the owner once the team confirms it."
+      },
+      "visual_spec": {
+        "kind": "timeline",
+        "title": "Close the loop on an unclear deadline",
+        "alt_text": "One person asks for the draft soon. The listener restates the request and asks for a cutoff. The speaker confirms noon Thursday.",
+        "caption": "One person asks for the draft soon. The listener restates the request and asks for a cutoff. The speaker confirms noon Thursday.",
+        "events": [
+          {
+            "label": "Hear the request",
+            "detail": "‘Send the draft soon.’"
+          },
+          {
+            "label": "Reflect",
+            "detail": "‘You need the draft this week.’"
+          },
+          {
+            "label": "Clarify",
+            "detail": "‘What time do you need it?’"
+          },
+          {
+            "label": "Confirm",
+            "detail": "‘Noon Thursday.’"
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Paraphrase",
+          "definition": "Restate what you heard in your own words so the speaker can check it."
+        },
+        {
+          "term": "Clarifying question",
+          "definition": "A question that resolves an uncertainty affecting understanding or action."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Give feedback someone can use",
+          "difficulty": "Foundation",
+          "question": "A teammate presented a chart but skipped its time period. How can you give feedback before a second presentation?",
+          "steps": [
+            "Describe what happened: the chart had figures but no date range.",
+            "Describe the effect: you had to guess which period the figures described.",
+            "Ask for a specific revision and check whether you understood the chart correctly."
+          ],
+          "answer": "I couldn't tell which dates the chart covers. Could you add the period below the title? Were these figures for April?",
+          "exam_tip": "Leave room for the other person to correct your interpretation."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Saying ‘You never explain anything’ after a confusing presentation.",
+          "fix": "Describe the specific omission and the change that would help next time."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "What should you ask when a colleague says ‘Send the numbers before the meeting’ and several meetings are scheduled?",
+          "type": "foundation",
+          "hint": "Pin down the detail that determines the deadline.",
+          "answer": "Which meeting do you mean, and by what time do you need the numbers?"
+        },
+        {
+          "question": "Rewrite ‘Your handoff was sloppy’ as feedback about a missing owner.",
+          "type": "foundation",
+          "hint": "Mention the observed gap, its effect and a request.",
+          "answer": "The handoff did not name an owner, so I couldn't route the issue. Could you add the owner before we send it?"
+        }
+      ],
+      "deep_formal_note": "Closed-loop communication has the receiver check back their interpretation and the sender confirm or correct it. In feedback, distinguish observable behavior from inferred intent. A requested behavior should be specific enough that both people can tell whether it happened."
+    }
+  ]
+}

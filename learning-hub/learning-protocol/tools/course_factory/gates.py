@@ -26,6 +26,7 @@ import re
 from pathlib import Path
 
 from . import GATES
+from .pedagogy_gate import gate_pedagogy
 
 PASS, FAIL, NOT_AVAILABLE = "pass", "fail", "not-available"
 LEVELS = {"high", "medium", "low"}
@@ -321,8 +322,8 @@ def gate_method_cards(contract, *, course_dir=None):
 
 
 # ---------------------------------------------------------------- all gates
-def run_gates(contract, *, course_dir=None, output_dir=None, manifest=None) -> dict:
-    """Every gate in ``GATES`` order plus the verdict: GATES OK, GATES FAILED or GATES INCOMPLETE."""
+def run_gates(contract, *, course_dir=None, output_dir=None, manifest=None, unit0_path=None) -> dict:
+    """Run the standard gates and the pedagogy gate for opted-in Unit 0 content."""
     from tools.guide_html.learner_view import learner_view
 
     page = Path(output_dir) / "Study_Guide.html" if output_dir else None
@@ -337,6 +338,11 @@ def run_gates(contract, *, course_dir=None, output_dir=None, manifest=None) -> d
         "method_cards": lambda: gate_method_cards(contract, course_dir=course_dir),
     }
     gates = [rows[name]() for name in GATES]
+    if unit0_path is not None or "unit0" in contract:
+        fixes = gate_pedagogy(contract, unit0_path=unit0_path)
+        gates.append(result("pedagogy", FAIL if fixes else PASS,
+                            f"{len(fixes)} Unit 0 findings" if fixes else "Unit 0 pedagogy checks passed",
+                            fixes=fixes))
     failed = [g["gate"] for g in gates if g["status"] == FAIL]
     unavailable = [g["gate"] for g in gates if g["status"] == NOT_AVAILABLE]
     verdict = "GATES FAILED" if failed else "GATES INCOMPLETE" if unavailable else "GATES OK"
@@ -346,6 +352,9 @@ def run_gates(contract, *, course_dir=None, output_dir=None, manifest=None) -> d
 
 def gate_lines(report: dict) -> list[str]:
     """One printable line per gate, then the verdict."""
-    lines = [f"GATE {g['gate']}: {g['status']} - {g['reason']}" for g in report["gates"]]
+    lines = []
+    for g in report["gates"]:
+        lines.append(f"GATE {g['gate']}: {g['status']} - {g['reason']}")
+        lines.extend(f"  {fix}" for fix in g["details"].get("fixes", ()))
     return lines + [report["verdict"] + (f" (failed: {', '.join(report['failed'])})" if report["failed"] else "")
                     + (f" (not available: {', '.join(report['not_available'])})" if report["not_available"] else "")]

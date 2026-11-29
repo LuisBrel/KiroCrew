@@ -2188,8 +2188,16 @@ export function mount(el, ctx, {win = window} = {}) {
         h('span', {text: 'Syntea & Exam Qs'}),
         synteaCountPill));
     setStudyTab('lesson');
+    const readiness = result.section?.readiness;
+    const accuracy = readiness?.independent_accuracy;
+    const readinessText = typeof accuracy === 'number'
+      ? `Independent accuracy ${(accuracy * 100).toFixed(1).replace(/\.0$/, '')}% · ${Math.round(readiness.target_accuracy * 100)}% target`
+      : 'Independent check pending';
+    const readinessStage = readiness?.stage?.replaceAll('-', ' ');
     replace(meta, priorityBadge(result.section?.priority),
       h('span', {class: 'lh-badge', text: `Section ${hit.sectionIndex + 1} of ${hit.unit.sections.length}`}),
+      readiness ? h('span', {class: 'u0-readiness-badge', dataset: {status: readiness.status},
+        text: readinessStage ? `${readinessStage} · ${readinessText}` : readinessText}) : null,
       result.source === 'contract' ? h('span', {class: 'lh-badge', attrs: {title: 'Shown from the course contract until the reading guide is published'}, text: 'Draft reading view'}) : null);
     addPracticeAsk(hit);
     enhanceRecallSections(hit);

@@ -42,6 +42,7 @@ STAGES = ("recognition", "recall", "explanation", "guided-execution", "independe
           "transfer", "delayed-retention")
 INDEPENDENT_FROM = STAGES.index("independent-execution")
 SCORED = {"pass": 0.0, "partial": 0.5, "fail": 1.0}
+READINESS_TARGET = 0.90
 TERMS = ("miss_rate", "assisted_share", "stage_gap", "open_items", "overdue", "staleness",
          "low_confidence", "card_lapse_rate")
 PROPOSAL_TYPES = ("retrieval-drill", "worked-example-then-try", "stage-up", "review-now",
@@ -68,6 +69,34 @@ _GUIDELINE_WARNINGS = {
     "unverified_seed": "This copy has no verified current IU provenance. Confirm requirements in myCampus.",
 }
 _GENERAL_GUIDELINES = {"academic-formatting", "citation-guidelines", "plagiarism-guidelines", "ai-usage-guidelines"}
+
+
+def topic_readiness(attempts, *, topic_id=None) -> dict:
+    """Report the highest confirmed stage checked and the accuracy without assistance."""
+    highest = None
+    independent = []
+    for attempt in attempts or ():
+        if not isinstance(attempt, dict) or attempt.get("confirmed") is not True:
+            continue
+        if topic_id is not None and attempt.get("topic_id") != topic_id:
+            continue
+        stage, result = attempt.get("stage"), attempt.get("result")
+        if stage not in STAGES or result not in (*SCORED, "not_passed"):
+            continue
+        rank = STAGES.index(stage)
+        unassisted = attempt.get("support_used") == []
+        observed = rank if unassisted else min(rank, INDEPENDENT_FROM - 1)
+        highest = observed if highest is None else max(highest, observed)
+        if rank >= INDEPENDENT_FROM and unassisted:
+            score = attempt.get("score")
+            if type(score) not in (int, float) or not 0 <= score <= 1:
+                score = 1.0 - SCORED.get(result, 1.0)
+            independent.append(score)
+    accuracy = sum(independent) / len(independent) if independent else None
+    status = ("needs_independent_check" if accuracy is None else
+              "ready" if accuracy >= READINESS_TARGET else "in_progress")
+    return {"stage": STAGES[highest] if highest is not None else None,
+            "independent_accuracy": accuracy, "target_accuracy": READINESS_TARGET, "status": status}
 
 
 def iu_guideline_context(course_id: str, message: str, *, mode: str | None = None) -> dict | None:
@@ -293,6 +322,7 @@ def score_topic(*, attempts, answers, topic_state, reviews, misconceptions, flas
                      "flashcard_reviews": int((flashcards or {}).get("reviews", 0)),
                      "open_reviews": len(pending), "open_misconceptions": len(open_mis)},
         "evidence_ids": list(dict.fromkeys(ids)),
+        "readiness": topic_readiness(ordered),
         "signals": {"overdue_reviews": [{"id": r.get("id"), "due_at": r.get("due_at"), "reason": r.get("reason")}
                                         for r in overdue],
                     "misconceptions": [{"id": m.get("id"), "description": m.get("description")} for m in open_mis],

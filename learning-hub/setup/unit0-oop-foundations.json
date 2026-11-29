@@ -6,101 +6,253 @@
   "topics": [
     {
       "id": "OOP0.1",
-      "title": "Variables, Mutability & Function Contracts Refresher",
-      "summary": "Before classes and inheritance, ensure objects vs references, pure functions vs side effects, and explicit return types are second nature.",
+      "title": "Objects, Blueprints, and State",
+      "audience_tier": "true_zero",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "prereq_ids": [],
+      "plain_english_hook": "Two kettles can be built from one blueprint. One can hold water while the other is empty.",
+      "summary": "Two kettles can be built from one blueprint. One can hold water while the other is empty.",
+      "intuitive_explanation": "Before starting, check that you can assign a value to a Python variable, pass that value into a function, and explain what the function returns. If any step is unfamiliar, complete Python Foundations PY0.2 and PY0.4 first. A blueprint describes the details and actions every object of a kind has. An object is one individual made from that plan. Its state is the current set of values it holds. An action can read or change those values.",
+      "learning_objectives": [
+        "Check Python assignment, arguments, and returns before modeling each object's state separately."
+      ],
+      "tiered_examples": {
+        "everyday": "Two desk lamps have the same switch design. Turning on one changes its own on/off state and leaves the other lamp as it was.",
+        "academic": "In a simulation, two virtual counters follow the same rule for adding one. After advancing only the first counter, the model has one value of 1 and a separate value of 0.",
+        "domain": "A reservation system can track two seats with the same set of details and actions. Reserving seat A1 changes its status, and A2 can still be available."
+      },
+      "visual_spec": {
+        "caption": "The kettle blueprint describes a water level and a fill action. This example has two kettles. Filling kettle A changes its level to 1 liter. Kettle B is still empty.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 206\" role=\"img\" aria-label=\"One blueprint, two kettles with independent state\"><title>One blueprint, two kettles with independent state</title><desc>The kettle blueprint describes a water level and a fill action. This example has two kettles. Filling kettle A changes its level to 1 liter. Kettle B is still empty.</desc><rect width=\"600\" height=\"206\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"174\" y=\"18\" width=\"252\" height=\"60\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"300.0\" y=\"44.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Kettle blueprint</text><text x=\"300.0\" y=\"67.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Water level and fill action</text><polyline points=\"240,78 240,100 140,100 140,124\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"140,124 136,115 144,115\" fill=\"#506983\"/><polyline points=\"360,78 360,100 460,100 460,124\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"460,124 456,115 464,115\" fill=\"#506983\"/><rect x=\"30\" y=\"124\" width=\"220\" height=\"62\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"140.0\" y=\"151.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Kettle A</text><text x=\"140.0\" y=\"174.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">1 liter</text><rect x=\"350\" y=\"124\" width=\"220\" height=\"62\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"460.0\" y=\"151.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Kettle B</text><text x=\"460.0\" y=\"174.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">0 liters</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Guarding against mutable default traps before building classes",
-          "difficulty": "Tricky",
-          "question": "Why does `class Habit: def __init__(self, logs=[]): self.logs = logs` leak history across two separate habits?",
+          "title": "Model a change to one kettle",
+          "difficulty": "Foundation",
+          "question": "Kettle A and kettle B both start empty. What changes when you fill kettle A?",
           "steps": [
-            "The default `[]` list object is allocated once when `def __init__` runs.",
-            "Every instance created without `logs` shares the exact same list object.",
-            "Use `logs=None` and assign `list(logs) if logs else []` (or `@dataclass` `field(default_factory=list)`)."
+            "Read the plan. Every kettle has a water level and can be filled.",
+            "Write down the starting state for each kettle separately. Both levels are zero liters.",
+            "Record the result of adding one liter to kettle A. No action was taken on kettle B."
           ],
-          "answer": "Never put a mutable list/dict directly as a default parameter.",
-          "exam_tip": "In portfolio code, prefer `dataclasses.field(default_factory=list)` for container attributes."
+          "answer": "Kettle A now holds one liter, and kettle B still holds zero. Both follow the same blueprint."
         }
       ],
       "watch_out": [
-        {"mistake": "Writing `b = a` expecting an independent copy of an object's list.", "fix": "Assigning names only binds another alias; make a defensive copy (`list(a)` or `copy.deepcopy`)."}
+        {
+          "mistake": "Changing your description of the blueprint when just one object changes.",
+          "fix": "Keep the common description separate from the values for each individual object."
+        }
       ],
       "exercises": [
-        {"question": "How do you safely give every dataclass instance its own empty list attribute?", "type": "foundation", "hint": "From Python's `dataclasses` module.", "answer": "`items: list = field(default_factory=list)`"}
-      ]
+        {
+          "question": "Readiness check. If `def add_one(n): return n + 1` is followed by `cups = 2` and `new_cups = add_one(cups)`, what are `cups` and `new_cups`?",
+          "type": "foundation",
+          "hint": "Trace the value passed in and the value returned. Which name is assigned at the call?",
+          "answer": "`cups` is `2` and `new_cups` is `3`. If the argument or return is unclear, revisit PY0.2 and PY0.4 before moving on."
+        },
+        {
+          "question": "Two parking meters begin at zero minutes. You add 30 minutes to the first. What does each meter show?",
+          "type": "foundation",
+          "hint": "Track the current minutes for each meter separately.",
+          "answer": "The first shows 30 minutes and the second shows zero."
+        }
+      ],
+      "deep_formal_note": "Objects have identity as well as state. Two separate objects can have the same state values at one moment. In Python, `b = a` binds a second name to the same object. A change to that shared object is visible through both names."
     },
     {
       "id": "OOP0.2",
-      "title": "Modules, Packages & Unit Testing Basics (`unittest` / `pytest`)",
-      "summary": "Separate domain logic cleanly from CLI I/O so automated unit tests can import and verify every class and pure function independently.",
+      "title": "Classes, Instances, Methods, and Attributes",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "OOP0.1"
+      ],
+      "plain_english_hook": "A stamp can mark two separate cards with the same starting layout. After that, you can write something different on each card.",
+      "summary": "A stamp can mark two separate cards with the same starting layout. After that, you can write something different on each card.",
+      "intuitive_explanation": "A Python class is the shared definition, and an instance is an individual object made from it. An attribute is a named piece of data or behavior you access with a dot. A method is a function called on an object. In an ordinary instance method, the first parameter, usually called `self`, refers to the instance you called the method on. When you make an instance, `__init__` can set its starting state.",
+      "learning_objectives": [
+        "Create two instances, call a method on one, and read both instances' state."
+      ],
+      "tiered_examples": {
+        "everyday": "Every timer of the same model can start, stop, and display elapsed time. Pressing start on one timer affects the time shown on that timer.",
+        "academic": "A class in a geometry exercise gives every rectangle a width and a height. Calling its area method uses the measurements of that particular rectangle.",
+        "domain": "A help-desk ticket instance stores its own status and number. A close method changes the status on the ticket it receives."
+      },
+      "visual_spec": {
+        "caption": "The Light class gives each instance its own is_on attribute. Calling desk.turn_on sets the desk light to true. The hall light's state stays false.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 218\" role=\"img\" aria-label=\"A class provides one method for separate instances\"><title>A class provides one method for separate instances</title><desc>The Light class gives each instance its own is_on attribute. Calling desk.turn_on sets the desk light to true. The hall light&#x27;s state stays false.</desc><rect width=\"600\" height=\"218\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"177\" y=\"18\" width=\"246\" height=\"62\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"300.0\" y=\"45.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Light class</text><text x=\"300.0\" y=\"68.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Starts with is_on = False</text><polyline points=\"245,80 245,101 153,101 153,132\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"153,132 149,123 157,123\" fill=\"#506983\"/><polyline points=\"355,80 355,101 447,101 447,132\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"447,132 443,123 451,123\" fill=\"#506983\"/><text x=\"150\" y=\"121\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"650\">turn_on() called</text><rect x=\"34\" y=\"132\" width=\"238\" height=\"64\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"153.0\" y=\"160.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">desk instance</text><text x=\"153.0\" y=\"183.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">is_on = True</text><rect x=\"328\" y=\"132\" width=\"238\" height=\"64\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"447.0\" y=\"160.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">hall instance</text><text x=\"447.0\" y=\"183.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">is_on = False</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Testable pure core + `unittest` check",
+          "title": "Turn on one light",
           "difficulty": "Foundation",
-          "question": "Why shouldn't `streak_length(dates)` call `input()` or `print()` directly?",
+          "question": "Which Boolean values are displayed after you call the method on the desk light?",
           "steps": [
-            "Calling `input()` blocks automated test suites and mixes UI with business logic.",
-            "Taking `dates: list[str]` as input and returning an `int` lets `unittest` check edge cases in milliseconds."
+            "```python\nclass Light:\n    def __init__(self):\n        self.is_on = False\n\n    def turn_on(self):\n        self.is_on = True\n\ndesk = Light()\nhall = Light()\ndesk.turn_on()\nprint(desk.is_on)\nprint(hall.is_on)\n```",
+            "Each `Light()` call makes an instance. Its `__init__` stores the starting value `False` in that instance's attribute.",
+            "Call `desk.turn_on()`. Inside this call, `self` is the desk light, so it is the one whose state changes.",
+            "The two `print()` calls read the attributes with a dot. They display `True` for on and `False` for off."
           ],
-          "answer": "Keep domain & analytics functions pure (`input args -> return value`).",
-          "exam_tip": "Follow `src/` for pure modules + `tests/test_*.py` for verification in every portfolio task."
+          "answer": "The output is `True` and then `False`, on separate lines."
         }
       ],
       "watch_out": [
-        {"mistake": "Testing after writing everything instead of testing boundary cases early.", "fix": "Verify empty, duplicate, and unsorted inputs cleanly with `unittest` / `pytest`."}
+        {
+          "mistake": "Writing `is_on = True` inside the method and expecting the light to stay on.",
+          "fix": "Use `self.is_on = True` to assign the instance attribute. A plain name inside the method is local to that call."
+        }
       ],
       "exercises": [
-        {"question": "What exit/result happens in `unittest` when an expected `ValueError` is NOT raised inside `with self.assertRaises(ValueError):`?", "type": "foundation", "hint": "Did the negative test pass or fail?", "answer": "The test fails (`AssertionError: ValueError not raised`)."}
-      ]
+        {
+          "question": "Add a method called `turn_off` to Light. Which assignment belongs inside it?",
+          "type": "foundation",
+          "hint": "Switch the attribute on the current instance to the other Boolean value.",
+          "answer": "Define `def turn_off(self):` in the class, with the indented body `self.is_on = False`."
+        },
+        {
+          "question": "What would `print(desk.is_on)` display after `desk.turn_off()`?",
+          "type": "foundation",
+          "hint": "Follow the state change on the desk instance.",
+          "answer": "`False`."
+        }
+      ],
+      "deep_formal_note": "Python passes the instance to a bound instance method as its first argument. A class attribute can provide one shared value for all instances. When every instance needs its own mutable list, create it with `self.items = []` inside `__init__`."
     },
     {
       "id": "OOP0.3",
-      "title": "Composition vs. Inheritance & Clean Interfaces",
-      "summary": "Understand 'is-a' (`class Dog(Animal)`) versus 'has-a' (`class Store: self.repo = JsonRepo()`) before writing deep inheritance hierarchies.",
+      "title": "Composition, Inheritance, and super()",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "OOP0.2"
+      ],
+      "plain_english_hook": "An e-bike is a kind of bike. A bike lock is something the rider can carry and replace.",
+      "summary": "An e-bike is a kind of bike. A bike lock is something the rider can carry and replace.",
+      "intuitive_explanation": "Use inheritance when the new class is a kind of the base class and can honor its basic behavior. A subclass can use or extend methods from the base class. Use composition when an object has another object and asks it to do part of the work. In simple inheritance, `super()` lets a subclass call a method defined by its base class, such as the method that sets up shared state.",
+      "learning_objectives": [
+        "Identify a kind-of relationship and a uses-a relationship, and trace one call to the base initializer."
+      ],
+      "tiered_examples": {
+        "everyday": "An electric oven is a kind of oven and can still heat food. A removable thermometer is a part an oven can use and replace.",
+        "academic": "A color point can build on a point that already stores its coordinates. A route has a collection of points and uses their coordinates when it measures distance.",
+        "domain": "A pickup shipment can reuse the rules every shipment follows. It can also hold a label printer that formats a label, allowing the workflow to swap printers."
+      },
+      "visual_spec": {
+        "caption": "EBike is a kind of Bike, so it uses the shared Bike setup. It has a separate Lock and asks that Lock to secure it.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 170\" role=\"img\" aria-label=\"A subclass extends a class and uses a separate object\"><title>A subclass extends a class and uses a separate object</title><desc>EBike is a kind of Bike, so it uses the shared Bike setup. It has a separate Lock and asks that Lock to secure it.</desc><rect width=\"600\" height=\"170\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"22\" y=\"53\" width=\"138\" height=\"68\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"91.0\" y=\"83.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Bike</text><text x=\"91.0\" y=\"106.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Base class</text><polyline points=\"220,87 160,87\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"160,87 169,83 169,91\" fill=\"#506983\"/><text x=\"189\" y=\"78\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"650\">is a</text><rect x=\"220\" y=\"53\" width=\"160\" height=\"68\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"300.0\" y=\"83.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">EBike</text><text x=\"300.0\" y=\"106.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Subclass</text><polyline points=\"380,87 440,87\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"440,87 431,91 431,83\" fill=\"#506983\"/><text x=\"411\" y=\"78\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"650\">has a</text><rect x=\"440\" y=\"53\" width=\"138\" height=\"68\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"509.0\" y=\"83.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Lock</text><text x=\"509.0\" y=\"106.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Separate object</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Avoiding brittle persistence inheritance",
+          "title": "Build an e-bike with a lock",
           "difficulty": "Foundation",
-          "question": "Should `HabitTracker` inherit from `sqlite3.Connection` or HOLD a storage repository attribute?",
+          "question": "Which object stores the bike's name, and which object actually locks it?",
           "steps": [
-            "`HabitTracker` is NOT a SQL database connection—inheriting couples UI/domain methods to DB internals.",
-            "Passing a repository object (`HabitTracker(storage=...)`) cleanly swaps JSON/SQLite/in-memory stores during tests."
+            "```python\nclass Bike:\n    def __init__(self, name):\n        self.name = name\n\nclass Lock:\n    def secure(self):\n        return \"Locked\"\n\nclass EBike(Bike):\n    def __init__(self, name, lock):\n        super().__init__(name)\n        self.lock = lock\n\n    def park(self):\n        return self.lock.secure()\n\nride = EBike(\"City\", Lock())\nprint(ride.name)\nprint(ride.park())\n```",
+            "`EBike(Bike)` makes EBike a subclass of Bike. The `super().__init__(name)` call sets the name on the same e-bike instance.",
+            "`self.lock = lock` stores a separate lock object. Calling `park()` asks that lock to do the securing.",
+            "The two outputs show the name created by shared setup and the response returned by the lock."
           ],
-          "answer": "Favor composition (`has-a`) over inheritance (`is-a`) for dependencies.",
-          "exam_tip": "Use `@abstractmethod` or `Protocol` when defining swappable storage interfaces."
+          "answer": "`City` appears first. `Locked` appears second. The e-bike has the name, and its lock handles securing."
         }
       ],
       "watch_out": [
-        {"mistake": "Forgetting `super().__init__(...)` when subclassing.", "fix": "Always initialize parent invariants via `super().__init__` or prefer composition."}
+        {
+          "mistake": "Defining a subclass initializer and assuming Python also calls the base initializer.",
+          "fix": "Call `super().__init__(name)` when the subclass needs the base class to set up its shared state."
+        },
+        {
+          "mistake": "Making a class inherit from a tool such as a printer just to use one of its methods.",
+          "fix": "Give the new object a printer attribute and ask that printer to do the work."
+        }
       ],
       "exercises": [
-        {"question": "Does Python resolve multiple-inheritance method lookup left-to-right only, or via C3 MRO linearization?", "type": "conceptual", "hint": "Think about diamond hierarchies (`D(B, C)` sharing `A`).", "answer": "C3 linearization (preserving parent-before-base monotonic order)."}
-      ]
+        {
+          "question": "Why does `EBike` hold a `Lock` object?",
+          "type": "foundation",
+          "hint": "Ask whether the e-bike itself is a kind of lock.",
+          "answer": "The lock is a separate tool the bike uses. It can be replaced with another object that has the same `secure()` behavior."
+        },
+        {
+          "question": "Remove `super().__init__(name)` from EBike. What happens when the script reads `ride.name`?",
+          "type": "foundation",
+          "hint": "Find the only assignment to the name attribute.",
+          "answer": "The read raises `AttributeError` because the subclass initializer never sets `name`."
+        }
+      ],
+      "deep_formal_note": "With multiple inheritance, `super()` follows Python's method resolution order from the current class, rather than naming a fixed parent. The example uses single inheritance, where the next initializer is Bike's."
     },
     {
       "id": "OOP0.4",
-      "title": "Writing Object State Contracts, Class Invariants & Pure Functional Specs",
-      "summary": "Before writing `class` hierarchies, specify the domain contract: which invariants an object maintains across every method call (e.g., deduplicated sorted dates), which operations mutate state vs. return pure values, and which invalid inputs raise explicit errors.",
+      "title": "Tests, Contracts, and Pure Helpers",
+      "audience_tier": "true_zero",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "supporting",
+      "prereq_ids": [
+        "OOP0.2",
+        "OOP0.3"
+      ],
+      "plain_english_hook": "A booking desk agrees to stop accepting reservations once all places are full. You can check that promise by asking for the last place and then asking for one more.",
+      "summary": "A booking desk agrees to stop accepting reservations once all places are full. You can check that promise by asking for the last place and then asking for one more.",
+      "intuitive_explanation": "A contract says what an operation accepts, what it returns, and what state it may change. An invariant is a rule that should still hold after every allowed operation. A pure helper computes a result from its inputs without changing outside state or doing input/output. A test compares actual behavior with an expected result derived from the contract.",
+      "learning_objectives": [
+        "State a contract, separate computation from state changes, and test success, refusal, and the boundary."
+      ],
+      "tiered_examples": {
+        "everyday": "For a 12-seat table, subtract reserved seats from capacity to answer how many places are open. Only accepting a reservation changes the count in the book.",
+        "academic": "In a lab exercise, a coordinate conversion takes fixed values and returns a result. Test it at zero as well as at a known nonzero input, using expected answers computed by hand.",
+        "domain": "A checkout service calculates a cart's subtotal in a pure helper. Its separate cart operation updates which products are present. Test the subtotal and the state change with distinct expectations."
+      },
+      "visual_spec": {
+        "caption": "Capacity and booked count go into the pure helper, which returns the number of open places. The reserve method can change the booked count. The test checks that a request made when full leaves that count unchanged.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 192\" role=\"img\" aria-label=\"A pure calculation and a checked state change\"><title>A pure calculation and a checked state change</title><desc>Capacity and booked count go into the pure helper, which returns the number of open places. The reserve method can change the booked count. The test checks that a request made when full leaves that count unchanged.</desc><rect width=\"600\" height=\"192\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"28\" y=\"22\" width=\"230\" height=\"60\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"143.0\" y=\"58.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Capacity and booked</text><polyline points=\"258,52 342,52\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"342,52 333,56 333,48\" fill=\"#506983\"/><rect x=\"342\" y=\"22\" width=\"230\" height=\"60\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"457.0\" y=\"48.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Open places</text><text x=\"457.0\" y=\"71.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Pure calculation</text><rect x=\"28\" y=\"108\" width=\"230\" height=\"62\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"143.0\" y=\"145.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Reservation request</text><polyline points=\"258,139 342,139\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"342,139 333,143 333,135\" fill=\"#506983\"/><rect x=\"342\" y=\"108\" width=\"230\" height=\"62\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"457.0\" y=\"135.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Updated state</text><text x=\"457.0\" y=\"158.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Only if space remains</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Specify `Habit.record(day)` and pure `longest_streak(days)` cleanly",
+          "title": "Test the last open seat",
           "difficulty": "Foundation",
-          "question": "How do you separate class state invariants from pure analytics in a `spec.md` file?",
+          "question": "For a desk with capacity one, how do you verify both a successful reservation and a rejected one?",
           "steps": [
-            "State Invariant (`Habit`): `completions` must contain unique ISO `YYYY-MM-DD` strings; calling `record('2026-11-27')` twice keeps count `1`.",
-            "Invalid Input Guard: empty/malformed date raises `ValueError`.",
-            "Pure Analytics Spec (`longest_streak(dates)`): takes any `Iterable[str]` without mutating caller data and returns `int >= 0` (`0` for empty input)."
+            "Set the contract: capacity is a nonnegative whole number. The open places helper expects a booked count between zero and capacity. The desk's reserve method returns True and adds one booking when space remains. When full it returns False and leaves state unchanged.",
+            "```python\ndef open_places(capacity, booked):\n    return capacity - booked\n\nclass BookingDesk:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.booked = 0\n\n    def reserve(self):\n        if open_places(self.capacity, self.booked) == 0:\n            return False\n        self.booked = self.booked + 1\n        return True\n\nassert open_places(5, 2) == 3\n\ndesk = BookingDesk(1)\naccepted = desk.reserve()\nassert accepted is True\nassert desk.booked == 1\n\naccepted = desk.reserve()\nassert accepted is False\nassert desk.booked == 1\nprint(\"Checks passed\")\n```",
+            "`assert` checks an expected condition and raises an error if it is false during a normal Python run. Test the helper directly by passing two numbers.",
+            "Then test the method's return value and the booked count after each call."
           ],
-          "answer": "Specify class invariants separately from pure helper functions, then map each invariant straight to a `unittest` case.",
-          "exam_tip": "Keep domain math (`longest_streak`) as pure functions outside `class Habit` so analytics remain trivial to test and compose."
+          "answer": "The first reservation succeeds and the second fails. The booked count stays at one after the failed request, and the script displays `Checks passed`."
         }
       ],
       "watch_out": [
-        {"mistake": "Mixing storage I/O and invariant enforcement inside `__init__` or analytics helpers.", "fix": "Write the clean class/function boundary into `spec.md` before coding."}
+        {
+          "mistake": "Checking only the return value after an operation that can change state.",
+          "fix": "Inspect the relevant attributes too, especially after a refused operation."
+        },
+        {
+          "mistake": "Copying the implementation's output into the expected result.",
+          "fix": "Work out the expected result from the written contract before running the test."
+        }
       ],
       "exercises": [
-        {"question": "Why should a method spec state whether an input collection is mutated or left untouched?", "type": "conceptual", "hint": "Think about aliasing and reusable analytics functions.", "answer": "Callers rely on non-mutating pure analytics (or documented state updates) so aliasing never introduces hidden bugs."}
-      ]
+        {
+          "question": "What should the first reservation on `BookingDesk(0)` return, and what booked count should a test check?",
+          "type": "foundation",
+          "hint": "Zero capacity means the desk starts full.",
+          "answer": "It should return `False` and leave `desk.booked` at `0`."
+        },
+        {
+          "question": "What change turns a helper that prints its result into one that is easy to test and reuse?",
+          "type": "foundation",
+          "hint": "Give the result back to the caller.",
+          "answer": "Return the result and let the caller choose whether to display it. Keep the helper's other behavior limited to the calculation."
+        }
+      ],
+      "deep_formal_note": "The invariant is `0 <= booked <= capacity` for valid starting capacity and changes made through reserve. The simple class assumes valid constructor input. A stricter implementation can validate it and add a test for the specified error. Python can remove bare assert statements in optimized runs. For a durable test suite, use a test runner such as unittest and its assertion methods."
     }
   ]
 }

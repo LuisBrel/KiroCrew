@@ -583,6 +583,8 @@ async def send(request, ctx=None):
         }
         if carry_context:
             scope["topic_progress"] = (progress.get("topics") or {}).get(topic_id)
+            if topic_id:
+                scope["topic_readiness"] = _tutor_engine.topic_readiness(progress.get("attempts"), topic_id=topic_id)
         location = selected.get("guide_location")
         if isinstance(location, dict):
             outline = await asyncio.to_thread(course_outline, course)

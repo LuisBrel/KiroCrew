@@ -6,155 +6,486 @@
   "topics": [
     {
       "id": "DE0.1",
-      "title": "Sounds, Umlaute (ä, ö, ü), ß & High-Frequency Pronunciation Rules",
-      "summary": "German spelling is highly phonetic once you master six core sound rules (`w`, `v`, `j`, `ei/ie`, `ch`, `sp/st`) and vowel length (`ä`, `ö`, `ü`, `ß`).",
+      "title": "Alphabet, Sounds & Umlaute Rhythm",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [],
+      "plain_english_hook": "You see two similar words on a menu and want to order the right thing. Say each word slowly and listen for the part that changes.",
+      "summary": "Read familiar German letter patterns aloud and distinguish vowel shape, length, and word stress.",
+      "intuitive_explanation": "Start with ‘Was möchtest du?’ (‘What would you like?’). The two dots in möchtest tell you to change the vowel. For ö, hold your tongue as if saying a steady ‘eh’ and round your lips. For ü, start from ‘ee’ and round your lips. Start ä near the vowel in English ‘get’. Keep the sounds steady as you say the whole word again.",
+      "key_points": [
+        "The basic alphabet has 26 letters. In German you also see ä, ö and ü, called Umlaute, and ß, called Eszett.",
+        "In Wein, w sounds like English ‘v’. In ja, j sounds like English ‘y’. At the beginning of Sport and stehen, listen for ‘shp’ and ‘sht’.",
+        "A doubled vowel can help mark a long sound (Tee). A doubled consonant often follows a short vowel (Bett)."
+      ],
+      "tiered_examples": {
+        "everyday": "At a café, ‘Milch oder Wasser?’ ‘Wasser, bitte.’ (‘Milk or water?’ ‘Water, please.’) Start Wasser with the sound at the front of English ‘van’, then give WAS the stronger beat.",
+        "academic": "In a reading exercise, say ‘Der Zug fährt über die Brücke’ (‘The train crosses the bridge’). Hold the ü in über and make the ü in Brücke shorter and more relaxed. Both use rounded lips.",
+        "domain": "A museum help desk gives the Wi-Fi login name Wien. Repeat Wien with a long ‘ee’, so the visitor can distinguish it from Wein (‘wine’), which has the vowel in English ‘eye’."
+      },
+      "visual_spec": {
+        "kind": "contrast",
+        "title": "Read the vowels in Wien and Wein",
+        "caption": "Wien (‘Vienna’) has ie and a long ‘ee’ sound. Wein (‘wine’) has ei and the vowel sound in ‘eye’. Both start with the sound in English ‘van’.",
+        "alt_text": "Wien (‘Vienna’) has ie and a long ‘ee’ sound. Wein (‘wine’) has ei and the vowel sound in ‘eye’. Both start with the sound in English ‘van’.",
+        "nodes": [
+          {
+            "label": "Wien · Vienna",
+            "detail": "ie → long ‘ee’"
+          },
+          {
+            "label": "Wein · wine",
+            "detail": "ei → ‘eye’"
+          }
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Decoding tricky letter pairs accurately",
+          "title": "Read a short question aloud",
           "difficulty": "Foundation",
-          "question": "Pronounce `ich`, `Buch`, `Straße`, `Wein`, `Wien`, and `Sport` correctly.",
+          "question": "How would you say ‘Möchtest du Tee?’ (‘Would you like tea?’)?",
           "steps": [
-            "`ich` after `i/e/ä/ö/ü` = soft palatal `[ç]`; `Buch` after `a/o/u/au` = velar `[x]`.",
-            "`ß` stays `ss`-sound after a long vowel or diphthong (`Straße`), whereas `ss` follows a short vowel (`Fluss`).",
-            "`ei` sounds like English 'eye' (`Wein`); `ie` sounds like long 'ee' (`Wien`); `w` = `[v]`, `sp/st` at stem start = `[ʃp]/[ʃt]` (`Sport`)."
+            "Give MÖCH the stronger beat in möchtest. Say the ö with rounded lips.",
+            "After ö, make the light, airy ch by raising the middle of the tongue toward the roof of your mouth.",
+            "Keep the vowel in Tee long and steady. Say the full question at a comfortable pace."
           ],
-          "answer": "Front vowels trigger soft `ch` `[ç]`; back vowels trigger `[x]`; `ei` = 'eye', `ie` = 'ee'.",
-          "exam_tip": "Never pronounce German `w` like English `w`—`Wasser` starts cleanly with a `[v]` sound."
+          "answer": "‘Möchtest du Tee?’ Keep the rounded ö distinct and let Tee carry a long, steady vowel."
         }
       ],
       "watch_out": [
-        {"mistake": "Dropping Umlauts (`schon` vs `schön`, `zahlen` vs `zählen`).", "fix": "Umlauts change both sound and meaning (`schon` = already vs `schön` = beautiful; `zahlen` = pay vs `zählen` = count)."}
+        {
+          "mistake": "Reading schon and schön as the same word.",
+          "fix": "Keep your lips rounded for both. Move your tongue forward for schön (‘beautiful’). Schon means ‘already’."
+        }
       ],
       "exercises": [
-        {"question": "Which vowel digraph sounds like English 'eye': `ei` (`mein`) or `ie` (`Bier`)?", "type": "foundation", "hint": "Pronounce `Wein` vs `Wien`.", "answer": "`ei` sounds like 'eye'; `ie` is a long `'ee'`."}
-      ]
+        {
+          "question": "Which word has the vowel sound in ‘eye’ in ‘Ist das mein Bier?’ (‘Is that my beer?’)?",
+          "type": "foundation",
+          "hint": "Find ei and ie.",
+          "answer": "Mein. Bier has a long ‘ee’ sound."
+        },
+        {
+          "question": "Say ‘schon’ and ‘schön’ in turn. Which one means ‘beautiful’?",
+          "type": "foundation",
+          "hint": "Round your lips and move your tongue forward for the word with two dots.",
+          "answer": "Schön means ‘beautiful’. Schon means ‘already’."
+        }
+      ],
+      "deep_formal_note": "Standard German distinguishes long and short vowels, often with a difference in quality as well. For example, fühlen has long /yː/ and füllen has short /ʏ/. Short ä and short e can share /ɛ/, and long ä varies among speakers. In core vocabulary, ch is typically [ç] after front vowels (ich, Bücher) and [x] or [χ] after back vowels or au (Buch, auch). Where the sharp s is written as ß or ss, compare Straße after a long vowel and Fluss after a short one. Swiss standard spelling uses ss in both."
     },
     {
       "id": "DE0.2",
-      "title": "The Word Order Core: V2 Main Clause, Satzklammer & Verb-End",
-      "summary": "Every German sentence obeys one visual rule: in statements, the **conjugated (finite) verb sits strictly in Position 2** (never Position 3!), while infinitives, participles, and separable prefixes close a brace (`Satzklammer`) at the end. Subordinate clauses push the finite verb all the way to the **end**.",
-      "formulas": [
-        {"name": "Three clause topologies", "formula": "$$\\text{Main V2: } [\\text{Slot 1}] + \\mathbf{V_{\\text{finite}}} + [\\text{Subject if not in 1}] + \\dots + [\\text{Participle/Prefix}] \\\\ \\text{Nebensatz: } \\dots, \\; [\\text{weil / dass / obwohl}] + [\\text{Subject}] + \\dots + \\mathbf{V_{\\text{finite}}}$$", "meaning": "Putting Time/Place in Slot 1 forces inversion so the finite verb stays in Slot 2.", "when_to_use": "Every declarative sentence, question, modal clause, Perfekt tense, and subordinating conjunction."}
+      "title": "Simple Declarative Statements & V2 Position",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "DE0.1"
       ],
+      "plain_english_hook": "When a friend asks about your plans, you can start with who is going or when you are going. In a simple German statement that can stand on its own, the action word keeps the same place either way.",
+      "summary": "In German declarative main clauses, V2 keeps the verb that changes with the subject in the second position.",
+      "intuitive_explanation": "Say `Ich lerne Deutsch` (‘I study German’). Start with `Heute` (‘today’) and you get `Heute lerne ich Deutsch`. The first position holds one meaningful piece, which can be several words. In declarative main clauses, the finite verb (the form that changes with the subject) takes the second position. This is called verb-second, or V2.",
+      "tiered_examples": {
+        "everyday": "Texting a friend, `Ich komme später` means ‘I’ll come later.’ With the time up front, `Später komme ich` keeps `komme` in its usual statement position.",
+        "academic": "A textbook describes a trip with `Die Klasse fährt nach Bonn`. To set the scene, write `Am Freitag fährt die Klasse nach Bonn`. `Am Freitag` fills one opening position.",
+        "domain": "A handover can open with `Nach der Pause startet der Test` (‘After the break, the test starts’). Putting the time first tells colleagues when the test will happen."
+      },
+      "visual_spec": {
+        "kind": "sentence_lanes",
+        "title": "One opening group, then the verb",
+        "caption": "In ‘Ich lerne heute Deutsch’ and ‘Am Abend lerne ich Deutsch’, lerne fills position two. Am Abend is one time group.",
+        "alt_text": "In ‘Ich lerne heute Deutsch’ and ‘Am Abend lerne ich Deutsch’, lerne fills position two. Am Abend is one time group.",
+        "columns": [
+          "1 · Opening group",
+          "2 · Finite verb",
+          "Rest of statement"
+        ],
+        "rows": [
+          [
+            "Ich",
+            "lerne",
+            "heute Deutsch."
+          ],
+          [
+            "Am Abend",
+            "lerne",
+            "ich Deutsch."
+          ]
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Why `Heute ich lerne Deutsch` is wrong",
+          "title": "Move the time to the front",
           "difficulty": "Foundation",
-          "question": "Fix `Heute ich lerne Deutsch` and convert `Ich lerne Deutsch, weil ich arbeite in Berlin`.",
+          "question": "Rewrite `Wir spielen am Samstag Fußball` with `Am Samstag` first.",
           "steps": [
-            "`Heute` fills Slot 1, so the conjugated verb `lerne` MUST take Slot 2: **`Heute lerne ich Deutsch.`**",
-            "After `weil`, the conjugated verb `arbeite` moves to the very end: **`..., weil ich in Berlin arbeite.`**"
+            "Take the whole time group `am Samstag` as one piece.",
+            "Place `spielen` directly after it. The subject `wir` follows here.",
+            "Keep `Fußball` as the rest of the statement."
           ],
-          "answer": "`Heute lerne ich Deutsch.` and `..., weil ich in Berlin arbeite.`",
-          "exam_tip": "Note coordinating conjunctions **`und, oder, aber, denn, sondern`** (Slot 0): they do NOT trigger inversion or verb-final!"
+          "answer": "`Am Samstag spielen wir Fußball.` (‘On Saturday, we play football.’)"
         }
       ],
       "watch_out": [
-        {"mistake": "Putting subject BEFORE verb after a fronted time/place adverb (`Morgen ich gehe...`).", "fix": "Keep Slot 2 sacred: ONLY the conjugated verb fits in Slot 2 (`Morgen gehe ich...`)."}
+        {
+          "mistake": "Counting the second written word as the verb position.",
+          "fix": "Keep a phrase like `Nach dem Kurs` together. In `Nach dem Kurs gehe ich nach Hause`, `gehe` follows the whole phrase."
+        }
       ],
       "exercises": [
-        {"question": "Reorder: `gestern / bin / ich / nach Hause / gefahren` starting with `Gestern`.", "type": "foundation", "hint": "Slot 1 = `Gestern`; finite verb `bin` in Slot 2; participle `gefahren` at end.", "answer": "`Gestern bin ich nach Hause gefahren.`"}
-      ]
+        {
+          "question": "Put `Morgen` first in `Ich arbeite morgen` (‘I work tomorrow’).",
+          "type": "foundation",
+          "hint": "Move `ich` after the verb.",
+          "answer": "`Morgen arbeite ich.`"
+        },
+        {
+          "question": "What fills position one in `Um acht Uhr beginnt der Kurs` (‘The class starts at eight’)?",
+          "type": "foundation",
+          "hint": "Look for a complete time expression.",
+          "answer": "`Um acht Uhr`. The next position contains `beginnt`."
+        }
+      ],
+      "deep_formal_note": "The topological model calls the first field the Vorfeld and the finite-verb position the left bracket in V2 declarative main clauses. A yes/no question commonly begins with its finite verb (`Lernst du Deutsch?`), and a basic clause introduced by `weil` places its finite verb at the end (`weil ich Deutsch lerne`). Compare the two parts of the Satzklammer in DE0.6."
     },
     {
       "id": "DE0.3",
-      "title": "The Four Cases Survival Sheet (Nom, Akk, Dat, Gen)",
-      "summary": "English relies mostly on word order for 'who did what to whom'; German marks role directly on articles (`der/den/dem/des`) and pronouns (`ich/mich/mir`) across 4 cases.",
+      "title": "Everyday Nouns, der/die/das & Plurals",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "DE0.1"
+      ],
+      "plain_english_hook": "Picture a room with a table, a lamp, and a book. Learn the name of each thing with its little partner word, then say what you would call two of them.",
+      "summary": "Learn German nouns with their singular article and their full plural form.",
+      "intuitive_explanation": "English has one form of ‘the’. German dictionary entries use `der`, `die`, or `das` for a single item. Make a three-part flashcard for each noun, such as `das Buch` (‘the book’), `zwei Bücher` (‘two books’), and `die Bücher` (‘the books’). Say the groups aloud and listen for changes in the plural.",
+      "tiered_examples": {
+        "everyday": "At home, label a chair `der Stuhl`. If you spot a pair, say `zwei Stühle`. The vowel and the ending both change.",
+        "academic": "A library card for ‘notebook’ reads `das Heft → die Hefte`. This plural adds an ending and keeps the vowel.",
+        "domain": "On a software team’s board, `das Ticket → die Tickets` is a useful pair. Here the borrowed word takes a plural `-s`."
+      },
+      "visual_spec": {
+        "kind": "concept_map",
+        "title": "Three ways a German plural can sound",
+        "caption": "Tisch adds -e for Tische. Buch changes u to ü and adds -er for Bücher. Fenster keeps the same form, while its article changes from das to die in these labels.",
+        "alt_text": "Tisch adds -e for Tische. Buch changes u to ü and adds -er for Bücher. Fenster keeps the same form, while its article changes from das to die in these labels.",
+        "root": "One item or several?",
+        "nodes": [
+          {
+            "label": "der Tisch → die Tische",
+            "detail": "Add -e."
+          },
+          {
+            "label": "das Buch → die Bücher",
+            "detail": "Change u to ü and add -er."
+          },
+          {
+            "label": "das Fenster → die Fenster",
+            "detail": "Keep the noun form."
+          }
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Identifying Subject, Direct Object, Indirect Object & Prepositions",
+          "title": "Label one or several things",
           "difficulty": "Foundation",
-          "question": "Why does `'der Mann'` become `dem Mann` after `mit`, and `den Mann` after `für`?",
+          "question": "Make labels for one bottle, several bottles, one window, and several windows. Start from `die Flasche` and `das Fenster`.",
           "steps": [
-            "**Nominativ** (`wer/was?`): Subject -> `der Mann`.",
-            "**Akkusativ** (`wen/was?`): Direct object + prepositions **`für, ohne, gegen, um, durch, bis, entlang`** -> `den Mann` (only masculine singular changes from Nom!).",
-            "**Dativ** (`wem?`): Indirect recipient (`geben/helfen/danken`) + prepositions **`mit, zu, von, bei, aus, nach, seit, gegenüber`** -> `dem Mann` (plural adds `-n`).",
-            "**Genitiv** (`wessen?`): Possession + `wegen/trotz/während/statt` -> `des Mannes`."
+            "The plural of `Flasche` adds `-n`, giving `Flaschen`.",
+            "The plural of `Fenster` keeps the noun form, `Fenster`.",
+            "For these standalone plural labels, write `die` before both nouns. Keep German nouns capitalized."
           ],
-          "answer": "`mit` always governs Dativ (`dem Mann`); `für` always governs Akkusativ (`den Mann`).",
-          "exam_tip": "With `Wechselpräpositionen` (`in, an, auf, unter, über, vor, hinter, neben, zwischen`): **static location (`wo?`) -> Dativ**; **direction/motion (`wohin?`) -> Akkusativ**."
+          "answer": "Use `die Flasche` and `das Fenster` for one of each. Use `die Flaschen` and `die Fenster` for several."
         }
       ],
       "watch_out": [
-        {"mistake": "Using Akkusativ after `helfen`, `danken`, `gefallen`, or `gehören`.", "fix": "Memorize these high-frequency **Dativ verbs**: `Ich helfe dir` (NOT `dich`)."}
+        {
+          "mistake": "Using English-style -s for every plural, such as ‘Buchs’.",
+          "fix": "Recall the whole pair aloud, `das Buch → die Bücher`. Store the plural with each new word."
+        }
       ],
       "exercises": [
-        {"question": "Choose the article: `Ich fahre mit ___ Bus` (`der Bus`, masculine).", "type": "foundation", "hint": "`mit` is always Dativ.", "answer": "`dem` (`mit dem Bus`)"}
-      ]
+        {
+          "question": "Use `die Lampe` and the plural ending `-n` to write ‘the lamps’.",
+          "type": "foundation",
+          "hint": "Keep the capital letter and the plural article `die`.",
+          "answer": "`die Lampen`"
+        },
+        {
+          "question": "Write ‘the books’ and ‘two books’ using `das Buch`.",
+          "type": "foundation",
+          "hint": "The plural has an umlaut plus `-er`.",
+          "answer": "`die Bücher` and `zwei Bücher`."
+        }
+      ],
+      "deep_formal_note": "The dictionary articles der (masculine), die (feminine), and das (neuter) are nominative singular. The definite plural article is die in nominative and accusative. Productive suffixes give useful clues. Nouns built with -ung such as die Zeitung are feminine, and diminutives in -chen such as das Mädchen are neuter. The last noun of an ordinary compound sets the gender, as in die Haustür from das Haus and die Tür. Learn each plural separately even when an ending is predictable."
     },
     {
       "id": "DE0.4",
-      "title": "Noun Gender (`der / die / das`) & Plural Clues",
-      "summary": "Always learn nouns WITH their Nominativ article and plural form (`das Buch, Bücher`), backed by reliable suffix rules.",
+      "title": "Core Verbs in Present Tense: sein, haben & Regular -en",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "DE0.2",
+        "DE0.3"
+      ],
+      "plain_english_hook": "At a first meeting, you can say where you are, what you have, and what you do. Change who you are talking about and listen for the small changes in those words.",
+      "summary": "Use the present forms of sein, haben, and a regular -en verb in short statements.",
+      "intuitive_explanation": "A verb can tell you what someone does, has, or is. In `Ich lerne` (‘I learn’) and `Du lernst` (‘you learn’), the shared part `lern-` carries the meaning and the ending follows the person. `Sein` (‘to be’) and `haben` (‘to have’) are common enough to learn as whole phrases.",
+      "key_points": [
+        "The forms below follow ich (I), du (you, one familiar person), er/sie/es (he/she/it), wir (we), ihr (you, several familiar people), and sie/Sie (they/formal you), in that order.",
+        "For lernen, say lerne, lernst, lernt, lernen, lernt, lernen.",
+        "For sein, say bin, bist, ist, sind, seid, sind.",
+        "For haben, say habe, hast, hat, haben, habt, haben."
+      ],
+      "tiered_examples": {
+        "everyday": "At the door, hear `Ich bin da. Hast du den Schlüssel?` (‘I’m here. Do you have the key?’). Use `bin` to say you are there and `hast` to ask one person you know what they have.",
+        "academic": "In a class roll call, `Mira lernt Deutsch. Mira und Sami lernen Deutsch.` One named person takes `lernt`. Two take `lernen`.",
+        "domain": "A status update reads `Wir haben Zeit und testen heute` (‘We have time and are testing today’). Both forms go with `wir`. The first tells what the team has, and the second says what it does."
+      },
+      "visual_spec": {
+        "kind": "sentence_lanes",
+        "title": "Match the verb form to the person",
+        "caption": "With ich use lerne, bin, habe. With du use lernst, bist, hast. With wir use lernen, sind, haben.",
+        "alt_text": "With ich use lerne, bin, habe. With du use lernst, bist, hast. With wir use lernen, sind, haben.",
+        "columns": [
+          "Person",
+          "Verb · lernen",
+          "Verb · sein",
+          "Verb · haben"
+        ],
+        "rows": [
+          [
+            "ich",
+            "lerne",
+            "bin",
+            "habe"
+          ],
+          [
+            "du",
+            "lernst",
+            "bist",
+            "hast"
+          ],
+          [
+            "wir",
+            "lernen",
+            "sind",
+            "haben"
+          ]
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Reliable ending rules & compound nouns",
+          "title": "Introduce yourself, then describe a teammate",
           "difficulty": "Foundation",
-          "question": "Predict articles for `die Zeitung`, `das Mädchen`, `die Information`, `die Musik`, and `der Haustürschlüssel`.",
+          "question": "Fill in `Ich ___ müde. Du ___ Zeit. Er ___ Deutsch` with present forms of `sein`, `haben`, and `lernen` in that order.",
           "steps": [
-            "Nouns ending in **`-ung, -heit, -keit, -schaft, -tion, -sion, -ik, -tät`** are **`die` (feminine)**: `die Zeitung`, `die Information`, `die Musik`.",
-            "Diminutives **`-chen, -lein`** and infinitives-as-nouns (`das Lesen`) are **`das` (neuter)**: `das Mädchen`.",
-            "Compound nouns take the gender of their **LAST component**: `Haus` (`das`) + `Tür` (`die`) + `Schlüssel` (`der`) -> **`der` Haustürschlüssel**."
+            "Pair `ich` with `bin` to say ‘I am tired.’",
+            "Pair `du` with `hast` to say ‘You have time.’",
+            "Keep `lern-` from `lernen` and add `-t` for `er` (‘he’)."
           ],
-          "answer": "`-ung/-tion/-ik` -> `die`; `-chen` -> `das`; compounds use the final noun's article.",
-          "exam_tip": "Every plural in Nominativ/Akkusativ uses `die` regardless of singular gender (`der Tisch` -> `die Tische`)."
+          "answer": "`Ich bin müde. Du hast Zeit. Er lernt Deutsch.`"
         }
       ],
       "watch_out": [
-        {"mistake": "Guessing `das` from natural gender on `das Mädchen` or assigning first word's gender in a compound.", "fix": "Grammar suffix (`-chen` = neuter) and final noun always win."}
+        {
+          "mistake": "Extending the regular pattern to `sein` and writing `ich seine`.",
+          "fix": "Recall `ich bin` and `du bist` as whole phrases."
+        }
       ],
       "exercises": [
-        {"question": "What is the article of `Universität` (ending `-tät`) and `Freundschaft` (ending `-schaft`)?", "type": "foundation", "hint": "Abstract nouns in `-tät`, `-schaft`, `-tion`, `-ung`.", "answer": "Both are feminine: `die Universität`, `die Freundschaft`."}
-      ]
+        {
+          "question": "Fill the blanks in `Wir ___ Deutsch. Ihr ___ Deutsch` with forms of `lernen`.",
+          "type": "foundation",
+          "hint": "Wir and ihr take different endings.",
+          "answer": "`Wir lernen Deutsch. Ihr lernt Deutsch.`"
+        },
+        {
+          "question": "Change `Ich bin hier. Ich habe Zeit` to talk about Lea.",
+          "type": "foundation",
+          "hint": "A single person named Lea uses the same forms as `sie` (‘she’).",
+          "answer": "`Lea ist hier. Lea hat Zeit.`"
+        }
+      ],
+      "deep_formal_note": "The present form agrees in person and number with the subject. For some regular stems, an extra e helps pronunciation (arbeiten → du arbeitest). Verbs such as fahren change their stem vowel in the second- and third-person singular (du fährst, er fährt). Sein and haben also act as helper verbs in the Perfekt preview in DE0.6."
     },
     {
       "id": "DE0.5",
-      "title": "Essential Glue: Separable Prefixes, Modals, `sein/haben/werden` & `Perfekt`",
-      "summary": "Master five foundational verb mechanics that unlock A1–B2 speaking: `sein` vs `haben` vs `werden`, modal brackets, separable verbs (`aufstehen`), reflexive `sich`, and `Perfekt` past.",
+      "title": "Subject (Nominativ) vs Object (Akkusativ) in Everyday Phrases",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "DE0.2",
+        "DE0.3",
+        "DE0.4"
+      ],
+      "plain_english_hook": "Who spots whom when a dog and a boy meet? In German, the little word before each name can help you tell.",
+      "summary": "Distinguish the subject and direct object in everyday phrases and use the matching article.",
+      "intuitive_explanation": "In `Der Hund sieht den Jungen` (‘The dog sees the boy’), the dog is the one seeing. The subject has the Nominativ form. The person or thing seen is the direct object of `sehen`, so it has the Akkusativ form. Look for these two roles first, then check the articles.",
+      "key_points": [
+        "The masculine singular article changes from `der` to `den`. The feminine singular and plural stay `die`, and the neuter singular stays `das`."
+      ],
+      "tiered_examples": {
+        "everyday": "On a shopping trip, `Ich nehme den Apfel` means ‘I’ll take the apple.’ Learn `der Apfel` as the label and use `den Apfel` as what you take.",
+        "academic": "In an observation record, `Die Forscherin misst die Temperatur` means ‘The researcher measures the temperature.’ Both nouns have `die`. The meaning of ‘measures’ tells you who did the measuring and what was measured.",
+        "domain": "A bug report says `Das Update behebt den Fehler` (‘The update fixes the error’). The update is the subject. The item fixed is masculine, so `der Fehler` becomes `den Fehler`."
+      },
+      "visual_spec": {
+        "kind": "sentence_lanes",
+        "title": "Read the role before choosing der or den",
+        "caption": "When the gardener sees the dog, der Gärtner is the subject and den Hund the object. When the dog sees the gardener, der Hund is the subject and den Gärtner the object.",
+        "alt_text": "When the gardener sees the dog, der Gärtner is the subject and den Hund the object. When the dog sees the gardener, der Hund is the subject and den Gärtner the object.",
+        "columns": [
+          "Subject · Nominativ",
+          "Verb",
+          "Direct object · Akkusativ"
+        ],
+        "rows": [
+          [
+            "Der Gärtner",
+            "sieht",
+            "den Hund."
+          ],
+          [
+            "Der Hund",
+            "sieht",
+            "den Gärtner."
+          ]
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Tracing a separable verb vs `Nebensatz` vs `Perfekt`",
-          "difficulty": "Standard",
-          "question": "Compare `an|rufen` ('to call') in present main clause, `weil`-clause, and `Perfekt`.",
+          "title": "Follow who calls whom",
+          "difficulty": "Foundation",
+          "question": "Say ‘The teacher calls out to the boy’ and then swap the roles using `der Lehrer`, `der Junge`, and `rufen`.",
           "steps": [
-            "Main clause present: prefix detaches to the end -> `Ich **rufe** dich morgen **an**.`",
-            "`weil`-clause: verb joins prefix again at the end -> `..., weil ich dich morgen **anrufe**.`",
-            "`Perfekt` past (`haben` + `ge-` wedged between separable prefix and stem) -> `Ich **habe** dich **angerufen**.`"
+            "Start with the caller. Use `der Lehrer` as the subject in the first sentence.",
+            "The person called is the object of `rufen`. Use `den Jungen` and include the noun’s extra `-n`.",
+            "Swap the roles. The boy as subject is `der Junge` again, and the teacher as object is `den Lehrer`."
           ],
-          "answer": "Stressed prefixes (`ab-, an-, auf-, aus-, ein-, mit-, vor-, zurück-`) split in main clauses and glue back with `ge-` inside (`angerufen`).",
-          "exam_tip": "Intransitive motion/state-change verbs (`gehen, fahren, kommen, fliegen, aufstehen, einschlafen, passieren`) + `sein`/`bleiben`/`werden` form `Perfekt` with **`sein`**, not `haben`."
+          "answer": "`Der Lehrer ruft den Jungen. Der Junge ruft den Lehrer.`"
         }
       ],
       "watch_out": [
-        {"mistake": "Using `haben` with `fahren` or `passieren` (`Ich habe nach München gefahren`).", "fix": "Say `Ich bin nach München gefahren.` and `Was ist passiert?`"}
+        {
+          "mistake": "Giving every direct object the article `den`.",
+          "fix": "Use `den` for masculine singular nouns with this definite article. Compare `Ich sehe den Hund`, `die Katze`, and `das Kind`."
+        }
       ],
       "exercises": [
-        {"question": "How do you form `Perfekt` of `aufstehen` ('to get up', subject `ich`)?", "type": "standard", "hint": "Does `aufstehen` mark a state change (use `sein` or `haben`)?", "answer": "`Ich bin aufgestanden.` (`sein` auxiliary + `auf-ge-standen`)."}
-      ]
+        {
+          "question": "Choose the article in `Ich kaufe ___ Stift` using `der Stift` (‘the pen’).",
+          "type": "foundation",
+          "hint": "The pen is the thing being bought.",
+          "answer": "`Ich kaufe den Stift.`"
+        },
+        {
+          "question": "Which phrase is the direct object in `Die Frau liest das Buch` (‘The woman reads the book’)?",
+          "type": "foundation",
+          "hint": "Ask what is being read.",
+          "answer": "`das Buch`. The neuter definite article stays `das`."
+        }
+      ],
+      "deep_formal_note": "The subject controls finite-verb agreement and may occur after a fronted object, as in `Den Hund sieht der Gärtner`. The accusative also appears after certain prepositions, such as für, and the difference between nominative and accusative extends beyond definite articles. Compare ein Hund → einen Hund and ich → mich. Nouns in the weak masculine pattern, such as Junge and Nachbar, also change in the accusative singular."
     },
     {
       "id": "DE0.6",
-      "title": "High-Yield A2–B2 Bridges: Adjective Endings, `zu + Infinitiv` & `Konjunktiv II`",
-      "summary": "Keep four recurring B1–B2 structures handy as a one-page reference: definite vs indefinite adjective endings, `um ... zu`, `Passiv` (`werden` + Partizip II), and polite/hypothetical `Konjunktiv II`.",
+      "title": "Preview Bridge: Separable Verbs, Perfekt, Dativ & Word Order",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "supporting",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "DE0.2",
+        "DE0.4",
+        "DE0.5"
+      ],
+      "plain_english_hook": "You can already tell someone what you do today. Now try saying what you did yesterday and who came along.",
+      "summary": "Preview the German verb bracket in everyday present and past statements, and learn two useful Dativ phrases.",
+      "intuitive_explanation": "Treat the sentence like a frame. In `Ich kaufe heute ein` (‘I’m shopping today’), the two pieces of `einkaufen` frame `heute`. In `Ich habe gestern eingekauft` (‘I shopped yesterday’), the helper `habe` and the past form `eingekauft` do the same job. This verb frame is called the Satzklammer. Add short chunks such as `mit dem Bus` (‘by bus’) as complete pieces.",
+      "key_points": [
+        "For the spoken past (Perfekt), start with `ich habe eingekauft` and `ich bin gefahren`.",
+        "Dativ is another form a noun group can take. Learn `mit dem Bus` as one chunk and look for the recipient in `Ich gebe der Frau das Buch` (‘I give the woman the book’)."
+      ],
+      "tiered_examples": {
+        "everyday": "On the phone, `Ich stehe um sieben auf` means ‘I get up at seven.’ Yesterday it was `Ich bin um sieben aufgestanden`. Listen for how the two ends of the frame change.",
+        "academic": "A timetable exercise pairs `Der Kurs fängt um neun an` with `Der Kurs hat um neun angefangen`. In each statement, the last piece completes the verb for ‘start’.",
+        "domain": "In a team handover, `Ich habe der Kollegin die Datei geschickt` means ‘I sent the file to my colleague.’ `Der Kollegin` gives the recipient, and `geschickt` completes what happened."
+      },
+      "visual_spec": {
+        "kind": "sentence_lanes",
+        "title": "The Satzklammer in a present and past statement",
+        "caption": "In ‘Heute kaufe ich mit Lea ein’, kaufe and ein frame the middle. In ‘Gestern habe ich mit Lea eingekauft’, habe and eingekauft frame it.",
+        "alt_text": "In ‘Heute kaufe ich mit Lea ein’, kaufe and ein frame the middle. In ‘Gestern habe ich mit Lea eingekauft’, habe and eingekauft frame it.",
+        "columns": [
+          "Start",
+          "Finite verb",
+          "Middle",
+          "Right bracket"
+        ],
+        "rows": [
+          [
+            "Heute",
+            "kaufe",
+            "ich mit Lea",
+            "ein."
+          ],
+          [
+            "Gestern",
+            "habe",
+            "ich mit Lea",
+            "eingekauft."
+          ]
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Spotting `werden`'s three roles cleanly",
-          "difficulty": "Standard",
-          "question": "Distinguish `werden` + Noun/Adj, `werden` + Infinitiv, and `werden` + Partizip II.",
+          "title": "Tell a friend about yesterday’s trip",
+          "difficulty": "Foundation",
+          "question": "Change `Ich fahre heute mit dem Bus` (‘I’m going by bus today’) to a Perfekt statement starting with `Gestern`.",
           "steps": [
-            "`werden` + Noun/Adj = **become**: `Es wird kalt.` ('It is getting cold.')",
-            "`werden` + Infinitiv = **Future (`Futur I`)**: `Wir werden bald testen.` ('We will test soon.')",
-            "`werden` + Partizip II = **Passive voice (`Vorgangspassiv`)**: `Der Code wird geprüft.` ('The code is being checked.')"
+            "For this trip, use `sein` as the helper with `fahren`. The `ich` form is `bin`.",
+            "Put `Gestern` first, followed by `bin` and then `ich`.",
+            "Keep `mit dem Bus` together in the middle. Place the past form `gefahren` at the right end of this sentence."
           ],
-          "answer": "Always scan the right end of the clause (`Infinitiv` vs `Partizip II`) to decode `werden`!",
-          "exam_tip": "Use `hätte gern` / `wäre` / `könnte` / `würde + Infinitiv` for polite requests & unreal B1/B2 hypotheses, and **`Konjunktiv II` past** (`Ich hätte das gemacht` / `Ich wäre gekommen`) for regrets."
+          "answer": "`Gestern bin ich mit dem Bus gefahren.` (‘Yesterday I went by bus.’)"
         }
       ],
       "watch_out": [
-        {"mistake": "Translating English 'I become a coffee' with `bekommen` vs `werden`.", "fix": "`bekommen` = 'to receive/get' (`Ich bekomme einen Kaffee`); `werden` = 'to become'."}
+        {
+          "mistake": "Leaving a separable verb together in a plain statement, as in `Ich einkaufe heute`.",
+          "fix": "Keep the two pieces apart here, as in `Ich kaufe heute ein`. In the Perfekt use the paired forms `habe` and `eingekauft`."
+        }
       ],
       "exercises": [
-        {"question": "Translate the passive clause: `Die Daten werden gespeichert.`", "type": "foundation", "hint": "`werden` + Partizip II (`gespeichert` = saved/stored).", "answer": "`The data are being saved / stored.`"}
+        {
+          "question": "Choose the helper and complete `Ich ___ gestern eingekauft`.",
+          "type": "foundation",
+          "hint": "`Einkaufen` uses `haben` in this pattern.",
+          "answer": "`Ich habe gestern eingekauft.`"
+        },
+        {
+          "question": "In `Ich gebe dem Kind das Buch` (‘I give the child the book’), which phrase names the recipient?",
+          "type": "foundation",
+          "hint": "Ask who gets the book.",
+          "answer": "`dem Kind`. It is in the Dativ."
+        }
+      ],
+      "deep_formal_note": [
+        "With a separable verb, a basic weil-clause reunites the prefix and verb (`weil ich heute einkaufe`). In the Perfekt of this example, the participle precedes the finite helper (`weil ich gestern eingekauft habe`). A modal creates another bracket (`Ich muss heute einkaufen`). The Perfekt helper depends on the verb and its use. Learn `ist nach Hause gefahren` alongside `hat den Wagen gefahren`.",
+        "Dativ marks the recipient of verbs like geben and also appears after mit. Two-way prepositions can mark a location (`Ich laufe im Park`, Dativ) or a destination (`Ich laufe in den Park`, Akkusativ). Both sentences describe motion.",
+        "For later A2–B2 review, compare adjective endings in `der neue Plan` and `ein neuer Plan`. The process passive uses `werden` plus a participle (`Der Plan wird geprüft`), and the purpose construction `um … zu` introduces a goal (`Ich lerne, um den Kurs zu bestehen`). Konjunktiv II can make a request polite (`Ich hätte gern einen Kaffee`) or frame an unreal condition (`Wenn ich Zeit hätte, käme ich mit`)."
       ]
     }
   ]

@@ -1382,10 +1382,18 @@ UNIT0_SPEC = {
     "computer-vision": ("Unit 0 · Arrays, Signals & Gradients for Vision", "unit0-cv-foundations.json"),
     "cloud-computing": ("Unit 0 · Linux CLI, HTTP & Containers Foundations", "unit0-cloud-foundations.json"),
     "oop-functional-python": ("Unit 0 · Pre-OOP Python, Tests & Architecture Refresher", "unit0-oop-foundations.json"),
+    "communication-business": ("Unit 0 · Communication & Evidence Foundations", "unit0-comm-foundations.json"),
+    "interdisciplinary-knowledge": ("Unit 0 · Inquiry, Evidence & Synthesis Foundations", "unit0-interdisciplinary-foundations.json"),
 }
-UNIT0_PREFIXES = ("P0.", "S0.", "PY0.", "SQL0.", "DEC0.", "DE0.", "ES0.", "AI0.", "CV0.", "CC0.", "OOP0.")
+UNIT0_PREFIXES = ("P0.", "S0.", "PY0.", "SQL0.", "DEC0.", "DE0.", "ES0.", "AI0.", "CV0.", "CC0.", "OOP0.",
+                  "CB0.", "IK0.")
 _UNIT0_CACHE = {}
 _P0_SUB_ORDER = {"division": 1, "mixed": 2}
+_UNIT0_DENSE = re.compile(
+    r"\b(?:field\s+(?:axioms?|properties)|(?:real|university(?:-level)?)\s+analysis|taylor\s+series|"
+    r"bounds[-\s]+checking|bytecode|cpython\s+vm|pyodide|three[-\s]+valued\s+logic|schwas?|"
+    r"pro[-\s]+drop|hypervisors?)\b", re.I
+)
 
 
 def is_unit0_section(course: str, section_id: str) -> bool:
@@ -1393,14 +1401,15 @@ def is_unit0_section(course: str, section_id: str) -> bool:
 
 
 def _p0_sort_key(topic_id: str) -> tuple[int, int, int, str]:
-    """Sort P0.5.division/mixed cleanly and handle S0/PY0/SQL0/DEC0/DE0/ES0/AI0/CV0/CC0/OOP0 foundation IDs."""
-    m = re.fullmatch(r"(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP)(\d+)\.(\d+)(?:\.([a-z0-9_-]+))?", str(topic_id or "").strip(), re.I)
+    """Sort foundation IDs numerically, preserving the named P0.5 follow-ups."""
+    m = re.fullmatch(r"(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)(\d+)\.(\d+)(?:\.([a-z0-9_-]+))?",
+                     str(topic_id or "").strip(), re.I)
     if not m:
         return (999, 999, 999, str(topic_id))
     unit_num = int(m.group(1))
     sec_num = int(m.group(2))
     sub = (m.group(3) or "").lower()
-    sub_rank = _P0_SUB_ORDER.get(sub, 0 if not sub else 50)
+    sub_rank = int(sub) + 2 if sub.isdecimal() else _P0_SUB_ORDER.get(sub, 0 if not sub else 50)
     return (unit_num, sec_num, sub_rank, sub)
 
 
@@ -1435,7 +1444,23 @@ def _load_unit0_rich(root=None, course: str = "math-analysis") -> dict:
         return {}
 
 
-def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str:
+def _u0_items(value):
+    return value if isinstance(value, list) else [value] if value is not None else []
+
+
+def _u0_micro_steps(topic):
+    prefix = f"{topic.get('id')}."
+    for index, step in enumerate(_u0_items(topic.get("micro_steps")), 1):
+        if isinstance(step, str):
+            step = {"summary": step}
+        if isinstance(step, dict):
+            sid = step.get("id")
+            if not isinstance(sid, str) or not SAFE_ID.fullmatch(sid) or not sid.startswith(prefix):
+                sid = f"{prefix}{index}"
+            yield sid, step
+
+
+def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None, *, course="math-analysis") -> str:
     render_mod = (eng or {}).get("render")
     tex_inst = None
     if render_mod is not None and hasattr(render_mod, "Renderer"):
@@ -1462,10 +1487,27 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
                 pass
         return _esc_u0(text)
 
+    def text_blocks(value):
+        if isinstance(value, str) and value.strip():
+            return f'<p>{fmt(value)}</p>'
+        if isinstance(value, list):
+            return "".join(text_blocks(item) for item in value)
+        if isinstance(value, dict):
+            heading = f'<h5>{fmt(value["title"])}</h5>' if value.get("title") else ""
+            return heading + "".join(text_blocks(value.get(key)) for key in (
+                "text", "summary", "scenario", "question", "example", "explanation", "reasoning", "answer"
+            ))
+        return ""
+
     tid = _esc_u0(topic.get("id", ""))
     title = fmt(topic.get("title", tid))
-    summary = fmt(topic.get("summary") or f"Foundation fluency for {topic.get('title', tid)} before university-level Analysis.")
-    intuition = fmt(topic.get("intuitive_explanation") or "")
+    summary = str(topic.get("summary") or "").strip()
+    hook = str(topic.get("plain_english_hook") or "").strip()
+    intuition = str(topic.get("intuitive_explanation") or "").strip()
+    formal_summary = summary if (hook and summary != hook) or _UNIT0_DENSE.search(summary) else ""
+    opening = hook or (summary if not formal_summary else "")
+    if not opening and not intuition:
+        opening = "Practise this skill before using it in later lessons."
     key_points = [kp for kp in (topic.get("key_points") or []) if kp]
     considerations = [c for c in (topic.get("considerations") or []) if c]
     defs = [d for d in (topic.get("definitions") or []) if isinstance(d, dict)]
@@ -1481,59 +1523,77 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
     exercises = [q for q in (topic.get("exercises") or []) if isinstance(q, dict)]
 
     parts = [
-        f'<section class="sec-body" data-topic-id="{tid}">',
+        f'<section class="sec-body" data-topic-id="{tid}" data-course="{_esc_u0(course)}">',
         f'<h3><span class="num title" data-atom="number">{tid}</span> <span class="ttl title" data-atom="title">{title}</span></h3>',
-        f'<div class="focus"><h5>Foundation Bridge ({index + 1} of {total})</h5><p>{summary}</p>',
+        f'<div class="focus" data-layer="1"><h5>Foundation Bridge ({index + 1} of {total})</h5>',
     ]
+    badges = []
+    stage = topic.get("stage")
+    tier = str(topic.get("tier") or "").lower()
+    if stage:
+        stage_label = re.sub(r"[_-]+", " ", str(stage)).capitalize()
+        badges.append(f'<span class="u0-stage-pill">{_esc_u0(stage_label)}</span>')
+    if tier in {"essential", "supporting", "enrichment"}:
+        badges.append(f'<span class="u0-tier-pill" data-tier="{tier}">{tier.title()}</span>')
+    relevance = [f'<span class="u0-relevance-pill">{fmt(unit)}</span>'
+                 for unit in _u0_items(topic.get("unit_relevance")) if isinstance(unit, str) and unit.strip()]
+    if relevance:
+        badges.extend(relevance)
+    if badges:
+        parts.append(f'<div class="u0-pills">{"".join(badges)}</div>')
+    if opening:
+        parts.append(f'<p class="u0-hook">{fmt(opening)}</p>')
+    prerequisites = [fmt(p) for p in _u0_items(topic.get("prereq_ids")) if isinstance(p, str) and p.strip()]
+    if prerequisites:
+        parts.append(f'<p><strong>Prerequisites</strong> {", ".join(prerequisites)}</p>')
+    objectives = [fmt(o) for o in _u0_items(topic.get("learning_objectives")) if isinstance(o, str) and o.strip()]
+    if objectives:
+        parts.append('<h5>Learning objectives</h5><ul>' + "".join(f'<li>{o}</li>' for o in objectives) + '</ul>')
     if intuition:
-        parts.append(f'<h5>Why it works from scratch</h5><p>{intuition}</p>')
+        parts.append(f'<h5>Why it works from scratch</h5><p>{fmt(intuition)}</p>')
     if key_points:
         parts.append('<h5>Key points</h5><ul>' + "".join(f'<li>{fmt(kp)}</li>' for kp in key_points) + '</ul>')
-    if considerations:
-        parts.append('<h5>Rules &amp; things to consider before starting</h5><ul>' + "".join(f'<li>{fmt(c)}</li>' for c in considerations) + '</ul>')
-    if procedure:
-        parts.append('<h5>Step-by-step procedure</h5><ol class="steps">' + "".join(f'<li>{fmt(st)}</li>' for st in procedure) + '</ol>')
     parts.append('</div>')
 
-    diagrams = [d for d in (topic.get("diagrams") or []) if isinstance(d, dict) and isinstance(d.get("svg"), str) and safe_fragment(d["svg"])]
-    if diagrams:
-        dcards = []
-        for dg in diagrams:
-            cap = f'<figcaption class="u0-figcap">{fmt(dg.get("caption"))}</figcaption>' if dg.get("caption") else ""
-            dcards.append(f'<figure class="u0-figure"><div class="u0-svg-wrap">{dg["svg"]}</div>{cap}</figure>')
+    def end_layer(start, number):
+        if len(parts) > start:
+            parts.insert(start, f'<div class="u0-layer" data-layer="{number}">')
+            parts.append('</div>')
+        return len(parts)
+
+    layer_start = len(parts)
+    dcards = []
+    svg_engine = (eng or {}).get("svg")
+    for visual in [*_u0_items(topic.get("diagrams")), *_u0_items(topic.get("visual_spec"))]:
+        spec = visual if isinstance(visual, dict) else {"svg": visual}
+        drawn = spec.get("svg")
+        if spec.get("kind") and svg_engine is not None:
+            try:
+                drawn = svg_engine.render(_normalize_visual_payload(spec))
+            except Exception:  # noqa: BLE001 - the written lesson stays available if its visual cannot render
+                pass
+        caption = spec.get("caption") or spec.get("title")
+        if isinstance(drawn, str) and re.match(r"\s*<svg\b", drawn) and safe_fragment(drawn):
+            cap = f'<figcaption class="u0-figcap">{fmt(caption)}</figcaption>' if caption else ""
+            dcards.append(f'<figure class="u0-figure"><div class="u0-svg-wrap">{drawn}</div>{cap}</figure>')
+        elif caption or spec.get("description"):
+            dcards.append(f'<p>{fmt(spec.get("description") or caption)}</p>')
+    if dcards:
         parts.append(f'<section class="grp role-diagrams"><h4>Visual mental models</h4>{"".join(dcards)}</section>')
 
-    if how_to:
-        gcards = []
-        for g in how_to:
-            when_h = f'<div class="howto-when"><p class="kv"><b class="k">When to use</b> <span class="v">{fmt(g.get("when_to_use"))}</span></p></div>' if g.get("when_to_use") else ''
-            cons = g.get("considerations") or []
-            if isinstance(cons, list) and cons:
-                cons_h = '<div class="howto-cons"><p class="kv"><b class="k">Before you start</b></p><ul>' + "".join(f'<li>{fmt(c)}</li>' for c in cons) + '</ul></div>'
-            elif isinstance(cons, str) and cons.strip():
-                cons_h = f'<div class="howto-cons"><p class="kv"><b class="k">Before you start</b> <span class="v">{fmt(cons)}</span></p></div>'
-            else:
-                cons_h = ''
-            steps_li = []
-            for st in (g.get("steps") or []):
-                if isinstance(st, dict):
-                    st_t = f'<strong class="howto-step-title">{fmt(st.get("title"))}</strong>' if st.get("title") else ''
-                    st_a = f'<div class="howto-step-act">{fmt(st.get("action"))}</div>' if st.get("action") else ''
-                    st_w = f'<div class="howto-step-why">{fmt(st.get("why"))}</div>' if st.get("why") else ''
-                    steps_li.append(f'<li>{st_t}{st_a}{st_w}</li>')
-                else:
-                    steps_li.append(f'<li><div class="howto-step-body">{fmt(st)}</div></li>')
-            sheet_h = f'<div class="howto-sheet"><p class="kv"><b class="k">On the exam sheet</b> <span class="v">{fmt(g.get("exam_sheet"))}</span></p></div>' if g.get("exam_sheet") else ''
-            fix_h = f'<div class="howto-fix"><p class="kv"><b class="k">Catch &amp; fix</b> <span class="v">{fmt(g.get("catch_and_fix"))}</span></p></div>' if g.get("catch_and_fix") else ''
-            gcards.append(
-                f'<div class="howto-card"><h5 class="howto-title">{fmt(g.get("title", "How to"))}</h5>'
-                f'{when_h}{cons_h}<ol class="howto-steps">{"".join(steps_li)}</ol>{sheet_h}{fix_h}</div>'
-            )
-        parts.append(f'<section class="grp role-howto"><h4>How-to recipes</h4>{"".join(gcards)}</section>')
-
-    if defs:
-        dl = "".join(f'<dt>{fmt(d.get("term"))}</dt><dd>{fmt(d.get("meaning"))}</dd>' for d in defs)
-        parts.append(f'<section class="defs"><h4>Definitions</h4><dl>{dl}</dl></section>')
+    notation = topic.get("notation_guide")
+    if isinstance(notation, dict) and not any(key in notation for key in ("latex", "symbol", "term")):
+        notation = [{"symbol": symbol, "meaning": meaning} for symbol, meaning in notation.items()]
+    notation_rows = []
+    for entry in _u0_items(notation):
+        if isinstance(entry, dict):
+            symbol = fmt_math(entry["latex"], inline=True) if entry.get("latex") else fmt(entry.get("symbol") or entry.get("term"))
+            label = f' <span>{fmt(entry["spoken"])}</span>' if entry.get("spoken") else ""
+            meaning = fmt(entry.get("meaning") or entry.get("definition") or entry.get("explanation"))
+            notation_rows.append(f'<dt>{symbol}{label}</dt><dd>{meaning}</dd>')
+    notation_html = f'<dl>{"".join(notation_rows)}</dl>' if notation_rows else text_blocks(notation)
+    if notation_html:
+        parts.append(f'<section class="grp role-notation"><h4>Notation guide</h4>{notation_html}</section>')
 
     sym_ref = [sr for sr in (topic.get("symbol_reference") or []) if isinstance(sr, dict)]
     if sym_ref:
@@ -1560,6 +1620,11 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
             '<div class="scroll"><table class="symref-table"><thead><tr><th>Symbol</th><th>Read aloud / Topic</th><th>Meaning &amp; Trap</th></tr></thead>'
             f'<tbody>{"".join(rows_html)}</tbody></table></div></details></section>'
         )
+
+    layer_start = end_layer(layer_start, 2)
+    if defs:
+        dl = "".join(f'<dt>{fmt(d.get("term"))}</dt><dd>{fmt(d.get("meaning") or d.get("definition"))}</dd>' for d in defs)
+        parts.append(f'<section class="defs"><h4>Definitions</h4><dl>{dl}</dl></section>')
 
     if formulas:
         fcards = []
@@ -1606,6 +1671,55 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
         )
         parts.append(f'<section class="grp role-recognition"><h4>How to recognize &amp; identify what is asked</h4>{rcards}</section>')
 
+    if considerations or procedure:
+        parts.append('<section class="grp role-procedure"><h4>How to apply it</h4>')
+        if considerations:
+            parts.append('<ul>' + "".join(f'<li>{fmt(c)}</li>' for c in considerations) + '</ul>')
+        if procedure:
+            parts.append('<ol class="steps">' + "".join(f'<li>{fmt(st)}</li>' for st in procedure) + '</ol>')
+        parts.append('</section>')
+
+    if how_to:
+        gcards = []
+        for g in how_to:
+            when_h = f'<div class="howto-when"><p class="kv"><b class="k">When to use</b> <span class="v">{fmt(g.get("when_to_use"))}</span></p></div>' if g.get("when_to_use") else ''
+            cons = g.get("considerations") or []
+            if isinstance(cons, list) and cons:
+                cons_h = '<div class="howto-cons"><p class="kv"><b class="k">Before you start</b></p><ul>' + "".join(f'<li>{fmt(c)}</li>' for c in cons) + '</ul></div>'
+            elif isinstance(cons, str) and cons.strip():
+                cons_h = f'<div class="howto-cons"><p class="kv"><b class="k">Before you start</b> <span class="v">{fmt(cons)}</span></p></div>'
+            else:
+                cons_h = ''
+            steps_li = []
+            for st in (g.get("steps") or []):
+                if isinstance(st, dict):
+                    st_t = f'<strong class="howto-step-title">{fmt(st.get("title"))}</strong>' if st.get("title") else ''
+                    st_a = f'<div class="howto-step-act">{fmt(st.get("action"))}</div>' if st.get("action") else ''
+                    st_w = f'<div class="howto-step-why">{fmt(st.get("why"))}</div>' if st.get("why") else ''
+                    steps_li.append(f'<li>{st_t}{st_a}{st_w}</li>')
+                else:
+                    steps_li.append(f'<li><div class="howto-step-body">{fmt(st)}</div></li>')
+            sheet_h = f'<div class="howto-sheet"><p class="kv"><b class="k">On the exam sheet</b> <span class="v">{fmt(g.get("exam_sheet"))}</span></p></div>' if g.get("exam_sheet") else ''
+            fix_h = f'<div class="howto-fix"><p class="kv"><b class="k">Catch &amp; fix</b> <span class="v">{fmt(g.get("catch_and_fix"))}</span></p></div>' if g.get("catch_and_fix") else ''
+            gcards.append(
+                f'<div class="howto-card"><h5 class="howto-title">{fmt(g.get("title", "How to"))}</h5>'
+                f'{when_h}{cons_h}<ol class="howto-steps">{"".join(steps_li)}</ol>{sheet_h}{fix_h}</div>'
+            )
+        parts.append(f'<section class="grp role-howto"><h4>How-to recipes</h4>{"".join(gcards)}</section>')
+
+    micro_cards = []
+    for step_id, step in _u0_micro_steps(topic):
+        step_heading = fmt(step.get("title") or step_id)
+        body = text_blocks(step.get("plain_english_hook") or step.get("summary"))
+        body += "".join(text_blocks(step.get(key)) for key in ("intuitive_explanation", "explanation", "content", "example"))
+        actions = step.get("steps")
+        if isinstance(actions, list) and actions:
+            body += '<ol>' + "".join(f'<li>{fmt(action)}</li>' for action in actions) + '</ol>'
+        micro_cards.append(f'<li class="u0-micro-step" id="{_esc_u0(step_id)}"><h5>{step_heading}</h5>{body}</li>')
+    if micro_cards:
+        parts.append(f'<section class="grp role-micro-steps"><h4>Break it down</h4>'
+                     f'<ol class="u0-micro-steps">{"".join(micro_cards)}</ol></section>')
+
     if alternatives:
         acards = []
         for a in alternatives:
@@ -1642,6 +1756,17 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
         if ecards:
             parts.append(f'<section class="grp role-exam-phrasing"><details class="u0-fold"><summary>How Easy / Medium / Hard / Tricky exam questions look</summary>{"".join(ecards)}</details></section>')
 
+    layer_start = end_layer(layer_start, 3)
+    tiered = topic.get("tiered_examples")
+    if isinstance(tiered, dict):
+        cards = []
+        for label in ("Everyday", "Academic", "Domain"):
+            body = text_blocks(tiered.get(label.lower()))
+            if body:
+                cards.append(f'<div class="u0-example"><h5>{label}</h5>{body}</div>')
+        if cards:
+            parts.append(f'<section class="grp role-tiered-examples"><h4>Examples</h4>'
+                         f'<div class="u0-tiered-examples">{"".join(cards)}</div></section>')
     if worked:
         wcards = []
         for ex in worked:
@@ -1685,6 +1810,7 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
             )
         parts.append(f'<section class="grp role-worked"><h4>Worked examples</h4>{"".join(wcards)}</section>')
 
+    layer_start = end_layer(layer_start, 4)
     if mistakes:
         tcards = "".join(
             f'<div class="trap"><p class="mistake"><strong>Watch out:</strong> {fmt(m.get("mistake", ""))}</p>'
@@ -1693,6 +1819,7 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
         )
         parts.append(f'<section class="caution trap-cards role-mistake"><h4>Watch out</h4>{tcards}</section>')
 
+    layer_start = end_layer(layer_start, 5)
     if exercises:
         qcards = []
         for idx_q, q in enumerate(exercises, start=1):
@@ -1708,6 +1835,11 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None) -> str
             )
         parts.append(f'<section class="practice"><h4>Recall</h4>{"".join(qcards)}</section>')
 
+    end_layer(layer_start, 6)
+    formal = text_blocks(formal_summary) + text_blocks(topic.get("deep_formal_note"))
+    if formal:
+        parts.append('<details class="u0-deep-note"><summary>Deep / Formal Reference Note</summary>'
+                     f'<div data-layer="7">{formal}</div></details>')
     parts.append('</section>')
     return "\n".join(parts)
 
@@ -1744,12 +1876,20 @@ def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) 
     sections = []
     for idx, t in enumerate(p0_topics):
         merged = {**t, **rich.get(t["id"], {})}
+        aliases = {alias: None for field in ("aliases", "legacy_ids") for alias in _u0_items(merged.get(field))
+                   if isinstance(alias, str) and SAFE_ID.fullmatch(alias)}
+        for step_id, step in _u0_micro_steps(merged):
+            aliases[step_id] = step_id
+            for alias in _u0_items(step.get("aliases")):
+                if isinstance(alias, str) and SAFE_ID.fullmatch(alias):
+                    aliases[alias] = step_id
         sections.append({
             "id": t["id"],
             "topic_id": t["id"],
             "title": f"{t['id']} · {merged.get('title') or t['id']}",
             "priority": "high",
-            "_unit0_html": _render_unit0_fragment(merged, idx, len(p0_topics), eng=eng),
+            "_unit0_html": _render_unit0_fragment(merged, idx, len(p0_topics), eng=eng, course=course),
+            "_unit0_aliases": aliases,
         })
     return {**view, "units": [{"id": UNIT0_ID, "number": 0, "title": unit0_title, "sections": sections}, *units]}
 
@@ -1768,6 +1908,12 @@ def study_section(course: str, section_id: str, *, root=None, data_root=None, en
                 "detail": "This course's study guide is not published yet."}
     rows = _order(view)
     index = next((i for i, (_, s) in enumerate(rows) if s["id"] == section_id), None)
+    anchor = None
+    if index is None:
+        matches = [(i, s["_unit0_aliases"][section_id]) for i, (_, s) in enumerate(rows)
+                   if section_id in s.get("_unit0_aliases", {})]
+        if len(matches) == 1:
+            index, anchor = matches[0]
     if index is None:
         raise KeyError("No such section in this course guide")
     unit_sec = rows[index][1]
@@ -1792,6 +1938,7 @@ def study_section(course: str, section_id: str, *, root=None, data_root=None, en
         "prev": _brief(*rows[index - 1]) if index > 0 else None,
         "next": _brief(*rows[index + 1]) if index + 1 < len(rows) else None,
         "html": fragment,
+        **({"anchor": anchor} if anchor else {}),
         "glossary": _glossary(view, fragment),
     }
 
@@ -1813,5 +1960,17 @@ def dispatch_render(hub, method, parts, payload, query):
     if len(parts) == 4 and parts[0] == "courses" and parts[2] == "study" and method == "GET":
         if parse_qs(query or ""):
             raise ValueError("The study route takes no query")
-        return study_section(parts[1], parts[3])
+        course = parts[1]
+        result = study_section(course, parts[3])
+        section = result.get("section") or {}
+        if section.get("unit_id") == UNIT0_ID:
+            from tutor_engine import topic_readiness
+
+            try:
+                record = hub.resume(course)
+                attempts = (record.get("progress") or {}).get("attempts") or []
+                section["readiness"] = topic_readiness(attempts, topic_id=section["id"])
+            except Exception:  # advisory telemetry must never interrupt reading
+                pass
+        return result
     raise KeyError("Unknown route")

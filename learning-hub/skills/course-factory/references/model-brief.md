@@ -1,17 +1,18 @@
 # Model brief template
 
 The model step of the course factory, as a prompt. `python aion.py course factory <slug>` writes the
-course's own brief to `output/<slug>/assets/factory/model-brief.md` from this shape: the official
-structure, the sources read and not read, and the type-specific rules. Use this template when you
-hand the model step to a model yourself, or to check that a generated brief carries every rule.
+course's own brief to `output/<slug>/assets/factory/model-brief.md`. Use the generated intake and
+structure details together with this template when you hand the model step to a model. Include the
+Gate 7 instructions in that handoff.
 
-Fill the `<...>` slots. Keep every line: each one is a rule the scorecard or the validator checks.
+Fill the `<...>` slots and keep every authoring rule.
 
 ---
 
 You are writing the content contract of the course `<slug>` (`<course name>`, course type
-`<procedural | hybrid | conceptual | language>`). Write two files and nothing else:
-`input/<slug>/study_package.json` and `input/<slug>/method_cards.json`.
+`<procedural | hybrid | conceptual | language>`). Write `input/<slug>/study_package.json` and
+`input/<slug>/method_cards.json`. When the course uses a standalone Unit 0, apply the Gate 7 rules
+to the matching `setup/unit0-*.json` as part of the course authoring handoff.
 
 ## Inputs
 
@@ -73,6 +74,19 @@ Math: every symbol, formula and quantity in prose goes inside `$..$`; `expressio
 `format: "math"` steps hold LaTeX without `$`; code steps are `format: "code"`. In JSON, escape every
 backslash (`\\frac`). Every question, problem and example has its answer.
 
+## Gate 7 authoring rules
+
+Apply [Pedagogy & Beginner-First Guardrails](quality-rulebook.md#gate-7-pedagogy--beginner-first-guardrails)
+to each Unit 0 input the course ships. In a study package use `unit0.topics`. In a standalone
+Unit 0 file use `topics`. Build **L0 Absolute Zero**, **L1 Foundations**, and **L2 Prerequisite Bridge**
+inside Unit 0, then keep the declared syllabus in **L3 Official Units**.
+Use plain, familiar `true_zero` hooks at L0. Keep beginner-jump jargon such as `Field Axioms`,
+`Taylor series`, `bytecode`, `CPython VM`, `three-valued logic`, and `schwa` out of these hooks.
+Order stable topic IDs so each `prereq_ids` dependency is already taught. Give every topic distinct
+`tiered_examples` for `everyday`, `academic`, and `domain` in that order, with zero copy-paste
+boilerplate. Add a drawable `visual_spec` or `diagrams` entry that explains the concept with a visual
+and plain text.
+
 ## method_cards.json
 
 `{"schema": "method-cards/1", "label": "authored-R15", "applies_to": ["<meta.course_code>"],
@@ -88,8 +102,10 @@ backslash (`\\frac`). Every question, problem and example has its answer.
 
 Run, from `learning-hub/learning-protocol/`:
 
-1. `python -B -m tools.method_cards build <slug> --write` (records the check outputs);
-2. `python aion.py course factory <slug> --from-stage validate` (validate, build, the six gates);
-3. `python aion.py course quality <slug>`: fix every `FIX` line until it prints `QUALITY OK`.
+1. `python -B -m tools.method_cards build <slug> --write` records the check outputs.
+2. `python aion.py course factory <slug> --from-stage validate` builds and runs the factory gates.
+3. `python aion.py course quality <slug>` and fix every `FIX` line until it prints `QUALITY OK`.
+4. Run `python tools/course_factory/pedagogy_gate.py <unit0-input>` for each final carrier.
+   Record `PEDAGOGY OK` and `QUALITY OK` and rerun both checks after any fixes.
 
 Report what you could not do, and which sources stayed unread, in plain words.

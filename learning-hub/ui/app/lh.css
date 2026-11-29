@@ -1776,6 +1776,49 @@
   .lh-reader mark.lh-concept-mark { transition: none; }
 }
 
+/* Unit 0 foundations */
+.lh-app .u0-pills {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-block: 8px 12px; min-width: 0;
+}
+.lh-app :is(.u0-tier-pill, .u0-stage-pill, .u0-relevance-pill, .u0-readiness-badge) {
+  display: inline-flex; align-items: center; max-width: 100%; padding: 4px 10px;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r-pill);
+  background: var(--lh-card); color: var(--lh-text);
+  font: 600 12px/1.35 var(--lh-sans); overflow-wrap: anywhere;
+}
+.lh-app .u0-stage-pill { background: var(--lh-soft); color: var(--lh-accent); }
+.lh-app .u0-tier-pill[data-tier="essential"],
+.lh-app .u0-readiness-badge[data-status="ready"] {
+  color: var(--lh-success);
+  background: color-mix(in srgb, var(--lh-success) 10%, var(--lh-card));
+}
+.lh-app .u0-tier-pill[data-tier="enrichment"],
+.lh-app .u0-relevance-pill { color: var(--lh-muted); }
+.lh-app .u0-readiness-badge[data-status="in_progress"] {
+  color: var(--lh-warning);
+  background: color-mix(in srgb, var(--lh-warning) 10%, var(--lh-card));
+}
+.lh-app .u0-layer { min-width: 0; overflow-wrap: anywhere; }
+.lh-app :is(.u0-layer, .sec-body) math[display="block"] {
+  display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 4px;
+}
+.lh-app .u0-tiered-examples {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px;
+}
+.lh-app :is(.u0-example, .u0-micro-step) {
+  min-width: 0; padding: 12px 14px; border: 1px solid var(--lh-border);
+  border-radius: var(--lh-r-md); background: var(--lh-card);
+}
+.lh-app :is(.u0-example, .u0-micro-step) > :first-child { margin-top: 0; }
+.lh-app :is(.u0-example, .u0-micro-step) > :last-child { margin-bottom: 0; }
+.lh-app .u0-micro-steps { display: grid; gap: 8px; padding-inline-start: 1.5em; }
+.lh-app .u0-micro-step { scroll-margin-block-start: 16px; }
+.lh-app .lh-reader .u0-deep-note {
+  margin-block: 14px; background: var(--lh-soft); overflow-wrap: anywhere;
+}
+.lh-app .lh-reader .u0-deep-note > summary { min-height: 44px; }
+.lh-app .lh-reader .u0-deep-note > div { padding: 0 14px 10px; }
+
 /* Inline checks, simulators, quick-reply chips & 80% PZ readiness tracker */
 .lh-app .lh-check, .lh-app .lh-sim {
   margin: 12px 0; padding: 12px 14px; border: 1px solid var(--lh-border);

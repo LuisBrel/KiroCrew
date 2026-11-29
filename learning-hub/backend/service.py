@@ -760,9 +760,11 @@ def search_course_guide(course: str, query: str, limit: int = 12) -> dict:
                 t_sc = score_text(title)
                 if t_sc > 0:
                     candidates.append((t_sc + 4, uid, utitle, tid, title, "title", title))
-                for field_name in ("summary", "intuitive_explanation", "considerations", "definitions",
-                                   "symbol_reference", "formulas", "how_to_guides", "alternative_methods", "notes",
-                                   "recognition_signals", "worked_examples", "watch_out", "exercises"):
+                for field_name in ("plain_english_hook", "summary", "intuitive_explanation", "learning_objectives",
+                                   "considerations", "definitions", "notation_guide", "symbol_reference", "formulas",
+                                   "how_to_guides", "alternative_methods", "notes", "recognition_signals",
+                                   "tiered_examples", "worked_examples", "micro_steps", "watch_out", "exercises",
+                                   "deep_formal_note"):
                     val = topic.get(field_name)
                     if not val:
                         continue

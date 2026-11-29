@@ -59,7 +59,7 @@ TERM_KEYS = ("term", "lemma", "de", "word", "phrase")
 MEANING_KEYS = ("meaning", "definition", "en", "translation", "gloss")
 ITEM_FIELDS = {"prompt", "answer", "hint", "item_id", "topic_id", "artifact_id", "type", "choices", "correct",
                "assessment"}
-SCOPE_RE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DE|CV|CC|OOP)0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
+SCOPE_RE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\.[0-9]{1,2}(?:\.[a-z0-9_-]{1,20})?))$")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")
 CARD_RE = re.compile(r"^c-[0-9a-f]{20}$")
 SET_RE = re.compile(r"^ps-[0-9a-f]{20}$")
@@ -1100,11 +1100,15 @@ def review(card_id, grade, *, set_id=None, now=None) -> dict:
             "schedule": public_state(event, moment), "event_id": event["event_id"]}
 
 
-def topic_summary(course, *, now=None, kind=None) -> dict:
+def topic_summary(course, *, now=None, kind=None, attempts=()) -> dict:
     """{topic_id or None: reviews, lapses, misses per item, due reviewed cards, last review} for the engine.
 
     *kind* (quiz | flashcards) keeps only reviews made from sets of that kind.
+    *attempts* supplies protocol evidence for the advisory readiness signal. Card reviews
+    carry neither learner confirmation nor assistance, so they don't count as independent checks.
     """
+    from tutor_engine import topic_readiness
+
     moment = as_datetime(now)
     out, latest = {}, {}
     for event in card_events(course):
@@ -1122,7 +1126,15 @@ def topic_summary(course, *, now=None, kind=None) -> dict:
             row["card_ids"].append(event["card_id"])
         if (row["last_reviewed_at"] or "") < (event.get("reviewed_at") or ""):
             row["last_reviewed_at"] = event.get("reviewed_at")
-    for row in out.values():
+    by_topic = {}
+    for attempt in attempts or ():
+        if isinstance(attempt, dict) and isinstance(attempt.get("topic_id"), str):
+            by_topic.setdefault(attempt["topic_id"], []).append(attempt)
+    for topic_id in by_topic:
+        out.setdefault(topic_id, {"reviews": 0, "lapses": 0, "misses": {}, "event_ids": [],
+                                  "card_ids": [], "due_cards": [], "last_reviewed_at": None})
+    for topic_id, row in out.items():
+        row["readiness"] = topic_readiness(by_topic.get(topic_id))
         for card in row["card_ids"]:
             due = study_timer.parse_iso(latest[card].get("due_at"))
             if due is not None and due <= moment.timestamp():

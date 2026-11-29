@@ -6,77 +6,330 @@
   "topics": [
     {
       "id": "CV0.1",
-      "title": "Digital Images as Multi-Dimensional Arrays (`H x W x C`)",
-      "summary": "Every computer vision algorithm treats a photo as a rectangular grid of integers/floats indexed by row (`y`), column (`x`), and channel (`R, G, B`).",
+      "title": "Read a Picture as a Grid of Brightness Values",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [],
+      "summary": "Read grayscale intensities before extending the image to a multichannel RGB tensor.",
+      "plain_english_hook": "A small picture can be made from twenty-five tiles arranged in five rows of five. Each tile can be black, gray or white, and those shades can be written as numbers.",
+      "intuitive_explanation": "Start with the 5×5 picture below. Zero means black, 128 means mid-gray and 255 means white on this eight-bit scale. Find a tile by naming its row from the top, then its column from the left. Once one brightness number per tile makes sense, a color picture extends the idea by storing three numbers at each tile for red, green and blue.",
+      "tiered_examples": {
+        "everyday": "On a simple game display, look up row 3, column 3 to find the bright center of the star. Reading row 1, column 1 instead selects a black corner.",
+        "academic": "A classroom exercise converts gray values from a 0–255 scale to a 0–1 scale by dividing by 255. The position of each tile stays the same.",
+        "domain": "An inspection camera can keep three color measurements at each pixel when the color of a mark matters. A row-by-column-by-channel array stores those measurements together."
+      },
+      "diagrams": [
+        {
+          "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 160\" width=\"160\" height=\"160\" role=\"img\"><title>Grayscale pixel preview</title><desc>A white cross surrounded by gray tiles on a black five-by-five grid.</desc><rect width=\"160\" height=\"160\" fill=\"#000000\"/><path d=\"M64 0h32v32h-32zM32 32h32v32h-32zM96 32h32v32h-32zM0 64h32v32h-32zM128 64h32v32h-32zM32 96h32v32h-32zM96 96h32v32h-32zM64 128h32v32h-32z\" fill=\"#808080\"/><path d=\"M64 32h32v32h-32zM32 64h32v32h-32zM64 64h32v32h-32zM96 64h32v32h-32zM64 96h32v32h-32z\" fill=\"#ffffff\"/><path d=\"M32 0v160M64 0v160M96 0v160M128 0v160M0 32h160M0 64h160M0 96h160M0 128h160\" fill=\"none\" stroke=\"#606060\"/></svg>",
+          "caption": "The 25 numbers in the matrix produce this grayscale picture."
+        }
+      ],
+      "visual_spec": {
+        "kind": "matrix",
+        "title": "Five-by-five grayscale brightness grid",
+        "alt_text": "The white tiles make a cross centered at row 3, column 3. Gray tiles form the rest of the diamond and black tiles fill the four corners. Numbers give the pixel brightness.",
+        "caption": "The white tiles make a cross centered at row 3, column 3. Gray tiles form the rest of the diamond and black tiles fill the four corners. Numbers give the pixel brightness.",
+        "panels": [
+          {
+            "label": "0 Black · 128 Gray · 255 White",
+            "values": [
+              [
+                0,
+                0,
+                128,
+                0,
+                0
+              ],
+              [
+                0,
+                128,
+                255,
+                128,
+                0
+              ],
+              [
+                128,
+                255,
+                255,
+                255,
+                128
+              ],
+              [
+                0,
+                128,
+                255,
+                128,
+                0
+              ],
+              [
+                0,
+                0,
+                128,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Pixel",
+          "definition": "One position in the image grid."
+        },
+        {
+          "term": "Channel",
+          "definition": "One measurement per pixel, such as the amount of red in an RGB image."
+        }
+      ],
       "worked_examples": [
         {
-          "title": "Reading pixel shapes & normalized intensities",
+          "title": "Read the sample picture",
           "difficulty": "Foundation",
-          "question": "Compare shape and value ranges of a `480p` RGB `uint8` image vs a normalized grayscale tensor.",
+          "question": "What shade is at row 2, column 3 in the brightness grid? What changes if you move one tile left?",
           "steps": [
-            "Height `480` rows, width `640` columns, `3` color channels -> shape `(480, 640, 3)` with integer values `0..255`.",
-            "Dividing by `255.0` converts intensities to `float32` in `[0.0, 1.0]`; grayscale collapses channels to `(480, 640)`."
+            "Start at the second row and count to the third column.",
+            "That tile contains 255, which represents white.",
+            "The tile one column to the left contains 128."
           ],
-          "answer": "Track `(H, W, C)` vs PyTorch `(N, C, H, W)` explicitly at every transform.",
-          "exam_tip": "Remember row index comes FIRST (`img[y, x]`), which is `(vertical, horizontal)`!"
+          "answer": "The first tile is white. Moving left reaches mid-gray.",
+          "exam_tip": "The diagram counts rows and columns from one. Many programming libraries start from zero."
+        },
+        {
+          "title": "Add color channels to the same grid size",
+          "difficulty": "Foundation",
+          "question": "How many values would a 5×5 RGB image store, and what is its shape with channels last?",
+          "steps": [
+            "Keep the 5 rows and 5 columns, giving 25 pixels.",
+            "Store three measurements for each pixel.",
+            "Write the shape as height, width, then channels."
+          ],
+          "answer": "75 values with shape (5, 5, 3).",
+          "exam_tip": "Changing the value scale and converting to grayscale are separate operations."
         }
       ],
       "watch_out": [
-        {"mistake": "Swapping `(x, y)` Cartesian coordinates with NumPy `[row, col]` indexing.", "fix": "Image array indexing is ALWAYS `image[y, x]` (row first, column second)."}
+        {
+          "mistake": "Using an x-coordinate as the first index of a row-first array.",
+          "fix": "Look up the row from the vertical coordinate and the column from the horizontal coordinate. Check the library's convention."
+        }
       ],
       "exercises": [
-        {"question": "How many total scalar numbers are inside a single `100 x 100` RGB image?", "type": "foundation", "hint": "Multiply height $\\times$ width $\\times$ channels.", "answer": "$100 \\times 100 \\times 3 = 30{,}000$ values."}
-      ]
+        {
+          "question": "What are the brightness values at row 1, column 3 and row 3, column 3?",
+          "type": "foundation",
+          "hint": "Read each row first, then count across.",
+          "answer": "128 and 255."
+        },
+        {
+          "question": "What is the shape of a 480-row, 640-column RGB array with channels last?",
+          "type": "foundation",
+          "hint": "Use height, width and the number of color measurements.",
+          "answer": "(480, 640, 3)."
+        }
+      ],
+      "deep_formal_note": "A digital image can be stored as a tensor, an array with one or more axes. Common layouts include H×W for grayscale, H×W×C for a channels-last image and N×C×H×W for a channels-first batch. Dividing eight-bit values by 255 maps them to the interval from zero to one. It keeps all channels unless a separate grayscale conversion combines them."
     },
     {
       "id": "CV0.2",
-      "title": "Discrete Convolution & Output Size Arithmetic",
-      "summary": "Before Sobel edges or CNNs, trace a tiny $3\\times 3$ sliding dot-product kernel by hand and compute exact output dimensions.",
-      "formulas": [
-        {"name": "2D convolution output size", "formula": "$$O = \\left\\lfloor \\frac{W + 2P - K}{S} \\right\\rfloor + 1$$", "meaning": "Input size $W$, padding $P$, kernel size $K$, stride $S$.", "when_to_use": "Checking spatial shrinkage across image filters and CNN layers."}
+      "title": "Slide a Small Window Over an Image",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "CV0.1"
+      ],
+      "summary": "Measure the response of a sliding image filter and predict output size from the kernel, padding and stride.",
+      "plain_english_hook": "Hold a small square cutout over a photo so you can see just a few tiles. Averaging those tiles gives you one smoother value for that patch.",
+      "intuitive_explanation": "Move the cutout across the picture and repeat the calculation at each place where it fits. A window of weights is called a kernel. Multiply each tile by its matching weight and add the results. Equal weights can smooth a patch. Weights with opposite signs can reveal a change in brightness.",
+      "tiered_examples": {
+        "everyday": "In a streak of dark and bright squares, average three neighboring squares at a time to soften the jumps.",
+        "academic": "In a 7×7 grid, a 3×3 cutout moved two cells at a time starts at columns 1, 3 and 5. It fits at three row positions too, so there are nine results.",
+        "domain": "To respond to vertical edges, compare the brightness on the left and right. A constant patch gives zero difference, while values that change across the patch give a larger response."
+      },
+      "visual_spec": {
+        "kind": "matrix",
+        "title": "A filter can measure brightness change",
+        "alt_text": "The left patch is flat and the right patch rises from zero to two hundred. A filter with weights minus one, zero and one gives zero for the left patch and two hundred for the right patch.",
+        "caption": "The left patch is flat and the right patch rises from zero to two hundred. A filter with weights minus one, zero and one gives zero for the left patch and two hundred for the right patch.",
+        "panels": [
+          {
+            "label": "Flat patch",
+            "values": [
+              [
+                200,
+                200,
+                200
+              ]
+            ]
+          },
+          {
+            "label": "Changing patch",
+            "values": [
+              [
+                0,
+                100,
+                200
+              ]
+            ]
+          },
+          {
+            "label": "Left-to-right weights",
+            "values": [
+              [
+                -1,
+                0,
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Stride",
+          "definition": "Number of positions moved between window placements."
+        },
+        {
+          "term": "Padding",
+          "definition": "Extra cells added at the edge before sliding the window."
+        }
       ],
       "worked_examples": [
         {
-          "title": "Valid output size check",
+          "title": "Average one patch",
           "difficulty": "Foundation",
-          "question": "What output width does a $7\\times 7$ image convolved with $K=3$, $P=0$, $S=2$ produce?",
+          "question": "What does a three-cell averaging window return on brightness values 30, 60 and 90?",
           "steps": [
-            "Substitute into formula: $(7 + 2(0) - 3) / 2 + 1 = 4/2 + 1 = 3$."
+            "Each weight is one third.",
+            "The weighted values are 10, 20 and 30.",
+            "Add the weighted values."
           ],
-          "answer": "$3 \\times 3$ output map.",
-          "exam_tip": "Keep `P = (K - 1) // 2` with `S = 1` for `'same'` spatial size."
+          "answer": "60.",
+          "exam_tip": "Weights that sum to one preserve a uniform patch."
+        },
+        {
+          "title": "Count where the window fits",
+          "difficulty": "Foundation",
+          "question": "Count the outputs along one side of an 8×8 image for a 3×3 window with stride 2 and no padding.",
+          "steps": [
+            "Start in column 1. The window initially covers columns 1 through 3.",
+            "Shift two cells to start in columns 3 and 5.",
+            "A start at column 7 would need column 9, beyond the image."
+          ],
+          "answer": "Three per side, for a 3×3 output.",
+          "exam_tip": "Count the starting placement as well as each valid shift."
         }
       ],
       "watch_out": [
-        {"mistake": "Forgetting the `+ 1` at the end of `(W + 2P - K) / S + 1`.", "fix": "Verify on `W=3, K=3, P=0, S=1`: the kernel fits once -> `(3-3)/1 + 1 = 1`."}
+        {
+          "mistake": "Using the same output size as the input without checking the borders.",
+          "fix": "Decide where padding goes and count only full placements after padding."
+        }
       ],
       "exercises": [
-        {"question": "Compute output size for `W=5, K=3, P=1, S=1`.", "type": "foundation", "hint": "Apply `(W + 2P - K)//S + 1`.", "answer": "`(5 + 2 - 3)/1 + 1 = 5` (same size)."}
-      ]
+        {
+          "question": "With a width of five, a window width of three and no padding, how many placements fit at stride one?",
+          "type": "foundation",
+          "hint": "List the leftmost positions.",
+          "answer": "Three."
+        },
+        {
+          "question": "What does the difference filter [−1, 0, 1] return on [40, 40, 40]?",
+          "type": "foundation",
+          "hint": "Subtract the first number from the last.",
+          "answer": "Zero."
+        }
+      ],
+      "deep_formal_note": "An unflipped sliding weighted sum is cross-correlation. Mathematical convolution reverses the kernel along both spatial axes first. With symmetric padding $P$, positive integer stride $S$ and dilation one, output size per axis is $\\lfloor(W+2P-K)/S\\rfloor+1$ when the padded width can fit a window of width $K$. Differencing can amplify noise, so smoothing can help before measuring edges."
     },
     {
       "id": "CV0.3",
-      "title": "Geometric Transforms, Matrices & Optical Flow Intuition",
-      "summary": "Pinhole projection, affine/homography transforms, and edge gradients combine basic $2\\times 2$/$3\\times 3$ linear algebra with finite differences ($I_x = I[y, x+1] - I[y, x]$).",
+      "title": "Move Points and Compare Frames",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "supporting",
+      "audience_tier": "foundation_ready",
+      "prereq_ids": [
+        "CV0.1",
+        "CV0.2"
+      ],
+      "summary": "Distinguish image warps, planar homographies and apparent motion between frames.",
+      "plain_english_hook": "A photo taken at an angle can make a rectangular page look like a four-sided shape with corners that no longer line up. Find the corners in the picture and match them to the corners of a flat page.",
+      "intuitive_explanation": "A geometric transform tells you where the points of an image go. The simplest move shifts all the points the same distance. Straightening a tilted page needs a more flexible rule because the far edge can appear shorter than the near one. To study motion in a video, start by asking where a visible patch seems to move from one frame to the next.",
+      "tiered_examples": {
+        "everyday": "A scanner app can map the four visible corners of a receipt onto the corners of a rectangle so the text is easier to read.",
+        "academic": "Shift a point at column 2, row 3 two cells right and one down. It lands at column 4, row 4.",
+        "domain": "A video system estimates local apparent motion by matching patterns between nearby frames. A plain patch with no change in brightness gives little evidence about its movement."
+      },
+      "visual_spec": {
+        "kind": "flow",
+        "title": "Straighten a photographed page",
+        "alt_text": "Find four visible page corners, match them to rectangle corners in the same order, then resample the photo into a straight view.",
+        "caption": "Find four visible page corners, match them to rectangle corners in the same order, then resample the photo into a straight view.",
+        "nodes": [
+          {
+            "label": "Locate corners",
+            "detail": "Mark the four corners of the page."
+          },
+          {
+            "label": "Match points",
+            "detail": "Pair each corner with its flat-page position."
+          },
+          {
+            "label": "Build the new grid",
+            "detail": "Look up the old location for each new pixel."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Geometric transform",
+          "definition": "A rule for moving positions from one image grid to another."
+        },
+        {
+          "term": "Optical flow",
+          "definition": "An estimate of how image patterns appear to move between frames."
+        }
+      ],
       "worked_examples": [
         {
-          "title": "Horizontal edge response using finite differences",
+          "title": "Track a patch by its coordinates",
           "difficulty": "Foundation",
-          "question": "Why does the horizontal filter $[-1, 0, +1]$ output `0` on a flat white sky?",
+          "question": "A visible mark moves from column 2, row 3 to column 5, row 2 in the next frame. What is its motion in image coordinates?",
           "steps": [
-            "At any flat pixel `[200, 200, 200]`, $-1(200) + 0(200) + 1(200) = 0$.",
-            "On a sudden dark-to-bright boundary `[0, 100, 200]`, it fires strongly (`+200`)."
+            "Subtract the first column from the second to get 3.",
+            "Subtract the first row from the second to get −1.",
+            "Rows increase downward, so a negative row change is upward."
           ],
-          "answer": "Derivative kernels measure intensity *change*, suppressing uniform brightness.",
-          "exam_tip": "Smooth noise with Gaussian blur FIRST before taking derivatives (Canny / LoG!)."
+          "answer": "Three pixels right and one pixel up.",
+          "exam_tip": "State the direction convention when reporting image motion."
         }
       ],
       "watch_out": [
-        {"mistake": "Running raw edge filters on noisy photos without Gaussian smoothing.", "fix": "Finite differences amplify high-frequency noise; smooth first."}
+        {
+          "mistake": "Using one page warp to align near and far objects in a scene with depth.",
+          "fix": "A warp estimated from one plane can misalign points off that plane when the camera translates."
+        }
       ],
       "exercises": [
-        {"question": "What does a pinhole camera do when focal length $f$ doubles while object depth $Z$ stays fixed?", "type": "foundation", "hint": "Similar triangles: $x' = f \\cdot X / Z$.", "answer": "Projected image size doubles (stronger zoom, narrower field of view)."}
-      ]
+        {
+          "question": "A page corner is at column 7, row 4. Move it left two and down one. Where is it now?",
+          "type": "foundation",
+          "hint": "A downward move increases the row index.",
+          "answer": "Column 5, row 5."
+        },
+        {
+          "question": "What happens to projected size if the camera model doubles the focal length and object depth stays fixed?",
+          "type": "foundation",
+          "hint": "Projected size scales with focal length at fixed depth.",
+          "answer": "It doubles."
+        }
+      ],
+      "deep_formal_note": "Affine maps have the form $\\mathbf{x}'=A\\mathbf{x}+\\mathbf{t}$ and preserve parallel lines. A planar homography maps homogeneous positions by $\\tilde{\\mathbf{x}}'\\propto H\\tilde{\\mathbf{x}}$, with a nonsingular $3\\times3$ matrix and division by the final coordinate to recover finite image coordinates. In a pinhole model $x=fX/Z$ relative to the principal point. Optical flow is apparent image motion; an observed displacement alone does not determine 3D motion."
     }
   ]
 }

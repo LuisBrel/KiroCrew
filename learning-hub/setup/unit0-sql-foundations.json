@@ -6,163 +6,417 @@
   "topics": [
     {
       "id": "SQL0.1",
-      "title": "Tables, Rows, Columns & Relational Keys Mental Model",
-      "summary": "Think of a relational database as linked, strongly-typed spreadsheets where every row represents one entity and keys enforce identity and cross-table references.",
-      "intuitive_explanation": "A column holds one attribute type (domain), a row holds one record (tuple), a Primary Key (`id`) uniquely identifies a row, and a Foreign Key points to a valid Primary Key in another table.",
-      "definitions": [
-        {"term": "Primary Key (PK)", "definition": "Column (or column tuple) guaranteed unique and NOT NULL for every row in a table."},
-        {"term": "Foreign Key (FK)", "definition": "Column referencing another table's Primary Key (or UNIQUE key) so orphan references are rejected."}
+      "title": "Tables, Rows, Columns, and Identifiers",
+      "audience_tier": "true_zero",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "prereq_ids": [],
+      "plain_english_hook": "A class roster gives each student one line and puts each kind of detail under its own heading. A database table organizes information in that same way.",
+      "summary": "A class roster gives each student one line and puts each kind of detail under its own heading. A database table organizes information in that same way.",
+      "intuitive_explanation": "A table groups records about one kind of thing. A row describes one record, a column names one kind of detail, and a cell is where a row and column meet. In SQL, table and column names are identifiers. A row can also have an identifying value, such as a member number, that distinguishes it from rows with the same name.",
+      "learning_objectives": [
+        "Distinguish table names, column names, and the values that identify individual rows."
       ],
+      "definitions": [
+        {"term": "Row", "definition": "A record for one item, such as one copy of a book."},
+        {"term": "Identifier", "definition": "In SQL syntax, a name such as a table or column name."}
+      ],
+      "tiered_examples": {
+        "everyday": "Two coats may look identical at a cloakroom. The number on each claim tag tells the attendant which coat belongs to which ticket.",
+        "academic": "In a lab sample table, each row stands for one sample, and a column named temperature records the same kind of measurement for every sample. A sample number lets the class refer to one row.",
+        "domain": "A library tracks copies with `copy_id`, so two copies can share a title while still having different loan records."
+      },
+      "visual_spec": {
+        "caption": "Both rows have the title Atlas. The Copy ID column distinguishes copy 101 from copy 102, and the Location column tells where each copy is kept.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 170\" role=\"img\" aria-label=\"A table with two records for books with the same title\"><title>A table with two records for books with the same title</title><desc>Both rows have the title Atlas. The Copy ID column distinguishes copy 101 from copy 102, and the Location column tells where each copy is kept.</desc><rect width=\"600\" height=\"170\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><text x=\"66\" y=\"33\" text-anchor=\"start\" font-size=\"20\" font-weight=\"650\">Copies</text><rect x=\"66\" y=\"46\" width=\"118\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"76\" y=\"69\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Copy ID</text><rect x=\"184\" y=\"46\" width=\"170\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"194\" y=\"69\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Title</text><rect x=\"354\" y=\"46\" width=\"180\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"364\" y=\"69\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Location</text><rect x=\"66\" y=\"80\" width=\"118\" height=\"34\" fill=\"#ffffff\" stroke=\"#506983\"/><text x=\"76\" y=\"103\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">101</text><rect x=\"184\" y=\"80\" width=\"170\" height=\"34\" fill=\"#ffffff\" stroke=\"#506983\"/><text x=\"194\" y=\"103\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">Atlas</text><rect x=\"354\" y=\"80\" width=\"180\" height=\"34\" fill=\"#ffffff\" stroke=\"#506983\"/><text x=\"364\" y=\"103\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">Shelf A</text><rect x=\"66\" y=\"114\" width=\"118\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"76\" y=\"137\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">102</text><rect x=\"184\" y=\"114\" width=\"170\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"194\" y=\"137\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">Atlas</text><rect x=\"354\" y=\"114\" width=\"180\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"364\" y=\"137\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">Shelf C</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Mapping orders to customers cleanly",
+          "title": "Pick a row by its member number",
           "difficulty": "Foundation",
-          "question": "Why store `customer_id` in `orders` instead of repeating `customer_email` and `customer_name` on every order row?",
+          "question": "The members table has columns member_id and name. Rows 18 and 21 both show the name Jo. How do you refer to the second Jo without relying on row position?",
           "steps": [
-            "Repeating customer details creates update anomalies if a customer changes email.",
-            "Storing `customer_id` as a Foreign Key in `orders(order_id, customer_id, total_cents)` links every order to one authoritative customer row in `customers(customer_id, ...)`."
+            "Name the table, `members`, and the column containing the member numbers, `member_id`.",
+            "Use the identifying value 21 for the member you mean.",
+            "The ID still refers to the same record if the display is sorted differently."
           ],
-          "answer": "Eliminates duplicate update anomalies and enforces referential integrity.",
-          "exam_tip": "A foreign key can repeat across many child rows (`1:N` relationship), whereas the referenced parent Primary Key is unique."
+          "answer": "Use member number `21` in the `member_id` column of the `members` table."
+        },
+        {
+          "title": "Compare two kinds of SQLite table",
+          "difficulty": "Foundation",
+          "question": "Someone types the word unknown into a measurement column declared to hold whole numbers. Does SQLite accept it?",
+          "steps": [
+            "In an ordinary table with no extra rule, SQLite tries to turn the entry into a number and keeps it as text when conversion fails.",
+            "If the table was created as STRICT, the same whole-number column rejects the entry because the word cannot be converted to a number."
+          ],
+          "answer": "The ordinary table can store the word as text. The STRICT table rejects it in a column declared as INTEGER."
         }
       ],
       "watch_out": [
-        {"mistake": "Confusing a unique attribute like `email` with a Foreign Key.", "fix": "A Foreign Key specifically points across to a key in a parent table."}
+        {
+          "mistake": "Assuming every row has a unique name or a permanent position on screen.",
+          "fix": "Use an ID chosen to be unique. Later you will tell the database to enforce uniqueness with a key."
+        }
       ],
       "exercises": [
-        {"question": "In a `1:N` relationship between `departments` and `employees`, which table holds the Foreign Key?", "type": "foundation", "hint": "Many employees belong to one department.", "answer": "`employees` holds `department_id` referencing `departments(id)`."}
-      ]
+        {
+          "question": "A bikes table has columns bike_id and color. Two rows say blue. Which label names the table, which names the identifying column, and which value picks bike 7?",
+          "type": "foundation",
+          "hint": "Separate the table name, the column title, and a value in that column.",
+          "answer": "`bikes` is the table identifier, `bike_id` is the column identifier, and `7` is the value that picks the row."
+        },
+        {
+          "question": "If you add a third copy of Atlas, how many rows should the copies table now have?",
+          "type": "foundation",
+          "hint": "Each physical copy gets its own record.",
+          "answer": "Three rows. Give the new copy its own copy ID."
+        }
+      ],
+      "deep_formal_note": "Ordinary SQLite tables use flexible typing. A declared type gives the column a type affinity, which guides conversion. For example, an ordinary INTEGER-affinity column can store '42' as an integer and keep 'unknown' as text if no constraint prevents it. In a STRICT table, an INTEGER column rejects text that cannot be converted losslessly to an integer. STRICT is set per table, and its ANY type accepts values of any storage class without coercion."
     },
     {
       "id": "SQL0.2",
-      "title": "SQLite Data Types, Literals, Dates & Expressions",
-      "summary": "Our built-in offline SQLite Worksheet executes standard SQLite3. Understanding `INTEGER`, `REAL`, `TEXT`, `NULL`, `CAST`, and SQLite date/string expressions avoids dialect errors.",
-      "considerations": [
-        "Use standard single quotes `'text'` for string literals; double quotes identify column/table names.",
-        "Integer division in SQLite truncates (`7 / 2 = 3`); multiply by `1.0` or `CAST(x AS REAL)` for floating-point ratios."
+      "title": "Read Rows with SELECT, WHERE, and ORDER BY",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "SQL0.1"
       ],
+      "plain_english_hook": "A librarian can list the available books and sort the list by title. Making that list leaves the library records as they were.",
+      "summary": "A librarian can list the available books and sort the list by title. Making that list leaves the library records as they were.",
+      "intuitive_explanation": "A read-only query asks the database for an answer. `SELECT` names the columns to show, `FROM` names the table, `WHERE` keeps rows that meet the condition, and `ORDER BY` sorts the result. Use `ASC` for ascending order and `DESC` for descending order. A second sort column breaks ties on the first.",
+      "learning_objectives": [
+        "Choose columns, filter rows, and specify a sort order without changing the table."
+      ],
+      "tiered_examples": {
+        "everyday": "From a cinema schedule, keep the evening shows and list their titles by start time. Shows at the same time can then be sorted by screen number.",
+        "academic": "A student keeps marks at or above 60, shows each learner's number and mark, and sorts the highest marks first. Choosing two columns leaves the extra columns off the result.",
+        "domain": "A stock report lists items below their reorder threshold and shows the lowest stock counts first. The stored stock figures remain available for other reports."
+      },
+      "visual_spec": {
+        "caption": "Start with all three books, keep the two with status available, and show their titles in alphabetical order.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 132\" role=\"img\" aria-label=\"Read a result without changing stored rows\"><title>Read a result without changing stored rows</title><desc>Start with all three books, keep the two with status available, and show their titles in alphabetical order.</desc><rect width=\"600\" height=\"132\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"24\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"101.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Table</text><text x=\"101.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Three books</text><polyline points=\"178,66 222,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"222,66 213,70 213,62\" fill=\"#506983\"/><rect x=\"222\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"299.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Filter</text><text x=\"299.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Two available</text><polyline points=\"376,66 420,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"420,66 411,70 411,62\" fill=\"#506983\"/><rect x=\"420\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"497.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Show and sort</text><text x=\"497.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Atlas, Comet</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Safe division & date arithmetic in SQLite",
+          "title": "List books that are available",
           "difficulty": "Foundation",
-          "question": "Compute percentage conversion `(3 / 4)` and add `30 days` to `'2025-01-15'` in SQLite.",
+          "question": "Which rows and columns does this query show?",
           "steps": [
-            "Cast numerator to `REAL` or multiply by `100.0`: `SELECT ROUND(100.0 * 3 / 4, 1) AS pct;` gives `75.0`.",
-            "Use SQLite's built-in `date()`: `SELECT date('2025-01-15', '+30 days') AS due;` gives `'2025-02-14'`."
+            "For this worksheet example, `WITH ... VALUES` supplies a temporary table named `books` for the query. Focus on the four lines beginning with `SELECT`.",
+            "```sql\nWITH books(book_id, title, status) AS (\n  VALUES (3, 'Comet', 'available'),\n         (1, 'Atlas', 'available'),\n         (2, 'Dunes', 'on loan')\n)\nSELECT book_id, title\nFROM books\nWHERE status = 'available'\nORDER BY title ASC, book_id ASC;\n```",
+            "`WHERE` keeps Atlas and Comet. The text value 'available' uses single quotes.",
+            "`SELECT` shows only the ID and title. `ORDER BY` puts Atlas first and uses the ID if titles tie."
           ],
-          "answer": "`75.0` and `'2025-02-14'`",
-          "exam_tip": "Prefer ISO-8601 dates `'YYYY-MM-DD'` so alphabetical order equals chronological order."
+          "answer": "Two rows with columns book_id and title, in order `(1, 'Atlas')` and `(3, 'Comet')`."
         }
       ],
       "watch_out": [
-        {"mistake": "Writing `SELECT 3 / 4;` expecting `0.75` in SQLite.", "fix": "`3 / 4` evaluates to `0` (integer division); write `3.0 / 4` or `CAST(3 AS REAL) / 4`."}
+        {
+          "mistake": "Relying on the order in which a query happened to show rows last time.",
+          "fix": "Write an `ORDER BY` when order matters. Add a unique tie-breaker if the full order must be reproducible."
+        }
       ],
       "exercises": [
-        {"question": "What does `SELECT 7 / 2;` return in SQLite?", "type": "foundation", "hint": "Both operands are integers.", "answer": "`3` (integer division truncates toward zero)."}
-      ]
+        {
+          "question": "Change the query so it shows only the title of each book on loan.",
+          "type": "foundation",
+          "hint": "Change the selected columns and the string in the filter.",
+          "answer": "Use `SELECT title` and `WHERE status = 'on loan'`. The result is `Dunes`."
+        },
+        {
+          "question": "Keep the available books and show them in reverse title order.",
+          "type": "foundation",
+          "hint": "Change the direction for the title sort.",
+          "answer": "Use `ORDER BY title DESC, book_id ASC`. Comet comes before Atlas."
+        }
+      ],
+      "deep_formal_note": "In a simple SQLite SELECT, a column name is an identifier and a single-quoted string is a literal value. Without ORDER BY, the result has no guaranteed order. A query can sort by a column that is absent from the result of this kind of simple SELECT."
     },
     {
       "id": "SQL0.3",
-      "title": "Creating, Seeding & Safely Mutating Tables (DDL & DML)",
-      "summary": "Before querying read-only tables in Units 2–5, learn how self-contained schemas are created (`CREATE TABLE`), populated (`INSERT`), updated safely (`UPDATE ... WHERE`), and deleted (`DELETE ... WHERE`).",
+      "title": "Group Rows with COUNT and SUM, and JOIN Two Tables",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "SQL0.1",
+        "SQL0.2"
+      ],
+      "plain_english_hook": "You can sort receipts into piles and add up each pile. A separate directory can tell you whose number is written on each receipt.",
+      "summary": "You can sort receipts into piles and add up each pile. A separate directory can tell you whose number is written on each receipt.",
+      "intuitive_explanation": "`GROUP BY` forms a group for each distinct value you choose, such as a member number. `COUNT(*)` counts the rows in a group and `SUM` adds up its numbers. A `JOIN` combines a row from one table with each matching row from another. The `ON` condition says how to match them, often by comparing IDs. A plain `JOIN` keeps matching pairs.",
+      "learning_objectives": [
+        "Predict the rows a join produces and compute a count and a total for each group."
+      ],
+      "tiered_examples": {
+        "everyday": "At a fundraiser, count receipts and total the money for each booth. Use a booth directory to turn each booth number on the receipts into a recognizable name.",
+        "academic": "Group lab submissions by section to count papers and add their page totals. Join to a section roster to display the room for each section.",
+        "domain": "A support report matches ticket rows to teams by team ID, then reports the number of tickets and total handling minutes for each team with tickets."
+      },
+      "visual_spec": {
+        "caption": "Loan 41 and loan 42 both refer to member 7. The join pairs Jo with each loan, then grouping those pairs gives Jo two loans and eight total days.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 182\" role=\"img\" aria-label=\"Matching a person to two loans and making one group\"><title>Matching a person to two loans and making one group</title><desc>Loan 41 and loan 42 both refer to member 7. The join pairs Jo with each loan, then grouping those pairs gives Jo two loans and eight total days.</desc><rect width=\"600\" height=\"182\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><text x=\"22\" y=\"37\" text-anchor=\"start\" font-size=\"18\" font-weight=\"650\">Members</text><text x=\"240\" y=\"37\" text-anchor=\"start\" font-size=\"18\" font-weight=\"650\">Loans</text><rect x=\"22\" y=\"54\" width=\"82\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"32\" y=\"77\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Member</text><rect x=\"104\" y=\"54\" width=\"76\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"114\" y=\"77\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Name</text><rect x=\"22\" y=\"88\" width=\"82\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"32\" y=\"111\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">7</text><rect x=\"104\" y=\"88\" width=\"76\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"114\" y=\"111\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">Jo</text><rect x=\"240\" y=\"54\" width=\"67\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"250\" y=\"77\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Loan</text><rect x=\"307\" y=\"54\" width=\"84\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"317\" y=\"77\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Member</text><rect x=\"391\" y=\"54\" width=\"58\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"401\" y=\"77\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Days</text><rect x=\"240\" y=\"88\" width=\"67\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"250\" y=\"111\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">41</text><rect x=\"307\" y=\"88\" width=\"84\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"317\" y=\"111\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">7</text><rect x=\"391\" y=\"88\" width=\"58\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"401\" y=\"111\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">3</text><rect x=\"240\" y=\"122\" width=\"67\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"250\" y=\"145\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">42</text><rect x=\"307\" y=\"122\" width=\"84\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"317\" y=\"145\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">7</text><rect x=\"391\" y=\"122\" width=\"58\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"401\" y=\"145\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">5</text><polyline points=\"180,105 240,105\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"240,105 231,109 231,101\" fill=\"#506983\"/><polyline points=\"205,105 205,139 240,139\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"240,139 231,143 231,135\" fill=\"#506983\"/><polyline points=\"449,112 474,112\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"474,112 465,116 465,108\" fill=\"#506983\"/><rect x=\"474\" y=\"76\" width=\"110\" height=\"72\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"529.0\" y=\"108.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">2 loans</text><text x=\"529.0\" y=\"131.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">8 days</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Complete runnable SQLite Worksheet setup",
+          "title": "Summarize loans by member number",
           "difficulty": "Foundation",
-          "question": "Create a `tasks` table, insert two rows, and mark task 1 done without touching task 2.",
+          "question": "What do 3-day and 5-day loans for member 7 and a 2-day loan for member 8 produce?",
           "steps": [
-            "Create schema: `CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT NOT NULL, done INTEGER DEFAULT 0);`",
-            "Seed rows: `INSERT INTO tasks (id, title) VALUES (1, 'Read Unit 0'), (2, 'Write query');`",
-            "Filter every `UPDATE`/`DELETE`: `UPDATE tasks SET done = 1 WHERE id = 1;`"
+            "```sql\nWITH loans(loan_id, member_id, days) AS (\n  VALUES (41, 7, 3), (42, 7, 5), (43, 8, 2)\n)\nSELECT member_id, COUNT(*) AS loan_count, SUM(days) AS total_days\nFROM loans\nGROUP BY member_id\nORDER BY member_id;\n```",
+            "Collect the rows for member 7 together. Count two rows and add 3 and 5.",
+            "Member 8's group has one row worth two days. `AS` gives the two calculated columns readable names."
           ],
-          "answer": "Task `1` has `done = 1`, task `2` remains `done = 0`.",
-          "exam_tip": "Always preview an `UPDATE` or `DELETE` condition with `SELECT * FROM tbl WHERE ...` before mutating real data."
+          "answer": "The rows are `(7, 2, 8)` and `(8, 1, 2)` in member order."
+        },
+        {
+          "title": "Give each loan its member's name",
+          "difficulty": "Foundation",
+          "question": "What changes when you match the loans with the directory?",
+          "steps": [
+            "```sql\nWITH members(member_id, name) AS (\n  VALUES (7, 'Jo'), (8, 'Lin'), (9, 'Sam')\n),\nloans(loan_id, member_id) AS (\n  VALUES (41, 7), (42, 7), (43, 8)\n)\nSELECT loans.loan_id, members.name\nFROM loans\nJOIN members ON loans.member_id = members.member_id\nORDER BY loans.loan_id;\n```",
+            "Read `loans.member_id` as the member_id column from the loans table. Match it with the ID from the members table.",
+            "Jo matches two loans, so Jo appears twice. Sam has no matching loan."
+          ],
+          "answer": "The pairs are `(41, 'Jo')`, `(42, 'Jo')`, and `(43, 'Lin')`."
         }
       ],
       "watch_out": [
-        {"mistake": "Running `UPDATE` or `DELETE` without a `WHERE` clause.", "fix": "Every single row in the table gets overwritten or deleted."}
+        {
+          "mistake": "Expecting a join to automatically return a single row for each member.",
+          "fix": "Count the matching pairs first. To get one row for each member with a match, group the joined rows by member ID."
+        }
       ],
       "exercises": [
-        {"question": "What happens if you run `DELETE FROM users;` with no `WHERE` clause?", "type": "foundation", "hint": "No filter restricts which rows match.", "answer": "All rows in `users` are deleted (the empty table schema remains)."}
-      ]
+        {
+          "question": "Add a 4-day loan for member 7 to the grouping example. Predict the updated row for member 7.",
+          "type": "foundation",
+          "hint": "Add one to the row count and four to the total days.",
+          "answer": "The row becomes `(7, 3, 12)`."
+        },
+        {
+          "question": "In the join example, why does Sam disappear from the result?",
+          "type": "foundation",
+          "hint": "Check whether any loan has member ID 9.",
+          "answer": "A plain join only returns matching pairs, and no loan row refers to Sam."
+        }
+      ],
+      "deep_formal_note": "Counting after a join counts joined rows. If a join matches one source row several times, its values repeat in those rows and can inflate a sum. In SQLite, `SUM(column)` skips NULL inputs and returns NULL when it has no non-NULL input. `COUNT(*)` counts rows, and `COUNT(column)` counts rows where that column has a value."
     },
     {
       "id": "SQL0.4",
-      "title": "Constraints & Referential Integrity Actions",
-      "summary": "Constraints (`NOT NULL`, `UNIQUE`, `CHECK`, `PRIMARY KEY`, `FOREIGN KEY ... ON DELETE`) bake business invariants into the database instead of hoping application code never forgets.",
+      "title": "Create and Update Tables Safely",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "SQL0.1",
+        "SQL0.2"
+      ],
+      "plain_english_hook": "To start a logbook, you first choose what its columns mean and then write entries. When you correct an entry, you check the row number before changing it.",
+      "summary": "To start a logbook, you first choose what its columns mean and then write entries. When you correct an entry, you check the row number before changing it.",
+      "intuitive_explanation": "`CREATE TABLE` defines a table's structure. SQL calls commands that define structure data definition language, or DDL. `INSERT` adds rows, `UPDATE` changes them, and `DELETE` removes them. These changes to records are data manipulation language, or DML. For a targeted change, use `SELECT` with the same condition to preview the affected rows.",
+      "learning_objectives": [
+        "Create and seed a small table, preview a targeted write, and verify before committing."
+      ],
+      "tiered_examples": {
+        "everyday": "Set up a bike repair log with a ticket number and status, add two tickets, then mark one ticket ready by its number.",
+        "academic": "In a practice database, create an attendance table and add sample rows. Preview a filter for one learner before editing their attendance flag.",
+        "domain": "To correct an inventory quantity, use the item ID to preview the intended record. Verify the updated quantity before making the change permanent."
+      },
+      "visual_spec": {
+        "caption": "Preview the row using a SELECT, use the same filter for UPDATE, then verify the result and choose whether to keep or undo it.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 132\" role=\"img\" aria-label=\"A safe write in a practice database\"><title>A safe write in a practice database</title><desc>Preview the row using a SELECT, use the same filter for UPDATE, then verify the result and choose whether to keep or undo it.</desc><rect width=\"600\" height=\"132\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"24\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"101.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Preview row 1</text><text x=\"101.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">SELECT</text><polyline points=\"178,66 222,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"222,66 213,70 213,62\" fill=\"#506983\"/><rect x=\"222\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"299.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Change row 1</text><text x=\"299.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">UPDATE</text><polyline points=\"376,66 420,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"420,66 411,70 411,62\" fill=\"#506983\"/><rect x=\"420\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"497.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Check result</text><text x=\"497.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Keep or undo</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Enforcing positive prices & parent integrity",
+          "title": "Update one task and undo the practice change",
           "difficulty": "Foundation",
-          "question": "Prevent negative prices and dangling order items in `order_items`.",
+          "question": "How can you see that only task 1 changed, then put the two sample tasks back as they were?",
           "steps": [
-            "Add `CHECK (price_cents >= 0)` on the price column.",
-            "Add `FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE` so deleting a parent order automatically cleans up its child line items (or `RESTRICT` to forbid parent deletion)."
+            "Use a fresh practice database. In this table, `INTEGER PRIMARY KEY` gives every task its own unique integer ID. The done column uses 0 for open and 1 for done.",
+            "```sql\nBEGIN;\nCREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, done INTEGER);\nINSERT INTO tasks (id, title, done)\nVALUES (1, 'Read', 0), (2, 'Practice', 0);\nCOMMIT;\n\nBEGIN;\nSELECT id, title, done FROM tasks WHERE id = 1;\nUPDATE tasks SET done = 1 WHERE id = 1;\nSELECT id, done FROM tasks ORDER BY id;\nROLLBACK;\n\nSELECT id, done FROM tasks ORDER BY id;\n```",
+            "The first transaction creates and saves the sample data. After the second BEGIN, the first query previews exactly one row. The update uses the same `WHERE id = 1`.",
+            "Inspect both rows after UPDATE. `ROLLBACK` undoes the change in the second transaction. Use `COMMIT` instead when you have verified a change and want to keep it.",
+            "The Worksheet displays the final query result. Run through the SELECT just above ROLLBACK to see the changed rows, then rerun the full block to see the rollback result. Each Worksheet run starts with a fresh database."
           ],
-          "answer": "`CHECK` rejects invalid values; `FOREIGN KEY` guarantees no orphan children.",
-          "exam_tip": "In SQLite CLI/Worksheet, remember to keep `PRAGMA foreign_keys = ON;` semantics in mind when testing FK cascades."
+          "answer": "Before rollback the rows are `(1, 1)` and `(2, 0)`. After rollback, both done values are 0."
         }
       ],
       "watch_out": [
-        {"mistake": "Assuming `UNIQUE` forbids `NULL` values.", "fix": "In SQL, two `NULL`s are treated as unknown/distinct, so `UNIQUE` allows multiple `NULL`s unless `NOT NULL` is also specified."}
+        {
+          "mistake": "Running a targeted `UPDATE` or `DELETE` with the filter missing.",
+          "fix": "Without a WHERE condition those commands target every row. Run a SELECT with the planned filter and verify which IDs it returns before changing rows."
+        }
       ],
       "exercises": [
-        {"question": "Which constraint prevents negative quantities inside a `quantity INTEGER` column?", "type": "foundation", "hint": "Boolean expression constraint on column values.", "answer": "`CHECK (quantity >= 0)`"}
-      ]
+        {
+          "question": "Write the preview and the delete for removing task 2 in the practice database.",
+          "type": "foundation",
+          "hint": "Reuse the exact same filter on the preview and the change.",
+          "answer": "Preview with `SELECT id, title FROM tasks WHERE id = 2;` then use `DELETE FROM tasks WHERE id = 2;`."
+        },
+        {
+          "question": "Which statement would add task 3, titled Review, as open?",
+          "type": "foundation",
+          "hint": "List the target columns before giving their values.",
+          "answer": "`INSERT INTO tasks (id, title, done) VALUES (3, 'Review', 0);`"
+        }
+      ],
+      "deep_formal_note": "A transaction groups operations into a change that can be committed or rolled back. The preview, write, and check must use the same open transaction if they are to share that boundary. Preview alone cannot protect a write you run later in a separate transaction while other writers can change the data."
     },
     {
       "id": "SQL0.5",
-      "title": "Logical Query Evaluation Order & Three-Valued NULL Logic",
-      "summary": "SQL executes in a different order than you type it (`SELECT` is near the END, not the start), and `NULL` comparisons evaluate to `UNKNOWN` rather than `TRUE`/`FALSE`.",
-      "formulas": [
-        {"name": "Logical evaluation pipeline", "formula": "$$\\text{FROM/JOIN} \\to \\text{WHERE} \\to \\text{GROUP BY} \\to \\text{HAVING} \\to \\text{SELECT} \\to \\text{DISTINCT} \\to \\text{ORDER BY} \\to \\text{LIMIT}$$", "meaning": "Aliases defined in `SELECT` do not exist yet during `WHERE` or `GROUP BY` in standard SQL.", "when_to_use": "Debugging why an alias fails in `WHERE`, or why `WHERE` breaks a `LEFT JOIN`."}
+      "title": "Keys, Constraints, and Missing Values (NULL)",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "SQL0.1",
+        "SQL0.3",
+        "SQL0.4"
       ],
+      "plain_english_hook": "A blank score on a sign-up sheet means nobody recorded a score. A score of zero tells you something different.",
+      "summary": "A blank score on a sign-up sheet means nobody recorded a score. A score of zero tells you something different.",
+      "intuitive_explanation": "SQL uses NULL to represent a missing or unknown value. Use `IS NULL` to find missing values and `IS NOT NULL` to find recorded ones. A constraint is a rule the database checks. A primary key identifies each row, a foreign key points to a key in a related table, and `NOT NULL` requires a value. `UNIQUE` prevents duplicate values and `CHECK` expresses a rule such as a score being at least zero.",
+      "learning_objectives": [
+        "Distinguish a missing value from zero and choose a rule that enforces a data requirement."
+      ],
+      "definitions": [
+        {"term": "Primary key", "definition": "The designated column or combination of columns that identifies each row."},
+        {"term": "Foreign key", "definition": "A column or combination of columns whose present values must match a referenced key when enforcement is enabled."},
+        {"term": "NULL", "definition": "A missing or unknown value. Use IS NULL to find it."}
+      ],
+      "tiered_examples": {
+        "everyday": "A numbered raffle ticket proves which entry a person holds, even when two entrants share a name. An empty phone field tells the organizer there is no number on file.",
+        "academic": "An exam score of 0 records a result, while an ungraded exam has NULL. A report on ungraded exams should ask which scores are missing.",
+        "domain": "A delivery record carries a valid order ID. A blank delivered date stays NULL until the order arrives, while the order ID is required from the start."
+      },
+      "visual_spec": {
+        "caption": "Row 11 has a recorded score of zero. Row 12 has a missing score, so only row 12 matches IS NULL.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 170\" role=\"img\" aria-label=\"A missing score and a recorded zero\"><title>A missing score and a recorded zero</title><desc>Row 11 has a recorded score of zero. Row 12 has a missing score, so only row 12 matches IS NULL.</desc><rect width=\"600\" height=\"170\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"95\" y=\"28\" width=\"162\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"105\" y=\"51\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Student ID</text><rect x=\"257\" y=\"28\" width=\"112\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"267\" y=\"51\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">Score</text><rect x=\"369\" y=\"28\" width=\"136\" height=\"34\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"379\" y=\"51\" text-anchor=\"start\" font-size=\"16\" font-weight=\"650\">IS NULL?</text><rect x=\"95\" y=\"62\" width=\"162\" height=\"34\" fill=\"#ffffff\" stroke=\"#506983\"/><text x=\"105\" y=\"85\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">11</text><rect x=\"257\" y=\"62\" width=\"112\" height=\"34\" fill=\"#ffffff\" stroke=\"#506983\"/><text x=\"267\" y=\"85\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">0</text><rect x=\"369\" y=\"62\" width=\"136\" height=\"34\" fill=\"#ffffff\" stroke=\"#506983\"/><text x=\"379\" y=\"85\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">No</text><rect x=\"95\" y=\"96\" width=\"162\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"105\" y=\"119\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">12</text><rect x=\"257\" y=\"96\" width=\"112\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"267\" y=\"119\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">NULL</text><rect x=\"369\" y=\"96\" width=\"136\" height=\"34\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"379\" y=\"119\" text-anchor=\"start\" font-size=\"16\" font-weight=\"400\">Yes</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Why `x <> NULL` and `NOT IN (..., NULL)` return zero rows",
-          "difficulty": "Tricky",
-          "question": "Why does `SELECT * FROM emp WHERE manager_id <> NULL;` return 0 rows even when `manager_id` has values?",
+          "title": "Keep a real zero and find the missing score",
+          "difficulty": "Foundation",
+          "question": "Student 11 scored zero and student 12 is ungraded. How do you select only the ungraded student?",
           "steps": [
-            "`value <> NULL` evaluates to `UNKNOWN`, never `TRUE`.",
-            "`WHERE` keeps ONLY rows evaluating to `TRUE` (`UNKNOWN` and `FALSE` are dropped).",
-            "Write `WHERE manager_id IS NOT NULL` or `WHERE manager_id IS NULL`."
+            "Here, each score belongs to a student. The REFERENCES clause declares that relationship.",
+            "```sql\nCREATE TABLE students (id INTEGER PRIMARY KEY);\nCREATE TABLE scores (\n  student_id INTEGER PRIMARY KEY REFERENCES students(id),\n  score INTEGER CHECK (score >= 0)\n);\nINSERT INTO students (id) VALUES (11), (12);\nINSERT INTO scores (student_id, score) VALUES (11, 0), (12, NULL);\nSELECT student_id FROM scores WHERE score IS NULL;\n```",
+            "The primary key gives each student at most one score row. With foreign key checks on, a score row must refer to a student in the students table.",
+            "The check allows the recorded zero and rejects a negative number. A missing score is allowed here. Use `IS NULL` to find it.",
+            "To verify the foreign key rejection, run `PRAGMA foreign_keys = ON;` in a local SQLite session before running the block, then try `INSERT INTO scores VALUES (99, 10);` in that same session. The browser Worksheet does not accept PRAGMA statements."
           ],
-          "answer": "Always use `IS NULL` / `IS NOT NULL` and prefer `NOT EXISTS` over `NOT IN` when NULLs may appear.",
-          "exam_tip": "Check `COUNT(*)` (counts rows including NULLs) vs `COUNT(col)` (counts non-NULL values only)."
+          "answer": "The query returns student ID `12`. With foreign key checks enabled, adding a score for student `99` fails."
         }
       ],
       "watch_out": [
-        {"mistake": "Filtering the right table of a `LEFT JOIN` in `WHERE` (`WHERE right.status = 'paid'`).", "fix": "`NULL = 'paid'` is `UNKNOWN`, discarding unmatched left rows and silently turning the `LEFT JOIN` into an `INNER JOIN`. Put right-table filters inside `ON` instead."}
+        {
+          "mistake": "Using `score = NULL` to find ungraded work.",
+          "fix": "Use `score IS NULL` for missing scores and `score IS NOT NULL` for recorded scores."
+        },
+        {
+          "mistake": "Using a `CHECK (score >= 0)` and assuming it also requires a score.",
+          "fix": "Add `NOT NULL` when the field must be filled. This example intentionally permits an ungraded row."
+        }
       ],
       "exercises": [
-        {"question": "A table has 5 rows, 2 of which have `bonus = NULL`. Compare `COUNT(*)` vs `COUNT(bonus)`.", "type": "tricky", "hint": "`COUNT(col)` skips `NULL` values.", "answer": "`COUNT(*)` returns `5`; `COUNT(bonus)` returns `3`."}
-      ]
+        {
+          "question": "What do `COUNT(*)` and `COUNT(score)` return for the scores table in the example?",
+          "type": "foundation",
+          "hint": "Count all rows first, then count the ones with a recorded score.",
+          "answer": "`COUNT(*)` is `2`. `COUNT(score)` is `1` because zero counts as recorded."
+        },
+        {
+          "question": "What happens if you try to set student 11's score to -1?",
+          "type": "foundation",
+          "hint": "Read the rule inside CHECK.",
+          "answer": "SQLite rejects the update because the check evaluates to false."
+        }
+      ],
+      "deep_formal_note": "SQL uses three-valued logic: a comparison with NULL, such as `score = NULL`, yields UNKNOWN. WHERE keeps rows only when the condition is TRUE. In SQLite, a CHECK rejects a false result and permits NULL. A UNIQUE constraint allows multiple NULLs. A nullable foreign key permits a missing reference, so add NOT NULL when a reference is required. SQLite foreign key enforcement must be enabled per connection, outside any active transaction."
     },
     {
       "id": "SQL0.6",
-      "title": "Writing Database Schema & Query Specifications Before Writing SQL",
-      "summary": "Before creating tables or writing `JOIN` queries, write a schema & analytical specification: identify Entities and cardinality (`1:N`, `M:N`), lock business invariants into `PRIMARY KEY`, `FOREIGN KEY`, and `CHECK` constraints, specify `NULL` handling (`COALESCE`, `LEFT JOIN` vs `INNER JOIN`), and define expected test output rows.",
+      "title": "Logical Query Order and Clean Schema Design",
+      "audience_tier": "true_zero",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "supporting",
+      "prereq_ids": [
+        "SQL0.3",
+        "SQL0.4",
+        "SQL0.5"
+      ],
+      "plain_english_hook": "An event organizer keeps the event details in one list and the bookings in another. A report can put the lists together and still show an event with no bookings.",
+      "summary": "An event organizer keeps the event details in one list and the bookings in another. A report can put the lists together and still show an event with no bookings.",
+      "intuitive_explanation": "A schema describes your tables, the meaning of each row, and the rules linking them. Store each fact where it belongs and give related rows a shared reference. To reason through a query, start with `FROM` and joins, filter rows with `WHERE`, form groups with `GROUP BY`, and filter groups with `HAVING`. Then work out the displayed expressions in `SELECT` and the final order. This is a reading model for the result.",
+      "learning_objectives": [
+        "State what one row means in each table and verify a grouped query with a no-match case."
+      ],
+      "tiered_examples": {
+        "everyday": "Put venue addresses in a venue directory and scheduling details on event cards. If an address changes, update the directory once and let every matching card use it.",
+        "academic": "A course register gives each workshop its own row. An attendance report keeps all workshops, counts matching registrations, and can then retain only groups with no registrations.",
+        "domain": "For a customer spending report, define one row per customer, one per order, and a rule that customers without orders appear with zero cents. Seed a customer with no orders to test the rule."
+      },
+      "visual_spec": {
+        "caption": "Start with events and match bookings. A row filter would act on those pairs, then grouping collects the pairs by event. A group filter would act on the totals. The last step displays and sorts the result.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 184\" role=\"img\" aria-label=\"Read the query in stages\"><title>Read the query in stages</title><desc>Start with events and match bookings. A row filter would act on those pairs, then grouping collects the pairs by event. A group filter would act on the totals. The last step displays and sorts the result.</desc><rect width=\"600\" height=\"184\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"24\" y=\"22\" width=\"246\" height=\"58\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"147.0\" y=\"47.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Match rows</text><text x=\"147.0\" y=\"70.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">FROM and JOIN</text><polyline points=\"270,51 330,51\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"330,51 321,55 321,47\" fill=\"#506983\"/><rect x=\"330\" y=\"22\" width=\"246\" height=\"58\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"453.0\" y=\"47.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Filter rows</text><text x=\"453.0\" y=\"70.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">WHERE</text><polyline points=\"453,80 453,104\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"453,104 449,95 457,95\" fill=\"#506983\"/><rect x=\"330\" y=\"104\" width=\"246\" height=\"58\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"453.0\" y=\"129.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Form and filter groups</text><text x=\"453.0\" y=\"152.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">GROUP BY and HAVING</text><polyline points=\"330,133 270,133\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"270,133 279,129 279,137\" fill=\"#506983\"/><rect x=\"24\" y=\"104\" width=\"246\" height=\"58\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"147.0\" y=\"129.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Display and sort</text><text x=\"147.0\" y=\"152.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">SELECT and ORDER BY</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Turn 'Show customer spend including customers with zero orders' into a SQL spec",
+          "title": "List every event and its booking count",
           "difficulty": "Foundation",
-          "question": "What belongs in `spec.md` before authoring `schema.sql`, `seed.sql`, and `queries.sql`?",
+          "question": "Design and check a report that keeps events with no bookings.",
           "steps": [
-            "Entities & Cardinality: `customers (1) -> orders (N)` via `orders.customer_id REFERENCES customers(id)`.",
-            "Constraints: `PRIMARY KEY`, `NOT NULL` names, `CHECK (amount_cents >= 0)`.",
-            "NULL & Join Contract: Because customers with 0 orders must stay in the result with `0` spend, the spec mandates `LEFT JOIN` + `COUNT(o.id)` + `COALESCE(SUM(o.amount_cents), 0)`.",
-            "Verification: `seed.sql` intentionally seeds 1 customer (`Sam`) with 0 orders so `queries.sql` proves the spec's zero-order rule."
+            "Give events and bookings their own IDs. Store the event title once on the event row. Each booking refers to exactly one event, and an event can have zero or many bookings.",
+            "```sql\nCREATE TABLE events (id INTEGER PRIMARY KEY, title TEXT NOT NULL);\nCREATE TABLE bookings (\n  id INTEGER PRIMARY KEY,\n  event_id INTEGER NOT NULL REFERENCES events(id)\n);\nINSERT INTO events VALUES (1, 'Walk'), (2, 'Talk');\nINSERT INTO bookings VALUES (31, 1), (32, 1);\n\nSELECT events.id, events.title, COUNT(bookings.id) AS booking_count\nFROM events\nLEFT JOIN bookings ON bookings.event_id = events.id\nGROUP BY events.id, events.title\nORDER BY events.id;\n```",
+            "`LEFT JOIN` keeps both events. For Talk it supplies one result row with missing booking fields because no booking matches.",
+            "Grouping produces one result per event. `COUNT(bookings.id)` counts only actual booking IDs, so it yields zero for Talk."
           ],
-          "answer": "Always specify cardinality, constraint invariants, NULL behavior, and an edge-case seed row before writing SQL.",
-          "exam_tip": "Never skip seeding a zero-child parent row when specifying `LEFT JOIN` + `GROUP BY` queries—that single row proves your join and `COALESCE` contract works."
+          "answer": "The rows are `(1, 'Walk', 2)` and `(2, 'Talk', 0)`, in event ID order."
         }
       ],
       "watch_out": [
-        {"mistake": "Writing `queries.sql` first and assuming `INNER JOIN` covers all customers.", "fix": "Write the edge case ('include 0-order customers as 0 cents') into `spec.md` first so `LEFT JOIN` + `COALESCE` follows directly from requirements."}
+        {
+          "mistake": "Putting a count condition in WHERE to show only events with no bookings.",
+          "fix": "Use `HAVING COUNT(bookings.id) = 0` after GROUP BY. WHERE filters rows before that count is computed."
+        },
+        {
+          "mistake": "Making a report that should keep every event, then filtering by a booking column in WHERE.",
+          "fix": "For a filter that should limit which bookings count while retaining every event, put the booking condition in the LEFT JOIN's ON clause."
+        }
       ],
       "exercises": [
-        {"question": "Why should `seed.sql` in a SQL spec include at least one parent row with zero matching child rows?", "type": "foundation", "hint": "Which join bug does it catch immediately?", "answer": "It immediately catches accidental `INNER JOIN` queries or `WHERE right.col = ...` filters that silently drop unmatched parents."}
-      ]
+        {
+          "question": "Add a line to the query to show only events with at least two bookings. Which result remains?",
+          "type": "foundation",
+          "hint": "Filter groups after GROUP BY and before ORDER BY.",
+          "answer": "Use `HAVING COUNT(bookings.id) >= 2`. Only `(1, 'Walk', 2)` remains."
+        },
+        {
+          "question": "What incorrect count would `COUNT(*)` give Talk in the original report?",
+          "type": "foundation",
+          "hint": "The left join leaves one row for Talk even without a match.",
+          "answer": "It would give `1`. `COUNT(bookings.id)` gives `0` because the ID in that row is NULL."
+        },
+        {
+          "question": "An event's title changes. Which table should you edit, and why?",
+          "type": "foundation",
+          "hint": "Find the table where one row describes one event.",
+          "answer": "Edit the event's row in `events`. The bookings point to it by ID, so there are no booking titles to update."
+        }
+      ],
+      "deep_formal_note": "Logical query order describes how to interpret the result. The optimizer can choose a different physical plan. A fuller reading order places DISTINCT after SELECT and LIMIT after ORDER BY. For portable SQL, use source columns in WHERE and reserve output aliases for ORDER BY or an outer query. Storing each event title on one event row avoids conflicting copies of that fact on booking rows."
     }
   ]
 }

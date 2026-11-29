@@ -6,177 +6,397 @@
   "topics": [
     {
       "id": "PY0.1",
-      "title": "How Python Runs Code: Interpreter, Scripts, Input & Exit Codes",
-      "summary": "Before writing AI pipelines, see what happens when you press Run: source text is parsed, compiled to bytecode, executed line by line by the CPython VM, and finishes with exit code 0 (success) or nonzero (error).",
-      "intuitive_explanation": "Python is not magic ink on screen—it executes statements top-to-bottom, tracking variable bindings and the call stack, writing text to `stdout` (`print`) and tracebacks to `stderr`.",
-      "definitions": [
-        {"term": "REPL vs Script", "definition": "REPL (`python3`) evaluates one snippet at a time interactively; a script (`python3 app.py`) runs a reproducible file from top to bottom."},
-        {"term": "Exit code (`$?`)", "definition": "Integer status returned when a process ends: `0` means success, non-zero means failure."}
+      "title": "Your First Program: Run, print(), and Output",
+      "audience_tier": "true_zero",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "prereq_ids": [],
+      "plain_english_hook": "A recipe gives instructions in an order someone can follow. A program does the same for a computer.",
+      "summary": "A recipe gives instructions in an order someone can follow. A program does the same for a computer.",
+      "intuitive_explanation": "Write your instructions in the editor, then press Run to ask Python to carry them out. In a program with two simple lines, Python follows the first line and then the second. The instruction `print()` displays what you put inside its parentheses. Put quotation marks around words you want to display. The visible result is called output.",
+      "learning_objectives": [
+        "Run two Python instructions and predict their visible output."
       ],
+      "definitions": [
+        {"term": "Program", "definition": "A set of instructions a computer can carry out."},
+        {"term": "Output", "definition": "A result the program produces, such as text it displays."}
+      ],
+      "tiered_examples": {
+        "everyday": "A library self-checkout screen first asks you to scan your card, then asks for a book. Reversing the steps changes what the person sees first.",
+        "academic": "A classroom exercise runs two display instructions, one for a heading and one for a room number. A prediction should name both lines in the order they appear.",
+        "domain": "A tiny data-checking program displays 'Checking file' and then 'Check complete'. Those messages help someone see how far a run got. The example only displays messages, so the words alone cannot verify a file."
+      },
+      "visual_spec": {
+        "caption": "Write two instructions in the editor, press Run, and look for two lines in the output area in the same order.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 132\" role=\"img\" aria-label=\"From instructions to output\"><title>From instructions to output</title><desc>Write two instructions in the editor, press Run, and look for two lines in the output area in the same order.</desc><rect width=\"600\" height=\"132\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"24\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"101.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Editor</text><text x=\"101.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Two instructions</text><polyline points=\"178,66 222,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"222,66 213,70 213,62\" fill=\"#506983\"/><rect x=\"222\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"299.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Run</text><text x=\"299.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Follow each line</text><polyline points=\"376,66 420,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"420,66 411,70 411,62\" fill=\"#506983\"/><rect x=\"420\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"497.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Output</text><text x=\"497.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Two messages</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Predict stdout vs return vs exit",
+          "title": "Show two messages",
           "difficulty": "Foundation",
-          "question": "Why does `def double(x): print(x * 2)` followed by `y = double(5)` leave `y == None`?",
+          "question": "What appears when you run this program in the Python worksheet?",
           "steps": [
-            "`print(x * 2)` writes text `10` to screen (`stdout`) as a side effect.",
-            "Because there is no `return` statement, Python implicitly returns `None`.",
-            "So `y` receives `None`; any arithmetic like `y + 1` raises `TypeError`."
+            "```python\nprint(\"Hello\")\nprint(\"I ran my first program\")\n```",
+            "The first line tells Python to display Hello. The quotes mark the text in the program.",
+            "The second instruction displays its own message on a new output line."
           ],
-          "answer": "Functions must `return` values; `print()` only displays text and returns `None`.",
-          "exam_tip": "Keep pure calculation (`return`) separate from terminal output (`print`)."
+          "answer": "The first line is `Hello`. The second is `I ran my first program`."
         }
       ],
       "watch_out": [
-        {"mistake": "Writing `print(result)` inside a helper function instead of `return result`.", "fix": "Always `return` computed values so callers and tests can compose them."}
+        {
+          "mistake": "Typing an instruction and expecting the output to change immediately.",
+          "fix": "Press Run after editing and look at the output area for the result from that run."
+        }
       ],
       "exercises": [
-        {"question": "What does `y = print('ok')` bind to `y`?", "type": "foundation", "hint": "What is `print()`'s return value?", "answer": "`None` (it prints `'ok'` to stdout and returns `None`)."}
-      ]
+        {
+          "question": "Predict the output of `print('Start')` followed on the next line by `print('Ready')`.",
+          "type": "foundation",
+          "hint": "Follow one instruction at a time.",
+          "answer": "`Start` appears first. `Ready` appears on the next line."
+        },
+        {
+          "question": "How would you add a third line of output saying Done?",
+          "type": "foundation",
+          "hint": "Add a display instruction below the other two.",
+          "answer": "Add `print('Done')` as the third instruction and press Run again."
+        }
+      ],
+      "deep_formal_note": "CPython, one implementation of Python, compiles source into bytecode. The CPython VM executes those lower-level instructions. The order you observe follows the program's control flow, which later lessons extend with decisions, loops, and function calls."
     },
     {
       "id": "PY0.2",
-      "title": "Environments, Packages & Reproducible Workspaces (`venv`, `pyproject.toml`, Pyodide)",
-      "summary": "Real Python projects isolate dependencies per project (`venv` + pinned `pyproject.toml`) so library updates in one project never break another.",
-      "considerations": [
-        "Our browser Practice Worksheet / Project Studio runs Pyodide offline with stdlib, `sqlite3`, `numpy`, `pandas`, `sympy`, `mpmath`, `python-dateutil`, `pytz`, and `six`.",
-        "Heavy native AI frameworks (`torch`, `scikit-learn`, `fastapi`, `httpx`) run in a local Python virtual environment (`.venv`) and can always be prototyped algebraically with NumPy + unit tests first in Pyodide."
+      "title": "Values, Numbers, Strings, and Variables",
+      "audience_tier": "true_zero",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "prereq_ids": [
+        "PY0.1"
       ],
+      "plain_english_hook": "A label on a jar helps you refer to what is inside. You can use a name in a program to refer to a piece of information.",
+      "summary": "A label on a jar helps you refer to what is inside. You can use a name in a program to refer to a piece of information.",
+      "intuitive_explanation": "A value is a piece of information, such as the whole number `3`, the decimal number `2.5`, or the text `'tea'`. Python calls text a string. A variable is a name that refers to a value. In `cups = 3`, the equals sign assigns the name on the left to the value on the right. A later assignment can give the same name a new value.",
+      "learning_objectives": [
+        "Distinguish numbers from text, assign a variable, and predict what a reassignment changes."
+      ],
+      "tiered_examples": {
+        "everyday": "A recipe may give a count of two lemons, a measurement of 1.5 cups, and the word 'lemonade' as a label. Each answers a different kind of question.",
+        "academic": "In a grade exercise, store 7 and 8 as numbers to add them and get 15. Joining the strings '7' and '8' produces '78' because both values are text.",
+        "domain": "An inventory tool can store a location code as the string '007' and a stock count as the number 7. The first keeps leading zeros, while the second can be used in arithmetic."
+      },
+      "visual_spec": {
+        "caption": "The name cups first refers to 3. Python evaluates cups plus 1 using that value, then the assignment makes cups refer to 4.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 132\" role=\"img\" aria-label=\"How assignment changes a name\"><title>How assignment changes a name</title><desc>The name cups first refers to 3. Python evaluates cups plus 1 using that value, then the assignment makes cups refer to 4.</desc><rect width=\"600\" height=\"132\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"24\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"101.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">First assignment</text><text x=\"101.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">cups = 3</text><polyline points=\"178,66 222,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"222,66 213,70 213,62\" fill=\"#506983\"/><rect x=\"222\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"299.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Calculate</text><text x=\"299.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">3 + 1</text><polyline points=\"376,66 420,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"420,66 411,70 411,62\" fill=\"#506983\"/><rect x=\"420\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"497.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">New assignment</text><text x=\"497.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">cups = 4</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Clean local project isolation vs. browser sandbox",
+          "title": "Update a count and keep its label",
           "difficulty": "Foundation",
-          "question": "Which command creates an isolated local workspace without modifying global system Python?",
+          "question": "Predict the worksheet output before you press Run.",
           "steps": [
-            "Run `python3 -m venv .venv` inside the project root.",
-            "Activate it (`source .venv/bin/activate` on macOS/Linux) and run `python -m pip install -e .[dev]`.",
-            "Verify isolation with `python -c \"import sys; print(sys.prefix)\"` pointing inside `.venv`."
+            "```python\nitem = \"mugs\"\ncups = 3\ncups = cups + 1\nprint(item)\nprint(cups)\n```",
+            "Store the text under `item` and the number under `cups`.",
+            "Read the old count, add one, and save the result under the same name.",
+            "Print the values that the two names now refer to."
           ],
-          "answer": "`python3 -m venv .venv` keeps all package versions reproducible per repo.",
-          "exam_tip": "Never `pip install` into OS system Python on macOS/Linux; pin versions cleanly in `pyproject.toml`."
+          "answer": "`mugs` appears on the first line and `4` on the second."
         }
       ],
       "watch_out": [
-        {"mistake": "Importing `torch` or `fastapi` inside the offline browser Pyodide runner and assuming the code is broken.", "fix": "Browser Pyodide intentionally blocks network installs (`numpy`, `pandas`, `sympy`, `sqlite3`, `unittest` run locally); keep core algorithms & domain logic pure Python/NumPy so both browser tests and local `.venv` run smoothly."}
+        {
+          "mistake": "Writing `print('cups')` when you want the value stored under `cups`.",
+          "fix": "Use `print(cups)` to look up the name. Quotes make Python display the word cups."
+        }
       ],
       "exercises": [
-        {"question": "Which built-in standard-library module creates an isolated virtual environment?", "type": "foundation", "hint": "`python3 -m <module> .venv`", "answer": "`venv` (`python3 -m venv .venv`)"}
-      ]
+        {
+          "question": "What does `print(2 + 3)` show? What does `print('2' + '3')` show?",
+          "type": "foundation",
+          "hint": "Check whether each pair has quotes.",
+          "answer": "The first shows `5`. The second shows `23`."
+        },
+        {
+          "question": "Assign the decimal number 1.5 to a name and display it.",
+          "type": "foundation",
+          "hint": "Use a name on the left of the assignment and the number on the right.",
+          "answer": "Run `liters = 1.5` and then `print(liters)`. The output is `1.5`."
+        }
+      ],
+      "deep_formal_note": "Python names refer to objects and can be rebound. Common types here are `int` for whole numbers, `float` for machine approximations of decimals, and `str` for strings. For example, many decimal fractions have no exact binary floating-point representation."
     },
     {
       "id": "PY0.3",
-      "title": "Memory Model: Names, Objects, References, Aliasing & Operators",
-      "summary": "Python variables are labels glued onto objects in memory—never boxes that copy values on `=`. Understanding aliasing, mutability, `==` vs `is`, and `//` vs `/` prevents 80% of beginner bugs.",
+      "title": "Decisions with if and else, Repetition with for",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "PY0.2"
+      ],
+      "plain_english_hook": "A ticket clerk gives a different fare depending on a passenger's age. The clerk repeats that same check for each person in line.",
+      "summary": "A ticket clerk gives a different fare depending on a passenger's age. The clerk repeats that same check for each person in line.",
+      "intuitive_explanation": "An `if` tests a yes-or-no question, called a condition. Python follows the indented instructions under `if` when the answer is yes. An `else` gives the other path. A `for` loop repeats its indented block once for each value in a collection. In the example, square brackets provide the values, and the loop gives the name `age` one value per turn.",
+      "learning_objectives": [
+        "Choose the branch for a condition and trace a loop one value at a time."
+      ],
+      "tiered_examples": {
+        "everyday": "A gardener waters each pot only if the soil is dry. A damp pot is skipped, and the next pot gets its own soil check.",
+        "academic": "For the marks 8, 10, and 12, a classroom script prints 'met' when the mark is at least 10 and 'retry' otherwise. The exact cutoff passes the test.",
+        "domain": "A script scans parcel weights one by one. Its decision sends overweight parcels to manual review, and its loop applies that rule to the entire batch."
+      },
+      "visual_spec": {
+        "caption": "The loop supplies the next age. The yes path displays Child fare and the no path displays Standard fare. Then the loop moves to the next age.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 250\" role=\"img\" aria-label=\"A decision for each age\"><title>A decision for each age</title><desc>The loop supplies the next age. The yes path displays Child fare and the no path displays Standard fare. Then the loop moves to the next age.</desc><rect width=\"600\" height=\"250\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"210\" y=\"14\" width=\"180\" height=\"44\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"300.0\" y=\"42.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Next age</text><polyline points=\"300,58 300,82\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"300,82 296,73 304,73\" fill=\"#506983\"/><rect x=\"210\" y=\"82\" width=\"180\" height=\"50\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"300.0\" y=\"113.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Age under 12?</text><polyline points=\"255,132 255,158 150,158 150,180\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"150,180 146,171 154,171\" fill=\"#506983\"/><polyline points=\"345,132 345,158 450,158 450,180\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"450,180 446,171 454,171\" fill=\"#506983\"/><text x=\"188\" y=\"151\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Yes</text><text x=\"410\" y=\"151\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">No</text><rect x=\"45\" y=\"180\" width=\"210\" height=\"48\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"150.0\" y=\"210.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Child fare</text><rect x=\"345\" y=\"180\" width=\"210\" height=\"48\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"450.0\" y=\"210.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Standard fare</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "List aliasing (`b = a`) & negative floor division (`-7 // 2`)",
-          "difficulty": "Tricky",
-          "question": "Predict what `a = [1, 2]; b = a; b.append(3)` prints for `a`, AND evaluate `-7 // 2` vs `int(-7 / 2)`.",
+          "title": "Trace the fare for each age",
+          "difficulty": "Foundation",
+          "question": "Which fare prints for ages 9, 12, and 15?",
           "steps": [
-            "`b = a` points `b` at the exact same `list` object in heap memory (`b is a` is `True`).",
-            "`b.append(3)` mutates that shared list in place, so `a` is `[1, 2, 3]` (use `a.copy()` for a new list).",
-            "`-7 / 2 = -3.5`; Python floor division `//` rounds toward $-\\infty$, so `-7 // 2 == -4` (whereas `int(-3.5) == -3` truncates toward zero)."
+            "```python\nfor age in [9, 12, 15]:\n    if age < 12:\n        print(\"Child fare\")\n    else:\n        print(\"Standard fare\")\n```",
+            "Read the first age, 9. The question 'under 12?' is true, so follow the first branch.",
+            "Evaluate the condition again for 12. The less-than sign excludes 12 itself, so follow `else`.",
+            "Repeat the check for 15. It also follows `else`."
           ],
-          "answer": "`a == [1, 2, 3]` and `-7 // 2 == -4`",
-          "exam_tip": "Never write `def f(x=[]):`—a mutable default list is created ONCE at `def` time and shared across every call. Always use `x=None`."
+          "answer": "The three lines are `Child fare`, `Standard fare`, and `Standard fare`, in that order."
         }
       ],
       "watch_out": [
-        {"mistake": "Using `is` to compare strings or numbers (`x is 1000` or `name is 'Ana'`).", "fix": "Use `==` for value equality; reserve `is` ONLY for singletons (`x is None`, `is True`, `is False`)."}
+        {
+          "mistake": "Lining up `print()` with `if`, or lining up `else` with the lines inside `if`.",
+          "fix": "Indent the body of the loop. Align `if` with its `else`, then indent each branch's instructions one level farther."
+        }
       ],
       "exercises": [
-        {"question": "What does `b = [1, 2].append(3)` store in `b`?", "type": "tricky", "hint": "Does `.append()` return the list or `None`?", "answer": "`None` (`.append()` mutates in place and returns `None`)."}
-      ]
+        {
+          "question": "Change the fare rule so a 12-year-old also gets Child fare.",
+          "type": "foundation",
+          "hint": "Use the operator for less than or equal to.",
+          "answer": "Write `if age <= 12:`. The outputs are Child fare, Child fare, then Standard fare."
+        },
+        {
+          "question": "How many times does the fare loop run if the bracketed values are replaced with `[]`?",
+          "type": "foundation",
+          "hint": "Count the available ages.",
+          "answer": "Zero times. An empty collection gives the loop no ages to check."
+        }
+      ],
+      "deep_formal_note": "A comparison such as `age < 12` produces a Boolean value, `True` or `False`. A Python `for` loop obtains successive values from an iterable until it is exhausted. Every iteration assigns the next value to the loop variable."
     },
     {
       "id": "PY0.4",
-      "title": "Control Flow, Truthiness, Slicing & State Trace Tables",
-      "summary": "Learn to trace code on paper (`Line | Variables | Output`) before executing it: `if/elif/else`, truthy/falsy rules, and half-open `[start:stop)` slicing.",
+      "title": "Lists, Dictionaries, and Functions",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "PY0.2",
+        "PY0.3"
+      ],
+      "plain_english_hook": "A shopping list keeps items in order. An address book lets you find information by a name.",
+      "summary": "A shopping list keeps items in order. An address book lets you find information by a name.",
+      "intuitive_explanation": "A list keeps values in order and lets you pick them by position, starting at zero. A dictionary stores each value under a key, such as a product name. A function is a named set of instructions you can call to do a task. The values you pass in are arguments. A `return` gives a result back to the caller, which can save or display it.",
+      "learning_objectives": [
+        "Look up an item by position or key, and call a function that returns a value."
+      ],
+      "tiered_examples": {
+        "everyday": "A restaurant's booking list keeps the order in which requests arrived. A seating chart uses a table number to find the people sitting there.",
+        "academic": "A lab exercise uses a list for readings in time order. A function can return the first reading with position zero so the rest of the program can compare it with later ones.",
+        "domain": "A checkout script sends a product name to a price lookup function. A dictionary keyed by product name lets the function return a price in cents for the receipt calculation."
+      },
+      "visual_spec": {
+        "caption": "Take the first product from the list, find its price by name in the dictionary, and return the price so the caller can use it.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 132\" role=\"img\" aria-label=\"From a list item to a function result\"><title>From a list item to a function result</title><desc>Take the first product from the list, find its price by name in the dictionary, and return the price so the caller can use it.</desc><rect width=\"600\" height=\"132\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"24\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"101.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">List position</text><text x=\"101.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">cart[0] gives pen</text><polyline points=\"178,66 222,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"222,66 213,70 213,62\" fill=\"#506983\"/><rect x=\"222\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"299.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Dictionary key</text><text x=\"299.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">pen gives 125</text><polyline points=\"376,66 420,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"420,66 411,70 411,62\" fill=\"#506983\"/><rect x=\"420\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"497.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Return value</text><text x=\"497.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">125 cents</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Half-open `range()` and falsy zero trap",
+          "title": "Look up the first product",
           "difficulty": "Foundation",
-          "question": "What is `list(range(2, 6))`, and why does `if count:` fail when `count = 0` is a valid index?",
+          "question": "What number does the checkout code display?",
           "steps": [
-            "`range(start, stop)` includes `start` (`2`) and excludes `stop` (`6`): `[2, 3, 4, 5]`.",
-            "In Python, `0`, `0.0`, `\"\"`, `[]`, `{}`, `set()`, and `None` are all falsy.",
-            "When `0` is valid (`count = 0`), check `if count is not None:` instead of truthiness `if count:`."
+            "```python\ndef first_price(items, prices):\n    first_item = items[0]\n    return prices[first_item]\n\ncart = [\"pen\", \"pad\"]\nprice_cents = {\"pen\": 125, \"pad\": 250}\nprint(first_price(cart, price_cents))\n```",
+            "`def` defines the function. When you call it, the names `items` and `prices` refer to the arguments you passed in.",
+            "Position zero gives `'pen'`. The dictionary uses that key to give back `125`.",
+            "The function returns `125` to the caller, and the outer `print()` displays it."
           ],
-          "answer": "`[2, 3, 4, 5]`; distinguish `None` from `0` explicitly.",
-          "exam_tip": "Trace every loop iteration in a 3-column state table before pressing Run in the worksheet."
+          "answer": "The output is `125`, the price in cents of the first product."
         }
       ],
       "watch_out": [
-        {"mistake": "Mutating a list (`items.remove(x)`) while iterating `for x in items:`.", "fix": "Build a new list (`[x for x in items if keep(x)]`) or iterate over a slice copy `items[:]`."}
+        {
+          "mistake": "Using `print()` inside a calculation function and expecting callers to receive the displayed value.",
+          "fix": "Use `return` to pass the value back. The caller can decide whether to display or calculate with it."
+        },
+        {
+          "mistake": "Treating position one as the first item in a list.",
+          "fix": "Start at zero. Position one selects the second item."
+        },
+        {
+          "mistake": "Expecting `backup = cart` to make an independent list.",
+          "fix": "Both names refer to the same list. This is called aliasing. Use `cart.copy()` to make a separate list for this cart of strings."
+        }
       ],
       "exercises": [
-        {"question": "Which values are falsy in Python: `0`, `\"0\"`, `[]`, `None`, `[0]`?", "type": "foundation", "hint": "Non-empty strings and non-empty lists are always truthy.", "answer": "`0`, `[]`, and `None` are falsy; `\"0\"` and `[0]` are truthy."}
-      ]
+        {
+          "question": "Swap the two products in the checkout example. What is printed now?",
+          "type": "foundation",
+          "hint": "The function still reads position zero.",
+          "answer": "`250`, because `'pad'` is now the first item."
+        },
+        {
+          "question": "With the original `price_cents`, what do you write to fetch the pad price directly?",
+          "type": "foundation",
+          "hint": "Use the product name as the key.",
+          "answer": "`price_cents['pad']` produces `250`."
+        }
+      ],
+      "deep_formal_note": "Lists and dictionaries are mutable, which means their contents can change. A shallow copy such as `cart.copy()` creates a new outer list and reuses the objects inside it. If an item is itself a list, changing that inner list is visible through both outer lists."
     },
     {
       "id": "PY0.5",
-      "title": "Production AI Engineering Bridges: Contracts, Async/HTTP & Evaluation",
-      "summary": "Going from scripting to Production AI requires typed input/output contracts, async I/O awareness (`asyncio`/HTTP timeouts/retries), structured JSON validation, and offline unit tests before calling any model.",
+      "title": "Reading Tracebacks and Debugging Line by Line",
+      "audience_tier": "true_zero",
+      "layer": "L1",
+      "stage": "foundations",
+      "tier": "essential",
+      "prereq_ids": [
+        "PY0.3",
+        "PY0.4"
+      ],
+      "plain_english_hook": "When a recipe goes wrong, it helps to know which step failed and what was in the bowl at that point. Python often gives you both a clue about the failure and the line to inspect.",
+      "summary": "When a recipe goes wrong, it helps to know which step failed and what was in the bowl at that point. Python often gives you both a clue about the failure and the line to inspect.",
+      "intuitive_explanation": "A traceback is a report of the chain of active calls when an error escapes. Read the last line first to learn the error type and message. Then look above it for the line of your code closest to the failure. Predict what values should reach that line and check the prediction. Fix one cause at a time, run again, and compare the result with what you expected.",
+      "learning_objectives": [
+        "Identify the error type and failing line, then verify one targeted fix."
+      ],
+      "tiered_examples": {
+        "everyday": "After a wrong delivery, check the address on the package and trace it back to the order form. The place where the mistake became visible helps you find an earlier wrong entry.",
+        "academic": "In a practice script, `print(ttoal)` raises a name error after `total` was assigned. Compare the spelling at the reported line with the earlier assignment.",
+        "domain": "An import check expects a dictionary key named `'price'`, but a record has `'price_cents'`. Inspecting the failing record helps decide whether the reader or the incoming field name needs to change."
+      },
+      "visual_spec": {
+        "caption": "Start with the error type, locate the failing line in your code, then check the inputs reaching that line.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 132\" role=\"img\" aria-label=\"Read an error report in three passes\"><title>Read an error report in three passes</title><desc>Start with the error type, locate the failing line in your code, then check the inputs reaching that line.</desc><rect width=\"600\" height=\"132\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"24\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"101.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Last line</text><text x=\"101.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">What failed?</text><polyline points=\"178,66 222,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"222,66 213,70 213,62\" fill=\"#506983\"/><rect x=\"222\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"299.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Code location</text><text x=\"299.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Where did it fail?</text><polyline points=\"376,66 420,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"420,66 411,70 411,62\" fill=\"#506983\"/><rect x=\"420\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"497.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Inspect values</text><text x=\"497.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">Why there?</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Typed schema validation & bounded retry invariant",
-          "difficulty": "Standard",
-          "question": "Why should an AI service validate LLM/API JSON with an explicit schema and cap retries with exponential backoff?",
+          "title": "Trace an out-of-range position",
+          "difficulty": "Foundation",
+          "question": "Why does this code fail, and how can it show the second name?",
           "steps": [
-            "Untyped dicts let missing keys or wrong types crash downstream storage or UI silently; validate required fields, ranges, and types right at the boundary.",
-            "Unbounded retries amplify outages (thundering herd); always enforce `max_retries`, `timeout_s`, and idempotency keys."
+            "```python\nnames = [\"Ada\", \"Lin\"]\nprint(names[2])\nprint(\"Finished\")\n```",
+            "The last line reports `IndexError: list index out of range`. The traceback points to the call on line 2.",
+            "Read line 1 to check the list length. Its two positions are 0 and 1, so position 2 is outside it.",
+            "Use `print(names[1])` and run again. The final instruction can now run."
           ],
-          "answer": "Validate at system boundaries and bound latency/retry budgets explicitly.",
-          "exam_tip": "In Project Studio (`python`), draft `spec.md` contracts and `unittest` cases FIRST, then implement clean functions with type hints."
+          "answer": "The corrected run displays `Lin` and then `Finished`."
         }
       ],
       "watch_out": [
-        {"mistake": "Hardcoding API keys or letting AI assistants rewrite failing tests to make CI green.", "fix": "Keep secrets in environment variables (`os.environ`) and treat independent acceptance tests as your immutable oracle."}
+        {
+          "mistake": "Changing the last line of your program simply because you started reading at the bottom of the report.",
+          "fix": "Read the last line of the traceback for the diagnosis, then find the reported code location above it."
+        },
+        {
+          "mistake": "Assuming a run without errors produced the right result.",
+          "fix": "Predict the expected output and try a boundary case as well as the original input."
+        }
       ],
       "exercises": [
-        {"question": "Why use `with` context managers when opening files or DB connections?", "type": "foundation", "hint": "What happens if an exception occurs mid-block?", "answer": "Context managers guarantee cleanup (closing handles/rolling back) even if an exception is raised."}
-      ]
+        {
+          "question": "You define `width = 5` and then call `print(wdith)`. Identify the cause and the fix.",
+          "type": "foundation",
+          "hint": "Compare both spellings, letter by letter.",
+          "answer": "Python raises `NameError` for the undefined `wdith`. Use `print(width)`."
+        },
+        {
+          "question": "Why does `print('Age: ' + 7)` fail, and how can you display Age: 7?",
+          "type": "foundation",
+          "hint": "One value is text and the other is a number.",
+          "answer": "`+` between a string and an integer raises `TypeError`. Use `print('Age:', 7)` to display both values."
+        }
+      ],
+      "deep_formal_note": "An exception's traceback contains stack frames, typically printed outermost to innermost, followed by the exception type and message. A syntax error in the initial script is detected before the script runs and reports a location, often with a caret. That location is a starting clue because the mistake can occur earlier."
     },
     {
       "id": "PY0.6",
-      "title": "Writing Software Specs, Contracts, Invariants & Acceptance Tests Before Coding",
-      "summary": "Before writing a single line of implementation code, engineers translate a fuzzy goal into a crisp written specification (`spec.md`): Problem & Users, Inputs/Outputs, Invariants, Edge Cases, and Non-Goals. A clear spec tells you both what to build and how your `unittest` oracle will verify it.",
-      "intuitive_explanation": "A specification is simply the blueprint of rules your function must obey before anyone picks up a keyboard—just like deciding what a calculator must display for `1 / 0` before wiring the buttons.",
-      "considerations": [
-        "1. Problem & Users: name who uses the feature and the single job it performs.",
-        "2. Inputs, Outputs & Data Model: pin exact types and shapes (`list[dict] -> {'count': int, 'mean': float}`), keeping pure calculations returning values instead of printing.",
-        "3. Invariants & Edge Cases: state rules that must ALWAYS stay true (e.g. caller list untouched) plus boundary/invalid inputs (`[]`, `None`, negative numbers, divide-by-zero).",
-        "4. Non-Goals & Acceptance Tests: list what v1 intentionally leaves out so scope stays small, and turn each rule directly into a failing `unittest` test before implementing."
+      "title": "Files, Modules, Environments, and Input/Output Specs",
+      "audience_tier": "true_zero",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "supporting",
+      "prereq_ids": [
+        "PY0.4",
+        "PY0.5"
       ],
-      "definitions": [
-        {"term": "Specification (`spec.md`)", "definition": "A short contract defining what a function or module must accept, return, guarantee, and reject before implementation starts."},
-        {"term": "Precondition vs. Postcondition", "definition": "What inputs must satisfy on entry (e.g. non-empty sequence) versus what the return value guarantees on exit."},
-        {"term": "Invariant", "definition": "A property that never breaks during or after execution (e.g. `caller_rows` is never mutated; `count >= 1`)."},
-        {"term": "Edge Case", "definition": "An extreme or invalid input (`[]`, `0`, `None`, missing key) where naive code crashes or returns silent garbage."}
+      "plain_english_hook": "A handoff goes smoothly when everyone knows what to bring and what they will receive. A small program benefits from the same agreement.",
+      "summary": "A handoff goes smoothly when everyone knows what to bring and what they will receive. A small program benefits from the same agreement.",
+      "intuitive_explanation": "A file keeps information for another run, and a module is a named unit of Python code you can import. A project environment is the Python installation and packages available for a run. Before connecting pieces, write a short input/output spec: describe where data comes from, what shape it has, what result to produce, and what happens in an edge case. Test the calculation with an ordinary value before connecting it to files.",
+      "learning_objectives": [
+        "Write an input/output spec, import a helper, and check both normal and empty input."
       ],
+      "tiered_examples": {
+        "everyday": "A community pantry handoff asks for one item name per line and returns the total number of filled lines. It says what to report for an empty list so two volunteers can check each other's work.",
+        "academic": "In a lab assignment, put the average calculation in an importable module and keep reading measurements in the script that calls it. A fixed list of numbers can check the calculation first.",
+        "domain": "A daily report reads an exported text file and writes a separate summary. Recording the Python and package requirements helps a teammate set up the tools that the report imports."
+      },
+      "visual_spec": {
+        "caption": "Read names.txt as text, pass the text to count_names, and write the returned number to a separate file named count.txt.",
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 600 132\" role=\"img\" aria-label=\"Keep the calculation between the two file steps\"><title>Keep the calculation between the two file steps</title><desc>Read names.txt as text, pass the text to count_names, and write the returned number to a separate file named count.txt.</desc><rect width=\"600\" height=\"132\" rx=\"12\" fill=\"#f7f8fb\"/><g font-family=\"system-ui, sans-serif\" fill=\"#203047\"><rect x=\"24\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#e6efff\" stroke=\"#506983\"/><text x=\"101.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Read</text><text x=\"101.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">names.txt</text><polyline points=\"178,66 222,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"222,66 213,70 213,62\" fill=\"#506983\"/><rect x=\"222\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#fff0d6\" stroke=\"#506983\"/><text x=\"299.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Calculate</text><text x=\"299.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">count_names</text><polyline points=\"376,66 420,66\" fill=\"none\" stroke=\"#506983\" stroke-width=\"2\"/><polygon points=\"420,66 411,70 411,62\" fill=\"#506983\"/><rect x=\"420\" y=\"24\" width=\"154\" height=\"84\" rx=\"8\" fill=\"#dff5e9\" stroke=\"#506983\"/><text x=\"497.0\" y=\"62.0\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"650\">Write</text><text x=\"497.0\" y=\"85.0\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"400\">count.txt</text></g></svg>"
+      },
       "worked_examples": [
         {
-          "title": "Turn 'Write a batch score summarizer' into a testable spec.md",
+          "title": "Count names from a small text file",
           "difficulty": "Foundation",
-          "question": "Suppose someone says: 'Make a Python function that computes average scores from records.' How do you write a complete 4-part spec and derive your first two unit tests before writing `src/pipeline.py`?",
+          "question": "How can you check that two nonblank lines produce a report containing 2?",
           "steps": [
-            "Problem & Users: Pipeline evaluation step needs `count` and `mean` from scored JSON records.",
-            "Inputs & Outputs: Input `records: list[dict]` (`score` in `[0.0, 1.0]`); return `{'count': int, 'mean': float}` without mutating `records`.",
-            "Invariants & Edge Cases: Raise `ValueError` on `[]`, `None`, missing `'score'`, or out-of-range scores instead of returning `0.0` or dividing by zero.",
-            "Non-Goals -> Tests: File I/O and plotting are out of scope; derive `test_valid_batch_computes_mean` and `test_empty_batch_raises_value_error` directly from Sections 2 and 3."
+            "Agree on the spec. Read UTF-8 text from `names.txt` with one name per line. Ignore blank or whitespace-only lines. Write a count followed by a newline to `count.txt`. Empty input gives zero. A missing input file raises an error before the output is written.",
+            "In a new local practice folder, save the helper as `counts.py`. Splitting into lines gives the loop one line at a time, and stripping whitespace lets it check for a name.",
+            "```python\ndef count_names(text):\n    count = 0\n    for line in text.splitlines():\n        if line.strip() != \"\":\n            count = count + 1\n    return count\n```",
+            "Save the runner as `report.py` in the same folder. It imports the helper and uses Python's `Path` tools to read and write files.",
+            "```python\nfrom pathlib import Path\nfrom counts import count_names\n\ntext = Path(\"names.txt\").read_text(encoding=\"utf-8\")\nPath(\"count.txt\").write_text(str(count_names(text)) + \"\\n\", encoding=\"utf-8\")\n```",
+            "In the same folder, create `names.txt` with Ana on the first line, a blank line, and Bo on the third. Run `python3 report.py` from that folder and open the output file. To practice without files, run the helper by itself and try `print(count_names('Ana\\n\\nBo'))`."
           ],
-          "answer": "Spec = (1) Who/Why, (2) Input/Output contract, (3) Invariants + rejected edge cases, (4) Out-of-scope Non-Goals + 2–3 concrete unit tests.",
-          "exam_tip": "If you cannot write a concrete `self.assertEqual(...)` or `self.assertRaises(...)` test from a requirement in `spec.md`, the spec is still too vague—tighten Section 2 or 3 first."
+          "answer": "`count.txt` contains `2` followed by a newline. The helper alone also returns `0` for an empty string."
         }
       ],
       "watch_out": [
-        {"mistake": "Writing code first and copying its output into tests as the 'expected' answer.", "fix": "Derive expected outputs by hand directly from `spec.md` so tests act as an independent oracle that catches bugs."},
-        {"mistake": "Turning `spec.md` into a 5-page essay.", "fix": "Keep every spec tight—10 to 20 clear bullet lines covering contracts, edge cases, and non-goals are far stronger."}
+        {
+          "mistake": "Choosing the same filename for input and output.",
+          "fix": "Use a separate output path and a practice copy. `write_text()` replaces an existing file at its destination."
+        },
+        {
+          "mistake": "Installing a package before checking which Python is running your project.",
+          "fix": "Check the selected interpreter or worksheet runtime first. An `ImportError` or `ModuleNotFoundError` can come from its environment or from an incorrect module name."
+        }
       ],
       "exercises": [
-        {"question": "You need a function `split_budget(total_cents, people)` for group bills. Name two mandatory edge cases that belong in `spec.md` Section 3 before coding.", "type": "foundation", "hint": "Consider invalid counts (`people <= 0`) and negative/non-integer totals or remainder cents.", "answer": "`people <= 0` (must raise `ValueError` instead of ZeroDivisionError) and `total_cents < 0` or indivisible remainders (define exact integer cent split / rounding rule)."},
-        {"question": "Why should `spec.md` explicitly list a 'Non-Goals' section?", "type": "conceptual", "hint": "What happens when requirements grow without boundaries?", "answer": "Non-Goals prevent scope creep and clarify which features (e.g. database persistence, UI) are intentionally postponed out of v1."}
-      ]
+        {
+          "question": "State the expected result for `count_names('Ana\\n  \\nBo\\n')`.",
+          "type": "foundation",
+          "hint": "The middle line becomes an empty string after stripping spaces.",
+          "answer": "The result is `2`. A trailing newline adds no name."
+        },
+        {
+          "question": "A teammate runs the example from a different folder and cannot find names.txt. Which part of the spec explains the failure?",
+          "type": "foundation",
+          "hint": "Think about how Python resolves the short filename.",
+          "answer": "The paths are relative to the working directory. Run from the practice folder containing the input, or provide an explicit path."
+        },
+        {
+          "question": "What should a spec for a program that splits a bill say about zero people and an uneven number of cents?",
+          "type": "foundation",
+          "hint": "Decide which input must be rejected and where the leftover cents go.",
+          "answer": "One possible spec rejects zero people and assigns one extra cent to each of the first people until the remainder is used."
+        }
+      ],
+      "deep_formal_note": "A local virtual environment created with `python3 -m venv .venv` provides a separate place for project packages. A `pyproject.toml` can declare project requirements, while a lockfile or an equivalent pinned environment can help reproduce exact dependency versions. Pyodide runs Python in the browser with its own packages and filesystem, so check imports and file access in the runtime where your code will actually run."
     }
   ]
 }

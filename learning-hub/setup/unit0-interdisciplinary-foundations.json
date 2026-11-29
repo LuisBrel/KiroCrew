@@ -1,0 +1,257 @@
+{
+  "schema_version": "learning-hub.unit0-foundations/v1",
+  "course_id": "interdisciplinary-knowledge",
+  "unit_id": "unit-0-foundations",
+  "unit_title": "Unit 0 · Inquiry, Evidence & Synthesis Foundations",
+  "topics": [
+    {
+      "id": "IK0.1",
+      "title": "Claims, Evidence & Source Reliability",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [],
+      "summary": "Test whether a source's method, coverage and date support a particular claim.",
+      "plain_english_hook": "One neighbor says the library closes at six, and another remembers it staying open until eight. Check the library's hours for the day you plan to go before you set out.",
+      "intuitive_explanation": "A claim is something a source asks you to believe. Evidence is what you can inspect to see how well the claim holds up. Check who produced it, how they know, when they obtained it, and whether it answers your exact question. Another copy of the same story adds less assurance than a source that checked independently.",
+      "tiered_examples": {
+        "everyday": "For a Saturday visit, the library's dated notice about this Saturday is a better fit than a friend's memory of weekday hours.",
+        "academic": "A paper claims most students in a city commute by train, but its survey covers one campus. The responses may describe that campus while leaving the citywide claim untested.",
+        "domain": "To verify a claim about annual city spending, compare the adopted budget, which lists planned spending, with the audited statement of what was spent. Choose the document that matches the claim."
+      },
+      "visual_spec": {
+        "kind": "concept_map",
+        "title": "Check a claim about opening hours",
+        "alt_text": "The claim that the library opens on Sunday has three checks: whether the source is the library, whether the date matches, and whether Sunday exceptions are listed.",
+        "caption": "The claim that the library opens on Sunday has three checks: whether the source is the library, whether the date matches, and whether Sunday exceptions are listed.",
+        "nodes": [
+          {
+            "label": "Who knows?",
+            "detail": "Find the library's own schedule."
+          },
+          {
+            "label": "When?",
+            "detail": "Check the exact Sunday."
+          },
+          {
+            "label": "What could change it?",
+            "detail": "Look for a holiday notice."
+          }
+        ],
+        "root": "Open on Sunday?"
+      },
+      "definitions": [
+        {
+          "term": "Claim",
+          "definition": "A statement that can be examined or challenged."
+        },
+        {
+          "term": "Evidence",
+          "definition": "Information used to support or challenge the claim."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Check a sweeping headline",
+          "difficulty": "Foundation",
+          "question": "A notice says all town buses run on Sunday. One undated screenshot shows Sunday departures for route 4. What does it establish?",
+          "steps": [
+            "Pin down the claim: every route in town has Sunday service.",
+            "Check the scope of the screenshot: it lists only route 4, and its date is unknown.",
+            "Consult current schedules for the other routes and check holiday exceptions."
+          ],
+          "answer": "The screenshot gives limited evidence about route 4. Current townwide schedules are needed for the all-routes claim.",
+          "exam_tip": "Check dates, coverage and the method before using a source to support a broader claim."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Counting five articles that quote the same press release as five independent checks.",
+          "fix": "Trace them back to their shared source and look for evidence gathered separately."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Does a receipt from one shop establish the average price across a city?",
+          "type": "foundation",
+          "hint": "Compare the observed purchase with the group named in the claim.",
+          "answer": "A single receipt shows one price. A citywide average needs a sample covering shops and purchases across the city."
+        },
+        {
+          "question": "What first check would you make on an unsigned chart claiming prices doubled?",
+          "type": "foundation",
+          "hint": "Find out where the numbers came from.",
+          "answer": "Trace it to the underlying data and check the dates, units and method."
+        }
+      ],
+      "deep_formal_note": "Evaluate evidence for relevance, quality and independence. A primary source records or reports information close to the event or measurement. A secondary source interprets or synthesizes such material. Either can be appropriate, depending on the claim and the quality of its methods."
+    },
+    {
+      "id": "IK0.2",
+      "title": "Correlation vs. Causation with Everyday Examples",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "IK0.1"
+      ],
+      "summary": "Consider shared causes and reverse direction before making a causal claim from an observed association.",
+      "plain_english_hook": "On hot days, more people buy ice cream and more people go swimming. The heat gives people a reason to do both.",
+      "intuitive_explanation": "When two things tend to change together, they are associated. To say one causes the other, ask what would change if you altered the first thing and the situations were otherwise comparable. Look for a shared influence, and ask whether the effect might actually be driving the supposed cause.",
+      "tiered_examples": {
+        "everyday": "Umbrella use and wet sidewalks rise together. Rain explains both observations.",
+        "academic": "Students who attend optional review sessions may also study more at home. Their higher scores could reflect differences in study time. A class could randomly offer review access and compare scores by assignment.",
+        "domain": "Households near parks may walk more because the parks encourage walking or because people who already enjoy walking choose to live nearby. A comparison around a new park opening can help if other changes in the areas are considered."
+      },
+      "visual_spec": {
+        "kind": "concept_map",
+        "title": "One shared influence, two observations",
+        "alt_text": "Heat can increase demand for ice cream and visits to a pool. The two observations can move together because both respond to heat.",
+        "caption": "Heat can increase demand for ice cream and visits to a pool. The two observations can move together because both respond to heat.",
+        "nodes": [
+          {
+            "label": "Ice cream sales",
+            "detail": "More people want a cold snack."
+          },
+          {
+            "label": "Pool visits",
+            "detail": "More people want to cool off."
+          }
+        ],
+        "root": "Hot weather"
+      },
+      "definitions": [
+        {
+          "term": "Association",
+          "definition": "A pattern in which observations of two quantities are related."
+        },
+        {
+          "term": "Confounder",
+          "definition": "A factor related to the proposed cause and outcome that can distort the comparison."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Explain an association before calling it a cause",
+          "difficulty": "Foundation",
+          "question": "People with running shoes log more steps. Do the shoes cause all the extra walking?",
+          "steps": [
+            "State what was measured: shoe ownership and recorded steps.",
+            "Name another explanation: people who already walk more may buy running shoes.",
+            "To test a causal effect, compare otherwise similar groups given different footwear, ideally by random assignment."
+          ],
+          "answer": "The observation alone leaves several explanations open. A well-designed comparison can estimate whether giving people the shoes changes how much they walk.",
+          "exam_tip": "Ask what would happen to the same outcome if the proposed cause were changed."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Treating a trend after a change as proof that the change caused it.",
+          "fix": "Check for other events at the same time and compare with a group with a similar prior trend, when available."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Online scarf searches and heating bills both rise in winter. Name a shared cause.",
+          "type": "foundation",
+          "hint": "What change affects both households and shoppers?",
+          "answer": "Colder weather can drive both."
+        },
+        {
+          "question": "Could plant wilt explain an association between watering more and wilted plants?",
+          "type": "foundation",
+          "hint": "Consider which came first.",
+          "answer": "Yes. People may water a plant more after noticing it wilt, so the apparent direction can be reversed."
+        }
+      ],
+      "deep_formal_note": "Correlation is a measure of association, often linear association when Pearson's coefficient is used. A confounder can affect both the exposure and the outcome, complicating causal interpretation. Random assignment makes pre-existing differences between groups balance in expectation. Design and follow-up still matter when estimating the effect."
+    },
+    {
+      "id": "IK0.3",
+      "title": "Synthesizing Two Competing Viewpoints",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "essential",
+      "audience_tier": "foundation_ready",
+      "prereq_ids": [
+        "IK0.1",
+        "IK0.2"
+      ],
+      "summary": "Represent competing views fairly and explain which evidence and priorities shape the conclusion.",
+      "plain_english_hook": "Neighbors may agree that a street should be safer and still disagree about closing it to traffic. One group might worry about crossings, while the other worries about access for deliveries.",
+      "intuitive_explanation": "State each viewpoint in terms its supporters would recognize. Compare the evidence and identify the part of the disagreement that comes from different priorities. Then explain what conclusion follows, under which conditions, and what information might change it.",
+      "tiered_examples": {
+        "everyday": "Two housemates want a quieter home. One proposes quiet hours and the other wants to move a noisy hobby to a spare room. The building layout and work schedules help decide which parts of each idea can work.",
+        "academic": "Two classroom studies reach different conclusions about group work. One measures test scores and the other measures participation. A synthesis explains how both outcomes can change and identifies the remaining question about which outcome the course prioritizes.",
+        "domain": "A city deciding how to use a vacant site can compare the cost of maintaining a park with measured demand for public space. It can then state where the two options meet different needs and which gap is still unmeasured."
+      },
+      "visual_spec": {
+        "kind": "flow",
+        "title": "Build a joint conclusion about a street",
+        "alt_text": "State the safety and access concerns, compare evidence for each, then identify what a limited closure would need to measure.",
+        "caption": "State the safety and access concerns, compare evidence for each, then identify what a limited closure would need to measure.",
+        "nodes": [
+          {
+            "label": "Represent both views",
+            "detail": "Safer crossings and workable deliveries."
+          },
+          {
+            "label": "Compare support",
+            "detail": "Check crossing and delivery counts."
+          },
+          {
+            "label": "Draw a conclusion",
+            "detail": "Try a limited closure if both needs can be tested."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Synthesis",
+          "definition": "A conclusion that brings together evidence and reasoning from multiple views."
+        },
+        {
+          "term": "Trade-off",
+          "definition": "A choice in which improving one outcome can make another worse."
+        }
+      ],
+      "worked_examples": [
+        {
+          "title": "Synthesize two views on library hours",
+          "difficulty": "Foundation",
+          "question": "Students ask for late hours during exams. Staff prefer regular hours because staffing late costs more. How could a proposal account for both views?",
+          "steps": [
+            "Both groups want a library people can use. They differ on when additional access is worth its cost.",
+            "Use visitor counts and exam schedules to estimate demand. Check staffing and security costs for the same dates.",
+            "If demand is concentrated around exams and staffing is feasible, propose a short pilot. Record visits and costs to inform the next decision."
+          ],
+          "answer": "Pilot later hours on the busiest exam dates if sufficient staff are available, then review demand and cost before making a permanent change.",
+          "exam_tip": "Explain which evidence supports the proposal and which decision the pilot will inform."
+        }
+      ],
+      "watch_out": [
+        {
+          "mistake": "Giving both views equal weight even when the evidence for one is much weaker.",
+          "fix": "Represent both views fairly, then weight their claims by the quality and relevance of the support."
+        }
+      ],
+      "exercises": [
+        {
+          "question": "Two sources on a new schedule disagree, but one measures cost and the other measures access. What should you compare first?",
+          "type": "foundation",
+          "hint": "Ask whether they answer the same question.",
+          "answer": "Identify what each measures and which outcomes belong in the decision."
+        },
+        {
+          "question": "On a project, one group values speed and the other values accuracy. Write one condition that might guide a joint recommendation.",
+          "type": "foundation",
+          "hint": "Use the cost of a mistake to make the trade-off concrete.",
+          "answer": "For time-sensitive, reversible decisions, simplify review. For decisions where a mistake is costly, keep the full check."
+        }
+      ],
+      "deep_formal_note": "Synthesis can reconcile findings that apply to different measures or populations, identify a remaining factual disagreement, or explain a trade-off between values. State how evidence is weighted and make the conclusion conditional where its assumptions matter. A well-supported conclusion can favor one position."
+    }
+  ]
+}

@@ -7,85 +7,275 @@
     {
       "id": "DEC0.1",
       "title": "Nominalisierung ↔ Verbalisierung: Clause-to-Noun Compression",
-      "summary": "At C1, subordinate clauses (`weil`, `obwohl`, `wenn`, `nachdem`) are routinely compressed into prepositional noun phrases (`wegen`, `trotz`, `bei`, `nach` + Genitiv/Dativ), and vice versa for style variety.",
-      "formulas": [
-        {
-          "name": "Verbal ↔ Nominal Conversion",
-          "formula": "$$\\text{Obwohl die Kosten stiegen, ...} \\iff \\text{Trotz des Kostenanstiegs / Trotz steigender Kosten, ...}$$",
-          "meaning": "Subordinating conjunction + finite verb becomes Preposition + deverbal noun + Genitive attribute.",
-          "when_to_use": "Academic writing, executive summaries, and Goethe/telc C1 Sprachbausteine transformations."
-        }
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "essential",
+      "audience_tier": "b2_ready",
+      "prereq_ids": [],
+      "prerequisites": {
+        "title": "B2 Readiness Self-Check",
+        "required": true,
+        "instructions": "Answer all four prompts before opening the worked solution. Score one point per criterion fully met on your first unaided attempt.",
+        "rubric": [
+          {
+            "skill": "Main and subordinate clause order",
+            "prompt": "Start `Wir verschieben den Termin, weil der Raum belegt ist` with the weil-clause.",
+            "criterion": "Keep `ist` at the end of the weil-clause and put `verschieben` immediately after the comma.",
+            "model_answer": "`Weil der Raum belegt ist, verschieben wir den Termin.`"
+          },
+          {
+            "skill": "Case and adjective endings",
+            "prompt": "Fill in `mit ___ neu___ Plan` using the definite article, then name the case.",
+            "criterion": "Supply `dem` and `-en` and identify the dative.",
+            "model_answer": "`mit dem neuen Plan` (Dativ)"
+          },
+          {
+            "skill": "Past passive and relative clauses",
+            "prompt": "Complete `Der Bericht, der gestern ___ ___, liegt vor` using `prüfen` in the Präteritum passive.",
+            "criterion": "Use the participle and the past passive auxiliary in the right order.",
+            "model_answer": "`Der Bericht, der gestern geprüft wurde, liegt vor.`"
+          },
+          {
+            "skill": "Hypothetical conditions",
+            "prompt": "Rewrite `Ich habe keine Zeit und komme nicht mit` as a hypothetical condition and result with `wenn`.",
+            "criterion": "Use Konjunktiv II for both the hypothetical condition and its result.",
+            "model_answer": "`Wenn ich Zeit hätte, würde ich mitkommen.` Also accept `käme ich mit`."
+          }
+        ],
+        "pass_score": 4,
+        "max_score": 4,
+        "pass_criteria": "Continue to DEC0.1 only once all four criteria are met independently.",
+        "if_not_ready": "Review the B2 skill for each missed criterion and retry with fresh sentences before proceeding."
+      },
+      "plain_english_hook": "In conversation you might say why a delivery arrived late. A report can name the same reason in a short phrase and give the reader the outcome right away.",
+      "summary": "Convert clauses into compact noun phrases and back, preserving the logical relation, participants, and relevant timing.",
+      "intuitive_explanation": "Begin by naming the relation between the two events. A causal `weil`-clause can become `wegen` or `aufgrund` plus a noun phrase. A concession with `obwohl` can become a `trotz` phrase. In the new sentence, keep the details the reader needs to recover who did what and when. An explicit clause gives you more room to state those details.",
+      "key_points": [
+        "Mandatory B2 Readiness Self-Check. Complete the first worked example before starting the lesson transformations. Continue at 4/4 on an unaided attempt."
       ],
+      "tiered_examples": {
+        "everyday": "In a text message, `Weil es stark regnet, bleiben wir zu Hause` sounds conversational. The shorter `Wegen des starken Regens bleiben wir zu Hause` puts the weather in one compact phrase.",
+        "academic": "A methods handout gives `Obwohl die Stichprobe klein war, blieb der Trend sichtbar`. In a formal summary, write `Trotz der kleinen Stichprobe blieb der Trend sichtbar`. The sample size is still a limitation the result held despite.",
+        "domain": "A release log can state `Nach der Freigabe durch das Sicherheitsteam wurde das Update veröffentlicht`. The verbal version, `Nachdem das Sicherheitsteam das Update freigegeben hatte, wurde es veröffentlicht`, makes the sequence and approving team explicit."
+      },
+      "visual_spec": {
+        "kind": "sentence_lanes",
+        "title": "Compress a concession into the opening group",
+        "caption": "‘Obwohl die Kosten stiegen’ and ‘Trotz des Kostenanstiegs’ both express a concession. In each declarative main clause, the finite verb lief follows the opening group.",
+        "alt_text": "‘Obwohl die Kosten stiegen’ and ‘Trotz des Kostenanstiegs’ both express a concession. In each declarative main clause, the finite verb lief follows the opening group.",
+        "columns": [
+          "Concession in the opening group",
+          "Finite verb",
+          "Rest of main clause"
+        ],
+        "rows": [
+          [
+            "Obwohl die Kosten stiegen,",
+            "lief",
+            "das Projekt weiter."
+          ],
+          [
+            "Trotz des Kostenanstiegs",
+            "lief",
+            "das Projekt weiter."
+          ]
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Compressing a causal Nebensatz without losing case accuracy",
-          "difficulty": "C1 Bridge",
-          "question": "Convert: `Weil die Lieferketten unterbrochen wurden, verzögerte sich die Produktion.`",
+          "title": "B2 Readiness Self-Check",
+          "difficulty": "B2 prerequisite",
+          "question": "Answer all four prompts before opening the worked solution. Score one point per criterion fully met on your first unaided attempt. 1. Start `Wir verschieben den Termin, weil der Raum belegt ist` with the weil-clause. 2. Fill in `mit ___ neu___ Plan` using the definite article, then name the case. 3. Complete `Der Bericht, der gestern ___ ___, liegt vor` using `prüfen` in the Präteritum passive. 4. Rewrite `Ich habe keine Zeit und komme nicht mit` as a hypothetical condition and result with `wenn`.",
           "steps": [
-            "Identify the semantic relation: causal (`weil`) -> choose formal C1 preposition `aufgrund` or `infolge` (+ Genitiv).",
-            "Nominalize `unterbrochen wurden` -> `der Unterbrechung` (feminine, `-ung`) + Genitive plural `der Lieferketten`.",
-            "Keep the finite verb `verzögerte` in Position 2: **`Aufgrund der Unterbrechung der Lieferketten verzögerte sich die Produktion.`**"
+            "Main and subordinate clause order. `Weil der Raum belegt ist, verschieben wir den Termin.` Keep `ist` at the end of the weil-clause and put `verschieben` immediately after the comma.",
+            "Case and adjective endings. `mit dem neuen Plan` (Dativ) Supply `dem` and `-en` and identify the dative.",
+            "Past passive and relative clauses. `Der Bericht, der gestern geprüft wurde, liegt vor.` Use the participle and the past passive auxiliary in the right order.",
+            "Hypothetical conditions. `Wenn ich Zeit hätte, würde ich mitkommen.` Also accept `käme ich mit`. Use Konjunktiv II for both the hypothetical condition and its result."
           ],
-          "answer": "`Aufgrund der Unterbrechung der Lieferketten verzögerte sich die Produktion.`",
-          "exam_tip": "Watch the double genitive: stack at most one prepositional phrase (`durch` / `bei`) if two `-s`/`-er` genitives sound heavy."
+          "answer": "Required score 4/4. Continue to DEC0.1 only once all four criteria are met independently. Review the B2 skill for each missed criterion and retry with fresh sentences before proceeding."
+        },
+        {
+          "title": "Compress a cause and preserve the affected group",
+          "difficulty": "C1 Bridge",
+          "question": "Rewrite `Weil die Lieferketten unterbrochen wurden, verzögerte sich die Produktion` with `aufgrund`.",
+          "steps": [
+            "Identify `weil` as causal and choose `aufgrund` for a formal report.",
+            "Turn `unterbrochen wurden` into `die Unterbrechung`. After `aufgrund` write `der Unterbrechung`, and keep the affected group as `der Lieferketten`.",
+            "Use the whole reason phrase as the opening group. Keep the original result and its past tense."
+          ],
+          "answer": "`Aufgrund der Unterbrechung der Lieferketten verzögerte sich die Produktion.`"
         }
       ],
       "watch_out": [
-        {"mistake": "Writing `Aufgrund die Unterbrechung...` (Nominative/Accusative after Genitive preposition).", "fix": "`aufgrund`, `infolge`, `trotz`, `ungeachtet`, `angesichts` all govern **Genitiv** in C1 standard prose."}
+        {
+          "mistake": "Dropping a responsible team when replacing a clause with a noun phrase.",
+          "fix": "If responsibility matters, keep it with `durch`, as in `nach der Freigabe durch die Projektleitung`, or keep the full clause."
+        }
       ],
       "exercises": [
-        {"question": "Nominalize `Nachdem das Gesetz verabschiedet wurde, trat es in Kraft.` using `Nach`.", "type": "foundation", "hint": "`verabschieden` -> `die Verabschiedung`; `nach` governs Dativ.", "answer": "`Nach der Verabschiedung des Gesetzes trat es in Kraft.`"}
-      ]
+        {
+          "question": "Condense `Nachdem das Gesetz verabschiedet wurde, trat es in Kraft` using `nach`.",
+          "type": "standard",
+          "hint": "Use `die Verabschiedung` and put it in the dative after `nach`.",
+          "answer": "`Nach der Verabschiedung des Gesetzes trat es in Kraft.`"
+        },
+        {
+          "question": "Expand `Trotz steigender Nachfrage blieben die Preise stabil` into an obwohl-clause.",
+          "type": "standard",
+          "hint": "Turn `steigender Nachfrage` into a subject and a past verb.",
+          "answer": "`Obwohl die Nachfrage stieg, blieben die Preise stabil.`"
+        }
+      ],
+      "deep_formal_note": "Check the new preposition’s case. `Aufgrund der Unterbrechung` and `trotz des Anstiegs` show the genitive, and `nach der Freigabe` shows the dative. Nominalizations leave tense and voice implicit, while prepositions like `nach` can preserve temporal relations. When reversing a nominalization, use context to recover tense, voice, and arguments. A noun like `Prüfung` can leave the examiner implicit, or it can name one with `durch`."
     },
     {
       "id": "DEC0.2",
-      "title": "Konjunktiv I & II Mastery: Source Attribution & Counterfactuals",
-      "summary": "C1 journalism and academic summaries require **Konjunktiv I** (`sei`, `habe`, `gehe`) to report third-party claims neutrally, falling back to **Konjunktiv II** (`wäre`, `hätte`, `ginge`) ONLY when Konjunktiv I is identical to the Indicative.",
+      "title": "Konjunktiv I & II: Attribution, Fallback Forms & Counterfactuals",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "essential",
+      "audience_tier": "b2_ready",
+      "prereq_ids": [
+        "DEC0.1"
+      ],
+      "plain_english_hook": "A project lead says the system is stable. Your report can preserve who made that claim, and your risk note can say what would happen if conditions changed.",
+      "summary": "Mark a claim as reported, select a distinct fallback form where helpful, and express a hypothetical condition using Konjunktiv II.",
+      "intuitive_explanation": "Decide whose statement it is before selecting the form. In formal indirect speech, `sie sei` marks a report of what a source says. In a conditional sentence, `sie wäre` can describe a hypothetical situation. A `wäre` form can also occur in a report. Use the attribution or the condition to make the intended reading clear.",
+      "tiered_examples": {
+        "everyday": "In everyday conversation, `Nina sagt, dass sie morgen kommt` is a natural way to pass on her plan. `Dass` and `Nina sagt` already tell the listener whose plan it is.",
+        "academic": "In a literature review, `Die Autorin schreibt, der Effekt sei gering und nehme mit der Zeit ab` uses two distinct Konjunktiv I forms to keep both claims attributed to the author.",
+        "domain": "A risk note can state `Wenn der Dienst ausfiele, würde das Team auf das Ersatzsystem wechseln`. The condition and planned response are hypothetical. In a status report, `Der Anbieter meldet, der Dienst sei verfügbar` attributes current availability to the vendor."
+      },
+      "visual_spec": {
+        "kind": "contrast",
+        "title": "Reported claim and hypothetical condition",
+        "caption": "‘Der Anbieter meldet, der Dienst sei verfügbar’ attributes availability to the provider. ‘Wenn der Dienst verfügbar wäre, könnten wir testen’ makes testing conditional on availability.",
+        "alt_text": "‘Der Anbieter meldet, der Dienst sei verfügbar’ attributes availability to the provider. ‘Wenn der Dienst verfügbar wäre, könnten wir testen’ makes testing conditional on availability.",
+        "nodes": [
+          {
+            "label": "Report · sei",
+            "detail": "Der Anbieter meldet, der Dienst sei verfügbar."
+          },
+          {
+            "label": "Hypothesis · wäre",
+            "detail": "Wenn der Dienst verfügbar wäre, könnten wir testen."
+          }
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Applying the K-I -> K-II -> würde fallback chain",
+          "title": "Keep two claims attributed to the same source",
           "difficulty": "C1 Bridge",
-          "question": "Report in indirect speech: `Die Forscher sagen: „Wir haben die Daten geprüft und sehen keinen Fehler.“`",
+          "question": "Report `Die Forschenden sagen: „Wir haben die Daten geprüft und sehen keinen Fehler.“` in formal indirect speech.",
           "steps": [
-            "`wir haben` in 3rd-pl. Konjunktiv I (`sie haben`) equals Indicative `sie haben` -> fall back to Konjunktiv II **`sie hätten`**.",
-            "`wir sehen` in 3rd-pl. Konjunktiv I (`sie sehen`) equals Indicative -> fall back to **`sie sähen`** (or `würden sehen`, though `sähen` is stronger C1).",
-            "Result: **`Die Forscher sagen, sie hätten die Daten geprüft und sähen keinen Fehler.`**"
+            "Outside the quotation, refer to the researchers with `sie`.",
+            "In third-person plural, `sie haben` and `sie sehen` look like the indicative. To keep the reporting forms distinct, choose `sie hätten` and `sähen`.",
+            "Preserve the timeline. Checking the data happened earlier (`hätten … geprüft`). Seeing no error is presented as current at the time of reporting (`sähen`)."
           ],
-          "answer": "`Die Forscher sagen, sie hätten die Daten geprüft und sähen keinen Fehler.`",
-          "exam_tip": "Avoid `würde + Infinitiv` on `sein` (`wäre`), `haben` (`hätte`), `werden` (`würde`), and all modal verbs (`könnte`, `müsste`, `dürfte`)."
+          "answer": "`Die Forschenden sagen, sie hätten die Daten geprüft und sähen keinen Fehler.`"
         }
       ],
       "watch_out": [
-        {"mistake": "Switching back to Indicative in the second clause of an indirect quote.", "fix": "Keep every coordinated verb in the reported chain in Konjunktiv I/II."}
+        {
+          "mistake": "Reading `hätten` as a counterfactual every time it appears.",
+          "fix": "Check the framing. `Die Forschenden sagen, sie hätten …` can report a claim, and `Wenn sie … hätten, …` introduces a condition."
+        }
       ],
       "exercises": [
-        {"question": "Convert to indirect speech: `Der Sprecher betonte: „Die Maßnahme ist wirksam.“`", "type": "foundation", "hint": "3rd-sg. Konjunktiv I of `sein` is distinct (`sei`).", "answer": "`Der Sprecher betonte, die Maßnahme sei wirksam.`"}
-      ]
+        {
+          "question": "Report `Die Sprecherin betont: „Die Maßnahme ist wirksam.“` in a formal briefing.",
+          "type": "standard",
+          "hint": "The third-person singular Konjunktiv I of `sein` is `sei`.",
+          "answer": "`Die Sprecherin betont, die Maßnahme sei wirksam.`"
+        },
+        {
+          "question": "Write a hypothetical condition and result with `mehr Testdaten haben` and `den Fehler schneller finden`. Use `wir` in both clauses.",
+          "type": "standard",
+          "hint": "Use `hätten` in the condition and `würden … finden` in the result.",
+          "answer": "`Wenn wir mehr Testdaten hätten, würden wir den Fehler schneller finden.` The result can also read `… fänden wir den Fehler schneller.`"
+        }
+      ],
+      "deep_formal_note": "In formal reporting, a recognizable Konjunktiv I form is a common first choice. When it overlaps with the indicative, Konjunktiv II can make the attribution clearer (`sie hätten`). If that form also blends with the indicative, `würde` plus the infinitive can help (`sie würden arbeiten`). The indicative is also possible in indirect speech, especially with explicit attribution in conversation. For past counterfactuals, use `hätte` or `wäre` plus the past participle (`Wenn sie früher gekommen wäre, hätten wir begonnen`)."
     },
     {
       "id": "DEC0.3",
-      "title": "Erweiterte Partizipialattribute & tiefe Satzklammer",
-      "summary": "C1 texts pack entire relative clauses between the article and noun (`das [gestern vom Ausschuss verabschiedete] Gesetz`). Decode them right-to-left from the head noun.",
+      "title": "Partizipialattribute: Read and Build Extended Modifiers",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "essential",
+      "audience_tier": "b2_ready",
+      "prereq_ids": [
+        "DEC0.1",
+        "DEC0.2"
+      ],
+      "plain_english_hook": "A report can pack the time, the author, and the action into the words before a single noun. Find the noun first and the description becomes easier to read.",
+      "summary": "Unpack and build extended participial attributes while preserving the noun’s role and selecting the appropriate register.",
+      "intuitive_explanation": "In `die gestern vom Ausschuss beschlossene Änderung`, find the head noun `Änderung` and the participle `beschlossene`. The change is what the committee decided on. Rebuild that relation as `die Änderung, die der Ausschuss gestern beschlossen hat`. When writing, use the shorter form for a compact description and a relative clause when the actor or action needs extra emphasis.",
+      "tiered_examples": {
+        "everyday": "In a quick message, `Hol bitte das Paket, das heute angekommen ist` puts the parcel up front. A pickup label can use `das heute angekommene Paket`. Here the parcel itself arrived.",
+        "academic": "A results section uses `die seit Januar sinkenden Messwerte` (‘the readings that have been falling since January’). Partizip I presents what the readings are doing, and `-en` agrees with the plural in this phrase.",
+        "domain": "A test plan lists `die vor der Freigabe zu prüfenden Schnittstellen`. In instructions, `die Schnittstellen, die vor der Freigabe geprüft werden müssen` spells out the obligation."
+      },
+      "visual_spec": {
+        "kind": "sentence_lanes",
+        "title": "Move the description around the head noun",
+        "caption": "In the compact phrase, ‘gestern vom Team geprüfte’ sits before ‘Prototyp’. In the relative version, the description follows the noun as ‘der gestern vom Team geprüft wurde’.",
+        "alt_text": "In the compact phrase, ‘gestern vom Team geprüfte’ sits before ‘Prototyp’. In the relative version, the description follows the noun as ‘der gestern vom Team geprüft wurde’.",
+        "columns": [
+          "Article",
+          "Before the noun",
+          "Head noun",
+          "After the noun"
+        ],
+        "rows": [
+          [
+            "der",
+            "gestern vom Team geprüfte",
+            "Prototyp",
+            "—"
+          ],
+          [
+            "der",
+            "—",
+            "Prototyp,",
+            "der gestern vom Team geprüft wurde"
+          ]
+        ]
+      },
       "worked_examples": [
         {
-          "title": "Unpacking and building an extended participial attribute",
+          "title": "Build a Partizip II attribute from a passive relative clause",
           "difficulty": "C1 Bridge",
-          "question": "Convert the relative clause into a pre-nominal participial attribute: `die Studie, die im letzten Jahr von der Universität durchgeführt wurde`",
+          "question": "Compress `die Studie, die im letzten Jahr von der Universität durchgeführt wurde`.",
           "steps": [
-            "Passive past (`durchgeführt wurde`) -> use **Partizip II** (`durchgeführte`), agreeing with feminine `die Studie` (`-e`).",
-            "Place all modifiers (`im letzten Jahr von der Universität`) between `die` and `durchgeführte Studie`.",
-            "Result: **`die im letzten Jahr von der Universität durchgeführte Studie`**."
+            "Find the noun `Studie` and keep it as what was conducted.",
+            "Use `durchgeführt` (Partizip II). In this feminine singular phrase with `die`, add `-e` to get `durchgeführte`.",
+            "Place time and agent before the participle, within the group that describes `Studie`."
           ],
-          "answer": "`die im letzten Jahr von der Universität durchgeführte Studie`",
-          "exam_tip": "Use **Partizip I (`-end`)** for active ongoing actions (`der steigende Preis`), **Partizip II** for completed/passive actions (`das gelöste Problem`), and **`zu + Partizip I` (Gerundiv)** for passive obligation/possibility (`die zu lösende Aufgabe`)."
+          "answer": "`die im letzten Jahr von der Universität durchgeführte Studie`"
         }
       ],
       "watch_out": [
-        {"mistake": "Using Partizip I (`-end`) for passive meaning (`die durchführende Studie`).", "fix": "A study cannot conduct itself—use Partizip II (`durchgeführte`) for passive or `zu + Partizip I` (`durchzuführende`) for 'to be conducted'."}
+        {
+          "mistake": "Choosing Partizip II for `die Geräte, die gerade laufen`.",
+          "fix": "The devices are doing the running. Use Partizip I and keep `gerade` to produce `die gerade laufenden Geräte`."
+        }
       ],
       "exercises": [
-        {"question": "Unpack into a relative clause: `die kaum noch zu übersehenden Folgen`.", "type": "foundation", "hint": "`zu + Partizip I` = `die ... werden können`.", "answer": "`die Folgen, die kaum noch übersehen werden können`"}
-      ]
+        {
+          "question": "Unpack `die kaum noch zu übersehenden Folgen` in a relative clause.",
+          "type": "standard",
+          "hint": "Here `zu` plus the participial form signals what can be done with difficulty.",
+          "answer": "`die Folgen, die kaum noch übersehen werden können`"
+        },
+        {
+          "question": "Compress `mit dem Sensor, der gestern neu kalibriert wurde`.",
+          "type": "standard",
+          "hint": "Keep `mit dem`. A participle before this dative noun ends in `-en`.",
+          "answer": "`mit dem gestern neu kalibrierten Sensor`"
+        }
+      ],
+      "deep_formal_note": "An attributive participle inflects like an adjective, so its ending depends on case, gender, number, and the determiner. Partizip I typically attributes an active process (`die wartenden Gäste`). Partizip II can have passive or resultative force (`das reparierte Gerät`) and can also describe a completed change involving the noun itself (`die verblühte Blume`). Its availability depends on the verb and the noun’s semantic role. The attributive gerundive (`die zu prüfenden Daten`) can encode necessity or possibility according to context. Recover concrete tense and voice from context when expanding any of these phrases."
     }
   ]
 }

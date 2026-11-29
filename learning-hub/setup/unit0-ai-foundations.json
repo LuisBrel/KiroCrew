@@ -6,83 +6,293 @@
   "topics": [
     {
       "id": "AI0.1",
-      "title": "State Spaces, Graphs & Asymptotic Search Cost (b, d, m)",
-      "summary": "Every classical AI search problem is defined by an initial state, actions, transition model, goal test, and path cost; branching factor `b` and depth `d` govern time and memory.",
-      "formulas": [
+      "title": "Finding Routes on a Grid",
+      "layer": "L0",
+      "stage": "true_zero",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [],
+      "summary": "Model a route as a state space and compare breadth-first search with depth-first search.",
+      "plain_english_hook": "Imagine finding your way across a tiled floor with some tiles blocked. From each tile, list the legal steps and check which ones move you toward the exit.",
+      "intuitive_explanation": "Make a map of the places you can stand and the steps joining them. In search, each position is a state and each legal move is an action. To find the fewest steps, check all positions one step away before checking those two steps away. Mark visited positions in this grid so you can skip loops.",
+      "tiered_examples": {
+        "everyday": "When a hallway is closed, sketch the rooms and open doors. If every door crossing counts as one step, compare routes by the number of doors.",
+        "academic": "On a square grid with sideways and vertical moves only, separate squares into rings by the fewest steps from the start. This is the expansion order of breadth-first search.",
+        "domain": "A warehouse robot planning a route can use grid cells as states. If turns have a cost, include the robot's heading in each state so the planner can price the next action."
+      },
+      "visual_spec": {
+        "kind": "matrix",
+        "title": "A blocked tile changes the route",
+        "alt_text": "The start is 1, the exit is 2, the blocked tile is 9 and open tiles are 0. The shortest route goes down, right, right and up.",
+        "caption": "The start is 1, the exit is 2, the blocked tile is 9 and open tiles are 0. The shortest route goes down, right, right and up.",
+        "panels": [
+          {
+            "label": "1 Start · 2 Exit · 9 Blocked · 0 Open",
+            "values": [
+              [
+                1,
+                9,
+                2
+              ],
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          }
+        ]
+      },
+      "definitions": [
         {
-          "name": "BFS vs DFS Complexity",
-          "formula": "$$\\text{BFS Time/Space: } O(b^d) \\qquad \\text{DFS Space: } O(bm)$$",
-          "meaning": "BFS guarantees shortest-path optimality for uniform step costs at exponential memory cost; DFS uses linear memory.",
-          "when_to_use": "Before choosing BFS, DFS, UCS, or A* on any search problem."
+          "term": "State",
+          "definition": "Information needed to decide what moves are legal and what they cost."
+        },
+        {
+          "term": "Goal test",
+          "definition": "A check for whether a state meets the target."
+        },
+        {
+          "term": "Path cost",
+          "definition": "The sum of the costs of the actions taken along the route."
         }
       ],
       "worked_examples": [
         {
-          "title": "Estimating frontier memory for BFS vs DFS",
+          "title": "Find the shortest route around a block",
           "difficulty": "Foundation",
-          "question": "If branching factor `b = 4`, shallowest goal `d = 5`, and max depth `m = 10`, compare BFS vs DFS node storage.",
+          "question": "In the diagram, can you go from the top left to the top right in two moves? Moves are up, down, left and right.",
           "steps": [
-            "BFS stores all nodes up to depth `5`: $4^5 = 1,024$ frontier nodes (exponential in `d`).",
-            "DFS stores only one path + siblings: $O(b \\cdot m) = 4 \\times 10 = 40$ nodes (linear in `m`)."
+            "The only two-move route would cross the blocked tile in the top row.",
+            "Step down a row, travel two tiles to the right and return to the top row.",
+            "Any path must make two horizontal moves and at least two vertical moves to go around the block and back."
           ],
-          "answer": "BFS: $O(4^5)$ nodes; DFS: $O(4 \\cdot 10)$ nodes.",
-          "exam_tip": "Never confuse `d` (shallowest goal depth) with `m` (maximum tree depth, which can be infinite)."
+          "answer": "Four moves is the minimum.",
+          "exam_tip": "Fewest moves also means lowest cost when all moves have the same cost."
         }
       ],
       "watch_out": [
-        {"mistake": "Assuming DFS always finds the shortest path or always terminates.", "fix": "DFS is neither optimal nor complete in infinite/cyclic state spaces without cycle checking or iterative deepening."}
+        {
+          "mistake": "Following one route until it reaches the exit and calling it shortest.",
+          "fix": "That is a depth-first habit. Check all shorter routes first if each move has equal cost."
+        }
       ],
       "exercises": [
-        {"question": "Why is Iterative Deepening DFS (`IDDFS`) preferred over BFS on large uniform-cost trees?", "type": "foundation", "hint": "Combine optimality with space complexity.", "answer": "IDDFS keeps BFS optimality/completeness while using only $O(bd)$ linear memory."}
-      ]
+        {
+          "question": "On the diagram, which open tile can you reach in one move from the start?",
+          "type": "foundation",
+          "hint": "Check horizontal and vertical neighbors only.",
+          "answer": "Row 2, column 1."
+        },
+        {
+          "question": "A route has only two moves but costs more than one with four moves. Which route does breadth-first search favor?",
+          "type": "foundation",
+          "hint": "Breadth-first search counts layers of moves.",
+          "answer": "The route with two moves. A cost-aware search is needed for cheapest routes."
+        }
+      ],
+      "deep_formal_note": "A search graph has a vertex for each state and a directed edge for each permitted transition. Breadth-first search uses a first-in, first-out queue and returns a minimum-move path when it reaches a goal. Depth-first search follows one branch before returning to pending alternatives. Cycle checks matter in graphs, and an unbounded branch can prevent depth-first tree search from reaching a goal elsewhere."
     },
     {
       "id": "AI0.2",
-      "title": "Admissible Heuristics, Bayes' Rule & MDP Bellman Intuition",
-      "summary": "Informed search (`A*`) relies on admissible heuristics (`h(n) <= h*(n)`), probabilistic reasoning relies on Bayes' rule, and sequential decision-making relies on discounted expected utility (`gamma`).",
+      "title": "Coins, Route Estimates and Future Rewards",
+      "layer": "L1",
+      "stage": "foundation",
+      "tier": "essential",
+      "audience_tier": "true_zero",
+      "prereq_ids": [
+        "AI0.1"
+      ],
+      "summary": "Use probability to average rewards and update beliefs, estimate remaining search cost and compare sequential decisions.",
+      "plain_english_hook": "A fair coin has two equally likely sides. If you get a point only for heads, you expect half a point per flip over many flips.",
+      "intuitive_explanation": "List outcomes and their chances before averaging rewards. If a result gives you new evidence, look again at which outcomes could have produced it. On a grid, start with a simpler estimate: count the sideways and vertical moves still needed if there were no walls. A decision with several turns combines these ideas by comparing an immediate reward with the possible rewards from the positions you reach next.",
+      "tiered_examples": {
+        "everyday": "A coin game pays four tokens for heads and zero for tails. Its long-run average payout is two tokens per play.",
+        "academic": "One of two bags is picked at random. One bag has only red counters and the other is half red. A red draw is twice as likely from the all-red bag, so the chance that bag was picked becomes two thirds.",
+        "domain": "On a four-direction grid with unit move costs, a planner counts the horizontal and vertical gaps to get a lower bound. Walls can force a detour and increase the true path length."
+      },
+      "visual_spec": {
+        "kind": "flow",
+        "title": "Average reward from one toss",
+        "alt_text": "Heads and tails each have weight one half. The weighted rewards are two and zero, for an average payout of two.",
+        "caption": "Heads and tails each have weight one half. The weighted rewards are two and zero, for an average payout of two.",
+        "nodes": [
+          {
+            "label": "List the outcomes",
+            "detail": "Heads pays 4. Tails pays 0."
+          },
+          {
+            "label": "Weight each reward",
+            "detail": "Half of 4 is 2. Half of 0 is 0."
+          },
+          {
+            "label": "Add the contributions",
+            "detail": "Expected payout: 2 tokens."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Expected reward",
+          "definition": "Add each possible reward multiplied by its chance."
+        },
+        {
+          "term": "Admissible heuristic",
+          "definition": "An estimate that never exceeds the true minimum cost to a goal."
+        },
+        {
+          "term": "Discount factor",
+          "definition": "The multiplier applied once per step to the value of future rewards."
+        }
+      ],
       "worked_examples": [
         {
-          "title": "Checking admissibility and Bayes update",
+          "title": "Compare a sure reward with a gamble",
           "difficulty": "Foundation",
-          "question": "Why must `h(n)` never overestimate true remaining cost `h*(n)` in `A*`, and what does discount factor `gamma` do in an MDP?",
+          "question": "Choose between two guaranteed points and a fair flip paying six points for heads or zero for tails. Which has the higher expected reward?",
           "steps": [
-            "If `h(n) > h*(n)`, `f(n) = g(n) + h(n)` can exceed the optimal goal cost, causing `A*` to expand a suboptimal goal first.",
-            "In an MDP, `0 <= gamma < 1` discounts future rewards exponentially (`gamma^t`), ensuring infinite-horizon returns converge and favoring earlier rewards."
+            "Both outcomes of the flip have chance one half.",
+            "Half of six plus half of zero is three.",
+            "The guaranteed option averages two."
           ],
-          "answer": "Admissibility (`h(n) <= h*(n)`) guarantees `A*` optimality; `gamma < 1` ensures bounded discounted returns.",
-          "exam_tip": "Consistent (monotonic) heuristics satisfy `h(n) <= c(n,a,n') + h(n')` and imply admissibility."
+          "answer": "The flip averages three points, one more than the guaranteed option.",
+          "exam_tip": "An expected reward is an average. Neither outcome of this flip pays three."
+        },
+        {
+          "title": "Estimate a path without walls",
+          "difficulty": "Foundation",
+          "question": "The exit is three squares east and two north. What estimate can you use on a four-direction grid with one point of cost per move?",
+          "steps": [
+            "Each move can close at most one square of the horizontal or vertical gap.",
+            "Add the three sideways and two upward moves.",
+            "Obstacles may force extra moves."
+          ],
+          "answer": "Five is a lower bound on path cost.",
+          "exam_tip": "Recheck the bound when allowed moves or their costs change."
+        },
+        {
+          "title": "Compare a reward now with rewards next turn",
+          "difficulty": "Foundation",
+          "question": "Take two points now and stop, or take zero now and flip a fair coin for six or zero points next turn. Future points count at half their face value. Which choice scores higher on average?",
+          "steps": [
+            "The flip has an expected payout of three next turn.",
+            "Give that future payout half weight, so it is worth 1.5 now.",
+            "Compare this with the immediate two."
+          ],
+          "answer": "Take two points now.",
+          "exam_tip": "Weight rewards by both their probability and their timing."
         }
       ],
       "watch_out": [
-        {"mistake": "Treating `P(A|B)` as equal to `P(B|A)` in probabilistic AI.", "fix": "Always invert via Bayes' rule: `P(A|B) = P(B|A)P(A) / P(B)`."}
+        {
+          "mistake": "Using the wall-free gap as the exact route length.",
+          "fix": "Use it as a lower bound. In the grid model, walls can add steps and a route may be impossible."
+        }
       ],
       "exercises": [
-        {"question": "On a 4-connected grid with unit step cost, is Manhattan distance an admissible heuristic?", "type": "foundation", "hint": "Can you move diagonally?", "answer": "Yes—without diagonal moves, Manhattan distance equals the minimum possible number of steps (never overestimates)."}
+        {
+          "question": "A fair flip pays ten points for heads and two for tails. What is its expected payout?",
+          "type": "foundation",
+          "hint": "Average the two rewards with equal weights.",
+          "answer": "Six points."
+        },
+        {
+          "question": "Would five still be a guaranteed lower bound for a gap of three east and two north if diagonal moves also cost one?",
+          "type": "foundation",
+          "hint": "Try closing both kinds of gap in one move.",
+          "answer": "No. Two northeast moves and one east move cost three on an open grid."
+        }
+      ],
+      "deep_formal_note": [
+        "In a search tree with branching factor $b>1$, counting all nodes through depth $d$ gives $1+b+\\cdots+b^d=O(b^d)$. Breadth-first search may also generate nodes at depth $d+1$ before finding a goal at depth $d$, depending on when it tests for a goal. A tree-based depth-first search that keeps pending siblings uses $O(bm)$ stack space up to depth $m$, apart from any global visited set.",
+        "Bayes' rule updates the prior by the likelihood, $P(H\\mid E)=P(E\\mid H)P(H)/P(E)$ when $P(E)>0$. A* ranks by $g+h$, cost so far plus an estimate of cost to go. For the usual graph search that closes states without reopening, a consistent heuristic is sufficient for optimality under standard nonnegative-cost search conditions. In a discounted Markov decision process, Bellman's optimality equation is $V^*(s)=\\max_a E[R+\\gamma V^*(S')\\mid s,a]$. With bounded rewards and $0\\le\\gamma<1$, the infinite discounted return is bounded."
       ]
     },
     {
       "id": "AI0.3",
-      "title": "Propositional & First-Order Logic Connectives (`->`, `<->`, `∀`, `∃`)",
-      "summary": "AI knowledge representation translates natural-language rules into implication (`P -> Q`), universal (`∀x`), and existential (`∃x`) quantifiers cleanly.",
+      "title": "Rules About All, Some and If",
+      "layer": "L2",
+      "stage": "prerequisite_bridge",
+      "tier": "supporting",
+      "audience_tier": "foundation_ready",
+      "prereq_ids": [
+        "AI0.1",
+        "AI0.2"
+      ],
+      "summary": "Translate rules into propositions and use first-order quantifiers to check claims about a collection of objects.",
+      "plain_english_hook": "A rule can apply to every item in a group, or it can say that at least one item has a feature. One exception can break the first kind of rule, and one example can prove the second.",
+      "intuitive_explanation": "Name the set you are talking about before writing a rule. ‘Every checked door was locked’ asks you to look for a checked door that was open. ‘Some checked door was locked’ asks for one door that passes both checks. If a rule says ‘if’, look for the case where its condition holds and its promised result fails.",
+      "tiered_examples": {
+        "everyday": "To challenge ‘all the apples in this basket are ripe,’ point to one unripe apple in the basket.",
+        "academic": "In a class of fifteen, the claim ‘at least one student has submitted both tasks’ needs a single student with both submissions. Two students who submitted one each cannot supply that example.",
+        "domain": "A route planner's rule can say ‘if a cell is blocked, forbid entering it.’ For open cells, the rule leaves other movement restrictions to separate checks."
+      },
+      "visual_spec": {
+        "kind": "contrast",
+        "title": "How to check all versus some",
+        "alt_text": "For a claim about all items, try to find one counterexample. For a claim about some items, try to find one qualifying example.",
+        "caption": "For a claim about all items, try to find one counterexample. For a claim about some items, try to find one qualifying example.",
+        "nodes": [
+          {
+            "label": "All checked doors are locked",
+            "detail": "An unlocked checked door breaks the rule."
+          },
+          {
+            "label": "Some checked door is locked",
+            "detail": "One checked and locked door establishes it."
+          }
+        ]
+      },
+      "definitions": [
+        {
+          "term": "Counterexample",
+          "definition": "A case that makes a general claim false."
+        },
+        {
+          "term": "Witness",
+          "definition": "An example that makes an at-least-one claim true."
+        }
+      ],
       "worked_examples": [
         {
-          "title": "Translating `All` vs `Some` into First-Order Logic",
+          "title": "Translate two rules about a map",
           "difficulty": "Foundation",
-          "question": "Why does `All cats are mammals` use `->`, whereas `Some cats are black` uses `∧`?",
+          "question": "Express ‘Every blocked cell is forbidden’ and ‘Some marked cell is open’ as rules about all cells or at least one cell.",
           "steps": [
-            "`∀x (Cat(x) -> Mammal(x))` uses `->` because `∀x (Cat(x) ∧ Mammal(x))` would falsely claim everything in the universe is a cat.",
-            "`∃x (Cat(x) ∧ Black(x))` uses `∧` because `∃x (Cat(x) -> Black(x))` would be trivially true if any non-cat exists."
+            "For each cell, test whether it is blocked. If it is, require it to be forbidden.",
+            "For the second claim, find one cell that is both marked and open.",
+            "An unmarked open cell and a separate marked closed cell do not give one witness."
           ],
-          "answer": "`∀` pairs with `->`; `∃` pairs with `∧`.",
-          "exam_tip": "Remember: `P -> Q` is equivalent to `¬P ∨ Q` (only false when `P` is true and `Q` is false)."
+          "answer": "$\\forall x\\,(\\mathrm{Blocked}(x)\\to\\mathrm{Forbidden}(x))$ and $\\exists x\\,(\\mathrm{Marked}(x)\\land\\mathrm{Open}(x))$.",
+          "exam_tip": "Use the same variable for both properties of the witness."
         }
       ],
       "watch_out": [
-        {"mistake": "Pairing `∀x` with `∧` or `∃x` with `->`.", "fix": "Universal `∀` almost always pairs with `->`; existential `∃` almost always pairs with `∧`."}
+        {
+          "mistake": "Reading ‘If a cell is blocked, it is forbidden’ backwards.",
+          "fix": "A cell could be forbidden for other reasons. The reverse would have to be stated separately."
+        }
       ],
       "exercises": [
-        {"question": "Write the negation of `∀x P(x)` using `∃`.", "type": "foundation", "hint": "Flip quantifier and negate predicate.", "answer": "`∃x ¬P(x)`"}
-      ]
+        {
+          "question": "What would disprove ‘All legal moves cost one point’?",
+          "type": "foundation",
+          "hint": "Find one move that is legal and fails the claim.",
+          "answer": "A legal move whose cost differs from one point."
+        },
+        {
+          "question": "Is ‘some checked door is locked’ true if no doors were checked?",
+          "type": "foundation",
+          "hint": "The claim needs a door with two properties.",
+          "answer": "No. There is no checked door to use as a witness."
+        }
+      ],
+      "deep_formal_note": "In classical logic $P\\to Q$ is equivalent to $\\neg P\\lor Q$. Mutual implication gives $P\\leftrightarrow Q$. Quantifier negation swaps the quantifier and negates the body: $\\neg\\forall x\\,P(x)\\equiv\\exists x\\,\\neg P(x)$ and $\\neg\\exists x\\,P(x)\\equiv\\forall x\\,\\neg P(x)$. The choice of connective inside a quantified statement depends on the claim."
     }
   ]
 }

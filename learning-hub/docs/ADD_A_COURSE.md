@@ -1,9 +1,9 @@
 # Add a course
 
-**A new course goes from its own source files to a coverage-gated offline study guide with
-one command, `aion course factory <slug>`, run twice: once to read the sources and brief the
-model, once after the model has written the course contract.** The factory never writes course
-content itself. It reads, briefs, checks and builds; a model writes the contract.
+Run `aion course factory <slug>` to read the sources and generate the authoring brief. After
+the model writes the course contract, run the factory again to build the offline study guide.
+Every new or updated course must pass both `aion.py course quality` and the standalone
+**Gate 7: Pedagogy & Beginner-First Guardrails** (`pedagogy_gate.py`) before publication or deployment.
 
 Built in R15 (G1). Paths below are relative to `learning-hub/learning-protocol/` unless they
 start with `learning-hub/`. Run it from a source checkout (`learning-hub/learning-protocol`
@@ -17,16 +17,19 @@ inside your kirocrew_apps checkout): `input/` is not installed with the app.
 | 2 | you | edit `COURSE_PROJECT.md`: the official units and `N.M` sections under `## Required structure` | |
 | 3 | you | copy the sources into `input/<slug>/sources/` | |
 | 4 | factory | `python aion.py course factory <slug>` (stops with exit 3) | `output/<slug>/assets/intake/`, `.../factory/model-brief.md` |
-| 5 | model | write `input/<slug>/study_package.json` and `input/<slug>/method_cards.json` from the brief | the contract |
+| 5 | model | write `input/<slug>/study_package.json` and `input/<slug>/method_cards.json` from the brief and apply the Unit 0 contract to the course | the contract |
 | 6 | factory | `python aion.py course factory <slug> --from-stage validate` | `output/<slug>/Study_Guide.html`, `.../factory/gates.json` |
-| 7 | factory | add `--publish --data-root ~/.kiro/crew/apps/learning-hub/data` to step 6 | `<data>/guides/<course id>/` |
+| 7 | you | run `python aion.py course quality <slug>` and the standalone `pedagogy_gate.py` against the final course inputs | |
+| 8 | factory | after both checks pass, add `--publish --data-root ~/.kiro/crew/apps/learning-hub/data` to step 6 | `<data>/guides/<course id>/` |
 
-Step 7 publishes only after the full **QUALITY OK** scorecard. Re-run any stage with `--from-stage <stage>`
-(`intake`, `brief`, `validate`, `build`, `gates`); stop early with `--to-stage <stage>`.
-`python aion.py course gates <slug>` re-runs only the quality gates on the last build.
-`python aion.py course quality <slug>` is the scorecard: the six gates plus the rubric of
-`learning-hub/skills/course-factory/references/quality-rulebook.md`, with one `FIX` line per miss.
-Publish when it reads `QUALITY OK`.
+Use `--from-stage <stage>` to resume at `intake`, `brief`, `validate`, `build`, or `gates`.
+Use `--to-stage <stage>` to stop at a specific stage. `python aion.py course gates <slug>`
+reruns the factory gates on the last build. The `course quality` scorecard adds the rubric and
+prints `FIX` lines for findings. Run Gate 7 on `study_package.json` if it has an inline `unit0.topics`
+block, and on the matching file in `learning-hub/setup/unit0-*.json` if Unit 0 ships separately.
+An inline block also adds a pedagogy row to the factory scorecard. Publish after you record
+both `QUALITY OK` and `PEDAGOGY OK` for the final inputs. If the script or a required input is
+unavailable, Gate 7 is pending. See the [quality rulebook](../skills/course-factory/references/quality-rulebook.md).
 
 ```bash
 cd learning-hub/learning-protocol            # from the root of your kirocrew_apps checkout
@@ -35,9 +38,15 @@ python aion.py course bootstrap herbal_botany --name "Herbal Botany" --type conc
 #   edit input/herbal_botany/COURSE_PROJECT.md (Required structure), then copy the sources:
 mkdir -p input/herbal_botany/sources && cp /path/to/botany-sources/* input/herbal_botany/sources/
 python aion.py course factory herbal_botany                     # exit 3: waiting for the model
-#   MODEL STEP: follow output/herbal_botany/assets/factory/model-brief.md
+# Run the model step using the generated brief and the Gate 7 authoring rules below.
+python aion.py course factory herbal_botany --from-stage validate
+python aion.py course quality herbal_botany
+# This example uses an inline unit0.topics block.
+python tools/course_factory/pedagogy_gate.py input/herbal_botany/study_package.json
+# For a separate Unit 0 file, run the checker with that file's path under ../setup/.
+# Publish after both checks pass.
 python aion.py course factory herbal_botany --from-stage validate \
-    --publish --data-root ~/.kiro/crew/apps/learning-hub/data   # QUALITY OK, then Published ...
+    --publish --data-root ~/.kiro/crew/apps/learning-hub/data
 ```
 
 Exit codes: `0` done, `1` a stage or gate failed (the line says which and why), `2` usage,
@@ -68,8 +77,9 @@ never sources.
 ## The model step
 
 The brief (`output/<slug>/assets/factory/model-brief.md`, same facts in `model-brief.json`)
-is written from `COURSE_PROJECT.md` and the intake manifest only. It names the official
-structure, the sources read and not read, and these rules for the two output files:
+comes from `COURSE_PROJECT.md` and the intake manifest. Pair it with the Gate 7 instructions
+in the [model-brief template](../skills/course-factory/references/model-brief.md). The brief
+names the official structure, the source intake results, and the rules for the two output files.
 
 - **`input/<slug>/study_package.json`** to `tools/schemas/study_package.schema.json`. Only what
   the corpus says: no outside facts, no invented page numbers, weights or exam claims.
@@ -87,14 +97,21 @@ structure, the sources read and not read, and these rules for the two output fil
   and grammar rule, and a Python check for each worked example whose answer has a number
   (`tools/method_cards/__init__.py`).
 
+Apply the [Gate 7 authoring rules](../skills/course-factory/references/quality-rulebook.md#gate-7-pedagogy--beginner-first-guardrails)
+to inline `unit0.topics` in `study_package.json` and standalone `topics` in `setup/unit0-*.json`
+wherever the course ships them. Use plain, jargon-free `true_zero` hooks, stable IDs with strictly
+ordered `prereq_ids`, three distinct examples in `everyday`, `academic`, and `domain` order with
+zero copy-paste boilerplate, and a drawable `visual_spec` or `diagrams` entry per Unit 0 topic.
+
 The full authoring rules stay in `docs/course-factory/coursepack/CANONICAL-SYNTHESIS-INSTRUCTIONS.md`.
 Learning Hub's conductor has no shell, so it explains this flow and the brief; the commands run
 in a session that has one (a `kirocrew-conductor` session).
 
 ## Quality gates
 
-`aion course factory` (stage `gates`) and `aion course gates` print one line per gate and a
-verdict, and write `output/<slug>/assets/factory/gates.json`:
+`aion course factory` (stage `gates`) and `aion course gates` print the gate results and a
+verdict, and write `output/<slug>/assets/factory/gates.json`. The six base gates apply to every build.
+When the package carries an inline `unit0` block, the report also includes Gate 7.
 
 | Gate | Passes when |
 |---|---|
@@ -104,6 +121,7 @@ verdict, and write `output/<slug>/assets/factory/gates.json`:
 | exam_signals | `assessment.overview`, `task_types` and `signals` are filled; a course that declares "no formal assessment" needs only the overview |
 | diagrams | every authored diagram draws as inline SVG and every unit has at least one |
 | method_cards | `tools.method_cards.check_coverage` finds every formula, procedure and grammar rule carded, no stale cover, and an overlay when there are methods; `not-available` (never a pass) when that module is absent |
+| pedagogy (Gate 7) | `pedagogy_gate.py` passes the Unit 0 lint. Run the standalone command for every final Unit 0 input and review the order and layer boundaries in the learner's route. |
 
 Verdicts: `GATES OK`, `GATES FAILED (failed: ...)`, `GATES INCOMPLETE (not available: ...)`.
 Validation runs before the build (`validation.json`): in full where its libraries import, and
@@ -135,14 +153,35 @@ Cloud Computing was registered this way in round 2 (course 9). Curriculum famili
 (`interdisciplinary-knowledge`, `communication-business`) are admitted through
 `knowledge/learning-hub/curriculum-families.v1.json` instead.
 
-### Tailor the new course's foundations (required)
+### Tailor the course's foundations
 
-Every course agent (`agents/<id>.json`) inherits the shared `<!-- foundational-pedagogy:v1 -->` block from its template. Before deploying the new course with `prepare_install.py` and `kirocrew app update learning-hub --source <candidate>`:
+Every new or updated course needs a distinct Unit 0 route through **L0 Absolute Zero**,
+**L1 Foundations**, and **L2 Prerequisite Bridge**, followed by **L3 Official Units** in
+syllabus order. Use the course's supported `setup/unit0-*.json` carrier or supply an inline
+`unit0.topics` block in `study_package.json`. In the built guide, verify that Unit 0 appears before
+Unit 1. If the guide renders Unit 0 through its `units` list, keep it aligned with the checked
+topics and list its section numbers and titles under `## Required structure` in `COURSE_PROJECT.md`.
 
-1. Replace the template's **Course Roadmap & Diagnostic Ladder (`<id>`)** with the new course's own **Phase 0 (Foundations) -> Phase 1 (Bridge) -> Phase 2 (Official Units) -> Phase 3 (Exam/Assessment Prep) -> Phase 4 (Future Courses)** and a **6–8 item level-0 diagnostic ladder**.
-2. Replace **High-Yield Foundational Traps & Progressive Guard (`<id>`)** with the 4–5 most common beginner traps and the exact progressive-teaching guard for that subject.
-3. If the official course book assumes prerequisites far above level 0 (like `math-analysis` Unit 0 `P0.1`–`P0.22`), add a dedicated foundation unit directly inside the new course's `study_package.json` before Unit 1 (note: `render_bridge.augment_course_view` is a `math-analysis`-only hook and does not auto-inject a Unit 0 for other courses).
-4. Run `pytest -q tests/test_agent_resources.py` to verify the foundational block, trap guard, and zero `{UPPER}` template brace collisions, then package through `prepare_install.py` (never install directly from raw source).
+This applies to the family courses as well. In `communication-business`, start L0 with a
+familiar message and use L1 to teach how to identify its purpose and request. At L2, practice
+turning a request into a clear next action before starting the declared business curriculum.
+In `interdisciplinary-knowledge`, start L0 by describing an everyday observation, use L1 to
+distinguish observations from inferences, then practice supporting a simple claim at L2 before
+starting the declared interdisciplinary curriculum. Check the actual learner-facing Unit 0
+route and the study package for both families with Gate 7.
+
+Every course agent (`agents/<id>.json`) inherits the shared `<!-- foundational-pedagogy:v1 -->`
+block from its template. Before deploying through `prepare_install.py` and
+`kirocrew app update learning-hub --source <candidate>`:
+
+1. Replace the template's **Course Roadmap & Diagnostic Ladder (`<id>`)** with the course's own
+   Phase 0 Foundations, Phase 1 Bridge, Phase 2 Official Units, Phase 3 Exam or Assessment Prep,
+   and Phase 4 Future Courses. Include a 6–8 item level-0 diagnostic ladder.
+2. Replace **High-Yield Foundational Traps & Progressive Guard (`<id>`)** with the 4–5 most common
+   beginner traps and the progressive teaching steps for the subject.
+3. Record `QUALITY OK` and a Gate 7 pass for the inputs being deployed. From `learning-hub/`,
+   run `pytest -q tests/test_agent_resources.py` to verify the foundational block, trap guard, and
+   zero `{UPPER}` template brace collisions, then package through `prepare_install.py`.
 
 ## Tried on
 

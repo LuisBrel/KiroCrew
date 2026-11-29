@@ -1,17 +1,18 @@
 # Course quality rulebook
 
 The bar every Learning Hub study guide meets. `python aion.py course quality <slug>` (run from
-`learning-hub/learning-protocol/`) checks each heading below and prints one `FIX` line per miss, pointing
-back here. A guide is done when the scorecard ends `QUALITY OK`.
+`learning-hub/learning-protocol/`) prints one `FIX` line per scorecard miss and points back here.
+Every new or updated course requires `QUALITY OK` and a separate Gate 7 pass from `pedagogy_gate.py`.
 
-The scorecard has 13 rows: the six factory gates (coverage, structure, priorities, exam signals,
-diagrams, method cards) and seven rubric checks (validation, key points, glossary, math, teaching
-depth, Python checks, renderer sync). Exit codes: `0` every row passes, `1` a row failed, `3` no
-contract yet, `4` nothing failed but a row could not run on this machine (NOT CHECKED).
+The base scorecard has 13 rows. It includes six factory gates (coverage, structure, priorities,
+exam signals, diagrams, method cards) and seven rubric checks (validation, key points, glossary, math,
+teaching depth, Python checks, renderer sync). An inline `unit0` block adds a pedagogy row. Exit codes
+are `0` when every row passes, `1` when a row fails, `3` while the contract is missing, and `4` when
+some rows could not run and the rest passed.
 
-Rules marked **checked** are enforced by the scorecard; the rest are authoring rules a reviewer reads
-for. Provenance tags such as (R16 H5) name the round that set the rule; every tag is resolved to its
-file under "Sources cited" at the end.
+Rules marked **checked** are enforced by the scorecard. Apply the Gate 7 authoring rules below and
+verify them with the standalone check. The other authoring rules need reviewer judgment. Provenance
+tags such as (R16 H5) name the round that set the rule. Each tag points to a file under "Sources cited".
 
 The guide format is HTML only: one self-contained offline `Study_Guide.html`. DOCX (Word) is an older
 export that is not maintained; no rule here applies to it and the scorecard never builds or checks it.
@@ -218,6 +219,57 @@ missing is a renderer gap to report.
 - `sheet` defines every symbol with its unit or domain and ends with the final units and one line that
   interprets the result. (CANON §4)
 
+## Gate 7: Pedagogy & Beginner-First Guardrails
+
+Check the final Unit 0 inputs. An inline `study_package.json` carries `unit0.topics`. A standalone
+`setup/unit0-*.json` file carries `topics` at the top level. Run the matching command from
+`learning-hub/learning-protocol/` and run both if the course ships both carriers.
+
+```bash
+python tools/course_factory/pedagogy_gate.py input/<slug>/study_package.json
+python tools/course_factory/pedagogy_gate.py ../setup/unit0-<course>-foundations.json
+```
+
+Fix every `FIX` finding and record `PEDAGOGY OK` for the inputs being released. An unavailable
+check or missing required input leaves Gate 7 pending.
+
+- **Beginner hooks.** Set `stage` to `true_zero` on L0 topics. Each `plain_english_hook` (or `summary`
+  when used as the hook) introduces one idea through a familiar situation that needs no subject
+  knowledge. Names such as `Field Axioms`, `Taylor series`, `bytecode`,
+  `CPython VM`, `three-valued logic`, and `schwa` are forbidden in `true_zero` hooks. Apply the same
+  rule to other jargon that assumes a later lesson. Introduce formal terms, symbols, and syntax in
+  the layer where their prerequisites are taught, with a plain-language definition before first use.
+- **Strict topological order.** Give each Unit 0 topic a stable, unique ID and explicit
+  `prereq_ids`. Use an empty list when there is no prerequisite. Each listed ID must resolve to a
+  topic earlier in the same `topics` array and in the learner-facing sequence.
+  Reject missing IDs, self-links, forward references, cycles, and dependencies on later layers.
+  Confirm the displayed order as well as the authored order. Where the official syllabus assumes an
+  idea it teaches later, prepare the missing prerequisite in Unit 0 and preserve the syllabus order.
+- **Three example tiers.** For each Unit 0 topic, use `tiered_examples` to author an `everyday` example from
+  familiar life, an `academic` example that practices the same idea in course notation or classroom
+  terms, and a `domain` example that transfers it to the subject's actual work. Present them in that
+  order and explain the reasoning in each. Allow zero copy-paste boilerplate across tiers or lessons.
+  Review for near-duplicates that merely swap names, numbers, or objects. Keep factual premises
+  grounded and identify invented practice scenarios as illustrative.
+- **Visual intuition.** Give each Unit 0 topic a drawable `visual_spec` or `diagrams`
+  entry that shows the relationship, comparison, or change the learner needs to understand. Specify
+  the elements and labels, how they relate or change, and what the learner should notice. Include a
+  plain-language text equivalent. For diagrams appearing in the study guide, also meet the render
+  requirements in [Diagrams](#diagrams).
+
+| Layer | Scope |
+|---|---|
+| **L0 Absolute Zero** | Unit 0 starts with prerequisite-free actions, familiar concrete examples, and `true_zero` hooks. |
+| **L1 Foundations** | Unit 0 builds basic vocabulary, symbols, rules, and skills in prerequisite order. |
+| **L2 Prerequisite Bridge** | Unit 0 combines established basics into tasks that prepare the learner for named L3 outcomes. |
+| **L3 Official Units** | The official syllabus starts after Unit 0, with source unit titles, section numbering, and order preserved. |
+
+Review the published order and layer labels alongside the lint result. Check that each layer stays
+within its scope and that the examples use distinct wording and reasoning within each topic. For a
+self-study curriculum, use the declared syllabus as L3. If the guide's `units` list includes Unit 0,
+list its section numbers and titles under `## Required structure` in `COURSE_PROJECT.md`, and verify
+that its teaching content and order match the checked Unit 0 topics.
+
 ## Validation
 
 - **checked** `tools/validate_study_package.py` (via `validation.validate_contract`) reports VALID.
@@ -398,6 +450,8 @@ missing is a renderer gap to report.
 
 ## Publish and delivery
 
+- Require a recorded `pedagogy_gate.py` pass alongside `QUALITY OK` for the exact course inputs
+  being published. Rerun both checks after a change to those inputs.
 - Publish only a gated build: `--publish` refuses unless `assets/coverage.json` is ok, and a
   `not-available` gate blocks it like a fail. On the Mac pass
   `--data-root ~/.kiro/crew/apps/learning-hub/data`. (R13 S0 §4, C3 §3; R15 G1 §9)
