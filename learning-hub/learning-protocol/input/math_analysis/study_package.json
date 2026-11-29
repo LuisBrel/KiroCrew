@@ -63,7 +63,7 @@
           "title": "Sequences: Convergence and Monotony",
           "priority": "HIGH",
           "priority_rationale": "Practice questions test finite sequence limits and the constructed-response task requires a justified limit.",
-          "summary": "**A sequence is a list with numbered positions.** The rule $a_n=1/n$ gives $1,\\frac{1}{2},\\frac{1}{3},\\ldots$. Its first term is $a_1=1$ and its third term is $a_3=\\frac{1}{3}$. The index $n$ tells you the position, and $a_n$ is the term at that position. In this lesson we study infinite sequences with real-number terms. This example has a term for each $n\\in\\mathbb{N}$, starting at $1$. Other sequences can start at $n=0$.\n\nCompare each term with the next to test monotony. A monotone sequence keeps going in the same direction, with ties allowed. Strict monotony rules out ties. Then ask whether all the terms stay between two fixed bounds and whether they approach a finite limit. Convergence to $L$ means that for every tolerance $\\varepsilon>0$, there is a position $N$ such that every term from $a_N$ onward is less than $\\varepsilon$ away from $L$. For example, all terms of $a_n=1/n$ from $n=11$ onward are within $0.1$ of $0$. A smaller tolerance may require starting farther along the list.\n\nFor a ratio of polynomials in $n$, compare their highest powers. In an exam, show that comparison or the algebra that justifies the limit. Every convergent real sequence is bounded. The alternating sequence $1,-1,1,-1,\\ldots$ stays between $-1$ and $1$ and never settles on a limit.",
+          "summary": "**A sequence is a list with numbered positions.** The rule $a_n=1/n$ gives $1,\\frac{1}{2},\\frac{1}{3},\\ldots$. Its first term is $a_1=1$ and its third term is $a_3=\\frac{1}{3}$. The index $n$ tells you the position, and $a_n$ is the term at that position. In this lesson we study infinite sequences with real-number terms. This example has a term for each $n\\in\\mathbb{N}$, starting at $1$. Other sequences can start at $n=0$.\n\nCompare each term with the next to test monotony. A monotone sequence keeps going in the same direction, with ties allowed. Strict monotony rules out ties. Then ask whether all the terms stay between two fixed bounds and whether they approach a finite limit. Convergence to $L$ means that for every tolerance $\\varepsilon>0$, there is a position $N$ such that every term from $a_N$ onward is less than $\\varepsilon$ away from $L$. For example, all terms of $a_n=1/n$ from $n=11$ onward are within $0.1$ of $0$. A smaller tolerance may require starting farther along the list.\n\nFor a ratio of polynomials in $n$, compare their highest powers. In an exam, show that comparison or the algebra that justifies the limit. Every convergent real sequence is bounded. Boundedness together with monotonicity guarantees convergence. A convergent sequence can still alternate: $a_n=(-1)^n/n$ tends to $0$ because $|a_n|=1/n\\to0$. The alternating sequence $1,-1,1,-1,\\ldots$ stays between $-1$ and $1$ and never settles on a limit.",
           "definitions": [
             {
               "term": "Sequence",
@@ -822,6 +822,11 @@
               "question": "How can a_(n+1)-a_n establish monotony?",
               "answer": "If it is nonnegative for every n, the sequence is increasing; if nonpositive, it is decreasing.",
               "type": "procedure"
+            },
+            {
+              "question": "Do convergent real sequences have to be monotone? Give a sequence that tests the claim.",
+              "answer": "For $n\\ge1$, $(-1)^n/n$ alternates between positive and negative values and converges to $0$ since its absolute value is $1/n$. Boundedness plus monotonicity is sufficient for convergence.",
+              "type": "explain"
             }
           ],
           "source_refs": [
@@ -16244,7 +16249,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "6b0254cfa2828889ae6f68a02da264416fe702dda3bd4560b8eff0da3ad5d3f8",
+    "content_sha256": "1547641f319924f2ed8b5b6bd0bfe5aa8902ade59b2087200ffe72043255c52d",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner request in this workflow: use AI knowledge and web search as needed, verify and label outside additions; 2026-09-06."

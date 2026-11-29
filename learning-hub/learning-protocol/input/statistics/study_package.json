@@ -1680,12 +1680,12 @@
           "summary": "Imagine drawing two cards without replacement. Draw the first result as a branch, then add branches for the possible second results given that first result. The probabilities on branches leaving the same point sum to $1$. Multiply along a complete path to find its probability. For events $A$ then $B$, this is $P(A\\cap B)=P(A)P(B\\mid A)$ when $P(A)>0$. A conditional probability is found by restricting to the given event. For example, $P(A\\mid B)=P(A\\cap B)/P(B)$ when $P(B)>0$. Under independence, knowing $B$ leaves the probability of $A$ unchanged, so $P(A\\mid B)=P(A)$.",
           "intuition": "Read the tree left to right like a river splitting into channels. Multiplying as you flow down one channel gives the chance of following that exact route; adding the end-of-route probabilities of every channel that lands in your target event gives the event's total probability. Conditioning 'given B' means you throw away every channel that does not pass through B and re-scale what remains so it sums to 1.",
           "why_it_matters": "Use a tree whenever the experiment happens in stages, especially drawing without replacement where each draw changes the odds, or any 'first this, then that' wording. Its limitation: trees grow unwieldy past a few stages, and they compute forward probabilities P(effect|cause) — reversing them to P(cause|effect) requires Bayes (1.4). Conditional probability itself is the engine of dependence: it is how you use partial information to sharpen a probability.",
-          "explanation": "The defining formula is P(A|B)=P(A∩B)/P(B) for P(B)>0, equivalently the multiplication rule P(A∩B)=P(A|B)·P(B)=P(B|A)·P(A). Example (coursebook 1.10): two cards drawn without replacement, P(both spades)=P(S2|S1)·P(S1)=(12/51)·(13/52)=1/17≈5.88%. Contrast with replacement (independent): (13/52)²=1/16=6.25%. On the tree, stage 1 has branches S1 (13/52) and not-S1 (39/52); from the S1 node stage 2 branches to S2 with the conditional 12/51. The two rules to memorise: probabilities on branches leaving one node sum to 1; multiply along a path, add across paths. Independence check: A and B are independent iff P(A∩B)=P(A)·P(B), equivalently P(A|B)=P(A); mutually exclusive events with positive probability are therefore dependent.",
+          "explanation": "The defining formula is P(A|B)=P(A∩B)/P(B) for P(B)>0, and the multiplication rule P(A∩B)=P(A|B)·P(B)=P(B|A)·P(A) when both conditioning probabilities are positive. Example (coursebook 1.10): two cards drawn without replacement, P(both spades)=P(S2|S1)·P(S1)=(12/51)·(13/52)=1/17≈5.88%. Contrast with replacement (independent): (13/52)²=1/16=6.25%. On the tree, stage 1 has branches S1 (13/52) and not-S1 (39/52); from the S1 node stage 2 branches to S2 with the conditional 12/51. The two rules to memorise: probabilities on branches leaving one node sum to 1; multiply along a path, add across paths. Independence check: A and B are independent iff P(A∩B)=P(A)·P(B), equivalently P(A|B)=P(A) when P(B)>0; mutually exclusive events with positive probability are therefore dependent. With $P(A)>0$ and $P(B)>0$, the two reversed conditionals share the numerator $P(A\\cap B)$. If the overlap has probability zero, both conditionals equal zero. With a positive overlap, equality holds exactly when $P(A)=P(B)$. For a fair die, take $A=\\{1\\}$ and $B=\\{2,3\\}$. Both conditionals are zero although their denominators are $1/6$ and $1/3$.",
           "connections": "Trees visualise the without-replacement (dependent) draws introduced in 1.2, use the addition rule of 1.1 across paths, and set up the partition/total-probability picture of 1.4. The multiplication-along-a-path rule is literally Bayes' numerator; summing the paths into a target is the denominator (law of total probability).",
           "misconceptions": [
             {
               "misconception": "P(A|B) and P(B|A) are the same.",
-              "correction": "They are generally different; they are linked by Bayes' theorem. Confusing them is the 'prosecutor's fallacy'."
+              "correction": "Choose the denominator by reading the event after the bar. For positive $P(A)$ and $P(B)$, the two conditionals are equal exactly when their common numerator is zero or their marginals are equal."
             },
             {
               "misconception": "Branch probabilities at stage 2 are unconditional.",
@@ -1729,9 +1729,9 @@
           ],
           "key_points": [
             "$P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}$, $P(B)>0$.",
-            "Multiplication rule: $P(A\\cap B)=P(B\\mid A)\\cdot P(A)=P(A\\mid B)\\cdot P(B)$.",
+            "Multiplication rule: $P(A\\cap B)=P(B\\mid A)\\cdot P(A)=P(A\\mid B)\\cdot P(B)$ when $P(A)>0$ and $P(B)>0$.",
             "Tree rules: multiply along a path, add across paths; branches from a node sum to 1.",
-            "Independence test: $P(A\\cap B)=P(A)\\cdot P(B)$, equivalently $P(A\\mid B)=P(A)$.",
+            "Independence test: $P(A\\cap B)=P(A)\\cdot P(B)$, equivalently $P(A\\mid B)=P(A)$ when $P(B)>0$.",
             "Without replacement ⇒ dependent draws ⇒ stage-2 branch probabilities change."
           ],
           "comparisons": [
@@ -2198,7 +2198,7 @@
             "Draw the tree and check each node's branches sum to 1.",
             "Multiply along a path; add across the winning paths.",
             "For 'at least one', use 1 minus the single 'none' path.",
-            "Mind the direction of the conditional bar; $P(A\\mid B)\\neq P(B\\mid A)$."
+            "Check the event after the bar to choose the denominator. $P(A\\mid B)$ and $P(B\\mid A)$ can differ."
           ],
           "recall_questions": [
             {
@@ -2220,6 +2220,11 @@
               "question": "Two spades are drawn without replacement — what is the probability?",
               "answer": "$\\tfrac{13}{52}\\cdot\\tfrac{12}{51}=\\tfrac{1}{17}\\approx5.88\\%$.",
               "type": "calculate"
+            },
+            {
+              "question": "If $P(A)>0$, $P(B)>0$ and $P(A)\\ne P(B)$, can $P(A\\mid B)=P(B\\mid A)$?",
+              "answer": "Yes, if $P(A\\cap B)=0$. Both conditionals are zero even when their positive denominators differ.",
+              "type": "explain"
             }
           ],
           "source_refs": [
@@ -18309,7 +18314,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "7b5b332999239ff4f029daec97e8a2033917d8c030f3f431072ecddf0efacbcd",
+    "content_sha256": "94276e27538d752e9bc95a8f5b5af394b7ce07db23c90d94f59726e4e0e899b5",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner request in this workflow: use AI knowledge and web search as needed, verify and label outside additions; 2026-09-06."

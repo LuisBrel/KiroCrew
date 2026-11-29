@@ -2709,8 +2709,8 @@
           "title": "Function contracts, parameters, return values, and scope",
           "priority": "HIGH",
           "priority_rationale": "Later Python, data, machine-learning, and AI work depends on independent control of this material.",
-          "summary": "A function establishes a named behavior with parameters, a return value, side effects, errors, and invariants. Learn positional and keyword arguments, positional-only and keyword-only boundaries, defaults, variadic arguments, docstrings, annotations, local/enclosing/global/built-in name lookup, and the difference between returning a value and printing it.",
-          "intuition": "Each call has local bindings; return transfers a result to the caller.",
+          "summary": "A function establishes a named behavior with parameters, a return value, side effects, errors, and invariants. Learn positional and keyword arguments, positional-only and keyword-only boundaries, defaults, variadic arguments, docstrings, annotations, local/enclosing/global/built-in name lookup, and the difference between returning a value and printing it. A bare name assigned within a function is local unless declared `global` or `nonlocal`. Reading it before its local binding raises `UnboundLocalError`, even when a global has the same name. Scope tells you where a name is resolved. A returned closure can keep access to an enclosing binding after the call ends.",
+          "intuition": "Each function call binds its own local names. A return sends a result to the caller. A closure can keep a captured binding accessible after the enclosing call returns.",
           "why_it_matters": "Printing a value is not a substitute for returning it to another computation.",
           "connections": "Use this section in the next project, revisit it through delayed retrieval, and require one modification that was not present in the worked model.",
           "recognition": "Use these ideas when a task depends on function contracts, parameters, return values, and scope, especially when behavior changes at boundaries or across modules.",
@@ -2856,6 +2856,11 @@
               "question": "What evidence would convince you that the behavior is correct?",
               "answer": "Independent expected results, meaningful automated or manual checks, failure-path evidence, and a changed-context retry.",
               "type": "application"
+            },
+            {
+              "question": "What happens if a function reads x before a later assignment to x, while the module also defines x?",
+              "answer": "With no global or nonlocal declaration, x is local throughout that function. The read raises UnboundLocalError before the local assignment runs.",
+              "type": "explain"
             }
           ],
           "knowledge_gate": {
@@ -3158,7 +3163,7 @@
               }
             }
           ],
-          "explanation": "A function call binds arguments to parameters and creates a local execution context. The return statement ends that call and supplies a value to its caller. Printing writes a representation to a stream and normally gives the caller None; a print-only helper is therefore not interchangeable with a computation returning a reusable result.\n\nDefault expressions are evaluated when the function definition executes, not afresh on each call. A default list can persist across calls and accumulate state accidentally. Use None as an explicit absence sentinel when a new list is needed per call, then create it inside the function. Do not use value or [] when an intentionally supplied empty list must remain the same object.\n\nNames follow scope rules; an assignment inside a function usually makes that name local unless declared otherwise. Prefer explicit inputs and return values over hidden global mutation. Document permissible values, side effects, errors and return type together, and test both omitted and explicitly supplied optional arguments.",
+          "explanation": "A function call binds arguments to parameters and creates a local execution context. The return statement ends that call and supplies a value to its caller. Printing writes a representation to a stream and normally gives the caller None; a print-only helper is therefore not interchangeable with a computation returning a reusable result.\n\nDefault expressions are evaluated when the function definition executes, not afresh on each call. A default list can persist across calls and accumulate state accidentally. Use None as an explicit absence sentinel when a new list is needed per call, then create it inside the function. Do not use value or [] when an intentionally supplied empty list must remain the same object.\n\nAssigning to a bare name such as `x` in a function body makes it local to that function unless you declare it `global` or `nonlocal`. Reading that local name before it is bound raises `UnboundLocalError`, even if a module-level name has the same spelling. Scope tells you where code can resolve a name. A returned object can stay reachable after the call, and a nested function can keep access to a captured enclosing binding. Prefer explicit inputs and return values over hidden global mutation. Document permissible values, side effects, errors and return type together, and test both omitted and explicitly supplied optional arguments.",
           "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
           "reading_views": {
             "explanation": [
@@ -3172,7 +3177,7 @@
               },
               {
                 "title": "Make state and effects explicit",
-                "text": "Names follow scope rules; an assignment inside a function usually makes that name local unless declared otherwise. Prefer explicit inputs and return values over hidden global mutation. Document permissible values, side effects, errors and return type together, and test both omitted and explicitly supplied optional arguments."
+                "text": "Assigning to a bare name such as `x` in a function body makes it local to that function unless you declare it `global` or `nonlocal`. Reading that local name before it is bound raises `UnboundLocalError`, even if a module-level name has the same spelling. Scope tells you where code can resolve a name. A returned object can stay reachable after the call, and a nested function can keep access to a captured enclosing binding. Prefer explicit inputs and return values over hidden global mutation. Document permissible values, side effects, errors and return type together, and test both omitted and explicitly supplied optional arguments."
               }
             ]
           },
@@ -3210,7 +3215,7 @@
           "title": "Pure core, input/output shell, closures, and maintainable boundaries",
           "priority": "HIGH",
           "priority_rationale": "Later Python, data, machine-learning, and AI work depends on independent control of this material.",
-          "summary": "Decompose programs by separating domain transformations from input, output, storage, time, network, and process concerns. Small pure functions make behavior easy to predict and test. Closures and higher-order functions are useful when they clarify configuration; do not use them to hide state or create cleverness.",
+          "summary": "Decompose programs by separating domain transformations from input, output, storage, time, network, and process concerns. Small pure functions make behavior easy to predict and test. Closures and higher-order functions are useful when they clarify configuration; do not use them to hide state or create cleverness. A returned closure can keep a captured name accessible after its enclosing call returns. If `make_adder(3)` returns a function that reads its captured offset, calling that function with `4` gives `7`.",
           "intuition": "A pure calculation accepts values and returns a result; the boundary layer handles files, interfaces or messages.",
           "why_it_matters": "A hidden external dependency makes a small calculation harder to test independently.",
           "connections": "Use this section in the next project, revisit it through delayed retrieval, and require one modification that was not present in the worked model.",
@@ -3450,7 +3455,7 @@
             "record": "knowledge/document-design/concept-teaching-notes.json"
           },
           "teaching_mode": "programming",
-          "explanation": "A small program is easier to maintain when calculations are separated from effects. The pure core accepts ordinary values and returns ordinary values. The outer shell handles files, network requests, prompts and output. This is a design choice, not a demand that every function be pure; effects should have explicit ownership and test boundaries.\n\nA closure retains access to bindings from an enclosing scope. That can express a configurable operation, but capturing a mutable object or a loop variable creates lifetime questions. Ask when the captured value is read and which object is shared. Test the returned functions after the creating function has completed.\n\nDecompose by responsibility rather than by arbitrary line count. Two helpers that must always change together may be one concept; a large function mixing validation, billing and logging may hide three separate policies. Define an interface first, supply a small counterexample, then refactor while preserving externally tested behavior.",
+          "explanation": "A small program is easier to maintain when calculations are separated from effects. The pure core accepts ordinary values and returns ordinary values. The outer shell handles files, network requests, prompts and output. This is a design choice, not a demand that every function be pure; effects should have explicit ownership and test boundaries.\n\nA closure retains access to bindings from an enclosing scope after the enclosing call returns. Suppose `make_adder(offset)` returns an inner `add(x)` that computes `x + offset`. After `add_three = make_adder(3)`, the call `add_three(4)` returns `7` because the inner function can still resolve its captured `offset` binding. That binding remains local to the enclosing scope and accessible to the closure. An outside caller can invoke the closure through `add_three`. That can express a configurable operation, but capturing a mutable object or a loop variable creates lifetime questions. Ask when the captured value is read and which object is shared. Test the returned functions after the creating function has completed.\n\nDecompose by responsibility rather than by arbitrary line count. Two helpers that must always change together may be one concept; a large function mixing validation, billing and logging may hide three separate policies. Define an interface first, supply a small counterexample, then refactor while preserving externally tested behavior.",
           "explanation_provenance": "Original supplemental explanation informed by the retained Python 3.12 and library references. This does not replace source text or claim a completed line-by-line review.",
           "reading_views": {
             "explanation": [
@@ -3460,7 +3465,7 @@
               },
               {
                 "title": "Understand a closure's captured bindings",
-                "text": "A closure retains access to bindings from an enclosing scope. That can express a configurable operation, but capturing a mutable object or a loop variable creates lifetime questions. Ask when the captured value is read and which object is shared. Test the returned functions after the creating function has completed."
+                "text": "A closure retains access to bindings from an enclosing scope after the enclosing call returns. Suppose `make_adder(offset)` returns an inner `add(x)` that computes `x + offset`. After `add_three = make_adder(3)`, the call `add_three(4)` returns `7` because the inner function can still resolve its captured `offset` binding. That binding remains local to the enclosing scope and accessible to the closure. An outside caller can invoke the closure through `add_three`. That can express a configurable operation, but capturing a mutable object or a loop variable creates lifetime questions. Ask when the captured value is read and which object is shared. Test the returned functions after the creating function has completed."
               },
               {
                 "title": "Refactor by responsibility",
@@ -17968,7 +17973,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "6a78610cc2b7c06f865d9636a2f398dddecae1b68164b9fd74ecb7b557690871",
+    "content_sha256": "1f8bf9bfb86782e85e64df3bd29fe638ece82cfa3bbc9c9d5e4c704d1a8a8f9b",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

@@ -50,7 +50,7 @@ def test_guide_builds_quiz_and_flashcards_per_unit_and_section_from_learner_view
             for item in items:
                 assert item["item_id"] in atoms or (scope == "course" and item["item_id"].startswith("/unit-0-foundations/")), item["item_id"]
                 assert item["prompt"].strip() and item["answer"].strip()
-    assert counts[("section:s-1-1", "quiz")] == 2 and counts[("unit:u1", "quiz")] == 11
+    assert counts[("section:s-1-1", "quiz")] == 3 and counts[("unit:u1", "quiz")] == 12
     assert counts[("section:s-1-1", "flashcards")] >= counts[("section:s-1-1", "quiz")]
     assert counts[("course", "quiz")] > counts[("unit:u1", "quiz")] > counts[("section:s-1-1", "quiz")]
     section_items = practice.scope_items(index, "section:s-1-1", "quiz")[0]
@@ -163,7 +163,7 @@ def test_without_the_learner_view_the_same_atoms_are_built_from_the_package(data
 def test_guide_sets_are_deterministic_idempotent_and_stored_only_in_app_data(data):
     before = tree_hashes(LP / "input/math_analysis")
     first = practice.save_set(COURSE, "unit:u1", "quiz", now=NOW)
-    assert first["status"] == "saved" and first["set"]["count"] == 11 and first["set"]["source"] == "guide"
+    assert first["status"] == "saved" and first["set"]["count"] == 12 and first["set"]["source"] == "guide"
     stored = practice.sets_path(COURSE).read_bytes()
     again = practice.save_set(COURSE, "unit:u1", "quiz", now=NOW + timedelta(hours=1))
     assert again["status"] == "already-saved" and again["set"]["set_id"] == first["set"]["set_id"]
@@ -177,11 +177,11 @@ def test_guide_sets_are_deterministic_idempotent_and_stored_only_in_app_data(dat
     assert listing["guide"]["state"] == "ready"
     outline = listing["guide"]["outline"]
     u1 = next(u for u in outline if u["id"] == "u1")
-    assert u1["scope"] == "unit:u1" and u1["quiz"] == 11
+    assert u1["scope"] == "unit:u1" and u1["quiz"] == 12
     assert u1["sections"][0] == {"id": "s-1-1", "number": "1.1", "title": "Sequences: Convergence and Monotony",
-                                         "scope": "section:s-1-1", "quiz": 2,
+                                         "scope": "section:s-1-1", "quiz": 3,
                                          "flashcards": u1["sections"][0]["flashcards"]}
-    assert {a["kind"]: a["count"] for a in practice.list_sets(COURSE, "unit:u1")["available"]}["quiz"] == 11
+    assert {a["kind"]: a["count"] for a in practice.list_sets(COURSE, "unit:u1")["available"]}["quiz"] == 12
     assert tree_hashes(LP / "input/math_analysis") == before
     assert sorted(p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()) == \
         ["tutor/sets/math-analysis.json"]

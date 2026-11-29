@@ -221,7 +221,7 @@
         "CC0.1",
         "CC0.2"
       ],
-      "summary": "Compare virtual machines and containers, and calculate idealized availability with replicas and required dependencies.",
+      "summary": "Compare virtual machines and containers, and calculate idealized availability with replicas and required dependencies. If both replicas require one power feed, first account for whether that feed is working. The service availability is the probability that the feed works times the probability of serving requests given working power. Use the product of the conditional replica-outage probabilities only if the outages are independent given working power and either working replica can serve. Replicas can have correlated failures through a shared component even when neither directly causes the other to fail.",
       "plain_english_hook": "A print shop with two printers can keep taking jobs when one stops. If both printers need the same power outlet, that outlet can still stop the whole shop.",
       "intuitive_explanation": "Rented hardware can host several workloads. A virtual machine behaves like a separate computer with its own operating system. A container packages a program and its dependencies and normally shares the operating system core of its host environment. You can run a second copy so one failure leaves another copy available. That only helps when the working copy can take over and the shared parts it needs are still working.",
       "tiered_examples": {
@@ -297,7 +297,7 @@
           "answer": "Both replicas go down."
         }
       ],
-      "deep_formal_note": "A hypervisor provides virtual hardware for guest operating systems. Containers typically share a kernel and use operating-system isolation and resource controls. With independent component availability $A_i$, a replica group is available with probability $1-\\prod_i(1-A_i)$ if any one working member suffices and switching is perfect. The probability that all independent required components are available is $\\prod_i A_i$. Treat shared power, networks and control planes as possible sources of correlated failures."
+      "deep_formal_note": "A hypervisor provides virtual hardware for guest operating systems. Containers typically share a kernel and use operating-system isolation and resource controls. With independent component availability $A_i$, a replica group is available with probability $1-\\prod_i(1-A_i)$ if any one working member suffices and switching is perfect. The probability that all independent required components are available is $\\prod_i A_i$. Treat shared power, networks and control planes as possible sources of correlated failures. If both replicas need the same feed $B$, then $P(\\text{service up})=P(B)P(\\text{service up}\\mid B)$, where $B$ is the event that the feed works. If either working replica suffices, failover is perfect, and the replica outages $D_1,D_2$ are independent conditional on $B$, then $P(\\text{service up}\\mid B)=1-P(D_1\\mid B)P(D_2\\mid B)$."
     }
   ]
 }

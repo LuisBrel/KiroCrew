@@ -4978,12 +4978,12 @@
           "title": "Initial imperfecto + indefinido framing",
           "priority": "medium",
           "priority_rationale": "Practise after the core form or task for this level. Use the model to check the lesson-specific contrast.",
-          "summary": "Combine ongoing background (imperfecto) with interrupting event (indefinido).",
-          "intuition": "Background = imperfecto; sudden/bounded event = indefinido.",
-          "why_it_matters": "Eliminates L1 English interference in A2 speaking and writing.",
+          "summary": "Compare two forms used in Spanish past narration: the imperfecto can show an ongoing scene or a habit, and the indefinido can present a bounded event or series as a whole. In an interruption story, the imperfecto often sets the scene and the indefinido introduces the event that interrupts it.",
+          "intuition": "Choose how to present the event. `Llovía cuando salí` puts the rain in the background and implies it was already raining. `Llovió cuando salí` can report rain as what happened when you went out. An indefinido event can last a long time or repeat within a bounded period, as in `Ayer llamé tres veces`.",
+          "why_it_matters": "The tense you choose helps a reader distinguish the situation already in progress from the events in the story.",
           "key_points": [
-            "Combine ongoing background (imperfecto) with interrupting event (indefinido).",
-            "Background = imperfecto; sudden/bounded event = indefinido."
+            "Use imperfecto to show an ongoing background or habit and indefinido to present a bounded event or series as a whole.",
+            "The same action can take either form when the viewpoint changes. `Llovía cuando salí` describes the background, and `Llovió cuando salí` can present rain as an event."
           ],
           "worked_examples": [
             {
@@ -4991,27 +4991,27 @@
               "difficulty": "A2",
               "question": "Complete: 'Mientras ___ (leer, yo), sonó el teléfono.'",
               "steps": [
-                "Invariant: Background = imperfecto; sudden/bounded event = indefinido.",
+                "Viewpoint: use imperfecto for the scene already in progress and indefinido for the event presented as a whole.",
                 "Model sentence: `Llovía mucho cuando salimos del cine.`"
               ],
               "answer": "leía",
-              "exam_tip": "Avoid L1 trap: Using indefinido for weather background (*Llovió cuando salí)."
+              "exam_tip": "If the prompt says rain was already in progress, use `llovía`. `Llovió` can describe rain as an event in a different account."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Using indefinido for weather background (*Llovió cuando salí).",
-              "correction": "leía"
+              "misconception": "Assuming weather always requires imperfecto, or that `Llovió cuando salí` is ungrammatical.",
+              "correction": "`Llovía cuando salí` describes rain in progress. `Llovió cuando salí` can present rain as an event."
             }
           ],
           "traps": [
-            "Using indefinido for weather background (*Llovió cuando salí)."
+            "Read the intended viewpoint before choosing a tense for weather."
           ],
           "recall_questions": [
             {
               "question": "Complete: 'Mientras ___ (leer, yo), sonó el teléfono.'",
               "answer": "leía",
-              "hint": "Background = imperfecto; sudden/bounded event = indefinido.",
+              "hint": "Reading is already in progress when the phone rings. Show the ongoing scene with imperfecto.",
               "why": "Combine ongoing background (imperfecto) with interrupting event (indefinido)."
             },
             {
@@ -5069,7 +5069,7 @@
               "title": "11.3 · From prompt to response",
               "purpose": "Trace the decisions that connect the prompt to the model response.",
               "caption": "Read the prompt and predict the first move before tracing the model.",
-              "alt_text": "Prompt: Complete: 'Mientras ___ (leer, yo), sonó el teléfono.' → Move 1: Invariant: Background = imperfecto; sudden/bounded event = indefinido. → Move 2: Model sentence: `Llovía mucho cuando salimos del cine.` → Model response: leía",
+              "alt_text": "Prompt: Complete: 'Mientras ___ (leer, yo), sonó el teléfono.' → Move 1: Show the ongoing scene with imperfecto. → Move 2: Model sentence: `Llovía mucho cuando salimos del cine.` → Model response: leía",
               "nodes": [
                 {
                   "label": "Prompt",
@@ -5077,7 +5077,7 @@
                 },
                 {
                   "label": "Move 1",
-                  "detail": "Invariant: Background = imperfecto; sudden/bounded event = indefinido."
+                  "detail": "Viewpoint: use imperfecto for the scene already in progress and indefinido for the event presented as a whole."
                 },
                 {
                   "label": "Move 2",
@@ -5108,7 +5108,7 @@
         {
           "question": "Complete: 'Mientras ___ (leer, yo), sonó el teléfono.'",
           "answer": "leía",
-          "hint": "Background = imperfecto; sudden/bounded event = indefinido."
+          "hint": "Reading is already in progress when the phone rings. Show the ongoing scene with imperfecto."
         }
       ],
       "visuals": [
