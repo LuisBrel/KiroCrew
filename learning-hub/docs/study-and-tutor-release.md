@@ -4,6 +4,18 @@
 
 GPT‑6.2 Sol with high reasoning implements the Tutor correctness changes. GPT‑6.2 Astra with extra-high reasoning owns integration, verification and the release decision. GPT Web High and Gemini Web Deep Research review teaching materials separately. The live native runs use the model registered on the gateway and retain its identity in each case receipt.
 
+## Verified on 29 November 2026
+
+| Check | Observed result |
+|---|---|
+| Copied work | The Tutor now records the use of a worked solution without assigning an ability to the learner. Across the same 13 course questions, correct descriptions rose from 0 to 13. All four new phrasings also passed. |
+| Independent practice | On the repeated questions, 12 of 13 replies provided a solvable unaided check, up from 7. Three of four new phrasings passed on each build. One Cloud task left the relationship between server failures ambiguous. One Statistics task supplied part of the method. |
+| Native tutoring | GPT-6.2 Sol High implemented the corrections. The signed tutor under test used Claude Opus 5.5. The same ten scenarios per course produced 100 full passes and 30 partial passes on `4060b96d`, compared with 79 full and 51 partial on `b30208ec`. All 130 answers returned on both builds. The final phone changes preserved all 130 assessed answers, their message IDs and their completion IDs across 117 sessions. |
+| Source slides | All 18 mapped decks matched their registered files on the signed gateway. The first, last and unit-linked pages produced 64 verified renders. |
+| iPhone 17e | On Apple’s iPhone 17e Simulator, Safari on iOS 27.2 opened Study and Tutor for all 13 courses. In portrait, tapping the composer kept the draft and Send visible before and during typing. In landscape, Done restored the draft, the transcript and the full Send control without a swipe. The system keyboard covered the web area while open. Native Study → Tutor → Study navigation succeeded in the existing session. Physical handset behavior remains unverified. |
+
+The 30 partial replies include overgeneralized programming and language rules, missing assumptions and exercises whose hints disclose part of the answer. Mathematics, Statistics and language lookups, ordinary coaching and scored practice were also tested separately from the independent-practice change. Intermittent course-loading errors occurred during external simulator deep-link tests. The serial reload run passed all 26 routes.
+
 ## Deliverables
 
 | Area | Implementation | What to check before promotion |
