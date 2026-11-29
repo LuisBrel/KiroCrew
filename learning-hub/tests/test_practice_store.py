@@ -475,6 +475,7 @@ def test_reordered_legacy_foundations_keep_distinct_ids_and_cards(data):
     foundation = view["units"][0]
     for i, section in enumerate(foundation["sections"]):
         section["id"] = f"s-u1-{i + 1}"
+        section.pop("id_origin", None)  # Simulate a publication made before identity markers.
     for ui, unit in enumerate(view["units"][1:]):
         for si, section in enumerate(unit["sections"]):
             section["id"] = f"s-u{ui + 2}-{si + 1}"
@@ -493,4 +494,18 @@ def test_legacy_unknown_foundation_title_does_not_use_position():
     view = {"units": [{"id": "unit-0-foundations", "sections": [
         {"id": "s-u1-1", "title": "Unknown topic", "ptr": "/unit0/topics/0"}]},
         {"id": "u2", "sections": [{"id": "s-u2-1"}]}]}
+    assert practice.normalize_published_view(view, COURSE)["units"][0]["sections"][0]["id"] == practice.learner_view_module(LP).foundation_section_id({"title": "Unknown topic"})
+
+
+def test_numbered_foundation_does_not_make_starter_publication_usable():
+    view = {"units": [{"id": "u1", "number": "0", "sections": [{"blocks": [{"kind": "practice"}]}]},
+                      {"id": "u2", "number": "1", "sections": []}]}
+    assert not practice.is_usable_published_view("communication-business", view)
+    view["units"][1]["sections"] = [{"blocks": [{"kind": "practice"}]}]
+    assert practice.is_usable_published_view("communication-business", view)
+
+
+def test_authored_positional_looking_foundation_id_is_retained():
+    module = practice.learner_view_module(LP)
+    view = module.learner_view({"unit0": {"topics": [{"id": "s-u0-1", "title": "Authored"}]}})
     assert practice.normalize_published_view(view, COURSE)["units"][0]["sections"][0]["id"] == "s-u0-1"

@@ -337,24 +337,25 @@ def test_inline_foundation_id_cannot_shadow_syllabus(data, monkeypatch, topic_id
         topic["id"] = topic_id
     contract["unit0"] = {"topics": [topic]}
     view = practice.learner_view_module(root).learner_view(contract)
-    assert view["units"][0]["sections"][0]["id"] == "s-u0-1"
+    sid = practice.learner_view_module(root).foundation_section_id(topic)
+    assert view["units"][0]["sections"][0]["id"] == sid
     monkeypatch.setattr(practice, "_load_contract", lambda *args: (contract, "test", None))
     index = practice.guide(COURSE)
-    assert index["units"][0]["sections"][0]["id"] == "s-u0-1"
-    assert practice.scope_items(index, "section:s-u0-1", "quiz")[0][0]["prompt"] == "Foundation quiz?"
-    spec = explainer.section_steps(COURSE, "s-u0-1")
+    assert index["units"][0]["sections"][0]["id"] == sid
+    assert practice.scope_items(index, f"section:{sid}", "quiz")[0][0]["prompt"] == "Foundation quiz?"
+    spec = explainer.section_steps(COURSE, sid)
     assert spec["question"] == "Foundation question"
-    assert spec["pointer"].startswith("/unit-0-foundations/s-u0-1/")
-    assert all(step["pointer"].startswith("/unit-0-foundations/s-u0-1/") for step in spec["steps"])
+    assert spec["pointer"].startswith(f"/unit-0-foundations/{sid}/")
+    assert all(step["pointer"].startswith(f"/unit-0-foundations/{sid}/") for step in spec["steps"])
     assert explainer.section_steps(COURSE, "s-1-1")["question"] != "Foundation question"
     path = practice.published_view_path(COURSE)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(view), encoding="utf-8")
-    assert practice.guide(COURSE)["units"][0]["sections"][0]["id"] == "s-u0-1"
-    spec = explainer.section_steps(COURSE, "s-u0-1")
+    assert practice.guide(COURSE)["units"][0]["sections"][0]["id"] == sid
+    spec = explainer.section_steps(COURSE, sid)
     assert spec["question"] == "Foundation question"
-    assert spec["pointer"].startswith("/unit-0-foundations/s-u0-1/")
-    assert all(step["pointer"].startswith("/unit-0-foundations/s-u0-1/") for step in spec["steps"])
+    assert spec["pointer"].startswith(f"/unit-0-foundations/{sid}/")
+    assert all(step["pointer"].startswith(f"/unit-0-foundations/{sid}/") for step in spec["steps"])
     assert explainer.section_steps(COURSE, "s-1-1")["question"] != "Foundation question"
 
 
@@ -486,7 +487,7 @@ def test_shifted_published_ids_are_repaired_for_all_consumers(data):
     assert practice.published_guide(COURSE)["units"][1]["sections"][0]["id"] == "s-1-1"
     rendered, source = render_bridge.guide_view(COURSE, data_root=data)
     assert source == "published" and rendered["units"][1]["sections"][0]["id"] == "s-1-1"
-    assert rendered["units"][0]["sections"][0]["id"] == "s-u0-1"
+    assert rendered["units"][0]["sections"][0]["id"] == practice.learner_view_module(practice.protocol_root()).foundation_section_id({"title": "Foundation"})
     assert explainer.section_steps(COURSE, "s-1-1")["question"] == "Published question"
 
 
@@ -534,12 +535,20 @@ def test_malformed_definition_rest_does_not_break_explainer(data):
 
 
 @pytest.mark.parametrize("published", [False, True])
-def test_foundation_reorder_preserves_step_sets_and_history(data, monkeypatch, published):
+@pytest.mark.parametrize("anonymous", [False, True, "duplicate-title"])
+def test_foundation_reorder_preserves_step_sets_and_history(data, monkeypatch, published, anonymous):
     root = practice.protocol_root()
     contract = json.loads(Path(practice.package_path(COURSE, root)).read_text(encoding="utf-8"))
     contract["unit0"] = {"topics": [
         {"id": sid, "title": sid, "worked_examples": [{"question": sid, "steps": [f"{sid} first", f"{sid} second"]}]}
         for sid in ("P0.1", "P0.2")]}
+    if anonymous:
+        for topic in contract["unit0"]["topics"]:
+            topic.pop("id")
+            if anonymous == "duplicate-title":
+                topic["title"] = "Shared title"
+    module = practice.learner_view_module(root)
+    ids = [module.foundation_section_id(topic, disambiguate=anonymous == "duplicate-title") if anonymous else topic["id"] for topic in contract["unit0"]["topics"]]
     monkeypatch.setattr(practice, "_load_contract", lambda *args: (contract, "test", None))
     path = practice.published_view_path(COURSE)
     if published:
@@ -550,14 +559,28 @@ def test_foundation_reorder_preserves_step_sets_and_history(data, monkeypatch, p
         explainer._CACHE.clear()
         practice._PUBLISHED_GUIDES.clear()
     publish()
-    before = {sid: practice.start_steps(COURSE, sid) for sid in ("P0.1", "P0.2")}
-    practice.answer_step(before["P0.1"]["set"]["set_id"], before["P0.1"]["asked"][0], "good")
+    if anonymous:
+        practice.atomic_write_json(practice.steps_path(), {"schema": practice.STEPS_SCHEMA, "courses": {COURSE: {
+            "/unit-0-foundations/s-u0-1/worked_examples/0": {"fade": 2, "passes": 7, "misses": 0, "history": []}}}})
+    before = {sid: practice.start_steps(COURSE, sid) for sid in ids}
+    assert all(result["fade"]["passes"] == 0 for result in before.values())
+    practice.answer_step(before[ids[0]]["set"]["set_id"], before[ids[0]]["asked"][0], "good")
     contract["unit0"]["topics"].reverse()
     publish()
-    after = {sid: practice.start_steps(COURSE, sid) for sid in ("P0.1", "P0.2")}
+    after = {sid: practice.start_steps(COURSE, sid) for sid in ids}
     for sid in before:
         assert [i["card_id"] for i in before[sid]["set"]["items"]] == [i["card_id"] for i in after[sid]["set"]["items"]]
         assert before[sid]["set"]["set_id"] == after[sid]["set"]["set_id"]
-    assert after["P0.1"]["fade"]["passes"] == 1
-    assert after["P0.2"]["fade"]["passes"] == 0
+    assert after[ids[0]]["fade"]["passes"] == 1
+    assert after[ids[1]]["fade"]["passes"] == 0
     assert len([s for s in practice.list_sets(COURSE)["sets"] if s["kind"] == "steps"]) == 2
+
+
+def test_malformed_contract_collections_and_foundation_title(data, monkeypatch):
+    contract = {"units": 42, "unit0": {"topics": [{"title": 42, "worked_examples": [
+        {"question": "Question", "steps": ["First", "Second"]}]}]}}
+    monkeypatch.setattr(practice, "_load_contract", lambda *args: (contract, "test", None))
+    index = practice.guide(COURSE)
+    sid = index["units"][0]["sections"][0]["id"]
+    assert practice.start_steps(COURSE, sid)["status"] == "ready"
+    assert practice.learner_view_module(practice.protocol_root()).learner_view(contract)["units"][0]["sections"]

@@ -245,29 +245,32 @@ def _published_sections(view):
     return rows
 
 
-def _unit0_sections(course, data=None):
+def _unit0_sections(course, data=None, *, reserved_ids=()):
     """Expose bundled foundation examples with pointers into their source topics."""
     from render_bridge import _load_unit0_rich
     rows = []
     topics = data.get("topics") if isinstance(data, dict) else None
     if not isinstance(topics, list) or not topics:
         topics = list(_load_unit0_rich(course=course).values())
-    for i, topic in ((i, topic) for i, topic in enumerate(topics) if isinstance(topic, dict)):
-        raw_id = topic.get("id")
-        sid = raw_id.strip() if isinstance(raw_id, str) and raw_id.strip() else f"s-u0-{len(rows) + 1}"
+    import practice
+    module = practice._bundled_learner_view_module(practice.APP_ROOT / "learning-protocol")
+    entries = [(i, topic) for i, topic in enumerate(topics) if isinstance(topic, dict)]
+    ids = module.foundation_section_ids([topic for _, topic in entries], reserved_ids)
+    for (i, topic), sid in zip(entries, ids):
         examples = []
         for j, example in enumerate(_list_field(topic, "worked_examples")):
             if isinstance(example, dict):
                 examples.append({**example, "question": example.get("question") or example.get("problem"),
                                  "pointer": _pointer(("unit-0-foundations", sid, "worked_examples", j))})
-        rows.append((sid, topic.get("title") or sid, ("unit0", "topics", i),
+        title = topic.get("title") if isinstance(topic.get("title"), str) and topic["title"].strip() else sid
+        rows.append((sid, title, ("unit0", "topics", i),
                      {**topic, "worked_examples": examples}))
     return rows
 
 
 def _with_unit0(rows, course, data=None):
     ids = {row[0] for row in rows}
-    return rows + [row for row in _unit0_sections(course, data) if row[0] not in ids]
+    return rows + _unit0_sections(course, data, reserved_ids=ids)
 
 
 def _sections(course):

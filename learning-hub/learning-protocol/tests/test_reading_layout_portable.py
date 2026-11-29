@@ -85,8 +85,12 @@ def test_schema_content_and_foundation_ids_are_preserved():
     assert exclusion_rule(('unit0', 'schema')) == 'version tag'
     assert exclusion_rule(('units', 0, 'sections', 0, 'schema')) is None
     assert view['units'][0]['title'] == 'Unit 0 · Foundations'
-    assert [s['id'] for s in view['units'][0]['sections']] == ['s-u0-1', 's-u0-2']
+    ids = {section['title']: section['id'] for section in view['units'][0]['sections']}
+    assert len(set(ids.values())) == 2 and all(sid.startswith('s-u0-') for sid in ids.values())
     assert view['units'][1]['sections'][0]['id'] == 's-1-1'
+    contract['unit0']['topics'].reverse()
+    sections = learner_view(contract)['units'][0]['sections']
+    assert {section['title']: section['id'] for section in sections} == ids
 
 
 @pytest.mark.parametrize("example", [

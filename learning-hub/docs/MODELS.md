@@ -7,6 +7,18 @@ makes its maker report *not installed* with the exact path rather than falling b
 Licences are recorded so a decision is never accidental. This deployment is **personal use**; the
 entries that say *research/non-commercial* are fine here and would not be for anything shipped.
 
+## Tutor response budgets
+
+Learning Hub sends the course context and the selected teaching mode through KiroCrew's
+Tutor gateway. KiroCrew owns provider routing and the response budget. When a provider
+counts reasoning against the same output limit as the visible reply, reserve room for both
+the configured reasoning budget and the complete answer, including any widget block.
+
+For a live check, record the pinned model, reasoning effort, completion status and whether
+the browser rendered the whole widget. Use the provider's termination reason when available.
+A response cut off mid-block is an incomplete turn. A completed answer that chose prose
+instead of a widget is a separate outcome.
+
 ## Speech out (the engines the voice popup offers)
 
 | Engine | Where | Size | Licence | Languages |

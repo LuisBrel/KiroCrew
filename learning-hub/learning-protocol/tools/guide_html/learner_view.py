@@ -23,6 +23,7 @@ coverage-checked.  Stdlib only.
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 from collections import Counter, defaultdict
 
@@ -1070,7 +1071,7 @@ class _Builder:
         blocks += [b for k, x in u.items() if k not in used for b in self.field(k, x, parts + (k,))]
         unit["blocks"] = blocks
         unit["sections"] = [self.section(s, parts + ("sections", si), unit["id"], si)
-                            for si, s in enumerate(u.get("sections") or []) if isinstance(s, dict)]
+                            for si, s in enumerate(u.get("sections") if isinstance(u.get("sections"), list) else []) if isinstance(s, dict)]
         unit["end"] = self.field("unit_self_test", u["unit_self_test"], parts + ("unit_self_test",)) \
             if "unit_self_test" in u else []
         self.ctx.pop()
@@ -1079,6 +1080,7 @@ class _Builder:
     def section(self, s, parts, unit_id, si):
         num, title = s.get("number"), s.get("title")
         return {"id": s["id"].strip() if unit_id == "unit-0-foundations" and isinstance(s.get("id"), str) and s["id"].strip() else None, "unit_id": unit_id,
+                **({"_foundation_fingerprint": foundation_fingerprint(s)} if unit_id == "unit-0-foundations" else {}),
                 "number": num if isinstance(num, str) else (str(num) if num is not None else None),
                 "number_atom": pointer(parts + ("number",)) if isinstance(num, str) and num.strip() else None,
                 "title": title if isinstance(title, str) else "",
@@ -1290,20 +1292,56 @@ def _assign_ids(view):
     syllabus_ids = {s["id"] for u in syllabus_units for s in u["sections"] if s.get("id")}
     for u in view["units"]:
         if u.get("id") == "unit-0-foundations":
-            used = set(syllabus_ids)
-            for si, s in enumerate(u["sections"]):
-                raw = s.get("id").strip() if isinstance(s.get("id"), str) else ""
-                valid = re.fullmatch(r"(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\.[0-9]{1,2}(?:\.[a-z0-9_-]{1,20})?)", raw)
-                sid = raw if valid and raw not in used else f"s-u0-{si + 1}"
-                suffix = si + 1
-                while sid in used:
-                    suffix += 1
-                    sid = f"s-u0-{suffix}"
+            for s, sid in zip(u["sections"], foundation_section_ids(u["sections"], syllabus_ids)):
+                raw = s.get("id")
                 s["id"] = sid
-                used.add(sid)
+                s["id_origin"] = "authored" if sid == raw else "generated"
     for p in view["back"]:
         for si, s in enumerate(p["sections"]):
             s["id"] = f"{p['id']}-s{si + 1}"
+
+
+def foundation_identity(section):
+    title = section.get("title") if isinstance(section.get("title"), str) else ""
+    number = section.get("number")
+    return (title.strip(), str(number).strip() if number is not None else "")
+
+
+def foundation_fingerprint(section):
+    payload = {k: v for k, v in section.items() if k != "id"}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def foundation_section_id(section, used=(), disambiguate=False):
+    """Stable anonymous identity based on the visible title and number, not position."""
+    identity = list(foundation_identity(section))
+    if disambiguate:
+        identity.append(section.get("_foundation_fingerprint") or foundation_fingerprint(section))
+    identity = json.dumps(identity, ensure_ascii=False)
+    digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()
+    base = "s-u0-" + digest[:24]
+    sid, suffix = base, 0
+    while sid in used:
+        suffix += 1
+        sid = f"{base}-{suffix}"
+    return sid
+
+
+def foundation_section_ids(sections, reserved=()):
+    """Reserve unique authored IDs before allocating IDs for anonymous topics."""
+    pattern = r"(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\.[0-9]{1,2}(?:\.[a-z0-9_-]{1,20})?)"
+    raw_ids = [s["id"].strip() if isinstance(s.get("id"), str) else "" for s in sections]
+    counts = Counter(raw_ids)
+    used = set(reserved)
+    authored = {raw for raw in raw_ids if re.fullmatch(pattern, raw) and counts[raw] == 1 and raw not in used}
+    used.update(authored)
+    identities = Counter(foundation_identity(section) for section in sections)
+    ids = []
+    for section, raw in zip(sections, raw_ids):
+        sid = raw if raw in authored else foundation_section_id(section, used, identities[foundation_identity(section)] > 1)
+        used.add(sid)
+        ids.append(sid)
+    return ids
 
 
 def _dedupe(view):
@@ -1448,7 +1486,7 @@ def learner_view(contract: dict, *, course_type: str | None = None) -> dict:
     ctype = course_type or (meta.get("course_type") if isinstance(meta.get("course_type"), str) else "") or "general"
     bld = _Builder(contract)
     front = bld.front()
-    units = [bld.unit(u, ui) for ui, u in enumerate(contract.get("units") or []) if isinstance(u, dict)]
+    units = [bld.unit(u, ui) for ui, u in enumerate(contract.get("units") if isinstance(contract.get("units"), list) else []) if isinstance(u, dict)]
     inline = contract.get("unit0")
     if isinstance(inline, dict) and isinstance(inline.get("topics"), list) and inline["topics"]:
         raw_title = inline.get("unit_title")

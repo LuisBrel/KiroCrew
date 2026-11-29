@@ -116,6 +116,21 @@ def test_published_guide_wins_over_the_contract(eng, tmp_path):
     assert out["source"] == "published" and out["section"]["title"] == "Published title"
 
 
+def test_reader_skips_malformed_published_siblings(eng, tmp_path):
+    import practice
+    module = practice.learner_view_module(practice.APP_ROOT / "learning-protocol")
+    view = module.learner_view({"units": [{"sections": [{"number": "1.1", "title": "Readable", "key_points": ["Text"]}]}]})
+    view["units"][0]["sections"].insert(0, 42)
+    view["units"][:0] = [None, 42, {"id": "empty", "sections": None}]
+    path = tmp_path / "guides" / "math-analysis" / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(view), encoding="utf-8")
+    result = rb.study_section("math-analysis", "s-1-1", data_root=tmp_path)
+    assert result["source"] == "published" and result["section"]["title"] == "Readable"
+    view["units"][2]["sections"] = 42
+    assert not practice.is_usable_published_view("math-analysis", practice.normalize_published_view(view))
+
+
 def test_unknown_course_section_and_unpublished_course(eng, monkeypatch, tmp_path):
     with pytest.raises(KeyError):
         rb.study_section("not-a-course", "s-1-1", data_root=tmp_path)
@@ -374,3 +389,18 @@ def test_inline_unit0_and_strict_pedagogy(eng):
     assert any("EXM01" in f for f in fixes)
     for term in ("field properties", "real analysis", "university-level analysis", "pyodide", "schwa"):
         assert FORWARD_JARGON.search(term) and rb._UNIT0_DENSE.search(term)
+
+
+def test_foundation_ids_reserve_authored_names_and_keep_duplicate_topics_distinct(eng):
+    module = eng["learner_view"]
+    anonymous = {"title": "Repeated topic", "summary": "Same material."}
+    another = {"title": "Repeated topic", "summary": "Different material."}
+    reserved = module.foundation_section_id(anonymous, disambiguate=True)
+    authored = {"id": reserved, "title": "Authored topic"}
+    topics = [anonymous, anonymous, anonymous, another, authored]
+    ids = module.foundation_section_ids(topics)
+    assert len(set(ids)) == len(topics)
+    assert ids[-1] == reserved
+    assert module.foundation_section_ids([authored, another, anonymous, anonymous, anonymous])[1] == ids[3]
+    view = module.learner_view({"unit0": {"topics": topics}})
+    assert [section["id"] for section in view["units"][0]["sections"]] == ids

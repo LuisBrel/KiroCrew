@@ -14,6 +14,7 @@ import assessment
 import exam
 import practice
 import study_done
+from foundation import is_foundation_unit
 
 PASS_THRESHOLD_PCT = 80.0
 MIN_QUESTIONS_PER_UNIT = 6
@@ -32,13 +33,6 @@ def _norm_unit_id(uid: str | None) -> str | None:
         return None
     return f"u{int(m.group(1))}" if m else s
 
-
-
-def is_foundation_unit(unit: dict | None) -> bool:
-    if not isinstance(unit, dict):
-        return False
-    return ((unit.get("id") is not None and _norm_unit_id(unit.get("id")) is None)
-            or str(unit.get("number", "")).strip() == "0")
 
 
 def _guide_unit_id(unit: dict) -> str | None:
@@ -125,6 +119,7 @@ def unit_readiness(course_id: str, *, min_questions: int = MIN_QUESTIONS_PER_UNI
                                  for s in sections(u) if isinstance(s.get("id"), str)}
         excluded_cards = set()
         guide_card_ids = set()
+        assigned_cards = {}
 
         def quiz_items(obj):
             return [item for item in obj.get("quiz", []) if isinstance(item, dict)] if isinstance(obj.get("quiz"), list) else []
@@ -138,9 +133,16 @@ def unit_readiness(course_id: str, *, min_questions: int = MIN_QUESTIONS_PER_UNI
 
         by_unit: dict[str, set[str]] = {u["unit_id"]: set() for u in units_meta}
 
-        def add_card(uid: str | None, cid: str | None) -> None:
+        def add_card(uid: str | None, cid: str | None, *, explicit_bank=False) -> None:
             nuid = _norm_unit_id(uid)
             if nuid and isinstance(cid, str) and cid and cid not in excluded_cards:
+                prior = assigned_cards.get(cid)
+                if prior is not None:
+                    prior_unit, prior_explicit_bank = prior
+                    if prior_explicit_bank or not explicit_bank:
+                        return
+                    by_unit[prior_unit].discard(cid)
+                assigned_cards[cid] = (nuid, explicit_bank)
                 by_unit.setdefault(nuid, set()).add(cid)
                 if not any(u["unit_id"] == nuid for u in units_meta):
                     units_meta.append({"unit_id": nuid, "title": nuid})
@@ -157,7 +159,8 @@ def unit_readiness(course_id: str, *, min_questions: int = MIN_QUESTIONS_PER_UNI
 
         def foundation_item(item):
             item_id, topic, uid = item.get("item_id"), item.get("topic_id"), item.get("unit_id")
-            return (uid in canonical_foundation_unit_ids or item.get("section_id") in foundation_section_ids
+            scope = item.get("scope")
+            return (scope in foundation_scopes or uid in canonical_foundation_unit_ids or item.get("section_id") in foundation_section_ids
                     or topic in foundation_topic_ids
                     or isinstance(topic, str) and _norm_unit_id(topic) is None
                     or isinstance(uid, str) and _norm_unit_id(uid) is None
@@ -198,11 +201,11 @@ def unit_readiness(course_id: str, *, min_questions: int = MIN_QUESTIONS_PER_UNI
                 if is_guide:
                     uid = unit_ids.get(raw_item_uid or raw_uid, _norm_unit_id(raw_item_uid) if raw_item_uid else _scope_unit(scope))
                 else:
-                    uid = syllabus_section_unit.get(item.get("section_id")) or _norm_unit_id(raw_item_uid)
+                    uid = _norm_unit_id(raw_item_uid) or syllabus_section_unit.get(item.get("section_id"))
                 cid = card_id(item)
                 if is_guide:
                     guide_card_ids.add(cid)
-                add_card(uid, cid)
+                add_card(uid, cid, explicit_bank=not is_guide and _norm_unit_id(raw_item_uid) is not None)
 
         for cid, ev in states.items():
             if not isinstance(ev, dict):
@@ -212,7 +215,7 @@ def unit_readiness(course_id: str, *, min_questions: int = MIN_QUESTIONS_PER_UNI
                 continue
             if cid in guide_card_ids:
                 continue
-            uid = syllabus_section_unit.get(ev.get("section_id")) or _norm_unit_id(ev.get("unit_id"))
+            uid = _norm_unit_id(ev.get("unit_id")) or syllabus_section_unit.get(ev.get("section_id"))
             add_card(uid, cid)
 
         for cards in by_unit.values():

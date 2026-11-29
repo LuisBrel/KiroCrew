@@ -37,6 +37,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import study_timer
+from foundation import is_foundation_unit
 from course_catalog import COURSES
 
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -215,6 +216,10 @@ def learner_view_module(root):
     return _MODULES[key]
 
 
+# The bundled identity algorithm is independent of an optional external renderer.
+_bundled_learner_view_module = learner_view_module
+
+
 def package_path(course, root):
     """``<root>/<catalog source_folder>/study_package.json`` for *course*, or None."""
     if root is None:
@@ -383,15 +388,16 @@ def is_stale_starter_publication(course, view):
         return False
     return not any(
         node.get("kind") == "practice"
-        for unit in view["units"] if isinstance(unit, dict) and unit.get("id") != "unit-0-foundations"
+        for unit in view["units"] if isinstance(unit, dict) and not is_foundation_unit(unit)
         for field in ("sections", "blocks", "end")
         for node in _walk_view(unit.get(field) if isinstance(unit.get(field), list) else [])
     )
 
 def has_valid_published_structure(view):
     return (isinstance(view, dict) and isinstance(view.get("units"), list)
+            and (view.get("back") is None or isinstance(view.get("back"), list))
             and all(not isinstance(unit, dict) or unit.get("sections") is None
-                    or isinstance(unit["sections"], list) for unit in view["units"]))
+                    or isinstance(unit["sections"], list) for unit in view["units"] + _as_list(view.get("back"))))
 
 
 def is_usable_published_view(course, view):
@@ -486,21 +492,9 @@ def _foundation_practice_from_data(course, data, *, reserved_ids=()):
     raw_title = data.get("unit_title")
     unit_title = raw_title if isinstance(raw_title, str) and raw_title.strip() else (spec[0] if spec else "Unit 0 · Foundations")
     sections = []
-    used = set(reserved_ids)
-    topics = [t for t in (data.get("topics") or []) if isinstance(t, dict)]
-    for si, topic in enumerate(topics):
-        raw = topic.get("id").strip() if isinstance(topic.get("id"), str) else ""
-        try:
-            check_scope(f"section:{raw}")
-            valid = True
-        except ValueError:
-            valid = False
-        topic_id = raw if valid and raw not in used else f"s-u0-{si + 1}"
-        suffix = si + 1
-        while topic_id in used:
-            suffix += 1
-            topic_id = f"s-u0-{suffix}"
-        used.add(topic_id)
+    topics = [t for t in _as_list(data.get("topics")) if isinstance(t, dict)]
+    module = _bundled_learner_view_module(APP_ROOT / "learning-protocol")
+    for topic, topic_id in zip(topics, module.foundation_section_ids(topics, reserved_ids)):
         location = {"unit_id": UNIT0_ID, "section_id": topic_id, "topic_id": topic_id}
         parts = ("unit-0-foundations", topic_id)
         exercises = _qa_list(topic, ("exercises",), parts, None)
@@ -533,6 +527,19 @@ def normalize_published_view(view, course=None):
     """Repair positional IDs emitted for publications with inline foundations."""
     if not isinstance(view, dict) or not isinstance(view.get("units"), list):
         return view
+    if not has_valid_published_structure(view):
+        return view
+    view = copy.deepcopy(view)
+    if view.get("back") is None:
+        view["back"] = []
+    for key in ("units", "back"):
+        if isinstance(view.get(key), list):
+            view[key] = [u for u in view[key] if isinstance(u, dict)]
+            for unit in view[key]:
+                if unit.get("sections") is None:
+                    unit["sections"] = []
+                elif isinstance(unit.get("sections"), list):
+                    unit["sections"] = [s for s in unit["sections"] if isinstance(s, dict)]
     units = [u for u in view["units"] if isinstance(u, dict)]
     foundations = [u for u in units if u.get("id") == "unit-0-foundations"]
     syllabus = [u for u in units if u.get("id") != "unit-0-foundations"]
@@ -540,15 +547,14 @@ def normalize_published_view(view, course=None):
         return [s for s in unit.get("sections", []) if isinstance(s, dict)] if isinstance(unit.get("sections"), list) else []
     shifted = any(s.get("id") == f"s-u{ui + 2}-{si + 1}"
                              for ui, u in enumerate(syllabus) for si, s in enumerate(sections(u)))
-    if not foundations or not shifted:
+    if not foundations:
         return view
-    view = copy.deepcopy(view)
     units = [u for u in view["units"] if isinstance(u, dict)]
     syllabus = [u for u in units if u.get("id") != "unit-0-foundations"]
     lessons = [s for u in syllabus for s in sections(u)]
     nums = [_number(s.get("number")) for s in lessons]
     unique = all(nums) and len(set(nums)) == len(nums)
-    for ui, unit in enumerate(syllabus):
+    for ui, unit in enumerate(syllabus if shifted else []):
         for si, section in enumerate(sections(unit)):
             section["id"] = ("s-" + re.sub(r"[^0-9A-Za-z]+", "-", _number(section.get("number"))).strip("-")
                              if unique else f"s-u{ui + 1}-{si + 1}")
@@ -558,9 +564,11 @@ def normalize_published_view(view, course=None):
     for unit in units:
         if unit.get("id") != "unit-0-foundations":
             continue
+        module = _bundled_learner_view_module(APP_ROOT / "learning-protocol")
+        identities = [module.foundation_identity(s) for s in sections(unit)]
         for si, section in enumerate(sections(unit)):
             sid = section.get("id")
-            if re.fullmatch(r"s-u1-\d+", str(sid or "")):
+            if ((shifted and re.fullmatch(r"s-u1-\d+", str(sid or ""))) or (re.fullmatch(r"s-u0-\d+", str(sid or "")) and re.fullmatch(r"/unit0/topics/\d+", str(section.get("ptr") or "")))) and section.get("id_origin") != "authored":
                 match = re.fullmatch(r"/unit0/topics/(\d+)", str(section.get("ptr") or ""))
                 index = int(match.group(1)) if match else si
                 sec_title = _view_text(section.get("title")).strip().casefold()
@@ -579,15 +587,9 @@ def normalize_published_view(view, course=None):
                     elif sec_num and num and sec_num == num:
                         matches.append(topic)
                 raw = matches[0].get("id") if len(matches) == 1 else None
-                number = _number(section.get("number"))
-                candidate = "s-" + re.sub(r"[^0-9A-Za-z]+", "-", number).strip("-") if number else None
-                sid = raw if isinstance(raw, str) and SCOPE_RE.fullmatch(f"section:{raw}") and raw not in used else candidate
+                sid = raw if isinstance(raw, str) and SCOPE_RE.fullmatch(f"section:{raw}") and raw not in used else None
                 if not sid or sid in used or sid == "s-":
-                    sid = f"s-u0-{index + 1}"
-                suffix = index + 1
-                while sid in used:
-                    suffix += 1
-                    sid = f"s-u0-{suffix}"
+                    sid = module.foundation_section_id(section, used, identities.count(module.foundation_identity(section)) > 1)
                 section["id"] = sid
             if isinstance(sid, str):
                 used.add(sid)
@@ -669,7 +671,7 @@ def published_guide(course):
         item for index, node in enumerate(glossary_nodes) if index not in used_gloss
         for item in [_published_definition(node, glossary=True)] if item
     ]
-    syllabus_units = [u for u in units if u["id"] != "unit-0-foundations"]
+    syllabus_units = [u for u in units if not is_foundation_unit(u)]
     if course in ("interdisciplinary-knowledge", "communication-business") and not any(
         s["quiz"] for u in syllabus_units for s in u["sections"]
     ) and not any(u["quiz"] for u in syllabus_units):
@@ -700,7 +702,7 @@ def _layout(contract):
     otherwise ``s-u<unit position>-<section position>``.
     """
     units = []
-    for ui, u in enumerate(contract.get("units") or []):
+    for ui, u in enumerate(_as_list(contract.get("units"))):
         if isinstance(u, dict):
             units.append((ui, u, [(si, s) for si, s in enumerate(u.get("sections") if isinstance(u.get("sections"), list) else []) if isinstance(s, dict)]))
     nums = [_number(s.get("number")) for _, _, secs in units for _, s in secs]

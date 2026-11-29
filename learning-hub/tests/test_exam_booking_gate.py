@@ -239,6 +239,24 @@ def test_numbered_foundation_does_not_hide_exam_bank_unit_one(monkeypatch):
     assert row["unit_id"] == "u1" and row["answered_count"] == 6 and row["status"] == "READY_FOR_PZ"
 
 
+def test_foundation_review_scope_and_bank_card_authority(monkeypatch):
+    monkeypatch.setattr(practice, "guide", lambda course: {"units": [
+        {"id": "u1", "number": "0", "sections": [{"id": "P0.1"}]},
+        {"id": "u2", "number": "1", "sections": [{"id": "s-1-1", "quiz": [{"card_id": "bank"}]}]}]})
+    monkeypatch.setattr(practice, "get_exam_prep_overview", lambda course: {"units": [{"unit_id": "u2"}]})
+    monkeypatch.setattr(practice, "list_sets", lambda course: {"sets": [
+        {"kind": "quiz", "scope": "course", "items": [
+            {"card_id": "bank", "unit_id": "u2", "section_id": "s-1-1"},
+            {"card_id": "bank-one", "unit_id": "u1"}]}]})
+    monkeypatch.setattr(practice, "card_states", lambda course: {
+        "foundation": {"unit_id": "u1", "scope": "section:P0.1", "last_grade": 4},
+        "bank": {"unit_id": "u2", "last_grade": 4},
+        "bank-one": {"unit_id": "u1", "last_grade": 4}})
+    rows = {r["unit_id"]: r for r in pz_readiness.unit_readiness(COURSE)["units"]}
+    assert rows["u1"]["pool_count"] == rows["u1"]["answered_count"] == 1
+    assert rows["u2"]["pool_count"] == rows["u2"]["answered_count"] == 1
+
+
 def test_numbered_foundation_tutor_set_and_tagged_events_are_excluded(monkeypatch):
     monkeypatch.setattr(practice, "guide", lambda course: {"units": [
         {"id": "u1", "number": "0", "topic_id": "foundation-topic", "sections": []},
