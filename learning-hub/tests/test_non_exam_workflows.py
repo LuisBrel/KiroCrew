@@ -1,3 +1,4 @@
+import json
 import pathlib
 import sys
 
@@ -25,7 +26,15 @@ def db_path(tmp_path):
     return tmp_path / "non-exam.sqlite3"
 
 
-def test_all_pending_non_exam_modules_are_listed_with_metadata_and_stats(db_path):
+def test_all_pending_non_exam_modules_are_listed_with_metadata_and_stats(db_path, tmp_path, monkeypatch):
+    progress = tmp_path / "degree.json"
+    titles = {code: f"Example {assessment} module {index}" for index, (code, (assessment, _, _)) in
+              enumerate(MODULES.items(), start=1)}
+    progress.write_text(json.dumps({"modules": [
+        {"code": code, "title": titles[code], "exam_type": assessment, "credits": 5, "status": "pending"}
+        for code, (assessment, _, _) in MODULES.items()
+    ] + [{"code": "EXAMPLE-EXAM", "title": "Unrelated timed exam", "status": "pending"}]}), encoding="utf-8")
+    monkeypatch.setattr(engine, "_PROGRESS", progress)
     rows = engine.list_non_exam_modules(db_path=db_path)
     assert {row["code"] for row in rows} == set(MODULES)
     by_code = {row["code"]: row for row in rows}
@@ -36,6 +45,8 @@ def test_all_pending_non_exam_modules_are_listed_with_metadata_and_stats(db_path
         assert row["skill_id"]
         assert row["oral_timer_enabled"] is oral
         assert row["status"] == "pending"
+        assert row["title"] == titles[code]
+        assert (row["exam_type"], row["credits"]) == (assessment, 5)
         assert row["stats"]["milestone_count"] == 3
         assert row["stats"]["checklist_count"] >= 3
 

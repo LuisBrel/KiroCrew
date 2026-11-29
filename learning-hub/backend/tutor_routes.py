@@ -113,10 +113,12 @@ def _coaching_session(hub, course, session_id):
     return record, selected
 
 
-def _bound_activity_slot(course, selected):
+def _bound_activity_slot(course, selected, *, required=True):
     slot = (selected or {}).get("slot_key")
     if not isinstance(slot, str) or not slot.startswith(f"learning-{course}-") or len(slot) > 200:
-        raise ValueError("Open the Tutor conversation before using its activity.")
+        if required:
+            raise ValueError("Open the Tutor conversation before using its activity.")
+        return None
     return slot
 
 
@@ -426,7 +428,7 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
                 mode=str(body.get("mode") or "auto"),
                 raw_text=raw,
                 chat_url=body.get("chat_url"),
-                tutor_slot=_bound_activity_slot(course, selected) if (selected or {}).get("slot_key") else None,
+                tutor_slot=_bound_activity_slot(course, selected, required=False),
                 include_history=(selected or {}).get("carry_context") is not False,
             )
         raise KeyError("Unknown tutor route")

@@ -1315,7 +1315,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const choice = s.modeInvitation;
     const approach = choice && MODE_ITEMS.find(item => item.id === choice.approach);
     modeInvitation.hidden = !approach || s.tutorMode !== 'auto' || s.readOnly
-      || ['proposed', 'failed'].includes(s.suggestion?.state);
+      || ['proposed', 'failed', 'accepted'].includes(s.suggestion?.state);
     if (modeInvitation.hidden) {
       lastModeInvite = '';
       replace(modeInvitation);

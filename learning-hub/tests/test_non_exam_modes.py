@@ -6,6 +6,7 @@ import importlib
 import json
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -17,6 +18,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 import guidelines_store
 import non_exam_engine
+import study_timer
 import tutor_engine
 import tutor_modes
 
@@ -31,6 +33,58 @@ ASSESSMENTS = {
 GENERAL = {"academic-formatting", "citation-guidelines", "plagiarism-guidelines", "ai-usage-guidelines"}
 ORAL = {"oral-project-report", "online-presentations"}
 
+# Synthetic normalized rules exercise the shipped contract without claiming
+# that these values came from an institution or an owner's private records.
+FIXTURE_RULES = {
+    "case-study": {"text_pages": {"min": 4, "max": 8}},
+    "portfolio": {"phases": ["Conception", "Development", "Finalization"], "phase_order_required": True},
+    "project-report": {"writing_style": "third-person"},
+    "research-essay": {"text_pages": {"min": 6, "max": 12}},
+    "oral-assignment": {"duration_minutes": 15},
+    "oral-project-report": {"duration_minutes": 20},
+    "online-presentations": {"submission_format": "pdf"},
+    "academic-formatting": {"numbered_headings": True},
+    "citation-guidelines": {"citation_style": "APA 7th"},
+    "plagiarism-guidelines": {"attribute_paraphrases": True},
+    "ai-usage-guidelines": {"disclosure_note": "Describe the assistance used."},
+}
+
+
+@pytest.fixture
+def reviewed_guidelines(tmp_path, monkeypatch):
+    root = tmp_path / "guidelines"
+    monkeypatch.setattr(guidelines_store, "GUIDELINES_ROOT", root)
+    now = datetime(2026, 11, 29, tzinfo=timezone.utc)
+    clock = guidelines_store.check_staleness
+    monkeypatch.setattr(guidelines_store, "check_staleness", lambda: clock(now=now))
+
+    def install(selected_slug):
+        ages = {selected_slug: 45, "citation-guidelines": 32, "plagiarism-guidelines": 7}
+        rules = {}
+        documents = {}
+        for slug, fields in FIXTURE_RULES.items():
+            assessment = slug in {value[0] for value in ASSESSMENTS.values()} | {"oral-project-report"}
+            rules[slug] = {**fields}
+            if assessment:
+                rules[slug]["rubric"] = [{"criterion": "Structure", "weight_pct": 40},
+                                         {"criterion": "Reasoning", "weight_pct": 60}]
+            imported = guidelines_store.import_guideline_file(
+                slug, f"{slug}.pdf", f"%PDF-1.4\nSynthetic fixture for {slug}\n%%EOF".encode(),
+                f"https://example.invalid/guidelines/{slug}",
+            )
+            entry = guidelines_store.load_manifest()["documents"][slug]
+            entry["verified_against_iu"] = slug in ages
+            entry["fetched_at"] = (now - timedelta(days=ages.get(slug, 0))).isoformat()
+            normalized = {**imported, "rules": rules[slug]}
+            (root / entry["normalized_path"]).write_text(json.dumps(normalized), encoding="utf-8")
+            documents[slug] = entry
+        (root / "manifest.json").write_text(json.dumps({
+            "staleness_policy": {"warn_after_days": 28, "expired_after_days": 42}, "documents": documents,
+        }), encoding="utf-8")
+        return rules
+
+    return install
+
 
 def test_assessment_contracts_and_action_modes():
     assert tutor_modes.ASSESSMENT_MODES == tuple(ASSESSMENTS)
@@ -44,16 +98,14 @@ def test_assessment_contracts_and_action_modes():
 
 
 @pytest.mark.parametrize("mode", ASSESSMENTS)
-def test_selected_mode_loads_reviewed_rules_without_assessment_keywords(mode, monkeypatch):
+def test_selected_mode_loads_reviewed_rules_without_assessment_keywords(mode, monkeypatch, reviewed_guidelines):
     slug, _, rule = ASSESSMENTS[mode]
+    rules = reviewed_guidelines(slug)
     monkeypatch.setattr(non_exam_engine, "course_assessments", lambda _: [])
-    monkeypatch.setattr(guidelines_store, "check_staleness", lambda: {
-        slug: "stale_expired", "citation-guidelines": "stale_warn", "plagiarism-guidelines": "fresh",
-    })
     context = tutor_engine.iu_guideline_context("math-analysis", "Where should I start?", mode=mode)
     assert context["active_assessment_mode"] == mode
     expected = GENERAL | {slug} | (ORAL if mode == "oral_defense" else set())
-    assert context["rules"] == {key: guidelines_store.get_guideline(key)["rules"] for key in expected}
+    assert context["rules"] == {key: rules[key] for key in expected}
     assert context["rules"][slug][rule]
     assert sum(item["weight_pct"] for item in context["rules"][slug]["rubric"]) == 100
     assert "APA 7th" in context["rules"]["citation-guidelines"]["citation_style"]
@@ -75,7 +127,10 @@ def test_oral_context_identifies_mapped_format_and_warns_about_missing_rules(mon
     assert tutor_engine.iu_guideline_context("computer-vision", "Help me rehearse", mode="default") is None
 
 
-def test_gateway_frames_the_assessment_and_passes_iu_rules_to_the_turn(monkeypatch, tmp_path):
+def test_gateway_frames_the_assessment_and_passes_iu_rules_to_the_turn(monkeypatch, tmp_path, reviewed_guidelines):
+    rules = reviewed_guidelines("portfolio")
+    monkeypatch.setattr(study_timer, "_app_data", lambda: tmp_path / "app-data")
+    monkeypatch.setattr(non_exam_engine, "course_assessments", lambda _: [])
     monkeypatch.syspath_prepend(str(ROOT))
     gateway = importlib.import_module("backend.gateway_routes")
     coaching = importlib.import_module("backend.coaching_engine")
@@ -131,6 +186,7 @@ def test_gateway_frames_the_assessment_and_passes_iu_rules_to_the_turn(monkeypat
     brief.assert_not_called()
     scope = json.loads(prompts[0].split("<course_record>\n", 1)[1].split("\n</course_record>", 1)[0])
     assert scope["iu_guidelines"]["active_assessment_mode"] == "portfolio"
+    assert scope["iu_guidelines"]["rules"] == {name: rules[name] for name in GENERAL | {"portfolio"}}
     assert scope["iu_guidelines"]["rules"]["portfolio"]["phase_order_required"] is True
 
 

@@ -1025,6 +1025,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   }
 
   function offerModeInvitation(result) {
+    if (result?.trigger === 'quick_lookup') return;
     const approach = result?.approach;
     const details = result?.mode_invitation;
     const reason = typeof details?.reason === 'string' && details.reason.trim()
@@ -1032,8 +1033,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     const objective = typeof details?.objective === 'string' ? details.objective.trim() : '';
     const objectiveId = s.guideLocation?.section || topicId || '';
     if (s.tutorMode !== 'auto' || !s.sessionId || !objectiveId
-        || !['coach', 'guided', 'apply', 'debate'].includes(approach) || !reason
-        || ['proposed', 'failed'].includes(s.suggestion?.state)) return;
+        || !['coach', 'guided', 'apply', 'debate'].includes(approach) || !reason) return;
     const key = `${MODE_INVITATION_KEY}${courseId}:${s.sessionId}:${objectiveId}:${approach}`;
     if (seenInvitations.has(key)) return;
     try { if (currentStorage?.getItem(key)) return; } catch { /* storage denied */ }
