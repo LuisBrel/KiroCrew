@@ -85,29 +85,28 @@ export function createPracticeModel(ctx, hooks = {}) {
     return sets.slice().sort((a, b) => (b.due - a.due) || String(b.createdAt).localeCompare(String(a.createdAt)))[0] || null;
   }
 
-  function open(set, scopeWords, after, {history = true, courseId = store.get().course.id} = {}) {
+  function open(set, scopeWords, {history = true, courseId = store.get().course.id} = {}) {
     const run = set.kind === 'flashcards' ? openFlashcards : openQuiz;
     const back = hooks.focusKey ? hooks.focusKey() : null;
     return run(ctx, set, {scopeWords, onDone: results => {
       if (results.length) load(courseId, {quiet: true, history});
       if (hooks.restore) hooks.restore(back);
-      if (after) after(results);
     }});
   }
 
   /** Create (or reuse) a guide set for a scope and open it. */
-  async function start(kind, target, {current = () => true, onDone = null, history = true} = {}) {
+  async function start(kind, target, {current = () => true, history = true} = {}) {
     const id = store.get().course.id;
     const existing = savedFor(id, target.scope, kind);
     const scopeWords = plainTitle(target.title, words(id, target.scope));
-    if (existing) return current() ? open(existing, scopeWords, onDone, {history, courseId: id}) : null;
+    if (existing) return current() ? open(existing, scopeWords, {history, courseId: id}) : null;
     try {
       const out = await api.post(api.paths.practice(id), {scope: target.scope, kind, source: 'guide'});
       const set = normalizeSets({sets: out?.set ? [out.set] : []}, sc => words(id, sc)).sets[0];
       if (!current()) return null;
       if (!set) { ctx.toast(`The study guide has no ${KIND_WORDS[kind].noun} for this part yet.`); return null; }
       load(id, {quiet: true, history});
-      return open(set, scopeWords, onDone, {history, courseId: id});
+      return open(set, scopeWords, {history, courseId: id});
     } catch (err) {
       ctx.toast(`The ${KIND_WORDS[kind].noun} could not be made. ${friendlyError(err)}`);
       return null;

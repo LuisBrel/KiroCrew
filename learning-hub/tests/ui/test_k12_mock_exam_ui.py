@@ -11,10 +11,11 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from test_h4_pack_ui import COURSE, backend, data, open_pack  # noqa: F401  (fixtures)
+from test_h4_pack_ui import COURSE, SESSION, FakeHub, backend, data, open_pack  # noqa: F401  (fixtures)
 import exam  # noqa: E402  (test_h4_pack_ui put backend/ on sys.path)
 import practice  # noqa: E402
 import study_timer  # noqa: E402
+import tutor_decisions  # noqa: E402
 import tutor_engine  # noqa: E402
 
 
@@ -234,10 +235,34 @@ def test_g4_the_exam_card_explains_when_there_is_too_little_practice(open_pack, 
     assert not h.app_errors(), h.errors
 
 
-def test_tutor_exam_handoff_observes_completion_after_a_full_hand_in(open_pack, paper_guide):
+def test_tutor_exam_handoff_survives_reload_and_observes_a_full_hand_in(open_pack, paper_guide, monkeypatch):
+    slot = f'learning-{COURSE}-{SESSION}'
+    original = FakeHub.resume
+
+    def resume(hub, course):
+        record = original(hub, course)
+        record['progress']['sessions'] = [{'id': SESSION, 'slot_key': slot}]
+        return record
+
+    monkeypatch.setattr(FakeHub, 'resume', resume)
+    offer = tutor_decisions.record_turn(slot, 'apply', 'requested_activity', {
+        'action': {'kind': 'start_mock_exam', 'params': {}},
+    })['suggestion']
+    activity = tutor_decisions.decide(slot, offer['id'], 'accepted', 0)['suggestion']
+    reference = {'session_id': SESSION, 'id': activity['id'], 'attempt': activity['attempt']}
     h = open_pack(clock=True)
-    page, dlg, exam_id = start_exam(h, handoff=True)
-    assert page.evaluate("window.__h4.examCompletions || 0") == 0
+    page, dlg, exam_id = start_exam(h, handoff=reference)
+    assert tutor_decisions.activity_for('exam', exam_id) == {
+        'slot_key': slot, 'suggestion_id': reference['id'], 'attempt': reference['attempt'],
+    }
+    assert tutor_decisions.decide(slot, offer['id'], 'executed', 1)['suggestion']['state'] == 'executed'
+    page.reload()
+    page.wait_for_function('window.__h4Ready === true')
+    page.evaluate('window.__h4.mountPractice()')
+    page.get_by_role('button', name='Back to the exam').click()
+    dlg = page.locator(DLG)
+    assert dlg.get_attribute('data-exam') == exam_id
+    assert not calls(page, '/submit')
     _, rows = paper(exam_id)
     nav = dlg.locator('[data-part="exam-nav"] button')
     for index, row in enumerate(rows):
@@ -246,5 +271,5 @@ def test_tutor_exam_handoff_observes_completion_after_a_full_hand_in(open_pack, 
     dlg.locator('[data-part="exam-hand-in"]').click()
     dlg.locator('[data-part="exam-confirm"]').get_by_role("button", name="Hand in now").click()
     dlg.locator('[data-part="exam-result"]').wait_for(timeout=10000)
-    assert page.evaluate("window.__h4.examCompletions || 0") == 1
+    assert tutor_decisions.decide(slot, offer['id'], 'executed', 1)['suggestion']['state'] == 'completed'
     assert not h.app_errors()

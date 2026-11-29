@@ -85,7 +85,8 @@ export function makeChat(practice) {
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/resume$`), handle: (m, b) => {
       const s = S.sessions.find(x => x.id === b.session_id); if (!s) fail(409, 'Session does not belong to this course');
       return {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: cfg.readOnly ? 'history' : 'ready', carry_context: cfg.carryContext !== false,
-        mode: S.slotModes[s.slot_key] || 'auto', model: S.slotModels[s.slot_key] || S.defaultModel, default_model: S.defaultModel}; }},
+        mode: S.slotModes[s.slot_key] || 'auto', approach: cfg.approach, trigger: cfg.trigger,
+        model: S.slotModels[s.slot_key] || S.defaultModel, default_model: S.defaultModel}; }},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/mode$`), handle: (m, b) => {
       S.slotModes[b.slot_key] = b.mode;
       sessionStorage.setItem('test-slot-modes', JSON.stringify(S.slotModes));
@@ -111,8 +112,9 @@ export function makeChat(practice) {
       const mode = S.slotModes[b.slot_key] || 'auto';
       const suggestion = mode === 'auto' && !S.proposalIssued ? S.suggestion : null;
       if (suggestion) S.proposalIssued = true;
-      return {status: 'started', slot_key: b.slot_key, mode,
-        approach: mode === 'auto' ? 'default' : mode, ...(suggestion ? {suggestion} : {})}; }},
+      return {status: 'started', slot_key: b.slot_key, mode, trigger: cfg.trigger,
+        approach: mode === 'auto' ? cfg.approach || 'default' : mode,
+        ...(cfg.modeInvitation ? {mode_invitation: cfg.modeInvitation} : {}), ...(suggestion ? {suggestion} : {})}; }},
     {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200(?:&before=(\d+))?$/, handle: async (m, b, init) => {
       const st = slot(dec(m[1]));
       if (m[2] && S.olderDelay) await new Promise(resolve => setTimeout(resolve, S.olderDelay));

@@ -68,6 +68,7 @@ export function buildGeminiLivePrompt({
   selectedWeakIds = null,
   selectedTopics = [],
   customFocus = '',
+  activity = null,
 } = {}) {
   const courseId = clean(course?.id || route?.course || 'course', 80);
   const canonicalMode = normalizeLiveMode(mode, courseId);
@@ -126,6 +127,10 @@ export function buildGeminiLivePrompt({
   }).join('\n');
 
   const lines = [];
+  if (/^sg-[0-9a-f]{24}$/.test(activity?.id) && Number.isSafeInteger(activity.attempt) && activity.attempt > 0) {
+    lines.push(`Learning Hub activity reference: ${activity.id}/${activity.attempt}`);
+    lines.push('Keep the activity reference in the written conversation and skip it when speaking.');
+  }
   if (isGermanSession) {
     const pacing = includeHistory && courseId === 'german' ? german : null;
     const targetLevel = courseId === 'german-c1' ? 'C1' : 'B2';
@@ -248,13 +253,13 @@ function scoredSpeechCount(ingested) {
 export function voiceOutcomeText(ingested) {
   const count = scoredSpeechCount(ingested);
   if (count > 0) {
-    return `${count} scored spoken ${count === 1 ? 'response' : 'responses'} recorded.`;
+    return `The imported report lists ${count} scored spoken ${count === 1 ? 'response' : 'responses'}.`;
   }
   return ingested?.outcome_status === 'provisional' ? 'Saved as provisional speaking evidence.' : 'The speaking outcome is unknown.';
 }
 
 export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt', includeHistory = true,
-  sessionId = null, onEvidence = null, doc = typeof document !== 'undefined' ? document : null} = {}) {
+  sessionId = null, activity = null, guideLocation = null, doc = typeof document !== 'undefined' ? document : null} = {}) {
   const s = ctx.store.get();
   const id = courseId || s.course.id || s.route.course;
   if (!id) {
@@ -279,7 +284,7 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
     weak: null,
     german: null,
     liveData: null,
-    route: s.route,
+    route: guideLocation ? {...s.route, ...guideLocation} : s.route,
   };
 
   const makeEl = (tag, attrs = {}, children = []) => {
@@ -315,6 +320,7 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
       ...fetched,
       mode: activeMode,
       includeHistory,
+      activity,
       includeWeak,
       selectedWeakIds,
       selectedTopics: Array.from(selectedTopicMap.values()),
@@ -479,6 +485,8 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
   promptPane.appendChild(revisitBox);
   promptPane.appendChild(makeEl('div', {className: 'lh-study-tabs', role: 'tablist', 'aria-label': 'Voice coaching mode'}, tabButtons));
   promptPane.appendChild(textarea);
+  if (activity) promptPane.appendChild(makeEl('p', {className: 'lh-small',
+    textContent: 'Use this prompt in a new Gemini chat. Return to this Tutor conversation and scan the chat link to attach the report.'}));
   promptPane.appendChild(editHintEl);
   promptPane.appendChild(makeEl('div', {className: 'lh-row lh-between lh-live-actions-bar', style: 'gap:8px;flex-wrap:wrap'}, [
     makeEl('span', {className: 'lh-small', textContent: 'Tip: Say "end session" after hanging up to get your structured Learning Hub report.'}),
@@ -570,12 +578,13 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
       ingestResultEl.replaceChildren(makeEl('div', {className: 'lh-live-ingest-ok'}, [
         makeEl('strong', {textContent: 'Saved Gemini Live report'}),
         makeEl('p', {className: 'lh-small', textContent: voiceOutcomeText(ing)}),
+        ing.tutor_activity?.linked
+          ? makeEl('p', {className: 'lh-small', textContent: 'Report linked to this Tutor activity.'}) : null,
         ing.topics_practiced?.length
           ? makeEl('p', {className: 'lh-small', textContent: `Topics practised · ${ing.topics_practiced.join(', ')}`}) : null,
         Number.isSafeInteger(ing.added_flashcards) && ing.added_flashcards > 0
           ? makeEl('p', {className: 'lh-small', textContent: `Saved ${ing.added_flashcards} follow-up ${ing.added_flashcards === 1 ? 'flashcard' : 'flashcards'}.`}) : null,
       ]));
-      if (scoredSpeechCount(ing) > 0) onEvidence?.();
       rebuildPrompt();
       ctx.toast?.('Gemini Live report imported.');
     } catch (err) {

@@ -466,7 +466,6 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
   let ticker = null;
   let restoreSeq = 0;
   let awaitingStart = null;
-  const tutorActivities = new Map();
 
   function adopt(view, replace = false) {
     const exam = view?.exam_id ? normalizeExam(view) : view;
@@ -474,14 +473,7 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     const course = exam.courseId || id();
     let session = sessions.get(course);
     if (!session || replace) {
-      session = createExamSession(ctx, exam, {onChange: drawStatus, onFinish: result => {
-        onFinished(result);
-        const onTutorFinish = tutorActivities.get(exam.id);
-        if (onTutorFinish && result?.handedIn && !result.late && result.score.total > 0 && result.score.blank === 0) {
-          tutorActivities.delete(exam.id);
-          onTutorFinish();
-        }
-      }});
+      session = createExamSession(ctx, exam, {onChange: drawStatus, onFinish: onFinished});
       sessions.set(course, session);
     }
     return session;
@@ -508,11 +500,7 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     const state = ctx.store?.get?.();
     const intent = state?.practiceIntent;
     if (state?.route?.view !== 'practice' || (intent !== 'exam' && intent?.view !== 'exam')) return;
-    if (intent?.courseId === id() && typeof intent.onFinished === 'function') {
-      const running = sessions.get(id());
-      if (running?.running) tutorActivities.set(running.state.exam.id, intent.onFinished);
-      else awaitingStart = intent;
-    }
+    awaitingStart = intent?.courseId === id() && intent.handoff ? intent : null;
     ctx.store.set({practiceIntent: null});
     setTimeout(() => {
       card.scrollIntoView({block: 'center', behavior: 'smooth'});
@@ -547,8 +535,10 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
       return null;
     }
     startBtn.disabled = true;
+    const handoff = awaitingStart?.courseId === course ? awaitingStart.handoff : null;
     let out;
-    try { out = await ctx.api.post(examPaths.start(), {course_id: course, n: Number(size.value), minutes: minutesValue}); }
+    try { out = await ctx.api.post(examPaths.start(), {course_id: course, n: Number(size.value), minutes: minutesValue,
+      ...(handoff ? {handoff} : {})}); }
     catch (err) { startBtn.disabled = false; ctx.toast?.(`The mock exam could not start. ${friendlyError(err)}`); return null; }
     const exam = normalizeExam(out?.exam);
     if (!exam) {
@@ -560,10 +550,7 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     }
     sessions.get(course)?.stop();
     const session = adopt(exam, true);
-    if (awaitingStart?.courseId === course) {
-      tutorActivities.set(exam.id, awaitingStart.onFinished);
-      awaitingStart = null;
-    }
+    if (awaitingStart?.courseId === course) awaitingStart = null;
     if (out.status === 'running') ctx.toast?.('This course already has a mock exam running. You are opening its saved draft.');
     session.open();
     drawStatus();

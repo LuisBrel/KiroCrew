@@ -130,6 +130,16 @@ const SUGGESTION_PROGRESS = Object.freeze({proposed: 0, accepted: 1, failed: 2, 
 const LAST_SESSION_KEY = 'learning-hub:tutor-session:v1:';
 const DRAFT_KEY = 'learning-hub:tutor-draft:v1:';
 const DRAFT_RESOURCE_KEY = 'learning-hub:tutor-resource-draft:v1:';
+const MODE_INVITATION_KEY = 'learning-hub:tutor-mode-invitation:v1:';
+const MODE_INVITATION_REASONS = Object.freeze({
+  acute_struggle: 'A worked step can help you move past the point where you got stuck.',
+  objective_weakness: 'Recent checks on this objective point to practising one step at a time.',
+  requested_plan: 'You asked for a study path with a clear next step.',
+  requested_practice: 'You asked to put this objective into practice.',
+  coding_ready: 'Your recent checks support trying an independent application.',
+  requested_debate: 'You asked to compare or defend a position.',
+  cold_section: 'A short check can establish what you already know about this lesson.',
+});
 
 export function slotPath(slot, before = null) {
   if (typeof slot !== 'string' || !SAFE_SLOT.test(slot)) throw new ApiError('bad-id', 'That tutor session cannot be opened.');
@@ -456,11 +466,12 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     everRead: false, readError: '', known: null, inline: [], reading: false, historyCursor: null,
     model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false,
     reasoningEffort: '', defaultEffort: '', effortSupported: null, effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
-    history: [], generation: 0, creating: false, carryContext: true,
+    history: [], generation: 0, creating: false, carryContext: true, guideLocation,
     stopping: false, stoppedTurn: false, tutorMode: 'auto', modeBusy: false, approach: '', approval: null, approvalBusy: false,
-    suggestion: null, suggestionBusy: false, suggestionError: '',
+    suggestion: null, suggestionBusy: false, suggestionError: '', modeInvitation: null,
     autoApproved: new Set(), resolvedApprovals: new Set()};
   const listeners = new Set();
+  const seenInvitations = new Set();
   let epoch = 0, timer = 0, active = false, disposed = false, nextId = 0, pushTimer = 0, lastPush = -Infinity, stopTimer = 0;
   const emit = () => { for (const fn of Array.from(listeners)) { try { fn(s); } catch (e) { queueMicrotask(() => { throw e; }); } } };
 
@@ -678,6 +689,9 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       s.readOnly = unavailable || t.status === 'history';
       s.historyUnavailable = unavailable;
       s.carryContext = t.carry_context !== false;
+      if (isSafeId(t.guide_location?.unit) && (!t.guide_location.section || isSafeId(t.guide_location.section))) {
+        s.guideLocation = {unit: t.guide_location.unit, section: t.guide_location.section || null};
+      }
       if (TUTOR_MODES.includes(t.mode)) s.tutorMode = t.mode;
       applyTutorTurn(t);
       s.everRead = unavailable;
@@ -729,6 +743,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       preserveDraft, resource};
     epoch += 1; // any read already in flight began before this send
     s.pending.push(p); s.activity = ''; s.doneSignal = false; s.awaiting = true; s.awaitSince = now(); s.sending = true; s.notice = ''; s.stoppedTurn = false;
+    if (!resource) s.modeInvitation = null;
     if (!preserveDraft) { s.draft = ''; s.resourceDraft = false; saveDraft(); }
     emit();
     // true only when the send was accepted: Create (tutor-create.mjs) trusts it to say "your tutor is
@@ -739,6 +754,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
         ...(opts.voiceAvailable === true ? {voice_available: true} : {}),
         ...(resource ? {resource_request: true} : {})});
       applyTutorTurn(result);
+      if (!resource) offerModeInvitation(result);
       s.sending = false;
       s.notice = 'Sent. The tutor is answering.';
       delivered = true;
@@ -809,7 +825,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       model: null, defaultModel: null, reasoningEffort: '', defaultEffort: '', effortSupported: null, effortBusy: false, readOnly: false, historyUnavailable: false, activity: '', queued: false, doneSignal: false,
       stopping: false, stoppedTurn: false, tutorMode: 'auto', modeBusy: false, approach: '', approval: null, approvalBusy: false,
       autoApproved: new Set(), resolvedApprovals: new Set(),
-      suggestion: null, suggestionBusy: false, suggestionError: '',
+      suggestion: null, suggestionBusy: false, suggestionError: '', modeInvitation: null, guideLocation,
       generation: s.generation + 1});
     win.clearTimeout(stopTimer);
     emit();
@@ -1003,8 +1019,33 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   function applyTutorTurn(result) {
     if (!result || typeof result !== 'object') return;
     if (TUTOR_MODES.includes(result.mode)) s.tutorMode = result.mode;
+    if (s.tutorMode !== 'auto') s.modeInvitation = null;
     if (TUTOR_MODES.includes(result.approach)) s.approach = result.approach;
     if (Object.hasOwn(result, 'suggestion')) applySuggestion(result.suggestion);
+  }
+
+  function offerModeInvitation(result) {
+    const approach = result?.approach;
+    const details = result?.mode_invitation;
+    const reason = typeof details?.reason === 'string' && details.reason.trim()
+      ? details.reason.trim() : MODE_INVITATION_REASONS[result?.trigger];
+    const objective = typeof details?.objective === 'string' ? details.objective.trim() : '';
+    const objectiveId = s.guideLocation?.section || topicId || '';
+    if (s.tutorMode !== 'auto' || !s.sessionId || !objectiveId
+        || !['coach', 'guided', 'apply', 'debate'].includes(approach) || !reason
+        || ['proposed', 'failed'].includes(s.suggestion?.state)) return;
+    const key = `${MODE_INVITATION_KEY}${courseId}:${s.sessionId}:${objectiveId}:${approach}`;
+    if (seenInvitations.has(key)) return;
+    try { if (currentStorage?.getItem(key)) return; } catch { /* storage denied */ }
+    seenInvitations.add(key);
+    try { currentStorage?.setItem(key, 'shown'); } catch { /* storage denied */ }
+    s.modeInvitation = {approach, objective, reason};
+  }
+
+  function dismissModeInvitation() {
+    if (!s.modeInvitation) return;
+    s.modeInvitation = null;
+    emit();
   }
 
   function applySuggestion(next) {
@@ -1069,7 +1110,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     canStop,
     busy,
     bind, poll, readEarlier, send, stop, reopen, startNew, rename, loadModels, setModel, setEffort, setTutorMode,
-    decideSuggestion, decideApproval,
+    decideSuggestion, decideApproval, dismissModeInvitation,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     setDraft(text, {resource = s.resourceDraft} = {}) {
       if (!s.readOnly) { s.draft = String(text ?? ''); s.resourceDraft = !!s.draft && resource; saveDraft(); }

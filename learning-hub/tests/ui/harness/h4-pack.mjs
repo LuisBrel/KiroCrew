@@ -74,9 +74,7 @@ window.__h4 = {
       courses: {state: 'ready', list: [{id: ctx.courseId, title: 'Math analysis'}], error: ''},
       course: {id: ctx.courseId, state: 'ready', detail: {}, outline: {units: [], source: 'empty'}, error: ''},
       theme: {pref: 'auto', theme: app.dataset.theme},
-      ...(examHandoff ? {practiceIntent: {view: 'exam', courseId: ctx.courseId, onFinished: () => {
-        window.__h4.examCompletions = (window.__h4.examCompletions || 0) + 1;
-      }}} : {}),
+      ...(examHandoff ? {practiceIntent: {view: 'exam', courseId: ctx.courseId, handoff: examHandoff}} : {}),
     });
     const el = document.createElement('div');
     root.appendChild(el);

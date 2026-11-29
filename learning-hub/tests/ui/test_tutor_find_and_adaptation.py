@@ -1,6 +1,7 @@
 """Tutor Find and saved decisions through the real UI with a paginated host fixture."""
 import re
 
+import pytest
 from playwright.sync_api import expect
 
 import test_h1_composer as h1
@@ -162,8 +163,39 @@ def test_auto_and_pinned_mode_survive_replay_and_reload(harness, tmp_path):
     page.locator(h1.BOX).fill('What is a limit?')
     page.locator(h1.SEND).click()
     expect(page.locator('[data-part="tutor-approach"]')).to_contain_text('Direct explanation')
+    expect(page.get_by_role('region', name='Tutor mode invitation')).to_have_count(0)
     expect(mode).to_have_attribute('data-value', 'auto')
     assert h1.calls(page, 'POST', r'/send$')[-1]['body'] == {'slot_key': h1.SLOT1, 'message': 'What is a limit?'}
+    assert not h.app_errors()
+
+
+@pytest.mark.parametrize('choose', ['Keep using Coach for this chat', 'Stay in Auto'])
+def test_grounded_auto_invitation_does_not_replay_and_can_pin_or_dismiss(harness, tmp_path, choose):
+    h, page = h1.boot(harness, tmp_path, {
+        'approach': 'coach', 'trigger': 'acute_struggle',
+        'modeInvitation': {'objective': 'Convergence tests', 'reason': 'You asked for help with the step that stalled.'},
+    })
+    invite = page.get_by_role('region', name='Tutor mode invitation')
+    mode = page.locator(h1.P + ' [data-part="mode"]')
+    expect(invite).to_have_count(0)
+    page.locator(h1.BOX).fill('I am stuck on convergence.')
+    page.locator(h1.SEND).click()
+    expect(invite).to_contain_text('Convergence tests')
+    expect(invite).to_contain_text('You asked for help with the step that stalled.')
+    expect(mode).to_have_attribute('data-value', 'auto')
+    invite.get_by_role('button', name=choose).click()
+    expect(invite).to_be_hidden()
+    pin = choose.startswith('Keep')
+    expect(mode).to_have_attribute('data-value', 'coach' if pin else 'auto')
+    assert len(h1.calls(page, 'POST', r'/mode$')) == int(pin)
+    page.reload()
+    expect(mode).to_have_attribute('data-value', 'coach' if pin else 'auto')
+    expect(invite).to_have_count(0)
+    page.locator(h1.BOX).fill('I am still stuck on this objective.')
+    page.locator(h1.SEND).click()
+    expect(page.locator(h1.STOP)).to_be_visible()
+    expect(page.locator(h1.STOP)).to_be_hidden()
+    expect(invite).to_have_count(0)
     assert not h.app_errors()
 
 
@@ -283,7 +315,8 @@ def test_fresh_voice_prompt_excludes_progress_and_preserves_the_course_language(
         includeHistory: false,
       };
       console.log(JSON.stringify({
-        spanish: buildGeminiLivePrompt({...state, course:{id:'spanish', title:'Spanish'}}),
+        spanish: buildGeminiLivePrompt({...state, course:{id:'spanish', title:'Spanish'},
+          activity:{id:'sg-0123456789abcdef01234567', attempt:2}}),
         german: buildGeminiLivePrompt({...state, course:{id:'german-c1', title:'German C1'}}),
         unknown: voiceOutcomeText({outcome_status:'unknown', scored_responses:0}),
         provisional: voiceOutcomeText({outcome_status:'provisional', scored_responses:0}),
@@ -298,4 +331,5 @@ def test_fresh_voice_prompt_excludes_progress_and_preserves_the_course_language(
     assert 'Use natural spoken Spanish' in result['spanish']
     assert 'target C1' in result['german'] and 'spoken mediation' in result['german']
     assert 'unknown' in result['unknown'] and 'provisional' in result['provisional']
-    assert result['scored'] == '2 scored spoken responses recorded.'
+    assert result['spanish'].startswith('Learning Hub activity reference: sg-0123456789abcdef01234567/2')
+    assert result['scored'] == 'The imported report lists 2 scored spoken responses.'

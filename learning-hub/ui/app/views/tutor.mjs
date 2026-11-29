@@ -339,7 +339,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       session?.setDraft('');
       detectedGeminiUrl = '';
       skippedGeminiUrl = '';
-      toast('Gemini Live report imported.');
+      toast(res?.ingested?.tutor_activity?.linked ? 'Gemini Live report imported and linked to your Tutor activity.'
+        : 'Gemini Live report imported.');
       note.textContent = voiceOutcomeText(res?.ingested);
     } catch (err) {
       if (session !== target || target.state().sessionId !== id) return;
@@ -457,13 +458,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     title: 'Copy a live-voice study prompt for Gemini Live (tailored to this course and section)',
   }, onClick: () => openVoicePrompt()});
   liveVoiceBtn.dataset.part = 'gemini-live-prompt';
+  function tutorSectionId() { return session?.state().guideLocation?.section || store.get().route.section || ''; }
   function voiceAvailable() {
     return win.navigator.onLine !== false && typeof api.paths.geminiLivePrompt === 'function'
-      && !!store.get().route.section && ['german', 'german-c1', 'spanish', 'communication-business'].includes(courseId);
+      && !!tutorSectionId() && ['german', 'german-c1', 'spanish', 'communication-business'].includes(courseId);
   }
   function openVoicePrompt(options) {
     const s = session?.state();
-    return copyGeminiLivePrompt(ctx, {includeHistory: s?.carryContext !== false, sessionId: s?.sessionId, ...options});
+    return copyGeminiLivePrompt(ctx, {includeHistory: s?.carryContext !== false, sessionId: s?.sessionId,
+      guideLocation: s?.guideLocation, ...options});
   }
   const coachingSettingsBox = h('div', {class: 'lh-tutor-coaching-settings'},
     button('Study evidence', {icon: 'chart', cls: 'lh-btn-sm', onClick: () => {
@@ -559,8 +562,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     onClose: () => toggleProjectQuick(false, {focus: true}),
   });
   const suggestionBox = h('div', {class: 'lh-tutor-next-activity', hidden: true, dataset: {part: 'adaptive-suggestion'}});
+  const modeInvitation = h('section', {class: 'lh-tutor-mode-invitation', hidden: true,
+    attrs: {'aria-label': 'Tutor mode invitation'}});
   const chatBody = h('div', {class: 'lh-chat-body', dataset: {part: 'tutor-conversation'}},
-    statusBox, log, jump, suggestionBox, h('div', {class: 'lh-chat-activity'}, typing, elapsed));
+    statusBox, log, jump, suggestionBox, modeInvitation, h('div', {class: 'lh-chat-activity'}, typing, elapsed));
   const chat = h('section', {class: 'lh-card lh-chat', attrs: {'aria-label': 'Course tutor'}},
     head, chatBody, projectQuick.el, h('div', {class: 'lh-chat-controls'}, actions, tools), composer.form);
   const historyCard = h('section', {class: 'lh-card'}, h('h2', {text: 'Your conversations'}), history);
@@ -595,7 +600,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const id = target?.state().sessionId;
     if (worksheet || !id) return;
     const handle = openWorksheet({root: el, win, dialog, render, api, course: courseId, sessionId: id,
-      sectionId: store.get().route?.section || null, slotKey: target.state().slot, topic: topicTitle(), fromCode,
+      sectionId: tutorSectionId(), slotKey: target.state().slot, topic: topicTitle(), fromCode,
       onAsk: prompt => {
         const current = composer.value().trim();
         if (target === session) fill(current ? `${current}\n\n${prompt}` : prompt);
@@ -903,11 +908,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     review_flashcards: (p, opts) => practise('flashcards', {...opts, scope: p.scope}),
     open_worksheet: p => {
       const lang = p.language === 'scratchpad' ? 'scratchpad' : (worksheetLanguage(p.language) || defaultActionWorksheetLang());
-      if (p.section_id && p.section_id !== store.get().route.section) return false;
+      if (p.section_id && p.section_id !== tutorSectionId()) return false;
       return openPracticeWorksheet({language: lang, text: p.seed_text || ''});
     },
-    copy_gemini_prompt: (p, opts) => voiceAvailable() && (!p.section_id || p.section_id === store.get().route.section) &&
-      openVoicePrompt({onEvidence: () => opts?.onDone?.([{saved: true}])}),
+    copy_gemini_prompt: (p, opts) => voiceAvailable() && (!p.section_id || p.section_id === tutorSectionId()) &&
+      openVoicePrompt({activity: opts?.handoff}),
     open_voice_import: () => openVoicePrompt({initialView: 'ingest'}),
     draft_reminders_preview: () => openOutreachDialog({api, dialog, toast, courseId, initialPreview: 'reminders'}),
     start_quiz: (p, opts) => practise('quiz', {...opts, sectionId: p.section_id}),
@@ -917,8 +922,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     start_trivia: () => practise('trivia'),
     start_mixed_practice: () => practise('mixed'),
     start_mock_exam: (_params, activity) => {
-      ctx.store?.set?.({practiceIntent: activity?.onDone
-        ? {view: 'exam', courseId, onFinished: () => activity.onDone([{saved: true}])}
+      ctx.store?.set?.({practiceIntent: activity?.handoff
+        ? {view: 'exam', courseId, handoff: activity.handoff}
         : 'exam'});
       ctx.navigate({view: 'practice'});
       return store.get().route.view === 'practice';
@@ -972,7 +977,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (!target || activityInFlight || target.busy()) return;
     const state = target.state();
     const generation = state.generation;
-    const current = () => target === session && target.state().generation === generation && visible;
+    const sameConversation = () => target === session && target.state().generation === generation;
+    const current = () => sameConversation() && visible;
     const suggestion = state.suggestion;
     if (suggestion?.id !== id || suggestion.attempt !== presentedAttempt) return;
     activityInFlight = {id, target};
@@ -982,10 +988,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         const receipt = pendingReceipt;
         if (!receipt || receipt.attempt !== presentedAttempt) return;
         const result = await target.decideSuggestion(id, receipt.decision, {attempt: receipt.attempt});
-        if (result) {
-          if (pendingReceipt === receipt) pendingReceipt = null;
-          if (result.suggestion.attempt === receipt.attempt && result.suggestion.state === receipt.decision) receipt.onSaved();
-        }
+        if (result && pendingReceipt === receipt) pendingReceipt = null;
         return;
       }
       const result = await target.decideSuggestion(id, choice, {attempt: presentedAttempt});
@@ -995,26 +998,16 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       }
       if (!result?.changed || result.suggestion.state !== 'accepted') return;
       const {attempt} = result.suggestion;
-      let executed = false, reportCompletion = false, receiptWritten = false;
-      const onDone = results => {
-        if (!results?.some(row => row.saved === true) || target.state().generation !== generation) return;
-        reportCompletion = true;
-        if (receiptWritten) void target.decideSuggestion(id, 'completed', {attempt, announce: false});
-      };
+      const handoff = {id, attempt, session_id: state.sessionId};
+      let executed = false;
       try {
-        if (current()) executed = !!await runAllowlistedAction(result.suggestion.action, {current, onDone, strict: true});
+        if (current()) executed = !!await runAllowlistedAction(result.suggestion.action, {current, handoff, strict: true});
       } catch (err) { if (current()) toast(friendlyError(err, 'This activity could not open.')); }
       const decision = executed ? 'executed' : 'failed';
-      const receipt = {id, attempt, decision, onSaved() {
-        receiptWritten = executed;
-        if (executed && reportCompletion) void target.decideSuggestion(id, 'completed', {attempt, announce: false});
-      }};
-      if (current()) pendingReceipt = receipt;
+      const receipt = {id, attempt, decision};
+      if (sameConversation()) pendingReceipt = receipt;
       const ack = await target.decideSuggestion(id, decision, {attempt, announce: false});
-      if (ack) {
-        if (pendingReceipt === receipt) pendingReceipt = null;
-        if (ack.suggestion.attempt === attempt && ack.suggestion.state === decision) receipt.onSaved();
-      }
+      if (ack && pendingReceipt === receipt) pendingReceipt = null;
     } finally {
       if (activityInFlight?.target === target && activityInFlight.id === id) activityInFlight = null;
       if (current()) renderActivity(target.state());
@@ -1145,7 +1138,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               courseId,
               sessionId: curState?.sessionId || null,
               topicId: topicId || curState?.topicId || null,
-              sectionId: store.get().route?.section || null,
+              sectionId: tutorSectionId(),
               slotKey: curState?.slot || null,
               messageKey: key.startsWith('m-') || key.startsWith('s-') ? key : '',
             });
@@ -1315,6 +1308,34 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     approachNote.textContent = approach ? `Latest turn approach · ${approach.id === 'default' ? 'Direct explanation' : approach.label}` : '';
     showFullBtn.hidden = s.tutorMode !== 'guided' && !(s.tutorMode === 'auto' && s.approach === 'guided');
     renderChips(store.get(), s.tutorMode);
+  }
+
+  let lastModeInvite = '';
+  function renderModeInvitation(s) {
+    const choice = s.modeInvitation;
+    const approach = choice && MODE_ITEMS.find(item => item.id === choice.approach);
+    modeInvitation.hidden = !approach || s.tutorMode !== 'auto' || s.readOnly
+      || ['proposed', 'failed'].includes(s.suggestion?.state);
+    if (modeInvitation.hidden) {
+      lastModeInvite = '';
+      replace(modeInvitation);
+      return;
+    }
+    const busy = session.busy();
+    const objective = choice.objective || sectionTitle(store.get()) || topicTitle();
+    const signature = JSON.stringify([choice, objective, busy]);
+    if (signature === lastModeInvite) return;
+    lastModeInvite = signature;
+    const target = session;
+    const keep = button(`Keep using ${approach.label} for this chat`, {primary: true, onClick: async () => {
+      if (await target.setTutorMode(approach.id) && target === session) input.focus({preventScroll: true});
+    }});
+    keep.disabled = busy;
+    replace(modeInvitation, h('p', {class: 'lh-small'}, h('strong', {text: objective}), ' · ', choice.reason),
+      h('div', {class: 'lh-row'}, keep, button('Stay in Auto', {onClick: () => {
+        target.dismissModeInvitation();
+        if (target === session) input.focus({preventScroll: true});
+      }})));
   }
 
   /** Per-model thinking effort selector, automatically synced to the active model's KiroCrew config. */
@@ -1542,6 +1563,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     renderEffort(s);
     tutorHint(effortMenu.trigger);
     renderMode(s);
+    renderModeInvitation(s);
     renderActivity(s);
     if (requestedMode && s.phase === 'ready' && !s.readOnly && !session.busy()) {
       const mode = requestedMode;
@@ -1734,7 +1756,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (kind === 'steps') {
         const outline = model.entry(id)?.data?.guide?.outline || [];
         const allSecs = outline.flatMap(u => u.sections || []);
-        const secId = opts.sectionId || store.get().route?.section;
+        const secId = opts.sectionId || tutorSectionId();
         const hit = allSecs.find(s => s.id === secId);
         if (!hit) { ctx.toast('Open a study section with a worked example to start step practice.'); return null; }
         return model.startSteps({id: hit.id, title: hit.title || ''});
@@ -1742,10 +1764,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       const sc = model.scopes();
       if (opts.strict) {
         const scope = opts.scope || (opts.sectionId ? `section:${opts.sectionId}` : '');
-        if (!scope || (scope.startsWith('section:') && scope !== `section:${store.get().route.section}`)) return null;
+        if (!scope || (scope.startsWith('section:') && scope !== `section:${tutorSectionId()}`)) return null;
         const title = scope === 'course' ? 'This course' : sc.section?.title || topicTitle();
         if (kind === 'flashcards' && !model.savedFor(id, scope, kind)?.due) return null;
-        return model.start(kind, {scope, title}, {current, onDone: opts.onDone, history});
+        return model.start(kind, {scope, title}, {current, history});
       }
       const target = [sc.section, sc.unit, sc.course].find(t => t && t[kind] > 0);
       if (target) return model.start(kind, {scope: target.scope, title: target.title}, {history});
@@ -1758,14 +1780,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   function showCoachingEvidence() {
     const s = session?.state();
-    const current = store.get().route;
+    const sectionId = tutorSectionId();
     const section = sectionTitle(store.get());
     const request = new win.AbortController();
     const line = h('p', {class: 'lh-small', attrs: {role: 'status'}, text: 'Loading study evidence…'});
     const body = h('div', {class: 'lh-stack'}, line);
     const report = dialog({title: 'Study evidence', description: section, body: () => body});
     report.done.then(() => request.abort());
-    if (!current.section) {
+    if (!sectionId) {
       line.textContent = 'Open a lesson to see its evidence.';
       return;
     }
@@ -1773,7 +1795,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (!Number.isSafeInteger(row?.[numerator]) || !Number.isSafeInteger(row?.[denominator])) return 'Unavailable';
       return `${row[numerator]} of ${row[denominator]}`;
     };
-    api.get(api.paths.coachingState(courseId, {sectionId: current.section, sessionId: s?.sessionId, mode: s?.tutorMode}), {signal: request.signal}).then(result => {
+    api.get(api.paths.coachingState(courseId, {sectionId, sessionId: s?.sessionId, mode: s?.tutorMode}), {signal: request.signal}).then(result => {
       if (request.signal.aborted) return;
       const evidence = result?.metrics?.evidence;
       if (!Number.isSafeInteger(evidence?.window_days)) {
