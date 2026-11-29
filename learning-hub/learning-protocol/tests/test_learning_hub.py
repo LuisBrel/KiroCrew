@@ -54,10 +54,14 @@ class LearningHubTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.hub.dispatch("resolve_review", {})
 
     def test_all_course_starters_validate_and_seed_idempotently(self):
-        for course in self.hub.courses:
+        source = Path(__file__).resolve().parents[1] / "knowledge/learning-hub/starter-artifacts.json"
+        starters = json.loads(source.read_text(encoding="utf-8"))["artifacts"]
+        for course, definition in self.hub.courses.items():
             self.hub.initialize(course, "test-learner")
+            expected = [a["title"] for a in starters if a["course_id"] == course]
+            expected.extend(a["title"] for a in definition.get("starter_artifacts", []))
             first = self.hub.seed_starter_artifacts(course)["artifacts"]
-            self.assertTrue(first)
+            self.assertCountEqual([a["title"] for a in first], expected, course)
             second = self.hub.seed_starter_artifacts(course)["artifacts"]
             self.assertEqual([a["id"] for a in first], [a["id"] for a in second])
             self.assertEqual(len(self.hub.list_artifacts(course)["artifacts"]), len(first))
@@ -96,9 +100,11 @@ class LearningHubTests(unittest.TestCase):
 
     def test_catalog_complete_foundations_and_degree(self):
         data = self.hub.catalog()
-        self.assertEqual(len(data["courses"]), 9)  # 7 source courses (cloud-computing since round 2) + 2 families
-        self.assertIn("cloud-computing", {c["id"] for c in data["courses"]})
-        self.assertTrue({"interdisciplinary-knowledge", "communication-business"} <= {c["id"] for c in data["courses"]})
+        self.assertCountEqual([c["id"] for c in data["courses"]], [
+            "math-analysis", "computer-vision", "statistics", "artificial-intelligence",
+            "german", "german-c1", "spanish", "python", "oop-functional-python",
+            "sql-databases", "cloud-computing", "interdisciplinary-knowledge", "communication-business",
+        ])
         math = next(c for c in data["courses"] if c["id"] == "math-analysis")
         ids = {t["id"] for t in math["topics"]}
         self.assertTrue({f"P0.{i}" for i in range(1, 16)} <= ids)
