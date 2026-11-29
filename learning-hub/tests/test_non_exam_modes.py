@@ -148,7 +148,7 @@ console.log(JSON.stringify(TUTOR_MODE_ITEMS.map(item => ({...item,
     assert [item["id"] for item in items] == list(tutor_modes.MODES)
     assert all(item["glyph"] for item in items)
     assert items[0]["starters"][0][0] == "How to study this course"
-    for item in items[len(tutor_modes.CORE_MODES):]:
+    for item in (item for item in items if item["id"] in tutor_modes.ASSESSMENT_MODES):
         slug, label, _ = ASSESSMENTS[item["id"]]
         assert item["label"] == label
         assert item["assessmentSlugs"] == ([slug, "oral-project-report"] if item["id"] == "oral_defense" else [slug])

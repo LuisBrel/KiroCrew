@@ -214,7 +214,7 @@ def test_touch_tutor_composer_keeps_field_and_control_floor(harness, viewport):
         assert options.bounding_box()['height'] >= 44
         options.click()
         controls = page.get_by_role('dialog', name='Reply options')
-    for name in ('Tutor model: Course default', 'Tutor mode: Normal'):
+    for name in ('Tutor model: Course default', 'Tutor mode: Auto'):
         box = controls.get_by_role('button', name=name).bounding_box()
         assert box and box['height'] >= 44, name
     assert h.non_file_requests() == [] and h.app_errors() == []

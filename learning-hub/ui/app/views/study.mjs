@@ -610,7 +610,7 @@ export function priorityBadge(value) {
 
 
 export function mount(el, ctx, {win = window} = {}) {
-  const {api, store, navigate, toast, studyTools} = ctx;
+  const {api, store, navigate, toast, studyTools, studyMedia, findTools} = ctx;
   ensureStyles(el);
   const lessonFind = createLessonFind(el);
   const storage = safeStorage(win);
@@ -622,13 +622,14 @@ export function mount(el, ctx, {win = window} = {}) {
   const onVoiceChanged = () => { voiceCfgCache = null; narrationReady = null; };
   try { win.addEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }
 
-  const listen = button('Listen', {attrs: {'aria-pressed': 'false', title: 'Read this section aloud with live text highlighting'}, onClick: toggleListen});
+  const listen = button('Listen', {icon: 'listen', attrs: {'aria-label': 'Listen', 'aria-pressed': 'false', title: 'Read this section aloud with live text highlighting'}, onClick: toggleListen});
   if (!speech && isFileHarness) listen.disabled = true;
   const tick = button('Mark section as done', {icon: 'check', cls: 'lh-complete-section',
-    attrs: {'aria-pressed': 'false'}, onClick: toggleTick});
-  const tickUnit = button('Complete unit', {icon: 'check', cls: 'lh-complete-unit',
-    attrs: {'aria-pressed': 'false', title: 'Mark or unmark every section in this unit as completed'}, onClick: toggleUnitTick});
-  studyTools?.replaceChildren(tick, tickUnit, lessonFind.trigger);
+    attrs: {'aria-label': 'Mark section as done', 'aria-pressed': 'false', title: 'Mark or unmark this section as completed'}, onClick: toggleTick});
+  const tickUnit = button('Complete unit', {icon: 'unit-complete', cls: 'lh-complete-unit',
+    attrs: {'aria-label': 'Complete unit', 'aria-pressed': 'false', title: 'Mark or unmark every section in this unit as completed'}, onClick: toggleUnitTick});
+  studyTools?.replaceChildren(tick, tickUnit);
+  findTools?.append(lessonFind.trigger);
   const studyWrap = h('div', {class: 'lh-study'});
 
   function sectionSpec(hit, targetId = '') {
@@ -653,7 +654,7 @@ export function mount(el, ctx, {win = window} = {}) {
     }
   }
 
-  const dockToggle = button('Guide panel', {icon: 'layers', attrs: {'aria-pressed': 'false', 'data-part': 'guide-side-toggle',
+  const dockToggle = button('Guide panel', {icon: 'panel', attrs: {'aria-label': 'Guide panel', 'aria-pressed': 'false', 'data-part': 'guide-side-toggle',
     title: 'Open or close the study guide in a resizable side panel beside your lesson'},
     onClick: () => {
       const s = store.get();
@@ -672,7 +673,7 @@ export function mount(el, ctx, {win = window} = {}) {
       onDock: () => guideDock.open(cid || store.get().course.id, lbl || store.get().course.detail?.title || '', sec || sectionSpec(current(store.get()))),
     }),
   });
-  const preview = button('Study guide', {icon: 'book', title: 'Open this course’s full study guide',
+  const preview = button('Study guide', {icon: 'book', attrs: {'aria-label': 'Study guide'}, title: 'Open this course’s full study guide',
     onClick: () => {
       const s = store.get();
       const sec = sectionSpec(current(s));
@@ -683,6 +684,7 @@ export function mount(el, ctx, {win = window} = {}) {
         onDock: () => guideDock.open(s.course.id, s.course.detail?.title || '', sec),
       });
     }});
+  studyMedia?.replaceChildren(listen, preview, dockToggle);
   const meta = h('div', {class: 'lh-meta', dataset: {part: 'meta'}});
   const tabBar = h('div', {class: 'lh-study-tabs', attrs: {role: 'tablist', 'aria-label': 'Study workspace sections'}});
   const paneLesson = h('div', {class: 'lh-study-pane', id: uid('lh-study-pane'), attrs: {role: 'tabpanel'}, dataset: {pane: 'lesson'}});
@@ -731,7 +733,7 @@ export function mount(el, ctx, {win = window} = {}) {
   const nav = h('nav', {class: 'lh-reader-nav', attrs: {'aria-label': 'Previous and next section'}});
   const status = h('div', {attrs: {role: 'status', 'aria-live': 'polite'}, dataset: {part: 'status'}});
   const card = h('article', {class: 'lh-card', attrs: {'aria-label': 'Study'}},
-    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle)), listenNote, meta, tabBar, status, reader, nav);
+    studyMedia ? null : h('div', {class: 'lh-toolbar'}, listen, preview, dockToggle), listenNote, meta, tabBar, status, reader, nav);
   const unitSlides = createUnitSlides(api);
   card.insertBefore(unitSlides.el, tabBar);
   const upNext = h('div', {class: 'lh-card', dataset: {part: 'up-next'}});
@@ -832,6 +834,7 @@ export function mount(el, ctx, {win = window} = {}) {
     speaking = false;
     clearSpeechClasses({resetDone: clearDone});
     listen.setAttribute('aria-pressed', 'false');
+    listen.setAttribute('aria-label', 'Listen');
     listen.querySelector('span').textContent = 'Listen';
   }
 
@@ -955,6 +958,7 @@ export function mount(el, ctx, {win = window} = {}) {
     const runId = ++speakRunId;
     speaking = true;
     listen.setAttribute('aria-pressed', 'true');
+    listen.setAttribute('aria-label', 'Stop reading');
     listen.querySelector('span').textContent = 'Stop reading';
     const useBrowserDirectly = isFileHarness || Array.isArray(speech?.spoken) || (!narrationReady && !!speech && narrationReady !== null);
     if (useBrowserDirectly) {
@@ -976,11 +980,13 @@ export function mount(el, ctx, {win = window} = {}) {
     const hit = current(s);
     const done = !!hit?.section.done;
     tick.setAttribute('aria-pressed', String(done));
+    tick.setAttribute('aria-label', done ? 'Done' : 'Mark section as done');
     tick.querySelector('span').textContent = done ? 'Done' : 'Mark section as done';
     tick.disabled = !hit;
     const unitSections = hit?.unit?.sections || [];
     const unitDone = unitSections.length > 0 && unitSections.every(x => !!x.done);
     tickUnit.setAttribute('aria-pressed', String(unitDone));
+    tickUnit.setAttribute('aria-label', unitDone ? 'Unit completed' : 'Complete unit');
     tickUnit.querySelector('span').textContent = unitDone ? 'Unit completed' : 'Complete unit';
     tickUnit.disabled = !hit || !unitSections.length;
   }
@@ -2420,6 +2426,7 @@ export function mount(el, ctx, {win = window} = {}) {
   function onState(s, prev) {
     const inStudy = s.route.view === 'study' && s.course.state === 'ready' && s.course.id === s.route.course;
     if (studyTools) studyTools.hidden = !inStudy || !current(s);
+    if (studyMedia) studyMedia.hidden = !inStudy || !current(s);
     if (!inStudy) {
       lessonFind.setPane(null);
       unitSlides.clear();
@@ -2457,7 +2464,9 @@ export function mount(el, ctx, {win = window} = {}) {
   onState(store.get(), null);
   return () => {
     lessonFind.dispose();
+    lessonFind.trigger.remove();
     if (studyTools) { studyTools.hidden = true; studyTools.replaceChildren(); }
+    if (studyMedia) { studyMedia.hidden = true; studyMedia.replaceChildren(); }
     unitSlides.clear();
     disposed = true; unsubscribe(); stopSpeaking({clearDone: true}); closePop(); closeConceptPop(); guideDock.dispose();
     try { win.removeEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }

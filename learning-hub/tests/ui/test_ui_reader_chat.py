@@ -289,13 +289,13 @@ def test_study_listen_reads_the_lesson_with_the_browser_voice(harness):
       window.SpeechSynthesisUtterance = function (text) { this.text = text; };"""
     h, page = boot(harness, init=stub)
     page.wait_for_selector('#lh-panel-study .lh-reader math')
-    listen = page.locator('#lh-panel-study .lh-toolbar button', has_text='Listen')
+    listen = page.locator('.lh-topbar').get_by_role('button', name='Listen', exact=True)
     listen.click()
     spoken = page.evaluate('window.speechSynthesis.spoken')
     assert len(spoken) > 5 and all(len(s) <= 220 for s in spoken)
     joined = ' '.join(spoken)
     assert 'series' in joined.lower() and '\\frac' not in joined and 'application/x-tex' not in joined
-    stop = page.locator('#lh-panel-study .lh-toolbar').get_by_role('button', name='Stop reading')
+    stop = page.locator('.lh-topbar').get_by_role('button', name='Stop reading')
     assert stop.get_attribute('aria-pressed') == 'true'
     stop.click()
     assert page.evaluate('window.speechSynthesis.cancelled') >= 1

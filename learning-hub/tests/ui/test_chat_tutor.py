@@ -53,7 +53,7 @@ export function makeChat(practice) {
         {role: 'assistant', content: cfg.firstReply || 'The **ratio test** compares $|a_{n+1}/a_n|$ with 1.', seq: 2}], running: false, turn: null},
       'learning-math-analysis-session-0': {messages: [{role: 'user', content: 'Older question about sequences', seq: 1},
         {role: 'assistant', content: 'An older answer about $a_n \\to 0$.', seq: 2}], running: false, turn: null}},
-    slotModels: {}, picks: {}, reply: cfg.reply || 'Plain answer.', hostileRender: cfg.hostileRender || null,
+    slotModels: {}, slotModes: {}, picks: {}, reply: cfg.reply || 'Plain answer.', hostileRender: cfg.hostileRender || null,
     approval: cfg.approval || null, approvalCalls: [],
   };
   const slot = k => S.slots[k] || (S.slots[k] = {messages: [], running: false, turn: null});
@@ -87,9 +87,12 @@ export function makeChat(practice) {
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/resume$`), handle: (m, b) => {
       const s = S.sessions.find(x => x.id === b.session_id); if (!s) fail(409, 'Session does not belong to this course');
       s.slot_key = `learning-math-analysis-${s.id}`; s.agent = AGENT; slot(s.slot_key);
-      const out = {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: 'ready', carry_context: s.carry_context};
+      const out = {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: 'ready', carry_context: s.carry_context,
+        mode: S.slotModes[s.slot_key] || 'auto'};
       if (!S.noModel) Object.assign(out, {model: S.slotModels[s.slot_key] || S.defaultModel, default_model: S.defaultModel});
       return out; }},
+    {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/mode$`), handle: (m, b) => {
+      S.slotModes[b.slot_key] = b.mode; return {mode: b.mode}; }},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/send$`), handle: (m, b) => {
       const st = slot(b.slot_key); if (st.turn || st.running) fail(409, 'Tutor is responding');
       st.messages.push({role: 'user', content: b.message, seq: st.messages.length + 1});
@@ -98,7 +101,7 @@ export function makeChat(practice) {
       key, pending_approval: !!S.approval, pending_approval_info: S.approval}))},
     {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200$/, handle: m => {
       const st = slot(dec(m[1])); advance(st);
-      return {messages: st.messages.map(x => ({...x})), running: st.running}; }},
+      return {messages: st.messages.map(x => ({...x})), running: st.running, has_more: false, next_before: 0}; }},
     {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/approve$/, handle: (m, b) => {
       if (!S.approval) fail(409, 'no pending approval');
       S.approvalCalls.push({slot: dec(m[1]), body: b});

@@ -34,8 +34,8 @@ def html_of(text, engines=None):
 
 def test_debate_stays_available_alongside_the_other_modes():
     assert tutor_modes.CORE_MODES == ('default', 'debate', 'coach', 'apply', 'guided')
-    assert tutor_modes.MODES == (*tutor_modes.CORE_MODES, *tutor_modes.ASSESSMENT_MODES)
-    assert len(tutor_modes.MODES) == 10 and tutor_modes.DEFAULT == 'default'
+    assert tutor_modes.MODES == (tutor_modes.AUTO, *tutor_modes.CORE_MODES, *tutor_modes.ASSESSMENT_MODES)
+    assert len(tutor_modes.MODES) == 11 and tutor_modes.DEFAULT == 'default'
     assert tutor_modes.frame('default') == ''
     framed = tutor_modes.frame('debate')
     assert tutor_modes.DEBATE_CONTRACT in framed and framed.endswith('\n')

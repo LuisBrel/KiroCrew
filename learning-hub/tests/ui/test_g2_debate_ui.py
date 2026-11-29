@@ -1,8 +1,8 @@
 """R17 K9 (gap G2): the tutor's debate mode, end to end without a model.
 
 The learner picks Debate in the composer bar (beside the model picker) and sends a question.
-The browser sends ``mode: "debate"`` with the message; ``backend/gateway_routes.send`` (the
-host route the send reaches) checks the mode and frames that one turn with the stance
+The browser saves the mode on the conversation before sending the original message. The
+host route reads that mode and frames the turn with the stance
 contract from ``backend/tutor_modes.py``; a mode outside {default, debate} is a 400 and
 nothing runs. A scripted tutor reply carrying one fenced ``lh-debate`` block is drawn by the
 REAL server renderer (``render_bridge``, exposed to the page) as two position cards and a
@@ -86,7 +86,7 @@ def ask(page, text, tutor_rows):
     return page.locator(f'{P} .lh-msg.tutor .lh-bubble').last
 
 
-async def gateway_send(body, tmp_path):
+async def gateway_send(body, tmp_path, mode=None):
     """POST /tutor/<course>/send through the real gateway route with a fake host: (status, prompts, rows)."""
     gw = importlib.import_module('learning_gateway_backend.gateway_routes')
     prompts, rows = [], []
@@ -96,7 +96,7 @@ async def gateway_send(body, tmp_path):
     verified = {'agent': AGENT, 'memory_store': 'math-private', 'model': PIN}
 
     def run_chat(st, sl, prompt):
-        assert "skill loader to read it again" in prompt
+        assert "The course-tutor guidance is already loaded" in prompt
         prompts.append(prompt)
 
         async def turn():
@@ -122,40 +122,45 @@ async def gateway_send(body, tmp_path):
          patch.object(gw, '_slot', AsyncMock(return_value=(state, slot))), \
          patch.object(gw, 'inspect_host', return_value=verified), \
          patch.object(gw, 'check_slot', lambda *a: None), \
-         patch.object(gw, '_choice_path', return_value=tmp_path / 'model-choice.json'):
+         patch.object(gw, '_choice_path', return_value=tmp_path / 'model-choice.json'), \
+         patch.object(gw._tutor_context, 'remember', lambda *a: None), \
+         patch.object(gw._tutor_decisions.study_timer, '_app_data', return_value=tmp_path):
+        if mode:
+            gw._tutor_decisions.set_mode(SLOT1, mode)
         response = await gw.send(request)
         if slot.task is not None:
             await slot.task
     return response.status, prompts, rows
 
 
-def gateway(body, tmp_path):
+def gateway(body, tmp_path, mode=None):
     """gateway_send on its own thread and event loop, away from the sync Playwright one."""
     with concurrent.futures.ThreadPoolExecutor(1) as pool:
-        return pool.submit(asyncio.run, gateway_send(body, tmp_path)).result(timeout=60)
+        return pool.submit(asyncio.run, gateway_send(body, tmp_path, mode)).result(timeout=60)
 
 
 def test_g2_debate_mode_frames_the_turn_and_renders_positions(harness, tmp_path):
     h, page = boot(harness, tmp_path)
-    # 1. The mode picker sits in the composer bar beside the model picker; Normal is the default.
+    # 1. The mode picker sits in the composer bar beside the model picker; Auto is the default.
     trigger = page.locator(MODE)
     assert trigger.count() == 1, 'a Debate mode picker in the composer bar'
     assert page.locator(f'{P} .lh-composer-bar button[data-part="model"]').count() == 1
-    assert trigger.get_attribute('data-value') == 'default'
+    assert trigger.get_attribute('data-value') == 'auto'
     trigger.click()
-    page.wait_for_function(f"document.querySelectorAll('{MODE_OPTS}').length === 10")
+    page.wait_for_function(f"document.querySelectorAll('{MODE_OPTS}').length === 11")
     opts = page.evaluate(f"Array.from(document.querySelectorAll('{MODE_OPTS}')).map(o => [o.dataset.value, o.textContent, o.getAttribute('aria-selected')])")
-    assert opts[:5] == [['default', 'Normal', 'true'], ['debate', 'Debate', 'false'],
+    assert opts[:6] == [['auto', 'Auto', 'true'], ['default', 'Normal', 'false'], ['debate', 'Debate', 'false'],
                         ['coach', 'Coach', 'false'], ['apply', 'Apply', 'false'], ['guided', 'Guided', 'false']]
-    assert len(opts) == 10
+    assert len(opts) == 11
     page.locator(f'{MODE_OPTS}[data-value="debate"]').click()
     assert trigger.get_attribute('data-value') == 'debate' and 'Debate' in trigger.inner_text()
     assert trigger.get_attribute('aria-expanded') == 'false'
 
-    # 2. Send: the host receives the learner's words with mode=debate, nothing else added.
+    # 2. The separate mode request saves Debate. Send contains the learner's words.
     before = page.locator(f'{P} .lh-msg.tutor .lh-bubble').count()
     bubble = ask(page, QUESTION, before)
-    assert sends(page)[-1] == {'message': QUESTION, 'slot_key': SLOT1, 'mode': 'debate'}
+    assert h1.calls(page, 'POST', r'/tutor/math-analysis/mode$')[-1]['body'] == {'slot_key': SLOT1, 'mode': 'debate'}
+    assert sends(page)[-1] == {'message': QUESTION, 'slot_key': SLOT1}
     assert page.locator(f'{P} .lh-msg.me .lh-bubble').last.inner_text() == QUESTION, 'the transcript shows only what the learner wrote'
 
     # 3. The lh-debate block is drawn as 2 position cards plus a rebuttal prompt, by the real renderer.
@@ -192,7 +197,7 @@ def test_g2_debate_mode_frames_the_turn_and_renders_positions(harness, tmp_path)
     contract = modes.DEBATE_CONTRACT
     for needle in ('lh-debate', 'position', 'counter', 'your_turn', 'verdict', 'reasoning'):
         assert needle in contract, needle
-    status, prompts, rows = gateway(sends(page)[0], tmp_path)
+    status, prompts, rows = gateway(sends(page)[0], tmp_path, 'debate')
     assert status == 200 and len(prompts) == 1
     prompt = prompts[0]
     assert contract in prompt
@@ -200,7 +205,7 @@ def test_g2_debate_mode_frames_the_turn_and_renders_positions(harness, tmp_path)
     assert prompt.endswith('Learner message:\n' + QUESTION)
     assert rows == [('user', QUESTION)], 'the stored transcript row is the learner message alone'
     # Normal keeps the shared widget guidance without the selected Debate contract.
-    status, prompts, _ = gateway(sends(page)[-1], tmp_path)
+    status, prompts, _ = gateway(sends(page)[-1], tmp_path, 'default')
     assert status == 200 and contract not in prompts[0]
     assert prompts[0].endswith('Learner message:\nThanks, that helps.')
     # Any other mode is refused with 400 before anything runs.

@@ -428,7 +428,7 @@ def test_bundled_foundations_open_without_a_syllabus_guide(eng, monkeypatch):
     import service
 
     monkeypatch.setattr(rb, "guide_view", lambda *args, **kwargs: (None, None))
-    monkeypatch.setattr(service, "published_outline", lambda course: service._no_outline(course, "No publication"))
+    monkeypatch.setattr(service, "published_outline", lambda course, **kwargs: service._no_outline(course, "No publication"))
     outline = service.course_outline("sql-databases")
     assert outline["source"] == "foundations" and outline["units"][0]["id"] == rb.UNIT0_ID
     selected = outline["units"][0]["sections"][0]["id"]

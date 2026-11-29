@@ -78,6 +78,7 @@ def verify() -> dict:
     practice = importlib.import_module("practice")
     explainer = importlib.import_module("explainer")
     tutor_modes = importlib.import_module("tutor_modes")
+    coaching = importlib.import_module("coaching_engine")
     render_bridge = importlib.import_module("render_bridge")
     render_sims = importlib.import_module("render_sims")
 
@@ -137,19 +138,20 @@ def verify() -> dict:
         gaps.append("interactive widgets missing: " + ", ".join(missing_widgets))
 
     mode_styles = all(style in style_source for style in STYLES)
-    turn1_ok = tutor_modes.resolve_turn1_mode("Let's start", 1, "default") == "guided_onboarding"
-    turn1_diag_ok = tutor_modes.resolve_turn1_mode("diagnostic", 1, "default") == "diagnostic"
+    turn1_ok = coaching.turn_intent("What does this term mean?") == "lookup"
+    turn1_diag_ok = coaching.turn_intent("Give me a diagnostic") == "planning"
     bindings_ok = {
         c: tutor_modes.match_artifact_binding(c, TURN2_BINDING_PROBES[c]) == f"lh-sim:{SIMS[c]}"
         for c in COURSES
     }
     modes = {"states": list(tutor_modes.MODES), "teaching_styles": list(STYLES),
-             "mode_style_contract": mode_styles and "Style Parity" in tutor_source and all(tutor_modes.is_mode(mode) for mode in tutor_modes.MODES),
+             "mode_style_contract": mode_styles and "requested response language and teaching style" in tutor_source
+                                    and all(tutor_modes.is_mode(mode) for mode in tutor_modes.MODES),
              "turn1_routing": turn1_ok and turn1_diag_ok,
              "turn2_bindings": bindings_ok,
              "course_agents": {c: all(style in (ROOT / "agents" / f"{c}.json").read_text(encoding="utf-8") for style in STYLES)
                                for c in COURSES}}
-    if (tutor_modes.MODES != (*tutor_modes.CORE_MODES, *tutor_modes.ASSESSMENT_MODES) or len(modes["states"]) != 10
+    if (tutor_modes.MODES != (tutor_modes.AUTO, *tutor_modes.CORE_MODES, *tutor_modes.ASSESSMENT_MODES)
             or not modes["mode_style_contract"] or not modes["turn1_routing"]
             or not all(modes["turn2_bindings"].values()) or not all(modes["course_agents"].values())):
         gaps.append("tutor teaching styles, Turn-1/Turn-2 routing, or mode contracts are not consistently wired")

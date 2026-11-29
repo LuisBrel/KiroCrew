@@ -1136,29 +1136,67 @@ def _outline(index):
     return rows
 
 
+def _saved_items(pset):
+    return [item for item in pset.get("items", []) if isinstance(item, dict)
+            and not (pset.get("provenance", {}).get("kind") == "session-pack"
+                     and (_operational_card_text(item.get("prompt")) or _operational_card_text(item.get("answer"))))]
+
+
+def _flashcard_counts(saved, states, moment):
+    if states is None:
+        return {"due_state": "unavailable", "due_count": None, "due_review_count": None,
+                "new_card_count": None, "flashcard_count": None}
+    cards = {item["card_id"] for pset in saved if pset.get("kind") == "flashcards"
+             for item in _saved_items(pset) if item.get("card_id")}
+    new = sum(card not in states for card in cards)
+    reviews = sum(card in states and public_state(states[card], moment)["due"] for card in cards)
+    return {"due_state": "ready", "due_count": new + reviews, "due_review_count": reviews,
+            "new_card_count": new, "flashcard_count": len(cards)}
+
+
+def flashcard_due(course_id, scope=None, *, now=None) -> dict:
+    """Count distinct saved flashcards using the same scope and schedule as Practice."""
+    course = check_course(course_id)
+    if scope is not None:
+        check_scope(scope)
+    try:
+        with STORE_LOCK:
+            saved = [pset for pset in _read_sets(course)["sets"].values()
+                     if scope in (None, "course") or pset.get("scope") == scope]
+            return _flashcard_counts(saved, card_states(course), as_datetime(now))
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        return {**_flashcard_counts([], None, None), "detail": type(exc).__name__}
+
+
 def list_sets(course_id, scope=None, *, package=None, root=None, now=None) -> dict:
     """Saved sets for a course (one scope, or all), each item with its card schedule, plus what the guide offers."""
     course = check_course(course_id)
     if scope is not None:
         check_scope(scope)
     moment = as_datetime(now)
-    states = card_states(course)
-    saved = [s for s in _read_sets(course)["sets"].values() if scope is None or s.get("scope") == scope]
+    with STORE_LOCK:
+        try:
+            states = card_states(course)
+        except (OSError, ValueError, TypeError, KeyError):
+            states = None
+        try:
+            all_saved = list(_read_sets(course)["sets"].values())
+        except (OSError, ValueError, TypeError, KeyError):
+            all_saved, states = [], None
+    saved = [s for s in all_saved if scope is None or s.get("scope") == scope]
     saved.sort(key=lambda s: (s.get("created_at", ""), s.get("set_id", "")))
     sets = []
     for pset in saved:
-        raw_items = [
-            i for i in pset.get("items", [])
-            if not (pset.get("provenance", {}).get("kind") == "session-pack"
-                    and (_operational_card_text(i.get("prompt")) or _operational_card_text(i.get("answer"))))
-        ]
+        raw_items = _saved_items(pset)
         if not raw_items:
             continue
-        items = [{**i, "schedule": public_state(states.get(i.get("card_id")), moment)} for i in raw_items]
+        items = [{**i, "schedule": public_state(states.get(i.get("card_id")), moment)
+                 if states is not None else {"status": "unknown", "due": None}} for i in raw_items]
         sets.append({**pset, "items": items, "count": len(items),
                      "due": sum(1 for i in items if i["schedule"]["due"])})
     index = guide(course, package=package, root=root)
-    result = {"course_id": course, "scope": scope, "sets": sets, "available": [],
+    counts = _flashcard_counts(all_saved if scope in (None, "course") else saved, states, moment)
+    result = {"course_id": course, "scope": scope, "sets": sets, "available": [], **counts,
               "guide": {"state": index["state"], "detail": index.get("detail"),
                         "learner_view": index.get("learner_view", False)}}
     if index["state"] == "ready":
@@ -1326,7 +1364,7 @@ class _GuideTopics:
         return {"course": {"id": course, "topics": self.topics}}
 
 
-def _mix_pool(course, index):
+def _mix_pool(course, index, *, syllabus_only=False):
     """{topic_id: {"title", "items"}}: the guide's quiz items per section (else unit) topic, plus the quiz
     items of saved sets that name one of those topics; one item per card."""
     pool, seen = {}, set()
@@ -1339,6 +1377,8 @@ def _mix_pool(course, index):
         pool.setdefault(topic, {"title": title, "items": []})["items"].append({**item, "card_id": card, "topic_id": topic})
 
     for unit in index["units"]:
+        if syllabus_only and is_foundation_unit(unit):
+            continue
         for section in unit["sections"]:
             for item in _dedupe(section["quiz"]):
                 add(item.get("topic_id"), section["title"] or section["number"] or "", item)
@@ -1366,6 +1406,18 @@ def _mix_scores(course, pool, hub, moment) -> dict:
         for row in tutor_engine.assess_course(source, course, cfg, moment)["topics"]:
             scores[row["topic_id"]] = row["score"]
     return scores
+
+
+def mixed_eligibility(course_id, *, hub=None, now=None) -> dict:
+    """Read the same mixed-practice prerequisites used to start a timed paper."""
+    course = check_course(course_id)
+    index = guide(course)
+    if index["state"] != "ready":
+        return {"status": "unavailable", "practised_topics": None, "needed": 2}
+    pool = _mix_pool(course, index, syllabus_only=True)
+    scores = _mix_scores(course, pool, hub, as_datetime(now))
+    count = sum(topic in scores for topic in pool)
+    return {"status": "ready" if count >= 2 else "not-enough-practice", "practised_topics": count, "needed": 2}
 
 
 def _mix_queue(items, states, moment):
@@ -1411,7 +1463,7 @@ def _interleave(queues, quota, weights) -> list:
     return out
 
 
-def mixed_set(course_id, n=MIX_SIZE, now=None, *, hub=None, package=None, root=None) -> dict:
+def mixed_set(course_id, n=MIX_SIZE, now=None, *, hub=None, package=None, root=None, syllabus_only=False) -> dict:
     """One interleaved quiz round across topics, saved as a ``mix`` set (R17 K10 G3).
 
     G4 (the timed mock exam) reuses this draw: call it with the paper's size and take ``set["items"]``.
@@ -1440,7 +1492,7 @@ def mixed_set(course_id, n=MIX_SIZE, now=None, *, hub=None, package=None, root=N
     index = guide(course, package=package, root=root)
     if index["state"] != "ready":
         raise ValueError(index["detail"])
-    pool = _mix_pool(course, index)
+    pool = _mix_pool(course, index, syllabus_only=syllabus_only)
     scores = _mix_scores(course, pool, hub, moment)
     practised = [topic for topic in pool if topic in scores]
     if len(practised) < 2:

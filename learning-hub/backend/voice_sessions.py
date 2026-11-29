@@ -47,6 +47,7 @@ REPORT_LIST_KEYS = (
     "confidence_by_topic",
     "recommended_next_steps",
     "suggested_flashcards",
+    "scored_responses",
 )
 
 _REPORT_ALIASES = {
@@ -192,6 +193,12 @@ def normalize_report(raw: dict[str, Any] | None, course_id: str) -> dict[str, An
     for key in REPORT_LIST_KEYS:
         val = src.get(key)
         out[key] = _coerce_list_items(key, list(val), first_topic) if isinstance(val, list) else []
+    out["scored_responses"] = [row for row in out["scored_responses"] if
+                               isinstance(row, dict) and row.get("modality") == "spoken" and
+                               type(row.get("score")) in (int, float) and 0 <= row["score"] <= 1 and
+                               all(isinstance(row.get(key), str) and row[key] and row[key] not in _PLACEHOLDER_LITERALS
+                                   for key in ("topic", "response", "criterion")) and
+                               type(row.get("assisted")) is bool]
     return out
 
 
@@ -250,7 +257,7 @@ def parse_report_text(raw_text: str, course_id: str) -> tuple[dict[str, Any] | N
 
 def _syllabus_topics(course_id: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Return (syllabus_units, flat_topics) built from course_outline."""
-    outline = service.course_outline(course_id)
+    outline = service.course_outline(course_id, include_progress=False)
     units_out: list[dict[str, Any]] = []
     flat: list[dict[str, Any]] = []
     for u in outline.get("units") or []:
@@ -417,6 +424,9 @@ def persist_session(
     if course_id not in COURSES:
         raise ValueError("Unknown course")
     norm_report = normalize_report(report, course_id)
+    scored = norm_report["scored_responses"]
+    outcome_status = "scored" if scored else ("provisional" if any(norm_report.get(key) for key in (
+        "doubts_and_questions", "mistakes_and_misconceptions", "symbols_or_formulas_struggled", "mastered")) else "unknown")
     now_iso = practice.iso(practice.as_datetime(None))
     basis = source_url or json.dumps(norm_report, sort_keys=True, ensure_ascii=False)
     session_id = "vs-" + hashlib.sha256(f"{course_id}:{basis}".encode("utf-8")).hexdigest()[:16]
@@ -431,6 +441,7 @@ def persist_session(
         "human_summary": str(human_summary or "")[:4000],
         "turn_count": len(turns) if isinstance(turns, list) else 0,
         "report": norm_report,
+        "outcome_status": outcome_status,
     }
 
     with practice.STORE_LOCK:
@@ -487,6 +498,8 @@ def persist_session(
         "session_id": session_id,
         "ingested_at": now_iso,
         "source_type": source_type,
+        "outcome_status": outcome_status,
+        "scored_responses": len(scored),
         "source_url": source_url,
         "chat_title": chat_title or "",
         "human_summary": record["human_summary"],
@@ -617,8 +630,8 @@ def recommend_focus(hub, course_id: str, limit: int = 10) -> dict[str, Any]:
                 _bucket(cf.get("topic") or "")["conf"] = float(sc)
 
     # Read due flashcards from practice store directly (course-wide tally only; do not stamp unrelated sections)
-    practice_data = practice.list_sets(course_id)
-    overdue_total = int(practice_data.get("due_count") or 0) if isinstance(practice_data, dict) else 0
+    practice_data = practice.flashcard_due(course_id)
+    overdue_total = practice_data["due_count"]
 
     candidates: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
@@ -749,6 +762,7 @@ def recommend_focus(hub, course_id: str, limit: int = 10) -> dict[str, Any]:
     return {
         "course_id": course_id,
         "course_due_cards": overdue_total,
+        "course_due_cards_state": practice_data["due_state"],
         "recommended": candidates[:limit],
         "syllabus_units": syllabus_units,
         "recent_sessions": [
@@ -768,9 +782,23 @@ def recommend_focus(hub, course_id: str, limit: int = 10) -> dict[str, Any]:
     }
 
 
-def recent_for_tutor(course_id: str, max_sessions: int = 3) -> dict[str, Any]:
+def recent_for_tutor(course_id: str, max_sessions: int = 3, *, topics=None) -> dict[str, Any]:
     """Return bounded, untrusted-data-fenced summary of recent Gemini Live sessions for the Course Tutor."""
     sessions = load_sessions(course_id)
+    if topics is not None:
+        known = {value.strip().casefold() for value in topics if isinstance(value, str) and value.strip()}
+        matched = []
+        fields = ("units_and_topics_practiced", "mastered", "doubts_and_questions", "mistakes_and_misconceptions",
+                  "symbols_or_formulas_struggled")
+        for session in sessions:
+            report = session.get("report") or {}
+            matching = {key: [row for row in (report.get(key) or []) if isinstance(row, dict) and
+                              any(str(row.get(field) or "").strip().casefold() in known
+                                  for field in ("topic", "topic_id", "section_id", "subtopic"))] for key in fields}
+            if any(matching.values()):
+                matched.append({"session_id": session.get("session_id"), "ingested_at": session.get("ingested_at"),
+                                "report": matching})
+        sessions = matched
     if not sessions:
         return {"count": 0, "sessions": [], "unresolved_doubts": [], "misconceptions": [], "formulas_struggled": [], "markdown": ""}
     recent = list(reversed(sessions[-max_sessions:]))
@@ -820,6 +848,7 @@ def ingest_session(
     raw_text: str | None = None,
     chat_url: str | None = None,
     scraper=None,
+    include_history: bool = True,
 ) -> dict[str, Any]:
     """Ingest a Gemini Live session from pasted report text or an Ego Lite chat URL."""
     if course_id not in COURSES:
@@ -874,12 +903,13 @@ def ingest_session(
             "paste",
         )
 
-    recs = recommend_focus(hub, course_id)
-    try:
-        import metrics_store
-        metrics_store.sync_from_canonical()
-    except Exception:
-        pass
+    recs = recommend_focus(hub, course_id) if include_history else {}
+    if include_history:
+        try:
+            import metrics_store
+            metrics_store.sync_from_canonical()
+        except (OSError, ValueError, metrics_store.sqlite3.Error):
+            pass
     return {
         "ok": True,
         "ingested": ingested,

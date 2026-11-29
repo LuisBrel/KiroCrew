@@ -99,6 +99,19 @@ def _course(value) -> str:
     return value
 
 
+def _coaching_session(hub, course, session_id):
+    if not session_id:
+        return None, None
+    if not isinstance(session_id, str) or len(session_id) > 128:
+        raise ValueError("Invalid Tutor session")
+    record = hub.resume(course)
+    selected = next((row for row in (record.get("progress") or {}).get("sessions", []) if
+                     isinstance(row, dict) and row.get("id") == session_id and not row.get("archived_at")), None)
+    if not selected:
+        raise ValueError("Unknown Tutor session for this course")
+    return record, selected
+
+
 def _body(payload, allowed, required=()) -> dict:
     payload = {} if payload is None else payload
     if not isinstance(payload, dict):
@@ -396,14 +409,16 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
             return {"course_id": course, "sessions": voice_sessions.recommend_focus(hub, course)["recent_sessions"],
                     "tutor_context": voice_sessions.recent_for_tutor(course)}
         if len(parts) == 4 and parts[3] == "ingest" and method == "POST":
-            body = _body(payload, ("mode", "raw_text", "report_text", "chat_url"))
+            body = _body(payload, ("mode", "raw_text", "report_text", "chat_url", "session_id"))
             raw = body.get("raw_text") if "raw_text" in body else body.get("report_text")
+            _, selected = _coaching_session(hub, course, body.get("session_id"))
             return voice_sessions.ingest_session(
                 hub,
                 course,
                 mode=str(body.get("mode") or "auto"),
                 raw_text=raw,
                 chat_url=body.get("chat_url"),
+                include_history=(selected or {}).get("carry_context") is not False,
             )
         raise KeyError("Unknown tutor route")
     if parts == ["tutor", "settings"]:
@@ -429,12 +444,18 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
         course = _course(parts[1])
         if method != "GET":
             raise KeyError("Unknown tutor route")
-        if set(params) - {"section_id", "mode"}:
+        if set(params) - {"section_id", "mode", "session_id"}:
             raise ValueError("Unknown coaching-state query field")
         cur_mode = params.get("mode", "default")
         if not tutor_modes.is_mode(cur_mode):
             cur_mode = "default"
-        return coaching_engine.build_course_brief(hub, course, section_id=params.get("section_id"), current_mode=cur_mode)
+        record, selected = _coaching_session(hub, course, params.get("session_id"))
+        if not selected:
+            return coaching_engine.build_course_brief(hub, course, section_id=params.get("section_id"), current_mode=cur_mode)
+        location = selected.get("guide_location") or {}
+        return coaching_engine.build_course_brief(hub, course, section_id=location.get("section"), current_mode=cur_mode,
+            topic_id=selected.get("topic_id"), slot_key=selected.get("slot_key"), session_id=selected["id"],
+            history=selected.get("carry_context") is not False, record=record)
     if len(parts) == 3 and parts[0] == "courses" and parts[2] == "coaching-plan":
         course = _course(parts[1])
         _no_query(params)
@@ -453,7 +474,7 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
         if method != "POST":
             raise KeyError("Unknown tutor route")
         _no_query(params)
-        body = _body(payload, ("check_id", "kind", "correct", "attempts_count", "hint_used", "section_id", "topic_id", "slot_key", "concept_tag"), ("check_id", "kind", "correct"))
+        body = _body(payload, ("check_id", "kind", "correct", "attempts_count", "hint_used", "section_id", "topic_id", "slot_key", "concept_tag", "event_id"), ("check_id", "kind", "correct"))
         if type(body["correct"]) is not bool:
             raise ValueError("correct must be a boolean")
         return metrics_store.record_check_attempt(
@@ -467,13 +488,14 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
             topic_id=body.get("topic_id"),
             slot_key=body.get("slot_key"),
             concept_tag=body.get("concept_tag"),
+            event_id=body.get("event_id"),
         )
     if len(parts) == 4 and parts[0] == "courses" and parts[2] == "worksheet" and parts[3] == "run":
         course = _course(parts[1])
         if method != "POST":
             raise KeyError("Unknown tutor route")
         _no_query(params)
-        body = _body(payload, ("language", "ok", "duration_ms", "section_id", "error_kind"), ("language", "ok"))
+        body = _body(payload, ("language", "ok", "duration_ms", "section_id", "error_kind", "slot_key"), ("language", "ok"))
         if type(body["ok"]) is not bool:
             raise ValueError("ok must be a boolean")
         return metrics_store.record_worksheet_run(
@@ -482,23 +504,30 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
             ok=body["ok"],
             duration_ms=_opt_int(body.get("duration_ms"), 0, "duration_ms"),
             section_id=body.get("section_id"),
+            slot_key=body.get("slot_key"),
             error_kind=body.get("error_kind"),
         )
     if len(parts) == 3 and parts[0] == "courses" and parts[2] == "gemini-live-prompt":
         course = _course(parts[1])
         if method != "GET":
             raise KeyError("Unknown tutor route")
-        if set(params) - {"section_id", "topic_id"}:
+        if set(params) - {"section_id", "topic_id", "session_id"}:
             raise ValueError("Unknown gemini-live-prompt query field")
-        brief = coaching_engine.build_course_brief(hub, course, section_id=params.get("section_id"))
+        record, selected = _coaching_session(hub, course, params.get("session_id"))
+        location = (selected or {}).get("guide_location") or {}
+        section_id = location.get("section") if selected else params.get("section_id")
+        brief = coaching_engine.build_course_brief(hub, course, section_id=section_id,
+            topic_id=(selected or {}).get("topic_id") or params.get("topic_id"),
+            history=(selected or {}).get("carry_context") is not False, record=record)
         sec_title = brief.get("section_title") or params.get("section_id") or brief["course_title"]
-        doubts = "; ".join(brief["voice_signals"].get("unresolved_doubts") or []) or "none recorded yet"
+        doubts = "; ".join((brief.get("voice_signals") or {}).get("unresolved_doubts") or [])
         prompt = (
             f"Practice {brief['course_title']} ({sec_title}) orally for 10-15 minutes. "
-            f"Unresolved voice doubts: {doubts}. Ask me one diagnostic question at a time, wait for my spoken answer, "
+            + (f"Unresolved voice doubts: {doubts}. " if doubts else "")
+            + "Ask me one diagnostic question at a time, wait for my spoken answer, "
             "and end with the <<<LEARNING_HUB_SESSION_REPORT_START>>> JSON report."
         )
-        return {"course_id": course, "section_id": params.get("section_id"), "prompt": prompt}
+        return {"course_id": course, "section_id": section_id, "prompt": prompt}
     if parts and parts[0] == "outreach":
         _no_query(params)
         if parts == ["outreach", "status"] and method == "GET":

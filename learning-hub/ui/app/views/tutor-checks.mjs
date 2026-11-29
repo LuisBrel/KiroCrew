@@ -18,8 +18,8 @@ export function extractGeminiLiveUrl(text) {
   return m ? m[0] : '';
 }
 
-export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = null, sectionId = null, slotKey = null} = {}) {
-  for (const host of Array.from(root.querySelectorAll('.lh-check-host[data-check-spec]'))) {
+export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = null, sectionId = null, slotKey = null, messageKey = ''} = {}) {
+  for (const [index, host] of Array.from(root.querySelectorAll('.lh-check-host[data-check-spec]')).entries()) {
     if (host.dataset.hydrated === 'true') continue;
     const spec = parseJsonSafe(host.dataset.checkSpec);
     if (!spec || !spec.kind) continue;
@@ -32,7 +32,7 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
       cls: 'lh-btn-sm',
       onClick: async () => {
         if (!api || !courseId || lastResult === null) return;
-        const resolvedTopic = spec.unit_id || topicId;
+        const resolvedTopic = topicId || (!slotKey ? spec.unit_id : null);
         if (!resolvedTopic) {
           logStatus.textContent = 'Not linked to a topic.';
           return;
@@ -167,9 +167,10 @@ export function hydrateChecks(root, {api, courseId, sessionId = null, topicId = 
           correct: !!ok,
           attempts_count: attemptsCount,
           hint_used: hintUsed,
-          section_id: sectionId || spec.unit_id || undefined,
-          topic_id: spec.unit_id || topicId || undefined,
+          section_id: sectionId || undefined,
+          topic_id: topicId || undefined,
           slot_key: slotKey || undefined,
+          event_id: slotKey && /^[\w.:-]{1,160}$/.test(messageKey) ? `check:${messageKey}:${index}:${attemptsCount}` : undefined,
         })).catch(() => {});
       }
     }

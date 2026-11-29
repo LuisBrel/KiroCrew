@@ -6,12 +6,17 @@ voice state plus derived telemetry from ``metrics_store``. Never certifies maste
 """
 from __future__ import annotations
 
+from datetime import timedelta
 import json
+import logging
 import re
+import sqlite3
 from pathlib import Path
 from typing import Any
 
 import metrics_store
+import project_studio
+import render_sims
 import plan
 import practice
 import pz_readiness
@@ -19,7 +24,8 @@ import service
 import tutor_engine
 import tutor_modes
 import voice_sessions
-from course_catalog import COURSE_TITLES, COURSES
+import worksheet_runtime
+from course_catalog import ASSESSMENT_FORMATS, COURSE_TITLES, COURSES
 
 COACHING_SETTINGS_SCHEMA = "learning-hub.coaching-settings/v1"
 COACHING_DEFAULTS = {"mode_switching": tutor_modes.DEFAULT_SWITCH_POLICY if hasattr(tutor_modes, "DEFAULT_SWITCH_POLICY") else "ask"}
@@ -39,21 +45,14 @@ SIMULATORS_BY_COURSE = {
     "sql-databases": ["sql-join-explorer"],
     "python": ["scope-frame-stepper"],
     "oop-functional-python": ["mro-dispatch-stepper", "scope-frame-stepper"],
-    "artificial-intelligence": ["search-mdp-stepper"],
+    "artificial-intelligence": ["search-mdp-stepper", "bayes-explorer"],
     "german": ["german-syntax-builder"],
     "german-c1": ["german-syntax-builder"],
     "spanish": ["spanish-contrast-lab"],
     "cloud-computing": ["cloud-sla-architecture-sim"],
     "interdisciplinary-knowledge": ["argument-evidence-mapper"],
-    "communication-business": ["comm-framework-studio"],
+    "communication-business": ["comm-framework-studio", "argument-evidence-mapper"],
 }
-DEBATE_HINT_RE = re.compile(
-    r"\b(compare|versus|vs\.?|trade-?off|converge|continuity|theorem|proof|hypothesis|fallacy"
-    r"|ethics|bias|scalability|availability|negotiation|stakeholder|heuristic|policy|architecture|falsif\w+)\b",
-    re.I,
-)
-
-
 def coaching_settings_path() -> Path:
     return practice.tutor_root() / "coaching-settings.json"
 
@@ -98,8 +97,7 @@ def recommend_mode(
     """Deterministic 6-tier mode recommendation with 2/5/3-turn hysteresis guards."""
     sec = section_ctx or {}
     course_id = str(metrics.get("course_id") or sec.get("course_id") or "")
-    sec_id = str(sec.get("section_id") or "")
-    sec_title = str(sec.get("section_title") or "")
+    sec_id = str(sec.get("section_id") or ((metrics.get("evidence") or {}).get("scope") or {}).get("section_id") or "")
     state = mode_state if isinstance(mode_state, dict) else {}
     turns_since = int(state.get("turnsSinceSwitch", 99))
     manual_pin = int(state.get("manualPinTurns", 0))
@@ -111,49 +109,38 @@ def recommend_mode(
     trigger = "fallback"
 
     if sec.get("quick_lookup") is True:
-        target = "default"
-        reason = "Quick reference request fits direct Normal explanations."
-        trigger = "quick_lookup"
+        reason, trigger = "A focused question calls for a direct answer.", "quick_lookup"
+    elif sec.get("intent") == "planning":
+        target, reason, trigger = "guided", "The learner requested help choosing a study path.", "requested_plan"
     else:
-        misses_24h = int(metrics.get("section_consecutive_misses_24h") or 0)
-        weak_list = [w for w in ((weak_areas or {}).get("topics") or []) if isinstance(w, dict) and str(w.get("label") or "").lower() == "weak"]
-        voice_misc = (voice_signals or {}).get("misconceptions") or []
-        voice_doubts = (voice_signals or {}).get("unresolved_doubts") or []
-
-        sec_attempts = int(metrics.get("section_attempts") or 0)
-        sec_passed = int(metrics.get("section_passed") or 0)
-        ws_runs = int(metrics.get("worksheet_runs_section") or 0)
-        ws_passed = int(metrics.get("worksheet_passed_section") or 0)
-
-        if misses_24h >= 2 or weak_list or (voice_misc and sec_attempts == 0):
-            target = "coach"
-            if misses_24h >= 2:
-                reason = f"{misses_24h} recent missed checks on this section — Coach mode debugs one step at a time."
-            elif weak_list:
-                top = weak_list[0].get("title") or weak_list[0].get("topic_id") or "this topic"
-                reason = f"Recorded weak area on {top} — Coach mode targets the exact step where mistakes happen."
-            else:
-                reason = f"{len(voice_misc)} voice misconception(s) recorded — Coach mode probes your reasoning first."
-            trigger = "acute_struggle"
-        elif sec_attempts < 2 and sec_passed == 0 and ws_passed == 0:
-            target = "guided"
-            reason = f"Cold/new section ({sec_attempts} checks recorded) — Guided mode builds step by step with quick checks."
-            trigger = "cold_section"
-        elif course_id in CODING_COURSES and (sec_passed >= 1 or ws_passed >= 1):
-            target = "apply"
-            reason = f"Foundations checked ({sec_passed} pass, {ws_passed} passed Worksheet run(s)) — Apply mode sets a runnable task."
-            trigger = "coding_ready"
-        elif DEBATE_HINT_RE.search(sec_title) or (voice_doubts and len(voice_doubts) >= 2):
-            target = "debate"
-            reason = "Theorem/comparison focus — Debate mode stress-tests your claim and edge cases."
-            trigger = "debate_topic"
-        else:
-            target = "default"
-            reason = "Direct Normal mode fits steady exploration."
-            trigger = "fallback"
+        misses = int(metrics.get("section_consecutive_misses_24h") or 0)
+        attempts = int(metrics.get("section_attempts") or 0)
+        correct = int(metrics.get("section_passed") or 0)
+        independent = (metrics.get("evidence") or {}).get("independent_checks")
+        independent_correct = independent["correct"] if independent is not None else correct
+        weak = next((row for row in (weak_areas or {}).get("topics", [])
+                     if row.get("label") == "weak" and _objective_matches(row, sec_id, sec.get("topic_id"))), None)
+        if misses >= 2 or sec.get("intent") == "stalled":
+            target, trigger = "coach", "acute_struggle"
+            reason = (f"{misses} recent missed checks on this section suggest a worked step and a fresh attempt."
+                      if misses >= 2 else "The learner reported being stuck on this step.")
+        elif weak and not correct:
+            target, trigger = "coach", "objective_weakness"
+            reason = f"Recorded difficulty on {weak.get('title') or 'this objective'} calls for one targeted check."
+        elif sec.get("intent") in {"worksheet", "quiz", "mock", "voice", "project", "recall"}:
+            target, reason, trigger = "apply", "The learner asked to practise the current objective.", "requested_practice"
+        elif course_id in CODING_COURSES and independent_correct:
+            target, trigger = "apply", "coding_ready"
+            reason = f"{independent_correct} correct independent check(s) support a small application task."
+        elif sec.get("intent") == "debate":
+            target, reason, trigger = "debate", "The learner requested a comparison or debate.", "requested_debate"
+        elif not sec.get("intent") and sec_id and attempts < 2 and correct == 0:
+            target, reason, trigger = "guided", "A new section may benefit from a small first check.", "cold_section"
 
     blocked_by = None
-    if target == current_mode:
+    if current_mode not in (tutor_modes.AUTO, tutor_modes.DEFAULT):
+        blocked_by = "learner_selected"
+    elif target == current_mode:
         blocked_by = "already_active"
     elif manual_pin > 0:
         blocked_by = f"manual_pin:{manual_pin}"
@@ -172,18 +159,125 @@ def recommend_mode(
     }
 
 
-def _course_features(course_id: str) -> dict[str, Any]:
-    lang = "sql" if course_id == "sql-databases" else ("python" if course_id in PYTHON_WORKSHEET_COURSES else "scratchpad")
+_LOGGER = logging.getLogger(__name__)
+_EVIDENCE_ERRORS = (OSError, ValueError, RuntimeError, TypeError, KeyError, sqlite3.Error)
+_UNIT0_PREFIXES = dict(zip(COURSES, (
+    "P", "CV", "S", "AI", "DE", "PY", "CC", "OOP", "SQL", "DEC", "ES", "IK", "CB",
+)))
+_LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
+_INTENT_PATTERNS = tuple((intent, re.compile(pattern, re.I)) for intent, pattern in (
+    ("mock", r"\b(mock exam|timed mock|prüfungssimulation|simulacro de examen)\b"),
+    ("voice", r"\b(gemini live|spoken practice|oral drill|mündlich üben|práctica oral)\b"),
+    ("worksheet", r"\b(worksheet|scratchpad|arbeitsblatt|hoja de ejercicios)\b"),
+    ("project", r"\b(project studio|projektstudio|estudio de proyectos)\b"),
+    ("recall", r"\b(flashcards|flash cards|lernkarten|tarjetas)\b"),
+    ("quiz", r"\b(quiz me|practice question|exam.style question|test me|prüfungsfrage|übungsfrage|pregunta de práctica|pregunta de examen)\b"),
+    ("stalled", r"\b(i(?:'m| am) stuck|i (?:don.t|do not) understand|bin (?:festgefahren|blockiert)|verstehe .* nicht|estoy atascad[oa]|no entiendo)\b"),
+    ("planning", r"\b(what (?:should|can) (?:i|we) (?:do|practi[cs]e|work on) next|what(?:.s| is) next|guide (?:my|this) (?:study )?session|was (?:soll|kann) ich als nächstes|qué (?:hago|practico) (?:ahora|después)|start(?:ing)? from (?:zero|scratch)|from (?:zero|scratch)|how (?:do i|to) (?:learn|study) (?:the|this) course|study plan|roadmap|syllabus|diagnostic|von null|lernplan|desde cero|plan de estudio|diagnóstico)\b"),
+    ("debate", r"\b(debate|debattiere|debate conmigo)\b"),
+))
+_CHAT_ONLY = re.compile(
+    r"\b(?:(?:stay|keep (?:it|this)|practi[cs]e|continue|work|help me) (?:here|in (?:this |the )?chat)|"
+    r"(?:only|just) (?:in|here in) (?:this |the )?chat|nur (?:hier|im chat)|solo (?:aquí|en (?:este |el )?chat))\b", re.I)
+_DECLINE = re.compile(
+    r"\b(?:no|without|decline|skip|avoid|do not|don[’']t|not|kein\w*|ohne|nicht|sin|rechazo)"
+    r"(?:\s+(?:want|need|wish|to|use|open|start|take|do|give|me|a|an|any|the|"
+    r"quiero|usar|hacer|un[ao]?|las?|los?|ein\w*|das|die|den))*\s*$", re.I)
+_ACTIVITY_INTENTS = frozenset({"mock", "voice", "worksheet", "project", "recall", "quiz"})
+_QUICK = re.compile(r"^(?:what|why|how|which|when|where|define|explain|was|warum|wie|welch\w*|definiere|erkläre|[¿¡]?(?:qué|cómo|cuándo|cuál|por qué|define|explica))\b", re.I)
+
+
+def turn_intent(message):
+    line = message.strip()
+    if _CHAT_ONLY.search(line):
+        return "in_chat"
+    # A declined activity must never generate an invitation to open it. Use the
+    # activity's own clause so "skip the mock; give me flashcards" still works.
+    clauses = re.split(r"[.,;!?\n]|\b(?:but|instead|aber|sondern|pero)\b", line, flags=re.I)
+    declined = False
+    for intent, pattern in _INTENT_PATTERNS:
+        for clause in clauses:
+            for match in pattern.finditer(clause):
+                if intent in _ACTIVITY_INTENTS:
+                    if _DECLINE.search(clause[:match.start()]) or re.match(
+                        r"\s+(?:please\s+)?(?:isn't wanted|nicht\b|not now\b)", clause[match.end():], re.I
+                    ):
+                        declined = True
+                        continue
+                    if re.match(r"^(?:what (?:is|are)|define|was (?:ist|sind)|[¿]?qué (?:es|son))\b",
+                                clause.strip(), re.I):
+                        return "lookup"
+                if declined and intent not in _ACTIVITY_INTENTS:
+                    return "in_chat"
+                return intent
+    if declined:
+        return "in_chat"
+    if "\n" not in line and len(line) <= 220 and ("?" in line or _QUICK.search(line)):
+        return "lookup"
+    return "teaching" if line else ""
+
+
+def _objective_matches(row, section_id, topic_id):
+    if section_id:
+        return row.get("practice_scope") == f"section:{section_id}" or row.get("topic_id") == section_id
+    return bool(topic_id and row.get("topic_id") == topic_id)
+
+
+def _course_features(course_id, *, outline, section, unit, history, due=None, voice_online=False,
+                     tool_grants=None, hub=None, intent=""):
+    # This route is the native renderer. Other coaching consumers can request a plan
+    # but only a verified course grant allows a model to offer course MCP tools.
+    granted = tool_grants is None or f"@learning-hub:{course_id}" in tool_grants
+    language = ("sql" if course_id == "sql-databases" else "python" if course_id in PYTHON_WORKSHEET_COURSES
+                else "scratchpad")
+    foundation = next((u for u in (outline or {}).get("units", []) if u.get("id") == "unit-0-foundations"), None)
+    source = (outline or {}).get("source")
+    bound = bool(granted and source and section and unit)
+    assessment = []
+    mock_eligibility = None
+    if granted:
+        try:
+            assessment = list(ASSESSMENT_FORMATS.get(course_id, ()))
+            if intent == "mock" and "timed-exam" in assessment:
+                mock_eligibility = (practice.mixed_eligibility(course_id, hub=hub) if history else
+                                    {"status": "history-disabled", "practised_topics": None, "needed": 2})
+        except _EVIDENCE_ERRORS:
+            _LOGGER.warning("Tutor assessment availability could not be resolved", exc_info=True)
+    actions = {"open_tab", "start_timer", "open_end_session"}
+    if history:
+        actions.add("show_weak_areas")
+    if bound:
+        actions.update({"open_section", "open_guided_study", "run_worked_solution", "run_exam_exercise"})
+        if worksheet_runtime.available(language):
+            actions.add("open_worksheet")
+        try:
+            index = practice.guide(course_id)
+            if index["state"] == "ready" and practice.scope_items(index, f"section:{section['id']}", "quiz")[0]:
+                actions.update({"start_quiz", "start_trivia"})
+        except _EVIDENCE_ERRORS:
+            _LOGGER.warning("Tutor practice availability could not be resolved", exc_info=True)
+        if voice_online and (course_id in _LANGUAGE_COURSES or "oral-assignment" in assessment):
+            actions.update({"copy_gemini_prompt", "open_voice_import"})
+        if course_id in project_studio.TEMPLATES:
+            actions.add("open_project_studio")
+    if bound and "timed-exam" in assessment:
+        actions.add("start_exam_steps")
+    if (mock_eligibility or {}).get("status") == "ready":
+        actions.update({"start_mock_exam", "start_mixed_practice"})
+    if due and granted:
+        actions.add("review_flashcards")
     return {
-        "modes": list(tutor_modes.MODES),
-        "allowlisted_actions": list(tutor_modes.ACTION_KINDS),
-        "simulators": SIMULATORS_BY_COURSE.get(course_id, []),
+        "teaching_styles": ["analogy", "simpler_words", "step_by_step", "picture", "story", "questions", "exam_answer"],
+        "allowlisted_actions": sorted(actions),
+        "simulators": [sim for sim in SIMULATORS_BY_COURSE.get(course_id, []) if sim in render_sims.SIM_IDS] if bound else [],
         "inline_checks": ["mcq", "numeric", "cloze"],
-        "worksheet_language": lang,
-        "practice_tools": ["flashcards", "quiz", "rapid_trivia", "mixed_practice", "mock_exam", "exam_sheet_steps"],
-        "content_studio_styles": ["analogy", "simpler_words", "step_by_step", "picture", "story", "questions", "exam_answer"],
-        "guided_study_loop": ["warm_up", "reading", "deep_dive", "quiz", "summary"],
-        "gemini_live": {"prompt_generator": True, "url_ingest_via_ego_lite": True},
+        "worksheet_language": language if "open_worksheet" in actions else None,
+        "assessment": assessment,
+        "mock_eligibility": mock_eligibility,
+        "course_tool_granted": granted,
+        "foundation_anchor": ({"unit_id": foundation["id"], "section_pattern": f"{_UNIT0_PREFIXES[course_id]}0.*",
+                               "first_section_id": next((x["id"] for x in foundation.get("sections", []) if x.get("id")), None)}
+                              if granted and foundation else None),
     }
 
 
@@ -219,98 +313,115 @@ def generate_timed_steps(
     *,
     section_id: str | None = None,
     section_title: str | None = None,
-    due_cards: int = 0,
+    due_cards: int | None = None,
     weak_areas: dict[str, Any] | None = None,
     voice_signals: dict[str, Any] | None = None,
     pz_summary: dict[str, Any] | None = None,
+    capabilities: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
-    """Build deterministic time-boxed study steps tailored to the learner's live evidence."""
-    steps: list[dict[str, Any]] = []
-    idx = 1
-    pz_summary = _normalized_pz_summary(pz_summary)
+    """Plan only activities that resolve against this course and section."""
+    actions = set((capabilities or {}).get("allowlisted_actions", ()))
+    title = section_title or COURSE_TITLES[course_id]
+    steps = []
 
-    if due_cards > 0:
-        mins = max(5, min(15, round(due_cards * 0.6)))
-        steps.append({
-            "step": idx,
-            "kind": "review_flashcards",
-            "title": f"Clear {due_cards} due flashcard(s) in Practice",
-            "duration_minutes": mins,
-            "action": {"kind": "review_flashcards", "label": f"Review {due_cards} flashcards", "params": {"scope": f"section:{section_id}" if section_id else "course"}},
-            "reason": "SM-2 cards due today prevent memory decay before learning new rules.",
-        })
-        idx += 1
+    def add(kind, name, minutes, action, label, params, reason):
+        if action in actions:
+            steps.append({"step": len(steps) + 1, "kind": kind, "title": name, "duration_minutes": minutes,
+                          "action": {"kind": action, "label": label, "params": params}, "reason": reason})
 
+    if due_cards:
+        add("review_flashcards", f"Review {due_cards} available flashcards", max(5, min(15, round(due_cards * 0.6))),
+            "review_flashcards", "Review flashcards", {"scope": f"section:{section_id}" if section_id else "course"},
+            "Retrieve the idea before revealing each answer.")
     if section_id:
-        sec_label = section_title or section_id
-        steps.append({
-            "step": idx,
-            "kind": "read_study",
-            "title": f"Read Study section: {sec_label}",
-            "duration_minutes": 20 if int(metrics.get("section_attempts") or 0) == 0 else 10,
-            "action": {"kind": "open_tab", "label": "Open Study section", "params": {"tab": "study"}},
-            "reason": "Anchor definitions, formulas, and common traps in Study before drilling.",
-        })
-        idx += 1
-
-    if course_id in CODING_COURSES or course_id in PYTHON_WORKSHEET_COURSES:
-        lang = "sql" if course_id == "sql-databases" else "python"
-        steps.append({
-            "step": idx,
-            "kind": "worksheet_drill",
-            "title": f"Run one {lang.upper()} trace or check in Worksheet",
-            "duration_minutes": 15,
-            "action": {"kind": "open_worksheet", "label": f"Open {lang.upper()} Worksheet", "params": {"section_id": section_id or "s-1-1", "language": lang}},
-            "reason": "Direct execution checks whether your mental trace matches actual runtime output.",
-        })
-        idx += 1
-    elif course_id in SCRATCHPAD_WORKSHEET_COURSES and section_id:
-        steps.append({
-            "step": idx,
-            "kind": "worksheet_drill",
-            "title": f"Draft a structured response on {section_title or section_id} in Scratchpad",
-            "duration_minutes": 12,
-            "action": {"kind": "open_worksheet", "label": "Open Scratchpad", "params": {"section_id": section_id, "language": "scratchpad"}},
-            "reason": "Drafting a complete argument or clause example without hints reveals structural blind spots.",
-        })
-        idx += 1
-
-    voice_count = int((voice_signals or {}).get("count") or 0)
-    open_doubts = len((voice_signals or {}).get("unresolved_doubts") or [])
-    if course_id in ("german", "german-c1", "spanish") or open_doubts > 0 or voice_count == 0:
-        steps.append({
-            "step": idx,
-            "kind": "gemini_live",
-            "title": f"10–15 min Gemini Live oral drill on {section_title or COURSE_TITLES.get(course_id, course_id)}, then paste chat link back",
-            "duration_minutes": 15,
-            "action": {"kind": "copy_gemini_prompt", "label": "Copy Gemini Live prompt", "params": {"section_id": section_id or "s-1-1"}},
-            "reason": f"{open_doubts} open voice doubt(s) to resolve" if open_doubts else "Explaining concepts aloud reveals gaps reading hides.",
-        })
-        idx += 1
-
-    weak_topics = [w for w in ((weak_areas or {}).get("topics") or []) if isinstance(w, dict) and str(w.get("label") or "").lower() in ("weak", "watch")]
-    if weak_topics and idx <= 4:
-        top = weak_topics[0].get("title") or weak_topics[0].get("topic_id") or "Weak spot"
-        steps.append({
-            "step": idx,
-            "kind": "practice_drill",
-            "title": f"Targeted drill on {top}",
-            "duration_minutes": 15,
-            "action": {"kind": "start_quiz", "label": "Quiz weak spot", "params": {"section_id": section_id or "s-1-1"}},
-            "reason": f"{weak_topics[0].get('why') or 'Recorded misses prioritize targeted retrieval.'}",
-        })
-        idx += 1
-    elif pz_summary and (pz_summary.get("units_total") or pz_summary.get("readiness_pct") is not None) and idx <= 4:
-        steps.append({
-            "step": idx,
-            "kind": "mock_exam_drill",
-            "title": "Run a timed Mock Exam checkpoint",
-            "duration_minutes": 20,
-            "action": {"kind": "start_mock_exam", "label": "Start mock exam", "params": {"timed": True}},
-            "reason": "Timed mixed retrieval prepares you for Syntea cycle quizzes and exam admission (80% threshold).",
-        })
-
+        params = {"section_id": section_id}
+        add("read_study", f"Read {title}", 10 if metrics.get("section_attempts") else 20, "open_section",
+            "Open Study section", params, "Check the definition and follow one worked example.")
+        if course_id in CODING_COURSES:
+            language = capabilities["worksheet_language"] if capabilities else None
+            add("worksheet_drill", f"Predict and check one {str(language).upper()} result", 15, "open_worksheet",
+                "Open Worksheet", {**params, "language": language}, "Compare your prediction with the actual output.")
+        if any(w.get("practice_scope") == f"section:{section_id}" for w in (weak_areas or {}).get("topics", [])):
+            add("practice_drill", f"Try a fresh question on {title}", 10, "start_quiz", "Try a quiz question",
+                params, "Check current understanding with a different example.")
+    elif (capabilities or {}).get("foundation_anchor"):
+        add("read_study", f"Choose one open topic in {title}", 15, "open_tab", "Open Study",
+            {"tab": "study"}, "Select a topic and identify the first example you want to work through.")
     return steps[:4]
+
+
+def _suggest_activity(brief, intent, available):
+    """Pick one feasible next step from evidence scoped to the selected lesson."""
+    if intent not in {"planning", "stalled", "teaching"} or not brief.get("section_id"):
+        return None, None
+    metrics = brief.get("metrics") or {}
+    missed = metrics.get("section_consecutive_misses_24h") or 0
+    if missed >= 2:
+        reason = f"The last {missed} checks in this section were missed. Try a fresh example after the worked step."
+        if brief["course_id"] in CODING_COURSES and "open_worksheet" in available:
+            return "worksheet", reason
+        if "start_quiz" in available:
+            return "quiz", reason
+    if intent != "planning":
+        return None, None
+    due = brief.get("due_flashcards") or 0
+    if due > 0 and "review_flashcards" in available:
+        return "recall", f"{due} previously studied card{'s are' if due != 1 else ' is'} due in this section."
+    title = brief.get("section_title") or ""
+    if "copy_gemini_prompt" in available and re.search(
+            r"speaking|spoken|pronunciation|conversation|oral|mündlich|diskussion|vortrag|aussprache|expresión oral", title, re.I):
+        return "voice", "This objective calls for speaking. An oral response can provide evidence that writing alone cannot."
+    if "open_project_studio" in available and "portfolio" in (brief.get("available_tools") or {}).get("assessment", []):
+        return "project", "This course assesses work you produce. Develop one part of the current objective and check it against its rubric."
+    evidence = metrics.get("evidence") or {}
+    assisted = (evidence.get("confirmed_protocol") or {}).get("assisted_attempts") or {}
+    independent = (evidence.get("confirmed_protocol") or {}).get("independent_attempts") or {}
+    if assisted.get("attempts") and not independent.get("correct") and "start_quiz" in available:
+        return "quiz", "You practised this objective with support. A new question can show what you can do independently."
+    return None, None
+
+
+def choose_handoff(brief, intent, *, auto=False):
+    """Offer one validated activity. Every workspace handoff requires acceptance."""
+    tools = brief.get("available_tools") or {}
+    section_id = brief.get("section_id")
+    choices = {
+        "worksheet": ("open_worksheet", "Worksheet", "Compare your prediction or draft against the specified result."),
+        "project": ("open_project_studio", "Project Studio", "State one observable acceptance criterion for your project."),
+        "voice": ("copy_gemini_prompt", "Gemini Live speaking practice", "Complete one original spoken response and bring back the feedback."),
+        "quiz": ("start_quiz", "Practice quiz", "Solve a fresh item independently and explain your reasoning."),
+        "mock": ("start_mock_exam", "Timed practice exam", "Submit a complete paper within its stated time limit."),
+        "recall": ("review_flashcards", "Flashcard review", "Recall each answer before revealing it and record your review."),
+    }
+    reason = "You requested this activity for your current learning goal."
+    source = "requested"
+    if intent not in choices:
+        if not auto:
+            return None
+        intent, reason = _suggest_activity(brief, intent, tools.get("allowlisted_actions", ()))
+        if intent is None:
+            return None
+        source = "recommended"
+    kind, label, success = choices[intent]
+    if intent == "worksheet" and brief.get("course_id") == "communication-business":
+        success = "Name the audience and purpose, then draft a message that makes the reader's next action clear."
+    if kind not in tools.get("allowlisted_actions", []):
+        return None
+    params = {"section_id": section_id} if section_id else {}
+    if kind == "review_flashcards":
+        params = {"scope": f"section:{section_id}" if section_id else "course"}
+    elif kind == "open_worksheet":
+        params["language"] = tools["worksheet_language"]
+    elif kind == "open_project_studio":
+        params = {}
+    elif kind == "start_mock_exam":
+        params = {"timed": True}
+    action = tutor_modes.validate_action_item({"kind": kind, "label": label, "params": params})
+    if not action:
+        return None
+    return {"activity": label, "objective": brief.get("section_title") or brief["course_title"],
+            "reason": reason, "source": source, "success_criterion": success,
+            "action": action}
 
 
 def _build_course_roadmap(
@@ -352,7 +463,8 @@ def _build_course_roadmap(
         "cadence": [
             "1. Read & Time (Study)",
             "2. Interactive Tutor Check/Worksheet",
-            "3. Practice MCQ & 80% PZ",
+            "3. Practice MCQ & 80% PZ" if "timed-exam" in ASSESSMENT_FORMATS.get(course_id, ())
+            else "3. Apply the lesson to a new task",
             "4. Scheduled Review (SRS)",
         ],
         "onboarding_trigger": (
@@ -363,103 +475,183 @@ def _build_course_roadmap(
     }
 
 
+def _read_evidence(name, reader, unavailable, errors):
+    try:
+        return reader()
+    except _EVIDENCE_ERRORS:
+        errors.append(name)
+        _LOGGER.warning("Tutor evidence source unavailable: %s", name, exc_info=True)
+        return unavailable
+
+
+def _serialized_length(value):
+    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c"))
+
+
+def bound_brief(brief, max_chars=6000):
+    """Apply the prompt's character budget to the final serialized evidence object."""
+    if type(max_chars) is not int or max_chars < 2:
+        raise ValueError("Brief character budget must be at least 2")
+    brief = dict(brief)
+    omitted = []
+    for key in ("course_roadmap", "voice_signals", "weak_topics", "timed_steps", "pz_summary",
+                "metrics", "available_tools", "flashcards", "exam_date", "coaching_settings",
+                "evidence_state", "due_flashcards", "course_title", "section_title",
+                "recommended_mode", "section_id", "course_id"):
+        candidate = {**brief, "omitted_context": omitted} if omitted else brief
+        if _serialized_length(candidate) <= max_chars:
+            if omitted:
+                _LOGGER.info("Omitted tutor brief fields at %d characters: %s", max_chars, ", ".join(omitted))
+            return candidate
+        if key in brief:
+            del brief[key]
+            omitted.append(key)
+    _LOGGER.info("Tutor brief budget of %d characters omitted %s", max_chars, ", ".join(omitted))
+    return {}
+
+
+def _protocol_attempts(progress, course_id, topic_id, section_id=None, session_id=None):
+    moment = practice.as_datetime()
+    start = (moment - timedelta(days=30)).timestamp()
+    stop = moment.timestamp()
+    eligible = []
+    section_by_session = {row.get("id"): (row.get("guide_location") or {}).get("section")
+                          for row in progress.get("sessions") or [] if isinstance(row, dict)
+                          and isinstance(row.get("guide_location"), dict)}
+    groups = {key: {"correct": 0, "attempts": 0} for key in
+              ("graded_attempts", "assisted_attempts", "independent_attempts", "transfer", "delayed_retention")}
+    groups["unknown_assistance"] = 0
+    for row in progress.get("attempts") or []:
+        if not isinstance(row, dict) or row.get("confirmed") is not True or row.get("course_id", course_id) != course_id:
+            continue
+        if row.get("topic_id") != topic_id or (session_id and row.get("session_id") != session_id):
+            continue
+        if section_id and (row.get("section_id") or section_by_session.get(row.get("session_id")) or row.get("topic_id")) != section_id:
+            continue
+        identifier, result = row.get("id"), row.get("result")
+        created = practice.study_timer.parse_iso(row.get("created_at"))
+        if not isinstance(identifier, str) or not identifier.strip() or result not in tutor_engine.SCORED or created is None or created > stop:
+            continue
+        eligible.append((created, identifier.strip(), row))
+    eligible.sort(key=lambda item: (item[0], item[1]))
+    retention_ids = tutor_engine.delayed_retention_ids(eligible)
+    seen = set()
+    for created, identifier, row in eligible:
+        if identifier in seen:
+            continue
+        seen.add(identifier)
+        if created < start:
+            continue
+        result = row["result"]
+        support, stage = row.get("support_used"), row.get("stage")
+        keys = ["graded_attempts"]
+        if isinstance(support, list):
+            if support:
+                keys.append("assisted_attempts")
+            elif stage in ("independent-execution", "transfer", "delayed-retention"):
+                keys.append("independent_attempts")
+                if stage == "transfer":
+                    keys.append("transfer")
+                elif identifier in retention_ids:
+                    keys.append("delayed_retention")
+        else:
+            groups["unknown_assistance"] += 1
+        for key in keys:
+            groups[key]["attempts"] += 1
+            groups[key]["correct"] += int(result == "pass")
+    return {"window_days": 30, **groups}
+
+
 def build_course_brief(
     hub,
     course_id: str,
     *,
     section_id: str | None = None,
-    current_mode: str = "default",
+    topic_id: str | None = None,
+    slot_key: str | None = None,
+    session_id: str | None = None,
+    history: bool = True,
+    current_mode: str = tutor_modes.DEFAULT,
     mode_state: dict[str, Any] | None = None,
+    user_message: str = "",
+    voice_online: bool = False,
+    tool_grants=None,
+    outline=None,
+    record=None,
     max_chars: int = 6000,
 ) -> dict[str, Any]:
-    """Unified telemetry, course feature awareness, mode recommendation, and timed coaching brief."""
+    """Collect only evidence allowed by the bound learner session."""
     if course_id not in COURSES:
         raise ValueError("Unknown course")
-    metrics = metrics_store.get_course_metrics(course_id, section_id=section_id)
-    sets = practice.list_sets(course_id)
-    due_cards = int((sets or {}).get("due_count") or 0)
-    weak = tutor_engine.weak_areas(hub, course_id=course_id) if hub is not None else {"topics": [], "proposals": []}
-    voice = voice_sessions.recent_for_tutor(course_id, max_sessions=2)
-    try:
-        pz = pz_readiness.unit_readiness(course_id)
-    except Exception:
-        pz = {"units": [], "summary": {}}
-    exam_date = plan.exam_date(course_id)
+    errors = []
+    if outline is None:
+        outline = _read_evidence("guide", lambda: service.course_outline(course_id, include_progress=history), {}, errors)
+    unit, section = next(((u, s) for u in outline.get("units", []) for s in u.get("sections", [])
+                          if s.get("id") == section_id), (None, None))
+    section_id = section["id"] if section else None
+    section_title = section.get("title", "") if section else ""
+    metrics = {}
+    if history or slot_key:
+        metrics = _read_evidence("metrics", lambda: metrics_store.get_course_metrics(
+            course_id, section_id=section_id, topic_id=topic_id, slot_key=None if history else slot_key), {}, errors)
+    flash = {"due_state": "history-disabled", "due_count": None}
+    weak = {"topics": []}
+    voice = {}
+    pz, exam_date, progress = {}, None, {}
+    if history:
+        flash = _read_evidence("flashcards", lambda: practice.flashcard_due(
+            course_id, f"section:{section_id}" if section_id else None), {"due_state": "unavailable", "due_count": None}, errors)
+        if flash.get("due_state") == "unavailable" and "flashcards" not in errors:
+            errors.append("flashcards")
+        if hub is not None:
+            weak = _read_evidence("weak_topics", lambda: tutor_engine.assess_course(
+                hub, course_id, tutor_engine.load_config()[0], practice.as_datetime()), {"topics": []}, errors)
+            if record is None:
+                record = _read_evidence("progress", lambda: hub.resume(course_id), {}, errors)
+        voice_topics = {section_id, section_title} if section_id else {topic_id} if topic_id else None
+        voice = _read_evidence("voice", lambda: voice_sessions.recent_for_tutor(
+            course_id, max_sessions=2, topics=voice_topics), {}, errors)
+        if "timed-exam" in ASSESSMENT_FORMATS.get(course_id, ()):
+            pz = _read_evidence("exam_readiness", lambda: pz_readiness.unit_readiness(course_id), {}, errors)
+            exam_date = _read_evidence("exam_date", lambda: plan.exam_date(course_id), None, errors)
+        progress = (record or {}).get("progress") or {}
+    if topic_id and (history or session_id):
+        raw_progress = (record or {}).get("progress") or {}
+        metrics.setdefault("evidence", {})["confirmed_protocol"] = _protocol_attempts(
+            raw_progress, course_id, topic_id, section_id, None if history else session_id)
+    completed = progress.get("completed_sections")
+    completed = {value for value in completed if isinstance(value, str)} if isinstance(completed, (list, set, tuple)) else set()
+    roadmap = _build_course_roadmap(course_id, outline, metrics, pz, completed)
+    if not history or "progress" in errors:
+        roadmap["completed_sections"] = None
+        roadmap["onboarding_trigger"] = None
 
-    completed_sections: set[str] = set()
-    if hub is not None:
-        try:
-            rec = hub.resume(course_id) or {}
-            comp = (rec.get("progress") or {}).get("completed_sections")
-            if isinstance(comp, (list, set, tuple)):
-                completed_sections = {str(x) for x in comp if isinstance(x, str)}
-        except Exception:
-            pass
-
-    sec_title = ""
-    outline = None
-    try:
-        outline = service.course_outline(course_id)
-        for u in (outline.get("units") or []):
-            for s in (u.get("sections") or []):
-                if s.get("id") == section_id:
-                    sec_title = s.get("title") or ""
-                    break
-    except Exception:
-        pass
-
-    roadmap = _build_course_roadmap(course_id, outline, metrics, pz, completed_sections)
-
-    rec_mode = recommend_mode(
-        metrics,
-        weak_areas=weak,
-        voice_signals=voice,
-        section_ctx={"course_id": course_id, "section_id": section_id, "section_title": sec_title},
-        current_mode=current_mode,
-        mode_state=mode_state,
-    )
-    steps = generate_timed_steps(
-        course_id,
-        metrics,
-        section_id=section_id,
-        section_title=sec_title,
-        due_cards=due_cards,
-        weak_areas=weak,
-        voice_signals=voice,
-        pz_summary=pz,
-    )
+    if section_id or topic_id:
+        weak = {**weak, "topics": [row for row in weak.get("topics", []) if _objective_matches(row, section_id, topic_id)]}
+    intent = turn_intent(user_message)
+    tools = _course_features(course_id, outline=outline, section=section, unit=unit, history=history,
+                             due=flash["due_count"], voice_online=voice_online, tool_grants=tool_grants,
+                             hub=hub, intent=intent)
+    mode = recommend_mode(metrics, weak_areas=weak, section_ctx={"course_id": course_id,
+        "section_id": section_id, "topic_id": topic_id, "section_title": section_title,
+        "intent": intent, "quick_lookup": intent == "lookup"}, current_mode=current_mode, mode_state=mode_state)
+    steps = generate_timed_steps(course_id, metrics, section_id=section_id, section_title=section_title,
+                                 due_cards=flash["due_count"], weak_areas=weak, capabilities=tools)
     brief = {
-        "course_id": course_id,
-        "course_title": COURSE_TITLES.get(course_id, course_id),
-        "section_id": section_id,
-        "section_title": sec_title,
+        "course_id": course_id, "course_title": COURSE_TITLES[course_id],
+        "section_id": section_id, "section_title": section_title,
         "coaching_settings": read_coaching_settings(),
-        "metrics": metrics,
-        "due_flashcards": due_cards,
-        "exam_date": exam_date,
-        "pz_summary": _normalized_pz_summary(pz),
-        "weak_topics": [
-            {"topic_id": t.get("topic_id"), "title": t.get("title"), "label": t.get("label"), "score": t.get("score"), "why": t.get("why")}
-            for t in (weak.get("topics") or [])[:4] if isinstance(t, dict)
-        ],
-        "voice_signals": {
-            "count": voice.get("count", 0),
-            "unresolved_doubts": (voice.get("unresolved_doubts") or [])[:4],
-            "misconceptions": (voice.get("misconceptions") or [])[:4],
-            "formulas_struggled": (voice.get("formulas_struggled") or [])[:4],
-        },
-        "recommended_mode": rec_mode,
-        "timed_steps": steps,
-        "course_roadmap": roadmap,
-        "available_tools": _course_features(course_id),
+        "evidence_state": {"history": "included" if history else "session-only", "unavailable": errors},
+        "metrics": metrics, "due_flashcards": flash["due_count"], "flashcards": flash,
+        "exam_date": exam_date, "pz_summary": _normalized_pz_summary(pz),
+        "weak_topics": [{k: t.get(k) for k in ("topic_id", "title", "label", "score", "why")}
+                        for t in weak["topics"][:4]],
+        "voice_signals": {"count": voice.get("count"), "unresolved_doubts": (voice.get("unresolved_doubts") or [])[:4],
+                          "misconceptions": (voice.get("misconceptions") or [])[:4],
+                          "formulas_struggled": (voice.get("formulas_struggled") or [])[:4]},
+        "recommended_mode": mode, "timed_steps": steps, "course_roadmap": roadmap, "available_tools": tools,
     }
-    encoded = json.dumps(brief, ensure_ascii=False)
-    if len(encoded) > max_chars:
-        brief["weak_topics"] = brief["weak_topics"][:2]
-        brief["voice_signals"]["unresolved_doubts"] = brief["voice_signals"]["unresolved_doubts"][:2]
-        brief["voice_signals"]["misconceptions"] = brief["voice_signals"]["misconceptions"][:2]
-        brief["timed_steps"] = brief["timed_steps"][:3]
-    return brief
+    return bound_brief(brief, max_chars)
 
 
 def build_cross_course_brief(hub=None, *, max_chars: int = 6000) -> dict[str, Any]:
@@ -468,17 +660,21 @@ def build_cross_course_brief(hub=None, *, max_chars: int = 6000) -> dict[str, An
     ranked: list[dict[str, Any]] = []
     for cid in COURSES:
         cm = overview["courses"].get(cid, {})
-        due = int((practice.list_sets(cid) or {}).get("due_count") or 0)
+        flash = practice.flashcard_due(cid)
+        due = flash["due_count"]
         voice = voice_sessions.recent_for_tutor(cid, max_sessions=1)
-        weak = tutor_engine.weak_areas(hub, course_id=cid) if hub is not None else {"topics": []}
+        errors = []
+        weak = _read_evidence("weak_topics", lambda: tutor_engine.assess_course(
+            hub, cid, tutor_engine.load_config()[0], practice.as_datetime()), {"topics": []}, errors) if hub is not None else {"topics": []}
         weak_count = sum(1 for t in (weak.get("topics") or []) if isinstance(t, dict) and str(t.get("label") or "").lower() == "weak")
         edate = plan.exam_date(cid)
-        urgency = due * 2 + weak_count * 5 + len(voice.get("unresolved_doubts") or []) * 3 + (10 if edate else 0)
+        urgency = (due or 0) * 2 + weak_count * 5 + len(voice.get("unresolved_doubts") or []) * 3 + (10 if edate else 0)
         ranked.append({
             "course_id": cid,
             "title": COURSE_TITLES.get(cid, cid),
             "focus_minutes_7d": cm.get("focus_minutes_7d", 0.0),
             "due_flashcards": due,
+            "due_flashcards_state": flash["due_state"],
             "weak_topics_count": weak_count,
             "open_voice_doubts": len(voice.get("unresolved_doubts") or []),
             "exam_date": edate,

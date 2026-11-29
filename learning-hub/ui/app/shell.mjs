@@ -144,11 +144,15 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     h('label', {class: 'lh-vh', attrs: {for: searchInput.id}, text: 'Search this course'}),
     icon('search', {size: 16}), searchInput, searchPanel);
   const studyTools = h('div', {class: 'lh-study-top-actions', hidden: true,
-    attrs: {role: 'group', 'aria-label': 'Study actions'}});
+    attrs: {role: 'group', 'aria-label': 'Completion'}});
+  const studyMedia = h('div', {class: 'lh-top-study-media', hidden: true,
+    attrs: {role: 'group', 'aria-label': 'Study tools'}});
+  const findTools = h('div', {class: 'lh-top-find', hidden: true});
   const seg = h('fieldset', {class: 'lh-seg'}, h('legend', {class: 'lh-vh', text: 'Appearance'}),
     APPEARANCE.map(([value, label, name], idx) => {
       const id = uid('lh-ap');
-      const radio = h('input', {type: 'radio', name: 'lh-appearance', id, value, onChange: () => actions.setAppearance(value)});
+      const radio = h('input', {type: 'radio', name: 'lh-appearance', id, value,
+        attrs: {'aria-label': label}, onChange: () => actions.setAppearance(value)});
       const lbl = h('label', {attrs: {for: id, title: value === 'auto' ? 'Follow KiroCrew or your system' : `Always ${label.toLowerCase()}`},
         onClick: e => {
           if (root.getBoundingClientRect().width <= 620 && radio.checked) {
@@ -167,6 +171,10 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
       return [h('input', {type: 'radio', name: widthName, id, value, onChange: () => setReadingWidth(store, value)}),
         h('label', {attrs: {for: id, title}, text: label})];
     }));
+  const compactWidth = h('select', {attrs: {'aria-label': 'Reading width', title: 'Reading width'},
+    onChange: () => setReadingWidth(store, compactWidth.value)},
+    READING_WIDTHS.map(value => h('option', {value, text: WIDTH_LABELS[value][0]})));
+  const compactWidthWrap = h('span', {class: 'lh-width-compact', hidden: true}, icon('width'), compactWidth);
   const focusToggle = button('Focus mode', {icon: 'expand', iconOnly: true, cls: 'lh-focus-toggle',
     attrs: {'aria-pressed': 'false'}, onClick: () => setFocus(shell.dataset.focus !== 'true')});
   const bugReporter = installBugReporter({root, api: ctx.api, store, dialog: ctx.dialog, toast: ctx.toast, chatSession: ctx.chatSession, win});
@@ -174,7 +182,8 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     h('div', {class: 'lh-topbar-start'}, toggle, h('nav', {class: 'lh-breadcrumb', attrs: {'aria-label': 'Breadcrumb'}}, crumbs)),
     h('div', {class: 'lh-top-tools'},
       h('div', {class: 'lh-top-search'}, searchWrap, studyTools),
-      h('div', {class: 'lh-top-preferences'}, seg, widthSeg), bugReporter, focusToggle));
+      h('div', {class: 'lh-top-preferences'}, seg, widthSeg, compactWidthWrap), studyMedia,
+      h('div', {class: 'lh-top-trailing'}, bugReporter, focusToggle, findTools)));
   const statusSlot = h('div', {class: 'lh-status-slot'});
   const kicker = h('p', {class: 'lh-kicker'});
   const title = h('h1', {class: 'lh-title', attrs: {tabindex: '-1'}});
@@ -625,7 +634,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     const el = h('section', {id: tab ? tabs.panelId(id) : `lh-panel-${id}`, class: 'lh-panel', dataset: {view: id},
       attrs: tab ? {role: 'tabpanel', 'aria-labelledby': tabs.tabId(id), tabindex: '0'} : {role: 'region', 'aria-label': view.label, tabindex: '-1'}});
     panelBox.appendChild(el);
-    panels.set(id, {el, dispose: mountView(id, el, id === 'study' ? {...ctx, studyTools} : ctx, {importer})});
+    panels.set(id, {el, dispose: mountView(id, el, {...ctx, studyTools, studyMedia, findTools}, {importer})});
     return el;
   }
 
@@ -648,10 +657,13 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     if (s.reading && s.reading !== prev.reading) {
       root.dataset.readingWidth = s.reading.width;
       for (const radio of widthSeg.querySelectorAll('input')) radio.checked = radio.value === s.reading.width;
+      compactWidth.value = s.reading.width;
       if (prev.reading) writeReadingWidth(storage, s.reading.width);
     }
     shell.dataset.view = s.route?.view || 'home';
     widthSeg.hidden = s.route.view !== 'study';
+    compactWidthWrap.hidden = widthSeg.hidden;
+    findTools.hidden = !['study', 'tutor'].includes(s.route.view);
     if (s.route.view !== prev.route?.view) renderSideLinks(s.route.view);
     const coursesChanged = s.courses !== prev.courses || s.course !== prev.course || s.route?.course !== prev.route?.course;
     if (coursesChanged) renderCourseBox(s);
@@ -672,7 +684,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   let widthObserver = null;
   if (typeof win.ResizeObserver === 'function') {
     const syncSearchPlaceholder = width => {
-      searchInput.placeholder = width > 0 && width <= 620 ? 'Search…' : 'Search units, topics, examples…';
+      searchInput.placeholder = width > 0 && width <= 620 ? 'Search' : 'Search units, topics, examples…';
     };
     widthObserver = new win.ResizeObserver(entries => {
       const width = entries[0]?.contentRect?.width || root.getBoundingClientRect().width;

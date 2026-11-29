@@ -55,9 +55,14 @@ export function makeChat(practice) {
         {role: 'assistant', content: 'The ratio test compares the size of consecutive terms.', seq: 2}], running: false, turn: null},
       'learning-math-analysis-session-0': {messages: [{role: 'user', content: 'Older question about sequences', seq: 1},
         {role: 'assistant', content: 'An older answer about sequences.', seq: 2}], running: false, turn: null}},
-    slotModels: {}, reply: cfg.reply || 'Plain answer about the ratio test.',
+    slotModels: {}, slotModes: JSON.parse(sessionStorage.getItem('test-slot-modes') || '{}'),
+    reply: cfg.reply || 'Plain answer about the ratio test.',
+    suggestion: cfg.suggestion ? {...cfg.suggestion, state: 'proposed', attempt: 0} : null, proposalIssued: false,
+    failReceipt: !!cfg.failReceipt,
+    olderFault: cfg.olderFault || '', olderDelay: cfg.olderDelay || 0,
   };
   const slot = k => S.slots[k] || (S.slots[k] = {messages: [], running: false, turn: null});
+  if (cfg.transcript) slot('learning-math-analysis-session-1').messages = cfg.transcript;
   function advance(st) {
     if (!st.turn) return;
     st.turn.reads += 1;
@@ -79,14 +84,45 @@ export function makeChat(practice) {
     {method: 'POST', pattern: new RegExp(`^${API}/courses/math-analysis/resume$`), handle: (m, b) => ({session_id: b.session_id || 'session-1', checkpoint: {}})},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/resume$`), handle: (m, b) => {
       const s = S.sessions.find(x => x.id === b.session_id); if (!s) fail(409, 'Session does not belong to this course');
-      return {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: 'ready', model: S.slotModels[s.slot_key] || S.defaultModel, default_model: S.defaultModel}; }},
+      return {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: cfg.readOnly ? 'history' : 'ready', carry_context: cfg.carryContext !== false,
+        mode: S.slotModes[s.slot_key] || 'auto', model: S.slotModels[s.slot_key] || S.defaultModel, default_model: S.defaultModel}; }},
+    {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/mode$`), handle: (m, b) => {
+      S.slotModes[b.slot_key] = b.mode;
+      sessionStorage.setItem('test-slot-modes', JSON.stringify(S.slotModes));
+      return {mode: b.mode}; }},
+    {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/suggestion$`), handle: (m, b) => {
+      if (S.suggestion?.id !== b.id) fail(404, 'No suggestion');
+      const allowable = {accepted: ['proposed', 'failed'], declined: ['proposed', 'failed'],
+        executed: ['accepted'], failed: ['accepted'], completed: ['executed']};
+      const changed = S.suggestion.attempt === b.attempt && allowable[b.decision].includes(S.suggestion.state);
+      if (changed) {
+        S.suggestion.state = b.decision;
+        if (b.decision === 'accepted') S.suggestion.attempt += 1;
+      }
+      if (S.failReceipt && b.decision === 'executed') { S.failReceipt = false; fail(503, 'Response lost after save'); }
+      return {changed, suggestion: S.suggestion}; }},
+    {method: 'GET', pattern: new RegExp(`^${API}/courses/math-analysis/coaching-state\\?`),
+      handle: () => cfg.coaching || {}},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/send$`), handle: (m, b) => {
       const st = slot(b.slot_key); if (st.turn || st.running) fail(409, 'Tutor is responding');
       S.sends.push(b.message);
       st.messages.push({role: 'user', content: b.message, seq: st.messages.length + 1});
-      st.turn = {reads: 0, reply: S.longTurn ? window.__chatLong : S.reply}; return {status: 'started', slot_key: b.slot_key}; }},
-    {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200$/, handle: m => {
-      const st = slot(dec(m[1])); advance(st); return {messages: st.messages.map(x => ({...x})), running: st.running}; }},
+      st.turn = {reads: 0, reply: S.longTurn ? window.__chatLong : S.reply};
+      const mode = S.slotModes[b.slot_key] || 'auto';
+      const suggestion = mode === 'auto' && !S.proposalIssued ? S.suggestion : null;
+      if (suggestion) S.proposalIssued = true;
+      return {status: 'started', slot_key: b.slot_key, mode,
+        approach: mode === 'auto' ? 'default' : mode, ...(suggestion ? {suggestion} : {})}; }},
+    {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200(?:&before=(\d+))?$/, handle: async (m, b, init) => {
+      const st = slot(dec(m[1]));
+      if (m[2] && S.olderDelay) await new Promise(resolve => setTimeout(resolve, S.olderDelay));
+      if (m[2] && init?.signal?.aborted) { S.olderAborted = true; throw new DOMException('Aborted', 'AbortError'); }
+      if (m[2] && S.olderFault === 'error') fail(503, 'Earlier messages unavailable');
+      if (m[2] && S.olderFault === 'stalled') return {messages: [], has_more: true, next_before: Number(m[2])};
+      if (!m[2]) advance(st);
+      const end = m[2] ? Number(m[2]) : st.messages.length;
+      const start = Math.max(0, end - 200);
+      return {messages: st.messages.slice(start, end), running: st.running, has_more: start > 0, next_before: start}; }},
     {method: 'GET', pattern: /^\/api\/models$/, handle: () => S.models},
     {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/model$/, handle: (m, b) => {
       if (!S.models.some(x => x.model_name === b.model)) fail(400, 'not a listed model');
@@ -104,7 +140,9 @@ export function makeChat(practice) {
       st.running = false; st.turn = null;
       return {ok: true}; }},
     {method: 'POST', pattern: new RegExp(`^${API}/render$`), handle: (m, b) => ({items: b.items.map(i => ({id: i.id, engine: 'markdown', truncated: false,
-      html: String(i.text).split(/\n{2,}/).map(p => `<p>${esc(p)}</p>`).join(''), ...(S.offers ? {offers: S.offers, extra_field: 'kept'} : {})}))})},
+      html: cfg.rendered?.[i.text] || String(i.text).split(/\n{2,}/).map(p => `<p>${esc(p)}</p>`).join(''),
+      ...(S.offers ? {offers: S.offers, extra_field: 'kept'} : {}),
+      ...(cfg.renderMetadata || {})}))})},
   ];
   return {S, routes};
 }
@@ -161,7 +199,7 @@ async function answer(method, path, body, extra) {{
   for (const r of table) {{
     if (r.method !== method) continue;
     const m = path.match(r.pattern);
-    if (m) return JSON.parse(JSON.stringify(await r.handle(m, body === undefined ? undefined : JSON.parse(JSON.stringify(body)), {{}}) ?? null));
+    if (m) return JSON.parse(JSON.stringify(await r.handle(m, body === undefined ? undefined : JSON.parse(JSON.stringify(body)), extra[0] || {{}}) ?? null));
   }}
   const e = new Error('HTTP 404: Unknown route'); e.status = 404; throw e;
 }}

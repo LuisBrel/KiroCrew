@@ -21,7 +21,7 @@ import degree_progress
 
 def test_guided_mode_registered_without_breaking_existing_modes():
     assert set(tutor_modes.CORE_MODES) == {"default", "debate", "coach", "apply", "guided"}
-    assert len(tutor_modes.MODES) == 10
+    assert len(tutor_modes.MODES) == 11
     assert tutor_modes.ACTION_MODES == frozenset(tutor_modes.MODES)
     framed = tutor_modes.frame("guided")
     assert '<tutor_mode name="guided">' in framed

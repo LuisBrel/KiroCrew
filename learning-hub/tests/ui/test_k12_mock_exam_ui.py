@@ -68,9 +68,9 @@ def miss_rate(topic):
     return (row or {}).get("terms", {}).get("miss_rate", {}).get("value", 0.0)
 
 
-def start_exam(h, size="10", minutes="2"):
+def start_exam(h, size="10", minutes="2", handoff=False):
     page = h.page
-    page.evaluate("window.__h4.mountPractice()")
+    page.evaluate("handoff => window.__h4.mountPractice({examHandoff: handoff})", handoff)
     card = page.locator('#practice-root [data-part="exam-card"]')
     card.wait_for(timeout=15000)
     card.locator('select[data-part="exam-size"]').select_option(size)
@@ -232,3 +232,19 @@ def test_g4_the_exam_card_explains_when_there_is_too_little_practice(open_pack, 
                            timeout=8000)
     assert page.locator(DLG).count() == 0
     assert not h.app_errors(), h.errors
+
+
+def test_tutor_exam_handoff_observes_completion_after_a_full_hand_in(open_pack, paper_guide):
+    h = open_pack(clock=True)
+    page, dlg, exam_id = start_exam(h, handoff=True)
+    assert page.evaluate("window.__h4.examCompletions || 0") == 0
+    _, rows = paper(exam_id)
+    nav = dlg.locator('[data-part="exam-nav"] button')
+    for index, row in enumerate(rows):
+        nav.nth(index).click()
+        answer(dlg, row, 'right')
+    dlg.locator('[data-part="exam-hand-in"]').click()
+    dlg.locator('[data-part="exam-confirm"]').get_by_role("button", name="Hand in now").click()
+    dlg.locator('[data-part="exam-result"]').wait_for(timeout=10000)
+    assert page.evaluate("window.__h4.examCompletions || 0") == 1
+    assert not h.app_errors()

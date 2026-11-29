@@ -119,6 +119,8 @@ export const paths = Object.freeze({
   // Gateway route hooks
   tutorResume: id => `${GATEWAY_BASE}/tutor/${seg(id)}/resume`,
   tutorSend: id => `${GATEWAY_BASE}/tutor/${seg(id)}/send`,
+  tutorMode: id => `${GATEWAY_BASE}/tutor/${seg(id)}/mode`,
+  tutorSuggestion: id => `${GATEWAY_BASE}/tutor/${seg(id)}/suggestion`,
   tutorModel: id => `${GATEWAY_BASE}/tutor/${seg(id)}/model`,
   tutorEffort: id => `${GATEWAY_BASE}/tutor/${seg(id)}/effort`,
   // The course's built Study_Guide.html, read-only (backend/gateway_routes.py:guide). The
@@ -182,7 +184,8 @@ export const paths = Object.freeze({
   unitSlides: (id, unit) => `${course(id)}/exam-prep/unit-slides/${seg(unit)}`,
   unitSlideFile: (id, unit, deck) => `${course(id)}/exam-prep/unit-slides/${seg(unit)}/${seg(deck)}`,
   examPrepPodcast: (id, epNum) => `${course(id)}/exam-prep/podcasts/${seg(String(epNum))}`,
-  coachingState: (id, {sectionId = '', mode = ''} = {}) => `${course(id)}/coaching-state${query({section_id: sectionId, mode})}`,
+  coachingState: (id, {sectionId = '', sessionId = '', mode = ''} = {}) =>
+    `${course(id)}/coaching-state${query({section_id: sectionId, session_id: sessionId, mode})}`,
   coachingPlan: id => `${course(id)}/coaching-plan`,
   coachingSettings: () => `${API_BASE}/tutor/coaching-settings`,
   recordCheckAttempt: id => `${course(id)}/checks/attempt`,
@@ -242,11 +245,12 @@ export function createApi(transport, {timeoutMs = 30000, win = globalThis} = {})
     });
     return Promise.race([promise, limit]).finally(() => win.clearTimeout(timer));
   }
-  async function request(method, path, body) {
+  async function request(method, path, body, init) {
     try {
-      const call = method === 'GET' ? transport.get(path) : transport.post(path, body ?? {});
+      const call = method === 'GET' ? (init ? transport.get(path, init) : transport.get(path)) : transport.post(path, body ?? {});
       return await withTimeout(Promise.resolve(call));
     } catch (err) {
+      if (init?.signal?.aborted) throw err;
       const classified = classify(err);
       try {
         const EventCtor = win?.CustomEvent || globalThis.CustomEvent;
@@ -260,7 +264,7 @@ export function createApi(transport, {timeoutMs = 30000, win = globalThis} = {})
   }
   return {
     paths,
-    get: path => request('GET', path),
+    get: (path, init) => request('GET', path, undefined, init),
     post: (path, body) => request('POST', path, body),
     courses: () => request('GET', paths.courses()),
     course: id => request('GET', paths.course(id)),

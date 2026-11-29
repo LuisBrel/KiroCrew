@@ -41,7 +41,7 @@ export default function LearningHub() {
     link.after(cards);
     const handle = mountLearningHub(node.current, {
       api: {
-        get: path => apiRef.current.get(path, {redirect: 'error'}),
+        get: (path, init) => apiRef.current.get(path, {...init, redirect: 'error'}),
         post: (path, body) => apiRef.current.post(path, body, {redirect: 'error'}),
       },
       host: true,

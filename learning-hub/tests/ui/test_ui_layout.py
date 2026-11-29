@@ -201,7 +201,7 @@ APP_PAIRS = [['.lh-tree a.lh-sec:not([aria-current]) .lh-sec-title', ''], ['.lh-
              ['.lh-unit-title', ''], ['.lh-unit-pct', ''],
              ['.lh-topbar [data-part="width"] input:checked + label', ''],
              ['.lh-topbar [data-part="width"] input:not(:checked) + label', ''],
-             ['#lh-panel-study .lh-reader p', ''], ['#lh-panel-study .lh-toolbar .lh-btn', '']]
+             ['#lh-panel-study .lh-reader p', ''], ['.lh-topbar .lh-top-study-media .lh-btn', '']]
 
 
 @pytest.mark.parametrize('theme', ['light', 'dark'])

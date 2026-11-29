@@ -465,6 +465,8 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     h('div', {class: 'lh-row lh-exam-start'}, startBtn), status);
   let ticker = null;
   let restoreSeq = 0;
+  let awaitingStart = null;
+  const tutorActivities = new Map();
 
   function adopt(view, replace = false) {
     const exam = view?.exam_id ? normalizeExam(view) : view;
@@ -472,7 +474,14 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     const course = exam.courseId || id();
     let session = sessions.get(course);
     if (!session || replace) {
-      session = createExamSession(ctx, exam, {onChange: drawStatus, onFinish: result => onFinished(result)});
+      session = createExamSession(ctx, exam, {onChange: drawStatus, onFinish: result => {
+        onFinished(result);
+        const onTutorFinish = tutorActivities.get(exam.id);
+        if (onTutorFinish && result?.handedIn && !result.late && result.score.total > 0 && result.score.blank === 0) {
+          tutorActivities.delete(exam.id);
+          onTutorFinish();
+        }
+      }});
       sessions.set(course, session);
     }
     return session;
@@ -497,7 +506,13 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
 
   function consumeIntent() {
     const state = ctx.store?.get?.();
-    if (state?.practiceIntent !== 'exam' || state?.route?.view !== 'practice') return;
+    const intent = state?.practiceIntent;
+    if (state?.route?.view !== 'practice' || (intent !== 'exam' && intent?.view !== 'exam')) return;
+    if (intent?.courseId === id() && typeof intent.onFinished === 'function') {
+      const running = sessions.get(id());
+      if (running?.running) tutorActivities.set(running.state.exam.id, intent.onFinished);
+      else awaitingStart = intent;
+    }
     ctx.store.set({practiceIntent: null});
     setTimeout(() => {
       card.scrollIntoView({block: 'center', behavior: 'smooth'});
@@ -545,6 +560,10 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
     }
     sessions.get(course)?.stop();
     const session = adopt(exam, true);
+    if (awaitingStart?.courseId === course) {
+      tutorActivities.set(exam.id, awaitingStart.onFinished);
+      awaitingStart = null;
+    }
     if (out.status === 'running') ctx.toast?.('This course already has a mock exam running. You are opening its saved draft.');
     session.open();
     drawStatus();
@@ -552,7 +571,8 @@ export function mountExamCard(ctx, {courseId, onFinished = () => {}} = {}) {
   }
 
   ctx.store?.subscribe?.((s, prev) => {
-    if (s.course?.id !== prev?.course?.id) restore();
+    if (prev.route?.view === 'practice' && s.route?.view !== 'practice') awaitingStart = null;
+    if (s.course?.id !== prev?.course?.id) { awaitingStart = null; restore(); }
     else { drawStatus(); consumeIntent(); }
   });
   restore();

@@ -45,14 +45,14 @@ export function createPracticeModel(ctx, hooks = {}) {
     return byCourse.get(id);
   }
 
-  async function load(id, {quiet = false} = {}) {
+  async function load(id, {quiet = false, history = true} = {}) {
     if (!id) return;
     const e = entry(id);
     const mine = (e.seq = (e.seq || 0) + 1);
     if (!quiet || !e.data) { e.state = 'loading'; e.error = ''; emit(); }
-    const [sets, weak] = await Promise.allSettled([api.get(practicePath(api, id)), api.weakAreas(id)]);
+    const [sets, weak] = await Promise.allSettled([api.get(practicePath(api, id)), history ? api.weakAreas(id) : null]);
     // The weak-areas read is what creates a course's proposals, so list them only after it (first visit).
-    const [proposals] = await Promise.allSettled([api.get(api.paths.proposals() + `?course_id=${encodeURIComponent(id)}`)]);
+    const [proposals] = await Promise.allSettled([history ? api.get(api.paths.proposals() + `?course_id=${encodeURIComponent(id)}`) : null]);
     if (mine !== e.seq) return; // a newer load for this course is on its way
     if (sets.status === 'fulfilled') { e.data = normalizeSets(sets.value, scope => words(id, scope)); e.state = 'ready'; }
     else if (!e.data) { e.state = 'error'; e.error = friendlyError(sets.reason); }
@@ -85,28 +85,29 @@ export function createPracticeModel(ctx, hooks = {}) {
     return sets.slice().sort((a, b) => (b.due - a.due) || String(b.createdAt).localeCompare(String(a.createdAt)))[0] || null;
   }
 
-  function open(set, scopeWords, after) {
+  function open(set, scopeWords, after, {history = true, courseId = store.get().course.id} = {}) {
     const run = set.kind === 'flashcards' ? openFlashcards : openQuiz;
     const back = hooks.focusKey ? hooks.focusKey() : null;
     return run(ctx, set, {scopeWords, onDone: results => {
-      if (results.length) load(store.get().course.id, {quiet: true});
+      if (results.length) load(courseId, {quiet: true, history});
       if (hooks.restore) hooks.restore(back);
       if (after) after(results);
     }});
   }
 
   /** Create (or reuse) a guide set for a scope and open it. */
-  async function start(kind, target) {
+  async function start(kind, target, {current = () => true, onDone = null, history = true} = {}) {
     const id = store.get().course.id;
     const existing = savedFor(id, target.scope, kind);
     const scopeWords = plainTitle(target.title, words(id, target.scope));
-    if (existing) return open(existing, scopeWords);
+    if (existing) return current() ? open(existing, scopeWords, onDone, {history, courseId: id}) : null;
     try {
       const out = await api.post(api.paths.practice(id), {scope: target.scope, kind, source: 'guide'});
       const set = normalizeSets({sets: out?.set ? [out.set] : []}, sc => words(id, sc)).sets[0];
+      if (!current()) return null;
       if (!set) { ctx.toast(`The study guide has no ${KIND_WORDS[kind].noun} for this part yet.`); return null; }
-      load(id, {quiet: true});
-      return open(set, scopeWords);
+      load(id, {quiet: true, history});
+      return open(set, scopeWords, onDone, {history, courseId: id});
     } catch (err) {
       ctx.toast(`The ${KIND_WORDS[kind].noun} could not be made. ${friendlyError(err)}`);
       return null;
@@ -301,13 +302,25 @@ export function mount(el, ctx) {
       onClick: () => askTutor(ctx, store.get().course.id, tutorRequest(kind, askTitle, SCOPE_WORDS[best[0]]))});
     // A never-seen card counts as due (it starts right away) but it is not a review: say the two apart (R17 K5).
     const flash = new Map();
-    for (const x of (e.data?.sets || []).filter(x => x.kind === 'flashcards')) for (const i of x.items || []) flash.set(i.cardId, i);
-    const due = Array.from(flash.values()).filter(i => i.due && i.status !== 'new').length;
-    const fresh = Array.from(flash.values()).filter(i => i.status === 'new').length;
+    const scopedFlash = new Map();
+    const scope = sc.section?.scope || sc.unit?.scope;
+    for (const set of e.data.sets.filter(x => x.kind === 'flashcards')) {
+      for (const item of set.items) {
+        flash.set(item.cardId, item);
+        if (scope === set.scope) scopedFlash.set(item.cardId, item);
+      }
+    }
+    const due = e.data.cardCounts?.reviews ?? Array.from(flash.values()).filter(i => i.due && i.status !== 'new').length;
+    const fresh = e.data.cardCounts?.fresh ?? Array.from(flash.values()).filter(i => i.status === 'new').length;
+    const scoped = Array.from(scopedFlash.values());
+    const scopedDue = scoped.filter(i => i.due && i.status !== 'new').length;
+    const scopedFresh = scoped.filter(i => i.status === 'new').length;
     replace(card,
       h('h2', {id: headId, text: kind === 'quiz' ? 'Quizzes' : 'Flashcards'}),
       h('p', {class: 'lh-small', text: kind === 'quiz' ? 'Questions come from the study guide, or ask the tutor to write a set. Quizzes open in a window over the page.'
-        : cardsLine(due, fresh)}),
+        : e.data.cardCountsUnavailable ? 'Flashcard review counts are temporarily unavailable.' : `${cardsLine(due, fresh)} Course totals.`}),
+      kind === 'flashcards' && scope && !e.data.cardCountsUnavailable ? h('p', {class: 'lh-small',
+        text: `${sc.section ? 'This section' : 'This unit'} has ${scopedDue} due for review and ${scopedFresh} new.`}) : null,
       h('h3', {text: `${k.make}:`}),
       h('div', {class: 'lh-row', attrs: {role: 'group', 'aria-label': k.make}, dataset: {part: `${kind}-scopes`}}, buttons),
       reasons.length ? h('ul', {class: 'lh-small', dataset: {part: `${kind}-reasons`}}, reasons.map(r => h('li', {text: r}))) : null,
@@ -355,7 +368,8 @@ export function mount(el, ctx) {
         h('div', {class: 'lh-row lh-between'},
           h('div', null, h('strong', {text: set.title}),
             h('div', {class: 'lh-small', text: [set.kind === 'quiz' ? `${set.count} ${set.count === 1 ? 'question' : 'questions'}` : `${set.count} ${set.count === 1 ? 'card' : 'cards'}`,
-              set.due ? `${set.due} due` : 'nothing due', set.tutor ? 'written by your tutor' : 'from the study guide'].join(' · ')})),
+              set.items.some(item => item.due === null) ? 'Review schedule unavailable' : set.due ? `${set.due} due` : 'nothing due',
+              set.tutor ? 'written by your tutor' : 'from the study guide'].join(' · ')})),
           button(KIND_WORDS[set.kind].start, {icon: KIND_WORDS[set.kind].icon, onClick: () => model.open(set, model.words(store.get().course.id, set.scope))})))))
         : h('p', {class: 'lh-small', text: 'Sets you create appear here, so you can come back to them any time.'}));
   }

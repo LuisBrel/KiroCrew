@@ -281,7 +281,7 @@ def test_mro_rejects_cycles_and_inconsistent_c3():
     assert render_sims.parse_sim(json.dumps(inconsistent)) is None
 
 
-def test_eleven_course_frontier_parity():
+def test_thirteen_course_frontier_parity():
     import re
     assert len(coaching_engine.COURSES) == 13
     agents_dir = ROOT / "agents"
@@ -291,9 +291,14 @@ def test_eleven_course_frontier_parity():
 
     for cid in coaching_engine.COURSES:
         assert cid in conductor_prompt, f"conductor missing course id {cid}"
-        feats = coaching_engine._course_features(cid)
+        outline = {"source": "study-package", "units": []}
+        unit, section = {"id": "u1"}, {"id": "s-1-1"}
+        feats = coaching_engine._course_features(cid, outline=outline, section=section, unit=unit,
+                                                  history=False, tool_grants=(f"@learning-hub:{cid}",))
         assert feats["simulators"], f"{cid} missing simulator"
-        assert set(feats["allowlisted_actions"]) == set(tutor_modes.ACTION_KINDS)
+        actions = set(feats["allowlisted_actions"])
+        assert actions < set(tutor_modes.ACTION_KINDS)
+        assert not {"switch_mode", "open_voice_import", "copy_gemini_prompt"} & actions
         if cid in coaching_engine.SCRATCHPAD_WORKSHEET_COURSES:
             assert feats["worksheet_language"] == "scratchpad"
         elif cid == "sql-databases":
@@ -310,32 +315,24 @@ def test_eleven_course_frontier_parity():
                 assert not re.search(rf"@learning-hub:{re.escape(other_cid)}(?![a-z0-9-])", prompt), f"{cid} leaks @learning-hub:{other_cid}"
         assert "<!-- canonical-team-modes:v1 -->" in prompt
         assert "<!-- /canonical-team-modes:v1 -->" in prompt
-        for sim_id in feats["simulators"]:
-            assert sim_id in prompt, f"{cid}.json missing sim {sim_id}"
-        for action_kind in tutor_modes.ACTION_KINDS:
-            assert action_kind in prompt, f"{cid}.json missing action {action_kind}"
+        assert "at most one per reply" in prompt.lower()
+        assert "resolved target" in prompt
+        assert "Do not emit mode switches" in prompt
 
     skill_md = (ROOT / "skills" / "course-tutor" / "SKILL.md").read_text(encoding="utf-8")
     for sim_id in render_sims.SIM_IDS:
         assert sim_id in skill_md, f"SKILL.md missing sim {sim_id}"
-    for action_kind in tutor_modes.ACTION_KINDS:
-        assert action_kind in skill_md, f"SKILL.md missing action {action_kind}"
+    assert "target can be resolved" in skill_md
+    assert "Never emit a mode directive" in skill_md
 
 
 def test_style_mode_orthogonality_and_debate_anti_meta():
     assert "never narrate tool lookups" in tutor_modes.DEBATE_CONTRACT.lower()
     assert tutor_modes.DEBATE_CONTRACT in tutor_modes.frame("debate")
     assert tutor_modes.frame("default") == ""
-    styles = ("analogy", "simpler_words", "step_by_step", "picture", "story", "questions", "exam_answer")
     for policy in tutor_modes.MODE_SWITCH_POLICIES:
         for mode in tutor_modes.ACTION_MODES:
             out = tutor_modes.coaching_frame(mode, policy, {"due_flashcards": 2})
-            assert "Style Parity" in out
-            for st in styles:
-                assert st in out
-            for ak in tutor_modes.ACTION_KINDS:
-                assert ak in out
-            if policy == "manual":
-                assert "do NOT emit an `lh-mode` block" in out
-            else:
-                assert '"action":"' + ("apply" if policy == "auto" else "suggest") + '"' in out
+            assert "requested response language and teaching style" in out
+            assert "Do not emit an `lh-mode` block" in out
+            assert "available_tools.allowlisted_actions" in out

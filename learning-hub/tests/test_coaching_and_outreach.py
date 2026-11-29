@@ -335,9 +335,11 @@ def test_course_roadmap_onboarding_and_starter_banks(isolated_data):
     assert roadmap["onboarding_trigger"] is True
     assert len(roadmap["next_units"]) >= 1 and len(roadmap["cadence"]) == 4
 
-    frame_manual = tutor_modes.coaching_frame("default", "manual", brief)
+    request = "Help me start from zero"
+    frame_manual = tutor_modes.coaching_frame(
+        "default", "manual", brief, user_message=request, intent=coaching_engine.turn_intent(request))
     assert "Course-Book Onboarding" in frame_manual
-    assert "do NOT emit an `lh-mode` block" in frame_manual
+    assert "Do not emit an `lh-mode` block" in frame_manual
 
     # Both starter courses resolve tracked question banks & flashcards offline (isolated data, no data/guides/)
     for cid in ("interdisciplinary-knowledge", "communication-business"):
@@ -350,41 +352,16 @@ def test_course_roadmap_onboarding_and_starter_banks(isolated_data):
         assert quiz_count >= 32 and card_count >= 16
 
 
-def test_coaching_frame_three_way_onboarding_guard():
-    import tutor_modes
-
-    # 1. Cold start -> COLD START diagnostic-first + partial-answer rule
-    cold = tutor_modes.coaching_frame(
-        "default",
-        "ask",
-        {"course_roadmap": {"onboarding_trigger": True, "completed_sections": 0}},
+@pytest.mark.parametrize("progress", [None, 0, 3])
+def test_focused_questions_precede_generic_onboarding(progress):
+    message = "Why do joins duplicate rows?"
+    response = tutor_modes.coaching_frame(
+        "auto", "ask", {"course_roadmap": {"onboarding_trigger": progress == 0, "completed_sections": progress}},
+        user_message=message, intent=coaching_engine.turn_intent(message),
     )
-    assert "COLD START" in cold
-    assert "Partial-answer rule" in cold
-    assert "Returning Learner" not in cold
-
-    # 2. Returning learner -> Returning Learner branch (no level-0 reset)
-    returning = tutor_modes.coaching_frame(
-        "default",
-        "ask",
-        {"course_roadmap": {"onboarding_trigger": False, "completed_sections": 3}},
-    )
-    assert "Returning Learner" in returning
-    assert "COLD START" not in returning
-
-    # 3. Neutral fallback -> zero progress without onboarding_trigger or empty roadmap
-    neutral_zero = tutor_modes.coaching_frame(
-        "default",
-        "ask",
-        {"course_roadmap": {"onboarding_trigger": False, "completed_sections": 0}},
-    )
-    assert "Returning Learner" not in neutral_zero
-    assert "COLD START" not in neutral_zero
-    assert "check `course_roadmap` before assuming prior progress" in neutral_zero
-
-    neutral_empty = tutor_modes.coaching_frame("default", "ask", {})
-    assert "Returning Learner" not in neutral_empty
-    assert "COLD START" not in neutral_empty
+    assert "Answer the specific question" in response
+    assert "Course-Book Onboarding" not in response
+    assert "six to eight calibration items" not in response
 
 
 def test_turn1_guided_onboarding_vs_diagnostic_and_artifact_bindings():
@@ -400,20 +377,20 @@ def test_turn1_guided_onboarding_vs_diagnostic_and_artifact_bindings():
         {"course_roadmap": {"onboarding_trigger": True, "completed_sections": 0}},
         course_id="german",
         user_message="Hello I want to learn German from scratch",
-        turn_count=1,
+        turn_count=1, intent="planning",
     )
-    assert "Compact Guided Entry" in cold_guided
-    assert "900–1,350 chars" in cold_guided
+    assert "first learner turn" in cold_guided
+    assert "short concrete example" in cold_guided
 
     turn2_v2 = tutor_modes.coaching_frame(
         "default",
         "ask",
-        {"course_roadmap": {"onboarding_trigger": True, "completed_sections": 0}},
+        {"available_tools": {"simulators": ["german-syntax-builder"]}},
         course_id="german",
         user_message="Heute ich lerne Deutsch",
         turn_count=2,
     )
-    assert "lh-sim:german-syntax-builder" in turn2_v2
+    assert "installed german-syntax-builder simulator" in turn2_v2
     assert tutor_modes.match_artifact_binding("sql-databases", "WHERE amount = NULL") == "lh-sim:sql-join-explorer"
     assert tutor_modes.match_artifact_binding("python", "mutable list aliasing") == "lh-sim:scope-frame-stepper"
     assert tutor_modes.match_artifact_binding("statistics", "conditional Bayes prior") == "lh-sim:bayes-explorer"

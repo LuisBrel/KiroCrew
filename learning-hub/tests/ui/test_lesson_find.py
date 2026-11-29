@@ -129,7 +129,7 @@ def test_narrow_find_stays_visible_at_the_match_and_escape_respects_focus_mode(h
     page = open_study(harness, viewport=(320, 750), is_mobile=True, has_touch=True, color_scheme='dark')
     search = page.locator('.lh-search').bounding_box()
     study_actions = page.locator('.lh-study-top-actions').bounding_box()
-    assert study_actions['y'] >= search['y'] + search['height']
+    assert study_actions['x'] >= search['x'] + search['width']
     assert study_actions['x'] + study_actions['width'] <= 320
     page.evaluate('''(pane) => {
       const body = document.querySelector(pane);

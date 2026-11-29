@@ -1,7 +1,7 @@
 """Playwright UI verification for v0.26.26:
-- Mode/Thinking/Model dropdowns open upward (`data-placement="above"`) with 5 Mode SVG glyphs and preserved option textContent
+- Mode/Thinking/Model dropdowns open upward (`data-placement="above"`) with Mode SVG glyphs and preserved option textContent
 - Thinking effort enabled for `claude-haiku-5.5` and custom local model when live `selection-capabilities` supports it; disabled (`Fixed`) for `occamy` (`effort_supported: false`)
-- Mounted tutor: zero native `<select>`, 3-button mode switching policy group, active mode pill highlight, and non-blocking Gemini Live URL paste confirmation bar
+- Mounted tutor: zero native `<select>`, a study evidence control and a pinned mode selection, and non-blocking Gemini Live URL paste confirmation bar
 """
 from __future__ import annotations
 
@@ -62,8 +62,8 @@ def test_composer_upward_mode_icons_and_haiku_effort_unit(harness, tmp_path):
       }};
     }}""")
     assert out["placement"] == "above"
-    assert [r["val"] for r in out["optRows"]] == ["default", "debate", "coach", "apply", "guided", "case_study", "portfolio", "project_report", "research_essay", "oral_defense"]
-    assert [r["txt"] for r in out["optRows"]] == ["Normal", "Debate", "Coach", "Apply", "Guided", "Case study", "Portfolio", "Project report", "Research essay", "Oral exam"]
+    assert [r["val"] for r in out["optRows"]] == ["auto", "default", "debate", "coach", "apply", "guided", "case_study", "portfolio", "project_report", "research_essay", "oral_defense"]
+    assert [r["txt"] for r in out["optRows"]] == ["Auto", "Normal", "Debate", "Coach", "Apply", "Guided", "Case study", "Portfolio", "Project report", "Research essay", "Oral exam"]
     assert all(r["hasSvg"] for r in out["optRows"])
     assert "direct explanation" in out["statusTxt"].lower()
     assert out["haiku55"] is True
@@ -84,7 +84,7 @@ def test_mounted_tutor_mode_controls_and_gemini_paste_bar(harness, tmp_path):
     mode_btn.click()
     page.wait_for_selector('#lh-panel-tutor [data-part="mode-pop"]:not([hidden])')
     assert page.locator('#lh-panel-tutor [data-part="mode-pop"]').get_attribute("data-placement") == "above"
-    assert page.locator('#lh-panel-tutor [data-part="mode-list"] [role="option"] svg.lh-model-opt-icon').count() == 10
+    assert page.locator('#lh-panel-tutor [data-part="mode-list"] [role="option"] svg.lh-model-opt-icon').count() == 11
 
     # Pick Coach mode and verify non-default highlight state via data-value + selected option
     page.locator('#lh-panel-tutor [data-part="mode-list"] [role="option"][data-value="coach"]').click()
@@ -113,10 +113,9 @@ def test_mounted_tutor_mode_controls_and_gemini_paste_bar(harness, tmp_path):
     # Starter chip includes course-book onboarding prompt
     assert page.locator('#lh-panel-tutor [data-part="prompts"] button:has-text("How to study this course")').count() == 1
 
-    # Tutor settings shows 3-button mode switching policy group (no native <select>)
+    # Tutor settings exposes study evidence. Mode remains a conversation choice.
     page.locator('#lh-panel-tutor button[data-part="tutor-settings-button"]').click()
-    page.wait_for_selector('#lh-panel-tutor [data-part="mode-policy-group"]')
-    assert page.locator('#lh-panel-tutor [data-part="mode-policy-group"] button').count() == 3
+    page.get_by_role("button", name="Study evidence").wait_for()
     page.keyboard.press("Escape")
     h1.assert_clean(h, page)
 

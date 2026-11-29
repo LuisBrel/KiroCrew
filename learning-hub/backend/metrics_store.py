@@ -71,18 +71,27 @@ CREATE TABLE IF NOT EXISTS check_attempts (
   concept_tag TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_check_attempts_course_sec ON check_attempts(course_id, section_id, ts);
+CREATE TABLE IF NOT EXISTS check_event_receipts (
+  course_id TEXT NOT NULL,
+  slot_key TEXT NOT NULL,
+  event_id TEXT NOT NULL,
+  ts TEXT NOT NULL,
+  PRIMARY KEY(course_id, slot_key, event_id)
+);
 
 CREATE TABLE IF NOT EXISTS worksheet_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   ts TEXT NOT NULL,
   course_id TEXT NOT NULL,
   section_id TEXT,
+  slot_key TEXT,
   language TEXT NOT NULL CHECK(language IN ('python', 'sql')),
   ok INTEGER NOT NULL CHECK(ok IN (0, 1)),
   duration_ms INTEGER DEFAULT 0,
   error_kind TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_worksheet_runs_course_ts ON worksheet_runs(course_id, ts);
+CREATE INDEX IF NOT EXISTS idx_worksheet_runs_course_section ON worksheet_runs(course_id, section_id, ts);
 
 CREATE TABLE IF NOT EXISTS study_plans (
   id TEXT PRIMARY KEY,
@@ -168,6 +177,12 @@ def _open_raw(path: Path) -> sqlite3.Connection:
 
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(_DDL)
+    if not any(row[1] == "slot_key" for row in conn.execute("PRAGMA table_info(worksheet_runs)")):
+        try:
+            conn.execute("ALTER TABLE worksheet_runs ADD COLUMN slot_key TEXT")
+        except sqlite3.OperationalError as exc:
+            if "duplicate column name" not in str(exc):
+                raise
     conn.execute(
         "INSERT OR REPLACE INTO schema_meta(key, value) VALUES (?, ?)",
         ("schema_version", SCHEMA_VERSION),
@@ -408,9 +423,12 @@ def rebuild_from_canonical(db_path: Path | None = None) -> dict[str, Any]:
     if path.is_file():
         try:
             old = _open_raw(path)
+            worksheet_slot = ("slot_key" if any(row[1] == "slot_key" for row in old.execute("PRAGMA table_info(worksheet_runs)"))
+                              else "NULL AS slot_key")
             for table, cols in (
                 ("check_attempts", "ts,course_id,section_id,topic_id,slot_key,check_id,kind,correct,attempts_count,hint_used,concept_tag"),
-                ("worksheet_runs", "ts,course_id,section_id,language,ok,duration_ms,error_kind"),
+                ("check_event_receipts", "course_id,slot_key,event_id,ts"),
+                ("worksheet_runs", f"ts,course_id,section_id,language,ok,duration_ms,error_kind,{worksheet_slot}"),
                 ("study_plans", "id,course_id,created_at,horizon_days,plan_json,source,status"),
                 ("outreach_log", "ts,channel,course_id,dedup_key,title_or_preview,status,receipt_json"),
             ):
@@ -426,7 +444,8 @@ def rebuild_from_canonical(db_path: Path | None = None) -> dict[str, Any]:
         init_db(conn)
         for table, cols, rows in (
             ("check_attempts", "ts,course_id,section_id,topic_id,slot_key,check_id,kind,correct,attempts_count,hint_used,concept_tag", preserved.get("check_attempts", [])),
-            ("worksheet_runs", "ts,course_id,section_id,language,ok,duration_ms,error_kind", preserved.get("worksheet_runs", [])),
+            ("check_event_receipts", "course_id,slot_key,event_id,ts", preserved.get("check_event_receipts", [])),
+            ("worksheet_runs", "ts,course_id,section_id,language,ok,duration_ms,error_kind,slot_key", preserved.get("worksheet_runs", [])),
             ("study_plans", "id,course_id,created_at,horizon_days,plan_json,source,status", preserved.get("study_plans", [])),
             ("outreach_log", "ts,channel,course_id,dedup_key,title_or_preview,status,receipt_json", preserved.get("outreach_log", [])),
         ):
@@ -502,6 +521,7 @@ def record_check_attempt(
     topic_id: str | None = None,
     slot_key: str | None = None,
     concept_tag: str | None = None,
+    event_id: str | None = None,
     now: datetime | None = None,
     db_path: Path | None = None,
 ) -> dict[str, Any]:
@@ -511,10 +531,19 @@ def record_check_attempt(
         raise ValueError("Invalid check_id")
     if kind not in ("mcq", "numeric", "cloze"):
         raise ValueError("Unsupported check kind")
+    if event_id is not None and (not isinstance(event_id, str) or not 1 <= len(event_id) <= 200
+                                 or not isinstance(slot_key, str) or len(slot_key) > 200
+                                 or not slot_key.startswith(f"learning-{course_id}-")):
+        raise ValueError("Check event needs a valid course session and event ID")
     stamp = _now_iso(now)
     attempts = max(1, min(20, int(attempts_count)))
     conn = connect(db_path)
     try:
+        if event_id is not None and not conn.execute(
+            "INSERT OR IGNORE INTO check_event_receipts(course_id, slot_key, event_id, ts) VALUES (?, ?, ?, ?)",
+            (course_id, slot_key, event_id, stamp),
+        ).rowcount:
+            return {"recorded": False, "duplicate": True, "course_id": course_id, "check_id": check_id}
         conn.execute(
             """INSERT INTO check_attempts
                (ts, course_id, section_id, topic_id, slot_key, check_id, kind, correct, attempts_count, hint_used, concept_tag)
@@ -560,12 +589,16 @@ def record_worksheet_run(
     ok: bool,
     duration_ms: int = 0,
     section_id: str | None = None,
+    slot_key: str | None = None,
     error_kind: str | None = None,
     now: datetime | None = None,
     db_path: Path | None = None,
 ) -> dict[str, Any]:
     if course_id not in COURSES:
         raise ValueError("Unknown course")
+    if slot_key is not None and (not isinstance(slot_key, str) or len(slot_key) > 200 or
+                                 not slot_key.startswith(f"learning-{course_id}-")):
+        raise ValueError("Invalid worksheet course session")
     lang = "sql" if str(language).strip().lower() == "sql" else "python"
     stamp = _now_iso(now)
     dur = max(0, min(600_000, int(duration_ms)))
@@ -573,8 +606,8 @@ def record_worksheet_run(
     try:
         conn.execute(
             """INSERT INTO worksheet_runs
-               (ts, course_id, section_id, language, ok, duration_ms, error_kind)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+               (ts, course_id, section_id, language, ok, duration_ms, error_kind, slot_key)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
                 stamp,
                 course_id,
@@ -583,6 +616,7 @@ def record_worksheet_run(
                 1 if ok else 0,
                 dur,
                 str(error_kind)[:64] if error_kind else None,
+                slot_key,
             ),
         )
         conn.execute(
@@ -594,7 +628,7 @@ def record_worksheet_run(
                 stamp,
                 course_id,
                 str(section_id)[:128] if section_id else None,
-                "pass" if ok else "fail",
+                "execution-ok" if ok else "execution-error",
                 max(0, dur // 1000),
                 json.dumps({"language": lang, "error_kind": error_kind or ""}),
             ),
@@ -821,6 +855,8 @@ def get_course_metrics(
     course_id: str,
     *,
     section_id: str | None = None,
+    topic_id: str | None = None,
+    slot_key: str | None = None,
     now: datetime | None = None,
     sync: bool = True,
     db_path: Path | None = None,
@@ -830,30 +866,44 @@ def get_course_metrics(
     ref = now or datetime.now(timezone.utc)
     if ref.tzinfo is None:
         ref = ref.replace(tzinfo=timezone.utc)
+    ref = ref.astimezone(timezone.utc)
     cut_7d = (ref - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
     cut_30d = (ref - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
     cut_24h = (ref - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    end = _now_iso(ref)
 
+    if sync and not slot_key:
+        sync_from_canonical(db_path=db_path)
     conn = connect(db_path)
     try:
-        if sync:
-            sync_from_canonical(conn=conn, db_path=db_path)
         sec_rows = conn.execute(
-            "SELECT ts, duration_sec FROM study_events WHERE course_id = ? AND event_type = 'focus_stop' AND ts >= ?",
-            (course_id, cut_30d),
-        ).fetchall()
+            "SELECT ts, duration_sec FROM study_events WHERE course_id = ? AND event_type = 'focus_stop' AND ts BETWEEN ? AND ?",
+            (course_id, cut_30d, end),
+        ).fetchall() if not slot_key else []
         focus_7d_sec = sum(int(r["duration_sec"] or 0) for r in sec_rows if r["ts"] >= cut_7d)
         focus_30d_sec = sum(int(r["duration_sec"] or 0) for r in sec_rows)
         active_days = {r["ts"][:10] for r in sec_rows if int(r["duration_sec"] or 0) > 0}
 
-        chk_rows = conn.execute(
-            "SELECT ts, section_id, correct FROM check_attempts WHERE course_id = ? ORDER BY ts DESC, id DESC LIMIT 100",
-            (course_id,),
-        ).fetchall()
-        chk_total = len(chk_rows)
-        chk_passed = sum(1 for r in chk_rows if int(r["correct"]) == 1)
-
-        sec_chk_rows = [r for r in chk_rows if section_id and r["section_id"] == section_id]
+        base = "course_id = ? AND ts BETWEEN ? AND ?"
+        base_args = (course_id, cut_30d, end)
+        if slot_key:
+            base += " AND slot_key = ?"
+            base_args += (slot_key,)
+        checks = conn.execute(f"SELECT COUNT(*) AS n, SUM(correct) AS passed FROM check_attempts WHERE {base}",
+                              base_args).fetchone()
+        chk_total, chk_passed = checks["n"], checks["passed"] or 0
+        condition, scope_args = "", ()
+        if section_id:
+            condition, scope_args = " AND section_id = ?", (section_id,)
+            if topic_id:
+                condition += " AND (topic_id = ? OR topic_id IS NULL)"
+                scope_args += (topic_id,)
+        elif topic_id:
+            condition, scope_args = " AND topic_id = ?", (topic_id,)
+        sec_chk_rows = conn.execute(
+            f"SELECT ts, correct, attempts_count, hint_used FROM check_attempts WHERE {base}{condition} ORDER BY ts DESC, id DESC",
+            base_args + scope_args,
+        ).fetchall() if condition else []
         consecutive_misses_24h = 0
         for r in sec_chk_rows:
             if r["ts"] < cut_24h:
@@ -863,20 +913,22 @@ def get_course_metrics(
             else:
                 break
         sec_passed = sum(1 for r in sec_chk_rows if int(r["correct"]) == 1)
+        assisted = [r for r in sec_chk_rows if r["hint_used"] or r["attempts_count"] > 1]
+        independent = [r for r in sec_chk_rows if not r["hint_used"] and r["attempts_count"] == 1]
 
         ws_rows = conn.execute(
-            "SELECT ts, section_id, language, ok FROM worksheet_runs WHERE course_id = ? ORDER BY ts DESC, id DESC LIMIT 50",
-            (course_id,),
+            f"SELECT ts, section_id, language, ok FROM worksheet_runs WHERE {base} ORDER BY ts DESC, id DESC",
+            base_args,
         ).fetchall()
-        ws_sec_rows = [r for r in ws_rows if not section_id or r["section_id"] == section_id or r["section_id"] is None]
+        ws_sec_rows = [r for r in ws_rows if section_id and r["section_id"] == section_id]
         card_rows = conn.execute(
-            "SELECT outcome FROM study_events WHERE course_id = ? AND event_type = 'card_review' AND ts >= ?",
-            (course_id, cut_30d),
-        ).fetchall()
+            "SELECT outcome FROM study_events WHERE course_id = ? AND event_type = 'card_review' AND ts BETWEEN ? AND ?",
+            (course_id, cut_30d, end),
+        ).fetchall() if not slot_key else []
         voice_count = conn.execute(
             "SELECT COUNT(*) AS n FROM study_events WHERE course_id = ? AND event_type = 'voice_import'",
             (course_id,),
-        ).fetchone()["n"]
+        ).fetchone()["n"] if not slot_key else None
 
         summary = {
             "course_id": course_id,
@@ -890,18 +942,28 @@ def get_course_metrics(
             "section_consecutive_misses_24h": consecutive_misses_24h,
             "worksheet_runs_total": len(ws_rows),
             "worksheet_runs_section": len(ws_sec_rows),
-            "worksheet_passed_section": sum(1 for r in ws_sec_rows if int(r["ok"]) == 1),
+            "worksheet_execution_ok_section": sum(int(r["ok"]) for r in ws_sec_rows),
+            "worksheet_passed_section": 0,  # legacy compatibility: execution contains no correctness grade
             "worksheet_last_language": ws_rows[0]["language"] if ws_rows else None,
             "card_reviews_30d": len(card_rows),
             "card_lapses_30d": sum(1 for r in card_rows if r["outcome"] == "lapse"),
-            "voice_imports_total": int(voice_count),
+            "voice_imports_total": voice_count,
+            "evidence": {
+                "window_days": 30,
+                "scope": {"course_id": course_id, "section_id": section_id, "topic_id": topic_id, "slot_key": slot_key},
+                "graded_checks": {"correct": sec_passed, "attempts": len(sec_chk_rows)},
+                "assisted_checks": {"correct": sum(int(r["correct"]) for r in assisted), "attempts": len(assisted)},
+                "independent_checks": {"correct": sum(int(r["correct"]) for r in independent), "attempts": len(independent)},
+                "worksheet_execution": {"succeeded": sum(int(r["ok"]) for r in ws_sec_rows), "runs": len(ws_sec_rows)},
+            },
         }
-        src_hash = hashlib.sha256(json.dumps(summary, sort_keys=True).encode("utf-8")).hexdigest()[:16]
-        conn.execute(
-            "INSERT OR REPLACE INTO coaching_snapshots(course_id, updated_at, source_hash, summary_json) VALUES (?, ?, ?, ?)",
-            (course_id, _now_iso(ref), src_hash, json.dumps(summary, ensure_ascii=False)),
-        )
-        conn.commit()
+        if not (section_id or topic_id or slot_key):
+            src_hash = hashlib.sha256(json.dumps(summary, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+            conn.execute(
+                "INSERT OR REPLACE INTO coaching_snapshots(course_id, updated_at, source_hash, summary_json) VALUES (?, ?, ?, ?)",
+                (course_id, end, src_hash, json.dumps(summary, ensure_ascii=False)),
+            )
+            conn.commit()
         return summary
     finally:
         conn.close()

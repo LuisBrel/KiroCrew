@@ -275,7 +275,7 @@ def start(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, 
             _write(course, data)
         if running is not None:
             return {"status": "running", "exam": public(running, moment)}
-    draw = practice.mixed_set(course, n, moment, hub=hub, package=package, root=root)
+    draw = practice.mixed_set(course, n, moment, hub=hub, package=package, root=root, syllabus_only=True)
     if draw.get("set") is None:
         return {"status": "not-enough-practice", "exam": None, "practised_topics": draw.get("practised_topics", 0),
                 "needed": draw.get("needed", 2)}

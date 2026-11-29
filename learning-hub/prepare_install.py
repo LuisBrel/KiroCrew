@@ -268,6 +268,15 @@ def prepare(source_root, destination, installed_root, ambient_path, python_comma
         raise ValueError("Course-bound MCP entry point is missing")
     if "mcp/conductor.py" not in files:
         raise ValueError("App-level conductor MCP entry point is missing")
+    if "backend/worksheet_routes.py" in files:
+        runtime = "runtime/worksheet/"
+        index = _object(files.get(runtime + "manifest.json", b"{}"))
+        assets = index.get("assets")
+        if not isinstance(assets, dict) or "python_stdlib.zip" not in assets or any(
+            runtime + name not in files or hashlib.sha256(files[runtime + name]).hexdigest() != digest
+            for name, digest in assets.items()
+        ):
+            raise ValueError("Pinned offline worksheet assets are missing or do not match their manifest")
     # Every declared skill must ship with the candidate, so installing the app
     # brings its skills (and the runtime the learning router points at) with it.
     skills = manifest.get("skills", [])

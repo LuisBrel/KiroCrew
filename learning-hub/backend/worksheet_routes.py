@@ -5,19 +5,21 @@ import asyncio
 import base64
 import hashlib
 import json
-from pathlib import Path
 
 from aiohttp import web
 
-ROOT = Path(__file__).resolve().parents[1] / "runtime" / "worksheet"
+from .worksheet_runtime import ROOT
 HEADER = {"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-cache"}
 
 
 async def asset(request, _ctx=None):
     """Expose the pinned runtime assets; learner files live outside this directory."""
     name = request.match_info["name"]
-    allowed = await asyncio.to_thread(lambda: json.loads((ROOT / "manifest.json").read_text())["assets"])
-    if name not in allowed and name not in {"manifest.json", "kernel.js"}:
+    try:
+        allowed = await asyncio.to_thread(lambda: json.loads((ROOT / "manifest.json").read_text())["assets"])
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise web.HTTPNotFound(text="Offline worksheet assets are unavailable") from exc
+    if (name not in allowed and name not in {"manifest.json", "kernel.js"}) or not (ROOT / name).is_file():
         raise web.HTTPNotFound()
     return web.FileResponse(ROOT / name, headers=HEADER)
 

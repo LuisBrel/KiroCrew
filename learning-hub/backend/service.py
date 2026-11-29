@@ -205,8 +205,8 @@ def _merge_outline_done(course, units):
     ]
 
 
-def _outline(course, units, source):
-    merged_units = _merge_outline_done(course, units)
+def _outline(course, units, source, *, include_progress=True):
+    merged_units = _merge_outline_done(course, units) if include_progress else units
     return {"course_id": course, "state": "ready", "source": source, "units": merged_units,
             "sections": sum(len(u["sections"]) for u in merged_units)}
 
@@ -216,7 +216,7 @@ def _no_outline(course, detail):
             "detail": detail}
 
 
-def published_outline(course):
+def published_outline(course, *, include_progress=True):
     """The published guide's outline (F5 ``<app data>/guides/<id>/learner_view.json``, written by C3).
 
     Reads one file, cached by its stamp, so the course view and the course list stay cheap."""
@@ -244,7 +244,7 @@ def published_outline(course):
         cached = _PUBLISHED[course] = (key, _outline_units(view))
     if not any(u["sections"] for u in cached[1]):
         return _no_outline(course, "The published study guide has no sections.")
-    return _outline(course, cached[1], "published")
+    return _outline(course, cached[1], "published", include_progress=include_progress)
 
 
 def _attach_syntea_outline_summary(course: str, payload: dict) -> dict:
@@ -288,15 +288,15 @@ def _attach_syntea_outline_summary(course: str, payload: dict) -> dict:
     return payload
 
 
-def course_outline(course):
+def course_outline(course, *, include_progress=True):
     """``GET /courses/<id>/outline``: the published guide, else the course contract.
 
     The contract fallback goes through render_bridge.guide_view, the same view the
     study route renders sections from, so the outline never lists a section the
     study route cannot open."""
-    published = published_outline(course)
+    published = published_outline(course, include_progress=include_progress)
     if published["state"] == "ready":
-        return _attach_syntea_outline_summary(course, published)
+        return _attach_syntea_outline_summary(course, published) if include_progress else published
     try:
         import render_bridge
         view, source = render_bridge.guide_view(course)
@@ -306,7 +306,8 @@ def course_outline(course):
     units = _outline_units(view) if isinstance(view, dict) else []
     if not any(u["sections"] for u in units):
         return published
-    return _attach_syntea_outline_summary(course, _outline(course, units, source or "foundations"))
+    outline = _outline(course, units, source or "foundations", include_progress=include_progress)
+    return _attach_syntea_outline_summary(course, outline) if include_progress else outline
 
 
 _SECTION_DROP_KEYS = frozenset({

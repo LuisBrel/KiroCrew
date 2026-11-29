@@ -26,7 +26,7 @@ def open_study(harness, viewport=(1440, 1000)):
 
 
 def guide_button(page):
-    return page.locator('#lh-panel-study .lh-toolbar .lh-btn', has_text='Study guide')
+    return page.locator('.lh-topbar .lh-top-study-media .lh-btn', has_text='Study guide')
 
 
 def save_button(page):

@@ -242,12 +242,11 @@ def test_contrast_shorthand_renders_comparison_nodes(engines, left, right):
 
 
 @pytest.mark.parametrize("course_id", COURSES)
-def test_course_tutor_prompt_allows_two_simulators_and_one_visual(course_id):
+def test_course_tutor_prompt_allows_one_simulator_and_one_visual(course_id):
     agent = LH / "agents" / f"{course_id}.json"
     prompt = json.loads(agent.read_text(encoding="utf-8"))["prompt"]
-    assert "Interactive Simulators (`lh-sim`): Max 1 per reply" not in prompt
     interactive = prompt.split("INTERACTIVE CHIPS, INLINE CHECKS, SIMULATORS & NATIVE ACTIONS:\n")[1]
-    assert "Interactive Simulators (`lh-sim`): Max 2 per reply" in interactive
+    assert "Interactive Simulators (`lh-sim`): At most one per reply" in interactive
     visual = next(line for line in interactive.splitlines() if "Visual Diagrams (`visual`):" in line)
     assert "At most 1 fenced ```visual JSON block per reply" in visual and "course-relevant" in visual
 
@@ -255,8 +254,6 @@ def test_course_tutor_prompt_allows_two_simulators_and_one_visual(course_id):
 @pytest.mark.parametrize("course_id", COURSES)
 def test_coaching_frame_guides_modality_selection_for_each_course(course_id):
     frame = tutor_modes.coaching_frame("default", "manual", {}, course_id=course_id)
-    ladder = next(line for line in frame.splitlines() if line.startswith("Modality Decision Ladder:"))
-    for phrase in ("MathML", "$...$", r"\[...\]", "`visual` SVG", "static structure, contrast, or plots",
-                   "`lh-sim` (max 2 per reply)", "interactive exploration", "`lh-check` for active recall",
-                   "`lh-debate` for argumentation", "`lh-project` or the worksheet for code/SQL"):
-        assert phrase in ladder
+    assert "Use at most one relevant lh-sim and up to two lh-check blocks" in frame
+    assert "only available_tools.allowlisted_actions" in frame
+    assert "continue with a suitable in-chat task" in frame

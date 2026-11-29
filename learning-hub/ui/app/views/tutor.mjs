@@ -6,8 +6,8 @@
  * R16 H1: a KiroCrew-style composer bar (composer.mjs): the box grows with its text, Enter
  * sends, Shift+Enter breaks the line, and Send becomes Stop while the tutor's turn runs.
  * The model picker (host GET /api/models + the per-session switch) sits in the bar.
- * R17 K9 (G2): beside it, the mode picker (Normal / Debate). Debate goes with the learner's own
- * messages only; the tutor's lh-debate turn is drawn as cards by the server renderer.
+ * The mode picker saves the learner's selection for this conversation. Auto can choose
+ * a different approach for each turn. The Study evidence control reads measured outcomes.
  * The side lists past conversations; quick actions open the shared quiz and flashcard
  * dialogs, ask for a worked solution or another explanation, and show weak areas.
  *
@@ -22,7 +22,7 @@ import {findSection} from '../store.mjs';
 import {friendlyError, plainTitle} from '../api.mjs';
 import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS, tutorTopic, historyFrom, TUTOR_MODE_ITEMS,
   PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool} from '../chat.mjs';
-import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
+import {copyGeminiLivePrompt, voiceOutcomeText} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
 import {formatClock} from '../timer.mjs';
@@ -39,6 +39,7 @@ import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-ch
 import {hydrateSimulators} from '../artifacts/sims/registry.mjs';
 import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
+import {createLessonFind} from '../lesson-find.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 const TUTOR_SURFACE_KEY = 'learning-hub:tutor-surface:v1:';
@@ -208,7 +209,7 @@ export function guidedRestoreDecision(storedOpen, storedSurface) {
 }
 
 export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
-  const {api, store, dialog, toast} = ctx;
+  const {api, store, dialog, toast, findTools} = ctx;
   ensureStyles(el);
   const render = createRenderClient(api, {win});
   const storage = safeStorage(win);
@@ -216,7 +217,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   let session = null, unsubscribe = null, items = new Map(), cards = new Map(), visible = false, courseId = null;
   let guidedOpen = false, projectOpen = false, chatExpanded = false, journeyDispose = null, guidedAlignTimer = 0, guidedAlignUntil = 0;
   let generation = -1, shownDraft = null, historyDialog = null, practiceModel = null, topicId = null, guideKey = '', wantedHistory = null;
-  let worksheet = null;
+  let worksheet = null, requestedMode = '';
   // Add-on state for the open conversation (R16 hook contract).
   let hookKey = '', hookMods = [], hookLife = null, replySubs = new Set(), replyBaseline = null, fired = new Set(), extras = [];
 
@@ -280,6 +281,23 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     elapsedTimer = win.setInterval(paint, 1000);
   }
   const log = h('ol', {id: logId, class: 'lh-log', attrs: {role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversation with your tutor'}});
+  const chatFind = createLessonFind(el, {
+    scope: 'conversation',
+    roots: pane => pane.querySelectorAll(':scope > .lh-msg > .lh-bubble > .lh-chat-message-content, :scope > .lh-chat-event, :scope > .lh-step, :scope > .lh-stopped'),
+    keyFor: root => {
+      const data = root.closest('li[data-key]')?.dataset;
+      return data?.findKey || data?.key || null;
+    },
+    onQuery: query => {
+      findingHistory = !!query;
+      if (query) searchEarlierMessages();
+      else cancelHistoryRead();
+    },
+    onClose: () => { findingHistory = false; cancelHistoryRead(); },
+    onRetry: () => searchEarlierMessages({retry: true}),
+    onReveal: () => follower.stopFollowing(),
+    overlayAnchor: () => head,
+  });
   const typing = h('span', {class: 'lh-typing', hidden: true, dataset: {part: 'typing'}, attrs: {role: 'status'}});
   const jump = button('Jump to the newest message', {icon: 'arrow', cls: 'lh-jump', onClick: () => follower.toBottom()});
   jump.hidden = true;
@@ -308,21 +326,23 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   }
 
   async function runGeminiImport() {
-    if (!detectedGeminiUrl || !courseId) return;
+    const target = session, id = target?.state().sessionId;
+    if (!detectedGeminiUrl || !courseId || !target) return;
     const urlToImport = detectedGeminiUrl;
     geminiBar.hidden = true;
     note.textContent = 'Scanning Gemini Live chat with Ego Lite…';
     try {
-      const res = await api.ingestVoiceSession(courseId, {mode: 'url', chat_url: urlToImport});
+      const res = await api.ingestVoiceSession(courseId, {mode: 'url', chat_url: urlToImport,
+        ...(id ? {session_id: id} : {})});
+      if (session !== target || target.state().sessionId !== id) return;
       composer.setValue('');
       session?.setDraft('');
       detectedGeminiUrl = '';
       skippedGeminiUrl = '';
-      session?.refreshCoachingState?.(store.get().route?.section || '');
-      const doubts = res?.unresolved_doubts?.length || 0;
-      toast(`Imported Gemini Live session (${doubts} open doubt${doubts === 1 ? '' : 's'} tracked).`);
-      note.textContent = 'Gemini Live session imported.';
+      toast('Gemini Live report imported.');
+      note.textContent = voiceOutcomeText(res?.ingested);
     } catch (err) {
+      if (session !== target || target.state().sessionId !== id) return;
       note.textContent = friendlyError(err);
       toast(friendlyError(err));
     }
@@ -402,8 +422,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     onPick: val => pickEffort(val)});
   const modelNote = h('p', {id: modelNoteId, class: 'lh-model-note', attrs: {'aria-live': 'polite'}, dataset: {part: 'model-note'}});
   const modeMenu = createModelMenu({label: 'Tutor mode', kicker: 'Mode', part: 'mode',
-    hint: 'Choose how the tutor teaches on your next message.', preferAbove: true, inlineNote: true,
-    onPick: id => { if (session) session.setTutorMode(id, {source: 'manual'}); }});
+    hint: 'A manual choice stays active until you choose Auto.', preferAbove: true, inlineNote: true,
+    onPick: id => { session?.setTutorMode(id); }});
+  const approachNote = h('p', {class: 'lh-small lh-tutor-approach', hidden: true, dataset: {part: 'tutor-approach'}});
   const composerOptions = h('div', {class: 'lh-composer-options'}, modelMenu.el, effortMenu.el, modeMenu.el);
   const optionsBtn = button('Options', {icon: 'tools', cls: 'lh-tutor-options-button', attrs: {'aria-haspopup': 'dialog'},
     onClick: () => {
@@ -434,37 +455,21 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   expandBtn.addEventListener('click', () => setChatExpanded(!chatExpanded, {focus: true}));
   const liveVoiceBtn = button('Gemini Live prompt', {icon: 'mic', attrs: {
     title: 'Copy a live-voice study prompt for Gemini Live (tailored to this course and section)',
-  }, onClick: () => copyGeminiLivePrompt(ctx)});
+  }, onClick: () => openVoicePrompt()});
   liveVoiceBtn.dataset.part = 'gemini-live-prompt';
-  const POLICY_OPTS = [
-    ['ask', 'Ask first'],
-    ['auto', 'Auto + Undo'],
-    ['manual', 'Manual'],
-  ];
-  let currentPolicy = 'ask';
-  const modePolicyGroup = h('div', {
-    class: 'lh-chip-group',
-    attrs: {role: 'group', 'aria-label': 'Automatic mode switching policy'},
-    dataset: {part: 'mode-policy-group'},
-  }, ...POLICY_OPTS.map(([val, label]) => h('button', {
-    type: 'button',
-    class: 'lh-btn-sm' + (val === 'ask' ? ' is-active' : ''),
-    dataset: {policy: val},
-    attrs: {'aria-pressed': val === 'ask' ? 'true' : 'false'},
-    text: label,
-    onClick: () => { syncModePolicy(val); session?.setModeSwitchPolicy?.(val); },
-  })));
-  function syncModePolicy(val) {
-    currentPolicy = val || 'ask';
-    for (const btn of modePolicyGroup.querySelectorAll('button[data-policy]')) {
-      const active = btn.dataset.policy === currentPolicy;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    }
+  function voiceAvailable() {
+    return win.navigator.onLine !== false && typeof api.paths.geminiLivePrompt === 'function'
+      && !!store.get().route.section && ['german', 'german-c1', 'spanish', 'communication-business'].includes(courseId);
   }
-  const coachingSettingsBox = h('div', {class: 'lh-tutor-coaching-settings', dataset: {part: 'coaching-settings'}},
-    h('span', {class: 'lh-small', text: 'Tutor mode switching'}),
-    modePolicyGroup,
+  function openVoicePrompt(options) {
+    const s = session?.state();
+    return copyGeminiLivePrompt(ctx, {includeHistory: s?.carryContext !== false, sessionId: s?.sessionId, ...options});
+  }
+  const coachingSettingsBox = h('div', {class: 'lh-tutor-coaching-settings'},
+    button('Study evidence', {icon: 'chart', cls: 'lh-btn-sm', onClick: () => {
+      settings.close(false);
+      showCoachingEvidence();
+    }}),
     button('Reminders & iMessage', {cls: 'lh-btn-sm', onClick: () => {
       settings.close(false);
       openOutreachDialog({api, dialog, toast, courseId});
@@ -472,7 +477,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const settingsSlot = h('div', {class: 'lh-settings-slot', dataset: {part: 'settings-slot'}});
   const settingsBtn = button('Tutor settings', {icon: 'gear', iconOnly: true, cls: 'lh-chat-expand',
     attrs: {'aria-haspopup': 'dialog', 'aria-label': 'Tutor settings'},
-    title: 'Manage mode switching, Reminders/iMessage, resource suggestions and study packs'});
+    title: 'Open study evidence, Reminders, voice settings and study packs'});
   settingsBtn.appendChild(h('span', {class: 'lh-vh', text: 'Tutor settings'}));
   settingsBtn.dataset.part = 'tutor-settings-button';
   const settingsPanel = h('div', {id: 'lh-tutor-settings-panel', class: 'lh-pop', attrs: {role: 'dialog', 'aria-label': 'Tutor settings'}, dataset: {part: 'tutor-settings'}},
@@ -480,9 +485,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const settings = attachPopover(settingsBtn, settingsPanel);
   const settingsAnchor = h('span', {class: 'lh-pop-anchor'}, settingsBtn, settingsPanel);
   const focusTopic = h('p', {class: 'lh-focus-topic', dataset: {part: 'focus-topic'}, hidden: true});
+  const headActions = h('div', {class: 'lh-chat-head-actions'}, settingsAnchor, expandBtn, newChat);
+  if (!findTools) headActions.append(chatFind.trigger);
+  else findTools.append(chatFind.trigger);
   const head = h('div', {class: 'lh-chat-head'},
-    h('div', null, h('h2', {text: 'Course tutor'}), focusTopic),
-    h('div', {class: 'lh-chat-head-actions'}, settingsAnchor, expandBtn, newChat));
+    h('div', null, h('h2', {text: 'Course tutor'}), focusTopic, approachNote),
+    headActions);
   const chips = h('div', {class: 'lh-prompts', dataset: {part: 'prompts'}});
   const history = h('ul', {class: 'lh-history', dataset: {part: 'history'}});
   const chatsBtn = button('Chats', {icon: 'chat', cls: 'lh-tutor-chats',
@@ -496,7 +504,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     title: 'Write, run and check Python, SQL, statistics or math locally',
     onClick: () => openPracticeWorksheet()});
   function syncWorksheetButton(id) {
-    const writing = ['german', 'communication-business', 'interdisciplinary-knowledge'].includes(id);
+    const writing = ['german', 'german-c1', 'spanish', 'communication-business', 'interdisciplinary-knowledge'].includes(id);
     const span = worksheetBtn.querySelector('span');
     if (span) span.textContent = writing ? 'Scratchpad' : 'Worksheet';
     worksheetBtn.title = writing
@@ -512,7 +520,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       button('My weak areas', {icon: 'chart', title: 'See topics to review based on saved practice', onClick: () => showWeakAreas()}),
       liveVoiceBtn,
       button('Import Gemini Live session', {icon: 'mic', title: 'Add a report from a Gemini Live study session to this course',
-        onClick: () => copyGeminiLivePrompt(ctx, {initialView: 'ingest'})}),
+        onClick: () => openVoicePrompt({initialView: 'ingest'})}),
       fullChat, headerSlot,
       button('Tutor controls', {icon: 'book', title: 'See what the tutor controls do', onClick: () => openControlHelp()})));
   const more = attachPopover(moreBtn, morePanel);
@@ -550,8 +558,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     },
     onClose: () => toggleProjectQuick(false, {focus: true}),
   });
+  const suggestionBox = h('div', {class: 'lh-tutor-next-activity', hidden: true, dataset: {part: 'adaptive-suggestion'}});
   const chatBody = h('div', {class: 'lh-chat-body', dataset: {part: 'tutor-conversation'}},
-    statusBox, log, jump, h('div', {class: 'lh-chat-activity'}, typing, elapsed));
+    statusBox, log, jump, suggestionBox, h('div', {class: 'lh-chat-activity'}, typing, elapsed));
   const chat = h('section', {class: 'lh-card lh-chat', attrs: {'aria-label': 'Course tutor'}},
     head, chatBody, projectQuick.el, h('div', {class: 'lh-chat-controls'}, actions, tools), composer.form);
   const historyCard = h('section', {class: 'lh-card'}, h('h2', {text: 'Your conversations'}), history);
@@ -586,13 +595,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const id = target?.state().sessionId;
     if (worksheet || !id) return;
     const handle = openWorksheet({root: el, win, dialog, render, api, course: courseId, sessionId: id,
-      sectionId: store.get().route?.section || null, topic: topicTitle(), fromCode,
+      sectionId: store.get().route?.section || null, slotKey: target.state().slot, topic: topicTitle(), fromCode,
       onAsk: prompt => {
         const current = composer.value().trim();
         if (target === session) fill(current ? `${current}\n\n${prompt}` : prompt);
       }});
     worksheet = handle;
     handle.done.then(() => { if (worksheet === handle) worksheet = null; });
+    return handle;
   }
   function openNewChat() {
     if (!session) return;
@@ -621,7 +631,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     }
   }
   const tutorLayout = h('div', {class: 'lh-tutor', dataset: {guidedOpen: 'false', expanded: 'false'}}, chat, side);
-  el.appendChild(tutorLayout);
+  el.append(chatFind.bar, tutorLayout);
   const disposeHints = mountTutorHints(el, win);
   for (const control of el.querySelectorAll('.lh-chat-controls [title], .lh-chat-head-actions [title]')) tutorHint(control);
   /** Escape leaves study-focus mode and returns focus to the control, matching the shell's own
@@ -635,6 +645,90 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   };
   el.addEventListener('keydown', onFocusKey);
   const follower = createScrollFollower(log, {onChange: following => { if (following) jump.hidden = true; }});
+  let findingHistory = false, historyRead = null, olderCursor = null, historyError = false;
+  let archive = [], archiveKeys = [], lastLiveRows = null, lastLiveCursor = null;
+  function cancelHistoryRead() {
+    historyRead?.abort();
+    historyRead = null;
+    historyError = false;
+    chatFind.setCoverage();
+  }
+
+  function resetHistoryFind() {
+    chatFind.setPane(null);
+    cancelHistoryRead();
+    olderCursor = null;
+    archive = [];
+    archiveKeys = [];
+    lastLiveRows = null;
+    lastLiveCursor = null;
+  }
+
+  function retainRowsThatLeaveTheLivePage(s) {
+    if (lastLiveRows === s.rows) return;
+    if (olderCursor !== null && lastLiveRows && s.historyCursor > lastLiveCursor) {
+      const seen = new Set(rowKeys(s.rows));
+      const previousKeys = rowKeys(lastLiveRows);
+      const boundary = previousKeys.findIndex(key => seen.has(key) && !key.startsWith('i-'));
+      if (boundary < 0) {
+        cancelHistoryRead();
+        olderCursor = null;
+        archive = [];
+        archiveKeys = [];
+      } else if (boundary > 0) {
+        archive.push(...lastLiveRows.slice(0, boundary));
+        archiveKeys.push(...previousKeys.slice(0, boundary).map(key => key.startsWith('i-') ? `archive-tail-${lastLiveCursor}-${key}` : key));
+      }
+    }
+    lastLiveRows = s.rows;
+    lastLiveCursor = s.historyCursor;
+  }
+
+  async function searchEarlierMessages({retry = false} = {}) {
+    const target = session, s = target?.state();
+    if (!findingHistory || !s || historyRead || (historyError && !retry)) return;
+    if (!s.everRead || s.readError) {
+      chatFind.setCoverage(s.readError ? 'Partial coverage. The conversation could not be read.' : 'Reading the conversation…');
+      return;
+    }
+    if (s.historyUnavailable) {
+      chatFind.setCoverage('The saved conversation is unavailable.');
+      return;
+    }
+    let before = olderCursor ?? s.historyCursor;
+    if (before === 0) { chatFind.setCoverage(); return; }
+    if (before === null) {
+      chatFind.setCoverage('Partial coverage. Earlier messages could not be verified.', true);
+      if (retry) void target.poll();
+      return;
+    }
+    const request = new win.AbortController();
+    olderCursor = before;
+    historyRead = request;
+    historyError = false;
+    chatFind.setCoverage('Searching earlier messages…');
+    try {
+      while (before > 0 && !request.signal.aborted) {
+        const page = await target.readEarlier(before, request.signal);
+        if (!page || request.signal.aborted || session !== target) return;
+        const keys = rowKeys(page.rows).map(key => key.startsWith('i-') ? `archive-${before}-${key}` : key);
+        archive = [...page.rows, ...archive];
+        archiveKeys = [...keys, ...archiveKeys];
+        olderCursor = before = page.cursor;
+        drawLog(s);
+        await Promise.allSettled(keys.map(key => items.get(key)?.done));
+      }
+      if (!request.signal.aborted) chatFind.setCoverage();
+    } catch {
+      if (!request.signal.aborted && session === target) {
+        historyError = true;
+        chatFind.setCoverage('Partial coverage. Earlier messages could not be loaded.', true);
+      }
+    } finally {
+      if (historyRead === request) historyRead = null;
+    }
+  }
+
   const stopGuidedAutoAlign = () => { guidedAlignUntil = 0; };
   log.addEventListener('scroll', () => log.toggleAttribute('data-scrolled', log.scrollTop > 1), {passive: true});
   log.addEventListener('pointerdown', stopGuidedAutoAlign);
@@ -673,6 +767,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     focusTopic.textContent = chatExpanded ? focusTitle(currentTopic) : currentTopic;
     const root = appRoot();
     if (root) root.dataset.tutorFocus = (chatExpanded && visible) ? 'true' : 'false';
+    const findPlacement = chatExpanded && visible ? headActions : findTools || headActions;
+    if (chatFind.trigger.parentNode !== findPlacement) findPlacement.append(chatFind.trigger);
     if (chatExpanded && visible) fitChat();
   }
   function setChatExpanded(next, {focus = false, remember = true} = {}) {
@@ -772,7 +868,6 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   }
 
   const artifactRows = new WeakMap();
-  const handledModeKeys = new Map();
   let lastActionAt = 0;
 
   function fillWithoutHijack(text) {
@@ -786,17 +881,17 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   function defaultActionWorksheetLang() {
     if (courseId === 'sql-databases') return 'sql';
-    if (['german', 'interdisciplinary-knowledge', 'communication-business'].includes(courseId)) return 'scratchpad';
+    if (['german', 'german-c1', 'spanish', 'interdisciplinary-knowledge', 'communication-business'].includes(courseId)) return 'scratchpad';
     return 'python';
   }
 
   const LH_ACTION_HANDLERS = Object.freeze({
     open_section: p => {
-      if (p.unit_id && p.section_id) { ctx.navigate({unit: p.unit_id, section: p.section_id, view: 'study'}); return; }
       const outline = store.get().course.outline;
-      const u = outline?.units?.find(unit => unit.sections?.some(s => s.id === p.section_id));
-      if (u && p.section_id) ctx.navigate({unit: u.id, section: p.section_id, view: 'study'});
-      else ctx.navigate({view: 'study'});
+      const unit = outline?.units?.find(u => (!p.unit_id || p.unit_id === u.id) && u.sections?.some(s => s.id === p.section_id));
+      if (!unit) { toast('That lesson is unavailable. Continue with your question in this chat.'); return false; }
+      ctx.navigate({unit: unit.id, section: p.section_id, view: 'study'});
+      return true;
     },
     open_tab: p => ctx.navigate({view: p.tab}),
     start_timer: p => api.post(api.paths.studyTimerAction('start'), {
@@ -805,29 +900,34 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       preset: 'custom',
       focus_minutes: p.minutes || 25,
     }).then(() => toast(`Started ${p.minutes || 25}-minute focus timer.`), err => toast(friendlyError(err))),
-    review_flashcards: () => practise('flashcards'),
+    review_flashcards: (p, opts) => practise('flashcards', {...opts, scope: p.scope}),
     open_worksheet: p => {
       const lang = p.language === 'scratchpad' ? 'scratchpad' : (worksheetLanguage(p.language) || defaultActionWorksheetLang());
-      openPracticeWorksheet({language: lang, text: p.seed_text || ''});
+      if (p.section_id && p.section_id !== store.get().route.section) return false;
+      return openPracticeWorksheet({language: lang, text: p.seed_text || ''});
     },
-    copy_gemini_prompt: () => copyGeminiLivePrompt(ctx),
-    open_voice_import: () => copyGeminiLivePrompt(ctx, {initialView: 'ingest'}),
-    switch_mode: p => session?.setTutorMode(p.mode, {source: 'accepted'}),
+    copy_gemini_prompt: (p, opts) => voiceAvailable() && (!p.section_id || p.section_id === store.get().route.section) &&
+      openVoicePrompt({onEvidence: () => opts?.onDone?.([{saved: true}])}),
+    open_voice_import: () => openVoicePrompt({initialView: 'ingest'}),
     draft_reminders_preview: () => openOutreachDialog({api, dialog, toast, courseId, initialPreview: 'reminders'}),
-    start_quiz: () => practise('quiz'),
+    start_quiz: (p, opts) => practise('quiz', {...opts, sectionId: p.section_id}),
     open_guided_study: () => openGuided({focus: false}),
     run_worked_solution: p => fillWithoutHijack(ACTION_TEXT.worked(p.topic || topicTitle())),
     run_exam_exercise: p => fillWithoutHijack(ACTION_TEXT.exam(p.topic || topicTitle())),
     start_trivia: () => practise('trivia'),
     start_mixed_practice: () => practise('mixed'),
-    start_mock_exam: () => {
-      ctx.store?.set?.({practiceIntent: 'exam'});
+    start_mock_exam: (_params, activity) => {
+      ctx.store?.set?.({practiceIntent: activity?.onDone
+        ? {view: 'exam', courseId, onFinished: () => activity.onDone([{saved: true}])}
+        : 'exam'});
       ctx.navigate({view: 'practice'});
+      return store.get().route.view === 'practice';
     },
     start_exam_steps: p => practise('steps', {sectionId: p.section_id}),
     open_project_studio: p => {
       if (p?.project_id) setActiveProject(courseId, p.project_id);
       ctx.navigate({view: 'projects'});
+      return store.get().route.view === 'projects';
     },
     show_weak_areas: () => showWeakAreas(),
     open_end_session: () => {
@@ -837,81 +937,131 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     },
   });
 
-  function runAllowlistedAction(act) {
-    const kind = act?.kind;
-    const handler = kind && Object.hasOwn(LH_ACTION_HANDLERS, kind) ? LH_ACTION_HANDLERS[kind] : null;
-    if (!handler) return;
-    handler(act?.params || {});
+  function runAllowlistedAction(act, options) {
+    const handler = act?.kind && Object.hasOwn(LH_ACTION_HANDLERS, act.kind) ? LH_ACTION_HANDLERS[act.kind] : null;
+    return handler?.(act?.params || {}, options);
   }
 
-  function appendModeAndActions(rowKey, row, renderOut, staged) {
-    const dir = renderOut?.mode_suggestion;
-    if (dir && dir.mode && row.role === 'assistant') {
-      let rec = handledModeKeys.get(rowKey);
-      if (!rec && session?.canProposeModeSwitch?.(dir.mode)) {
-        const s = session.state();
-        if (s.modeSwitchPolicy === 'auto' && dir.action === 'apply') {
-          const prev = s.tutorMode;
-          if (session.setTutorMode(dir.mode, {source: 'auto', reason: dir.reason})) {
-            rec = {kind: 'applied', from: prev, to: dir.mode, reason: dir.reason};
-          }
-        } else {
-          rec = {kind: 'suggested', from: s.tutorMode, to: dir.mode, reason: dir.reason};
-        }
-        if (rec) handledModeKeys.set(rowKey, rec);
-      }
-      if (rec && !rec.dismissed) {
-        const toLabel = (MODE_ITEMS.find(x => x.id === rec.to) || {}).label || rec.to;
-        const fromLabel = (MODE_ITEMS.find(x => x.id === rec.from) || {}).label || rec.from;
-        const banner = h('div', {class: 'lh-mode-banner', dataset: {part: 'mode-banner', kind: rec.kind}});
-        if (rec.kind === 'applied') {
-          banner.append(
-            h('span', {class: 'lh-small', text: `Switched next turn to ${toLabel} — ${rec.reason}`}),
-            button(`Keep ${fromLabel} instead`, {cls: 'lh-btn-sm', onClick: () => {
-              rec.dismissed = true;
-              session?.setTutorMode(rec.from, {source: 'manual'});
-              session?.dismissModeSuggestion?.(rec.to);
-              banner.remove();
-            }}));
-        } else {
-          banner.append(
-            h('span', {class: 'lh-small', text: `Suggested mode: ${toLabel} — ${rec.reason}`}),
-            button(`Switch to ${toLabel}`, {cls: 'lh-btn-sm', primary: true, onClick: () => {
-              rec.dismissed = true;
-              session?.setTutorMode(rec.to, {source: 'accepted', reason: rec.reason});
-              banner.remove();
-            }}),
-            button(`Keep ${fromLabel}`, {cls: 'lh-btn-sm', onClick: () => {
-              rec.dismissed = true;
-              session?.dismissModeSuggestion?.(rec.to);
-              banner.remove();
-            }}));
-        }
-        staged.append(banner);
-      }
-    }
-    const recBannerMode = (dir && dir.mode && row.role === 'assistant') ? handledModeKeys.get(rowKey) : null;
-    const hideModePill = recBannerMode && !recBannerMode.dismissed ? recBannerMode.to : null;
+  // Historical render blocks never choose the learner's mode or open a handoff.
+  // The native suggestion receipt owns the six activities that need an explicit decision.
+  const NATIVE_HANDOFFS = new Set(['open_worksheet', 'open_project_studio', 'copy_gemini_prompt',
+    'start_quiz', 'start_mock_exam', 'review_flashcards']);
+  function appendActions(renderOut, staged) {
     const acts = (Array.isArray(renderOut?.actions) ? renderOut.actions : [])
-      .filter(act => !(hideModePill && act?.kind === 'switch_mode' && act?.params?.mode === hideModePill));
-    if (acts.length) {
-      staged.append(h('div', {class: 'lh-action-bar', dataset: {part: 'action-bar'}, attrs: {role: 'group', 'aria-label': 'Coaching actions'}},
-        ...acts.map(act => {
-          const btn = button(act.label, {cls: 'lh-btn-sm lh-action-pill', onClick: () => {
-            const now = Date.now();
-            if (btn.dataset.busy === '1' || now - lastActionAt < 400) return;
-            lastActionAt = now;
-            btn.dataset.busy = '1';
-            win.setTimeout(() => { delete btn.dataset.busy; }, 400);
-            runAllowlistedAction(act);
-          }});
-          btn.dataset.actionKind = act.kind;
-          return btn;
-        })));
+      .filter(act => Object.hasOwn(LH_ACTION_HANDLERS, act?.kind) && !NATIVE_HANDOFFS.has(act.kind));
+    if (!acts.length) return;
+    staged.append(h('div', {class: 'lh-action-bar', dataset: {part: 'action-bar'}, attrs: {role: 'group', 'aria-label': 'Coaching actions'}},
+      ...acts.map(act => {
+        const btn = button(act.label, {cls: 'lh-btn-sm lh-action-pill', onClick: () => {
+          const now = Date.now();
+          if (session?.state().readOnly || btn.dataset.busy === '1' || now - lastActionAt < 400) return;
+          lastActionAt = now;
+          btn.dataset.busy = '1';
+          win.setTimeout(() => { delete btn.dataset.busy; }, 400);
+          runAllowlistedAction(act);
+        }});
+        btn.dataset.actionKind = act.kind;
+        return btn;
+      })));
+  }
+
+  let lastSuggestionRender = '', activityInFlight = null, pendingReceipt = null;
+
+  async function decideActivity(id, presentedAttempt, choice) {
+    const target = session;
+    if (!target || activityInFlight || target.busy()) return;
+    const state = target.state();
+    const generation = state.generation;
+    const current = () => target === session && target.state().generation === generation && visible;
+    const suggestion = state.suggestion;
+    if (suggestion?.id !== id || suggestion.attempt !== presentedAttempt) return;
+    activityInFlight = {id, target};
+    renderActivity(state);
+    try {
+      if (choice === 'acknowledge') {
+        const receipt = pendingReceipt;
+        if (!receipt || receipt.attempt !== presentedAttempt) return;
+        const result = await target.decideSuggestion(id, receipt.decision, {attempt: receipt.attempt});
+        if (result) {
+          if (pendingReceipt === receipt) pendingReceipt = null;
+          if (result.suggestion.attempt === receipt.attempt && result.suggestion.state === receipt.decision) receipt.onSaved();
+        }
+        return;
+      }
+      const result = await target.decideSuggestion(id, choice, {attempt: presentedAttempt});
+      if (choice === 'declined') {
+        if (result && current()) input.focus({preventScroll: true});
+        return;
+      }
+      if (!result?.changed || result.suggestion.state !== 'accepted') return;
+      const {attempt} = result.suggestion;
+      let executed = false, reportCompletion = false, receiptWritten = false;
+      const onDone = results => {
+        if (!results?.some(row => row.saved === true) || target.state().generation !== generation) return;
+        reportCompletion = true;
+        if (receiptWritten) void target.decideSuggestion(id, 'completed', {attempt, announce: false});
+      };
+      try {
+        if (current()) executed = !!await runAllowlistedAction(result.suggestion.action, {current, onDone, strict: true});
+      } catch (err) { if (current()) toast(friendlyError(err, 'This activity could not open.')); }
+      const decision = executed ? 'executed' : 'failed';
+      const receipt = {id, attempt, decision, onSaved() {
+        receiptWritten = executed;
+        if (executed && reportCompletion) void target.decideSuggestion(id, 'completed', {attempt, announce: false});
+      }};
+      if (current()) pendingReceipt = receipt;
+      const ack = await target.decideSuggestion(id, decision, {attempt, announce: false});
+      if (ack) {
+        if (pendingReceipt === receipt) pendingReceipt = null;
+        if (ack.suggestion.attempt === attempt && ack.suggestion.state === decision) receipt.onSaved();
+      }
+    } finally {
+      if (activityInFlight?.target === target && activityInFlight.id === id) activityInFlight = null;
+      if (current()) renderActivity(target.state());
     }
   }
 
-  function rowItem(row, key) {
+  function renderActivity(s) {
+    const offer = s.suggestion;
+    const actionable = offer?.state === 'proposed' || offer?.state === 'failed';
+    const needsReceipt = !!offer && offer.id === pendingReceipt?.id && offer.attempt === pendingReceipt.attempt;
+    const show = !s.readOnly && Number.isSafeInteger(offer?.attempt) && NATIVE_HANDOFFS.has(offer.action?.kind)
+      && (actionable || needsReceipt || offer.state === 'accepted');
+    suggestionBox.hidden = !show;
+    if (!show) {
+      lastSuggestionRender = '';
+      replace(suggestionBox);
+      return;
+    }
+    const waiting = !!activityInFlight || session.busy();
+    const signature = JSON.stringify([offer, needsReceipt, waiting, s.suggestionError]);
+    if (signature === lastSuggestionRender) return;
+    lastSuggestionRender = signature;
+    const startLabel = offer.state === 'failed' ? 'Try again' : offer.action.kind === 'start_mock_exam' ? 'Open exam setup' : 'Start activity';
+    const start = button(needsReceipt ? 'Retry saving' : startLabel, {icon: 'arrow', primary: true,
+      onClick: () => decideActivity(offer.id, offer.attempt, needsReceipt ? 'acknowledge' : 'accepted')});
+    const stay = button('Stay in chat', {onClick: () => decideActivity(offer.id, offer.attempt, 'declined')});
+    start.dataset.choice = 'start';
+    stay.dataset.choice = 'stay';
+    const focus = suggestionBox.contains(el.ownerDocument.activeElement) ? el.ownerDocument.activeElement.dataset.choice : '';
+    start.disabled = stay.disabled = waiting;
+    replace(suggestionBox,
+      h('section', {attrs: {'aria-label': 'Suggested activity', tabindex: '-1'}},
+        h('h3', {text: offer.activity}),
+        h('p', {class: 'lh-small', text: offer.objective}),
+        h('p', {text: offer.reason}),
+        h('p', null, h('strong', {text: 'Success means '}), offer.success_criterion),
+        h('p', {class: 'lh-small', attrs: {role: 'status'},
+          text: s.suggestionError || (offer.state === 'failed' ? 'The activity could not open. Try again or stay in chat.'
+            : offer.state === 'accepted' && !waiting && !needsReceipt ? 'This activity was already accepted.' : '')}),
+        (actionable || needsReceipt) ? h('div', {class: 'lh-row'}, start, actionable && !needsReceipt ? stay : null) : null));
+    if (focus) {
+      const target = !waiting && suggestionBox.querySelector(`[data-choice="${focus}"]`);
+      (target || suggestionBox.firstElementChild).focus({preventScroll: true});
+    }
+  }
+
+  function rowItem(row, key, writable) {
     if (row.role === 'error' || row.role === 'system' || row.role === 'notice') {
       return {li: h('li', {class: 'lh-chat-event', dataset: {key, role: row.role, retrying: row.retrying ? 'true' : null}},
         icon(row.role === 'error' ? (row.retrying ? 'retry' : 'alert') : 'chat'), h('span', {text: row.content})), done: null};
@@ -941,6 +1091,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       return {li, done: null, update};
     }
     const me = row.role === 'user';
+    const owner = session, ownerGeneration = owner?.state().generation;
+    const current = () => owner === session && owner?.state().generation === ownerGeneration;
     const content = h('div', {class: 'lh-chat-message-content'});
     const bubble = h('div', {class: me ? 'lh-bubble' : 'lh-bubble lh-rich'}, content);
     const status = h('div', {class: 'lh-state', hidden: true});
@@ -978,25 +1130,27 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       renderMessage(next, !streaming);
     }
     function renderMessage(next, hydrate) {
+      if (!current()) return;
       lastRenderAt = Date.now();
       const id = ++version;
       const staged = h('div');
       item.done = render.intoResult(staged, next.content).then(out => {
-        if (id === version) {
+        if (id === version && current()) {
           if (hydrate) {
-            const wsHandler = (language, text) => openPracticeWorksheet({language: worksheetLanguage(language), text});
+            const wsHandler = writable ? (language, text) => openPracticeWorksheet({language: worksheetLanguage(language), text}) : null;
             enhanceCode(staged, {win, onWorksheet: wsHandler});
             const curState = session?.state?.();
             hydrateChecks(staged, {
-              api,
+              api: writable ? api : null,
               courseId,
               sessionId: curState?.sessionId || null,
               topicId: topicId || curState?.topicId || null,
               sectionId: store.get().route?.section || null,
               slotKey: curState?.slot || null,
+              messageKey: key.startsWith('m-') || key.startsWith('s-') ? key : '',
             });
             hydrateSimulators(staged, {onWorksheet: wsHandler});
-            hydrateProjectCards(staged, async spec => {
+            if (writable) hydrateProjectCards(staged, async spec => {
               const cid = courseId;
               const files = Array.isArray(spec?.files) ? spec.files : [];
               if (cid && api?.paths?.projectStudio && files.length) {
@@ -1008,14 +1162,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
                 } catch (err) { toast?.(friendlyError(err, 'Could not apply project skeleton.')); }
               }
             });
-            enhanceQuickChips(staged, {onPick: label => {
+            if (writable) enhanceQuickChips(staged, {onPick: label => {
               if (/^here is my answer/i.test(label) || /^submit my answer/i.test(label)) {
                 fill(`${label}: `, true, {resource: false});
               } else {
                 sendText(label);
               }
             }});
-            appendModeAndActions(key, next, out.render, staged);
+            if (writable) appendActions(out.render, staged);
           }
           content.replaceChildren(...staged.childNodes);
           bubble.dataset.render = staged.dataset.render;
@@ -1037,8 +1191,18 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const activeKeys = new Set(keys);
     follower.update(() => {
       const ordered = [];
+      const archiveSeen = new Set(activeKeys);
+      archive.forEach((row, i) => {
+        const key = archiveKeys[i];
+        if (archiveSeen.has(key)) return;
+        archiveSeen.add(key);
+        let item = items.get(key);
+        if (!item) { item = rowItem(row, key, false); items.set(key, item); }
+        ordered.push(item.li);
+      });
       const addExtras = index => { for (const x of extras) if (x.after === index) ordered.push(x.li); };
       addExtras(0);
+      let turn = 'initial', reply = 0;
       rows.forEach((row, i) => {
         const key = keys[i];
         let item = items.get(key);
@@ -1048,13 +1212,16 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
           if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);
           else item = null;
         }
-        if (!item) { item = rowItem(row, key); items.set(key, item); }
+        if (!item) { item = rowItem(row, key, !s.readOnly); items.set(key, item); }
         item.row = row;
+        if (row.role === 'user') { turn = key; reply = 0; }
+        // A host streaming row carries the newest chunk's sequence, which changes as it grows.
+        if (row.role === 'assistant' || row.role === 'streaming') item.li.dataset.findKey = `${turn}:reply-${reply++}`;
         ordered.push(item.li);
         addExtras(i + 1);
       });
       for (const x of extras) if (x.after > rows.length) ordered.push(x.li);
-      for (const key of items.keys()) if (!activeKeys.has(key)) items.delete(key);
+      for (const key of items.keys()) if (!archiveSeen.has(key)) items.delete(key);
       for (const {anchor, artifact} of s.inline) {
         let card = cards.get(artifact.id);
         if (!card) {
@@ -1100,7 +1267,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   /** Draw the transcript (or its empty line); add-on cards stay in place either way. */
   function drawLog(s) {
-    if (s.everRead && !s.rows.length && !s.pending.length && !s.running && !s.awaiting) {
+    if (s.everRead && !archive.length && !s.rows.length && !s.pending.length && !s.running && !s.awaiting) {
       typing.hidden = true;
       if (!log.querySelector('[data-part="empty"]') || extras.some(entry => entry.li.parentNode !== log)) {
         follower.update(() => log.replaceChildren(h('li', {class: 'lh-small', dataset: {part: 'empty'}, text: s.historyUnavailable
@@ -1136,21 +1303,17 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   /** The mode picker and the box's hint follow this conversation's mode (R17 K9). */
   function renderMode(s) {
-    const ready = s.phase === 'ready';
-    if (currentPolicy !== (s.modeSwitchPolicy || 'ask')) {
-      syncModePolicy(s.modeSwitchPolicy || 'ask');
-    }
-    const rec = s.modeRecommendation;
-    const suggest = ready && rec?.should_switch && session?.canProposeModeSwitch?.(rec.recommended_mode);
-    const recLabel = suggest ? ((MODE_ITEMS.find(i => i.id === rec.recommended_mode) || {}).label || rec.recommended_mode) : '';
-    const hintReason = !ready ? 'The mode can be chosen once the tutor is connected.'
-      : suggest ? `Recommended: ${recLabel} — ${rec.reason}` : '';
-    modeMenu.update({items: MODE_ITEMS, value: s.tutorMode || 'default', disabled: !ready,
-      reason: hintReason, state: suggest ? 'suggest' : 'ready'});
-    modeMenu.trigger.dataset.suggest = suggest ? 'true' : 'false';
+    const ready = s.phase === 'ready' && !s.readOnly;
+    const blocked = !ready ? 'The mode can be chosen in a writable conversation.'
+      : s.modeBusy ? 'Saving your mode choice…' : session.busy() ? 'Change the mode after the tutor finishes.' : '';
+    modeMenu.update({items: MODE_ITEMS, value: s.tutorMode, disabled: !!blocked, reason: blocked,
+      state: s.modeBusy ? 'switching' : 'ready'});
     tutorHint(modeMenu.trigger);
     input.placeholder = (MODE_ITEMS.find(item => item.id === s.tutorMode) || MODE_ITEMS[0]).placeholder;
-    showFullBtn.hidden = s.tutorMode !== 'guided';
+    const approach = MODE_ITEMS.find(item => item.id === s.approach);
+    approachNote.hidden = s.tutorMode !== 'auto' || !approach || s.readOnly;
+    approachNote.textContent = approach ? `Latest turn approach · ${approach.id === 'default' ? 'Direct explanation' : approach.label}` : '';
+    showFullBtn.hidden = s.tutorMode !== 'guided' && !(s.tutorMode === 'auto' && s.approach === 'guided');
     renderChips(store.get(), s.tutorMode);
   }
 
@@ -1323,7 +1486,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   function renderState(s) {
     if (s.generation !== generation) {
       generation = s.generation;
-      handledModeKeys.clear();
+      resetHistoryFind();
+      pendingReceipt = null;
+      activityInFlight = null;
       worksheet?.close();
       destroyHooks();
       for (const card of cards.values()) card.dispose();
@@ -1352,7 +1517,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       renderElapsed(s);
       if (statusBox.firstChild !== approvalCard) replace(statusBox, approvalCard);
     }
+    chatFind.setPane(visible && s.phase === 'ready' ? log : null);
+    retainRowsThatLeaveTheLivePage(s);
     const drawn = drawLog(s);
+    if (findingHistory) void searchEarlierMessages();
     composer.setMode(composerMode(session), {canSend: session.canSend()});
     input.readOnly = !!s.lock || s.readOnly;
     attachButton.disabled = s.phase !== 'ready' || input.readOnly;
@@ -1374,6 +1542,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     renderEffort(s);
     tutorHint(effortMenu.trigger);
     renderMode(s);
+    renderActivity(s);
+    if (requestedMode && s.phase === 'ready' && !s.readOnly && !session.busy()) {
+      const mode = requestedMode;
+      requestedMode = '';
+      void session.setTutorMode(mode);
+    }
     rememberVisiblePreview(s);
     renderHistory(s);
     syncHooks(s, drawn);
@@ -1501,7 +1675,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   }
   function renderChips(st, mode = session?.state().tutorMode) {
     const topic = sectionTitle(st);
-    const hasHistory = (st.course.detail?.sessions || []).some(row => row.ended_at || row.checkpoints?.length);
+    const hasHistory = session?.state().carryContext !== false
+      && (st.course.detail?.sessions || []).some(row => row.ended_at || row.checkpoints?.length);
     const key = JSON.stringify([topic, st.course.id, hasHistory, mode]);
     if (key === suggestionKey) return;
     suggestionKey = key;
@@ -1536,7 +1711,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const target = session;
     const message = attachment ? attachmentPrefix(attachment) + text : text;
     clearAttachment();
-    target.send(message, {mode: target.state().tutorMode, resource: target.state().resourceDraft}).then(() => {
+    target.send(message, {resource: target.state().resourceDraft, voiceAvailable: voiceAvailable()}).then(() => {
       if (session === target && target.state().draft && !composer.value()) composer.setValue(target.state().draft);
     });
     return true;
@@ -1545,28 +1720,85 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   /** Quiz, flashcards, trivia, mixed practice, and steps via Practice's model inside Tutor. */
   async function practise(kind, opts = {}) {
     const id = store.get().course.id;
+    const current = opts.current || (() => true);
+    const history = session?.state().carryContext !== false;
     try {
       const mod = await import('./practice.mjs');
+      if (!current()) return null;
       if (!practiceModel) practiceModel = mod.createPracticeModel(ctx);
-      await practiceModel.load(id, {quiet: true});
-      if (kind === 'trivia') return practiceModel.startTrivia();
-      if (kind === 'mixed') return practiceModel.startMixed();
+      const model = practiceModel;
+      await model.load(id, {quiet: true, history});
+      if (!current()) return null;
+      if (kind === 'trivia') return model.startTrivia();
+      if (kind === 'mixed') return model.startMixed();
       if (kind === 'steps') {
-        const outline = practiceModel.entry(id)?.data?.guide?.outline || [];
+        const outline = model.entry(id)?.data?.guide?.outline || [];
         const allSecs = outline.flatMap(u => u.sections || []);
-        const secId = opts.sectionId || store.get().route?.section || allSecs[0]?.id;
-        const hit = allSecs.find(s => s.id === secId) || allSecs[0];
-        if (!hit) { ctx.toast('Step practice starts once a section with a worked example is published.'); return null; }
-        return practiceModel.startSteps({id: hit.id, title: hit.title || ''});
+        const secId = opts.sectionId || store.get().route?.section;
+        const hit = allSecs.find(s => s.id === secId);
+        if (!hit) { ctx.toast('Open a study section with a worked example to start step practice.'); return null; }
+        return model.startSteps({id: hit.id, title: hit.title || ''});
       }
-      const sc = practiceModel.scopes();
+      const sc = model.scopes();
+      if (opts.strict) {
+        const scope = opts.scope || (opts.sectionId ? `section:${opts.sectionId}` : '');
+        if (!scope || (scope.startsWith('section:') && scope !== `section:${store.get().route.section}`)) return null;
+        const title = scope === 'course' ? 'This course' : sc.section?.title || topicTitle();
+        if (kind === 'flashcards' && !model.savedFor(id, scope, kind)?.due) return null;
+        return model.start(kind, {scope, title}, {current, onDone: opts.onDone, history});
+      }
       const target = [sc.section, sc.unit, sc.course].find(t => t && t[kind] > 0);
-      if (target) return practiceModel.start(kind, {scope: target.scope, title: target.title});
+      if (target) return model.start(kind, {scope: target.scope, title: target.title}, {history});
       const words = sc.section ? 'This section' : (sc.unit ? 'This unit' : 'This course');
       fill(mod.tutorRequest(kind, topicTitle(), words));
       ctx.toast(`The study guide has no ${kind === 'quiz' ? 'quiz' : 'flashcards'} here yet, so a request to your tutor is in the box.`);
     } catch (err) { ctx.toast(friendlyError(err)); }
     return null;
+  }
+
+  function showCoachingEvidence() {
+    const s = session?.state();
+    const current = store.get().route;
+    const section = sectionTitle(store.get());
+    const request = new win.AbortController();
+    const line = h('p', {class: 'lh-small', attrs: {role: 'status'}, text: 'Loading study evidence…'});
+    const body = h('div', {class: 'lh-stack'}, line);
+    const report = dialog({title: 'Study evidence', description: section, body: () => body});
+    report.done.then(() => request.abort());
+    if (!current.section) {
+      line.textContent = 'Open a lesson to see its evidence.';
+      return;
+    }
+    const pair = (row, numerator = 'correct', denominator = 'attempts') => {
+      if (!Number.isSafeInteger(row?.[numerator]) || !Number.isSafeInteger(row?.[denominator])) return 'Unavailable';
+      return `${row[numerator]} of ${row[denominator]}`;
+    };
+    api.get(api.paths.coachingState(courseId, {sectionId: current.section, sessionId: s?.sessionId, mode: s?.tutorMode}), {signal: request.signal}).then(result => {
+      if (request.signal.aborted) return;
+      const evidence = result?.metrics?.evidence;
+      if (!Number.isSafeInteger(evidence?.window_days)) {
+        line.textContent = 'Study evidence is temporarily unavailable.';
+        return;
+      }
+      const protocol = evidence.confirmed_protocol || {};
+      const flash = result.flashcards;
+      const rows = [
+        ['Quick checks correct', pair(evidence.graded_checks)],
+        ['Assisted quick checks correct', pair(evidence.assisted_checks)],
+        ['Independent quick checks correct', pair(evidence.independent_checks)],
+        ['Worksheet runs that executed successfully', pair(evidence.worksheet_execution, 'succeeded', 'runs')],
+        ['Confirmed transfer successes', pair(protocol.transfer)],
+        ['Confirmed delayed retention successes', pair(protocol.delayed_retention)],
+        ['Flashcards due now', Number.isSafeInteger(flash?.due_count) ? String(flash.due_count) : 'Unavailable'],
+      ];
+      line.textContent = result.evidence_state?.history === 'session-only'
+        ? `Past ${evidence.window_days} days in this conversation.`
+        : `Past ${evidence.window_days} days in this lesson, with current flashcard counts.`;
+      body.append(h('dl', {class: 'lh-coaching-evidence'}, rows.map(([title, value]) =>
+        [h('dt', {text: title}), h('dd', {text: value})])));
+    }).catch(err => {
+      if (!request.signal.aborted) line.textContent = friendlyError(err, 'Study evidence could not be loaded.');
+    });
   }
 
   /** Weak areas from B1's engine (GET weak-areas), with a one-click request per topic. */
@@ -1592,6 +1824,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   }
 
   function bindCourse(id, nextTopic) {
+    resetHistoryFind();
+    pendingReceipt = null;
+    activityInFlight = null;
+    requestedMode = '';
     worksheet?.close();
     const changedCourse = courseId !== id;
     if (changedCourse) clearAttachment();
@@ -1625,7 +1861,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   }
 
   function onState(st, prev) {
-    if (st.course.state !== 'ready' || st.course.id !== st.route.course) return;
+    if (st.course.state !== 'ready' || st.course.id !== st.route.course) {
+      if (visible) { visible = false; chatFind.setPane(null); session?.setActive(false); }
+      return;
+    }
     const nowVisible = st.route.view === 'tutor';
     const nextTopic = tutorTopic(st.course.outline, st.course.detail, st.route.unit, st.route.section);
     const hit = st.route.unit ? findSection(st.course.outline, st.route.unit, st.route.section) : null;
@@ -1640,11 +1879,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       visible = nowVisible;
       if (visible) {
         if (guidedOpen) openGuided({remember: false});
-        if (session) session.setActive(true);
+        if (session) {
+          session.setActive(true);
+          renderState(session.state());
+        }
         pin();
         composer.setValue(session.state().draft);
         syncTutorLayout();
       } else {
+        chatFind.setPane(null);
         worksheet?.close();
         session.setActive(false);
         disposeJourney();
@@ -1656,9 +1899,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (nowVisible && session && pendingMode) {
       if (MODE_ITEMS.some(item => item.id === pendingMode && item.assessmentSlugs)) {
         closeGuided();
-        session.setTutorMode(pendingMode, {source: 'manual'});
+        requestedMode = pendingMode;
       }
       store.set({[PENDING_TUTOR_MODE]: null});
+      renderState(session.state());
     }
     const intent = st.tutorIntent === 'guided' || st.tutorIntent === 'chat' ? st.tutorIntent : '';
     if (nowVisible && intent) {
@@ -1670,7 +1914,6 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     if (visible && session) renderHistory(session.state());
     if (!prev || st.route !== prev.route || st.course.outline !== prev.course?.outline) {
       focusTopic.textContent = focusTitle(sectionTitle(st));
-      session?.resetSectionModeState?.(st.route?.section || '');
       if (projectOpen && nowVisible) projectQuick.refresh();
     }
   }
@@ -1679,6 +1922,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   return () => {
     offStore();
+    chatFind.dispose();
+    chatFind.trigger.remove();
     win.removeEventListener('resize', fitChat);
     win.visualViewport?.removeEventListener('resize', fitChat);
     stopElapsed();

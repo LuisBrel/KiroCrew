@@ -329,7 +329,8 @@ def test_statistics_and_cv_symbols_formulas_and_tricky_render(harness, tmp_path,
     page.locator('#lh-panel-study button.lh-study-tab', has_text='Worked examples').click()
     page.wait_for_selector('#lh-panel-study .worked.is-tricky', timeout=10000)
     we_text = page.locator('#lh-panel-study').inner_text().lower()
-    assert 'easy' in we_text and 'medium' in we_text and 'hard' in we_text and 'tricky' in we_text
+    assert 'easy' in we_text and 'medium' in we_text and 'hard' in we_text
+    assert 'Hidden element' in page.locator('#lh-panel-study .worked.is-tricky .tags').first.inner_text()
     page.locator('#lh-panel-study .worked.is-tricky').first.scroll_into_view_if_needed()
     page.screenshot(path=str(shots_dir / 'e2e-stats-1-1-tricky.png'))
 

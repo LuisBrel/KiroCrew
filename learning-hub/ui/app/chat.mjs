@@ -19,9 +19,10 @@ export const FOLLOW_SLACK_PX = 48;
 export const SLOT_ACTIVITY_EVENT = 'learning-hub:slot-activity';
 export const PUSH_MIN_GAP_MS = 80;
 export const PENDING_TUTOR_MODE = 'learning-hub:pending-tutor-mode';
-/** Tutor modes for one learner message (R17 K9, G2; backend/tutor_modes.py MODES). 'default' goes
- * on the wire as no mode at all, so a normal turn is sent exactly as before. */
+/** The learner selects a conversation mode. Auto can use a different approach on each turn. */
 export const TUTOR_MODE_ITEMS = Object.freeze([
+  {id: 'auto', label: 'Auto', icon: 'sparkle', note: 'Let the tutor adapt its approach to your question.',
+    placeholder: 'Ask about this section'},
   {id: 'default', label: 'Normal', icon: 'mode-normal', note: 'Get a direct explanation or a worked example.',
     placeholder: 'Ask about this section'},
   {id: 'debate', label: 'Debate', icon: 'mode-debate', note: 'Test a claim by defending it and responding to an objection.',
@@ -125,13 +126,21 @@ export function modelEffortLevels(modelId, modelRow = null, sessionLevels = null
 const SAFE_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 export const SPEAKERS = Object.freeze({user: 'You', assistant: 'Tutor', streaming: 'Tutor'});
 const NON_MESSAGES = new Set(['done', 'queue', 'inject']);
+const SUGGESTION_PROGRESS = Object.freeze({proposed: 0, accepted: 1, failed: 2, executed: 2, declined: 3, completed: 3, superseded: 3});
 const LAST_SESSION_KEY = 'learning-hub:tutor-session:v1:';
 const DRAFT_KEY = 'learning-hub:tutor-draft:v1:';
 const DRAFT_RESOURCE_KEY = 'learning-hub:tutor-resource-draft:v1:';
 
-export function slotPath(slot) {
+export function slotPath(slot, before = null) {
   if (typeof slot !== 'string' || !SAFE_SLOT.test(slot)) throw new ApiError('bad-id', 'That tutor session cannot be opened.');
-  return `${SLOT_PATH}${encodeURIComponent(slot)}?limit=${TRANSCRIPT_LIMIT}`;
+  if (before !== null && (!Number.isSafeInteger(before) || before < 0)) throw new ApiError('bad-id', 'Earlier messages could not be read.');
+  return `${SLOT_PATH}${encodeURIComponent(slot)}?limit=${TRANSCRIPT_LIMIT}${before === null ? '' : `&before=${before}`}`;
+}
+
+function transcriptCursor(data) {
+  if (data?.has_more === false) return 0;
+  return data?.has_more === true && Number.isSafeInteger(data.next_before) && data.next_before > 0
+    ? data.next_before : null;
 }
 
 /** Message content as text: strings as-is, structured parts joined (C17). */
@@ -172,7 +181,8 @@ export function normalizeRows(data) {
         && /^ℹ?\s*Your kiro-cli telemetry is off\b/i.test(row.content.trim())) {
       continue;
     }
-    if (typeof m.mid === 'string' && m.mid) row.mid = m.mid;
+    const mid = m.mid || m.meta?.mid;
+    if (typeof mid === 'string' && mid) row.mid = mid;
     if (row.role === 'error') row.retrying = /^transient_(?:throttle_)?(?:retrying|resuming)$/.test(m.meta?.notice || '')
       || (!m.meta?.notice && /^⟳.*(?:retrying|resuming)/i.test(row.content));
     if (row.role === 'tool') {
@@ -443,22 +453,21 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   };
   const s = {courseId, topicId, readOnly: false, historyUnavailable: false, activity: '', queued: false, doneSignal: false, phase: 'idle', error: '', slot: null, sessionId: null, rows: [], running: false, pending: [],
     awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(currentStorage, scope), resourceDraft: false,
-    everRead: false, readError: '', known: null, inline: [], reading: false,
+    everRead: false, readError: '', known: null, inline: [], reading: false, historyCursor: null,
     model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false,
     reasoningEffort: '', defaultEffort: '', effortSupported: null, effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
     history: [], generation: 0, creating: false, carryContext: true,
-    stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false,
-    modeSwitchPolicy: 'ask', modeRecommendation: null,
-    modeSwitchState: {turnsSinceSwitch: 99, manualPinTurns: 0, dismissed: {}, lastSectionId: guideLocation?.section || ''},
+    stopping: false, stoppedTurn: false, tutorMode: 'auto', modeBusy: false, approach: '', approval: null, approvalBusy: false,
+    suggestion: null, suggestionBusy: false, suggestionError: '',
     autoApproved: new Set(), resolvedApprovals: new Set()};
   const listeners = new Set();
   let epoch = 0, timer = 0, active = false, disposed = false, nextId = 0, pushTimer = 0, lastPush = -Infinity, stopTimer = 0;
   const emit = () => { for (const fn of Array.from(listeners)) { try { fn(s); } catch (e) { queueMicrotask(() => { throw e; }); } } };
 
   function canSend() {
-    return s.phase === 'ready' && !s.readOnly && s.everRead && !s.running && !s.awaiting && !s.lock && !s.sending && !s.readError && !s.modelBusy && !s.effortBusy;
+    return s.phase === 'ready' && !s.readOnly && s.everRead && !s.running && !s.awaiting && !s.lock && !s.sending && !s.readError && !s.modelBusy && !s.effortBusy && !s.modeBusy && !s.suggestionBusy;
   }
-  const busy = () => s.awaiting || s.sending || !!s.lock || s.running || s.modelBusy || s.effortBusy;
+  const busy = () => s.awaiting || s.sending || !!s.lock || s.running || s.modelBusy || s.effortBusy || s.modeBusy || s.suggestionBusy;
   /** Stop is offered while this conversation's turn runs on the host (after Send was accepted). */
   function canStop() {
     return s.phase === 'ready' && !!s.slot && (s.awaiting || s.running) && !s.sending && !s.lock && !s.stopping && !s.modelBusy && !s.effortBusy;
@@ -492,6 +501,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     s.pending = mergeTranscript(rows, s.pending).waiting;
     if (running && !s.running && !s.awaiting) s.awaitSince = now();
     s.rows = rows; s.running = running; s.everRead = true;
+    s.historyCursor = transcriptCursor(data);
     s.queued = !!data?.admission_queued;
     if (!running && !s.awaiting) s.activity = '';
     if (data && typeof data.reasoning_effort === 'string' && !s.effortBusy) {
@@ -588,6 +598,20 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     }
   }
 
+  /** Read a page of the bound slot without feeding historical rows into live-turn handling. */
+  async function readEarlier(before, signal) {
+    const slot = s.slot;
+    const generation = s.generation;
+    if (!slot || disposed || signal?.aborted) return null;
+    const page = await api.get(slotPath(slot, before), {signal});
+    if (disposed || signal?.aborted || slot !== s.slot || generation !== s.generation) return null;
+    const cursor = transcriptCursor(page);
+    if (!Array.isArray(page?.messages) || cursor === null || cursor >= before) {
+      throw new ApiError('server', 'The cursor for earlier messages did not advance.');
+    }
+    return {rows: settleStopped(normalizeRows(page), false), cursor};
+  }
+
   /** A push for this session's own slot: one read in flight, at most one per PUSH_MIN_GAP_MS. Events
    * for another slot, or with anything but a slot id string, are ignored. Polling is unchanged. */
   function pushRead() {
@@ -654,6 +678,8 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       s.readOnly = unavailable || t.status === 'history';
       s.historyUnavailable = unavailable;
       s.carryContext = t.carry_context !== false;
+      if (TUTOR_MODES.includes(t.mode)) s.tutorMode = t.mode;
+      applyTutorTurn(t);
       s.everRead = unavailable;
       draftScope = s.sessionId ? `${courseId}:chat:${s.sessionId}` : scope;
       const saved = drafts.get(draftScope);
@@ -683,8 +709,6 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
         : EFFORT_LEVELS.slice();
       s.phase = 'ready'; emit();
       if (s.model) { loadModels(); refreshSelectionCapabilities(s.slot, s.model); }
-      refreshCoachingSettings();
-      refreshCoachingState(guideLocation?.section || '');
       await Promise.all([refreshArtifacts(true), poll()]);
     } catch (err) {
       if (disposed) return;
@@ -693,23 +717,12 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     schedule();
   }
 
-  /** opts.mode: one of TUTOR_MODES for this message only (the learner's own composer send);
-   * add-on sends pass none, so a resource request is never framed as a debate (R17 K9). */
+  /** A native turn uses the learner's saved mode. Resource requests use their dedicated framing. */
   async function send(text, opts = {}) {
     const message = String(text ?? '').trim();
     const resource = opts.resource === true;
     const preserveDraft = opts.preserveDraft === true;
-    const mode = !resource && TUTOR_MODES.includes(opts.mode) && opts.mode !== 'default' ? opts.mode : null;
     if (!message || !canSend()) return false;
-    if (!resource) {
-      const ms = s.modeSwitchState;
-      ms.turnsSinceSwitch = (ms.turnsSinceSwitch || 0) + 1;
-      ms.manualPinTurns = Math.max(0, (ms.manualPinTurns || 0) - 1);
-      for (const k of Object.keys(ms.dismissed || {})) {
-        if (ms.dismissed[k] <= 1) delete ms.dismissed[k];
-        else ms.dismissed[k] -= 1;
-      }
-    }
     const users = s.rows.filter(r => r.role === 'user');
     const last = users.at(-1);
     const p = {id: (nextId += 1), content: message, baseline: users.length, lastUser: last?.mid ?? last?.seq,
@@ -722,8 +735,10 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     // writing it", and a refused send used to read as sent, so a card waited 20 minutes (R17 K5).
     let delivered = false;
     try {
-      await api.post(paths.tutorSend(courseId), {message, slot_key: s.slot, ...(mode ? {mode} : {}),
+      const result = await api.post(paths.tutorSend(courseId), {message, slot_key: s.slot,
+        ...(opts.voiceAvailable === true ? {voice_available: true} : {}),
         ...(resource ? {resource_request: true} : {})});
+      applyTutorTurn(result);
       s.sending = false;
       s.notice = 'Sent. The tutor is answering.';
       delivered = true;
@@ -790,12 +805,11 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     epoch += 1; // any read of the old conversation is now stale
     win.clearTimeout(timer);
     Object.assign(s, {phase: 'idle', error: '', slot: null, sessionId: null, rows: [], pending: [], running: false,
-      awaiting: false, lock: null, notice: '', draft: '', resourceDraft: false, everRead: false, readError: '', known: null, inline: [],
+      awaiting: false, lock: null, notice: '', draft: '', resourceDraft: false, everRead: false, readError: '', known: null, inline: [], historyCursor: null,
       model: null, defaultModel: null, reasoningEffort: '', defaultEffort: '', effortSupported: null, effortBusy: false, readOnly: false, historyUnavailable: false, activity: '', queued: false, doneSignal: false,
-      stopping: false, stoppedTurn: false, tutorMode: 'default', approval: null, approvalBusy: false,
+      stopping: false, stoppedTurn: false, tutorMode: 'auto', modeBusy: false, approach: '', approval: null, approvalBusy: false,
       autoApproved: new Set(), resolvedApprovals: new Set(),
-      modeRecommendation: null,
-      modeSwitchState: {turnsSinceSwitch: 99, manualPinTurns: 0, dismissed: {}, lastSectionId: guideLocation?.section || ''},
+      suggestion: null, suggestionBusy: false, suggestionError: '',
       generation: s.generation + 1});
     win.clearTimeout(stopTimer);
     emit();
@@ -986,93 +1000,67 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     return true;
   }
 
-  async function refreshCoachingSettings() {
-    if (disposed || typeof paths.coachingSettings !== 'function') return null;
+  function applyTutorTurn(result) {
+    if (!result || typeof result !== 'object') return;
+    if (TUTOR_MODES.includes(result.mode)) s.tutorMode = result.mode;
+    if (TUTOR_MODES.includes(result.approach)) s.approach = result.approach;
+    if (Object.hasOwn(result, 'suggestion')) applySuggestion(result.suggestion);
+  }
+
+  function applySuggestion(next) {
+    if (next && (typeof next.id !== 'string' || !Number.isSafeInteger(next.attempt)
+        || !Object.hasOwn(SUGGESTION_PROGRESS, next.state))) return;
+    const old = s.suggestion;
+    if (!next || !old || next.id !== old.id || next.attempt > old.attempt
+        || (next.attempt === old.attempt && SUGGESTION_PROGRESS[next.state] >= SUGGESTION_PROGRESS[old.state])) {
+      s.suggestion = next;
+    }
+  }
+
+  async function setTutorMode(mode) {
+    if (disposed || !s.slot || s.readOnly || busy() || !TUTOR_MODES.includes(mode) || mode === s.tutorMode) return false;
+    s.modeBusy = true;
+    s.notice = '';
+    emit();
     try {
-      const res = await api.get(paths.coachingSettings());
-      if (!disposed && res && typeof res.mode_switching === 'string') {
-        s.modeSwitchPolicy = res.mode_switching;
+      const result = await api.post(paths.tutorMode(courseId), {slot_key: s.slot, mode});
+      if (disposed) return false;
+      if (result?.mode !== mode) throw new ApiError('server', 'The mode was not confirmed.');
+      applyTutorTurn(result);
+      return true;
+    } catch (err) {
+      if (!disposed) s.notice = friendlyError(err, 'Your mode choice could not be saved. Try again.');
+      return false;
+    } finally {
+      s.modeBusy = false;
+      if (!disposed) emit();
+    }
+  }
+
+  async function decideSuggestion(id, decision, {attempt, announce = true} = {}) {
+    if (disposed || s.readOnly || !s.slot || !Number.isSafeInteger(attempt)
+        || (announce && (id !== s.suggestion?.id || attempt !== s.suggestion.attempt || busy()))) return null;
+    const generation = s.generation, slot = s.slot;
+    if (announce) { s.suggestionBusy = true; s.suggestionError = ''; emit(); }
+    try {
+      const result = await api.post(paths.tutorSuggestion(courseId), {slot_key: slot, id, decision, attempt});
+      if (disposed || s.generation !== generation) return null;
+      if (result?.suggestion?.id !== id || !Number.isSafeInteger(result.suggestion.attempt) || typeof result.changed !== 'boolean') {
+        throw new ApiError('server', 'The activity state was not confirmed.');
+      }
+      if (s.suggestion?.id === id) applySuggestion(result.suggestion);
+      return result;
+    } catch (err) {
+      if (!disposed && s.generation === generation && s.suggestion?.id === id && s.suggestion.attempt === attempt) {
+        s.suggestionError = friendlyError(err, 'The activity state could not be saved. Try again.');
+      }
+      return null;
+    } finally {
+      if (!disposed && s.generation === generation) {
+        if (announce) s.suggestionBusy = false;
         emit();
       }
-      return res;
-    } catch { return null; }
-  }
-
-  async function setModeSwitchPolicy(policy) {
-    if (!['ask', 'auto', 'manual'].includes(policy) || disposed) return false;
-    s.modeSwitchPolicy = policy;
-    emit();
-    if (typeof paths.coachingSettings === 'function') {
-      try {
-        const res = await api.post(paths.coachingSettings(), {mode_switching: policy});
-        if (res && typeof res.mode_switching === 'string') s.modeSwitchPolicy = res.mode_switching;
-      } catch { /* keep local if offline */ }
     }
-    emit();
-    return true;
-  }
-
-  async function refreshCoachingState(sectionId = s.modeSwitchState.lastSectionId || '') {
-    if (disposed || typeof paths.coachingState !== 'function') return null;
-    const gen = s.generation;
-    try {
-      const res = await api.get(paths.coachingState(courseId, {sectionId, mode: s.tutorMode}));
-      if (disposed || gen !== s.generation) return null;
-      if (res && typeof res === 'object') {
-        s.modeRecommendation = res.recommended_mode || null;
-        if (typeof res.coaching_settings?.mode_switching === 'string') {
-          s.modeSwitchPolicy = res.coaching_settings.mode_switching;
-        }
-        emit();
-      }
-      return res;
-    } catch { return null; }
-  }
-
-  /** The learner's mode for their next messages (R17 K9) with anti-oscillation tracking. */
-  function setTutorMode(mode, {source = 'manual', reason = ''} = {}) {
-    if (disposed || !TUTOR_MODES.includes(mode) || mode === s.tutorMode) return false;
-    s.tutorMode = mode;
-    const ms = s.modeSwitchState;
-    ms.turnsSinceSwitch = 0;
-    if (source === 'manual') {
-      ms.manualPinTurns = 3;
-      if (ms.dismissed) delete ms.dismissed[mode];
-    } else if (source === 'accepted') {
-      ms.manualPinTurns = 0;
-      if (ms.dismissed) delete ms.dismissed[mode];
-    }
-    const choice = TUTOR_MODE_ITEMS.find(item => item.id === mode);
-    s.notice = reason ? `${choice.label} mode (${reason})` : `${choice.label} mode. ${choice.note}`;
-    emit();
-    return true;
-  }
-
-  function dismissModeSuggestion(mode) {
-    if (!mode || disposed) return;
-    s.modeSwitchState.dismissed[mode] = 5;
-    if (s.modeRecommendation?.recommended_mode === mode) {
-      s.modeRecommendation = {...s.modeRecommendation, should_switch: false, blocked_by: 'dismissed_backoff:5'};
-    }
-    emit();
-  }
-
-  function canProposeModeSwitch(mode) {
-    if (!mode || !TUTOR_MODES.includes(mode) || mode === s.tutorMode) return false;
-    if (s.modeSwitchPolicy === 'manual') return false;
-    const ms = s.modeSwitchState;
-    if ((ms.turnsSinceSwitch ?? 99) < 2) return false;
-    if ((ms.manualPinTurns ?? 0) > 0) return false;
-    if ((ms.dismissed?.[mode] ?? 0) > 0) return false;
-    return true;
-  }
-
-  function resetSectionModeState(sectionId) {
-    const cleanSec = String(sectionId || '');
-    if (s.modeSwitchState.lastSectionId === cleanSec) return;
-    s.modeSwitchState.lastSectionId = cleanSec;
-    s.modeSwitchState.dismissed = {};
-    refreshCoachingState(cleanSec);
   }
 
   return {
@@ -1080,8 +1068,8 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     canSend,
     canStop,
     busy,
-    bind, poll, send, stop, reopen, startNew, rename, loadModels, setModel, setEffort, setTutorMode,
-    setModeSwitchPolicy, dismissModeSuggestion, canProposeModeSwitch, resetSectionModeState, refreshCoachingState, decideApproval,
+    bind, poll, readEarlier, send, stop, reopen, startNew, rename, loadModels, setModel, setEffort, setTutorMode,
+    decideSuggestion, decideApproval,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     setDraft(text, {resource = s.resourceDraft} = {}) {
       if (!s.readOnly) { s.draft = String(text ?? ''); s.resourceDraft = !!s.draft && resource; saveDraft(); }

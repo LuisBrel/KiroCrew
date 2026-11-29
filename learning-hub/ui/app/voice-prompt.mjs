@@ -12,12 +12,13 @@ const LIVE_MODES = [
   {id: 'weak', label: 'Weak spots'},
   {id: 'german', label: 'German coach'},
 ];
+const GERMAN_COURSES = new Set(['german', 'german-c1']);
 
 function normalizeLiveMode(mode, courseId) {
   const raw = String(mode || '').trim().toLowerCase();
   if (raw === 'oral' || raw === 'quiz') return 'quiz';
   if (raw === 'teach' || raw === 'weak' || raw === 'german') return raw;
-  return courseId === 'german' ? 'german' : 'teach';
+  return GERMAN_COURSES.has(courseId) ? 'german' : 'teach';
 }
 
 function clean(text, limit = 260) {
@@ -26,14 +27,13 @@ function clean(text, limit = 260) {
 
 function activeGermanBand(german, sectionInfo) {
   const levels = Array.isArray(german?.guide?.levels) ? german.guide.levels : [];
-  if (!levels.length) return null;
   const unitTitle = clean(sectionInfo?.unit?.title || '', 120);
-  const match = /\b(A1|A2|B1|B2)\b/i.exec(unitTitle);
+  const match = /\b(A1|A2|B1|B2|C1|C2)\b/i.exec(unitTitle);
   if (match) {
     const code = match[1].toUpperCase();
-    return levels.find(l => String(l.level || '').toUpperCase() === code) || levels[0];
+    return levels.find(l => String(l.level || '').toUpperCase() === code) || {level: code};
   }
-  return levels[0];
+  return levels[0] || null;
 }
 
 function buildEndSessionProtocol(courseId, mode) {
@@ -46,10 +46,11 @@ function buildEndSessionProtocol(courseId, mode) {
     '3. ANTI-HALLUCINATION & JSON HYGIENE RULES (STRICT):',
     '   - Include ONLY topics actually discussed in this call. If the call was short or a category had zero occurrences, output an empty array `[]` — NEVER invent placeholder entries.',
     '   - Put an item in `"mastered"` ONLY if I actively solved, explained, or produced it aloud with minimal/no giveaway (never for concepts you merely lectured on).',
+    '   - Leave `"scored_responses"` empty unless you observed an actual spoken response and assessed it against an explicit criterion. For each scored response, record {"topic":"the topic","response":"the learner’s actual words","criterion":"what was assessed","modality":"spoken","score":0.0,"assisted":false}. Use a score from 0 to 1 and say whether the learner received help. Typed answers cannot establish pronunciation.',
     '   - Copy exact `unit_id` and `topic_id` values from the context above whenever available; otherwise use `null`.',
     '   - Inside JSON strings, NEVER use raw LaTeX backslashes (e.g. `\\frac`, `\\theta` break JSON parsing). Use clean Unicode/plain-ASCII notation instead (e.g., `∀`, `∈`, `≤`, `≠`, `→`, `∑`, `∫`, `√`, `a_(n+1)`, `P(A|B)`).',
     '   - Allowed enums ONLY: `severity`: `"low" | "medium" | "high"`; `action_type`: `"drill" | "re-read" | "flashcards" | "tutor_chat" | "unit0_repair"`; `confidence_score_1_to_5`: integer `1` to `5`; `duration_weight`: number `0.1` to `1.0` summing to `1.0`.',
-    `4. Directly after the Markdown summary, output ONE valid JSON block wrapped on its own lines by these exact sentinels:\n${REPORT_START_SENTINEL}\n\`\`\`json\n{\n  "schema_version": "1.0",\n  "course_id": "${courseId}",\n  "session_mode": "${mode}",\n  "evidence_status": "provisional_voice_unconfirmed",\n  "units_and_topics_practiced": [{"unit_id": "string or null", "topic_id": "string or null", "topic": "string", "duration_weight": 1.0}],\n  "subtopics": ["string"],\n  "mastered": [{"topic_id": "string or null", "topic": "string", "subtopic": "string", "evidence": "Exact thing I answered or derived aloud"}],\n  "doubts_and_questions": [{"topic_id": "string or null", "topic": "string", "subtopic": "string", "question": "Exact doubt/question", "resolved_in_session": false, "resolution_notes": "What remains open or how it was resolved"}],\n  "mistakes_and_misconceptions": [{"topic_id": "string or null", "topic": "string", "subtopic": "string", "misconception": "What I confused", "correction": "Accurate rule", "severity": "high"}],\n  "symbols_or_formulas_struggled": [{"topic_id": "string or null", "topic": "string", "symbol_or_formula": "Unicode/ASCII notation only", "issue": "What tripped me up"}],\n  "confidence_by_topic": [{"topic_id": "string or null", "topic": "string", "confidence_score_1_to_5": 3, "rationale": "Observed spoken fluency"}],\n  "recommended_next_steps": [{"action_type": "drill", "topic_id": "string or null", "topic": "string", "description": "Concrete follow-up"}],\n  "suggested_flashcards": [{"topic_id": "string or null", "topic": "string", "subtopic": "string", "front": "Recall question", "back": "Concise answer", "tags": ["gemini-live"]}]\n}\n\`\`\`\n${REPORT_END_SENTINEL}`,
+    `4. Directly after the Markdown summary, output ONE valid JSON block wrapped on its own lines by these exact sentinels:\n${REPORT_START_SENTINEL}\n\`\`\`json\n{\n  "schema_version": "1.0",\n  "course_id": "${courseId}",\n  "session_mode": "${mode}",\n  "evidence_status": "provisional_voice_unconfirmed",\n  "units_and_topics_practiced": [{"unit_id": "string or null", "topic_id": "string or null", "topic": "string", "duration_weight": 1.0}],\n  "subtopics": ["string"],\n  "scored_responses": [],\n  "mastered": [{"topic_id": "string or null", "topic": "string", "subtopic": "string", "evidence": "Exact thing I answered or derived aloud"}],\n  "doubts_and_questions": [{"topic_id": "string or null", "topic": "string", "subtopic": "string", "question": "Exact doubt/question", "resolved_in_session": false, "resolution_notes": "What remains open or how it was resolved"}],\n  "mistakes_and_misconceptions": [{"topic_id": "string or null", "topic": "string", "subtopic": "string", "misconception": "What I confused", "correction": "Accurate rule", "severity": "high"}],\n  "symbols_or_formulas_struggled": [{"topic_id": "string or null", "topic": "string", "symbol_or_formula": "Unicode/ASCII notation only", "issue": "What tripped me up"}],\n  "confidence_by_topic": [{"topic_id": "string or null", "topic": "string", "confidence_score_1_to_5": 3, "rationale": "Observed spoken fluency"}],\n  "recommended_next_steps": [{"action_type": "drill", "topic_id": "string or null", "topic": "string", "description": "Concrete follow-up"}],\n  "suggested_flashcards": [{"topic_id": "string or null", "topic": "string", "subtopic": "string", "front": "Recall question", "back": "Concise answer", "tags": ["gemini-live"]}]\n}\n\`\`\`\n${REPORT_END_SENTINEL}`,
   ].join('\n');
 }
 
@@ -62,6 +63,7 @@ export function buildGeminiLivePrompt({
   route,
   mode = 'teach',
   liveData = null,
+  includeHistory = true,
   includeWeak = true,
   selectedWeakIds = null,
   selectedTopics = [],
@@ -69,13 +71,15 @@ export function buildGeminiLivePrompt({
 } = {}) {
   const courseId = clean(course?.id || route?.course || 'course', 80);
   const canonicalMode = normalizeLiveMode(mode, courseId);
-  const isGermanSession = canonicalMode === 'german' || (courseId === 'german' && canonicalMode === 'teach');
+  const isGermanSession = GERMAN_COURSES.has(courseId) || canonicalMode === 'german';
+  const isSpanishSession = courseId === 'spanish';
   const courseTitle = clean(course?.title || detail?.course?.title || courseId, 140);
   const sec = outline ? findSection(outline, route?.unit, route?.section) : null;
-  const stats = outline ? outlineStats(outline) : null;
-  const cp = detail?.progress?.checkpoint || {};
-  const nextAction = clean(cp.exact_next_action || detail?.progress?.next_action || '', 320);
-  const currentTopic = clean(detail?.progress?.current_topic || cp.topic_title || '', 160);
+  const stats = includeHistory && outline ? outlineStats(outline) : null;
+  const progress = includeHistory ? detail?.progress : null;
+  const cp = progress?.checkpoint || {};
+  const nextAction = clean(cp.exact_next_action || progress?.next_action || '', 320);
+  const currentTopic = clean(progress?.current_topic || cp.topic_title || '', 160);
 
   const recRowsRaw = Array.isArray(liveData?.recommended) ? liveData.recommended : [];
   const legacyWeak = (normalizeWeakAreas(weak).weak || []).map(w => ({
@@ -90,12 +94,13 @@ export function buildGeminiLivePrompt({
     recent_misses: [],
   }));
   const allWeak = recRowsRaw.length ? recRowsRaw : legacyWeak;
-  const activeWeak = !includeWeak
+  const activeWeak = !includeHistory || !includeWeak
     ? []
     : (selectedWeakIds instanceof Set
       ? allWeak.filter(w => selectedWeakIds.has(w.topic_id))
       : allWeak.slice(0, 4));
-  const openDoubts = Array.isArray(liveData?.unresolved_doubts) ? liveData.unresolved_doubts.slice(0, 5) : [];
+  const openDoubts = includeHistory && includeWeak && Array.isArray(liveData?.unresolved_doubts)
+    ? liveData.unresolved_doubts.slice(0, 5) : [];
 
   const formatTopicAnchor = (t) => {
     const ids = [
@@ -121,19 +126,21 @@ export function buildGeminiLivePrompt({
   }).join('\n');
 
   const lines = [];
-  if (isGermanSession || (courseId === 'german' && canonicalMode !== 'teach')) {
-    const band = activeGermanBand(german, sec);
-    const bandCode = clean(band?.level || 'A1', 16);
-    const immersion = /^B[12]/i.test(bandCode)
+  if (isGermanSession) {
+    const pacing = includeHistory && courseId === 'german' ? german : null;
+    const targetLevel = courseId === 'german-c1' ? 'C1' : 'B2';
+    const band = activeGermanBand(pacing, sec);
+    const bandCode = clean(band?.level || (courseId === 'german-c1' ? 'C1' : 'A1'), 16);
+    const immersion = /^[BC][12]/i.test(bandCode)
       ? 'Use 95% German immersion; switch to brief English only if I explicitly ask or get stuck twice.'
       : 'Use roughly 65% natural German and 35% concise English grammar anchors.';
-    const goalMin = german?.daily_goal?.minutes;
+    const goalMin = pacing?.daily_goal?.minutes;
     const blockMin = Number.isFinite(Number(goalMin)) && Number(goalMin) > 0 ? Math.round(Number(goalMin)) : 15;
-    const sevenDays = german?.recorded?.last_7_days_minutes;
-    const pace = german?.current_rate?.minutes_per_day;
+    const sevenDays = pacing?.recorded?.last_7_days_minutes;
+    const pace = pacing?.current_rate?.minutes_per_day;
     lines.push(
-      courseId === 'german'
-        ? `Act as my live voice German coach for Gemini Live (${courseTitle}, target B2, mode: "${canonicalMode}").`
+      GERMAN_COURSES.has(courseId)
+        ? `Act as my live voice German coach for Gemini Live (${courseTitle}, target ${targetLevel}, mode: "${canonicalMode}").`
         : `Act as my bilingual German/English study coach for Gemini Live while reviewing "${courseTitle}".`,
       `Working curriculum placement: ${bandCode} (treat this as study placement, not certified CEFR mastery).`
     );
@@ -162,7 +169,9 @@ export function buildGeminiLivePrompt({
         : `SESSION PLAN (~${blockMin} min): (1) 2-minute spoken warm-up from the chosen/current topic, (2) targeted grammar and vocabulary drill on my weak spots, (3) short everyday or exam-style roleplay, (4) concrete drills for Learning Hub.`;
     lines.push(
       `VOICE RULES: Keep each turn to 2-4 spoken sentences, ask one question or prompt at a time, and wait for my spoken reply. Never read bracketed JSON IDs aloud. ${immersion}`,
-      'ERROR CORRECTION (Recast -> Micro-Rule -> Elicit): Let me finish speaking. Acknowledge what I meant, recast the natural German sentence, give a one-line rule (focusing on der/die/das gender, Akkusativ/Dativ cases, V2/Nebensatz word order, or separable verbs), and ask me to say the corrected sentence aloud before moving on.',
+      courseId === 'german-c1'
+        ? 'Use the selected lesson to practise register, sustained argument or spoken mediation. Assess the assigned skill and ask me to apply the feedback to one fresh prompt.'
+        : 'Let me finish speaking. Recast the sentence, give one brief rule for the error, and ask me to say the corrected sentence before moving on.',
       germanPlan,
       buildEndSessionProtocol(courseId, canonicalMode),
       'Start now by greeting me briefly, confirming our focus, and giving the first spoken prompt.'
@@ -170,7 +179,9 @@ export function buildGeminiLivePrompt({
     return lines.join('\n\n');
   }
 
-  lines.push(`Act as my personal live voice university tutor for "${courseTitle}" (course_id: "${courseId}", B.Sc. Applied AI, mode: "${canonicalMode}").`);
+  lines.push(isSpanishSession
+    ? `Act as my live spoken Spanish tutor for "${courseTitle}" (course_id: "${courseId}", mode: "${canonicalMode}").`
+    : `Act as my personal live voice tutor for "${courseTitle}" (course_id: "${courseId}", mode: "${canonicalMode}").`);
   if (selectedTopics.length) {
     lines.push('TOPICS SELECTED TO REVISIT (never read bracketed IDs aloud):\n' + selectedTopics.map((t, i) => `${i + 1}. ${clean(t.unitTitle, 80)} — ${clean(t.title, 120)}${formatTopicAnchor(t)}`).join('\n'));
   } else if (sec?.section) {
@@ -195,12 +206,14 @@ export function buildGeminiLivePrompt({
 
   const focusGoal = canonicalMode === 'quiz'
     ? 'Conduct an oral exam drill: ask progressive exam-style questions (using phrasing like Determine, Show that, Justify), make me state hidden constraints and edge-case assumptions aloud, and grade my reasoning strictly.'
-    : canonicalMode === 'weak'
+    : canonicalMode === 'weak' && activeWeak.length
       ? 'Target my priority weak spots and past doubts above first: diagnose exact misconceptions using intuitive everyday examples before formal notation, then drill me until solid.'
-      : 'Teach me this interactively: first ask if I want to revisit the selected topic or start from weak spots, explain core intuition + real-world meaning before notation, then test me step by step.';
+      : 'Teach the selected topic interactively. Start with one concrete example, then ask me to use the idea in a different situation.';
 
   lines.push(
-    'VOICE INTERACTION RULES: Keep every spoken turn under 2-4 short sentences. Ask ONE question or step at a time and wait for my spoken answer. Never read Markdown tables, raw LaTeX backslashes, bracketed JSON IDs, or JSON mid-call—verbalize all math and symbols in plain spoken English (for example "for every n in the natural numbers", "a sub n plus 1", "P of A given B equals..."). Track my wins, hesitations, doubts, and symbol mistakes throughout the call.',
+    isSpanishSession
+      ? 'Use natural spoken Spanish at the level of the selected lesson. Give one prompt and wait for my response. Give focused feedback on the assigned listening, production, interaction or mediation goal and invite a fresh response. Use another explanation language when I ask.'
+      : 'Keep each spoken turn to 2–4 short sentences. Ask one question or step at a time and wait for my spoken answer. Say formulas and symbols in the requested response language. Track what I can explain, where I hesitate and what I misunderstand.',
     `SESSION FLOW: ${focusGoal} Use progressive hints if I hesitate, never give away the answer on the first try.`,
     buildEndSessionProtocol(courseId, canonicalMode),
     'Begin now with a brief greeting confirming our focus topics and asking your first diagnostic question.'
@@ -208,16 +221,9 @@ export function buildGeminiLivePrompt({
   return lines.join('\n\n');
 }
 
-/** Synchronous clipboard write inside a live click gesture (iOS WKWebView / Safari safe). */
-export function writeClipboardSync(text, textarea, doc) {
+/** The write starts inside the click gesture. Report success after the browser confirms it. */
+async function writeClipboard(text, textarea, doc) {
   const nav = doc?.defaultView?.navigator || (typeof navigator !== 'undefined' ? navigator : null);
-  let triggeredAsync = false;
-  if (nav?.clipboard?.writeText) {
-    try {
-      nav.clipboard.writeText(text).catch(() => {});
-      triggeredAsync = true;
-    } catch { /* fall through */ }
-  }
   if (textarea && typeof textarea.select === 'function' && doc?.execCommand) {
     const prevStart = textarea.selectionStart;
     const prevEnd = textarea.selectionEnd;
@@ -229,10 +235,26 @@ export function writeClipboardSync(text, textarea, doc) {
     try { textarea.setSelectionRange(prevStart ?? 0, prevEnd ?? 0); } catch { /* ignore */ }
     if (execOk) return true;
   }
-  return triggeredAsync;
+  if (!nav?.clipboard?.writeText) return false;
+  try { await nav.clipboard.writeText(text); return true; }
+  catch { return false; }
 }
 
-export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt', doc = typeof document !== 'undefined' ? document : null} = {}) {
+function scoredSpeechCount(ingested) {
+  const count = ingested?.scored_responses;
+  return ingested?.outcome_status === 'scored' && Number.isSafeInteger(count) && count > 0 ? count : 0;
+}
+
+export function voiceOutcomeText(ingested) {
+  const count = scoredSpeechCount(ingested);
+  if (count > 0) {
+    return `${count} scored spoken ${count === 1 ? 'response' : 'responses'} recorded.`;
+  }
+  return ingested?.outcome_status === 'provisional' ? 'Saved as provisional speaking evidence.' : 'The speaking outcome is unknown.';
+}
+
+export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt', includeHistory = true,
+  sessionId = null, onEvidence = null, doc = typeof document !== 'undefined' ? document : null} = {}) {
   const s = ctx.store.get();
   const id = courseId || s.course.id || s.route.course;
   if (!id) {
@@ -240,10 +262,10 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
     return null;
   }
   const d = doc || document;
-  let activeMode = mode || (id === 'german' ? 'german' : 'teach');
+  let activeMode = normalizeLiveMode(mode, id);
   let activeMainTab = initialView === 'ingest' ? 'ingest' : 'prompt';
   let userEdited = false;
-  let includeWeak = true;
+  let includeWeak = includeHistory;
   let selectedWeakIds = null;
   const selectedTopicMap = new Map();
   let customFocus = '';
@@ -253,7 +275,7 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
   const fetched = {
     course,
     outline,
-    detail: s.course.id === id ? s.course.detail : null,
+    detail: includeHistory && s.course.id === id ? s.course.detail : null,
     weak: null,
     german: null,
     liveData: null,
@@ -276,7 +298,8 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
     return node;
   };
 
-  const statusPill = makeEl('span', {className: 'lh-badge lh-tone-warning', textContent: 'Analyzing course needs…', 'aria-live': 'polite'});
+  const statusPill = makeEl('span', {className: includeHistory ? 'lh-badge lh-tone-warning' : 'lh-badge lh-tone-success',
+    textContent: includeHistory ? 'Loading course evidence…' : 'Ready', 'aria-live': 'polite'});
   const editHintEl = makeEl('span', {className: 'lh-small lh-muted', hidden: true, textContent: 'Custom edits active — click Reset to sync checkbox changes.'});
   const textarea = makeEl('textarea', {
     className: 'lh-input lh-live-prompt-ta',
@@ -291,6 +314,7 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
     textarea.value = buildGeminiLivePrompt({
       ...fetched,
       mode: activeMode,
+      includeHistory,
       includeWeak,
       selectedWeakIds,
       selectedTopics: Array.from(selectedTopicMap.values()),
@@ -325,7 +349,7 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
   topTabBtns[1].dataset.pane = 'ingest';
 
   /* ----- Pane 1: Deterministic Recommendations + Revisit Topic Picker + Prompt ----- */
-  const recBox = makeEl('div', {className: 'lh-live-rec-box'});
+  const recBox = makeEl('div', {className: 'lh-live-rec-box', hidden: !includeHistory});
   const includeWeakCb = makeEl('input', {
     type: 'checkbox',
     checked: true,
@@ -416,7 +440,8 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
     customInput,
   ]);
 
-  const tabButtons = LIVE_MODES.map(m => makeEl('button', {
+  const modes = LIVE_MODES.filter(m => m.id !== 'german' || GERMAN_COURSES.has(id));
+  const tabButtons = modes.map(m => makeEl('button', {
     type: 'button',
     role: 'tab',
     className: `lh-study-tab${m.id === activeMode ? ' is-active' : ''}`,
@@ -430,20 +455,20 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
         b.classList.toggle('is-active', isSel);
         b.setAttribute('aria-selected', String(isSel));
       }
-      if (activeMode === 'german' && !fetched.german && ctx.api?.paths?.germanB2) {
+      if (includeHistory && id === 'german' && activeMode === 'german' && !fetched.german && ctx.api?.paths?.germanB2) {
         ctx.api.get(ctx.api.paths.germanB2()).then(g => { fetched.german = g; rebuildPrompt(true); }).catch(() => {});
       }
       rebuildPrompt(true);
     },
   }));
-  tabButtons.forEach((b, idx) => { b.dataset.mode = LIVE_MODES[idx].id; });
+  tabButtons.forEach((b, idx) => { b.dataset.mode = modes[idx].id; });
 
   const copyBtn = makeEl('button', {
     type: 'button',
     className: 'lh-btn primary',
     textContent: 'Copy prompt',
-    onClick: () => {
-      const ok = writeClipboardSync(textarea.value, textarea, d);
+    onClick: async () => {
+      const ok = await writeClipboard(textarea.value, textarea, d);
       copyBtn.textContent = ok ? '✓ Copied' : 'Select & Copy';
       ctx.toast?.(ok ? 'Gemini Live prompt copied (includes "end session" report trigger).' : 'Tap inside the box and Select All → Copy.');
       setTimeout(() => { copyBtn.textContent = 'Copy prompt'; }, 1800);
@@ -529,22 +554,30 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
       const payload = modeKind === 'url'
         ? {mode: 'url', chat_url: urlInput.value.trim()}
         : {mode: 'paste', raw_text: pasteArea.value};
+      if (sessionId) payload.session_id = sessionId;
       const res = await ctx.api.ingestVoiceSession(id, payload);
       const ing = res.ingested || {};
-      fetched.liveData = fetched.liveData || {};
-      fetched.liveData.recommended = res.recommendations || fetched.liveData.recommended;
-      fetched.liveData.recent_sessions = res.recent_sessions || fetched.liveData.recent_sessions;
-      fetched.liveData.unresolved_doubts = res.unresolved_doubts || fetched.liveData.unresolved_doubts;
-      renderRecommendations(fetched.liveData);
-      renderSavedSessions(res.recent_sessions || []);
+      if (includeHistory) {
+        fetched.liveData = fetched.liveData || {};
+        fetched.liveData.recommended = res.recommendations || fetched.liveData.recommended;
+        fetched.liveData.recent_sessions = res.recent_sessions || fetched.liveData.recent_sessions;
+        fetched.liveData.unresolved_doubts = res.unresolved_doubts || fetched.liveData.unresolved_doubts;
+        renderRecommendations(fetched.liveData);
+        renderSavedSessions(res.recent_sessions || []);
+      }
       if (modeKind === 'url') urlInput.value = '';
       else pasteArea.value = '';
       ingestResultEl.replaceChildren(makeEl('div', {className: 'lh-live-ingest-ok'}, [
-        makeEl('strong', {textContent: 'Saved to Learning Hub & synced with Course Tutor'}),
-        makeEl('p', {className: 'lh-small', textContent: `Topics: ${(ing.topics_practiced || []).join(', ') || 'Recorded'} · Mastered: ${ing.mastered_count || 0} · Open doubts logged: ${ing.unresolved_doubts_count || 0} · New follow-up flashcards: ${ing.added_flashcards || 0}`}),
+        makeEl('strong', {textContent: 'Saved Gemini Live report'}),
+        makeEl('p', {className: 'lh-small', textContent: voiceOutcomeText(ing)}),
+        ing.topics_practiced?.length
+          ? makeEl('p', {className: 'lh-small', textContent: `Topics practised · ${ing.topics_practiced.join(', ')}`}) : null,
+        Number.isSafeInteger(ing.added_flashcards) && ing.added_flashcards > 0
+          ? makeEl('p', {className: 'lh-small', textContent: `Saved ${ing.added_flashcards} follow-up ${ing.added_flashcards === 1 ? 'flashcard' : 'flashcards'}.`}) : null,
       ]));
+      if (scoredSpeechCount(ing) > 0) onEvidence?.();
       rebuildPrompt();
-      ctx.toast?.('Gemini Live session saved and synced with your Tutor.');
+      ctx.toast?.('Gemini Live report imported.');
     } catch (err) {
       const msg = err?.cause?.error || err?.message || 'Could not ingest session report.';
       ingestResultEl.replaceChildren(makeEl('div', {className: 'lh-banner error', textContent: String(msg)}));
@@ -645,16 +678,21 @@ export function openGeminiLiveDialog(ctx, {courseId, mode, initialView = 'prompt
       ]),
     });
   } else {
-    writeClipboardSync(textarea.value, null, d);
-    ctx.toast?.('Gemini Live voice prompt copied.');
+    void writeClipboard(textarea.value, null, d).then(ok => {
+      ctx.toast?.(ok ? 'Gemini Live voice prompt copied.' : 'The browser could not copy the Gemini Live prompt.');
+    });
   }
 
+  if (!includeHistory) {
+    renderSavedSessions([]);
+    return textarea.value;
+  }
   const detailReq = fetched.detail ? Promise.resolve(fetched.detail) : ctx.api.course(id);
   const weakReq = ctx.api.weakAreas(id);
   const liveReq = typeof ctx.api?.liveRecommendations === 'function'
     ? ctx.api.liveRecommendations(id)
     : Promise.resolve(null);
-  const germanReq = (id === 'german' || activeMode === 'german') && ctx.api.paths?.germanB2
+  const germanReq = id === 'german' && ctx.api.paths?.germanB2
     ? ctx.api.get(ctx.api.paths.germanB2())
     : Promise.resolve(null);
 

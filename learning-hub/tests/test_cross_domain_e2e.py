@@ -31,7 +31,7 @@ def test_practice_explainer_widgets_and_tutor_styles_cover_requested_domains():
     assert all(row["shared_step_extractor"] for row in report["explaining"].values())
     assert all(report["widgets"].values())
     assert report["tutor_pedagogy"]["states"] == [
-        "default", "debate", "coach", "apply", "guided",
+        "auto", "default", "debate", "coach", "apply", "guided",
         "case_study", "portfolio", "project_report", "research_essay", "oral_defense",
     ]
     assert report["tutor_pedagogy"]["mode_style_contract"]
@@ -52,23 +52,21 @@ def test_all_ui_modules_pass_static_node_check():
     assert result["failures"] == []
 
 
-def test_coaching_frame_surfaces_due_for_recall_warmup():
+def test_coaching_frame_keeps_current_card_and_foundation_evidence():
     import sys
     sys.path.insert(0, str(ROOT / "backend"))
+    import json
     import tutor_modes
     frame = tutor_modes.coaching_frame(
-        "default",
-        "suggest",
-        {"due_flashcards": 4, "weak_topics": [{"title": "V2 Word Order"}], "course_roadmap": {"completed_sections": 2}},
-        course_id="german",
-        user_message="Let's continue",
-        turn_count=1,
+        "auto", "ask", {"due_flashcards": 4, "weak_topics": [{"title": "V2 Word Order"}],
+            "available_tools": {"foundation_anchor": {"section_pattern": "DE0.*"}}},
+        course_id="german", user_message="Let's continue", turn_count=1,
     )
-    assert "Due-for-Recall Warmup" in frame
-    assert "4 SRS card(s) due" in frame
-    assert "V2 Word Order" in frame
-    assert "No-Jump-Ahead Prerequisite Lock" in frame
-    assert "DE0.*" in frame
+    data = json.loads(frame.splitlines()[-2])
+    assert data["due_flashcards"] == 4
+    assert data["weak_topics"][0]["title"] == "V2 Word Order"
+    assert data["available_tools"]["foundation_anchor"]["section_pattern"] == "DE0.*"
+    assert "only for a demonstrated prerequisite gap" in frame
 
 
 def test_degree_summary_keeps_cv_passed_and_custom_tracks_in_curriculum():

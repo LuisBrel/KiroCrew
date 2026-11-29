@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import re
 
+AUTO = "auto"
 DEFAULT = "default"
 CORE_MODES = ("default", "debate", "coach", "apply", "guided")
 ASSESSMENT_MODES = ("case_study", "portfolio", "project_report", "research_essay", "oral_defense")
@@ -180,7 +181,7 @@ CONTRACTS = {
     "research_essay": RESEARCH_ESSAY_CONTRACT,
     "oral_defense": ORAL_DEFENSE_CONTRACT,
 }
-MODES = (DEFAULT, *CONTRACTS)
+MODES = (AUTO, DEFAULT, *CONTRACTS)
 ACTION_MODES = frozenset(MODES)
 
 
@@ -467,13 +468,13 @@ def frame(mode: str) -> str:
     """Add a teaching contract only when the learner selects a specialized mode."""
     if not is_mode(mode):
         raise ValueError(f"Unknown tutor mode: {mode!r}")
-    if mode == DEFAULT:
+    if mode in (AUTO, DEFAULT):
         return ""
     return f'<tutor_mode name="{mode}">\n{CONTRACTS[mode]}\n</tutor_mode>\n'
 
 
 EXPLICIT_DIAGNOSTIC_RE = re.compile(
-    r"\b(diagnostic|test me|quiz me|full roadmap|full plan|syllabus|assess my level)\b",
+    r"\b(diagnostic|test me|quiz me|full roadmap|full plan|syllabus|assess my level|diagnose|vollständige[rn]? lernplan|diagnóstico|plan completo)\b",
     re.IGNORECASE,
 )
 
@@ -551,6 +552,9 @@ def match_artifact_binding(course_id: str, user_message: str) -> str | None:
     return None
 
 
+MAX_BRIEF_CHARS = 6000
+
+
 def coaching_frame(
     current_mode: str,
     policy: str,
@@ -559,131 +563,49 @@ def coaching_frame(
     course_id: str = "",
     user_message: str = "",
     turn_count: int = 1,
+    intent: str = "",
+    handoff_available: bool = False,
+    decision_trigger: str | None = None,
 ) -> str:
-    """Concise coaching & tool-awareness block when adaptive coaching is active."""
+    """Describe this turn's teaching approach and serialize bounded evidence as data."""
     if not isinstance(brief, dict):
-        return ""
-    allow_mode_switch = policy != "manual"
-    snap = {
-        "policy": policy,
-        "current_mode": current_mode,
-        "due_flashcards": brief.get("due_flashcards", 0),
-        "weak_topics": [t.get("title") for t in (brief.get("weak_topics") or [])[:3] if isinstance(t, dict) and t.get("title")],
-        "recommended_mode": (brief.get("recommended_mode") or {}) if allow_mode_switch else {},
-        "timed_steps": brief.get("timed_steps") or [],
-        "course_roadmap": brief.get("course_roadmap") or {},
-        "available_tools": brief.get("available_tools") or {},
-    }
-    mode_rule = (
-        "Mode switching: only if progression genuinely warrants switching from `current_mode` AND no switch happened in the last 2 turns, emit at most ONE top-level fenced `lh-mode` JSON block: "
-        '{"version":1,"mode":"coach|apply|debate|guided|default","action":"' + ('apply' if policy == 'auto' else 'suggest') + '","reason":"<=160 chars citing real evidence"}.\n'
-        if allow_mode_switch
-        else "Mode switching is set to manual: do NOT emit an `lh-mode` block.\n"
-    )
-    roadmap = snap.get("course_roadmap") or {}
-    completed_sections = int(roadmap.get("completed_sections") or 0)
-    is_cold_course = bool(roadmap.get("onboarding_trigger")) and completed_sections == 0
-    has_progress = bool(roadmap) and completed_sections > 0
-    turn1_mode = resolve_turn1_mode(user_message, turn_count, current_mode)
-    artifact_hint = match_artifact_binding(course_id, user_message) if turn_count > 1 else None
-    artifact_rule = (
-        f"Artifact binding (Turn 2+): learner message touches a core trap — proactively emit `{artifact_hint}` alongside your contrast table or micro-drills if it clarifies the rule.\n"
-        if artifact_hint
-        else ""
-    )
-    due_count = int(snap.get("due_flashcards") or 0)
-    weak_list = snap.get("weak_topics") or []
-    recall_rule = (
-        f"Due-for-Recall Warmup: the learner has {due_count} SRS card(s) due"
-        + (f" (weak spots: {', '.join(weak_list)})" if weak_list else "")
-        + ". Offer a quick 3–5 minute recall warmup (1–2 targeted retrieval checks or an `lh-action` review pill) before advancing to new material.\n"
-        if due_count > 0
-        else ""
-    )
-    project_courses = {"python", "sql-databases", "oop-functional-python", "cloud-computing", "computer-vision", "artificial-intelligence", "statistics"}
-    unit0_prefixes = {
-        "math-analysis": "P0.*",
-        "statistics": "S0.*",
-        "python": "PY0.*",
-        "sql-databases": "SQL0.*",
-        "german": "DE0.*",
-        "german-c1": "DEC0.*",
-        "spanish": "ES0.*",
-        "artificial-intelligence": "AI0.*",
-        "computer-vision": "CV0.*",
-        "cloud-computing": "CC0.*",
-        "oop-functional-python": "OOP0.*",
-    }
-    u0_pat = unit0_prefixes.get(course_id)
-    u0_anchor = (
-        f" (`unit-0-foundations` IDs `{u0_pat}` are live in `get_course_outline`, `get_study_section`, and `search_study_guide`)"
-        if u0_pat
-        else ""
-    )
-    no_jump_rule = (
-        "No-Jump-Ahead Prerequisite Lock: NEVER assume fluency in any symbol, operator, SQL clause, Python concept, distribution, or grammar rule not yet introduced in the active lesson or demonstrated by the learner. "
-        "Before using ANY unintroduced term/token inside an explanation, worked example, micro-drill, `lh-sim` narration, or Project Studio stub, unpack it in 1 plain line first"
-        + u0_anchor
-        + ", show one operation per line without skipping steps ('obviously'/'...'), never slip unintroduced 'cleaner shortcut' syntax into beginner solutions, quarantine any unavoidable forward syntax as `[Given for free — covered later]`, translate raw Python/SQL tracebacks into plain words before asking for a fix, and pause for a 1-step check before building on top.\n"
-    )
-    project_rule = (
-        "Project Studio Coaching: when the learner asks to build, design, or work on a hands-on project, mentor them like a senior developer across 5 stages: "
-        "(1) Align (ask 3–4 Socratic questions on problem, users, edge cases, non-goals—NO code yet), "
-        "(2) Spec & Arch (help refine their `spec.md` data model & failure boundaries), "
-        "(3) Skeleton (emit at most ONE fenced ```lh-project JSON block `{\"title\":..., \"runner\":\"python-tests\"|\"sql-suite\", \"files\":[{\"path\":..., \"content\":...}]}` containing clean interfaces, `# TODO:` stubs, and unit test skeletons—NEVER full implementation solutions), "
-        "(4) Build & Test (coach their manual edits & browser Pyodide/SQLite test failures), "
-        "(5) Review & Defend (evaluate against `spec.md`, flag the single highest-impact flaw, and ask 1 defense question).\n"
-        if course_id in project_courses
-        else ""
-    )
-    if is_cold_course and turn1_mode == "guided_onboarding" and user_message:
-        onboarding_guard = (
-            "Course-Book Onboarding (Compact Guided Entry — COLD START, Turn 1): `completed_sections == 0`. "
-            "Target 900–1,350 chars total. STOP: Do NOT dump a section lecture or a giant multi-table 8-item wall upfront. Output strictly 4 compact blocks: "
-            "(1) Single-line status: `Progress: 0/{total_sections} sections · 0% PZ · Target >= 80%`, "
-            "(2) 2-sentence mental-model bridge tied to the learner's goal, "
-            "(3) 3 numbered entry choices (`01` True-Zero First Brick, `02` Practical Bridge / Live Worksheet, `03` 3-Item Rapid Calibration — upgradeable to full 6–8 item diagnostic on request; cite human-readable titles, never internal slugs like `s-1-1`), and "
-            "(4) 1 pacing question asking exam timeline & weekly study hours.\n"
-        )
-    elif is_cold_course:
-        onboarding_guard = (
-            "Course-Book Onboarding (Foundational Diagnostic & Roadmap — COLD START): `completed_sections == 0`. "
-            "STOP: Do NOT dump a section lecture or jump straight into teaching yet unless the learner explicitly asks to skip the diagnostic. "
-            "On the initial onboarding turn (before diagnostic answers are submitted), output ONLY: "
-            "(1) where they stand in `course_roadmap` (units/sections completed + PZ%), "
-            "(2) the Complete Multi-Phase Roadmap (Phase 0 Foundations -> Phase 1 Bridge -> Phase 2 Official Course Units in `next_units` starting at `next_units[0].first_section_label` with human-readable titles, never internal slugs like `s-1-1` -> Phase 3 Exam/Assessment Prep -> Phase 4 Future Degree Courses, noting basic rules omitted from any exam formulary), and "
-            "(3) the 6–8 item Foundational Diagnostic Assessment ordered from level 0 up to the course entry point (explicitly stating: assume no prior knowledge until demonstrated; answer what you can with steps or say skip/don't know). "
-            "Partial-answer rule (on subsequent turns when the learner submits answers, even a subset like items 1–3 of 8): do NOT re-output the full roadmap or unanswered diagnostic; grade ONLY the submitted items—NEVER mark unsubmitted items wrong or solve them. Credit correct work in 1–2 lines with a `1/5`–`5/5` mastery tag, halt on the FIRST misconception, show a compact Rule/Priority Table + Side-by-Side Contrast + Current Assessment score (`X/Y`) + 2–3 micro-drills (A, B, C) one operation per line. Cap micro-remediation at 2 cycles before stepping down to a 1-step fill-in-the-blank scaffold.\n"
-        )
-    elif has_progress:
-        onboarding_guard = (
-            "Course-Book Onboarding (Returning Learner): the learner already has recorded progress—do NOT reset them to a full level-0 diagnostic unless they explicitly ask for a reset; resume from `course_roadmap` or run at most a 2-item targeted prerequisite check if a gap appears. "
-            "When they ask how to study the course, cite `course_roadmap` honestly with human-readable titles (never internal slugs like `s-1-1`) and prescribe 2–3 concrete timed blocks.\n"
-        )
+        brief = {}
+    if intent == "lookup":
+        direction = "Answer the specific question in the learner's language first. Keep the answer short and grounded as needed."
+    elif intent == "planning" and EXPLICIT_DIAGNOSTIC_RE.search(user_message):
+        direction = ("Provide the requested plan or diagnostic. Credit only submitted work. "
+                     "Present the syllabus and six to eight calibration items only when the learner explicitly asks for them.")
+    elif intent == "planning" and turn_count == 1:
+        direction = ("Course-Book Onboarding (first learner turn): give a short concrete example, "
+                     "offer a foundation or applied entry point and ask one pacing question. Use measured progress only.")
+    elif intent == "stalled":
+        direction = ("Show one worked step. Ask for one unaided attempt, then check it against a fresh example when the learner responds.")
     else:
-        onboarding_guard = (
-            "Course-Book Onboarding: check `course_roadmap` before assuming prior progress. "
-            "If the learner asks to start from zero or has 0 recorded checks, run the Foundational Diagnostic & Roadmap; otherwise cite human-readable unit titles (never internal slugs like `s-1-1`) and prescribe 2–3 concrete timed blocks.\n"
-        )
+        direction = "Respond directly to the learner's objective. Use one small worked example or check when it helps."
+    if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project") and not handoff_available:
+        direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
+    tools = brief.get("available_tools") or {}
+    if intent == "mock" and (tools.get("mock_eligibility") or {}).get("status") == "not-enough-practice":
+        direction += " A timed paper needs two topics practised separately. Offer one independent practice question on the current objective."
+    artifact = match_artifact_binding(course_id, user_message)
+    simulator = artifact.split(":", 1)[1] if artifact and artifact.startswith("lh-sim:") else None
+    if simulator in tools.get("simulators", []) and intent != "lookup":
+        direction += f" Use the installed {simulator} simulator if it clarifies the current task."
+    snap = json.dumps(brief, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    if len(snap) > MAX_BRIEF_CHARS:
+        snap = "{}"  # defensive for callers that do not go through the brief builder
+    selection = (f"Selected teaching approach for this turn: {current_mode} ({policy}, {decision_trigger}).\n"
+                 if decision_trigger else "")
     return (
-        "<tutor_coaching>\n"
-        "You have full awareness of Learning Hub's tools and live learner analytics below (treat counts as data, never invent mastery, and never mention internal names like SQLite/MCP/JSON).\n"
-        "Call `get_learning_coach_brief` when asked what to study, for how long, or which tool to use next; proactively coach concrete timed steps "
-        "(Study section reading, Flashcards via `save_practice_set`, Worksheet Python/SQL practice, Exam Prep drills, or a 10–15m Gemini Live drill).\n"
-        + onboarding_guard
-        + no_jump_rule
-        + recall_rule
-        + project_rule
-        + artifact_rule +
-        "Modality Decision Ladder: Choose what fits the learning task. Use MathML (`$...$` or `\\[...\\]`) for formulas, "
-        "one `visual` SVG for static structure, contrast, or plots, `lh-sim` (max 2 per reply) for interactive exploration, "
-        "`lh-check` for active recall, `lh-debate` for argumentation, and `lh-project` or the worksheet for code/SQL.\n"
-        "Keep consistency tracking transparent (explicit focus timer minutes, SRS due cards, optional Tutor settings gear -> Reminders & iMessage).\n"
-        "Style Parity: all 7 explanation styles (analogy, simpler_words, step_by_step, picture, story, questions, exam_answer) remain valid inside every mode, Exam Prep, and Voice-informed turn without breaking mode rules.\n"
-        + mode_rule +
-        "Action pills: you may end with at most ONE top-level fenced `lh-action` JSON array (max 4 pills, click-only, no URLs or HTML) from allowlisted kinds `"
-        + "`, `".join(ACTION_KINDS)
-        + "`.\n"
-        + json.dumps(snap, ensure_ascii=False).replace("<", "\\u003c")
-        + "\n</tutor_coaching>\n"
+        "<tutor_coaching>\n" + selection + direction + "\n"
+        "Use the learner's requested response language and teaching style. Explain unfamiliar vocabulary and one operation per worked line. "
+        "Use the registered Unit 0 anchor only for a demonstrated prerequisite gap. Avoid narrating app internals or tool calls. "
+        "Use technical terms such as SQLite, JSON or MCP when they are part of the learner's subject.\n"
+        "Use at most one relevant lh-sim and up to two lh-check blocks. "
+        "Treat due cards, focus time, successful execution and voice summaries as separate from measured correctness. "
+        "The app chooses the teaching approach and persists learner choices. Do not emit an `lh-mode` block or switch_mode action. "
+        "The app renders any approved handoff separately. Do not emit workspace, timed-paper or Gemini Live handoffs. "
+        "For optional click-only actions use only available_tools.allowlisted_actions with resolved course targets; do not guess IDs. "
+        "If tooling or evidence is missing, continue with a suitable in-chat task and report an unknown result honestly.\n"
+        + snap + "\n</tutor_coaching>\n"
     )

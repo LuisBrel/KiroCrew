@@ -22,7 +22,11 @@ def test_ui_completed_course_unit_persistence_and_syntea_tab(harness):
     section_button = actions.get_by_role("button", name="Mark section as done", exact=True)
     unit_button = actions.get_by_role("button", name="Complete unit", exact=True)
     assert section_button.evaluate("el => getComputedStyle(el).color") != unit_button.evaluate("el => getComputedStyle(el).color")
-    assert actions.locator("button").last.get_attribute("aria-label") == "Find in lesson"
+    assert actions.locator("button").count() == 2
+    trailing = page.locator(".lh-top-trailing").get_by_role("button")
+    assert [button.get_attribute("aria-label") for button in trailing.all()] == [
+        "Report a bug", "Focus mode", "Find in lesson",
+    ]
     section_button.click()
     actions.get_by_role("button", name="Done", exact=True).wait_for()
 

@@ -305,7 +305,7 @@ export function normalizeItem(raw) {
     displayChoices: displayChoices.length >= 2 ? displayChoices : [],
     displayOriginal: displayChoices.length >= 2 ? displayOriginal : [],
     correct: displayChoices.length >= 2 ? correct : null, assessment,
-    due: raw.schedule ? raw.schedule.due !== false : true,
+    due: raw.schedule?.status === 'unknown' ? null : raw.schedule?.due !== false,
     status: text(raw.schedule?.status), dueAt: text(raw.schedule?.due_at), tutor: raw.origin === 'tutor',
     topic: text(raw.topic_title).trim()}; // G3: a mixed round's item names its topic
 }
@@ -330,7 +330,11 @@ export function normalizeSets(raw, wordsFor = () => '') {
         due: items.filter(i => i.due).length, createdAt: text(s.created_at)};
     }).filter(s => s.count > 0);
   const guide = raw?.guide && typeof raw.guide === 'object' ? raw.guide : {};
-  return {sets, guide: {state: text(guide.state) || 'unknown', outline: guideOutline(raw)}};
+  const counts = raw?.due_state === 'ready' && Number.isSafeInteger(raw.due_review_count) && Number.isSafeInteger(raw.new_card_count)
+    ? {reviews: raw.due_review_count, fresh: raw.new_card_count}
+    : null;
+  return {sets, guide: {state: text(guide.state) || 'unknown', outline: guideOutline(raw)},
+    cardCounts: counts, cardCountsUnavailable: raw?.due_state === 'unavailable'};
 }
 
 /** Record one answer; the server returns the card's next schedule. The set it was given in is named, because a

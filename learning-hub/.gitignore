@@ -3,6 +3,7 @@
 /.team-candidates/
 .team-candidates/
 *.zip
+!/runtime/worksheet/python_stdlib.zip
 *.tar.gz
 
 # Python bytecode & cache

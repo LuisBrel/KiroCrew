@@ -43,6 +43,7 @@ STAGES = ("recognition", "recall", "explanation", "guided-execution", "independe
 INDEPENDENT_FROM = STAGES.index("independent-execution")
 SCORED = {"pass": 0.0, "partial": 0.5, "fail": 1.0}
 READINESS_TARGET = 0.90
+RETENTION_DELAY_DAYS = 7
 TERMS = ("miss_rate", "assisted_share", "stage_gap", "open_items", "overdue", "staleness",
          "low_confidence", "card_lapse_rate")
 PROPOSAL_TYPES = ("retrieval-drill", "worked-example-then-try", "stage-up", "review-now",
@@ -102,6 +103,30 @@ def _readiness_alias_index(course_id):
     return result
 
 
+def delayed_retention_ids(ordered_attempts):
+    """Delayed attempts require a prior independent success and a later session after its review interval."""
+    ready, seen, practice_by_topic = set(), set(), {}
+    for created, identifier, attempt in ordered_attempts:
+        if identifier in seen:
+            continue
+        seen.add(identifier)
+        session = attempt.get("session_id")
+        support = attempt.get("support_used")
+        if not session or not isinstance(support, list) or support:
+            continue
+        topic = attempt.get("topic_id")
+        prior = practice_by_topic.setdefault(topic, {})
+        stage = attempt.get("stage")
+        if stage == "delayed-retention" and any(origin != session and created >= due for origin, due in prior.items()):
+            ready.add(identifier)
+        if stage in ("independent-execution", "transfer") and attempt.get("result") == "pass":
+            days = attempt.get("review_days")
+            days = days if type(days) is int and 1 <= days <= 365 else RETENTION_DELAY_DAYS
+            due = created + days * 86400
+            prior[session] = min(due, prior.get(session, due))
+    return ready
+
+
 def topic_readiness(attempts, *, topic_id=None, course_id: str | None = None) -> dict:
     """Report confirmed stages and independent accuracy from distinct recent attempts."""
     highest = None
@@ -138,11 +163,19 @@ def topic_readiness(attempts, *, topic_id=None, course_id: str | None = None) ->
         if created is not None:
             eligible.append((created, identifier, attempt))
     seen = set()
-    for _, identifier, attempt in sorted(eligible, key=lambda item: (item[0], item[1])):
+    eligible.sort(key=lambda item: (item[0], item[1]))
+    retention_ids = delayed_retention_ids(eligible)
+    retention_passed = 0
+    for _, identifier, attempt in eligible:
         if identifier in seen:
             continue
         seen.add(identifier)
         stage, result = attempt["stage"], attempt["result"]
+        if stage == "delayed-retention":
+            if identifier not in retention_ids:
+                stage = "independent-execution"
+            else:
+                retention_passed += int(result == "pass")
         rank = STAGES.index(stage)
         unassisted = isinstance(attempt.get("support_used"), list) and len(attempt["support_used"]) == 0
         observed = rank if unassisted else min(rank, INDEPENDENT_FROM - 1)
@@ -158,7 +191,8 @@ def topic_readiness(attempts, *, topic_id=None, course_id: str | None = None) ->
     status = ("needs_independent_check" if accuracy is None else
               "ready" if accuracy >= READINESS_TARGET and sum(passed for _, passed in independent) >= 2 else "in_progress")
     return {"stage": STAGES[highest] if highest is not None else None,
-            "independent_accuracy": accuracy, "target_accuracy": READINESS_TARGET, "status": status}
+            "independent_accuracy": accuracy, "target_accuracy": READINESS_TARGET, "status": status,
+            "retention_status": "observed" if retention_passed else "pending"}
 
 
 def iu_guideline_context(course_id: str, message: str, *, mode: str | None = None) -> dict | None:

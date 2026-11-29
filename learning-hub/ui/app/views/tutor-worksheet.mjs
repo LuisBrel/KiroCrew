@@ -128,7 +128,8 @@ export function tableNode(table) {
         h('tr', null, row.slice(0, 24).map(value => h('td', {text: value ?? 'NULL'})))))));
 }
 
-export function openWorksheet({root, win, dialog, render, api = null, course, sessionId, sectionId = null, topic, fromCode, onAsk}) {
+export function openWorksheet({root, win, dialog, render, api = null, course, sessionId, sectionId = null,
+  slotKey = null, topic, fromCode, onAsk}) {
   ensureStyles(root);
   const key = `learning-hub:worksheet:v1:${course}:${sessionId}`;
   let drafts = STARTS.get(key);
@@ -307,6 +308,7 @@ export function openWorksheet({root, win, dialog, render, api = null, course, se
           ok: !result.error,
           duration_ms: durMs,
           section_id: sectionId || undefined,
+          slot_key: slotKey || undefined,
           error_kind: result.error ? String(result.error).split(':')[0].slice(0, 48) : undefined,
         })).catch(() => {});
       }

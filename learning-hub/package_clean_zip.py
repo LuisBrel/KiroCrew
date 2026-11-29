@@ -65,7 +65,7 @@ def should_include(rel_path: str, filename: str) -> bool:
         return False
     if filename.endswith(".pyc") or filename.endswith(".pyo"):
         return False
-    if filename.endswith(".zip") or filename.endswith(".tar.gz"):
+    if rel_path != "runtime/worksheet/python_stdlib.zip" and (filename.endswith(".zip") or filename.endswith(".tar.gz")):
         return False
     for prefix in EXCLUDE_PREFIXES:
         if rel_path == prefix or rel_path.startswith(prefix + "/"):

@@ -10,7 +10,7 @@ const NON_CONTENT = [
 ].join(', ');
 
 /** Match a literal phrase in visible text, keeping inline formatting within a match. */
-function findRanges(pane, query) {
+function findRanges(pane, query, includeCheckOptions) {
   if (query.includes('\0')) return [];
   const doc = pane.ownerDocument;
   const win = doc.defaultView;
@@ -25,7 +25,7 @@ function findRanges(pane, query) {
       return;
     }
     if (node.nodeType !== 1) return;
-    if (node.matches(NON_CONTENT)) {
+    if (node.matches(NON_CONTENT) && !(includeCheckOptions && node.matches('.lh-check-opt'))) {
       if (node.matches('svg, button, input, select, textarea')) text += '\0';
       return;
     }
@@ -56,7 +56,7 @@ function findRanges(pane, query) {
     const range = doc.createRange();
     range.setStart(first.node, start - first.start);
     range.setEnd(last.node, end - last.start);
-    ranges.push(range);
+    ranges.push({range, offset: start});
   }
   return ranges;
 }
@@ -90,21 +90,26 @@ function reveal(range, bar) {
   }
 }
 
-/** Local Find owns its search text and highlights for the lifetime of one Study pane. */
-export function createLessonFind(panel) {
+/** Find operates on rendered text in the active pane. Transcript coverage is supplied separately. */
+export function createLessonFind(panel, {scope = 'lesson', roots = pane => [pane],
+  keyFor = () => null, onQuery = null, onClose = null, onRetry = null, onReveal = null,
+  overlayAnchor = null} = {}) {
   const doc = panel.ownerDocument;
   const win = doc.defaultView;
   const app = panel.closest('.lh-app') || panel;
   const workspace = panel.closest('.lh-main-shell') || app;
   const toolbar = workspace.querySelector('.lh-topbar');
   const registry = typeof win.Highlight === 'function' ? win.CSS?.highlights : null;
-  let pane = null, matches = [], current = -1, opener = null;
+  let pane = null, matches = [], current = -1, bookmark = null, opener = null, coverageText = '', frame = 0;
+  let revealFirst = false;
   let lastInteractionInApp = app.dataset.embedded !== 'true';
+  const findLabel = `Find in ${scope}`;
+  const closeLabel = `Close ${scope} find`;
 
   const input = h('input', {
-    type: 'text', inputMode: 'search', class: 'lh-input lh-lesson-find-input', placeholder: 'Find in lesson',
-    autocomplete: 'off', attrs: {role: 'searchbox', 'aria-label': 'Find in lesson', spellcheck: 'false'},
-    onInput: event => { if (!event.isComposing) refresh(true); }, onCompositionend: () => refresh(true),
+    type: 'text', inputMode: 'search', class: 'lh-input lh-lesson-find-input', placeholder: findLabel,
+    autocomplete: 'off', attrs: {role: 'searchbox', 'aria-label': findLabel, spellcheck: 'false'},
+    onInput: event => { if (!event.isComposing) queryChanged(); }, onCompositionend: queryChanged,
     onKeydown: event => {
       if (event.key !== 'Enter' || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
       event.preventDefault();
@@ -116,19 +121,26 @@ export function createLessonFind(panel) {
     title: 'Previous match (Shift+Enter)', onClick: () => move(-1)});
   const next = button('Next match', {icon: 'chevron', iconOnly: true, cls: 'lh-lesson-find-next',
     title: 'Next match (Enter)', onClick: () => move(1)});
-  const closeButton = button('Close lesson find', {icon: 'close', iconOnly: true, title: 'Close lesson find (Esc)',
+  const closeButton = button(closeLabel, {icon: 'close', iconOnly: true, title: `${closeLabel} (Esc)`,
     onClick: () => close(true)});
+  const coverage = h('span', {attrs: {role: 'status'}});
+  const retry = button('Retry', {cls: 'lh-btn-sm', onClick: () => onRetry?.()});
+  retry.hidden = true;
+  const coverageRow = h('div', {class: 'lh-find-coverage lh-small', hidden: true}, coverage, retry);
   const bar = h('div', {id: uid('lh-lesson-find'), class: 'lh-lesson-find', hidden: true,
-    attrs: {role: 'search', 'aria-label': 'Find in this lesson'}},
+    attrs: {role: 'search', 'aria-label': `Find in this ${scope}`}},
     h('div', {class: 'lh-lesson-find-box'}, input, status,
-      h('div', {class: 'lh-lesson-find-actions'}, previous, next, closeButton)));
-  const trigger = button('Find in lesson', {icon: 'search', iconOnly: true, title: 'Find in lesson (⌘F / Ctrl+F)',
+      h('div', {class: 'lh-lesson-find-actions'}, previous, next, closeButton), coverageRow));
+  const trigger = button(findLabel, {icon: 'search', iconOnly: true, cls: 'lh-find-trigger', title: `${findLabel} (⌘F / Ctrl+F)`,
     attrs: {'aria-controls': bar.id, 'aria-expanded': 'false', 'aria-keyshortcuts': 'Meta+F Control+F'}, onClick: () => open(trigger)});
   trigger.hidden = true;
   const topLayer = typeof bar.showPopover === 'function';
   if (topLayer) bar.setAttribute('popover', 'manual');
   const boundsObserver = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(positionBar) : null;
-  const observer = new win.MutationObserver(() => refresh(false));
+  const observer = new win.MutationObserver(() => {
+    if (!input.value.trim() || frame) return;
+    frame = win.requestAnimationFrame(() => { frame = 0; refresh(false); });
+  });
   const fallback = registry ? null : h('div', {class: 'lh-lesson-find-fallback', hidden: true, attrs: {'aria-hidden': 'true'}});
   if (fallback) panel.appendChild(fallback);
 
@@ -138,28 +150,44 @@ export function createLessonFind(panel) {
     const left = Math.max(0, bounds.left);
     const right = Math.min(viewport, bounds.right);
     const inset = right - left <= 620 ? 10 : 20;
-    const top = Math.max(0, toolbar?.getBoundingClientRect().bottom ?? bounds.top);
-    bar.style.setProperty('--lh-find-top', `${top + 8}px`);
+    const toolbarVisible = toolbar?.getClientRects().length;
+    const anchor = toolbarVisible ? toolbar : overlayAnchor?.();
+    // The focused Tutor header can sit directly above the first message. Overlay
+    // the header in that layout so the bar does not cover the top of its scrollport.
+    const top = toolbarVisible ? anchor.getBoundingClientRect().bottom + 8
+      : anchor ? anchor.getBoundingClientRect().top + 4 : bounds.top + 8;
+    bar.style.setProperty('--lh-find-top', `${Math.max(0, top)}px`);
     bar.style.setProperty('--lh-find-right', `${viewport - right + inset}px`);
     bar.style.setProperty('--lh-find-width', `${Math.max(0, right - left - 2 * inset)}px`);
   }
 
   function paintFallback() {
-    const active = matches[current];
+    const active = matches[current]?.range;
     fallback.hidden = !active;
     if (!active) { fallback.replaceChildren(); return; }
     const bounds = panel.getBoundingClientRect();
     // Older webviews still show the current position while the field retains focus.
-    const rectangles = Array.from(active.getClientRects()).filter(rect => rect.width && rect.height);
-    fallback.replaceChildren(...rectangles.map(rect => h('span', {style: {
-      left: `${rect.left - bounds.left}px`, top: `${rect.top - bounds.top}px`,
-      width: `${rect.width}px`, height: `${rect.height}px`,
-    }})));
+    const clip = scope === 'conversation' ? pane.getBoundingClientRect() : null;
+    const rectangles = Array.from(active.getClientRects(), rect => {
+      if (!clip) return rect;
+      const left = Math.max(rect.left, clip.left), top = Math.max(rect.top, clip.top);
+      return {left, top, width: Math.min(rect.right, clip.right) - left, height: Math.min(rect.bottom, clip.bottom) - top};
+    }).filter(rect => rect.width > 0 && rect.height > 0);
+    while (fallback.children.length > rectangles.length) fallback.lastElementChild.remove();
+    rectangles.forEach((rect, index) => {
+      let piece = fallback.children[index];
+      if (!piece) { piece = h('span'); fallback.append(piece); }
+      Object.assign(piece.style, {
+        left: `${rect.left - bounds.left}px`, top: `${rect.top - bounds.top}px`,
+        width: `${rect.width}px`, height: `${rect.height}px`,
+      });
+    });
   }
 
   function paint(scroll = false) {
-    const active = matches[current];
-    const message = active ? `${current + 1} of ${matches.length}` : input.value.trim() ? 'No matches' : '';
+    const active = matches[current]?.range;
+    const message = active ? `${current + 1} of ${matches.length}`
+      : input.value.trim() ? (coverageText ? 'No matches so far' : 'No matches') : '';
     if (status.textContent !== message) status.textContent = message;
     previous.disabled = next.disabled = !active;
     if (registry) {
@@ -168,29 +196,57 @@ export function createLessonFind(panel) {
         registry.delete(CURRENT);
       } else {
         const others = new win.Highlight();
-        for (const range of matches) if (range !== active) others.add(range);
+        for (const {range} of matches) if (range !== active) others.add(range);
         registry.set(MATCHES, others);
         registry.set(CURRENT, new win.Highlight(active));
       }
     }
-    if (active && scroll) reveal(active, bar);
+    if (active && scroll) { onReveal?.(); reveal(active, bar); }
     if (fallback) paintFallback();
   }
 
   function refresh(fromInput) {
     if (bar.hidden || !pane) return;
     const query = input.value.trim();
-    const active = matches[current];
-    matches = query ? findRanges(pane, query) : [];
-    const same = !fromInput && active ? matches.findIndex(range =>
-      range.startContainer === active.startContainer && range.startOffset === active.startOffset) : -1;
+    const active = bookmark;
+    matches = query ? Array.from(roots(pane)).flatMap(root => {
+      const key = keyFor(root);
+      return findRanges(root, query, scope === 'conversation').map((hit, occurrence) => ({...hit, key, occurrence}));
+    }) : [];
+    let same = -1;
+    if (!fromInput && active) {
+      same = matches.findIndex(match => (
+        match.range.startContainer === active.range.startContainer && match.range.startOffset === active.range.startOffset
+      ) || (active.key !== null && match.key === active.key && match.offset === active.offset));
+      if (same < 0 && active.key !== null) {
+        same = matches.findIndex(match => match.key === active.key && match.occurrence === active.occurrence);
+      }
+    }
     current = same >= 0 ? same : Math.min(fromInput ? 0 : Math.max(current, 0), matches.length - 1);
-    paint(fromInput);
+    if (fromInput || same >= 0 || !bookmark) bookmark = matches[current] || null;
+    const scroll = current >= 0 && revealFirst;
+    if (scroll) revealFirst = false;
+    paint(scroll);
+  }
+
+  function queryChanged() {
+    revealFirst = true;
+    onQuery?.(input.value.trim());
+    refresh(true);
+  }
+
+  function setCoverage(message = '', canRetry = false) {
+    coverageText = message;
+    coverageRow.hidden = !message;
+    if (coverage.textContent !== message) coverage.textContent = message;
+    retry.hidden = !canRetry;
+    paint();
   }
 
   function move(step) {
     if (!matches.length) return;
     current = (current + step + matches.length) % matches.length;
+    bookmark = matches[current];
     paint(true);
   }
 
@@ -206,6 +262,7 @@ export function createLessonFind(panel) {
       trigger.setAttribute('aria-expanded', 'true');
       boundsObserver?.observe(workspace);
       if (toolbar) boundsObserver?.observe(toolbar);
+      if (overlayAnchor) boundsObserver?.observe(overlayAnchor());
       doc.addEventListener('scroll', positionBar, {capture: true, passive: true});
       win.addEventListener('resize', positionBar);
       observer.observe(pane, {subtree: true, childList: true, characterData: true, attributes: true,
@@ -224,6 +281,8 @@ export function createLessonFind(panel) {
     if (bar.hidden) return;
     if (activeByDocument.get(doc) === close) activeByDocument.delete(doc);
     observer.disconnect();
+    win.cancelAnimationFrame(frame);
+    frame = 0;
     boundsObserver?.disconnect();
     doc.removeEventListener('scroll', positionBar, true);
     win.removeEventListener('resize', positionBar);
@@ -237,7 +296,10 @@ export function createLessonFind(panel) {
     input.value = '';
     matches = [];
     current = -1;
-    paint();
+    bookmark = null;
+    revealFirst = false;
+    setCoverage();
+    onClose?.();
     if (restoreFocus) {
       const target = opener?.getClientRects().length && !opener.closest('[inert]') ? opener : panel;
       target.focus({preventScroll: true});
@@ -276,7 +338,7 @@ export function createLessonFind(panel) {
   doc.addEventListener('keydown', onKey, true);
   doc.addEventListener('pointerdown', recordInteraction, true);
   doc.addEventListener('focusin', recordInteraction, true);
-  return {bar, trigger, setPane, dispose() {
+  return {bar, trigger, setPane, setCoverage, close, dispose() {
     close();
     doc.removeEventListener('keydown', onKey, true);
     doc.removeEventListener('pointerdown', recordInteraction, true);

@@ -64,7 +64,7 @@ window.__h4 = {
     for (const fn of Array.from(replySubs)) fn({text, render: {html: '', engine: 'markdown', truncated: false, offers: []}, el: log.lastElementChild});
   },
   /** Mount the real Practice view on its own store, to show what the deck now holds. */
-  async mountPractice() {
+  async mountPractice({examHandoff = false} = {}) {
     const root = document.getElementById('practice-root');
     root.hidden = false;
     root.dataset.theme = app.dataset.theme;
@@ -74,6 +74,9 @@ window.__h4 = {
       courses: {state: 'ready', list: [{id: ctx.courseId, title: 'Math analysis'}], error: ''},
       course: {id: ctx.courseId, state: 'ready', detail: {}, outline: {units: [], source: 'empty'}, error: ''},
       theme: {pref: 'auto', theme: app.dataset.theme},
+      ...(examHandoff ? {practiceIntent: {view: 'exam', courseId: ctx.courseId, onFinished: () => {
+        window.__h4.examCompletions = (window.__h4.examCompletions || 0) + 1;
+      }}} : {}),
     });
     const el = document.createElement('div');
     root.appendChild(el);

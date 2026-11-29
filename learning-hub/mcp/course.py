@@ -37,7 +37,7 @@ TOOLS = [
     {"name":"list_course_videos", "description":"List only this course registered video titles, ids and candidate/reviewed status. Reuse a clip only if it fits the current learning objective; metadata does not certify its teaching accuracy.", "inputSchema":schema()},
     {"name":"request_video", "description":"Generated video is retired: this tool refuses every new clip (no video model is installed), so never promise one. Reuse a fitting registered clip from list_course_videos, or offer the interactive story or a narrated-slides explainer through the content tools instead. Does not assess mastery.", "inputSchema":schema({"artifact_id":ID},["artifact_id"])},
     {"name":"video_job_status", "description":"Read this course video request status. Poll sparingly; completed means a candidate clip, not reviewed content or mastery.", "inputSchema":schema({"job_id":ID},["job_id"])},
-    {"name": "resume_learning", "description": "Read this course's saved state, sources and exact next action.", "inputSchema": schema()},
+    {"name": "resume_learning", "description": "Read a saved session and its next action. For an existing Learning Hub chat, send its supplied session_id. Fresh sessions return only current-session evidence.", "inputSchema": schema({"session_id": ID})},
     {"name": "start_learning_session", "description": "Start one bounded learning session in this course.", "inputSchema": schema({"topic_id": ID, "title": STR}, ["topic_id", "title"])},
     {"name": "save_checkpoint", "description": "Save the exact next action and unresolved confusion for the next chat.", "inputSchema": schema({"session_id": ID, "exact_next_action": STR, "notes": STR}, ["session_id", "exact_next_action"])},
     {"name": "close_learning_session", "description": "Close this session with its exact next action; does not assess mastery.", "inputSchema": schema({"session_id":ID,"exact_next_action":STR,"notes":STR},["session_id","exact_next_action"])},
@@ -48,7 +48,7 @@ TOOLS = [
 ]
 RENDER_BACKENDS = [b for b in BACKENDS if b != "variant"]  # variants are linked, never rendered
 TOOLS += [
-    {"name": "get_weak_areas", "description": "Read this course's weak areas and practice proposals, each with the numbers behind it. Fewer than two scored attempts is insufficient evidence, never weak. Read only; it never certifies mastery. Run the top proposal, then record the learner's work with record_attempt.", "inputSchema": schema()},
+    {"name": "get_weak_areas", "description": "Read evidence-backed weak areas for a history-enabled learner session. Pass its supplied session_id. This is diagnostic information only.", "inputSchema": schema({"session_id": ID})},
     {"name": "save_practice_set", "description": "Save a quiz or flashcard set you wrote for this course, for the whole course (scope course), one unit (unit:u<n>) or one section (section:s-<n>). Each item needs prompt and answer. Quiz items may add a validated assessment object for single_choice {options:[{id,text}],correct}; multiple_select {options,correct:[indexes]}; matching {left,right,correct}; ordering {steps,correct_order}; numeric {target,tolerance,unit}; or open_response {rubric:[{id,label,weight,evidence}],model_answer}. Also optional hint, type, legacy choices (2-10) with correct index, item_id, topic_id and artifact_id. Saving the same set twice is idempotent. It does not record learner work.", "inputSchema": schema({"scope": {"type": "string", "maxLength": 60}, "kind": {"enum": list(practice.KINDS)}, "items": {"type": "array", "items": {"type": "object"}, "maxItems": practice.MAX_ITEMS}, "title": {"type": "string", "maxLength": practice.MAX_TITLE}}, ["scope", "kind", "items"])},
     {"name": "save_content_script", "description": "Save a script you wrote from this course's sources for local rendering, and get its script_id for request_content. narration {title?, language, scenes:[{id, narration, pause? 0-3 seconds of silence after that scene, delivery? calm|warm|lively}] 1-50}; podcast {title, language, concept?, names?:{A,B}, turns:[{speaker A|B, text, pause? 0-3 seconds, delivery? calm|warm|lively}] 2-80}; image-brief {prompt, alt, negative_prompt?, caption?, size?, seed?}; slides {title, language, slides:[{id, narration, image?: {job_id}|{color:#rrggbb}}] 1-30}. The optional pause and delivery hints shape the spoken rhythm: use a delivery for a scene OR A TURN that should land differently from the rest (a two-host episode whose turns all carry the same temperature is the thing to avoid), and a pause where a listener needs to think. An engine that reads no delivery knob ignores the hint. No unknown fields, paths or URLs.", "inputSchema": schema({"kind": {"enum": list(SCRIPT_KINDS)}, "payload": {"type": "object"}}, ["kind", "payload"])},
     {"name": "request_content", "description": "Render one saved script of this course on a local backend: narration, podcast, image or narrated-slides. When the backend is not ready the answer says why and how to fix it, and nothing starts. Output is a candidate until the learner reviews it; do not claim completion.", "inputSchema": schema({"script_id": ID, "backend": {"enum": RENDER_BACKENDS}}, ["script_id", "backend"])},
@@ -60,7 +60,7 @@ TOOLS += [
     {"name": "get_exam_prep_overview", "description": "Read this course's Syntea exam-prep unit importance weights, PZ admission summary, and question counts.", "inputSchema": schema()},
     {"name": "get_high_yield_questions", "description": "Read high-frequency, hardest, open-ended, or section-specific Syntea exam-prep questions (including appearance counts, frequency rates, difficulty tiers, Course Book section/page mappings, hints, and open-ended answer blueprints) for this course.", "inputSchema": schema({"mode": {"enum": ["high_frequency", "hardest", "open_ended", "all"]}, "unit_id": STR, "section_id": STR, "limit": {"type": "integer", "minimum": 1, "maximum": 100}})},
     {"name": "get_open_ended_rubric", "description": "Read the Syntea-calibrated open-ended grading rubric (answer_format_blueprint, desired_output_hint, what_to_include, what_to_avoid, common_fail_traps, required_keywords, model_answer) for one question_id.", "inputSchema": schema({"question_id": ID}, ["question_id"])},
-    {"name": "get_learning_coach_brief", "description": "Read this course's unified live coaching brief: study minutes, check pass rate, Worksheet runs, SM-2 due flashcards, PZ exam readiness, unresolved Gemini Live doubts, recommended Tutor mode with rationale, timed study steps, and available course tools.", "inputSchema": schema({"section_id": ID})},
+    {"name": "get_learning_coach_brief", "description": "Read a scoped coaching brief. Pass the supplied session_id when the learner has enabled history for this session.", "inputSchema": schema({"section_id": ID, "session_id": ID})},
 ]
 # Tools served by app providers (F6), not by the Learning Protocol adapter.
 PROVIDER_TOOLS = {"get_weak_areas": "tutor_engine.weak_areas", "save_practice_set": "practice.save_set",
@@ -138,6 +138,19 @@ def _section_overview(result):
             "section": overview, "view": "overview", "full_view_available": True}
 
 
+def _history_session(record, session_id=None):
+    progress = record.get("progress") or {}
+    sessions = [row for row in progress.get("sessions", []) if isinstance(row, dict) and not row.get("archived_at")]
+    if session_id:
+        selected = next((row for row in sessions if row.get("id") == session_id), None)
+        if selected is None:
+            raise ValueError("Unknown course session")
+        return selected
+    if any(row.get("slot_key") for row in sessions):
+        raise ValueError("Pass the Learning Hub session_id supplied for this chat")
+    return sessions[-1] if sessions else None
+
+
 def invoke(hub, course, name, arguments, config=None):
     course_id(course)
     tool=next((t for t in TOOLS if t["name"]==name),None)
@@ -145,7 +158,7 @@ def invoke(hub, course, name, arguments, config=None):
         raise ValueError("Tool is not available to tutors")
     validate_arguments(tool,arguments)
     if name == "get_course_outline":
-        return __import__("service").course_outline(course)
+        return __import__("service").course_outline(course, include_progress=False)
     if name == "get_study_section":
         section = __import__("service").course_study_section(course, arguments["section_id"])
         return _section_overview(section) if arguments.get("view") == "overview" else section
@@ -161,17 +174,22 @@ def invoke(hub, course, name, arguments, config=None):
     if name in PROVIDER_TOOLS:
         return invoke_provider(hub, course, name, arguments)
     # Only the fixed map above reaches adapter methods; no course selector or owner operation.
-    out = getattr(hub, OPERATIONS[name])(course, **arguments)
+    out = getattr(hub, OPERATIONS[name])(course, **({} if name == "resume_learning" else arguments))
     if name == "resume_learning" and isinstance(out, dict):
         progress = out.get("progress") or {}
-        topic = progress.get("active_topic_id")
-        matching = [session for session in progress.get("sessions", [])
-                    if isinstance(session, dict) and session.get("topic_id") == topic and not session.get("ended_at")]
-        bound = [session for session in matching if session.get("slot_key")]
-        current = (bound or matching or [{}])[-1]
+        selected = _history_session(out, arguments.get("session_id"))
+        if selected and selected.get("carry_context") is False:
+            session_id = selected["id"]
+            return {key: out[key] for key in ("course_id", "course", "curriculum", "policy") if key in out} | {
+                "session_id": session_id, "active_topic_id": selected.get("topic_id"), "use_earlier_study": False,
+                "progress": {"sessions": [selected], "attempts": [row for row in progress.get("attempts", [])
+                             if isinstance(row, dict) and row.get("session_id") == session_id]},
+            }
+        current = selected or {}
+        topic = current.get("topic_id") or progress.get("active_topic_id")
         out = {**out, "active_topic_id": topic, "session_id": current.get("id")}
         try:
-            vs = voice_sessions.recent_for_tutor(course, max_sessions=3)
+            vs = voice_sessions.recent_for_tutor(course, max_sessions=3, topics={topic} if selected and topic else None)
             if vs.get("count", 0) > 0:
                 out = {**out, "recent_voice_sessions": vs}
         except Exception:
@@ -196,9 +214,18 @@ def invoke(hub, course, name, arguments, config=None):
 
 def invoke_provider(hub, course, name, arguments):
     """F8 course-bound tools over the F6 providers; the course always comes from this server."""
+    session = None
+    if name in {"get_weak_areas", "get_learning_coach_brief"}:
+        record = hub.resume(course)
+        session = _history_session(record, arguments.get("session_id")) if isinstance(record, dict) else None
+        if session and session.get("carry_context") is False:
+            return {"status": "history-disabled", "course_id": course, "session_id": session["id"]}
     if name == "get_learning_coach_brief":
         import coaching_engine
-        return coaching_engine.build_course_brief(hub, course, section_id=arguments.get("section_id"))
+        location = (session or {}).get("guide_location") or {}
+        return coaching_engine.build_course_brief(hub, course,
+            section_id=location.get("section") if session else arguments.get("section_id"),
+            topic_id=(session or {}).get("topic_id"), record=record if isinstance(record, dict) else None)
     if name == "get_exam_prep_overview":
         return practice.get_exam_prep_overview(course)
     if name == "get_high_yield_questions":
