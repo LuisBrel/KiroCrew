@@ -248,13 +248,16 @@ def test_narrow_guide_keeps_long_paths_math_and_tables_readable(browser, tmp_pat
         + table
         + '<div class="trap-cards"><div class="trap">'
         + f'{prose}</div></div>'
+        + '<dl class="symbols"><div class="symrow">'
+        + f"<dt>{'ConditionalProbability' * 4}</dt><dd>{prose}</dd></div></dl>"
     )
     path = tmp_path / "Study_Guide.html"
     path.write_text(html.replace("</article>", fixture + "</article>", 1), encoding="utf-8")
     p = Page(browser, path, "#long-lesson", viewport={"width": 320, "height": 740})
     assert p.page.evaluate("document.documentElement.scrollWidth") == 320
     assert p.page.locator("#long-lesson").bounding_box()["y"] >= p.page.locator(".bar").bounding_box()["height"]
-    for scroll_region in ("#long-lesson math", ".md-table", ".trap math"):
+    assert p.page.locator(".symbols dt").evaluate("el => el.scrollWidth === el.clientWidth && el.clientHeight > 40")
+    for scroll_region in ("#long-lesson math", ".md-table", ".trap math", ".symbols dd math"):
         assert p.page.locator(scroll_region).evaluate("""el => {
             if (el.scrollWidth <= el.clientWidth) return false;
             el.scrollLeft = el.scrollWidth;
