@@ -403,6 +403,17 @@ def test_readiness_rejects_invalid_ids_and_timestamps():
     assert tutor_engine.topic_readiness(events, topic_id="topic")["independent_accuracy"] is None
 
 
+def test_readiness_filters_course_and_malformed_topics_and_normalizes_ids():
+    for course in ("", None, "foreign"):
+        event = attempt("P0.1", "pass", course_id=course)
+        assert tutor_engine.topic_readiness([event], topic_id="P0.1", course_id=COURSE)["independent_accuracy"] is None
+    event = attempt("P0.1", "pass", id="att-1")
+    assert tutor_engine.topic_readiness([event], topic_id="P0.1", course_id=COURSE)["independent_accuracy"] == 1
+    assert tutor_engine.topic_readiness([event, {**event, "id": " att-1 "}], topic_id="P0.1", course_id=COURSE)["status"] == "in_progress"
+    for bad in (["bad"], {}):
+        assert tutor_engine.topic_readiness([attempt(bad, "pass")], topic_id="P0.1", course_id=COURSE)["independent_accuracy"] is None
+
+
 def test_readiness_sorts_timezone_offsets_chronologically():
     events = [attempt("topic", "pass", created_at=f"2026-01-01T0{i}:00:00Z") for i in range(2, 7)]
     events.append(attempt("topic", "fail", created_at="2026-01-01T03:30:00+02:00"))
@@ -428,6 +439,26 @@ def test_practice_foundation_fallback_and_empty_topic(monkeypatch, tmp_path):
     assert practice.guide("python", root=tmp_path)["units"][0]["id"] == "unit-0-foundations"
     monkeypatch.setattr(practice, "card_events", lambda course: [])
     assert not practice.topic_summary("python", attempts=[attempt(" ", "pass")])
+
+
+def test_foundation_merge_ignores_invalid_topic_ids(monkeypatch, tmp_path):
+    scripts = str(ROOT / "learning-protocol" / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import family_courses
+    import learning_hub
+    protocol = tmp_path / "protocol"
+    setup = tmp_path / "setup"
+    setup.mkdir()
+    (setup / "unit0-test.json").touch()
+    existing = [{"id": []}, {"id": {}}, {"id": "existing"}]
+    foundation = {"course_id": "test", "topics": [{"id": []}, {"id": {}}, {"id": " "},
+                                                        {"id": "existing"}, {"id": "new"}]}
+    monkeypatch.setattr(learning_hub, "ROOT", protocol)
+    monkeypatch.setattr(learning_hub, "read_json", lambda path: foundation if path.name == "unit0-test.json" else {})
+    monkeypatch.setattr(family_courses, "merge_catalog", lambda _: {"courses": [{"id": "test", "topics": existing}]})
+    hub = learning_hub.LearningHub(tmp_path / "state")
+    assert hub.courses["test"]["topics"] == [{"id": []}, {"id": {}}, {"id": "existing"}, {"id": "new"}]
 
 
 def test_all_foundation_topics_are_recordable(tmp_path, monkeypatch):

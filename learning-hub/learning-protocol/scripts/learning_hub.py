@@ -43,11 +43,13 @@ class LearningHub:
             if course is None:
                 continue
             topics = course.setdefault("topics", [])
-            seen = {topic["id"] for topic in topics if isinstance(topic, dict) and topic.get("id")}
+            seen = {tid for topic in topics if isinstance(topic, dict)
+                    for tid in [topic.get("id")] if isinstance(tid, str) and tid.strip()}
             for topic in foundation.get("topics", []):
-                if isinstance(topic, dict) and topic.get("id") and topic["id"] not in seen:
+                tid = topic.get("id") if isinstance(topic, dict) else None
+                if isinstance(tid, str) and tid.strip() and tid not in seen:
                     topics.append(topic)
-                    seen.add(topic["id"])
+                    seen.add(tid)
 
     def catalog(self):
         return {"courses": list(self.courses.values()), "degree": read_json(ROOT / "knowledge/learning-hub/degree.json"),

@@ -273,6 +273,66 @@ const fresh = [
     assert_clean(h)
 
 
+@pytest.mark.parametrize('missing', ['null', 'omitted'])
+def test_study_does_not_reuse_html_when_response_has_no_html(harness, tmp_path, missing):
+    (tmp_path / 'chat-fixture.mjs').write_text(CHAT_FIXTURE, encoding='utf-8')
+    overrides = r"""
+window.__missing = false;
+const fresh = [
+  {method: 'GET', pattern: /\/courses\/math-analysis\/outline$/, handle: () => ({course_id: 'math-analysis', units: [
+    {id: 'unit-1', title: 'Unit', sections: [{id: 'sec-1-1', title: 'One'}, {id: 'sec-1-2', title: 'Two'}]}]})},
+  {method: 'GET', pattern: /\/courses\/math-analysis\/study\/([^/?]+)$/, handle: m => {
+    const id = decodeURIComponent(m[1]);
+    const result = {state: 'ready', section: {id}, glossary: {}};
+    if (!window.__missing || id !== 'sec-1-1') result.html = `<p id="lesson-${id}">Lesson</p>`;
+    else if (window.__missing === 'null') result.html = null;
+    return result;
+  }}
+];
+"""
+    source = PAGE.format(css=(LH / 'ui' / 'app' / 'lh.css').as_uri(), fix=FIX.as_uri(), main=(LH / 'ui' / 'app' / 'main.mjs').as_uri())
+    source = source.replace('const table = [...chat.routes', overrides + '\nconst table = [...fresh, ...chat.routes')
+    page_file = tmp_path / 'missing.html'
+    page_file.write_text(source, encoding='utf-8')
+    h = harness()
+    page = h.page
+    page.expose_function('lhRender', lambda body: rb.render_request(body))
+    page.goto(page_file.as_uri() + '#/math-analysis/unit-1/sec-1-1/study')
+    page.wait_for_selector('#lesson-sec-1-1')
+    page.evaluate("location.hash = '#/math-analysis/unit-1/sec-1-2/study'")
+    page.wait_for_selector('#lesson-sec-1-2')
+    page.evaluate("missing => { window.__missing = missing; location.hash = '#/math-analysis/unit-1/sec-1-1/study'; }", missing)
+    page.get_by_text('This section is not ready to read yet').wait_for()
+    assert page.locator('#lesson-sec-1-1').count() == 0
+    assert_clean(h)
+
+
+def test_study_hidden_anchor_falls_back_to_section_navigation(harness, tmp_path):
+    (tmp_path / 'chat-fixture.mjs').write_text(CHAT_FIXTURE, encoding='utf-8')
+    overrides = r"""
+const fresh = [
+  {method: 'GET', pattern: /\/courses\/math-analysis\/outline$/, handle: () => ({course_id: 'math-analysis', units: [
+    {id: 'unit-1', title: 'Unit', sections: [{id: 'sec-1-1', title: 'One'}, {id: 'sec-1-2', title: 'Two'}]}]})},
+  {method: 'GET', pattern: /\/courses\/math-analysis\/study\/([^/?]+)$/, handle: m => ({state: 'ready',
+    section: {id: decodeURIComponent(m[1])}, glossary: {}, html: decodeURIComponent(m[1]) === 'sec-1-1'
+      ? '<a href="#sec-1-2">Go to section</a><p id="sec-1-2">Hidden target</p>' : '<p id="second-lesson">Second lesson</p>'})}
+];
+"""
+    source = PAGE.format(css=(LH / 'ui' / 'app' / 'lh.css').as_uri(), fix=FIX.as_uri(), main=(LH / 'ui' / 'app' / 'main.mjs').as_uri())
+    source = source.replace('const table = [...chat.routes', overrides + '\nconst table = [...fresh, ...chat.routes')
+    page_file = tmp_path / 'hidden.html'
+    page_file.write_text(source, encoding='utf-8')
+    h = harness()
+    page = h.page
+    page.expose_function('lhRender', lambda body: rb.render_request(body))
+    page.goto(page_file.as_uri() + '#/math-analysis/unit-1/sec-1-1/study')
+    page.locator('#sec-1-2').evaluate("el => { el.style.display = 'none'; }")
+    page.get_by_text('Go to section').click()
+    page.wait_for_selector('#second-lesson')
+    assert page.evaluate('location.hash').endswith('/sec-1-2/study')
+    assert_clean(h)
+
+
 def test_study_readiness_from_real_confirmed_protocol(harness, tmp_path):
     import service
     config = tmp_path / 'config.json'

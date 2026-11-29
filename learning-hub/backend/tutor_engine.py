@@ -121,11 +121,13 @@ def topic_readiness(attempts, *, topic_id=None, course_id: str | None = None) ->
         identifier = attempt.get("id")
         if not isinstance(identifier, str) or not identifier.strip():
             continue
-        if course_id is not None and attempt.get("course_id") and attempt["course_id"] != course_id:
+        identifier = identifier.strip()
+        if course_id is not None and "course_id" in attempt and attempt.get("course_id") != course_id:
             continue
-        if isinstance(attempt.get("topic_id"), str) and attempt["topic_id"] in ambiguous:
+        attempt_topic = attempt.get("topic_id")
+        if isinstance(attempt_topic, str) and attempt_topic in ambiguous:
             continue
-        if topic_id is not None and attempt.get("topic_id") not in matching_ids:
+        if topic_id is not None and (not isinstance(attempt_topic, str) or attempt_topic not in matching_ids):
             continue
         if attempt.get("stage") not in STAGES or attempt.get("result") not in (*SCORED, "not_passed"):
             continue

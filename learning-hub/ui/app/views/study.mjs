@@ -17,7 +17,6 @@ import {SYNTEA_SORT_OPTIONS, filterSynteaQuestions, computeDeckStats, loadSyntea
 const RECALL_KEY = 'learning-hub:study-recall:v1:';
 const EXAM_EX_KEY = 'learning-hub:study-exam-ex:v1:';
 const MATH_CHIPS = ['lim', '∞', '→', '≤', '≥', '∀', '∃', '∑', '∈', 'ℝ', '≠', '√'];
-const CACHE_MAX = 40;
 const PRIORITY = [[/^high|critical|foundational/i, 'High priority', 'danger'], [/^med/i, 'Medium priority', 'warning'], [/^low/i, 'Lower priority', '']];
 
 /* ----- practice cards: ask the tutor about this one (never the answer) ----- */
@@ -631,7 +630,6 @@ export function mount(el, ctx, {win = window} = {}) {
   const {api, store, navigate, toast} = ctx;
   ensureStyles(el);
   const storage = safeStorage(win);
-  const lessonCache = new Map();
   const speech = win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' ? win.speechSynthesis : null;
   const isFileHarness = win.location?.protocol === 'file:';
   let seq = 0, shownKey = '', speaking = false, speakRunId = 0, activeAudio = null;
@@ -1077,7 +1075,7 @@ export function mount(el, ctx, {win = window} = {}) {
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     target.scrollIntoView({block: 'center'});
     target.focus({preventScroll: true});
-    return document.activeElement === target;
+    return (target.ownerDocument || win.document).activeElement === target;
   }
   reader.addEventListener('click', e => {
     const zoom = e.target.closest('button.zoom');
@@ -2414,11 +2412,6 @@ export function mount(el, ctx, {win = window} = {}) {
       navigate({unit: hit.unit.id, section: hit.section.id, view: 'study'}, {replace: true});
       return;
     }
-    const lessonKey = `${s.course.id}/${hit.section.id}`;
-    if (typeof result?.html === 'string') lessonCache.set(lessonKey, result.html);
-    const {html, ...metadata} = result;
-    if (lessonCache.size > CACHE_MAX) lessonCache.delete(lessonCache.keys().next().value);
-    result = {...metadata, html: lessonCache.get(lessonKey) ?? html};
     showSection(s, hit, result);
   }
 
