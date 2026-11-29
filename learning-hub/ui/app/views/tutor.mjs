@@ -46,14 +46,26 @@ const GUIDED_OPEN_KEY = 'learning-hub:tutor-guided:v1:';
 const DEFAULT = '__course_default__';
 const DEFAULT_EFFORT = '__model_default__';
 const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
+const TEXT_ATTACHMENT_ACCEPT = '.txt,.md,.py,.sql,.json,.csv';
+const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
+const MAX_ATTACHMENT_CHARS = 12000;
 
 /** The dashboard's native chat route for this app-owned slot. The native composer is
- * the supported attachment and dictation surface; this app keeps its course-specific
- * transcript for normal tutoring and hands that richer composer off explicitly. */
+ * the surface for binary attachments, images and dictation. */
 export function fullChatHref(slot) {
   return typeof slot === 'string' && FULL_CHAT_SLOT.test(slot)
     ? `/chat?sid=${encodeURIComponent(slot)}`
     : '';
+}
+
+function attachmentPrefix({name, ext, content}) {
+  // A Markdown attachment can itself contain fenced code. Pick a fence that stays open through it.
+  const lengths = {'`': 3, '~': 3};
+  for (const [, run] of content.matchAll(/^ {0,3}(`{3,}|~{3,})[ \t]*\r?$/gm)) {
+    lengths[run[0]] = Math.max(lengths[run[0]], run.length + 1);
+  }
+  const fence = lengths['`'] <= lengths['~'] ? '`'.repeat(lengths['`']) : '~'.repeat(lengths['~']);
+  return `[Attached file: ${name}]\n${fence}${ext}\n${content}\n${fence}\n\n`;
 }
 
 export const MODE_ITEMS = TUTOR_MODE_ITEMS;
@@ -274,6 +286,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   let detectedGeminiUrl = '';
   let skippedGeminiUrl = '';
+  let attachment = null, attachmentVersion = 0, readingAttachment = false;
   const geminiBar = h('div', {class: 'lh-gemini-bar', hidden: true, dataset: {part: 'gemini-confirm-bar'}, attrs: {role: 'status'}},
     h('span', {class: 'lh-small', text: 'Gemini Live link detected — import doubts & flashcards via Ego Lite?'}),
     button('Import voice session with Ego Lite', {cls: 'lh-btn-sm', primary: true, onClick: () => runGeminiImport()}),
@@ -317,13 +330,70 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   const composer = createComposer({win, label: 'Message your tutor', placeholder: 'Ask about this section',
     onSubmit: text => submitText(text), onStop: () => { if (session) session.stop(); },
-    onEmpty: () => { note.textContent = 'Type a message first.'; },
+    onEmpty: () => {
+      if (attachment || readingAttachment) return submitText('');
+      note.textContent = 'Type a message or attach a text file first.';
+      return false;
+    },
     onInput: text => {
       if (session) session.setDraft(text);
       if (extractGeminiLiveUrl(text) !== skippedGeminiUrl) skippedGeminiUrl = '';
       syncGeminiConfirmBar(text);
     }});
   const {input, note} = composer;
+  const fileInput = h('input', {type: 'file', accept: TEXT_ATTACHMENT_ACCEPT, hidden: true});
+  const attachButton = button('Attach file', {cls: 'lh-tutor-attach', onClick: () => fileInput.click(),
+    title: 'Attach a text or code file up to 12,000 characters'});
+  const attachmentName = h('span', {class: 'lh-attachment-name', attrs: {role: 'status'}});
+  const removeAttachment = button('Remove attachment', {icon: 'close', iconOnly: true, onClick: () => {
+    clearAttachment();
+    attachButton.focus();
+  }});
+  const attachmentChip = h('div', {class: 'lh-attachment-chip', hidden: true, dataset: {part: 'attachment'}},
+    attachmentName, removeAttachment);
+  input.before(attachmentChip);
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    const version = ++attachmentVersion;
+    readingAttachment = true;
+    const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+    const nativeAttachments = 'Use Open in full chat for other file types.';
+    const tooLong = 'Choose a text file with at most 12,000 characters.';
+    try {
+      if (!TEXT_ATTACHMENT_EXTENSIONS.has(ext)) throw new Error(nativeAttachments);
+      if (file.size > 4 * MAX_ATTACHMENT_CHARS + 3) throw new Error(tooLong);
+      let content;
+      try {
+        content = new TextDecoder('utf-8', {fatal: true}).decode(await file.arrayBuffer());
+      } catch {
+        throw new Error(`Choose a UTF-8 text file. ${nativeAttachments}`);
+      }
+      if (version !== attachmentVersion) return;
+      if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(content)) throw new Error(nativeAttachments);
+      if ([...content].length > MAX_ATTACHMENT_CHARS) throw new Error(tooLong);
+      const name = file.name.replace(/[\u0000-\u001f\u007f]/g, ' ');
+      attachment = {name, ext: ext.slice(1), content};
+      attachmentChip.hidden = false;
+      attachmentName.textContent = name;
+      attachmentName.title = name;
+    } catch (err) {
+      if (version === attachmentVersion) toast(err.message);
+    } finally {
+      if (version === attachmentVersion) readingAttachment = false;
+    }
+  });
+
+  function clearAttachment() {
+    attachmentVersion += 1;
+    readingAttachment = false;
+    attachment = null;
+    attachmentChip.hidden = true;
+    attachmentName.textContent = '';
+    attachmentName.removeAttribute('title');
+  }
+
   const modelMenu = createModelMenu({label: 'Tutor model', preferAbove: true, onOpen: () => { if (session) session.loadModels(); }, onPick: id => pickModel(id)});
   const effortMenu = createModelMenu({label: 'Thinking effort', kicker: 'Thinking', part: 'effort',
     hint: 'Choose the thinking effort for this model.', preferAbove: true, inlineNote: true,
@@ -339,7 +409,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       const options = dialog({title: 'Reply options', body: () => composerOptions});
       options.done.then(() => composer.tools.prepend(composerOptions));
     }});
-  composer.tools.append(composerOptions, optionsBtn);
+  composer.tools.append(composerOptions, optionsBtn, attachButton, fileInput);
   composer.form.insertBefore(geminiBar, note);
   composer.form.insertBefore(modelNote, note);
 
@@ -347,7 +417,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     title: 'Start a new chat for the current section', onClick: () => openNewChat()});
   newChat.dataset.part = 'new-conversation';
   const fullChat = h('a', {class: 'lh-btn', dataset: {part: 'full-chat'}, attrs: {
-    target: '_blank', rel: 'noopener', title: 'Open this conversation in KiroCrew for attachments and dictation',
+    target: '_blank', rel: 'noopener', title: 'Open this conversation in KiroCrew for images, other attachments and dictation',
   }}, icon('chat'), h('span', {text: 'Open in full chat'}));
   const headerSlot = h('div', {class: 'lh-chat-tools', dataset: {part: 'header-slot'}});
   const projectBtn = button('Projects', {icon: 'code', attrs: {'aria-expanded': 'false',
@@ -1284,6 +1354,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const drawn = drawLog(s);
     composer.setMode(composerMode(session), {canSend: session.canSend()});
     input.readOnly = !!s.lock || s.readOnly;
+    attachButton.disabled = s.phase !== 'ready' || input.readOnly;
     newChat.disabled = session.busy() || s.creating || s.phase === 'binding';
     worksheetBtn.disabled = !s.sessionId;
     const href = s.phase === 'ready' && fullChatHref(s.slot);
@@ -1293,6 +1364,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       : s.readOnly ? 'This earlier chat is available to read. Choose New conversation to continue studying.'
         : s.notice;
     if (shownDraft !== s.sessionId) {
+      clearAttachment();
       shownDraft = s.sessionId;
       composer.setValue(s.draft);
     } else if (s.draft && !composer.value()) composer.setValue(s.draft);
@@ -1448,7 +1520,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   /** The composer's Send (Enter or the button): the box is cleared when this returns true. */
   function submitText(text) {
-    if (!session || !session.canSend() || !String(text).trim()) return false;
+    if (!session || !session.canSend()) return false;
+    if (readingAttachment) {
+      note.textContent = 'Wait for the attachment to finish loading.';
+      return false;
+    }
+    if (!attachment && !text.trim()) return false;
     if (syncGeminiConfirmBar(text)) {
       note.textContent = 'Confirm importing this Gemini Live link or choose “Send as normal message”.';
       return false;
@@ -1456,7 +1533,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     input.focus(); // Send turns into Stop during the turn: focus must not fall to the page
     follower.toBottom();
     const target = session;
-    target.send(text, {mode: target.state().tutorMode, resource: target.state().resourceDraft}).then(() => {
+    const message = attachment ? attachmentPrefix(attachment) + text : text;
+    clearAttachment();
+    target.send(message, {mode: target.state().tutorMode, resource: target.state().resourceDraft}).then(() => {
       if (session === target && target.state().draft && !composer.value()) composer.setValue(target.state().draft);
     });
     return true;
@@ -1514,6 +1593,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   function bindCourse(id, nextTopic) {
     worksheet?.close();
     const changedCourse = courseId !== id;
+    if (changedCourse) clearAttachment();
     if (unsubscribe) unsubscribe();
     if (session) session.setActive(false);
     disposeJourney();

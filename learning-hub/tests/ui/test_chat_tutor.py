@@ -415,6 +415,44 @@ def test_a_reply_shows_math_a_table_highlighted_code_with_copy_and_a_diagram(har
     assert_clean(h)
 
 
+def test_tutor_can_remove_and_send_a_python_file_attachment(harness, tmp_path):
+    snippet = tmp_path / 'ratio.py'
+    snippet.write_text(CODE, encoding='utf-8')
+    h, page = boot(harness, tmp_path)
+    composer = page.get_by_role('form', name='Message composer')
+    attach = composer.get_by_role('button', name='Attach file', exact=True)
+    chip = composer.locator('[data-part="attachment"]')
+    remove = chip.get_by_role('button', name='Remove attachment', exact=True)
+    send_button = composer.get_by_role('button', name='Send message', exact=True)
+    send_path = '/api/apps/learning-hub/tutor/math-analysis/send'
+
+    def attach_snippet():
+        with page.expect_file_chooser() as chooser:
+            attach.click()
+        chooser.value.set_files(str(snippet))
+        chip.get_by_text(snippet.name, exact=True).wait_for(state='visible')
+        remove.wait_for(state='visible')
+        assert composer.get_by_role('textbox', name='Message your tutor').input_value() == ''
+
+    attach_snippet()
+    remove.click()
+    chip.wait_for(state='hidden')
+    assert attach.evaluate('el => el === document.activeElement')
+    send_button.click()
+    composer.get_by_text('Type a message or attach a text file first.', exact=True).wait_for()
+    assert calls(page, 'POST', send_path + '$') == []
+
+    attach_snippet()
+    send_button.click()
+    chip.wait_for(state='hidden')
+    page.wait_for_function("path => window.__g4.calls.some(c => c.method === 'POST' && c.path === path)",
+                           arg=send_path)
+    assert [call['body'] for call in calls(page, 'POST', send_path + '$')] == [
+        {'slot_key': SLOT1, 'message': f'[Attached file: {snippet.name}]\n```py\n{CODE}\n```'},
+    ]
+    assert_clean(h)
+
+
 def test_the_reply_streams_in_place_after_a_clear_thinking_state(harness, tmp_path):
     h, page = boot(harness, tmp_path, {'reply': 'Step one. ' * 30 + 'Done: $x^2$.'})
     send(page, 'Stream please')

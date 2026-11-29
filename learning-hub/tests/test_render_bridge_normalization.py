@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import sys
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -60,6 +61,123 @@ def assert_svg(html, kind):
     assert f'data-kind="{kind}"' in html
     assert '<svg ' in html and 'viewBox="0 0 ' in html
     assert "lh-visual-error" not in html
+    assert rb.safe_fragment(html)
+
+
+MINIMAL_VISUAL_KINDS = (
+    "camera", "image_comparison", "acquisition_comparison", "frequency_pair", "sampling_grid", "eye_optics",
+    "neural_network", "segmentation", "unet", "detection", "tracking", "room_prepositions", "case_roles",
+    "stack_frames", "data_split", "metric_grid", "cafe_menu", "sample_comparison",
+)
+VISUAL_FIELDS = {
+    "flow": {"nodes": [{"label": "Read input"}, {"label": "Return result"}]},
+    "sequence": {"nodes": [{"label": "Request"}, {"label": "Reply"}]},
+    "timeline": {"events": [{"label": "Day one"}, {"label": "Day two"}]},
+    "contrast": {"nodes": [{"label": "Before"}, {"label": "After"}]},
+    "concept_map": {"root": "Data", "nodes": [{"label": "Tables"}, {"label": "Indexes"}]},
+    "mind_map": {"root": "Study", "nodes": [{"label": "Recall"}, {"label": "Practice"}]},
+    "reference_graph": {
+        "names": [{"id": "a", "label": "alias"}],
+        "objects": [{"id": "o", "label": "List"}],
+        "links": [{"from": "a", "to": "o"}],
+    },
+    "matrix": {"panels": [{"values": [[1, 2], [3, 4]]}]},
+    "sentence_lanes": {"columns": ["Subject", "Verb"], "rows": [["Ich", "lerne"]]},
+    "plot": {"x_label": "Time", "y_label": "Distance", "series": [{"x": [0, 1], "y": [0, 2]}]},
+    "layered_stack": {"columns": ["SaaS"], "layers": [{"label": "Runtime", "owners": ["provider"]}]},
+    "architecture": {
+        "nodes": [{"id": "ui", "label": "Client", "col": 1}, {"id": "server", "label": "Server", "col": 2}],
+        "edges": [{"from": "ui", "to": "server"}],
+    },
+}
+
+
+def render_fence(engines, lang, body):
+    result = rb.render_text(f"```{lang}\n{body}\n```", engines=engines)
+    assert result["engine"] == "markdown"
+    return result["html"]
+
+
+def test_visual_examples_cover_the_svg_registry(engines):
+    assert set(MINIMAL_VISUAL_KINDS).isdisjoint(VISUAL_FIELDS)
+    assert set(MINIMAL_VISUAL_KINDS) | set(VISUAL_FIELDS) == set(engines["svg"].KINDS)
+
+
+@pytest.mark.parametrize("kind", [*MINIMAL_VISUAL_KINDS, *VISUAL_FIELDS])
+def test_every_svg_kind_renders_from_a_tutor_fence(engines, kind):
+    payload = {"kind": kind, **VISUAL_FIELDS.get(kind, {})}
+    html = render_fence(engines, "visual", json.dumps(payload))
+    assert_svg(html, kind)
+
+
+@pytest.mark.parametrize("kind,fields,labels", [
+    pytest.param("flow", {"nodes": ["Read", "Write"]}, ("Read", "Write"), id="flow"),
+    pytest.param("sequence", {"nodes": ["Request", "Reply"]}, ("Request", "Reply"), id="sequence"),
+    pytest.param("concept_map", {"root": "Data", "nodes": ["Tables", "Indexes"]},
+                 ("Data", "Tables", "Indexes"), id="concept-map"),
+    pytest.param("mind_map", {"root": "Study", "nodes": ["Recall", "Practice"]},
+                 ("Study", "Recall", "Practice"), id="mind-map"),
+    pytest.param("timeline", {"items": ["Draft", "Review"]}, ("Draft", "Review"), id="timeline-items"),
+    pytest.param("timeline", {"nodes": ["Draft", "Review"]}, ("Draft", "Review"), id="timeline-nodes"),
+    pytest.param("architecture", {"nodes": ["Client", "Server"],
+                                   "edges": [{"source": "Client", "target": "Server", "label": "HTTP"}]},
+                 ("Client", "Server", "HTTP"), id="architecture"),
+    pytest.param("layered_stack", {"cols": ["SaaS"], "layers": [{"label": "Runtime", "owners": ["provider"]}]},
+                 ("SaaS", "Runtime", "Provider"), id="layered-stack"),
+    pytest.param("sentence_lanes", {"columns": ["Subject", "Verb"], "lanes": [["Ich", "lerne"]]},
+                 ("Subject", "Verb", "Ich", "lerne"), id="sentence-lanes"),
+])
+def test_visual_shorthand_renders_its_labels(engines, kind, fields, labels):
+    html = render_fence(engines, "visual", json.dumps({"kind": kind, **fields}))
+    assert_svg(html, kind)
+    for label in labels:
+        assert f">{label}</tspan>" in html
+
+
+def test_compact_reference_graph_renders_two_names_for_one_object(engines):
+    # Reference graphs use explicit IDs and links even when the tutor omits visual metadata.
+    html = render_fence(engines, "visual", json.dumps({
+        "kind": "reference_graph",
+        "names": [{"id": "a", "label": "original"}, {"id": "b", "label": "alias"}],
+        "objects": [{"id": "o", "label": "Shared list"}],
+        "links": [{"from": "a", "to": "o"}, {"from": "b", "to": "o"}],
+    }))
+    assert_svg(html, "reference_graph")
+    assert html.count("marker-end=") == 2
+    for label in ("original", "alias", "Shared list"):
+        assert f">{label}</tspan>" in html
+
+
+@pytest.mark.parametrize("body,kind,labels", [
+    pytest.param("flowchart TD\nA[Input] -->|validate| B[Output]", "flowchart",
+                 ("Input", "validate", "Output"), id="flowchart-td"),
+    pytest.param("graph LR\nA{Check} -->|pass| B[Accept]\nA -->|fail| C[Retry]", "flowchart",
+                 ("Check", "pass → Accept", "fail → Retry"), id="graph-lr"),
+    pytest.param("sequenceDiagram\nactor A as Learner\nparticipant B as Tutor\nA->>B: Ask a question\nB->A: Explain",
+                 "sequence", ("Learner → Tutor", "Ask a question", "Tutor → Learner", "Explain"), id="sequence"),
+    pytest.param("mindmap\n  root((Study))\n    Practice\n      Quizzes\n    Rest", "mindmap",
+                 ("Study", "Rest", "Practice → Quizzes"), id="mindmap"),
+])
+def test_supported_mermaid_fences_render_svg_with_diagram_text(engines, body, kind, labels):
+    html = render_fence(engines, "mermaid", body)
+    assert_svg(html, f"mermaid-{kind}")
+    assert '<pre class="md-code"' not in html
+    spans = ET.fromstring(html).findall(".//{http://www.w3.org/2000/svg}tspan")
+    visible_text = " ".join(span.text or "" for span in spans)
+    for label in labels:
+        assert label in visible_text
+
+
+@pytest.mark.parametrize("body", [
+    pytest.param("gantt\n    title Study plan\n    dateFormat YYYY-MM-DD\n    Read :2026-01-01, 1d", id="gantt"),
+    pytest.param('pie\n    title <b>Study time</b>\n    "Reading" : 60\n    "Practice" : 40', id="pie"),
+])
+def test_unsupported_mermaid_fences_stay_visible_as_code(engines, body):
+    html = render_fence(engines, "mermaid", body)
+    pre = ET.fromstring(html)
+    assert pre.tag == "pre" and pre.get("class") == "md-code" and pre.get("data-lang") == "mermaid"
+    assert pre.findtext("code") == body
+    assert "<svg" not in html and "lh-visual-error" not in html
     assert rb.safe_fragment(html)
 
 

@@ -62,6 +62,8 @@ LANG = re.compile(r"^[A-Za-z0-9_+#.-]{1,32}$")
 VISUAL_LANGS = ("visual", "lh-visual")  # fenced JSON visual specs in markdown (R15 G4)
 MAX_VISUAL_JSON = 20_000
 MAX_VISUALS = 12
+MAX_MERMAID_CHARS = 6_000
+MAX_MERMAID_NODES = 20
 OFFER_LANG = "lh-offer"     # one fenced JSON offer {kind, topic, label} a tutor reply may end with (R16 H3)
 OFFER_KINDS = ("image", "diagram", "narration", "podcast", "video", "flashcards", "quiz", "explainer")
 OFFER_FIELDS = frozenset({"kind", "topic", "label"})
@@ -527,6 +529,40 @@ def _normalize_plot_series(series: dict) -> dict:
     return result
 
 
+def _normalize_visual_graph(spec: dict) -> dict:
+    result = dict(spec)
+    nodes = spec.get("nodes")
+    aliases, ambiguous, ids = {}, set(), set()
+    if isinstance(nodes, list):
+        result["nodes"] = []
+        for i, node in enumerate(nodes):
+            if isinstance(node, str):
+                node = {"id": f"n{i}", "label": node}
+                if spec["kind"] == "architecture":
+                    node.update(col=i % 3 + 1, row=i // 3 + 1)
+                if node["label"] in aliases:
+                    ambiguous.add(node["label"])
+                aliases[node["label"]] = node["id"]
+            if isinstance(node, dict) and isinstance(node.get("id"), str):
+                ids.add(node["id"])
+            result["nodes"].append(node)
+
+    def endpoint(value):
+        if isinstance(value, str) and value not in ids and value not in ambiguous:
+            return aliases.get(value, value)
+        return value
+
+    if isinstance(spec.get("edges"), list):
+        # Architecture draws from/to edges. The ordered and hub layouts use the node list.
+        result["edges"] = [
+            {**{k: v for k, v in edge.items() if k not in {"source", "target"}},
+             "from": endpoint(edge.get("from", edge.get("source"))),
+             "to": endpoint(edge.get("to", edge.get("target")))} if isinstance(edge, dict) else edge
+            for edge in spec["edges"]
+        ]
+    return result
+
+
 def _normalize_visual_payload(spec: dict) -> dict:
     """Translate tutor shorthand, then let the guide renderer validate the canonical fields."""
     kind = spec.get("kind")
@@ -557,7 +593,27 @@ def _normalize_visual_payload(spec: dict) -> dict:
                      "detail": node.get("detail", node.get("text", node.get("description", "")))}
                     if isinstance(node, dict) else node for node in nodes
                 ]}
+    elif kind in ("flow", "sequence", "concept_map", "mind_map", "architecture"):
+        return _normalize_visual_graph(spec)
+    elif kind == "timeline" and "events" not in spec:
+        for key in ("items", "nodes"):
+            if key in spec:
+                return {**spec, "events": spec[key]}
+    elif kind == "layered_stack" and "columns" not in spec and "cols" in spec:
+        return {**spec, "columns": spec["cols"]}
+    elif kind == "sentence_lanes" and "rows" not in spec and "lanes" in spec:
+        return {**spec, "rows": spec["lanes"]}
     return spec
+
+
+def _svg_figure(eng: dict, spec: dict, kind: str) -> str:
+    drawn = eng["svg"].render(spec)
+    if not safe_fragment(drawn):
+        raise ValueError("unsafe SVG")
+    title = spec.get("title") if isinstance(spec.get("title"), str) else ""
+    cap = f"<figcaption>{html.escape(title.strip()[:300], quote=True)}</figcaption>" if title.strip() else ""
+    return (f'<figure class="lh-visual" data-kind="{html.escape(kind, quote=True)}">'
+            f'<div class="svg">{drawn}</div>{cap}</figure>')
 
 
 def _visual_html(eng: dict, body: str) -> str:
@@ -569,27 +625,184 @@ def _visual_html(eng: dict, body: str) -> str:
         if not isinstance(spec, dict) or eng.get("svg") is None:
             raise ValueError("not drawable here")
         spec = _normalize_visual_payload(spec)
-        drawn = eng["svg"].render(spec)
-        if not safe_fragment(drawn):
-            raise ValueError("unsafe")
-        title = spec.get("title") if isinstance(spec.get("title"), str) else ""
-        cap = f"<figcaption>{html.escape(title.strip()[:300], quote=True)}</figcaption>" if title.strip() else ""
-        return (f'<figure class="lh-visual" data-kind="{html.escape(spec["kind"], quote=True)}">'
-                f'<div class="svg">{drawn}</div>{cap}</figure>')
+        return _svg_figure(eng, spec, spec["kind"])
     except Exception:  # noqa: BLE001 - any failure shows the description, never an error
         return ('<figure class="lh-visual lh-visual-error"><p class="lh-truncated" role="note">This diagram could not '
                 'be drawn, so its description is shown instead.</p>'
                 f'<pre class="md-code" data-lang="json"><code>{html.escape(body, quote=True)}</code></pre></figure>')
 
 
+_MERMAID_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*mermaid(?:[ \t]|$)", re.I | re.M)
+_MERMAID_ID = r"[A-Za-z0-9_]+"
+_MERMAID_SHAPE = r'(\(\([^()]*\)\)|\([^()]*\)|\[[^\[\]]*\]|\{[^{}]*\})'
+_MERMAID_FLOW_HEADER = re.compile(r"(?:flowchart|graph)\s+(?:TD|TB|LR|RL)\s*;?")
+_MERMAID_FLOW_NODE = re.compile(rf"\s*({_MERMAID_ID}){_MERMAID_SHAPE}?")
+_MERMAID_FLOW_EDGE = re.compile(r"\s*-->[ \t]*(?:\|([^|]+)\|)?")
+_MERMAID_PARTICIPANT = re.compile(rf"(?:participant|actor)\s+({_MERMAID_ID})(?:\s+as\s+(.+))?")
+_MERMAID_MESSAGE = re.compile(rf"({_MERMAID_ID})\s*->>?\s*({_MERMAID_ID})\s*:\s*(.+)")
+_MERMAID_MIND_NODE = re.compile(rf"{_MERMAID_ID}{_MERMAID_SHAPE}")
+_MERMAID_MIND_TEXT = re.compile(r"[\w][^\[\](){}<>;]*")
+
+
+def _mermaid_label(shape: str) -> str:
+    trim = 2 if shape.startswith("((") else 1
+    label = shape[trim:-trim].strip()
+    if label.startswith('"') and label.endswith('"'):
+        label = label[1:-1].strip()
+    if not label:
+        raise ValueError("empty Mermaid label")
+    return label
+
+
+def _mermaid_flow(lines: list[str]) -> dict:
+    nodes, edges = {}, []
+    for line in lines:
+        for entry in line.split(";"):
+            rest = entry.strip()
+            source, edge_label = None, ""
+            while rest:
+                node = _MERMAID_FLOW_NODE.match(rest)
+                if not node:
+                    raise ValueError("unsupported Mermaid node")
+                ident, shape = node.groups()
+                if shape:
+                    nodes[ident] = _mermaid_label(shape)
+                else:
+                    nodes.setdefault(ident, ident)
+                if len(nodes) > MAX_MERMAID_NODES or len(edges) >= MAX_MERMAID_NODES**2:
+                    raise ValueError("Mermaid graph limit exceeded")
+                if source is not None:
+                    edges.append((source, ident, edge_label))
+                rest = rest[node.end():].strip()
+                if not rest:
+                    break
+                edge = _MERMAID_FLOW_EDGE.match(rest)
+                if not edge or not rest[edge.end():].strip():
+                    raise ValueError("unsupported Mermaid edge")
+                source, edge_label = ident, (edge[1] or "").strip()
+                rest = rest[edge.end():]
+    if not nodes:
+        raise ValueError("empty Mermaid graph")
+
+    outgoing = {ident: [] for ident in nodes}
+    incoming = {}
+    for source, target, label in edges:
+        outgoing[source].append((target, label))
+        incoming[target] = label
+    starts = nodes.keys() - incoming.keys()
+    if len(starts) == 1 and len(edges) == len(nodes) - 1 and all(len(e) <= 1 for e in outgoing.values()):
+        ordered, seen = [], set()
+        ident = starts.pop()
+        while ident not in seen:
+            seen.add(ident)
+            ordered.append({"id": ident, "label": nodes[ident], "detail": incoming.get(ident, "")})
+            if not outgoing[ident]:
+                break
+            ident = outgoing[ident][0][0]
+        if len(ordered) == len(nodes):
+            return {"kind": "flow", "title": "Flowchart", "nodes": ordered}
+
+    # The guide's flow renderer draws one path. For a graph, list each node's actual
+    # destinations on its card so a branch or join never implies a linear step.
+    return {"kind": "concept_map", "title": "Flowchart", "nodes": [
+        {"id": ident, "label": label, "detail": "; ".join(
+            f"{edge_label} → {nodes[target]}" if edge_label else f"→ {nodes[target]}"
+            for target, edge_label in outgoing[ident])}
+        for ident, label in nodes.items()
+    ]}
+
+
+def _mermaid_sequence(lines: list[str]) -> dict:
+    participants, messages = {}, []
+    for raw in lines:
+        line = raw.strip()
+        actor = _MERMAID_PARTICIPANT.fullmatch(line)
+        if actor:
+            participants[actor[1]] = actor[2] or actor[1]
+        else:
+            message = _MERMAID_MESSAGE.fullmatch(line)
+            if not message:
+                raise ValueError("unsupported Mermaid message")
+            source, target, detail = message.groups()
+            participants.setdefault(source, source)
+            participants.setdefault(target, target)
+            messages.append((source, target, detail))
+        if max(len(participants), len(messages)) > MAX_MERMAID_NODES:
+            raise ValueError("Mermaid sequence limit exceeded")
+    return {"kind": "sequence", "title": "Sequence diagram", "nodes": [
+        {"label": f"{participants[source]} → {participants[target]}", "detail": detail}
+        for source, target, detail in messages
+    ]}
+
+
+def _mermaid_mind_map(lines: list[str]) -> dict:
+    if not 2 <= len(lines) <= MAX_MERMAID_NODES:
+        raise ValueError("Mermaid mind map needs a root and branches")
+    root, branches, stack = "", [], []
+    for raw in lines:
+        line = raw.expandtabs(4)
+        label = line.lstrip(" ")
+        indent = len(line) - len(label)
+        label = label.rstrip()
+        shaped = _MERMAID_MIND_NODE.fullmatch(label)
+        if shaped:
+            label = _mermaid_label(shaped[1])
+        elif not _MERMAID_MIND_TEXT.fullmatch(label) or "::" in label:
+            raise ValueError("unsupported Mermaid mind map node")
+        if not root:
+            root = label
+            stack.append((indent, label))
+            continue
+        while stack and indent <= stack[-1][0]:
+            stack.pop()
+        if not stack:
+            raise ValueError("Mermaid mind map needs a single root")
+        if len(stack) == 1:
+            branches.append((label, []))
+        else:
+            branches[-1][1].append(f"{stack[-1][1]} → {label}")
+        stack.append((indent, label))
+    return {"kind": "mind_map", "root": root, "title": root, "nodes": [
+        {"label": label, "detail": "; ".join(children)} for label, children in branches
+    ]}
+
+
+def _mermaid_html(eng: dict, body: str) -> str | None:
+    if len(body) > MAX_MERMAID_CHARS or re.search(r"^\s*%%\{", body, re.M):
+        return None
+    lines = [line for line in body.split("\n") if line.strip() and not line.lstrip().startswith("%%")]
+    if not lines:
+        return None
+    header = lines[0].strip()
+    try:
+        if _MERMAID_FLOW_HEADER.fullmatch(header):
+            spec = _mermaid_flow(lines[1:])
+            kind = "flowchart"
+        elif header == "sequenceDiagram":
+            spec = _mermaid_sequence(lines[1:])
+            kind = "sequence"
+        elif header == "mindmap":
+            spec = _mermaid_mind_map(lines[1:])
+            kind = "mindmap"
+        else:
+            return None
+        return _svg_figure(eng, spec, f"mermaid-{kind}")
+    except Exception:  # noqa: BLE001 - leave the original fence for the Markdown engine
+        return None
+
+
 def _markdown_html(eng: dict, text: str) -> str:
-    """Markdown through A4's engine, with fenced visual specs drawn as SVG figures."""
-    if not _VISUAL_FENCE.search(text):
-        return eng["markdown"].to_html(text)
-    stripped, visuals = _split_visuals(text)
-    out = eng["markdown"].to_html(stripped)
-    for token, body in visuals:
-        figure = _visual_html(eng, body)
+    """Markdown through A4's engine, with supported diagram fences drawn as figures."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    visuals, mermaids = [], []
+    if _VISUAL_FENCE.search(text):
+        text, visuals = _split_visuals(text)
+    if _MERMAID_FENCE.search(text):
+        text, mermaids = _split_fence_kind(text, "mermaid", MAX_VISUALS, "LHMERMAID",
+                                          convert=lambda body: _mermaid_html(eng, body))
+    out = eng["markdown"].to_html(text)
+    figures = [(token, _visual_html(eng, body)) for token, body in visuals] + mermaids
+    for token, figure in figures:
         out = out.replace(f"<p>{token}</p>", figure) if f"<p>{token}</p>" in out else out.replace(token, figure)
     return out
 
@@ -754,7 +967,7 @@ def _debate_html(eng: dict, body: str) -> str:
 _CHECK_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*lh-check(?:[ \t]|$)", re.I | re.M)
 
 
-def _split_fence_kind(text: str, lang: str, cap: int, prefix: str):
+def _split_fence_kind(text: str, lang: str, cap: int, prefix: str, *, convert=None):
     lines = text.split("\n")
     out, found, i = [], [], 0
     nonce = secrets.token_hex(6)
@@ -765,9 +978,13 @@ def _split_fence_kind(text: str, lang: str, cap: int, prefix: str):
             i += 1
             continue
         j = _fence_end(lines, i, m.group(2))
+        replacement = None
         if _fence_language(m) == lang and j < len(lines) and len(found) < cap:
+            body = "\n".join(lines[i + 1:j])
+            replacement = convert(body) if convert else body
+        if replacement is not None:
             token = f"{prefix}{nonce}N{len(found)}"
-            found.append((token, "\n".join(lines[i + 1:j])))
+            found.append((token, replacement))
             out += ["", token, ""]
         else:
             out += lines[i:j + 1]

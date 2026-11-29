@@ -91,7 +91,7 @@ export function createComposer({win = window, label = 'Message your tutor', plac
   function submit() {
     if (mode !== 'send' || !canSend) return false;
     const text = input.value;
-    if (!text.trim()) { if (onEmpty) onEmpty(); return false; }
+    if (!text.trim()) return !!onEmpty?.();
     const taken = onSubmit ? onSubmit(text) : false;
     if (taken) { input.value = ''; autosize(); }
     return !!taken;
