@@ -481,6 +481,12 @@ const CSS_VIEWS = `
 .lh-app .lh-msg.tutor .lh-bubble { border-bottom-left-radius: 4px; }
 .lh-app .lh-msg[data-pending="true"] .lh-bubble { opacity: .82; }
 .lh-app .lh-msg .lh-state { font-size: 11px; color: var(--lh-muted); }
+.lh-app .lh-tutor-reference { padding: 8px 12px; border-inline-start: 2px solid var(--lh-border);
+  font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.lh-app .lh-tutor-reference-label { color: var(--lh-muted); font-size: .78rem; }
+.lh-app .lh-tutor-reference a { color: inherit; font-weight: 600; }
+.lh-app .lh-tutor-reference p { margin: 2px 0 0; }
+.lh-app .lh-tutor-reference [data-reference-id] { margin-top: 6px; }
 .lh-app .lh-step { justify-self: start; max-width: 88%; font-size: 12px; color: var(--lh-muted); }
 .lh-app .lh-step pre { margin: 6px 0 0; padding: 8px 10px; overflow-x: auto; border-radius: var(--lh-r); background: var(--lh-code-bg); font: 12px/1.5 var(--lh-mono); white-space: pre-wrap; }
 .lh-app .lh-typing { justify-self: start; font-size: 12px; color: var(--lh-muted); }

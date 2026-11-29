@@ -31,6 +31,8 @@ from . import tutor_decisions as _tutor_decisions
 importlib.reload(_tutor_decisions)
 from . import tutor_context as _tutor_context
 importlib.reload(_tutor_context)
+from . import tutor_references as _tutor_references
+importlib.reload(_tutor_references)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
 importlib.reload(_tutor_engine)
@@ -678,9 +680,12 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 _logger.warning("Tutor handoff availability could not be resolved", exc_info=True)
 
     section_reference = ""
+    references = []
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "stalled", "beginner", "practice", "in_chat", "debate"}
             and f"@learning-hub:{course}" in tools):
+        references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
+                                             message, intent)
         try:
             reference = await asyncio.to_thread(_render_bridge.teaching_reference, course, unit["id"], section["id"],
                                                 question=message)
@@ -695,6 +700,18 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                     "<section_reference>\n" + excerpt + "\n</section_reference>\n")
         except (OSError, ValueError, RuntimeError, TypeError, KeyError):
             _logger.warning("Tutor section teaching reference unavailable", exc_info=True)
+    if references:
+        notes = json.dumps(references, ensure_ascii=False).replace("<", "\\u003c")
+        section_reference += (
+            "These source notes are displayed alongside your reply. When explaining a matched concept, "
+            "use the relevant note's qualified rule as your first explanation of that concept. Include the "
+            "qualification in the rule itself. Translate faithfully if needed and keep the requested format. "
+            "Use that same rule in every later explanation, hint, worked example and scoring criterion. "
+            "State any assumptions before using a simplified version of a rule in an example. "
+            "For a short lookup, answer the question directly using the relevant parts of the note. "
+            "For practice, keep the exercise unsolved and use the note only to check the task and rubric.\n"
+            "<course_source_notes>\n" + notes + "\n</course_source_notes>\n"
+        )
 
     if learner_evidence := _tutor_context.learner_evidence(brief):
         scope["learner_evidence"] = learner_evidence
@@ -766,7 +783,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "the write.\n<course_record>\n" + context +
         "\n</course_record>\n" + tail + section_reference + "Learner message:\n" + message
     )
-    return prompt, approach, trigger, suggestion, (brief.get("metrics") or {}).get("evidence")
+    return prompt, approach, trigger, suggestion, (brief.get("metrics") or {}).get("evidence"), references
 
 
 async def send(request, ctx=None):
@@ -802,7 +819,7 @@ async def send(request, ctx=None):
         mode = prior["mode"]
         # Older clients sent a one-turn override. The dedicated endpoint owns the persistent choice.
         turn_mode = (requested_mode or mode) if mode == _tutor_modes.AUTO and not resource else mode
-        prompt, approach, trigger, suggestion, evidence = await _turn_prompt(
+        prompt, approach, trigger, suggestion, evidence, references = await _turn_prompt(
             hub, course, record, selected, slot, turn_mode, message, resource=resource, voice_available=voice_available,
             tools=tuple(verified.get("tool_grants") or ()))
         fresh = await asyncio.to_thread(with_model_choice, await asyncio.to_thread(inspect_host, course), key)
@@ -838,7 +855,7 @@ async def send(request, ctx=None):
             if grant:
                 prompt = (f"For this turn's explicitly requested earlier study only, use history_grant {grant} "
                           "with the supplied session_id. Keep the grant out of the learner-facing reply.\n" + prompt)
-            slot.append("user", message)
+            slot.append("user", message, meta={"learningHubReferences": references} if references else None)
             task = asyncio.create_task(bounded_chat_turn(_run_with_history_grant(_run_chat, state, slot, prompt, grant),
                                                         state=state, slot=slot))
             slot.task = task

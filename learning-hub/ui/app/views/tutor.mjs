@@ -1103,6 +1103,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       h('div', {class: 'lh-who', text: me ? 'You' : 'Tutor'}), bubble, status);
     const item = {li, bubble, done: null, update};
     let version = 0, lastRenderAt = 0, renderTimer = 0, pendingRender = null;
+    let referencePanel = null;
     function update(next) {
       Object.assign(li.dataset, {role: next.role, pending: String(!!next.pending), stopped: String(!!next.stopped)});
       bubble.dataset.streaming = String(next.role === 'streaming');
@@ -1112,6 +1113,17 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       status.hidden = !status.textContent;
       if (me) {
         content.textContent = next.content;
+        if (next.references?.length && !referencePanel) {
+          referencePanel = h('aside', {class: 'lh-tutor-reference', attrs: {'aria-label': 'Course reference'}},
+            h('div', {class: 'lh-tutor-reference-label', text: 'Course reference'}),
+            next.references.map(note => h('div', {dataset: {referenceId: note.id}},
+              h('a', {href: note.url, target: '_blank', rel: 'noopener noreferrer', text: note.title}),
+              h('p', {text: note.text}))));
+          li.appendChild(referencePanel);
+        } else if (!next.references?.length && referencePanel) {
+          referencePanel.remove();
+          referencePanel = null;
+        }
         item.done = Promise.resolve({render: null, bubble});
         return;
       }
@@ -1211,7 +1223,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         let item = items.get(key);
         if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
           || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.error !== row.error || item.row.tool !== row.tool ||
-          item.row.retrying !== row.retrying)) {
+          item.row.retrying !== row.retrying || !!item.row.references !== !!row.references)) {
           if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);
           else item = null;
         }

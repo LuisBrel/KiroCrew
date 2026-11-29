@@ -2,7 +2,7 @@
 
 ## Ownership
 
-GPT‑6.2 Astra with extra-high reasoning owns integration, regression fixes and the release decision. GPT‑6.2 Sol reviews course materials, implementation and real tutor replies. GPT Web High and Gemini Web Deep Research review teaching materials separately. The live native runs use the model registered on the gateway and retain its identity in each case receipt.
+GPT‑6.2 Sol with high reasoning implements the Tutor correctness changes. GPT‑6.2 Astra with extra-high reasoning owns integration, verification and the release decision. GPT Web High and Gemini Web Deep Research review teaching materials separately. The live native runs use the model registered on the gateway and retain its identity in each case receipt.
 
 ## Deliverables
 
@@ -32,5 +32,7 @@ The owner selected local-only delivery for the separate consultant collector. It
 The third independent run on `8a7c41e1` returned all 130 native replies. Semantic review recorded 106 full passes, 23 partial passes and one failure. The provider reported a minimum of 960,804 remaining context tokens. General German, Mathematics, Statistics and Computer Vision passed all ten cases each. In the specialist German failure, a formal rewrite reassigned a colleague’s promise to the learner.
 
 The next revision aligned each language tutor’s onboarding with its own curriculum, corrected a B2 modal explanation and clarified the Python, AI, SQL and OOP learning sources. The focused run on `03e2c71a` produced 30 full passes and ten partial passes across 40 actual replies. The specialist German retest preserved speaker, audience and deadline. SQL, Spanish and Cloud passed all five retests each. Some generated explanations still generalize from an example to a false rule about Python bindings, give an imprecise MDP formula, expand MRO incorrectly or overstate a German rule. The reviewed source and the generated answer have separate verification records.
+
+The signed Course Tutor send path uses the active course, lesson and learner message to select a short, authored source note when the learner asks about a covered concept. Tutor displays the exact text with its source beside the conversation turn, and the native model receives the same text when it prepares its reply. Assessment, resource requests and requests for independent practice or withheld hints skip these notes. The source note stays attached to the learner’s message on reload.
 
 The two independent one-day retrieval controls are enrolled on isolated synthetic gateways. All 13 courses in each cohort showed zero premature delayed credit. Their last cases become eligible on 30 November 2026 at 17:51 UTC and 18:22 UTC, respectively. Verify actual later attempts and the daily learner snapshot before production promotion.

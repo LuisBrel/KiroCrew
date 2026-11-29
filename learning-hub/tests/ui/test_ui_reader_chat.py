@@ -325,6 +325,30 @@ def test_c1_c2_tutor_replies_render_math_tables_and_highlighted_code(harness):
     assert_clean(h)
 
 
+def test_course_reference_stays_on_its_question_and_renders_as_text_on_phone(harness):
+    h, page = boot(harness, viewport=(390, 844))
+    tutor = open_tutor(page)
+    question = 'What changes when the denominator is negative?'
+    send(page, question)
+    learner = tutor.locator('.lh-msg.me').last
+    learner.locator('.lh-bubble', has_text=question).wait_for()
+    tutor.locator('.lh-msg.tutor .lh-bubble table').wait_for()
+    assert tutor.locator('.lh-tutor-reference').count() == 0
+    note = {'id': 'denominator-rule', 'title': 'Denominator rule', 'text': 'Use a nonzero denominator. <i>Literal text</i>',
+            'url': 'https://example.org/denominators'}
+    invalid = {**note, 'id': 'unsafe-url', 'url': 'javascript:alert(1)'}
+    assert control(page, f'annotateLastQuestion({json.dumps([note, invalid])})')
+    panel = learner.get_by_role('complementary', name='Course reference')
+    panel.wait_for()
+    assert panel.locator('p').inner_text() == note['text']
+    assert panel.locator('i').count() == 0 and panel.locator('a').count() == 1
+    assert panel.get_by_role('link', name=note['title']).get_attribute('href') == note['url']
+    assert learner.locator('.lh-bubble').inner_text() == question
+    assert tutor.locator('.lh-msg.tutor .lh-tutor-reference').count() == 0
+    assert panel.bounding_box()['width'] <= 390
+    assert_clean(h)
+
+
 def test_c11_transcript_opens_at_the_newest_turn_and_follows_unless_scrolled_up(harness):
     h, page = boot(harness)
     page.wait_for_selector('#lh-panel-study .lh-reader')

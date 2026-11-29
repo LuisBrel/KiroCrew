@@ -134,8 +134,9 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
     reference = {"summary": "Scoped course facts for a fresh learner."}
     monkeypatch.setattr(render_bridge, "teaching_reference", lambda course, unit, section, *, question:
                         reference if (course, unit, section) == (COURSE, "u1", SECTION) else {})
-    prompt, approach, trigger, proposal, _ = asyncio.run(gateway_routes._turn_prompt(
+    prompt, approach, trigger, proposal, _, references = asyncio.run(gateway_routes._turn_prompt(
         hub, COURSE, record, session, slot, "auto", request, tools=(f"@learning-hub:{COURSE}",)))
+    assert references == []
     assert MARKER not in prompt and prompt.endswith(request)
     assert reference["summary"] in prompt
     assert prompt.index("</tutor_coaching>") < prompt.index("<section_reference>") < prompt.index("Learner message:")
@@ -146,7 +147,7 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
     for mode, resource, grants in (("default", True, (f"@learning-hub:{COURSE}",)),
                                    ("project_report", False, (f"@learning-hub:{COURSE}",)),
                                    ("default", False, ())):
-        prompt, _, _, _, _ = asyncio.run(gateway_routes._turn_prompt(
+        prompt, *_ = asyncio.run(gateway_routes._turn_prompt(
             hub, COURSE, record, session, slot, mode, request, resource=resource, tools=grants))
         assert MARKER not in prompt and "Do not call resume_learning" in prompt
         assert reference["summary"] not in prompt
@@ -157,6 +158,67 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
         with pytest.raises(ValueError, match="session_id"):
             MCP.invoke(hub, COURSE, tool, {})
     assert MARKER not in json.dumps(MCP.invoke(hub, COURSE, "resume_learning", {"session_id": "fresh"}))
+
+
+def test_native_prompt_passes_the_same_source_note_the_transcript_receives(isolated_data, monkeypatch):
+    course, unit, section = "python", "u5", "s-5-1"
+    selected = {"id": "fresh", "topic_id": "functions", "carry_context": False,
+                "guide_location": {"unit": unit, "section": section}}
+    record = {"course": {"title": "Python"}}
+    slot = SimpleNamespace(key="learning-python-fresh", messages=[])
+    outline = {"source": "published", "units": [{"id": unit, "title": "Functions",
+               "sections": [{"id": section, "title": "Names and scope"}]}]}
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: outline)
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._render_bridge, "teaching_reference", lambda *args, **kwargs: {})
+
+    def turn(message, mode="default", **kwargs):
+        return asyncio.run(gateway_routes._turn_prompt(
+            None, course, record, selected, slot, mode, message, **kwargs))
+
+    message = "Can an inner function read that name after return?"
+    tools = (f"@learning-hub:{course}",)
+    prompt, *_, notes = turn(message, tools=tools)
+    source = prompt.split("<course_source_notes>\n", 1)[1].split("\n</course_source_notes>", 1)[0]
+    assert json.loads(source) == notes
+    assert notes[0]["id"] == "python-function-scope"
+    assert "each" in notes[0]["text"].lower() and "outer call returns" in notes[0]["text"]
+    assert prompt.endswith(message)
+
+    for message, mode, extras in (
+        (message, "portfolio", {"tools": tools}),
+        (message, "default", {"tools": tools, "resource": True}),
+        (message, "default", {"tools": (f"@learning-hub:{COURSE}",)}),
+        ("Help me practise closures here without giving hints.", "default", {"tools": tools}),
+        ("Give me a closure exercise.", "default", {"tools": tools}),
+        ("I want to practise closures here.", "default", {"tools": tools}),
+        ("What is a keyword argument?", "default", {"tools": tools}),
+    ):
+        prompt, *_, notes = turn(message, mode, **extras)
+        assert notes == [] and "<course_source_notes>" not in prompt
+
+    selected["guide_location"]["section"] = "s-5-2"
+    prompt, *_, notes = turn("What are closures?", tools=tools)
+    assert notes == [] and "<course_source_notes>" not in prompt
+
+
+@pytest.mark.parametrize("course,unit,section,question,evidence", [
+    ("artificial-intelligence", "u5", "s-5-2", "What if I always pick the best next move for its reward?",
+     ("possible joint outcomes", "expected continuation value is equal")),
+    ("oop-functional-python", "u1", "s-1-2", "Can a subclass call a base method by name?",
+     ("method resolution order (MRO)", "named base implementation directly")),
+    ("german", "unit-0-foundations", "DE0.2", "Wie funktioniert die Wortstellung?",
+     ("another constituent can intervene", "die Tür is the subject")),
+    ("german-c1", "u7", "s-7-1", "Help me practise the register of my opening here.",
+     ("noun, proper name or formal address pronoun",)),
+])
+def test_authored_notes_cover_relevant_concepts_and_stay_in_course(course, unit, section, question, evidence):
+    select = gateway_routes._tutor_references.select
+    notes = select(course, unit, section, question, "in_chat" if course == "german-c1" else "lookup")
+    for text in evidence:
+        assert any(text in note["text"] for note in notes)
+    assert all(note["url"].startswith("https://") for note in notes)
+    assert select("sql-databases", unit, section, question, "lookup") == []
 
 
 @pytest.mark.parametrize("course,prefix", [("communication-business", "CB0."), ("interdisciplinary-knowledge", "IK0.")])
@@ -262,7 +324,8 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
     sent = []
     messages = [{"role": "system"}, {"role": "tool"}]
     slot = SimpleNamespace(key=SLOT, running=False, messages=messages,
-                           append=lambda role, content: messages.append({"role": role, "content": content}))
+                           append=lambda role, content, *, meta=None: messages.append(
+                               {"role": role, "content": content, "meta": meta}))
     state = SimpleNamespace(_background_tasks=set(), push_slots_update=lambda: None)
     monkeypatch.setattr(gateway_routes, "_admit", AsyncMock(return_value=(COURSE, verified)))
     monkeypatch.setattr(gateway_routes, "load_hub", lambda: (hub, {"state_root": isolated_data}))
@@ -288,6 +351,7 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         first = json.loads((await gateway_routes.send(request(message="What does NULL mean?"))).body)
         await slot.task
         assert (first["mode"], first["approach"]) == ("auto", "default")
+        assert messages[-1]["meta"] is None
         starter = json.loads((await gateway_routes.send(request(message="I'm new to SQL. Teach me the first useful idea."))).body)
         await slot.task
         assert (starter["mode"], starter["approach"]) == ("auto", "guided")
@@ -479,20 +543,20 @@ def test_degraded_auto_frame_and_effective_assessment_mode(isolated_data, monkey
         raise OSError("coaching cache unavailable")
 
     monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", fail)
-    prompt, approach, trigger, _, _ = resolve()
+    prompt, approach, trigger, *_ = resolve()
     assert (approach, trigger) == ("default", "evidence_unavailable")
     assert "default (auto, evidence_unavailable)" in prompt
 
     monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {
         "recommended_mode": {"recommended_mode": "coach", "trigger": "acute_struggle"}})
-    prompt, approach, trigger, _, _ = resolve("I am stuck")
+    prompt, approach, trigger, *_ = resolve("I am stuck")
     assert (approach, trigger) == ("coach", "acute_struggle")
     assert "coach (auto, acute_struggle)" in prompt
 
     monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {
         "recommended_mode": {"recommended_mode": "portfolio", "trigger": "requested_assessment"}})
     monkeypatch.setattr(gateway_routes._coaching_engine, "choose_handoff", lambda *args, **kwargs: pytest.fail("proposed a handoff during assessment"))
-    prompt, approach, _, suggestion, _ = resolve()
+    prompt, approach, _, suggestion, *_ = resolve()
     assert approach == "portfolio" and suggestion is None
     assert '"mode_observed": "portfolio"' in prompt
     assert '<tutor_mode name="portfolio">' in prompt and "<tutor_coaching>" not in prompt
@@ -508,7 +572,7 @@ def test_exact_topic_resolves_guide_scope_and_authors_flashcards_with_nothing_du
 
     session = {"id": "fresh", "topic_id": "section-1.1", "carry_context": False}
     slot = SimpleNamespace(key="learning-math-analysis-fresh", messages=[])
-    prompt, _, _, suggestion, _ = asyncio.run(gateway_routes._turn_prompt(
+    prompt, _, _, suggestion, *_ = asyncio.run(gateway_routes._turn_prompt(
         None, course, {"course_id": course, "course": {"title": "Mathematics"}}, session, slot, "auto",
         "Create flashcards about the definition from the current lesson.", tools=(f"@learning-hub:{course}",),
     ))

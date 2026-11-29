@@ -168,6 +168,22 @@ export function displayText(content) {
     .replace(/\n{3,}/g, '\n\n').trim();
 }
 
+function normalizeCourseReferences(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.slice(0, 2).filter(note => {
+    if (typeof note?.id !== 'string' || !/^[a-z0-9-]{1,64}$/.test(note.id)
+        || typeof note.title !== 'string' || !note.title.trim() || note.title.length > 90
+        || typeof note.text !== 'string' || !note.text.trim() || note.text.length > 480
+        || typeof note.url !== 'string' || note.url.length > 300) return false;
+    try {
+      const url = new URL(note.url);
+      return url.protocol === 'https:' && !!url.hostname && !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  });
+}
+
 /** Wire rows -> displayable rows. Speaker rows keep their text; other roles become steps.
  * A host stop card (role system, meta.kind 'stop_event'; chat_handlers.py _open_stop_event_card)
  * becomes one 'stopped' row, and the reply it cut short is marked stopped (R16 H1). */
@@ -193,6 +209,10 @@ export function normalizeRows(data) {
     }
     const mid = m.mid || m.meta?.mid;
     if (typeof mid === 'string' && mid) row.mid = mid;
+    if (role === 'user') {
+      const references = normalizeCourseReferences(m.meta?.learningHubReferences);
+      if (references.length) row.references = references;
+    }
     if (row.role === 'error') row.retrying = /^transient_(?:throttle_)?(?:retrying|resuming)$/.test(m.meta?.notice || '')
       || (!m.meta?.notice && /^⟳.*(?:retrying|resuming)/i.test(row.content));
     if (row.role === 'tool') {

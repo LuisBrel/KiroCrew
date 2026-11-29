@@ -94,7 +94,7 @@ def test_native_provider_prompt_uses_only_scoped_confirmed_attempts(tmp_path, mo
     hub = SimpleNamespace(resume=lambda _course: record)
 
     def render(selected, message, session_slot=slot):
-        prompt, _, _, _, _ = asyncio.run(gateway._turn_prompt(
+        prompt, *_ = asyncio.run(gateway._turn_prompt(
             hub, course, record, selected, session_slot, "auto", message))
         data = json.loads(prompt.split("<course_record>\n", 1)[1].split("\n</course_record>", 1)[0])
         return prompt, data

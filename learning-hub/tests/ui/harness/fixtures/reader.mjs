@@ -57,6 +57,10 @@ export const control = {
     return S.messages.length;
   },
   pushReply(text) { S.messages.push({role: 'assistant', content: text, seq: (S.seq += 1)}); return S.messages.length; },
+  annotateLastQuestion(notes) {
+    S.messages.findLast(row => row.role === 'user').meta = {learningHubReferences: notes};
+    return true;
+  },
   hold() { S.holding = true; return true; },
   heldCount() { return S.held.length; },
   release() { S.holding = false; const held = S.held; S.held = []; held.forEach(f => f()); return held.length; },
