@@ -138,11 +138,17 @@ def test_general_c1_rendered_method_cards_follow_corrected_source_models():
     meeting=render_section(view,'s-26-1')
     assert 'Der Ausschuss hört einem glaubwürdigen Zeugen zu' not in meeting
     assert 'Die Arbeitsgruppe bezieht sich auf den schriftlichen Einwand' in meeting
+    assert 'adds a new witness statement' in lessons['26.1']['voice_activity']
+    report=lessons['27.1']['practice_problems'][1]
+    assert 'Wir werden die Freigabe' in report['problem']
+    assert 'sie würden die Freigabe' in report['answer']
     service=render_section(view,'s-26-2')
     assert 'meldet sich die Verwaltung' not in service
+    assert 'Nach der Prüfung entscheidet die Verwaltung.' not in service
     assert 'Fehlt eine Anlage, bleibt das weitere Vorgehen im Hinweis offen' in service
     negotiation=render_section(view,'s-28-2')
     assert 'Einen Test am Dienstag haben beide bestätigt' not in negotiation
+    assert 'Für Donnerstag fehlt noch eine Zusage.' not in negotiation
     assert 'Das vorgeschlagene Wechselmodell ist von keiner Seite bestätigt' in negotiation
     permission='Bei nachgewiesenem technischem Ausfall kann das Büro eine Nachreichung zulassen.'
     notice=render_section(view,'s-29-2')
@@ -181,6 +187,7 @@ def test_b2_recap_and_method_card_preserve_passive_modal_scope():
         page=render_section(view,'s-'+number.replace('.','-'))
         assert 'Passiversatzformen bei Möglichkeit und Notwendigkeit' in page
         assert possibility in page and obligation in page
+        assert 'man + können + Infinitiv' in page
         assert 'four ways to say the same thing' not in page
 
     cards=json.loads((general/'method_cards.json').read_text())['cards']

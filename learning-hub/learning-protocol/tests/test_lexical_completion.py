@@ -68,7 +68,7 @@ def test_all_canonical_required_properties_are_present_with_traceable_types():
     assert len(rows)==3590
     assert all(not project(r)['missing'] and not project(r)['errors'] for r in rows)
     supplements=[r for r in rows if r.get('lexical_completion')]
-    assert len(supplements)==914
+    assert len(supplements)==919
     assert {v['basis_type'] for r in supplements for v in r['lexical_completion']['fields'].values()}=={
         'dictionary-transcription','author-construction-analysis','grammar-inference','scoped-reference-review',
     }
@@ -85,7 +85,9 @@ def test_finite_forms_and_ascii_aliases_are_not_counted_as_new_infinitives():
     package=json.loads((ROOT/'input/german_a1_b2_researched/study_package.json').read_text())
     cat=Catalogue(package);report=cat.report()
     assert report['valid'],report['errors']
-    assert report['headword_entries']==3648
+    assert report['headword_entries']==3644
+    assert report['levels']['A2']['earlier_level_review_entries']==2
+    assert report['levels']['A2']['same_level_review_entries']==3
     assert report['levels']['A2']['finite_form_entries']==11
     assert report['levels']['A2']['spelling_alias_entries']==3
     item=next(r for r in cat.rows if r['term']=='waren')
@@ -171,3 +173,30 @@ def test_reviewed_noun_forms_and_spelling_survive_in_learner_projections():
         package=(ROOT/'input'/slug/'study_package.json').read_text()
         assert 'beschlieÞ' not in package
         assert 'beschließend' in package
+
+def test_reviewed_lexical_forms_keep_their_exact_senses_and_spelling():
+    directory=ROOT/'knowledge/german-a1-b2/lexicon'
+    rows={row['id']:row for level in ('a1','a2','b2')
+          for row in map(json.loads,(directory/f'{level}.jsonl').read_text().splitlines())}
+    forms={
+        'de.a2.0088.frueher':'früher',
+        'de.a2.0095.moeglichkeit':'die Möglichkeit',
+        'de.a2.0101.erkaeltung':'die Erkältung',
+        'de.a2.0102.muede':'müde',
+        'de.a2.0104.nervoes':'nervös',
+        'de.a2.0106.pruefung':'die Prüfung',
+        'de.a2.0109.noetig':'nötig',
+        'de.a2.0110.moeglich':'möglich',
+    }
+    assert all(rows[word_id]['lemma']==term for word_id,term in forms.items())
+    assert project(rows['de.a1.0338.fruehstueck'])['values']['plural']=='die Frühstücke'
+    assert 'gebären' in rows['de.a2.0113.geboren']['meaning']
+    for word_id in ('de.a2.0096.lust','de.a2.0099.pech','de.b2.0871.bundesrat'):
+        assert project(rows[word_id])['values']['plural']=='Ohne Plural in dieser Bedeutung'
+        assert 'plural' not in rows[word_id].get('dictionary_forms',{})
+    for word_id in ('de.a2.0110.moeglich','de.a2.0319.m-glich'):
+        values=project(rows[word_id])['values']
+        assert 'literal use' in values['comparative'] and 'literal use' in values['superlative']
+    assert project(rows['de.a2.0103.aufgeregt'])['values']['superlative']=='am aufgeregtesten'
+    assert rows['de.a2.0102.muede']['review_of']=='de.a1.0189.m-de'
+    assert rows['de.a2.0319.m-glich']['review_of']=='de.a2.0110.moeglich'

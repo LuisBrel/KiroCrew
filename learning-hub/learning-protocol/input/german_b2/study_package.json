@@ -31922,12 +31922,10 @@
               "pos": "noun",
               "gender": "der",
               "example": "Ohne Zustimmung des Bundesrats kann das Gesetz nicht in Kraft treten.",
-              "plural": "—",
+              "plural": "Ohne Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "der",
-                "gender": "masculine (maskulin)",
-                "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-                "plural": "die Bundesräte"
+                "gender": "masculine (maskulin)"
               },
               "dictionary_evidence": {
                 "sources": [
@@ -31943,7 +31941,26 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "ebcfa0c22e348fcdc620c6fa518322d6bc2facb7c6c41a6ae224d1b65425451e"
+                "binding_sha256": "8725df80557a5c2994b67f9f6ec49846bb505aecc62cf5f20d8c179413c1ec34"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "plural": {
+                    "value": "Ohne Plural in dieser Bedeutung",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+                  },
+                  "number_scope": {
+                    "value": "The constitutional body has no ordinary plural in this entry. Bundesräte can denote individual officeholders in Austria or Switzerland.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "a63dcbd04e660a79f9d90067b000ae88f8200fe65c8bf4e5565e5bd7e99e8bab"
               }
             },
             {
@@ -42311,7 +42328,7 @@
                   "Der Fehler kann behoben werden."
                 ],
                 [
-                  "man + Modalverb + Infinitiv",
+                  "man + können + Infinitiv",
                   "possibility",
                   "Man kann den Fehler beheben."
                 ],
@@ -63880,7 +63897,7 @@
           "meaning": "Federal Council (chamber of the Länder)",
           "pos": "noun",
           "gender": "der",
-          "plural": "—",
+          "plural": "Ohne Plural in dieser Bedeutung",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -63893,9 +63910,7 @@
           "morphology_provenance": "not-applicable-or-pending",
           "dictionary_forms": {
             "article": "der",
-            "gender": "masculine (maskulin)",
-            "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-            "plural": "die Bundesräte"
+            "gender": "masculine (maskulin)"
           },
           "dictionary_evidence": {
             "sources": [
@@ -63911,7 +63926,26 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "ebcfa0c22e348fcdc620c6fa518322d6bc2facb7c6c41a6ae224d1b65425451e"
+            "binding_sha256": "8725df80557a5c2994b67f9f6ec49846bb505aecc62cf5f20d8c179413c1ec34"
+          },
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "plural": {
+                "value": "Ohne Plural in dieser Bedeutung",
+                "basis_type": "scoped-reference-review",
+                "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+              },
+              "number_scope": {
+                "value": "The constitutional body has no ordinary plural in this entry. Bundesräte can denote individual officeholders in Austria or Switzerland.",
+                "basis_type": "scoped-reference-review",
+                "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "a63dcbd04e660a79f9d90067b000ae88f8200fe65c8bf4e5565e5bd7e99e8bab"
           }
         },
         {
@@ -112595,7 +112629,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "29740ff77afa74b6959c62a09ad4293fdcb4ea661889cbe5b807448ed3149e1b",
+    "content_sha256": "65ebf29933bf6a4f49a4d10ce11cec771e9e90beb7d3abdd88004385cd71040f",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

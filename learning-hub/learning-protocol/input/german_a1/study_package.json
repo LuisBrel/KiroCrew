@@ -12674,7 +12674,7 @@
               "pos": "noun",
               "gender": "das",
               "example": "Zum Frühstück esse ich ein Brötchen.",
-              "plural": "die Fruehstuecke"
+              "plural": "die Frühstücke"
             },
             {
               "term": "das Mittagessen",
@@ -24319,7 +24319,7 @@
           "meaning": "breakfast",
           "pos": "noun",
           "gender": "das",
-          "plural": "die Fruehstuecke",
+          "plural": "die Frühstücke",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -43262,7 +43262,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "df9c0037e3855d5c1459eb6140775dd95c9f751405ff805256f3af8f87c0feb5",
+    "content_sha256": "3aec2c85f12f523d13023e18051fbcc94413bb1f0db470ba83d1626c5127cd13",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

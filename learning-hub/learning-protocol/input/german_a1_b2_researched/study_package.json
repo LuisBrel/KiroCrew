@@ -20536,7 +20536,7 @@
               "pos": "noun",
               "gender": "das",
               "example": "Zum Frühstück esse ich ein Brötchen.",
-              "plural": "die Fruehstuecke"
+              "plural": "die Frühstücke"
             },
             {
               "term": "das Mittagessen",
@@ -22819,7 +22819,7 @@
               "pos": "noun",
               "gender": "das",
               "example": "Zum Frühstück esse ich ein Brötchen.",
-              "plural": "die Fruehstuecke"
+              "plural": "die Frühstücke"
             },
             {
               "term": "das Mittagessen",
@@ -37214,7 +37214,7 @@
               "example": "Damals gab es noch kein Internet."
             },
             {
-              "term": "frueher",
+              "term": "früher",
               "meaning": "in the past, formerly, used to",
               "pos": "adverb",
               "gender": "",
@@ -37352,7 +37352,7 @@
               }
             },
             {
-              "term": "die Moeglichkeit",
+              "term": "die Möglichkeit",
               "meaning": "the possibility, opportunity",
               "pos": "noun",
               "gender": "die",
@@ -37365,13 +37365,11 @@
               "pos": "noun",
               "gender": "die",
               "example": "Ich hatte keine Lust zu kochen.",
-              "plural": "die Lüste",
+              "plural": "Ohne Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "die",
                 "gender": "feminine (feminin)",
-                "genitive_singular": "Lust",
-                "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-                "plural": "die Lüste"
+                "genitive_singular": "Lust"
               },
               "dictionary_evidence": {
                 "sources": [
@@ -37387,7 +37385,26 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "d6a97403903a315723910880a61f810af36f43d04114d3ccaf3e73df3e2d5824"
+                "binding_sha256": "0ec70039b53f6fa412edf670c4a987938709b47619e860ece37f1fdb2bfd9d10"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "plural": {
+                    "value": "Ohne Plural in dieser Bedeutung",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Lust"
+                  },
+                  "number_scope": {
+                    "value": "For Lust haben or appetite to do something, there is no plural. Lüste belongs to other senses such as sensual desires.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Lust"
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "11fbce3c0f0774cc03689e6966f99297e21d6f5e2c37fd398ea670ed8cf3ec16"
               }
             },
             {
@@ -37457,12 +37474,10 @@
               "pos": "noun",
               "gender": "das",
               "example": "Ich hatte Pech: Der Zug war weg.",
-              "plural": "—",
+              "plural": "Ohne Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "das",
-                "gender": "neuter (neutrum)",
-                "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-                "plural": "die Peche"
+                "gender": "neuter (neutrum)"
               },
               "dictionary_evidence": {
                 "sources": [
@@ -37478,7 +37493,26 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "0905272eb8adba688079d9920464a442fa9e9adaaa6505d8b8b4bf18b3d340e8"
+                "binding_sha256": "bfc75f11dcfeca1c92db902fe4bba8b83befbeba0d39f57c178c08d8960734a9"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "plural": {
+                    "value": "Ohne Plural in dieser Bedeutung",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Pech"
+                  },
+                  "number_scope": {
+                    "value": "In the bad-luck sense, Pech has no plural. Peche refers to kinds of pitch.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Pech"
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "098f3356c8fcb33ea2087b8fa109215e564bf9bac9edb993f61ff67a038e96af"
               }
             },
             {
@@ -37530,7 +37564,7 @@
               }
             },
             {
-              "term": "die Erkaeltung",
+              "term": "die Erkältung",
               "meaning": "the cold (illness)",
               "pos": "noun",
               "gender": "die",
@@ -37538,7 +37572,7 @@
               "plural": "die Erkältungen"
             },
             {
-              "term": "muede",
+              "term": "müde",
               "meaning": "tired",
               "pos": "adjective",
               "gender": "",
@@ -37569,7 +37603,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "6fe19d913434bb3c87355ea00dde45a15226de4358187fdb0e6a36cd1b781122"
+                "binding_sha256": "18d04a367b72d2391fb67aac07d72566ec59501f76ec2b57e35cdda06952a939"
               },
               "display_spelling": "müde"
             },
@@ -37581,8 +37615,7 @@
               "example": "Vor der Prüfung war ich sehr aufgeregt.",
               "dictionary_forms": {
                 "comparative": "aufgeregter",
-                "comparison_scope": "Dictionary comparison forms; do not infer unrestricted comparison in every meaning.",
-                "superlative": "aufgeregtesten"
+                "comparison_scope": "Dictionary comparison forms; do not infer unrestricted comparison in every meaning."
               },
               "dictionary_evidence": {
                 "sources": [
@@ -37598,11 +37631,24 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "0a8a7ce871c21bb4424d6229a3bcc8333d7d647c341ec3b321c6a80e9bda7a93"
+                "binding_sha256": "8fe4aa1a19d86274746dc1e6986a55a30eac9075484870165900423eca17ca30"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "superlative": {
+                    "value": "am aufgeregtesten",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Predicative superlative takes am plus the retained dictionary form aufgeregtesten. Attributive endings depend on the noun phrase.",
+                    "example": "Heute war ich am aufgeregtesten."
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "6d0a753f1aad84779e622d1bef39de38ebcbb159e3790676a01867e13214bcc9"
               }
             },
             {
-              "term": "nervoes",
+              "term": "nervös",
               "meaning": "nervous",
               "pos": "adjective",
               "gender": "",
@@ -37633,7 +37679,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "f0791f5e4098ae611342b72d66a943a05ecf297a890b0b034cc91bf0fb557c4b"
+                "binding_sha256": "79cc96da02b5bc7985b30eab45c434929e89d8bdf9af7f34e01fe9542ccbabda"
               },
               "display_spelling": "nervös"
             },
@@ -37668,7 +37714,7 @@
               }
             },
             {
-              "term": "die Pruefung",
+              "term": "die Prüfung",
               "meaning": "the exam, test",
               "pos": "noun",
               "gender": "die",
@@ -37743,7 +37789,7 @@
               }
             },
             {
-              "term": "noetig",
+              "term": "nötig",
               "meaning": "necessary",
               "pos": "adjective",
               "gender": "",
@@ -37774,12 +37820,12 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "c338e7c0bc2a8f07e0d2b51575f91dbf75959dcfd9c0262d211af3c17e7e742c"
+                "binding_sha256": "d0595893da7fc7bde6a8643784fa01591162eda91c85bc5638c422f517dc4c1b"
               },
               "display_spelling": "nötig"
             },
             {
-              "term": "moeglich",
+              "term": "möglich",
               "meaning": "possible",
               "pos": "adjective",
               "gender": "",
@@ -37788,29 +37834,26 @@
                 "version": "lexical-completion-v1",
                 "fields": {
                   "comparative": {
-                    "value": "möglicher",
-                    "basis_type": "dictionary-transcription",
-                    "basis": "Selected German morphology table; alternatives/restrictions transcribed, not inferred from absence.",
-                    "source": "https://de.wiktionary.org/w/index.php?oldid=10521218",
-                    "source_sha256": "80958d880c3599ff7e20d5bd93442e995f1ab25a361373a2301ddafb4b701189"
+                    "value": "No ordinary comparative in this literal use",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                    "source": "https://www.duden.de/rechtschreibung/moeglich"
                   },
                   "superlative": {
-                    "value": "am möglichsten",
-                    "basis_type": "dictionary-transcription",
-                    "basis": "Selected German morphology table; alternatives/restrictions transcribed, not inferred from absence.",
-                    "source": "https://de.wiktionary.org/w/index.php?oldid=10521218",
-                    "source_sha256": "80958d880c3599ff7e20d5bd93442e995f1ab25a361373a2301ddafb4b701189"
+                    "value": "No ordinary superlative in this literal use",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                    "source": "https://www.duden.de/rechtschreibung/moeglich"
                   },
                   "comparison_scope": {
-                    "value": "Dictionary alternatives retained; am forms are predicative/adverbial, while attributive endings depend on the noun phrase.",
-                    "basis_type": "dictionary-transcription",
-                    "basis": "Selected German morphology table; alternatives/restrictions transcribed, not inferred from absence.",
-                    "source": "https://de.wiktionary.org/w/index.php?oldid=10521218",
-                    "source_sha256": "80958d880c3599ff7e20d5bd93442e995f1ab25a361373a2301ddafb4b701189"
+                    "value": "For this use, first decide whether something is possible. Eher möglich expresses relative likelihood. Ein möglicher Fall contains an ordinary attributive ending.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                    "source": "https://www.duden.de/rechtschreibung/moeglich"
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "8f2a487d9575840a7008cfd0107c9a991877a73b8a43cde8695685a62d05feeb"
+                "binding_sha256": "a783a0931562dcb9d938431722cc7c5513befb25553f15b19497a7d72f730867"
               },
               "display_spelling": "möglich"
             },
@@ -37876,7 +37919,7 @@
             },
             {
               "term": "geboren",
-              "meaning": "born (participle of gebaeren)",
+              "meaning": "born (participle of gebären)",
               "pos": "participle",
               "gender": "",
               "example": "Ich bin 1998 geboren.",
@@ -39255,7 +39298,7 @@
               "example": "Damals gab es noch kein Internet."
             },
             {
-              "term": "frueher",
+              "term": "früher",
               "meaning": "in the past, formerly, used to",
               "pos": "adverb",
               "gender": "",
@@ -39393,7 +39436,7 @@
               }
             },
             {
-              "term": "die Moeglichkeit",
+              "term": "die Möglichkeit",
               "meaning": "the possibility, opportunity",
               "pos": "noun",
               "gender": "die",
@@ -39406,13 +39449,11 @@
               "pos": "noun",
               "gender": "die",
               "example": "Ich hatte keine Lust zu kochen.",
-              "plural": "die Lüste",
+              "plural": "Ohne Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "die",
                 "gender": "feminine (feminin)",
-                "genitive_singular": "Lust",
-                "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-                "plural": "die Lüste"
+                "genitive_singular": "Lust"
               },
               "dictionary_evidence": {
                 "sources": [
@@ -39428,7 +39469,26 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "d6a97403903a315723910880a61f810af36f43d04114d3ccaf3e73df3e2d5824"
+                "binding_sha256": "0ec70039b53f6fa412edf670c4a987938709b47619e860ece37f1fdb2bfd9d10"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "plural": {
+                    "value": "Ohne Plural in dieser Bedeutung",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Lust"
+                  },
+                  "number_scope": {
+                    "value": "For Lust haben or appetite to do something, there is no plural. Lüste belongs to other senses such as sensual desires.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Lust"
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "11fbce3c0f0774cc03689e6966f99297e21d6f5e2c37fd398ea670ed8cf3ec16"
               }
             },
             {
@@ -39498,12 +39558,10 @@
               "pos": "noun",
               "gender": "das",
               "example": "Ich hatte Pech: Der Zug war weg.",
-              "plural": "—",
+              "plural": "Ohne Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "das",
-                "gender": "neuter (neutrum)",
-                "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-                "plural": "die Peche"
+                "gender": "neuter (neutrum)"
               },
               "dictionary_evidence": {
                 "sources": [
@@ -39519,7 +39577,26 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "0905272eb8adba688079d9920464a442fa9e9adaaa6505d8b8b4bf18b3d340e8"
+                "binding_sha256": "bfc75f11dcfeca1c92db902fe4bba8b83befbeba0d39f57c178c08d8960734a9"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "plural": {
+                    "value": "Ohne Plural in dieser Bedeutung",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Pech"
+                  },
+                  "number_scope": {
+                    "value": "In the bad-luck sense, Pech has no plural. Peche refers to kinds of pitch.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Pech"
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "098f3356c8fcb33ea2087b8fa109215e564bf9bac9edb993f61ff67a038e96af"
               }
             },
             {
@@ -39571,7 +39648,7 @@
               }
             },
             {
-              "term": "die Erkaeltung",
+              "term": "die Erkältung",
               "meaning": "the cold (illness)",
               "pos": "noun",
               "gender": "die",
@@ -39579,7 +39656,7 @@
               "plural": "die Erkältungen"
             },
             {
-              "term": "muede",
+              "term": "müde",
               "meaning": "tired",
               "pos": "adjective",
               "gender": "",
@@ -39610,7 +39687,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "6fe19d913434bb3c87355ea00dde45a15226de4358187fdb0e6a36cd1b781122"
+                "binding_sha256": "18d04a367b72d2391fb67aac07d72566ec59501f76ec2b57e35cdda06952a939"
               },
               "display_spelling": "müde"
             },
@@ -39622,8 +39699,7 @@
               "example": "Vor der Prüfung war ich sehr aufgeregt.",
               "dictionary_forms": {
                 "comparative": "aufgeregter",
-                "comparison_scope": "Dictionary comparison forms; do not infer unrestricted comparison in every meaning.",
-                "superlative": "aufgeregtesten"
+                "comparison_scope": "Dictionary comparison forms; do not infer unrestricted comparison in every meaning."
               },
               "dictionary_evidence": {
                 "sources": [
@@ -39639,11 +39715,24 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "0a8a7ce871c21bb4424d6229a3bcc8333d7d647c341ec3b321c6a80e9bda7a93"
+                "binding_sha256": "8fe4aa1a19d86274746dc1e6986a55a30eac9075484870165900423eca17ca30"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "superlative": {
+                    "value": "am aufgeregtesten",
+                    "basis_type": "author-construction-analysis",
+                    "basis": "Predicative superlative takes am plus the retained dictionary form aufgeregtesten. Attributive endings depend on the noun phrase.",
+                    "example": "Heute war ich am aufgeregtesten."
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "6d0a753f1aad84779e622d1bef39de38ebcbb159e3790676a01867e13214bcc9"
               }
             },
             {
-              "term": "nervoes",
+              "term": "nervös",
               "meaning": "nervous",
               "pos": "adjective",
               "gender": "",
@@ -39674,7 +39763,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "f0791f5e4098ae611342b72d66a943a05ecf297a890b0b034cc91bf0fb557c4b"
+                "binding_sha256": "79cc96da02b5bc7985b30eab45c434929e89d8bdf9af7f34e01fe9542ccbabda"
               },
               "display_spelling": "nervös"
             },
@@ -53959,26 +54048,30 @@
               "pos": "adjective",
               "gender": "",
               "example": "Ist es möglich, heute noch einen Termin zu bekommen? (Is it possible to still get an appointment today?)",
-              "dictionary_forms": {
-                "comparative": "möglicher",
-                "comparison_scope": "Dictionary comparison forms; do not infer unrestricted comparison in every meaning.",
-                "superlative": "möglichsten"
-              },
-              "dictionary_evidence": {
-                "sources": [
-                  {
-                    "title": "möglich",
-                    "revision": 10521218,
-                    "url": "https://de.wiktionary.org/w/index.php?oldid=10521218",
-                    "raw_sha256": "80958d880c3599ff7e20d5bd93442e995f1ab25a361373a2301ddafb4b701189"
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "comparative": {
+                    "value": "No ordinary comparative in this literal use",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                    "source": "https://www.duden.de/rechtschreibung/moeglich"
+                  },
+                  "superlative": {
+                    "value": "No ordinary superlative in this literal use",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                    "source": "https://www.duden.de/rechtschreibung/moeglich"
+                  },
+                  "comparison_scope": {
+                    "value": "For this use, first decide whether something is possible. Eher möglich expresses relative likelihood. Ein möglicher Fall contains an ordinary attributive ending.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                    "source": "https://www.duden.de/rechtschreibung/moeglich"
                   }
-                ],
-                "extracted_on": "2026-09-06",
-                "method": "primary table transcription, not independent linguistic review",
-                "license": "CC BY-SA 4.0",
-                "attribution": "German Wiktionary contributors",
-                "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "8e771e1502493fd15055ba35306ea2f2719a3096d0f502e8200e0fd246f05e9d"
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "d60b0dd618e2cbc152ecc709ce8c20a7fbceb1a3843e55f246fb83a3da76da13"
               }
             },
             {
@@ -169544,12 +169637,10 @@
               "pos": "noun",
               "gender": "der",
               "example": "Ohne Zustimmung des Bundesrats kann das Gesetz nicht in Kraft treten.",
-              "plural": "—",
+              "plural": "Ohne Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "der",
-                "gender": "masculine (maskulin)",
-                "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-                "plural": "die Bundesräte"
+                "gender": "masculine (maskulin)"
               },
               "dictionary_evidence": {
                 "sources": [
@@ -169565,7 +169656,26 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "ebcfa0c22e348fcdc620c6fa518322d6bc2facb7c6c41a6ae224d1b65425451e"
+                "binding_sha256": "8725df80557a5c2994b67f9f6ec49846bb505aecc62cf5f20d8c179413c1ec34"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "plural": {
+                    "value": "Ohne Plural in dieser Bedeutung",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+                  },
+                  "number_scope": {
+                    "value": "The constitutional body has no ordinary plural in this entry. Bundesräte can denote individual officeholders in Austria or Switzerland.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "a63dcbd04e660a79f9d90067b000ae88f8200fe65c8bf4e5565e5bd7e99e8bab"
               }
             },
             {
@@ -174876,12 +174986,10 @@
               "pos": "noun",
               "gender": "der",
               "example": "Ohne Zustimmung des Bundesrats kann das Gesetz nicht in Kraft treten.",
-              "plural": "—",
+              "plural": "Ohne Plural in dieser Bedeutung",
               "dictionary_forms": {
                 "article": "der",
-                "gender": "masculine (maskulin)",
-                "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-                "plural": "die Bundesräte"
+                "gender": "masculine (maskulin)"
               },
               "dictionary_evidence": {
                 "sources": [
@@ -174897,7 +175005,26 @@
                 "license": "CC BY-SA 4.0",
                 "attribution": "German Wiktionary contributors",
                 "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-                "binding_sha256": "ebcfa0c22e348fcdc620c6fa518322d6bc2facb7c6c41a6ae224d1b65425451e"
+                "binding_sha256": "8725df80557a5c2994b67f9f6ec49846bb505aecc62cf5f20d8c179413c1ec34"
+              },
+              "lexical_completion": {
+                "version": "lexical-completion-v1",
+                "fields": {
+                  "plural": {
+                    "value": "Ohne Plural in dieser Bedeutung",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+                  },
+                  "number_scope": {
+                    "value": "The constitutional body has no ordinary plural in this entry. Bundesräte can denote individual officeholders in Austria or Switzerland.",
+                    "basis_type": "scoped-reference-review",
+                    "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                    "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+                  }
+                },
+                "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+                "binding_sha256": "a63dcbd04e660a79f9d90067b000ae88f8200fe65c8bf4e5565e5bd7e99e8bab"
               }
             },
             {
@@ -181084,7 +181211,7 @@
                   "Der Fehler kann behoben werden."
                 ],
                 [
-                  "man + Modalverb + Infinitiv",
+                  "man + können + Infinitiv",
                   "possibility",
                   "Man kann den Fehler beheben."
                 ],
@@ -194319,7 +194446,7 @@
       "title": "C1 - Präzision in Satzbau und Wortwahl",
       "tutor_prompt": "Use the lesson’s scenario as the rehearsal. Hide its model answer for the independent task. Ask the learner to explain one language choice, then change one relevant fact or the audience. Assess listening and spoken interaction from actual input or speech.",
       "objectives": [
-        "Revise a meeting note so the reader can recover who participated, what the proposal depends on, and whose objection is recorded.",
+        "Revise the note so readers can identify who participated, whose statement is cited and what the continuation of the investigation depends on.",
         "Move from a compact institutional formulation to plain instructions and back, preserving responsibility, sequence and eligibility."
       ],
       "sections": [
@@ -194330,10 +194457,10 @@
           "summary": "Rektion binds a word to its complement pattern. Learn teilnehmen an with dative, sich beziehen auf with accusative and abhängen von with dative. Mark what the phrase does before choosing endings. A weak masculine noun such as der Zeuge takes -n outside nominative singular. Adjective endings still follow the determiner and case: einem glaubwürdigen Zeugen and aufgrund eines glaubwürdigen Zeugen. Fixed expressions vary by register and meaning.",
           "explanation": "Original practice scenario\n\nDie Arbeitsgruppe bezieht sich auf den schriftlichen Einwand. An der Anhörung nahm ein glaubwürdiger Zeuge teil. Von seiner Aussage hängt ab, ob die Untersuchung fortgesetzt wird. Die schriftliche Einwendung bleibt davon unberührt.",
           "cando": [
-            "Revise a meeting note so the reader can recover who participated, what the proposal depends on, and whose objection is recorded."
+            "Revise the note so readers can identify who participated, whose statement is cited and what the continuation of the investigation depends on."
           ],
           "key_points": [
-            "Revise a meeting note so the reader can recover who participated, what the proposal depends on, and whose objection is recorded.",
+            "Revise the note so readers can identify who participated, whose statement is cited and what the continuation of the investigation depends on.",
             "Model pattern: an der Anhörung teilnehmen (dative)."
           ],
           "connections": [
@@ -194458,7 +194585,7 @@
           ],
           "knowledge_gate": {
             "independent_tasks": [
-              "Revise a meeting note so the reader can recover who participated, what the proposal depends on, and whose objection is recorded."
+              "Revise the note so readers can identify who participated, whose statement is cited and what the continuation of the investigation depends on."
             ],
             "explain": [
               "Explain why an der Anhörung teilnehmen works in this context."
@@ -194471,7 +194598,7 @@
             ],
             "pass_rule": "Complete the task with the source facts intact and control the keyed form. Record assisted rehearsal and independent transfer separately."
           },
-          "voice_activity": "Give a 45-second meeting account. Your partner replaces the proposal with a witness statement. Reformulate the case-marked complements and ask back which dependency was understood.",
+          "voice_activity": "Give a 45-second account of the hearing from the source note. Your partner adds a new witness statement. Attribute it explicitly, restate the relevant case-marked complements and check which conclusion the new information supports.",
           "source_refs": [
             {
               "file": "AUTHORITATIVE_RESEARCH.md",
@@ -194861,7 +194988,7 @@
             {
               "problem": "Report these accounts for your team. „Die Projektleiterin sagt: ‚Wir werden die Freigabe heute erteilen.‘ Das Protokoll bestätigt bisher nur den Eingang der Unterlagen.“ Your update will go out the next day.",
               "hint": "Attribute the planned action and make the date clear from the next-day point of view.",
-              "answer": "Die Projektleiterin sagte gestern, sie werde die Freigabe noch am selben Tag erteilen. Das Protokoll bestätigt bislang den Eingang der Unterlagen. Ob die Freigabe tatsächlich erteilt wurde, ist offen. The tense and date preserve the original reporting perspective.",
+              "answer": "Die Projektleiterin sagte gestern, sie würden die Freigabe noch am selben Tag erteilen. Das Protokoll bestätigt bislang den Eingang der Unterlagen. Ob die Freigabe tatsächlich erteilt wurde, ist offen. The tense and date preserve the original reporting perspective.",
               "difficulty": "hard"
             }
           ],
@@ -195400,7 +195527,7 @@
                 ],
                 [
                   "agreement status",
-                  "Für Donnerstag fehlt noch eine Zusage.",
+                  "Für das vorgeschlagene Wechselmodell liegt noch keine Zustimmung vor.",
                   "name the open condition"
                 ]
               ]
@@ -195543,7 +195670,7 @@
               "caption": "Use the branches to identify why Wenn ich Sie richtig verstehe, geht es um … fits its role.",
               "alt_text": "Einwände moderieren und Vereinbarungen sichern. provisional interpretation: allow correction; contrast: preserve both interests; proposal: ask rather than presume; agreement status: name the open condition",
               "question": "Eine Person schlägt Donnerstag vor und die andere schweigt. Was gehört ins Protokoll?",
-              "answer": "Donnerstag wurde vorgeschlagen, aber noch nicht bestätigt. Ask for explicit confirmation and retain the open item."
+              "answer": "Das vorgeschlagene Wechselmodell wurde von keiner Seite bestätigt. Ask both sides for explicit confirmation and retain the open item."
             }
           ]
         }
@@ -195556,7 +195683,7 @@
         },
         {
           "question": "Eine Person schlägt Donnerstag vor und die andere schweigt. Was gehört ins Protokoll?",
-          "answer": "Donnerstag wurde vorgeschlagen, aber noch nicht bestätigt. Ask for explicit confirmation and retain the open item.",
+          "answer": "Das vorgeschlagene Wechselmodell wurde von keiner Seite bestätigt. Ask both sides for explicit confirmation and retain the open item.",
           "type": "application"
         }
       ]
@@ -203585,7 +203712,7 @@
           "meaning": "breakfast",
           "pos": "noun",
           "gender": "das",
-          "plural": "die Fruehstuecke",
+          "plural": "die Frühstücke",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -223902,8 +224029,7 @@
           "morphology_provenance": "not-applicable-or-pending",
           "dictionary_forms": {
             "comparative": "aufgeregter",
-            "comparison_scope": "Dictionary comparison forms; do not infer unrestricted comparison in every meaning.",
-            "superlative": "aufgeregtesten"
+            "comparison_scope": "Dictionary comparison forms; do not infer unrestricted comparison in every meaning."
           },
           "dictionary_evidence": {
             "sources": [
@@ -223919,7 +224045,20 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "0a8a7ce871c21bb4424d6229a3bcc8333d7d647c341ec3b321c6a80e9bda7a93"
+            "binding_sha256": "8fe4aa1a19d86274746dc1e6986a55a30eac9075484870165900423eca17ca30"
+          },
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "superlative": {
+                "value": "am aufgeregtesten",
+                "basis_type": "author-construction-analysis",
+                "basis": "Predicative superlative takes am plus the retained dictionary form aufgeregtesten. Attributive endings depend on the noun phrase.",
+                "example": "Heute war ich am aufgeregtesten."
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "6d0a753f1aad84779e622d1bef39de38ebcbb159e3790676a01867e13214bcc9"
           }
         },
         {
@@ -226022,7 +226161,7 @@
           "meaning": "the bad luck",
           "pos": "noun",
           "gender": "das",
-          "plural": "—",
+          "plural": "Ohne Plural in dieser Bedeutung",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -226035,9 +226174,7 @@
           "morphology_provenance": "not-applicable-or-pending",
           "dictionary_forms": {
             "article": "das",
-            "gender": "neuter (neutrum)",
-            "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-            "plural": "die Peche"
+            "gender": "neuter (neutrum)"
           },
           "dictionary_evidence": {
             "sources": [
@@ -226053,7 +226190,26 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "0905272eb8adba688079d9920464a442fa9e9adaaa6505d8b8b4bf18b3d340e8"
+            "binding_sha256": "bfc75f11dcfeca1c92db902fe4bba8b83befbeba0d39f57c178c08d8960734a9"
+          },
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "plural": {
+                "value": "Ohne Plural in dieser Bedeutung",
+                "basis_type": "scoped-reference-review",
+                "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                "source": "https://www.duden.de/rechtschreibung/Pech"
+              },
+              "number_scope": {
+                "value": "In the bad-luck sense, Pech has no plural. Peche refers to kinds of pitch.",
+                "basis_type": "scoped-reference-review",
+                "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                "source": "https://www.duden.de/rechtschreibung/Pech"
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "098f3356c8fcb33ea2087b8fa109215e564bf9bac9edb993f61ff67a038e96af"
           }
         },
         {
@@ -231319,7 +231475,7 @@
           }
         },
         {
-          "term": "die Erkaeltung",
+          "term": "die Erkältung",
           "meaning": "the cold (illness)",
           "pos": "noun",
           "gender": "die",
@@ -232839,7 +232995,7 @@
           "meaning": "the desire, mood (to do sth.)",
           "pos": "noun",
           "gender": "die",
-          "plural": "die Lüste",
+          "plural": "Ohne Plural in dieser Bedeutung",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -232853,9 +233009,7 @@
           "dictionary_forms": {
             "article": "die",
             "gender": "feminine (feminin)",
-            "genitive_singular": "Lust",
-            "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-            "plural": "die Lüste"
+            "genitive_singular": "Lust"
           },
           "dictionary_evidence": {
             "sources": [
@@ -232871,7 +233025,26 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "d6a97403903a315723910880a61f810af36f43d04114d3ccaf3e73df3e2d5824"
+            "binding_sha256": "0ec70039b53f6fa412edf670c4a987938709b47619e860ece37f1fdb2bfd9d10"
+          },
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "plural": {
+                "value": "Ohne Plural in dieser Bedeutung",
+                "basis_type": "scoped-reference-review",
+                "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                "source": "https://www.duden.de/rechtschreibung/Lust"
+              },
+              "number_scope": {
+                "value": "For Lust haben or appetite to do something, there is no plural. Lüste belongs to other senses such as sensual desires.",
+                "basis_type": "scoped-reference-review",
+                "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                "source": "https://www.duden.de/rechtschreibung/Lust"
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "11fbce3c0f0774cc03689e6966f99297e21d6f5e2c37fd398ea670ed8cf3ec16"
           }
         },
         {
@@ -232995,7 +233168,7 @@
           }
         },
         {
-          "term": "die Moeglichkeit",
+          "term": "die Möglichkeit",
           "meaning": "the possibility, opportunity",
           "pos": "noun",
           "gender": "die",
@@ -233212,7 +233385,7 @@
           }
         },
         {
-          "term": "die Pruefung",
+          "term": "die Prüfung",
           "meaning": "the exam, test",
           "pos": "noun",
           "gender": "die",
@@ -236825,7 +236998,7 @@
           }
         },
         {
-          "term": "frueher",
+          "term": "früher",
           "meaning": "in the past, formerly, used to",
           "pos": "adverb",
           "gender": "",
@@ -236898,7 +237071,7 @@
         },
         {
           "term": "geboren",
-          "meaning": "born (participle of gebaeren)",
+          "meaning": "born (participle of gebären)",
           "pos": "participle",
           "gender": "",
           "plural": "",
@@ -239605,7 +239778,7 @@
           "base_infinitive": "mögen"
         },
         {
-          "term": "moeglich",
+          "term": "möglich",
           "meaning": "possible",
           "pos": "adjective",
           "gender": "",
@@ -239624,34 +239797,31 @@
             "version": "lexical-completion-v1",
             "fields": {
               "comparative": {
-                "value": "möglicher",
-                "basis_type": "dictionary-transcription",
-                "basis": "Selected German morphology table; alternatives/restrictions transcribed, not inferred from absence.",
-                "source": "https://de.wiktionary.org/w/index.php?oldid=10521218",
-                "source_sha256": "80958d880c3599ff7e20d5bd93442e995f1ab25a361373a2301ddafb4b701189"
+                "value": "No ordinary comparative in this literal use",
+                "basis_type": "scoped-reference-review",
+                "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                "source": "https://www.duden.de/rechtschreibung/moeglich"
               },
               "superlative": {
-                "value": "am möglichsten",
-                "basis_type": "dictionary-transcription",
-                "basis": "Selected German morphology table; alternatives/restrictions transcribed, not inferred from absence.",
-                "source": "https://de.wiktionary.org/w/index.php?oldid=10521218",
-                "source_sha256": "80958d880c3599ff7e20d5bd93442e995f1ab25a361373a2301ddafb4b701189"
+                "value": "No ordinary superlative in this literal use",
+                "basis_type": "scoped-reference-review",
+                "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                "source": "https://www.duden.de/rechtschreibung/moeglich"
               },
               "comparison_scope": {
-                "value": "Dictionary alternatives retained; am forms are predicative/adverbial, while attributive endings depend on the noun phrase.",
-                "basis_type": "dictionary-transcription",
-                "basis": "Selected German morphology table; alternatives/restrictions transcribed, not inferred from absence.",
-                "source": "https://de.wiktionary.org/w/index.php?oldid=10521218",
-                "source_sha256": "80958d880c3599ff7e20d5bd93442e995f1ab25a361373a2301ddafb4b701189"
+                "value": "For this use, first decide whether something is possible. Eher möglich expresses relative likelihood. Ein möglicher Fall contains an ordinary attributive ending.",
+                "basis_type": "scoped-reference-review",
+                "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                "source": "https://www.duden.de/rechtschreibung/moeglich"
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "8f2a487d9575840a7008cfd0107c9a991877a73b8a43cde8695685a62d05feeb"
+            "binding_sha256": "a783a0931562dcb9d938431722cc7c5513befb25553f15b19497a7d72f730867"
           },
           "display_spelling": "möglich"
         },
         {
-          "term": "muede",
+          "term": "müde",
           "meaning": "tired",
           "pos": "adjective",
           "gender": "",
@@ -239692,9 +239862,10 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "6fe19d913434bb3c87355ea00dde45a15226de4358187fdb0e6a36cd1b781122"
+            "binding_sha256": "18d04a367b72d2391fb67aac07d72566ec59501f76ec2b57e35cdda06952a939"
           },
-          "display_spelling": "müde"
+          "display_spelling": "müde",
+          "review_of": "de.a1.0189.m-de"
         },
         {
           "term": "müssen",
@@ -239872,27 +240043,32 @@
           "id": "de.a2.0319.m-glich",
           "level": "A2",
           "morphology_provenance": "not-applicable-or-pending",
-          "dictionary_forms": {
-            "comparative": "möglicher",
-            "comparison_scope": "Dictionary comparison forms; do not infer unrestricted comparison in every meaning.",
-            "superlative": "möglichsten"
-          },
-          "dictionary_evidence": {
-            "sources": [
-              {
-                "title": "möglich",
-                "revision": 10521218,
-                "url": "https://de.wiktionary.org/w/index.php?oldid=10521218",
-                "raw_sha256": "80958d880c3599ff7e20d5bd93442e995f1ab25a361373a2301ddafb4b701189"
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "comparative": {
+                "value": "No ordinary comparative in this literal use",
+                "basis_type": "scoped-reference-review",
+                "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                "source": "https://www.duden.de/rechtschreibung/moeglich"
+              },
+              "superlative": {
+                "value": "No ordinary superlative in this literal use",
+                "basis_type": "scoped-reference-review",
+                "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                "source": "https://www.duden.de/rechtschreibung/moeglich"
+              },
+              "comparison_scope": {
+                "value": "For this use, first decide whether something is possible. Eher möglich expresses relative likelihood. Ein möglicher Fall contains an ordinary attributive ending.",
+                "basis_type": "scoped-reference-review",
+                "basis": "Duden supports context-sensitive eher or besser möglich. The taught construction answers whether something was possible.",
+                "source": "https://www.duden.de/rechtschreibung/moeglich"
               }
-            ],
-            "extracted_on": "2026-09-06",
-            "method": "primary table transcription, not independent linguistic review",
-            "license": "CC BY-SA 4.0",
-            "attribution": "German Wiktionary contributors",
-            "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "8e771e1502493fd15055ba35306ea2f2719a3096d0f502e8200e0fd246f05e9d"
-          }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "d60b0dd618e2cbc152ecc709ce8c20a7fbceb1a3843e55f246fb83a3da76da13"
+          },
+          "review_of": "de.a2.0110.moeglich"
         },
         {
           "term": "müssen",
@@ -239993,7 +240169,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "nervoes",
+          "term": "nervös",
           "meaning": "nervous",
           "pos": "adjective",
           "gender": "",
@@ -240034,7 +240210,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "f0791f5e4098ae611342b72d66a943a05ecf297a890b0b034cc91bf0fb557c4b"
+            "binding_sha256": "79cc96da02b5bc7985b30eab45c434929e89d8bdf9af7f34e01fe9542ccbabda"
           },
           "display_spelling": "nervös"
         },
@@ -240074,7 +240250,8 @@
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
             "binding_sha256": "5dd6bd5e7d21db3a11509e1cace73a58bfd2bb3d15522bf883654d316d694f73"
-          }
+          },
+          "review_of": "de.a2.0104.nervoes"
         },
         {
           "term": "neugierig",
@@ -240247,7 +240424,7 @@
           "morphology_provenance": "not-applicable-or-pending"
         },
         {
-          "term": "noetig",
+          "term": "nötig",
           "meaning": "necessary",
           "pos": "adjective",
           "gender": "",
@@ -240288,7 +240465,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "c338e7c0bc2a8f07e0d2b51575f91dbf75959dcfd9c0262d211af3c17e7e742c"
+            "binding_sha256": "d0595893da7fc7bde6a8643784fa01591162eda91c85bc5638c422f517dc4c1b"
           },
           "display_spelling": "nötig"
         },
@@ -240328,7 +240505,8 @@
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
             "binding_sha256": "3d276f04e090fee5fed7ae6e860d379da738f4abbbee6c66a004781977bdb8c3"
-          }
+          },
+          "review_of": "de.a2.0109.noetig"
         },
         {
           "term": "ob",
@@ -309242,7 +309420,7 @@
           "meaning": "Federal Council (chamber of the Länder)",
           "pos": "noun",
           "gender": "der",
-          "plural": "—",
+          "plural": "Ohne Plural in dieser Bedeutung",
           "principal_parts": "",
           "auxiliary": "",
           "separable": null,
@@ -309255,9 +309433,7 @@
           "morphology_provenance": "not-applicable-or-pending",
           "dictionary_forms": {
             "article": "der",
-            "gender": "masculine (maskulin)",
-            "number_scope": "Dictionary table gives the listed plural form(s); sense and special uses still require review.",
-            "plural": "die Bundesräte"
+            "gender": "masculine (maskulin)"
           },
           "dictionary_evidence": {
             "sources": [
@@ -309273,7 +309449,26 @@
             "license": "CC BY-SA 4.0",
             "attribution": "German Wiktionary contributors",
             "meaning": "Selected morphology fields transcribed; table membership does not prove every sense or missing property.",
-            "binding_sha256": "ebcfa0c22e348fcdc620c6fa518322d6bc2facb7c6c41a6ae224d1b65425451e"
+            "binding_sha256": "8725df80557a5c2994b67f9f6ec49846bb505aecc62cf5f20d8c179413c1ec34"
+          },
+          "lexical_completion": {
+            "version": "lexical-completion-v1",
+            "fields": {
+              "plural": {
+                "value": "Ohne Plural in dieser Bedeutung",
+                "basis_type": "scoped-reference-review",
+                "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+              },
+              "number_scope": {
+                "value": "The constitutional body has no ordinary plural in this entry. Bundesräte can denote individual officeholders in Austria or Switzerland.",
+                "basis_type": "scoped-reference-review",
+                "basis": "Sense restriction checked against Duden. A general form table includes other senses.",
+                "source": "https://www.duden.de/rechtschreibung/Bundesrat"
+              }
+            },
+            "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
+            "binding_sha256": "a63dcbd04e660a79f9d90067b000ae88f8200fe65c8bf4e5565e5bd7e99e8bab"
           }
         },
         {
@@ -358794,7 +358989,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "53329653981c6b502e49bcb8d7b9a7c72873e9dd1c6ac927018452453ae15ee1",
+    "content_sha256": "82dedcce3e0ada9f70bf21c74f92949bb9d4cd23c6cb0c3a9a38a293def5ddd8",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

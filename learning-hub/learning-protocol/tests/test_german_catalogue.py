@@ -123,3 +123,22 @@ def test_organizing_is_idempotent_and_keeps_original_glossary_definitions():
     organized=apply(package,canonical)
     assert organized==apply(organized,canonical)
     assert organized['glossary']==before['glossary'] and package==before
+
+def test_repeated_same_level_record_preserves_the_original_headword_and_sense():
+    package=specimen()
+    bank=package['reference_sections'][1]
+    headword={'id':'tired','term':'müde','pos':'adjective','meaning':'tired','level':'A2'}
+    repeated={**headword,'id':'tired.practice','review_of':'tired','example':'Ich war schon müde.'}
+    bank['lexicon'].extend((headword,repeated))
+    package['lexical_inventory']['A2'].extend(('tired','tired.practice'))
+
+    catalogue=Catalogue(package)
+    report=catalogue.report()
+    assert report['valid'],report['errors']
+    assert report['levels']['A2']['headword_entries']==1
+    assert report['levels']['A2']['same_level_review_entries']==1
+    assert catalogue.lookup('müde')['id']=='tired'
+    assert catalogue.all_by_id['tired.practice']['example']=='Ich war schon müde.'
+
+    repeated['meaning']='uninterested'
+    assert any('original headword and sense' in error for error in Catalogue(package).errors)

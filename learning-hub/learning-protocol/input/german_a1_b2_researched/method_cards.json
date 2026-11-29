@@ -1839,7 +1839,7 @@
     "Kasus, Rektion und belastbare Kollokationen#rule"
    ],
    "when": [
-    "Revise a meeting note so the reader can recover who participated, what the proposal depends on, and whose objection is recorded."
+    "Revise the note so readers can identify who participated, whose statement is cited and what the continuation of the investigation depends on."
    ],
    "pattern": [
     "an der Anhörung teilnehmen",
@@ -1908,7 +1908,7 @@
     "The finite clause names who acts and whose documents are involved. The shorter nominal phrase works as a heading when the message supplies those details."
    ],
    "sheet": [
-    "Nach der Prüfung entscheidet die Verwaltung.",
+    "Nach der Prüfung kann die Verwaltung entscheiden.",
     "Die Verwaltung prüft die Unterlagen.",
     "Prüfung der eingereichten Unterlagen",
     "Fehlt eine Anlage, bleibt das weitere Vorgehen im Hinweis offen."
@@ -1917,7 +1917,7 @@
     "task": "Write two lines for the applicant and a formal heading for the process. Use the scenario to explain what the authority can do after reviewing a complete application. Does the source say what happens if an attachment is missing?",
     "answer": "Status: Reichen Sie bitte zuerst alle Unterlagen ein. Nach der Prüfung kann die Verwaltung über Ihren Antrag entscheiden. Heading: Prüfung vollständig eingereichter Antragsunterlagen. The source gives no instruction for a missing attachment.",
     "lines": [
-     "Nach der Prüfung entscheidet die Verwaltung.",
+     "Nach der Prüfung kann die Verwaltung entscheiden.",
      "Die Verwaltung prüft die Unterlagen.",
      "Prüfung der eingereichten Unterlagen",
      "Fehlt eine Anlage, bleibt das weitere Vorgehen im Hinweis offen."
@@ -2093,13 +2093,13 @@
     "name the open condition"
    ],
    "pitfalls": [
-    "Donnerstag wurde vorgeschlagen, aber noch nicht bestätigt. Ask for explicit confirmation and retain the open item."
+    "Das vorgeschlagene Wechselmodell wurde von keiner Seite bestätigt. Ask both sides for explicit confirmation and retain the open item."
    ],
    "sheet": [
     "Wenn ich Sie richtig verstehe, geht es um …",
     "Einerseits …, andererseits …",
     "Wäre ein Wechselmodell denkbar?",
-    "Für Donnerstag fehlt noch eine Zusage."
+    "Für das vorgeschlagene Wechselmodell liegt noch keine Zustimmung vor."
    ],
    "example": {
     "task": "As moderator, ask one neutral question, propose a split schedule and write a decision record based only on the supplied dialogue.",
@@ -2108,7 +2108,7 @@
      "Wenn ich Sie richtig verstehe, geht es um …",
      "Einerseits …, andererseits …",
      "Wäre ein Wechselmodell denkbar?",
-     "Für Donnerstag fehlt noch eine Zusage."
+     "Für das vorgeschlagene Wechselmodell liegt noch keine Zustimmung vor."
     ]
    }
   },

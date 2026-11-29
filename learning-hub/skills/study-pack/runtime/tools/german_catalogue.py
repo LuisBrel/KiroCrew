@@ -21,7 +21,7 @@ GROUPS=(('verb','Verbs'),('noun','Nouns'),('adjective','Adjectives'),
         ('pronoun-determiner','Pronouns and determiners'),('conjunction','Conjunctions'),
         ('number','Numbers'),('finite','Finite past forms and base paradigms'),('alias','Alternative spellings — not new headwords'),('participle','Participle forms and infinitive links'),
         ('phrase','Phrases'),('idiom','Idioms'),('collocation','Collocations'),
-        ('interjection','Interjections'),('question-phrase','Question phrases'),('review','Earlier-level review and spelling variants'),('other','Other entries'))
+        ('interjection','Interjections'),('question-phrase','Question phrases'),('review','Vocabulary for review'),('other','Other entries'))
 GROUP_NAMES=dict(GROUPS)
 
 
@@ -93,11 +93,16 @@ class Catalogue:
                 self.errors.append('Finite form needs its named base verb')
             if item.get('review_of'):
                 target=self.all_by_id.get(item['review_of'])
-                if (not target or target.get('level') not in LEVELS or item['level'] not in LEVELS
-                    or LEVELS.index(target['level'])>=LEVELS.index(item['level'])):
-                    self.errors.append('Review must point to an earlier-level entry: '+term(item))
+                if (not target or target['id']==item['id'] or target.get('level') not in LEVELS
+                    or item['level'] not in LEVELS or LEVELS.index(target['level'])>LEVELS.index(item['level'])):
+                    self.errors.append('Review must point to an entry at the same or an earlier level: '+term(item))
                 elif word_class(target.get('pos'))!=word_class(item.get('pos')):
                     self.errors.append('Review changes the word class: '+term(item))
+                elif target['level']==item['level'] and (
+                    target.get('review_of') or normalized(term(target))!=normalized(term(item))
+                    or normalized(target.get('meaning',''))!=normalized(item.get('meaning',''))
+                ):
+                    self.errors.append('Review at the same level must refer to the original headword and sense: '+term(item))
         expected=package.get('meta',{}).get('lexical_levels',self.levels)
         if any(level not in LEVELS for level in expected) or list(expected)!=[level for level in LEVELS if level in expected]:
             self.errors.append('Expected lexical levels must be unique and ordered from A1 through C1')
@@ -116,6 +121,8 @@ class Catalogue:
     def lookup(self, value, pos=None):
         matches=self.by_term.get(normalized(value),[])
         if pos:matches=[r for r in matches if group(r)==pos]
+        if len({normalized(r.get('meaning','')) for r in matches})==1:
+            matches=[r for r in matches if not r.get('review_of')] or matches
         return matches[0] if len(matches)==1 else None
 
     def resolve(self,item):
@@ -126,6 +133,7 @@ class Catalogue:
         if len(matches)==1:return matches[0]
         meaning=normalized(item.get('meaning',item.get('definition','')))
         exact=[r for r in matches if normalized(r.get('meaning',''))==meaning]
+        exact=[r for r in exact if not r.get('review_of')] or exact
         return exact[0] if len(exact)==1 else None
 
     def base_verb(self,item):
@@ -142,9 +150,11 @@ class Catalogue:
         levels={};unlinked=[];missing=[]
         for level in self.levels:
             rows=[r for r in self.rows if r['level']==level]
+            reviews=[r for r in rows if group(r)=='review']
+            same_level=sum(self.all_by_id.get(r['review_of'],{}).get('level')==level for r in reviews)
             levels[level]={'entries':len(rows),'by_word_class':dict(Counter(group(r) for r in rows)),
                 'headword_entries':sum(group(r) not in {'participle','finite','alias','review'} for r in rows),
-                'earlier_level_review_entries':sum(group(r)=='review' for r in rows),
+                'earlier_level_review_entries':len(reviews)-same_level,'same_level_review_entries':same_level,
                 'participle_form_entries':sum(group(r)=='participle' for r in rows),
                 'finite_form_entries':sum(group(r)=='finite' for r in rows),
                 'spelling_alias_entries':sum(group(r)=='alias' for r in rows)}
@@ -216,7 +226,7 @@ def row_values(item,catalogue=None):
     spelling=item.get('display_spelling') or project(item)['values'].get('standard_spelling') or term(item)
     identity='**'+spelling+'**\n'+str(item.get('_display_meaning',item.get('meaning','')))
     if spelling!=term(item):identity+='\nRetained source spelling: '+term(item)
-    if item.get('review_of'):identity+='\nReview of earlier entry; not new vocabulary.'
+    if item.get('review_of'):identity+='\nReview of an existing headword.'
     if item.get('level'):identity+='\nIntroduced: '+str(item['level'])
     usage=_usage(item,values)
     if pos=='noun':
@@ -236,6 +246,9 @@ def row_values(item,catalogue=None):
         cells=[identity,principal,forms,properties,usage]
     elif pos=='adjective':
         cells=[identity,value('comparative'),value('superlative'),labelled('Comparison scope','comparison_scope')+'\n'+usage]
+    elif pos=='review' and word_class(item.get('pos',item.get('part_of_speech')))=='adjective':
+        forms=labelled('Komparativ','comparative')+'\n'+labelled('Superlativ','superlative')
+        cells=[identity,forms,labelled('Comparison scope','comparison_scope')+'\n'+usage]
     else:
         forms=values.get('retained_forms_note','No fixed noun gender or verb paradigm applies to this word class.')
         if pos=='preposition':forms=labelled('Governed case / construction','government')
