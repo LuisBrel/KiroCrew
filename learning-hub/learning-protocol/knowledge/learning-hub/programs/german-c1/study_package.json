@@ -40,7 +40,10 @@
       "evidence/telc-practice-scoring.md",
       "https://www.testdaf.de/de/teilnehmende/der-digitale-testdaf/auswertung-des-digitalen-testdaf",
       "https://www.testdaf.de/de/hochschulen/der-testdaf-und-hochschulen/verifikation-des-testdaf-zertifikats/",
-      "evidence/testdaf-digital-scoring.md"
+      "evidence/testdaf-digital-scoring.md",
+      "evidence/ids-fvg-negation.md",
+      "https://grammis.ids-mannheim.de/kontrastive-grammatik/4427",
+      "https://grammis.ids-mannheim.de/terminologie/85"
     ]
   },
   "how_to_use": "Use the B2-to-C1 foundations in Learning Hub if you need a bridge. In this guide, work through academic argumentation and syntax, then adapt the model responses for a different audience. Use Units 10–11 to select and rehearse one exam format at a time. For listening, use the Study player or open listening/index.html in the offline archive. Listen with the transcript closed and compare with the key after your first attempt.",
@@ -1194,7 +1197,7 @@
             {
               "id": "dec1.c1.d34507dd84",
               "term": "vorsätzlich",
-              "meaning": "intentional, deliberate, premeditated (legal)",
+              "meaning": "intentional or deliberate (legal context)",
               "pos": "adjective",
               "level": "C1",
               "example": "Das Gericht konnte dem Angeklagten eine vorsätzliche Täuschung der Anleger eindeutig nachweisen.",
@@ -1218,7 +1221,7 @@
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "1b0d61fcd8c39be43393546031e5194f334b0a4756d2a976a438539d9263f78e"
+                "binding_sha256": "93a4a300dcbed5a553c3196a9f0181170182f01a10d1a8995f78aceeb12252b7"
               }
             },
             {
@@ -2320,12 +2323,12 @@
           "title": "FVG-Grammatik: Negation, Artikel & Präpositionen",
           "priority": "medium",
           "priority_rationale": "Practise after the core form or task for this level. Use the model to check the lesson-specific contrast.",
-          "summary": "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG.",
-          "intuition": "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`).",
+          "summary": "Keep fixed articles and prepositions in idiomatic constructions. Choose nicht, kein- or another negative form as the particular construction allows. Ask whether you are denying the full claim or correcting one part of it.",
+          "intuition": "Compare Diese Möglichkeit kommt nicht in Frage and Der Ausschuss nimmt keine Rücksicht auf die Frist. The first negates the expression with its fixed in Frage intact. The second uses keine in a conventional noun phrase. Learn each combination.",
           "why_it_matters": "Directly tested in Goethe C1 Lesen T1 / telc Sprachbausteine reading, writing, and speaking rubrics.",
           "key_points": [
-            "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG.",
-            "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`).",
+            "Keep fixed articles and prepositions in idiomatic constructions. Choose nicht, kein- or another negative form as the particular construction allows. Ask whether you are denying the full claim or correcting one part of it.",
+            "Compare Diese Möglichkeit kommt nicht in Frage and Der Ausschuss nimmt keine Rücksicht auf die Frist. The first negates the expression with its fixed in Frage intact. The second uses keine in a conventional noun phrase. Learn each combination.",
             "Watch weak masculine nouns (`n-Deklination`: `der Student -> des Studenten`, `der Experte -> den Experten`, `der Name -> des Namens`)."
           ],
           "worked_examples": [
@@ -2334,28 +2337,28 @@
               "difficulty": "C1",
               "question": "Negate `Diese Lösung kommt in Frage.` and `Wir nehmen Rücksicht.`",
               "steps": [
-                "Prepositional FVG -> `nicht`: `Diese Lösung kommt nicht in Frage.`",
-                "Akkusativ bare noun -> `kein-`: `Wir nehmen keine Rücksicht.`"
+                "Keep fixed in Frage and deny the predicate with nicht: Diese Lösung kommt nicht in Frage.",
+                "Use keine with the noun in Rücksicht nehmen: Wir nehmen keine Rücksicht."
               ],
               "answer": "`kommt nicht in Frage` / `nehmen keine Rücksicht`.",
-              "exam_tip": "Watch out: Saying `kommt in keine Frage` instead of `kommt nicht in Frage`."
+              "exam_tip": "For a contrasting phrase, mark the intended alternative explicitly with sondern."
             }
           ],
           "misconceptions": [
             {
-              "misconception": "Saying `kommt in keine Frage` instead of `kommt nicht in Frage`.",
-              "correction": "`kommt nicht in Frage` / `nehmen keine Rücksicht`."
+              "misconception": "The case of the noun alone tells you whether to use nicht or kein.",
+              "correction": "Learn the conventional form of the construction and decide what is denied. Die Gruppe stellt den Befund nicht in Frage. Die Gruppe übt keine Kritik."
             }
           ],
           "traps": [
-            "Saying `kommt in keine Frage` instead of `kommt nicht in Frage`."
+            "Changing the form of a fixed expression or negating a different claim from the source."
           ],
           "recall_questions": [
             {
               "question": "How do you negate `zur Verfügung stehen`?",
               "answer": "`nicht zur Verfügung stehen`.",
-              "hint": "Fixed FVG with preposition+noun negate the whole predicate with `nicht` (`kommt nicht in Frage`), whereas indefinite bare nouns take `kein-` (`nimmt keine Rücksicht`).",
-              "why": "Control article fusion (`zur`, `zum`, `ins`), fixed prepositions, and `nicht` vs `kein-` negation inside FVG."
+              "hint": "Compare Diese Möglichkeit kommt nicht in Frage and Der Ausschuss nimmt keine Rücksicht auf die Frist. The first negates the expression with its fixed in Frage intact. The second uses keine in a conventional noun phrase. Learn each combination.",
+              "why": "Keep fixed articles and prepositions in idiomatic constructions. Choose nicht, kein- or another negative form as the particular construction allows. Ask whether you are denying the full claim or correcting one part of it."
             },
             {
               "question": "Use `in Frage stellen` (to call into question) in a grammatically accurate sentence.",
@@ -2583,6 +2586,11 @@
               "file": "evidence/cefr.md",
               "location": "C1 communicative or grammatical scope",
               "role": "alignment"
+            },
+            {
+              "file": "evidence/ids-fvg-negation.md",
+              "location": "Fixed constructions and scope or focus",
+              "role": "primary"
             }
           ],
           "generated_scaffold_replacements": [],
@@ -2596,7 +2604,7 @@
               "title": "2.2 · From prompt to response",
               "purpose": "Trace the decisions that connect the prompt to the model response.",
               "caption": "Read the prompt and predict the first move before tracing the model.",
-              "alt_text": "Prompt: Negate `Diese Lösung kommt in Frage.` and `Wir nehmen Rücksicht.` → Move 1: Prepositional FVG -> `nicht`: `Diese Lösung kommt nicht in Frage.` → Move 2: Akkusativ bare noun -> `kein-`: `Wir nehmen keine Rücksicht.` → Model response: `kommt nicht in Frage` / `nehmen keine Rücksicht`.",
+              "alt_text": "Prompt: Negate `Diese Lösung kommt in Frage.` and `Wir nehmen Rücksicht.` → Move 1: Keep fixed in Frage and deny the predicate with nicht: Diese Lösung kommt nicht in Frage. → Move 2: Use keine with the noun in Rücksicht nehmen: Wir nehmen keine Rücksicht. → Model response: `kommt nicht in Frage` / `nehmen keine Rücksicht`.",
               "nodes": [
                 {
                   "label": "Prompt",
@@ -2604,11 +2612,11 @@
                 },
                 {
                   "label": "Move 1",
-                  "detail": "Prepositional FVG -> `nicht`: `Diese Lösung kommt nicht in Frage.`"
+                  "detail": "Keep fixed in Frage and deny the predicate with nicht: Diese Lösung kommt nicht in Frage."
                 },
                 {
                   "label": "Move 2",
-                  "detail": "Akkusativ bare noun -> `kein-`: `Wir nehmen keine Rücksicht.`"
+                  "detail": "Use keine with the noun in Rücksicht nehmen: Wir nehmen keine Rücksicht."
                 },
                 {
                   "label": "Model response",
@@ -2617,6 +2625,15 @@
               ],
               "question": "Negate `Diese Lösung kommt in Frage.` and `Wir nehmen Rücksicht.`",
               "answer": "`kommt nicht in Frage` / `nehmen keine Rücksicht`."
+            }
+          ],
+          "explanation": "Die Bibliothek steht heute nicht zur Verfügung denies today’s availability. Nicht die Bibliothek, sondern das Archiv steht heute zur Verfügung contrasts the subject phrases and states what is available. Das Team hat den Vorschlag nicht in Betracht gezogen keeps the fixed prepositional phrase. Das Team hat keine Kritik geübt uses keine with the noun in Kritik üben. Form, word position and stress work together with the context.",
+          "practice_problems": [
+            {
+              "problem": "First deny that the training room is available today. Next correct the room name to Seminarraum B. Finally say that the group neither considered the proposal nor criticized it.",
+              "hint": "Distinguish denying availability, contrasting room names and choosing the conventional form for each expression.",
+              "answer": "Der Schulungsraum steht heute nicht zur Verfügung. Nicht der Schulungsraum, sondern Seminarraum B steht heute zur Verfügung. Die Gruppe hat den Vorschlag nicht in Betracht gezogen und hat keine Kritik daran geübt.",
+              "difficulty": "hard"
             }
           ]
         },
@@ -8166,6 +8183,27 @@
               "question": "Join: `Der Antrag wurde abgelehnt. Daraufhin reichte sie Widerspruch ein.` using `woraufhin`.",
               "answer": "`Der Antrag wurde abgelehnt, woraufhin sie Widerspruch einreichte.`"
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-CURRICULUM-FINISH-C1-CRITICAL",
+              "title": "A critical summary with a coherent referent chain",
+              "provenance": "Original fictional course material. The scoring criteria apply to this task.",
+              "explanation": "Fiktive Stellungnahme: „Der Fachbereich bietet einen Online-Kurs an. Einige Teilnehmende berichten, dass sie ihre Fahrtzeit verkürzt haben. Andere nennen technische Schwierigkeiten. Die Rückmeldungen wurden freiwillig abgegeben. Weitere Kursangebote wurden bei der Auswertung nicht berücksichtigt.“",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Write a complete short critical summary. Preserve who reported each claim and make darauf, dazu or daran refer unambiguously.",
+                  "answer": "Der Fachbereich berichtet über die erste Durchführung eines Online-Kurses. Einige Teilnehmende gaben an, weniger Zeit für den Weg zur Hochschule aufgewendet zu haben. Andere führten technische Schwierigkeiten an. Daraus lässt sich ableiten, dass das Format unter unterschiedlichen Bedingungen genutzt wurde. Wie typisch die genannten Erfahrungen sind, bleibt jedoch offen: Die Auswertung beruht auf freiwilligen Rückmeldungen und enthält keinen Vergleich mit anderen Kursen. Eine breitere Befragung könnte dazu genauere Hinweise liefern. Give credit for attribution, coherent reference, a properly scoped inference and an uncertainty supported by the source."
+                }
+              ]
+            }
           ]
         },
         {
@@ -8393,6 +8431,32 @@
               ],
               "question": "Improve flow after `Die Studie untersuchte 500 Betriebe.`",
               "answer": "`In diesen Betrieben zeigte sich ein deutlicher Fachkräftemangel.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-CURRICULUM-FINISH-C1-INSTITUTIONAL",
+              "title": "An institutional update with clear information order",
+              "provenance": "Original fictional course material. The scoring criteria apply to this task.",
+              "explanation": "Internal note: The office has received the application. The applicant still must submit a rubric attachment. The office can check it after receipt. Approval has not been decided. The applicant may use the existing upload portal.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Draft a self-contained update with the result already known, the open condition, and a clear next step.",
+                  "answer": "Betreff: Fehlende Anlage zu Ihrem eingegangenen Antrag\n\nGuten Tag,\n\nIhr Antrag ist bei uns eingegangen. Für die weitere Prüfung fehlt noch die Anlage mit der Bewertungsübersicht. Bitte laden Sie sie im selben Portal hoch. Sobald die Anlage eingeht, kann das Büro den Antrag prüfen. Über eine Genehmigung wurde bisher nicht entschieden.\n\nMit freundlichen Grüßen\nIhr Serviceteam\n\nA complete update names confirmed receipt, precisely identifies the missing attachment, gives a usable next action and leaves approval unresolved."
+                }
+              ]
             }
           ]
         }
@@ -8750,6 +8814,37 @@
               "question": "Order 3 arguments from weakest to strongest.",
               "answer": "Escalate from initial point -> additive point -> decisive argument (`entscheidend fällt ins Gewicht`)."
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-CURRICULUM-FINISH-C1-FORUM",
+              "title": "Complete public forum contribution",
+              "provenance": "Original fictional course material. The scoring criteria apply to this task.",
+              "explanation": "Fiktive Forumsfrage: Soll die Stadt mehr öffentliche Räume für stilles Arbeiten öffnen? Die Nachfrage in einem Lesesaal ist groß. Für zusätzliche Öffnungszeiten stehen zunächst nur zwei Mitarbeiter zur Verfügung. Eine Nachbarschaftsgruppe fordert auch barrierefreie Plätze.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/goethe-model.md",
+                  "location": "Schreiben, Teile 1 and 2",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Write a forum contribution with a position, a counterargument and a practical proposal. Address a general audience.",
+                  "answer": "Hallo zusammen,\n\nich würde zusätzliche Lernräume begrüßen. Wer zu Hause wenig Platz hat oder sich einen Arbeitsplatz mit anderen teilt, braucht manchmal einen ruhigen Ort. Der volle Lesesaal zeigt zumindest, dass dieses Angebot an einem Standort genutzt wird. Ob an allen Standorten ein ähnlicher Bedarf besteht, wissen wir damit noch nicht.\n\nEin berechtigter Einwand ist die Betreuung. Wenn nur zwei Mitarbeiter zur Verfügung stehen, könnten längere Öffnungszeiten an allen Standorten den Betrieb überlasten. Außerdem müssen wir nicht nur die Zahl der Plätze erhöhen. Wer auf einen rollstuhlgerechten Zugang angewiesen ist, sollte den Raum auch erreichen und benutzen können. Die Forderung der Nachbarschaftsgruppe gehört deshalb von Anfang an in die Planung.\n\nIch schlage vor, zunächst an einem zweiten gut erreichbaren Standort zwei zusätzliche Öffnungszeiten zu testen. Die Stadt sollte zählen, wie viele Plätze genutzt werden, und erfassen, wie viel Betreuung erforderlich ist. Eine kurze Befragung könnte zeigen, ob auch Menschen mit besonderem Zugangsbedarf das Angebot nutzen können. Wenn beide Standorte ausgelastet sind und die Betreuung funktioniert, lässt sich über eine Ausweitung entscheiden. Bis dahin halte ich einen begrenzten Versuch für sinnvoller als eine sofortige Verpflichtung für alle Standorte.\n\nAn effective forum contribution states and supports a position, addresses an actual counterargument and closes with a practical decision. A weaker contribution can get credit for stating its position while leaving a staffing claim unsupported."
+                }
+              ]
+            }
           ]
         },
         {
@@ -8999,6 +9094,30 @@
                 {
                   "question": "Write a short recommendation with a clear thesis, correct rates, a counterpoint, and a condition for revising the recommendation.",
                   "answer": "Die bisherigen Daten rechtfertigen einen weiteren Vergleich, aber noch keine Umstellung. Der Online-Termin erreichte 60 Prozent der Eingeladenen, der Präsenztermin 45 Prozent. In Präsenz nahmen dennoch mehr Personen teil. Der Studierendenrat berichtet von ersparten Wegen, nennt jedoch Schwierigkeiten beim Austausch. Ich empfehle deshalb vergleichbare Termine in beiden Formaten und eine kurze Befragung zum Austausch. Wenn sich die berichteten Schwierigkeiten bestätigen, sollten wir zusätzliche betreute Gesprächsphasen anbieten. The denominator, counterpoint and revision trigger are explicit."
+                }
+              ]
+            },
+            {
+              "id": "DE-CURRICULUM-FINISH-C1-PAPER",
+              "title": "Complete evidence position paper with independent checks",
+              "provenance": "Original fictional course material. The scoring criteria apply to this task.",
+              "explanation": "Fiktives Datenblatt: Nord lud 80 Personen zu einer offenen Lernberatung ein. 48 Personen kamen. Süd lud 120 ein, von denen 54 kamen. Nord bot zuerst Abendtermine an. Süd erweiterte zugleich das Einzugsgebiet. Eine kurze freiwillige Rückmeldung erwähnt in beiden Regionen, dass Termine vor Arbeitsbeginn hilfreich seien. Das Datenblatt enthält keine vergleichbaren Kennzahlen zum Aufwand und erfasst keine langfristigen Ergebnisse.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Write a position paper for the review board. Compare turnout and rates, qualify the volunteer evidence, include a counterargument and propose a measurable next decision.",
+                  "answer": "Die beiden Pilotstandorte liefern Anlass für eine weitere Erprobung, aber keine ausreichende Grundlage für einen flächendeckenden Ausbau. Für die Entscheidung müssen sowohl die Nachfrage als auch der Aufwand unter vergleichbaren Bedingungen erfasst werden.\n\nIn Süd erschienen 54 Personen, in Nord 48. Betrachtet man jedoch die Zahl der Eingeladenen, ergibt sich ein anderes Bild: Im Norden nahmen 48 von 80 Personen teil, also 60 Prozent. Im Süden waren es 54 von 120, also 45 Prozent. Die höhere Teilnehmerzahl im Süden entspricht daher keiner höheren Teilnahmequote.\n\nFür einen sofortigen Ausbau spricht, dass auch bei unterschiedlichen Bedingungen an beiden Standorten Menschen zur Beratung kamen. Die freiwilligen Rückmeldungen weisen zudem auf ein Interesse an Terminen vor Arbeitsbeginn hin. Sie zeigen jedoch weder, wie verbreitet dieses Interesse ist, noch warum die Teilnahmequoten unterschiedlich ausfielen. Die Standorte veränderten ihre Angebote und Einzugsgebiete gleichzeitig. Aus diesem Vergleich lässt sich der Einfluss einer einzelnen Maßnahme nicht isolieren.\n\nIch empfehle deshalb einen weiteren Test mit vergleichbaren Einladungsbedingungen und festgelegten Zeitfenstern. Neben der Teilnahmequote sollten die Wartezeiten und der Personalaufwand dokumentiert werden. Ein Ausbau ist nachvollziehbar, wenn zusätzliche Zeitfenster die Teilnahme verbessern und der gemessene Aufwand vertretbar bleibt. Bleibt die Verbesserung aus oder steigt der Aufwand unverhältnismäßig, sollte der Ausschuss die Öffnungszeiten neu bewerten.\n\nScore five independent dimensions: correct denominator and rates, separation of rates from counts, named source limits, a genuine counterargument, and a decision tied to future observations. A fluent answer that uses the wrong denominator can earn style and organization feedback while losing numerical accuracy."
                 }
               ]
             }
@@ -10989,7 +11108,7 @@
                 "Contrastive stress on `Kosten` and `Zeit`."
               ],
               "answer": "Stress `Kosten` and `Zeit` clearly to highlight the contrast.",
-              "exam_tip": "Watch out: Using rising question intonation on declarative statements."
+              "exam_tip": "Listen for the intended correction and phrasing in an audio sample. Intonation varies across speakers and contexts."
             }
           ],
           "misconceptions": [
@@ -11263,6 +11382,12 @@
               "hint": "Speak from a short plan. Keep the listener’s unplanned question hidden until you finish.",
               "answer": "Nicht die KOSTEN, sondern die FRIST ist ausschlaggebend. A listener should recover the corrected item and should mark where phrasing or prominence helped. Repeat with different details. Keep the audio and the observer’s notes together.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Record a short claim and its qualification: „Wir können früh anfangen. Allerdings fehlt die schriftliche Zusage.“ Give a second version with the qualification in another position. Ask a listener what is confirmed.",
+              "hint": "Pause at the boundary you want the listener to hear. Keep the claim and condition clear in both versions.",
+              "answer": "A listener should report that early starting is possible and written confirmation is still missing. Use the actual recording to identify stress, pausing and how the listener understood the turn. Score the organization and intelligibility for this task.",
+              "difficulty": "hard"
             }
           ]
         }
@@ -11279,9 +11404,9 @@
           "hint": "Never go silent after your partner finishes—echo 1 keyword (`Sie erwähnten ..., dem halte ich entgegen...`)."
         },
         {
-          "question": "What should replace `ähm` when buying 2 seconds to think?",
-          "answer": "A brief silent pause or a structured signpost (`Das wirft die Frage auf, ...`).",
-          "hint": "Pausing silently for 0.5s after a discourse signpost (`Kurz gesagt: ...`) sounds authoritative, not hesitant."
+          "question": "Where can a pause help listeners follow a claim and a changed position?",
+          "answer": "Try a brief pause before the qualification or change of direction. Use an audio sample and ask a listener to identify what changed.",
+          "hint": "Look for a natural boundary in the reasoning. The useful duration depends on the utterance."
         }
       ],
       "visuals": [
@@ -13926,7 +14051,7 @@
     },
     {
       "term": "vorsätzlich",
-      "definition": "intentional, deliberate, premeditated (legal)",
+      "definition": "intentional or deliberate (legal context)",
       "unit": "C1"
     },
     {
@@ -15113,7 +15238,7 @@
         {
           "id": "dec1.c1.d34507dd84",
           "term": "vorsätzlich",
-          "meaning": "intentional, deliberate, premeditated (legal)",
+          "meaning": "intentional or deliberate (legal context)",
           "pos": "adjective",
           "level": "C1",
           "example": "Das Gericht konnte dem Angeklagten eine vorsätzliche Täuschung der Anleger eindeutig nachweisen.",
@@ -15137,7 +15262,7 @@
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "1b0d61fcd8c39be43393546031e5194f334b0a4756d2a976a438539d9263f78e"
+            "binding_sha256": "93a4a300dcbed5a553c3196a9f0181170182f01a10d1a8995f78aceeb12252b7"
           }
         },
         {
@@ -22278,7 +22403,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "5cbd9414c3698a1d644c6b6e6306f55857067e8dc11e59a4a8de2b5d418718ad",
+    "content_sha256": "df1e8f747761284be1b42d85728d81b296ab999604e175ce6655a1250ece40a8",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."

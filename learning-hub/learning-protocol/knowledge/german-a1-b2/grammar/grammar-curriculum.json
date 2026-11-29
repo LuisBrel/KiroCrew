@@ -121,7 +121,7 @@
           "1.1",
           "3.2"
         ],
-        "explanation": "In a German main clause, the finite verb occupies **position 2**. Position means a sentence constituent, not necessarily the second written word.",
+        "explanation": "In a German main clause, the finite verb occupies **position 2**. Position means a sentence constituent, not necessarily the second written word.\n\nIn a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here.",
         "patterns": [
           "Start from the infinitive stem and add the person ending.",
           "If time or place comes first, the subject moves after the verb.",
@@ -139,9 +139,13 @@
           {
             "de": "Am Montag arbeitet Anna.",
             "en": "Anna works on Monday."
+          },
+          {
+            "de": "Heute hat mir meine Nachbarin geholfen.",
+            "en": "Today my neighbour helped me."
           }
         ],
-        "common_error": "Do not keep subject-verb order after moving another constituent to the first position.",
+        "common_error": "Count the first constituent and the finite verb. The subject can appear later in the clause, as in Heute hat mir meine Nachbarin geholfen.",
         "id": "de.a1.grammar.04.present-tense-and-verb-second-order",
         "level": "A1",
         "evidence_gate": [

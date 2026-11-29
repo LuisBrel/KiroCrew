@@ -1379,6 +1379,37 @@ def _matching_definitions(section, pointer, question):
     return {name: matches[name] for name in sorted(matches, key=len, reverse=True)[:2]}
 
 
+def _matching_correction(section, pointer, question):
+    """Retrieve an authored misconception correction when the learner describes it."""
+    words = set(re.findall(r"[^\W\d_]{4,}", question.casefold()))
+    words -= {"about", "always", "could", "does", "from", "have", "into", "please", "should",
+              "that", "their", "them", "there", "these", "this", "what", "when", "where", "which", "with"}
+    best_score, best = 1, None
+    for block in section.get("blocks", []):
+        if not isinstance(block, dict) or block.get("kind") != "caution":
+            continue
+        data = block.get("data")
+        if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+            continue
+        for item in data["items"]:
+            pair = item.get("data") if isinstance(item, dict) else None
+            if not isinstance(pair, dict):
+                continue
+            premise, fix = pair.get("first"), pair.get("second")
+            if not isinstance(premise, dict) or not isinstance(fix, dict):
+                continue
+            anchor, text, correction = premise.get("atom"), premise.get("text"), fix.get("text")
+            if (not isinstance(anchor, str) or not isinstance(text, str) or not isinstance(correction, str)
+                    or not re.fullmatch(re.escape(pointer) + r"/misconceptions/\d+/misconception", anchor)
+                    or fix.get("atom") != anchor.removesuffix("misconception") + "correction"
+                    or not 0 < len(correction.strip()) <= 550):
+                continue
+            score = len(words.intersection(re.findall(r"[^\W\d_]{4,}", text.casefold())))
+            if score > best_score:
+                best_score, best = score, correction.strip()
+    return best
+
+
 def teaching_reference(course: str, unit_id: str, section_id: str, *, question=""):
     """Read complete teaching fields for one verified Study location, excluding exercises and answers."""
     if course not in COURSES:
@@ -1402,6 +1433,8 @@ def teaching_reference(course: str, unit_id: str, section_id: str, *, question="
         fields = {name: blocks.get(f"{pointer}/{name}") for name in ("summary", "explanation", "intuition")}
         if definitions := _matching_definitions(section, pointer, question):
             reference["definitions"] = definitions
+        if question and (correction := _matching_correction(section, pointer, question)):
+            reference["correction"] = correction
     for name, value in fields.items():
         if isinstance(value, str) and value.strip():
             candidate = {**reference, name: value.strip()}

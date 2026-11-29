@@ -1206,7 +1206,8 @@
    "pattern": [
     "werden (position 2) + ... + Partizip II (end)",
     "werden: werde, wirst, wird, werden, werdet, werden",
-    "Modal passive: muss + Partizip II + werden (end); agent: von + dative"
+    "Modal passive: muss + Partizip II + werden (end); agent: von + dative",
+    "In the source context, von + dative usually marks the direct agent, and durch + accusative may mark means, intermediary or cause."
    ]
   },
   {
@@ -1448,7 +1449,8 @@
    ],
    "checks": [
     "-ung/-heit/-keit nouns are feminine (die).",
-    "The function verb is fixed (treffen, not machen, for Entscheidung)."
+    "The function verb is fixed (treffen, not machen, for Entscheidung).",
+    "Preserve the light verb’s contribution, such as beginning, state or sustained operation."
    ],
    "pitfalls": [
     "*eine Entscheidung machen*.",
@@ -1471,7 +1473,8 @@
    "pattern": [
     "Funktionsverbgefüge: eine Entscheidung treffen (= entscheiden), in Frage stellen, zur Verfügung stehen",
     "Verbal → nominal: weil die Preise steigen → wegen des Anstiegs der Preise",
-    "Suffixes: -ung, -heit, -keit, -ion (feminine)"
+    "Suffixes: -ung, -heit, -keit, -ion (feminine)",
+    "in Betrieb nehmen (start), in Betrieb sein (state), in Betrieb halten (cause continuation)."
    ]
   },
   {

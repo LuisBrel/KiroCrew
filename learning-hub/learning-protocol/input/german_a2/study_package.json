@@ -1457,6 +1457,12 @@
               "hint": "Keep the same past participle and check whether fahren has a direct object.",
               "answer": "Eva ist mit dem Fahrrad nach Hause gefahren. Danach hat sie das Auto ihres Onkels in die Garage gefahren.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A colleague got to the station by bicycle, took her neighbour’s car onto the ferry and stayed aboard until eleven. Tell a friend what happened and write a short trip log. Use the two constructions with fahren and use bleiben.",
+              "hint": "In each version check who moves, whether fahren has a direct object and which auxiliary bleiben takes.",
+              "answer": "Possible message: Jana ist mit dem Rad zum Bahnhof gefahren. Dann hat sie das Auto ihres Nachbarn auf die Fähre gefahren. Sie ist bis elf Uhr an Bord geblieben. A log may use finite narrative forms where appropriate. For this Perfect-tense check score one point each for ist … gefahren without a direct object, hat … gefahren with the car as direct object and ist … geblieben. Record spoken production only when someone hears the account.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -7751,14 +7757,14 @@
                     "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
                   },
                   "number_scope": {
-                    "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Ratschläge gehört zum eigenen Lemma Ratschlag.",
+                    "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Pluralform „Ratschläge“ gehört zum Lemma „Ratschlag“.",
                     "basis_type": "scoped-reference-review",
                     "source": "https://www.duden.de/rechtschreibung/Rat",
                     "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "94294b53d2a3355c4fd38f9d47a54d0ce87b94c43c8054057eda32ed0e39b33b"
+                "binding_sha256": "606a80a7161125b795de889f7e21bee44b9b52cbb3567f619d069629540d7f40"
               }
             },
             {
@@ -8207,6 +8213,12 @@
               "hint": "The thing sought is a direct object; the phrase after wohne in gives its location.",
               "answer": "Ich suche eine ruhige Wohnung. Zurzeit wohne ich in einer ruhigen Wohnung. Feminine accusative eine ruhige changes to feminine dative einer ruhigen.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A housing office asks what you seek and where you now live. Compose a three-line request with eine ruhige Wohnung, einer hellen Wohnung and the polite form. Then rewrite for ein ruhiges Zimmer and einem hellen Zimmer.",
+              "hint": "The location takes dative. Check what the indefinite article already makes visible before choosing the adjective ending.",
+              "answer": "Model: Sehr geehrte Damen und Herren, ich suche eine ruhige Wohnung. Zurzeit wohne ich in einer hellen Wohnung. Haben Sie ein Angebot für mich? Mit freundlichen Grüßen, Nuri Kaya. Room variant: Ich suche ein ruhiges Zimmer. Zurzeit wohne ich in einem hellen Zimmer. Score four checks: correct object and location roles, articles in both roles, adjective endings in both roles, and a clear request. Eine ruhige Wohnung with in eine helle Wohnung earns the object-form check but needs dative repair for the location.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -22858,6 +22870,12 @@
               "hint": "Direct Wann fährt …? Embedded Können Sie mir sagen, von welchem Gleis …?",
               "answer": "Wann fährt der Zug ab? Können Sie mir sagen, von welchem Gleis der Zug abfährt? After an answer: Also von Gleis drei, richtig?",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Work with a partner who privately picks a departure time and platform. State the service you need, ask a direct question for the time, and embed the platform question in a polite request. Your partner changes one detail.",
+              "hint": "Compare Der Zug fährt um neun ab, Wann fährt der Zug ab? and Wissen Sie, wann der Zug abfährt?",
+              "answer": "I need the Mainz service: Ich brauche den Zug nach Mainz. Wann fährt er ab? Können Sie mir sagen, von welchem Gleis er abfährt? After a change: Also um elf, richtig? Check the three sentence types and whether the readback matches the partner’s actual final cue.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -30307,14 +30325,14 @@
                 "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
               },
               "number_scope": {
-                "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Ratschläge gehört zum eigenen Lemma Ratschlag.",
+                "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Pluralform „Ratschläge“ gehört zum Lemma „Ratschlag“.",
                 "basis_type": "scoped-reference-review",
                 "source": "https://www.duden.de/rechtschreibung/Rat",
                 "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "94294b53d2a3355c4fd38f9d47a54d0ce87b94c43c8054057eda32ed0e39b33b"
+            "binding_sha256": "606a80a7161125b795de889f7e21bee44b9b52cbb3567f619d069629540d7f40"
           }
         },
         {
@@ -48357,7 +48375,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "cc98bd7a7d51f003aaf71d1930210f0f252291ed010c30aceddc7252244ee392",
+    "content_sha256": "c823245d1290f2b0ae67bbff5a9617fbad16ae6bb76ffec82897b29066b49db3",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

@@ -20,7 +20,8 @@
       "evidence/ids-weder-noch.md",
       "https://grammis.ids-mannheim.de/kontrastive-grammatik/3789",
       "evidence/ids-regional-perfect.md",
-      "https://grammis.ids-mannheim.de/fragen/87"
+      "https://grammis.ids-mannheim.de/fragen/87",
+      "https://grammis.ids-mannheim.de/systematische-grammatik/2082"
     ],
     "excluded_sources": [
       "study_outputs/**"
@@ -5409,7 +5410,7 @@
         {
           "number": "1.2",
           "title": "Nominalstil und Funktionsverbgefüge (Nominal style)",
-          "summary": "Formal written and spoken German prefers the nominal style (Nominalstil): where everyday speech uses a full verb, an essay or official text packs the action into a noun plus a light 'function verb'. Instead of 'etwas bereitstellen' one writes 'etwas zur Verfügung stellen'; instead of 'kritisieren', 'Kritik üben'. This section teaches the most productive Funktionsverbgefüge, how to convert freely between verbal and nominal style, the nominalizing suffixes (-ung, -heit/-keit, -nahme) that drive the process, and when the nominal style adds precision versus when it just sounds bureaucratic. It also builds the abstract prefix-verb vocabulary (entziehen, missachten, veranlassen) and genitive prepositions (zwecks, anlässlich) that the style relies on.",
+          "summary": "Nominal style packages a process or relation in a noun phrase. Many fixed noun–verb combinations can be paraphrased with a simpler verb. Check participants, modality and aspect before replacing the phrase. A light verb can signal entering a state, remaining in it or causing it. Change the register while preserving the intended event.",
           "cando": [
             "Recognise and correctly use the most frequent Funktionsverbgefüge (zur Verfügung stellen, in Frage stellen, Stellung nehmen).",
             "Transform a verbal sentence into nominal style and back, keeping the meaning and adjusting cases/prepositions.",
@@ -9465,11 +9466,11 @@
           ],
           "paradigms": [
             {
-              "title": "Function-verb constructions and their simple-verb equivalent",
-              "note": "A Funktionsverbgefüge = a semantically 'light' verb (stellen, nehmen, üben, ziehen, treffen …) + a noun that carries the real meaning. Learn each as a fixed chunk, together with its preposition/case. The right column shows the plain verb it replaces.",
+              "title": "Function-verb constructions and meaning-preserving paraphrases",
+              "note": "Learn the whole construction, including case and preposition. The alternative should preserve what the source presents as completed, ongoing, available or caused.",
               "headers": [
                 "Funktionsverbgefüge",
-                "= simple verb",
+                "Paraphrase in this example",
                 "Register / nuance",
                 "Beispiel"
               ],
@@ -9521,6 +9522,30 @@
                   "sich widersetzen",
                   "formal",
                   "Die Anwohner leisteten dem Projekt Widerstand."
+                ],
+                [
+                  "zur Verfügung stehen",
+                  "für jemanden verfügbar sein",
+                  "Availability; the provider can remain unknown",
+                  "Die Unterlagen stehen dem Team zur Verfügung."
+                ],
+                [
+                  "in Betrieb nehmen",
+                  "anfangen, etwas zu benutzen",
+                  "Start of operation, with an actor",
+                  "Das Labor nimmt das Gerät in Betrieb."
+                ],
+                [
+                  "in Betrieb sein",
+                  "laufen / funktionieren",
+                  "Ongoing operational state in this context",
+                  "Das Gerät ist seit heute in Betrieb."
+                ],
+                [
+                  "in Betrieb halten",
+                  "dafür sorgen, dass etwas weiterläuft",
+                  "Caused continuation",
+                  "Die Techniker halten das Gerät in Betrieb."
                 ]
               ]
             },
@@ -9739,9 +9764,9 @@
               "difficulty": "easy"
             },
             {
-              "problem": "Nenne das einfache Verb zu diesen Gefügen: (a) in Frage stellen, (b) eine Entscheidung treffen, (c) Stellung nehmen.",
-              "hint": "Jeweils ein einziges Verb.",
-              "answer": "(a) bezweifeln, (b) entscheiden, (c) sich äußern.",
+              "problem": "Paraphrase (a) Die Firma stellte Geräte zur Verfügung. (b) Die Geräte standen seit März zur Verfügung. (c) Der Rat nahm zu dem Bericht Stellung.",
+              "hint": "Keep the actor in (a), ongoing availability in (b) and a position on the report in (c).",
+              "answer": "(a) Die Firma stellte Geräte bereit. (b) Die Geräte waren seit März verfügbar. (c) Der Rat äußerte sich zu dem Bericht. Do not invent a provider in (b) or a judgement in (c).",
               "difficulty": "easy"
             },
             {
@@ -9767,12 +9792,18 @@
               "hint": "anlässlich = 'bei Gelegenheit von'; zwecks = 'zum Zweck von'; beide + Genitiv.",
               "answer": "Anlässlich des Jubiläums lud man Gäste ein. / Zwecks der Klärung … (bzw. 'zwecks Klärung' – 'zwecks' regiert den Genitiv und steht oft ohne Artikel).",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Rewrite a note precisely: The new team started operating the service in May. It continued running, and a different team kept it running.",
+              "hint": "Use in Betrieb nehmen, in Betrieb sein and in Betrieb halten only where they preserve the relevant event or state.",
+              "answer": "Das neue Team nahm den Dienst im Mai in Betrieb. Der Dienst blieb in Betrieb. Ein anderes Team hielt ihn in Betrieb. Accept blieb betriebsbereit only when the source means ready to run rather than actually operating.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
             {
               "question": "What is a Funktionsverbgefüge, and why not just use the simple verb?",
-              "answer": "It is a fixed combination of a semantically weak 'function verb' (stellen, nehmen, üben, treffen …) and a nominal element that carries the meaning (e.g. 'Kritik üben' = kritisieren). It belongs to a formal, detached register and often lets you nominalize and modify the action (e.g. 'scharfe Kritik üben'), which the plain verb cannot do as easily.",
+              "answer": "This lesson groups several conventional noun–verb combinations together. Some have a near equivalent, such as eine Entscheidung treffen and entscheiden. In others the light verb contributes aspect or causation, as in in Betrieb nehmen, in Betrieb sein and in Betrieb halten. Test the whole sentence.",
               "type": "concept"
             },
             {
@@ -9790,11 +9821,16 @@
             {
               "file": "CEFR_B2_German_Reference.md",
               "location": "B2 grammar inventory: Nominalstil and Funktionsverbgefüge; word-formation prefixes/suffixes; vocab theme 9 (abstract verbs)"
+            },
+            {
+              "file": "Unified_Program_Notes.md",
+              "location": "What a function verb contributes to meaning",
+              "role": "primary"
             }
           ],
           "voice_activity": "Use this lesson’s can-do goal and vocabulary in a short exchange. The tutor asks one question, waits, prompts one high-value repair, and changes one detail. Finish by summarizing the exchange without reading the model. Written dialogue alone is not listening evidence.",
           "key_points": [
-            "Formal written and spoken German prefers the nominal style (Nominalstil): where everyday speech uses a full verb, an essay or official text packs the action into a noun plus a light 'function verb'. ",
+            "Check who does what and whether the expression presents a change, an ongoing state or a cause.",
             "Recognise and correctly use the most frequent Funktionsverbgefüge (zur Verfügung stellen, in Frage stellen, Stellung nehmen).",
             "Transform a verbal sentence into nominal style and back, keeping the meaning and adjusting cases/prepositions."
           ],
@@ -9853,7 +9889,8 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "explanation": "Compare Der Betrieb nahm das Gerät in Betrieb, Das Gerät war in Betrieb and Der Betrieb hielt das Gerät in Betrieb. The first reports a start, the second an ongoing state, and the third active maintenance."
         }
       ],
       "visuals": [
@@ -16427,9 +16464,9 @@
               "difficulty": "easy"
             },
             {
-              "problem": "Warum schreibt man „Die Abgeordneten sagten, sie hätten keine Kenntnis davon“ und nicht „… sie haben …“?",
-              "hint": "Look at the wir/sie-plural forms.",
-              "answer": "Weil der Konjunktiv I Plural („sie haben“) mit dem Indikativ identisch ist; man weicht deshalb auf die Ersatzform Konjunktiv II („sie hätten“) aus, damit die indirekte Rede erkennbar bleibt.",
+              "problem": "Why can formal reporting use „Die Abgeordneten sagten, sie hätten keine Kenntnis davon“? Give another clearly attributed form suitable in a less formal context.",
+              "hint": "Test whether the plural Konjunktiv I form has a distinct ending, then keep the source explicit.",
+              "answer": "Sie haben is also the indicative, so hätten provides a distinct formal reporting form. An attributed indicative can be valid, for example: Die Abgeordneten sagten, dass sie keine Kenntnis davon haben. Use the register and timeline of the task. Neither construction proves what the deputies knew.",
               "difficulty": "medium"
             },
             {
@@ -16455,6 +16492,12 @@
               "hint": "Distinguish source statements, confirmed detail and any open conflict.",
               "answer": "Der Auftragnehmer erklärte, die Reparatur sei abgeschlossen. Die Hausverwaltung meldete dagegen, eine Prüfung stehe noch aus. Das Protokoll bestätigt nur den vorgesehenen Prüftermin. Der Abschluss ist damit nicht belegt.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Write two short paragraphs. The committee claims every application was read. The audit lists only every third application as checked and says it cannot evaluate the others.",
+              "hint": "Renew the attribution when you change source, and distinguish incomplete verification from proof of neglect.",
+              "answer": "Der Ausschuss erklärte, alle Anträge seien gelesen worden. Der Bericht der Prüfstelle belegt die Prüfung jedes dritten Antrags. Über die übrigen Anträge trifft er keine Aussage. Check that both source attributions remain visible and that the audit is not misreported as proof that the other applications were ignored.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -51241,6 +51284,29 @@
               ],
               "voice_activity": "Explain the visual without reading its labels, attempt the task, and revise one specific error. Change one condition before repeating. Record whether a hint was used.",
               "delayed_review": "In a later session, reconstruct the reasoning and complete a different example before seeing the earlier answer."
+            },
+            {
+              "id": "DE-CURRICULUM-FINISH-B2-REGISTER",
+              "title": "One request for three relationships",
+              "provenance": "Original fictional course material. The scoring criteria apply to this task.",
+              "explanation": "The training rooms are reserved all morning. The assigned group needs a quiet room from 14:00 to 15:00. It can take Room B if the projector works. No room has yet been confirmed.",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar/vocab"
+                },
+                {
+                  "file": "evidence/ids-regional-perfect.md",
+                  "location": "Regional variants of the perfect",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Ask a friend, the project colleague and the office for the same arrangement. Then ask a partner to change the time unexpectedly.",
+                  "answer": "Friend: Kannst du nachsehen, ob wir Raum B von zwei bis drei nutzen können? Wir brauchen den Beamer. Colleague: Könntest du bitte prüfen, ob Raum B von 14 bis 15 Uhr frei ist und ob der Beamer funktioniert? Office: Sehr geehrte Damen und Herren, unsere Gruppe benötigt von 14 bis 15 Uhr einen ruhigen Raum mit funktionsfähigem Beamer. Könnten Sie uns bitte mitteilen, ob Raum B in dieser Zeit zur Verfügung steht? Mit freundlichen Grüßen, Sam Ilic. Check the three messages for the same time, the same equipment condition and no confirmed booking. In a follow-up, check that the revised time survives the register change."
+                }
+              ]
             }
           ],
           "generated_scaffold_replacements": [
@@ -112529,7 +112595,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "370b78dad5b851033d3329fa2e909febaa74a007ee09a10bb2635d0d5631aea1",
+    "content_sha256": "514d992021dc888759d57a0eeb471b4ec5ec27b4935f012c4b1a58f1c4b63adb",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

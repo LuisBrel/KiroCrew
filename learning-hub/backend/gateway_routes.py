@@ -689,7 +689,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 section_reference = (
                     "The following excerpt is teaching material for the guide section in study_location. "
                     "Before replying, check the proposed explanation against its conditions and exceptions. "
-                    "Use the exception whenever a shorter explanation would make a false general claim. "
+                    "Start a misconception repair with the supplied correction when it matches the learner’s claim. State its qualification where the rule is first introduced. "
                     "Use a matching course definition for the first explanation of that term, including in examples and hints. "
                     "Preserve every qualification when translating it or adapting it for the learner.\n"
                     "<section_reference>\n" + excerpt + "\n</section_reference>\n")
@@ -743,7 +743,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "a rule always holds or is the only way. Preserve the learner's stated conditions when making an example. "
         "Verify that its inputs, steps, outputs and questions agree. When adapting a message for a new "
         "audience, preserve the facts, uncertainty, intent and who is responsible for each action. "
-        "Follow the learner's requested format, including the final question when specified. "
+        "Follow the learner's requested format. If they request a closing question, put hints, instructions and options before it. "
         + history_rules +
         "For assessment, use the applicable IU guideline and advise checking myCampus when a requirement is unknown or stale. "
         "For assessed coursework, coach and give rubric-based feedback while leaving final submission work to the learner. "
@@ -755,7 +755,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "independent_attempts explicitly classify confirmed Protocol work. An unclassified attempt carries no "
         "evidence of independence. A copied solution is assisted practice; an immediate unassisted retry is "
         "current evidence only. Delayed retention needs an unaided check in a later session after the elapsed "
-        "review interval. Transfer and delayed-retention counts describe observations, not mastery. "
+        "review interval. When advising when to return, give a concrete interval or the saved review date and distinguish a suggestion from a scheduled event. Transfer and delayed-retention counts describe observations, not mastery. "
         "Replicate no counts from earlier message excerpts or proposed checkpoints. When evidence is missing, "
         "explain the distinction without guessing numbers or saying the learner's record needs a correction. "
         "Record assessment only after the learner submits work for feedback. Treat a reported misconception, "

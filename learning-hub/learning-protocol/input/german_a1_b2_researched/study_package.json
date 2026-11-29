@@ -67,7 +67,11 @@
       "evidence/ids-passive-dative.md",
       "https://grammis.ids-mannheim.de/systematische-grammatik/1159",
       "evidence/ids-regional-perfect.md",
-      "https://grammis.ids-mannheim.de/fragen/87"
+      "https://grammis.ids-mannheim.de/fragen/87",
+      "https://www.goethe.de/de/m/spr/ueb/daa/all/ds0/ds1.html",
+      "https://grammis.ids-mannheim.de/vggf/2289",
+      "https://grammis.ids-mannheim.de/systematische-grammatik/1361",
+      "https://grammis.ids-mannheim.de/systematische-grammatik/2082"
     ],
     "excluded_sources": [
       "study_outputs",
@@ -2300,6 +2304,18 @@
               "hint": "Wie heißen Sie? Können Sie das bitte buchstabieren? Ask for one letter again if needed.",
               "answer": "Model exchange: Wie heißen Sie? – Lena. – Können Sie das bitte buchstabieren? – L, E, N, A. For the unseen name, compare the letters the learner wrote with the partner’s cue. Score whether the final spelling matches.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Ask for a name in two settings: at a public office and on a team that explicitly uses du. Then ask how it is spelled.",
+              "hint": "Compare Wie heißen Sie? with Wie heißt du?",
+              "answer": "Office: Guten Tag. Wie heißen Sie? Können Sie Ihren Namen bitte buchstabieren? Team: Hallo! Wie heißt du? Kannst du deinen Namen bitte buchstabieren? Keep each form consistent.",
+              "difficulty": "hard"
+            },
+            {
+              "problem": "In Heute hat mir meine Nachbarin geholfen, mark the first constituent, finite verb and subject. Then give a statement with sein and a two-word time phrase.",
+              "hint": "Find the conjugated form. A pronoun can occur before a postverbal subject.",
+              "answer": "Heute is the first constituent, hat is finite, and meine Nachbarin is the subject. Mir comes between them. Heute Morgen war ich müde begins with one two-word constituent; war is the finite verb.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -2340,6 +2356,16 @@
               "file": "AUTHORITATIVE_RESEARCH.md",
               "location": "DE-IDS-VOWELS; DE-DUDEN-PRONUNCIATION",
               "role": "supporting pronunciation"
+            },
+            {
+              "file": "AUTHORITATIVE_RESEARCH.md",
+              "location": "Forms of address at work",
+              "role": "primary"
+            },
+            {
+              "file": "AUTHORITATIVE_RESEARCH.md",
+              "location": "Finite verb position and postverbal ordering",
+              "role": "primary"
             }
           ],
           "vocabulary_core": [
@@ -3467,7 +3493,7 @@
               "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ],
-          "explanation": "In a W-question, the finite verb follows the question word: Woher kommen Sie? A statement also keeps the finite verb second: Heute wohne ich in Köln. The first slot can hold a whole phrase. Use Sie with kommen or heißen, and du with kommst or heißt."
+          "explanation": "In a W-question, the finite verb follows the question word: Woher kommen Sie? A statement also keeps the finite verb second: Heute wohne ich in Köln. The first slot can hold a whole phrase. Use Sie with kommen or heißen, and du with kommst or heißt.\n\nUse Sie with an unfamiliar adult in a public office. At work, follow the agreed form in that team. A colleague who says Wir duzen uns hier has explicitly set a different convention. Keep the verb and pronoun together.\n\nIn a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here."
         },
         {
           "number": "2.2",
@@ -14104,6 +14130,12 @@
               "hint": "Halb fünf is half an hour before five. Listen for the change after sondern.",
               "answer": "The confirmed time is 16:30 in an afternoon appointment. Confirmation: Also um halb fünf? If no time of day is supplied, record 4:30 without inferring morning or afternoon.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "In Heute hat mir meine Nachbarin geholfen, mark the first constituent, finite verb and subject. Then give a statement with sein and a two-word time phrase.",
+              "hint": "Find the conjugated form. A pronoun can occur before a postverbal subject.",
+              "answer": "Heute is the first constituent, hat is finite, and meine Nachbarin is the subject. Mir comes between them. Heute Morgen war ich müde begins with one two-word constituent; war is the finite verb.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -14142,6 +14174,11 @@
             {
               "file": "AUTHORITATIVE_RESEARCH.md",
               "location": "DE-GOETHE-A1; DE-GOETHE-A1-WORDS; DE-DW-NICOS",
+              "role": "primary"
+            },
+            {
+              "file": "AUTHORITATIVE_RESEARCH.md",
+              "location": "Finite verb position and postverbal ordering",
               "role": "primary"
             }
           ],
@@ -15157,7 +15194,7 @@
               "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ],
-          "explanation": "With a separable verb in a main clause, the prefix often closes the sentence: Um sieben Uhr stehe ich auf. A time phrase can occupy the first slot and the whole finite-verb slot still comes second."
+          "explanation": "With a separable verb in a main clause, the prefix often closes the sentence: Um sieben Uhr stehe ich auf. A time phrase can occupy the first slot and the whole finite-verb slot still comes second.\n\nIn a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here."
         },
         {
           "number": "4.2",
@@ -35540,6 +35577,12 @@
               "hint": "Keep the same past participle and check whether fahren has a direct object.",
               "answer": "Eva ist mit dem Fahrrad nach Hause gefahren. Danach hat sie das Auto ihres Onkels in die Garage gefahren.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A colleague got to the station by bicycle, took her neighbour’s car onto the ferry and stayed aboard until eleven. Tell a friend what happened and write a short trip log. Use the two constructions with fahren and use bleiben.",
+              "hint": "In each version check who moves, whether fahren has a direct object and which auxiliary bleiben takes.",
+              "answer": "Possible message: Jana ist mit dem Rad zum Bahnhof gefahren. Dann hat sie das Auto ihres Nachbarn auf die Fähre gefahren. Sie ist bis elf Uhr an Bord geblieben. A log may use finite narrative forms where appropriate. For this Perfect-tense check score one point each for ist … gefahren without a direct object, hat … gefahren with the car as direct object and ist … geblieben. Record spoken production only when someone hears the account.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -45133,14 +45176,14 @@
                     "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
                   },
                   "number_scope": {
-                    "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Ratschläge gehört zum eigenen Lemma Ratschlag.",
+                    "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Pluralform „Ratschläge“ gehört zum Lemma „Ratschlag“.",
                     "basis_type": "scoped-reference-review",
                     "source": "https://www.duden.de/rechtschreibung/Rat",
                     "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "94294b53d2a3355c4fd38f9d47a54d0ce87b94c43c8054057eda32ed0e39b33b"
+                "binding_sha256": "606a80a7161125b795de889f7e21bee44b9b52cbb3567f619d069629540d7f40"
               }
             },
             {
@@ -45741,6 +45784,12 @@
               "hint": "The thing sought is a direct object; the phrase after wohne in gives its location.",
               "answer": "Ich suche eine ruhige Wohnung. Zurzeit wohne ich in einer ruhigen Wohnung. Feminine accusative eine ruhige changes to feminine dative einer ruhigen.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A housing office asks what you seek and where you now live. Compose a three-line request with eine ruhige Wohnung, einer hellen Wohnung and the polite form. Then rewrite for ein ruhiges Zimmer and einem hellen Zimmer.",
+              "hint": "The location takes dative. Check what the indefinite article already makes visible before choosing the adjective ending.",
+              "answer": "Model: Sehr geehrte Damen und Herren, ich suche eine ruhige Wohnung. Zurzeit wohne ich in einer hellen Wohnung. Haben Sie ein Angebot für mich? Mit freundlichen Grüßen, Nuri Kaya. Room variant: Ich suche ein ruhiges Zimmer. Zurzeit wohne ich in einem hellen Zimmer. Score four checks: correct object and location roles, articles in both roles, adjective endings in both roles, and a clear request. Eine ruhige Wohnung with in eine helle Wohnung earns the object-form check but needs dative repair for the location.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -48010,14 +48059,14 @@
                     "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
                   },
                   "number_scope": {
-                    "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Ratschläge gehört zum eigenen Lemma Ratschlag.",
+                    "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Pluralform „Ratschläge“ gehört zum Lemma „Ratschlag“.",
                     "basis_type": "scoped-reference-review",
                     "source": "https://www.duden.de/rechtschreibung/Rat",
                     "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
                   }
                 },
                 "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-                "binding_sha256": "94294b53d2a3355c4fd38f9d47a54d0ce87b94c43c8054057eda32ed0e39b33b"
+                "binding_sha256": "606a80a7161125b795de889f7e21bee44b9b52cbb3567f619d069629540d7f40"
               }
             },
             {
@@ -69685,6 +69734,12 @@
               "hint": "Direct Wann fährt …? Embedded Können Sie mir sagen, von welchem Gleis …?",
               "answer": "Wann fährt der Zug ab? Können Sie mir sagen, von welchem Gleis der Zug abfährt? After an answer: Also von Gleis drei, richtig?",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Work with a partner who privately picks a departure time and platform. State the service you need, ask a direct question for the time, and embed the platform question in a polite request. Your partner changes one detail.",
+              "hint": "Compare Der Zug fährt um neun ab, Wann fährt der Zug ab? and Wissen Sie, wann der Zug abfährt?",
+              "answer": "I need the Mainz service: Ich brauche den Zug nach Mainz. Wann fährt er ab? Können Sie mir sagen, von welchem Gleis er abfährt? After a change: Also um elf, richtig? Check the three sentence types and whether the readback matches the partner’s actual final cue.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -77779,7 +77834,33 @@
               "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ],
-          "explanation": "Use Präteritum consistently in a written narrative when that register fits. Temporal expressions organize events: zunächst, danach, schließlich. A sudden event can be described in several tenses according to genre.\n\nIn a connected account, use a time marker to orient the reader. Use the Plusquamperfekt if it helps make a past event earlier than the narrative’s main reference point. A simple sequence can remain understandable with time words and a shared past tense."
+          "explanation": "Use Präteritum consistently in a written narrative when that register fits. Temporal expressions organize events: zunächst, danach, schließlich. A sudden event can be described in several tenses according to genre.\n\nIn a connected account, use a time marker to orient the reader. Use the Plusquamperfekt if it helps make a past event earlier than the narrative’s main reference point. A simple sequence can remain understandable with time words and a shared past tense.",
+          "learning_studios": [
+            {
+              "id": "DE-CURRICULUM-FINISH-B1-NARRATIVE",
+              "title": "One disruption, two narrative registers",
+              "provenance": "Original fictional course material. The scoring criteria apply to this task.",
+              "explanation": "Timeline: A bus is announced as cancelled at 16:15. You have already told Julia to meet you at the original stop. You walk to a tram stop, call Julia to change the meeting place, and both arrive at the library before it closes.",
+              "source_refs": [
+                {
+                  "file": "sources/CEFR_B1_German_Reference.md",
+                  "location": "Original local B1 content contract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "DE-GOETHE-B1; DE-GOETHE-B1-WORDS; DE-BAMF-RC; DE-DW-TOP",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Write a connected entry for a travel report. Then tell Julia’s friend what happened in a recorded voice message. On a later attempt, have a partner replace the destination and the final travel option.",
+                  "answer": "Written: Um 16:15 Uhr fiel der Bus aus. Ich hatte Julia schon gebeten, an der alten Haltestelle zu warten. Deshalb ging ich zur Straßenbahn und rief sie an. Wir trafen uns an der Bibliothek, bevor sie schloss. Spoken: Der Bus ist ausgefallen. Ich hatte Julia schon die alte Haltestelle genannt. Dann bin ich zur Straßenbahn gegangen und habe sie angerufen. Am Ende sind wir noch vor Schluss an der Bibliothek angekommen. Score the event order, the earlier arrangement, the reason for changing plans, and the ending. Accept coherent regional and genre-sensitive tense choices. Require actual speech for the oral version."
+                }
+              ]
+            }
+          ]
         },
         {
           "number": "14.2",
@@ -100862,16 +100943,16 @@
         {
           "number": "16.2",
           "title": "Das Passiv (The passive voice)",
-          "summary": "This section teaches the Vorgangspassiv (process passive), the voice German uses whenever the action matters more than who does it — exactly the language of reports, news, recipes and instructions. You learn to build werden + Partizip II across all the tenses you need at B1 (present, Präteritum, Perfekt with 'ist ... worden', and Futur), to combine the passive with modal verbs (muss ... werden), and to name the agent with von + Dativ (the doer) versus durch + Akkusativ (the means or cause). The media vocabulary makes the grammar concrete: information is published, programmes are broadcast, posts are shared, sources are checked.",
+          "summary": "The process passive uses werden plus the main verb’s participle. Use it in reports, instructions and descriptions of a process, including with modal verbs. Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context.",
           "cando": [
             "Understand and produce process-passive sentences in the present and past when reading or writing reports and descriptions of processes.",
             "Convert active sentences into the passive, moving the accusative object to the subject.",
             "Use the passive with modal verbs to state rules and necessities (Der Müll muss getrennt werden).",
-            "Distinguish the agent von + Dativ (the doer) from durch + Akkusativ (the means/cause).",
+            "Identify the direct agent, means, intermediary and cause from the roles in a report.",
             "Describe how media content and everyday products are made, reported, broadcast, shared and checked."
           ],
           "intuition": "The passive turns the spotlight away from the doer and onto what happens. Compare 'Die Firma produziert Autos' (active: focus on the company) with 'Autos werden produziert' (passive: focus on the cars). Mechanically, the accusative object of the active sentence (Autos) becomes the subject, the verb becomes werden (conjugated for the new subject) and the main verb drops to the end as a Partizip II. Because so often we do not know or care who does something, the passive feels natural in news and instructions: 'Das Spiel wird um acht übertragen' — nobody needs to say by whom.",
-          "why_it_matters": "The Vorgangspassiv is on the B1 grammar inventory and appears constantly in the reading and listening texts of the Goethe/telc exams (announcements, reports, rules) and in formal writing. Being able to switch to the passive lets you sound objective and impersonal, which is exactly what a complaint email or a factual report needs. The limitation: do not overuse it in spoken conversation — everyday German still prefers active or the impersonal 'man' (Man recycelt Glas) for many statements, and only some verbs (those with an accusative object) form a normal passive.",
+          "why_it_matters": "A report can foreground what happened and still be explicit about who acted, how the action was carried out or what caused it. The impersonal process passive is also possible with some verbs that lack an accusative object, as in Heute wird gearbeitet.",
           "connections": "Recycle this material in later B1 listening, writing, interaction, and mediation tasks; retain the full vocabulary ledger in the contract while studying the core list first.",
           "misconceptions": [
             {
@@ -100884,7 +100965,7 @@
             },
             {
               "misconception": "von and durch both just mean 'by', so they are interchangeable.",
-              "correction": "von + Dativ names the ACTOR/doer (Der Brief wird VON der Chefin geschrieben). durch + Akkusativ names the MEANS or CAUSE (Die Stadt wurde DURCH das Hochwasser zerstört). Person/organisation -> von; event/instrument/cause -> durch."
+              "correction": "Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context."
             }
           ],
           "vocabulary": [
@@ -107587,9 +107668,21 @@
                   "durch + Akkusativ",
                   "Die Stadt wurde durch das Hochwasser zerstört.",
                   "The city was destroyed by the flood."
+                ],
+                [
+                  "Means",
+                  "durch + Akkusativ",
+                  "Der Zugang wurde durch einen Code freigeschaltet.",
+                  "The code was how it was unlocked."
+                ],
+                [
+                  "Intermediary",
+                  "durch + Akkusativ",
+                  "Die Nachricht wurde durch einen Kurier weitergeleitet.",
+                  "The courier relayed it."
                 ]
               ],
-              "note": "With a modal, the modal is conjugated and BOTH the Partizip II and the infinitive werden go to the end (... getrennt werden). Choose von + Dativ for a person or organisation that acts; choose durch + Akkusativ for an event, force or instrument that is the means/cause."
+              "note": "In this main-clause modal pattern, the modal is finite and the participle plus werden closes the verb phrase. Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context."
             }
           ],
           "dialogues": [
@@ -107693,7 +107786,7 @@
             },
             {
               "problem": "Add the correct agent word (von or durch) and case: 'Der Roman wurde ___ ein___ berühmten Autor geschrieben.' and 'Das Dorf wurde ___ d___ Sturm zerstört.'",
-              "hint": "Person/doer -> von + Dativ. Event/cause -> durch + Akkusativ.",
+              "hint": "Choose the intended role. Use von + dative for the author here and durch + accusative for the storm as cause.",
               "answer": "Der Roman wurde VON EINEM berühmten Autor geschrieben. / Das Dorf wurde DURCH DEN Sturm zerstört.",
               "difficulty": "medium"
             },
@@ -107720,6 +107813,12 @@
               "hint": "Helfen takes a dative object; arbeiten here has no object.",
               "answer": "Heute wird den neuen Teilnehmenden geholfen. Heute wird bis sechs gearbeitet. The dative stays dative, and wird remains singular when these passives have no nominative subject.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "An IT team approves access. A coordinator passes on the approval, a code opens the gate and a short circuit later damages the lock. Write four passive sentences and label each role.",
+              "hint": "Decide who makes the decision, who relays it, how access is opened and what causes the damage.",
+              "answer": "Die Freigabe wurde vom IT-Team erteilt. Sie wurde durch die Koordinatorin weitergegeben. Das Tor wurde mit einem Code geöffnet. Das Schloss wurde durch einen Kurzschluss beschädigt. Accept durch einen Code as another natural means expression. Each sentence must preserve its role and the required case.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -107734,8 +107833,8 @@
               "type": "grammar"
             },
             {
-              "question": "When do you use 'von + Dativ' and when 'durch + Akkusativ' to name the agent?",
-              "answer": "Use von + Dativ for the actual doer, usually a person or organisation (von der Chefin, von der Stadt). Use durch + Akkusativ for the means or cause, usually an event, force or instrument (durch das Hochwasser, durch einen Sturm).",
+              "question": "Give one example each for direct agent, means, intermediary and cause.",
+              "answer": "Der Bericht wurde von der Chefin geschrieben. Der Zugang wurde durch einen Code freigeschaltet. Die Nachricht wurde durch einen Kurier weitergeleitet. Die Stromleitung wurde durch einen Kurzschluss beschädigt. Use context to explain who acted, who relayed it, what means were used and what caused the event.",
               "type": "grammar"
             },
             {
@@ -107759,6 +107858,11 @@
             {
               "file": "evidence/ids-passive-dative.md",
               "location": "Passive with a dative complement",
+              "role": "primary"
+            },
+            {
+              "file": "AUTHORITATIVE_RESEARCH.md",
+              "location": "Direct agent, means, intermediary and cause in passive clauses",
               "role": "primary"
             }
           ],
@@ -109787,7 +109891,7 @@
                 },
                 {
                   "label": "Can do",
-                  "detail": "Distinguish the agent von + Dativ (the doer) from durch + Akkusativ (the means/cause)."
+                  "detail": "Identify the direct agent, means, intermediary and cause from the roles in a report."
                 },
                 {
                   "label": "Can do",
@@ -109803,7 +109907,7 @@
                 },
                 {
                   "label": "Passive with modal verbs and naming the agent (von vs durch)",
-                  "detail": "With a modal, the modal is conjugated and BOTH the Partizip II and the infinitive werden go to the end (... getrennt werden). Choose von + Dativ for a person or organisation that acts; choose durch + Akkusativ for an event, force or instrument that is the means/cause."
+                  "detail": "In this main-clause modal pattern, the modal is finite and the participle plus werden closes the verb phrase. Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context."
                 },
                 {
                   "label": "Interaction",
@@ -109816,12 +109920,12 @@
               ],
               "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
               "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
-              "alt_text": "Das Passiv (The passive voice) includes: Can do: Understand and produce process-passive sentences in the present and past when reading or writing reports and descriptions of processes.; Can do: Convert active sentences into the passive, moving the accusative object to the subject.; Can do: Use the passive with modal verbs to state rules and necessities (Der Müll muss getrennt werden).; Can do: Distinguish the agent von + Dativ (the doer) from durch + Akkusativ (the means/cause).; Can do: Describe how media content and everyday products are made, reported, broadcast, shared and checked.; Vorgangspassiv: werden + Partizip II across the tenses: In the Perfekt passive, use a form of sein plus the lexical participle and worden: Das Auto ist repariert worden. The lexical participle is not always the final word: compare wird repariert, ist repariert worden and muss repariert werden. Learn the whole verb cluster and the clause type rather than moving every participle to the last position.; werden conjugated (the passive auxiliary): werden agrees with the NEW subject (the thing acted upon). Watch the du-form wirst and the er/sie/es form wird (both irregular).; Passive with modal verbs and naming the agent (von vs durch): With a modal, the modal is conjugated and BOTH the Partizip II and the infinitive werden go to the end (... getrennt werden). Choose von + Dativ for a person or organisation that acts; choose durch + Akkusativ for an event, force or instrument that is the means/cause.; Interaction: A class visits a recycling plant; the guide (Herr Ott) explains the process, using the passive throughout.; Interaction: Two journalists, Sara and Ben, discuss how a news story is checked before it is published..",
+              "alt_text": "Das Passiv (The passive voice) includes: Can do: Understand and produce process-passive sentences in the present and past when reading or writing reports and descriptions of processes.; Can do: Convert active sentences into the passive, moving the accusative object to the subject.; Can do: Use the passive with modal verbs to state rules and necessities (Der Müll muss getrennt werden).; Can do: Identify the direct agent, means, intermediary and cause from the roles in a report.; Can do: Describe how media content and everyday products are made, reported, broadcast, shared and checked.; Vorgangspassiv: werden + Partizip II across the tenses: In the Perfekt passive, use a form of sein plus the lexical participle and worden: Das Auto ist repariert worden. The lexical participle is not always the final word: compare wird repariert, ist repariert worden and muss repariert werden. Learn the whole verb cluster and the clause type rather than moving every participle to the last position.; werden conjugated (the passive auxiliary): werden agrees with the NEW subject (the thing acted upon). Watch the du-form wirst and the er/sie/es form wird (both irregular).; Passive with modal verbs and naming the agent (von vs durch): In this main-clause modal pattern, the modal is finite and the participle plus werden closes the verb phrase. Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context.; Interaction: A class visits a recycling plant; the guide (Herr Ott) explains the process, using the passive throughout.; Interaction: Two journalists, Sara and Ben, discuss how a news story is checked before it is published..",
               "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
               "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ],
-          "explanation": "Vorgangspassiv uses werden plus participle to present a process. Sein plus participle can describe a resulting state: Die Tür wird geöffnet versus Die Tür ist geöffnet. A current state does not prove who performed the action.\n\nIn Das Altpapier wird sortiert, the old accusative object becomes nominative. In Dem Patienten wird geholfen, helfen still takes dative and the passive has no nominative subject. Compare Es wird heute gearbeitet and Heute wird gearbeitet; in the first sentence es occupies the first position."
+          "explanation": "Vorgangspassiv uses werden plus participle to present a process. Sein plus participle can describe a resulting state: Die Tür wird geöffnet versus Die Tür ist geöffnet. A current state does not prove who performed the action.\n\nIn Das Altpapier wird sortiert, the old accusative object becomes nominative. In Dem Patienten wird geholfen, helfen still takes dative and the passive has no nominative subject. Compare Es wird heute gearbeitet and Heute wird gearbeitet; in the first sentence es occupies the first position.\n\nVon + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context. A report may say Die Nachricht wurde vom Sekretariat verfasst und durch einen Kurier weitergeleitet. The office wrote it. In this scenario the courier delivered it on the office’s behalf."
         }
       ],
       "unit_self_test": [
@@ -130313,6 +130417,12 @@
               "hint": "Include date, problem, concrete deadline and how to confirm the next step.",
               "answer": "Request: Die Abholung war für Montag zugesagt. Ich brauche das Gerät bis Mittwochabend. Bitte teilen Sie mir bis Mittwochmittag mit, ob ich es am Abend abholen kann. Reply: Die Reparatur läuft. Bis Mittwochmittag können wir Ihnen sagen, ob die Abholung am Abend möglich ist. Keep the estimate separate from confirmation.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A course centre confirms a room at 15:00, but its reservation page gives 16:00. Your group can attend until 16:30. Send a complaint and request. Write the centre’s reply with a proposed room and a confirmation condition.",
+              "hint": "Keep the conflict in times, the reason asking matters and the distinction between a proposal and a booking.",
+              "answer": "Request: Für unseren Kurs wurde der Raum um 15 Uhr bestätigt. In der Übersicht steht jedoch 16 Uhr. Unsere Gruppe kann nur bis 16:30 Uhr bleiben. Können Sie uns bitte die richtige Uhrzeit und den Raum bestätigen? Reply: Wir können Raum B ab 15 Uhr anbieten. Bitte bestätigen Sie bis morgen, ob Sie ihn benötigen. A response can earn fact and register credit while still missing the exact action or confirmation condition.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -130726,6 +130836,10 @@
                 {
                   "question": "Which facts and actions must survive if the workshop’s answer is delivered orally instead?",
                   "answer": "Keep Thursday 16:30 as an offer, acceptance by Wednesday evening as an action, and the customer’s missed Tuesday appointment as context. A response like Ich komme irgendwann am Donnerstag does not accept the precise proposed slot."
+                },
+                {
+                  "question": "Score this learner reply against the workshop’s actual offer: „Danke. Ich komme am Donnerstag später.“",
+                  "answer": "Award the acknowledgment. The reply leaves the offered 16:30 slot unconfirmed and does not explicitly accept or request a change. A complete acceptance is Vielen Dank. Donnerstag um 16:30 Uhr passt mir. Hiermit bestätige ich den Termin. For messages in the full chain check four requirements independently: original appointment and miss, feasible replacement window, exact offer with the response deadline, and a reply that accepts or narrows the offer. Mark a missing requirement once."
                 }
               ]
             }
@@ -136705,7 +136819,7 @@
         {
           "number": "20.2",
           "title": "Nominalstil und Funktionsverbgefüge (Nominal style)",
-          "summary": "Formal written and spoken German prefers the nominal style (Nominalstil): where everyday speech uses a full verb, an essay or official text packs the action into a noun plus a light 'function verb'. Instead of 'etwas bereitstellen' one writes 'etwas zur Verfügung stellen'; instead of 'kritisieren', 'Kritik üben'. This section teaches the most productive Funktionsverbgefüge, how to convert freely between verbal and nominal style, the nominalizing suffixes (-ung, -heit/-keit, -nahme) that drive the process, and when the nominal style adds precision versus when it just sounds bureaucratic. It also builds the abstract prefix-verb vocabulary (entziehen, missachten, veranlassen) and genitive prepositions (zwecks, anlässlich) that the style relies on.",
+          "summary": "Nominal style packages a process or relation in a noun phrase. Many fixed noun–verb combinations can be paraphrased with a simpler verb. Check participants, modality and aspect before replacing the phrase. A light verb can signal entering a state, remaining in it or causing it. Change the register while preserving the intended event.",
           "cando": [
             "Recognise and correctly use the most frequent Funktionsverbgefüge (zur Verfügung stellen, in Frage stellen, Stellung nehmen).",
             "Transform a verbal sentence into nominal style and back, keeping the meaning and adjusting cases/prepositions.",
@@ -140880,11 +140994,11 @@
           ],
           "paradigms": [
             {
-              "title": "Function-verb constructions and their simple-verb equivalent",
-              "note": "A Funktionsverbgefüge = a semantically 'light' verb (stellen, nehmen, üben, ziehen, treffen …) + a noun that carries the real meaning. Learn each as a fixed chunk, together with its preposition/case. The right column shows the plain verb it replaces.",
+              "title": "Function-verb constructions and meaning-preserving paraphrases",
+              "note": "Learn the whole construction, including case and preposition. The alternative should preserve what the source presents as completed, ongoing, available or caused.",
               "headers": [
                 "Funktionsverbgefüge",
-                "= simple verb",
+                "Paraphrase in this example",
                 "Register / nuance",
                 "Beispiel"
               ],
@@ -140936,6 +141050,30 @@
                   "sich widersetzen",
                   "formal",
                   "Die Anwohner leisteten dem Projekt Widerstand."
+                ],
+                [
+                  "zur Verfügung stehen",
+                  "für jemanden verfügbar sein",
+                  "Availability; the provider can remain unknown",
+                  "Die Unterlagen stehen dem Team zur Verfügung."
+                ],
+                [
+                  "in Betrieb nehmen",
+                  "anfangen, etwas zu benutzen",
+                  "Start of operation, with an actor",
+                  "Das Labor nimmt das Gerät in Betrieb."
+                ],
+                [
+                  "in Betrieb sein",
+                  "laufen / funktionieren",
+                  "Ongoing operational state in this context",
+                  "Das Gerät ist seit heute in Betrieb."
+                ],
+                [
+                  "in Betrieb halten",
+                  "dafür sorgen, dass etwas weiterläuft",
+                  "Caused continuation",
+                  "Die Techniker halten das Gerät in Betrieb."
                 ]
               ]
             },
@@ -141154,9 +141292,9 @@
               "difficulty": "easy"
             },
             {
-              "problem": "Nenne das einfache Verb zu diesen Gefügen: (a) in Frage stellen, (b) eine Entscheidung treffen, (c) Stellung nehmen.",
-              "hint": "Jeweils ein einziges Verb.",
-              "answer": "(a) bezweifeln, (b) entscheiden, (c) sich äußern.",
+              "problem": "Paraphrase (a) Die Firma stellte Geräte zur Verfügung. (b) Die Geräte standen seit März zur Verfügung. (c) Der Rat nahm zu dem Bericht Stellung.",
+              "hint": "Keep the actor in (a), ongoing availability in (b) and a position on the report in (c).",
+              "answer": "(a) Die Firma stellte Geräte bereit. (b) Die Geräte waren seit März verfügbar. (c) Der Rat äußerte sich zu dem Bericht. Do not invent a provider in (b) or a judgement in (c).",
               "difficulty": "easy"
             },
             {
@@ -141188,12 +141326,18 @@
               "answer": "Die Verwaltung prüft Ihren Antrag. Internal heading: Prüfung des Antrags. The reader-facing version makes the actor explicit.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Rewrite a note precisely: The new team started operating the service in May. It continued running, and a different team kept it running.",
+              "hint": "Use in Betrieb nehmen, in Betrieb sein and in Betrieb halten only where they preserve the relevant event or state.",
+              "answer": "Das neue Team nahm den Dienst im Mai in Betrieb. Der Dienst blieb in Betrieb. Ein anderes Team hielt ihn in Betrieb. Accept blieb betriebsbereit only when the source means ready to run rather than actually operating.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
             {
               "question": "What is a Funktionsverbgefüge, and why not just use the simple verb?",
-              "answer": "It is a fixed combination of a semantically weak 'function verb' (stellen, nehmen, üben, treffen …) and a nominal element that carries the meaning (e.g. 'Kritik üben' = kritisieren). It belongs to a formal, detached register and often lets you nominalize and modify the action (e.g. 'scharfe Kritik üben'), which the plain verb cannot do as easily.",
+              "answer": "This lesson groups several conventional noun–verb combinations together. Some have a near equivalent, such as eine Entscheidung treffen and entscheiden. In others the light verb contributes aspect or causation, as in in Betrieb nehmen, in Betrieb sein and in Betrieb halten. Test the whole sentence.",
               "type": "concept"
             },
             {
@@ -141222,6 +141366,11 @@
             {
               "file": "AUTHORITATIVE_RESEARCH.md",
               "location": "DE-GOETHE-B2; DE-CEFR-2020; DE-BAMF-ORIENTATION; DE-DW-VIDEO",
+              "role": "primary"
+            },
+            {
+              "file": "AUTHORITATIVE_RESEARCH.md",
+              "location": "What a function verb contributes to meaning",
               "role": "primary"
             }
           ],
@@ -141458,7 +141607,7 @@
           },
           "voice_activity": "Use this lesson’s can-do goal and vocabulary in a short exchange. The tutor asks one question, waits, prompts one high-value repair, and changes one detail. Finish by summarizing the exchange without reading the model. Written dialogue alone is not listening evidence.",
           "key_points": [
-            "Formal written and spoken German prefers the nominal style (Nominalstil): where everyday speech uses a full verb, an essay or official text packs the action into a noun plus a light 'function verb'. ",
+            "Check who does what and whether the expression presents a change, an ongoing state or a cause.",
             "Recognise and correctly use the most frequent Funktionsverbgefüge (zur Verfügung stellen, in Frage stellen, Stellung nehmen).",
             "Transform a verbal sentence into nominal style and back, keeping the meaning and adjusting cases/prepositions."
           ],
@@ -141542,7 +141691,7 @@
                 },
                 {
                   "label": "Function-verb constructions and their simple-verb equivalent",
-                  "detail": "A Funktionsverbgefüge = a semantically 'light' verb (stellen, nehmen, üben, ziehen, treffen …) + a noun that carries the real meaning. Learn each as a fixed chunk, together with its preposition/case. The right column shows the plain verb it replaces."
+                  "detail": "Learn the whole construction, including case and preposition. The alternative should preserve what the source presents as completed, ongoing, available or caused."
                 },
                 {
                   "label": "Verbal style ↔ Nominal style — the transformation",
@@ -141567,12 +141716,12 @@
               ],
               "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
               "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
-              "alt_text": "Nominalstil und Funktionsverbgefüge (Nominal style) includes: Can do: Recognise and correctly use the most frequent Funktionsverbgefüge (zur Verfügung stellen, in Frage stellen, Stellung nehmen).; Can do: Transform a verbal sentence into nominal style and back, keeping the meaning and adjusting cases/prepositions.; Can do: Form abstract nouns from verbs with the productive suffixes -ung, -heit/-keit and -nahme.; Can do: Use the abstract prefix verbs (ver-, ent-, zer-, miss-, be-) with their correct nuance and objects.; Can do: Judge register: choose nominal style for formal texts and know when the verbal style is clearer.; Function-verb constructions and their simple-verb equivalent: A Funktionsverbgefüge = a semantically 'light' verb (stellen, nehmen, üben, ziehen, treffen …) + a noun that carries the real meaning. Learn each as a fixed chunk, together with its preposition/case. The right column shows the plain verb it replaces.; Verbal style ↔ Nominal style — the transformation: Nominalstil turns a subordinate clause into a prepositional phrase with an abstract noun. The conjunction becomes a preposition; the verb becomes its noun; the subject/object often move into the genitive. Useful for compression, but too much of it sounds like officialese (Amtsdeutsch).; Nominalizing suffixes — from verb/adjective to abstract noun: These suffixes drive the nominal style. Note the fixed gender each suffix gives, which lets you predict the article of new abstract nouns.; Abstract prefix verbs — meaning shift by prefix: The same root changes meaning sharply with each prefix. ent- = removal/beginning, ver- = away/wrongly/completely, zer- = apart/to pieces, miss- = wrongly/badly, be- = makes an intransitive verb transitive.; Interaction: A colleague helps another turn everyday phrasing into the nominal style expected in an official letter.; Interaction: A teacher explains when nominal style helps and when it obscures..",
+              "alt_text": "Nominalstil und Funktionsverbgefüge (Nominal style) includes: Can do: Recognise and correctly use the most frequent Funktionsverbgefüge (zur Verfügung stellen, in Frage stellen, Stellung nehmen).; Can do: Transform a verbal sentence into nominal style and back, keeping the meaning and adjusting cases/prepositions.; Can do: Form abstract nouns from verbs with the productive suffixes -ung, -heit/-keit and -nahme.; Can do: Use the abstract prefix verbs (ver-, ent-, zer-, miss-, be-) with their correct nuance and objects.; Can do: Judge register: choose nominal style for formal texts and know when the verbal style is clearer.; Function-verb constructions and their simple-verb equivalent: Learn the whole construction, including case and preposition. The alternative should preserve what the source presents as completed, ongoing, available or caused.; Verbal style ↔ Nominal style — the transformation: Nominalstil turns a subordinate clause into a prepositional phrase with an abstract noun. The conjunction becomes a preposition; the verb becomes its noun; the subject/object often move into the genitive. Useful for compression, but too much of it sounds like officialese (Amtsdeutsch).; Nominalizing suffixes — from verb/adjective to abstract noun: These suffixes drive the nominal style. Note the fixed gender each suffix gives, which lets you predict the article of new abstract nouns.; Abstract prefix verbs — meaning shift by prefix: The same root changes meaning sharply with each prefix. ent- = removal/beginning, ver- = away/wrongly/completely, zer- = apart/to pieces, miss- = wrongly/badly, be- = makes an intransitive verb transitive.; Interaction: A colleague helps another turn everyday phrasing into the nominal style expected in an official letter.; Interaction: A teacher explains when nominal style helps and when it obscures..",
               "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
               "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ],
-          "explanation": "A nominal style helps package stable concepts, such as die Prüfung des Antrags. A finite verb makes an actor or expected action easier to see. Use an established collocation such as eine Entscheidung treffen instead of replacing every verb with a noun."
+          "explanation": "A nominal style helps package stable concepts, such as die Prüfung des Antrags. A finite verb makes an actor or expected action easier to see. Use an established collocation such as eine Entscheidung treffen instead of replacing every verb with a noun.\n\nCompare Der Betrieb nahm das Gerät in Betrieb, Das Gerät war in Betrieb and Der Betrieb hielt das Gerät in Betrieb. The first reports a start, the second an ongoing state, and the third active maintenance."
         }
       ],
       "visuals": [
@@ -148184,9 +148333,9 @@
               "difficulty": "easy"
             },
             {
-              "problem": "Warum schreibt man „Die Abgeordneten sagten, sie hätten keine Kenntnis davon“ und nicht „… sie haben …“?",
-              "hint": "Look at the wir/sie-plural forms.",
-              "answer": "Weil der Konjunktiv I Plural („sie haben“) mit dem Indikativ identisch ist; man weicht deshalb auf die Ersatzform Konjunktiv II („sie hätten“) aus, damit die indirekte Rede erkennbar bleibt.",
+              "problem": "Why can formal reporting use „Die Abgeordneten sagten, sie hätten keine Kenntnis davon“? Give another clearly attributed form suitable in a less formal context.",
+              "hint": "Test whether the plural Konjunktiv I form has a distinct ending, then keep the source explicit.",
+              "answer": "Sie haben is also the indicative, so hätten provides a distinct formal reporting form. An attributed indicative can be valid, for example: Die Abgeordneten sagten, dass sie keine Kenntnis davon haben. Use the register and timeline of the task. Neither construction proves what the deputies knew.",
               "difficulty": "medium"
             },
             {
@@ -148218,6 +148367,12 @@
               "hint": "Distinguish source statements, confirmed detail and any open conflict.",
               "answer": "Der Auftragnehmer erklärte, die Reparatur sei abgeschlossen. Die Hausverwaltung meldete dagegen, eine Prüfung stehe noch aus. Das Protokoll bestätigt nur den vorgesehenen Prüftermin. Der Abschluss ist damit nicht belegt.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Write two short paragraphs. The committee claims every application was read. The audit lists only every third application as checked and says it cannot evaluate the others.",
+              "hint": "Renew the attribution when you change source, and distinguish incomplete verification from proof of neglect.",
+              "answer": "Der Ausschuss erklärte, alle Anträge seien gelesen worden. Der Bericht der Prüfstelle belegt die Prüfung jedes dritten Antrags. Über die übrigen Anträge trifft er keine Aussage. Check that both source attributions remain visible and that the audit is not misreported as proof that the other applications were ignored.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -193344,7 +193499,38 @@
               "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ],
-          "explanation": "An idiom can fit one conversation and sound off in another. Compare a casual expression with a neutral report, keeping the intended meaning. Track which collocation normally goes with each register.\n\nCheck what must carry over across a friend, a colleague and an institution: participants, action, negation, relative certainty and purpose. A regional term may need glossing for the audience, but the underlying message should survive.\n\nGerman has national and regional standard variants as well as local dialects. In much of southern Germany, Austria and Switzerland, Ich bin lange gesessen is a familiar regional standard variant. Ich habe lange gesessen is common farther north. Both keep the same account of sitting. For a broader audience, distinguish a conventional standard variant from a phrase that needs explanation."
+          "explanation": "An idiom can fit one conversation and sound off in another. Compare a casual expression with a neutral report, keeping the intended meaning. Track which collocation normally goes with each register.\n\nCheck what must carry over across a friend, a colleague and an institution: participants, action, negation, relative certainty and purpose. A regional term may need glossing for the audience, but the underlying message should survive.\n\nGerman has national and regional standard variants as well as local dialects. In much of southern Germany, Austria and Switzerland, Ich bin lange gesessen is a familiar regional standard variant. Ich habe lange gesessen is common farther north. Both keep the same account of sitting. For a broader audience, distinguish a conventional standard variant from a phrase that needs explanation.",
+          "learning_studios": [
+            {
+              "id": "DE-CURRICULUM-FINISH-B2-REGISTER",
+              "title": "One request for three relationships",
+              "provenance": "Original fictional course material. The scoring criteria apply to this task.",
+              "explanation": "The training rooms are reserved all morning. The assigned group needs a quiet room from 14:00 to 15:00. It can take Room B if the projector works. No room has yet been confirmed.",
+              "source_refs": [
+                {
+                  "file": "sources/CEFR_B2_German_Reference.md",
+                  "location": "Original local B2 content contract",
+                  "role": "supporting"
+                },
+                {
+                  "file": "AUTHORITATIVE_RESEARCH.md",
+                  "location": "DE-GOETHE-B2; DE-CEFR-2020; DE-BAMF-ORIENTATION; DE-DW-VIDEO",
+                  "role": "primary"
+                },
+                {
+                  "file": "evidence/ids-regional-perfect.md",
+                  "location": "Regional variants of the perfect",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Ask a friend, the project colleague and the office for the same arrangement. Then ask a partner to change the time unexpectedly.",
+                  "answer": "Friend: Kannst du nachsehen, ob wir Raum B von zwei bis drei nutzen können? Wir brauchen den Beamer. Colleague: Könntest du bitte prüfen, ob Raum B von 14 bis 15 Uhr frei ist und ob der Beamer funktioniert? Office: Sehr geehrte Damen und Herren, unsere Gruppe benötigt von 14 bis 15 Uhr einen ruhigen Raum mit funktionsfähigem Beamer. Könnten Sie uns bitte mitteilen, ob Raum B in dieser Zeit zur Verfügung steht? Mit freundlichen Grüßen, Sam Ilic. Check the three messages for the same time, the same equipment condition and no confirmed booking. In a follow-up, check that the revised time survives the register change."
+                }
+              ]
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -193496,6 +193682,12 @@
               "hint": "Record source, main result, limit and decision separately. Give each audience the detail it can use.",
               "answer": "Score accurate attribution of all sources, precise statement of the most important limitation, a reasonable conditional recommendation and a response that incorporates the new fact without inventing evidence.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Independent dossier for a school committee. Notice A: „Ein Fahrradstellplatz wurde drei Wochen lang getestet. An Werktagen waren durchschnittlich 18 von 24 Plätzen belegt. Das Wetter war in dieser Zeit meist trocken.“ Report B: „An zwei Nachmittagen war der Zugang zum Hof versperrt. Der Hausdienst kann den Zugang morgens dauerhaft prüfen, aber am Nachmittag fehlt Personal.“ Survey C: „Von den 41 freiwilligen Antworten wünschen 25 einen überdachten Platz. Es ist nicht bekannt, wer den Platz bisher genutzt hat.“ Write a recommendation to the school committee and a two-sentence notice to students. Ask a partner to introduce a new operational constraint after your first recommendation.",
+              "hint": "Use the distinct evidence status of a count, an operations report and a voluntary survey. Keep a proposed change out of the notice until confirmed.",
+              "answer": "Model brief: Im Test waren werktags im Schnitt drei Viertel der Plätze belegt. Bei überwiegend trockenem Wetter wissen wir wenig über die Nutzung im Regen. Der Hausdienst meldet zwei versperrte Nachmittage und weist auf fehlendes Personal hin. Die Befragung zeigt einen Wunsch nach Überdachung unter den Freiwilligen. Ich empfehle einen längeren Test mit gesichertem Zugang, Wetterprotokoll und einer zusätzlichen Befragung der tatsächlichen Nutzenden. Notice: Die Schule prüft eine Verlängerung des Fahrradstellplatztests. Die Zugangszeiten ändern sich erst nach einer Bestätigung. Check one point each for precise uptake, correct survey scope, fair staffing constraint, conditional decision, audience shift, and response to the actual new constraint.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -194127,14 +194319,14 @@
           "practice_problems": [
             {
               "problem": "Rewrite the same note for a public summary. Keep the source of the statement clear and use teilnehmen an, sich beziehen auf, abhängen von and the dative form of Zeuge.",
-              "answer": "A possible rewrite: Der Ausschuss bezieht sich auf den Einwand. An der Sitzung nahm ein Zeuge teil. Der nächste Schritt hängt von seiner Aussage ab. Der Ausschuss hört einem glaubwürdigen Zeugen zu. The forms den Einwand, der Sitzung and einem glaubwürdigen Zeugen follow their own government. Ensure the paraphrase preserves that a decision still depends on evidence.",
+              "answer": "Die Arbeitsgruppe bezieht sich auf den schriftlichen Einwand. An der Anhörung nahm ein glaubwürdiger Zeuge teil. Die Aussage stammt von diesem glaubwürdigen Zeugen. Von seiner Aussage hängt ab, ob die Untersuchung fortgesetzt wird. Die schriftliche Einwendung bleibt davon unberührt. An der Anhörung and von diesem glaubwürdigen Zeugen use dative. Auf den schriftlichen Einwand uses accusative.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
             {
               "problem": "Hands-on practice. Reformulate this memo using sich beziehen auf, teilnehmen an and abhängen von. „Ein Sachverständiger war bei der Prüfung dabei. Die Entscheidung ist vom Bericht des Sachverständigen abhängig. Der Ausschuss verweist auf einen schriftlichen Hinweis.“",
               "hint": "Choose the case from the governing phrase, then retain who participated and what the decision depends on.",
-              "answer": "Ein Sachverständiger nahm an der Prüfung teil. Der Ausschuss bezieht sich auf den schriftlichen Hinweis. Die Entscheidung hängt vom Bericht des Sachverständigen ab. The head after von is Bericht in the dative; des Sachverständigen marks whose report it is. Auf den Hinweis is accusative.",
+              "answer": "Ein Sachverständiger nahm an der Prüfung teil. Der Ausschuss bezieht sich auf einen schriftlichen Hinweis. Die Entscheidung hängt vom Bericht des Sachverständigen ab. The head after von is Bericht in the dative. Des Sachverständigen marks whose report it is. Auf einen Hinweis is accusative.",
               "difficulty": "hard"
             }
           ],
@@ -194213,13 +194405,13 @@
           "level": "C1",
           "title": "Nominalstil, Satzklammer und Informationsstruktur",
           "summary": "A nominal phrase can hold a stable heading, while finite verbs often make actors and next actions easier to follow. Put useful shared context first and important new information where the reader can find it. Under a determiner, expand a complex attribute from its head noun outward: die von der Verwaltung geprüften Unterlagen. Separate nominalizations that add useful precision from strings of nouns that hide the relationship.",
-          "explanation": "Original practice scenario\n\nNach der Prüfung der vollständig eingereichten Unterlagen kann die Verwaltung über den Antrag entscheiden. Für die Antragstellenden gilt: Reichen Sie zuerst alle Unterlagen ein. Sobald die Verwaltung sie geprüft hat, entscheidet sie über den Antrag.",
+          "explanation": "Original practice scenario\n\nNach der Prüfung der vollständig eingereichten Unterlagen kann die Verwaltung über den Antrag entscheiden. Für die Antragstellenden gilt: Reichen Sie zuerst alle Unterlagen ein. Nach der Prüfung kann die Verwaltung über Ihren Antrag entscheiden.",
           "cando": [
             "Move from a compact institutional formulation to plain instructions and back, preserving responsibility, sequence and eligibility."
           ],
           "key_points": [
             "Move from a compact institutional formulation to plain instructions and back, preserving responsibility, sequence and eligibility.",
-            "Model pattern: Nach der Prüfung entscheidet die Verwaltung. (one initial constituent, followed by finite verb)."
+            "Model pattern: Nach der Prüfung kann die Verwaltung entscheiden. (one initial constituent, followed by finite verb)."
           ],
           "connections": [
             "Retrieve first: 12.2 Nebensätze mit weil, dass, wenn (Subordinate clauses); 20.2 Nominalstil und Funktionsverbgefüge (Nominal style); 21.2 Erweiterte Partizipien und Attribute (Extended participial attributes)",
@@ -194242,7 +194434,7 @@
               "rows": [
                 [
                   "topic first",
-                  "Nach der Prüfung entscheidet die Verwaltung.",
+                  "Nach der Prüfung kann die Verwaltung entscheiden.",
                   "one initial constituent, followed by finite verb"
                 ],
                 [
@@ -194322,8 +194514,8 @@
           ],
           "practice_problems": [
             {
-              "problem": "Write a two-line service update and a formal heading for the same process. State what happens when an attachment is missing.",
-              "answer": "Status: Ihre Unterlagen sind eingegangen. Fehlt eine Anlage, meldet sich die Verwaltung vor der Entscheidung bei Ihnen. Heading: Prüfung eingereichter Antragsunterlagen. Keep the actor, sequence and condition clear. A heading can be compact because the details remain in the message.",
+              "problem": "Write two lines for the applicant and a formal heading for the process. Use the scenario to explain what the authority can do after reviewing a complete application. Does the source say what happens if an attachment is missing?",
+              "answer": "Status: Reichen Sie bitte zuerst alle Unterlagen ein. Nach der Prüfung kann die Verwaltung über Ihren Antrag entscheiden. Heading: Prüfung vollständig eingereichter Antragsunterlagen. The source gives no instruction for a missing attachment.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
@@ -194346,7 +194538,7 @@
               "Move from a compact institutional formulation to plain instructions and back, preserving responsibility, sequence and eligibility."
             ],
             "explain": [
-              "Explain why Nach der Prüfung entscheidet die Verwaltung. works in this context."
+              "Explain why Nach der Prüfung kann die Verwaltung entscheiden. works in this context."
             ],
             "debug": [
               "Identify one point where the proposed message changes a source fact, relationship or register, then repair it with the reason."
@@ -194397,7 +194589,7 @@
                 }
               ],
               "purpose": "Compare the language choices available in this scenario.",
-              "caption": "Use the branches to identify why Nach der Prüfung entscheidet die Verwaltung. fits its role.",
+              "caption": "Use the branches to identify why Nach der Prüfung kann die Verwaltung entscheiden. fits its role.",
               "alt_text": "Nominalstil, Satzklammer und Informationsstruktur. topic first: one initial constituent, followed by finite verb; process: actor and action explicit; heading: genitive plus adjectival ending; condition: connected conditional clauses",
               "question": "Was hilft der Leserin in einer Service-Mail mehr: Prüfung eingereichter Unterlagen oder Die Verwaltung prüft Ihre Unterlagen?",
               "answer": "The finite clause names who acts and whose documents are involved. The shorter nominal phrase works as a heading when the message supplies those details."
@@ -194543,7 +194735,7 @@
           "practice_problems": [
             {
               "problem": "Report the two speaker claims indirectly, then state the independently confirmed fact and one remaining uncertainty.",
-              "answer": "Die Sprecherin sagte, der Dienst sei wieder stabil und man habe am Dienstag zwei Fehler behoben. Bestätigt ist laut Betriebsprotokoll der Neustart. Ob der Dienst dauerhaft stabil läuft, bleibt offen. Separate attribution, corroboration and uncertainty.",
+              "answer": "Die Sprecherin sagte, der Dienst sei wieder stabil und man habe am Dienstag zwei Fehler behoben. Das Betriebsprotokoll bestätigt den Zeitpunkt des Neustarts. Ob der Dienst dauerhaft stabil läuft, bleibt offen. Separate attribution, corroboration and uncertainty.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
@@ -194739,14 +194931,14 @@
           "practice_problems": [
             {
               "problem": "Write an executive note that acknowledges both sources, recommends a next step and specifies what would count against it.",
-              "answer": "Im Team Nord gingen die Wartezeiten zurück. Der Personalrat weist darauf hin, dass die Teilnahme freiwillig war. Deshalb empfehle ich einen zweiten Pilotversuch mit einem anderen Team. Bleiben die Wartezeiten dort unverändert oder steigen die Rückfragen, sollten wir die Einführung neu bewerten. Avoid presenting the observed decline as a verified causal effect.",
+              "answer": "Der internen Notiz zufolge sank im Team Nord während der vierwöchigen Testphase die mittlere Wartezeit. Andere Teams wurden nicht untersucht. Der Personalrat weist auf die freiwillige Teilnahme und mögliche zusätzliche Rückfragen bei einer Einführung für alle hin. Ich empfehle einen zweiten Pilotversuch mit einem anderen Team. Bleibt die mittlere Wartezeit dort unverändert oder nehmen die Rückfragen zu, sollten wir die Einführung neu bewerten.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
             {
               "problem": "Source 1 says „Die Umstellung senkte die Zahl der Papierformulare im Bürgerbüro.“ Source 2 says „Die Telefonanfragen stiegen in derselben Woche. Saisonale Effekte wurden nicht erfasst.“ Draft a qualified recommendation and identify data that might change your view.",
               "hint": "Describe each observed measure, then choose a decision trigger and a way to collect comparable data.",
-              "answer": "Die erste Meldung führt den Rückgang der Papierformulare auf die Umstellung zurück. Zugleich gingen mehr Anrufe ein; saisonale Effekte wurden nicht erfasst. Ich empfehle eine befristete Fortsetzung mit Vergleichswochen. Steigt der gesamte Bearbeitungsaufwand, sollten wir den Ablauf anpassen. This weighs two measures and avoids concluding that the form caused the extra calls.",
+              "answer": "Die erste Meldung führt den Rückgang der Papierformulare auf die Umstellung zurück. In derselben Woche gingen mehr Anrufe ein. Saisonale Effekte wurden nicht erfasst. Ich empfehle eine befristete Fortsetzung mit Vergleichswochen. Steigt der gesamte Bearbeitungsaufwand, sollten wir den Ablauf anpassen. This weighs two measures without attributing the extra calls to the change.",
               "difficulty": "hard"
             }
           ],
@@ -194959,7 +195151,7 @@
           "practice_problems": [
             {
               "problem": "Write a formal request for submission on Monday and a message to a colleague. Preserve the reporting deadline and avoid turning an individual decision into a general extension.",
-              "answer": "Formal: Sehr geehrte Damen und Herren, wegen der angekündigten Systemwartung bitte ich um eine Verlängerung meiner Antragsfrist bis Montag. Könnten Sie mir bis Mittwoch mitteilen, ob das möglich ist? Colleague: Donnerstag fällt der Upload aus. Melde dich bei Schwierigkeiten bis Mittwoch beim Sekretariat. Eine Verlängerung gilt erst nach individueller Bestätigung.",
+              "answer": "Formal, send by Wednesday: Sehr geehrte Damen und Herren, meine Antragsfrist endet am Freitag. Wegen der angekündigten Systemwartung am Donnerstag melde ich mich beim Sekretariat und bitte um eine Einzelfallprüfung, ob ich meine Unterlagen am Montag einreichen darf. Colleague: Der Upload ist am Donnerstag wegen der Wartung nicht möglich. Melde dich bei Schwierigkeiten bis Mittwoch beim Sekretariat. Eine Verlängerung wird für jeden Fall einzeln geprüft.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
@@ -195154,8 +195346,8 @@
           ],
           "practice_problems": [
             {
-              "problem": "As moderator, ask one neutral question, propose a split schedule and record the response only if the parties explicitly agree.",
-              "answer": "Welche Nachmittage benötigen Sie zwingend? Wäre ein Wechselmodell an zwei Tagen denkbar? Eine tragfähige Zusammenfassung lautet: Einen Test am Dienstag haben beide bestätigt. Für Donnerstag fehlt noch eine Zusage. Keep the unresolved point visible.",
+              "problem": "As moderator, ask one neutral question, propose a split schedule and write a decision record based only on the supplied dialogue.",
+              "answer": "Klärungsfrage: Welche Nachmittage brauchen Sie unbedingt für den Zugang? Vorschlag: Könnte Gruppe A den Raum dienstags nutzen und Gruppe B donnerstags ungestört arbeiten? Protokoll: Die Arbeitszeiten und der Zugang sind noch zu klären. Das vorgeschlagene Wechselmodell ist von keiner Seite bestätigt.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
@@ -195570,13 +195762,13 @@
           ],
           "practice_problems": [
             {
-              "problem": "Draft a reply requesting review because your confirmation was uploaded before the deadline. Give evidence and a next step without asserting any guaranteed exception.",
-              "answer": "Sehr geehrte Damen und Herren, laut Upload-Bestätigung habe ich den Nachweis vor Ablauf der Frist eingereicht. Die Bestätigung füge ich bei. Ich bitte darum, die Zurückstellung zu prüfen und mir mitzuteilen, ob weitere Unterlagen erforderlich sind. Keep the request and evidence distinct. The source grants no automatic approval.",
+              "problem": "Your fictional case file shows a 30 June deadline. The upload confirmation records receipt of the attendance certificate on 28 June at 14:10. Ask the office to review the decision, cite the evidence and name a next step. Leave any exception open.",
+              "answer": "Sehr geehrte Damen und Herren, die beigefügte Upload-Bestätigung weist den Eingang meiner Teilnahmebestätigung am 28. Juni um 14:10 Uhr aus. Die Frist endete am 30. Juni. Ich bitte Sie, die Zurückstellung zu prüfen und mir mitzuteilen, ob weitere Unterlagen erforderlich sind. The receipt supplies the evidence, and a review remains a request.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
             {
-              "problem": "Fictional notice: „Zugang zum Archiv wird nach Vorlage eines Ausweises gewährt. Liegt eine schriftliche Genehmigung vor, kann das Archiv Sondertermine anbieten. Für die gewünschte Woche wurde bislang kein Termin bestätigt.“ Draft a two-sentence reply.",
+              "problem": "Fictional notice: „Zugang zum Archiv wird nach Vorlage eines Ausweises gewährt. Liegt eine schriftliche Genehmigung vor, kann das Archiv Sondertermine anbieten. Für die gewünschte Woche wurde bislang kein Termin bestätigt.“ Your fictional case file contains the necessary written approval. Draft a two-sentence reply, and leave appointment availability open.",
               "hint": "Ask for one action related to the stated condition. Do not report the appointment as booked.",
               "answer": "Die schriftliche Genehmigung füge ich bei. Bitte prüfen Sie, ob in der gewünschten Woche ein Sondertermin möglich ist, und teilen Sie mir gegebenenfalls einen Termin mit. The request provides the supporting document and leaves the decision open.",
               "difficulty": "hard"
@@ -195791,14 +195983,14 @@
           "practice_problems": [
             {
               "problem": "Give one evidence-grounded interpretation of the review, then rewrite the internal version with a neutral collocation. Preserve uncertainty about the reviewer’s intention.",
-              "answer": "Die positive Formulierung könnte wegen des anschließenden Gegensatzes ironisch gemeint sein. Sachbericht: Der Ablauf geriet nach mehreren ausgefallenen Proben ins Stocken, und eine Rolle musste kurzfristig neu besetzt werden. Attribute interpretation and keep facts separate.",
+              "answer": "Die positive Formulierung könnte wegen des anschließenden Gegensatzes ironisch gemeint sein. Sachbericht: Laut Rezension fielen drei Proben aus. Zudem kam es kurzfristig zu einer Neubesetzung. The possible irony remains an interpretation. The cancellation count and the recasting are attributed facts.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
             {
               "problem": "A review reads „Die Abstimmung verlief geradezu reibungslos. Einige Teams erfuhren erst nach der Sitzung, dass sie mit abstimmen sollten.“ Explain one evidence-based reading and turn it into a neutral update for the teams.",
               "hint": "Identify a quoted expression and a conflicting fact. In the neutral version report the sequence alone.",
-              "answer": "Geradezu reibungslos könnte ironisch gemeint sein, weil einige Teams zu spät von ihrer Beteiligung erfuhren. Neutral: Einige Teams wurden erst nach der Sitzung über ihre vorgesehene Teilnahme an der Abstimmung informiert. The neutral version leaves the author’s intent undecided.",
+              "answer": "Geradezu reibungslos könnte ironisch gemeint sein, weil einige Teams zu spät von ihrer Beteiligung erfuhren. Neutral: Einige Teams erfuhren erst nach der Sitzung von ihrer vorgesehenen Beteiligung an der Abstimmung. The neutral version keeps the source sequence and leaves the author’s intent undecided.",
               "difficulty": "hard"
             }
           ],
@@ -195986,7 +196178,7 @@
           ],
           "practice_problems": [
             {
-              "problem": "Record a two-minute exchange. Repair a misunderstood date and a misunderstood person. Without reading a script, answer a partner’s unexpected question about a moved meeting.",
+              "problem": "Your partner thinks Frau Weber sends the report on Tuesday. The current note says that Herr Nowak sends it on Monday. Record a two-minute exchange that corrects both details. Then respond to an unplanned question from the partner about a moved meeting.",
               "answer": "One possible clarification: Nicht Frau Weber, sondern Herr Nowak schickt den Bericht. AM MONTAG geht er raus. If the listener can correctly repeat both details, annotate the exact line and pause that helped. A written script alone cannot evaluate intelligibility or spontaneous follow-up.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
@@ -196217,7 +196409,7 @@
           "practice_problems": [
             {
               "problem": "Compare both sources. Write a concise recommendation to management and a practical update for residents. Defend one trade-off in a live exchange, respond to a changed budget condition, then repeat with unseen source material after a gap.",
-              "answer": "A strong response distinguishes bookings from attendance, names staffing and time-limited funding, and proposes a reviewable next move. A management brief can propose a limited continuation with measured overtime. A resident message says whether appointments are available and when to check again. In a live defence, preserve the distinction under an unplanned objection.",
+              "answer": "A strong response distinguishes bookings from attendance, names the reported overtime and time-limited pilot funding, and proposes a reviewable next move. Management: Ich empfehle, den Versuch nur befristet fortzusetzen und die Überstunden sowie Buchungen und tatsächliche Teilnahme auszuwerten. Residents: Ob die Abendtermine weiter angeboten werden, ist noch nicht bestätigt. Bitte erkundigen Sie sich bei der Stadt nach den aktuellen Buchungsmöglichkeiten. In the oral defence, respond to the newly supplied budget condition before revising either message.",
               "hint": "Check form and meaning against the original scenario before viewing the model response.",
               "difficulty": "hard"
             },
@@ -197377,7 +197569,7 @@
         {
           "id": "de.a1.grammar.04.present-tense-and-verb-second-order",
           "title": "Present Tense And Verb-Second Order",
-          "explanation": "In a German main clause, the finite verb occupies **position 2**. Position means a sentence constituent, not necessarily the second written word.",
+          "explanation": "In a German main clause, the finite verb occupies **position 2**. Position means a sentence constituent, not necessarily the second written word.\n\nIn a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here.",
           "patterns": [
             "Start from the infinitive stem and add the person ending.",
             "If time or place comes first, the subject moves after the verb.",
@@ -197395,9 +197587,13 @@
             {
               "de": "Am Montag arbeitet Anna.",
               "en": "Anna works on Monday."
+            },
+            {
+              "de": "Heute hat mir meine Nachbarin geholfen.",
+              "en": "Today my neighbour helped me."
             }
           ],
-          "common_error": "Do not keep subject-verb order after moving another constituent to the first position.",
+          "common_error": "Count the first constituent and the finite verb. The subject can appear later in the clause, as in Heute hat mir meine Nachbarin geholfen.",
           "practice": [
             {
               "question": "Reconstruct this model in German, then explain the target pattern: I study German today.",
@@ -197417,6 +197613,11 @@
             {
               "question": "Identify and explain the main error to avoid in this domain.",
               "answer": "Do not keep subject-verb order after moving another constituent to the first position."
+            },
+            {
+              "question": "Why is Heute hat mir meine Nachbarin geholfen a V2 statement?",
+              "answer": "Heute is one constituent. Hat is the finite verb in position two. Meine Nachbarin follows mir and is the subject.",
+              "hint": "Count constituent position. Do not treat mir as the subject."
             }
           ],
           "transfer": "Produce a new real-life example using this pattern, explain its form and meaning, then repeat with a different context after a delay. A model reconstruction alone does not prove free production."
@@ -228539,14 +228740,14 @@
                 "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
               },
               "number_scope": {
-                "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Ratschläge gehört zum eigenen Lemma Ratschlag.",
+                "value": "Ein einzelner Hinweis kann ein Ratschlag heißen. Die Pluralform „Ratschläge“ gehört zum Lemma „Ratschlag“.",
                 "basis_type": "scoped-reference-review",
                 "source": "https://www.duden.de/rechtschreibung/Rat",
                 "basis": "Duden marks the recommendation/advice sense as without plural. Ratschlag is a separate entry: https://www.duden.de/rechtschreibung/Ratschlag."
               }
             },
             "review_boundary": "Required properties supplied for the declared use; source transcription and author analysis remain distinct. No whole-course factual certification.",
-            "binding_sha256": "94294b53d2a3355c4fd38f9d47a54d0ce87b94c43c8054057eda32ed0e39b33b"
+            "binding_sha256": "606a80a7161125b795de889f7e21bee44b9b52cbb3567f619d069629540d7f40"
           }
         },
         {
@@ -358406,7 +358607,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "6a972bc0543aa34a2a26158be8c138237bb688ebb5e659d5acc64ba66cbaa3a7",
+    "content_sha256": "935a0dd76bd0bbd42a7eb346cc2541ee9f1ed5d2aa2a67d75cf4e55aa80f467b",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

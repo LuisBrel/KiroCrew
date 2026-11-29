@@ -9,3 +9,13 @@ Reference checks: Council of Europe action-oriented approach https://www.coe.int
 The newly authored contrast clinics distinguish constituent position from word count, spatial destination from mere motion, relative-pronoun function from antecedent case, and reported attribution from proof of doubt.
 
 Practice reconstruction is controlled production, not free-production mastery. Audio and consequential pronunciation/level decisions require appropriate evidence; no audio assessment is claimed by a text-only guide.
+
+### Forms of address at work
+
+- Primary reference: https://www.goethe.de/de/m/spr/ueb/daa/all/ds0/ds1.html
+- Review scope: Goethe-Institut gives workplace examples. Usage depends on the setting and team practice. The course dialogues are original.
+
+### Finite verb position and postverbal ordering
+
+- Primary reference: https://grammis.ids-mannheim.de/vggf/2289
+- Review scope: IDS grammis identifies second constituent position for the finite verb. The middle-field account describes nominal subjects after pronominal objects: https://grammis.ids-mannheim.de/kontrastive-grammatik/4485. The examples here are original.

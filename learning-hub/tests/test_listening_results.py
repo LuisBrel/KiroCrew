@@ -15,6 +15,8 @@ import metrics_store
 import practice
 import render_bridge
 import server
+import tutor_context
+from coaching_engine import build_course_brief
 
 
 CATALOG = json.loads((PROTOCOL / 'knowledge/german-a1-b2/listening-studios.json').read_bytes())
@@ -61,6 +63,16 @@ def test_signed_listening_rescores_each_mode_without_affecting_quick_checks(isol
                                   ('german', 's-29-1', 'learning-german-fresh')):
         scoped = metrics_store.get_course_metrics(course, section_id=section, slot_key=slot, sync=False)
         assert 'listening_practice' not in scoped['evidence']
+
+    outline = {'units': [{'id': 'u29', 'title': 'Listening and mediation', 'sections': [
+        {'id': 's-29-1', 'title': 'Listening to a longer lecture'},
+    ]}]}
+    scope = {'section_id': 's-29-1', 'topic_id': 'section-29.1', 'outline': outline,
+             'record': {'course_id': 'german', 'progress': {'course_id': 'german', 'attempts': []}}}
+    carried = build_course_brief(None, 'german', **scope)
+    assert tutor_context.learner_evidence(carried)['listening_practice'] == evidence
+    fresh = build_course_brief(None, 'german', **scope, slot_key='learning-german-fresh', history=False)
+    assert 'listening_practice' not in tutor_context.learner_evidence(fresh)
 
 
 def test_listening_retry_is_atomic_and_scope_and_input_are_validated(isolated):

@@ -2827,6 +2827,14 @@
             {
               "misconception": "print and return are interchangeable",
               "correction": "Printing is an external effect; returning preserves composition."
+            },
+            {
+              "misconception": "Assigning a name in a function always changes the global name.",
+              "correction": "An assignment inside a function normally binds a local name. With global it can rebind the module name, or with nonlocal an enclosing function’s name. Local describes where code can find a binding. A closure can keep using that binding after the outer call returns."
+            },
+            {
+              "misconception": "A local variable disappears the moment the function returns.",
+              "correction": "Scope tells you where a name can be used. A new call gets fresh locals. A returned nested function can still use a captured binding from the earlier call."
             }
           ],
           "traps": [
@@ -17977,7 +17985,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "41d5ad8f72d880bc9c0bf752c1da4a1994f5eb6bf8d870ec940348a8ac19457c",
+    "content_sha256": "37eaaefb72995a1e54a695bd606b68b1c5f3416cb7a86f367099cc1bde4948a4",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

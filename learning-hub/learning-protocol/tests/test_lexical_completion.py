@@ -107,7 +107,7 @@ def test_rat_keeps_the_advice_sense_in_the_canonical_row_and_published_sources()
         projected=project(item)
         assert not projected['missing'] and not projected['errors']
         assert 'Ohne Plural' in projected['values']['plural']
-        assert 'eigene' in projected['values']['number_scope'] and 'Ratschlag' in projected['values']['number_scope']
+        assert 'Die Pluralform „Ratschläge“ gehört zum Lemma „Ratschlag“.' in projected['values']['number_scope']
         assert projected['origins']['plural']=='scoped-reference-review'
 
 
@@ -123,3 +123,4 @@ def test_specialist_c1_lesson_and_bank_use_the_same_complete_sense_metadata():
     assert 'Konjunktiv II' in modal['values']['verb_role']
     assert 'Ersatzinfinitiv' in modal['values']['partizip_ii']
     assert '%' not in groups['dec1.c1.bec9ec3491'][0]['meaning']
+    assert groups['dec1.c1.d34507dd84'][0]['meaning']=='intentional or deliberate (legal context)'

@@ -81,3 +81,37 @@ def test_lexicon_reexport_preserves_existing_ids_when_new_words_are_added(tmp_pa
     exporter.export_german()
     rows=[json.loads(x) for x in (lexicon/'a1.jsonl').read_text().splitlines()]
     assert next(x for x in rows if x['normalized_lemma']=='tisch')['id']=='de.a1.stable.table'
+
+
+def test_general_german_c1_models_keep_source_facts_and_modal_scope():
+    course=json.loads((ROOT/'input/german_a1_b2_researched/study_package.json').read_text())
+    sections={section['number']:section for unit in course['units'] if unit['title'].startswith('C1 -')
+              for section in unit['sections']}
+
+    def first(lesson):
+        return sections[lesson]['practice_problems'][0]
+
+    meeting=first('26.1')['answer']
+    assert all(word in meeting for word in ('Arbeitsgruppe','Anhörung','schriftlichen Einwand',
+                                             'von diesem glaubwürdigen Zeugen','Einwendung bleibt davon unberührt'))
+    assert 'Ausschuss' not in meeting and 'hört' not in meeting
+
+    decision=first('26.2')['answer']
+    assert 'Nach der Prüfung kann die Verwaltung über Ihren Antrag entscheiden' in decision
+    assert 'no instruction for a missing attachment' in decision
+    assert 'entscheidet sie über den Antrag' not in sections['26.2']['explanation']
+
+    agreement=first('28.2')['answer']
+    assert 'von keiner Seite bestätigt' in agreement
+    assert 'beide bestätigt' not in agreement
+
+    review=first('30.1')['answer']
+    assert 'könnte' in review and 'Laut Rezension fielen drei Proben aus' in review
+    assert 'geriet' not in review
+
+    assert 'Zeitpunkt des Neustarts' in first('27.1')['answer']
+    assert 'vierwöchigen Testphase die mittlere Wartezeit' in first('27.2')['answer']
+    assert 'bis Mittwoch mitteilen' not in first('28.1')['answer']
+    assert '28 June at 14:10' in first('29.2')['problem'] and '28. Juni um 14:10 Uhr' in first('29.2')['answer']
+    assert all(name in first('30.2')['problem'] for name in ('Frau Weber','Herr Nowak'))
+    assert 'noch nicht bestätigt' in first('31.1')['answer']

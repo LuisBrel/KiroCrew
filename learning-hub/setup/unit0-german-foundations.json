@@ -86,9 +86,9 @@
       "prereq_ids": [
         "DE0.1"
       ],
-      "plain_english_hook": "When a friend asks about your plans, you can start with who is going or when you are going. In a simple German statement that can stand on its own, the action word keeps the same place either way.",
-      "summary": "In German declarative main clauses, V2 keeps the verb that changes with the subject in the second position.",
-      "intuitive_explanation": "Say `Ich lerne Deutsch` (‘I study German’). Start with `Heute` (‘today’) and you get `Heute lerne ich Deutsch`. The first position holds one meaningful piece, which can be several words. In declarative main clauses, the finite verb (the form that changes with the subject) takes the second position. This is called verb-second, or V2. Count sentence parts, not words. Compare Ich lerne. Heute lerne ich. Heute Morgen lerne ich. Heute Morgen moves together as one time expression, so lerne is still the second part.",
+      "plain_english_hook": "You can start a main statement with the person or the time. The finite verb keeps its second position. It can describe an action, a state or serve as a helping verb.",
+      "summary": "In a German declarative main clause, the finite or conjugated verb occupies the second constituent position. The subject need not come immediately after it. In Heute hat mir meine Nachbarin geholfen, hat is finite and meine Nachbarin is the subject after mir.",
+      "intuitive_explanation": "Say `Ich lerne Deutsch` (‘I study German’). Start with `Heute` (‘today’) and you get `Heute lerne ich Deutsch`. The first position holds one meaningful piece, which can be several words. In declarative main clauses, the finite verb (the form that changes with the subject) takes the second position. This is called verb-second, or V2. Count sentence parts, not words. Compare Ich lerne. Heute lerne ich. Heute Morgen lerne ich. Heute Morgen moves together as one time expression, so lerne is still the second part. In a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here.",
       "tiered_examples": {
         "everyday": "Texting a friend, `Ich komme später` means ‘I’ll come later.’ With the time up front, `Später komme ich` keeps `komme` in its usual statement position.",
         "academic": "A textbook describes a trip with `Die Klasse fährt nach Bonn`. To set the scene, write `Am Freitag fährt die Klasse nach Bonn`. `Am Freitag` fills one opening position.",
@@ -148,9 +148,21 @@
           "type": "foundation",
           "hint": "Look for a complete time expression.",
           "answer": "`Um acht Uhr`. The next position contains `beginnt`."
+        },
+        {
+          "question": "In Heute hat mir meine Nachbarin geholfen, which word is finite, and which group is the subject?",
+          "type": "standard",
+          "hint": "Find the form that agrees with my neighbour. Mir means to me.",
+          "answer": "Hat is the finite verb in second constituent position. Meine Nachbarin is the subject and comes after mir. Geholfen is the participle."
+        },
+        {
+          "question": "Make three statements from wir / heute Abend / lernen; der Bus / morgen früh / kommen; ich / am Montag / arbeiten. Put each time phrase first.",
+          "type": "standard",
+          "hint": "Each full time phrase counts as one group.",
+          "answer": "Heute Abend lernen wir. Morgen früh kommt der Bus. Am Montag arbeite ich. Check one finite verb after the opening time phrase and the right agreement each time. A later check uses three different times, subjects and verbs without looking at these models."
         }
       ],
-      "deep_formal_note": "The topological model calls the first field the Vorfeld and the finite-verb position the left bracket in V2 declarative main clauses. A yes/no question commonly begins with its finite verb (`Lernst du Deutsch?`), and a basic clause introduced by `weil` places its finite verb at the end (`weil ich Deutsch lerne`). Compare the two parts of the Satzklammer in DE0.6."
+      "deep_formal_note": "The topological model calls the first field the Vorfeld and the finite-verb position the left bracket in V2 declarative main clauses. A yes/no question commonly begins with its finite verb (`Lernst du Deutsch?`), and a basic clause introduced by `weil` places its finite verb at the end (`weil ich Deutsch lerne`). Compare the two parts of the Satzklammer in DE0.6. https://grammis.ids-mannheim.de/kontrastive-grammatik/4485"
     },
     {
       "id": "DE0.3",

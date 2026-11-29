@@ -280,6 +280,12 @@
           "type": "standard",
           "hint": "Keep `mit dem`. A participle before this dative noun ends in `-en`.",
           "answer": "`mit dem gestern neu kalibrierten Sensor`"
+        },
+        {
+          "question": "Expand „der bis Freitag von der Fachstelle zu prüfende Antrag“. Then change it to a report about a review that is already finished.",
+          "type": "standard",
+          "hint": "Keep the deadline and reviewing body in both. Express the required action and the completed one separately.",
+          "answer": "Requirement: der Antrag, den die Fachstelle bis Freitag prüfen muss. Completed action: der Antrag, den die Fachstelle bis Freitag geprüft hat. Also accept passive relative clauses that preserve die Fachstelle, bis Freitag and the task’s modality or completion."
         }
       ],
       "deep_formal_note": "An attributive participle inflects like an adjective, so its ending depends on case, gender, number, and the determiner. Partizip I typically attributes an active process (`die wartenden Gäste`). Partizip II can have passive or resultative force (`das reparierte Gerät`) and can also describe a completed change involving the noun itself (`die verblühte Blume`). Its availability depends on the verb and the noun’s semantic role. The attributive gerundive (`die zu prüfenden Daten`) can encode necessity or possibility according to context. Recover concrete tense and voice from context when expanding any of these phrases. Expand an attribute to a relative clause to inspect what still transfers. Die gestern veröffentlichte Studie becomes die Studie, die gestern veröffentlicht wurde. If you require a specific actor, sequence or distinction between a required and a completed action, retain enough language to express it when compressing or expanding."

@@ -175,11 +175,12 @@ class UnifiedForgeTests(unittest.TestCase):
         a1 = by_slug["german_a1"]
         self.assertEqual(a1["provenance_status"], "local_sources_complete")
         self.assertTrue(a1["reproducibly_grounded"])
-        self.assertEqual(a1["generated_source_count"], len(GERMAN_A1_SOURCES))
         self.assertEqual(a1["missing_generated_sources"], [])
         course = ROOT / "input" / "german_a1"
         package = json.loads((course / "study_package.json").read_text(encoding="utf-8"))
-        self.assertEqual(sorted(package["meta"]["generated_from"]), GERMAN_A1_SOURCES)
+        generated = package["meta"]["generated_from"]
+        self.assertEqual(a1["generated_source_count"], len(generated))
+        self.assertEqual(sorted(set(generated) - set(a1["web_source_references"])), GERMAN_A1_SOURCES)
         for source in GERMAN_A1_SOURCES:
             self.assertTrue((course / source).is_file(), source)
         for slug in ("german_a2", "german_b1", "german_b2"):

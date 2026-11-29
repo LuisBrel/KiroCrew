@@ -9,3 +9,8 @@ Reference checks: Council of Europe action-oriented approach https://www.coe.int
 The newly authored contrast clinics distinguish constituent position from word count, spatial destination from mere motion, relative-pronoun function from antecedent case, and reported attribution from proof of doubt.
 
 Practice reconstruction is controlled production, not free-production mastery. Audio and consequential pronunciation/level decisions require appropriate evidence; no audio assessment is claimed by a text-only guide.
+
+### Direct agent, means, intermediary and cause in passive clauses
+
+- Primary reference: https://grammis.ids-mannheim.de/systematische-grammatik/1361
+- Review scope: IDS grammis explains why the construction and event roles matter. With durch, the phrase may name agency, instrument, method or a mediating party. Examples in this guide are original.

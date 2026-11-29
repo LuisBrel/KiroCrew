@@ -541,3 +541,17 @@ def test_study_wording_preserves_untouched_text_that_references_an_edited_atom(e
     assert "The revised key point." in html and "The revised summary." in html
     assert old in html and "same as above" not in html
     assert "The revised summary." not in json.dumps(view)
+
+
+def test_study_misconception_retrieval_requires_same_pair_and_section():
+    pointer = "/units/4/sections/0"
+    prefix = pointer + "/misconceptions/0/"
+    premise = {"atom": prefix + "misconception", "text": "Assigning in a function changes the global variable."}
+    correction = {"atom": prefix + "correction", "text": "A bare assignment normally binds a local name."}
+    item = {"data": {"first": premise, "second": correction}}
+    section = {"blocks": [{"kind": "caution", "data": {"items": [item]}}]}
+    question = "Does assigning a name in a function always change the global binding?"
+    assert rb._matching_correction(section, pointer, question) == correction["text"]
+    assert rb._matching_correction(section, pointer, "How are tuples compared?") is None
+    correction["atom"] = pointer + "/quiz/0/answer"
+    assert rb._matching_correction(section, pointer, question) is None

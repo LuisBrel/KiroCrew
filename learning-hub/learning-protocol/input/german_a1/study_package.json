@@ -15,7 +15,9 @@
       "Annotated_Studios_20260906.md",
       "Visual_Teaching_20260906.md",
       "evidence/IDS-SPATIAL-20260907.txt",
-      "evidence/IDS-SPATIAL-R2-20260907-20260907.txt"
+      "evidence/IDS-SPATIAL-R2-20260907-20260907.txt",
+      "https://www.goethe.de/de/m/spr/ueb/daa/all/ds0/ds1.html",
+      "https://grammis.ids-mannheim.de/vggf/2289"
     ],
     "excluded_sources": [
       "study_outputs/**"
@@ -1637,6 +1639,18 @@
               "hint": "Wie heißen Sie? Können Sie das bitte buchstabieren? Ask for one letter again if needed.",
               "answer": "Model exchange: Wie heißen Sie? – Lena. – Können Sie das bitte buchstabieren? – L, E, N, A. For the unseen name, compare the letters the learner wrote with the partner’s cue. Score whether the final spelling matches.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Ask for a name in two settings: at a public office and on a team that explicitly uses du. Then ask how it is spelled.",
+              "hint": "Compare Wie heißen Sie? with Wie heißt du?",
+              "answer": "Office: Guten Tag. Wie heißen Sie? Können Sie Ihren Namen bitte buchstabieren? Team: Hallo! Wie heißt du? Kannst du deinen Namen bitte buchstabieren? Keep each form consistent.",
+              "difficulty": "hard"
+            },
+            {
+              "problem": "In Heute hat mir meine Nachbarin geholfen, mark the first constituent, finite verb and subject. Then give a statement with sein and a two-word time phrase.",
+              "hint": "Find the conjugated form. A pronoun can occur before a postverbal subject.",
+              "answer": "Heute is the first constituent, hat is finite, and meine Nachbarin is the subject. Mir comes between them. Heute Morgen war ich müde begins with one two-word constituent; war is the finite verb.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -1660,6 +1674,16 @@
             {
               "file": "CEFR_A1_German_Reference.md",
               "location": "A1 vocabulary theme 1 (Greetings and introductions); A1 grammar (personal pronouns, present tense, W-questions)"
+            },
+            {
+              "file": "Unified_Program_Notes.md",
+              "location": "Forms of address at work",
+              "role": "primary"
+            },
+            {
+              "file": "Unified_Program_Notes.md",
+              "location": "Finite verb position and postverbal ordering",
+              "role": "primary"
             }
           ],
           "voice_activity": "Use this lesson’s can-do goal and vocabulary in a short exchange. The tutor asks one question, waits, prompts one high-value repair, and changes one detail. Finish by summarizing the exchange without reading the model. Written dialogue alone is not listening evidence.",
@@ -1711,7 +1735,8 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.0.sections.0.why_it_matters)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.0.sections.0.why_it_matters).",
+          "explanation": "Use Sie with an unfamiliar adult in a public office. At work, follow the agreed form in that team. A colleague who says Wir duzen uns hier has explicitly set a different convention. Keep the verb and pronoun together.\n\nIn a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here."
         },
         {
           "number": "1.2",
@@ -9025,6 +9050,12 @@
               "hint": "Halb fünf is half an hour before five. Listen for the change after sondern.",
               "answer": "The confirmed time is 16:30 in an afternoon appointment. Confirmation: Also um halb fünf? If no time of day is supplied, record 4:30 without inferring morning or afternoon.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "In Heute hat mir meine Nachbarin geholfen, mark the first constituent, finite verb and subject. Then give a statement with sein and a two-word time phrase.",
+              "hint": "Find the conjugated form. A pronoun can occur before a postverbal subject.",
+              "answer": "Heute is the first constituent, hat is finite, and meine Nachbarin is the subject. Mir comes between them. Heute Morgen war ich müde begins with one two-word constituent; war is the finite verb.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -9062,6 +9093,11 @@
             {
               "file": "CEFR_A1_German_Reference.md",
               "location": "A1 vocabulary themes — 6. Daily routine and time (Wie spät ist es?, der Morgen, der Tag, die Nacht, days of the week, aufstehen, arbeiten, schlafen)"
+            },
+            {
+              "file": "Unified_Program_Notes.md",
+              "location": "Finite verb position and postverbal ordering",
+              "role": "primary"
             }
           ],
           "voice_activity": "Use this lesson’s can-do goal and vocabulary in a short exchange. The tutor asks one question, waits, prompts one high-value repair, and changes one detail. Finish by summarizing the exchange without reading the model. Written dialogue alone is not listening evidence.",
@@ -9125,7 +9161,8 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "explanation": "In a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here."
         },
         {
           "number": "3.2",
@@ -20970,7 +21007,7 @@
         {
           "id": "de.a1.grammar.04.present-tense-and-verb-second-order",
           "title": "Present Tense And Verb-Second Order",
-          "explanation": "In a German main clause, the finite verb occupies **position 2**. Position means a sentence constituent, not necessarily the second written word.",
+          "explanation": "In a German main clause, the finite verb occupies **position 2**. Position means a sentence constituent, not necessarily the second written word.\n\nIn a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here.",
           "patterns": [
             "Start from the infinitive stem and add the person ending.",
             "If time or place comes first, the subject moves after the verb.",
@@ -20988,9 +21025,13 @@
             {
               "de": "Am Montag arbeitet Anna.",
               "en": "Anna works on Monday."
+            },
+            {
+              "de": "Heute hat mir meine Nachbarin geholfen.",
+              "en": "Today my neighbour helped me."
             }
           ],
-          "common_error": "Do not keep subject-verb order after moving another constituent to the first position.",
+          "common_error": "Count the first constituent and the finite verb. The subject can appear later in the clause, as in Heute hat mir meine Nachbarin geholfen.",
           "practice": [
             {
               "question": "Reconstruct this model in German, then explain the target pattern: I study German today.",
@@ -21010,6 +21051,11 @@
             {
               "question": "Identify and explain the main error to avoid in this domain.",
               "answer": "Do not keep subject-verb order after moving another constituent to the first position."
+            },
+            {
+              "question": "Why is Heute hat mir meine Nachbarin geholfen a V2 statement?",
+              "answer": "Heute is one constituent. Hat is the finite verb in position two. Meine Nachbarin follows mir and is the subject.",
+              "hint": "Count constituent position. Do not treat mir as the subject."
             }
           ],
           "transfer": "Produce a new real-life example using this pattern, explain its form and meaning, then repeat with a different context after a delay. A model reconstruction alone does not prove free production."
@@ -43182,7 +43228,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "8421634424fa7cced9e16741080b9a7ed8292fe584338e227c26002c3561c4cb",
+    "content_sha256": "627adcdb01920a8d80e19a4360cc6c28ec676a1f10a708e62bf97facce884b2d",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

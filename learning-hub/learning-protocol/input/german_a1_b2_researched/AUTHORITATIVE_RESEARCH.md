@@ -173,3 +173,23 @@
   The written pronunciation and audio model distinguish the first vowel from the vowel in sehen.
 - Tschüss short variant, Duden: https://www.duden.de/rechtschreibung/Tschuess
   The lexical entry provides a short rounded variant.
+
+### Forms of address at work
+
+- Primary reference: https://www.goethe.de/de/m/spr/ueb/daa/all/ds0/ds1.html
+- Review scope: Goethe-Institut gives workplace examples. Usage depends on the setting and team practice. The course dialogues are original.
+
+### Finite verb position and postverbal ordering
+
+- Primary reference: https://grammis.ids-mannheim.de/vggf/2289
+- Review scope: IDS grammis identifies second constituent position for the finite verb. The middle-field account describes nominal subjects after pronominal objects: https://grammis.ids-mannheim.de/kontrastive-grammatik/4485. The examples here are original.
+
+### Direct agent, means, intermediary and cause in passive clauses
+
+- Primary reference: https://grammis.ids-mannheim.de/systematische-grammatik/1361
+- Review scope: IDS grammis explains why the construction and event roles matter. With durch, the phrase may name agency, instrument, method or a mediating party. Examples in this guide are original.
+
+### What a function verb contributes to meaning
+
+- Primary reference: https://grammis.ids-mannheim.de/systematische-grammatik/2082
+- Review scope: IDS grammis distinguishes an ordinary nominalizing construction from compounds in which the light verb adds a state, change or causal perspective. Compare local examples before choosing a paraphrase.

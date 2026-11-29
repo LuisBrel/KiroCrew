@@ -20,7 +20,8 @@
       "evidence/priority-IDS-KONJ2.txt",
       "evidence/priority-IDS-RELATIVE.txt",
       "evidence/ids-passive-dative.md",
-      "https://grammis.ids-mannheim.de/systematische-grammatik/1159"
+      "https://grammis.ids-mannheim.de/systematische-grammatik/1159",
+      "https://grammis.ids-mannheim.de/systematische-grammatik/1361"
     ],
     "excluded_sources": [
       "study_outputs/**"
@@ -4924,7 +4925,27 @@
           "teaching_mode": "language",
           "priority": "MEDIUM",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
-          "explanation": "In a connected account, use a time marker to orient the reader. Use the Plusquamperfekt if it helps make a past event earlier than the narrative’s main reference point. A simple sequence can remain understandable with time words and a shared past tense."
+          "explanation": "In a connected account, use a time marker to orient the reader. Use the Plusquamperfekt if it helps make a past event earlier than the narrative’s main reference point. A simple sequence can remain understandable with time words and a shared past tense.",
+          "learning_studios": [
+            {
+              "id": "DE-CURRICULUM-FINISH-B1-NARRATIVE",
+              "title": "One disruption, two narrative registers",
+              "provenance": "Original fictional course material. The scoring criteria apply to this task.",
+              "explanation": "Timeline: A bus is announced as cancelled at 16:15. You have already told Julia to meet you at the original stop. You walk to a tram stop, call Julia to change the meeting place, and both arrive at the library before it closes.",
+              "source_refs": [
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 grammar/vocab"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Write a connected entry for a travel report. Then tell Julia’s friend what happened in a recorded voice message. On a later attempt, have a partner replace the destination and the final travel option.",
+                  "answer": "Written: Um 16:15 Uhr fiel der Bus aus. Ich hatte Julia schon gebeten, an der alten Haltestelle zu warten. Deshalb ging ich zur Straßenbahn und rief sie an. Wir trafen uns an der Bibliothek, bevor sie schloss. Spoken: Der Bus ist ausgefallen. Ich hatte Julia schon die alte Haltestelle genannt. Dann bin ich zur Straßenbahn gegangen und habe sie angerufen. Am Ende sind wir noch vor Schluss an der Bibliothek angekommen. Score the event order, the earlier arrangement, the reason for changing plans, and the ending. Accept coherent regional and genre-sensitive tense choices. Require actual speech for the oral version."
+                }
+              ]
+            }
+          ]
         },
         {
           "number": "1.2",
@@ -22263,16 +22284,16 @@
         {
           "number": "3.2",
           "title": "Das Passiv (The passive voice)",
-          "summary": "This section teaches the Vorgangspassiv (process passive), the voice German uses whenever the action matters more than who does it — exactly the language of reports, news, recipes and instructions. You learn to build werden + Partizip II across all the tenses you need at B1 (present, Präteritum, Perfekt with 'ist ... worden', and Futur), to combine the passive with modal verbs (muss ... werden), and to name the agent with von + Dativ (the doer) versus durch + Akkusativ (the means or cause). The media vocabulary makes the grammar concrete: information is published, programmes are broadcast, posts are shared, sources are checked.",
+          "summary": "The process passive uses werden plus the main verb’s participle. Use it in reports, instructions and descriptions of a process, including with modal verbs. Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context.",
           "cando": [
             "Understand and produce process-passive sentences in the present and past when reading or writing reports and descriptions of processes.",
             "Convert active sentences into the passive, moving the accusative object to the subject.",
             "Use the passive with modal verbs to state rules and necessities (Der Müll muss getrennt werden).",
-            "Distinguish the agent von + Dativ (the doer) from durch + Akkusativ (the means/cause).",
+            "Identify the direct agent, means, intermediary and cause from the roles in a report.",
             "Describe how media content and everyday products are made, reported, broadcast, shared and checked."
           ],
           "intuition": "The passive turns the spotlight away from the doer and onto what happens. Compare 'Die Firma produziert Autos' (active: focus on the company) with 'Autos werden produziert' (passive: focus on the cars). Mechanically, the accusative object of the active sentence (Autos) becomes the subject, the verb becomes werden (conjugated for the new subject) and the main verb drops to the end as a Partizip II. Because so often we do not know or care who does something, the passive feels natural in news and instructions: 'Das Spiel wird um acht übertragen' — nobody needs to say by whom.",
-          "why_it_matters": "The Vorgangspassiv is on the B1 grammar inventory and appears constantly in the reading and listening texts of the Goethe/telc exams (announcements, reports, rules) and in formal writing. Being able to switch to the passive lets you sound objective and impersonal, which is exactly what a complaint email or a factual report needs. The limitation: do not overuse it in spoken conversation — everyday German still prefers active or the impersonal 'man' (Man recycelt Glas) for many statements, and only some verbs (those with an accusative object) form a normal passive.",
+          "why_it_matters": "A report can foreground what happened and still be explicit about who acted, how the action was carried out or what caused it. The impersonal process passive is also possible with some verbs that lack an accusative object, as in Heute wird gearbeitet.",
           "connections": "The Partizip II you need here is the same past participle you drilled for the Perfekt in A2 and Unit 1 (gemacht, geschrieben, produziert) — the passive simply pairs it with werden instead of haben/sein. The 'ist ... worden' Perfekt passive reuses sein as an auxiliary. The environmental processes from 3.1 (Der Müll wird getrennt, Energie wird verbraucht) are ideal passive practice, and the modal-verb passive links back to the polite/necessity modals of Unit 2.",
           "misconceptions": [
             {
@@ -22285,7 +22306,7 @@
             },
             {
               "misconception": "von and durch both just mean 'by', so they are interchangeable.",
-              "correction": "von + Dativ names the ACTOR/doer (Der Brief wird VON der Chefin geschrieben). durch + Akkusativ names the MEANS or CAUSE (Die Stadt wurde DURCH das Hochwasser zerstört). Person/organisation -> von; event/instrument/cause -> durch."
+              "correction": "Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context."
             }
           ],
           "vocabulary": [
@@ -28910,9 +28931,21 @@
                   "durch + Akkusativ",
                   "Die Stadt wurde durch das Hochwasser zerstört.",
                   "The city was destroyed by the flood."
+                ],
+                [
+                  "Means",
+                  "durch + Akkusativ",
+                  "Der Zugang wurde durch einen Code freigeschaltet.",
+                  "The code was how it was unlocked."
+                ],
+                [
+                  "Intermediary",
+                  "durch + Akkusativ",
+                  "Die Nachricht wurde durch einen Kurier weitergeleitet.",
+                  "The courier relayed it."
                 ]
               ],
-              "note": "With a modal, the modal is conjugated and BOTH the Partizip II and the infinitive werden go to the end (... getrennt werden). Choose von + Dativ for a person or organisation that acts; choose durch + Akkusativ for an event, force or instrument that is the means/cause."
+              "note": "In this main-clause modal pattern, the modal is finite and the participle plus werden closes the verb phrase. Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context."
             }
           ],
           "dialogues": [
@@ -29016,7 +29049,7 @@
             },
             {
               "problem": "Add the correct agent word (von or durch) and case: 'Der Roman wurde ___ ein___ berühmten Autor geschrieben.' and 'Das Dorf wurde ___ d___ Sturm zerstört.'",
-              "hint": "Person/doer -> von + Dativ. Event/cause -> durch + Akkusativ.",
+              "hint": "Choose the intended role. Use von + dative for the author here and durch + accusative for the storm as cause.",
               "answer": "Der Roman wurde VON EINEM berühmten Autor geschrieben. / Das Dorf wurde DURCH DEN Sturm zerstört.",
               "difficulty": "medium"
             },
@@ -29037,6 +29070,12 @@
               "hint": "Helfen takes a dative object; arbeiten here has no object.",
               "answer": "Heute wird den neuen Teilnehmenden geholfen. Heute wird bis sechs gearbeitet. The dative stays dative, and wird remains singular when these passives have no nominative subject.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "An IT team approves access. A coordinator passes on the approval, a code opens the gate and a short circuit later damages the lock. Write four passive sentences and label each role.",
+              "hint": "Decide who makes the decision, who relays it, how access is opened and what causes the damage.",
+              "answer": "Die Freigabe wurde vom IT-Team erteilt. Sie wurde durch die Koordinatorin weitergegeben. Das Tor wurde mit einem Code geöffnet. Das Schloss wurde durch einen Kurzschluss beschädigt. Accept durch einen Code as another natural means expression. Each sentence must preserve its role and the required case.",
+              "difficulty": "hard"
             }
           ],
           "recall_questions": [
@@ -29051,8 +29090,8 @@
               "type": "grammar"
             },
             {
-              "question": "When do you use 'von + Dativ' and when 'durch + Akkusativ' to name the agent?",
-              "answer": "Use von + Dativ for the actual doer, usually a person or organisation (von der Chefin, von der Stadt). Use durch + Akkusativ for the means or cause, usually an event, force or instrument (durch das Hochwasser, durch einen Sturm).",
+              "question": "Give one example each for direct agent, means, intermediary and cause.",
+              "answer": "Der Bericht wurde von der Chefin geschrieben. Der Zugang wurde durch einen Code freigeschaltet. Die Nachricht wurde durch einen Kurier weitergeleitet. Die Stromleitung wurde durch einen Kurzschluss beschädigt. Use context to explain who acted, who relayed it, what means were used and what caused the event.",
               "type": "grammar"
             }
           ],
@@ -29064,6 +29103,11 @@
             {
               "file": "evidence/ids-passive-dative.md",
               "location": "Passive with a dative complement",
+              "role": "primary"
+            },
+            {
+              "file": "Unified_Program_Notes.md",
+              "location": "Direct agent, means, intermediary and cause in passive clauses",
               "role": "primary"
             }
           ],
@@ -29122,7 +29166,7 @@
           "teaching_mode": "language",
           "priority": "HIGH",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.2.sections.1.why_it_matters).",
-          "explanation": "In Das Altpapier wird sortiert, the old accusative object becomes nominative. In Dem Patienten wird geholfen, helfen still takes dative and the passive has no nominative subject. Compare Es wird heute gearbeitet and Heute wird gearbeitet; in the first sentence es occupies the first position."
+          "explanation": "In Das Altpapier wird sortiert, the old accusative object becomes nominative. In Dem Patienten wird geholfen, helfen still takes dative and the passive has no nominative subject. Compare Es wird heute gearbeitet and Heute wird gearbeitet; in the first sentence es occupies the first position.\n\nVon + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context. A report may say Die Nachricht wurde vom Sekretariat verfasst und durch einen Kurier weitergeleitet. The office wrote it. In this scenario the courier delivered it on the office’s behalf."
         }
       ],
       "unit_self_test": [
@@ -94117,7 +94161,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "5172994094b8eb9cae413c8b72cc0ef453ee13e03e37d6377fafc14ecf0bd4c8",
+    "content_sha256": "938d86cde30fab905583858bcb38ab63314dbec75edb3a378070de7ec119b74e",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
