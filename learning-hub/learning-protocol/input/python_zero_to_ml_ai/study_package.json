@@ -2735,6 +2735,10 @@
             {
               "term": "Side effect",
               "definition": "An observable change outside the returned value."
+            },
+            {
+              "term": "Local variable",
+              "definition": "A local variable is a name bound inside a function, such as a parameter. Each call has its own local bindings, and a nested function can keep using a captured binding after the outer call returns."
             }
           ],
           "key_points": [
@@ -17973,7 +17977,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "1f8bf9bfb86782e85e64df3bd29fe638ece82cfa3bbc9c9d5e4c704d1a8a8f9b",
+    "content_sha256": "41d5ad8f72d880bc9c0bf752c1da4a1994f5eb6bf8d870ec940348a8ac19457c",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

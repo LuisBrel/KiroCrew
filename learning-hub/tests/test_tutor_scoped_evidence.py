@@ -132,7 +132,7 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
     request = "What does NULL represent?"
     import render_bridge
     reference = {"summary": "Scoped course facts for a fresh learner."}
-    monkeypatch.setattr(render_bridge, "teaching_reference", lambda course, unit, section:
+    monkeypatch.setattr(render_bridge, "teaching_reference", lambda course, unit, section, *, question:
                         reference if (course, unit, section) == (COURSE, "u1", SECTION) else {})
     prompt, approach, trigger, proposal, _ = asyncio.run(gateway_routes._turn_prompt(
         hub, COURSE, record, session, slot, "auto", request, tools=(f"@learning-hub:{COURSE}",)))

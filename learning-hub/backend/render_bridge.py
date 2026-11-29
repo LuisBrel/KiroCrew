@@ -1351,10 +1351,39 @@ def _order(view: dict) -> list:
     return rows
 
 
-def teaching_reference(course: str, unit_id: str, section_id: str):
+def _matching_definitions(section, pointer, question):
+    """The guide definition list has paired term/definition atoms with the same parent."""
+    matches = {}
+    if not question:
+        return matches
+    for block in section.get("blocks", []):
+        if not isinstance(block, dict) or block.get("kind") != "deflist":
+            continue
+        items = block.get("data", {}).get("items") if isinstance(block.get("data"), dict) else None
+        for item in items if isinstance(items, list) else []:
+            data = item.get("data", {}) if isinstance(item, dict) else {}
+            if not isinstance(data, dict):
+                continue
+            term, definition = data.get("term") or {}, data.get("definition") or {}
+            if not isinstance(term, dict) or not isinstance(definition, dict):
+                continue
+            anchor, name = term.get("atom"), term.get("text")
+            if not isinstance(anchor, str) or not re.fullmatch(re.escape(pointer) + r"/definitions/\d+/term", anchor):
+                continue
+            text = definition.get("text")
+            if (definition.get("atom") == anchor.removesuffix("term") + "definition"
+                    and isinstance(name, str) and 2 <= len(name.strip()) <= 100
+                    and isinstance(text, str) and 0 < len(text.strip()) <= 550
+                    and re.search(r"(?<!\w)" + re.escape(name.strip()) + r"(?!\w)", question, re.I)):
+                matches[name.strip()] = text.strip()
+    return {name: matches[name] for name in sorted(matches, key=len, reverse=True)[:2]}
+
+
+def teaching_reference(course: str, unit_id: str, section_id: str, *, question=""):
     """Read complete teaching fields for one verified Study location, excluding exercises and answers."""
     if course not in COURSES:
         return {}
+    reference = {}
     if unit_id == UNIT0_ID:
         topic = _load_unit0_rich(course=course).get(section_id, {})
         fields = {"summary": topic.get("summary"), "intuition": topic.get("plain_english_hook")}
@@ -1371,7 +1400,8 @@ def teaching_reference(course: str, unit_id: str, section_id: str):
         blocks = {block.get("atom"): block.get("text") for block in section.get("blocks", [])
                   if isinstance(block, dict) and isinstance(block.get("atom"), str)}
         fields = {name: blocks.get(f"{pointer}/{name}") for name in ("summary", "explanation", "intuition")}
-    reference = {}
+        if definitions := _matching_definitions(section, pointer, question):
+            reference["definitions"] = definitions
     for name, value in fields.items():
         if isinstance(value, str) and value.strip():
             candidate = {**reference, name: value.strip()}

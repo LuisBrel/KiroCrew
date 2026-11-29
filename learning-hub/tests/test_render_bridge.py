@@ -30,6 +30,15 @@ def test_teaching_reference_keeps_whole_fields_from_only_the_registered_section(
         "summary": section["blocks"][0]["text"], "intuition": section["blocks"][2]["text"]}
     assert rb.teaching_reference("statistics", "u-2", "s-1") == {}
     assert rb.teaching_reference("statistics", "u-1", "s-2") == {}
+    section["blocks"].append({"kind": "deflist", "data": {"items": [
+        {"data": {"term": {"atom": ptr + "/definitions/0/term", "text": "Conditional probability"},
+                  "definition": {"atom": ptr + "/definitions/0/definition", "text": "A probability given an event of positive probability."}}},
+        {"data": {"term": {"atom": ptr + "/definitions/1/term", "text": "Probability"},
+                  "definition": {"atom": ptr + "/quiz/0/answer", "text": "held-out answer"}}},
+    ]}})
+    result = rb.teaching_reference("statistics", "u-1", "s-1", question="Define conditional probability.")
+    assert result["definitions"] == {"Conditional probability": "A probability given an event of positive probability."}
+    assert "held-out answer" not in str(result)
     unit["sections"].append(section)
     assert rb.teaching_reference("statistics", "u-1", "s-1") == {}
 
