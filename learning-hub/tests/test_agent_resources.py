@@ -148,3 +148,23 @@ def test_every_course_agent_ships_foundational_pedagogy_and_traps():
         trap_blocks[tail] = path
         checked.append(path)
     assert len(checked) >= 11, f"Expected at least 11 course agents, checked {len(checked)}"
+
+
+@pytest.mark.parametrize("slug", TUTORS)
+def test_onboarding_roadmap_belongs_to_active_course(slug):
+    prompt = json.loads((ROOT / "agents" / (slug + ".json")).read_text())["prompt"]
+    ladders = re.findall(r"Course Roadmap & Diagnostic Ladder \(`([^`]+)`\)", prompt)
+    assert ladders == [slug]
+
+
+@pytest.mark.parametrize("slug", ("german", "german-c1"))
+def test_german_course_instructions_include_c1_without_a_conflicting_cap(slug):
+    prompt = json.loads((ROOT / "agents" / (slug + ".json")).read_text())["prompt"]
+    assert "C1" in prompt and "source speaker" in prompt
+    assert "canonical A1-B2" not in prompt and "PROTOCOL (A1 -> B2)" not in prompt
+
+
+def test_spanish_tutor_has_its_own_grammar_and_simulator():
+    prompt = json.loads((ROOT / "agents/spanish.json").read_text())["prompt"]
+    assert "Spanish" in prompt and "spanish-contrast-lab" in prompt
+    assert "GERMAN CEFR COACHING" not in prompt and "german-syntax-builder" not in prompt
