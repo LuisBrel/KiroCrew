@@ -103,6 +103,21 @@ def _readiness_alias_index(course_id):
     return result
 
 
+
+_NON_SUPPORT_LABELS = frozenset({
+    "none", "no help", "no assistance", "no support", "unaided", "unassisted", "unknown", "not provided",
+    "keine", "keine hilfe", "ohne hilfe", "unbekannt", "ninguna", "sin ayuda", "desconocido",
+})
+
+
+def concrete_support(label):
+    """A recorded description of help, rather than a missing or negative marker."""
+    if not isinstance(label, str):
+        return False
+    normalized = " ".join(label.casefold().split()).strip(".")
+    return bool(normalized) and normalized not in _NON_SUPPORT_LABELS
+
+
 def delayed_retention_ids(ordered_attempts):
     """Delayed attempts require a prior independent success and a later session after its review interval."""
     ready, seen, practice_by_topic = set(), set(), {}

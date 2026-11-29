@@ -130,17 +130,25 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
     monkeypatch.setattr(tutor_engine, "assess_course", lambda *args: pytest.fail("read past weak areas"))
     slot = SimpleNamespace(key=SLOT, messages=[{"role": "system"}, {"role": "tool"}, {"role": "assistant"}])
     request = "What does NULL represent?"
+    import render_bridge
+    reference = {"summary": "Scoped course facts for a fresh learner."}
+    monkeypatch.setattr(render_bridge, "teaching_reference", lambda course, unit, section:
+                        reference if (course, unit, section) == (COURSE, "u1", SECTION) else {})
     prompt, approach, trigger, proposal, _ = asyncio.run(gateway_routes._turn_prompt(
         hub, COURSE, record, session, slot, "auto", request, tools=(f"@learning-hub:{COURSE}",)))
     assert MARKER not in prompt and prompt.endswith(request)
+    assert reference["summary"] in prompt
     assert approach == "default" and trigger == "quick_lookup" and proposal is None
     assert "Answer the specific question" in prompt and '"use_earlier_study": false' in prompt
     assert gateway_routes._learner_turn_count(slot.messages) == 1
     assert gateway_routes._learner_turn_count([*slot.messages, {"role": "user"}]) == 2
-    for mode, resource in (("default", True), ("project_report", False)):
+    for mode, resource, grants in (("default", True, (f"@learning-hub:{COURSE}",)),
+                                   ("project_report", False, (f"@learning-hub:{COURSE}",)),
+                                   ("default", False, ())):
         prompt, _, _, _, _ = asyncio.run(gateway_routes._turn_prompt(
-            hub, COURSE, record, session, slot, mode, request, resource=resource))
+            hub, COURSE, record, session, slot, mode, request, resource=resource, tools=grants))
         assert MARKER not in prompt and "Do not call resume_learning" in prompt
+        assert reference["summary"] not in prompt
         assert "For assessed coursework" in prompt
     for tool in ("get_weak_areas", "get_learning_coach_brief"):
         assert MCP.invoke(hub, COURSE, tool, {"session_id": "fresh"})["status"] == "history-disabled"
@@ -278,6 +286,14 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         first = json.loads((await gateway_routes.send(request(message="What does NULL mean?"))).body)
         await slot.task
         assert (first["mode"], first["approach"]) == ("auto", "default")
+        starter = json.loads((await gateway_routes.send(request(message="I'm new to SQL. Teach me the first useful idea."))).body)
+        await slot.task
+        assert (starter["mode"], starter["approach"]) == ("auto", "guided")
+        practice = json.loads((await gateway_routes.send(request(message="I decline voice and timed mocks. Help me practice here."))).body)
+        await slot.task
+        assert (practice["mode"], practice["approach"]) == ("auto", "apply")
+        assert practice.get("suggestion") is None
+        assert "Keep the whole activity in this conversation" in sent[-1]
         selected = json.loads((await gateway_routes.mode(request(mode="coach"))).body)
         assert selected["mode"] == "coach"
         # An older browser can send a conflicting one-turn mode, but the persisted manual pin wins.
@@ -293,7 +309,7 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         refused = await gateway_routes.send(request(message="Start from zero"))
         assert refused.status == 409
         assert "shared-library search disabled" in json.loads(refused.body)["error"]
-        assert len(sent) == 3
+        assert len(sent) == 5
 
     asyncio.run(flow())
 
@@ -419,7 +435,8 @@ def test_only_associated_activity_can_be_completed_by_its_result_handler(isolate
 
 def test_native_history_grants_do_not_cross_sessions_and_revoke_independently(isolated_data):
     import tutor_history_grants
-    old = {"id": "old", "slot_key": "learning-sql-databases-old", "topic_id": TOPIC, "private": MARKER}
+    old = {"id": "old", "slot_key": "learning-sql-databases-old", "topic_id": TOPIC,
+           "checkpoints": [{"exact_next_action": MARKER}]}
     second = {"id": "second", "slot_key": "learning-sql-databases-second", "topic_id": TOPIC}
     fresh = {"id": "fresh", "slot_key": SLOT, "topic_id": TOPIC, "carry_context": False}
     record = {"course_id": COURSE, "progress": {"sessions": [old, second, fresh]}}

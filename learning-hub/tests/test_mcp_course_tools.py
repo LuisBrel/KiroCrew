@@ -164,3 +164,61 @@ def test_study_section_and_search_guide_are_course_bound():
         invoke("get_study_section", {"section_id": "s-1-3", "course_id": "german"})
     with pytest.raises(ValueError):
         invoke("search_study_guide", {"query": "arithmetic", "path": "/etc/passwd"})
+
+
+def test_native_history_tools_offer_one_authoritative_scope(data, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    import service
+
+    section = "s-1-1"
+    topic = "section-1.1"
+    other_topic = "s-1-2"
+    slot = "learning-math-analysis-current"
+    now = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
+    current = {"id": "current", "slot_key": slot, "topic_id": topic, "guide_location": {"section": section},
+               "checkpoints": [{"exact_next_action": "Try one new limit"}]}
+    earlier = {"id": "earlier", "topic_id": topic, "guide_location": {"section": section}}
+    other = {"id": "other", "topic_id": topic, "guide_location": {"section": other_topic}}
+    rows = [{
+        "id": identifier, "topic_id": topic, "session_id": session, "created_at": now,
+        "confirmed": True, "result": "pass", "stage": stage, "support_used": help_used
+    } for identifier, session, stage, help_used in (
+        ("copied", "current", "guided-execution", ["worked solution"]),
+        ("alone", "earlier", "independent-execution", []),
+        ("other-guide-section", "other", "independent-execution", []),
+    )]
+    hub = Mock()
+    hub.resume.return_value = {"course_id": COURSE, "course": {"title": "Math Analysis"},
+                               "progress": {"course_id": COURSE, "sessions": [earlier, current, other],
+                                            "attempts": rows}}
+    monkeypatch.setattr(service, "course_outline", lambda *args, **kw: {"units": [
+        {"id": "u1", "title": "Sequences", "sections": [{"id": section, "title": "Limits"}]}]})
+    monkeypatch.setattr(mcp.tutor_engine, "weak_areas", lambda *args, **kw: pytest.fail("Unscoped diagnostic read"))
+
+    grant = mcp.tutor_history_grants.issue(COURSE, current["id"])
+    args = {"session_id": current["id"], "history_grant": grant}
+    for tool_name in ("get_weak_areas", "get_learning_coach_brief"):
+        result = invoke(tool_name, args, hub=hub)
+        evidence = result["learner_evidence"]
+        assert evidence["scope"] == {"course_id": COURSE, "section_id": section, "topic_id": topic, "slot_key": None}
+        confirmed = evidence["confirmed_protocol"]
+        assert confirmed["graded_attempts"] == {"correct": 2, "attempts": 2}
+        assert confirmed["independent_attempts"] == confirmed["assisted_attempts"] == {"correct": 1, "attempts": 1}
+        assert "metrics" not in result and "other-guide-section" not in json.dumps(result)
+    assert invoke("get_weak_areas", args, hub=hub)["review_topics"] == []
+    resumed = invoke("resume_learning", args, hub=hub)
+    assert resumed["proposed_next_action"] == "Try one new limit"
+    assert "progress" not in resumed and "attempts" not in resumed
+
+
+def test_attempt_tool_rejects_unknown_or_negative_help_as_assistance(data):
+    hub = Mock()
+    arguments = {"session_id": "current", "topic_id": "section-1.1", "learner_output": "The sequence diverges.",
+                 "result": "pass", "support_used": ["none"], "stage": "explanation"}
+    with pytest.raises(ValueError, match="List actual assistance"):
+        invoke("record_attempt", arguments, hub=hub)
+    hub.record_attempt.assert_not_called()
+    arguments["support_used"] = []
+    invoke("record_attempt", arguments, hub=hub)
+    hub.record_attempt.assert_called_once_with(COURSE, **arguments)

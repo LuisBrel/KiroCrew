@@ -16,6 +16,32 @@ sys.path.insert(0, str(ROOT / "backend"))
 import render_bridge as rb  # noqa: E402
 
 
+def test_teaching_reference_keeps_whole_fields_from_only_the_registered_section(monkeypatch):
+    ptr = "/units/0/sections/0"
+    section = {"id": "s-1", "ptr": ptr, "blocks": [
+        {"atom": ptr + "/summary", "text": "For positive denominators, compare these ratios."},
+        {"atom": ptr + "/explanation", "text": "lengthy explanation " * 220},
+        {"atom": ptr + "/intuition", "text": "The intersection can also be empty."},
+        {"atom": ptr + "/quiz/0/answer", "text": "held-out answer"},
+        {"atom": "/units/0/sections/1/summary", "text": "different section"}]}
+    unit = {"id": "u-1", "sections": [section]}
+    monkeypatch.setattr(rb, "guide_view", lambda course: ({"units": [unit]}, "published"))
+    assert rb.teaching_reference("statistics", "u-1", "s-1") == {
+        "summary": section["blocks"][0]["text"], "intuition": section["blocks"][2]["text"]}
+    assert rb.teaching_reference("statistics", "u-2", "s-1") == {}
+    assert rb.teaching_reference("statistics", "u-1", "s-2") == {}
+    unit["sections"].append(section)
+    assert rb.teaching_reference("statistics", "u-1", "s-1") == {}
+
+
+def test_foundation_reference_uses_only_teaching_fields(monkeypatch):
+    monkeypatch.setattr(rb, "_load_unit0_rich", lambda *, course: {"found-a": {
+        "summary": "Local names", "plain_english_hook": "Where can you use this name?", "answer": "hidden"}})
+    assert rb.teaching_reference("python", rb.UNIT0_ID, "found-a") == {
+        "summary": "Local names", "intuition": "Where can you use this name?"}
+    assert rb.teaching_reference("python", rb.UNIT0_ID, "missing") == {}
+
+
 @pytest.fixture(scope="module")
 def eng():
     found = rb.load_engines()

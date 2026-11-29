@@ -51,6 +51,37 @@ def previews(course):
         return {}
 
 
+
+def learner_evidence(brief):
+    """Expose measured evidence only when the active guide section or slot is known."""
+    evidence = (brief.get("metrics") or {}).get("evidence") or {}
+    scope = evidence.get("scope") or {}
+    if not (scope.get("course_id") and scope.get("topic_id")
+            and (scope.get("section_id") or scope.get("slot_key"))):
+        return None
+    unavailable = set((brief.get("evidence_state") or {}).get("unavailable", []))
+    result = {"scope": scope, "window_days": evidence.get("window_days")}
+    if "progress" not in unavailable and "confirmed_protocol" in evidence:
+        result["confirmed_protocol"] = evidence["confirmed_protocol"]
+    if "metrics" not in unavailable:
+        result.update({key: evidence[key] for key in ("graded_checks", "assisted_checks", "independent_checks",
+                                                      "worksheet_execution") if key in evidence})
+    return result if len(result) > 2 else None
+
+
+def model_coaching_brief(brief):
+    """Keep planning capabilities without the app's course-wide diagnostic totals."""
+    fields = ("course_id", "course_title", "section_id", "section_title", "evidence_state",
+              "flashcards", "exam_date", "available_tools", "omitted_context")
+    result = {key: brief[key] for key in fields if key in brief}
+    voice = brief.get("voice_signals") or {}
+    if (brief.get("evidence_state") or {}).get("history") == "included":
+        notes = {key: voice[key] for key in ("unresolved_doubts", "misconceptions", "formulas_struggled") if voice.get(key)}
+        if notes:
+            result["provisional_voice_review_notes"] = notes
+    return result
+
+
 def earlier_study(course, record, selected):
     """Build attributed clues for teaching from this record only, with no mastery inference."""
     if selected.get("carry_context") is False or record.get("course_id", course) != course:
@@ -67,27 +98,20 @@ def earlier_study(course, record, selected):
             and row.get("carry_context") is not False]
     past.sort(key=lambda row: (row.get("topic_id") == topic, str(row.get("started_at") or "")), reverse=True)
     previews_by_session = previews(course)
-    evidence = {}
-    for row in progress.get("evidence", []):
-        if (isinstance(row, dict) and row.get("confirmed") is True
-                and row.get("result") in {"pass", "partial", "fail"}):
-            evidence[row.get("session_id")] = row
     result = []
     for row in past:
         session_id = row.get("id")
         lesson = row["topic_id"]
         entry = {"topic": course_topics[lesson], "topic_id": lesson}
+        location = row.get("guide_location")
+        if isinstance(location, dict) and isinstance(location.get("section"), str):
+            entry["past_guide_section_id"] = location["section"]
         checkpoint = next((c for c in reversed(row.get("checkpoints") or []) if isinstance(c, dict)), {})
         if action := excerpt(checkpoint.get("exact_next_action")):
             entry["tutor_checkpoint_next_action"] = action
         if question := previews_by_session.get(session_id, {}).get("latest"):
             entry["learner_previous_message_excerpt"] = question
-        confirmed = evidence.get(session_id)
-        if confirmed:
-            entry["learner_confirmed_attempt"] = {
-                "result": confirmed["result"], "independent": confirmed.get("independent") is True
-            }
-        if len(entry) > 2:
+        if "tutor_checkpoint_next_action" in entry or "learner_previous_message_excerpt" in entry:
             result.append(entry)
         if len(result) == 3:
             break

@@ -99,6 +99,7 @@ def recommend_mode(
     course_id = str(metrics.get("course_id") or sec.get("course_id") or "")
     sec_id = str(sec.get("section_id") or ((metrics.get("evidence") or {}).get("scope") or {}).get("section_id") or "")
     state = mode_state if isinstance(mode_state, dict) else {}
+    intent = sec.get("intent")
     turns_since = int(state.get("turnsSinceSwitch", 99))
     manual_pin = int(state.get("manualPinTurns", 0))
     dismissed = state.get("dismissed") if isinstance(state.get("dismissed"), dict) else {}
@@ -110,7 +111,7 @@ def recommend_mode(
 
     if sec.get("quick_lookup") is True:
         reason, trigger = "A focused question calls for a direct answer.", "quick_lookup"
-    elif sec.get("intent") == "planning":
+    elif intent == "planning":
         target, reason, trigger = "guided", "The learner requested help choosing a study path.", "requested_plan"
     else:
         misses = int(metrics.get("section_consecutive_misses_24h") or 0)
@@ -120,21 +121,23 @@ def recommend_mode(
         independent_correct = independent["correct"] if independent is not None else correct
         weak = next((row for row in (weak_areas or {}).get("topics", [])
                      if row.get("label") == "weak" and _objective_matches(row, sec_id, sec.get("topic_id"))), None)
-        if misses >= 2 or sec.get("intent") == "stalled":
+        if misses >= 2 or intent == "stalled":
             target, trigger = "coach", "acute_struggle"
             reason = (f"{misses} recent missed checks on this section suggest a worked step and a fresh attempt."
                       if misses >= 2 else "The learner reported being stuck on this step.")
         elif weak and not correct:
             target, trigger = "coach", "objective_weakness"
             reason = f"Recorded difficulty on {weak.get('title') or 'this objective'} calls for one targeted check."
-        elif sec.get("intent") in {"worksheet", "quiz", "mock", "voice", "project", "recall"}:
+        elif intent in _ACTIVITY_INTENTS or intent == "practice" or sec.get("practice_in_chat"):
             target, reason, trigger = "apply", "The learner asked to practise the current objective.", "requested_practice"
+        elif intent == "beginner":
+            target, reason, trigger = "guided", "The learner is starting this topic and may benefit from a first example.", "cold_section"
         elif course_id in CODING_COURSES and independent_correct:
             target, trigger = "apply", "coding_ready"
             reason = f"{independent_correct} correct independent check(s) support a small application task."
-        elif sec.get("intent") == "debate":
+        elif intent == "debate":
             target, reason, trigger = "debate", "The learner requested a comparison or debate.", "requested_debate"
-        elif not sec.get("intent") and sec_id and attempts < 2 and correct == 0:
+        elif not intent and sec_id and attempts < 2 and correct == 0:
             target, reason, trigger = "guided", "A new section may benefit from a small first check.", "cold_section"
 
     blocked_by = None
@@ -172,7 +175,10 @@ _INTENT_PATTERNS = tuple((intent, re.compile(pattern, re.I)) for intent, pattern
     ("project", r"\b(project studio|projektstudio|estudio de proyectos)\b"),
     ("recall", r"\b(flashcards|flash cards|lernkarten|tarjetas)\b"),
     ("quiz", r"\b(quiz me|practice question|exam.style question|test me|prüfungsfrage|übungsfrage|pregunta de práctica|pregunta de examen)\b"),
-    ("stalled", r"\b(i(?:'m| am) stuck|i (?:don.t|do not) understand|bin (?:festgefahren|blockiert)|verstehe .* nicht|estoy atascad[oa]|no entiendo)\b"),
+    ("stalled", r"\b(i(?:[’']m| am) (?:stuck|confused)|i (?:don[’']t|do not) understand|"
+     r"(?:help me|i need help to) understand|where my reasoning (?:went wrong|needs attention)|"
+     r"bin (?:festgefahren|blockiert)|ich komme nicht weiter|verstehe .* nicht|hilf mir,? .* zu verstehen|"
+     r"estoy atascad[oa]|no entiendo|no sé cómo seguir|ayúdame a entender)\b"),
     ("planning", r"\b(what (?:should|can) (?:i|we) (?:do|practi[cs]e|work on) next|what(?:.s| is) next|guide (?:my|this) (?:study )?session|was (?:soll|kann) ich als nächstes|qué (?:hago|practico) (?:ahora|después)|start(?:ing)? from (?:zero|scratch)|from (?:zero|scratch)|how (?:do i|to) (?:learn|study) (?:the|this) course|study plan|roadmap|syllabus|diagnostic|von null|lernplan|desde cero|plan de estudio|diagnóstico)\b"),
     ("debate", r"\b(debate|debattiere|debate conmigo)\b"),
 ))
@@ -184,7 +190,21 @@ _DECLINE = re.compile(
     r"(?:\s+(?:want|need|wish|to|use|open|start|take|do|give|me|a|an|any|the|"
     r"quiero|usar|hacer|un[ao]?|las?|los?|ein\w*|das|die|den))*\s*$", re.I)
 _ACTIVITY_INTENTS = frozenset({"mock", "voice", "worksheet", "project", "recall", "quiz"})
-_QUICK = re.compile(r"^(?:what|why|how|which|when|where|define|explain|was|warum|wie|welch\w*|definiere|erkläre|[¿¡]?(?:qué|cómo|cuándo|cuál|por qué|define|explica))\b", re.I)
+_QUESTION_OPENING = r"what|why|how|which|when|where|was|warum|wie|wann|wo|welch\w*|¿?(?:qué|cómo|cuándo|cuál|dónde|por qué)"
+_QUICK_QUESTION = re.compile(rf"^(?:{_QUESTION_OPENING})\b", re.I)
+_QUICK = re.compile(rf"^(?:{_QUESTION_OPENING}|define|explain|definiere|erkläre|explica)\b", re.I)
+_ACTIVITY_LOOKUP = re.compile(r"^(?:what (?:is|are|does|do)|define|was (?:ist|sind|bedeutet)|[¿]?qué (?:es|son|significa))\b", re.I)
+_BEGINNER_REQUEST = re.compile(
+    r"\b(?:i(?:[’']m| am) (?:new to|(?:a |an )?(?:complete )?beginner)|teach me the basics|"
+    r"ich bin (?:neu (?:in|im|bei)|anfänger(?:in)?)|ich fange (?:gerade )?erst an|erklär(?:e)? mir die grundlagen|"
+    r"soy (?:nuevo|nueva|principiante)|acabo de empezar|enséñame lo básico)\b", re.I)
+_PRACTICE_REQUEST = re.compile(
+    r"\b(?:(?:give|set|prepare|offer) me (?:(?:an?|one|some|another|new|fresh|short|brief|small|course[- ]grounded|in[- ]chat) ){0,4}"
+    r"(?:practi[cs]e|check|exercise|drill|task|problem)|(?:let[’']s|let us|help me|(?:can|could) we|i (?:want|would like) to) practi[cs]e|quiz me|"
+    r"(?:(?:gib|stell) mir|(?:kannst|könntest) du mir) (?:bitte )?(?:noch )?(?:ein(?:e|en)? )?(?:kurz(?:e|en)? |neu(?:e|en)? )?(?:übung|aufgabe|verständnischeck)|"
+    r"ich möchte .* üben|lass uns .* üben|hilf mir(?:,? hier)? (?:zu )?üben|"
+    r"(?:dame|ponme|propónme|(?:puedes|podrías) (?:darme|ponerme|proponerme)) (?:una? |otr[ao] )?(?:breve |nuev[ao] )?(?:ejercicio|práctica|actividad)|"
+    r"(?:quiero|ayúdame a|vamos a) practicar)\b", re.I)
 
 
 def turn_intent(message):
@@ -194,6 +214,10 @@ def turn_intent(message):
     # A declined activity must never generate an invitation to open it. Use the
     # activity's own clause so "skip the mock; give me flashcards" still works.
     clauses = re.split(r"[.,;!?\n]|\b(?:but|instead|aber|sondern|pero)\b", line, flags=re.I)
+    short = "\n" not in line and len(line) <= 220
+    factual_question = short and any(
+        _QUICK_QUESTION.match(question.strip()) for question in re.findall(r"[^.!?]+\?", line)
+    )
     declined = False
     for intent, pattern in _INTENT_PATTERNS:
         for clause in clauses:
@@ -204,15 +228,22 @@ def turn_intent(message):
                     ):
                         declined = True
                         continue
-                    if re.match(r"^(?:what (?:is|are)|define|was (?:ist|sind)|[¿]?qué (?:es|son))\b",
-                                clause.strip(), re.I):
+                    if _ACTIVITY_LOOKUP.match(clause.strip()):
                         return "lookup"
                 if declined and intent not in _ACTIVITY_INTENTS:
                     return "in_chat"
+                if intent == "stalled" and factual_question:
+                    continue
                 return intent
     if declined:
         return "in_chat"
-    if "\n" not in line and len(line) <= 220 and ("?" in line or _QUICK.search(line)):
+    if factual_question:
+        return "lookup"
+    if _PRACTICE_REQUEST.search(line):
+        return "practice"
+    if _BEGINNER_REQUEST.search(line):
+        return "beginner"
+    if short and ("?" in line or _QUICK.match(line)):
         return "lookup"
     return "teaching" if line else ""
 
@@ -546,8 +577,10 @@ def _protocol_attempts(progress, course_id, topic_id, section_id=None, session_i
         support, stage = row.get("support_used"), row.get("stage")
         keys = ["graded_attempts"]
         if isinstance(support, list):
-            if support:
+            if any(tutor_engine.concrete_support(label) for label in support):
                 keys.append("assisted_attempts")
+            elif support:
+                groups["unknown_assistance"] += 1
             elif stage in ("independent-execution", "transfer", "delayed-retention"):
                 keys.append("independent_attempts")
                 if stage == "transfer":
@@ -560,6 +593,19 @@ def _protocol_attempts(progress, course_id, topic_id, section_id=None, session_i
             groups[key]["attempts"] += 1
             groups[key]["correct"] += int(result == "pass")
     return {"window_days": 30, **groups}
+
+
+
+def confirmed_review_topics(evidence, topic_id, section_id, title):
+    """Identify repeated non-passing results without importing broader diagnostic scores."""
+    protocol = (evidence or {}).get("confirmed_protocol") or {}
+    graded = protocol.get("graded_attempts") or {}
+    independent = protocol.get("independent_attempts") or {}
+    if (not section_id or independent.get("correct")
+            or graded.get("attempts", 0) - graded.get("correct", 0) < 2):
+        return []
+    return [{"topic_id": topic_id, "practice_scope": f"section:{section_id}", "title": title,
+             "label": "weak", "why": "Multiple confirmed attempts on this section need review."}]
 
 
 def build_course_brief(
@@ -604,8 +650,9 @@ def build_course_brief(
         if flash.get("due_state") == "unavailable" and "flashcards" not in errors:
             errors.append("flashcards")
         if hub is not None:
-            weak = _read_evidence("weak_topics", lambda: tutor_engine.assess_course(
-                hub, course_id, tutor_engine.load_config()[0], practice.as_datetime()), {"topics": []}, errors)
+            if not session_id:
+                weak = _read_evidence("weak_topics", lambda: tutor_engine.assess_course(
+                    hub, course_id, tutor_engine.load_config()[0], practice.as_datetime()), {"topics": []}, errors)
             if record is None:
                 record = _read_evidence("progress", lambda: hub.resume(course_id), {}, errors)
         voice_topics = {section_id, section_title} if section_id else {topic_id} if topic_id else None
@@ -616,9 +663,20 @@ def build_course_brief(
             exam_date = _read_evidence("exam_date", lambda: plan.exam_date(course_id), None, errors)
         progress = (record or {}).get("progress") or {}
     if topic_id and (history or session_id):
-        raw_progress = (record or {}).get("progress") or {}
-        metrics.setdefault("evidence", {})["confirmed_protocol"] = _protocol_attempts(
-            raw_progress, course_id, topic_id, section_id, None if history else session_id)
+        raw_progress = (record or {}).get("progress")
+        if (isinstance(raw_progress, dict) and (record or {}).get("course_id", course_id) == course_id
+                and raw_progress.get("course_id", course_id) == course_id
+                and isinstance(raw_progress.get("attempts"), list)):
+            evidence = metrics.setdefault("evidence", {})
+            evidence.setdefault("window_days", 30)
+            evidence.setdefault("scope", {"course_id": course_id, "section_id": section_id,
+                                          "topic_id": topic_id, "slot_key": None if history else slot_key})
+            evidence["confirmed_protocol"] = _protocol_attempts(
+                raw_progress, course_id, topic_id, section_id, None if history else session_id)
+        elif "progress" not in errors:
+            errors.append("progress")
+    if session_id:
+        weak = {"topics": confirmed_review_topics(metrics.get("evidence"), topic_id, section_id, section_title)}
     completed = progress.get("completed_sections")
     completed = {value for value in completed if isinstance(value, str)} if isinstance(completed, (list, set, tuple)) else set()
     roadmap = _build_course_roadmap(course_id, outline, metrics, pz, completed)
@@ -634,7 +692,9 @@ def build_course_brief(
                              hub=hub, intent=intent)
     mode = recommend_mode(metrics, weak_areas=weak, section_ctx={"course_id": course_id,
         "section_id": section_id, "topic_id": topic_id, "section_title": section_title,
-        "intent": intent, "quick_lookup": intent == "lookup"}, current_mode=current_mode, mode_state=mode_state)
+        "intent": intent, "quick_lookup": intent == "lookup",
+        "practice_in_chat": intent == "in_chat" and bool(_PRACTICE_REQUEST.search(user_message)),
+    }, current_mode=current_mode, mode_state=mode_state)
     steps = generate_timed_steps(course_id, metrics, section_id=section_id, section_title=section_title,
                                  due_cards=flash["due_count"], weak_areas=weak, capabilities=tools)
     brief = {

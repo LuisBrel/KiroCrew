@@ -581,6 +581,9 @@ def coaching_frame(
         brief = {}
     if intent == "lookup":
         direction = "Answer the specific question in the learner's language first. Keep the answer short and grounded as needed."
+    elif intent == "in_chat":
+        direction = ("Keep the whole activity in this conversation. Give the material here and accept the learner's "
+                     "answer here. Omit invitations, links, action chips and verbal instructions to open other workspaces.")
     elif intent == "planning" and EXPLICIT_DIAGNOSTIC_RE.search(user_message):
         direction = ("Provide the requested plan or diagnostic. Credit only submitted work. "
                      "Present the syllabus and six to eight calibration items only when the learner explicitly asks for them.")
@@ -610,7 +613,10 @@ def coaching_frame(
         "Use the learner's requested response language and teaching style. Explain unfamiliar vocabulary and one operation per worked line. "
         "Use the registered Unit 0 anchor only for a demonstrated prerequisite gap. Avoid narrating app internals or tool calls. "
         "Use technical terms such as SQLite, JSON or MCP when they are part of the learner's subject.\n"
-        "Use at most one relevant lh-sim and up to two lh-check blocks. "
+        "Use at most one relevant lh-sim and up to two lh-check blocks. For an unaided task or a request to "
+        "withhold the answer, omit any simulator, prefilled field or example that reveals the requested judgment or result. "
+        "If the learner specifies the wording or format "
+        "of the final line, end the entire reply there, including any optional blocks or suggested actions. "
         "Treat due cards, focus time, successful execution and voice summaries as separate from measured correctness. "
         "The app chooses the teaching approach and persists learner choices. Do not emit an `lh-mode` block or switch_mode action. "
         "The app renders any approved handoff separately. Do not emit workspace, timed-paper or Gemini Live handoffs. "

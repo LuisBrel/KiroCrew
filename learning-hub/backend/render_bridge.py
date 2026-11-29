@@ -1351,6 +1351,35 @@ def _order(view: dict) -> list:
     return rows
 
 
+def teaching_reference(course: str, unit_id: str, section_id: str):
+    """Read complete teaching fields for one verified Study location, excluding exercises and answers."""
+    if course not in COURSES:
+        return {}
+    if unit_id == UNIT0_ID:
+        topic = _load_unit0_rich(course=course).get(section_id, {})
+        fields = {"summary": topic.get("summary"), "intuition": topic.get("plain_english_hook")}
+    else:
+        view, _ = guide_view(course)
+        matches = [section for unit, section in _order(view or {})
+                   if unit.get("id") == unit_id and section["id"] == section_id]
+        if len(matches) != 1:
+            return {}
+        section = matches[0]
+        pointer = section.get("ptr")
+        if not isinstance(pointer, str) or not re.fullmatch(r"/units/\d+/sections/\d+", pointer):
+            return {}
+        blocks = {block.get("atom"): block.get("text") for block in section.get("blocks", [])
+                  if isinstance(block, dict) and isinstance(block.get("atom"), str)}
+        fields = {name: blocks.get(f"{pointer}/{name}") for name in ("summary", "explanation", "intuition")}
+    reference = {}
+    for name, value in fields.items():
+        if isinstance(value, str) and value.strip():
+            candidate = {**reference, name: value.strip()}
+            if len(json.dumps(candidate, ensure_ascii=False)) <= 2400:
+                reference = candidate
+    return reference
+
+
 def _brief(unit, s) -> dict:
     return {"id": s["id"], "title": str(s.get("title") or ""), "unit_id": str(unit.get("id") or "")}
 
