@@ -119,8 +119,9 @@ def test_published_guide_wins_over_the_contract(eng, tmp_path):
 def test_reader_skips_malformed_published_siblings(eng, tmp_path):
     import practice
     module = practice.learner_view_module(practice.APP_ROOT / "learning-protocol")
-    view = module.learner_view({"units": [{"sections": [{"number": "1.1", "title": "Readable", "key_points": ["Text"]}]}]})
-    view["units"][0]["sections"].insert(0, 42)
+    view = module.learner_view({"unit0": {"topics": [{"title": "Foundation"}]},
+                                "units": [{"sections": [{"number": "1.1", "title": "Readable", "key_points": ["Text"]}]}]})
+    view["units"][1]["sections"][:0] = [42, {}]
     view["units"][:0] = [None, 42, {"id": "empty", "sections": None}]
     path = tmp_path / "guides" / "math-analysis" / "learner_view.json"
     path.parent.mkdir(parents=True)
@@ -404,3 +405,104 @@ def test_foundation_ids_reserve_authored_names_and_keep_duplicate_topics_distinc
     assert module.foundation_section_ids([authored, another, anonymous, anonymous, anonymous])[1] == ids[3]
     view = module.learner_view({"unit0": {"topics": topics}})
     assert [section["id"] for section in view["units"][0]["sections"]] == ids
+
+
+def test_foundation_application_distinguishes_checks_actions_and_math(eng):
+    topic = {
+        "id": "P0.1",
+        "title": "Place value",
+        "considerations": ["**Line up place values** before adding decimals."],
+        "procedure": [
+            {"title": "Add each column", "action": "Start with the ones.", "write": "$2 + 1 = 3$"},
+            "Estimate the result as a check.",
+        ],
+    }
+    rendered = rb._render_unit0_fragment(topic, 0, 1, eng=eng)
+    assert '<h5>Before you start</h5><ul><li><strong>Line up place values</strong>' in rendered
+    assert '<h5>Steps</h5><ol class="steps"><li><strong>Add each column</strong>' in rendered
+    assert '<math' in rendered and 'Estimate the result as a check.' in rendered
+    assert rb.safe_fragment(rendered)
+
+
+def test_bundled_foundations_open_without_a_syllabus_guide(eng, monkeypatch):
+    import service
+
+    monkeypatch.setattr(rb, "guide_view", lambda *args, **kwargs: (None, None))
+    monkeypatch.setattr(service, "published_outline", lambda course: service._no_outline(course, "No publication"))
+    outline = service.course_outline("sql-databases")
+    assert outline["source"] == "foundations" and outline["units"][0]["id"] == rb.UNIT0_ID
+    selected = outline["units"][0]["sections"][0]["id"]
+    result = rb.study_section("sql-databases", selected, engines=eng)
+    assert result["state"] == "ready" and result["section"]["id"] == selected
+    assert rb.study_section("sql-databases", "s-1-1", engines=eng)["state"] == "not-available"
+
+
+def test_legacy_contract_reader_reserves_authored_foundation_ids(eng, monkeypatch, tmp_path):
+    module = eng["learner_view"]
+    anonymous = {"title": "Alpha"}
+    authored_id = module.foundation_section_id(anonymous)
+    contract = {"unit0": {"topics": [anonymous, {"title": "Beta", "id": authored_id}]}}
+    view = module.learner_view(contract)
+    sections = view["units"][0]["sections"]
+    sections[0]["id"] = "s-u0-1"
+    sections[0].pop("id_origin")
+    sections[1].pop("id_origin")
+    monkeypatch.setattr(rb, "_contract_view", lambda *args, **kwargs: view)
+    result = rb.study_section("math-analysis", authored_id, data_root=tmp_path, engines=eng)
+    assert result["source"] == "contract" and result["section"]["title"] == "Beta"
+    normalized, _ = rb.guide_view("math-analysis", data_root=tmp_path, engines=eng)
+    assert [section["id"] for section in normalized["units"][0]["sections"]] == module.foundation_section_ids(
+        contract["unit0"]["topics"]
+    )
+
+
+def test_study_wording_applies_only_to_the_matching_published_atom(eng, monkeypatch, tmp_path):
+    from hashlib import sha256
+    import study_wording
+
+    original = "An abstract definition."
+    guide = eng["learner_view"].learner_view({"units": [{"sections": [
+        {"number": "1.1", "title": "Sequences", "summary": original, "intuition": "Keep this example."},
+        {"number": "1.2", "title": "Series", "summary": "The learner already has a newer revision."},
+    ]}]})
+    path = tmp_path / "guides" / "math-analysis" / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(guide))
+    digest = sha256(original.encode()).hexdigest()
+    wording = tmp_path / "study-wording.json"
+    wording.write_text(json.dumps({"courses": {"math-analysis": [
+        {"atom": f"/units/0/sections/{i}/summary", "before_sha256": digest,
+         "text": "Start with a numbered **list** of terms."} for i in range(2)
+    ]}}))
+    monkeypatch.setattr(study_wording, "EDIT_PATH", wording)
+    first = rb.study_section("math-analysis", "s-1-1", data_root=tmp_path, engines=eng)["html"]
+    second = rb.study_section("math-analysis", "s-1-2", data_root=tmp_path, engines=eng)["html"]
+    assert "<strong>list</strong>" in first and "Keep this example." in first and original not in first
+    assert "newer revision" in second and "numbered" not in second
+    assert original in path.read_text()
+
+
+def test_study_wording_preserves_untouched_text_that_references_an_edited_atom(eng, monkeypatch, tmp_path):
+    from hashlib import sha256
+    import study_wording
+
+    old = ("The old explanation connects the indexed terms to their values and gives a concrete example "
+           "for revisiting the result in an exercise.")
+    package = {"units": [{"sections": [
+        {"number": "1.1", "title": "Sequences", "key_points": [old], "summary": old, "intuition": old},
+    ]}]}
+    view = eng["learner_view"].learner_view(package)
+    rows = view["units"][0]["sections"][0]["blocks"]
+    assert next(row for row in rows if (row.get("atom") or "").endswith("/summary"))["kind"] == "ref"
+    digest = sha256(old.encode()).hexdigest()
+    config = tmp_path / "study-wording.json"
+    config.write_text(json.dumps({"courses": {"math-analysis": [
+        {"atom": "/units/0/sections/0/key_points/0", "before_sha256": digest, "text": "The revised key point."},
+        {"atom": "/units/0/sections/0/summary", "before_sha256": digest, "text": "The revised summary."},
+    ]}}))
+    monkeypatch.setattr(study_wording, "EDIT_PATH", config)
+    revised = study_wording.apply(view, "math-analysis")
+    html = eng["render"].render_section(revised, "s-1-1")
+    assert "The revised key point." in html and "The revised summary." in html
+    assert old in html and "same as above" not in html
+    assert "The revised summary." not in json.dumps(view)

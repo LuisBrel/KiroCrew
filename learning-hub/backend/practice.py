@@ -27,7 +27,6 @@ then interval x ease); a review graded below 3 is a lapse.
 from __future__ import annotations
 
 import hashlib
-import copy
 import json
 import os
 import re
@@ -525,52 +524,48 @@ def _read_published_view(path):
 
 def normalize_published_view(view, course=None):
     """Repair positional IDs emitted for publications with inline foundations."""
-    if not isinstance(view, dict) or not isinstance(view.get("units"), list):
-        return view
     if not has_valid_published_structure(view):
         return view
-    view = copy.deepcopy(view)
-    if view.get("back") is None:
-        view["back"] = []
-    for key in ("units", "back"):
-        if isinstance(view.get(key), list):
-            view[key] = [u for u in view[key] if isinstance(u, dict)]
-            for unit in view[key]:
-                if unit.get("sections") is None:
-                    unit["sections"] = []
-                elif isinstance(unit.get("sections"), list):
-                    unit["sections"] = [s for s in unit["sections"] if isinstance(s, dict)]
-    units = [u for u in view["units"] if isinstance(u, dict)]
-    foundations = [u for u in units if u.get("id") == "unit-0-foundations"]
-    syllabus = [u for u in units if u.get("id") != "unit-0-foundations"]
-    def sections(unit):
-        return [s for s in unit.get("sections", []) if isinstance(s, dict)] if isinstance(unit.get("sections"), list) else []
-    shifted = any(s.get("id") == f"s-u{ui + 2}-{si + 1}"
-                             for ui, u in enumerate(syllabus) for si, s in enumerate(sections(u)))
+
+    def parts(key):
+        return [
+            {**unit, "sections": [dict(section) for section in _as_list(unit.get("sections"))
+                                  if isinstance(section, dict) and isinstance(section.get("id"), str)
+                                  and section["id"].strip()]}
+            for unit in _as_list(view.get(key)) if isinstance(unit, dict)
+        ]
+
+    view = {**view, "units": parts("units"), "back": parts("back")}
+    foundations = [unit for unit in view["units"] if unit.get("id") == "unit-0-foundations"]
     if not foundations:
         return view
-    units = [u for u in view["units"] if isinstance(u, dict)]
-    syllabus = [u for u in units if u.get("id") != "unit-0-foundations"]
-    lessons = [s for u in syllabus for s in sections(u)]
+    syllabus = [unit for unit in view["units"] if unit.get("id") != "unit-0-foundations"]
+    shifted = any(section["id"] == f"s-u{ui + 2}-{si + 1}" for ui, unit in enumerate(syllabus)
+                  for si, section in enumerate(unit["sections"]))
+    lessons = [section for unit in syllabus for section in unit["sections"]]
     nums = [_number(s.get("number")) for s in lessons]
     unique = all(nums) and len(set(nums)) == len(nums)
     for ui, unit in enumerate(syllabus if shifted else []):
-        for si, section in enumerate(sections(unit)):
+        for si, section in enumerate(unit["sections"]):
             section["id"] = ("s-" + re.sub(r"[^0-9A-Za-z]+", "-", _number(section.get("number"))).strip("-")
                              if unique else f"s-u{ui + 1}-{si + 1}")
-    used = {s["id"] for s in lessons}
+    def positional(section):
+        if section.get("id_origin") == "authored":
+            return False
+        sid = section["id"]
+        return (bool(shifted and re.fullmatch(r"s-u1-\d+", sid))
+                or bool(re.fullmatch(r"s-u0-\d+", sid)
+                        and re.fullmatch(r"/unit0/topics/\d+", str(section.get("ptr") or ""))))
+
+    used = {section["id"] for section in lessons}
+    used.update(section["id"] for unit in foundations for section in unit["sections"] if not positional(section))
     from render_bridge import _load_unit0_rich
     topics = list(_load_unit0_rich(course=course).values()) if course else []
-    for unit in units:
-        if unit.get("id") != "unit-0-foundations":
-            continue
+    for unit in foundations:
         module = _bundled_learner_view_module(APP_ROOT / "learning-protocol")
-        identities = [module.foundation_identity(s) for s in sections(unit)]
-        for si, section in enumerate(sections(unit)):
-            sid = section.get("id")
-            if ((shifted and re.fullmatch(r"s-u1-\d+", str(sid or ""))) or (re.fullmatch(r"s-u0-\d+", str(sid or "")) and re.fullmatch(r"/unit0/topics/\d+", str(section.get("ptr") or "")))) and section.get("id_origin") != "authored":
-                match = re.fullmatch(r"/unit0/topics/(\d+)", str(section.get("ptr") or ""))
-                index = int(match.group(1)) if match else si
+        identities = [module.foundation_identity(section) for section in unit["sections"]]
+        for section in unit["sections"]:
+            if positional(section):
                 sec_title = _view_text(section.get("title")).strip().casefold()
                 sec_num = (_number(section.get("number")) or "").strip().casefold()
                 matches = []
@@ -591,7 +586,6 @@ def normalize_published_view(view, course=None):
                 if not sid or sid in used or sid == "s-":
                     sid = module.foundation_section_id(section, used, identities.count(module.foundation_identity(section)) > 1)
                 section["id"] = sid
-            if isinstance(sid, str):
                 used.add(sid)
     return view
 

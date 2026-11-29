@@ -29,6 +29,8 @@
   --lh-rust: #b8623b;
   --lh-highlight-bg: #fef08a;
   --lh-highlight-text: #242824;
+  --lh-find-bg: #b3e1dc;
+  --lh-find-text: #172e2a;
   --lh-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --lh-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --lh-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
@@ -68,6 +70,8 @@
   --lh-rust: #f0a47f;
   --lh-highlight-bg: #5a4c1a;
   --lh-highlight-text: #f4f4e9;
+  --lh-find-bg: #215b56;
+  --lh-find-text: #e8fffb;
   color-scheme: dark;
 }
 /* An explicit choice ignores the host palette (same specificity, later in source). */
@@ -1023,6 +1027,52 @@
 }
 
 /* ===== SEGMENTED STUDY TABS, EXAM EXERCISE BOARD, GEMINI LIVE MODAL & IPHONE 17E MOBILE (v0.24.7) ===== */
+.lh-app .lh-panel[data-view="study"] { position: relative; }
+.lh-app .lh-lesson-find {
+  position: sticky; top: 8px; z-index: 22; display: flex; justify-content: flex-end;
+  max-width: 1320px; margin: 0 auto 10px; pointer-events: none;
+}
+.lh-app .lh-lesson-find-box {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
+  width: min(100%, 430px); padding: 6px; pointer-events: auto;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);
+  background: var(--lh-card); box-shadow: var(--lh-shadow);
+}
+.lh-app .lh-lesson-find-status {
+  min-width: 9ch; color: var(--lh-muted); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.lh-app .lh-lesson-find-actions { display: flex; gap: 2px; }
+.lh-app .lh-lesson-find-actions .lh-icon-btn:disabled { opacity: .5; box-shadow: none; background: transparent; }
+.lh-app .lh-lesson-find-prev .lh-icon { transform: rotate(-90deg); }
+.lh-app .lh-lesson-find-next .lh-icon { transform: rotate(90deg); }
+.lh-app .lh-reader ::highlight(lh-lesson-find) {
+  background-color: var(--lh-find-bg); color: var(--lh-find-text); text-decoration: underline;
+}
+.lh-app .lh-reader ::highlight(lh-lesson-find-current) {
+  background-color: #f8a94e; color: #242824; text-decoration: underline double;
+}
+.lh-app .lh-lesson-find-fallback { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+.lh-app .lh-lesson-find-fallback span {
+  position: absolute; background: #f8a94e4a; border-bottom: 3px double var(--lh-focus);
+}
+@container (max-width: 620px) {
+  .lh-app .lh-lesson-find { top: 56px; }
+  .lh-app .lh-shell[data-focus="true"] .lh-lesson-find { top: 8px; }
+  .lh-app .lh-lesson-find-input { font-size: 16px; }
+  .lh-app .lh-lesson-find-actions .lh-icon-btn { width: 44px; min-height: 44px; }
+}
+@container (max-width: 420px) {
+  .lh-app .lh-lesson-find-box { grid-template-columns: minmax(0, 1fr) auto; }
+  .lh-app .lh-lesson-find-input { grid-column: 1 / -1; }
+  .lh-app .lh-lesson-find-status { text-align: start; padding-inline-start: 6px; }
+}
+@media (forced-colors: active) {
+  .lh-app .lh-reader ::highlight(lh-lesson-find) { background-color: Mark; color: MarkText; }
+  .lh-app .lh-reader ::highlight(lh-lesson-find-current) { background-color: Highlight; color: HighlightText; }
+  .lh-app .lh-lesson-find-fallback span { border-color: Highlight; }
+}
+@media print { .lh-app :is(.lh-lesson-find, .lh-lesson-find-fallback) { display: none; } }
+
 .lh-study-tabs {
   display: flex; align-items: center; gap: 6px; padding: 6px; margin: 12px 0 16px;
   background: var(--lh-bg); border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);
@@ -1092,6 +1142,27 @@
 
 .lh-reader .role-howto { margin: 18px 0; padding: 16px 18px; border: 1px solid var(--lh-border); border-left: 4px solid var(--lh-accent); border-radius: var(--lh-r-md); background: var(--lh-bg); }
 .lh-reader .role-howto .lst { margin-top: 10px; }
+.lh-reader .role-procedure {
+  min-width: 0; margin-block: 18px; padding: clamp(12px, 3%, 20px);
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r-md); background: var(--lh-card);
+}
+.lh-reader .role-procedure > h4 { margin-block: 0 12px; }
+.lh-reader .role-procedure > div + div { margin-block-start: 14px; }
+.lh-reader .role-procedure :is(.lh-application-checks, .lh-application-steps) h5 {
+  margin-block: 0 6px; color: var(--lh-text); font-weight: 700;
+}
+.lh-reader .lh-application-checks {
+  padding: 10px 12px; border-inline-start: 3px solid var(--lh-accent);
+  border-radius: var(--lh-r-sm); background: var(--lh-soft);
+}
+.lh-reader .role-procedure :is(ul, ol) {
+  display: grid; gap: 6px; margin: 0; padding-inline-start: 1.4em;
+}
+.lh-reader .role-procedure ul { list-style: disc outside; }
+.lh-reader .role-procedure ol { list-style: decimal outside; }
+.lh-reader .role-procedure li { display: list-item; padding-inline-start: .2em; }
+.lh-reader .role-procedure li::marker { color: var(--lh-accent); font-weight: 700; }
+.lh-reader .role-procedure li p { margin-block: 4px 0; }
 
 /* Ensure [hidden] always wins over flex/grid rules, hide raw TeX annotations, and keep block math/tables bounded */
 .lh-app [hidden] { display: none !important; }
@@ -2117,3 +2188,30 @@
 .lh-app .lh-project-fence-card { display: grid; gap: 8px; margin: 8px 0; padding: 12px; border: 1px solid var(--lh-accent); border-radius: var(--lh-r-md); background: var(--lh-soft); }
 .lh-app .lh-project-fence-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lh-app .lh-project-fence-files { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+
+.lh-app .lh-unit-slides {
+  min-inline-size: 0;
+  margin-block: 10px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--lh-border);
+  border-radius: var(--lh-r-md);
+  background: var(--lh-bg);
+}
+.lh-app .lh-unit-slides h2 { margin: 0 0 4px; font-size: 1rem; }
+.lh-app .lh-unit-slide + .lh-unit-slide { border-block-start: 1px solid var(--lh-border); }
+.lh-app .lh-unit-slide > summary {
+  padding-block: 10px;
+  min-block-size: 44px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lh-app .lh-unit-slide-body { display: grid; min-inline-size: 0; gap: 8px; padding: 0 0 8px; }
+.lh-app .lh-unit-slide-frame {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(280px, 60vh, 720px);
+  border: 1px solid var(--lh-border);
+  border-radius: var(--lh-r-sm);
+  background: var(--lh-code-bg);
+}

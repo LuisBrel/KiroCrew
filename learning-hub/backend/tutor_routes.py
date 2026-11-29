@@ -65,6 +65,7 @@ import session_pack
 import tutor_engine
 import tutor_modes
 import tutor_settings
+import unit_slides
 import voice_sessions
 from course_catalog import COURSES
 
@@ -348,6 +349,13 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
             if set(params) - {"path"} or not params.get("path"):
                 raise ValueError("Missing material path")
             return practice.open_exam_prep_material(course, params["path"])
+        if len(parts) in (5, 6) and parts[3] == "unit-slides":
+            _no_query(params)
+            if payload:
+                raise ValueError("Slide reads take no body")
+            if len(parts) == 5:
+                return unit_slides.list_decks(course, parts[4])
+            return unit_slides.open_deck(course, parts[4], parts[5])
         if len(parts) == 5 and parts[3] == "podcasts":
             _no_query(params)
             try:

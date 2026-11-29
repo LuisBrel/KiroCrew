@@ -67,11 +67,11 @@
         }
       ],
       "procedure": [
-        "Inspect the expression to identify which operations appear and check whether numbers can be decomposed by place value or rounded to friendly benchmarks.",
-        "Apply commutativity and associativity to reorder and pair numbers that sum to multiples of $10$ or $100$ (for addition) or multiply to $10$, $100$, or $1000$ (for multiplication).",
-        "Rewrite awkward products using the distributive property by splitting one factor into a round benchmark plus or minus a small correction.",
-        "Execute the arithmetic cleanly column-by-column or term-by-term, keeping place values strictly aligned.",
-        "Verify the final result using an inverse operation or a rough rounding estimate to rule out magnitude errors."
+        "**Choose a way to calculate.** Identify the operations. Check whether splitting a number by place value or rounding to a convenient number would help.",
+        "**Group numbers that work well together.** Swap and regroup addends to make sums such as $10$ or $100$. Swap and regroup factors to make products such as $10$, $100$, or $1000$.",
+        "**Split an awkward factor.** Express it as a round number plus or minus a small correction. Use the distributive property to multiply each part.",
+        "**Line up place values.** When calculating in columns, keep ones with ones, tens with tens, and hundreds with hundreds. If calculating term by term, keep track of each result.",
+        "**Check the result.** Use the inverse operation to check it exactly or round the numbers to estimate whether the result is about the right size."
       ],
       "worked_examples": [
         {

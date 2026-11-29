@@ -46,6 +46,7 @@ from urllib.parse import parse_qs
 from course_catalog import COURSES
 import render_checks
 import render_sims
+import study_wording
 import tutor_modes
 
 APP_ROOT = Path(__file__).resolve().parents[1]
@@ -1329,10 +1330,13 @@ def guide_view(course: str, *, root=None, data_root=None, engines=None):
             if not practice.is_usable_published_view(course, view):
                 view = None
             if view is not None:
-                return view, "published"
+                return study_wording.apply(view, course), "published"
     eng = load_engines(root) if engines is None else engines
     root = protocol_root(root)
     view = _contract_view(course, root, eng)
+    if isinstance(view, dict):
+        import practice
+        view = study_wording.apply(practice.normalize_published_view(view, course), course)
     return (view, "contract") if isinstance(view, dict) else (None, None)
 
 
@@ -1507,10 +1511,10 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None, *, cou
     if not opening and not intuition:
         opening = "Practise this skill before using it in later lessons."
     key_points = [kp for kp in (topic.get("key_points") or []) if kp]
-    considerations = [c for c in (topic.get("considerations") or []) if c]
+    considerations = [c for c in _u0_items(topic.get("considerations")) if isinstance(c, str) and c.strip()]
     defs = [d for d in (topic.get("definitions") or []) if isinstance(d, dict)]
     formulas = [f for f in (topic.get("formulas") or []) if isinstance(f, dict)]
-    procedure = [st for st in (topic.get("procedure") or []) if st]
+    procedure = [st for st in _u0_items(topic.get("procedure")) if isinstance(st, (str, dict)) and st]
     how_to = [g for g in (topic.get("how_to_guides") or []) if isinstance(g, dict)]
     recognition = [r for r in (topic.get("recognition_signals") or []) if isinstance(r, dict)]
     alternatives = [a for a in (topic.get("alternative_methods") or []) if isinstance(a, dict)]
@@ -1674,9 +1678,22 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None, *, cou
     if considerations or procedure:
         parts.append('<section class="grp role-procedure"><h4>How to apply it</h4>')
         if considerations:
-            parts.append('<ul>' + "".join(f'<li>{fmt(c)}</li>' for c in considerations) + '</ul>')
+            parts.append('<div class="lh-application-checks"><h5>Before you start</h5><ul>'
+                         + "".join(f'<li>{fmt(c)}</li>' for c in considerations) + '</ul></div>')
         if procedure:
-            parts.append('<ol class="steps">' + "".join(f'<li>{fmt(st)}</li>' for st in procedure) + '</ol>')
+            steps = []
+            for step in procedure:
+                if isinstance(step, str):
+                    steps.append(f'<li>{fmt(step)}</li>')
+                    continue
+                title = step.get("title") or step.get("step")
+                heading = f'<strong>{fmt(title)}</strong>' if isinstance(title, str) else ""
+                details = "".join(text_blocks(step.get(field)) for field in ("action", "write", "why", "example"))
+                if heading or details:
+                    steps.append(f'<li>{heading}{details}</li>')
+            if steps:
+                parts.append('<div class="lh-application-steps"><h5>Steps</h5><ol class="steps">'
+                             + "".join(steps) + '</ol></div>')
         parts.append('</section>')
 
     if how_to:
@@ -1845,17 +1862,17 @@ def _render_unit0_fragment(topic: dict, index: int, total: int, eng=None, *, cou
 
 
 def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) -> dict | None:
-    """Prepend Unit 0 foundational chapters to supported courses."""
+    """Expose bundled foundations even when a syllabus guide is unavailable."""
     spec = UNIT0_SPEC.get(course)
-    if not spec or not isinstance(view, dict):
+    if not spec or (view is not None and not isinstance(view, dict)):
         return view
-    units = list(view.get("units") or [])
+    units = list((view or {}).get("units") or [])
     if any(isinstance(u, dict) and u.get("id") == UNIT0_ID for u in units):
         return view
     unit0_title = spec[0]
-    rich = _load_unit0_rich(root=root, course=course)
+    base = Path(root) if root and (Path(root) / "setup").is_dir() else APP_ROOT
+    rich = _load_unit0_rich(root=base, course=course)
     if course == "math-analysis":
-        base = Path(root) if root else APP_ROOT
         cat_path = base / "learning-protocol" / "knowledge" / "learning-hub" / "catalog.json"
         if not cat_path.is_file():
             return view
@@ -1891,7 +1908,7 @@ def augment_course_view(course: str, view: dict | None, *, root=None, eng=None) 
             "_unit0_html": _render_unit0_fragment(merged, idx, len(p0_topics), eng=eng, course=course),
             "_unit0_aliases": aliases,
         })
-    return {**view, "units": [{"id": UNIT0_ID, "number": 0, "title": unit0_title, "sections": sections}, *units]}
+    return {**(view or {}), "units": [{"id": UNIT0_ID, "number": 0, "title": unit0_title, "sections": sections}, *units]}
 
 
 def study_section(course: str, section_id: str, *, root=None, data_root=None, engines=None) -> dict:
@@ -1915,6 +1932,9 @@ def study_section(course: str, section_id: str, *, root=None, data_root=None, en
         if len(matches) == 1:
             index, anchor = matches[0]
     if index is None:
+        if source is None:
+            return {"state": "not-available", "course_id": course, "section_id": section_id,
+                    "detail": "This course's study guide is not published yet."}
         raise KeyError("No such section in this course guide")
     unit_sec = rows[index][1]
     if "_unit0_html" in unit_sec:
@@ -1931,7 +1951,7 @@ def study_section(course: str, section_id: str, *, root=None, data_root=None, en
     unit, sec = rows[index]
     units = view.get("units", [])
     return {
-        "state": "ready", "course_id": course, "source": source,
+        "state": "ready", "course_id": course, "source": source or "foundations",
         "section": {**_brief(unit, sec), "priority": str(sec.get("priority") or ""),
                     "unit_title": str(unit.get("title") or ""), "unit_index": units.index(unit),
                     "index": index, "count": len(rows)},

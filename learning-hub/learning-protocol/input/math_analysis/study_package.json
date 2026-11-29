@@ -63,11 +63,11 @@
           "title": "Sequences: Convergence and Monotony",
           "priority": "HIGH",
           "priority_rationale": "Practice questions test finite sequence limits and the constructed-response task requires a justified limit.",
-          "summary": "A sequence is an ordered assignment from an index set to real numbers. Analysis asks how its terms behave: whether they increase or decrease, remain within bounds, and approach a finite limit. Monotony is established by comparing consecutive terms, while convergence means that every sufficiently late term lies inside every prescribed epsilon-neighborhood of one number. For rational expressions in n, dominant powers often reveal the limit, but an exam answer must still state the comparison or algebra used. A sequence may be bounded without converging, and convergence always implies boundedness but not conversely.",
+          "summary": "**A sequence is a list with numbered positions.** The rule $a_n=1/n$ gives $1,\\frac{1}{2},\\frac{1}{3},\\ldots$. Its first term is $a_1=1$ and its third term is $a_3=\\frac{1}{3}$. The index $n$ tells you the position, and $a_n$ is the term at that position. In this lesson we study infinite sequences with real-number terms. This example has a term for each $n\\in\\mathbb{N}$, starting at $1$. Other sequences can start at $n=0$.\n\nCompare each term with the next to test monotony. A monotone sequence keeps going in the same direction, with ties allowed. Strict monotony rules out ties. Then ask whether all the terms stay between two fixed bounds and whether they approach a finite limit. Convergence to $L$ means that for every tolerance $\\varepsilon>0$, there is a position $N$ such that every term from $a_N$ onward is less than $\\varepsilon$ away from $L$. For example, all terms of $a_n=1/n$ from $n=11$ onward are within $0.1$ of $0$. A smaller tolerance may require starting farther along the list.\n\nFor a ratio of polynomials in $n$, compare their highest powers. In an exam, show that comparison or the algebra that justifies the limit. Every convergent real sequence is bounded. The alternating sequence $1,-1,1,-1,\\ldots$ stays between $-1$ and $1$ and never settles on a limit.",
           "definitions": [
             {
               "term": "Sequence",
-              "definition": "An ordered list (a_n) indexed by natural numbers; order and repetition matter."
+              "definition": "The ordered list $(a_n)$ has one term $a_n$ for each index $n\\in\\mathbb{N}$. Equivalently, it is a function from its index set to the set of possible terms, which is $\\mathbb{R}$ for a real sequence. Terms may repeat, and their order matters."
             },
             {
               "term": "Monotone increasing",
@@ -84,7 +84,7 @@
           ],
           "key_points": [
             "Check the domain/index before manipulating $a_n$.",
-            "For monotony, determine the sign of $a_{n+1}-a_n$ or $a_{n+1}/a_n$ when signs permit.",
+            "For monotony, determine the sign of $a_{n+1}-a_n$. When every $a_n>0$, you can also compare $a_{n+1}/a_n$ with $1$.",
             "For rational limits, divide numerator and denominator by the highest power of n.",
             "The necessary condition $a_n\\to 0$ applies to convergence of a series, not to every convergent sequence."
           ],
@@ -876,7 +876,7 @@
           "considerations": [
             "Check the starting index FIRST ($n \\in \\mathbb{N} = \\{1, 2, 3, \\dots\\}$ vs. $n \\ge 0$); a bound or monotony inequality must hold for EVERY valid index, not just $n = 1, 2, 3$.",
             "Boundedness ALONE never proves convergence: $(-1)^n$ stays inside $[-1, 1]$ forever yet never settles on a single limit.",
-            "Do NOT solve the fixed-point equation $L = g(L)$ for a recursive sequence until you have ALREADY proved it is monotone and bounded (otherwise divergent recurrences like $a_{n+1} = 2a_n - 1$ give fake fixed points).",
+            "**Treat a fixed point as a candidate.** For $a_{n+1}=g(a_n)$, establish convergence first and check that $g$ is continuous at the limit before using $L=g(L)$. For example, $a_{n+1}=2a_n-1$ has fixed point $1$, yet starting from $a_1=2$ gives $2,3,5,9,\\ldots$, which diverges.",
             "For quotient monotony $a_{n+1}/a_n \\ge 1$, verify that ALL terms $a_n > 0$ (strictly positive); if signs flip or zero can occur, use $a_{n+1} - a_n$ instead.",
             "In $\\varepsilon$–$N$ proofs, solve the STRICT inequality $|a_n - L| < \\varepsilon$ cleanly, never multiply by a negative denominator without flipping the inequality sign, and round UP to an integer threshold $N$."
           ],
@@ -902,8 +902,8 @@
             }
           ],
           "teaching_mode": "procedure",
-          "intuition": "A sequence $(a_n)$ is a numbered list of real numbers generated either directly from its position $n$ (explicit rule) or step-by-step from earlier terms (recursive rule). Before computing any limit, check two structural questions: does the list keep moving in one direction (monotony), and does it stay trapped between a floor and a ceiling (boundedness)? Every convergent sequence is bounded, and any sequence that is both monotone and bounded is guaranteed to converge—even if you cannot compute the limit by simple algebra.",
-          "explanation": "Think of $(a_n)$ as points plotted at $n = 1, 2, 3, \\dots$ rather than a connected curve. An **explicit formula** $a_n = f(n)$ lets you jump straight to $a_{100}$, whereas a **recursive formula** $a_{n+1} = g(a_n)$ requires computing $a_1 \\to a_2 \\to a_3$ or solving a fixed-point equation $L = g(L)$ once convergence is proven. For rational sequences $\\frac{P(n)}{Q(n)}$, dividing numerator and denominator by the highest denominator power $n^k$ turns every lower-order term into $c/n^p \\to 0$.",
+          "intuition": "An explicit rule such as $a_n=1/n$ gives a term directly from its position. A recursive rule gives later terms from earlier ones. When a real sequence is both monotone and bounded, it converges by the Monotone Convergence Theorem, even if the limit is hard to calculate.",
+          "explanation": "Plot $(a_n)$ as individual points at $n=1,2,3,\\ldots$. An **explicit formula** $a_n=f(n)$ lets you compute $a_{100}$ directly. A **recursive formula** $a_{n+1}=g(a_n)$ gives each next term from the current one, starting from a supplied first term $a_1$. If you establish convergence to $L$ and $g$ is continuous at $L$, the limit satisfies $L=g(L)$. For a rational sequence $P(n)/Q(n)$, divide numerator and denominator by the highest power $n^k$ in the denominator. Terms with smaller powers then have the form $c/n^p$ with $p>0$ and tend to $0$.",
           "how_to_guides": [
             {
               "title": "How to prove monotonicity (3-path chooser)",
@@ -1139,7 +1139,7 @@
           "title": "Series: Definition and Convergence",
           "priority": "HIGH",
           "priority_rationale": "The 8-point sequence/series practice problem requires forming partial sums and justifying a limit.",
-          "summary": "A series is not the same object as a sequence: it is the sequence of partial sums s_n=a_1+...+a_n. The infinite series converges only when those partial sums approach a finite number. The condition a_n -> 0 is necessary but not sufficient; the harmonic series is the standard warning. Geometric series provide the central computable model. Before selecting a convergence argument, identify whether the task asks for a term a_n, a partial sum s_n, or the infinite sum. Showing this distinction explicitly earns method clarity in an exam.",
+          "summary": "Start with the sequence $1,\\frac{1}{2},\\frac{1}{3},\\ldots$. The series adds its terms. After one term the running total is $s_1=1$, and after two it is $s_2=1+\\frac{1}{2}$. These running totals form the sequence of partial sums, $s_n=a_1+\\cdots+a_n$. The infinite series converges when those partial sums approach a finite number. Its terms must approach zero, yet that condition alone cannot prove convergence. The harmonic series from this example still diverges. Geometric series are a central example whose sums can be calculated. In an exam, say whether you are finding an individual term $a_n$, a partial sum $s_n$, or the infinite sum before choosing a method.",
           "definitions": [
             {
               "term": "Partial sum",
@@ -3377,7 +3377,7 @@
           "title": "Functions and Their Properties",
           "priority": "HIGH",
           "priority_rationale": "The practice exam includes a bijectivity item and a 6-point inverse/composition problem.",
-          "summary": "A function assigns exactly one codomain value to every domain input. Its domain and codomain are part of the definition, so the same algebraic rule can have different invertibility depending on those sets. Injectivity prevents two inputs sharing an output; surjectivity ensures every codomain element is reached; bijectivity gives both and is exactly what a two-sided inverse requires. Composition order matters: (f o g)(x)=f(g(x)). To find an inverse, solve y=f(x) for x and then state the inverse with its correct domain.",
+          "summary": "A function gives exactly one output for each allowed input. The set of allowed inputs is its **domain**, and the set the outputs are declared to belong to is its **codomain**. The rule $f(x)=x^2$ behaves differently on all real inputs, where $2$ and $-2$ both give $4$, and on inputs $x\\ge 0$, where each non-negative output comes from just one input. A function is **injective** if distinct inputs always give different outputs and **surjective** if every member of the codomain is reached. Both conditions make it **bijective** and give it a two-sided inverse. To compose functions in $(f\\circ g)(x)=f(g(x))$, apply $g$ first. To find an inverse, solve $y=f(x)$ for $x$ and state the inverse with its correct domain.",
           "definitions": [
             {
               "term": "Domain",
@@ -5999,7 +5999,7 @@
           "title": "First Derivative and Power Rule",
           "priority": "HIGH",
           "priority_rationale": "Practice questions test derivative statements and the distinction between differentiation and area.",
-          "summary": "The derivative f'(x) is the limiting slope of secant lines and measures instantaneous change. Differentiability implies continuity at the point, but continuity alone does not guarantee differentiability. The power rule is the core computational rule for polynomials. An exam solution should distinguish the derivative function from its value at a point and retain the original domain restrictions. Units of f' are output units per input unit.",
+          "summary": "A car's average speed over a trip comes from the change in distance divided by the elapsed time. Its speed at one instant comes from taking that average over shorter and shorter time intervals near the instant. A derivative $f'(x)$ does the same for a function. It is the limit of the slopes of lines through two points on the graph, called secant lines, as the second point approaches the first. A differentiable function is continuous at the point, while a continuous graph can still have a corner where the derivative fails to exist. Use the power rule to differentiate polynomials. In an exam, distinguish the derivative function $f'$ from its value $f'(a)$ at a point, keep the original domain restrictions, and use output units per input unit.",
           "definitions": [
             {
               "term": "Derivative",
@@ -7598,7 +7598,7 @@
           "title": "Taylor Series and Taylor Polynomial",
           "priority": "HIGH",
           "priority_rationale": "A practice multiple-choice item directly tests how polynomial degree affects approximation of $e^x$.",
-          "summary": "A Taylor polynomial replaces a sufficiently differentiable function near a center a with a polynomial whose derivatives match at that center. Higher degree usually improves a local approximation, although the error also depends on distance from a and derivative bounds. The coefficient of (x-a)^k is f^(k)(a)/k!. In an exam, make a derivative table, substitute the center before assembling the polynomial, and distinguish the polynomial P_n from the remainder R_n.",
+          "summary": "A Taylor polynomial is a simpler formula that copies a function's value, slope, and higher derivatives at a chosen center $a$, up to the selected degree. For example, matching the value and first derivative gives the tangent-line approximation. Near $a$, including more terms can improve the approximation. The error depends on how far $x$ is from $a$ and on bounds for the higher derivatives. The coefficient of $(x-a)^k$ is $f^{(k)}(a)/k!$. In an exam, make a derivative table, evaluate the derivatives at $a$, then build the polynomial $P_n$ and distinguish it from its remainder $R_n$.",
           "definitions": [
             {
               "term": "Expansion center",
@@ -9928,7 +9928,7 @@
           "title": "The Indefinite Integral and Integration Rules",
           "priority": "HIGH",
           "priority_rationale": "Practice questions directly test an indefinite substitution-style integral and an antiderivative identity.",
-          "summary": "An indefinite integral is a family of antiderivatives, so the constant C is mandatory. Integration reverses differentiation but often requires algebraic rewriting, substitution, or integration by parts. Method choice follows structure: a composite with its inner derivative suggests substitution; a product such as polynomial times exponential often suggests parts. The best verification is to differentiate the proposed antiderivative and recover the original integrand on its domain.",
+          "summary": "Both $x^2$ and $x^2+5$ have derivative $2x$. The indefinite integral of $2x$ is therefore the whole family $x^2+C$, where the constant $C$ accounts for all possible vertical shifts. Integration reverses differentiation. To find an antiderivative, you may need to rewrite the expression, substitute a new variable, or use integration by parts. Look for an inner expression accompanied by its derivative when considering substitution. A product such as a polynomial times an exponential often suggests integration by parts. Check your answer by differentiating it and recovering the original integrand on its domain.",
           "definitions": [
             {
               "term": "Antiderivative",
@@ -12616,7 +12616,7 @@
           "title": "Introduction and Basic Terms",
           "priority": "HIGH",
           "priority_rationale": "Practice items test which ODE a function satisfies and how to identify order/linearity.",
-          "summary": "A differential equation relates an unknown function to one or more derivatives. The highest derivative gives the order. Linearity means the unknown function and its derivatives appear only to the first power, are not multiplied together, and have coefficients depending only on the independent variable. Initial conditions select one member from a general solution family: a first-order equation needs one value such as y(x_0)=y_0, an n-th order equation needs y and its first n-1 derivatives given at one point. To verify a candidate, calculate the required derivatives and substitute into the original equation; matching an isolated example value is not enough.",
+          "summary": "A differential equation describes a function through how it changes. For example, $y'=2y$ says that the rate of change of $y$ is twice its current value. The highest derivative in the equation gives its **order**. In a linear equation, the unknown function and its derivatives appear only to the first power, with no products among them, and their coefficients depend only on the independent variable. Initial conditions select a solution from the general family when the initial-value problem has a unique solution. A first-order equation typically needs one value such as $y(x_0)=y_0$. An $n$th-order equation typically specifies $y$ and its first $n-1$ derivatives at one point. Verify a candidate by taking the required derivatives, substituting into the original equation, and checking any supplied initial conditions.",
           "definitions": [
             {
               "term": "ODE",
@@ -14892,7 +14892,7 @@
           "title": "Outlook: Partial Differential Equations",
           "priority": "MEDIUM",
           "priority_rationale": "This is official coursebook content but has no direct supplied practice-exam question.",
-          "summary": "A partial differential equation (PDE) contains partial derivatives of a multivariable unknown. Classification begins with independent variables, order, linearity, and boundary/initial data. The Laplace equation u_xx+u_yy=0 models steady-state potential-type phenomena; the heat equation includes time evolution. At this course level, focus on recognizing notation and verifying simple candidate solutions by calculating the required partial derivatives. Full general solution methods lie beyond the section's outlook scope.",
+          "summary": "Temperature on a thin plate can vary with two position coordinates. When it also changes over time, a heat equation can relate its time derivative to its spatial derivatives. An equation that involves partial derivatives of an unknown function of several variables is a **partial differential equation** (PDE). For a steady-state field, Laplace's equation $u_{xx}+u_{yy}=0$ supplies one model. To classify a PDE, identify its independent variables, order, linearity, and boundary or initial data. In this section, practise reading the notation and checking simple proposed solutions by taking the required partial derivatives.",
           "definitions": [
             {
               "term": "PDE",

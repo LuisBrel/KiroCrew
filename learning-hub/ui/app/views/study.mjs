@@ -8,8 +8,10 @@ import {h, replace, button, uid, bar, focusables} from '../dom.mjs';
 import {icon} from '../icons.mjs';
 import {findSection, nextSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth, readLocalStudyDone, writeLocalStudyDone, applyDoneTicks, outlineStats, writeCourseProgress, resolveSectionBySpec} from '../store.mjs';
 import {friendlyError} from '../api.mjs';
+import {createUnitSlides} from './unit-slides.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
 import {openGuide, createGuideDock} from '../guide.mjs';
+import {createLessonFind} from '../lesson-find.mjs';
 import {askTutor, recordReview, GRADES} from '../quiz.mjs';
 import {copyGeminiLivePrompt} from '../voice-prompt.mjs';
 import {SYNTEA_SORT_OPTIONS, filterSynteaQuestions, computeDeckStats, loadSynteaRun, saveSynteaRun, createSynteaQuestionCard, openSynteaDeck, renderRichInto} from '../syntea-deck.mjs';
@@ -629,6 +631,7 @@ export function priorityBadge(value) {
 export function mount(el, ctx, {win = window} = {}) {
   const {api, store, navigate, toast} = ctx;
   ensureStyles(el);
+  const lessonFind = createLessonFind(el);
   const storage = safeStorage(win);
   const speech = win.speechSynthesis && typeof win.SpeechSynthesisUtterance === 'function' ? win.speechSynthesis : null;
   const isFileHarness = win.location?.protocol === 'file:';
@@ -746,7 +749,9 @@ export function mount(el, ctx, {win = window} = {}) {
   const nav = h('nav', {class: 'lh-reader-nav', attrs: {'aria-label': 'Previous and next section'}});
   const status = h('div', {attrs: {role: 'status', 'aria-live': 'polite'}, dataset: {part: 'status'}});
   const card = h('article', {class: 'lh-card', attrs: {'aria-label': 'Study'}},
-    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle), h('div', {class: 'lh-row'}, width.el, tick, tickUnit)), listenNote, meta, tabBar, status, reader, nav);
+    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle, lessonFind.trigger), h('div', {class: 'lh-row'}, width.el, tick, tickUnit)), listenNote, meta, tabBar, status, reader, nav);
+  const unitSlides = createUnitSlides(api);
+  card.insertBefore(unitSlides.el, tabBar);
   const upNext = h('div', {class: 'lh-card', dataset: {part: 'up-next'}});
   const practise = h('div', {class: 'lh-card'}, h('h2', {text: 'Practise this section'}),
     h('p', {class: 'lh-small', text: 'Questions and cards built from this section, or a question of your own for the tutor.'}),
@@ -759,7 +764,7 @@ export function mount(el, ctx, {win = window} = {}) {
         onClick: () => copyGeminiLivePrompt(ctx)})));
   const side = h('aside', {class: 'lh-study-side', attrs: {'aria-label': 'Next steps'}}, practise, upNext);
   studyWrap.append(card, guideDock.el, side);
-  el.appendChild(studyWrap);
+  el.append(lessonFind.bar, studyWrap);
 
   const SKIP_SPEECH_SEL = 'details, annotation, svg, .lh-vh, header.lh, script, style, [data-part="practice-ask"], [data-part="recall-launcher"], [data-part="recall-player"]';
 
@@ -1207,6 +1212,7 @@ export function mount(el, ctx, {win = window} = {}) {
   el.ownerDocument.addEventListener('click', onDocClick);
 
   function showMessage(title, text, actions, state) {
+    lessonFind.setPane(null);
     reader.replaceChildren(); meta.replaceChildren(); listen.disabled = true;
     replace(status, h('section', {class: state === 'error' ? 'lh-banner error' : 'lh-empty', dataset: {state}},
       icon(state === 'error' ? 'alert' : 'book', {size: 24}), h('div', null, h('h2', {text: title}), h('p', {text}), h('div', {class: 'lh-row'}, actions))));
@@ -1220,6 +1226,7 @@ export function mount(el, ctx, {win = window} = {}) {
     paneWorked.hidden = activeStudyTab !== 'worked';
     paneExercises.hidden = activeStudyTab !== 'exercises';
     paneSyntea.hidden = activeStudyTab !== 'syntea';
+    syncLessonFind();
     for (const btn of tabBar.querySelectorAll('[role="tab"]')) {
       const sel = btn.dataset.tab === activeStudyTab;
       btn.setAttribute('aria-selected', String(sel));
@@ -1229,6 +1236,10 @@ export function mount(el, ctx, {win = window} = {}) {
     if (activeStudyTab === 'syntea' && lastSynteaHit && !synteaInFlight && paneSyntea.dataset.state !== 'ready') {
       loadSynteaSectionPane(lastSynteaHit, lastSynteaPill);
     }
+  }
+
+  function syncLessonFind() {
+    lessonFind.setPane(reader.querySelector(':scope > .lh-study-pane:not([hidden])'));
   }
 
   function renderLessonConceptBar(query, resumeInfo = null) {
@@ -2364,6 +2375,7 @@ export function mount(el, ctx, {win = window} = {}) {
   }
 
   async function load(s) {
+    lessonFind.setPane(null);
     let hit = current(s);
     const unresolved = !hit && s.route.unit === 'unit-0-foundations' && s.route.section;
     const mine = ++seq;
@@ -2425,18 +2437,24 @@ export function mount(el, ctx, {win = window} = {}) {
 
   function onState(s, prev) {
     if (s.reading !== prev?.reading) width.sync(s.reading?.width);
+    if (s.route.view !== 'study' || s.course.state !== 'ready' || s.course.id !== s.route.course) {
+      lessonFind.setPane(null);
+      unitSlides.clear();
+    }
     if (s.course.state !== 'ready' || s.course.id !== s.route.course) return;
     guideDock.syncCourse(s.course.id, s.course.detail?.title || '');
     if ((!prev || s.course.outline !== prev.course?.outline) && keepTicks(s)) return;
     renderTick(s);
     if (s.route.view !== 'study') { pendingAnchor = null; if (shownKey) { shownKey = ''; seq++; } if (speaking && s.route !== prev?.route) stopSpeaking(); return; }
     const hit = current(s);
+    unitSlides.show(s.course.id, hit?.unit.id || s.route.unit);
     const key = `${s.course.id}/${s.route.unit || '-'}/${s.route.section || '-'}`;
     if (key !== shownKey) {
       shownKey = key;
       guideDock.syncSection(sectionSpec(hit));
       load(s);
     } else if (hit) {
+      syncLessonFind();
       if (s.course.outline !== prev.course?.outline) renderSide(s, hit);
       if (s.reading?.resyncSeq !== prev?.reading?.resyncSeq) guideDock.syncSection(sectionSpec(hit));
       if (s.reading?.searchJump && s.reading?.searchJump !== prev?.reading?.searchJump) applySearchJump(s.reading.searchJump, hit);
@@ -2455,6 +2473,8 @@ export function mount(el, ctx, {win = window} = {}) {
   const unsubscribe = store.subscribe(onState);
   onState(store.get(), null);
   return () => {
+    lessonFind.dispose();
+    unitSlides.clear();
     disposed = true; unsubscribe(); stopSpeaking({clearDone: true}); closePop(); closeConceptPop(); guideDock.dispose();
     try { win.removeEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }
     el.ownerDocument.removeEventListener('keydown', onKey);

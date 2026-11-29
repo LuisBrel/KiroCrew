@@ -303,10 +303,10 @@ def course_outline(course):
     except Exception as exc:  # noqa: BLE001 - a broken guide engine is a labelled state, not a 404/503
         return _no_outline(course, f"The course guide could not be read ({type(exc).__name__}).")
     view = render_bridge.augment_course_view(course, view)
-    units = _outline_units(view) if source == "contract" and isinstance(view, dict) else []
+    units = _outline_units(view) if isinstance(view, dict) else []
     if not any(u["sections"] for u in units):
         return published
-    return _attach_syntea_outline_summary(course, _outline(course, units, "contract"))
+    return _attach_syntea_outline_summary(course, _outline(course, units, source or "foundations"))
 
 
 _SECTION_DROP_KEYS = frozenset({

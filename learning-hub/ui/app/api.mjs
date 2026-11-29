@@ -179,6 +179,8 @@ export const paths = Object.freeze({
   examPrepRubric: (id, qid) => `${course(id)}/exam-prep/rubrics/${seg(qid)}`,
   examPrepMaterials: id => `${course(id)}/exam-prep/materials`,
   examPrepMaterialFile: (id, path) => `${course(id)}/exam-prep/materials/file${query({path})}`,
+  unitSlides: (id, unit) => `${course(id)}/exam-prep/unit-slides/${seg(unit)}`,
+  unitSlideFile: (id, unit, deck) => `${course(id)}/exam-prep/unit-slides/${seg(unit)}/${seg(deck)}`,
   examPrepPodcast: (id, epNum) => `${course(id)}/exam-prep/podcasts/${seg(String(epNum))}`,
   coachingState: (id, {sectionId = '', mode = ''} = {}) => `${course(id)}/coaching-state${query({section_id: sectionId, mode})}`,
   coachingPlan: id => `${course(id)}/coaching-plan`,
