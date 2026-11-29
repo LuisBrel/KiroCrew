@@ -683,14 +683,14 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             and f"@learning-hub:{course}" in tools):
         try:
             reference = await asyncio.to_thread(_render_bridge.teaching_reference, course, unit["id"], section["id"],
-                                                question=message if intent == "lookup" else "")
+                                                question=message)
             if reference:
                 excerpt = json.dumps(reference, ensure_ascii=False).replace("<", "\\u003c")
                 section_reference = (
                     "The following excerpt is teaching material for the guide section in study_location. "
                     "Before replying, check the proposed explanation against its conditions and exceptions. "
                     "Use the exception whenever a shorter explanation would make a false general claim. "
-                    "When the learner asks for a matching definition, use the supplied definition as your answer. "
+                    "Use a matching course definition for the first explanation of that term, including in examples and hints. "
                     "Preserve every qualification when translating it or adapting it for the learner.\n"
                     "<section_reference>\n" + excerpt + "\n</section_reference>\n")
         except (OSError, ValueError, RuntimeError, TypeError, KeyError):
