@@ -156,8 +156,9 @@ export function ensureC2Styles(root) {
 
 /* ----- practice scopes (B1: course | unit:u<n> | section:s-<n>) ----- */
 export const SCOPE_WORDS = Object.freeze({section: 'This section', unit: 'This unit', course: 'This course'});
-const SCOPE_RE = /^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$/;
-const SCOPE_TOKEN = /\b(?:unit:(?:u\d+|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]+|P0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))\b/g;
+const SECTION_PART = String.raw`(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\.[0-9]{1,2}(?:\.[a-z0-9_-]{1,20})?)`;
+export const SCOPE_RE = new RegExp('^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:' + SECTION_PART + ')$');
+const SCOPE_TOKEN = new RegExp(String.raw`\b(?:unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:` + SECTION_PART + String.raw`)(?![A-Za-z0-9_-])`, 'g');
 export const isScope = s => typeof s === 'string' && SCOPE_RE.test(s);
 
 /** "1.2 Series: Definition" and "Series: definition" compare equal. */

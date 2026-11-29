@@ -132,3 +132,15 @@ def test_invalid_targets_and_unrelated_plans_are_rejected(study_data):
     with pytest.raises(ValueError, match="not a catch-up plan"):
         scheduler.rebalance_plan(legacy["id"], study_data)
     assert metrics_store.list_study_plans(COURSE, db_path=study_data) == [legacy]
+
+
+def test_numbered_foundation_preserves_syllabus_section_assignment(monkeypatch, tmp_path):
+    package = {"units": [{"number": str(n), "title": f"Unit {n}", "sections": [
+        {"number": f"{n}.1", "title": f"Section {n}"}]} for n in range(3)]}
+    monkeypatch.setattr(study_timer, "_app_data", lambda: tmp_path / "data")
+    monkeypatch.setattr(practice, "get_exam_prep_overview", lambda course: {"units": []})
+    read_guide = practice.guide
+    monkeypatch.setattr(practice, "guide", lambda course, **kwargs: read_guide(course, package=package))
+    plan = scheduler.build_catchup_plan(COURSE, MODULE, date.today() + timedelta(days=3))
+    units = {unit["unit_id"]: unit["section_ids"] for week in plan["weeks"] for unit in week["units"]}
+    assert units == {"u1": ["s-1-1"], "u2": ["s-2-1"]}

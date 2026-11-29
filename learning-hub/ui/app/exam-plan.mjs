@@ -23,7 +23,7 @@ export function normalizePlan(raw) {
     date: d.date, offset: num(d.offset), units: (Array.isArray(d.new_units) ? d.new_units : []).map(unit),
     reviews: num(d.reviews), overdue: num(d.overdue), minutes: num(d.minutes),
     reviewOnly: d.review_only === true, examDay: d.exam_day === true, over: d.over === true}));
-  return {status: raw.status, examDate: isDay(raw.exam_date) ? raw.exam_date : null, today: isDay(raw.today) ? raw.today : null,
+  return {status: raw.status, detail: text(raw.detail), examDate: isDay(raw.exam_date) ? raw.exam_date : null, today: isDay(raw.today) ? raw.today : null,
     daysLeft: num(raw.days_left), units: {total: num(raw.units?.total), left: num(raw.units?.left)},
     spacing: num(raw.spacing_days) || null, crowded: raw.crowded === true,
     budget: {minutes: num(raw.budget?.minutes), source: text(raw.budget?.source)},
@@ -52,7 +52,8 @@ export function localToday(win = globalThis) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export const unitName = u => (u.number ? `Unit ${u.number} · ${u.title || 'Untitled unit'}` : (u.title || 'A unit'));
+export const unitName = u => (u.number && new RegExp('^unit\\s+' + String(u.number).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:\\b|\\s*[·:.-])', 'i').test((u.title || '').trim())
+  ? u.title : u.number ? `Unit ${u.number} · ${u.title || 'Untitled unit'}` : (u.title || 'A unit'));
 const cards = n => `${n} ${n === 1 ? 'card' : 'cards'}`;
 const daysWord = n => `${n} ${n === 1 ? 'day' : 'days'}`;
 
@@ -184,7 +185,7 @@ export function examCard(plan, form, {headId, inputId = uid('lh-exam-date'), win
     message];
   if (!plan) return kids;
   if (plan.status === 'exam-passed') kids.push(h('p', {text: `Your exam date, ${dayLabel(plan.examDate, win)}, has passed. Set the next one.`}));
-  if (plan.status === 'not-available') kids.push(h('p', {class: 'lh-small', text: 'This course has no study guide yet, so there is nothing to plan.'}));
+  if (plan.status === 'not-available') kids.push(h('p', {class: 'lh-small', text: plan.detail || 'This course has no study guide yet, so there is nothing to plan.'}));
   if (plan.status !== 'ready') return kids;
   const learnWords = plan.units.left
     ? (plan.spacing ? `one unit every ${plan.spacing === 1 ? 'day' : daysWord(plan.spacing)}` : (plan.crowded ? 'more than one unit on some days' : 'one unit today'))

@@ -27,6 +27,7 @@ import re
 from datetime import date
 
 import practice
+import pz_readiness
 import study_timer
 
 SCHEMA = "learning-hub.exam-dates/v1"
@@ -122,6 +123,8 @@ def _units_left(course, index, covered) -> list:
     """The guide's units with a section not covered yet, in guide order, with the cards they bring."""
     rows = []
     for unit in index["units"]:
+        if pz_readiness.is_foundation_unit(unit):
+            continue
         if unit["sections"]:
             sections = [s for s in unit["sections"] if s["topic_id"] not in covered]
             if not sections:
@@ -209,6 +212,10 @@ def build(course_id, *, now=None, hub=None, package=None, root=None) -> dict:
     index = practice.guide(course, package=package, root=root)
     if index["state"] != "ready":
         return {**base, "status": "not-available", "detail": index.get("detail")}
+    syllabus_units = [u for u in index["units"] if not pz_readiness.is_foundation_unit(u)]
+    if not syllabus_units:
+        return {**base, "status": "not-available",
+                "detail": "Syllabus units for this course are not available for exam planning yet."}
     covered, notes = _covered(course)
     left = _units_left(course, index, covered)
     n_days = (exam - today).days + 1
@@ -234,7 +241,7 @@ def build(course_id, *, now=None, hub=None, package=None, root=None) -> dict:
     over = [d for d in days if d["over"]]
     worst = max(over, key=lambda d: (d["minutes"], -d["offset"])) if over else None
     return {**base, "status": "ready", "days_left": n_days - 1,
-            "units": {"total": len(index["units"]), "left": len(left), "covered": len(index["units"]) - len(left)},
+            "units": {"total": len(syllabus_units), "left": len(left), "covered": len(syllabus_units) - len(left)},
             "spacing_days": step, "review_days": review_days, "crowded": len(left) > window,
             "budget": budget, "section_minutes": section, "review_minutes_per_card": REVIEW_MINUTES,
             "overdue": {"cards": forecast["overdue"]}, "days": days,

@@ -198,10 +198,10 @@ def _merge_outline_done(course, units):
             **u,
             "sections": [
                 ({**s, "done": True} if (s.get("done") or s.get("id") in done_ids) else s)
-                for s in (u.get("sections") or [])
+                for s in _block_rows(u, "sections") if isinstance(s, dict)
             ],
         }
-        for u in units
+        for u in units if isinstance(u, dict)
     ]
 
 
@@ -235,7 +235,11 @@ def published_outline(course):
             view = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, ValueError):
             return _no_outline(course, "The published study guide could not be read; publish it again.")
+        import practice
         import render_bridge
+        view = practice.normalize_published_view(view, course)
+        if not practice.is_usable_published_view(course, view):
+            return _no_outline(course, "The published study guide is unusable; falling back to the course contract.")
         view = render_bridge.augment_course_view(course, view)
         cached = _PUBLISHED[course] = (key, _outline_units(view))
     if not any(u["sections"] for u in cached[1]):

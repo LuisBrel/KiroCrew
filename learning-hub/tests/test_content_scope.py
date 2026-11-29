@@ -80,7 +80,9 @@ def test_the_scope_route_publishes_the_guides_own_unit_section_tree(data):
                                  "sections": [{"id": s["id"], "label": s["title"]} for s in unit["sections"]]}
                                 for unit in outline]}
     # The vocabulary the scripts use, not a second one: u1 and s-1-1 are real ids here.
-    assert answer["units"][0]["id"] == "u1" and answer["units"][0]["sections"][0]["id"] == "s-1-1"
+    assert answer["units"][0]["id"] == "unit-0-foundations"
+    u1 = next(u for u in answer["units"] if u["id"] == "u1")
+    assert u1["sections"][0]["id"] == "s-1-1"
     assert all(isinstance(unit["label"], str) and unit["label"] for unit in answer["units"])
 
 
@@ -89,6 +91,7 @@ def test_a_course_without_a_guide_answers_unavailable_and_never_raises(data, mon
     only the whole course and say why."""
     orig_pkg = practice.package_path
     monkeypatch.setattr(practice, "package_path", lambda cid, root=None: None if cid == "german" else orig_pkg(cid, root))
+    monkeypatch.setattr(practice, "_foundation_practice", lambda *a, **k: None)
     answer = route("GET", ["courses", "german", "content", "scope"])
     assert answer["state"] == "unavailable" and answer["units"] == [] and answer["detail"]
     assert answer["fix"] is None and answer["course_id"] == "german"
@@ -190,3 +193,22 @@ def test_a_job_of_a_scope_less_script_reads_as_the_whole_course(data):
                     {"script_id": made["script_id"], "backend": "narration"})
     assert started["started"] is True
     assert route("GET", ["courses", COURSE, "content"])["jobs"][0]["scope"] == "course"
+
+
+def test_outline_repairs_shifted_published_ids_for_reading(data):
+    import render_bridge
+    import service
+
+    contract = {"unit0": {"topics": [{"title": "Foundation"}]}, "units": [{"number": "1", "sections": [
+        {"number": "1.1", "title": "Syllabus", "key_points": ["A lesson"]}]}]}
+    view = practice.learner_view_module(practice.protocol_root()).learner_view(contract)
+    view["units"][0]["sections"][0]["id"] = "s-u1-1"
+    view["units"][1]["sections"][0]["id"] = "s-u2-1"
+    path = practice.published_view_path(COURSE)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(view), encoding="utf-8")
+    outline = service.course_outline(COURSE)
+    assert outline["source"] == "published"
+    ids = [section["id"] for unit in outline["units"] for section in unit["sections"]]
+    assert "s-1-1" in ids and "s-u2-1" not in ids
+    assert render_bridge.study_section(COURSE, "s-1-1", data_root=data)["state"] == "ready"

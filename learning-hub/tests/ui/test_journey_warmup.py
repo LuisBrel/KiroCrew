@@ -1,9 +1,22 @@
 """Warm Up shows visible right/wrong feedback before a loop can enter Reading."""
 import pathlib
+import pytest
 
 
 LH = pathlib.Path(__file__).resolve().parents[2]
 PAGE = LH / "tests/ui/harness/journey-preview.html"
+
+
+@pytest.mark.parametrize("scope", ["unit", "section"])
+def test_generated_foundation_id_opens_inline(harness, scope):
+    h = harness()
+    page = h.page
+    page.goto(PAGE.as_uri() + f'?phase=reading&foundation={scope}', timeout=20000)
+    reader = page.locator('[data-part="foundation-reading"]')
+    reader.get_by_text('Foundation lesson content').wait_for()
+    page.get_by_role('button', name='Open the lesson again').click()
+    assert reader.get_by_text('Foundation lesson content').is_visible()
+    assert h.app_errors() == [] and h.non_file_requests() == []
 
 
 def test_warmup_checks_each_pair_before_advancing(harness):

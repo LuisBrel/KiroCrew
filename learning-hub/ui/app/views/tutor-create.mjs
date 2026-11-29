@@ -38,7 +38,7 @@ import {h, button, uid, createDialogs} from '../dom.mjs';
 import {API_BASE, friendlyError} from '../api.mjs';
 import {CREATE_KINDS, KIND_WORDS, creationCard, normalizeCreation, ensureCardStyles} from '../media-cards.mjs';
 import {sanitize} from '../render-client.mjs';
-import {ensureC2Styles, normalizeSets, openQuiz} from '../quiz.mjs';
+import {ensureC2Styles, normalizeSets, openQuiz, isScope} from '../quiz.mjs';
 import {openFlashcards} from '../flashcards.mjs';
 import {createModelMenu} from '../composer.mjs';
 import {tutorHint} from './tutor-hints.mjs';
@@ -53,7 +53,7 @@ const CREATION_ID = /^cc-[0-9a-f]{24}$/;
 const SECTION_ID = /^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$/;
 //: The one scope vocabulary (practice.py's ``SCOPE_RE``): 'course', 'unit:u<n>' or 'section:s-<n>'.
 //: Anything else is never sent, so a bad value cannot leave this card at all.
-const SCOPE_OK = /^(course|unit:u[0-9]{1,3}|section:s-[A-Za-z0-9-]{1,40})$/;
+const SCOPE_OK = {test: isScope};
 const VISUAL_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*(?:lh-)?visual[ \t]*$/im;
 const MAX_REPLY = 60000;
 const BACKEND_OF = Object.freeze({image: 'image', narration: 'narration', podcast: 'podcast', video: 'narrated-slides'});

@@ -76,7 +76,7 @@ ACTION_DEFAULT_LABELS = {
     "open_end_session": "End session",
 }
 ACTION_TABS = frozenset({"study", "tutor", "projects", "practice", "worksheet", "progress", "studio", "exam-prep", "degree"})
-ACTION_SCOPE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DE|CV|CC|OOP)0\.[0-9]{1,2}(?:\.[a-z]{1,15})?))$")
+ACTION_SCOPE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\.[0-9]{1,2}(?:\.[a-z0-9_-]{1,20})?))$")
 SAFE_ACTION_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$")
 WORKSHEET_LANGUAGES = frozenset({"python", "sql", "scratchpad"})
 GUIDED_PHASES = frozenset({"warm_up", "reading", "deep_dive", "quiz", "summary"})

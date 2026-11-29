@@ -117,7 +117,7 @@ def exclusion_rule(parts) -> str | None:
         return "hash"
     if key == "pointer":
         return "pointer"
-    if key in _VERSION_KEYS:
+    if key in _VERSION_KEYS or strs == ["unit0", "schema"]:
         return "version tag"
     if key in _LAYOUT_KEYS or "placement" in strs or (key == "role" and parent == "emphasis"):
         return "layout hint"
@@ -760,7 +760,8 @@ class _Builder:
     def worked(self, w, parts):
         if not isinstance(w, dict):
             return self.child(w, parts)
-        used = {"title", "difficulty", "hidden_element_type", "question", "exam_phrasing", "exam_phrasings",
+        qkey = "question" if isinstance(w.get("question"), str) and w["question"].strip() else ("problem" if "problem" in w else "question")
+        used = {"title", "difficulty", "hidden_element_type", qkey, "exam_phrasing", "exam_phrasings",
                 "steps", "answer", "result_summary", "knowns", "exam_plan", "revealing_phrases",
                 "hidden_cues", "exam_tip", "execution_scope"}
         tags = []
@@ -777,13 +778,21 @@ class _Builder:
         setup = [b for k in ("knowns", "revealing_phrases", "hidden_cues", "exam_plan") if k in w
                  for b in self.child(w[k], parts + (k,), label(k))]
         steps = []
-        for i, s in enumerate(w.get("steps") or []):
+        raw_steps = list(enumerate(w.get("steps") or []))
+        if raw_steps and all(isinstance(s, dict) and not isinstance(s.get("step"), bool)
+                             and isinstance(s.get("step"), (str, int))
+                             and str(s["step"]).strip().isascii()
+                             and str(s["step"]).strip().isdigit() for _, s in raw_steps):
+            raw_steps.sort(key=lambda pair: int(str(pair[1]["step"]).strip()))
+        for i, s in raw_steps:
             p = parts + ("steps", i)
             if isinstance(s, dict):
                 fmt = s.get("format") if s.get("format") in ("math", "code") else "text"
-                steps.append([self.cell_kind(s.get("work"), p + ("work",), fmt),
-                              self.cell(s.get("reason"), p + ("reason",)) if "reason" in s else [],
-                              self.rest(s, p, {"work", "reason", "format"})])
+                wk = "work" if isinstance(s.get("work"), str) and s["work"].strip() else ("write" if isinstance(s.get("write"), str) and s["write"].strip() else "work")
+                rk = "reason" if isinstance(s.get("reason"), str) and s["reason"].strip() else ("action" if isinstance(s.get("action"), str) and s["action"].strip() else None)
+                steps.append([self.cell_kind(s.get(wk), p + (wk,), fmt),
+                              self.cell(s.get(rk), p + (rk,)) if rk else [],
+                              self.rest(s, p, {wk, rk, "format"} - {None})])
             else:
                 steps.append([self.cell(s, p), [], []])
         reveal = [b for k in ("answer", "result_summary") if k in w
@@ -794,7 +803,7 @@ class _Builder:
         tricky = ("tricky" in diff_s) or ("hidden" in diff_s) or bool(w.get("hidden_element_type") or w.get("hidden_cues"))
         return [B(None, "worked", title=self.atom(w.get("title"), parts + ("title",), "subhead"),
                   tags=tags, tricky=tricky, phrasing=phrasing,
-                  question=self.atom(w.get("question"), parts + ("question",), "question"),
+                  question=self.atom(w.get(qkey), parts + (qkey,), "question"),
                   setup=setup, steps=steps, reveal=reveal, after=after, more=self.rest(w, parts, used))]
 
     def howto(self, g, parts):
@@ -978,7 +987,7 @@ class _Builder:
         if key in ("execution_labs", "learning_studios", "implementation_labs") and isinstance(v, list):
             kids = [b for i, d in enumerate(v) for b in self.lab(d, parts + (i,), key)]
             return [B(None, "group", title=lab, children=kids, role="labs")] if kids else []
-        if key in ("practice_problems", "recall_questions", "unit_self_test", "practice", "questions",
+        if key in ("exercises", "practice_problems", "recall_questions", "unit_self_test", "practice", "questions",
                    "practice_exam", "diagnostic"):
             return self.qa_list(v, parts, lab)
         if key in ("worked_examples",):
@@ -1069,7 +1078,7 @@ class _Builder:
 
     def section(self, s, parts, unit_id, si):
         num, title = s.get("number"), s.get("title")
-        return {"id": None, "unit_id": unit_id,
+        return {"id": s["id"].strip() if unit_id == "unit-0-foundations" and isinstance(s.get("id"), str) and s["id"].strip() else None, "unit_id": unit_id,
                 "number": num if isinstance(num, str) else (str(num) if num is not None else None),
                 "number_atom": pointer(parts + ("number",)) if isinstance(num, str) and num.strip() else None,
                 "title": title if isinstance(title, str) else "",
@@ -1270,13 +1279,28 @@ def _located(view):
 
 
 def _assign_ids(view):
-    lessons = [s for u in view["units"] for s in u["sections"]]
+    syllabus_units = [u for u in view["units"] if u.get("id") != "unit-0-foundations"]
+    lessons = [s for u in syllabus_units for s in u["sections"]]
     nums = [s["number"] for s in lessons]
     unique = all(nums) and len(set(nums)) == len(nums)
-    for ui, u in enumerate(view["units"]):
+    for ui, u in enumerate(syllabus_units):
         for si, s in enumerate(u["sections"]):
             s["id"] = "s-" + re.sub(r"[^0-9A-Za-z]+", "-", s["number"]).strip("-") if unique \
                 else f"s-u{ui + 1}-{si + 1}"
+    syllabus_ids = {s["id"] for u in syllabus_units for s in u["sections"] if s.get("id")}
+    for u in view["units"]:
+        if u.get("id") == "unit-0-foundations":
+            used = set(syllabus_ids)
+            for si, s in enumerate(u["sections"]):
+                raw = s.get("id").strip() if isinstance(s.get("id"), str) else ""
+                valid = re.fullmatch(r"(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\.[0-9]{1,2}(?:\.[a-z0-9_-]{1,20})?)", raw)
+                sid = raw if valid and raw not in used else f"s-u0-{si + 1}"
+                suffix = si + 1
+                while sid in used:
+                    suffix += 1
+                    sid = f"s-u0-{suffix}"
+                s["id"] = sid
+                used.add(sid)
     for p in view["back"]:
         for si, s in enumerate(p["sections"]):
             s["id"] = f"{p['id']}-s{si + 1}"
@@ -1427,9 +1451,14 @@ def learner_view(contract: dict, *, course_type: str | None = None) -> dict:
     units = [bld.unit(u, ui) for ui, u in enumerate(contract.get("units") or []) if isinstance(u, dict)]
     inline = contract.get("unit0")
     if isinstance(inline, dict) and isinstance(inline.get("topics"), list) and inline["topics"]:
+        raw_title = inline.get("unit_title")
         unit = {"id": "unit-0-foundations", "number": "0", "number_atom": None,
-                "title": inline.get("unit_title") or "Unit 0 · Foundations", "title_atom": None,
+                "title": raw_title if isinstance(raw_title, str) and raw_title.strip() else "Unit 0 · Foundations",
+                "title_atom": pointer(("unit0", "unit_title")) if isinstance(inline.get("unit_title"), str) and inline["unit_title"].strip() else None,
                 "priority": None, "kind": "unit", "ptr": pointer(("unit0",)), "blocks": [], "end": []}
+        for key, value in inline.items():
+            if key not in {"topics", "unit_title", "unit_id", "course_id", "schema", "schema_version"}:
+                unit["blocks"].extend(bld.field(key, value, ("unit0", key)))
         unit["sections"] = [bld.section(topic, ("unit0", "topics", i), unit["id"], i)
                             for i, topic in enumerate(inline["topics"]) if isinstance(topic, dict)]
         units.insert(0, unit)

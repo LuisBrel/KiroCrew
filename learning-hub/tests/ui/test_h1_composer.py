@@ -268,7 +268,7 @@ def test_enter_sends_shift_enter_adds_a_line_and_empty_text_never_sends(harness,
         box.fill(text)
         box.press('Enter')
         page.locator(SEND).click()
-    assert page.locator(f'{P} [data-part="composer-status"]').inner_text() == 'Type a message first.'
+    assert page.locator(f'{P} [data-part="composer-status"]').inner_text() == 'Type a message or attach a text file first.'
     page.wait_for_timeout(300)
     assert send_count(page) == 1, 'whitespace never sends, by Enter or by the button'
     assert_clean(h, page)
@@ -425,7 +425,7 @@ def test_keyboard_path_escape_and_aria_for_the_composer(harness, tmp_path):
     assert page.evaluate(active) == 'model'
     assert page.evaluate(f"getComputedStyle(document.querySelector('{MODEL}')).outlineStyle") != 'none', 'visible focus'
     # R17 K9 + Thinking effort: the thinking and mode pickers sit beside the model picker before Send.
-    in_slot = f"!!document.activeElement.closest('{P} [data-part=composer-slot]') || ['mode', 'effort'].includes(document.activeElement.dataset.part)"
+    in_slot = f"!!document.activeElement.closest('{P} [data-part=composer-slot]') || ['mode', 'effort', 'attach'].includes(document.activeElement.dataset.part)"
     hops = 0
     page.keyboard.press('Tab')
     while page.evaluate(active) != 'send' and hops < 8:  # add-on buttons in the composer slot come between

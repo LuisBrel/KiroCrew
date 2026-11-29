@@ -11,6 +11,8 @@ import {ensureC2Styles, normalizeSets, scopesFor, openQuiz} from '../quiz.mjs';
 import {createRenderClient, sanitize, ensureStyles as ensureReplyStyles} from '../render-client.mjs';
 import {createCustomSelect} from '../select-menu.mjs';
 
+const FOUNDATION_SECTION_ID = /^(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\./;
+
 export const PHASES = Object.freeze([
   ['warm_up', 'Warm Up'], ['reading', 'Reading'], ['deep_dive', 'Deep Dive'],
   ['quiz', 'Quiz'], ['summary', 'Summary'],
@@ -117,6 +119,11 @@ export function readingSection(scope, units) {
       unitId: unit.id, unitTitle: unit.title};
   }
   return null;
+}
+
+function isFoundationReading(section) {
+  return section?.unitId === 'unit-0-foundations' || section?.unit_id === 'unit-0-foundations'
+    || FOUNDATION_SECTION_ID.test(section?.id || '');
 }
 
 export function deepDivePrompt(loop, priorAnswer = '') {
@@ -273,7 +280,7 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
     const s = store.get();
     const section = readingSection(loop?.scope, s.course.outline?.units)
       || readingSection(loop?.scope, practiceData?.guide?.outline);
-    if (section?.id.startsWith('P0.')) {
+    if (isFoundationReading(section)) {
       const reader = main.querySelector('[data-part="foundation-reading"]');
       if (reader) {
         const cached = foundationSections.get(section.id);
@@ -408,7 +415,11 @@ export function mount(el, ctx, {embedded = false, onReady = null} = {}) {
   }
 
   function readingStage() {
-    const foundation = /^section:P0\.|^unit:unit-0-foundations$/.test(loop?.scope || '');
+    const state = store.get();
+    const section = readingSection(loop?.scope, state.course.outline?.units)
+      || readingSection(loop?.scope, practiceData?.guide?.outline);
+    const foundation = isFoundationReading(section) || loop?.scope === 'unit:unit-0-foundations'
+      || ((loop?.scope || '').startsWith('section:') && FOUNDATION_SECTION_ID.test(loop.scope.slice(8)));
     return h('div', {class: 'lh-journey-stage'},
       h('p', {class: 'lh-kicker', text: 'Read with the guide beside you'}),
       h('h2', {text: `Read: ${loop?.title || 'this section'}`}),

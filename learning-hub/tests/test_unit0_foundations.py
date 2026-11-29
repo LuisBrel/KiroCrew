@@ -66,3 +66,13 @@ def test_all_24_unit0_sections_render_with_mathml_worked_and_recall():
         assert '<section class="grp role-exam-phrasing">' in html, tid
         assert '<section class="grp role-worked">' in html, tid
         assert '<section class="practice">' in html, tid
+
+
+def test_foundation_worked_example_starts_steps(tmp_path, monkeypatch):
+    import practice
+    import study_timer
+    monkeypatch.setattr(study_timer, "_app_data", lambda: tmp_path)
+    result = practice.start_steps("math-analysis", "P0.1")
+    assert result["status"] == "ready"
+    assert len(result["set"]["items"]) >= 2
+    assert all(item["work"] for item in result["set"]["items"])

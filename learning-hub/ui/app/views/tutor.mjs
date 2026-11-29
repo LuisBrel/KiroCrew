@@ -344,6 +344,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const fileInput = h('input', {type: 'file', accept: TEXT_ATTACHMENT_ACCEPT, hidden: true});
   const attachButton = button('Attach file', {cls: 'lh-tutor-attach', onClick: () => fileInput.click(),
     title: 'Attach a text or code file up to 12,000 characters'});
+  attachButton.dataset.part = 'attach';
   const attachmentName = h('span', {class: 'lh-attachment-name', attrs: {role: 'status'}});
   const removeAttachment = button('Remove attachment', {icon: 'close', iconOnly: true, onClick: () => {
     clearAttachment();

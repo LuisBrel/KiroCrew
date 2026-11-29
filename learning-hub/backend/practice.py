@@ -27,6 +27,7 @@ then interval x ease); a review graded below 3 is a lapse.
 from __future__ import annotations
 
 import hashlib
+import copy
 import json
 import os
 import re
@@ -59,7 +60,8 @@ TERM_KEYS = ("term", "lemma", "de", "word", "phrase")
 MEANING_KEYS = ("meaning", "definition", "en", "translation", "gloss")
 ITEM_FIELDS = {"prompt", "answer", "hint", "item_id", "topic_id", "artifact_id", "type", "choices", "correct",
                "assessment"}
-SCOPE_RE = re.compile(r"^(course|unit:(?:u[0-9]{1,3}|unit-0-foundations)|section:(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\.[0-9]{1,2}(?:\.[a-z0-9_-]{1,20})?))$")
+_SECTION_PART = r"(?:s-[A-Za-z0-9-]{1,40}|(?:P|S|PY|SQL|DEC|DE|ES|AI|CV|CC|OOP|CB|IK)0\.[0-9]{1,2}(?:\.[a-z0-9_-]{1,20})?)"
+SCOPE_RE = re.compile(rf"^(course|unit:(?:u[0-9]{{1,3}}|unit-0-foundations)|section:{_SECTION_PART})$")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")
 CARD_RE = re.compile(r"^c-[0-9a-f]{20}$")
 SET_RE = re.compile(r"^ps-[0-9a-f]{20}$")
@@ -328,7 +330,7 @@ def _term_list(rows, parts, texts, origin):
 _GUIDES = {}
 _PUBLISHED_GUIDES = {}
 _VIEW_QUESTION_MARKERS = (
-    "/recall_questions/", "/practice_problems/", "/practice/", "/questions/",
+    "/exercises/", "/recall_questions/", "/practice_problems/", "/practice/", "/questions/",
     "/unit_self_test/", "/self_test/", "/practice_exam/", "/diagnostic/",
 )
 
@@ -355,6 +357,14 @@ def _view_atom(value):
     return value.get("atom") if isinstance(value, dict) and isinstance(value.get("atom"), str) else ""
 
 
+def _as_list(value):
+    return value if isinstance(value, list) else []
+
+
+def _as_dict(value):
+    return value if isinstance(value, dict) else {}
+
+
 def _walk_view(value):
     if isinstance(value, dict):
         yield value
@@ -363,6 +373,29 @@ def _walk_view(value):
     elif isinstance(value, list):
         for child in value:
             yield from _walk_view(child)
+
+
+
+def is_stale_starter_publication(course, view):
+    """Whether a starter publication lacks practice anywhere in its syllabus."""
+    if (course not in ("interdisciplinary-knowledge", "communication-business")
+            or not isinstance(view, dict) or not isinstance(view.get("units"), list)):
+        return False
+    return not any(
+        node.get("kind") == "practice"
+        for unit in view["units"] if isinstance(unit, dict) and unit.get("id") != "unit-0-foundations"
+        for field in ("sections", "blocks", "end")
+        for node in _walk_view(unit.get(field) if isinstance(unit.get(field), list) else [])
+    )
+
+def has_valid_published_structure(view):
+    return (isinstance(view, dict) and isinstance(view.get("units"), list)
+            and all(not isinstance(unit, dict) or unit.get("sections") is None
+                    or isinstance(unit["sections"], list) for unit in view["units"]))
+
+
+def is_usable_published_view(course, view):
+    return has_valid_published_structure(view) and not is_stale_starter_publication(course, view)
 
 
 def _published_origin(atom):
@@ -378,7 +411,7 @@ def _published_origin(atom):
 
 
 def _published_qa(node):
-    data = node.get("data") if isinstance(node.get("data"), dict) else {}
+    data = _as_dict(_as_dict(node).get("data"))
     question = data.get("question") if isinstance(data.get("question"), dict) else {}
     atom = _view_atom(question)
     prompt = _view_text(question)
@@ -406,8 +439,12 @@ def _published_qa(node):
 
 
 def _published_definition(node, *, glossary=False):
-    data = node.get("data") if isinstance(node.get("data"), dict) else {}
-    term, definition = data.get("term"), data.get("definition")
+    data = _as_dict(_as_dict(node).get("data"))
+    term = data.get("term")
+    definition = data.get("definition") if data.get("definition") is not None else data.get("meaning")
+    if definition is None:
+        definition = next((item for item in _as_list(data.get("rest")) if isinstance(item, dict)
+                           and _as_dict(item.get("data")).get("label") == "Meaning"), None)
     prompt, answer = _view_text(term), _view_text(definition)
     atom = _view_atom(term)
     if not prompt or not answer or not atom:
@@ -435,17 +472,35 @@ def _published_items(value, *, glossary=False):
     return quizzes, cards, glosses
 
 
-def _foundation_practice(course: str = "math-analysis"):
-    from render_bridge import UNIT0_ID, UNIT0_SPEC, _load_unit0_rich
+def _foundation_practice(course: str = "math-analysis", *, reserved_ids=()):
+    from render_bridge import _load_unit0_rich
+
+    return _foundation_practice_from_data(course, {"topics": list(_load_unit0_rich(course=course).values())},
+                                          reserved_ids=reserved_ids)
+
+
+def _foundation_practice_from_data(course, data, *, reserved_ids=()):
+    from render_bridge import UNIT0_ID, UNIT0_SPEC
 
     spec = UNIT0_SPEC.get(course)
-    unit_title = spec[0] if spec else "Unit 0 · Foundations"
+    raw_title = data.get("unit_title")
+    unit_title = raw_title if isinstance(raw_title, str) and raw_title.strip() else (spec[0] if spec else "Unit 0 · Foundations")
     sections = []
-    for topic_id, topic in _load_unit0_rich(course=course).items():
+    used = set(reserved_ids)
+    topics = [t for t in (data.get("topics") or []) if isinstance(t, dict)]
+    for si, topic in enumerate(topics):
+        raw = topic.get("id").strip() if isinstance(topic.get("id"), str) else ""
         try:
-            check_scope(f"section:{topic_id}")
+            check_scope(f"section:{raw}")
+            valid = True
         except ValueError:
-            continue
+            valid = False
+        topic_id = raw if valid and raw not in used else f"s-u0-{si + 1}"
+        suffix = si + 1
+        while topic_id in used:
+            suffix += 1
+            topic_id = f"s-u0-{suffix}"
+        used.add(topic_id)
         location = {"unit_id": UNIT0_ID, "section_id": topic_id, "topic_id": topic_id}
         parts = ("unit-0-foundations", topic_id)
         exercises = _qa_list(topic, ("exercises",), parts, None)
@@ -457,8 +512,90 @@ def _foundation_practice(course: str = "math-analysis"):
              "sections": sections, "quiz": [], "cards": []} if sections else None)
 
 
+def _read_published_view(path):
+    """Read a view only when its file stamp is stable across the read."""
+    for _ in range(2):
+        try:
+            before = path.stat()
+            if before.st_size > 64 * 1024 * 1024:
+                return None, None
+            raw = path.read_text(encoding="utf-8")
+            after = path.stat()
+            key = (str(path), before.st_mtime_ns, before.st_size)
+            if (before.st_mtime_ns, before.st_size) == (after.st_mtime_ns, after.st_size):
+                return json.loads(raw), key
+        except (OSError, UnicodeDecodeError, ValueError):
+            return None, None
+    return None, None
+
+
+def normalize_published_view(view, course=None):
+    """Repair positional IDs emitted for publications with inline foundations."""
+    if not isinstance(view, dict) or not isinstance(view.get("units"), list):
+        return view
+    units = [u for u in view["units"] if isinstance(u, dict)]
+    foundations = [u for u in units if u.get("id") == "unit-0-foundations"]
+    syllabus = [u for u in units if u.get("id") != "unit-0-foundations"]
+    def sections(unit):
+        return [s for s in unit.get("sections", []) if isinstance(s, dict)] if isinstance(unit.get("sections"), list) else []
+    shifted = any(s.get("id") == f"s-u{ui + 2}-{si + 1}"
+                             for ui, u in enumerate(syllabus) for si, s in enumerate(sections(u)))
+    if not foundations or not shifted:
+        return view
+    view = copy.deepcopy(view)
+    units = [u for u in view["units"] if isinstance(u, dict)]
+    syllabus = [u for u in units if u.get("id") != "unit-0-foundations"]
+    lessons = [s for u in syllabus for s in sections(u)]
+    nums = [_number(s.get("number")) for s in lessons]
+    unique = all(nums) and len(set(nums)) == len(nums)
+    for ui, unit in enumerate(syllabus):
+        for si, section in enumerate(sections(unit)):
+            section["id"] = ("s-" + re.sub(r"[^0-9A-Za-z]+", "-", _number(section.get("number"))).strip("-")
+                             if unique else f"s-u{ui + 1}-{si + 1}")
+    used = {s["id"] for s in lessons}
+    from render_bridge import _load_unit0_rich
+    topics = list(_load_unit0_rich(course=course).values()) if course else []
+    for unit in units:
+        if unit.get("id") != "unit-0-foundations":
+            continue
+        for si, section in enumerate(sections(unit)):
+            sid = section.get("id")
+            if re.fullmatch(r"s-u1-\d+", str(sid or "")):
+                match = re.fullmatch(r"/unit0/topics/(\d+)", str(section.get("ptr") or ""))
+                index = int(match.group(1)) if match else si
+                sec_title = _view_text(section.get("title")).strip().casefold()
+                sec_num = (_number(section.get("number")) or "").strip().casefold()
+                matches = []
+                for topic in topics:
+                    if not isinstance(topic, dict):
+                        continue
+                    title = _view_text(topic.get("title")).strip().casefold()
+                    num = (_number(topic.get("number")) or "").strip().casefold()
+                    if sec_title and title and sec_title != title:
+                        continue
+                    if sec_title and title and sec_title == title:
+                        if not (sec_num and num and sec_num != num):
+                            matches.append(topic)
+                    elif sec_num and num and sec_num == num:
+                        matches.append(topic)
+                raw = matches[0].get("id") if len(matches) == 1 else None
+                number = _number(section.get("number"))
+                candidate = "s-" + re.sub(r"[^0-9A-Za-z]+", "-", number).strip("-") if number else None
+                sid = raw if isinstance(raw, str) and SCOPE_RE.fullmatch(f"section:{raw}") and raw not in used else candidate
+                if not sid or sid in used or sid == "s-":
+                    sid = f"s-u0-{index + 1}"
+                suffix = index + 1
+                while sid in used:
+                    suffix += 1
+                    sid = f"s-u0-{suffix}"
+                section["id"] = sid
+            if isinstance(sid, str):
+                used.add(sid)
+    return view
+
+
 def published_guide(course):
-    """Build Practice from the bounded learner view the guide actually publishes."""
+    """Build Practice from a stable, bounded published learner view."""
     path = published_view_path(course)
     try:
         stat = path.stat()
@@ -467,32 +604,37 @@ def published_guide(course):
     key = (str(path), stat.st_mtime_ns, stat.st_size)
     if course in _PUBLISHED_GUIDES and _PUBLISHED_GUIDES[course][0] == key:
         return _PUBLISHED_GUIDES[course][1]
-    if stat.st_size > 64 * 1024 * 1024:
+    view, key = _read_published_view(path)
+    if key is None:
         return None
-    try:
-        view = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, ValueError):
+    view = normalize_published_view(view, course)
+    if not has_valid_published_structure(view):
         return None
-    if not isinstance(view, dict) or not isinstance(view.get("units"), list):
-        return None
-    glossary_nodes = [node for node in _walk_view(view.get("glossary") or []) if node.get("kind") == "gloss"]
+    glossary_nodes = [node for node in _walk_view(_as_list(view.get("glossary"))) if node.get("kind") == "gloss"]
     used_gloss, units = set(), []
+    reserved_ids = {s.get("id") for u in view["units"] if isinstance(u, dict)
+                    and u.get("id") != "unit-0-foundations" for s in (u.get("sections") if isinstance(u.get("sections"), list) else [])
+                    if isinstance(s, dict) and isinstance(s.get("id"), str) and s["id"].strip()}
+    foundation = _foundation_practice(course, reserved_ids=reserved_ids) if any(
+        isinstance(unit, dict) and unit.get("id") == "unit-0-foundations" for unit in view["units"]
+    ) else None
+    foundation_sections = {section["id"]: section for section in foundation["sections"]} if foundation else {}
     for unit in view["units"]:
         if not isinstance(unit, dict):
             continue
         number = _number(unit.get("number"))
         uid = unit.get("id") if isinstance(unit.get("id"), str) else f"u{len(units) + 1}"
         unit_topic = f"unit-{number}" if number else None
-        unit_body = {"blocks": unit.get("blocks") or [], "end": unit.get("end") or []}
+        unit_body = {"blocks": _as_list(unit.get("blocks")), "end": _as_list(unit.get("end"))}
         unit_quiz, _, _ = _published_items(unit_body)
         unit_cards = []
         for index, node in enumerate(glossary_nodes):
             item = _published_definition(node, glossary=True)
-            if item and _view_text((node.get("data") or {}).get("unit")) == number:
+            if item and _view_text(_as_dict(node.get("data")).get("unit")) == number:
                 unit_cards.append(item)
                 used_gloss.add(index)
         sections = []
-        for section in unit.get("sections") or []:
+        for section in (unit.get("sections") if isinstance(unit.get("sections"), list) else []):
             if not isinstance(section, dict):
                 continue
             sid = section.get("id") if isinstance(section.get("id"), str) else ""
@@ -500,8 +642,16 @@ def published_guide(course):
             if not sid:
                 continue
             quiz, cards, _ = _published_items(section)
-            topic_id = f"section-{snum}" if snum else unit_topic
+            if uid == "unit-0-foundations":
+                for item in quiz + cards:
+                    item["item_id"] = re.sub(r"^/unit0/topics/[0-9]+/",
+                                             lambda _: f"/unit-0-foundations/{sid}/", item["item_id"])
+            topic_id = sid if uid == "unit-0-foundations" else (f"section-{snum}" if snum else unit_topic)
             cards += [{**item, "origin": "recall"} for item in quiz if item["origin"] == "recall"]
+            if uid == "unit-0-foundations" and not (quiz or cards) and sid in foundation_sections:
+                base = foundation_sections[sid]
+                if _view_text(section.get("title")).strip().casefold() == (base.get("title") or "").strip().casefold():
+                    quiz, cards = list(base["quiz"]), list(base["cards"])
             sections.append({
                 "id": sid, "number": snum, "title": _view_text(section.get("title")), "topic_id": topic_id,
                 "quiz": _tag(quiz, unit_id=uid, section_id=sid, topic_id=topic_id),
@@ -512,20 +662,21 @@ def published_guide(course):
             "sections": sections, "quiz": _tag(unit_quiz, unit_id=uid, topic_id=unit_topic),
             "cards": _tag(unit_cards, unit_id=uid, topic_id=unit_topic),
         })
-    root_body = {"front": view.get("front") or [], "back": view.get("back") or [],
-                 "appendix": view.get("appendix") or []}
+    root_body = {"front": _as_list(view.get("front")), "back": _as_list(view.get("back")),
+                 "appendix": _as_list(view.get("appendix"))}
     course_quiz, _, _ = _published_items(root_body)
     course_cards = [
         item for index, node in enumerate(glossary_nodes) if index not in used_gloss
         for item in [_published_definition(node, glossary=True)] if item
     ]
+    syllabus_units = [u for u in units if u["id"] != "unit-0-foundations"]
     if course in ("interdisciplinary-knowledge", "communication-business") and not any(
-        s["quiz"] for u in units for s in u["sections"]
-    ) and not any(u["quiz"] for u in units):
+        s["quiz"] for u in syllabus_units for s in u["sections"]
+    ) and not any(u["quiz"] for u in syllabus_units):
         return None
     from render_bridge import UNIT0_SPEC
     if course in UNIT0_SPEC and not any(unit["id"] == "unit-0-foundations" for unit in units):
-        foundations = _foundation_practice(course)
+        foundations = _foundation_practice(course, reserved_ids=reserved_ids)
         if foundations:
             units.insert(0, foundations)
     result = {"state": "ready", "course_id": course, "source": "published",
@@ -551,7 +702,7 @@ def _layout(contract):
     units = []
     for ui, u in enumerate(contract.get("units") or []):
         if isinstance(u, dict):
-            units.append((ui, u, [(si, s) for si, s in enumerate(u.get("sections") or []) if isinstance(s, dict)]))
+            units.append((ui, u, [(si, s) for si, s in enumerate(u.get("sections") if isinstance(u.get("sections"), list) else []) if isinstance(s, dict)]))
     nums = [_number(s.get("number")) for _, _, secs in units for _, s in secs]
     unique = all(nums) and len(set(nums)) == len(nums)
     out = []
@@ -588,14 +739,14 @@ def guide(course, *, package=None, root=None) -> dict:
     root = protocol_root(root)
     contract, label, key = _load_contract(course, package, root)
     if not isinstance(contract, dict):
-        foundation = _foundation_practice(course)
+        foundation = _foundation_practice(course) if package is None else None
         if foundation:
             return {"state": "ready", "course_id": course, "source": None, "learner_view": False,
                     "units": [foundation], "course_quiz": [], "course_cards": []}
         return {"state": "not-available", "course_id": course,
                 "detail": "This course has no study_package.json in the configured Learning Protocol catalog."}
     module = learner_view_module(root)
-    cache_key = (course, key, id(module)) if key else None
+    cache_key = (course, key, id(module), package is None) if key else None
     if cache_key and cache_key in _GUIDES:
         return _GUIDES[cache_key]
     texts, view_sections = None, None
@@ -640,10 +791,14 @@ def guide(course, *, package=None, root=None) -> dict:
                       "topic_id": utopic, "sections": sections,
                       "quiz": _tag(uquiz, unit_id=uid, topic_id=utopic), "cards": _tag(ucards, unit_id=uid, topic_id=utopic)})
     from render_bridge import UNIT0_ID, UNIT0_SPEC
-    if course in UNIT0_SPEC and not any(unit.get("id") == UNIT0_ID for unit in units):
-        foundation = _foundation_practice(course)
-        if foundation:
-            units.insert(0, foundation)
+    reserved_ids = {s["id"] for u in units for s in u["sections"] if s.get("id")}
+    inline = contract.get("unit0")
+    if isinstance(inline, dict) and isinstance(inline.get("topics"), list) and inline["topics"]:
+        foundation = _foundation_practice_from_data(course, inline, reserved_ids=reserved_ids)
+    else:
+        foundation = _foundation_practice(course, reserved_ids=reserved_ids) if package is None and course in UNIT0_SPEC else None
+    if foundation and not any(unit.get("id") == UNIT0_ID for unit in units):
+        units.insert(0, foundation)
     course_quiz = _qa_list(contract, ("practice_exam", "diagnostic"), (), texts) \
         if any(isinstance(contract.get(k), list) for k in ("practice_exam", "diagnostic")) else []
     loose = [it for gi, g in enumerate(glossary) if gi not in used_gloss
@@ -1333,7 +1488,7 @@ STEPS_KIND = "steps"    # the engine reads quiz and flashcard reviews only, and 
 STEPS_SCHEMA = "learning-hub.steps-fade/v1"
 STEPS_HISTORY = 20      # pass outcomes kept per example
 MAX_STEPS_BYTES = 2 * 1024 * 1024
-SECTION_ID_RE = re.compile(r"^s-[A-Za-z0-9-]{1,40}$")
+SECTION_ID_RE = re.compile(rf"^{_SECTION_PART}$")
 
 
 def steps_path() -> Path:

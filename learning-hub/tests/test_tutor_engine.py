@@ -56,7 +56,7 @@ def attempt(topic, result, *, confirmed=True, support=(), stage="independent-exe
             days_ago=2, **extra):
     return {"id": f"attempt-{next(_ids)}", "topic_id": topic, "result": result, "support_used": list(support),
             "stage": stage, "confidence": confidence, "confirmed": confirmed,
-            "created_at": practice.iso(NOW - timedelta(days=days_ago, minutes=next(_ids))), **extra}
+            "created_at": practice.iso(NOW - timedelta(days=days_ago, minutes=next(_ids))), "course_id": COURSE, **extra}
 
 
 def review_item(topic, *, due_days, priority="high", status="pending"):
@@ -254,7 +254,7 @@ def test_proposals_are_capped_once_per_topic_per_day_and_decisions_are_logged(da
 
 def test_the_snapshot_is_merged_per_course_and_never_claims_mastery(data):
     hub = FakeHub(math_analysis=state([attempt("section-1.1", "pass") for _ in range(4)]),
-                  statistics=state([attempt("section-1.1", "fail") for _ in range(3)]))
+                  statistics=state([attempt("section-1.1", "fail", course_id="statistics") for _ in range(3)]))
     everything = tutor_engine.weak_areas(hub, now=NOW)
     assert [c["course_id"] for c in everything["courses"]] == list(tutor_engine.COURSES)
     run(hub)
@@ -376,10 +376,10 @@ def test_readiness_scopes_aliases_and_rejects_unregistered_steps(monkeypatch):
                "two": {"B": {"id": "B", "aliases": ["shared"]}}}
     monkeypatch.setattr(render_bridge, "_load_unit0_rich", lambda *, course: courses[course])
     tutor_engine._READINESS_ALIAS_INDEX.clear()
-    events = [attempt("shared", "pass"), attempt("B", "pass")]
+    events = [attempt("shared", "pass", course_id="two"), attempt("B", "pass", course_id="two")]
     assert tutor_engine.topic_readiness(events, topic_id="B", course_id="two")["status"] == "ready"
-    assert tutor_engine.topic_readiness(events, topic_id="A", course_id="one")["status"] == "in_progress"
-    assert tutor_engine.topic_readiness([attempt("A.fake", "pass")], topic_id="A", course_id="one")["independent_accuracy"] is None
+    assert tutor_engine.topic_readiness([attempt("shared", "pass", course_id="one")], topic_id="A", course_id="one")["status"] == "in_progress"
+    assert tutor_engine.topic_readiness([attempt("A.fake", "pass", course_id="one")], topic_id="A", course_id="one")["independent_accuracy"] is None
     assert tutor_engine.topic_readiness([attempt("A.fake", "pass")], topic_id="A")["independent_accuracy"] is None
 
 
@@ -389,8 +389,8 @@ def test_readiness_rejects_ambiguous_ids_and_foreign_courses(monkeypatch):
               "B": {"id": "B", "aliases": ["shared"]}}
     monkeypatch.setattr(render_bridge, "_load_unit0_rich", lambda *, course: topics)
     tutor_engine._READINESS_ALIAS_INDEX.clear()
-    events = [attempt("shared", "pass"), attempt("shared", "pass"),
-              attempt("B", "pass"), attempt("B", "pass")]
+    events = [attempt("shared", "pass", course_id="one"), attempt("shared", "pass", course_id="one"),
+              attempt("B", "pass", course_id="one"), attempt("B", "pass", course_id="one")]
     for topic in ("A", "B", "shared"):
         assert tutor_engine.topic_readiness(events, topic_id=topic, course_id="one")["independent_accuracy"] is None
     foreign = [attempt("A", "pass", course_id="two") for _ in range(2)]
@@ -426,7 +426,7 @@ def test_practice_readiness_merges_registered_aliases(monkeypatch):
     monkeypatch.setattr(render_bridge, "_load_unit0_rich", lambda *, course: topics)
     monkeypatch.setattr(practice, "card_events", lambda course: [])
     tutor_engine._READINESS_ALIAS_INDEX.clear()
-    events = [attempt("A", "pass"), attempt("alias", "pass")]
+    events = [attempt("A", "pass", course_id="one"), attempt("alias", "pass", course_id="one")]
     summary = practice.topic_summary("one", attempts=events)
     for topic in ("A", "alias"):
         assert summary[topic]["readiness"] == tutor_engine.topic_readiness(events, topic_id=topic, course_id="one")
@@ -437,6 +437,9 @@ def test_practice_foundation_fallback_and_empty_topic(monkeypatch, tmp_path):
     monkeypatch.setattr(practice, "published_guide", lambda course: None)
     monkeypatch.setattr(practice, "_load_contract", lambda *args: (None, None, None))
     assert practice.guide("python", root=tmp_path)["units"][0]["id"] == "unit-0-foundations"
+    monkeypatch.setattr(practice, "package_path", lambda *a, **k: None)
+    monkeypatch.setattr(practice, "_foundation_practice", lambda *a, **k: None)
+    assert practice.guide("python", root=tmp_path)["state"] == "not-available"
     monkeypatch.setattr(practice, "card_events", lambda course: [])
     assert not practice.topic_summary("python", attempts=[attempt(" ", "pass")])
 
@@ -451,14 +454,15 @@ def test_foundation_merge_ignores_invalid_topic_ids(monkeypatch, tmp_path):
     setup = tmp_path / "setup"
     setup.mkdir()
     (setup / "unit0-test.json").touch()
-    existing = [{"id": []}, {"id": {}}, {"id": "existing"}]
+    existing = [{"id": []}, {"id": {}}, {"id": " existing "}]
     foundation = {"course_id": "test", "topics": [{"id": []}, {"id": {}}, {"id": " "},
-                                                        {"id": "existing"}, {"id": "new"}]}
+                                                        {"id": " existing "}, {"id": " new "}]}
     monkeypatch.setattr(learning_hub, "ROOT", protocol)
     monkeypatch.setattr(learning_hub, "read_json", lambda path: foundation if path.name == "unit0-test.json" else {})
     monkeypatch.setattr(family_courses, "merge_catalog", lambda _: {"courses": [{"id": "test", "topics": existing}]})
     hub = learning_hub.LearningHub(tmp_path / "state")
     assert hub.courses["test"]["topics"] == [{"id": []}, {"id": {}}, {"id": "existing"}, {"id": "new"}]
+    assert sum(t.get("id") == "existing" for t in hub.courses["test"]["topics"]) == 1
 
 
 def test_all_foundation_topics_are_recordable(tmp_path, monkeypatch):
@@ -499,3 +503,56 @@ def test_contract_practice_adds_foundations_once_before_cache(monkeypatch, tmp_p
     assert result["units"][0]["id"] == "unit-0-foundations"
     assert practice.guide("python", root=tmp_path) is result
     practice._GUIDES.clear()
+
+
+def test_readiness_missing_course_and_unhashable_fallback_topics(monkeypatch):
+    monkeypatch.setattr(practice, "card_events", lambda course: [])
+    events = [attempt("v2", "pass") for _ in range(5)]
+    for event in events:
+        del event["course_id"]
+    assert tutor_engine.topic_readiness(events, topic_id="v2", course_id=COURSE)["status"] != "ready"
+    for topic in (["v2"], {"id": "v2"}):
+        events = [attempt(None, "pass"), attempt(None, "pass")]
+        for event in events:
+            event["topic"] = topic
+        assert tutor_engine.topic_readiness(events, topic_id=None, course_id=COURSE)["status"] != "ready"
+        assert not practice.topic_summary(COURSE, attempts=events)
+
+
+def test_legacy_persisted_attempts_keep_readiness_credit(tmp_path):
+    scripts = str(ROOT / "learning-protocol" / "scripts")
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    import learning_hub
+    hub = learning_hub.LearningHub(tmp_path)
+    hub.initialize(COURSE, "learner")
+    events = [attempt("P0.1", "pass"), attempt("P0.1", "pass")]
+    for event in events:
+        del event["course_id"]
+    foreign = {**attempt("P0.1", "pass"), "course_id": "python"}
+    def save(data):
+        data["progress"]["attempts"] = events + [foreign]
+        return {}
+    hub._change(COURSE, save)
+    projected = hub.resume(COURSE)["progress"]["attempts"]
+    assert projected[-1]["course_id"] == "python"
+    assert tutor_engine.topic_readiness(projected, topic_id="P0.1", course_id=COURSE)["status"] == "ready"
+    assert tutor_engine.topic_readiness(events, topic_id="P0.1", course_id=COURSE)["status"] != "ready"
+
+
+def test_assess_course_rejects_attempts_from_another_course(data):
+    attempts = [{**attempt("section-1.1", "fail"), "course_id": "python"} for _ in range(2)]
+    result = run(FakeHub(math_analysis=state(attempts, reviews=[review_item("section-1.1", due_days=1)])))
+    row = rows(result)["section-1.1"]
+    assert row["label"] != "weak" and row["evidence"]["protocol_attempts"] == 0
+    assert row["readiness"]["status"] == "needs_independent_check"
+
+
+def test_assess_course_combines_aliases_and_legacy_attempts(data):
+    events = [attempt("P0.1", "pass"), attempt("P0.1.place-value", "pass")]
+    events[0].pop("course_id")
+    events[1]["course_id"] = None
+    events += [attempt("P0.1", "fail", course_id=foreign) for foreign in ("python", "")]
+    result = rows(run(FakeHub(math_analysis=state(events))))["P0.1"]
+    assert result["readiness"]["status"] == "ready"
+    assert result["terms"]["miss_rate"]["value"] == 0

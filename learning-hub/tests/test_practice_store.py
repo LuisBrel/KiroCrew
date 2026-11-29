@@ -48,7 +48,7 @@ def test_guide_builds_quiz_and_flashcards_per_unit_and_section_from_learner_view
             counts[(scope, kind)] = len(items)
             assert items and meta["title"]
             for item in items:
-                assert item["item_id"] in atoms, item["item_id"]
+                assert item["item_id"] in atoms or (scope == "course" and item["item_id"].startswith("/unit-0-foundations/")), item["item_id"]
                 assert item["prompt"].strip() and item["answer"].strip()
     assert counts[("section:s-1-1", "quiz")] == 2 and counts[("unit:u1", "quiz")] == 11
     assert counts[("section:s-1-1", "flashcards")] >= counts[("section:s-1-1", "quiz")]
@@ -176,10 +176,11 @@ def test_guide_sets_are_deterministic_idempotent_and_stored_only_in_app_data(dat
     assert all(i["schedule"]["status"] == "new" and i["schedule"]["due"] for s in listing["sets"] for i in s["items"])
     assert listing["guide"]["state"] == "ready"
     outline = listing["guide"]["outline"]
-    assert outline[0]["scope"] == "unit:u1" and outline[0]["quiz"] == 11
-    assert outline[0]["sections"][0] == {"id": "s-1-1", "number": "1.1", "title": "Sequences: Convergence and Monotony",
+    u1 = next(u for u in outline if u["id"] == "u1")
+    assert u1["scope"] == "unit:u1" and u1["quiz"] == 11
+    assert u1["sections"][0] == {"id": "s-1-1", "number": "1.1", "title": "Sequences: Convergence and Monotony",
                                          "scope": "section:s-1-1", "quiz": 2,
-                                         "flashcards": outline[0]["sections"][0]["flashcards"]}
+                                         "flashcards": u1["sections"][0]["flashcards"]}
     assert {a["kind"]: a["count"] for a in practice.list_sets(COURSE, "unit:u1")["available"]}["quiz"] == 11
     assert tree_hashes(LP / "input/math_analysis") == before
     assert sorted(p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()) == \
@@ -285,6 +286,7 @@ def test_review_refuses_unknown_cards_and_bad_grades(data):
 
 def test_a_course_without_a_study_package_degrades_but_tutor_sets_still_work(data, monkeypatch):
     monkeypatch.setattr(practice, "package_path", lambda *a: None)
+    monkeypatch.setattr(practice, "_foundation_practice", lambda *a, **k: None)
     listing = practice.list_sets("communication-business")
     assert listing["guide"]["state"] == "not-available" and listing["available"] == [] and listing["sets"] == []
     with pytest.raises(ValueError):
@@ -334,9 +336,161 @@ def test_stale_starter_published_guide_falls_back_to_bundled_package(data, monke
     stale_view = {"units": [{"id": "u1", "number": "1", "title": "Comm", "sections": [
         {"id": "s-1-1", "number": "1.1", "title": "Clear writing", "blocks": [{"kind": "focus", "text": "Old"}]}
     ]}]}
+    unit0 = json.loads((ROOT / "setup/unit0-math-foundations.json").read_text(encoding="utf-8"))
+    foundation = practice.learner_view_module(LP).learner_view({"unit0": unit0})["units"][0]
+    stale_view["units"].insert(0, foundation)
     (stale_dir / "learner_view.json").write_text(json.dumps(stale_view), encoding="utf-8")
     listing = practice.list_sets("communication-business")
-    assert listing["guide"]["outline"][0]["quiz"] == 32
+    u1 = next(u for u in listing["guide"]["outline"] if u["id"] == "u1")
+    assert u1["quiz"] == 32
     view, src = rb.guide_view("communication-business", data_root=data)
     assert src == "contract" and view is not None
     assert any(b.get("kind") == "practice" for b in view["units"][0]["sections"][0]["blocks"])
+
+
+def test_guide_cache_separates_explicit_package_from_default(data, monkeypatch, tmp_path):
+    path = tmp_path / "study_package.json"
+    path.write_text(json.dumps({"units": [{"number": "1", "title": "One", "sections": []}]}))
+    monkeypatch.setattr(practice, "package_path", lambda *a, **k: path)
+    monkeypatch.setattr(practice, "published_guide", lambda *a: None)
+    for explicit_first in (True, False):
+        practice._GUIDES.clear()
+        def explicit():
+            return practice.guide("python", package=path)
+        def default():
+            return practice.guide("python")
+        first, second = (explicit, default) if explicit_first else (default, explicit)
+        first(); second()
+        assert all(u["id"] != "unit-0-foundations" for u in explicit()["units"])
+        assert default()["units"][0]["id"] == "unit-0-foundations"
+    practice._GUIDES.clear()
+
+
+def test_explicit_foundation_only_package_includes_practice(data):
+    unit0 = json.loads((ROOT / "setup/unit0-math-foundations.json").read_text(encoding="utf-8"))
+    index = practice.guide(COURSE, package={"unit0": unit0})
+    assert index["state"] == "ready"
+    assert [u["id"] for u in index["units"]] == ["unit-0-foundations"]
+    assert practice.scope_items(index, "section:P0.1", "quiz")[0]
+    assert practice.scope_items(index, "section:P0.1", "flashcards")[0]
+
+
+def test_published_inline_foundations_preserve_practice_banks(data):
+    contract = json.loads((LP / "input/math_analysis/study_package.json").read_text(encoding="utf-8"))
+    contract["unit0"] = json.loads((ROOT / "setup/unit0-math-foundations.json").read_text(encoding="utf-8"))
+    before = practice.save_set(COURSE, "section:P0.1", "quiz", now=NOW)["set"]
+    card = before["items"][0]
+    reviewed = practice.review(card["card_id"], "good", now=NOW)["schedule"]
+    view = practice.learner_view_module(LP).learner_view(contract)
+    path = practice.published_view_path(COURSE)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(view), encoding="utf-8")
+    after = practice.save_set(COURSE, "section:P0.1", "quiz", now=NOW)["set"]
+    published_card = next(item for item in after["items"] if item["item_id"] == card["item_id"])
+    assert published_card["card_id"] == card["card_id"]
+    listed = practice.list_sets(COURSE, "section:P0.1", now=NOW)
+    schedule = next(item["schedule"] for saved in listed["sets"] if saved["set_id"] == after["set_id"]
+                    for item in saved["items"] if item["card_id"] == card["card_id"])
+    assert schedule == reviewed and schedule["reviews"] == 1
+    unit = next(u for u in practice.guide(COURSE)["units"] if u["id"] == "unit-0-foundations")
+    assert {f"P0.{i}" for i in range(1, 23)} <= {s["id"] for s in unit["sections"]}
+    assert sum(len(s["quiz"]) for s in unit["sections"]) == 162
+    assert sum(len(s["cards"]) for s in unit["sections"]) == 74
+    for section in unit["sections"]:
+        assert section["topic_id"] == section["id"]
+        assert all(item["topic_id"] == section["id"] for item in section["quiz"] + section["cards"])
+
+
+def test_published_custom_foundation_exercises_are_not_replaced(data):
+    contract = json.loads((LP / "input/math_analysis/study_package.json").read_text(encoding="utf-8"))
+    contract["unit0"] = json.loads((ROOT / "setup/unit0-math-foundations.json").read_text(encoding="utf-8"))
+    contract["unit0"]["topics"][0]["exercises"] = [{"question": "Custom foundation question?", "answer": "Custom answer"}]
+    view = practice.learner_view_module(LP).learner_view(contract)
+    path = practice.published_view_path(COURSE)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(view), encoding="utf-8")
+    unit = practice.published_guide(COURSE)["units"][0]
+    section = unit["sections"][0]
+    assert [item["prompt"] for item in section["quiz"]] == ["Custom foundation question?"]
+    assert all(item["topic_id"] == section["id"] for item in section["quiz"] + section["cards"])
+
+
+def test_published_guide_tolerates_null_sections_and_non_string_ids(data):
+    path = practice.published_view_path(COURSE)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"units": [{"id": "u1", "sections": None},
+                                                {"id": "u2", "sections": [{"id": ["x"]}]}]}), encoding="utf-8")
+    index = practice.published_guide(COURSE)
+    assert [unit["sections"] for unit in index["units"] if unit["id"] in {"u1", "u2"}] == [[], []]
+
+
+def test_published_guide_retries_when_replaced_during_read(data, monkeypatch):
+    path = practice.published_view_path(COURSE)
+    path.parent.mkdir(parents=True)
+    old = {"units": [{"id": "u1", "number": "1", "title": "Old", "sections": []}]}
+    new = {"units": [{"id": "u1", "number": "1", "title": "New publication", "sections": []}]}
+    path.write_text(json.dumps(old), encoding="utf-8")
+    original = type(path).read_text
+    calls = []
+
+    def replace_during_read(self, *args, **kwargs):
+        text = original(self, *args, **kwargs)
+        if self == path and not calls:
+            calls.append(1)
+            path.write_text(json.dumps(new), encoding="utf-8")
+        return text
+
+    monkeypatch.setattr(type(path), "read_text", replace_during_read)
+    assert next(u for u in practice.published_guide(COURSE)["units"] if u["id"] == "u1")["title"] == "New publication"
+    assert next(u for u in practice.published_guide(COURSE)["units"] if u["id"] == "u1")["title"] == "New publication"
+
+
+def test_canonical_syllabus_does_not_rewrite_authored_foundation_id():
+    view = {"units": [
+        {"id": "unit-0-foundations", "sections": [{"id": "s-u1-1", "title": "Authored"}]},
+        {"id": "u1", "sections": [{"id": "s-1-1", "number": "1.1"}]},
+    ]}
+    assert practice.normalize_published_view(view, COURSE)["units"][0]["sections"][0]["id"] == "s-u1-1"
+
+
+def test_custom_foundation_without_assessments_stays_empty(data):
+    contract = {"unit0": {"topics": [{"id": "P0.1", "title": "Custom intro"}]},
+                "units": [{"number": "1", "sections": [{"number": "1.1", "title": "Lesson"}]}]}
+    view = practice.learner_view_module(LP).learner_view(contract)
+    path = practice.published_view_path(COURSE)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(view), encoding="utf-8")
+    section = practice.published_guide(COURSE)["units"][0]["sections"][0]
+    assert section["id"] == "P0.1" and section["title"] == "Custom intro"
+    assert section["quiz"] == [] and section["cards"] == []
+
+
+def test_reordered_legacy_foundations_keep_distinct_ids_and_cards(data):
+    contract = json.loads((LP / "input/math_analysis/study_package.json").read_text(encoding="utf-8"))
+    unit0 = json.loads((ROOT / "setup/unit0-math-foundations.json").read_text(encoding="utf-8"))
+    topics = unit0["topics"]
+    topics.insert(0, topics.pop(next(i for i, topic in enumerate(topics) if topic["id"] == "P0.22")))
+    contract["unit0"] = unit0
+    view = practice.learner_view_module(LP).learner_view(contract)
+    foundation = view["units"][0]
+    for i, section in enumerate(foundation["sections"]):
+        section["id"] = f"s-u1-{i + 1}"
+    for ui, unit in enumerate(view["units"][1:]):
+        for si, section in enumerate(unit["sections"]):
+            section["id"] = f"s-u{ui + 2}-{si + 1}"
+    path = practice.published_view_path(COURSE)
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(view), encoding="utf-8")
+    sections = practice.published_guide(COURSE)["units"][0]["sections"]
+    assert sections[0]["id"] == "P0.22"
+    first = next(s for s in sections if s["id"] == "P0.1")
+    a = {practice.card_id_for(COURSE, item["item_id"]) for item in sections[0]["quiz"] + sections[0]["cards"]}
+    b = {practice.card_id_for(COURSE, item["item_id"]) for item in first["quiz"] + first["cards"]}
+    assert a and b and a.isdisjoint(b)
+
+
+def test_legacy_unknown_foundation_title_does_not_use_position():
+    view = {"units": [{"id": "unit-0-foundations", "sections": [
+        {"id": "s-u1-1", "title": "Unknown topic", "ptr": "/unit0/topics/0"}]},
+        {"id": "u2", "sections": [{"id": "s-u2-1"}]}]}
+    assert practice.normalize_published_view(view, COURSE)["units"][0]["sections"][0]["id"] == "s-u0-1"

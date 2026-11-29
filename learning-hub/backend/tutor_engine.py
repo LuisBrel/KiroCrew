@@ -122,12 +122,15 @@ def topic_readiness(attempts, *, topic_id=None, course_id: str | None = None) ->
         if not isinstance(identifier, str) or not identifier.strip():
             continue
         identifier = identifier.strip()
-        if course_id is not None and "course_id" in attempt and attempt.get("course_id") != course_id:
+        if course_id is not None and attempt.get("course_id") != course_id:
             continue
         attempt_topic = attempt.get("topic_id")
-        if isinstance(attempt_topic, str) and attempt_topic in ambiguous:
+        if not isinstance(attempt_topic, str) or not attempt_topic.strip():
             continue
-        if topic_id is not None and (not isinstance(attempt_topic, str) or attempt_topic not in matching_ids):
+        attempt_topic = attempt_topic.strip()
+        if attempt_topic in ambiguous:
+            continue
+        if topic_id is not None and attempt_topic not in matching_ids:
             continue
         if attempt.get("stage") not in STAGES or attempt.get("result") not in (*SCORED, "not_passed"):
             continue
@@ -282,7 +285,8 @@ def _weight(attempt, cfg):
     return 1.0 if attempt.get("confirmed") else float(cfg["unconfirmed_weight"])
 
 
-def score_topic(*, attempts, answers, topic_state, reviews, misconceptions, flashcards, last_studied, cfg, now_epoch):
+def score_topic(*, attempts, answers, topic_state, reviews, misconceptions, flashcards, last_studied, cfg, now_epoch,
+                topic_id=None, course_id=None):
     """One topic's terms, score, label and evidence. Pure: everything it needs is passed in.
 
     attempts: protocol ``progress.attempts`` rows for this topic.
@@ -381,7 +385,7 @@ def score_topic(*, attempts, answers, topic_state, reviews, misconceptions, flas
                      "flashcard_reviews": int((flashcards or {}).get("reviews", 0)),
                      "open_reviews": len(pending), "open_misconceptions": len(open_mis)},
         "evidence_ids": list(dict.fromkeys(ids)),
-        "readiness": topic_readiness(ordered),
+        "readiness": topic_readiness(ordered, topic_id=topic_id, course_id=course_id),
         "signals": {"overdue_reviews": [{"id": r.get("id"), "due_at": r.get("due_at"), "reason": r.get("reason")}
                                         for r in overdue],
                     "misconceptions": [{"id": m.get("id"), "description": m.get("description")} for m in open_mis],
@@ -417,7 +421,9 @@ def assess_course(hub, course, cfg, moment) -> dict:
             topics = []
     topics = [t for t in topics or [] if isinstance(t, dict) and isinstance(t.get("id"), str)]
     progress = data.get("progress") if isinstance(data.get("progress"), dict) else {}
-    attempts = [a for a in progress.get("attempts", []) if isinstance(a, dict)] \
+    attempts = [{**a, "course_id": course} if a.get("course_id") is None else a
+                for a in progress.get("attempts", []) if isinstance(a, dict)
+                and (a.get("course_id") is None or a.get("course_id") == course)] \
         if isinstance(progress.get("attempts"), list) else []
     topic_states = progress.get("topics") if isinstance(progress.get("topics"), dict) else {}
     reviews, misconceptions = _rows(data.get("reviews")), _rows(data.get("misconceptions"))
@@ -442,13 +448,18 @@ def assess_course(hub, course, cfg, moment) -> dict:
         sum(v["reviews"] for k, v in flash.items() if k not in known)
     now_epoch = moment.timestamp()
     rows, untouched = [], []
+    alias_index, ambiguous = _readiness_alias_index(course)
     for position, topic in enumerate(topics):
         tid = topic["id"]
         state = topic_states.get(tid) if isinstance(topic_states.get(tid), dict) else {}
-        row = score_topic(attempts=[a for a in attempts if a.get("topic_id") == tid], answers=answers.get(tid, []),
+        matching_ids = alias_index.get(tid, {tid}) if tid not in ambiguous else set()
+        row = score_topic(attempts=[a for a in attempts if isinstance(a.get("topic_id"), str)
+                                    and a["topic_id"].strip() in matching_ids
+                                    and a["topic_id"].strip() not in ambiguous], answers=answers.get(tid, []),
                           topic_state=state, reviews=[r for r in reviews if r.get("topic_id") == tid],
                           misconceptions=[m for m in misconceptions if m.get("topic_id") == tid],
-                          flashcards=flash.get(tid), last_studied=studied.get(tid), cfg=cfg, now_epoch=now_epoch)
+                          flashcards=flash.get(tid), last_studied=studied.get(tid), cfg=cfg, now_epoch=now_epoch,
+                          topic_id=tid, course_id=course)
         if _touched(row):
             rows.append({"topic_id": tid, "title": topic.get("title") or tid, "position": position, **row})
         else:

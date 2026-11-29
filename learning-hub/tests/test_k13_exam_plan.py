@@ -149,3 +149,37 @@ def test_g8_due_forecast_replays_sm2_and_does_not_count_new_cards(data):
     assert out["days"] == [2, 0, 0, 2, 0], out
     learned = practice.due_forecast(COURSE, 5, now=NOW, learn={1: ["c-" + "a" * 20, "c-" + "b" * 20]})
     assert learned["days"] == [2, 0, 2, 2, 0], learned          # learned on day 1: due day 2, then day 2 + 3 = 5 (outside)
+
+
+def test_foundations_do_not_count_as_covered_syllabus(data, monkeypatch):
+    plan = _plan()
+    original = practice.guide
+    def with_foundation(course, **kwargs):
+        index = original(course, package=PKG)
+        return {**index, "units": [{"id": "unit-0-foundations", "sections": []}] + index["units"]}
+    monkeypatch.setattr(practice, "guide", with_foundation)
+    plan.set_exam_date(COURSE, (TODAY + timedelta(days=12)).isoformat(), now=NOW)
+    result = plan.build(COURSE, now=NOW)
+    assert result["units"] == {"total": 7, "left": 7, "covered": 0}
+
+
+def test_foundations_only_guide_has_no_exam_plan(data):
+    plan = _plan()
+    plan.set_exam_date(COURSE, (TODAY + timedelta(days=12)).isoformat(), now=NOW)
+    package = {"unit0": {"topics": [{"id": "P0.1", "title": "Foundations"}]}}
+    result = plan.build(COURSE, now=NOW, package=package)
+    assert result["status"] == "not-available"
+    assert result["detail"] == "Syllabus units for this course are not available for exam planning yet."
+
+
+def test_legacy_u0_only_guide_has_no_exam_plan(data, monkeypatch):
+    plan = _plan()
+    plan.set_exam_date(COURSE, (TODAY + timedelta(days=12)).isoformat(), now=NOW)
+    monkeypatch.setattr(practice, "guide", lambda *args, **kwargs: {"state": "ready", "units": [{"id": "u0"}]})
+    assert plan.build(COURSE, now=NOW)["status"] == "not-available"
+
+
+def test_numbered_zero_contract_has_no_exam_plan(data):
+    plan = _plan()
+    plan.set_exam_date(COURSE, (TODAY + timedelta(days=12)).isoformat(), now=NOW)
+    assert plan.build(COURSE, now=NOW, package={"units": [_unit(0)]})["status"] == "not-available"

@@ -199,9 +199,10 @@ def test_g2_debate_mode_frames_the_turn_and_renders_positions(harness, tmp_path)
     assert prompt.index('</course_record>') < prompt.index(contract) < prompt.index('Learner message:')
     assert prompt.endswith('Learner message:\n' + QUESTION)
     assert rows == [('user', QUESTION)], 'the stored transcript row is the learner message alone'
-    # The Normal turn is framed exactly as before: no contract.
+    # Normal keeps the shared widget guidance without the selected Debate contract.
     status, prompts, _ = gateway(sends(page)[-1], tmp_path)
-    assert status == 200 and contract not in prompts[0] and 'lh-debate' not in prompts[0]
+    assert status == 200 and contract not in prompts[0]
+    assert prompts[0].endswith('Learner message:\nThanks, that helps.')
     # Any other mode is refused with 400 before anything runs.
     for bad in ('bogus', 'DEBATE', '', None, 1, ['debate']):
         status, prompts, rows = gateway({'message': QUESTION, 'slot_key': SLOT1, 'mode': bad}, tmp_path)

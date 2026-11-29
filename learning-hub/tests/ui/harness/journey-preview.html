@@ -41,6 +41,11 @@
         outline: {units: [{id: 'u1', title: 'Image foundations', sections: [
           {id: 's-1-1', title: 'Images as measurements'}, {id: 's-1-2', title: 'Colour representations'}]}]}},
     };
+    if (parameters.has('foundation')) {
+      loop.scope = parameters.get('foundation') === 'unit' ? 'unit:unit-0-foundations' : 'section:s-u0-1';
+      state.course.outline.units.unshift({id: 'unit-0-foundations', title: 'Foundations',
+        sections: [{id: 's-u0-1', title: 'Foundation lesson'}]});
+    }
     const store = {
       get: () => state,
       subscribe: () => () => {},
@@ -50,9 +55,10 @@
       paths: {render: () => '/render', studyLoop: () => '/study-loop/computer-vision',
         studyLoopEvent: () => '/study-loop/computer-vision/loop-1111111111111111/event',
         practice: () => '/courses/computer-vision/practice',
-        guide: () => '/guide/computer-vision'},
+        guide: () => '/guide/computer-vision', studySection: (_course, section) => `/study/${section}`},
       get: async path => path.includes('/study-loop/')
         ? {status: 'ready', loop}
+        : path.includes('/study/') ? {state: 'ready', html: '<p>Foundation lesson content</p>'}
         : path.includes('/guide/')
           ? {guide: 'built', filename: 'Computer_Vision_Study_Guide.html', bytes: 756,
             html: '<!doctype html><html><body style="font:16px/1.6 Georgia,serif;padding:24px"><h1>Images as measurements</h1><p>A pixel is one sample in an image grid. Resolution sets how many samples fit across the image.</p><h2>Key idea</h2><p>An image is a measurement of light, not a perfect copy of the scene.</p></body></html>'}

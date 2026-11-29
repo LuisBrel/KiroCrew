@@ -140,3 +140,62 @@ def test_search_course_guide_returns_unit0_matches_for_all_courses():
     assert "projects" in tutor_modes.ACTION_TABS
     assert "open_project_studio" in tutor_modes.ACTION_KINDS_SET
     assert "show_weak_areas" in tutor_modes.ACTION_KINDS_SET
+
+
+def test_foundation_scope_vocabulary_across_frontend_and_backend():
+    import json
+    import subprocess
+    import sys
+    sys.path.insert(0, str(ROOT / "backend"))
+    import tutor_modes
+    import practice
+    scopes = ["section:PY0.1", "section:DE0.1", "section:P0.5.division",
+              "section:SQL0.1", "unit:unit-0-foundations"]
+    assert all(tutor_modes.ACTION_SCOPE.fullmatch(s) and practice.SCOPE_RE.fullmatch(s) for s in scopes)
+    script = """
+import {isScope} from './ui/app/quiz.mjs';
+import {normalizeParts} from './ui/app/views/tutor-create.mjs';
+const scopes = JSON.parse(process.argv[1]);
+if (!scopes.every(isScope)) process.exit(1);
+const result = normalizeParts({units: [{id: 'unit-0-foundations', sections: scopes.filter(s => s.startsWith('section:')).map(s => ({id: s.slice(8)}))}]});
+if (result.length !== 1 || result[0].sections.length !== 4) process.exit(2);
+"""
+    subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(scopes)], cwd=ROOT, check=True)
+
+
+def test_stale_starter_outline_uses_same_contract_as_reader(tmp_path, monkeypatch):
+    import json
+    import sys
+    sys.path.insert(0, str(ROOT / "backend"))
+    import service, study_timer
+    course = "communication-business"
+    monkeypatch.setattr(study_timer, "_app_data", lambda: tmp_path)
+    path = tmp_path / "guides" / course / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"units": [
+        {"id": "unit-0-foundations", "sections": [{"id": "P0.1", "blocks": [{"kind": "practice"}]}]},
+        {"id": "u1", "sections": [{"id": "s-99-1", "blocks": []}]}]}), encoding="utf-8")
+    outline = service.course_outline(course)
+    assert outline["source"] == "contract"
+    assert all(section["id"] != "s-99-1" for unit in outline["units"] for section in unit["sections"])
+
+
+def test_malformed_later_unit_uses_contract_for_study_and_practice(tmp_path, monkeypatch):
+    import json
+    import practice, service, study_timer, render_bridge
+    course = "math-analysis"
+    monkeypatch.setattr(study_timer, "_app_data", lambda: tmp_path)
+    monkeypatch.setattr(render_bridge, "_app_data", lambda: tmp_path)
+    path = tmp_path / "guides" / course / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"units": [
+        {"id": "u1", "sections": [{"id": "s-fake-section"}]},
+        {"id": "u2", "sections": 42}]}), encoding="utf-8")
+    assert service.published_outline(course)["state"] == "not-available"
+    outline = service.course_outline(course)
+    view, source = render_bridge.guide_view(course)
+    assert source == outline["source"] == "contract"
+    assert "s-fake-section" not in {s["id"] for u in outline["units"] for s in u["sections"]}
+    assert render_bridge._order(view)
+    assert practice.published_guide(course) is None
+    assert practice.guide(course)["source"] == "study_package.json"

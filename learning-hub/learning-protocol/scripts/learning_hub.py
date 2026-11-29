@@ -43,13 +43,19 @@ class LearningHub:
             if course is None:
                 continue
             topics = course.setdefault("topics", [])
-            seen = {tid for topic in topics if isinstance(topic, dict)
-                    for tid in [topic.get("id")] if isinstance(tid, str) and tid.strip()}
+            seen = set()
+            for topic in topics:
+                tid = topic.get("id") if isinstance(topic, dict) else None
+                if isinstance(tid, str) and tid.strip():
+                    topic["id"] = tid.strip()
+                    seen.add(topic["id"])
             for topic in foundation.get("topics", []):
                 tid = topic.get("id") if isinstance(topic, dict) else None
-                if isinstance(tid, str) and tid.strip() and tid not in seen:
-                    topics.append(topic)
-                    seen.add(tid)
+                if isinstance(tid, str) and tid.strip():
+                    tid = tid.strip()
+                    if tid not in seen:
+                        topics.append({**topic, "id": tid} if topic["id"] != tid else topic)
+                        seen.add(tid)
 
     def catalog(self):
         return {"courses": list(self.courses.values()), "degree": read_json(ROOT / "knowledge/learning-hub/degree.json"),
@@ -132,6 +138,11 @@ class LearningHub:
                 return entry
             data = {**data, "curriculum": {**curriculum,
                     "sources": {sid: named(entry) for sid, entry in curriculum["sources"].items()}}}
+        progress = data.get("progress")
+        if isinstance(progress, dict) and isinstance(progress.get("attempts"), list):
+            data = {**data, "progress": {**progress, "attempts": [
+                {**a, "course_id": course_id} if isinstance(a, dict) and a.get("course_id") is None else a
+                for a in progress["attempts"]]}}
         return {"course_id": course_id, "revision": current["revision"], "course": self._course(course_id), **data,
                 "policy": {"global_graph": False, "global_memory": False, "assessment_requires_confirmation": True,
                            "mastery_automatic": False}}
@@ -277,7 +288,7 @@ class LearningHub:
             raise ValueError("feedback exceeds size limit")
         def apply(data):
             self._session(data, session_id)
-            attempt = {"id": "attempt-" + uuid.uuid4().hex, "session_id": session_id, "topic_id": topic_id,
+            attempt = {"id": "attempt-" + uuid.uuid4().hex, "course_id": course_id, "session_id": session_id, "topic_id": topic_id,
                 "learner_output": learner_output, "result": result, "support_used": support_used,
                 "confidence": confidence, "feedback": feedback, "review_days": review_days,
                 "stage": stage, "difficulty": difficulty, "confirmed": False, "created_at": utc_now()}

@@ -1324,15 +1324,11 @@ def guide_view(course: str, *, root=None, data_root=None, engines=None):
     if published.is_file():
         view = _read_view(published)
         if isinstance(view, dict) and isinstance(view.get("units"), list):
-            stale_starter = course in ("interdisciplinary-knowledge", "communication-business") and not any(
-                isinstance(b, dict) and b.get("kind") == "practice"
-                for u in view.get("units", [])
-                if isinstance(u, dict)
-                for s in (u.get("sections") or [])
-                if isinstance(s, dict)
-                for b in (s.get("blocks") or [])
-            )
-            if not stale_starter:
+            import practice
+            view = practice.normalize_published_view(view, course)
+            if not practice.is_usable_published_view(course, view):
+                view = None
+            if view is not None:
                 return view, "published"
     eng = load_engines(root) if engines is None else engines
     root = protocol_root(root)
@@ -1342,8 +1338,10 @@ def guide_view(course: str, *, root=None, data_root=None, engines=None):
 
 def _order(view: dict) -> list:
     rows = []
-    for unit in view.get("units", []):
-        for s in unit.get("sections", []):
+    for unit in view.get("units", []) if isinstance(view.get("units"), list) else []:
+        if not isinstance(unit, dict):
+            continue
+        for s in unit.get("sections") if isinstance(unit.get("sections"), list) else []:
             if isinstance(s, dict) and isinstance(s.get("id"), str):
                 rows.append((unit, s))
     return rows
