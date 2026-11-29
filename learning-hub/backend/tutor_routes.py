@@ -34,6 +34,7 @@ backend. Course, path and workspace are bound by the route, never by the body.
 """
 from __future__ import annotations
 
+import re
 from urllib.parse import parse_qs, urlsplit
 
 import apple_outreach
@@ -110,6 +111,13 @@ def _coaching_session(hub, course, session_id):
     if not selected:
         raise ValueError("Unknown Tutor session for this course")
     return record, selected
+
+
+def _bound_activity_slot(course, selected):
+    slot = (selected or {}).get("slot_key")
+    if not isinstance(slot, str) or not slot.startswith(f"learning-{course}-") or len(slot) > 200:
+        raise ValueError("Open the Tutor conversation before using its activity.")
+    return slot
 
 
 def _body(payload, allowed, required=()) -> dict:
@@ -418,6 +426,7 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
                 mode=str(body.get("mode") or "auto"),
                 raw_text=raw,
                 chat_url=body.get("chat_url"),
+                tutor_slot=_bound_activity_slot(course, selected) if (selected or {}).get("slot_key") else None,
                 include_history=(selected or {}).get("carry_context") is not False,
             )
         raise KeyError("Unknown tutor route")
@@ -606,8 +615,17 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
             return exam.latest(_course(params["course_id"]))
         _no_query(params)
         if len(parts) == 2 and method == "POST":
-            body = _body(payload, ("course_id", "n", "minutes"), ("course_id",))
-            return exam.start(_course(body["course_id"]), body.get("n", exam.SIZE), body.get("minutes"), hub=hub)
+            body = _body(payload, ("course_id", "n", "minutes", "handoff"), ("course_id",))
+            course = _course(body["course_id"])
+            handoff = None
+            if "handoff" in body:
+                ref = _body(body["handoff"], ("session_id", "id", "attempt"), ("session_id", "id", "attempt"))
+                if (not isinstance(ref["id"], str) or not re.fullmatch(r"sg-[0-9a-f]{24}", ref["id"])
+                        or type(ref["attempt"]) is not int or not 1 <= ref["attempt"] < 2 ** 31):
+                    raise ValueError("Invalid Tutor activity reference")
+                _, selected = _coaching_session(hub, course, ref["session_id"])
+                handoff = (_bound_activity_slot(course, selected), ref["id"], ref["attempt"])
+            return exam.start(course, body.get("n", exam.SIZE), body.get("minutes"), hub=hub, handoff=handoff)
         if len(parts) == 3 and method == "GET":
             return exam.read(parts[2])
         if len(parts) == 4 and method == "POST" and parts[3] == "answers":

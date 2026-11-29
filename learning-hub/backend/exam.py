@@ -28,14 +28,18 @@ newest ``KEEP`` papers per course are kept.
 from __future__ import annotations
 
 import copy
+import hashlib
+import logging
 import math
 import re
+import sqlite3
 import uuid
 from datetime import timedelta
 from pathlib import Path
 
 import practice
 import study_timer
+import tutor_decisions
 from course_catalog import COURSES
 
 EXAM_SCHEMA = "learning-hub.mock-exam/v1"
@@ -46,6 +50,7 @@ MINUTES_PER_ITEM = 2
 MINUTES_MIN, MINUTES_MAX = 1, 180
 GRACE_SECONDS = 30
 KEEP = 20
+_LOGGER = logging.getLogger(__name__)
 MAX_EXAMS_BYTES = 8 * 1024 * 1024
 MAX_RESPONSE = 4000
 RIGHT, MISS = 4, 1                                   # the grades a server-marked answer files
@@ -257,7 +262,31 @@ def _minutes(minutes, n) -> int:
     return minutes
 
 
-def start(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, root=None) -> dict:
+def _reconcile_handoff(record):
+    if not record.get("tutor_handoff") or record.get("status") != "submitted" or record.get("late"):
+        return
+    responses = record.get("responses") or {}
+    if not record["paper"] or any(row["card_id"] not in responses for row in record["paper"]):
+        return
+    try:
+        tutor_decisions.complete_activity("exam", record["exam_id"])
+    except (OSError, sqlite3.Error):
+        # The returned paper stays authoritative. A later read or duplicate submit can reconcile it.
+        _LOGGER.warning("Could not record Tutor mock-exam completion", exc_info=True)
+
+
+def _started_paper(data, running, exam_id, moment):
+    prior = data["exams"].get(exam_id) if exam_id else None
+    if prior is not None:
+        _reconcile_handoff(prior)
+        status = "running" if prior["status"] == "running" else "finished"
+        return {"status": status, "exam": public(prior, moment)}
+    if running is not None:
+        return {"status": "running", "exam": public(running, moment)}
+    return None
+
+
+def start(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, root=None, handoff=None) -> dict:
     """Start a timed paper of *n* questions (4..30) for *minutes* (default 2 per question).
 
     Answers ``{"status": "started", "exam": <view>}``; ``"running"`` with the running paper when this course
@@ -268,13 +297,24 @@ def start(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, 
         raise ValueError(f"n must be a whole number from {practice.MIX_MIN} to {practice.MIX_MAX}")
     minutes = _minutes(minutes, n)
     moment = practice.as_datetime(now)
+    linked_id = None
+    if handoff:
+        slot, suggestion, attempt = handoff
+        # The attempt always names the same paper, including after a lost start response.
+        identity = "\0".join((course, slot, suggestion, str(attempt)))
+        linked_id = "ex-" + hashlib.sha256(identity.encode()).hexdigest()[:20]
+        binding = {"slot_key": slot, "suggestion_id": suggestion, "attempt": attempt}
+        if (not tutor_decisions.eligible_activity(slot, suggestion, attempt, "exam")
+                and tutor_decisions.activity_for("exam", linked_id) != binding):
+            raise ValueError("That Tutor activity is no longer available.")
     with practice.STORE_LOCK:
         data = _read(course)
         running, changed = _running(data, moment)
         if changed:
             _write(course, data)
-        if running is not None:
-            return {"status": "running", "exam": public(running, moment)}
+        existing = _started_paper(data, running, linked_id, moment)
+        if existing:
+            return existing
     draw = practice.mixed_set(course, n, moment, hub=hub, package=package, root=root, syllabus_only=True)
     if draw.get("set") is None:
         return {"status": "not-enough-practice", "exam": None, "practised_topics": draw.get("practised_topics", 0),
@@ -299,7 +339,7 @@ def start(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, 
                       "unit_id": unit_id, "unit_pos": pos, "unit_number": unit["number"] if unit else None,
                       "unit_title": unit["title"] if unit else "", "section_id": item.get("section_id"),
                       "topic_id": item.get("topic_id"), "topic_title": item.get("topic_title") or ""})
-    exam_id = "ex-" + uuid.uuid4().hex[:20]
+    exam_id = linked_id or "ex-" + uuid.uuid4().hex[:20]
     record = {"schema": EXAM_SCHEMA, "exam_id": exam_id, "course_id": course, "set_id": draw["set"]["set_id"],
               "title": TITLE, "status": "running", "started_at": practice.iso(moment),
               "deadline_at": practice.iso(moment + timedelta(minutes=minutes)), "time_limit_minutes": minutes,
@@ -309,10 +349,16 @@ def start(course_id, n=SIZE, minutes=None, *, now=None, hub=None, package=None, 
               "late": False, "auto": False, "study": None}
     with practice.STORE_LOCK:  # read-modify-write; a paper started meanwhile wins
         data = _read(course)
-        running, _ = _running(data, moment)
-        if running is not None:
-            _write(course, data)
-            return {"status": "running", "exam": public(running, moment)}
+        running, changed = _running(data, moment)
+        existing = _started_paper(data, running, linked_id, moment)
+        if existing:
+            if changed:
+                _write(course, data)
+            return existing
+        if handoff:
+            if not tutor_decisions.bind_activity(slot, suggestion, attempt, "exam", exam_id):
+                raise ValueError("That Tutor activity is no longer available.")
+            record["tutor_handoff"] = True
         old = sorted((r for r in data["exams"].values() if r.get("status") != "running"),
                      key=lambda r: (r.get("started_at") or "", r.get("exam_id") or ""))
         for stale in old[:max(0, len(old) - KEEP + 1)]:
@@ -329,6 +375,7 @@ def read(exam_id, *, now=None) -> dict:
         course, data, record = _locate(exam_id)
         if _close_expired(record, moment):
             _write(course, data)
+        _reconcile_handoff(record)
         return {"status": record["status"], "exam": public(record, moment)}
 
 
@@ -344,6 +391,7 @@ def latest(course_id, *, now=None) -> dict:
             return {"status": "running", "exam": public(running, moment)}
         finished = sorted(data["exams"].values(), key=lambda row: row.get("started_at") or "", reverse=True)
         if finished:
+            _reconcile_handoff(finished[0])
             return {"status": "finished", "exam": public(finished[0], moment)}
         return {"status": "none", "exam": None}
 
@@ -423,6 +471,7 @@ def submit(exam_id, answers=None, flagged=None, *, auto=False, now=None) -> dict
     with practice.STORE_LOCK:
         course, data, record = _locate(exam_id)
         if record["status"] == "submitted":
+            _reconcile_handoff(record)
             return {"status": "already-submitted", "exam": public(record, moment)}
         if record["status"] == "expired" or _close_expired(record, moment):
             _write(course, data)
@@ -452,6 +501,7 @@ def submit(exam_id, answers=None, flagged=None, *, auto=False, now=None) -> dict
         record.update(status="submitted", submitted_at=practice.iso(moment), late=moment.timestamp() > _deadline(record),
                       auto=auto, responses=responses, flagged=flags, marks=marks, study=study)
         _write(course, data)
+        _reconcile_handoff(record)
         return {"status": "submitted", "exam": public(record, moment)}
 
 

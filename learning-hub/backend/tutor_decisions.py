@@ -187,6 +187,16 @@ def bind_activity(slot_key, identifier, attempt, kind, artifact_id):
         return bool(bound)
 
 
+def eligible_activity(slot_key, identifier, attempt, kind):
+    if kind not in _ACTIVITY_ACTIONS or not _path().is_file():
+        return False
+    with _db() as conn:
+        row = conn.execute("SELECT * FROM suggestions WHERE id = ? AND slot_key = ? AND attempt = ? "
+                           "AND state IN ('accepted', 'executed') AND retry_retired = 0",
+                           (identifier, slot_key, attempt)).fetchone()
+        return bool(row and _suggestion(row)["action"]["kind"] == _ACTIVITY_ACTIONS[kind])
+
+
 def activity_for(kind, artifact_id):
     if not _path().is_file():
         return None

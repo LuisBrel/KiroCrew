@@ -310,6 +310,30 @@ def course_outline(course, *, include_progress=True):
     return _attach_syntea_outline_summary(course, outline) if include_progress else outline
 
 
+def tutor_guide_location(course, topic_id, *, outline=None):
+    """Resolve a protocol topic to exactly one registered guide unit or section."""
+    if not isinstance(topic_id, str) or not topic_id:
+        return None
+    outline = course_outline(course, include_progress=False) if outline is None else outline
+    if outline.get("course_id", course) != course:
+        return None
+    from collections import Counter
+    registered = Counter((unit["id"], None) for unit in outline.get("units", []))
+    registered.update((unit["id"], section["id"]) for unit in outline.get("units", []) for section in unit.get("sections", []))
+    locations = {location for location in registered if (location[1] or location[0]) == topic_id}
+    import practice
+    guide = practice.guide(course)
+    if guide.get("state") == "ready":
+        authored = {(unit["id"], None) for unit in guide["units"] if unit.get("topic_id") == topic_id}
+        authored.update((unit["id"], section["id"]) for unit in guide["units"] for section in unit.get("sections", [])
+                        if section.get("topic_id") == topic_id)
+        locations.update(authored & registered.keys())
+    if len(locations) != 1:
+        return None
+    unit, section = next(iter(locations))
+    return {"unit": unit, "section": section} if registered[(unit, section)] == 1 else None
+
+
 _SECTION_DROP_KEYS = frozenset({
     "generated_scaffold_replacements", "source_refs", "voice_activity", "teaching_mode",
 })

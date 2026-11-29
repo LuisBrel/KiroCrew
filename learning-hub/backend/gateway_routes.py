@@ -20,7 +20,7 @@ from . import isolation as _isolation
 # Refresh only this app-owned admission module before binding its functions.
 importlib.reload(_isolation)
 from .isolation import IsolationError, course_identity, inspect_host
-from .service import load_hub, APP_ROOT, course_outline
+from .service import load_hub, APP_ROOT, course_outline, tutor_guide_location
 from .course_catalog import COURSE_TITLES
 # The turn's tutor mode (R17 K9, G2): app-owned like isolation, so refreshed on a host hot update.
 from . import tutor_modes as _tutor_modes
@@ -29,6 +29,7 @@ from . import tutor_decisions as _tutor_decisions
 importlib.reload(_tutor_decisions)
 from . import tutor_context as _tutor_context
 importlib.reload(_tutor_context)
+from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
 importlib.reload(_tutor_engine)
 from . import coaching_engine as _coaching_engine
@@ -520,7 +521,13 @@ async def resume(request, ctx=None):
             slot.reasoning_effort = desired_effort
             from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
             await save_slot_off_loop(_state, slot, force=True, best_effort=False)
-        await asyncio.to_thread(hub.bind_session, course, session_id, slot.key, verified["agent"])
+        location = session.get("guide_location")
+        bind_options = {}
+        if location is None and (location := await _resolve_guide_location(course, session.get("topic_id"))):
+            bind_options["guide_location"] = location
+        bound = await asyncio.to_thread(hub.bind_session, course, session_id, slot.key, verified["agent"], **bind_options)
+        if isinstance(bound, dict) and isinstance(bound.get("session"), dict):
+            location = bound["session"].get("guide_location", location)
         payload = {"slot_key": slot.key, "session_id": session_id, "agent": verified["agent"], "status": "ready",
                    "model": active_model,
                    "default_model": verified.get("default_model", verified.get("model", "")),
@@ -528,14 +535,15 @@ async def resume(request, ctx=None):
                    "default_reasoning_effort": verified.get("reasoning_effort", "") if effort_supported else "",
                    "effort_supported": effort_supported,
                    "effort_levels": effort_levels}
+        if location is not None:
+            payload["guide_location"] = location
         payload.update(await asyncio.to_thread(_tutor_decisions.read, slot.key))
         if session.get("carry_context") is False:
             payload["carry_context"] = False
             from . import metrics_store
-            location = session.get("guide_location") or {}
             try:
                 metrics = await asyncio.to_thread(metrics_store.get_course_metrics, course,
-                    section_id=location.get("section"), topic_id=session.get("topic_id"), slot_key=slot.key, sync=False)
+                    section_id=(location or {}).get("section"), topic_id=session.get("topic_id"), slot_key=slot.key, sync=False)
                 payload["evidence"] = metrics["evidence"]
             except (OSError, ValueError, sqlite3.Error):
                 _logger.warning("Current Tutor session evidence unavailable on resume", exc_info=True)
@@ -561,11 +569,38 @@ def _learner_turn_count(messages):
     return 1 + sum(role(row) == "user" for row in messages or ())
 
 
+async def _resolve_guide_location(course, topic_id, *, outline=None):
+    try:
+        return await asyncio.to_thread(tutor_guide_location, course, topic_id, outline=outline)
+    except (OSError, ValueError, RuntimeError, TypeError, KeyError):
+        _logger.warning("Tutor topic could not be matched to a verified guide location", exc_info=True)
+        return None
+
+
+def _turn_tool_grants(tools, history):
+    if history:
+        return tools
+    blocked = {"resume_learning", "get_weak_areas", "get_learning_coach_brief"}
+    return tuple(tool for tool in tools if tool != _isolation.KNOWLEDGE_TOOL and tool.rsplit("/", 1)[-1] not in blocked)
+
+
+async def _run_with_history_grant(run, state, slot, prompt, grant):
+    try:
+        return await run(state, slot, prompt)
+    finally:
+        if grant is not None:
+            try:
+                await asyncio.to_thread(_history_grants.revoke, grant)
+            except (OSError, sqlite3.Error):
+                _logger.warning("Unable to revoke Tutor history grant before its expiration", exc_info=True)
+
+
 async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, resource=False, voice_available=False,
                        tools=()):
     topic_id = selected.get("topic_id")
     course_record = record.get("course") or {}
     history = not resource and selected.get("carry_context") is not False
+    tools = _turn_tool_grants(tools, history)
     scope = {
         "course_id": course, "course_title": course_record.get("title"), "session_id": selected["id"],
         "active_topic_id": topic_id, "use_earlier_study": history, "selected_mode": mode,
@@ -581,6 +616,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     except (OSError, ValueError, RuntimeError, TypeError, KeyError):
         scope["source_status"] = "unavailable"
         _logger.warning("Tutor guide outline unavailable", exc_info=True)
+    if location is None and outline:
+        location = await _resolve_guide_location(course, topic_id, outline=outline)
     unit = section = None
     if isinstance(location, dict):
         unit = next((row for row in outline.get("units", []) if row["id"] == location.get("unit")), None)
@@ -602,6 +639,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             _logger.warning("Tutor earlier study unavailable", exc_info=True)
     suggestion = None
     intent = _coaching_engine.turn_intent(message)
+    create_flashcards = intent == "recall" and _tutor_modes.requests_flashcards(message)
     approach = _tutor_modes.DEFAULT if mode == _tutor_modes.AUTO or resource else mode
     trigger = "resource_request" if resource else "evidence_unavailable" if mode == _tutor_modes.AUTO else "learner_selected"
     brief = {}
@@ -629,7 +667,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             scope["iu_guidelines"] = {"status": "unknown"}
             if approach in _tutor_modes.ASSESSMENT_MODES:
                 scope["iu_guidelines"]["active_assessment_mode"] = approach
-        if approach not in _tutor_modes.ASSESSMENT_MODES:
+        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards:
             try:
                 suggestion = _coaching_engine.choose_handoff(brief, intent, auto=mode == _tutor_modes.AUTO)
             except (OSError, ValueError, RuntimeError, TypeError, KeyError, sqlite3.Error):
@@ -645,11 +683,24 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         tail = _tutor_modes.frame(approach)
         tail += _tutor_modes.coaching_frame(approach, "auto" if mode == _tutor_modes.AUTO else "manual", brief,
             course_id=course, user_message=message, decision_trigger=trigger,
-            turn_count=_learner_turn_count(getattr(slot, "messages", [])),
-            intent="stalled" if trigger == "acute_struggle" and intent == "teaching" else intent,
+            turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=(
+                "author_flashcards" if create_flashcards else
+                "stalled" if trigger == "acute_struggle" and intent == "teaching" else intent),
             handoff_available=suggestion is not None)
+    if create_flashcards:
+        if f"@learning-hub:{course}" in tools:
+            import practice
+            target = f"section:{section['id']}" if section else f"unit:{unit['id']}" if unit else "course"
+            if not practice.SCOPE_RE.fullmatch(target):
+                target = "course"
+            tail += (f"Create the flashcards requested by the learner using approved course material. Call save_practice_set "
+                     f"with kind=flashcards and scope={target}. Existing due-card counts do not constrain authoring. "
+                     "Write one complete question and answer per card, preserve the learner's language, and only report a saved deck after the tool confirms it. "
+                     "If saving fails, provide the cards in chat and identify the save failure. Saving a card does not grade the learner.\n")
+        else:
+            tail += "Give the requested flashcards in chat. The course's deck-saving tool is unavailable on this turn.\n"
     history_rules = (
-        "Use supplied earlier-course study only when relevant. For an explicit request for learner history, pass the supplied session_id. "
+        "Use supplied earlier-course study only when relevant. For an explicit request for learner history, pass the supplied session_id and active history_grant if available. "
         "Use the supplied session for any writes. "
         if history else
         "Teach from this conversation and course materials. Do not call resume_learning, get_weak_areas, "
@@ -713,6 +764,12 @@ async def send(request, ctx=None):
         from kiro_crew.dashboard.turn_dispatch import bounded_chat_turn
         async with _SEND_LOCK:
             check_slot(slot, course, fresh, Path(config["state_root"]).resolve(strict=True) / "tutor-workspaces" / course)
+            history = not resource and selected.get("carry_context") is not False
+            current_grants = tuple(fresh.get("tool_grants") or ())
+            if current_grants != tuple(verified.get("tool_grants") or ()):
+                raise IsolationError("Tutor tool availability changed. Send the message again after resuming the course.")
+            if not history and _isolation.KNOWLEDGE_TOOL in current_grants:
+                raise IsolationError("This turn requires a Tutor installation with shared-library search disabled. The host grants library access to the entire course agent.")
             if slot.running or (getattr(slot, "task", None) and not slot.task.done()):
                 raise IsolationError("Tutor is already responding")
             if (await asyncio.to_thread(_tutor_decisions.read, key))["mode"] != mode:
@@ -726,8 +783,18 @@ async def send(request, ctx=None):
                     learner_turn=_learner_turn_count(getattr(slot, "messages", [])))
             else:
                 decision = await asyncio.to_thread(_tutor_decisions.read, key)
+            grant = None
+            if history:
+                try:
+                    grant = await asyncio.to_thread(_history_grants.issue, course, selected["id"])
+                except (OSError, sqlite3.Error):
+                    _logger.warning("Tutor history tools unavailable for this turn", exc_info=True)
+            if grant:
+                prompt = (f"For this turn's explicitly requested earlier study only, use history_grant {grant} "
+                          "with the supplied session_id. Keep the grant out of the learner-facing reply.\n" + prompt)
             slot.append("user", message)
-            task = asyncio.create_task(bounded_chat_turn(_run_chat(state, slot, prompt), state=state, slot=slot))
+            task = asyncio.create_task(bounded_chat_turn(_run_with_history_grant(_run_chat, state, slot, prompt, grant),
+                                                        state=state, slot=slot))
             slot.task = task
             state._background_tasks.add(task)
             task.add_done_callback(state._background_tasks.discard)

@@ -163,11 +163,7 @@ class LearningHub:
         if type(carry_context) is not bool:
             raise ValueError("carry_context must be a boolean")
         if guide_location is not None:
-            if not isinstance(guide_location, dict) or set(guide_location) != {"unit", "section"}:
-                raise ValueError("Invalid guide location")
-            require_safe_id(guide_location["unit"], "unit")
-            if guide_location["section"] is not None:
-                require_safe_id(guide_location["section"], "section")
+            self._check_guide_location(guide_location)
         def apply(data):
             session = {"id": "session-" + uuid.uuid4().hex, "topic_id": topic_id, "title": title, "started_at": utc_now(), "checkpoints": []}
             if not carry_context:
@@ -180,20 +176,32 @@ class LearningHub:
         return self._change(course_id, apply)
 
     @staticmethod
+    def _check_guide_location(guide_location):
+        if not isinstance(guide_location, dict) or set(guide_location) != {"unit", "section"}:
+            raise ValueError("Invalid guide location")
+        require_safe_id(guide_location["unit"], "unit")
+        if guide_location["section"] is not None:
+            require_safe_id(guide_location["section"], "section")
+
+    @staticmethod
     def _session(data, session_id):
         for s in data["progress"]["sessions"]:
             if s["id"] == session_id:
                 return s
         raise ValueError("Session does not belong to course")
 
-    def bind_session(self, course_id, session_id, slot_key, agent):
+    def bind_session(self, course_id, session_id, slot_key, agent, *, guide_location=None):
         """Owner-only native chat binding, never exposed to tutor dispatch."""
         text(slot_key, "slot_key", 200); require_safe_id(agent, "agent")
+        if guide_location is not None:
+            self._check_guide_location(guide_location)
         def apply(data):
             session = self._session(data, session_id)
             if session.get("slot_key") and (session["slot_key"] != slot_key or session.get("agent") != agent):
                 raise ValueError("Session already bound to another native chat")
             session.update({"slot_key": slot_key, "agent": agent})
+            if guide_location is not None:
+                session.setdefault("guide_location", guide_location)
             return {"session": session}
         return self._change(course_id, apply)
 

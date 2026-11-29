@@ -554,6 +554,15 @@ def match_artifact_binding(course_id: str, user_message: str) -> str | None:
 
 MAX_BRIEF_CHARS = 6000
 
+_FLASHCARD_CREATION = re.compile(
+    r"\b(?:create|make|write|generate|draft|save|build|give me|erstelle|schreibe|speichere|crea|haz|escribe|guarda)\b"
+    r"[^.\n]{0,85}\b(?:flash\s*cards|lernkarten|tarjetas)\b", re.IGNORECASE,
+)
+
+
+def requests_flashcards(message):
+    return bool(_FLASHCARD_CREATION.search(message))
+
 
 def coaching_frame(
     current_mode: str,

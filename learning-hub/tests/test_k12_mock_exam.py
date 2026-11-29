@@ -11,6 +11,7 @@ import json
 import pathlib
 import sys
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 
@@ -20,6 +21,7 @@ import exam  # noqa: E402
 import practice  # noqa: E402
 import server  # noqa: E402
 import study_timer  # noqa: E402
+import tutor_decisions  # noqa: E402
 import tutor_engine  # noqa: E402
 
 COURSE = "statistics"   # an inline package below: the real course guide is not read for the paper
@@ -267,3 +269,59 @@ def test_g4_the_exam_routes_validate_their_input(data):
             exam.submit(view["exam_id"], bad.get("answers"), bad.get("flagged"), now=NOW + timedelta(seconds=10))
     with pytest.raises(ValueError):                     # an answer cannot be marked before the paper is in
         exam.mark(view["exam_id"], card, "right", now=NOW + timedelta(seconds=10))
+
+
+def test_exam_handoff_rejects_foreign_and_stale_attempts_and_does_not_relink_papers(data):
+    slot, foreign = "learning-statistics-session-1", "learning-statistics-session-2"
+    offer = tutor_decisions.record_turn(slot, "apply", "requested_mock", {
+        "action": {"kind": "start_mock_exam", "params": {}},
+    })["suggestion"]
+    identifier = offer["id"]
+    tutor_decisions.decide(slot, identifier, "accepted", 0)
+    tutor_decisions.decide(slot, identifier, "failed", 1)
+    tutor_decisions.decide(slot, identifier, "accepted", 1)
+    for origin, attempt in ((foreign, 2), (slot, 1)):
+        hub = SimpleNamespace(resume=lambda course: {"progress": {"sessions": [{"id": "supplied", "slot_key": origin}]}})
+        with pytest.raises(ValueError, match="no longer available"):
+            server.dispatch(hub, "POST", "/api/practice/exam", {"course_id": COURSE,
+                "handoff": {"session_id": "supplied", "id": identifier, "attempt": attempt}})
+    _blocked_practice()
+    first = exam.start(COURSE, 4, 1, now=NOW, package=PKG)["exam"]
+    reference = (slot, identifier, 2)
+    existing = exam.start(COURSE, 4, 1, now=NOW, package=PKG, handoff=reference)
+    assert existing["status"] == "running" and existing["exam"]["exam_id"] == first["exam_id"]
+    assert tutor_decisions.activity_for("exam", first["exam_id"]) is None
+    next_start = NOW + timedelta(minutes=5)
+    linked = exam.start(COURSE, 4, 1, now=next_start, package=PKG, handoff=reference)["exam"]
+    assert linked["exam_id"] != first["exam_id"]
+    retry = exam.start(COURSE, 4, 1, now=next_start, package=PKG, handoff=reference)["exam"]
+    assert retry["exam_id"] == linked["exam_id"]
+    exam.submit(linked["exam_id"], {}, now=next_start + timedelta(seconds=20))
+    assert tutor_decisions.decide(slot, identifier, "executed", 2)["suggestion"]["state"] == "executed"
+
+
+def test_persisted_exam_result_repairs_an_interrupted_handoff_receipt(data, monkeypatch):
+    _blocked_practice()
+    slot = "learning-statistics-session-1"
+    offer = tutor_decisions.record_turn(slot, "apply", "requested_mock", {
+        "action": {"kind": "start_mock_exam", "params": {}},
+    })["suggestion"]
+    identifier = offer["id"]
+    tutor_decisions.decide(slot, identifier, "accepted", 0)
+    ref = (slot, identifier, 1)
+    view = exam.start(COURSE, 4, 1, now=NOW, package=PKG, handoff=ref)["exam"]
+    exam_id = view["exam_id"]
+    answers = {row["card_id"]: {"choice": 0} if row.get("choices") else {"text": "My answer."} for row in view["items"]}
+
+    def interrupted(*args):
+        raise OSError("simulated interruption after saving the graded paper")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(tutor_decisions, "complete_activity", interrupted)
+        graded = exam.submit(exam_id, answers, now=NOW + timedelta(seconds=20))["exam"]
+        assert graded["result"]["handed_in"]
+    assert tutor_decisions.decide(slot, identifier, "executed", 1)["suggestion"]["state"] == "executed"
+    reopened = exam.read(exam_id, now=NOW + timedelta(seconds=21))["exam"]
+    assert reopened["status"] == "submitted"
+    assert tutor_decisions.decide(slot, identifier, "executed", 1)["suggestion"]["state"] == "completed"
+    assert exam.start(COURSE, 4, 1, now=NOW + timedelta(seconds=21), package=PKG, handoff=ref)["exam"]["exam_id"] == exam_id

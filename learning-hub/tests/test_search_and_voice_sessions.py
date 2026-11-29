@@ -18,6 +18,7 @@ import practice  # noqa: E402
 import server  # noqa: E402
 import service  # noqa: E402
 import study_timer  # noqa: E402
+import tutor_decisions  # noqa: E402
 import tutor_routes  # noqa: E402
 import voice_sessions  # noqa: E402
 import course as mcp_course  # noqa: E402
@@ -184,6 +185,63 @@ def test_ego_lite_url_validation_and_heuristic_fallback(isolated_data):
     assert res["ok"] is True
     assert res["ingested"]["source_type"] == "ego_lite_url"
     assert res["ingested"]["unresolved_doubts_count"] >= 1
+
+
+@pytest.mark.parametrize("case", ["valid", "foreign", "stale", "paste", "invented", "learner-report"])
+def test_voice_handoff_uses_the_scraped_tutor_origin_and_later_observed_response(isolated_data, monkeypatch, case):
+    course = "math-analysis"
+    slot, other = "learning-math-analysis-session-1", "learning-math-analysis-session-2"
+    offer = tutor_decisions.record_turn(slot, "apply", "requested_voice", {
+        "action": {"kind": "copy_gemini_prompt", "params": {}},
+    })["suggestion"]
+    identifier = offer["id"]
+    tutor_decisions.decide(slot, identifier, "accepted", 0)
+    if case == "stale":
+        tutor_decisions.decide(slot, identifier, "failed", 1)
+        tutor_decisions.decide(slot, identifier, "accepted", 1)
+    current_attempt = 2 if case == "stale" else 1
+    tutor_decisions.decide(slot, identifier, "executed", current_attempt)
+
+    class ReturningHub(_FakeHub):
+        def resume(self, course_id):
+            record = super().resume(course_id)
+            record["progress"]["sessions"] = [
+                {"id": "session-1", "slot_key": slot, "carry_context": False},
+                {"id": "session-2", "slot_key": other, "carry_context": False},
+            ]
+            return record
+
+    response = "This sequence tends to zero"
+    report = {"course_id": course, "scored_responses": [{"topic": "Limits", "criterion": "States the limit",
+              "response": response, "score": 1, "assisted": False, "modality": "spoken"}]}
+    block = f"{voice_sessions.REPORT_START}\n{json.dumps(report)}\n{voice_sessions.REPORT_END}"
+    turns = [
+        {"role": "user", "text": f"Learning Hub activity reference: {identifier}/1\nPractice limits aloud."},
+        {"role": "model", "text": "What is the limit?"},
+        {"role": "user", "text": "It diverges" if case == "invented" else response},
+        {"role": "user" if case == "learner-report" else "model", "text": block},
+    ]
+    monkeypatch.setattr(voice_sessions, "run_ego_lite_scraper", lambda url: {"ok": True, "turns": turns, "report": report})
+    body = {"mode": "url", "chat_url": "https://gemini.google.com/share/abc123def",
+            "session_id": "session-2" if case == "foreign" else "session-1"}
+    if case == "paste":
+        body = {"mode": "paste", "raw_text": block, "session_id": "session-1"}
+    parts = ["courses", course, "voice-sessions", "ingest"]
+
+    # A newly constructed web session can return the link with only the protocol session id.
+    ingested = tutor_routes.dispatch_tutor(ReturningHub(), "POST", parts, body, "")["ingested"]
+    artifact_id = ingested["session_id"]
+    attached = case in ("valid", "invented", "learner-report")
+    expected = {"slot_key": slot, "suggestion_id": identifier, "attempt": 1} if attached else None
+    assert tutor_decisions.activity_for("voice", artifact_id) == expected
+    status = tutor_decisions.decide(slot, identifier, "executed", current_attempt)["suggestion"]["state"]
+    assert status == ("completed" if case == "valid" else "executed")
+    if case == "valid":
+        retry = tutor_routes.dispatch_tutor(ReturningHub(), "POST", parts, body, "")["ingested"]
+        assert retry["session_id"] == artifact_id
+        assert retry["tutor_activity"] == {"linked": True, "matched_responses": 1}
+        with pytest.raises(ValueError):
+            tutor_decisions.decide(slot, identifier, "completed", current_attempt)
 
 
 def test_published_learner_view_fallback_preserves_semantic_search_fields_and_tabs(monkeypatch, tmp_path):

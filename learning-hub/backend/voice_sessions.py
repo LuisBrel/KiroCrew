@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import math
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import tempfile
 from datetime import datetime, timezone
@@ -21,12 +23,13 @@ from typing import Any
 from urllib.parse import urlsplit
 
 try:
-    from . import practice, service, tutor_engine
+    from . import practice, service, tutor_decisions, tutor_engine
     from .content import config as app_config
     from .course_catalog import COURSE_TITLES, COURSES
 except ImportError:
     import practice
     import service
+    import tutor_decisions
     import tutor_engine
     from content import config as app_config
     from course_catalog import COURSE_TITLES, COURSES
@@ -92,6 +95,8 @@ def _flat_str(val: Any, limit: int = 240) -> str:
     return re.sub(r"\s+", " ", str(val or "")).strip()[:limit]
 
 SCRAPER_SCRIPT = Path(__file__).resolve().parent / "scripts" / "scrape_gemini_chat.mjs"
+_LOGGER = logging.getLogger(__name__)
+_ACTIVITY_REF = re.compile(r"^Learning Hub activity reference: (sg-[0-9a-f]{24})/([1-9][0-9]{0,9})\s*$", re.M)
 
 
 def voice_sessions_path() -> Path:
@@ -840,6 +845,55 @@ def recent_for_tutor(course_id: str, max_sessions: int = 3, *, topics=None) -> d
     }
 
 
+def _voice_handoff_evidence(course, turns):
+    """Recognize the launch message and an assistant report grounded in later learner turns."""
+    first_user = next((i for i, row in enumerate(turns) if isinstance(row, dict) and row.get("role") == "user"), None)
+    if first_user is None:
+        return None, None, 0
+    refs = _ACTIVITY_REF.findall(str(turns[first_user].get("text") or ""))
+    if len(refs) != 1 or int(refs[0][1]) >= 2 ** 31:
+        return None, None, 0
+    ref = (refs[0][0], int(refs[0][1]))
+    replies, model_report, matches = set(), None, 0
+
+    def words(value):
+        return re.sub(r"[^\w]+", " ", _flat_str(value, 240).casefold()).strip()
+
+    for row in turns[first_user + 1:]:
+        if not isinstance(row, dict):
+            continue
+        if row.get("role") == "user":
+            reply = words(row.get("text"))
+            if reply:
+                replies.add(reply)
+        elif row.get("role") == "model":
+            report, _ = parse_report_text(row.get("text"), course)
+            if report:
+                model_report = report
+                matches = len({words(scored["response"]) for scored in report["scored_responses"]
+                               if words(scored["response"]) in replies})
+    return ref, model_report, matches
+
+
+def _record_voice_handoff(tutor_slot, ref, report_id, matched_responses):
+    identifier, attempt = ref
+    expected = {"slot_key": tutor_slot, "suggestion_id": identifier, "attempt": attempt}
+    try:
+        if (tutor_decisions.activity_for("voice", report_id) != expected
+                and not tutor_decisions.eligible_activity(tutor_slot, identifier, attempt, "voice")):
+            return None
+        if not tutor_decisions.bind_activity(tutor_slot, identifier, attempt, "voice", report_id):
+            return None
+        # This completes the report import. The transcript cannot independently verify
+        # speech modality, pronunciation or the provider's assessment.
+        if matched_responses:
+            tutor_decisions.complete_activity("voice", report_id)
+        return {"linked": True, "matched_responses": matched_responses}
+    except (OSError, sqlite3.Error):
+        _LOGGER.warning("Could not record Tutor voice-report attribution", exc_info=True)
+        return None
+
+
 def ingest_session(
     hub,
     course_id: str,
@@ -848,6 +902,7 @@ def ingest_session(
     raw_text: str | None = None,
     chat_url: str | None = None,
     scraper=None,
+    tutor_slot: str | None = None,
     include_history: bool = True,
 ) -> dict[str, Any]:
     """Ingest a Gemini Live session from pasted report text or an Ego Lite chat URL."""
@@ -866,12 +921,15 @@ def ingest_session(
         scraped = fn(url)
         if not isinstance(scraped, dict) or not scraped.get("ok"):
             raise ValueError(str((scraped or {}).get("message") or "Could not scan Gemini chat link in Ego Lite."))
-        report = scraped.get("report")
+        turns = scraped.get("turns")
+        turns = turns if isinstance(turns, list) else []
+        ref, origin_report, matched_responses = _voice_handoff_evidence(course_id, turns) if tutor_slot else (None, None, 0)
+        report = origin_report or scraped.get("report")
         human_summary = str(scraped.get("human_summary") or "").strip()
         if not report:
             _, flat = _syllabus_topics(course_id)
             report = heuristic_report_from_turns(
-                scraped.get("turns") or [],
+                turns,
                 "",
                 course_id,
                 flat,
@@ -884,9 +942,13 @@ def ingest_session(
             human_summary,
             "ego_lite_url",
             source_url=url,
-            turns=scraped.get("turns") or [],
+            turns=turns,
             chat_title=scraped.get("chat_title"),
         )
+        if tutor_slot and ref:
+            activity = _record_voice_handoff(tutor_slot, ref, ingested["session_id"], matched_responses)
+            if activity:
+                ingested["tutor_activity"] = activity
     else:
         if not text:
             raise ValueError("Paste the Gemini End-Session Report text or provide a Gemini chat URL.")

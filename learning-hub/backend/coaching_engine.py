@@ -388,7 +388,7 @@ def choose_handoff(brief, intent, *, auto=False):
     choices = {
         "worksheet": ("open_worksheet", "Worksheet", "Compare your prediction or draft against the specified result."),
         "project": ("open_project_studio", "Project Studio", "State one observable acceptance criterion for your project."),
-        "voice": ("copy_gemini_prompt", "Gemini Live speaking practice", "Complete one original spoken response and bring back the feedback."),
+        "voice": ("copy_gemini_prompt", "Gemini Live speaking practice", "Give an original response aloud and return the Gemini chat link with feedback on it."),
         "quiz": ("start_quiz", "Practice quiz", "Solve a fresh item independently and explain your reasoning."),
         "mock": ("start_mock_exam", "Timed practice exam", "Submit a complete paper within its stated time limit."),
         "recall": ("review_flashcards", "Flashcard review", "Recall each answer before revealing it and record your review."),

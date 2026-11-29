@@ -185,11 +185,12 @@ def test_suggestion_status_is_course_session_bound_and_not_replayed(isolated_dat
     assert not tutor_decisions.decide(SLOT, identifier, "accepted", 0)["changed"]
     retry = tutor_decisions.decide(SLOT, identifier, "accepted", 1)
     assert retry["changed"] and retry["suggestion"]["attempt"] == 2
-    for stale in ("failed", "executed", "completed"):
+    for stale in ("failed", "executed"):
         assert not tutor_decisions.decide(SLOT, identifier, stale, 1)["changed"]
-    for state in ("executed", "completed"):
-        assert tutor_decisions.decide(SLOT, identifier, state, 2)["changed"]
-        assert not tutor_decisions.decide(SLOT, identifier, state, 2)["changed"]
+    assert tutor_decisions.decide(SLOT, identifier, "executed", 2)["changed"]
+    assert not tutor_decisions.decide(SLOT, identifier, "executed", 2)["changed"]
+    with pytest.raises(ValueError, match="Unknown suggestion decision"):
+        tutor_decisions.decide(SLOT, identifier, "completed", 2)
     assert tutor_decisions.record_turn(SLOT, "apply", "requested_practice", offered)["suggestion"] is None
     with pytest.raises(ValueError, match="Unknown suggestion"):
         tutor_decisions.decide("learning-sql-databases-another", identifier, "accepted", 0)
@@ -288,6 +289,11 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         assert (third["mode"], third["approach"]) == ("coach", "default")
         assert tutor_decisions.read(SLOT)["approach"] == "coach"
         assert "Resource request" in sent[-1]
+        verified["tool_grants"] = (grant, gateway_routes._isolation.KNOWLEDGE_TOOL)
+        refused = await gateway_routes.send(request(message="Start from zero"))
+        assert refused.status == 409
+        assert "shared-library search disabled" in json.loads(refused.body)["error"]
+        assert len(sent) == 3
 
     asyncio.run(flow())
 
@@ -367,3 +373,162 @@ def test_timed_mock_only_counts_practised_syllabus_topics(isolated_data):
     paper = exam.start(course)["exam"]
     _, stored = exam.find(paper["exam_id"])
     assert {item["unit_id"] for item in stored["paper"]} == {"u1", "u2"}
+
+
+def test_inflight_suggestions_dedupe_and_cannot_resurrect_after_mode_change_or_new_offer(isolated_data):
+    first = {"action": {"kind": "open_worksheet", "label": "Worksheet", "params": {"section_id": SECTION}}}
+    second = {"action": {"kind": "start_quiz", "label": "Quiz", "params": {"section_id": SECTION}}}
+    one = tutor_decisions.record_turn(SLOT, "coach", "learner_selected", first, learner_turn=1)["suggestion"]
+    assert tutor_decisions.decide(SLOT, one["id"], "accepted", 0)["changed"]
+    assert tutor_decisions.record_turn(SLOT, "coach", "learner_selected", first, learner_turn=2)["suggestion"] is None
+    new_selection = tutor_decisions.set_mode(SLOT, "portfolio")
+    assert new_selection == {"mode": "portfolio", "approach": None, "trigger": None, "suggestion": None}
+    failed = tutor_decisions.decide(SLOT, one["id"], "failed", 1)
+    assert failed["suggestion"]["state"] == "superseded"
+    assert not tutor_decisions.decide(SLOT, one["id"], "accepted", 1)["changed"]
+
+    two = tutor_decisions.record_turn(SLOT, "apply", "learner_selected", first, learner_turn=3)["suggestion"]
+    assert tutor_decisions.decide(SLOT, two["id"], "accepted", 0)["changed"]
+    three = tutor_decisions.record_turn(SLOT, "apply", "learner_selected", second, learner_turn=4)["suggestion"]
+    assert three["id"] != two["id"]
+    assert tutor_decisions.decide(SLOT, two["id"], "failed", 1)["suggestion"]["state"] == "superseded"
+    assert tutor_decisions.decide(SLOT, three["id"], "declined", 0)["changed"]
+    assert tutor_decisions.read(SLOT)["suggestion"] is None
+
+
+def test_only_associated_activity_can_be_completed_by_its_result_handler(isolated_data):
+    proposed = {"action": {"kind": "start_mock_exam", "label": "Mock", "params": {"timed": True}}}
+    entry = tutor_decisions.record_turn(SLOT, "apply", "requested_practice", proposed)["suggestion"]
+    suggestion = entry["id"]
+    assert not tutor_decisions.eligible_activity(SLOT, suggestion, 0, "exam")
+    assert tutor_decisions.decide(SLOT, suggestion, "accepted", 0)["changed"]
+    assert tutor_decisions.eligible_activity(SLOT, suggestion, 1, "exam")
+    assert not tutor_decisions.bind_activity(SLOT, suggestion, 0, "exam", "exam-1")
+    assert not tutor_decisions.bind_activity(SLOT, suggestion, 1, "voice", "voice-1")
+    assert not tutor_decisions.complete_activity("exam", "exam-1")
+    assert tutor_decisions.bind_activity(SLOT, suggestion, 1, "exam", "exam-1")
+    assert tutor_decisions.bind_activity(SLOT, suggestion, 1, "exam", "exam-1")
+    assert not tutor_decisions.bind_activity(SLOT, suggestion, 1, "exam", "exam-2")
+    assert tutor_decisions.activity_for("exam", "exam-1") == {"slot_key": SLOT, "suggestion_id": suggestion, "attempt": 1}
+    with pytest.raises(ValueError, match="Unknown suggestion decision"):
+        tutor_decisions.decide(SLOT, suggestion, "completed", 1)
+    assert tutor_decisions.complete_activity("exam", "exam-1")
+    assert not tutor_decisions.complete_activity("exam", "exam-1")
+    assert tutor_decisions.decide(SLOT, suggestion, "executed", 1)["suggestion"]["state"] == "completed"
+
+
+def test_native_history_grants_do_not_cross_sessions_and_revoke_independently(isolated_data):
+    import tutor_history_grants
+    old = {"id": "old", "slot_key": "learning-sql-databases-old", "topic_id": TOPIC, "private": MARKER}
+    second = {"id": "second", "slot_key": "learning-sql-databases-second", "topic_id": TOPIC}
+    fresh = {"id": "fresh", "slot_key": SLOT, "topic_id": TOPIC, "carry_context": False}
+    record = {"course_id": COURSE, "progress": {"sessions": [old, second, fresh]}}
+    hub = SimpleNamespace(resume=lambda course: record)
+    one = tutor_history_grants.issue(COURSE, "old")
+    two = tutor_history_grants.issue(COURSE, "second")
+
+    with pytest.raises(ValueError, match="active Tutor turn"):
+        MCP.invoke(hub, COURSE, "resume_learning", {"session_id": "old"})
+    for tool in ("resume_learning", "get_weak_areas", "get_learning_coach_brief"):
+        with pytest.raises(ValueError, match="active Tutor turn"):
+            MCP.invoke(hub, COURSE, tool, {"session_id": "old", "history_grant": two})
+        assert MCP.invoke(hub, COURSE, tool, {"session_id": "fresh", "history_grant": one})["status"] == "history-disabled"
+    assert not tutor_history_grants.allowed("python", "old", one)
+    assert MARKER in json.dumps(MCP.invoke(hub, COURSE, "resume_learning", {"session_id": "old", "history_grant": one}))
+
+    async def simulated_turn(*args):
+        assert tutor_history_grants.allowed(COURSE, "old", one)
+        assert tutor_history_grants.allowed(COURSE, "second", two)
+
+    asyncio.run(gateway_routes._run_with_history_grant(simulated_turn, None, None, "", one))
+    assert not tutor_history_grants.allowed(COURSE, "old", one)
+    assert tutor_history_grants.allowed(COURSE, "second", two)
+    tutor_history_grants.revoke(two)
+
+
+def test_degraded_auto_frame_and_effective_assessment_mode(isolated_data, monkeypatch):
+    session = {"id": "fresh", "topic_id": TOPIC, "carry_context": False}
+    slot = SimpleNamespace(key=SLOT, messages=[])
+    record = {"course_id": COURSE, "course": {"title": "SQL"}}
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._tutor_engine, "iu_guideline_context", lambda course, message, mode: {"mode_observed": mode})
+
+    def resolve(message="How should I learn this?"):
+        return asyncio.run(gateway_routes._turn_prompt(None, COURSE, record, session, slot, "auto", message))
+
+    def fail(*args, **kwargs):
+        raise OSError("coaching cache unavailable")
+
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", fail)
+    prompt, approach, trigger, _, _ = resolve()
+    assert (approach, trigger) == ("default", "evidence_unavailable")
+    assert "default (auto, evidence_unavailable)" in prompt
+
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {
+        "recommended_mode": {"recommended_mode": "coach", "trigger": "acute_struggle"}})
+    prompt, approach, trigger, _, _ = resolve("I am stuck")
+    assert (approach, trigger) == ("coach", "acute_struggle")
+    assert "coach (auto, acute_struggle)" in prompt
+
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {
+        "recommended_mode": {"recommended_mode": "portfolio", "trigger": "requested_assessment"}})
+    monkeypatch.setattr(gateway_routes._coaching_engine, "choose_handoff", lambda *args, **kwargs: pytest.fail("proposed a handoff during assessment"))
+    prompt, approach, _, suggestion, _ = resolve()
+    assert approach == "portfolio" and suggestion is None
+    assert '"mode_observed": "portfolio"' in prompt
+    assert '<tutor_mode name="portfolio">' in prompt and "<tutor_coaching>" not in prompt
+
+
+def test_exact_topic_resolves_guide_scope_and_authors_flashcards_with_nothing_due(isolated_data):
+    from service import tutor_guide_location
+    course = "math-analysis"
+    assert tutor_guide_location(course, "section-1.1") == {"unit": "u1", "section": "s-1-1"}
+    assert tutor_guide_location(course, "unit-1") == {"unit": "u1", "section": None}
+    assert tutor_guide_location(course, "a nonexistent section") is None
+    assert practice.flashcard_due(course)["due_count"] == 0
+
+    session = {"id": "fresh", "topic_id": "section-1.1", "carry_context": False}
+    slot = SimpleNamespace(key="learning-math-analysis-fresh", messages=[])
+    prompt, _, _, suggestion, _ = asyncio.run(gateway_routes._turn_prompt(
+        None, course, {"course_id": course, "course": {"title": "Mathematics"}}, session, slot, "auto",
+        "Create flashcards about the definition from the current lesson.", tools=(f"@learning-hub:{course}",),
+    ))
+    assert suggestion is None
+    assert '"guide_section_id": "s-1-1"' in prompt
+    assert "Call save_practice_set with kind=flashcards and scope=section:s-1-1." in prompt
+    assert "The requested handoff is unavailable here" not in prompt
+    saved = MCP.invoke(None, course, "save_practice_set", {"scope": "section:s-1-1", "kind": "flashcards", "items": [{
+        "prompt": "What does a sequence assign to each positive integer?",
+        "answer": "Exactly one term, with that integer identifying its position in the sequence.",
+    }]})
+    assert saved["status"] == "saved"
+    assert practice.list_sets(course, "section:s-1-1")["due_count"] == 1
+
+
+def test_native_resume_persists_only_verified_guide_location(isolated_data, monkeypatch):
+    from service import tutor_guide_location
+    sys.path.insert(0, str(ROOT / "learning-protocol" / "scripts"))
+    from learning_hub import LearningHub
+
+    course = "math-analysis"
+    hub = LearningHub(isolated_data / "protocol")
+    hub.initialize(course, "learner")
+    exact, ambiguous = "section-1.1", "s-1-1"
+    duplicate = {"course_id": course, "units": [{"id": "u1", "sections": [{"id": ambiguous}, {"id": ambiguous}]}]}
+    assert tutor_guide_location(course, ambiguous, outline=duplicate) is None
+    session = hub.start_session(course, exact, "Current topic")["session"]
+    slot_key = f"learning-{course}-{session['id']}"
+    agent = f"learning-hub--{course}"
+    state = SimpleNamespace()
+    slot = SimpleNamespace(key=slot_key, model="fixed-model")
+    monkeypatch.setattr(gateway_routes, "load_hub", lambda: (hub, {}))
+    monkeypatch.setattr(gateway_routes, "_admit", AsyncMock(return_value=(course, {"agent": agent})))
+    monkeypatch.setattr(gateway_routes, "_existing_slot", AsyncMock(return_value=None))
+    monkeypatch.setattr(gateway_routes, "_slot", AsyncMock(return_value=(state, slot)))
+    monkeypatch.setattr(gateway_routes, "_slot_effort_capabilities", lambda *args: (False, []))
+    request = SimpleNamespace(app={"state": state}, can_read_body=True, json=AsyncMock(return_value={"session_id": session["id"]}))
+    response = asyncio.run(gateway_routes.resume(request))
+    expected = {"unit": "u1", "section": "s-1-1"}
+    assert response.status == 200
+    assert json.loads(response.body)["guide_location"] == expected
+    assert hub.resume(course)["progress"]["sessions"][0]["guide_location"] == expected
