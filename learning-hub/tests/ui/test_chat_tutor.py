@@ -100,7 +100,8 @@ export function makeChat(practice) {
     {method: 'GET', pattern: /^\/api\/chat\/slots$/, handle: () => Object.keys(S.slots).map(key => ({
       key, pending_approval: !!S.approval, pending_approval_info: S.approval}))},
     {method: 'GET', pattern: /^\/api\/chat\/slots\/([^/?]+)\?limit=200$/, handle: m => {
-      const st = slot(dec(m[1])); advance(st);
+      const st = slot(dec(m[1]));
+      if (!cfg.manualStream) advance(st);
       return {messages: st.messages.map(x => ({...x})), running: st.running, has_more: false, next_before: 0}; }},
     {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/approve$/, handle: (m, b) => {
       if (!S.approval) fail(409, 'no pending approval');
@@ -120,7 +121,7 @@ export function makeChat(practice) {
     {method: 'POST', pattern: new RegExp(`^${API}/render$`), handle: async (m, b) => (S.hostileRender
       ? {items: b.items.map(i => ({id: i.id, html: S.hostileRender, engine: 'markdown', truncated: false}))} : window.lhRender(b))},
   ];
-  return {S, routes};
+  return {S, routes, advanceTurn: key => advance(slot(key))};
 }
 """
 
@@ -146,7 +147,7 @@ async function answer(method, path, body, extra) {{
   const e = new Error('HTTP 404: Unknown route'); e.status = 404; throw e;
 }}
 const transport = {{get: (path, ...extra) => answer('GET', path, undefined, extra), post: (path, body, ...extra) => answer('POST', path, body, extra)}};
-window.__g4 = {{calls, S: chat.S}};
+window.__g4 = {{calls, S: chat.S, advanceTurn: chat.advanceTurn}};
 const {{mountLearningHub}} = await import('{main}');
 window.__lhHandle = mountLearningHub(document.getElementById('app'), {{api: transport, host: false}});
 window.__lhReady = true;
@@ -651,17 +652,42 @@ def test_tutor_can_remove_and_send_a_python_file_attachment(harness, tmp_path):
 
 
 def test_the_reply_streams_in_place_after_a_clear_thinking_state(harness, tmp_path):
-    h, page = boot(harness, tmp_path, {'reply': 'Step one. ' * 30 + 'Done: $x^2$.'})
+    h, page = boot(harness, tmp_path, {'reply': 'Step one. ' * 30 + 'Done: $x^2$.', 'manualStream': True})
+    typing = page.locator('#lh-panel-tutor [data-part="typing"]')
+    streaming = '#lh-panel-tutor .lh-bubble[data-streaming="true"][data-render]'
+
+    def advance(event):
+        # A status push or a poll can read the transcript at any time. Release each new
+        # fixture state only after the previous phase has been observed in the app.
+        page.evaluate('''({slot, type}) => {
+          window.__g4.advanceTurn(slot);
+          window.dispatchEvent(new CustomEvent('learning-hub:slot-activity', {detail: {slot, type}}));
+        }''', {'slot': SLOT1, 'type': event})
+
     send(page, 'Stream please')
-    page.wait_for_selector('#lh-panel-tutor [data-part="typing"]:visible', timeout=10000)
-    page.evaluate("window.dispatchEvent(new CustomEvent('learning-hub:slot-activity', {detail: {slot: '" + SLOT1 + "', type: 'chat_thinking'}}))")
-    page.wait_for_selector('#lh-panel-tutor [data-part="typing"]:has-text("thinking")')
-    first = page.wait_for_selector('#lh-panel-tutor .lh-bubble[data-streaming="true"]', timeout=10000).inner_text()
-    assert 'writing' in page.locator('#lh-panel-tutor [data-part="typing"]').inner_text()
-    page.wait_for_function(f"(() => {{ const b = document.querySelector('#lh-panel-tutor .lh-bubble[data-streaming=\"true\"]'); return b && b.innerText.length > {len(first)}; }})()", timeout=10000)
-    page.wait_for_function("(() => { const t = document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor .lh-bubble'); const b = t[t.length - 1];"
-                           " return !document.querySelector('#lh-panel-tutor .lh-bubble[data-streaming]') && b && b.querySelector('math') && b.innerText.includes('Done'); })()",
-                           timeout=10000)
+    typing.get_by_text('The tutor is working on your reply…', exact=True).wait_for()
+    advance('chat_thinking')
+    typing.get_by_text('The tutor is thinking…', exact=True).wait_for()
+    assert page.locator('#lh-panel-tutor .lh-bubble[data-streaming]').count() == 0
+
+    advance('chat_chunk')
+    bubble = page.wait_for_selector(streaming)
+    first = bubble.inner_text()
+    assert first.startswith('Step one.') and 'Done' not in first
+    typing.get_by_text('The tutor is writing…', exact=True).wait_for()
+
+    advance('chat_chunk')
+    page.wait_for_function('''({selector, previous}) =>
+      document.querySelector(selector)?.innerText.length > previous''',
+      arg={'selector': streaming, 'previous': len(first)})
+    assert bubble.evaluate('(node, selector) => node === document.querySelector(selector)', streaming)
+
+    advance('chat_done')
+    completed = page.locator('#lh-panel-tutor .lh-msg.tutor .lh-bubble').last
+    completed.locator('math').wait_for()
+    assert 'Done' in completed.inner_text()
+    assert bubble.evaluate('node => node.isConnected && !node.hasAttribute("data-streaming")')
+    typing.wait_for(state='hidden')
     assert page.locator('#lh-panel-tutor .lh-msg.tutor').count() == 2, 'the streamed row became the reply; no duplicate'
     page.wait_for_function("!document.querySelector('#lh-panel-tutor button[type=\"submit\"]').disabled", timeout=10000)
     assert_clean(h)
