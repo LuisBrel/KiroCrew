@@ -180,14 +180,31 @@
   display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
   min-height: 64px; padding: 10px 32px; border-bottom: 1px solid var(--lh-border); background: var(--lh-bg);
 }
-.lh-topbar-start { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lh-topbar-start { display: flex; flex: 1 1 160px; align-items: center; gap: 10px; min-width: 0; }
 .lh-breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--lh-muted); }
 .lh-breadcrumb li + li::before { content: '\203A'; margin-right: 6px; }
 .lh-breadcrumb [aria-current] { color: var(--lh-text); font-weight: 550; }
-.lh-top-tools { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.lh-top-tools { display: flex; gap: 8px; align-items: center; justify-content: flex-end; flex-wrap: wrap; max-width: 100%; margin-inline-start: auto; }
+.lh-top-search, .lh-top-preferences, .lh-study-top-actions { display: flex; align-items: center; gap: 6px; }
+.lh-top-search { min-width: 0; }
+.lh-study-top-actions { --lh-unit-action: #21598b; }
+.lh-app[data-theme="dark"] .lh-study-top-actions { --lh-unit-action: #b1d7ff; }
+.lh-app .lh-study-top-actions :is(.lh-complete-section, .lh-complete-unit) {
+  --lh-action-color: var(--lh-success);
+  color: var(--lh-action-color);
+  background: color-mix(in srgb, var(--lh-action-color) 8%, var(--lh-card));
+  border-color: color-mix(in srgb, var(--lh-action-color) 26%, var(--lh-border));
+}
+.lh-app .lh-study-top-actions .lh-complete-unit { --lh-action-color: var(--lh-unit-action); }
+.lh-app .lh-study-top-actions :is(.lh-complete-section, .lh-complete-unit):is(:hover:not(:disabled), [aria-pressed="true"]) {
+  color: var(--lh-action-color);
+  background: color-mix(in srgb, var(--lh-action-color) 16%, var(--lh-card));
+  border-color: var(--lh-action-color);
+}
+.lh-app .lh-study-top-actions .lh-icon-btn[aria-expanded="true"] { color: var(--lh-accent); background: var(--lh-soft); border-color: var(--lh-accent); }
 .lh-search { position: relative; display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); background: var(--lh-card); color: var(--lh-muted); box-shadow: var(--lh-shadow-btn); }
 .lh-search:focus-within { outline: 2px solid var(--lh-focus); outline-offset: 2px; }
-.lh-search input { width: 220px; min-width: 0; border: 0; background: transparent; color: var(--lh-text); font-size: 13px; outline: none; }
+.lh-search input { width: clamp(145px, 13vw, 220px); min-width: 0; border: 0; background: transparent; color: var(--lh-text); font-size: 13px; outline: none; }
 .lh-search input::placeholder { color: var(--lh-muted); opacity: 1; }
 .lh-search-panel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: min(460px, 88vw); max-height: 68vh; overflow-y: auto; padding: 8px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-card); background: var(--lh-card); color: var(--lh-text); box-shadow: 0 14px 36px rgba(0, 0, 0, .18); display: grid; gap: 6px; }
 .lh-search-panel[hidden] { display: none; }
@@ -495,7 +512,10 @@
   .lh-app[data-reading-width="wide"] .lh-panel[data-view="study"] .lh-study:not([data-guide-open="true"]) { grid-template-columns: minmax(0, 1fr) 280px; }
   .lh-app[data-reading-width="wide"] .lh-panel[data-view="study"] .lh-study-side { position: sticky; grid-template-columns: minmax(0, 1fr); }
 }
-.lh-width-seg label { padding: 5px 9px; }
+.lh-width-seg label { padding-inline: 9px; }
+@container (min-width: 760px) and (max-width: 1490px) {
+  .lh-shell:not([data-focus="true"]) .lh-top-tools:has(.lh-study-top-actions:not([hidden])) { flex: 0 1 min(100%, 610px); }
+}
 /* Sidebar index: number column, wrapped long titles with a hanging indent, priority dot. */
 .lh-app .lh-sec { align-items: flex-start; line-height: 1.4; }
 .lh-app .lh-sec[data-num]::before { content: attr(data-num); flex: none; min-width: 2.5em; color: var(--lh-muted); font-variant-numeric: tabular-nums; }
@@ -593,7 +613,6 @@
   .lh-mobile-toggle { display: inline-grid !important; }
   .lh-topbar, .lh-content { padding-left: 16px; padding-right: 16px; }
   .lh-search input { width: clamp(110px, 24vw, 200px); }
-  .lh-width-seg { display: none !important; }
   .lh-german-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Tile rows wrap and grow, so a 4th/odd tile fills its row instead of stranding beside empty slots. */
@@ -608,6 +627,17 @@
   .lh-topbar-start, .lh-top-tools { gap: 5px; flex-wrap: nowrap; }
   .lh-topbar-start { flex: none; }
   .lh-top-tools { flex: 1; min-width: 0; justify-content: flex-end; }
+  .lh-top-search { flex: 1; }
+  .lh-width-seg { display: none !important; }
+  .lh-shell:not([data-focus="true"]) .lh-topbar:has(.lh-study-top-actions:not([hidden])) {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) repeat(3, auto); gap: 6px 5px;
+  }
+  .lh-topbar:has(.lh-study-top-actions:not([hidden])) .lh-top-tools { display: contents; }
+  .lh-topbar:has(.lh-study-top-actions:not([hidden])) .lh-top-search { display: contents; }
+  .lh-shell[data-focus="true"] .lh-topbar .lh-top-search { display: none; }
+  .lh-study-top-actions { grid-row: 2; grid-column: 1 / -1; justify-content: flex-end; }
+  .lh-app .lh-study-top-actions :is(.lh-btn, .lh-icon-btn) { min-height: 44px; }
+  .lh-app .lh-study-top-actions .lh-icon-btn { width: 44px; }
   .lh-breadcrumb { display: none; }
   .lh-search { flex: 1; min-height: 44px; min-width: 0; padding: 0 8px; gap: 6px; }
   .lh-search input { width: 100%; min-width: 48px; min-height: 44px; flex: 1; font-size: 16px; text-overflow: ellipsis; }
@@ -1029,20 +1059,23 @@
 /* ===== SEGMENTED STUDY TABS, EXAM EXERCISE BOARD, GEMINI LIVE MODAL & IPHONE 17E MOBILE (v0.24.7) ===== */
 .lh-app .lh-panel[data-view="study"] { position: relative; }
 .lh-app .lh-lesson-find {
-  position: sticky; top: 8px; z-index: 22; display: flex; justify-content: flex-end;
-  max-width: 1320px; margin: 0 auto 10px; pointer-events: none;
+  position: fixed; inset: var(--lh-find-top, 8px) var(--lh-find-right, 10px) auto auto;
+  z-index: 80; width: min(420px, var(--lh-find-width, calc(100vw - 20px))); max-width: none;
+  margin: 0; padding: 0; border: 0; overflow: visible; background: transparent; color: var(--lh-text);
 }
 .lh-app .lh-lesson-find-box {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
-  width: min(100%, 430px); padding: 6px; pointer-events: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding: 6px;
   border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);
   background: var(--lh-card); box-shadow: var(--lh-shadow);
 }
+.lh-app .lh-lesson-find-input { min-height: 36px; padding: 6px 10px; box-shadow: none; }
 .lh-app .lh-lesson-find-status {
-  min-width: 9ch; color: var(--lh-muted); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums;
+  color: var(--lh-muted); text-align: center; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.lh-app .lh-lesson-find-actions { display: flex; gap: 2px; }
-.lh-app .lh-lesson-find-actions .lh-icon-btn:disabled { opacity: .5; box-shadow: none; background: transparent; }
+.lh-app .lh-lesson-find-actions { display: flex; align-items: center; gap: 2px; }
+.lh-app .lh-lesson-find-actions .lh-icon-btn { width: 34px; min-height: 34px; border-radius: var(--lh-r-sm); }
+.lh-app .lh-lesson-find-actions .lh-icon-btn:disabled { opacity: .5; background: transparent; }
+.lh-app .lh-lesson-find-actions .lh-icon-btn:last-child { margin-inline-start: 3px; border-inline-start: 1px solid var(--lh-border); }
 .lh-app .lh-lesson-find-prev .lh-icon { transform: rotate(-90deg); }
 .lh-app .lh-lesson-find-next .lh-icon { transform: rotate(90deg); }
 .lh-app .lh-reader ::highlight(lh-lesson-find) {
@@ -1056,15 +1089,15 @@
   position: absolute; background: #f8a94e4a; border-bottom: 3px double var(--lh-focus);
 }
 @container (max-width: 620px) {
-  .lh-app .lh-lesson-find { top: 56px; }
-  .lh-app .lh-shell[data-focus="true"] .lh-lesson-find { top: 8px; }
-  .lh-app .lh-lesson-find-input { font-size: 16px; }
+  .lh-app .lh-lesson-find-input { min-height: 44px; font-size: 16px; }
   .lh-app .lh-lesson-find-actions .lh-icon-btn { width: 44px; min-height: 44px; }
 }
 @container (max-width: 420px) {
-  .lh-app .lh-lesson-find-box { grid-template-columns: minmax(0, 1fr) auto; }
-  .lh-app .lh-lesson-find-input { grid-column: 1 / -1; }
-  .lh-app .lh-lesson-find-status { text-align: start; padding-inline-start: 6px; }
+  .lh-app .lh-lesson-find-box { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; }
+  .lh-app .lh-lesson-find-input { grid-area: 1 / 1; }
+  .lh-app .lh-lesson-find-status { grid-area: 2 / 1; text-align: start; padding-inline-start: 6px; }
+  .lh-app .lh-lesson-find-status:empty { display: none; }
+  .lh-app .lh-lesson-find-actions { grid-column: 2; grid-row: 1 / span 2; }
 }
 @media (forced-colors: active) {
   .lh-app .lh-reader ::highlight(lh-lesson-find) { background-color: Mark; color: MarkText; }

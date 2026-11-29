@@ -88,7 +88,8 @@ def content_max(page):
 def test_reading_width_defaults_to_wide_switches_and_persists(harness):
     h, page = boot(harness)
     app = page.locator('.lh-app')
-    seg = page.locator('#lh-panel-study [data-part="width"]')
+    seg = page.locator('.lh-topbar [data-part="width"]')
+    assert seg.evaluate("el => el.previousElementSibling.querySelector('legend').textContent") == 'Appearance'
     assert app.get_attribute('data-reading-width') == 'wide' and seg.locator('input[value="wide"]').is_checked()
     assert seg.locator('legend').inner_text() == 'Reading width'
     wide = reader_box(page)
@@ -124,7 +125,7 @@ def test_wide_keeps_the_side_column_on_a_very_wide_pane(harness):
     box = reader_box(page)
     assert box['sideRight'] and box['width'] >= 900
     # In a pane this wide the reader cap DOES bind, so 'full' must measurably widen it.
-    page.locator('#lh-panel-study [data-part="width"] label', has_text='Full').click()
+    page.locator('.lh-topbar [data-part="width"] label', has_text='Full').click()
     assert page.locator('.lh-app').get_attribute('data-reading-width') == 'full'
     full = reader_box(page)
     assert full['width'] > box['width'], (full['width'], box['width'])
@@ -198,8 +199,8 @@ CONTRAST_JS = r"""(sels) => {
 APP_PAIRS = [['.lh-tree a.lh-sec:not([aria-current]) .lh-sec-title', ''], ['.lh-tree a.lh-sec:not([aria-current])', '::before'],
              ['.lh-tree a.lh-sec[aria-current="page"] .lh-sec-title', ''], ['.lh-tree a.lh-sec[aria-current="page"]', '::before'],
              ['.lh-unit-title', ''], ['.lh-unit-pct', ''],
-             ['#lh-panel-study [data-part="width"] input:checked + label', ''],
-             ['#lh-panel-study [data-part="width"] input:not(:checked) + label', ''],
+             ['.lh-topbar [data-part="width"] input:checked + label', ''],
+             ['.lh-topbar [data-part="width"] input:not(:checked) + label', ''],
              ['#lh-panel-study .lh-reader p', ''], ['#lh-panel-study .lh-toolbar .lh-btn', '']]
 
 
@@ -212,7 +213,7 @@ def test_both_themes_keep_contrast_and_visible_focus(harness, theme, shots_dir):
     assert all(v is not None for v in pairs.values()), pairs
     low = {k: v for k, v in pairs.items() if v < 4.5}
     assert not low, low
-    page.locator('#lh-panel-study [data-part="width"] input[value="wide"]').focus()
+    page.locator('.lh-topbar [data-part="width"] input[value="wide"]').focus()
     page.keyboard.press('ArrowLeft')
     label = page.evaluate("(() => { const i = document.activeElement; const l = i.nextElementSibling; const s = getComputedStyle(l);"
                           " return [i.value, i.matches(':focus-visible'), s.outlineStyle]; })()")
@@ -224,9 +225,8 @@ def test_both_themes_keep_contrast_and_visible_focus(harness, theme, shots_dir):
 def test_print_hides_the_width_switch_and_the_sidebar(harness):
     h, page = boot(harness)
     page.emulate_media(media='print')
-    shown = page.evaluate("['.lh-sidebar', '#lh-panel-study [data-part=\"width\"]'].map(s => getComputedStyle(document.querySelector(s)).display)")
-    assert shown[0] == 'none'
-    assert page.evaluate("document.querySelector('#lh-panel-study [data-part=\"width\"]').getClientRects().length") == 0
+    assert not page.locator('.lh-sidebar').is_visible()
+    assert not page.locator('.lh-topbar [data-part="width"]').is_visible()
     assert_clean(h)
 
 

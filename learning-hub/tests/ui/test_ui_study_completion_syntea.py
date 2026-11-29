@@ -18,18 +18,23 @@ def test_ui_completed_course_unit_persistence_and_syntea_tab(harness):
     # 2. Study section + unit completion persists across reload (even when localStorage ticks are cleared)
     page.locator('a.lh-sec', has_text="Convergence tests").click()
     page.wait_for_selector("#lh-panel-study[data-state='ready']")
-    page.locator("#lh-panel-study .lh-toolbar button", has_text="Mark section as done").click()
-    page.locator("#lh-panel-study .lh-toolbar").get_by_role("button", name="Done", exact=True).wait_for()
+    actions = page.locator(".lh-topbar .lh-search + .lh-study-top-actions")
+    section_button = actions.get_by_role("button", name="Mark section as done", exact=True)
+    unit_button = actions.get_by_role("button", name="Complete unit", exact=True)
+    assert section_button.evaluate("el => getComputedStyle(el).color") != unit_button.evaluate("el => getComputedStyle(el).color")
+    assert actions.locator("button").last.get_attribute("aria-label") == "Find in lesson"
+    section_button.click()
+    actions.get_by_role("button", name="Done", exact=True).wait_for()
 
-    page.locator("#lh-panel-study .lh-toolbar button", has_text="Complete unit").click()
-    page.locator("#lh-panel-study .lh-toolbar").get_by_role("button", name="Unit completed", exact=True).wait_for()
+    unit_button.click()
+    actions.get_by_role("button", name="Unit completed", exact=True).wait_for()
 
     # Clear localStorage done key to prove server persistence rehydrates on reload
     page.evaluate("localStorage.removeItem('learning-hub:study-done:v1:math-analysis')")
     page.reload()
     page.wait_for_selector("#lh-panel-study[data-state='ready']", timeout=10000)
-    assert page.locator("#lh-panel-study .lh-toolbar").get_by_role("button", name="Done", exact=True).is_visible()
-    assert page.locator("#lh-panel-study .lh-toolbar").get_by_role("button", name="Unit completed", exact=True).is_visible()
+    assert actions.get_by_role("button", name="Done", exact=True).is_visible()
+    assert actions.get_by_role("button", name="Unit completed", exact=True).is_visible()
 
     # 3. Syntea & Exam Qs tab finishes loading and renders questions
     syntea_tab = page.locator('#lh-panel-study [role="tab"]', has_text="Syntea & Exam Qs")

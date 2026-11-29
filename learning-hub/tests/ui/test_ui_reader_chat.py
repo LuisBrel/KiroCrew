@@ -272,11 +272,11 @@ def test_study_tick_and_unpublished_section(harness):
     h, page = boot(harness, '#/math-analysis/unit-1/sec-1-3/study')
     card = page.wait_for_selector('#lh-panel-study [data-state="not-published"]')
     assert 'not ready to read yet' in card.inner_text()
-    tick = page.locator('#lh-panel-study .lh-toolbar button', has_text='Mark section as done')
+    tick = page.get_by_role('button', name='Mark section as done', exact=True)
     tick.click()
     done = "Array.from(document.querySelectorAll('.lh-tree a.lh-sec.done')).some(a => a.textContent.startsWith('Convergence tests'))"
     page.wait_for_function(done)
-    assert page.locator('#lh-panel-study .lh-toolbar').get_by_role('button', name='Done').get_attribute('aria-pressed') == 'true'
+    assert page.get_by_role('button', name='Done', exact=True).get_attribute('aria-pressed') == 'true'
     page.reload()
     page.wait_for_function('window.__lhReady === true')
     page.wait_for_function(done)

@@ -95,6 +95,8 @@ export function createLessonFind(panel) {
   const doc = panel.ownerDocument;
   const win = doc.defaultView;
   const app = panel.closest('.lh-app') || panel;
+  const workspace = panel.closest('.lh-main-shell') || app;
+  const toolbar = workspace.querySelector('.lh-topbar');
   const registry = typeof win.Highlight === 'function' ? win.CSS?.highlights : null;
   let pane = null, matches = [], current = -1, opener = null;
   let lastInteractionInApp = app.dataset.embedded !== 'true';
@@ -120,12 +122,27 @@ export function createLessonFind(panel) {
     attrs: {role: 'search', 'aria-label': 'Find in this lesson'}},
     h('div', {class: 'lh-lesson-find-box'}, input, status,
       h('div', {class: 'lh-lesson-find-actions'}, previous, next, closeButton)));
-  const trigger = button('Find in lesson', {icon: 'search', title: 'Find in lesson (⌘F / Ctrl+F)',
+  const trigger = button('Find in lesson', {icon: 'search', iconOnly: true, title: 'Find in lesson (⌘F / Ctrl+F)',
     attrs: {'aria-controls': bar.id, 'aria-expanded': 'false', 'aria-keyshortcuts': 'Meta+F Control+F'}, onClick: () => open(trigger)});
   trigger.hidden = true;
+  const topLayer = typeof bar.showPopover === 'function';
+  if (topLayer) bar.setAttribute('popover', 'manual');
+  const boundsObserver = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(positionBar) : null;
   const observer = new win.MutationObserver(() => refresh(false));
   const fallback = registry ? null : h('div', {class: 'lh-lesson-find-fallback', hidden: true, attrs: {'aria-hidden': 'true'}});
   if (fallback) panel.appendChild(fallback);
+
+  function positionBar() {
+    const bounds = workspace.getBoundingClientRect();
+    const viewport = doc.documentElement.clientWidth;
+    const left = Math.max(0, bounds.left);
+    const right = Math.min(viewport, bounds.right);
+    const inset = right - left <= 620 ? 10 : 20;
+    const top = Math.max(0, toolbar?.getBoundingClientRect().bottom ?? bounds.top);
+    bar.style.setProperty('--lh-find-top', `${top + 8}px`);
+    bar.style.setProperty('--lh-find-right', `${viewport - right + inset}px`);
+    bar.style.setProperty('--lh-find-width', `${Math.max(0, right - left - 2 * inset)}px`);
+  }
 
   function paintFallback() {
     const active = matches[current];
@@ -184,7 +201,13 @@ export function createLessonFind(panel) {
       activeByDocument.set(doc, close);
       opener = app.contains(origin) ? origin : panel;
       bar.hidden = false;
+      positionBar();
+      if (topLayer) bar.showPopover();
       trigger.setAttribute('aria-expanded', 'true');
+      boundsObserver?.observe(workspace);
+      if (toolbar) boundsObserver?.observe(toolbar);
+      doc.addEventListener('scroll', positionBar, {capture: true, passive: true});
+      win.addEventListener('resize', positionBar);
       observer.observe(pane, {subtree: true, childList: true, characterData: true, attributes: true,
         attributeFilter: ['hidden', 'open', 'aria-hidden', 'inert']});
       if (fallback) {
@@ -201,10 +224,14 @@ export function createLessonFind(panel) {
     if (bar.hidden) return;
     if (activeByDocument.get(doc) === close) activeByDocument.delete(doc);
     observer.disconnect();
+    boundsObserver?.disconnect();
+    doc.removeEventListener('scroll', positionBar, true);
+    win.removeEventListener('resize', positionBar);
     if (fallback) {
       doc.removeEventListener('scroll', paintFallback, true);
       win.removeEventListener('resize', paintFallback);
     }
+    if (topLayer) bar.hidePopover();
     bar.hidden = true;
     trigger.setAttribute('aria-expanded', 'false');
     input.value = '';

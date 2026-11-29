@@ -33,12 +33,20 @@ def test_lesson_find_navigates_visible_literal_matches_without_course_search(har
     }''', PANE)
     trigger = page.get_by_role('button', name='Find in lesson')
     global_search = page.locator('.lh-search input')
-    trigger.focus()
+    reader = page.locator('#lh-panel-study .lh-reader')
+    reader.evaluate('el => el.focus({preventScroll: true})')
+    page.evaluate('window.scrollTo(0, 0)')
+    before = reader.bounding_box()
+    expect(page.locator(BAR)).to_be_hidden()
+    assert trigger.inner_text() == ''
     page.keyboard.press('Meta+f')
     bar = page.locator(BAR)
     field = bar.get_by_role('searchbox')
     status = bar.get_by_role('status')
     expect(field).to_be_focused()
+    assert reader.bounding_box() == before
+    toolbar = page.locator('.lh-topbar').bounding_box()
+    assert bar.bounding_box()['y'] >= toolbar['y'] + toolbar['height']
     field.fill('  test   phrase  ')
     expect(status).to_have_text('1 of 2')
     assert current_match(page) == 'Test phrase'
@@ -63,7 +71,7 @@ def test_lesson_find_navigates_visible_literal_matches_without_course_search(har
     expect(bar.get_by_role('button', name='Next match')).to_be_disabled()
     field.press('Escape')
     expect(bar).to_be_hidden()
-    expect(trigger).to_be_focused()
+    expect(reader).to_be_focused()
     expect(global_search).to_have_value('')
     assert page.evaluate('location.hash') == LESSON_ROUTE
     assert page.evaluate("window.__lhApi.calls.every(call => !call.path.includes('/search-guide?'))")
@@ -119,13 +127,17 @@ def test_find_resets_on_study_pane_and_lesson_changes_and_preserves_shortcuts_el
 
 def test_narrow_find_stays_visible_at_the_match_and_escape_respects_focus_mode(harness):
     page = open_study(harness, viewport=(320, 750), is_mobile=True, has_touch=True, color_scheme='dark')
+    search = page.locator('.lh-search').bounding_box()
+    study_actions = page.locator('.lh-study-top-actions').bounding_box()
+    assert study_actions['y'] >= search['y'] + search['height']
+    assert study_actions['x'] + study_actions['width'] <= 320
     page.evaluate('''(pane) => {
       const body = document.querySelector(pane);
       for (let i = 0; i < 20; i++) body.append(Object.assign(document.createElement('p'), {textContent: 'Sample text'}));
       body.append(Object.assign(document.createElement('p'), {textContent: 'A distant unique target'}));
     }''', PANE)
     page.locator('.lh-focus-toggle').click()
-    page.get_by_role('button', name='Find in lesson').click()
+    page.keyboard.press('Meta+f')
     bar = page.locator(BAR)
     field = bar.get_by_role('searchbox')
     field.fill('distant unique target')
@@ -140,7 +152,7 @@ def test_narrow_find_stays_visible_at_the_match_and_escape_respects_focus_mode(h
     field.press('Escape')
     expect(bar).to_be_hidden()
     expect(page.locator('.lh-shell')).to_have_attribute('data-focus', 'true')
-    expect(page.get_by_role('button', name='Find in lesson')).to_be_focused()
+    expect(page.locator('#lh-panel-study')).to_be_focused()
     page.keyboard.press('Escape')
     expect(page.locator('.lh-shell')).to_have_attribute('data-focus', 'false')
 

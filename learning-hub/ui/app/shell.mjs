@@ -6,12 +6,14 @@ import {h, append, replace, button, bar, createTabs, uid} from './dom.mjs';
 import {icon} from './icons.mjs';
 import {installBugReporter} from './bug-reporter.mjs';
 import {VIEWS, viewById, mountView} from './views/index.mjs';
-import {outlineStats, findSection, percent, formatMinutes, readReadingWidth, writeReadingWidth, readCoursePlace, courseCompletion} from './store.mjs';
+import {outlineStats, findSection, percent, formatMinutes, READING_WIDTHS, readReadingWidth, writeReadingWidth, setReadingWidth, readCoursePlace, courseCompletion} from './store.mjs';
 
 const TAB_VIEWS = VIEWS.filter(v => v.placement === 'tab');
 const SIDE_VIEWS = VIEWS.filter(v => v.placement === 'side');
 const SIDEBAR_ONLY_VIEWS = new Set(['notes', 'sources', 'owner']);
 const APPEARANCE = [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['auto', 'Auto', 'auto']];
+const WIDTH_LABELS = {comfortable: ['Comfortable', 'A narrower reading column'],
+  wide: ['Wide', 'A wide reading column'], full: ['Full', 'Use the whole width of the window']};
 
 export function unitNumber(unit, index) {
   if (typeof unit?.number === 'number' && Number.isFinite(unit.number)) return unit.number;
@@ -141,6 +143,8 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   const searchWrap = h('div', {class: 'lh-search'},
     h('label', {class: 'lh-vh', attrs: {for: searchInput.id}, text: 'Search this course'}),
     icon('search', {size: 16}), searchInput, searchPanel);
+  const studyTools = h('div', {class: 'lh-study-top-actions', hidden: true,
+    attrs: {role: 'group', 'aria-label': 'Study actions'}});
   const seg = h('fieldset', {class: 'lh-seg'}, h('legend', {class: 'lh-vh', text: 'Appearance'}),
     APPEARANCE.map(([value, label, name], idx) => {
       const id = uid('lh-ap');
@@ -154,14 +158,23 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
         }}, icon(name), h('span', {text: label}));
       return [radio, lbl];
     }));
+  const widthName = uid('lh-width');
+  const widthSeg = h('fieldset', {class: 'lh-seg lh-width-seg', dataset: {part: 'width'}, hidden: true},
+    h('legend', {class: 'lh-vh', text: 'Reading width'}),
+    READING_WIDTHS.map(value => {
+      const id = uid('lh-w');
+      const [label, title] = WIDTH_LABELS[value];
+      return [h('input', {type: 'radio', name: widthName, id, value, onChange: () => setReadingWidth(store, value)}),
+        h('label', {attrs: {for: id, title}, text: label})];
+    }));
   const focusToggle = button('Focus mode', {icon: 'expand', iconOnly: true, cls: 'lh-focus-toggle',
     attrs: {'aria-pressed': 'false'}, onClick: () => setFocus(shell.dataset.focus !== 'true')});
   const bugReporter = installBugReporter({root, api: ctx.api, store, dialog: ctx.dialog, toast: ctx.toast, chatSession: ctx.chatSession, win});
   const topbar = h('header', {class: 'lh-topbar'},
     h('div', {class: 'lh-topbar-start'}, toggle, h('nav', {class: 'lh-breadcrumb', attrs: {'aria-label': 'Breadcrumb'}}, crumbs)),
     h('div', {class: 'lh-top-tools'},
-      searchWrap,
-      seg, bugReporter, focusToggle));
+      h('div', {class: 'lh-top-search'}, searchWrap, studyTools),
+      h('div', {class: 'lh-top-preferences'}, seg, widthSeg), bugReporter, focusToggle));
   const statusSlot = h('div', {class: 'lh-status-slot'});
   const kicker = h('p', {class: 'lh-kicker'});
   const title = h('h1', {class: 'lh-title', attrs: {tabindex: '-1'}});
@@ -612,7 +625,7 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
     const el = h('section', {id: tab ? tabs.panelId(id) : `lh-panel-${id}`, class: 'lh-panel', dataset: {view: id},
       attrs: tab ? {role: 'tabpanel', 'aria-labelledby': tabs.tabId(id), tabindex: '0'} : {role: 'region', 'aria-label': view.label, tabindex: '-1'}});
     panelBox.appendChild(el);
-    panels.set(id, {el, dispose: mountView(id, el, ctx, {importer})});
+    panels.set(id, {el, dispose: mountView(id, el, id === 'study' ? {...ctx, studyTools} : ctx, {importer})});
     return el;
   }
 
@@ -634,9 +647,11 @@ export function createShell(root, {store, router, theme, ctx, actions, importer}
   function render(s, prev) {
     if (s.reading && s.reading !== prev.reading) {
       root.dataset.readingWidth = s.reading.width;
+      for (const radio of widthSeg.querySelectorAll('input')) radio.checked = radio.value === s.reading.width;
       if (prev.reading) writeReadingWidth(storage, s.reading.width);
     }
     shell.dataset.view = s.route?.view || 'home';
+    widthSeg.hidden = s.route.view !== 'study';
     if (s.route.view !== prev.route?.view) renderSideLinks(s.route.view);
     const coursesChanged = s.courses !== prev.courses || s.course !== prev.course || s.route?.course !== prev.route?.course;
     if (coursesChanged) renderCourseBox(s);

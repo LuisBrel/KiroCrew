@@ -1,12 +1,11 @@
 /** Study mode (PLAN B4): one section at a time, from the published guide (F5) or, until
  * C3 publishes, A3's render_section over the course contract; the server decides
  * which (backend/render_bridge.py study_section). The reader shows A3's fragment with
- * its focus box and inline hints and answers; a toolbar has Listen (the browser's own
- * voice) and the section tick; glossary terms open a definition in place. Ids stay in
+ * its focus box and inline hints and answers. Glossary terms open a definition in place. Ids stay in
  * URLs and data attributes; the learner only ever reads titles and sentences. */
 import {h, replace, button, uid, bar, focusables} from '../dom.mjs';
 import {icon} from '../icons.mjs';
-import {findSection, nextSection, READING_WIDTHS, DEFAULT_READING_WIDTH, setReadingWidth, readLocalStudyDone, writeLocalStudyDone, applyDoneTicks, outlineStats, writeCourseProgress, resolveSectionBySpec} from '../store.mjs';
+import {findSection, nextSection, readLocalStudyDone, writeLocalStudyDone, applyDoneTicks, outlineStats, writeCourseProgress, resolveSectionBySpec} from '../store.mjs';
 import {friendlyError} from '../api.mjs';
 import {createUnitSlides} from './unit-slides.mjs';
 import {sanitize, ensureStyles} from '../render-client.mjs';
@@ -604,24 +603,6 @@ export function speechChunks(text, max = 220) {
   return out;
 }
 
-const WIDTH_LABELS = {comfortable: ['Comfortable', 'A narrower column, easy on the eyes'],
-  wide: ['Wide', 'A wide column (the default)'], full: ['Full', 'Use the whole width of the window']};
-
-/** Reading width switch (G3): three radios; the choice lives in the app store as reading.width. */
-export function widthControl(store) {
-  const name = uid('lh-width');
-  const seg = h('fieldset', {class: 'lh-seg lh-width-seg', dataset: {part: 'width'}},
-    h('legend', {class: 'lh-vh', text: 'Reading width'}),
-    READING_WIDTHS.map(value => {
-      const id = uid('lh-w');
-      const [label, title] = WIDTH_LABELS[value];
-      return [h('input', {type: 'radio', name, id, value, onChange: () => setReadingWidth(store, value)}),
-        h('label', {attrs: {for: id, title}}, h('span', {text: label}))];
-    }));
-  const sync = width => { for (const r of seg.querySelectorAll('input')) r.checked = r.value === (width || DEFAULT_READING_WIDTH); };
-  return {el: seg, sync};
-}
-
 export function priorityBadge(value) {
   const hit = PRIORITY.find(([rx]) => rx.test(String(value || '')));
   return hit ? h('span', {class: `lh-badge${hit[2] ? ' lh-tone-' + hit[2] : ''}`, text: hit[1]}) : null;
@@ -629,7 +610,7 @@ export function priorityBadge(value) {
 
 
 export function mount(el, ctx, {win = window} = {}) {
-  const {api, store, navigate, toast} = ctx;
+  const {api, store, navigate, toast, studyTools} = ctx;
   ensureStyles(el);
   const lessonFind = createLessonFind(el);
   const storage = safeStorage(win);
@@ -643,8 +624,11 @@ export function mount(el, ctx, {win = window} = {}) {
 
   const listen = button('Listen', {attrs: {'aria-pressed': 'false', title: 'Read this section aloud with live text highlighting'}, onClick: toggleListen});
   if (!speech && isFileHarness) listen.disabled = true;
-  const tick = button('Mark section as done', {icon: 'check', attrs: {'aria-pressed': 'false'}, onClick: toggleTick});
-  const tickUnit = button('Complete unit', {icon: 'check', attrs: {'aria-pressed': 'false', title: 'Mark or unmark every section in this unit as completed'}, onClick: toggleUnitTick});
+  const tick = button('Mark section as done', {icon: 'check', cls: 'lh-complete-section',
+    attrs: {'aria-pressed': 'false'}, onClick: toggleTick});
+  const tickUnit = button('Complete unit', {icon: 'check', cls: 'lh-complete-unit',
+    attrs: {'aria-pressed': 'false', title: 'Mark or unmark every section in this unit as completed'}, onClick: toggleUnitTick});
+  studyTools?.replaceChildren(tick, tickUnit, lessonFind.trigger);
   const studyWrap = h('div', {class: 'lh-study'});
 
   function sectionSpec(hit, targetId = '') {
@@ -699,8 +683,6 @@ export function mount(el, ctx, {win = window} = {}) {
         onDock: () => guideDock.open(s.course.id, s.course.detail?.title || '', sec),
       });
     }});
-  const width = widthControl(store);
-  width.sync(store.get().reading?.width);
   const meta = h('div', {class: 'lh-meta', dataset: {part: 'meta'}});
   const tabBar = h('div', {class: 'lh-study-tabs', attrs: {role: 'tablist', 'aria-label': 'Study workspace sections'}});
   const paneLesson = h('div', {class: 'lh-study-pane', id: uid('lh-study-pane'), attrs: {role: 'tabpanel'}, dataset: {pane: 'lesson'}});
@@ -749,7 +731,7 @@ export function mount(el, ctx, {win = window} = {}) {
   const nav = h('nav', {class: 'lh-reader-nav', attrs: {'aria-label': 'Previous and next section'}});
   const status = h('div', {attrs: {role: 'status', 'aria-live': 'polite'}, dataset: {part: 'status'}});
   const card = h('article', {class: 'lh-card', attrs: {'aria-label': 'Study'}},
-    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle, lessonFind.trigger), h('div', {class: 'lh-row'}, width.el, tick, tickUnit)), listenNote, meta, tabBar, status, reader, nav);
+    h('div', {class: 'lh-toolbar'}, h('div', {class: 'lh-row'}, listen, preview, dockToggle)), listenNote, meta, tabBar, status, reader, nav);
   const unitSlides = createUnitSlides(api);
   card.insertBefore(unitSlides.el, tabBar);
   const upNext = h('div', {class: 'lh-card', dataset: {part: 'up-next'}});
@@ -2436,8 +2418,9 @@ export function mount(el, ctx, {win = window} = {}) {
   }
 
   function onState(s, prev) {
-    if (s.reading !== prev?.reading) width.sync(s.reading?.width);
-    if (s.route.view !== 'study' || s.course.state !== 'ready' || s.course.id !== s.route.course) {
+    const inStudy = s.route.view === 'study' && s.course.state === 'ready' && s.course.id === s.route.course;
+    if (studyTools) studyTools.hidden = !inStudy || !current(s);
+    if (!inStudy) {
       lessonFind.setPane(null);
       unitSlides.clear();
     }
@@ -2474,6 +2457,7 @@ export function mount(el, ctx, {win = window} = {}) {
   onState(store.get(), null);
   return () => {
     lessonFind.dispose();
+    if (studyTools) { studyTools.hidden = true; studyTools.replaceChildren(); }
     unitSlides.clear();
     disposed = true; unsubscribe(); stopSpeaking({clearDone: true}); closePop(); closeConceptPop(); guideDock.dispose();
     try { win.removeEventListener?.('learning-hub:voice-settings-changed', onVoiceChanged); } catch { /* ignore */ }
