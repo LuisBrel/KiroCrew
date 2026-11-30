@@ -710,9 +710,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Hypothesen, Kausalität & Passiversatzformen without B2 calques."
+            "The update distinguishes missing timestamps from missing logs, uses a grammatical construction for checkability and names an observable result that would favour one explanation. The software update remains a hypothesis."
           ],
-          "voice_activity": "Explain Hypothesen, Kausalität & Passiversatzformen aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Give a research-team update in German. Forty logs are present and five timestamps are blank. A colleague attributes the gaps to a software update. Explain one check you can carry out, phrase the update as a hypothesis and name one finding that would distinguish it from an export error. Use sich lassen with an infinitive or one suitable -bar adjective.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -816,10 +816,10 @@
               "why": "Cite studies, laws, and authors neutrally using `laut`, `zufolge` (postposed Dativ), `gemäß`, and `anhand` (+ Genitiv)."
             },
             {
-              "question": "What pragmatic expectation does inserting \"etwa\" into a yes/no question signal?",
-              "answer": "It signals disbelief, skepticism, or surprise, strongly implying that the speaker hopes or expects the answer to be \"no\".",
-              "hint": "Think of \"Wollen Sie etwa behaupten, dass ...?\"",
-              "why": "C1 Modalpartikeln"
+              "question": "The official minutes record 45 yes votes. A student survey says that late notice caused objections. Draft one sentence for each source and distinguish the result from the explanation.",
+              "answer": "Dem Protokoll zufolge stimmten 45 Personen zu. Laut der Umfrage war die späte Information ein Grund für die Einwände. The first sentence attributes the count to the official minutes, and the second reports the survey’s explanation.",
+              "hint": "Put zufolge after its noun phrase and make the source of each statement audible.",
+              "why": "Practise the attribution taught in this section."
             },
             {
               "question": "Rewrite the report clause Laut des Gutachtens blieb der Wert stabil using postposed zufolge.",
@@ -1254,9 +1254,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Objektivierung & Quellenreferenz without B2 calques."
+            "Both statements are attributed to the correct document. Use zufolge after a grammatically correct noun phrase, as in dem Protokoll zufolge. The explanation of the objections remains the council’s claim, and the stated unknown is absent from both inputs."
           ],
-          "voice_activity": "Explain Objektivierung & Quellenreferenz aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record a neutral handover for a campus newsletter. A protocol records 45 affirmative votes. A separate student council note says that lack of notice caused objections. Report both claims, using laut for one and a postposed zufolge for the other, then name one fact neither document establishes.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -1846,9 +1846,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Grafikanalyse & Dateninterpretation without B2 calques."
+            "The briefing gives 30% and 40% with their respective bases, a rise of 10 percentage points and a fall of six respondents. Explain why these observations cannot establish the timetable’s effect."
           ],
-          "voice_activity": "Explain Grafikanalyse & Dateninterpretation aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Present these two survey bars to a committee in German. In May, 30 of 100 respondents rode the bus weekly. In June, 24 of 60 did. Give each percentage, describe the direction of the count and the share, and answer the chair’s claim that the survey proves the new timetable caused the difference.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -2281,9 +2281,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Aktionsarten-Systematik (inchoativ, durativ, kausativ, passivisch) without B2 calques."
+            "Use in Kraft setzen for the council’s causative act, in Kraft treten for the beginning on Wednesday and in Kraft sein or bleiben for the continuing state on Friday. Do not imply the policy applied on Monday."
           ],
-          "voice_activity": "Explain Aktionsarten-Systematik (inchoativ, durativ, kausativ, passivisch) aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Give a timeline for a staff handover. On Monday a council signed an order to bring a policy into force on Wednesday. It is now Friday and the policy still applies. Voice the council’s action, Wednesday’s entry into force and Friday’s continuing status using three different constructions with in Kraft.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -2576,8 +2576,8 @@
             {
               "id": "dec1.c1.e433800a79",
               "term": "halt",
-              "meaning": "Modalpartikel: resigned acceptance of an unchangeable fact (colloquial/spoken C1)",
-              "pos": "adverb",
+              "meaning": "Modal particle in this statement. The speaker treats the delay as a given or reluctantly accepts it. Compare the verb in Halt die Tür fest.",
+              "pos": "modal particle",
               "level": "C1",
               "example": "Komplexe Reformen dauern in einem föderalen System halt ihre Zeit."
             },
@@ -2591,9 +2591,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for FVG-Grammatik: Negation, Artikel & Präpositionen without B2 calques."
+            "Say Die Daten stehen heute nicht zur Verfügung or an equivalent, and use keine Zusage with machen. Preserve zur and the noun phrase of the fixed constructions. Keep the advice separate from any promise."
           ],
-          "voice_activity": "Explain FVG-Grammatik: Negation, Artikel & Präpositionen aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Correct two claims in a German help-desk call. The caller says the data are available and that the manager promised a replacement. In fact the data are unavailable today, and the manager offered advice without giving a commitment. Correct each claim using zur Verfügung stehen and eine Zusage machen. Then explain what each negative expression denies.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -2985,8 +2985,8 @@
             {
               "id": "dec1.c1.73ef4f012a",
               "term": "eben",
-              "meaning": "Modalpartikel: matter-of-fact resignation or logical inevitability (standard/neutral)",
-              "pos": "adverb",
+              "meaning": "Modal particle in this statement. Presents the consequence as evident or unavoidable in context. In bis eben the same spelling has a temporal sense.",
+              "pos": "modal particle",
               "level": "C1",
               "example": "Ohne hinreichende Datenlage lässt sich eben keine verlässliche Prognose erstellen."
             },
@@ -3000,9 +3000,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Nominalstil vs. Substantivitis without B2 calques."
+            "Name the admissions team, express checking and notifying with separate finite verbs and keep the ten-day deadline for both. Justify keeping one precise term such as Antrag and replace at least one unnecessary noun chain."
           ],
-          "voice_activity": "Explain Nominalstil vs. Substantivitis aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Rewrite this desk notice as a short spoken announcement. „Die Überprüfung der eingegangenen Anträge und die Durchführung der Benachrichtigung erfolgen binnen zehn Tagen.“ The admissions team will do both tasks. Say what the team does and by when, then state which precise institutional term you would keep on the written notice.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -3509,8 +3509,8 @@
             {
               "id": "dec1.c1.e7d7b9c657",
               "term": "doch",
-              "meaning": "Modalpartikel: appeals to shared knowledge or softens a contradiction/request",
-              "pos": "adverb",
+              "meaning": "Modal particle in this statement. Recalls shared knowledge or counters an assumption. Doch, das stimmt is a separate corrective answer; doch can also link contrasting clauses.",
+              "pos": "modal particle",
               "level": "C1",
               "example": "Wir haben diese Problematik doch bereits in der letzten Sitzung ausführlich erörtert."
             },
@@ -3524,9 +3524,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Makroökonomie, Produktivität & Strukturwandel without B2 calques."
+            "Distinguish total output from labour productivity. State 10 then 8 units per hour and identify explicitly what further evidence could support the proposed staffing decision."
           ],
-          "voice_activity": "Explain Makroökonomie, Produktivität & Strukturwandel aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Brief a works council on fictional plant figures. Output rose from 100 to 112 units, while labour time rose from 10 to 14 hours. Explain what changed in output per hour. Give one way to investigate the change before recommending a staffing decision.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -4060,8 +4060,8 @@
             {
               "id": "dec1.c1.df09f2b60d",
               "term": "bloß",
-              "meaning": "Modalpartikel: urgent warning in imperatives or perplexed emphasis in W-questions",
-              "pos": "adverb",
+              "meaning": "Modal particle in this W-question. Adds perplexed emphasis. In Ich brauche bloß zehn Minuten it instead restricts the quantity, roughly only.",
+              "pos": "modal particle",
               "level": "C1",
               "example": "Wie konnte dieser offensichtliche Widerspruch bloß im Lektorat übersehen werden?"
             },
@@ -4075,9 +4075,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Künstliche Intelligenz, Datenökonomie & Regulierung without B2 calques."
+            "The briefing compares error rates on the given eligible cases (30% and 15%). It proposes a concrete safeguard, such as independent manual review, and names a follow-up measure. The numbers show a disparity without establishing its cause."
           ],
-          "voice_activity": "Explain Künstliche Intelligenz, Datenökonomie & Regulierung aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Give a recommendation at a fictional AI oversight meeting. Two groups each had 40 eligible applications. The screening system wrongly marked 12 in group A and six in group B as ineligible. State the measured difference, weigh one possible safeguard and tell the committee what it should measure before approving a pilot.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -4324,10 +4324,10 @@
             {
               "id": "dec1.c1.ee83b49985",
               "term": "wohl",
-              "meaning": "Modalpartikel: expresses plausible assumption in statements or speculation in questions",
-              "pos": "adverb",
+              "meaning": "Modal particle in this statement. Marks the speaker’s inference as tentative. In Sie fühlt sich wohl the word describes how she feels.",
+              "pos": "modal particle",
               "level": "C1",
-              "example": "Der unerwartete Kursverlust dürfte wohl auf die schwachen Quartalszahlen zurückzuführen sein."
+              "example": "Die schwachen Quartalszahlen haben wohl zum Kursverlust beigetragen."
             },
             {
               "id": "dec1.c1.512f3e5e7b",
@@ -4339,9 +4339,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Konditionale & restriktive Präzision without B2 calques."
+            "A listener can recover both jointly required conditions and the overriding exception. The €1,900 example does not go ahead under evacuation, and the explanation makes clear which rule decides it."
           ],
-          "voice_activity": "Explain Konditionale & restriktive Präzision aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record the opening conditions for a test lab. A pilot may go ahead only if a trained person is on duty and the cost does not exceed €2,000. Even when both conditions hold, an evacuation order stops it. Formulate the two requirements with sofern or vorausgesetzt and the exception with es sei denn. Apply your own wording to a €1,900 pilot under evacuation.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -4725,8 +4725,8 @@
             {
               "id": "dec1.c1.d6ad83f5fc",
               "term": "etwa",
-              "meaning": "Modalpartikel: signals disbelief or expects a negative answer in yes/no questions",
-              "pos": "adverb",
+              "meaning": "Modal particle in this polar question. The speaker doubts the proposition or expects it to be false; either answer is possible. In etwa zehn Personen it means approximately.",
+              "pos": "modal particle",
               "level": "C1",
               "example": "Wollen Sie etwa behaupten, dass diese gravierenden Risiken niemandem bekannt waren?"
             },
@@ -4740,9 +4740,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Normensprache, Haftung & Genitivpräpositionen without B2 calques."
+            "Use a correctly governed phrase such as vorbehaltlich der schriftlichen Freigabe and mangels eines Brandschutznachweises or an equivalent. Keep booking status and permission to admit guests separate, and name each missing document."
           ],
-          "voice_activity": "Explain Normensprache, Haftung & Genitivpräpositionen aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Read a fictional room-use rule to a campus club. A booking is provisional pending written approval. Without a fire-safety form the club may not admit guests. Explain what the rule permits now and what document would change each status. Use vorbehaltlich and mangels in your summary.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -5170,8 +5170,8 @@
             {
               "id": "dec1.c1.73cdadf9df",
               "term": "überhaupt",
-              "meaning": "Modalpartikel/adverb: questions a premise (\"at all\") or generalizes (\"in general\")",
-              "pos": "adverb",
+              "meaning": "Modal particle in this question. Challenges whether the possibility holds at all. In Ich verstehe das überhaupt nicht it strengthens negation.",
+              "pos": "modal particle",
               "level": "C1",
               "example": "Lässt sich ein derart abstrakter Begriff überhaupt trennscharf definieren?"
             },
@@ -5185,9 +5185,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Subjektive vs. objektive Modalverben without B2 calques."
+            "Identify the deadline as an obligation, Mara’s whereabouts as an inference from the light and Jan’s return as Jan’s unverified claim. Do not assign a probability to the inference or tell the shift that either claim has been confirmed."
           ],
-          "voice_activity": "Explain Subjektive vs. objektive Modalverben aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Leave a German voice memo explaining three statements from a shift handover. „Der Schlüssel muss bis 18 Uhr zurückgebracht werden.“ „Mara muss wohl noch im Labor sein, ihr Licht brennt.“ „Jan will den Schlüssel schon abgegeben haben.“ Paraphrase the underlying obligation, inference and reported claim so the next shift can tell them apart.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -5475,9 +5475,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Ethische Dilemmata & konzessive Abwägung without B2 calques."
+            "The recommendation names both accountability and re-identification risk, correctly joins two differing points with a concessive construction such as wenngleich or zwar … gleichwohl, and gives a testable reconsideration condition."
           ],
-          "voice_activity": "Explain Ethische Dilemmata & konzessive Abwägung aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Address a fictional ethics panel. A student wants to publish anonymous complaints to make a pattern visible, but a rare job title could identify someone. A restricted review would reduce that risk and delay public release. Concede one merit of the opposing option, choose a course of action and specify one condition under which you would reconsider.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -5854,9 +5854,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Stilebenen-Spektrum (Umgangs- bis Bildungssprache) without B2 calques."
+            "All three messages preserve the cancellation, reason, replacement time and room. The opening and address distinguish the intended audiences, and the visitor version uses wording that is clear without prior knowledge."
           ],
-          "voice_activity": "Explain Stilebenen-Spektrum (Umgangs- bis Bildungssprache) aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Send three short German voice messages about the same cancellation, one to a close friend, one to your team and one recorded for visitors. A broken projector cancels today’s talk. The replacement is Thursday at 10 in room 4. Keep the facts fixed while changing the form of address and how you introduce the arrangement.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -5909,7 +5909,8 @@
           "why_it_matters": "Directly tested in Goethe C1 Hören & Sprechen reading, writing, and speaking rubrics.",
           "key_points": [
             "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`).",
-            "Many modal-particle uses in the middle field are unstressed. Ja can signal shared knowledge or surprise, doch can recall common ground or correct an assumption, and eben or halt can convey acceptance in context."
+            "Many modal-particle uses in the middle field are unstressed. Ja can signal shared knowledge or surprise, doch can recall common ground or correct an assumption, and eben or halt can convey acceptance in context.",
+            "In a yes/no question, modal-particle etwa can indicate that the speaker considers the proposition unlikely. Both yes and no are possible replies. Compare approximate etwa zehn Minuten."
           ],
           "worked_examples": [
             {
@@ -5935,8 +5936,8 @@
           "recall_questions": [
             {
               "question": "What does `etwa` signal in a yes/no question (`Hast du das etwa vergessen?`)?",
-              "answer": "Incredulity or hoping the answer is 'no' ('Did you seriously forget that?').",
-              "hint": "Many modal-particle uses in the middle field are unstressed. Ja can signal shared knowledge or surprise, doch can recall common ground or correct an assumption, and eben or halt can convey acceptance in context.",
+              "answer": "The speaker signals disbelief or treats forgetting as unlikely. An affirmative answer is still possible. In etwa zehn Minuten the identical form marks an approximate duration.",
+              "hint": "Compare Hast du das vergessen? with Hast du das etwa vergessen?. Notice that etwa modifies a different element in etwa zehn Minuten.",
               "why": "Decode and use unstressed modal particles (`ja`, `doch`, `eben/halt`, `wohl`, `bloß`, `eigentlich`, `etwa`) and stacks (`doch mal`, `ja wohl`)."
             },
             {
@@ -5994,8 +5995,8 @@
             {
               "id": "dec1.c1.752dd83be6",
               "term": "eigentlich",
-              "meaning": "actually (softening/topic-shift particle)",
-              "pos": "adverb",
+              "meaning": "Modal particle here. Introduces a question that reopens or shifts the topic, with a possible softening effect. In der eigentliche Grund the inflected adjective means actual.",
+              "pos": "modal particle",
               "level": "C1",
               "example": "Was spricht eigentlich gegen diesen Vorschlag?"
             },
@@ -6100,9 +6101,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Modalpartikeln & Partikelkombinationen without B2 calques."
+            "Both recordings remain invitations. Explain how doch can respond to an earlier assumption in the supplied interaction. The listener identifies the intended context and cites an audible cue or the contextual contrast."
           ],
-          "voice_activity": "Explain Modalpartikeln & Partikelkombinationen aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record two ways to invite an acquaintance for a visit. The first is a neutral invitation. In the second, the acquaintance had worried that visiting would be inconvenient. Compare „Komm mal vorbei“ with „Komm doch mal vorbei“ in context, then ask a listener which recording responds to the hesitation and which word helped them tell.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -6112,6 +6113,11 @@
             {
               "file": "evidence/c1-contrast-corrections.md",
               "location": "5.2",
+              "role": "primary"
+            },
+            {
+              "file": "evidence/ids-modal-particles.md",
+              "location": "Differenzierung der Wissensqualität, polar questions with etwa",
               "role": "primary"
             }
           ],
@@ -6534,9 +6540,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Diplomatisches Hedging & Konfliktmoderation without B2 calques."
+            "Repeat both deadlines and concerns accurately. Use a tentative disagreement and a clarification question rather than attributing blame. Separate the proposed decision from any agreement and give a next step for each group."
           ],
-          "voice_activity": "Explain Diplomatisches Hedging & Konfliktmoderation aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Moderate a planning disagreement in German. The design group wants three more days for accessibility checks. Operations needs a publishable notice tomorrow. Paraphrase both constraints, ask one neutral clarification about a staged release, and propose which decision the groups should confirm now and which may wait.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -6593,8 +6599,8 @@
         },
         {
           "question": "What does `etwa` signal in a yes/no question (`Hast du das etwa vergessen?`)?",
-          "answer": "Incredulity or hoping the answer is 'no' ('Did you seriously forget that?').",
-          "hint": "Many modal-particle uses in the middle field are unstressed. Ja can signal shared knowledge or surprise, doch can recall common ground or correct an assumption, and eben or halt can convey acceptance in context."
+          "answer": "The speaker signals disbelief or treats forgetting as unlikely. An affirmative answer is still possible. In etwa zehn Minuten the identical form marks an approximate duration.",
+          "hint": "Compare Hast du das vergessen? with Hast du das etwa vergessen?. Notice that etwa modifies a different element in etwa zehn Minuten."
         },
         {
           "question": "Give two polite C1 phrases to introduce a counterargument.",
@@ -6924,9 +6930,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Perspektive, Ironie & implizite Wertung without B2 calques."
+            "Tie the ironic reading to both the lexical clue schon wieder and the repeated-delay context. The new context makes genuine approval plausible and distinguishes the evidence for an interpretation from a claim about what the speaker definitely intended."
           ],
-          "voice_activity": "Explain Perspektive, Ironie & implizite Wertung aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record a media-literacy segment about „Großartig, schon wieder zwanzig Minuten Verspätung.“ The line comes from a commuter’s account of three delays that week. Give the likely literal and ironic readings, cite two clues, then change the context so that the positive wording could plausibly be sincere.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -7270,9 +7276,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Feuilleton- & Rezensionssprache without B2 calques."
+            "Use two precise aesthetic descriptions whose meanings fit the identified details. Separate description from evaluation and give an audience-specific recommendation supported by at least one of the examples."
           ],
-          "voice_activity": "Explain Feuilleton- & Rezensionssprache aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record a short culture review of a fictional exhibition. An entrance display juxtaposes two family recordings; the final room repeats the same image six times without labels. Give a judgment about one effective choice and one limitation. Link each judgment to an exhibit detail before recommending the show to a particular audience.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -7597,9 +7603,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Mehrstimmigkeit & indirekte Rede im Journalismus without B2 calques."
+            "Use indirect speech such as der Dienst sei or die Wartezeit betrage, or an unambiguous attribution with the appropriate mood. Make the voices distinguishable, and keep the verified date apart from claims about current access and waiting time."
           ],
-          "voice_activity": "Explain Mehrstimmigkeit & indirekte Rede im Journalismus aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Deliver a three-voice radio bulletin. The operator says, „Der Dienst ist seit Montag wieder verfügbar.“ The union says, „Die Wartezeit beträgt weiterhin zwölf Tage.“ Your newsroom has independently checked only the reopening notice, which is dated Monday. Attribute both claims and give the one verified finding in your own voice.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -7945,9 +7951,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Formelle E-Mail, Widerspruch, Antrag & Beschwerde without B2 calques."
+            "The call identifies the issue and requests an action without asserting the outcome. The written excerpt has a suitable salutation or case reference, preserves both dates, names the receipt and asks the office to reconsider."
           ],
-          "voice_activity": "Explain Formelle E-Mail, Widerspruch, Antrag & Beschwerde aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Rehearse a call to a fictional admissions office before drafting a written objection. A letter with reference AZ-47 rejects your file as late. A receipt shows delivery on 4 June; the stated deadline was 6 June. State the reference, give the dates, request a review and ask how to submit the receipt. Then write the opening and request you would actually send.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -8193,9 +8199,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Kohäsion & Pronominaladverbien without B2 calques."
+            "Each linking expression has an identifiable antecedent and expresses the intended relation. The listener can trace the booking to the translation requirement and the delayed submission to the changed appointment."
           ],
-          "voice_activity": "Explain Kohäsion & Pronominaladverbien aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Turn three facts into a connected spoken handover. The office requires a translated certificate. The applicant booked a translation because of that request. The appointment has moved to Friday, postponing submission. Use two links such as dafür, daraufhin or dadurch and ask a listener to name their antecedents.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -8437,9 +8443,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Informationsstruktur & Thema-Rhema-Progression without B2 calques."
+            "The listener can follow shuttle → station → tram → clinic in the original order. Name at least two successful links between known and new information; do not treat one German word-order pattern as obligatory."
           ],
-          "voice_activity": "Explain Informationsstruktur & Thema-Rhema-Progression aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record a three-sentence neighbourhood update. A new shuttle serves the station; at that station passengers can transfer to the tram; the tram reaches the clinic. Put a recoverable topic in each sentence and use its new information to link to the next. State which words do the linking after your recording.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -8806,9 +8812,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Dialektische vs. lineare Erörterung without B2 calques."
+            "The two plans are recognizably dialectical and linear, respectively. They keep the same source facts and make it possible to identify the final position, its strongest reason and at least one real counterargument."
           ],
-          "voice_activity": "Explain Dialektische vs. lineare Erörterung aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Make two short oral plans for a council debate about a night bus. A trial would give shift workers a route home, but it would use funds also needed for daytime accessibility. In the first plan weigh both positions before deciding. In the second start with your decision and build two reasons for it. Deliver one plan and answer why its structure fits the audience.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -9076,9 +9082,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Quellengestützte Stellungnahme (Text- & Grafiksynthese) without B2 calques."
+            "Attribute 16 of 50 responses and 12 requests in one week to the right sources. Keep respondent views separate from requests, avoid treating either as an incident count, and suggest a question or measure the committee could actually investigate."
           ],
-          "voice_activity": "Explain Quellengestützte Stellungnahme (Text- & Grafiksynthese) aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record a committee briefing from two fictional sources. In a survey, 16 of 50 students reported feeling unsafe near the library stop. The library’s log records 12 evening shuttle requests in one week. State what each source measures, combine them into a limited claim and give one data item needed before a funding decision.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -9407,9 +9413,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for C1-Selbstkorrektur-Protokoll without B2 calques."
+            "The edit communicates the cause and current arrangement, uses an appropriate formal case and adjective ending after wegen, and repairs the clause structure. Identify three concrete edits without replacing the intended course information."
           ],
-          "voice_activity": "Explain C1-Selbstkorrektur-Protokoll aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record an editor’s handoff using this draft announcement. „Wegen dem kurzfristige Ausfall bitten wir, dass der Kurs findet heute online statt.“ Keep the intended news that today’s course is online because of the outage. Give a corrected version and explain the three changes you would prioritize before publication.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -9725,9 +9731,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Gehobene Redewendungen & Metaphernfelder without B2 calques."
+            "Use two idioms with plausible meanings and clear referents, for example außer Acht lassen for the missing comparison and in die Waagschale werfen for a relevant factor. Explain why the limited evidence may not justify treating the decision as obvious."
           ],
-          "voice_activity": "Explain Gehobene Redewendungen & Metaphernfelder aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Give a panel recommendation on whether to extend a two-week pilot. The feedback covers one building, and a comparison building has not responded. Use one idiom to explain what should not be overlooked and another to weigh a concrete factor. Explain whether auf der Hand liegen fits any conclusion on these inputs.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -10081,9 +10087,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Nomen-Adjektiv- & Verb-Adverb-Kollokationen without B2 calques."
+            "Both collocations sound idiomatic in the given context, such as dringender Handlungsbedarf and den Zeitplan maßgeblich beeinflussen. The neutral paraphrase preserves the force of the original, and the update keeps the fix and planned test separate."
           ],
-          "voice_activity": "Explain Nomen-Adjektiv- & Verb-Adverb-Kollokationen aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Brief a project lead in German. The website’s release was delayed by a safety defect. The team has a temporary fix, but a full test has not begun. Use a natural noun–adjective pair to state the urgency and a natural verb–adverb pair to describe the defect’s effect on the schedule. Give a neutral equivalent for one phrase.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -10394,9 +10400,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Präpositionale Wendungen & Verwechslungsfallen without B2 calques."
+            "The sentences keep preparation, topic and contrast distinct in the specified contexts and govern each following phrase grammatically. Acknowledge that the two topic-related phrases can overlap; the explanation should not invent exclusive meanings."
           ],
-          "voice_activity": "Explain Präpositionale Wendungen & Verwechslungsfallen aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Address a working group in three sentences. Give a preparation step for a future audit, raise a neutral question about its current costs and contrast this year’s process with last year’s. Choose im Hinblick auf, in Bezug auf and im Gegensatz zu where they fit. Explain which expression signals the contrast and which two could overlap in another context.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -11783,7 +11789,7 @@
           "knowledge_gate": [
             "Identify the provider and version, link its real model, decide the evidence mode and explain how to score a chosen task."
           ],
-          "voice_activity": "Explain Format- & Rubrik-Matrix (Goethe / TestDaF / telc) aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record a briefing for a study partner choosing between two practice cards. Card A asks for a prepared short presentation followed by a live partner exchange. Card B asks you to listen to a prompt and record a response at a computer. Explain what each card can demonstrate about speaking, choose one official provider/version from the section’s model list for later scoring and describe what you must verify before calling either card an exam simulation.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -12153,9 +12159,9 @@
             }
           ],
           "knowledge_gate": [
-            "Produce accurate C1 structures for Zeitbudget, Distraktor-Analyse & Hör-Notiztechnik without B2 calques."
+            "Keep Tuesday and both times attached to the correct services. Identify the distractor’s scope expansion from Lesesaal to the entire library. Make clear whether the audio was heard before seeing the text."
           ],
-          "voice_activity": "Explain Zeitbudget, Distraktor-Analyse & Hör-Notiztechnik aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Ask a partner to record this line with the text hidden from you: „Der Lesesaal schließt am Dienstag um 16 Uhr; nur die Ausleihe bleibt bis 18 Uhr geöffnet.“ Listen once, jot down the day, services and times, then record a correction to the distractor „Die ganze Bibliothek schließt am Dienstag um 16 Uhr“. If you have already read the line, treat it as note-taking rehearsal.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -12578,7 +12584,7 @@
             "Record what the learner actually demonstrated. A typed response is evidence of written performance in this task. A listening attempt uses audio before the transcript. An audible recording can support a listener’s pronunciation observations. Spontaneous spoken interaction requires an observed exchange with an unplanned turn. Keep assisted and independent records separate.",
             "Use official formats separately and keep exam or portfolio scores at the exact scope tested."
           ],
-          "voice_activity": "Explain Vollsimulation & diagnostische Fehler-Triage aloud in 60 seconds and give one original German C1 example.",
+          "voice_activity": "Record a debrief after this practice scenario. Your written response met its word limit but omitted support for the main claim. In a separate recorded presentation you maintained a clear structure but had no partner turn. Pick one fix to try independently, state which evidence would confirm improvement, and name the provider/version and official score sheet you would need before applying an exam score.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -13140,7 +13146,7 @@
     },
     {
       "term": "eigentlich",
-      "definition": "actually (softening/topic-shift particle)",
+      "definition": "Modal particle here. Introduces a question that reopens or shifts the topic, with a possible softening effect. In der eigentliche Grund the inflected adjective means actual.",
       "unit": "C1"
     },
     {
@@ -14145,37 +14151,37 @@
     },
     {
       "term": "halt",
-      "definition": "Modalpartikel: resigned acceptance of an unchangeable fact (colloquial/spoken C1)",
+      "definition": "Modal particle in this statement. The speaker treats the delay as a given or reluctantly accepts it. Compare the verb in Halt die Tür fest.",
       "unit": "C1"
     },
     {
       "term": "eben",
-      "definition": "Modalpartikel: matter-of-fact resignation or logical inevitability (standard/neutral)",
+      "definition": "Modal particle in this statement. Presents the consequence as evident or unavoidable in context. In bis eben the same spelling has a temporal sense.",
       "unit": "C1"
     },
     {
       "term": "doch",
-      "definition": "Modalpartikel: appeals to shared knowledge or softens a contradiction/request",
+      "definition": "Modal particle in this statement. Recalls shared knowledge or counters an assumption. Doch, das stimmt is a separate corrective answer; doch can also link contrasting clauses.",
       "unit": "C1"
     },
     {
       "term": "bloß",
-      "definition": "Modalpartikel: urgent warning in imperatives or perplexed emphasis in W-questions",
+      "definition": "Modal particle in this W-question. Adds perplexed emphasis. In Ich brauche bloß zehn Minuten it instead restricts the quantity, roughly only.",
       "unit": "C1"
     },
     {
       "term": "wohl",
-      "definition": "Modalpartikel: expresses plausible assumption in statements or speculation in questions",
+      "definition": "Modal particle in this statement. Marks the speaker’s inference as tentative. In Sie fühlt sich wohl the word describes how she feels.",
       "unit": "C1"
     },
     {
       "term": "etwa",
-      "definition": "Modalpartikel: signals disbelief or expects a negative answer in yes/no questions",
+      "definition": "Modal particle in this polar question. The speaker doubts the proposition or expects it to be false; either answer is possible. In etwa zehn Personen it means approximately.",
       "unit": "C1"
     },
     {
       "term": "überhaupt",
-      "definition": "Modalpartikel/adverb: questions a premise (\"at all\") or generalizes (\"in general\")",
+      "definition": "Modal particle in this question. Challenges whether the possibility holds at all. In Ich verstehe das überhaupt nicht it strengthens negation.",
       "unit": "C1"
     },
     {
@@ -22502,7 +22508,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "76a9a0db1719d8d9695ce4ac68672ab2af36b33099e5cfb5ede8f8e9b326a31b",
+    "content_sha256": "beb48dfb963f6c830cf775256ced91e5d7feeee64f4db9a1ddfbcb873b74042d",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."
@@ -22644,6 +22650,23 @@
           "path": "evidence/duden.md",
           "sha256": "077aaa6cd5c822589912ab888e93823aed0dd148da09653a7029f007716256ec"
         }
+      },
+      {
+        "id": "ids-modal-particles",
+        "title": "Differenzierung der Wissensqualität",
+        "owner": "Leibniz-Institut für Deutsche Sprache",
+        "origin": "web",
+        "authority": "official-documentation",
+        "url": "https://grammis.ids-mannheim.de/systematische-grammatik/1348",
+        "edition": "Systematische Grammatik, 2018 update",
+        "accessed_on": "2026-11-30",
+        "capture_method": "Inspected the official discussion and retained the sentence about polar questions with etwa.",
+        "capture_kind": "source_passage",
+        "rights_note": "Short attributed excerpt for a scoped usage check.",
+        "snapshot": {
+          "path": "evidence/ids-modal-particles.md",
+          "sha256": "48740ae573aa9e10ce36ce0e036f41451d31d797fa52aea91775f0101b7eefff"
+        }
       }
     ],
     "claims": [
@@ -22729,6 +22752,34 @@
           "reviewed_on": "2026-11-29",
           "rationale": "Checked the stated assessment rule and scope against the linked provider specification.",
           "binding_sha256": "30d34e504f306f74a49c70cb82fb252f7ac4a471475b96515da1da3dfa0c11b3"
+        }
+      },
+      {
+        "id": "DEC1-ETWA-POLAR",
+        "origin": "web",
+        "kind": "fact",
+        "status": "supported",
+        "target": {
+          "pointer": "/units/4/sections/1/key_points/2",
+          "text": "In a yes/no question, modal-particle etwa can indicate that the speaker considers the proposition unlikely. Both yes and no are possible replies.",
+          "field_sha256": "d42ce65e8c9a25f54f3a0be166bd2ca84c8bed7afaad5e785113fd16538812fd"
+        },
+        "time_scope": "stable",
+        "support": [
+          {
+            "source_id": "ids-modal-particles",
+            "start_line": 5,
+            "end_line": 5,
+            "excerpt": "Mit etwa deutet der Sprecher an, dass er das Nicht-Zutreffen des Sachverhalts für wahrscheinlicher hält."
+          }
+        ],
+        "challenge": "Compare an independent polar question with the approximator in a phrase such as etwa zehn Minuten.",
+        "limitations": "The stated pragmatic contribution applies to the modal-particle use in yes/no questions.",
+        "review": {
+          "reviewer": "AI-assisted primary source comparison, not independent expert certification",
+          "reviewed_on": "2026-11-30",
+          "rationale": "Checked the adjacent statement permitting both affirmative and negative replies.",
+          "binding_sha256": "9d37434af79b88b8d774df5c588991467f1965c27ca30a295f5b5649e0af6388"
         }
       }
     ],
