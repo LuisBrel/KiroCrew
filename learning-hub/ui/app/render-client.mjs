@@ -375,6 +375,17 @@ const CSS_RICH = `
   border-radius: var(--lh-r); background: var(--lh-card); color: var(--lh-text); font: inherit; }
 .lh-app .lh-proportion-controls input:focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; }
 .lh-app [data-part="proportion-result"][hidden] { display: none; }
+.lh-app [data-part="proportion"] > .lh-feedback:empty { margin: 0; }
+.lh-app .lh-proportion-chart { display: grid; min-inline-size: 0; gap: 6px; margin: 10px 0 0; }
+.lh-app .lh-proportion-chart[hidden] { display: none; }
+.lh-app .lh-proportion-plot-row { display: grid; gap: 3px; }
+.lh-app .lh-proportion-track { position: relative; block-size: 4px; margin: 7px 8px; border-radius: 4px; background: var(--lh-border); }
+.lh-app .lh-proportion-marker, .lh-app .lh-proportion-zero { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+.lh-app .lh-proportion-marker { inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--lh-accent); }
+.lh-app .lh-proportion-marker[data-part="proportion-reference-marker"] { border-radius: 2px; background: var(--lh-muted); }
+.lh-app .lh-proportion-zero { inline-size: 1px; block-size: 12px; background: var(--lh-muted); }
+.lh-app .lh-proportion-axis { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+  margin-inline: 3px; color: var(--lh-muted); font-variant-numeric: tabular-nums; direction: ltr; }
 .lh-app .lh-reader dl { margin: 6px 0 12px; }
 .lh-app .lh-reader dt { font-weight: 650; }
 .lh-app .lh-reader dd { margin: 0 0 8px 16px; }

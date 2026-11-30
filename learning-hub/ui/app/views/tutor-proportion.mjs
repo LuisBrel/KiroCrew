@@ -51,6 +51,32 @@ function formatted(numerator, denominator, result) {
 
 function label(text, unit) { return unit ? `${text} (${unit})` : text; }
 
+function comparisonChart(result, reference, evaluate, low, high) {
+  const fixed = [ticks(reference.value), scale];
+  const asNumber = ([value, divisor]) => Number(value) / Number(divisor);
+  const domain = [evaluate(low), evaluate(high), fixed, [0n, 1n]].sort((a, b) => asNumber(a) - asNumber(b));
+  const first = domain[0], last = domain.at(-1);
+  const min = asNumber(first), max = asNumber(last);
+  if (!(min < max)) return null;
+  const position = fraction => 100 * (asNumber(fraction) - min) / (max - min) + '%';
+
+  function track(name, part) {
+    const marker = h('span', {class: 'lh-proportion-marker', dataset: {part}});
+    const zero = min < 0 && max > 0 ? h('span', {class: 'lh-proportion-zero', style: {left: position([0n, 1n])}}) : null;
+    return {marker, row: h('div', {class: 'lh-proportion-plot-row'}, h('span', {text: name}),
+      h('div', {class: 'lh-proportion-track', attrs: {'aria-hidden': 'true'}}, zero, marker))};
+  }
+
+  const live = track(result.label, 'proportion-value-marker');
+  const baseline = track(reference.label, 'proportion-reference-marker');
+  baseline.marker.style.left = position(fixed);
+  const node = h('figure', {class: 'lh-proportion-chart', dataset: {part: 'proportion-chart'},
+    attrs: {'aria-label': 'Shared comparison scale'}}, live.row, baseline.row,
+  h('div', {class: 'lh-proportion-axis'}, h('span', {text: formatted(...first, result)}),
+    h('span', {text: formatted(...last, result)})));
+  return {node, update: fraction => { live.marker.style.left = position(fraction); }};
+}
+
 function mount(node, {spec, fixed, low, high, step, start}) {
   const {input, constant, result, operation, reference, prediction} = spec;
   let current = start;
@@ -66,11 +92,14 @@ function mount(node, {spec, fixed, low, high, step, start}) {
   const reveal = prediction ? h('button', {type: 'button', class: 'lh-btn', text: 'Reveal result', disabled: true}) : null;
   readout.hidden = Boolean(prediction);
 
+  const evaluate = value => operations[operation](value, fixed);
   const ref = reference ? ticks(reference.value) : null;
+  const chart = reference ? comparisonChart(result, reference, evaluate, low, high) : null;
+  if (chart) chart.node.hidden = Boolean(prediction);
   const fixedReference = prediction && reference
     ? h('p', {text: `${reference.label} (fixed): ${formatted(ref, scale, result)}.`}) : null;
   function updateReadout() {
-    const [value, divisor] = operations[operation](current, fixed);
+    const [value, divisor] = evaluate(current);
     const delta = (value * scale - (ref ?? 0n) * divisor) * (divisor < 0n ? -1n : 1n);
     const relation = delta === 0n ? 'equals' : delta < 0n ? 'is lower than' : 'is higher than';
     const calculated = `${result.label}: ${formatted(value, divisor, result)}.`;
@@ -78,6 +107,7 @@ function mount(node, {spec, fixed, low, high, step, start}) {
     const predicted = guess && Number.isFinite(guess.valueAsNumber)
       ? ` Your prediction: ${withUnit(number.format(guess.valueAsNumber), result.unit)}.` : '';
     readout.textContent = calculated + comparison + predicted;
+    chart?.update([value, divisor]);
   }
 
   function setValue(next) {
@@ -88,6 +118,7 @@ function mount(node, {spec, fixed, low, high, step, start}) {
         reveal.disabled = true;
         readout.hidden = true;
         readout.textContent = '';
+        if (chart) chart.node.hidden = true;
         if (fixedReference) fixedReference.hidden = false;
       }
     }
@@ -115,12 +146,13 @@ function mount(node, {spec, fixed, low, high, step, start}) {
   reveal?.addEventListener('click', () => {
     if (reveal.disabled) return;
     readout.hidden = false;
+    if (chart) chart.node.hidden = false;
     if (fixedReference) fixedReference.hidden = true;
     updateReadout();
     readout.focus();
   });
 
-  node.replaceChildren(
+  const children = [
     h('p', {text: `${constant.label}: ${withUnit(number.format(constant.value), constant.unit)}.`}),
     fixedReference,
     h('div', {class: 'lh-proportion-controls'},
@@ -130,7 +162,9 @@ function mount(node, {spec, fixed, low, high, step, start}) {
     ...(guess ? [h('p', {text: prediction}), h('div', {class: 'lh-proportion-controls'},
       h('label', {attrs: {for: guessId}, text: label('Your prediction', result.unit)}), guess, reveal)] : []),
     readout,
-  );
+    chart?.node,
+  ];
+  node.replaceChildren(...children.filter(Boolean));
   setValue(start);
 }
 

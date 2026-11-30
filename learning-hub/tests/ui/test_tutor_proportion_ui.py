@@ -33,7 +33,16 @@ def test_mobile_changes_only_the_authorized_transcript_widget(harness, tmp_path)
     result = one.get_by_role('status').filter(has_text='Hill A gradient')
     slider = one.get_by_role('slider', name='Hill A horizontal run (m)', exact=True)
     entry = one.get_by_role('spinbutton', name='Set Hill A horizontal run (m)', exact=True)
+    plot = one.get_by_role('figure', name='Shared comparison scale')
+    marker = plot.locator('[data-part="proportion-value-marker"]')
+    reference = plot.locator('[data-part="proportion-reference-marker"]')
+    axes = plot.locator('.lh-proportion-axis span')
     expect(result).to_have_text('Hill A gradient: 30%. Hill A gradient is higher than Hill B gradient (10%).')
+    assert 'null' not in one.inner_text() and 'undefined' not in one.inner_text()
+    expect(axes).to_have_text(['0%', '60%'])
+    origin = marker.bounding_box()['x']
+    fixed = reference.bounding_box()['x']
+    assert origin > fixed
     expect(slider).to_have_attribute('aria-valuetext', '200 m')
     assert slider.bounding_box()['height'] >= 44 and entry.bounding_box()['height'] >= 44
     slider.press('ArrowRight')
@@ -46,6 +55,9 @@ def test_mobile_changes_only_the_authorized_transcript_widget(harness, tmp_path)
     assert entry.get_attribute('aria-invalid') is None
     expect(slider).to_have_value('600')
     expect(result).to_have_text('Hill A gradient: 10%. Hill A gradient equals Hill B gradient (10%).')
+    expect(axes).to_have_text(['0%', '60%'])
+    assert abs(reference.bounding_box()['x'] - fixed) < 1
+    assert abs(marker.bounding_box()['x'] - fixed) < 1
     expect(two.get_by_text('Hill A gradient: 30%.', exact=False)).to_be_visible()
     assert page.evaluate('innerWidth === 390 && document.documentElement.scrollWidth === innerWidth')
     assert not [item for item in calls(page, 'POST') if not item['path'].endswith(('/render', '/resume'))]
@@ -56,12 +68,14 @@ def test_keyboard_prediction_requires_a_learner_reveal_and_resets_when_the_input
     ctx, page = boot(harness, tmp_path, {'initialRows': turn(1, LEVER)})
     card = page.get_by_role('region', name='Lever torque')
     result = card.locator('[data-part="proportion-result"]')
+    plot = card.locator('[data-part="proportion-chart"]')
     reveal = card.get_by_role('button', name='Reveal result')
     guess = card.get_by_role('spinbutton', name='Your prediction (N·m)')
     entry = card.get_by_role('spinbutton', name='Set Right arm distance (m)')
     expect(card.get_by_text('Right force: 2 N.')).to_be_visible()
     expect(card.get_by_text('Left torque (fixed): 1.2 N·m.')).to_be_visible()
     expect(result).to_be_hidden()
+    expect(plot).to_be_hidden()
     expect(result).to_have_text('')
     expect(reveal).to_be_disabled()
     guess.fill('0.6')
@@ -69,14 +83,17 @@ def test_keyboard_prediction_requires_a_learner_reveal_and_resets_when_the_input
     reveal.press('Enter')
     expect(result).to_contain_text('Right torque: 0.6 N·m. Right torque is lower than Left torque (1.2 N·m).')
     expect(result).to_be_focused()
+    expect(plot).to_be_visible()
     expect(card.get_by_text('Left torque (fixed): 1.2 N·m.')).to_be_hidden()
     entry.fill('0.6')
     expect(guess).to_have_value('')
     expect(result).to_be_hidden()
+    expect(plot).to_be_hidden()
     expect(result).to_have_text('')
     guess.fill('1.2')
     reveal.press('Space')
     expect(result).to_contain_text('Right torque equals Left torque (1.2 N·m). Your prediction: 1.2 N·m.')
+    expect(plot).to_be_visible()
     assert_clean(ctx)
 
 
@@ -98,6 +115,12 @@ def test_exact_product_and_negative_division_compare_the_named_reference(harness
     two = page.get_by_role('region', name='Signed displacement')
     expect(one.get_by_text('Total cost: 0.3 €. Total cost equals Budget (0.3 €).', exact=True)).to_be_visible()
     expect(two.get_by_text('Velocity: −3 m/s. Velocity equals Reference velocity (−3 m/s).', exact=True)).to_be_visible()
+    plot = two.get_by_role('figure', name='Shared comparison scale')
+    marker = plot.locator('[data-part="proportion-value-marker"]')
+    reference = plot.locator('[data-part="proportion-reference-marker"]')
+    expect(plot.locator('.lh-proportion-axis span')).to_have_text(['−4 m/s', '0 m/s'])
+    assert abs(marker.bounding_box()['x'] - reference.bounding_box()['x']) < 1
     two.get_by_role('slider', name='Displacement (m)').press('ArrowRight')
     expect(two.get_by_text('Velocity: −2 m/s. Velocity is higher than Reference velocity (−3 m/s).', exact=True)).to_be_visible()
+    assert marker.bounding_box()['x'] > reference.bounding_box()['x']
     assert_clean(ctx)
