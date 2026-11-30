@@ -34,6 +34,7 @@ importlib.reload(_tutor_context)
 from . import tutor_references as _tutor_references
 from . import local_tutor as _local_tutor
 importlib.reload(_tutor_references)
+importlib.reload(_local_tutor)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
 importlib.reload(_tutor_engine)
