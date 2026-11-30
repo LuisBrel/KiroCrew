@@ -188,16 +188,19 @@ function normalizeCourseReferences(rows) {
 }
 
 /** Match one authenticated learner request to the final successful reply of that turn. */
-export function workedVisuals(rows, busy) {
+export function workedVisuals(rows, busy, onCompletedReply) {
   const byReply = new Map();
-  let spec = null, answer = null, failed = false;
+  let spec = null, question = null, answer = null, failed = false;
   function finish() {
-    if (spec && answer?.completion === 'complete' && !answer.stopped && !failed) byReply.set(answer, spec);
+    if (answer?.completion !== 'complete' || answer.stopped || failed) return;
+    if (spec) byReply.set(answer, spec);
+    if (question) onCompletedReply?.(answer, question);
   }
   for (const row of rows) {
     if (row.role === 'user') {
       finish();
       spec = row.workedVisual || null;
+      question = row;
       answer = null;
       failed = false;
     } else if (row.role === 'assistant' || row.role === 'streaming') {

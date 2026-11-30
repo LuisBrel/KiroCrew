@@ -38,7 +38,7 @@ import {mount as mountJourney} from './journey.mjs';
 import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
 import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-checks.mjs';
-import {appendFormattedExplorer, appendWorkedVisual, hydrateSimulators} from '../artifacts/sims/registry.mjs';
+import {appendFormattedExplorer, appendWorkedVisual, discloseUnavailableSimulatorSources, hydrateSimulators} from '../artifacts/sims/registry.mjs';
 import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
 import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.mjs';
@@ -53,6 +53,7 @@ const GUIDED_OPEN_KEY = 'learning-hub:tutor-guided:v1:';
 const DEFAULT = '__course_default__';
 const DEFAULT_EFFORT = '__model_default__';
 const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
+const SIMULATOR_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?lh-sim\b/i;
 const TEXT_ATTACHMENT_ACCEPT = '.txt,.md,.py,.sql,.json,.csv';
 const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
@@ -1269,6 +1270,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
               else if (!scenario) appendWorkedVisual(staged, next.replyVisual, next.content);
             }
+            if (next.foldModelSimulatorSource && next.replyVisual?.sim_id !== 'conv2d-stepper' && !staged.dataset.truncated) {
+              discloseUnavailableSimulatorSources(staged, next.content);
+            }
             for (const comparison of staged.querySelectorAll('[data-part="scenario"][data-mode="compare"]')) {
               const group = uid('lh-scenario');
               for (const details of comparison.querySelectorAll(':scope > details')) details.name = group;
@@ -1320,7 +1324,13 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const keys = rowKeys(rows);
     const activeKeys = new Set(keys);
     const busy = s.sending || s.awaiting || s.running || s.stopping;
-    const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy);
+    const modelSources = new Set();
+    const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy,
+      (answer, question) => {
+        if (answer.content.includes('<lh-sim') && !SIMULATOR_SOURCE_REQUEST.test(question.content)) {
+          modelSources.add(answer);
+        }
+      });
     function reconcile(raw, key, writable) {
       const replyVisual = visuals.get(raw);
       let row = raw;
@@ -1331,10 +1341,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       } else if (replyVisual) {
         row = {...raw, replyVisual};
       }
+      if (modelSources.has(raw)) row = {...row, foldModelSimulatorSource: true};
       let item = items.get(key);
       if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
         || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.error !== row.error || item.row.tool !== row.tool ||
         item.row.retrying !== row.retrying || !!item.row.references !== !!row.references ||
+        !!item.row.foldModelSimulatorSource !== !!row.foldModelSimulatorSource ||
         JSON.stringify(item.row.replyVisual) !== JSON.stringify(row.replyVisual) ||
         JSON.stringify(item.row.formattedExplorer) !== JSON.stringify(row.formattedExplorer))) {
         if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);

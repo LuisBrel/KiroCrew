@@ -218,7 +218,7 @@ function typedConv2dPlaceholder(node) {
   return aliases.length === 1 && aliases[0][3] === 'conv2d-stepper';
 }
 
-function nestedConv2dSource(node, rawReply) {
+function literalSimulatorSource(node, rawReply) {
   if (!node.textContent.trimStart().startsWith('<lh-sim')) return null;
   const parts = [];
   for (const child of node.childNodes) {
@@ -232,10 +232,19 @@ function nestedConv2dSource(node, rawReply) {
     } else return null;
   }
   const source = parts.join('').trim();
-  const offset = rawReply.indexOf(source);
-  if (!/^<lh-sim(?=[\s>])[\s\S]+<\/lh-sim>$/.test(source) || /<\?|<!/.test(source)
-      || offset < 0 || !/(?:^|\n\s*\n)[ \t]*$/.test(rawReply.slice(0, offset))
-      || !/^(?:[ \t]*\n\s*\n|\s*$)/.test(rawReply.slice(offset + source.length))) return null;
+  if (!/^<lh-sim(?:\s[^<>]*)?>\s*\S[\s\S]*<\/lh-sim>$/.test(source) || /<\?|<!/.test(source)
+      || source.match(/<\/?lh-sim(?=[\s>])/g)?.length !== 2) return null;
+  // Markdown may remove indentation in a paragraph. Use the matched wire block for Copy.
+  const paragraph = /(?:^|\r?\n[ \t]*\r?\n)[ \t]*(<lh-sim(?:\s[^<>]*)?>[\s\S]*?<\/lh-sim>)(?=[ \t]*(?:\r?\n[ \t]*\r?\n|\s*$))/g;
+  const indentation = text => text.replace(/[ \t]*\r?\n[ \t]*/g, '\n');
+  const matches = new Set([...rawReply.matchAll(paragraph)].map(match => match[1])
+    .filter(candidate => indentation(candidate) === indentation(source)));
+  return matches.size === 1 ? matches.values().next().value : null;
+}
+
+function nestedConv2dSource(node, rawReply) {
+  const source = literalSimulatorSource(node, rawReply);
+  if (!source) return null;
   const win = node.ownerDocument.defaultView;
   const parsed = new win.DOMParser().parseFromString(source, 'text/xml');
   const root = parsed.documentElement;
@@ -260,6 +269,27 @@ function discloseWorkedSource(block, title) {
   return disclosure;
 }
 
+function discloseSimulatorText(node, source) {
+  const pre = h('pre', {class: 'md-code', dataset: {lang: 'xml'}}, h('code', {text: source}));
+  node.replaceWith(pre);
+  enhanceCode(discloseWorkedSource(pre, 'Generated simulator source'), {win: pre.ownerDocument.defaultView});
+}
+
+const SOURCE_EXAMPLE = /\b(?:source code|literal (?:markup|tags?|xml|html)|(?:markup|xml|html|code) (?:example|snippet)|(?:copy|paste|inspect|edit)\b[^.!?\n]{0,42}\b(?:source|markup|code|xml|html))\b/i;
+
+/** Keep an escaped unsuccessful model block as source alongside its actual teaching. */
+export function discloseUnavailableSimulatorSources(root, rawReply) {
+  if (!rawReply.includes('<lh-sim')) return;
+  for (const paragraph of root.querySelectorAll(':scope > p')) {
+    if (SOURCE_EXAMPLE.test(paragraph.previousElementSibling?.textContent || '')) continue;
+    const source = literalSimulatorSource(paragraph, rawReply);
+    if (!source) continue;
+    paragraph.before(h('p', {class: 'lh-small', dataset: {part: 'sim-source-unavailable'},
+      attrs: {role: 'note'}, text: 'This simulator block could not be displayed.'}));
+    discloseSimulatorText(paragraph, source);
+  }
+}
+
 function presentConv2d(root, visual, rawReply) {
   let placed = false;
   for (const node of root.querySelectorAll('p, pre.md-code[data-lang="html"]')) {
@@ -269,9 +299,7 @@ function presentConv2d(root, visual, rawReply) {
       if (source) {
         if (!placed) node.before(visual);
         placed = true;
-        const pre = h('pre', {class: 'md-code', dataset: {lang: 'xml'}}, h('code', {text: source}));
-        node.replaceWith(pre);
-        enhanceCode(discloseWorkedSource(pre, 'Generated simulator source'), {win: root.ownerDocument.defaultView});
+        discloseSimulatorText(node, source);
         continue;
       }
       if (!typedConv2dPlaceholder(node)) continue;
