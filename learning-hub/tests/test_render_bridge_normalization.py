@@ -267,3 +267,28 @@ def test_repair_extra_dollars_only_on_a_standalone_tex_line(engines):
     assert rb.render_text(expected, engines=engines)['html'] == rendered
     assert rb._normalize_inline_math('```text\n' + source + '\n```') == '```text\n' + source + '\n```'
     assert rb._normalize_inline_math('The total is $$$$ in this example.') == 'The total is $$$$ in this example.'
+
+
+def test_two_line_simulator_with_json_params_uses_the_canonical_schema(engines):
+    shorthand = 'sim_id: sequence-tolerance\nparams: {"preset":"reciprocal","epsilon":0.05}'
+    canonical = json.dumps({'sim_id': 'sequence-tolerance', 'params': {'preset': 'reciprocal', 'epsilon': 0.05}})
+    assert rb.render_text(f'```lh-sim\n{shorthand}\n```', engines=engines)['html'] == \
+        rb.render_text(f'```lh-sim\n{canonical}\n```', engines=engines)['html']
+
+
+@pytest.mark.parametrize('shorthand', [
+    'sim_id: unknown-widget\nparams: {"epsilon":0.05}',
+    'sim_id: sequence-tolerance\nparams: {"preset":"reciprocal","epsilon":0.005}',
+    'sim_id: sequence-tolerance\nparams: {"preset":"reciprocal","epsilon":0.05,"epsilon":0.07}',
+    'sim_id: sequence-tolerance\nparams: {"preset":"reciprocal","epsilon":0.05,"extra":true}',
+    'sim_id: sequence-tolerance\nparams: {"preset":"reciprocal","epsilon":"0.05"}',
+    'sim_id: sequence-tolerance\nparams:\n  epsilon: 0.05',
+    'sim_id: sequence-tolerance\nparams: [0.05]',
+    'sim_id: sequence-tolerance\nparams: {"epsilon":0.05}\ntitle: Extra line',
+    'params: {"epsilon":0.05}\nsim_id: sequence-tolerance',
+    'sim_id: sequence-tolerance\nparams: {"epsilon":0.05',
+])
+def test_invalid_two_line_shorthand_keeps_the_existing_simulator_fallback(engines, shorthand):
+    html = rb.render_text(f'```lh-sim\n{shorthand}\n```', engines=engines)['html']
+    assert 'data-part="sim-error"' in html
+    assert 'data-sim-spec' not in html

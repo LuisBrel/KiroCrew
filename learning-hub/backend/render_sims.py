@@ -60,6 +60,7 @@ _COMM_MODEL_ALIASES = {
 }
 _HTML_OR_URL = re.compile(r"(?:<|https?://|javascript:|vbscript:|data:)", re.I)
 _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
+_TWO_LINE_SIM = re.compile(r"sim_id:[ \t]*([a-z0-9-]{1,64})\r?\nparams:[ \t]*(\{[^\r\n]*\})")
 _FLAT_PARAMS = {
     "sequence-tolerance": {"preset", "epsilon"},
     "absolute-distance-line": {"center", "radius", "relation"},
@@ -399,7 +400,7 @@ def _normalize_sim_raw(raw: dict) -> dict | None:
 
 
 def parse_sim(body: str) -> dict | None:
-    """Validate one ``lh-sim`` JSON body or return None."""
+    """Validate one ``lh-sim`` body, including the exact two-line JSON-params shorthand."""
     if not isinstance(body, str) or not body.strip() or len(body) > MAX_SIM_JSON:
         return None
     text = body.strip()
@@ -415,7 +416,16 @@ def parse_sim(body: str) -> dict | None:
             except (ValueError, RecursionError):
                 return None
         else:
-            return None
+            shorthand = _TWO_LINE_SIM.fullmatch(text)
+            if not shorthand or shorthand[1] not in _FLAT_PARAMS:
+                return None
+            try:
+                params = json.loads(shorthand[2], object_pairs_hook=_unique_pairs)
+            except (ValueError, RecursionError):
+                return None
+            if type(params) is not dict or params.keys() - _FLAT_PARAMS[shorthand[1]]:
+                return None
+            raw = {"sim_id": shorthand[1], "params": params}
     if not isinstance(raw, dict):
         return None
     raw = _normalize_sim_raw(raw)

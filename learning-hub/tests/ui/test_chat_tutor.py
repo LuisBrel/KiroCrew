@@ -1140,7 +1140,8 @@ def test_requested_worked_visual_follows_only_its_completed_reply(harness, tmp_p
     spec = {'sim_id': 'sequence-tolerance', 'params': {'preset': 'reciprocal', 'epsilon': 0.05}}
     first = ('Quick check: the term at $n=20$ is $0.05$, but $1/21 < 0.05$. '
              'The smallest qualifying integer is **21**.')
-    second = 'This original reply already includes the requested chart.\n\n```lh-sim\n' + json.dumps(spec) + '\n```'
+    second = ('This original reply already includes the requested chart.\n\n```lh-sim\n'
+              'sim_id: sequence-tolerance\nparams: {"preset":"reciprocal","epsilon":0.05}\n```')
     request = {'role': 'user', 'content': 'Please show a sequence tolerance chart.',
                'meta': {'learningHubWorkedVisual': spec}}
     complete = {'meta': {'turn_stats': {'stop_reason': 'stop'}}}
@@ -1166,5 +1167,6 @@ def test_requested_worked_visual_follows_only_its_completed_reply(harness, tmp_p
     assert fallback.get_by_text('Sequence tolerance chart', exact=True).is_visible()
     assert replies.nth(1).locator('[data-sim-mounted="true"]').count() == 1
     assert replies.nth(1).locator('[data-part="worked-visual"]').count() == 0
+    assert replies.nth(1).locator('[data-part="sim-error"]').count() == 0
     assert replies.locator('[data-part="worked-visual"]').count() == 1
     assert_clean(h)
