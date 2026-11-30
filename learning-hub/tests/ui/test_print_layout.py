@@ -17,6 +17,7 @@ def test_print_reflows_embedded_app_beyond_dashboard_scrollport(harness, view):
       const app = document.querySelector('.lh-app');
       const shell = document.createElement('div');
       shell.id = 'host-print-fixture';
+      shell.className = 'dashboard-wrapper';
       shell.style.cssText = 'height:400px;overflow:hidden;position:absolute;display:grid;inset:0';
       const scrollport = document.createElement('main');
       scrollport.style.cssText = 'height:360px;overflow:auto';
@@ -48,6 +49,7 @@ def test_print_reflows_embedded_app_beyond_dashboard_scrollport(harness, view):
     expect(page.locator('#host-print-fixture > header')).to_be_hidden()
     expect(page.locator('#host-print-fixture')).to_have_css('position', 'static')
     expect(page.locator('#host-print-fixture > main')).to_have_css('overflow-y', 'visible')
+    expect(page.locator('.lh-print-host-ancestor > head')).to_have_count(1)
     expect(page.locator('.lh-app')).to_have_css('color-scheme', 'light')
     assert page.locator('#host-print-fixture').bounding_box()['height'] > page.evaluate('innerHeight')
 
@@ -60,8 +62,8 @@ def test_print_reflows_embedded_app_beyond_dashboard_scrollport(harness, view):
         assert log.evaluate('node => node.scrollHeight === node.clientHeight')
         expect(page.locator('.lh-tutor .lh-composer')).to_be_hidden()
 
-    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
-    assert page.locator('.lh-app').get_attribute('data-lh-print-active') is None
+    # A second beforeprint recalculates visibility. If the host tab became
+    # inactive, the prior pass must release its markers before checking again.
     scrollport = page.locator('#host-print-fixture > main')
     for name, value in [('hidden', ''), ('inert', ''), ('aria-hidden', 'true'), ('style', 'display:none')]:
         previous = scrollport.get_attribute(name)
@@ -69,12 +71,57 @@ def test_print_reflows_embedded_app_beyond_dashboard_scrollport(harness, view):
         page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
         expect(page.locator('#host-print-fixture > header')).to_be_visible()
         expect(page.locator('.lh-app[data-lh-print-active]')).to_have_count(0)
+        expect(page.locator('.lh-print-host-ancestor')).to_have_count(0)
         scrollport.evaluate('''(node, [name, value]) => {
           if (value === null) node.removeAttribute(name);
           else node.setAttribute(name, value);
         }''', [name, previous])
 
+    page.evaluate("""() => {
+      window.dispatchEvent(new Event('beforeprint'));
+      window.dispatchEvent(new Event('beforeprint'));
+      window.dispatchEvent(new Event('afterprint'));
+    }""")
+    assert page.locator('.lh-app').get_attribute('data-lh-print-active') is None
+    expect(page.locator('.lh-print-host-ancestor')).to_have_count(0)
+
     page.emulate_media(media='screen')
     expect(find).to_be_visible()
     expect(page.locator('#host-print-fixture > header')).to_be_visible()
     expect(page.locator('#host-print-fixture')).to_have_css('overflow-y', 'hidden')
+    expect(page.locator('#host-print-fixture')).to_have_class('dashboard-wrapper')
+
+    page.evaluate("""() => {
+      window.dispatchEvent(new Event('beforeprint'));
+      window.__lhHost.unmount();
+    }""")
+    expect(page.locator('.lh-print-host-ancestor')).to_have_count(0)
+    expect(page.locator('#host-print-fixture')).to_have_class('dashboard-wrapper')
+
+
+def test_disposing_a_second_embedded_mount_leaves_the_active_print_owner(harness):
+    page = harness().open({'mode': 'host', 'fixtures': ['shell', 'reader']},
+                          '#/math-analysis/unit-1/sec-1-2/study')
+    expect(page.locator('.lh-reader')).to_be_visible()
+    page.evaluate("""async () => {
+      const {mountLearningHub} = await import('../../../ui/app/main.mjs');
+      const second = document.createElement('div');
+      second.id = 'second-learning-hub';
+      document.getElementById('app').append(second);
+      window.secondLearningHub = mountLearningHub(second, {api: window.__lhApi, host: true});
+    }""")
+    second = page.locator('#second-learning-hub')
+    expect(second.locator('.lh-reader')).to_be_visible()
+    page.emulate_media(media='print')
+    page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+
+    owner = page.locator('.lh-app[data-lh-print-active]')
+    expect(owner).to_have_count(1)
+    expect(second).to_be_hidden()
+    page.evaluate("window.secondLearningHub.dispose()")
+    expect(owner).to_have_count(1)
+    expect(page.locator('#app')).to_have_class('lh-print-host-ancestor')
+
+    page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+    expect(owner).to_have_count(0)
+    assert page.locator('#app').get_attribute('class') is None

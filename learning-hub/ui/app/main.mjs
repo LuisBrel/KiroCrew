@@ -11,6 +11,9 @@ import {VIEW_IDS} from './views/index.mjs';
 import {createShell} from './shell.mjs';
 import {sanitize} from './render-client.mjs';
 
+const hostPrintOwner = new WeakMap();
+const hostPrintAncestor = 'lh-print-host-ancestor';
+
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 
 /** Plain text as paragraphs: the fallback whenever the server renderer is unavailable. */
@@ -32,13 +35,33 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(syncHostBounds) : null;
     observer?.observe(el);
     win.addEventListener('resize', syncHostBounds);
+    const doc = el.ownerDocument;
+    const printAncestors = [];
+    const finishPrint = () => {
+      if (hostPrintOwner.get(doc) !== finishPrint) return;
+      for (const [ancestor, hadClass] of printAncestors) {
+        ancestor.classList.remove(hostPrintAncestor);
+        if (!hadClass && !ancestor.classList.length) ancestor.removeAttribute('class');
+      }
+      printAncestors.length = 0;
+      el.removeAttribute('data-lh-print-active');
+      hostPrintOwner.delete(doc);
+    };
     const preparePrint = () => {
+      finishPrint();
+      if (hostPrintOwner.has(doc)) return;
       const pane = el.querySelector(':is(#lh-panel-study, #lh-panel-tutor):not([hidden])');
       const visible = pane && !pane.closest('[hidden], [inert], [aria-hidden="true"]')
         && pane.getClientRects().length > 0 && win.getComputedStyle(pane).visibility === 'visible';
-      el.toggleAttribute('data-lh-print-active', Boolean(visible));
+      if (!visible) return;
+      hostPrintOwner.set(doc, finishPrint);
+      el.setAttribute('data-lh-print-active', '');
+      for (let ancestor = el.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        if (ancestor.classList.contains(hostPrintAncestor)) continue;
+        printAncestors.push([ancestor, ancestor.hasAttribute('class')]);
+        ancestor.classList.add(hostPrintAncestor);
+      }
     };
-    const finishPrint = () => el.removeAttribute('data-lh-print-active');
     win.addEventListener('beforeprint', preparePrint);
     win.addEventListener('afterprint', finishPrint);
     syncHostBounds();

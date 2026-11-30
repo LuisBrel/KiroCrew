@@ -2384,7 +2384,7 @@
 @media print {
   /* Let a Study/Tutor route paginate through the embedded dashboard's viewport
      wrappers and omit the dashboard chrome from that route's printout. */
-  :where(html, body, body *):has(.lh-app[data-lh-print-active]) {
+  .lh-print-host-ancestor:has(.lh-app[data-lh-print-active]) {
     display: block !important;
     position: static !important;
     height: auto !important;
@@ -2392,8 +2392,8 @@
     max-height: none !important;
     overflow: visible !important;
   }
-  :where(body, body *):has(.lh-app[data-lh-print-active])
-    > :not(.lh-app[data-lh-print-active], :has(.lh-app[data-lh-print-active])) {
+  .lh-print-host-ancestor:has(.lh-app[data-lh-print-active])
+    > :not(head, .lh-app[data-lh-print-active], .lh-print-host-ancestor:has(.lh-app[data-lh-print-active])) {
     display: none !important;
   }
   .lh-app:has(> .lh-shell:is([data-view="study"], [data-view="tutor"])) {
