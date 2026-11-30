@@ -659,7 +659,9 @@ def coaching_frame(
         if worked_visual["sim_id"] == "absolute-distance-line":
             direction += "Explain the distance, identify the endpoints, and substitute a test value to check the result."
         else:
-            direction += "Explain the tolerance and compare the first qualifying term with the preceding term when it exists."
+            direction += ("Explain the tolerance and compare the first qualifying term with the preceding term when it exists. "
+                          "Check any analogy against the first three terms of the actual sequence. For 1/n, "
+                          "a person can stop at marked positions 1, 1/2 and 1/3 metre from a fixed point on the first three turns.")
     elif simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not unaided and not withholds_teaching_reference(user_message):
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
         if simulator == "sequence-tolerance":

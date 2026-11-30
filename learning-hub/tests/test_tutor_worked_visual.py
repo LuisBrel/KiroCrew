@@ -22,6 +22,11 @@ def test_selects_the_values_supplied_in_the_admitted_message(question, sim_id, p
                               worked_visual=visual)
     assert 'The app supplies the interactive chart' in guidance
     assert 'use a fenced lh-sim' not in guidance and 'place a fenced lh-sim' not in guidance
+    if sim_id == 'sequence-tolerance':
+        assert 'Check any analogy against the first three terms' in guidance
+        assert 'marked positions 1, 1/2 and 1/3 metre' in guidance
+    else:
+        assert 'Check any analogy' not in guidance
     assert select('statistics', question, 'auto', 'default') is None
     assert select('math-analysis', question, 'coach', 'coach') is None
     assert select('math-analysis', question, 'auto', 'coach') is None
