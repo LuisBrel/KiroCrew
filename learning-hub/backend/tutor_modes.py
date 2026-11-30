@@ -559,7 +559,10 @@ _FLASHCARD_CREATION = re.compile(
     r"[^.\n]{0,85}\b(?:flash\s*cards|lernkarten|tarjetas)\b", re.IGNORECASE,
 )
 _UNASSISTED = re.compile(
-    r"\b(?:unaided|unassisted|independently|on my own|by myself|selbstständig|selbständig|alleine|por mi cuenta)\b|"
+    r"\b(?:unaided|unassisted|on my own|by myself|por mi cuenta)\b|"
+    r"\b(?:try|attempt|answer|solve|practice|practise|work through|do) (?:this |that |it |one |them |a problem |the exercise )?independently\b|"
+    r"\bindependently (?:try|attempt|answer|solve|practice|practise|work through)\b|"
+    r"\b(?:selbstständig|selbständig|allein[e]?) (?:üben|lösen|versuchen|bearbeiten|beantworten)\b|"
     r"\bindependent (?:check|attempt|practice|exercise|task|problem|test)\b|"
     r"\b(?:without|no) (?:using )?(?:(?:any|my|our|the) )?(?:help|hints?|notes?|examples?|reminders?|prompts?|scaffolding)\b|"
     r"\b(?:do not|don['’]t) (?:give|show|offer)(?: me)? (?:any )?(?:help|hints?|examples?|reminders?)\b|"

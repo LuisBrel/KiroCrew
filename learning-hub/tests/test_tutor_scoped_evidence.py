@@ -296,6 +296,11 @@ def test_native_prompt_keeps_reference_repairs_in_remediation_and_instruction_ou
     ("Test me without using my notes.", True),
     ("I want to try again. Please don't give me any hints.", True),
     ("What's the probability of two independent failures?", False),
+    ("Given power, both replicas independently stay up with probability 0.9.", False),
+    ("I want to solve this independently.", True),
+    ("Let me independently practice today.", True),
+    ("Ich möchte diese Aufgabe selbstständig lösen.", True),
+    ("Was heißt selbstständig auf Englisch?", False),
     ("What does delayed retention mean?", False),
 ])
 def test_no_help_boundary_distinguishes_practice_from_subject_terms(message, withheld):
