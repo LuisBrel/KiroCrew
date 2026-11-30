@@ -242,7 +242,7 @@ export function normalizeRows(data) {
       latestReply = null;
       const visual = m.meta?.learningHubWorkedVisual;
       if (['absolute-distance-line', 'sequence-tolerance', 'function-shift-explorer',
-        'spanish-contrast-lab', 'cloud-sla-architecture-sim'].includes(visual?.sim_id)) {
+        'spanish-contrast-lab', 'cloud-sla-architecture-sim', 'conv2d-stepper'].includes(visual?.sim_id)) {
         row.workedVisual = {sim_id: visual.sim_id, params: visual.params};
       }
       const entry = m.meta?.learningHubIntervalEntry;

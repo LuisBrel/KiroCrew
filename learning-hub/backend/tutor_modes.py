@@ -586,6 +586,9 @@ _SAMPLE_AT_A_PLUS_H = re.compile(r"\bf\s*(?:\\left\s*)?\(\s*a\s*\+\s*h\s*(?:\\ri
 _KEEP_CURVE_FIXED = re.compile(
     r"\b(?:without|don['’]t|do not)\s+(?:mov\w*|shift\w*|translat\w*)\s+(?:the\s+)?(?:whole\s+)?(?:graph|curve)\b", re.I,
 )
+_CONV2D_EXERCISE = re.compile(r"\b(?:interactive|stepper|slider|simulator)\b", re.I)
+_CONV2D_TERMS = re.compile(r"\b(?:kernel|conv2d|convolution|cross[- ]correlation)\b", re.I)
+_CONV2D_ARRAY = re.compile(r"\[\s*[\[+−.\d-]")
 
 
 def requests_function_samples(message):
@@ -608,10 +611,17 @@ def declines_explorer(message):
     return bool(_DECLINES_EXPLORER.search(message))
 
 
+def requests_supplied_conv2d(course_id, message):
+    """Recognize an in-chat Conv2D request with learner-supplied setup."""
+    return bool(course_id == "computer-vision" and _CONV2D_EXERCISE.search(message)
+                and _CONV2D_TERMS.search(message) and _CONV2D_ARRAY.search(message))
+
+
 def requested_explorer(course_id, message, tools, approach):
     """Select an explorer for the auxiliary formatter after an affirmative request."""
     if (approach != "default" or not _INTERACTIVE_REQUEST.search(message) or _DECLINES_EXPLORER.search(message)
-            or withholds_teaching_reference(message) or uses_only_supplied_source(message)):
+            or withholds_teaching_reference(message) or uses_only_supplied_source(message)
+            or requests_supplied_conv2d(course_id, message)):
         return None
     artifact = match_artifact_binding(course_id, message) or ""
     sim_id = artifact.removeprefix("lh-sim:")
@@ -992,6 +1002,11 @@ def coaching_frame(
                       "For independent replicas one available replica suffices, so multiply the required tiers' "
                       "availabilities, each given by 1 − (1 − p)^r. Distinguish the initial and changed values in words. "
                       "Leave all simulator markup to the app.")
+    elif worked_visual and worked_visual["sim_id"] == "conv2d-stepper":
+        direction += (" The app supplies a cross-correlation stepper with the learner's exact input, kernel, stride and padding. "
+                      "The installed stepper multiplies each input window by the kernel as written, in cross-correlation order. "
+                      "Keep the kernel orientation unchanged. Compare the requested windows using their actual products. "
+                      "Leave simulator markup and application implementation to the app.")
     elif worked_visual:
         direction += (" The app supplies the interactive chart for this exact worked problem. "
                       "Give the explanation in words and equations. Leave drawing and simulator markup to the app. ")
@@ -1016,6 +1031,10 @@ def coaching_frame(
             direction += (" Explain f(a) and f(a+h) as two samples of the same function. Changing h leaves the curve fixed. "
                           "Without an exact supplied widget, use the learner's function in a labeled table or calculation "
                           "when possible. Ask for any needed missing input. Leave out simulator markup and claims of mounted controls.")
+    elif requests_supplied_conv2d(course_id, user_message) and not withheld:
+        direction += (" Keep the learner's requested operation and supplied arguments. The native stepper applies "
+                      "the supplied kernel directly using cross-correlation. Use a labeled calculation when possible "
+                      "or ask for any missing convention or input. Leave out simulator markup and claims of mounted controls.")
     elif (simulator in tools.get("simulators", []) and not withheld and
           (intent not in {"lookup", "in_chat"} or requested_explorer(course_id, user_message, tools, current_mode))):
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."

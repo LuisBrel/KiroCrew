@@ -77,6 +77,92 @@ _SPANISH_DEFERRED_REVEAL = re.compile(
 )
 _SPANISH_QUOTE = re.compile(r'«([^»\n]+)»|“([^”\n]+)”|"([^"\n]+)"')
 _SPANISH_WHILE_SCENE = re.compile(r"^mientras\s+[^.!?,]+,\s+[^.!?,]+[.!?]?$", re.I)
+_CONV_INPUT = re.compile(r"\b(?:input(?:\s+(?:image|matrix|grid|array|rows?))?|image|rows)"
+                         r"\s*(?:[A-Z]\s*)?(?:(?:is|are)\s+|[:=]\s*)?(?=\[)", re.I)
+_CONV_KERNEL = re.compile(r"\bkernel(?:\s+matrix)?\s*(?:[A-Z]\s*)?(?:is\s+|[:=]\s*)?(?=\[)", re.I)
+_CONV_ROW_SEPARATOR = re.compile(r"\s*[,;]\s*(?=\[)")
+_CONV_MATRIX_TRANSFORM = re.compile(r"^\s*(?:[+*/×]|[-−]\s*\d|transpose|\*?\s*scaled|times\b)", re.I)
+_CONV_CROSS_CORRELATION = re.compile(r"\bcross[- ]correlation\b", re.I)
+_CONV_NO_FLIP = re.compile(
+    r"\b(?:without (?:any )?(?:flipping|rotating|reversing)|no (?:kernel )?(?:flip(?:ping)?|rotation)|"
+    r"(?:do not|don['’]t) (?:flip|rotate|reverse)|unflipped|kernel as (?:given|written)|kernel as[- ]is)\b", re.I,
+)
+_CONV_OUTSIDE_WIDGET = re.compile(
+    r"\b(?:(?:true|strict|mathematical|flipped) convolution|flip(?:ped|ping)?|rotat\w*|revers\w*|"
+    r"(?:no|not|instead of|avoid|do not use|don['’]t use)\s+(?:using\s+)?cross[- ]correlation|"
+    r"(?:same|reflect(?:ion)?|replicate|circular|wrap(?:around)?|asymmetric|one[- ]sided) padding|"
+    r"(?:vertical|horizontal) (?:stride|padding)|(?:top|bottom|left|right)(?: and (?:bottom|right))? only|"
+    r"dilat\w*|transpos\w*|(?:multiple|multi[- ]?)channels?|ceil mode|"
+    r"(?:scale|normaliz\w*|normalis\w*|negate) (?:the )?(?:input|kernel|image)|"
+    r"(?:multiply|divide) (?:the )?(?:input|kernel|image)(?: coefficients)? by\s+\d|"
+    r"(?:implement|program) (?:a|an|the) (?:widget|simulator|stepper)|"
+    r"(?:source|javascript|typescript|python|html|react) code|"
+    r"(?:write|show|give me) (?:the |some )?(?:code|implementation)|"
+    r"(?:no|skip|omit|without|(?:do not|don['’]t) (?:show|make|build|include)) (?:the |an? )?"
+    r"(?:widget|simulator|stepper)|(?:just|only) (?:plain )?text)\b", re.I,
+)
+_CONV_SCALAR_END = r"(?!\w|\.\d|\s*(?:[×*/]|x\s*\d|[-–]\s*\d|(?:and|or|to)\s+\d))"
+_CONV_STRIDE = re.compile(r"\bstride\s*(?:[:=]\s*|of\s+|is\s+)?([0-9]+)" + _CONV_SCALAR_END, re.I)
+_CONV_PADDING = re.compile(r"\bpadding\s*(?:[:=]\s*|of\s+|is\s+)?([0-9]+)" + _CONV_SCALAR_END, re.I)
+_CONV_NO_PADDING = re.compile(r"\b(?:no|without) (?:any )?padding\b", re.I)
+_NUMERIC_JSON = json.JSONDecoder()
+
+
+def _conv_matrix(text, label):
+    matches = list(label.finditer(text))
+    if len(matches) != 1:
+        return None
+    start = matches[0].end()
+    end = start
+    rows = []
+    try:
+        while True:
+            data, end = _NUMERIC_JSON.raw_decode(text, end)
+            if not isinstance(data, list) or not data:
+                return None
+            separator = _CONV_ROW_SEPARATOR.match(text, end)
+            if isinstance(data[0], list):
+                if rows or separator:
+                    return None
+                rows = data
+                break
+            rows.append(data)
+            if not separator:
+                break
+            end = separator.end()
+    except (ValueError, RecursionError):
+        return None
+    if _CONV_MATRIX_TRANSFORM.search(text[end:]):
+        return None
+    return rows, start, end
+
+
+def _conv2d_problem(message):
+    if (not _CONV_CROSS_CORRELATION.search(message) or not _CONV_NO_FLIP.search(message)
+            or tutor_modes.uses_only_supplied_source(message)):
+        return None
+    directives = _CONV_NO_FLIP.sub("", message)
+    if _DECLINES_CONTROL.search(directives) or _CONV_OUTSIDE_WIDGET.search(directives):
+        return None
+    text = message.replace("−", "-").replace("`", "")
+    image, kernel = _conv_matrix(text, _CONV_INPUT), _conv_matrix(text, _CONV_KERNEL)
+    if not image or not kernel:
+        return None
+    outside = text
+    for start, end in sorted(((image[1], image[2]), (kernel[1], kernel[2])), reverse=True):
+        outside = outside[:start] + " " + outside[end:]
+    stride = _CONV_STRIDE.findall(outside)
+    padding = _CONV_PADDING.findall(outside) + ["0"] * len(_CONV_NO_PADDING.findall(outside))
+    if "[" in outside or "]" in outside or len(stride) != 1 or len(padding) != 1:
+        return None
+    params = {"input": image[0], "kernel": kernel[0], "stride": int(stride[0]), "padding": int(padding[0])}
+    visual = {"sim_id": "conv2d-stepper", "params": params}
+    if not render_sims.parse_sim(json.dumps(visual)):
+        return None
+    # A single output cell cannot demonstrate stepping between windows.
+    output_shape = [(n + 2 * params["padding"] - k) // params["stride"] + 1
+                    for n, k in ((len(image[0]), len(kernel[0])), (len(image[0][0]), len(kernel[0][0])))]
+    return visual if output_shape[0] * output_shape[1] >= 2 else None
 
 
 def _spanish_past_scene(message):
@@ -299,6 +385,8 @@ def select(course, message, requested_mode, approach):
         return _spanish_past_scene(message)
     if course == "cloud-computing":
         return _required_tier_availability(message)
+    if tutor_modes.requests_supplied_conv2d(course, message):
+        return _conv2d_problem(message)
     if course != "math-analysis":
         return None
     text = _math_text(message)
