@@ -433,12 +433,22 @@ def test_math_visuals_verify_endpoints_and_strict_epsilon_on_a_phone(harness, tm
     trial.fill("25")
     assert "1/25 = 0.04" in move(4)
     assert "starting term fails" in page.locator('output').inner_text()
+    chart = page.get_by_role("img", name="Boundary detail", exact=False)
+    assert chart.get_attribute("aria-label") == "Boundary detail of the distance to zero. n = 25: on boundary. n = 26: first inside ε = 0.04."
+    assert chart.get_by_text("n = 25", exact=True).is_visible() and chart.get_by_text("n = 26", exact=True).is_visible()
+    points = chart.locator('circle[data-index="25"], circle[data-index="26"]').evaluate_all("(points) => points.map(p => +p.getAttribute('cy'))")
+    assert points[1] - points[0] > 10
+    page.get_by_role("button", name="Show whole sequence").press("Enter")
+    assert page.get_by_role("img", name="Sequence terms and tolerance band around zero").is_visible()
+    page.get_by_role("button", name="Show boundary detail").press("Enter")
+    assert chart.is_visible()
     page.get_by_text("Compare nearby terms", exact=True).click()
     assert page.locator('tbody tr').all_inner_texts() == [
         "24\t1/24\tNo · outside", "25\t1/25\tNo · on boundary", "26\t1/26\tYes"]
     trial.press("ArrowUp")
     assert "1/26 < 0.04. The entire tail fits" in page.locator('output').inner_text()
     assert "1/26 > 0.03" in move(3)
+    assert "n = 33: above band. n = 34: first inside" in chart.get_attribute("aria-label")
     trial.fill("")
     assert "Enter a whole starting index" in page.locator('output').inner_text()
     trial.fill("200")
@@ -446,3 +456,7 @@ def test_math_visuals_verify_endpoints_and_strict_epsilon_on_a_phone(harness, tm
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.get_by_role("combobox", name="Sequence").select_option("alternating")
     assert "No N works" in page.locator('output').inner_text()
+    assert page.get_by_role("button", name="Show boundary detail").count() == 0
+    assert "on the boundary" in move(100)
+    page.get_by_role("combobox", name="Sequence").select_option("alternating_reciprocal")
+    assert "distance to zero. n = 1: on boundary. n = 2: first inside" in chart.get_attribute("aria-label")
