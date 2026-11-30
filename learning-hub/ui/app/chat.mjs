@@ -164,11 +164,11 @@ export function contentText(content) {
 }
 
 /** Hide internal steering annotations from learner-visible tutor messages. */
-export function displayText(content) {
-  return contentText(content)
+export function displayText(content, preserveSpacing = false) {
+  const visible = contentText(content)
     .replace(/^\s*\[STEERING\b[^\]]*\]\s*$/gim, '')
-    .replace(/\[STEERING\b[^\]]*\]/gi, '')
-    .replace(/\n{3,}/g, '\n\n').trim();
+    .replace(/\[STEERING\b[^\]]*\]/gi, '');
+  return preserveSpacing ? visible : visible.replace(/\n{3,}/g, '\n\n').trim();
 }
 
 function normalizeCourseReferences(rows) {
@@ -202,6 +202,9 @@ export function workedVisuals(rows, busy) {
       failed = false;
     } else if (row.role === 'assistant' || row.role === 'streaming') {
       if (spec?.kind === 'interval-entry' && spec.solo) byReply.set(row, {kind: 'interval-pending'});
+      if (spec?.kind === 'chronology') {
+        byReply.set(row, {kind: row.role === 'streaming' && !row.stopped ? 'chronology-pending' : 'chronology-notes'});
+      }
       answer = row;
     } else if (row.role === 'stopped' || (row.role === 'error' && !row.retrying)) {
       failed = true;
@@ -218,6 +221,7 @@ export function normalizeRows(data) {
   const rows = Array.isArray(data?.messages) ? data.messages : [];
   const out = [];
   let latestReply = null;
+  let chronology = false;
   for (const m of rows) {
     if (!m || typeof m !== 'object') continue;
     if (m.role === 'done' && latestReply && !latestReply.completion) latestReply.completion = 'complete';
@@ -232,7 +236,7 @@ export function normalizeRows(data) {
       continue;
     }
     const role = String(m.role || 'step');
-    const row = {role, content: ['assistant', 'streaming'].includes(role) ? displayText(m.content) : contentText(m.content), seq, cls: m.cls || ''};
+    const row = {role, content: ['assistant', 'streaming'].includes(role) ? displayText(m.content, chronology) : contentText(m.content), seq, cls: m.cls || ''};
     if ((row.role === 'system' || row.role === 'notice' || row.role === 'info')
         && /^ℹ?\s*Your kiro-cli telemetry is off\b/i.test(row.content.trim())) {
       continue;
@@ -251,9 +255,10 @@ export function normalizeRows(data) {
         row.workedVisual = {kind: 'interval-entry', solo: entry === 'solo'};
       }
       if (!row.workedVisual) {
-        const chronology = normalizeChronology(m.meta?.learningHubChronology, row.content);
-        if (chronology) row.workedVisual = chronology;
+        const order = normalizeChronology(m.meta?.learningHubChronology, row.content);
+        if (order) row.workedVisual = order;
       }
+      chronology = row.workedVisual?.kind === 'chronology';
       const scenario = m.meta?.learningHubRequestedScenario;
       if (!row.workedVisual && ['compare', 'reveal', 'proportion'].includes(scenario)) {
         row.workedVisual = {kind: 'scenario', mode: scenario};

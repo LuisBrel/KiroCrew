@@ -1,0 +1,21 @@
+I'll help you sort these two evidence cards by when they were written, then think about what else to check. Let me set up the ordering exercise first.
+
+<lh-sim type="argument-evidence-mapper" title="Sort evidence cards by date">
+<cards>
+<card id="card1" date="1848" content="Town diary dated 1848: says the old bridge closed." />
+<card id="card2" date="1905" content="1905 memoir: says the old bridge stayed open." />
+</cards>
+<instruction>Drag or use the Move up / Move down buttons to arrange the cards in chronological order (by when each was written). Then click Check order.</instruction>
+<expected_order>["card1", "card2"]</expected_order>
+</lh-sim>
+
+The two cards to sort:
+
+1. **Town diary dated 1848** — says the old bridge closed.
+2. **1905 memoir** — says the old bridge stayed open.
+
+Use the **Move up** and **Move down** buttons (not dragging) to arrange them from earliest to latest, then click **Check order**.
+
+Once you've checked the order, tell me what you think. Then we'll decide **what else to check** before making a judgment — and I'll keep that judgment open, as you asked.
+
+What else do you think a historian should look at before deciding which source is more reliable?

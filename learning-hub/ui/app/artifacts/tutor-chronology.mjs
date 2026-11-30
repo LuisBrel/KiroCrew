@@ -1,5 +1,6 @@
 /** A local practice check for the exact dated cards bound by the Tutor gateway. */
 import {button, h} from '../dom.mjs';
+import {enhanceCode} from '../render-client.mjs';
 
 const DATE = /^[1-9][0-9]{3}(?:-[0-9]{2}-[0-9]{2})?$/;
 const SOURCE_DATE = /(?<![\p{L}\p{N}_/−-])[1-9][0-9]{3}(?:-[0-9]{2}-[0-9]{2})?(?![\p{L}\p{N}_/−-])/gu;
@@ -67,4 +68,18 @@ export function appendChronology(root, {cards, direction}) {
   const region = h('section', {class: 'lh-card lh-stack lh-tutor-chronology', dataset: {part: 'chronology'}, attrs: {'aria-label': label}},
     h('strong', {text: label}), h('p', {text: `Arrange the cards from ${sequence}, then check your order.`}), list, check, status);
   root.appendChild(region);
+}
+
+export function chronologyReply(root, content, spec, win) {
+  if (spec) appendChronology(root, spec);
+  const notes = h('div', {class: 'lh-chronology-notes-body', hidden: true},
+    h('pre', {class: 'md-code'}, h('code', {text: content})));
+  enhanceCode(notes, {win});
+  const copy = notes.querySelector('.lh-copy');
+  copy?.setAttribute('aria-label', 'Copy tutor notes');
+  copy?.setAttribute('title', 'Copy tutor notes');
+  const disclosure = h('details', {class: 'lh-chronology-notes'},
+    h('summary', {text: 'Tutor notes'}), notes);
+  disclosure.addEventListener('toggle', () => { notes.hidden = !disclosure.open; });
+  root.appendChild(disclosure);
 }

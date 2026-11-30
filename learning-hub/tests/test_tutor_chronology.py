@@ -36,6 +36,8 @@ def test_chronology_preserves_the_supplied_observation_and_its_original_date():
     HISTORY + ' I want to practice independently.',
     HISTORY + ' Wait for my attempt in chat.',
     HISTORY + ' Give me the correct order.',
+    HISTORY + ' Show the order immediately.',
+    HISTORY + ' Sort the cards for me.',
     HISTORY.replace('Let me sort two evidence cards by when they were written, then decide what else to check.',
                     'Explain which document was written earlier.'),
     HISTORY.replace('Let me sort two evidence cards by when they were written, then decide what else to check.',

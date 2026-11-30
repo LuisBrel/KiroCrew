@@ -23,7 +23,8 @@ _DECLINES = re.compile(
     r"\b(?:cards?|widgets?|controls?|buttons?|interact\w*|karten|botones?)\b", re.I,
 )
 _ASKS_FOR_ANSWER = re.compile(
-    r"\b(?:give|tell|show) me (?:the|your) (?:sorted|correct|chronological) order\b|"
+    r"\b(?:give|tell|show|provide) (?:me )?(?:the|your) (?:(?:sorted |correct |chronological )?order|answer|solution)\b|"
+    r"\b(?:sort|arrange|order) (?:them|the cards|these cards) for me\b|"
     r"\b(?:wait for my|until i (?:send|submit|reply|respond))\b", re.I,
 )
 _REVERSE = re.compile(
@@ -81,7 +82,7 @@ def select(course_id: str, message: str) -> dict | None:
 GUIDANCE = (
     " The app will show an interactive ordering exercise containing the learner's exact dated cards. "
     "Point to the Move up, Move down and Check order buttons. The cards use buttons, so do not describe dragging. "
-    "Leave the order and its result to the exercise. "
+    "Leave the order and its result to the exercise. The reply is available as Tutor notes after the exercise. "
     "If they ask what else to check, ask what independent record could help without giving a conclusion. "
     "A correct chronology does not establish which source is reliable or earn a grade. Leave card markup to the app."
 )

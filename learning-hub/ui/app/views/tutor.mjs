@@ -44,7 +44,7 @@ import {openOutreachDialog} from './tutor-outreach.mjs';
 import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.mjs';
 import {createLessonFind} from '../lesson-find.mjs';
 import {appendIntervalPractice} from './tutor-interval.mjs';
-import {appendChronology} from '../artifacts/tutor-chronology.mjs';
+import {chronologyReply} from '../artifacts/tutor-chronology.mjs';
 import {hydrateProportions} from './tutor-proportion.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
@@ -1239,6 +1239,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (!current()) return;
       lastRenderAt = Date.now();
       const id = ++version;
+      if (['chronology', 'chronology-notes'].includes(next.replyVisual?.kind)) {
+        content.replaceChildren();
+        chronologyReply(content, next.content, next.replyVisual.kind === 'chronology' ? next.replyVisual : null, win);
+        bubble.dataset.render = 'escaped';
+        delete bubble.dataset.truncated;
+        item.done = Promise.resolve({render: null, bubble});
+        pin();
+        return;
+      }
       const staged = h('div');
       const scenario = hydrate && next.replyVisual?.kind === 'scenario' ? next.replyVisual.mode : undefined;
       item.done = render.intoResult(staged, next.content, {scenario}).then(out => {
@@ -1258,7 +1267,6 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             });
             if (next.replyVisual && !staged.dataset.truncated) {
               if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
-              else if (next.replyVisual.kind === 'chronology') appendChronology(staged, next.replyVisual);
               else if (!scenario) appendWorkedVisual(staged, next.replyVisual);
             }
             for (const comparison of staged.querySelectorAll('[data-part="scenario"][data-mode="compare"]')) {
@@ -1318,6 +1326,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       let row = raw;
       if (replyVisual?.kind === 'interval-pending') {
         row = {...raw, content: raw.stopped ? 'The interval exercise stopped.' : 'Waiting for the complete exercise.'};
+      } else if (replyVisual?.kind === 'chronology-pending') {
+        row = {...raw, content: 'Preparing the chronology exercise.'};
       } else if (replyVisual) {
         row = {...raw, replyVisual};
       }
