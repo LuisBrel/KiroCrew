@@ -1736,7 +1736,68 @@
           "teaching_mode": "language",
           "priority": "HIGH",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.0.sections.0.why_it_matters).",
-          "explanation": "Use Sie with an unfamiliar adult in a public office. At work, follow the agreed form in that team. A colleague who says Wir duzen uns hier has explicitly set a different convention. Keep the verb and pronoun together.\n\nIn a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here."
+          "explanation": "Use Sie with an unfamiliar adult in a public office. At work, follow the agreed form in that team. A colleague who says Wir duzen uns hier has explicitly set a different convention. Keep the verb and pronoun together.\n\nIn a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here.",
+          "visuals": [
+            {
+              "id": "german-a1-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary theme 1 (Greetings and introductions); A1 grammar (personal pronouns, present tense, W-questions)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Begrüßung und Vorstellung (Greetings and introductions) · learning map",
+              "root": "Begrüßung und Vorstellung (Greetings and introductions)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can greet people and take my leave using simple everyday expressions."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can introduce myself, say my name, and ask someone their name."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can say where I come from, where I live, and which languages I speak."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can choose between the informal (du) and formal (Sie) form when addressing someone."
+                },
+                {
+                  "label": "heißen (to be called) - present tense",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "sein (to be) - present tense (irregular)",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "kommen / wohnen (regular -en verbs) - present tense",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "W-questions for introductions",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two students meet at a language school and use the informal du."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two colleagues meet for the first time and use the formal Sie."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Begrüßung und Vorstellung (Greetings and introductions) includes: Can do: I can greet people and take my leave using simple everyday expressions.; Can do: I can introduce myself, say my name, and ask someone their name.; Can do: I can say where I come from, where I live, and which languages I speak.; Can do: I can choose between the informal (du) and formal (Sie) form when addressing someone.; heißen (to be called) - present tense: Form control; sein (to be) - present tense (irregular): Form control; kommen / wohnen (regular -en verbs) - present tense: Form control; W-questions for introductions: Form control; Interaction: Two students meet at a language school and use the informal du.; Interaction: Two colleagues meet for the first time and use the formal Sie..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "1.2",
@@ -2634,7 +2695,60 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.0.sections.1.summary)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.0.sections.1.summary).",
+          "visuals": [
+            {
+              "id": "german-a1-section-1-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary theme 2 (The alphabet and pronunciation); Pronunciation notes for beginners"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Das Alphabet und Aussprache (Alphabet and pronunciation) · learning map",
+              "root": "Das Alphabet und Aussprache (Alphabet and pronunciation)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can recite the German alphabet and name individual letters."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can spell my own name and simple words aloud (buchstabieren)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can recognise and pronounce the umlauts ä, ö, ü and the letter ß."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can ask someone to repeat or spell something slowly."
+                },
+                {
+                  "label": "Das deutsche Alphabet (letter names)",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Umlaute und ß (special characters)",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Key sound combinations",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A receptionist takes a guest's name and asks him to spell it."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Das Alphabet und Aussprache (Alphabet and pronunciation) includes: Can do: I can recite the German alphabet and name individual letters.; Can do: I can spell my own name and simple words aloud (buchstabieren).; Can do: I can recognise and pronounce the umlauts ä, ö, ü and the letter ß.; Can do: I can ask someone to repeat or spell something slowly.; Das deutsche Alphabet (letter names): Form control; Umlaute und ß (special characters): Form control; Key sound combinations: Form control; Interaction: A receptionist takes a guest's name and asks him to spell it..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "1.3",
@@ -3577,7 +3691,64 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a1-section-1-3-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary theme 3 (Numbers 0-100 and counting); A1 grammar (numbers 0-100, prices)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Zahlen 0-100 (Numbers 0-100) · learning map",
+              "root": "Zahlen 0-100 (Numbers 0-100)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can count from 0 to 100 in German."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can understand and say prices, ages, and telephone numbers."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can give my age using 'Ich bin ... Jahre alt'."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can ask 'how much / how many' with wie viel and wie viele."
+                },
+                {
+                  "label": "Zahlen 0-20",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Die Zehner (tens) 10-100",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Compound numbers 21-99 (ones + und + tens)",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A course teacher fills in a registration card and asks a student for basic details."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A guest orders and asks for the price."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Zahlen 0-100 (Numbers 0-100) includes: Can do: I can count from 0 to 100 in German.; Can do: I can understand and say prices, ages, and telephone numbers.; Can do: I can give my age using 'Ich bin ... Jahre alt'.; Can do: I can ask 'how much / how many' with wie viel and wie viele.; Zahlen 0-20: Form control; Die Zehner (tens) 10-100: Form control; Compound numbers 21-99 (ones + und + tens): Form control; Interaction: A course teacher fills in a registration card and asks a student for basic details.; Interaction: A guest orders and asks for the price..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -5743,7 +5914,64 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a1-section-2-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary theme 4 (Family and people) and theme 5 (Personal information: age, marital status, profession, nationality); A1 grammar inventory (nouns: gender, definite/indefinite articles, plural formation)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Familie und Personen (Family and people) · learning map",
+              "root": "Familie und Personen (Family and people)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Name the members of a family and other everyday people with the correct article and plural."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Introduce a person and say who they are ('Das ist mein/meine ...')."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "State and ask about someone's profession, age, marital status, and nationality."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Describe what a person is like with simple adjectives (nett, freundlich, lustig)."
+                },
+                {
+                  "label": "Kinship and people nouns — article and plural",
+                  "detail": "Many kinship nouns add an umlaut in the plural (Vater → Väter, Mutter → Mütter, Sohn → Söhne, Tochter → Töchter, Bruder → Brüder). Some add nothing at all (der Onkel → die Onkel, das Mädchen → die Mädchen). Because the plural is unpredictable, always memorise each noun with both its article and its plural."
+                },
+                {
+                  "label": "Professions — masculine and feminine (the -in ending)",
+                  "detail": "The female form is normally the male form + -in (Lehrer → Lehrerin). A few also add an umlaut (Arzt → Ärztin, Koch → Köchin). When you simply state a profession, German uses no article: 'Ich bin Lehrer', 'Sie ist Ärztin' (I am a teacher, she is a doctor)."
+                },
+                {
+                  "label": "Introducing people: mein / meine in the nominative",
+                  "detail": "The possessive mein takes no ending before masculine and neuter nouns (mein Vater, mein Kind) and adds -e before feminine nouns and all plurals (meine Mutter, meine Eltern) — exactly like the indefinite article ein/eine. Use 'Das ist ...' for one person and 'Das sind ...' for more than one."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Anna shows Tom a photo and introduces her family members."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "At a party, Frau Weber and Herr Lang exchange information about their jobs and families using formal Sie."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Familie und Personen (Family and people) includes: Can do: Name the members of a family and other everyday people with the correct article and plural.; Can do: Introduce a person and say who they are ('Das ist mein/meine ...').; Can do: State and ask about someone's profession, age, marital status, and nationality.; Can do: Describe what a person is like with simple adjectives (nett, freundlich, lustig).; Kinship and people nouns — article and plural: Many kinship nouns add an umlaut in the plural (Vater → Väter, Mutter → Mütter, Sohn → Söhne, Tochter → Töchter, Bruder → Brüder). Some add nothing at all (der Onkel → die Onkel, das Mädchen → die Mädchen). Because the plural is unpredictable, always memorise each noun with both its article and its plural.; Professions — masculine and feminine (the -in ending): The female form is normally the male form + -in (Lehrer → Lehrerin). A few also add an umlaut (Arzt → Ärztin, Koch → Köchin). When you simply state a profession, German uses no article: 'Ich bin Lehrer', 'Sie ist Ärztin' (I am a teacher, she is a doctor).; Introducing people: mein / meine in the nominative: The possessive mein takes no ending before masculine and neuter nouns (mein Vater, mein Kind) and adds -e before feminine nouns and all plurals (meine Mutter, meine Eltern) — exactly like the indefinite article ein/eine. Use 'Das ist ...' for one person and 'Das sind ...' for more than one.; Interaction: Anna shows Tom a photo and introduces her family members.; Interaction: At a party, Frau Weber and Herr Lang exchange information about their jobs and families using formal Sie..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "2.2",
@@ -6867,7 +7095,72 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a1-section-2-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 grammar inventory (personal pronouns ich/du/er/sie/es/wir/ihr/sie/Sie; verbs present tense — irregular sein and haben; verb-second word order); A1 vocabulary theme 5 (Personal information)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Personalpronomen und \"sein\"/\"haben\" (Personal pronouns and to be / to have) · learning map",
+              "root": "Personalpronomen und \"sein\"/\"haben\" (Personal pronouns and to be / to have)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Use the correct personal pronoun as the subject of a sentence."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Choose correctly between informal (du/ihr) and formal (Sie) address."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Say who someone is and describe states and feelings using sein."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Say what someone has, including age and family, using haben."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Use the possessive articles (mein, dein, sein, ihr, unser, euer, Ihr) in the nominative."
+                },
+                {
+                  "label": "Personal pronouns (subject / nominative)",
+                  "detail": "Use du with one friend, family member, child, or animal; ihr for several such people; and Sie (always capitalised) for adults you do not know well, in one-to-one or group formal address. sie (she/they) and Sie (formal you) sound identical — only the capital letter and the context tell them apart."
+                },
+                {
+                  "label": "sein (to be) — present tense",
+                  "detail": "sein is completely irregular — memorise the whole set. It is used for identity, professions, origin, and states and feelings. Watch the spelling of ihr seid (with -d, not -t)."
+                },
+                {
+                  "label": "haben (to have) — present tense",
+                  "detail": "haben drops the -b- in du hast and er/sie/es hat. It expresses possession and family ('Ich habe zwei Kinder'). Note that age normally uses sein, not haben: 'Ich bin zwanzig Jahre alt', not 'Ich habe ...'."
+                },
+                {
+                  "label": "Possessive articles (nominative) — matching der / das / die / plural",
+                  "detail": "Every possessive works like ein/eine: no ending before masculine and neuter nouns, add -e before feminine nouns and all plurals. Note euer drops the second e when an ending is added (euer → eure). Ihr (formal 'your') is always capitalised, exactly like Sie."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Lena and Ben meet in the morning and talk about how they feel, using sein and adjectives."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two neighbours, using formal Sie, talk about their families and possessions."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Personalpronomen und \"sein\"/\"haben\" (Personal pronouns and to be / to have) includes: Can do: Use the correct personal pronoun as the subject of a sentence.; Can do: Choose correctly between informal (du/ihr) and formal (Sie) address.; Can do: Say who someone is and describe states and feelings using sein.; Can do: Say what someone has, including age and family, using haben.; Can do: Use the possessive articles (mein, dein, sein, ihr, unser, euer, Ihr) in the nominative.; Personal pronouns (subject / nominative): Use du with one friend, family member, child, or animal; ihr for several such people; and Sie (always capitalised) for adults you do not know well, in one-to-one or group formal address. sie (she/they) and Sie (formal you) sound identical — only the capital letter and the context tell them apart.; sein (to be) — present tense: sein is completely irregular — memorise the whole set. It is used for identity, professions, origin, and states and feelings. Watch the spelling of ihr seid (with -d, not -t).; haben (to have) — present tense: haben drops the -b- in du hast and er/sie/es hat. It expresses possession and family ('Ich habe zwei Kinder'). Note that age normally uses sein, not haben: 'Ich bin zwanzig Jahre alt', not 'Ich habe ...'.; Possessive articles (nominative) — matching der / das / die / plural: Every possessive works like ein/eine: no ending before masculine and neuter nouns, add -e before feminine nouns and all plurals. Note euer drops the second e when an ending is added (euer → eure). Ihr (formal 'your') is always capitalised, exactly like Sie.; Interaction: Lena and Ben meet in the morning and talk about how they feel, using sein and adjectives.; Interaction: Two neighbours, using formal Sie, talk about their families and possessions..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "visuals": [
@@ -9185,7 +9478,72 @@
           "teaching_mode": "language",
           "priority": "MEDIUM",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
-          "explanation": "In a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here."
+          "explanation": "In a German main statement, the finite or conjugated verb occupies the second constituent position. The first constituent can be a phrase like Heute Morgen. In Heute hat mir meine Nachbarin geholfen. Heute is first and hat is the finite verb. The dative pronoun mir comes before the subject meine Nachbarin. The subject often follows the finite verb in the first examples and can occur later. A verb can express a state, as in Heute bin ich müde, or work as an auxiliary, as hat does here.",
+          "visuals": [
+            {
+              "id": "german-a1-section-3-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 grammar inventory — Numbers 0–100, telling the time, days of the week; Verbs (separable verbs aufstehen, einkaufen); Word order (verb in second position)"
+                },
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary themes — 6. Daily routine and time (Wie spät ist es?, der Morgen, der Tag, die Nacht, days of the week, aufstehen, arbeiten, schlafen)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Tagesablauf und Uhrzeit (Daily routine and telling time) · learning map",
+              "root": "Tagesablauf und Uhrzeit (Daily routine and telling time)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Can ask and tell the time and handle numbers and time expressions in simple everyday exchanges."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can describe a simple daily routine from morning to night using familiar phrases."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can name the parts of the day and the seven days of the week, and refer to today, tomorrow and yesterday."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can say at what time an activity happens using um + clock time, am + day and von ... bis."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can form and position common separable verbs correctly in a main clause."
+                },
+                {
+                  "label": "Telling the time — everyday clock vs. official (24-hour) clock",
+                  "detail": "Careful: 'halb acht' means 7:30, NOT 8:30 — German counts toward the coming hour ('half to eight'). Everyday speech uses the 12-hour clock with Viertel / halb / vor / nach; timetables, radio and official appointments use the 24-hour clock (Uhr + minutes). For 'around a time' use gegen: gegen acht Uhr."
+                },
+                {
+                  "label": "Asking about the time and saying when",
+                  "detail": "To say WHEN something happens: use um + clock time (um acht Uhr), am + day (am Montag), and am + part of day (am Morgen, am Abend). Two important exceptions: 'in der Nacht' (at night) and 'um Mitternacht' (at midnight). A span uses von ... bis: von neun bis fünf."
+                },
+                {
+                  "label": "Separable verb aufstehen (to get up) — present tense",
+                  "detail": "Separable verbs (auf|stehen, auf|wachen, fern|sehen, an|fangen, auf|räumen) split in a main clause: the conjugated stem goes to position 2 and the prefix goes to the very end. In the dictionary and infinitive they stay whole (aufstehen)."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two students, Lena and Tom, meet in the hallway before class and check the time."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Anna describes her daily routine to her new roommate, Markus."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Tagesablauf und Uhrzeit (Daily routine and telling time) includes: Can do: Can ask and tell the time and handle numbers and time expressions in simple everyday exchanges.; Can do: Can describe a simple daily routine from morning to night using familiar phrases.; Can do: Can name the parts of the day and the seven days of the week, and refer to today, tomorrow and yesterday.; Can do: Can say at what time an activity happens using um + clock time, am + day and von ... bis.; Can do: Can form and position common separable verbs correctly in a main clause.; Telling the time — everyday clock vs. official (24-hour) clock: Careful: 'halb acht' means 7:30, NOT 8:30 — German counts toward the coming hour ('half to eight'). Everyday speech uses the 12-hour clock with Viertel / halb / vor / nach; timetables, radio and official appointments use the 24-hour clock (Uhr + minutes). For 'around a time' use gegen: gegen acht Uhr.; Asking about the time and saying when: To say WHEN something happens: use um + clock time (um acht Uhr), am + day (am Montag), and am + part of day (am Morgen, am Abend). Two important exceptions: 'in der Nacht' (at night) and 'um Mitternacht' (at midnight). A span uses von ... bis: von neun bis fünf.; Separable verb aufstehen (to get up) — present tense: Separable verbs (auf|stehen, auf|wachen, fern|sehen, an|fangen, auf|räumen) split in a main clause: the conjugated stem goes to position 2 and the prefix goes to the very end. In the dictionary and infinitive they stay whole (aufstehen).; Interaction: Two students, Lena and Tom, meet in the hallway before class and check the time.; Interaction: Anna describes her daily routine to her new roommate, Markus..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "3.2",
@@ -11818,7 +12176,72 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a1-section-3-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 grammar inventory — Verbs, present tense: regular verbs (machen, wohnen, spielen, lernen); Word order (verb in second position)"
+                },
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary themes — 7. Hobbies and free time (das Hobby, Fußball spielen, lesen, Musik hören, schwimmen, Freizeit)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Hobbys und regelmäßige Verben (Hobbies and regular verbs) · learning map",
+              "root": "Hobbys und regelmäßige Verben (Hobbies and regular verbs)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Can describe hobbies and free-time activities using simple phrases and sentences."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can ask and answer simple questions about what someone likes doing."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can conjugate common regular present-tense verbs correctly, including -t/-d stems."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can express likes and preferences with gern, lieber and am liebsten."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can say how often an activity happens using basic frequency adverbs."
+                },
+                {
+                  "label": "Regular (weak) verb spielen — present tense endings",
+                  "detail": "Take the infinitive (spielen), remove -en to get the stem (spiel-), and add the ending for each person. The same six endings work for machen, hören, kochen, lernen, tanzen, üben and most other regular verbs."
+                },
+                {
+                  "label": "Spelling rule: stems ending in -t or -d (arbeiten, finden)",
+                  "detail": "When the stem ends in -t or -d (arbeit-, find-, and also many with -m/-n like öffnen), insert an -e- in the du, er/sie/es and ihr forms so the ending is pronounceable: du arbeitest, er findet. Also note -n verbs like wandern/sammeln drop the stem -e in the ich form: ich wandere/sammle."
+                },
+                {
+                  "label": "Expressing likes and preferences with gern / lieber / am liebsten and frequency",
+                  "detail": "'gern', 'lieber' and 'am liebsten' come right after the conjugated verb (Ich koche gern). Frequency adverbs (immer, oft, manchmal, selten, nie) also follow the verb, or can start the sentence — but then the verb still stays in position 2: 'Manchmal koche ich.'"
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Sara and Ben chat about their hobbies during a break."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two friends, Nina and Paul, look for a shared activity for the weekend."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Hobbys und regelmäßige Verben (Hobbies and regular verbs) includes: Can do: Can describe hobbies and free-time activities using simple phrases and sentences.; Can do: Can ask and answer simple questions about what someone likes doing.; Can do: Can conjugate common regular present-tense verbs correctly, including -t/-d stems.; Can do: Can express likes and preferences with gern, lieber and am liebsten.; Can do: Can say how often an activity happens using basic frequency adverbs.; Regular (weak) verb spielen — present tense endings: Take the infinitive (spielen), remove -en to get the stem (spiel-), and add the ending for each person. The same six endings work for machen, hören, kochen, lernen, tanzen, üben and most other regular verbs.; Spelling rule: stems ending in -t or -d (arbeiten, finden): When the stem ends in -t or -d (arbeit-, find-, and also many with -m/-n like öffnen), insert an -e- in the du, er/sie/es and ihr forms so the ending is pronounceable: du arbeitest, er findet. Also note -n verbs like wandern/sammeln drop the stem -e in the ich form: ich wandere/sammle.; Expressing likes and preferences with gern / lieber / am liebsten and frequency: 'gern', 'lieber' and 'am liebsten' come right after the conjugated verb (Ich koche gern). Frequency adverbs (immer, oft, manchmal, selten, nie) also follow the verb, or can start the sentence — but then the verb still stays in position 2: 'Manchmal koche ich.'; Interaction: Sara and Ben chat about their hobbies during a break.; Interaction: Two friends, Nina and Paul, look for a shared activity for the weekend..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -14296,7 +14719,64 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C3 later-section-depends): HIGH because a later section builds on it by number (units.3.sections.1.summary)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C3 later-section-depends): HIGH because a later section builds on it by number (units.3.sections.1.summary).",
+          "visuals": [
+            {
+              "id": "german-a1-section-4-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary theme 8 (Food and drink); A1 grammar inventory (present tense: stem-changing verbs essen, the modal möchten)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Essen und Trinken (Food and drink) · learning map",
+              "root": "Essen und Trinken (Food and drink)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Name common foods, drinks, and the three main meals in German."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Say what I eat and drink and whether I like it (Ich esse gern ..., Ich mag ..., Das schmeckt gut)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Make a polite request or order using Ich möchte ... , bitte."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Conjugate essen (stem change e -> i), trinken (regular), möchten, and mögen in the present tense."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Take part in a simple cafe conversation: understand the waiter and order food and a drink."
+                },
+                {
+                  "label": "Present tense: essen (e -> i stem change) vs trinken (regular)",
+                  "detail": "essen is a stem-changing verb: the e becomes i in the du and er/sie/es forms (du isst, er isst). Because the stem already ends in -s, du adds only -t, so du isst looks the same as er isst. trinken is fully regular - a useful contrast."
+                },
+                {
+                  "label": "möchten (would like) and mögen (to like)",
+                  "detail": "Use möchten for a polite request or order (Ich möchte einen Kaffee = I would like a coffee). Use mögen for general liking (Ich mag Käse = I like cheese). Note that ich and er/sie/es share the same form in both verbs (möchte; mag)."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A guest orders a drink and something to eat. The waiter uses the polite Sie form."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two friends, Lena and Jonas, talk about what they eat and drink for breakfast. They use the informal du."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Essen und Trinken (Food and drink) includes: Can do: Name common foods, drinks, and the three main meals in German.; Can do: Say what I eat and drink and whether I like it (Ich esse gern ..., Ich mag ..., Das schmeckt gut).; Can do: Make a polite request or order using Ich möchte ... , bitte.; Can do: Conjugate essen (stem change e -> i), trinken (regular), möchten, and mögen in the present tense.; Can do: Take part in a simple cafe conversation: understand the waiter and order food and a drink.; Present tense: essen (e -> i stem change) vs trinken (regular): essen is a stem-changing verb: the e becomes i in the du and er/sie/es forms (du isst, er isst). Because the stem already ends in -s, du adds only -t, so du isst looks the same as er isst. trinken is fully regular - a useful contrast.; möchten (would like) and mögen (to like): Use möchten for a polite request or order (Ich möchte einen Kaffee = I would like a coffee). Use mögen for general liking (Ich mag Käse = I like cheese). Note that ich and er/sie/es share the same form in both verbs (möchte; mag).; Interaction: A guest orders a drink and something to eat. The waiter uses the polite Sie form.; Interaction: Two friends, Lena and Jonas, talk about what they eat and drink for breakfast. They use the informal du..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "4.2",
@@ -16657,7 +17137,68 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a1-section-4-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary theme 9 (Shopping); A1 grammar inventory (cases: nominative and accusative, accusative of the indefinite article einen/eine/ein and kein; numbers/prices)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Im Geschäft: Artikel und Akkusativ (In the shop: articles and the accusative) · learning map",
+              "root": "Im Geschäft: Artikel und Akkusativ (In the shop: articles and the accusative)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Name common shops and places to buy food (Geschäft, Markt, Bäckerei, Supermarkt, Kaufhaus)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Ask for goods with a quantity or packaging: ein Kilo Kartoffeln, hundert Gramm Käse, eine Flasche Wasser, ein Stück Kuchen."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Ask about and understand a price and pay (Wie viel kostet das? Ich möchte bezahlen. Bar oder mit Karte?)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Use the accusative for the direct object: den/einen/keinen for masculine, and the unchanged die/das/eine/kein forms."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Negate an order or statement with kein/keine (Ich möchte keinen Salat / Ich habe kein Kleingeld)."
+                },
+                {
+                  "label": "Nominative -> Accusative: the definite article (only masculine changes)",
+                  "detail": "The accusative is the case of the direct object (the thing that gets bought, eaten, needed, taken). Only the masculine article changes: der -> den. Neuter, feminine, and plural articles stay exactly the same. This is the single most important A1 case rule."
+                },
+                {
+                  "label": "Indefinite article ein and negative kein in the accusative",
+                  "detail": "In the accusative, masculine ein becomes einen and kein becomes keinen. All other forms are unchanged: ein/eine/kein/keine. Use kein/keine to say you do not want or do not have a noun: Ich möchte keinen Kaffee; Ich habe kein Kleingeld. (Remember: nicht negates verbs and adjectives, kein negates a noun.)"
+                },
+                {
+                  "label": "Present tense: nehmen (e -> i / irregular stem change)",
+                  "detail": "nehmen is a stem-changing verb like essen: the vowel changes to i and the consonant doubles in the du and er/sie/es forms (du nimmst, er nimmt). It is very common in shops: Ich nehme den Käse und eine Flasche Wasser (I'll take the cheese and a bottle of water)."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A customer buys fruit and vegetables at a market stall. Note the accusative forms and the quantities."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A customer pays at the supermarket checkout and chooses how to pay."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Im Geschäft: Artikel und Akkusativ (In the shop: articles and the accusative) includes: Can do: Name common shops and places to buy food (Geschäft, Markt, Bäckerei, Supermarkt, Kaufhaus).; Can do: Ask for goods with a quantity or packaging: ein Kilo Kartoffeln, hundert Gramm Käse, eine Flasche Wasser, ein Stück Kuchen.; Can do: Ask about and understand a price and pay (Wie viel kostet das? Ich möchte bezahlen. Bar oder mit Karte?).; Can do: Use the accusative for the direct object: den/einen/keinen for masculine, and the unchanged die/das/eine/kein forms.; Can do: Negate an order or statement with kein/keine (Ich möchte keinen Salat / Ich habe kein Kleingeld).; Nominative -> Accusative: the definite article (only masculine changes): The accusative is the case of the direct object (the thing that gets bought, eaten, needed, taken). Only the masculine article changes: der -> den. Neuter, feminine, and plural articles stay exactly the same. This is the single most important A1 case rule.; Indefinite article ein and negative kein in the accusative: In the accusative, masculine ein becomes einen and kein becomes keinen. All other forms are unchanged: ein/eine/kein/keine. Use kein/keine to say you do not want or do not have a noun: Ich möchte keinen Kaffee; Ich habe kein Kleingeld. (Remember: nicht negates verbs and adjectives, kein negates a noun.); Present tense: nehmen (e -> i / irregular stem change): nehmen is a stem-changing verb like essen: the vowel changes to i and the consonant doubles in the du and er/sie/es forms (du nimmst, er nimmt). It is very common in shops: Ich nehme den Käse und eine Flasche Wasser (I'll take the cheese and a bottle of water).; Interaction: A customer buys fruit and vegetables at a market stall. Note the accusative forms and the quantities.; Interaction: A customer pays at the supermarket checkout and chooses how to pay..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -18629,7 +19170,56 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a1-section-5-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A1_German_Reference.md",
+                  "location": "A1 vocabulary theme 10 (Home and furniture); A1 grammar inventory: nouns/articles, plural formation basics, accusative (es gibt)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Wohnung und Möbel (Home and furniture) · learning map",
+              "root": "Wohnung und Möbel (Home and furniture)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Can name the rooms of a home and common furniture and appliances with the correct article."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can describe my home in simple sentences (Meine Wohnung hat drei Zimmer; die Küche ist hell)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can say what furniture is in a room using es gibt + the accusative."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can form the plural of everyday household nouns."
+                },
+                {
+                  "label": "es gibt + Akkusativ (there is / there are)",
+                  "detail": "es gibt is always followed by the accusative. Only the masculine article changes shape: ein -> einen. Beispiel: Im Wohnzimmer gibt es einen Tisch, ein Sofa und eine Lampe."
+                },
+                {
+                  "label": "Plural der Möbel und Zimmer (plural formation basics)",
+                  "detail": "German has several plural patterns and no single rule, so learn each noun with its plural. In the plural the article is always die (nominative), whatever the singular gender was."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Anna shows her friend Ben around her new apartment."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Wohnung und Möbel (Home and furniture) includes: Can do: Can name the rooms of a home and common furniture and appliances with the correct article.; Can do: Can describe my home in simple sentences (Meine Wohnung hat drei Zimmer; die Küche ist hell).; Can do: Can say what furniture is in a room using es gibt + the accusative.; Can do: Can form the plural of everyday household nouns.; es gibt + Akkusativ (there is / there are): es gibt is always followed by the accusative. Only the masculine article changes shape: ein -> einen. Beispiel: Im Wohnzimmer gibt es einen Tisch, ein Sofa und eine Lampe.; Plural der Möbel und Zimmer (plural formation basics): German has several plural patterns and no single rule, so learn each noun with its plural. In the plural the article is always die (nominative), whatever the singular gender was.; Interaction: Anna shows her friend Ben around her new apartment..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "5.2",
@@ -43371,7 +43961,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "c80e755ea1fd775bff182ee683807ccfe12199440d6f35fc782e6b0eae44d11c",
+    "content_sha256": "7f70147e453931d9f0af580d361f609c7cde532a3d3b252f74afcb0e871e8d05",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

@@ -1560,7 +1560,68 @@
           "teaching_mode": "language",
           "priority": "MEDIUM",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
-          "explanation": "The same verb can take different auxiliaries with different constructions. Ich bin nach Hause gefahren describes the driver's change of place. Ich habe das Auto in die Garage gefahren presents das Auto as the direct object. Ich bin zu Hause geblieben uses sein with bleiben even though the person stayed in place."
+          "explanation": "The same verb can take different auxiliaries with different constructions. Ich bin nach Hause gefahren describes the driver's change of place. Ich habe das Auto in die Garage gefahren presents das Auto as the direct object. Ich bin zu Hause geblieben uses sein with bleiben even though the person stayed in place.",
+          "visuals": [
+            {
+              "id": "german-a2-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 grammar inventory: the perfect tense (Perfekt); A2 vocab themes 1 (past-time expressions); sample A2 dialogue"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Das Perfekt: über Vergangenes sprechen (The perfect tense) · learning map",
+              "root": "Das Perfekt: über Vergangenes sprechen (The perfect tense)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can say what I did yesterday and at the weekend using the perfect tense."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can narrate a short sequence of everyday past events (first, then, finally)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can ask and answer simple questions about past experiences."
+                },
+                {
+                  "label": "Perfekt: sentence structure (position 2 + end)",
+                  "detail": "In the simple declarative main clauses shown, the finite auxiliary is in position two and the participle closes the verbal bracket. This table does not define every question, subordinate clause or verb cluster."
+                },
+                {
+                  "label": "haben (present) - the most common Perfekt auxiliary",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "sein (present) - auxiliary for movement / change of state",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Past-participle formation by verb type",
+                  "detail": "Regular = ge...(e)t; irregular = ge...en (often with vowel change); separable inserts -ge- after the prefix; verbs on -ieren and inseparable prefixes (be-, ver-, er-, ent-) take NO ge-."
+                },
+                {
+                  "label": "haben vs sein: how to choose the auxiliary",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two colleagues, Lena and Tim, chat on Monday morning about their weekend."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Sara tells her friend Max about her busy day, using time markers to order the events."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Das Perfekt: über Vergangenes sprechen (The perfect tense) includes: Can do: I can say what I did yesterday and at the weekend using the perfect tense.; Can do: I can narrate a short sequence of everyday past events (first, then, finally).; Can do: I can ask and answer simple questions about past experiences.; Perfekt: sentence structure (position 2 + end): In the simple declarative main clauses shown, the finite auxiliary is in position two and the participle closes the verbal bracket. This table does not define every question, subordinate clause or verb cluster.; haben (present) - the most common Perfekt auxiliary: Form control; sein (present) - auxiliary for movement / change of state: Form control; Past-participle formation by verb type: Regular = ge...(e)t; irregular = ge...en (often with vowel change); separable inserts -ge- after the prefix; verbs on -ieren and inseparable prefixes (be-, ver-, er-, ent-) take NO ge-.; haben vs sein: how to choose the auxiliary: Form control; Interaction: Two colleagues, Lena and Tim, chat on Monday morning about their weekend.; Interaction: Sara tells her friend Max about her busy day, using time markers to order the events..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "1.2",
@@ -3608,7 +3669,68 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a2-section-1-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 grammar inventory: simple past (Praeteritum) of sein, haben and modal verbs; A2 vocab themes 2 (feelings) and 4 (health)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Das Präteritum von sein, haben, Modalverben (Simple past of common verbs) · learning map",
+              "root": "Das Präteritum von sein, haben, Modalverben (Simple past of common verbs)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can describe past states and feelings with war and hatte (I was ill, I had no time)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can say what I could, had to, wanted to or was allowed to do in the past using modal verbs in the Präteritum."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can combine the past narration in Perfekt with sein/haben/modals in the Präteritum, the way native speakers do."
+                },
+                {
+                  "label": "sein - Präteritum (was/were)",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "haben - Präteritum (had)",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Modal verbs - Präteritum (ich / er-sie-es form, no umlaut)",
+                  "detail": "In the Präteritum modal verbs LOSE the umlaut and add a -t-: können -> konnte, müssen -> musste, dürfen -> durfte, mögen -> mochte. The ich and er/sie/es forms are identical."
+                },
+                {
+                  "label": "können - full Präteritum conjugation",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Modal verb + infinitive at the end (Präteritum)",
+                  "detail": "The modal is conjugated in position 2; the main verb stays as an infinitive at the end of the clause."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Jonas asks his classmate Nina why she missed the German course yesterday."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Grandmother Herta tells her grandson about life when she was young."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Das Präteritum von sein, haben, Modalverben (Simple past of common verbs) includes: Can do: I can describe past states and feelings with war and hatte (I was ill, I had no time).; Can do: I can say what I could, had to, wanted to or was allowed to do in the past using modal verbs in the Präteritum.; Can do: I can combine the past narration in Perfekt with sein/haben/modals in the Präteritum, the way native speakers do.; sein - Präteritum (was/were): Form control; haben - Präteritum (had): Form control; Modal verbs - Präteritum (ich / er-sie-es form, no umlaut): In the Präteritum modal verbs LOSE the umlaut and add a -t-: können -> konnte, müssen -> musste, dürfen -> durfte, mögen -> mochte. The ich and er/sie/es forms are identical.; können - full Präteritum conjugation: Form control; Modal verb + infinitive at the end (Präteritum): The modal is conjugated in position 2; the main verb stays as an infinitive at the end of the clause.; Interaction: Jonas asks his classmate Nina why she missed the German course yesterday.; Interaction: Grandmother Herta tells her grandson about life when she was young..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -5567,7 +5689,72 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.1.sections.0.why_it_matters)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.1.sections.0.why_it_matters).",
+          "visuals": [
+            {
+              "id": "german-a2-section-2-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 vocabulary themes — 2. Character and feelings (freundlich, ehrlich, faul, fleißig, nervös, stolz, eifersüchtig, Gefühl, Stimmung, sich ärgern, sich freuen)"
+                },
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 vocabulary themes — 3. Relationships (Beziehung, Partner, Kollege, Nachbar, sich verlieben, heiraten, Streit)"
+                },
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 grammar inventory — Reflexive verbs and reflexive pronouns (sich freuen, sich waschen)"
+                },
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 can-do goals — Spoken production: describe family, living conditions; Spoken interaction: handle short social exchanges"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Charakter und Gefühle (Character and feelings) · learning map",
+              "root": "Charakter und Gefühle (Character and feelings)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Can describe a person's character with common adjectives and their opposites (fleißig ↔ faul, großzügig ↔ geizig)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can say how they and others feel, using sein + adjective and haben + noun."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can express joy and annoyance with the reflexive verbs sich freuen and sich ärgern."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can talk in simple terms about relationships (Beziehung, Streit, heiraten, sich verlieben, sich vertragen)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can state which character traits they like or dislike in other people."
+                },
+                {
+                  "label": "Character adjectives and their opposites (Gegenteile)",
+                  "detail": "A quick way to double your vocabulary: many negative traits are formed with the prefix un- (ehrlich → unehrlich, höflich → unhöflich, geduldig → ungeduldig). Others have their own word (fleißig ↔ faul, großzügig ↔ geizig)."
+                },
+                {
+                  "label": "Talking about feelings: sein + adjective vs. haben + noun",
+                  "detail": "The tricky part for English speakers is the haben row: a small group of emotions are NOUNS in German (Angst, Wut, Freude, Sorge, Lust), so you 'have' them. Everything else is a normal adjective after sein or sich fühlen."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Lena meets her friend Jonas for coffee and asks about the new colleague who just started in his team."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Charakter und Gefühle (Character and feelings) includes: Can do: Can describe a person's character with common adjectives and their opposites (fleißig ↔ faul, großzügig ↔ geizig).; Can do: Can say how they and others feel, using sein + adjective and haben + noun.; Can do: Can express joy and annoyance with the reflexive verbs sich freuen and sich ärgern.; Can do: Can talk in simple terms about relationships (Beziehung, Streit, heiraten, sich verlieben, sich vertragen).; Can do: Can state which character traits they like or dislike in other people.; Character adjectives and their opposites (Gegenteile): A quick way to double your vocabulary: many negative traits are formed with the prefix un- (ehrlich → unehrlich, höflich → unhöflich, geduldig → ungeduldig). Others have their own word (fleißig ↔ faul, großzügig ↔ geizig).; Talking about feelings: sein + adjective vs. haben + noun: The tricky part for English speakers is the haben row: a small group of emotions are NOUNS in German (Angst, Wut, Freude, Sorge, Lust), so you 'have' them. Everything else is a normal adjective after sein or sich fühlen.; Interaction: Lena meets her friend Jonas for coffee and asks about the new colleague who just started in his team..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "2.2",
@@ -8386,7 +8573,80 @@
           "teaching_mode": "language",
           "priority": "MEDIUM",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
-          "explanation": "Compare Ich suche eine günstige Wohnung and Ich wohne in einer günstigen Wohnung. The direct object of suchen is accusative. The location after wohne in takes dative. The article changes from eine to einer and the adjective from günstige to günstigen."
+          "explanation": "Compare Ich suche eine günstige Wohnung and Ich wohne in einer günstigen Wohnung. The direct object of suchen is accusative. The location after wohne in takes dative. The article changes from eine to einer and the adjective from günstige to günstigen.",
+          "visuals": [
+            {
+              "id": "german-a2-section-2-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 grammar inventory — The dative case: dative articles (dem/der/dem/den), dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen), verbs with dative (helfen, danken, gefallen, gehören)"
+                },
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 grammar inventory — Reflexive verbs and reflexive pronouns (sich freuen, sich waschen)"
+                },
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 can-do goals — Writing: write a very simple personal letter (e.g. thanking someone); Spoken interaction: simple direct exchange of information"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Dativ: Personen und Pronomen (The dative case) · learning map",
+              "root": "Dativ: Personen und Pronomen (The dative case)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can use the core dative verbs helfen, danken, gefallen and gehören in short sentences."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can build dative + accusative sentences with verbs of giving and telling (schenken, zeigen, empfehlen)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can express likes, thanks, possession and help toward a person ('Das gefällt mir', 'Ich danke dir', 'Das gehört mir', 'Ich helfe dir')."
+                },
+                {
+                  "label": "Dative of the definite article (der/die/das → dem/der/dem/den)",
+                  "detail": "Memory hook: masculine and neuter share dem, feminine becomes der, plural becomes den. In the plural the NOUN also adds -n (Kinder → Kindern, Freunde → Freunden), unless the plural already ends in -n or -s."
+                },
+                {
+                  "label": "Dative of ein-words (indefinite / kein / possessive)",
+                  "detail": "ein-words take the same endings as the definite article, moved onto the ending: -em (masc.), -er (fem.), -em (neut.), -en (plural). ein itself has no plural, so use possessives/kein for the plural row. The plural noun still adds -n (den Eltern → but Eltern already ends in -n)."
+                },
+                {
+                  "label": "Dative personal pronouns",
+                  "detail": "Note the overlaps: er and es both become ihm; the formal Sie becomes Ihnen (capitalised), which sounds like ihnen ('them'). These pronouns are used after dative verbs (Das gefällt mir) and dative prepositions (mit dir, bei uns)."
+                },
+                {
+                  "label": "Reflexive pronouns: accusative vs. dative",
+                  "detail": "Most A2 reflexive verbs use the ACCUSATIVE form (ich freue mich, ich ärgere mich, ich beeile mich). The DATIVE reflexive appears when the sentence already has an accusative object: 'Ich wasche mir die Hände' (I wash my hands), 'Ich merke mir das Wort' (I memorise the word). Only ich and du differ (mich/mir, dich/dir); the rest are identical."
+                },
+                {
+                  "label": "Common verbs that take a dative object",
+                  "detail": "Learn these as a fixed list — they take the dative even though English uses a direct object or 'to/for'. With gefallen, gehören, schmecken and passen, the thing is the SUBJECT and the person is the dative object."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "It's Anna's birthday. Her friends Ben and Clara are at the party; Ben has brought a present and needs Clara's help."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Dativ: Personen und Pronomen (The dative case) includes: Can do: Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).; Can do: Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly.; Can do: Can use the core dative verbs helfen, danken, gefallen and gehören in short sentences.; Can do: Can build dative + accusative sentences with verbs of giving and telling (schenken, zeigen, empfehlen).; Can do: Can express likes, thanks, possession and help toward a person ('Das gefällt mir', 'Ich danke dir', 'Das gehört mir', 'Ich helfe dir').; Dative of the definite article (der/die/das → dem/der/dem/den): Memory hook: masculine and neuter share dem, feminine becomes der, plural becomes den. In the plural the NOUN also adds -n (Kinder → Kindern, Freunde → Freunden), unless the plural already ends in -n or -s.; Dative of ein-words (indefinite / kein / possessive): ein-words take the same endings as the definite article, moved onto the ending: -em (masc.), -er (fem.), -em (neut.), -en (plural). ein itself has no plural, so use possessives/kein for the plural row. The plural noun still adds -n (den Eltern → but Eltern already ends in -n).; Dative personal pronouns: Note the overlaps: er and es both become ihm; the formal Sie becomes Ihnen (capitalised), which sounds like ihnen ('them'). These pronouns are used after dative verbs (Das gefällt mir) and dative prepositions (mit dir, bei uns).; Reflexive pronouns: accusative vs. dative: Most A2 reflexive verbs use the ACCUSATIVE form (ich freue mich, ich ärgere mich, ich beeile mich). The DATIVE reflexive appears when the sentence already has an accusative object: 'Ich wasche mir die Hände' (I wash my hands), 'Ich merke mir das Wort' (I memorise the word). Only ich and du differ (mich/mir, dich/dir); the rest are identical.; Common verbs that take a dative object: Learn these as a fixed list — they take the dative even though English uses a direct object or 'to/for'. With gefallen, gehören, schmecken and passen, the thing is the SUBJECT and the person is the dative object.; Interaction: It's Anna's birthday. Her friends Ben and Clara are at the party; Ben has brought a present and needs Clara's help..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -11156,7 +11416,72 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a2-section-3-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 vocabulary themes — 4. Health and body (der Kopf, der Bauch, das Herz, die Erkältung, das Fieber, der Husten, krank, gesund, die Apotheke, die Tablette, der Termin, die Untersuchung)"
+                },
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 grammar inventory — The dative case (dative personal pronouns mir, dir, ihm, ihr, uns, euch, ihnen); reflexive verbs and reflexive pronouns (sich freuen, sich waschen)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Körper, Krankheit, beim Arzt (Body, illness, at the doctor) · learning map",
+              "root": "Körper, Krankheit, beim Arzt (Body, illness, at the doctor)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Can name the main parts of the body and face in German with the correct article."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can say where it hurts using both 'Ich habe ...schmerzen' and the dative 'Mir tut ... weh'."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can describe common symptoms and illnesses such as Erkältung, Fieber, Husten and Grippe."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can make and attend a doctor's appointment: describe complaints, understand a short examination, and react to a prescription."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can say how they feel using the reflexive verbs sich fühlen and sich erkälten."
+                },
+                {
+                  "label": "Saying what is wrong: two patterns for pain and symptoms",
+                  "detail": "Two ways to say something hurts. (1) 'Ich habe Kopfschmerzen' uses haben + the illness in the ACCUSATIVE. (2) 'Der Kopf tut mir weh' uses the separable verb wehtun + a DATIVE person (mir, dir, ihm, ihr, uns, euch, ihnen). The body part is the subject, so the verb agrees with it: one thing tut weh, several things tun weh. wehtun splits like other separable verbs: 'weh' goes to the end (Der Kopf tut mir weh). You can front the dative for emphasis (Mir tut der Kopf weh), but the conjugated verb stays in position 2."
+                },
+                {
+                  "label": "wehtun (to hurt) with dative pronouns — present tense",
+                  "detail": "The person in pain goes in the DATIVE (mir, dir, ihm, ihr, uns, euch, ihnen, and formal Ihnen). Notice you normally use the definite article (der Kopf), not a possessive: German says 'the head hurts me', not 'my head hurts'. This dative-of-the-person pattern is very common in health talk and matches the A2 dative case."
+                },
+                {
+                  "label": "At the doctor: useful question-and-answer phrases",
+                  "detail": "'Was fehlt Ihnen?' literally means 'what is missing from you?' and is the standard opening question. Answer with 'Ich habe ...' + symptom or '... tut mir weh'. To say how long something has lasted, use seit + dative time span: 'seit drei Tagen' (for three days). End the visit with the fixed wish 'Gute Besserung!' (Get well soon!)."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Herr Weber has felt unwell for several days and visits his family doctor, Dr. Schmidt."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Lena has a bad cold and goes to the pharmacy without a prescription to ask for something."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Körper, Krankheit, beim Arzt (Body, illness, at the doctor) includes: Can do: Can name the main parts of the body and face in German with the correct article.; Can do: Can say where it hurts using both 'Ich habe ...schmerzen' and the dative 'Mir tut ... weh'.; Can do: Can describe common symptoms and illnesses such as Erkältung, Fieber, Husten and Grippe.; Can do: Can make and attend a doctor's appointment: describe complaints, understand a short examination, and react to a prescription.; Can do: Can say how they feel using the reflexive verbs sich fühlen and sich erkälten.; Saying what is wrong: two patterns for pain and symptoms: Two ways to say something hurts. (1) 'Ich habe Kopfschmerzen' uses haben + the illness in the ACCUSATIVE. (2) 'Der Kopf tut mir weh' uses the separable verb wehtun + a DATIVE person (mir, dir, ihm, ihr, uns, euch, ihnen). The body part is the subject, so the verb agrees with it: one thing tut weh, several things tun weh. wehtun splits like other separable verbs: 'weh' goes to the end (Der Kopf tut mir weh). You can front the dative for emphasis (Mir tut der Kopf weh), but the conjugated verb stays in position 2.; wehtun (to hurt) with dative pronouns — present tense: The person in pain goes in the DATIVE (mir, dir, ihm, ihr, uns, euch, ihnen, and formal Ihnen). Notice you normally use the definite article (der Kopf), not a possessive: German says 'the head hurts me', not 'my head hurts'. This dative-of-the-person pattern is very common in health talk and matches the A2 dative case.; At the doctor: useful question-and-answer phrases: 'Was fehlt Ihnen?' literally means 'what is missing from you?' and is the standard opening question. Answer with 'Ich habe ...' + symptom or '... tut mir weh'. To say how long something has lasted, use seit + dative time span: 'seit drei Tagen' (for three days). End the visit with the fixed wish 'Gute Besserung!' (Get well soon!).; Interaction: Herr Weber has felt unwell for several days and visits his family doctor, Dr. Schmidt.; Interaction: Lena has a bad cold and goes to the pharmacy without a prescription to ask for something..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "3.2",
@@ -13364,7 +13689,72 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-a2-section-3-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 grammar inventory — Modal verbs for advice and obligation; the imperative (Geh! Gehen Sie! Nehmt!); the simple past of the modal verbs (konnte, musste, wollte, durfte, sollte)"
+                },
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 vocabulary themes — 4. Health and body (krank, gesund); 2. Character and feelings (Stimmung, sich freuen); reflexive verbs (sich waschen)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Modalverben und Ratschläge (Modal verbs and giving advice) · learning map",
+              "root": "Modalverben und Ratschläge (Modal verbs and giving advice)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Can conjugate the six modal verbs (können, müssen, dürfen, sollen, wollen, möchten) in the present tense."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can build correct sentences with a modal verb: modal in position 2, infinitive at the end (the Satzklammer)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can give advice with sollte ('Du solltest ...', 'Sie sollten ...') and understand obligation with müssen and prohibition with dürfen ... nicht."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can form and use the imperative in the Sie-, du- and ihr-forms to give instructions and tips."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can talk about a healthy lifestyle: exercise, rest, nutrition, sleep and habits to keep or avoid."
+                },
+                {
+                  "label": "The six modal verbs — present tense",
+                  "detail": "Two things are special about modal verbs. (1) The ich- and er/sie/es-forms are IDENTICAL and have NO ending (ich kann, er kann — not 'kannt'). (2) Most modals change their stem vowel in the singular: können→kann, müssen→muss, dürfen→darf, wollen→will. sollen keeps its vowel (ich soll). möchten ('would like') is the polite form of mögen and behaves like a modal here. Meanings: können = ability, dürfen = permission, müssen = necessity/obligation, sollen = an instruction from someone else ('I'm supposed to'), wollen = wanting, möchten = a polite wish."
+                },
+                {
+                  "label": "Word order with a modal verb — the Satzklammer (sentence bracket)",
+                  "detail": "The modal verb is conjugated and stands in POSITION 2; the second verb stays an INFINITIVE and jumps to the very END of the clause. Together they form a bracket (Satzklammer) around the middle of the sentence. Note the last row: in a w-question the question word is position 1, the modal is position 2, and the infinitive is still last. To make it negative, put 'nicht' before the infinitive (Ich darf nicht rauchen)."
+                },
+                {
+                  "label": "Giving advice: sollte + the imperative",
+                  "detail": "'sollte' is the polite advice form of sollen (a Konjunktiv II): 'Du solltest ...' = 'You should/ought to ...'. The IMPERATIVE gives a direct instruction. For the Sie-form, keep 'Sie' after the verb (Nehmen Sie!). For the du-form, drop the -st ending and usually the pronoun: du trinkst → Trink!, du nimmst → Nimm! (irregular stem change stays). For the ihr-form, use the ihr-verb without the pronoun: ihr nehmt → Nehmt! Separable verbs split (sich ausruhen → Ruh dich aus! / Ruhen Sie sich aus!)."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Tim feels tired and run-down all the time. He asks his friend Sara, who is a nurse, for advice."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Frau Klein has high blood pressure. Dr. Ott gives her clear instructions using imperatives and modal verbs."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Modalverben und Ratschläge (Modal verbs and giving advice) includes: Can do: Can conjugate the six modal verbs (können, müssen, dürfen, sollen, wollen, möchten) in the present tense.; Can do: Can build correct sentences with a modal verb: modal in position 2, infinitive at the end (the Satzklammer).; Can do: Can give advice with sollte ('Du solltest ...', 'Sie sollten ...') and understand obligation with müssen and prohibition with dürfen ... nicht.; Can do: Can form and use the imperative in the Sie-, du- and ihr-forms to give instructions and tips.; Can do: Can talk about a healthy lifestyle: exercise, rest, nutrition, sleep and habits to keep or avoid.; The six modal verbs — present tense: Two things are special about modal verbs. (1) The ich- and er/sie/es-forms are IDENTICAL and have NO ending (ich kann, er kann — not 'kannt'). (2) Most modals change their stem vowel in the singular: können→kann, müssen→muss, dürfen→darf, wollen→will. sollen keeps its vowel (ich soll). möchten ('would like') is the polite form of mögen and behaves like a modal here. Meanings: können = ability, dürfen = permission, müssen = necessity/obligation, sollen = an instruction from someone else ('I'm supposed to'), wollen = wanting, möchten = a polite wish.; Word order with a modal verb — the Satzklammer (sentence bracket): The modal verb is conjugated and stands in POSITION 2; the second verb stays an INFINITIVE and jumps to the very END of the clause. Together they form a bracket (Satzklammer) around the middle of the sentence. Note the last row: in a w-question the question word is position 1, the modal is position 2, and the infinitive is still last. To make it negative, put 'nicht' before the infinitive (Ich darf nicht rauchen).; Giving advice: sollte + the imperative: 'sollte' is the polite advice form of sollen (a Konjunktiv II): 'Du solltest ...' = 'You should/ought to ...'. The IMPERATIVE gives a direct instruction. For the Sie-form, keep 'Sie' after the verb (Nehmen Sie!). For the du-form, drop the -st ending and usually the pronoun: du trinkst → Trink!, du nimmst → Nimm! (irregular stem change stays). For the ihr-form, use the ihr-verb without the pronoun: ihr nehmt → Nehmt! Separable verbs split (sich ausruhen → Ruh dich aus! / Ruhen Sie sich aus!).; Interaction: Tim feels tired and run-down all the time. He asks his friend Sara, who is a nurse, for advice.; Interaction: Frau Klein has high blood pressure. Dr. Ott gives her clear instructions using imperatives and modal verbs..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -16355,7 +16745,72 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.3.sections.0.why_it_matters)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.3.sections.0.why_it_matters).",
+          "visuals": [
+            {
+              "id": "german-a2-section-4-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 vocabulary theme 5 (Travel and transport) and theme 6 (Directions and places); A2 grammar (Perfekt with haben/sein, separable participles, dative prepositions mit/nach/zu)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Reisen, Wege, Verkehrsmittel (Travel, routes, transport) · learning map",
+              "root": "Reisen, Wege, Verkehrsmittel (Travel, routes, transport)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can say how I travel and which means of transport I use (bus, train, plane, car, on foot)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can buy a ticket and ask about the platform, the connection, delays and departure and arrival times."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can say where I am going using nach (cities/countries), zu (people/places) and in (+ accusative)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can tell someone about a past journey using the perfect tense with sein and separable travel verbs."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can talk about holidays, accommodation and sightseeing in simple terms."
+                },
+                {
+                  "label": "Verkehrsmittel: mit + Dativ (how you travel)",
+                  "detail": "'mit' always takes the dative: der → dem, die → der, das → dem. The exception 'on foot' uses no vehicle: zu Fuß."
+                },
+                {
+                  "label": "Perfekt of movement verbs: sein + Partizip II",
+                  "detail": "Verbs of motion from A to B and change of state take sein. Word order: subject – conjugated sein – ... – participle at the end."
+                },
+                {
+                  "label": "Perfekt with haben (non-movement travel verbs)",
+                  "detail": "Travel actions that are not movement from A to B keep haben."
+                },
+                {
+                  "label": "Destination prepositions: nach / zu / in",
+                  "detail": "nach + city/most countries (no article); zu + dative for people and places; in + accusative for places you go into (esp. countries with an article)."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A traveller buys a train ticket to Hamburg and asks about the platform and changing trains."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two colleagues talk on Monday about a past trip, using the perfect tense."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Reisen, Wege, Verkehrsmittel (Travel, routes, transport) includes: Can do: I can say how I travel and which means of transport I use (bus, train, plane, car, on foot).; Can do: I can buy a ticket and ask about the platform, the connection, delays and departure and arrival times.; Can do: I can say where I am going using nach (cities/countries), zu (people/places) and in (+ accusative).; Can do: I can tell someone about a past journey using the perfect tense with sein and separable travel verbs.; Can do: I can talk about holidays, accommodation and sightseeing in simple terms.; Verkehrsmittel: mit + Dativ (how you travel): 'mit' always takes the dative: der → dem, die → der, das → dem. The exception 'on foot' uses no vehicle: zu Fuß.; Perfekt of movement verbs: sein + Partizip II: Verbs of motion from A to B and change of state take sein. Word order: subject – conjugated sein – ... – participle at the end.; Perfekt with haben (non-movement travel verbs): Travel actions that are not movement from A to B keep haben.; Destination prepositions: nach / zu / in: nach + city/most countries (no article); zu + dative for people and places; in + accusative for places you go into (esp. countries with an article).; Interaction: A traveller buys a train ticket to Hamburg and asks about the platform and changing trains.; Interaction: Two colleagues talk on Monday about a past trip, using the perfect tense..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "4.2",
@@ -18441,7 +18896,72 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.3.sections.1.why_it_matters)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.3.sections.1.why_it_matters).",
+          "visuals": [
+            {
+              "id": "german-a2-section-4-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 grammar (Two-way prepositions / Wechselpräpositionen: in, an, auf, über, unter, vor, hinter, neben, zwischen; accusative for direction (wohin), dative for location (wo)); A2 vocabulary theme 9 (Home)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Wechselpräpositionen (Two-way prepositions) · learning map",
+              "root": "Wechselpräpositionen (Two-way prepositions)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can name the nine two-way prepositions and use them with everyday nouns."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can choose the accusative for direction (wohin?) and the dative for location (wo?)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can describe where an object or person is in a room using the dative."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can say where I put or place something using the accusative and the right position verb."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can use the common contractions ins, im, ans, am and aufs correctly."
+                },
+                {
+                  "label": "The nine two-way prepositions (Wechselpräpositionen)",
+                  "detail": "These are the nine conventional spatial two-way prepositions taught in this course. This is a course inventory, not a claim that German has no other variable case-government patterns."
+                },
+                {
+                  "label": "wohin? (Akkusativ) vs. wo? (Dativ) — same preposition, different case",
+                  "detail": "In these spatial uses, destination → accusative; location, including movement within a place → dative. The preposition auf can appear in both patterns."
+                },
+                {
+                  "label": "Position-verb pairs: placing (Akk.) vs. being placed (Dat.)",
+                  "detail": "The pairs stellen/stehen, legen/liegen, setzen/sitzen and the two uses of hängen help contrast placing with position. Do not infer weak or strong conjugation from meaning alone: the table also contains stecken, whose displayed position form is weak."
+                },
+                {
+                  "label": "Common contractions (Präposition + Artikel)",
+                  "detail": "Contractions are used with the neuter/masculine singular. Accusative: in das = ins; Dative: in dem = im."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Someone is looking for lost items at home; every answer describes a location, so the dative is used."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two people furnish a room and decide where to put things; every answer expresses movement to a goal, so the accusative is used."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Wechselpräpositionen (Two-way prepositions) includes: Can do: I can name the nine two-way prepositions and use them with everyday nouns.; Can do: I can choose the accusative for direction (wohin?) and the dative for location (wo?).; Can do: I can describe where an object or person is in a room using the dative.; Can do: I can say where I put or place something using the accusative and the right position verb.; Can do: I can use the common contractions ins, im, ans, am and aufs correctly.; The nine two-way prepositions (Wechselpräpositionen): These are the nine conventional spatial two-way prepositions taught in this course. This is a course inventory, not a claim that German has no other variable case-government patterns.; wohin? (Akkusativ) vs. wo? (Dativ) — same preposition, different case: In these spatial uses, destination → accusative; location, including movement within a place → dative. The preposition auf can appear in both patterns.; Position-verb pairs: placing (Akk.) vs. being placed (Dat.): The pairs stellen/stehen, legen/liegen, setzen/sitzen and the two uses of hängen help contrast placing with position. Do not infer weak or strong conjugation from meaning alone: the table also contains stecken, whose displayed position form is weak.; Common contractions (Präposition + Artikel): Contractions are used with the neuter/masculine singular. Accusative: in das = ins; Dative: in dem = im.; Interaction: Someone is looking for lost items at home; every answer describes a location, so the dative is used.; Interaction: Two people furnish a room and decide where to put things; every answer expresses movement to a goal, so the accusative is used..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -20995,7 +21515,60 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.4.sections.0.why_it_matters)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.4.sections.0.why_it_matters).",
+          "visuals": [
+            {
+              "id": "german-a2-section-5-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_A2_German_Reference.md",
+                  "location": "A2 vocabulary theme 7 (Work and workplace); can-do goals: spoken production/interaction (present or most recent job)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Beruf und Arbeitswelt (Work and the workplace) · learning map",
+              "root": "Beruf und Arbeitswelt (Work and the workplace)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Ich kann meinen Beruf und meinen Arbeitsplatz beschreiben und sagen, was ich beruflich mache."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Ich kann eine kurze Stellenanzeige verstehen und einfache Fragen zu Arbeitszeit, Gehalt und Urlaub stellen."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Ich kann in einem einfachen Vorstellungsgespräch über meine Ausbildung und Erfahrung sprechen."
+                },
+                {
+                  "label": "Berufe: männliche und weibliche Form",
+                  "detail": "Regel: weibliche Form meist Grundform + -in; bei a/o/u oft Umlaut (Arzt → Ärztin)."
+                },
+                {
+                  "label": "'werden' (to become) - Präsens (für den Traumberuf)",
+                  "detail": "Beruf ohne Artikel: 'Ich werde Ingenieur.' / 'Sie wird Ärztin.'"
+                },
+                {
+                  "label": "Über Arbeit sprechen: Redemittel",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Zwei neue Kollegen, Jonas und Mira, lernen sich in der Pause kennen."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Herr Weber führt ein Vorstellungsgespräch mit der Bewerberin Frau Koch."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Beruf und Arbeitswelt (Work and the workplace) includes: Can do: Ich kann meinen Beruf und meinen Arbeitsplatz beschreiben und sagen, was ich beruflich mache.; Can do: Ich kann eine kurze Stellenanzeige verstehen und einfache Fragen zu Arbeitszeit, Gehalt und Urlaub stellen.; Can do: Ich kann in einem einfachen Vorstellungsgespräch über meine Ausbildung und Erfahrung sprechen.; Berufe: männliche und weibliche Form: Regel: weibliche Form meist Grundform + -in; bei a/o/u oft Umlaut (Arzt → Ärztin).; 'werden' (to become) - Präsens (für den Traumberuf): Beruf ohne Artikel: 'Ich werde Ingenieur.' / 'Sie wird Ärztin.'; Über Arbeit sprechen: Redemittel: Form control; Interaction: Zwei neue Kollegen, Jonas und Mira, lernen sich in der Pause kennen.; Interaction: Herr Weber führt ein Vorstellungsgespräch mit der Bewerberin Frau Koch..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "5.2",
@@ -48602,7 +49175,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "a30e656ade68225ca428b505a31b0140667396ed159178460a5e47f9aa70ca75",
+    "content_sha256": "8bae4a5fe25391fc0a2cec8cda65d0c8df860c9e9155cc21873c639777624d6b",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

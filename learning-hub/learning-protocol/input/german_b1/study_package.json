@@ -4945,6 +4945,71 @@
                 }
               ]
             }
+          ],
+          "visuals": [
+            {
+              "id": "german-b1-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 grammar/vocab"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Präteritum in Erzählungen (Simple past in narration) · learning map",
+              "root": "Präteritum in Erzählungen (Simple past in narration)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can tell a connected story about past experiences and events in writing."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can form the simple past of regular, irregular and mixed verbs."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can order past events with narrative time markers (first, suddenly, meanwhile, finally)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can use the past perfect with nachdem to show that one event preceded another."
+                },
+                {
+                  "label": "Präteritum endings of weak (regular) verbs — machen → mach-",
+                  "detail": "Weak verbs add -te to the stem, then the personal ending. Verbs whose stem ends in -t/-d insert an -e- (arbeiten → arbeitete)."
+                },
+                {
+                  "label": "Präteritum of strong verbs — stem vowel change, no -te-",
+                  "detail": "Strong verbs change the stem vowel and take NO ending in ich and er/sie/es. Learn the stem from the principal parts (gehen–ging, kommen–kam, sehen–sah, fahren–fuhr)."
+                },
+                {
+                  "label": "sein, haben and werden in the Präteritum (used in speech too)",
+                  "detail": "These three are used in the simple past even in everyday speech. Note the mixed verbs: bringen→brachte, denken→dachte, wissen→wusste."
+                },
+                {
+                  "label": "Modal verbs in the Präteritum (drop the umlaut, add weak endings)",
+                  "detail": "Modals lose the umlaut and take weak -te- endings; mögen becomes mochte. These are preferred over the Perfekt for modals in both speech and writing."
+                },
+                {
+                  "label": "Plusquamperfekt (past perfect) — the event BEFORE the past event",
+                  "detail": "Formed like the Perfekt but with the Präteritum of the auxiliary (hatte/war) + past participle. Typically paired with nachdem: the nachdem-clause is in the Plusquamperfekt, the main clause in the Präteritum."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A grandmother reads the opening of a fairy tale to her grandchild — classic written Präteritum."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two friends recount past events — note that sein, haben and modals appear in the Präteritum even in speech."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Präteritum in Erzählungen (Simple past in narration) includes: Can do: I can tell a connected story about past experiences and events in writing.; Can do: I can form the simple past of regular, irregular and mixed verbs.; Can do: I can order past events with narrative time markers (first, suddenly, meanwhile, finally).; Can do: I can use the past perfect with nachdem to show that one event preceded another.; Präteritum endings of weak (regular) verbs — machen → mach-: Weak verbs add -te to the stem, then the personal ending. Verbs whose stem ends in -t/-d insert an -e- (arbeiten → arbeitete).; Präteritum of strong verbs — stem vowel change, no -te-: Strong verbs change the stem vowel and take NO ending in ich and er/sie/es. Learn the stem from the principal parts (gehen–ging, kommen–kam, sehen–sah, fahren–fuhr).; sein, haben and werden in the Präteritum (used in speech too): These three are used in the simple past even in everyday speech. Note the mixed verbs: bringen→brachte, denken→dachte, wissen→wusste.; Modal verbs in the Präteritum (drop the umlaut, add weak endings): Modals lose the umlaut and take weak -te- endings; mögen becomes mochte. These are preferred over the Perfekt for modals in both speech and writing.; Plusquamperfekt (past perfect) — the event BEFORE the past event: Formed like the Perfekt but with the Präteritum of the auxiliary (hatte/war) + past participle. Typically paired with nachdem: the nachdem-clause is in the Plusquamperfekt, the main clause in the Präteritum.; Interaction: A grandmother reads the opening of a fairy tale to her grandchild — classic written Präteritum.; Interaction: Two friends recount past events — note that sein, haben and modals appear in the Präteritum even in speech..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
           ]
         },
         {
@@ -8156,7 +8221,64 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-b1-section-1-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 grammar/vocab"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Relativsätze (Relative clauses) · learning map",
+              "root": "Relativsätze (Relative clauses)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can describe people, places and things in detail using relative clauses."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can choose the correct relative pronoun by gender/number of the noun and case in the clause."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can use genitive relative pronouns (dessen/deren) and relative clauses with prepositions."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can use wo and was as relative pronouns for places and whole ideas."
+                },
+                {
+                  "label": "Relative pronouns — full declension (der/die/das)",
+                  "detail": "Identical to the definite article except in the genitive (dessen/deren) and the dative plural (denen). Gender/number come from the antecedent; case comes from the role inside the relative clause."
+                },
+                {
+                  "label": "Choosing the pronoun — same antecedent 'der Mann', different case",
+                  "detail": "The antecedent is masculine singular, so every pronoun is masculine singular; only the CASE changes with its job in the clause."
+                },
+                {
+                  "label": "Relative clauses with prepositions & with wo/was",
+                  "detail": "A preposition stands directly before the relative pronoun and fixes its case (mit + Dat. → mit dem). Use 'wo' for places (a stylistic option for 'in dem/an dem'); use 'was' after indefinite antecedents (etwas, alles, nichts, das) and after a whole clause."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Looking at an old photo, two people identify relatives and friends using relative clauses."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Describing a lost object precisely — relative clauses make the description exact."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Relativsätze (Relative clauses) includes: Can do: I can describe people, places and things in detail using relative clauses.; Can do: I can choose the correct relative pronoun by gender/number of the noun and case in the clause.; Can do: I can use genitive relative pronouns (dessen/deren) and relative clauses with prepositions.; Can do: I can use wo and was as relative pronouns for places and whole ideas.; Relative pronouns — full declension (der/die/das): Identical to the definite article except in the genitive (dessen/deren) and the dative plural (denen). Gender/number come from the antecedent; case comes from the role inside the relative clause.; Choosing the pronoun — same antecedent 'der Mann', different case: The antecedent is masculine singular, so every pronoun is masculine singular; only the CASE changes with its job in the clause.; Relative clauses with prepositions & with wo/was: A preposition stands directly before the relative pronoun and fixes its case (mit + Dat. → mit dem). Use 'wo' for places (a stylistic option for 'in dem/an dem'); use 'was' after indefinite antecedents (etwas, alles, nichts, das) and after a whole clause.; Interaction: Looking at an old photo, two people identify relatives and friends using relative clauses.; Interaction: Describing a lost object precisely — relative clauses make the description exact..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "visuals": [
@@ -12678,7 +12800,84 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C3 later-section-depends): HIGH because a later section builds on it by number (units.1.sections.1.summary)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C3 later-section-depends): HIGH because a later section builds on it by number (units.1.sections.1.summary).",
+          "visuals": [
+            {
+              "id": "german-b1-section-2-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 grammar inventory — Subjunctive II (Konjunktiv II): hätte, wäre, würde + infinitive; könnte/müsste/sollte for hypotheses; irreal conditional sentences (wenn ... wäre)"
+                },
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 can-do goals — Spoken production: describe dreams, hopes and ambitions; give reasons and explanations"
+                },
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 vocabulary themes — 2. Emotions and psychology (Sehnsucht, gelassen, verzweifelt, bereuen); Sample B1 dialogue (Wenn ich mehr Zeit hätte, würde ich ...)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Konjunktiv II: hätte, wäre, würde (Subjunctive II) · learning map",
+              "root": "Konjunktiv II: hätte, wäre, würde (Subjunctive II)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Can express wishes and dreams using Konjunktiv II (Ich hätte gern ..., Ich wäre gern ..., Ich würde gern ...)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can form and use the three core subjunctive verbs hätte, wäre and würde correctly."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can use würde + infinitive to put almost any verb into the subjunctive."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can build irreal (unreal) conditional sentences with wenn (Wenn ich reich wäre, würde ich ...)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can talk about hypothetical situations and 'what would happen if' in everyday conversation."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Can use the polite/hypothetical modals könnte, müsste, sollte and the wish-form möchte."
+                },
+                {
+                  "label": "The three core verbs in Konjunktiv II: haben → hätte, sein → wäre, werden → würde",
+                  "detail": "These three are the foundation of the whole system. Note the umlaut (a→ä, u→ü) plus the subjunctive endings -e, -est, -e, -en, -et, -en. hätte = 'would have', wäre = 'would be', würde = the helper for 'would + [other verb]'."
+                },
+                {
+                  "label": "würde + infinitive: the all-purpose Konjunktiv II (verb goes to the end)",
+                  "detail": "würde + infinitive is a useful alternative, especially when a simple Konjunktiv II form is indistinguishable from the indicative. It does not abolish forms such as ginge or käme. Prefer familiar short forms such as hätte, wäre and könnte in the examples taught here; register and context also matter. No usage percentage is claimed."
+                },
+                {
+                  "label": "Modal verbs in Konjunktiv II (used with their own short forms, not würde)",
+                  "detail": "Modals form Konjunktiv II from their past stem plus umlaut where possible (konnte→könnte, musste→müsste, durfte→dürfte). sollte and wollte take NO umlaut. These forms are extremely frequent for politeness and advice (Section 2.2)."
+                },
+                {
+                  "label": "Irreal conditional and wishes (wenn-clause + main clause)",
+                  "detail": "In the wenn-clause the verb stands at the end; when wenn comes first, the main clause is introduced by its verb (…, würde ich …). Use familiar forms such as hätte/wäre/könnte directly. Other verbs may use würde + infinitive or an appropriate synthetic form; this is not a ban on forms such as ginge."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two friends, Mara and Timo, sit in a café and daydream about winning a big lottery prize. They practise wishes and irreal conditionals."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Lena is unhappy in her job and asks her friend Paul for his hypothetical take. They use würde, hätte, wäre and the modals."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Konjunktiv II: hätte, wäre, würde (Subjunctive II) includes: Can do: Can express wishes and dreams using Konjunktiv II (Ich hätte gern ..., Ich wäre gern ..., Ich würde gern ...).; Can do: Can form and use the three core subjunctive verbs hätte, wäre and würde correctly.; Can do: Can use würde + infinitive to put almost any verb into the subjunctive.; Can do: Can build irreal (unreal) conditional sentences with wenn (Wenn ich reich wäre, würde ich ...).; Can do: Can talk about hypothetical situations and 'what would happen if' in everyday conversation.; Can do: Can use the polite/hypothetical modals könnte, müsste, sollte and the wish-form möchte.; The three core verbs in Konjunktiv II: haben → hätte, sein → wäre, werden → würde: These three are the foundation of the whole system. Note the umlaut (a→ä, u→ü) plus the subjunctive endings -e, -est, -e, -en, -et, -en. hätte = 'would have', wäre = 'would be', würde = the helper for 'would + [other verb]'.; würde + infinitive: the all-purpose Konjunktiv II (verb goes to the end): würde + infinitive is a useful alternative, especially when a simple Konjunktiv II form is indistinguishable from the indicative. It does not abolish forms such as ginge or käme. Prefer familiar short forms such as hätte, wäre and könnte in the examples taught here; register and context also matter. No usage percentage is claimed.; Modal verbs in Konjunktiv II (used with their own short forms, not würde): Modals form Konjunktiv II from their past stem plus umlaut where possible (konnte→könnte, musste→müsste, durfte→dürfte). sollte and wollte take NO umlaut. These forms are extremely frequent for politeness and advice (Section 2.2).; Irreal conditional and wishes (wenn-clause + main clause): In the wenn-clause the verb stands at the end; when wenn comes first, the main clause is introduced by its verb (…, würde ich …). Use familiar forms such as hätte/wäre/könnte directly. Other verbs may use würde + infinitive or an appropriate synthetic form; this is not a ban on forms such as ginge.; Interaction: Two friends, Mara and Timo, sit in a café and daydream about winning a big lottery prize. They practise wishes and irreal conditionals.; Interaction: Lena is unhappy in her job and asks her friend Paul for his hypothetical take. They use würde, hätte, wäre and the modals..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "2.2",
@@ -22286,7 +22485,68 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.2.sections.0.why_it_matters)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.2.sections.0.why_it_matters).",
+          "visuals": [
+            {
+              "id": "german-b1-section-3-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 vocabulary theme 4 (Environment and sustainability); grammar inventory (two-part connectors and subordinators: obwohl, trotzdem, deshalb, deswegen, damit, um ... zu, sodass, je ... desto)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Umwelt und Nachhaltigkeit (Environment and sustainability) · learning map",
+              "root": "Umwelt und Nachhaltigkeit (Environment and sustainability)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Describe environmental problems and their causes and effects in a short connected text."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Give reasons and explanations for an opinion (e.g. why recycling matters) using weil, da, deshalb and denn."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Express purpose and intention with damit and um ... zu (I sort waste in order to protect the environment)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Describe developments and trends with immer + comparative (immer wärmer) and je ... desto."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Take part in a simple discussion about what individuals and society should do for sustainability."
+                },
+                {
+                  "label": "Cause-effect-purpose connectors: word order at a glance",
+                  "detail": "Subordinating connectors (weil, da, sodass, damit) send the conjugated verb to the end of their clause. The adverbs deshalb/deswegen/daher occupy position 1 of a main clause, so the verb comes immediately after them (inversion). denn is coordinating and keeps normal word order."
+                },
+                {
+                  "label": "um ... zu vs damit (expressing purpose)",
+                  "detail": "Rule of thumb: same subject -> prefer um ... zu; different subjects -> you MUST use damit. Both express intention/goal, unlike sodass, which expresses an actual result."
+                },
+                {
+                  "label": "Describing trends: immer + comparative and je ... desto",
+                  "detail": "In the je-clause the verb goes to the END (je mehr wir KONSUMIEREN); the desto-clause is a main clause with inversion (desto mehr Müll ENTSTEHT). Both halves need a comparative form (mehr, wärmer, schneller)."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two friends, Jonas and Mira, chat about everyday sustainability while sorting the recycling."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "In a B1 evening class, the teacher (Frau Bauer) leads a short opinion exchange about climate protection."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Umwelt und Nachhaltigkeit (Environment and sustainability) includes: Can do: Describe environmental problems and their causes and effects in a short connected text.; Can do: Give reasons and explanations for an opinion (e.g. why recycling matters) using weil, da, deshalb and denn.; Can do: Express purpose and intention with damit and um ... zu (I sort waste in order to protect the environment).; Can do: Describe developments and trends with immer + comparative (immer wärmer) and je ... desto.; Can do: Take part in a simple discussion about what individuals and society should do for sustainability.; Cause-effect-purpose connectors: word order at a glance: Subordinating connectors (weil, da, sodass, damit) send the conjugated verb to the end of their clause. The adverbs deshalb/deswegen/daher occupy position 1 of a main clause, so the verb comes immediately after them (inversion). denn is coordinating and keeps normal word order.; um ... zu vs damit (expressing purpose): Rule of thumb: same subject -> prefer um ... zu; different subjects -> you MUST use damit. Both express intention/goal, unlike sodass, which expresses an actual result.; Describing trends: immer + comparative and je ... desto: In the je-clause the verb goes to the END (je mehr wir KONSUMIEREN); the desto-clause is a main clause with inversion (desto mehr Müll ENTSTEHT). Both halves need a comparative form (mehr, wärmer, schneller).; Interaction: Two friends, Jonas and Mira, chat about everyday sustainability while sorting the recycling.; Interaction: In a B1 evening class, the teacher (Frau Bauer) leads a short opinion exchange about climate protection..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "3.2",
@@ -29173,7 +29433,68 @@
           "teaching_mode": "language",
           "priority": "HIGH",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C2 exam-stated): HIGH because this section's own text says the exam covers it (units.2.sections.1.why_it_matters).",
-          "explanation": "In Das Altpapier wird sortiert, the old accusative object becomes nominative. In Dem Patienten wird geholfen, helfen still takes dative and the passive has no nominative subject. Compare Es wird heute gearbeitet and Heute wird gearbeitet; in the first sentence es occupies the first position.\n\nVon + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context. A report may say Die Nachricht wurde vom Sekretariat verfasst und durch einen Kurier weitergeleitet. The office wrote it. In this scenario the courier delivered it on the office’s behalf."
+          "explanation": "In Das Altpapier wird sortiert, the old accusative object becomes nominative. In Dem Patienten wird geholfen, helfen still takes dative and the passive has no nominative subject. Compare Es wird heute gearbeitet and Heute wird gearbeitet; in the first sentence es occupies the first position.\n\nVon + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context. A report may say Die Nachricht wurde vom Sekretariat verfasst und durch einen Kurier weitergeleitet. The office wrote it. In this scenario the courier delivered it on the office’s behalf.",
+          "visuals": [
+            {
+              "id": "german-b1-section-3-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 grammar inventory (The passive voice / Vorgangspassiv: werden + past participle in present and past; passive with modal verbs; the agent with von/durch); vocabulary theme 5 (Media and communication)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Das Passiv (The passive voice) · learning map",
+              "root": "Das Passiv (The passive voice)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Understand and produce process-passive sentences in the present and past when reading or writing reports and descriptions of processes."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Convert active sentences into the passive, moving the accusative object to the subject."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Use the passive with modal verbs to state rules and necessities (Der Müll muss getrennt werden)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Identify the direct agent, means, intermediary and cause from the roles in a report."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Describe how media content and everyday products are made, reported, broadcast, shared and checked."
+                },
+                {
+                  "label": "Vorgangspassiv: werden + Partizip II across the tenses",
+                  "detail": "In the Perfekt passive, use a form of sein plus the lexical participle and worden: Das Auto ist repariert worden. The lexical participle is not always the final word: compare wird repariert, ist repariert worden and muss repariert werden. Learn the whole verb cluster and the clause type rather than moving every participle to the last position."
+                },
+                {
+                  "label": "werden conjugated (the passive auxiliary)",
+                  "detail": "werden agrees with the NEW subject (the thing acted upon). Watch the du-form wirst and the er/sie/es form wird (both irregular)."
+                },
+                {
+                  "label": "Passive with modal verbs and naming the agent (von vs durch)",
+                  "detail": "In this main-clause modal pattern, the modal is finite and the participle plus werden closes the verb phrase. Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A class visits a recycling plant; the guide (Herr Ott) explains the process, using the passive throughout."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two journalists, Sara and Ben, discuss how a news story is checked before it is published."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Das Passiv (The passive voice) includes: Can do: Understand and produce process-passive sentences in the present and past when reading or writing reports and descriptions of processes.; Can do: Convert active sentences into the passive, moving the accusative object to the subject.; Can do: Use the passive with modal verbs to state rules and necessities (Der Müll muss getrennt werden).; Can do: Identify the direct agent, means, intermediary and cause from the roles in a report.; Can do: Describe how media content and everyday products are made, reported, broadcast, shared and checked.; Vorgangspassiv: werden + Partizip II across the tenses: In the Perfekt passive, use a form of sein plus the lexical participle and worden: Das Auto ist repariert worden. The lexical participle is not always the final word: compare wird repariert, ist repariert worden and muss repariert werden. Learn the whole verb cluster and the clause type rather than moving every participle to the last position.; werden conjugated (the passive auxiliary): werden agrees with the NEW subject (the thing acted upon). Watch the du-form wirst and the er/sie/es form wird (both irregular).; Passive with modal verbs and naming the agent (von vs durch): In this main-clause modal pattern, the modal is finite and the participle plus werden closes the verb phrase. Von + dative usually identifies the direct agent. Durch + accusative can specify a means, an intermediary or a cause. A person can be an intermediary. Choose from the intended role and the verb, since both phrases can sometimes be possible in context.; Interaction: A class visits a recycling plant; the guide (Herr Ott) explains the process, using the passive throughout.; Interaction: Two journalists, Sara and Ben, discuss how a news story is checked before it is published..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -37156,7 +37477,64 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-b1-section-4-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 grammar inventory: the genitive case (des/der, genitive -s, prepositions wegen/während/trotz/statt, possessive genitive) and nominalization (das Lesen, die Entwicklung); B1 vocab theme 10 (abstract connectors and verbs)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Genitiv und Nominalisierung (Genitive and nominalization) · learning map",
+              "root": "Genitiv und Nominalisierung (Genitive and nominalization)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Form and recognise the genitive case with articles, the noun -s ending and the prepositions wegen, während, trotz, (an)statt."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Express possession and relationships between nouns (der Titel des Buches, die Meinung der Studentin)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Turn verbs and adjectives into nouns and use the resulting abstract vocabulary to talk about plans, hopes and the future."
+                },
+                {
+                  "label": "The genitive case: articles and noun endings",
+                  "detail": "The genitive answers 'wessen?' (whose?). Masculine and neuter nouns usually add -s (or -es for short words); feminine and plural nouns do not change."
+                },
+                {
+                  "label": "Genitive of the possessive / indefinite article",
+                  "detail": "Possessive and indefinite articles take the endings -es (m/n) and -er (f/pl) in the genitive."
+                },
+                {
+                  "label": "Prepositions that take the genitive",
+                  "detail": "These four common prepositions govern the genitive. In everyday speech people often use dative (wegen dem Wetter), but the genitive is the correct written B1 form."
+                },
+                {
+                  "label": "Nominalization: verbs and adjectives becoming nouns",
+                  "detail": "Nominalized verbs (infinitives) are always neuter (das). Adjectives after das/etwas/nichts become neuter nouns. The suffix -ung makes feminine nouns; -heit/-keit likewise."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two colleagues, Mara and Tobias, talk about a successful new project and who is responsible for what."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Nadia and Paul, at the end of their studies, talk about the future."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Genitiv und Nominalisierung (Genitive and nominalization) includes: Can do: Form and recognise the genitive case with articles, the noun -s ending and the prepositions wegen, während, trotz, (an)statt.; Can do: Express possession and relationships between nouns (der Titel des Buches, die Meinung der Studentin).; Can do: Turn verbs and adjectives into nouns and use the resulting abstract vocabulary to talk about plans, hopes and the future.; The genitive case: articles and noun endings: The genitive answers 'wessen?' (whose?). Masculine and neuter nouns usually add -s (or -es for short words); feminine and plural nouns do not change.; Genitive of the possessive / indefinite article: Possessive and indefinite articles take the endings -es (m/n) and -er (f/pl) in the genitive.; Prepositions that take the genitive: These four common prepositions govern the genitive. In everyday speech people often use dative (wegen dem Wetter), but the genitive is the correct written B1 form.; Nominalization: verbs and adjectives becoming nouns: Nominalized verbs (infinitives) are always neuter (das). Adjectives after das/etwas/nichts become neuter nouns. The suffix -ung makes feminine nouns; -heit/-keit likewise.; Interaction: Two colleagues, Mara and Tobias, talk about a successful new project and who is responsible for what.; Interaction: Nadia and Paul, at the end of their studies, talk about the future..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "unit_self_test": [
@@ -41044,7 +41422,60 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-b1-section-5-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B1_German_Reference.md",
+                  "location": "B1 grammar inventory (two-part connectors and subordinators); B1 vocab theme 7 (Opinion and argument); sample B1 dialogue"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Meinung, Argument, Diskussion (Opinion, argument, discussion) · learning map",
+              "root": "Meinung, Argument, Diskussion (Opinion, argument, discussion)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "I can express my opinion clearly and give reasons for it."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can agree, partly agree and disagree politely in a discussion."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can weigh up advantages and disadvantages and work towards a compromise."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "I can structure a short spoken argument with a claim, a reason and an example."
+                },
+                {
+                  "label": "Redemittel: expressing, supporting and reacting to an opinion",
+                  "detail": "These fixed phrases (Redemittel) are the backbone of a B1 discussion. Note that after 'Ich finde/glaube/meine, dass ...' the conjugated verb moves to the END of the dass-clause."
+                },
+                {
+                  "label": "Word order: opinion verb + dass-clause (Verbendstellung)",
+                  "detail": "Verbs of thinking/saying (finden, glauben, meinen, denken, behaupten) can take a dass-clause. In the dass-clause the conjugated verb goes to the very end."
+                },
+                {
+                  "label": "einerseits ... andererseits: weighing two sides",
+                  "detail": "Use this pair to present a balanced view. 'einerseits' and 'andererseits' stand in position 1, so the verb follows immediately (inversion): einerseits + VERB + subject."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "In a community meeting (Bürgerversammlung) Frau Wolf and Herr Krüger discuss whether the city centre should become car-free. They disagree, but stay polite and look for a compromise."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Meinung, Argument, Diskussion (Opinion, argument, discussion) includes: Can do: I can express my opinion clearly and give reasons for it.; Can do: I can agree, partly agree and disagree politely in a discussion.; Can do: I can weigh up advantages and disadvantages and work towards a compromise.; Can do: I can structure a short spoken argument with a claim, a reason and an example.; Redemittel: expressing, supporting and reacting to an opinion: These fixed phrases (Redemittel) are the backbone of a B1 discussion. Note that after 'Ich finde/glaube/meine, dass ...' the conjugated verb moves to the END of the dass-clause.; Word order: opinion verb + dass-clause (Verbendstellung): Verbs of thinking/saying (finden, glauben, meinen, denken, behaupten) can take a dass-clause. In the dass-clause the conjugated verb goes to the very end.; einerseits ... andererseits: weighing two sides: Use this pair to present a balanced view. 'einerseits' and 'andererseits' stand in position 1, so the verb follows immediately (inversion): einerseits + VERB + subject.; Interaction: In a community meeting (Bürgerversammlung) Frau Wolf and Herr Krüger discuss whether the city centre should become car-free. They disagree, but stay polite and look for a compromise..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "5.2",
@@ -94189,7 +94620,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "c8b6bb6241fc1a0195586603d4c22de494fef9c3801fc31f628c32f0844ab214",
+    "content_sha256": "c3617b778a2dd1945a7e62cb6d20173af0fdc0d90d3593f997ea72e42560b114",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

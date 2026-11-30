@@ -5412,7 +5412,68 @@
           "teaching_mode": "language",
           "priority": "MEDIUM",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
-          "explanation": "Weder … noch can join parallel phrases or whole clauses. Identify the unit coordinated before applying clause-level verb placement. Die Antwort ist weder klar noch vollständig needs only one finite verb."
+          "explanation": "Weder … noch can join parallel phrases or whole clauses. Identify the unit coordinated before applying clause-level verb placement. Die Antwort ist weder klar noch vollständig needs only one finite verb.",
+          "visuals": [
+            {
+              "id": "german-b2-section-1-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar inventory: advanced connectors and text cohesion; vocab theme 1 (argumentation)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Konnektoren und Satzverbindungen (Advanced connectors) · learning map",
+              "root": "Konnektoren und Satzverbindungen (Advanced connectors)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Link clauses and whole paragraphs with advanced adverbial connectors (folglich, demzufolge, nichtsdestoweniger) while keeping correct verb-second word order."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Express concession, contrast and restriction precisely, choosing between subordinating conjunctions, conjunctional adverbs and prepositions."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Use two-part correlative connectors (sowohl … als auch, weder … noch, je … desto) accurately."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Structure a spoken or written argument: state a thesis, support it, concede a point, and rebut a counter-argument."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Recognise the register of connectors and choose the formal variant appropriate to an essay or presentation."
+                },
+                {
+                  "label": "Connectors by word order class — the three positions that trip learners up",
+                  "detail": "The MEANING may be similar but the SYNTAX differs. A subordinating conjunction sends the verb to the end; a conjunctional adverb fills position 1, so the verb still comes second; a preposition governs a noun in a fixed case. Mixing them up is the classic B2 error."
+                },
+                {
+                  "label": "Semantic map of advanced connectors",
+                  "detail": "Group connectors by the logical relation they signal; within a group they are near-synonyms but differ in register (formal ↔ neutral)."
+                },
+                {
+                  "label": "Two-part (correlative) connectors — zweiteilige Konnektoren",
+                  "detail": "These come in fixed pairs. Note the verb position after each part, and that 'je … desto' is special: 'je + comparative' opens a subordinate clause (verb last), 'desto + comparative' takes verb second."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A tutor coaches a student on using precise connectors while defending an opinion in a mock B2 Sprechen task."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two colleagues tighten the logic of an opinion piece, replacing vague links with precise connectors."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Konnektoren und Satzverbindungen (Advanced connectors) includes: Can do: Link clauses and whole paragraphs with advanced adverbial connectors (folglich, demzufolge, nichtsdestoweniger) while keeping correct verb-second word order.; Can do: Express concession, contrast and restriction precisely, choosing between subordinating conjunctions, conjunctional adverbs and prepositions.; Can do: Use two-part correlative connectors (sowohl … als auch, weder … noch, je … desto) accurately.; Can do: Structure a spoken or written argument: state a thesis, support it, concede a point, and rebut a counter-argument.; Can do: Recognise the register of connectors and choose the formal variant appropriate to an essay or presentation.; Connectors by word order class — the three positions that trip learners up: The MEANING may be similar but the SYNTAX differs. A subordinating conjunction sends the verb to the end; a conjunctional adverb fills position 1, so the verb still comes second; a preposition governs a noun in a fixed case. Mixing them up is the classic B2 error.; Semantic map of advanced connectors: Group connectors by the logical relation they signal; within a group they are near-synonyms but differ in register (formal ↔ neutral).; Two-part (correlative) connectors — zweiteilige Konnektoren: These come in fixed pairs. Note the verb position after each part, and that 'je … desto' is special: 'je + comparative' opens a subordinate clause (verb last), 'desto + comparative' takes verb second.; Interaction: A tutor coaches a student on using precise connectors while defending an opinion in a mock B2 Sprechen task.; Interaction: Two colleagues tighten the logic of an opinion piece, replacing vague links with precise connectors..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "1.2",
@@ -9897,7 +9958,72 @@
           "teaching_mode": "language",
           "priority": "MEDIUM",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
-          "explanation": "Compare Der Betrieb nahm das Gerät in Betrieb, Das Gerät war in Betrieb and Der Betrieb hielt das Gerät in Betrieb. The first reports a start, the second an ongoing state, and the third active maintenance."
+          "explanation": "Compare Der Betrieb nahm das Gerät in Betrieb, Das Gerät war in Betrieb and Der Betrieb hielt das Gerät in Betrieb. The first reports a start, the second an ongoing state, and the third active maintenance.",
+          "visuals": [
+            {
+              "id": "german-b2-section-1-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar inventory: Nominalstil and Funktionsverbgefüge; word-formation prefixes/suffixes; vocab theme 9 (abstract verbs)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Nominalstil und Funktionsverbgefüge (Nominal style) · learning map",
+              "root": "Nominalstil und Funktionsverbgefüge (Nominal style)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Recognise and correctly use the most frequent Funktionsverbgefüge (zur Verfügung stellen, in Frage stellen, Stellung nehmen)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Transform a verbal sentence into nominal style and back, keeping the meaning and adjusting cases/prepositions."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Form abstract nouns from verbs with the productive suffixes -ung, -heit/-keit and -nahme."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Use the abstract prefix verbs (ver-, ent-, zer-, miss-, be-) with their correct nuance and objects."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Judge register: choose nominal style for formal texts and know when the verbal style is clearer."
+                },
+                {
+                  "label": "Function-verb constructions and meaning-preserving paraphrases",
+                  "detail": "Learn the whole construction, including case and preposition. The alternative should preserve what the source presents as completed, ongoing, available or caused."
+                },
+                {
+                  "label": "Verbal style ↔ Nominal style — the transformation",
+                  "detail": "Nominalstil turns a subordinate clause into a prepositional phrase with an abstract noun. The conjunction becomes a preposition; the verb becomes its noun; the subject/object often move into the genitive. Useful for compression, but too much of it sounds like officialese (Amtsdeutsch)."
+                },
+                {
+                  "label": "Nominalizing suffixes — from verb/adjective to abstract noun",
+                  "detail": "These suffixes drive the nominal style. Note the fixed gender each suffix gives, which lets you predict the article of new abstract nouns."
+                },
+                {
+                  "label": "Abstract prefix verbs — meaning shift by prefix",
+                  "detail": "The same root changes meaning sharply with each prefix. ent- = removal/beginning, ver- = away/wrongly/completely, zer- = apart/to pieces, miss- = wrongly/badly, be- = makes an intransitive verb transitive."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A colleague helps another turn everyday phrasing into the nominal style expected in an official letter."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A teacher explains when nominal style helps and when it obscures."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Nominalstil und Funktionsverbgefüge (Nominal style) includes: Can do: Recognise and correctly use the most frequent Funktionsverbgefüge (zur Verfügung stellen, in Frage stellen, Stellung nehmen).; Can do: Transform a verbal sentence into nominal style and back, keeping the meaning and adjusting cases/prepositions.; Can do: Form abstract nouns from verbs with the productive suffixes -ung, -heit/-keit and -nahme.; Can do: Use the abstract prefix verbs (ver-, ent-, zer-, miss-, be-) with their correct nuance and objects.; Can do: Judge register: choose nominal style for formal texts and know when the verbal style is clearer.; Function-verb constructions and meaning-preserving paraphrases: Learn the whole construction, including case and preposition. The alternative should preserve what the source presents as completed, ongoing, available or caused.; Verbal style ↔ Nominal style — the transformation: Nominalstil turns a subordinate clause into a prepositional phrase with an abstract noun. The conjunction becomes a preposition; the verb becomes its noun; the subject/object often move into the genitive. Useful for compression, but too much of it sounds like officialese (Amtsdeutsch).; Nominalizing suffixes — from verb/adjective to abstract noun: These suffixes drive the nominal style. Note the fixed gender each suffix gives, which lets you predict the article of new abstract nouns.; Abstract prefix verbs — meaning shift by prefix: The same root changes meaning sharply with each prefix. ent- = removal/beginning, ver- = away/wrongly/completely, zer- = apart/to pieces, miss- = wrongly/badly, be- = makes an intransitive verb transitive.; Interaction: A colleague helps another turn everyday phrasing into the nominal style expected in an official letter.; Interaction: A teacher explains when nominal style helps and when it obscures..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "visuals": [
@@ -16604,7 +16730,76 @@
           "teaching_mode": "language",
           "priority": "MEDIUM",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
-          "explanation": "Explicit attribution can remain clear even when a reported clause uses indicative: Laut Betriebsteam ist der Dienst wieder verfügbar. When two accounts disagree, renew the attribution as you move between them. A report’s mood signals how it is presented. Confirmation requires its own evidence."
+          "explanation": "Explicit attribution can remain clear even when a reported clause uses indicative: Laut Betriebsteam ist der Dienst wieder verfügbar. When two accounts disagree, renew the attribution as you move between them. A report’s mood signals how it is presented. Confirmation requires its own evidence.",
+          "visuals": [
+            {
+              "id": "german-b2-section-2-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar/vocab"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Konjunktiv I: indirekte Rede (Subjunctive I, reported speech) · learning map",
+              "root": "Konjunktiv I: indirekte Rede (Subjunctive I, reported speech)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Report statements, questions and requests in neutral written German using Konjunktiv I."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Decide when Konjunktiv I is ambiguous and switch to the Konjunktiv II Ersatzform."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Express past events in reported speech with the compound Konjunktiv I (er habe gesagt, sie sei gekommen)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Read newspaper and academic prose and recognise which claims are merely being attributed to a source."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Distance yourself from a claim ('angeblich', 'er behaupte, …') and attribute it to its source correctly."
+                },
+                {
+                  "label": "Konjunktiv I present — endings and the model verb (er sagt → er sage)",
+                  "detail": "Stem = infinitive minus -en; add these endings. Only the 3rd person singular is reliably distinct from the indicative, which is why it is the workhorse form of reported speech."
+                },
+                {
+                  "label": "Konjunktiv I of the irregular core verbs sein, haben, werden",
+                  "detail": "'sein' is fully distinct in every person (no Ersatzform ever needed) — learn it cold. 'haben' and 'werden' need the Konjunktiv II Ersatzform (hätte, würde) in the persons that clash with the indicative."
+                },
+                {
+                  "label": "Konjunktiv I of the modal verbs (3rd person singular — the reporting form)",
+                  "detail": "Modals keep their umlaut/vowel and add -e in the 3rd person singular; this form is distinct from the indicative and is very common in reported speech."
+                },
+                {
+                  "label": "Tense in reported speech — three time-frames, one reporting mood",
+                  "detail": "Unlike English, German Konjunktiv I does NOT back-shift the tense. Reported present stays present; anything past collapses into ONE compound perfect form; future uses werde + infinitive."
+                },
+                {
+                  "label": "Direct → indirect: what changes besides the mood",
+                  "detail": "Drop the quotation marks and comma-quote; shift pronouns and possessives to the reporter's viewpoint; shift here/now words (hier→dort, heute→an jenem Tag). A 'dass'-clause is optional — without 'dass', keep verb-second word order."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "An editor coaches a trainee journalist on turning a politician's quotes into a neutral report using Konjunktiv I."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two colleagues pass on unconfirmed information, carefully marking that they are only reporting hearsay."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Konjunktiv I: indirekte Rede (Subjunctive I, reported speech) includes: Can do: Report statements, questions and requests in neutral written German using Konjunktiv I.; Can do: Decide when Konjunktiv I is ambiguous and switch to the Konjunktiv II Ersatzform.; Can do: Express past events in reported speech with the compound Konjunktiv I (er habe gesagt, sie sei gekommen).; Can do: Read newspaper and academic prose and recognise which claims are merely being attributed to a source.; Can do: Distance yourself from a claim ('angeblich', 'er behaupte, …') and attribute it to its source correctly.; Konjunktiv I present — endings and the model verb (er sagt → er sage): Stem = infinitive minus -en; add these endings. Only the 3rd person singular is reliably distinct from the indicative, which is why it is the workhorse form of reported speech.; Konjunktiv I of the irregular core verbs sein, haben, werden: 'sein' is fully distinct in every person (no Ersatzform ever needed) — learn it cold. 'haben' and 'werden' need the Konjunktiv II Ersatzform (hätte, würde) in the persons that clash with the indicative.; Konjunktiv I of the modal verbs (3rd person singular — the reporting form): Modals keep their umlaut/vowel and add -e in the 3rd person singular; this form is distinct from the indicative and is very common in reported speech.; Tense in reported speech — three time-frames, one reporting mood: Unlike English, German Konjunktiv I does NOT back-shift the tense. Reported present stays present; anything past collapses into ONE compound perfect form; future uses werde + infinitive.; Direct → indirect: what changes besides the mood: Drop the quotation marks and comma-quote; shift pronouns and possessives to the reporter's viewpoint; shift here/now words (hier→dort, heute→an jenem Tag). A 'dass'-clause is optional — without 'dass', keep verb-second word order.; Interaction: An editor coaches a trainee journalist on turning a politician's quotes into a neutral report using Konjunktiv I.; Interaction: Two colleagues pass on unconfirmed information, carefully marking that they are only reporting hearsay..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "2.2",
@@ -21341,7 +21536,76 @@
           "teaching_mode": "language",
           "priority": "MEDIUM",
           "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
-          "explanation": "Expand a compressed attribute to test what it preserves. Die gestern veröffentlichte Studie can become die Studie, die gestern veröffentlicht wurde. If the source says who published it and why, preserve those details when relevant. A clause can state time, voice or modality more explicitly than the modifier."
+          "explanation": "Expand a compressed attribute to test what it preserves. Die gestern veröffentlichte Studie can become die Studie, die gestern veröffentlicht wurde. If the source says who published it and why, preserve those details when relevant. A clause can state time, voice or modality more explicitly than the modifier.",
+          "visuals": [
+            {
+              "id": "german-b2-section-2-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar/vocab"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Erweiterte Partizipien und Attribute (Extended participial attributes) · learning map",
+              "root": "Erweiterte Partizipien und Attribute (Extended participial attributes)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Recognise and decode extended participial attributes when reading academic, legal and journalistic texts."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Convert a relative clause into a pre-nominal Partizip I or Partizip II attribute and back again."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Choose Partizip I (active/simultaneous) vs Partizip II (passive/completed) correctly."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Form and use the 'zu + Partizip I' gerundive to express necessity or possibility ('die zu prüfenden Unterlagen')."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Decline the participle correctly for gender, case and number in front of its head noun."
+                },
+                {
+                  "label": "Building the two participles",
+                  "detail": "Partizip I = infinitive + -d (always regular). Partizip II = the normal perfect participle (ge-...-t / ge-...-en, or inseparable/-ieren forms without ge-). As attributes both then take adjective endings."
+                },
+                {
+                  "label": "Partizip I vs Partizip II — meaning contrast",
+                  "detail": "Partizip I = ACTIVE and SIMULTANEOUS with the main verb. Partizip II of a transitive verb = PASSIVE and usually COMPLETED. This difference decides which one is correct."
+                },
+                {
+                  "label": "Declension of the participial attribute (like any adjective) — example: 'beschlossen' after definite article",
+                  "detail": "After der/die/das the attribute takes the WEAK endings (-e / -en). The participle behaves exactly like an attributive adjective; only the ending changes with case, gender and number."
+                },
+                {
+                  "label": "Extending the attribute — from short to long (and unpacking it)",
+                  "detail": "Everything that would stand in the relative clause (objects, prepositional phrases, adverbials, the agent 'von …') is placed BETWEEN the article and the participle. To read a dense text, unpack it back into a relative clause."
+                },
+                {
+                  "label": "The 'zu + Partizip I' gerundive (Gerundivum): necessity / possibility, passive sense",
+                  "detail": "'zu' + Partizip I as an attribute means 'that must / can be ...ed'. It is passive in sense and takes normal adjective endings. Separable verbs insert 'zu': 'die einzureichenden Unterlagen'."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A teacher helps a B2 learner unpack a nested participial attribute from a bureaucratic letter into plain German."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two editors tighten a wordy sentence by turning relative clauses into pre-nominal participial attributes — and debate how far to go."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Erweiterte Partizipien und Attribute (Extended participial attributes) includes: Can do: Recognise and decode extended participial attributes when reading academic, legal and journalistic texts.; Can do: Convert a relative clause into a pre-nominal Partizip I or Partizip II attribute and back again.; Can do: Choose Partizip I (active/simultaneous) vs Partizip II (passive/completed) correctly.; Can do: Form and use the 'zu + Partizip I' gerundive to express necessity or possibility ('die zu prüfenden Unterlagen').; Can do: Decline the participle correctly for gender, case and number in front of its head noun.; Building the two participles: Partizip I = infinitive + -d (always regular). Partizip II = the normal perfect participle (ge-...-t / ge-...-en, or inseparable/-ieren forms without ge-). As attributes both then take adjective endings.; Partizip I vs Partizip II — meaning contrast: Partizip I = ACTIVE and SIMULTANEOUS with the main verb. Partizip II of a transitive verb = PASSIVE and usually COMPLETED. This difference decides which one is correct.; Declension of the participial attribute (like any adjective) — example: 'beschlossen' after definite article: After der/die/das the attribute takes the WEAK endings (-e / -en). The participle behaves exactly like an attributive adjective; only the ending changes with case, gender and number.; Extending the attribute — from short to long (and unpacking it): Everything that would stand in the relative clause (objects, prepositional phrases, adverbials, the agent 'von …') is placed BETWEEN the article and the participle. To read a dense text, unpack it back into a relative clause.; The 'zu + Partizip I' gerundive (Gerundivum): necessity / possibility, passive sense: 'zu' + Partizip I as an attribute means 'that must / can be ...ed'. It is passive in sense and takes normal adjective endings. Separable verbs insert 'zu': 'die einzureichenden Unterlagen'.; Interaction: A teacher helps a B2 learner unpack a nested participial attribute from a bureaucratic letter into plain German.; Interaction: Two editors tighten a wordy sentence by turning relative clauses into pre-nominal participial attributes — and debate how far to go..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "visuals": [
@@ -25918,7 +26182,64 @@
           },
           "teaching_mode": "language",
           "priority": "HIGH",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C1 assessment-names): HIGH because the course's assessed text names this section (units.2.unit_self_test.3.question)."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C1 assessment-names): HIGH because the course's assessed text names this section (units.2.unit_self_test.3.question).",
+          "visuals": [
+            {
+              "id": "german-b2-section-3-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar/vocab"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Wirtschaft und Arbeitswelt (Economy and work) · learning map",
+              "root": "Wirtschaft und Arbeitswelt (Economy and work)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Ich kann die Hauptaussagen eines Wirtschaftsartikels verstehen, in dem der Autor eine Position vertritt."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Ich kann in einem Vorstellungsgespräch meine Stärken und beruflichen Erwartungen differenziert darstellen."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Ich kann Ursache-Wirkungs-Beziehungen (z. B. zwischen Nachfrage und Preisen) klar formulieren."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Ich kann mit Genitivpräpositionen und subjektiven Modalverben Vermutungen über wirtschaftliche Entwicklungen ausdrücken."
+                },
+                {
+                  "label": "Genitivpräpositionen (genitive prepositions for cause, means, and reference)",
+                  "detail": "These prepositions govern the genitive and belong to a formal, written register typical of economic reporting. Aufgrund and infolge express cause; angesichts and hinsichtlich frame a topic; mittels and zwecks are strongly bureaucratic."
+                },
+                {
+                  "label": "Subjektiver Gebrauch der Modalverben (modal verbs for probability)",
+                  "detail": "Here the modal verb expresses the speaker's estimate of likelihood, not permission or ability. The full verb stays in the infinitive at the end: 'Die Preise dürften steigen.' For the past, use the infinitive perfect: 'Der Umsatz dürfte gestiegen sein.'"
+                },
+                {
+                  "label": "Proportionaler Vergleich mit je ... desto / umso",
+                  "detail": "The je-clause is a subordinate clause (finite verb last); the desto/umso-clause is the main clause with the finite verb in second position, directly after desto + comparative. umso and desto are interchangeable."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Frau Berger from the HR department (Personalabteilung) interviews Herr Tahir, an applicant for a project-management position."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two colleagues, Lena and Kemal, discuss the latest economic news over coffee."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Wirtschaft und Arbeitswelt (Economy and work) includes: Can do: Ich kann die Hauptaussagen eines Wirtschaftsartikels verstehen, in dem der Autor eine Position vertritt.; Can do: Ich kann in einem Vorstellungsgespräch meine Stärken und beruflichen Erwartungen differenziert darstellen.; Can do: Ich kann Ursache-Wirkungs-Beziehungen (z. B. zwischen Nachfrage und Preisen) klar formulieren.; Can do: Ich kann mit Genitivpräpositionen und subjektiven Modalverben Vermutungen über wirtschaftliche Entwicklungen ausdrücken.; Genitivpräpositionen (genitive prepositions for cause, means, and reference): These prepositions govern the genitive and belong to a formal, written register typical of economic reporting. Aufgrund and infolge express cause; angesichts and hinsichtlich frame a topic; mittels and zwecks are strongly bureaucratic.; Subjektiver Gebrauch der Modalverben (modal verbs for probability): Here the modal verb expresses the speaker's estimate of likelihood, not permission or ability. The full verb stays in the infinitive at the end: 'Die Preise dürften steigen.' For the past, use the infinitive perfect: 'Der Umsatz dürfte gestiegen sein.'; Proportionaler Vergleich mit je ... desto / umso: The je-clause is a subordinate clause (finite verb last); the desto/umso-clause is the main clause with the finite verb in second position, directly after desto + comparative. umso and desto are interchangeable.; Interaction: Frau Berger from the HR department (Personalabteilung) interviews Herr Tahir, an applicant for a project-management position.; Interaction: Two colleagues, Lena and Kemal, discuss the latest economic news over coffee..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "3.2",
@@ -36686,7 +37007,64 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-b2-section-4-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar/vocab — Politics and law (theme 4); genitive prepositions & Funktionsverbgefuege (grammar inventory)"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Politik und Recht (Politics and law) · learning map",
+              "root": "Politik und Recht (Politics and law)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Understand the main stance and arguments in current-affairs articles and reports on politics and law."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Describe the German system of government (Gewaltenteilung, Bund/Länder, Bundestag/Bundesrat) in your own words."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Take part in a discussion about an election, a reform or a court case, stating and defending a viewpoint."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Use genitive prepositions and function-verb constructions to reach a formal, written-style register."
+                },
+                {
+                  "label": "Genitivpräpositionen im Rechts- und Verwaltungsstil (genitive prepositions of formal register)",
+                  "detail": "These prepositions belong to written, official and journalistic German and mostly take the genitive. Note the exceptions: laut and gemäß normally take the dative; ungeachtet may precede or follow its noun; trotz/wegen are dative in casual speech but genitive in this register."
+                },
+                {
+                  "label": "Funktionsverbgefüge in Politik und Recht (function-verb constructions)",
+                  "detail": "A Funktionsverbgefuege pairs a 'light' verb with a noun to form a fixed expression. It is very common in political/legal register and often replaces a plain verb (e.g. Kritik ueben = kritisieren, in Kraft treten = gelten)."
+                },
+                {
+                  "label": "Die drei Staatsgewalten — Gewaltenteilung (the three branches of power)",
+                  "detail": "A reference table for talking about the separation of powers in Germany. Use it to describe who does what and to justify why power is divided."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two colleagues, Jana and Ömer, discuss the upcoming election and a possible coalition over lunch — an informal-but-informed B2 exchange."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A client, Herr Weber, meets his defence lawyer to prepare for a court hearing — formal legal register."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Politik und Recht (Politics and law) includes: Can do: Understand the main stance and arguments in current-affairs articles and reports on politics and law.; Can do: Describe the German system of government (Gewaltenteilung, Bund/Länder, Bundestag/Bundesrat) in your own words.; Can do: Take part in a discussion about an election, a reform or a court case, stating and defending a viewpoint.; Can do: Use genitive prepositions and function-verb constructions to reach a formal, written-style register.; Genitivpräpositionen im Rechts- und Verwaltungsstil (genitive prepositions of formal register): These prepositions belong to written, official and journalistic German and mostly take the genitive. Note the exceptions: laut and gemäß normally take the dative; ungeachtet may precede or follow its noun; trotz/wegen are dative in casual speech but genitive in this register.; Funktionsverbgefüge in Politik und Recht (function-verb constructions): A Funktionsverbgefuege pairs a 'light' verb with a noun to form a fixed expression. It is very common in political/legal register and often replaces a plain verb (e.g. Kritik ueben = kritisieren, in Kraft treten = gelten).; Die drei Staatsgewalten — Gewaltenteilung (the three branches of power): A reference table for talking about the separation of powers in Germany. Use it to describe who does what and to justify why power is divided.; Interaction: Two colleagues, Jana and Ömer, discuss the upcoming election and a possible coalition over lunch — an informal-but-informed B2 exchange.; Interaction: A client, Herr Weber, meets his defence lawyer to prepare for a court hearing — formal legal register..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "4.2",
@@ -42607,7 +42985,68 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-b2-section-4-2-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar inventory — Passive alternatives (Passiversatzformen); subjective use of modal verbs; Vorgangs- vs Zustandspassiv"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Passiversatzformen und Modalität (Passive alternatives and modality) · learning map",
+              "root": "Passiversatzformen und Modalität (Passive alternatives and modality)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Distinguish and use the Vorgangspassiv and the Zustandspassiv correctly across the main tenses."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Replace a werden-passive with the appropriate Passiversatzform (sein+zu+Inf., sich lassen+Inf., -bar adjective, man)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Express graded probability with the subjective use of modal verbs (muss, duerfte, koennte, mag)."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Report and distance yourself from others' claims using subjective soll and will."
+                },
+                {
+                  "label": "Vorgangspassiv (werden-Passiv) über die Zeiten — prüfen: „Der Antrag wird geprüft.\"",
+                  "detail": "The Vorgangspassiv = a form of werden + Partizip II. It focuses on the action, not the agent; the agent, if named, appears with von (person/cause) or durch (means). In the Perfekt/Plusquamperfekt the participle of werden is 'worden' (not 'geworden')."
+                },
+                {
+                  "label": "Vorgangspassiv vs. Zustandspassiv (action vs. resulting state)",
+                  "detail": "Vorgangspassiv (werden) = the action is happening/being done. Zustandspassiv (sein) = the action is finished and a resulting state now holds. Compare: 'Die Tür wird geschlossen' (someone is closing it) vs. 'Die Tür ist geschlossen' (it is now shut)."
+                },
+                {
+                  "label": "Passiversatzformen bei Möglichkeit und Notwendigkeit",
+                  "detail": "Preserve the action and the modal meaning of the source. Man kann, sich lassen and behebbar express the possibility of repairing the fault in these examples. Sein + zu expresses possibility with leicht and a requirement with the Friday deadline below. Leicht adds ease. Use it in a paraphrase only if the source supports that detail."
+                },
+                {
+                  "label": "Subjektive Modalverben — Wahrscheinlichkeit ausdrücken (modal verbs for probability)",
+                  "detail": "The SAME modal verbs, used 'subjectively', express the speaker's assessment of how likely something is, or report someone else's claim. Compare objective 'Er muss arbeiten' (obligation) with subjective 'Er muss krank sein' (= surely/certainly ill). For the past, use modal + Infinitiv Perfekt: 'Er muss krank gewesen sein.'"
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "A citizen, Frau Ricci, deals with an official, Herr Baumann, about submitting an application — a natural showcase for the passive and its alternatives."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two co-workers, Nadia and Piet, speculate about a delayed political decision — a showcase for subjective modal verbs."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Passiversatzformen und Modalität (Passive alternatives and modality) includes: Can do: Distinguish and use the Vorgangspassiv and the Zustandspassiv correctly across the main tenses.; Can do: Replace a werden-passive with the appropriate Passiversatzform (sein+zu+Inf., sich lassen+Inf., -bar adjective, man).; Can do: Express graded probability with the subjective use of modal verbs (muss, duerfte, koennte, mag).; Can do: Report and distance yourself from others' claims using subjective soll and will.; Vorgangspassiv (werden-Passiv) über die Zeiten — prüfen: „Der Antrag wird geprüft.\": The Vorgangspassiv = a form of werden + Partizip II. It focuses on the action, not the agent; the agent, if named, appears with von (person/cause) or durch (means). In the Perfekt/Plusquamperfekt the participle of werden is 'worden' (not 'geworden').; Vorgangspassiv vs. Zustandspassiv (action vs. resulting state): Vorgangspassiv (werden) = the action is happening/being done. Zustandspassiv (sein) = the action is finished and a resulting state now holds. Compare: 'Die Tür wird geschlossen' (someone is closing it) vs. 'Die Tür ist geschlossen' (it is now shut).; Passiversatzformen bei Möglichkeit und Notwendigkeit: Preserve the action and the modal meaning of the source. Man kann, sich lassen and behebbar express the possibility of repairing the fault in these examples. Sein + zu expresses possibility with leicht and a requirement with the Friday deadline below. Leicht adds ease. Use it in a paraphrase only if the source supports that detail.; Subjektive Modalverben — Wahrscheinlichkeit ausdrücken (modal verbs for probability): The SAME modal verbs, used 'subjectively', express the speaker's assessment of how likely something is, or report someone else's claim. Compare objective 'Er muss arbeiten' (obligation) with subjective 'Er muss krank sein' (= surely/certainly ill). For the past, use modal + Infinitiv Perfekt: 'Er muss krank gewesen sein.'; Interaction: A citizen, Frau Ricci, deals with an official, Herr Baumann, about submitting an application — a natural showcase for the passive and its alternatives.; Interaction: Two co-workers, Nadia and Piet, speculate about a delayed political decision — a showcase for subjective modal verbs..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         }
       ],
       "visuals": [
@@ -47517,7 +47956,72 @@
           },
           "teaching_mode": "language",
           "priority": "MEDIUM",
-          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level."
+          "priority_rationale": "Assigned by R22's written rule (S/F3/priority-rule.md, clause C5 default): MEDIUM by default: no assessed text names it, its own text does not name the exam, and no later section refers back to it. No source states a level.",
+          "visuals": [
+            {
+              "id": "german-b2-section-5-1-learning-map",
+              "source_refs": [
+                {
+                  "file": "CEFR_B2_German_Reference.md",
+                  "location": "B2 grammar/vocab"
+                }
+              ],
+              "kind": "concept_map",
+              "title": "Kunst, Literatur und Medienkritik (Art, literature, media critique) · learning map",
+              "root": "Kunst, Literatur und Medienkritik (Art, literature, media critique)",
+              "nodes": [
+                {
+                  "label": "Can do",
+                  "detail": "Describe and interpret a painting, sculpture, or literary work using genre, style, and technique vocabulary."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Read and understand contemporary literary prose and cultural criticism, identifying the author's stance."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Compress a relative clause into an extended participial attribute to write in a concise, reference-book register."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Report a critic's judgement in indirect speech (Konjunktiv I) while signalling that it is someone else's view."
+                },
+                {
+                  "label": "Can do",
+                  "detail": "Evaluate the credibility and objectivity of a news report and name common manipulation techniques."
+                },
+                {
+                  "label": "Extended participial attributes (erweitertes Partizipialattribut)",
+                  "detail": "A relative clause can be compressed into a phrase placed BEFORE the noun, between article and noun. Present participle (Infinitiv + -d) = active/ongoing; past participle = passive/completed. The participle takes the normal adjective ending. Compare each relative clause with its compressed form."
+                },
+                {
+                  "label": "Present vs. past participle as attribute",
+                  "detail": "Choose the participle by voice/aspect: Partizip I (spielend, wachsend) = the noun is DOING it (active); Partizip II (gespielt, gewachsen/geschrieben) = the noun HAS it done to it (passive) or the action is completed."
+                },
+                {
+                  "label": "Konjunktiv I for reporting a critic (indirekte Rede)",
+                  "detail": "In reviews and reports, indirect speech uses Konjunktiv I to signal 'this is the critic's claim, not my own'. Where K I looks identical to the indicative (e.g. plural sie haben), switch to Konjunktiv II (hätten)."
+                },
+                {
+                  "label": "Connectors for evaluating a work / a report",
+                  "detail": "Form control"
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Lena and Jonas stand in front of a contemporary painting at a Vernissage. They practise describing composition and interpreting a motif, and they disagree politely about what the work means."
+                },
+                {
+                  "label": "Interaction",
+                  "detail": "Two journalists, Frau Berg and Herr Ott, discuss whether to run a sensational story. They weigh credibility, sources, and the risk of spreading a false report."
+                }
+              ],
+              "purpose": "Orient the learner using complete authored lesson components before retrieval practice.",
+              "caption": "This is an organizational learning map derived from the retained lesson contract. Branches group ideas; they do not assert causal relationships. Full statements and qualifications are retained.",
+              "alt_text": "Kunst, Literatur und Medienkritik (Art, literature, media critique) includes: Can do: Describe and interpret a painting, sculpture, or literary work using genre, style, and technique vocabulary.; Can do: Read and understand contemporary literary prose and cultural criticism, identifying the author's stance.; Can do: Compress a relative clause into an extended participial attribute to write in a concise, reference-book register.; Can do: Report a critic's judgement in indirect speech (Konjunktiv I) while signalling that it is someone else's view.; Can do: Evaluate the credibility and objectivity of a news report and name common manipulation techniques.; Extended participial attributes (erweitertes Partizipialattribut): A relative clause can be compressed into a phrase placed BEFORE the noun, between article and noun. Present participle (Infinitiv + -d) = active/ongoing; past participle = passive/completed. The participle takes the normal adjective ending. Compare each relative clause with its compressed form.; Present vs. past participle as attribute: Choose the participle by voice/aspect: Partizip I (spielend, wachsend) = the noun is DOING it (active); Partizip II (gespielt, gewachsen/geschrieben) = the noun HAS it done to it (passive) or the action is completed.; Konjunktiv I for reporting a critic (indirekte Rede): In reviews and reports, indirect speech uses Konjunktiv I to signal 'this is the critic's claim, not my own'. Where K I looks identical to the indicative (e.g. plural sie haben), switch to Konjunktiv II (hätten).; Connectors for evaluating a work / a report: Form control; Interaction: Lena and Jonas stand in front of a contemporary painting at a Vernissage. They practise describing composition and interpreting a motif, and they disagree politely about what the work means.; Interaction: Two journalists, Frau Berg and Herr Ott, discuss whether to run a sensational story. They weigh credibility, sources, and the risk of spreading a false report..",
+              "question": "Without reading the map, reconstruct its main branches and explain one branch using the lesson.",
+              "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
+            }
+          ]
         },
         {
           "number": "5.2",
@@ -112656,7 +113160,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "485923bc98859a78fec4f612c14e22b430f0da8afb0319ae4f816734fc22463d",
+    "content_sha256": "104c97123b5cb1fc97190add4c64b99b1905a2a6add3242c18930a42952dfed8",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
