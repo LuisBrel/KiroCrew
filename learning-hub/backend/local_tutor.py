@@ -184,12 +184,14 @@ def _usage(value):
             if type(value.get(key)) is int and value[key] >= 0}
 
 
-async def _reply(client, model, messages, on_text):
+async def _reply(client, model, messages, on_text, *, structured=False):
     request = {
         "model": model, "messages": messages, "stream": True,
         "stream_options": {"include_usage": True},
         "max_tokens": 4096, "temperature": 0.3,
     }
+    if structured:
+        request.update(response_format={"type": "json_object"}, enable_thinking=False)
     parts, usage, length, served, finish = [], {}, 0, False, None
     async with client.post(f"{_BASE}/chat/completions", json=request,
                            allow_redirects=False) as response:
