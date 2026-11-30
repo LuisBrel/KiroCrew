@@ -1,0 +1,115 @@
+"""The normal Tutor prompt and shared renderer agree on finite, non-scoring scenarios."""
+import asyncio
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from backend import gateway_routes
+from backend import render_bridge as rb
+from backend import tutor_modes
+
+
+SWITCH = ('Let me switch between a vent fully open and fully closed on a greenhouse airflow diagram. '
+          'Assume outside air is cooler and the fan is off.')
+REVEAL = ('Ask me to predict first which spoon handle feels warm sooner in the same cup of warm water. '
+          'Put the explanation behind a reveal button I can press.')
+REVEAL_DATA = {"mode": "reveal", "title": "Spoon handles", "prompt": "Which handle warms sooner?",
+               "text": "With comparable dimensions, the metal handle usually transfers heat faster."}
+
+
+def fence(data):
+    return "```lh-scenario\n" + json.dumps(data) + "\n```"
+
+
+@pytest.mark.parametrize(('course', 'message', 'expected'), [
+    ('interdisciplinary-knowledge', SWITCH, 'compare'),
+    ('interdisciplinary-knowledge', 'A diagram I can switch from June to December.', 'compare'),
+    ('interdisciplinary-knowledge', REVEAL, 'reveal'),
+    ('communication-business', 'Dos botones para comparar un plazo fijo con una fecha estimada.', 'compare'),
+    ('cloud-computing', 'Provide an interactive comparison of the two billing calendars.', 'compare'),
+    ('interdisciplinary-knowledge', 'Compare the two greenhouse vents.', None),
+    ('interdisciplinary-knowledge', 'Help me choose between ventilators.', None),
+    ('interdisciplinary-knowledge', 'Use only the table below. ' + SWITCH, None),
+    ('interdisciplinary-knowledge', SWITCH + ' Just text, please.', None),
+    ('interdisciplinary-knowledge', SWITCH + ' Skip the controls.', None),
+    ('interdisciplinary-knowledge', REVEAL + ' Wait for my attempt.', None),
+    ('interdisciplinary-knowledge', REVEAL + ' I want to work through it independently.', None),
+    ('interdisciplinary-knowledge', SWITCH + ' Actually give me a slider.', None),
+    ('interdisciplinary-knowledge', 'Can I tap a control to sort the cards?', None),
+    ('interdisciplinary-knowledge', 'An interactive comparison that can run my code.', None),
+    ('spanish', 'Pídeme que escriba mis propias frases. ' + REVEAL, None),
+])
+def test_scope_is_selected_for_explicit_finite_intent(course, message, expected):
+    assert tutor_modes.requested_scenario(course, message, {}) == expected
+
+
+@pytest.mark.parametrize('local', [False, True])
+def test_native_turn_prompt_adds_the_same_scenario_contract_for_either_provider(monkeypatch, local):
+    course = 'interdisciplinary-knowledge'
+    record = {'course': {'title': 'Interdisciplinary Knowledge'}}
+    selected = {'id': 'new', 'carry_context': False}
+    slot = SimpleNamespace(key='offline-scenario-test', messages=[])
+    monkeypatch.setattr(gateway_routes, 'course_outline', lambda *a, **k: {})
+    monkeypatch.setattr(gateway_routes._coaching_engine, 'build_course_brief', lambda *a, **k: {})
+    monkeypatch.setattr(gateway_routes._coaching_engine, 'choose_handoff', lambda *a, **k: None)
+    monkeypatch.setattr(gateway_routes._tutor_engine, 'iu_guideline_context', lambda *a, **k: None)
+
+    def build(message, *, mode='default', resource=False):
+        metadata = {}
+        prompt, *_ = asyncio.run(gateway_routes._turn_prompt(
+            None, course, record, selected, slot, mode, message, resource=resource,
+            local_source={} if local else None, reply_metadata=metadata))
+        return prompt, metadata
+
+    prompt, metadata = build(REVEAL)
+    assert metadata == {'learningHubRequestedScenario': 'reveal'}
+    assert prompt.count('```lh-scenario') == 1
+    assert 'Keep the title, prompt and surrounding reply free of the solution' in prompt
+    assert 'If the learner asks for a hint, leave the answer out entirely' in prompt
+    for prompt, metadata in (build('Use only this message: ' + SWITCH), build(SWITCH, resource=True),
+                             build(SWITCH, mode='portfolio'), build(SWITCH + ' Plain text only.')):
+        assert '```lh-scenario' not in prompt and 'learningHubRequestedScenario' not in metadata
+    assert tutor_modes.requested_scenario('sql-databases', 'An interactive comparison of left join and inner join.',
+                                          {'simulators': ['sql-join-explorer']}) is None
+
+
+def test_reveal_is_only_rendered_for_a_completed_authorized_mode_and_preserves_surrounding_prose():
+    text = 'Make a prediction.\n\n' + fence(REVEAL_DATA)
+    actual = rb.render_request({'items': [{'id': 'a', 'text': text, 'scenario': 'reveal'}, {'id': 'b', 'text': text}]})
+    authorized, ordinary = (row['html'] for row in actual['items'])
+    assert '<details><summary>Reveal explanation</summary>' in authorized
+    assert 'Make a prediction.' in authorized and REVEAL_DATA['text'] in authorized
+    assert 'Make a prediction.' in ordinary and REVEAL_DATA['text'] not in ordinary
+    assert 'lh-scenario' not in ordinary and 'lh-scenario' not in rb.render_text(text[:-3])['html']
+    assert REVEAL_DATA['text'] not in rb.render_text(text, scenario='reveal', engines={})['html']
+    assert 'Make a prediction.' in rb.render_text(fence(REVEAL_DATA) + '\n\nMake a prediction.')['html']
+
+
+@pytest.mark.parametrize('data', [
+    {**REVEAL_DATA, 'onClick': 'alert(1)'},
+    {**REVEAL_DATA, 'text': 'x' * 1_201},
+    {**REVEAL_DATA, 'title': ''},
+    {'mode': 'compare', 'title': 'Cases', 'states': [{'label': 'Same', 'text': 'A'}, {'label': 'same ', 'text': 'B'}]},
+    {'mode': 'compare', 'title': 'Cases', 'states': [{'label': str(i), 'text': 'Case'} for i in range(5)]},
+])
+def test_invalid_fields_never_render_as_a_widget_or_answer_dump(data):
+    html = rb.render_text(fence(data), scenario=data['mode'])['html']
+    assert 'could not be displayed' in html and '<details' not in html and REVEAL_DATA['text'] not in html
+
+
+def test_comparison_opens_first_state_escapes_text_and_uses_the_existing_svg_renderer():
+    flow = {'kind': 'flow', 'title': 'Air path', 'alt_text': 'An inlet, a vent and an outlet.',
+            'nodes': ['Inlet', 'Open vent', 'Outlet']}
+    data = {'mode': 'compare', 'title': '<b>Two cases</b>', 'states': [
+        {'label': 'Vent open', 'text': '<script>alert(1)</script>', 'visual': flow},
+        {'label': 'Vent closed', 'text': 'Air path stops here.', 'visual': {'kind': 'image_asset', 'src': 'https://x.invalid'}},
+    ]}
+    reply = fence(data) + '\n\n' + fence(data) + '\n\n````markdown\n' + fence(data) + '\n````'
+    html = rb.render_text(reply, scenario='compare')['html']
+    assert rb.safe_fragment(html)
+    assert html.count('data-part="scenario"') == 1 and html.count('<details open>') == 1
+    assert '<script>' not in html and '&lt;script&gt;alert(1)&lt;/script&gt;' in html
+    assert 'class="lh-visual"' in html and 'An inlet, a vent and an outlet.' in html
+    assert 'Air path stops here.' in html and 'https://x.invalid' in html  # Quoted outer code still reads as code.
+    assert 'https://x.invalid' not in rb.render_text(fence(data), scenario='compare')['html']

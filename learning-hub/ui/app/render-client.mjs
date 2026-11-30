@@ -58,6 +58,10 @@ export function escapedFragment(text, {kind = 'markdown'} = {}, doc = document) 
   const frag = doc.createDocumentFragment();
   const s = String(text ?? '');
   if (kind === 'code') { frag.appendChild(h('pre', {class: 'md-code'}, h('code', {text: s}))); return frag; }
+  if (kind === 'markdown' && /(?:`{3,}|~{3,})[ \t]*lh-scenario\b/i.test(s)) {
+    frag.appendChild(h('p', {class: 'lh-truncated', attrs: {role: 'note'}, text: 'This interactive example could not be displayed.'}));
+    return frag;
+  }
   for (const para of s.replace(/\r\n/g, '\n').split(/\n\s*\n/)) {
     if (!para.trim()) continue;
     const p = h('p');
@@ -67,7 +71,7 @@ export function escapedFragment(text, {kind = 'markdown'} = {}, doc = document) 
   return frag;
 }
 
-function cacheKey(text, o) { return `${o.kind || 'markdown'}|${o.lang || ''}|${o.display ? 1 : 0}|${text}`; }
+function cacheKey(text, o) { return `${o.kind || 'markdown'}|${o.lang || ''}|${o.display ? 1 : 0}|${o.scenario || ''}|${text}`; }
 
 /** Split queued texts into requests the server accepts (item and byte caps). */
 export function batches(items, {maxChars = BATCH_CHARS, maxItems = BATCH_ITEMS} = {}) {
@@ -119,7 +123,8 @@ export function createRenderClient(api, {win = globalThis} = {}) {
   /** {html, engine, truncated} from the server renderer, or null when it is unavailable. */
   function html(text, opts = {}) {
     const s = String(text ?? '');
-    const o = {kind: opts.kind || 'markdown', ...(opts.lang ? {lang: opts.lang} : {}), ...(opts.display ? {display: true} : {})};
+    const o = {kind: opts.kind || 'markdown', ...(opts.lang ? {lang: opts.lang} : {}), ...(opts.display ? {display: true} : {}),
+      ...(opts.scenario ? {scenario: opts.scenario} : {})};
     const key = cacheKey(s, o);
     if (cache.has(key)) return Promise.resolve(cache.get(key));
     if (s.length > BATCH_CHARS) return Promise.resolve(null); // too large for one request: escaped
@@ -353,6 +358,15 @@ const CSS_RICH = `
 .lh-app .lh-reader .visual .svg { color: var(--lh-text); overflow-x: auto; }
 .lh-app .lh-reader .visual svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .lh-app .lh-reader .visual .cap, .lh-app .lh-reader figcaption { font-size: 12px; color: var(--lh-muted); }
+.lh-app .lh-scenario { margin-block: 12px; padding: 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r); overflow-wrap: anywhere; }
+.lh-app .lh-scenario-title { font-weight: 700; }
+.lh-app .lh-scenario details + details { margin-block-start: 6px; }
+.lh-app .lh-scenario summary { box-sizing: border-box; min-height: 44px; padding: 10px 12px; cursor: pointer;
+  border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); font-weight: 650; }
+.lh-app .lh-scenario details[open] > summary { border-color: var(--lh-accent); }
+.lh-app .lh-scenario summary:focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; }
+.lh-app .lh-scenario-body { padding: 6px 12px 10px; }
+.lh-app .lh-scenario-body > p { white-space: pre-line; }
 .lh-app .lh-reader dl { margin: 6px 0 12px; }
 .lh-app .lh-reader dt { font-weight: 650; }
 .lh-app .lh-reader dd { margin: 0 0 8px 16px; }

@@ -249,6 +249,10 @@ export function normalizeRows(data) {
       if (!row.workedVisual && (entry === true || entry === 'solo')) {
         row.workedVisual = {kind: 'interval-entry', solo: entry === 'solo'};
       }
+      const scenario = m.meta?.learningHubRequestedScenario;
+      if (!row.workedVisual && ['compare', 'reveal'].includes(scenario)) {
+        row.workedVisual = {kind: 'scenario', mode: scenario};
+      }
       const references = normalizeCourseReferences(m.meta?.learningHubReferences);
       if (references.length) row.references = references;
       const image = m.meta?.learningHubImage;

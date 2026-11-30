@@ -8,7 +8,7 @@ highlighted, and the guide and the chat can never disagree.
 ``dispatch_render(hub, method, parts, payload, query)`` serves two routes; C1 wires it
 into ``server.dispatch`` (hot spot 5.2):
 
-* ``POST render`` -- ``{text, kind?, lang?, display?}`` -> ``{html, engine, truncated, chars}``,
+* ``POST render`` -- ``{text, kind?, lang?, display?, scenario?}`` -> ``{html, engine, truncated, chars}``,
   or ``{items: [{id, text, ...}]}`` -> ``{items: [{id, html, engine, truncated, chars}]}``.
   In markdown, a fenced ``visual`` (or ``lh-visual``) block holding one JSON visual spec is
   drawn by A4's SVG engine, the same one the guide's figures use (R15 G4: tutor diagrams).
@@ -18,6 +18,8 @@ into ``server.dispatch`` (hot spot 5.2):
   a reply offers nothing, so the answer keeps its old shape. A fenced ``lh-debate`` block (one
   debate-mode turn, R17 K9) is drawn as position / counter / verdict / "your turn" cards,
   each field through the same markdown engine and ``safe_fragment`` check.
+  A fenced ``lh-scenario`` block is an optional finite comparison or staged explanation.
+  The Tutor supplies its mode only for a completed reply to an eligible learner request.
 * ``GET courses/<id>/study/<section_id>`` -- one study section: the published guide's
   ``learner_view.json`` (F5, written by C3) when it exists, else the course contract
   through A3's ``learner_view``.
@@ -52,7 +54,7 @@ import tutor_modes
 APP_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "lh_guide_html"
 KINDS = ("markdown", "math", "code", "text")
-FIELDS = {"text", "kind", "lang", "display"}
+FIELDS = {"text", "kind", "lang", "display", "scenario"}
 MAX_TEXT = 200_000           # one text; longer input is cut AND flagged (a3 C8: never silently)
 MAX_ITEMS = 100              # one batch: a transcript poll renders every new row at once
 MAX_TOTAL = 600_000          # all texts in one request
@@ -633,6 +635,76 @@ def _visual_html(eng: dict, body: str) -> str:
                 f'<pre class="md-code" data-lang="json"><code>{html.escape(body, quote=True)}</code></pre></figure>')
 
 
+_SCENARIO_MARKER = re.compile(r"(?:`{3,}|~{3,})[ \t]*lh-scenario\b", re.I)
+_SCENARIO_UNAVAILABLE = ('<p class="lh-truncated" role="note">'
+                         'This interactive example could not be displayed.</p>')
+
+
+def _scenario_text(value):
+    if not isinstance(value, str) or not 1 <= len(value) <= 1_200:
+        return None
+    lines = value.strip().splitlines()
+    if len(lines) > 16:
+        return None
+    return "\n".join(_offer_text(line, 1_200) or "" for line in lines).strip()
+
+
+def _scenario_html(eng: dict, body: str, mode: str) -> str:
+    """A disclosure of validated plain text and optional existing data-only diagrams."""
+    if len(body) > 8_000:
+        return _SCENARIO_UNAVAILABLE
+    try:
+        data = json.loads(body, object_pairs_hook=_unique_pairs)
+    except (ValueError, RecursionError):
+        return _SCENARIO_UNAVAILABLE
+    if not isinstance(data, dict) or data.get("mode") != mode:
+        return _SCENARIO_UNAVAILABLE
+    title = _offer_text(data.get("title"), 100)
+    if not title:
+        return _SCENARIO_UNAVAILABLE
+
+    def disclosure(label, text, visual, *, opened=False, staged=False):
+        figure = ""
+        if isinstance(visual, dict) and _offer_text(visual.get("alt_text"), 400) and eng.get("svg"):
+            try:
+                spec = _normalize_visual_payload(visual)
+                figure = _svg_figure(eng, spec, spec["kind"])
+            except Exception:  # noqa: BLE001 - a failed optional diagram leaves its text usable.
+                pass
+        opened_attr = " open" if opened else ""
+        hidden_attr = " hidden" if staged else ""
+        return (f"<details{opened_attr}><summary>{html.escape(label)}</summary>"
+                f'<div class="lh-scenario-body"{hidden_attr}><p>{html.escape(text)}</p>{figure}</div></details>')
+
+    if mode == "reveal":
+        if set(data) - {"mode", "title", "prompt", "text", "visual"}:
+            return _SCENARIO_UNAVAILABLE
+        prompt = _offer_text(data.get("prompt"), 450)
+        text = _scenario_text(data.get("text"))
+        if not prompt or not text:
+            return _SCENARIO_UNAVAILABLE
+        content = f'<p>{html.escape(prompt)}</p>' + disclosure("Reveal explanation", text, data.get("visual"), staged=True)
+    elif mode == "compare":
+        states = data.get("states")
+        if set(data) != {"mode", "title", "states"} or not isinstance(states, list) or not 2 <= len(states) <= 4:
+            return _SCENARIO_UNAVAILABLE
+        parts, seen = [], set()
+        for state in states:
+            if not isinstance(state, dict) or set(state) - {"label", "text", "visual"}:
+                return _SCENARIO_UNAVAILABLE
+            label = _offer_text(state.get("label"), 64)
+            text = _scenario_text(state.get("text"))
+            if not label or not text or label.casefold() in seen:
+                return _SCENARIO_UNAVAILABLE
+            seen.add(label.casefold())
+            parts.append(disclosure(label, text, state.get("visual"), opened=not parts))
+        content = "".join(parts)
+    else:
+        return _SCENARIO_UNAVAILABLE
+    return (f'<section class="lh-scenario" data-part="scenario" data-mode="{mode}" aria-label="{html.escape(title)}">'
+            f'<p class="lh-scenario-title">{html.escape(title)}</p>{content}</section>')
+
+
 _MERMAID_FENCE = re.compile(r"^ {0,3}(?:`{3,}|~{3,})[ \t]*mermaid(?:[ \t]|$)", re.I | re.M)
 _MERMAID_ID = r"[A-Za-z0-9_]+"
 _MERMAID_SHAPE = r'(\(\([^()]*\)\)|\([^()]*\)|\[[^\[\]]*\]|\{[^{}]*\})'
@@ -1024,24 +1096,31 @@ def _debate_markdown_html(eng: dict, text: str) -> str:
 
 
 _TUTOR_FENCE_HTML = re.compile(
-    r'<pre class="md-code" data-lang="(lh-offer|lh-mode|lh-action|lh-debate|lh-check|lh-sim|(?:lh-)?visual)"( data-fence-open="true")?>'
+    r'<pre class="md-code" data-lang="(lh-offer|lh-mode|lh-action|lh-debate|lh-check|lh-sim|lh-scenario|(?:lh-)?visual)"( data-fence-open="true")?>'
     r'<code class="language-\1">(.*?)</code></pre>', re.I | re.S,
 )
 
 
-def _nested_tutor_fences(eng: dict, content: str, offers: list, directives: dict | None = None) -> str:
+def _nested_tutor_fences(eng: dict, content: str, offers: list, directives: dict | None = None,
+                         scenario: str | None = None) -> str:
     """Handle remaining tutor fences in Markdown output, including nested ones."""
     seen = {(offer["kind"], offer["topic"].casefold()) for offer in offers}
     visuals = content.count('<figure class="lh-visual"') + content.count('<figure class="lh-visual ')
     debates = content.count('<section class="lh-debate"') + content.count('<section class="lh-debate ')
     checks = content.count('data-part="check-host"') + content.count('data-part="check-error"')
     sims = 0
+    scenario_seen = False
 
     def convert(match):
-        nonlocal visuals, debates, checks, sims
+        nonlocal visuals, debates, checks, sims, scenario_seen
         lang, is_open, escaped_code = match.groups()
         lang = lang.lower()
         body = html.unescape(escaped_code)
+        if lang == "lh-scenario":
+            if not scenario or is_open or scenario_seen:
+                return ""
+            scenario_seen = True
+            return _scenario_html(eng, body, scenario)
         if lang == OFFER_LANG:
             offer = parse_offer(body) if not is_open else None
             if offer and len(offers) < MAX_OFFERS:
@@ -1216,7 +1295,7 @@ def _normalize_inline_math(text: str) -> str:
     return "".join(out)
 
 
-def render_text(text, *, kind="markdown", lang=None, display=False, engines=None, auto_math: bool = True) -> dict:
+def render_text(text, *, kind="markdown", lang=None, display=False, scenario=None, engines=None, auto_math: bool = True) -> dict:
     """One text as an HTML fragment. ``kind``: markdown (default), math (LaTeX), code, text."""
     if not isinstance(text, str):
         raise ValueError("text must be a string")
@@ -1226,6 +1305,8 @@ def render_text(text, *, kind="markdown", lang=None, display=False, engines=None
         raise ValueError("lang must be a short language name such as 'python'")
     if not isinstance(display, bool):
         raise ValueError("display must be true or false")
+    if scenario is not None and (kind != "markdown" or scenario not in ("compare", "reveal")):
+        raise ValueError("scenario must be 'compare' or 'reveal' for a Markdown reply")
     truncated = len(text) > MAX_TEXT
     source = text[:MAX_TEXT]
     offers = []
@@ -1240,11 +1321,15 @@ def render_text(text, *, kind="markdown", lang=None, display=False, engines=None
     try:
         out, used = _engine_html(eng, source, kind, lang, display, auto_math=auto_math)
         if used == "markdown":
-            out = _nested_tutor_fences(eng, out, offers, directives)
+            out = _nested_tutor_fences(eng, out, offers, directives, scenario if not truncated else None)
     except Exception:  # noqa: BLE001 - any engine failure means escaped text, never an error
         out, used = None, "escaped"
     if out is None or not safe_fragment(out):
-        out, used = escaped(source, "code" if kind == "code" else "text"), "escaped"
+        if kind == "markdown" and _SCENARIO_MARKER.search(source):
+            out = _SCENARIO_UNAVAILABLE
+        else:
+            out = escaped(source, "code" if kind == "code" else "text")
+        used = "escaped"
     if truncated:
         out += (f'<p class="lh-truncated" role="note">This text is longer than {MAX_TEXT:,} characters, '
                 'so only the first part is shown here.</p>')
@@ -1262,7 +1347,8 @@ def _options(item: dict) -> dict:
     extra = set(item) - FIELDS - {"id"}
     if extra:
         raise ValueError(f"Unsupported render field: {sorted(extra)[0]}")
-    return {"kind": item.get("kind", "markdown"), "lang": item.get("lang"), "display": item.get("display", False)}
+    return {"kind": item.get("kind", "markdown"), "lang": item.get("lang"), "display": item.get("display", False),
+            "scenario": item.get("scenario")}
 
 
 def render_request(payload) -> dict:

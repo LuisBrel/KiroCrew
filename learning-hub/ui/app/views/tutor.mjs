@@ -1238,7 +1238,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       lastRenderAt = Date.now();
       const id = ++version;
       const staged = h('div');
-      item.done = render.intoResult(staged, next.content).then(out => {
+      const scenario = hydrate && next.replyVisual?.kind === 'scenario' ? next.replyVisual.mode : undefined;
+      item.done = render.intoResult(staged, next.content, {scenario}).then(out => {
         if (id === version && current()) {
           if (hydrate) {
             const wsHandler = writable ? (language, text) => openPracticeWorksheet({language: worksheetLanguage(language), text}) : null;
@@ -1255,8 +1256,15 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             });
             if (next.replyVisual && !staged.dataset.truncated) {
               if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
-              else appendWorkedVisual(staged, next.replyVisual);
+              else if (!scenario) appendWorkedVisual(staged, next.replyVisual);
             }
+            for (const comparison of staged.querySelectorAll('[data-part="scenario"][data-mode="compare"]')) {
+              const group = uid('lh-scenario');
+              for (const details of comparison.querySelectorAll(':scope > details')) details.name = group;
+            }
+            const reveal = staged.querySelector('[data-part="scenario"][data-mode="reveal"] > details');
+            const explanation = reveal?.querySelector('.lh-scenario-body');
+            if (explanation) reveal.addEventListener('toggle', () => { explanation.hidden = !reveal.open; });
             if (next.formattedExplorer && !next.stopped && !staged.dataset.truncated) appendFormattedExplorer(staged, next.formattedExplorer);
             hydrateSimulators(staged, {onWorksheet: wsHandler});
             if (writable) hydrateProjectCards(staged, async spec => {

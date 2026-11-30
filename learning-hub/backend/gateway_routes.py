@@ -784,10 +784,12 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             elif _tutor_worked_visual.wants_interval_entry(course, message, mode, approach):
                 reply_metadata["learningHubIntervalEntry"] = (
                     "solo" if _tutor_worked_visual.independent_interval_task(message) else True)
-            elif local:
-                explorer = _tutor_modes.requested_explorer(course, message, brief.get("available_tools") or {}, approach)
-                if explorer:
+            else:
+                available_tools = brief.get("available_tools") or {}
+                if local and (explorer := _tutor_modes.requested_explorer(course, message, available_tools, approach)):
                     reply_metadata["learningHubRequestedExplorer"] = explorer
+                elif scenario := _tutor_modes.requested_scenario(course, message, available_tools):
+                    reply_metadata["learningHubRequestedScenario"] = scenario
         tail += _tutor_modes.coaching_frame(
             approach, "auto" if mode == _tutor_modes.AUTO else "manual",
             {} if supplied_source_only else _tutor_context.model_coaching_brief(brief),
@@ -800,6 +802,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                      "integer roots. Preserve any constraints or equation the learner specified. The app can check "
                      "interval entry for this form. Keep solutions and hints out of independent exercises and "
                      "accept a reply in chat for other forms.")
+        if reply_metadata and (scenario := reply_metadata.get("learningHubRequestedScenario")):
+            tail += _tutor_modes.scenario_guidance(scenario, message)
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
             response_type = suggestion["action"]["params"]["response_type"]
             interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"

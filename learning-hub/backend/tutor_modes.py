@@ -779,6 +779,82 @@ def uses_only_supplied_source(message):
     return supplied_source_scope(message) is not None
 
 
+_SCENARIO_SWITCH = re.compile(
+    r"\b(?:i can|can i|let me|let us|i want to|i(?:['’]d| would) like to|lass mich|déjame|para que pueda) "
+    r"(?:switch|toggle|flip|cycle|wechseln|umschalten|alternar|cambiar)\b"
+    r"[^.!?\n]{0,25}\b(?:between|back and forth|from [^.!?\n]{1,55} to|zwischen|entre)\b|"
+    r"\b(?:interactive|interaktiv\w*|interactiv[oa])\s+(?:side-by-side\s+)?"
+    r"(?:comparison|vergleich|comparaci[oó]n)\b|"
+    r"\b(?:buttons?|controls?|toggle|tabs?|botones?|schaltflächen)\b[^.!?\n]{0,40}"
+    r"\b(?:switch|toggle|show|compare|choose|see|anzeigen|vergleichen|ver|mostrar|comparar)\b|"
+    r"\b(?:click|tap|press|select|pulsa|toca|klick\w*)\b[^.!?\n]{0,48}"
+    r"\b(?:show|compare|switch|toggle|see|anzeigen|vergleichen|ver|mostrar|comparar)\b", re.I,
+)
+_SCENARIO_REVEAL = re.compile(
+    r"\b(?:button|control|disclosure|bot[oó]n|schaltfläche|knopf)\b[^.!?\n]{0,55}"
+    r"\b(?:reveal|show the answer|show the explanation|descubrir|revel\w*|aufdecken|einblenden)\b|"
+    r"\b(?:reveal|revel\w*|aufdecken|einblenden)\b[^.!?\n]{0,52}"
+    r"\b(?:button|control|disclosure|bot[oó]n|schaltfläche|knopf)\b|"
+    r"\b(?:i|we) (?:can |will )?(?:click|tap|press)\b[^.!?\n]{0,45}\breveal\b", re.I,
+)
+_DECLINES_SCENARIO = re.compile(
+    r"\b(?:plain[- ]text|text[- ]only|only text|just text|no markdown|nur (?:klartext|text)|solo texto)\b|"
+    r"\b(?:no|without|skip|omit|don['’]t|do not|sin|ohne|keine?|no uses)\b[^.!?\n]{0,25}"
+    r"\b(?:widgets?|controls?|buttons?|interactive|interactiv[oa]|interaktiv\w*|botones?|schaltflächen)\b", re.I,
+)
+_SCENARIO_REQUIRES_OTHER_CONTROL = re.compile(
+    r"\b(?:drag[- ]and[- ]drop|slider|continuous(?:ly)?|free[- ]form|drag|scrub|sort the|sorting game|"
+    r"run (?:the |my |this )?(?:code|program)|execute|arrastr\w*|deslizador|schieberegler)\b", re.I,
+)
+_WAIT_FOR_CHAT_RESPONSE = re.compile(
+    r"\b(?:wait for my|after i (?:send|submit|reply|respond)|until i (?:send|submit|reply|respond)|"
+    r"espera mi|hasta que (?:envíe|responda)|warte auf meine?|bis ich (?:absende|antworte))\b", re.I,
+)
+
+
+def requested_scenario(course_id, message, tools):
+    """Choose a finite display only for a requested switch or self-timed reveal."""
+    if (uses_only_supplied_source(message) or free_writing_request(course_id, message)
+            or unassisted_practice(message, course_id=course_id) or _DECLINES_SCENARIO.search(message)
+            or _SCENARIO_REQUIRES_OTHER_CONTROL.search(message) or _WAIT_FOR_CHAT_RESPONSE.search(message)):
+        return None
+    bound = match_artifact_binding(course_id, message) or ""
+    if bound == "lh-sim:function-shift-explorer" or bound.removeprefix("lh-sim:") in tools.get("simulators", ()):
+        return None
+    if _SCENARIO_REVEAL.search(message):
+        return "reveal"
+    if _SCENARIO_SWITCH.search(message) and not withholds_teaching_reference(message, course_id=course_id):
+        return "compare"
+    return None
+
+
+def scenario_guidance(mode, message):
+    """Give one schema to the ordinary Tutor provider, with the learner's scope intact."""
+    if mode == "reveal":
+        shape = '{"mode":"reveal","title":"Short topic","prompt":"Question to predict","text":"Explanation shown after opening"}'
+        pace = ("The prompt is visible, and the app starts the explanation closed under Reveal explanation. "
+                "Put only the material requested for reveal inside text. If the learner asks for a hint, leave the "
+                "answer out entirely. Keep the title, prompt and surrounding reply free of the solution, hints and "
+                "answer-bearing labels.")
+    else:
+        shape = ('{"mode":"compare","title":"Shared question","states":[{"label":"Case A","text":"What happens in A"},'
+                 '{"label":"Case B","text":"What happens in B"}]}')
+        pace = ("The first state starts open. Include two to four distinct, labeled states, each with enough text "
+                "to understand it on its own. Keep the learner's exact inputs and compare the same quantity across cases.")
+    diagram = ""
+    if _VISUAL_REQUEST.search(message):
+        diagram = (' For an explicitly requested diagram, put an appropriate visual in each state it needs to depict. '
+                   'For a flow, the visual object can use {"kind":"flow","title":"Short caption",'
+                   '"alt_text":"Describe what the arrows show","nodes":["Input","Process","Output"]}. '
+                   'Use actual content. If a supported figure cannot depict the idea faithfully, use a labeled text sketch.')
+    return (" The learner requested a finite in-chat control. Use this exact structure once, with real content "
+            "and the learner's language. " + pace + " The text fields are plain text. A state or reveal explanation "
+            "may also include a visual object in the existing visual JSON format, with alt_text. Use it only when "
+            "it clarifies that state." + diagram + " This control only presents fixed states. Do not describe it as a continuous "
+            "simulation, grading, sorting or code execution. If fixed states cannot fulfill the request, give the usable "
+            "in-chat alternative and keep any staged answer withheld. Omit raw HTML.\n```lh-scenario\n" + shape + "\n```\n")
+
+
 def requests_review_timing(message):
     return bool(_REVIEW_TIMING.search(message))
 
