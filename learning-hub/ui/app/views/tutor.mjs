@@ -1307,17 +1307,28 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   function renderModel(s) {
     const blocked = modelBlock(s, session.busy());
-    const list = s.model ? [{id: DEFAULT, label: `Course default (${(s.models.find(m => m.id === s.defaultModel) || {}).label || s.defaultModel})`, short: 'Course default'}]
-      .concat(s.models.filter(m => m.id !== s.defaultModel)) : [{id: DEFAULT, label: 'Course default', short: 'Course default'}];
-    if (s.model && s.model !== s.defaultModel && !list.some(m => m.id === s.model)) list.push({id: s.model, label: s.model});
+    const equivalent = Object.hasOwn(s.localAliases, s.defaultModel) ? s.localAliases[s.defaultModel] : null;
+    const defaultRow = s.models.find(m => m.id === (equivalent || s.defaultModel));
+    const unavailableDefault = !!equivalent && (!defaultRow || defaultRow.disabled);
+    const defaultLabel = s.model ? `Course default (${defaultRow?.label || s.defaultModel})` : 'Course default';
+    const list = [{id: DEFAULT, label: unavailableDefault ? `${defaultLabel} · Unavailable` : defaultLabel,
+      short: 'Course default', disabled: unavailableDefault}];
+    if (s.model) list.push(...s.models.filter(m => m.id !== s.defaultModel && m.id !== equivalent));
+    const activeMissing = s.model !== s.defaultModel && isLocalTutorModel(s.model) && !s.models.some(m => m.id === s.model);
+    if (s.model && s.model !== s.defaultModel && !list.some(m => m.id === s.model)) {
+      list.push({id: s.model, label: activeMissing ? `${s.model.slice('localmlx/'.length)} · Unavailable` : s.model,
+        disabled: activeMissing});
+    }
     const loading = s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
       : s.modelsState === 'unavailable' ? 'The model list could not be loaded just now. Open the list again to retry.' : '';
     modelMenu.update({items: list, value: !s.model || s.model === s.defaultModel ? DEFAULT : s.model, disabled: !!blocked, reason: blocked,
       state: !s.model ? 'unsupported' : (s.modelBusy ? 'switching' : s.modelsState), note: s.model ? loading : ''});
     tutorHint(modelMenu.trigger);
-    modelNote.textContent = isLocalTutorModel(s.model)
-      ? 'Runs on this Mac. The model answers in chat. The app can open existing practice when available.'
-      : s.model ? loading : '';
+    modelNote.textContent = activeMissing || (s.model === s.defaultModel && unavailableDefault)
+      ? 'This local model is unavailable. Choose an available Tutor model.'
+      : isLocalTutorModel(s.model)
+        ? 'Runs on this Mac. The model answers in chat. The app can open existing practice when available.'
+        : s.model ? loading : '';
   }
 
   let suggestionKey = '';

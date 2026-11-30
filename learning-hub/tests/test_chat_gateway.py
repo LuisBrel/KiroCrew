@@ -230,6 +230,10 @@ class Registration(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             for needle in ("/api/models", "urlopen(", "aiohttp.ClientSession", "requests.post", "http.client"):
                 with self.subTest(file=path.name, needle=needle):
+                    if path.name == "local_tutor.py" and needle == "aiohttp.ClientSession":
+                        # The separate oMLX transport is tested against its fixed
+                        # loopback URLs with proxying and redirects disabled.
+                        continue
                     if needle == "/api/models":
                         self.assertNotIn(needle, text.replace("GET /api/models", ""), "the backend must not call the host model list")
                     else:

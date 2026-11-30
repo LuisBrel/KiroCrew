@@ -417,6 +417,8 @@ export function normalizeModels(raw) {
     const fallback = routed ? id.replace('::', ' · ') : id;
     const label = (given || fallback).trim().slice(0, 80);
     const entry = {id, routed, label, note: typeof r.description === 'string' ? r.description.trim().slice(0, 160) : ''};
+    if (r.disabled === true) entry.disabled = true;
+    if (['chat', 'vision', 'ocr'].includes(r.capability)) entry.capability = r.capability;
     if (typeof r.supports_effort === 'boolean') entry.supportsEffort = r.supports_effort;
     else if (typeof r.supportsEffort === 'boolean') entry.supportsEffort = r.supportsEffort;
     const rawLevels = r.effort_levels || r.supported_effort_levels || r.effortLevels;
@@ -486,7 +488,8 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   const s = {courseId, topicId, readOnly: false, historyUnavailable: false, activity: '', queued: false, doneSignal: false, phase: 'idle', error: '', slot: null, sessionId: null, rows: [], running: false, pending: [],
     awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(currentStorage, scope), resourceDraft: false,
     everRead: false, readError: '', known: null, inline: [], reading: false, historyCursor: null,
-    model: null, defaultModel: null, models: [], localModels: [], modelsState: 'idle', modelBusy: false,
+    model: null, defaultModel: null, hostModel: null, models: [], localModels: [], localAliases: {},
+    modelsState: 'idle', modelBusy: false,
     reasoningEffort: '', defaultEffort: '', effortSupported: null, effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
     history: [], generation: 0, creating: false, carryContext: true, guideLocation,
     stopping: false, stoppedTurn: false, tutorMode: 'auto', modeBusy: false, approach: '', approval: null, approvalBusy: false,
@@ -735,7 +738,9 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       // The gateway names the model this course's tutor runs (R15 G4); older gateways do not.
       s.model = typeof t.model === 'string' && t.model ? t.model : null;
       s.defaultModel = typeof t.default_model === 'string' && t.default_model ? t.default_model : s.model;
-      s.localModels = normalizeModels(t.local_models).filter(row => isLocalTutorModel(row.id));
+      s.hostModel = typeof t.host_model === 'string' && t.host_model ? t.host_model : s.model;
+      applyLocalModels(t);
+      s.models = s.localModels.slice();
       s.effortSupported = typeof t.effort_supported === 'boolean' ? t.effort_supported : null;
       s.reasoningEffort = typeof t.reasoning_effort === 'string' && EFFORT_LEVELS.includes(t.reasoning_effort.trim().toLowerCase())
         ? t.reasoning_effort.trim().toLowerCase() : '';
@@ -904,20 +909,33 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     }
   }
 
-  /** The models KiroCrew offers (host GET /api/models), read when the picker is opened. */
+  function applyLocalModels(catalog) {
+    s.localModels = normalizeModels(catalog?.local_models).filter(row => isLocalTutorModel(row.id));
+    s.localAliases = catalog?.local_model_aliases || {};
+  }
+
+  let lastModelRead = -Infinity;
+  /** Read both host routes and the live local catalog when the picker is opened. */
   async function loadModels() {
-    if (!s.model || s.modelsState === 'loading' || s.modelsState === 'ready' || disposed) return;
-    s.models = s.localModels.slice();
+    if (!s.model || s.modelsState === 'loading' || disposed ||
+        (s.modelsState === 'ready' && now() - lastModelRead < 5_000)) return;
+    const generation = s.generation;
     s.modelsState = 'loading'; emit();
-    try {
-      const hosted = normalizeModels(await api.get(paths.models())).filter(row => !isLocalTutorModel(row.id));
-      s.models = [...s.localModels, ...hosted];
-    } catch { s.models = s.localModels.slice(); }
+    const [hosted, local] = await Promise.all([
+      api.get(paths.models()).catch(() => []),
+      Object.keys(s.localAliases).length ? api.get(paths.tutorModels(courseId)).catch(() => null) : null,
+    ]);
+    if (disposed || generation !== s.generation) return;
+    if (local) applyLocalModels(local);
+    else if (Object.keys(s.localAliases).length) s.localModels = [];
+    s.models = [...s.localModels, ...normalizeModels(hosted).filter(row =>
+      !isLocalTutorModel(row.id) && !Object.hasOwn(s.localAliases, row.id))];
     s.modelsState = s.models.length ? 'ready' : 'unavailable';
+    lastModelRead = now();
     emit();
   }
 
-  const labelFor = id => (s.models.find(m => m.id === id) || {}).label || id;
+  const labelFor = id => s.models.find(m => m.id === (Object.hasOwn(s.localAliases, id) ? s.localAliases[id] : id))?.label || id;
 
   /** Switch THIS conversation's session through the host (the dashboard's own authenticated
    * transport; the app holds no credential), then record the pick for this slot only. Only a
@@ -926,13 +944,13 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     const target = choice || s.defaultModel;
     if (s.phase !== 'ready' || !s.slot || !s.model || !target || target === s.model || busy()) return false;
     const local = isLocalTutorModel(target);
-    const listed = local ? s.localModels.some(m => m.id === target)
+    const listed = local ? s.localModels.some(m => m.id === target && !m.disabled)
       : s.modelsState === 'ready' && s.models.some(m => m.id === target);
     if (target !== s.defaultModel && !(listed && isSelectableModelId(target))) return false;
     const before = s.model;
     s.modelBusy = true; s.notice = ''; emit();
     try {
-      if (!local) await api.post(paths.slotModel(s.slot), {model: target});
+      if (!local && s.hostModel !== target) await api.post(paths.slotModel(s.slot), {model: target});
     } catch (err) {
       const status = Number(err?.status ?? err?.cause?.status) || 0;
       s.modelBusy = false;
@@ -946,8 +964,9 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       return false;
     }
     try {
-      await api.post(paths.tutorModel(courseId), {slot_key: s.slot, model: target === s.defaultModel ? null : target});
-      s.model = target;
+      const result = await api.post(paths.tutorModel(courseId), {slot_key: s.slot, model: target === s.defaultModel ? null : target});
+      s.model = result?.model || target;
+      if (!local) s.hostModel = target;
       s.effortSupported = local ? false : null;
       const targetRow = s.models.find(m => m.id === target) || null;
       if (!modelSupportsEffort(target, targetRow)) {

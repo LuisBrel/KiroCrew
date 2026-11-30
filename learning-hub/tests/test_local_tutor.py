@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import json
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -9,15 +10,69 @@ from backend import local_tutor
 
 
 INKLING = "inkling-2-mini-oq4e-mtp"
+OCCAMY = "occamy-1.0-oq6e-mtp"
+SOLSTICE = "solstice-27b-oQ6e"
+TIEL = "tiel-coder-35b-a3b-oq6e-mtp"
+OCR = "glm-ocr-mlx-8bit"
+ENABLED = {"local_tutor_models": True}
 
 
 def test_only_opted_in_local_ids_are_accepted():
-    assert local_tutor.choices({}) == []
-    assert len(local_tutor.choices({"local_tutor_models": True})) == 2
-    assert local_tutor.require_model({"local_tutor_models": True}, f"localmlx/{INKLING}") == INKLING
-    for config, key in [({}, f"localmlx/{INKLING}"), ({"local_tutor_models": True}, "localmlx/other")]:
+    assert asyncio.run(local_tutor.choices({})) == []
+    assert local_tutor.require_model(ENABLED, f"localmlx/{INKLING}") == INKLING
+    for config, key in [({}, f"localmlx/{INKLING}"), (ENABLED, "localmlx/other")]:
         with pytest.raises(local_tutor.LocalTutorError):
             local_tutor.require_model(config, key)
+
+
+def test_catalog_exposes_only_approved_exact_ids_available_now(monkeypatch):
+    service = AsyncMock(return_value={model: {} for model in (INKLING, OCCAMY, SOLSTICE, TIEL, OCR, "unknown")})
+    monkeypatch.setattr(local_tutor, "_catalog", service)
+    rows = {row["model_name"]: row for row in asyncio.run(local_tutor.choices(ENABLED))}
+    assert set(rows) == {f"localmlx/{model}" for model in (INKLING, OCCAMY, SOLSTICE, TIEL, OCR)}
+    assert rows[f"localmlx/{OCR}"]["capability"] == "ocr" and rows[f"localmlx/{OCR}"]["disabled"]
+    assert rows[f"localmlx/{SOLSTICE}"]["capability"] == "chat"
+    assert rows[f"localmlx/{INKLING}"]["capability"] == rows[f"localmlx/{OCCAMY}"]["capability"] == "vision"
+    with pytest.raises(local_tutor.LocalTutorError, match="reads document images"):
+        asyncio.run(local_tutor.validate_choice(ENABLED, f"localmlx/{OCR}", chat=True))
+    service.return_value = {OCCAMY: {}, SOLSTICE.lower(): {}}
+    assert [row["model_name"] for row in asyncio.run(local_tutor.choices(ENABLED))] == [f"localmlx/{OCCAMY}"]
+    service.side_effect = TimeoutError()
+    assert asyncio.run(local_tutor.choices(ENABLED)) == []
+    with pytest.raises(local_tutor.LocalTutorError, match="unavailable"):
+        asyncio.run(local_tutor.validate_choice(ENABLED, f"localmlx/{INKLING}", chat=True))
+
+
+def test_catalog_requests_the_fixed_loopback_and_fails_closed_on_missing_model():
+    async def body(_chunk_size):
+        yield json.dumps({"data": [{"id": OCCAMY}, {"id": SOLSTICE.lower()}, {"id": "unknown"}]}).encode()
+
+    def request(url, **options):
+        assert url == "http://127.0.0.1:8095/v1/models" and options == {"allow_redirects": False}
+        response = _Response([])
+        response.content = SimpleNamespace(iter_chunked=body)
+        return response
+
+    client = SimpleNamespace(get=request)
+    assert asyncio.run(local_tutor._catalog(client)) == {OCCAMY: {"id": OCCAMY}}
+    with pytest.raises(local_tutor.LocalTutorError, match="absent"):
+        asyncio.run(local_tutor._catalog(client, SOLSTICE))
+
+
+def test_known_route_aliases_share_identity_without_touching_the_default(monkeypatch):
+    from backend import gateway_routes
+
+    aliases = local_tutor.aliases(ENABLED)
+    assert aliases["inkling[1m]"] == f"localmlx/{INKLING}"
+    assert aliases["qwen::occamy"] == aliases["occamy"] == f"localmlx/{OCCAMY}"
+    assert "openrouter::occamy" not in aliases
+    verified = {"model": "qwen::occamy", "agent": "learning-hub--statistics"}
+    monkeypatch.setattr(gateway_routes, "read_model_choice", lambda _: f"localmlx/{OCCAMY}")
+    assert gateway_routes.with_model_choice(verified, "slot", ENABLED) == {**verified, "default_model": verified["model"]}
+    monkeypatch.setattr(gateway_routes, "read_model_choice", lambda _: "qwen::" + SOLSTICE)
+    assert gateway_routes.with_model_choice(verified, "slot", ENABLED) == {
+        **verified, "default_model": verified["model"], "local_model": f"localmlx/{SOLSTICE}",
+    }
 
 
 def test_source_receipt_binds_exact_excerpt_without_forwarding_a_copy():

@@ -39,11 +39,14 @@ const AGENT = 'learning-hub--math-analysis';
 export function makeChat(practice) {
   const cfg = window.__chatCfg || {};
   const S = {
-    noModel: !!cfg.noModel, defaultModel: 'model-default', hostFail: cfg.hostFail || 0, gwFail: cfg.gwFail || 0,
+    noModel: !!cfg.noModel, defaultModel: cfg.defaultModel || 'model-default',
+    hostFail: cfg.hostFail || 0, gwFail: cfg.gwFail || 0,
     models: [{model_name: 'auto', display_name: 'Auto'}, {model_name: 'auto:jev', display_name: 'Auto (Jev)'},
       {model_name: 'model-default', display_name: 'Default model', description: 'Configured default'},
       {model_name: 'model-fast', display_name: 'Fast model'}, {model_name: 'model-deep', display_name: 'Deep model'},
-      {model_name: 'provider::other', display_name: 'Qualified'}, {model_name: '<b>x</b>', display_name: 'Bad'}],
+      {model_name: 'provider::other', display_name: 'Qualified'}, {model_name: '<b>x</b>', display_name: 'Bad'},
+      ...(cfg.hostModels || [])],
+    localModels: cfg.localModels || [], localAliases: cfg.localAliases || {},
     sessions: [
       {id: 'session-1', topic_id: 'sec-1-3', title: 'Continue learning', started_at: '2026-10-01T17:00:00Z', slot_key: 'learning-math-analysis-session-1', agent: AGENT},
       {id: 'session-0', topic_id: 'sec-1-1', title: 'Continue learning', started_at: '2026-09-28T17:00:00Z', slot_key: 'learning-math-analysis-session-0', agent: AGENT},
@@ -89,7 +92,9 @@ export function makeChat(practice) {
       s.slot_key = `learning-math-analysis-${s.id}`; s.agent = AGENT; slot(s.slot_key);
       const out = {slot_key: s.slot_key, session_id: s.id, agent: AGENT, status: 'ready', carry_context: s.carry_context,
         mode: S.slotModes[s.slot_key] || 'auto'};
-      if (!S.noModel) Object.assign(out, {model: S.slotModels[s.slot_key] || S.defaultModel, default_model: S.defaultModel});
+      if (!S.noModel) Object.assign(out, {model: S.picks[s.slot_key] || S.slotModels[s.slot_key] || S.defaultModel,
+        default_model: S.defaultModel, host_model: S.slotModels[s.slot_key] || S.defaultModel,
+        local_models: S.localModels, local_model_aliases: S.localAliases});
       return out; }},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/mode$`), handle: (m, b) => {
       S.slotModes[b.slot_key] = b.mode; return {mode: b.mode}; }},
@@ -109,6 +114,8 @@ export function makeChat(practice) {
       if (b.origin !== 'native' || b.request_id !== S.approval.request_id || b.request_mid !== S.approval.request_mid) fail(400, 'invalid approval target');
       S.approval = null; return {ok: true}; }},
     {method: 'GET', pattern: /^\/api\/models$/, handle: () => S.models},
+    {method: 'GET', pattern: new RegExp(`^${GW}/tutor/math-analysis/models$`), handle: () => ({
+      local_models: S.localModels, local_model_aliases: S.localAliases})},
     {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/model$/, handle: (m, b) => {
       if (S.hostFail) { const s = S.hostFail; S.hostFail = 0; fail(s, 'Host refused'); }
       if (!S.models.some(x => x.model_name === b.model)) fail(400, 'not a listed model');
@@ -116,7 +123,9 @@ export function makeChat(practice) {
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/model$`), handle: (m, b) => {
       if (S.gwFail) fail(S.gwFail, 'blocked');
       const target = b.model || S.defaultModel;
-      if ((S.slotModels[b.slot_key] || S.defaultModel) !== target) fail(409, 'switch first');
+      if (target.startsWith('localmlx/')) {
+        if (!S.localModels.some(m => m.model_name === target && !m.disabled)) fail(409, 'absent local model');
+      } else if ((S.slotModels[b.slot_key] || S.defaultModel) !== target) fail(409, 'switch first');
       S.picks[b.slot_key] = b.model; return {status: 'ready', model: target, default_model: S.defaultModel}; }},
     {method: 'POST', pattern: new RegExp(`^${API}/render$`), handle: async (m, b) => (S.hostileRender
       ? {items: b.items.map(i => ({id: i.id, html: S.hostileRender, engine: 'markdown', truncated: false}))} : window.lhRender(b))},
@@ -548,6 +557,48 @@ def test_model_picker_lists_only_host_models_and_switches_this_conversation_only
     assert len(calls(page, 'POST', r'/model$')) == 10, 'only offered models reach the host'
     assert 'SENTINEL-CRED-41c2' not in json.dumps(calls(page))
     assert_no_credential(h, page)
+    assert_clean(h)
+
+
+def test_phone_picker_merges_live_local_models_with_one_routed_default(harness, tmp_path):
+    occamy = 'localmlx/occamy-1.0-oq6e-mtp'
+    inkling = 'localmlx/inkling-2-mini-oq4e-mtp'
+    ocr = 'localmlx/glm-ocr-mlx-8bit'
+    cfg = {'defaultModel': 'qwen::occamy',
+           'hostModels': [{'model_name': value, 'display_name': value} for value in
+                          ('qwen::occamy', 'occamy', 'inkling[1m]', 'qwen::inkling-2-mini-oq4e-mtp')],
+           'localAliases': {'qwen::occamy': occamy, 'occamy': occamy, 'inkling[1m]': inkling,
+                            'qwen::inkling-2-mini-oq4e-mtp': inkling},
+           'localModels': [
+               {'model_name': occamy, 'display_name': 'Occamy 1.0 · Local'},
+               {'model_name': inkling, 'display_name': 'Inkling 2 Mini · Local'},
+               {'model_name': ocr, 'display_name': 'GLM-OCR · Local document reading', 'disabled': True},
+           ]}
+    h, page = boot(harness, tmp_path, cfg, viewport=(390, 844))
+    page.locator('#lh-panel-tutor').get_by_role('button', name='Options', exact=True).click()
+    dialog = page.get_by_role('dialog', name='Reply options')
+    model = dialog.get_by_role('button', name='Tutor model')
+    model.click()
+    menu = dialog.get_by_role('listbox', name='Tutor model')
+    menu.get_by_role('option', name='Qualified', exact=True).wait_for()
+    assert menu.get_by_role('option', name=re.compile('Occamy', re.I)).count() == 1
+    assert menu.get_by_role('option', name=re.compile('Inkling', re.I)).count() == 1
+    assert menu.get_by_role('option', name=re.compile('GLM-OCR')).get_attribute('aria-disabled') == 'true'
+    menu.get_by_role('option', name='Inkling 2 Mini · Local', exact=True).click()
+    page.wait_for_function("(id) => document.querySelector('dialog[open] button[data-part=model]').dataset.value === id", arg=inkling)
+    model.click()
+    menu.get_by_role('option', name='Course default (Occamy 1.0 · Local)', exact=True).click()
+    page.wait_for_function("document.querySelector('dialog[open] button[data-part=model]').dataset.value === '__course_default__'")
+    assert [c['body']['model'] for c in calls(page, 'POST', r'/tutor/math-analysis/model$')] == [inkling, None]
+    assert calls(page, 'POST', r'^/api/chat/slots/.*/model$') == []
+    page.evaluate("""id => {
+      window.__g4.S.localModels = window.__g4.S.localModels.filter(m => m.model_name !== id);
+      const before = Date.now;
+      Date.now = () => before() + 6000;
+    }""", inkling)
+    model.click()
+    page.wait_for_function("!Array.from(document.querySelectorAll('dialog[open] [role=option]')).some(x => /Inkling/i.test(x.textContent))")
+    assert menu.get_by_role('option', name='Course default (Occamy 1.0 · Local)', exact=True).is_visible()
     assert_clean(h)
 
 
