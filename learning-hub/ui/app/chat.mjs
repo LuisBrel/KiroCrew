@@ -6,6 +6,7 @@
  * (C11). When a turn ends, artifacts the tutor made during it are attached after the
  * reply (C26). Routes: api.mjs paths for the app and gateway; the host slot read below. */
 import {paths, friendlyError, ApiError, isSafeId, isSelectableModelId, ROUTED_MODEL_ID} from './api.mjs';
+import {normalizeChronology} from './artifacts/tutor-chronology.mjs';
 
 export const isLocalTutorModel = id => typeof id === 'string' && id.startsWith('localmlx/');
 
@@ -248,6 +249,10 @@ export function normalizeRows(data) {
       const entry = m.meta?.learningHubIntervalEntry;
       if (!row.workedVisual && (entry === true || entry === 'solo')) {
         row.workedVisual = {kind: 'interval-entry', solo: entry === 'solo'};
+      }
+      if (!row.workedVisual) {
+        const chronology = normalizeChronology(m.meta?.learningHubChronology, row.content);
+        if (chronology) row.workedVisual = chronology;
       }
       const scenario = m.meta?.learningHubRequestedScenario;
       if (!row.workedVisual && ['compare', 'reveal'].includes(scenario)) {

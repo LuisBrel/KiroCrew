@@ -2434,6 +2434,11 @@
 .lh-interval-practice{display:grid;gap:.6rem;margin-block:1rem;padding:1rem;min-width:0}
 .lh-interval-practice .lh-input{width:min(100%,23rem);min-width:0;box-sizing:border-box}
 .lh-interval-practice .lh-btn{justify-self:start}
+.lh-app .lh-tutor-chronology { margin-block: 12px; overflow-wrap: anywhere; }
+.lh-app .lh-tutor-chronology li { margin-block: 8px; }
+.lh-app .lh-chronology-buttons { flex-wrap: wrap; }
+.lh-app .lh-tutor-chronology .lh-btn { min-height: 44px; justify-self: start; }
+.lh-app .lh-tutor-chronology .lh-btn[aria-disabled="true"] { opacity: .55; cursor: default; }
 .lh-interval-practice p{margin:0}
 .lh-interval-equation{display:flex;align-items:center;gap:1.1rem;padding:.4rem 0}
 .lh-app .lh-interval-equation math{margin:0;font-size:1.3em}

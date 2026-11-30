@@ -35,11 +35,13 @@ from . import tutor_references as _tutor_references
 from . import local_tutor as _local_tutor
 from . import tutor_images as _tutor_images
 from . import tutor_worked_visual as _tutor_worked_visual
+from . import tutor_chronology as _tutor_chronology
 from . import spanish_practice as _spanish_practice
 importlib.reload(_tutor_references)
 importlib.reload(_local_tutor)
 importlib.reload(_tutor_images)
 importlib.reload(_tutor_worked_visual)
+importlib.reload(_tutor_chronology)
 importlib.reload(_spanish_practice)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
@@ -784,6 +786,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             elif _tutor_worked_visual.wants_interval_entry(course, message, mode, approach):
                 reply_metadata["learningHubIntervalEntry"] = (
                     "solo" if _tutor_worked_visual.independent_interval_task(message) else True)
+            elif chronology := _tutor_chronology.select(course, message):
+                reply_metadata["learningHubChronology"] = chronology
             else:
                 available_tools = brief.get("available_tools") or {}
                 if local and (explorer := _tutor_modes.requested_explorer(course, message, available_tools, approach)):
@@ -804,6 +808,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                      "accept a reply in chat for other forms.")
         if reply_metadata and (scenario := reply_metadata.get("learningHubRequestedScenario")):
             tail += _tutor_modes.scenario_guidance(scenario, message)
+        if reply_metadata and reply_metadata.get("learningHubChronology"):
+            tail += _tutor_chronology.GUIDANCE
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
             response_type = suggestion["action"]["params"]["response_type"]
             interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"

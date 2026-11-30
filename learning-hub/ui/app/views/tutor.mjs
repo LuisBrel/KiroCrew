@@ -44,6 +44,7 @@ import {openOutreachDialog} from './tutor-outreach.mjs';
 import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.mjs';
 import {createLessonFind} from '../lesson-find.mjs';
 import {appendIntervalPractice} from './tutor-interval.mjs';
+import {appendChronology} from '../artifacts/tutor-chronology.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 const TUTOR_SURFACE_KEY = 'learning-hub:tutor-surface:v1:';
@@ -1256,6 +1257,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             });
             if (next.replyVisual && !staged.dataset.truncated) {
               if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
+              else if (next.replyVisual.kind === 'chronology') appendChronology(staged, next.replyVisual);
               else if (!scenario) appendWorkedVisual(staged, next.replyVisual);
             }
             for (const comparison of staged.querySelectorAll('[data-part="scenario"][data-mode="compare"]')) {
