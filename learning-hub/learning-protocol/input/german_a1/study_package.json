@@ -9073,6 +9073,12 @@
               "hint": "Find the conjugated form. A pronoun can occur before a postverbal subject.",
               "answer": "Heute is the first constituent, hat is finite, and meine Nachbarin is the subject. Mir comes between them. Heute Morgen war ich müde begins with one two-word constituent; war is the finite verb.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "A friend is meeting you at the sports centre. The notice says „Heute erst um 10 Uhr geöffnet. Eingang B.“ Send your friend a short German message.",
+              "hint": "Include the changed time and entrance. Use a greeting suitable for a friend.",
+              "answer": "Hallo Lea, das Sportzentrum öffnet heute erst um zehn. Komm bitte zu Eingang B. Both details must reach your friend.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -14000,6 +14006,102 @@
                 ]
               ],
               "note": "Use möchten for a polite request or order (Ich möchte einen Kaffee = I would like a coffee). Use mögen for general liking (Ich mag Käse = I like cheese). Note that ich and er/sie/es share the same form in both verbs (möchte; mag)."
+            },
+            {
+              "title": "Present modals for ability, permission and necessity",
+              "headers": [
+                "Subject",
+                "können",
+                "dürfen",
+                "müssen"
+              ],
+              "rows": [
+                [
+                  "ich",
+                  "kann",
+                  "darf",
+                  "muss"
+                ],
+                [
+                  "du",
+                  "kannst",
+                  "darfst",
+                  "musst"
+                ],
+                [
+                  "er / sie / es",
+                  "kann",
+                  "darf",
+                  "muss"
+                ],
+                [
+                  "wir",
+                  "können",
+                  "dürfen",
+                  "müssen"
+                ],
+                [
+                  "ihr",
+                  "könnt",
+                  "dürft",
+                  "müsst"
+                ],
+                [
+                  "sie / Sie",
+                  "können",
+                  "dürfen",
+                  "müssen"
+                ]
+              ],
+              "note": "The ich and er/sie/es forms match. In simple statements, put the conjugated modal before the final infinitive."
+            },
+            {
+              "title": "Present modals for intention, instruction and preference",
+              "headers": [
+                "Subject",
+                "wollen",
+                "sollen",
+                "mögen"
+              ],
+              "rows": [
+                [
+                  "ich",
+                  "will",
+                  "soll",
+                  "mag"
+                ],
+                [
+                  "du",
+                  "willst",
+                  "sollst",
+                  "magst"
+                ],
+                [
+                  "er / sie / es",
+                  "will",
+                  "soll",
+                  "mag"
+                ],
+                [
+                  "wir",
+                  "wollen",
+                  "sollen",
+                  "mögen"
+                ],
+                [
+                  "ihr",
+                  "wollt",
+                  "sollt",
+                  "mögt"
+                ],
+                [
+                  "sie / Sie",
+                  "wollen",
+                  "sollen",
+                  "mögen"
+                ]
+              ],
+              "note": "Wir wollen essen expresses an intention. Wir sollen essen can report an instruction. Wir mögen Reis expresses a preference. In a polite order, Ich möchte Reis requests rice."
             }
           ],
           "dialogues": [
@@ -14101,6 +14203,12 @@
               "hint": "Use 'Ich habe Hunger', the modal möchten, and schmecken with lecker.",
               "answer": "Ich habe Hunger. Ich möchte eine Suppe und ein Brötchen. Es schmeckt lecker.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "At home you can bake. At the hostel the oven is off limits. Tell a friend both facts in German. Then tell them they need not cook tonight.",
+              "hint": "Choose one verb for ability, one for permission, and one for necessity. Check the final infinitives.",
+              "answer": "Ich kann backen. Im Hostel darf ich den Ofen nicht benutzen. Du musst heute Abend nicht kochen. The last statement removes an obligation.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -14130,7 +14238,8 @@
           "key_points": [
             "This section builds the everyday vocabulary of food and drink, meals, and how food tastes, so you can say what you eat and drink and make polite requests. ",
             "Name common foods, drinks, and the three main meals in German.",
-            "Say what I eat and drink and whether I like it (Ich esse gern ..., Ich mag ..., Das schmeckt gut)."
+            "Say what I eat and drink and whether I like it (Ich esse gern ..., Ich mag ..., Das schmeckt gut).",
+            "A modal changes what the action means. Compare Ich kann kochen (ability), Ich darf hier kochen (permission) and Ich muss heute kochen (necessity). In a statement the conjugated modal takes the finite-verb position and the action normally ends the clause as an infinitive. Put nicht before that infinitive in Du musst nicht kochen (you need not cook). Du darfst nicht kochen means cooking is forbidden. Mögen can take a noun directly, as in Ich mag Suppe."
           ],
           "generated_scaffold_replacements": [
             {
@@ -43262,7 +43371,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "3aec2c85f12f523d13023e18051fbcc94413bb1f0db470ba83d1626c5127cd13",
+    "content_sha256": "4ce095ee94771095c18a150f249c5b6154e81830e2a48711d16daf8155233977",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

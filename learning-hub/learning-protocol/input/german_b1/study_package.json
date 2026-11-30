@@ -17354,6 +17354,12 @@
               "hint": "leider + das wäre nicht möglich; then offer with 'aber ich könnte ...'.",
               "answer": "Beispiel: „Das tut mir leid, am Samstag wäre es leider nicht möglich. Aber ich könnte am Montag früher anfangen, wenn Ihnen das helfen würde.“",
               "difficulty": "hard"
+            },
+            {
+              "problem": "At reception, ask which room the class starts in and whether you need a key. Frame both as polite indirect questions.",
+              "hint": "Use in welchem Raum for the first question and ob for the second.",
+              "answer": "Können Sie mir sagen, in welchem Raum der Kurs beginnt? Wissen Sie, ob ich einen Schlüssel brauche? The embedded clauses end with beginnt and brauche.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -17396,7 +17402,8 @@
           "key_points": [
             "This section turns the Konjunktiv II from Section 2.1 into practical politeness. ",
             "Can make polite requests with Konjunktiv II (Könnten Sie ...?, Würden Sie bitte ...?, Dürfte ich ...?).",
-            "Can give advice and recommendations (An deiner Stelle würde ich ..., Du solltest ..., Ich würde dir raten ...)."
+            "Can give advice and recommendations (An deiner Stelle würde ich ..., Du solltest ..., Ich würde dir raten ...).",
+            "Embed a question to ask politely. Wo fährt der Bus ab? becomes Können Sie mir sagen, wo der Bus abfährt? Keep the question word and put the finite verb at the end of the embedded clause. A yes/no question uses ob: Wissen Sie, ob der Bus heute fährt? The whole sentence may be a question or a statement."
           ],
           "traps": [
             {
@@ -33909,6 +33916,12 @@
               "hint": "Vorgangspassiv = werden + Partizip II; the object becomes the subject.",
               "answer": "Jedes Jahr werden von der Firma viele Berufsanfänger eingestellt.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "A colleague asks you to forward this notice to an apprentice: „Anmeldung bis Donnerstag per E-Mail. Arbeitsproben sind freiwillig. Rückmeldung frühestens Montag.“ Write directly to the apprentice in German.",
+              "hint": "Distinguish a requirement, an option and the earliest possible reply.",
+              "answer": "Melde dich bitte bis Donnerstag per E-Mail an. Du kannst Arbeitsproben mitschicken, musst es aber nicht. Eine Antwort bekommst du frühestens am Montag. The message leaves the actual reply date open.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -37045,6 +37058,12 @@
               "hint": "anstatt / statt + Genitiv; 'learning' and 'the game' as nominalized/normal nouns.",
               "answer": "Statt des Lernens sah er sich die Entwicklung des Spiels an. (Also acceptable: Anstatt zu lernen, sah er sich die Entwicklung des Spiels an.)",
               "difficulty": "hard"
+            },
+            {
+              "problem": "A student saw a witness and spoke with a colleague. Write the sentence using der Student, der Zeuge and der Kollege. Then name the student’s notebook.",
+              "hint": "Check which noun is the subject, which is the direct object and which follows mit.",
+              "answer": "Der Student sah den Zeugen und sprach mit dem Kollegen. Das ist das Heft des Studenten. The singular nominative Student has no added ending.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -37079,7 +37098,8 @@
           "key_points": [
             "This grammar section covers two connected B1 structures. ",
             "Form and recognise the genitive case with articles, the noun -s ending and the prepositions wegen, während, trotz, (an)statt.",
-            "Express possession and relationships between nouns (der Titel des Buches, die Meinung der Studentin)."
+            "Express possession and relationships between nouns (der Titel des Buches, die Meinung der Studentin).",
+            "Some masculine nouns add -(e)n outside the nominative singular. Compare der Kollege kommt, ich sehe den Kollegen, ich helfe dem Kollegen and der Laptop des Kollegen. Learn the pattern with each noun. Der Name has a separate genitive form, des Namens. Ordinary masculine nouns such as der Tisch follow a different pattern."
           ],
           "generated_scaffold_replacements": [
             {
@@ -40931,6 +40951,12 @@
               "hint": "Replace the insult with a hedged disagreement and a reason.",
               "answer": "Das sehe ich anders. Ich bin nicht überzeugt, dass dieses Argument stichhaltig ist, weil die Zahlen fehlen.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "You spoke about the timetable and later about your brother. Ask what was discussed in the first conversation and who was discussed in the second. Answer each.",
+              "hint": "Sprechen über takes an accusative object. Match the question form to a topic or a person.",
+              "answer": "Worüber habt ihr gesprochen? – Über den Fahrplan. Über wen habt ihr gesprochen? – Über meinen Bruder. Darüber haben wir gesprochen can refer back to the timetable.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -40960,7 +40986,8 @@
           "key_points": [
             "At B1 you move from simply stating likes and dislikes to building a real argument: you state a position, support it with reasons and evidence, respond to other people's views, and reach a compromise. ",
             "I can express my opinion clearly and give reasons for it.",
-            "I can agree, partly agree and disagree politely in a discussion."
+            "I can agree, partly agree and disagree politely in a discussion.",
+            "A prepositional verb keeps its preposition in a question and its answer. For a thing or idea, warten auf yields Worauf wartest du? – Ich warte darauf, dass die Sitzung beginnt. Insert r before a vowel, as in worauf and darauf; compare womit and damit. For people use the preposition and a personal or interrogative pronoun: Auf wen wartest du? – Auf meine Kollegin."
           ],
           "generated_scaffold_replacements": [
             {
@@ -43617,7 +43644,8 @@
           "key_points": [
             "Connectors turn a list of short sentences into a real argument. ",
             "I can link ideas with the right connector to show cause, contrast, purpose and sequence.",
-            "I can use verb-second inversion after deshalb/trotzdem and verb-final order after obwohl/weil/damit."
+            "I can use verb-second inversion after deshalb/trotzdem and verb-final order after obwohl/weil/damit.",
+            "With ohne … zu, the infinitive can describe an action the same person omits: Sie ging, ohne sich zu verabschieden. With ohne dass, the finite clause can name another subject: Sie ging, ohne dass der Gastgeber es bemerkte."
           ],
           "learning_studios": [
             {
@@ -94161,7 +94189,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "a7a4bb35c734b37acc840f3f06650b60cc6fde8fb5edf4fe073ef4b3b20abc4a",
+    "content_sha256": "2deefee8ebb6b5c38bcec19a37f4e8617c279a004f772ceb9805599a2324b6c1",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

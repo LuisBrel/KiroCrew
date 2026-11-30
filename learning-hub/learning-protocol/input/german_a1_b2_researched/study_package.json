@@ -14153,6 +14153,12 @@
               "hint": "Find the conjugated form. A pronoun can occur before a postverbal subject.",
               "answer": "Heute is the first constituent, hat is finite, and meine Nachbarin is the subject. Mir comes between them. Heute Morgen war ich müde begins with one two-word constituent; war is the finite verb.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "A friend is meeting you at the sports centre. The notice says „Heute erst um 10 Uhr geöffnet. Eingang B.“ Send your friend a short German message.",
+              "hint": "Include the changed time and entrance. Use a greeting suitable for a friend.",
+              "answer": "Hallo Lea, das Sportzentrum öffnet heute erst um zehn. Komm bitte zu Eingang B. Both details must reach your friend.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -21912,6 +21918,102 @@
                 ]
               ],
               "note": "Use möchten for a polite request or order (Ich möchte einen Kaffee = I would like a coffee). Use mögen for general liking (Ich mag Käse = I like cheese). Note that ich and er/sie/es share the same form in both verbs (möchte; mag)."
+            },
+            {
+              "title": "Present modals for ability, permission and necessity",
+              "headers": [
+                "Subject",
+                "können",
+                "dürfen",
+                "müssen"
+              ],
+              "rows": [
+                [
+                  "ich",
+                  "kann",
+                  "darf",
+                  "muss"
+                ],
+                [
+                  "du",
+                  "kannst",
+                  "darfst",
+                  "musst"
+                ],
+                [
+                  "er / sie / es",
+                  "kann",
+                  "darf",
+                  "muss"
+                ],
+                [
+                  "wir",
+                  "können",
+                  "dürfen",
+                  "müssen"
+                ],
+                [
+                  "ihr",
+                  "könnt",
+                  "dürft",
+                  "müsst"
+                ],
+                [
+                  "sie / Sie",
+                  "können",
+                  "dürfen",
+                  "müssen"
+                ]
+              ],
+              "note": "The ich and er/sie/es forms match. In simple statements, put the conjugated modal before the final infinitive."
+            },
+            {
+              "title": "Present modals for intention, instruction and preference",
+              "headers": [
+                "Subject",
+                "wollen",
+                "sollen",
+                "mögen"
+              ],
+              "rows": [
+                [
+                  "ich",
+                  "will",
+                  "soll",
+                  "mag"
+                ],
+                [
+                  "du",
+                  "willst",
+                  "sollst",
+                  "magst"
+                ],
+                [
+                  "er / sie / es",
+                  "will",
+                  "soll",
+                  "mag"
+                ],
+                [
+                  "wir",
+                  "wollen",
+                  "sollen",
+                  "mögen"
+                ],
+                [
+                  "ihr",
+                  "wollt",
+                  "sollt",
+                  "mögt"
+                ],
+                [
+                  "sie / Sie",
+                  "wollen",
+                  "sollen",
+                  "mögen"
+                ]
+              ],
+              "note": "Wir wollen essen expresses an intention. Wir sollen essen can report an instruction. Wir mögen Reis expresses a preference. In a polite order, Ich möchte Reis requests rice."
             }
           ],
           "dialogues": [
@@ -22018,6 +22120,12 @@
               "problem": "At a café, order one tea and one coffee. Ask whether there is a vegetarian dish.",
               "answer": "Ich hätte gern einen Tee und einen Kaffee. Gibt es ein vegetarisches Gericht? Both masculine objects use einen; the neuter ein stays unchanged.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
+              "difficulty": "medium"
+            },
+            {
+              "problem": "At home you can bake. At the hostel the oven is off limits. Tell a friend both facts in German. Then tell them they need not cook tonight.",
+              "hint": "Choose one verb for ability, one for permission, and one for necessity. Check the final infinitives.",
+              "answer": "Ich kann backen. Im Hostel darf ich den Ofen nicht benutzen. Du musst heute Abend nicht kochen. The last statement removes an obligation.",
               "difficulty": "medium"
             }
           ],
@@ -23366,7 +23474,8 @@
           "key_points": [
             "This section builds the everyday vocabulary of food and drink, meals, and how food tastes, so you can say what you eat and drink and make polite requests. ",
             "Name common foods, drinks, and the three main meals in German.",
-            "Say what I eat and drink and whether I like it (Ich esse gern ..., Ich mag ..., Das schmeckt gut)."
+            "Say what I eat and drink and whether I like it (Ich esse gern ..., Ich mag ..., Das schmeckt gut).",
+            "A modal changes what the action means. Compare Ich kann kochen (ability), Ich darf hier kochen (permission) and Ich muss heute kochen (necessity). In a statement the conjugated modal takes the finite-verb position and the action normally ends the clause as an infinitive. Put nicht before that infinitive in Du musst nicht kochen (you need not cook). Du darfst nicht kochen means cooking is forbidden. Mögen can take a noun directly, as in Ich mag Suppe."
           ],
           "generated_scaffold_replacements": [
             {
@@ -33544,7 +33653,8 @@
               "Handle predictable personal transactions",
               "Understand slow clear everyday input",
               "Write short practical messages",
-              "Relay basic concrete information"
+              "Relay basic concrete information",
+              "Read the three notice details accurately and communicate a usable time and place to this friend. Check the written response against the notice. Assess spoken interaction only when a partner gives a new turn and the learner responds. Record help or access to the model separately."
             ],
             "explain": [
               "Explain how the evidence demonstrates target-level reception, production, interaction, and mediation."
@@ -33571,6 +33681,12 @@
               "problem": "At a fictional hotel desk, use spoken repair to confirm a room number, a check-in time and a name. Ask the partner to choose these three values privately and to repeat one at a natural speed.",
               "hint": "Können Sie das bitte langsamer wiederholen? Repeat one item at a time.",
               "answer": "Three distinct items should match the partner’s cue after clarification. Record the first understanding separately from any repair. A reading exercise uses the same language for a different evidence mode.",
+              "difficulty": "medium"
+            },
+            {
+              "problem": "A library notice says „Dienstag geschlossen. Mittwoch 9–12 Uhr, Eingang Süd.“ A friend wants to collect a book on Tuesday. Write them a message in German. Then ask a partner when they can go and agree on a time together.",
+              "hint": "Read the day, opening hours and entrance. Complete your own attempt before opening the model.",
+              "answer": "One possible message: Hallo Kim, am Dienstag ist die Bibliothek zu. Komm am Mittwoch zwischen neun und zwölf zum Südeingang. Wann hast du Zeit? Check the closure, Wednesday hours, entrance and one clear question. The agreed time depends on the partner’s actual reply.",
               "difficulty": "medium"
             }
           ],
@@ -41878,6 +41994,12 @@
               "answer": "Sie ist enttäuscht, weil sie keine Antwort bekommen hat. Enttäuscht fits an unmet expectation, and the verb cluster follows the subordinate clause.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Three trains take 85, 65 and 50 minutes. Compare the first two using schnell and identify the fastest of all three.",
+              "hint": "The quickest journey has the shortest travel time. Use als with the comparative.",
+              "answer": "Der zweite Zug ist schneller als der erste. Der dritte Zug ist am schnellsten. A noun phrase is also possible: Der dritte Zug ist der schnellste Zug.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -42949,7 +43071,8 @@
           "key_points": [
             "This section gives you the words to describe what people are like and how they feel. ",
             "Can describe a person's character with common adjectives and their opposites (fleißig ↔ faul, großzügig ↔ geizig).",
-            "Can say how they and others feel, using sein + adjective and haben + noun."
+            "Can say how they and others feel, using sein + adjective and haben + noun.",
+            "Use als to compare unequal things and so … wie for equality. Der Weg ist länger als die Straße compares two lengths. Of three routes, Dieser Weg ist am längsten picks out the maximum. With a following noun the adjective also has an ending, as in der längste Weg. Learn gut → besser → am besten separately."
           ],
           "traps": [
             {
@@ -45930,6 +46053,12 @@
               "hint": "The location takes dative. Check what the indefinite article already makes visible before choosing the adjective ending.",
               "answer": "Model: Sehr geehrte Damen und Herren, ich suche eine ruhige Wohnung. Zurzeit wohne ich in einer hellen Wohnung. Haben Sie ein Angebot für mich? Mit freundlichen Grüßen, Nuri Kaya. Room variant: Ich suche ein ruhiges Zimmer. Zurzeit wohne ich in einem hellen Zimmer. Score four checks: correct object and location roles, articles in both roles, adjective endings in both roles, and a clear request. Eine ruhige Wohnung with in eine helle Wohnung earns the object-form check but needs dative repair for the location.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Tell a server you would like cold water with fresh lemon. Use an indefinite article with Zitrone. Then identify the cold water using das.",
+              "hint": "Wasser is neuter. Zitrone is feminine. After mit, put the entire phrase in the dative.",
+              "answer": "Ich möchte kaltes Wasser mit einer frischen Zitrone. Das kalte Wasser ist für mich. Kaltes carries the neuter ending without an article; after einer the adjective takes -en.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -48260,7 +48389,8 @@
           "key_points": [
             "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. ",
             "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
-            "Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly."
+            "Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly.",
+            "Before a noun, an adjective helps signal gender, case and number. Compare frisches Brot, ein frisches Brot and das frische Brot. In the last phrase das already marks neuter nominative or accusative and the adjective takes -e. In mit frischem Brot, mit einem frischen Brot and mit dem frischen Brot, mit requires dative. An adjective used after sein keeps its base form: Das Brot ist frisch."
           ],
           "traps": [
             {
@@ -59262,6 +59392,12 @@
               "answer": "Der Zug fährt von Gleis vier ab. In Mainz musst du umsteigen. Am Abend kommst du in Bonn an. The separable pieces frame their clauses.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Your visitor reads „Zug 14.20 Uhr fällt aus. Ersatzbus 14.35 Uhr vor dem Haupteingang.“ They expect to wait on the platform. Write a short German text to help them get there.",
+              "hint": "Say what changed, when to leave and where to meet.",
+              "answer": "Der Zug um 14.20 Uhr fährt heute nicht. Nimm den Ersatzbus um 14.35 Uhr vor dem Haupteingang. The notice gives a departure place and time; it promises no arrival time.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -66635,6 +66771,12 @@
               "answer": "Ich arbeite jetzt in einer neuen Abteilung. Wann fange ich morgen an? In einer neuen Abteilung places the work in a location, and an closes the question.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "You intend to call a client back tomorrow. Then say your colleague has to call back today. Use zurückrufen both times.",
+              "hint": "Ich habe vor works with a zu-infinitive. Müssen takes a bare infinitive.",
+              "answer": "Ich habe vor, den Kunden morgen zurückzurufen. Meine Kollegin muss den Kunden heute zurückrufen.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -67722,7 +67864,8 @@
           "key_points": [
             "In dieser Sektion lernst du, über Berufe und die Arbeitswelt zu sprechen: Berufsbezeichnungen, den Arbeitsplatz, die Kollegen und den Chef, sowie Arbeitszeit, Gehalt und Urlaub. ",
             "Ich kann meinen Beruf und meinen Arbeitsplatz beschreiben und sagen, was ich beruflich mache.",
-            "Ich kann eine kurze Stellenanzeige verstehen und einfache Fragen zu Arbeitszeit, Gehalt und Urlaub stellen."
+            "Ich kann eine kurze Stellenanzeige verstehen und einfache Fragen zu Arbeitszeit, Gehalt und Urlaub stellen.",
+            "Planen can introduce a second action with zu and an infinitive. Wir planen, früher anzufangen keeps the same understood subject in both actions. With a separable verb, zu goes inside the infinitive: anfangen → anzufangen. A modal uses the bare infinitive: Wir müssen früher anfangen. If someone else performs the second action, name that person in a suitable finite clause."
           ],
           "traps": [
             {
@@ -71408,7 +71551,8 @@
               "Manage routine exchanges",
               "Describe past and planned events",
               "Resolve a predictable service problem",
-              "Relay the main point of a short source"
+              "Relay the main point of a short source",
+              "Transfer the updated room, start and required item correctly. In the exchange, distinguish the proposed and agreed arrangements. Check the written response against the notice. Assess spoken interaction only when a partner gives a new turn and the learner responds. Record help or access to the model separately."
             ],
             "explain": [
               "Explain how the evidence demonstrates target-level reception, production, interaction, and mediation."
@@ -71429,6 +71573,12 @@
               "problem": "You booked a sports hall yesterday, but it opens one hour later today. Tell two friends what changed and offer a revised time.",
               "answer": "Ich habe die Halle gestern reserviert. Heute öffnet sie erst um sechs. Treffen wir uns deshalb um Viertel nach sechs? The revised time follows from the supplied change.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
+              "difficulty": "medium"
+            },
+            {
+              "problem": "A class notice reads „Kurs am Freitag: Raum 8 statt Raum 2, Beginn 17.30 Uhr. Bitte einen Stift mitbringen.“ A classmate missed the notice. Send the details in German. In a separate exchange, find an alternative if they cannot arrive by the start.",
+              "hint": "Use the changed room, starting time and item to bring. In the exchange, ask what your partner can manage.",
+              "answer": "Wir treffen uns am Freitag um halb sechs in Raum 8. Bring bitte einen Stift mit. Room 2 is the old room. A delayed arrival or a later meeting is a proposal until both people agree.",
               "difficulty": "medium"
             }
           ],
@@ -76823,12 +76973,6 @@
               "question": "What is the Plusquamperfekt used for, and how is it built?",
               "answer": "It marks an event that happened before another past event; it is built with the Präteritum of haben or sein (hatte/war) plus the past participle, e.g. 'Nachdem er gegessen hatte, ging er.'",
               "type": "concept"
-            },
-            {
-              "question": "Which case do wegen and trotz take in standard written German? Fill the blank: \"Wegen ___ (der starke Regen) bleiben wir drinnen.\"",
-              "answer": "Genitiv; Wegen des starken Regens.",
-              "hint": "Masculine Genitiv adds -(e)s to the noun and -en to the adjective.",
-              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -81278,12 +81422,6 @@
               "question": "When do you use 'wo' and 'was' as relative pronouns?",
               "answer": "'wo' refers to a place (a stylistic alternative to in dem/an dem), and 'was' is used after indefinite antecedents like alles, etwas, nichts, das, or to refer back to a whole clause.",
               "type": "concept"
-            },
-            {
-              "question": "When must you use ohne ... zu instead of ohne dass? Rewrite with one subject: \"Er ging weg, und er sagte kein Wort.\"",
-              "answer": "Use ohne ... zu when both clauses share the same subject; Er ging weg, ohne ein Wort zu sagen.",
-              "hint": "Subject identity allows the infinitive construction; a subject change requires dass.",
-              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -92997,6 +93135,12 @@
               "answer": "Schickst du mir die Datei bitte bis Donnerstag? Könnten Sie mir die Datei bis Donnerstag schicken? Both keep the same action and deadline.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "At reception, ask which room the class starts in and whether you need a key. Frame both as polite indirect questions.",
+              "hint": "Use in welchem Raum for the first question and ob for the second.",
+              "answer": "Können Sie mir sagen, in welchem Raum der Kurs beginnt? Wissen Sie, ob ich einen Schlüssel brauche? The embedded clauses end with beginnt and brauche.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -94513,7 +94657,8 @@
           "key_points": [
             "This section turns the Konjunktiv II from Section 15.1 into practical politeness. ",
             "Can make polite requests with Konjunktiv II (Könnten Sie ...?, Würden Sie bitte ...?, Dürfte ich ...?).",
-            "Can give advice and recommendations (An deiner Stelle würde ich ..., Du solltest ..., Ich würde dir raten ...)."
+            "Can give advice and recommendations (An deiner Stelle würde ich ..., Du solltest ..., Ich würde dir raten ...).",
+            "Embed a question to ask politely. Wo fährt der Bus ab? becomes Können Sie mir sagen, wo der Bus abfährt? Keep the question word and put the finite verb at the end of the embedded clause. A yes/no question uses ob: Wissen Sie, ob der Bus heute fährt? The whole sentence may be a question or a statement."
           ],
           "traps": [
             {
@@ -115127,6 +115272,12 @@
               "answer": "Ich habe sechs Monate in einer Schulbibliothek gearbeitet und dort Bücher erfasst. Ab wann soll die Stelle besetzt werden? The experience has a place and specific task.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A colleague asks you to forward this notice to an apprentice: „Anmeldung bis Donnerstag per E-Mail. Arbeitsproben sind freiwillig. Rückmeldung frühestens Montag.“ Write directly to the apprentice in German.",
+              "hint": "Distinguish a requirement, an option and the earliest possible reply.",
+              "answer": "Melde dich bitte bis Donnerstag per E-Mail an. Du kannst Arbeitsproben mitschicken, musst es aber nicht. Eine Antwort bekommst du frühestens am Montag. The message leaves the actual reply date open.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -120074,6 +120225,12 @@
               "answer": "Nach der Prüfung des Antrags antwortet die Leitung. Die Leitung prüft den Antrag und antwortet anschließend. The second version restores the actor and action explicitly.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A student saw a witness and spoke with a colleague. Write the sentence using der Student, der Zeuge and der Kollege. Then name the student’s notebook.",
+              "hint": "Check which noun is the subject, which is the direct object and which follows mit.",
+              "answer": "Der Student sah den Zeugen und sprach mit dem Kollegen. Das ist das Heft des Studenten. The singular nominative Student has no added ending.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -120096,6 +120253,12 @@
               "question": "How do you nominalize the adjective 'wichtig' after 'das', and what does it mean?",
               "answer": "das Wichtige - 'the important thing'. Adjectives after das/etwas/nichts become neuter nouns (das Gute, das Neue, etwas Schönes).",
               "type": "grammar"
+            },
+            {
+              "question": "Complete the formal written phrase and name the case: Wegen ___ (der starke Regen) blieben wir drinnen.",
+              "answer": "Wegen des starken Regens blieben wir drinnen. The article, adjective and noun all show the genitive phrase.",
+              "hint": "Masculine Genitiv adds -(e)s to the noun and -en to the adjective.",
+              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -121200,7 +121363,8 @@
           "key_points": [
             "This grammar section covers two connected B1 structures. ",
             "Form and recognise the genitive case with articles, the noun -s ending and the prepositions wegen, während, trotz, (an)statt.",
-            "Express possession and relationships between nouns (der Titel des Buches, die Meinung der Studentin)."
+            "Express possession and relationships between nouns (der Titel des Buches, die Meinung der Studentin).",
+            "Some masculine nouns add -(e)n outside the nominative singular. Compare der Kollege kommt, ich sehe den Kollegen, ich helfe dem Kollegen and der Laptop des Kollegen. Learn the pattern with each noun. Der Name has a separate genitive form, des Namens. Ordinary masculine nouns such as der Tisch follow a different pattern."
           ],
           "generated_scaffold_replacements": [
             {
@@ -125318,6 +125482,12 @@
               "answer": "Längere Öffnungszeiten helfen Berufstätigen. Allerdings setzt der Vorschlag voraus, dass zusätzliches Personal verfügbar ist. The response addresses the staffing objection directly.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "You spoke about the timetable and later about your brother. Ask what was discussed in the first conversation and who was discussed in the second. Answer each.",
+              "hint": "Sprechen über takes an accusative object. Match the question form to a topic or a person.",
+              "answer": "Worüber habt ihr gesprochen? – Über den Fahrplan. Über wen habt ihr gesprochen? – Über meinen Bruder. Darüber haben wir gesprochen can refer back to the timetable.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -126960,7 +127130,8 @@
           "key_points": [
             "At B1 you move from simply stating likes and dislikes to building a real argument: you state a position, support it with reasons and evidence, respond to other people's views, and reach a compromise. ",
             "I can express my opinion clearly and give reasons for it.",
-            "I can agree, partly agree and disagree politely in a discussion."
+            "I can agree, partly agree and disagree politely in a discussion.",
+            "A prepositional verb keeps its preposition in a question and its answer. For a thing or idea, warten auf yields Worauf wartest du? – Ich warte darauf, dass die Sitzung beginnt. Insert r before a vowel, as in worauf and darauf; compare womit and damit. For people use the preposition and a personal or interrogative pronoun: Auf wen wartest du? – Auf meine Kollegin."
           ],
           "generated_scaffold_replacements": [
             {
@@ -129727,6 +129898,12 @@
               "question": "Which connector family do 'obwohl' and 'trotzdem' belong to, and how do they differ grammatically?",
               "answer": "Both are concessive (they express contrast). 'obwohl' is a subordinating conjunction (verb to the end); 'trotzdem' is an adverb (verb stays in position 2 after it).",
               "type": "grammar"
+            },
+            {
+              "question": "Er ging weg, und er sagte kein Wort. Combine the actions with ohne … zu. How would you express that someone else said nothing?",
+              "answer": "Er ging weg, ohne ein Wort zu sagen. The person leaving is also the understood subject of sagen. A different subject can be named in a finite clause: Er ging weg, ohne dass seine Kollegin ein Wort sagte.",
+              "hint": "Subject identity allows the infinitive construction; a subject change requires dass.",
+              "why": "CEFR B1 check"
             }
           ],
           "source_refs": [
@@ -130369,7 +130546,8 @@
           "key_points": [
             "Connectors turn a list of short sentences into a real argument. ",
             "I can link ideas with the right connector to show cause, contrast, purpose and sequence.",
-            "I can use verb-second inversion after deshalb/trotzdem and verb-final order after obwohl/weil/damit."
+            "I can use verb-second inversion after deshalb/trotzdem and verb-final order after obwohl/weil/damit.",
+            "With ohne … zu, the infinitive can describe an action the same person omits: Sie ging, ohne sich zu verabschieden. With ohne dass, the finite clause can name another subject: Sie ging, ohne dass der Gastgeber es bemerkte."
           ],
           "generated_scaffold_replacements": [
             {
@@ -130606,7 +130784,8 @@
               "Handle familiar non-routine situations",
               "Give connected reasons and explanations",
               "Write clear formal or informal correspondence",
-              "Summarize straightforward factual information"
+              "Summarize straightforward factual information",
+              "Communicate the time window, affected floor and contact option. Ask for a feasible alternative and preserve its confirmation status. Check the written response against the notice. Assess spoken interaction only when a partner gives a new turn and the learner responds. Record help or access to the model separately."
             ],
             "explain": [
               "Explain how the evidence demonstrates target-level reception, production, interaction, and mediation."
@@ -130640,6 +130819,12 @@
               "hint": "Keep the conflict in times, the reason asking matters and the distinction between a proposal and a booking.",
               "answer": "Request: Für unseren Kurs wurde der Raum um 15 Uhr bestätigt. In der Übersicht steht jedoch 16 Uhr. Unsere Gruppe kann nur bis 16:30 Uhr bleiben. Können Sie uns bitte die richtige Uhrzeit und den Raum bestätigen? Reply: Wir können Raum B ab 15 Uhr anbieten. Bitte bestätigen Sie bis morgen, ob Sie ihn benötigen. A response can earn fact and register credit while still missing the exact action or confirmation condition.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Read the service notice: „Die Heizung in Haus C wird am Mittwoch von 8 bis 11 Uhr geprüft. Nur die Wohnungen im Erdgeschoss müssen zugänglich sein. Ersatztermine können telefonisch vereinbart werden.“ Write to a neighbour on the ground floor who will be away. Then ask the service team about another appointment.",
+              "hint": "Separate the notice’s scope from the neighbour’s constraint. Ask for a time you can actually arrange.",
+              "answer": "Am Mittwoch zwischen acht und elf wird die Heizung geprüft. Deine Wohnung im Erdgeschoss muss zugänglich sein. Wenn du weg bist, kannst du telefonisch einen Ersatztermin vereinbaren. A request such as Wäre ein Termin am Donnerstag möglich? does not confirm Thursday.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -136642,6 +136827,12 @@
               "hint": "Use one finite verb for coordinated adjectives. Use noch followed by the finite verb in the full second clause.",
               "answer": "Der Koffer ist weder teuer noch schwer. Weder hat das Geschäft angerufen, noch hat es geschrieben.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Start with Nachdem die Sitzung beendet war and report that the team published its decision. Identify the finite verb of each clause.",
+              "hint": "Treat the entire nachdem clause as one opening constituent of the following main clause.",
+              "answer": "Nachdem die Sitzung beendet war, veröffentlichte das Team seinen Beschluss. War closes the subordinate clause. Veröffentlichte immediately follows the fronted clause.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -136923,7 +137114,8 @@
           "key_points": [
             "At B2 the difference between a fluent speaker and a precise one lies largely in the connectors. ",
             "Link clauses and whole paragraphs with advanced adverbial connectors (folglich, demzufolge, nichtsdestoweniger) while keeping correct verb-second word order.",
-            "Express concession, contrast and restriction precisely, choosing between subordinating conjunctions, conjunctional adverbs and prepositions."
+            "Express concession, contrast and restriction precisely, choosing between subordinating conjunctions, conjunctional adverbs and prepositions.",
+            "A whole phrase or subordinate clause can occupy the first position of a German statement. Nach dem langen Gespräch mit dem Betriebsrat änderte die Leitung den Plan. Count the entire opening as one constituent. The finite verb änderte comes next; the subject die Leitung follows it here. Compare Die Leitung änderte danach den Plan, where the subject opens the sentence."
           ],
           "generated_scaffold_replacements": [
             {
@@ -148590,6 +148782,12 @@
               "hint": "Renew the attribution when you change source, and distinguish incomplete verification from proof of neglect.",
               "answer": "Der Ausschuss erklärte, alle Anträge seien gelesen worden. Der Bericht der Prüfstelle belegt die Prüfung jedes dritten Antrags. Über die übrigen Anträge trifft er keine Aussage. Check that both source attributions remain visible and that the audit is not misreported as proof that the other applications were ignored.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Jonas left too late and missed his appointment. Imagine the opposite past using losgehen and erreichen in a sentence with wenn.",
+              "hint": "Use sein with losgehen and haben with erreichen. Place each participle in its clause.",
+              "answer": "Wenn Jonas früher losgegangen wäre, hätte er seinen Termin erreicht. The sentence imagines an unreal alternative to the stated facts.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -149852,7 +150050,8 @@
           "key_points": [
             "Konjunktiv I is an important way to mark reported speech in formal German, including news and academic reporting. Indirect speech can also use indicative forms depending on the construction, register and context. ",
             "Report statements, questions and requests in neutral written German using Konjunktiv I.",
-            "Decide when Konjunktiv I is ambiguous and switch to the Konjunktiv II Ersatzform."
+            "Decide when Konjunktiv I is ambiguous and switch to the Konjunktiv II Ersatzform.",
+            "Keep reported speech separate from an unreal past. Sie sagt, sie sei früh angekommen reports her claim. Wäre sie früher angekommen, hätte sie den Zug erreicht imagines a different outcome. For the ordinary past counterfactual, use hätte or wäre plus the past participle, choosing the auxiliary as in the Perfekt. A version with wenn places the finite verb at the end of the subordinate clause."
           ],
           "generated_scaffold_replacements": [
             {
@@ -160622,6 +160821,12 @@
               "problem": "A shop reports lower revenue in June than May. Summarize the observation and name one possible explanation without certifying it.",
               "answer": "Der Umsatz lag im Juni unter dem Maiwert. Der Rückgang könnte mit den kürzeren Öffnungszeiten zusammenhängen. The second claim is marked as tentative.",
               "hint": "Retrieve the relevant pattern first and compare meaning and form after answering.",
+              "difficulty": "medium"
+            },
+            {
+              "problem": "Staff receive a draft notice: „Der Betriebsrat schlägt zwei mobile Arbeitstage vor. Die Geschäftsführung prüft die Kosten. Eine Entscheidung ist für Juni vorgesehen.“ Brief an incoming colleague who thinks the policy has already changed. Use two or three sentences in German.",
+              "hint": "Name the proposer and reviewer. Preserve the status of the decision.",
+              "answer": "Der Betriebsrat hat zwei mobile Arbeitstage vorgeschlagen. Die Geschäftsführung prüft noch die Kosten; die Entscheidung ist für Juni vorgesehen. Bislang ist die Änderung nicht beschlossen. The two days refer to the proposal.",
               "difficulty": "medium"
             }
           ],
@@ -192496,6 +192701,12 @@
               "hint": "Keep unwillingness distinct from inability. Preserve the Saturday shift as the same event.",
               "answer": "Friend: Die Samstagsschicht möchte ich nicht übernehmen. Colleague: Ich möchte die freiwillige Schicht am Samstag nicht übernehmen. Office: Vielen Dank für die Anfrage. Ich möchte die angebotene Samstagsschicht nicht übernehmen. The polite versions do not claim a conflict or an inability.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A friend hesitates to join your group. Invite them warmly using doch. Later someone insists that you never invited them. Contradict that statement. Describe how your voice changes.",
+              "hint": "In the invitation the particle can be unstressed. In a stand-alone contradiction it is prominent.",
+              "answer": "Komm doch mit! – Doch, ich habe dich eingeladen! The first doch encourages in this context; the second is stressed and contradicts a negative assertion.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -193638,7 +193849,8 @@
           "key_points": [
             "At B2 you must not only understand words but also feel their register — the difference between salopp small talk, a neutral report, and a gehoben ceremonial speech. ",
             "Recognise and place an utterance on the register scale (umgangssprachlich / neutral / gehoben).",
-            "Use around forty common German idioms and proverbs correctly and idiomatically."
+            "Use around forty common German idioms and proverbs correctly and idiomatically.",
+            "A modal particle can signal how speakers relate a statement to the conversation. In the friendly invitation Komm doch mit!, unstressed doch can encourage. In Du warst ja dabei, unstressed ja presents the listener’s presence as shared knowledge. A stressed Doch! answering Du kommst nicht is a contradiction. Context and stress distinguish these uses."
           ],
           "generated_scaffold_replacements": [
             {
@@ -193905,7 +194117,8 @@
               "Synthesize complex sources",
               "Sustain and qualify an argument",
               "Adjust register",
-              "Facilitate perspectives and mediate disagreement"
+              "Facilitate perspectives and mediate disagreement",
+              "Attribute each claim, retain the denominator and outstanding funding decision, and answer an actual new objection without extending the survey beyond its respondents. Check the written response against the notice. Assess spoken interaction only when a partner gives a new turn and the learner responds. Record help or access to the model separately."
             ],
             "explain": [
               "Explain how the evidence demonstrates target-level reception, production, interaction, and mediation."
@@ -193939,6 +194152,12 @@
               "hint": "Use the distinct evidence status of a count, an operations report and a voluntary survey. Keep a proposed change out of the notice until confirmed.",
               "answer": "Model brief: Im Test waren werktags im Schnitt drei Viertel der Plätze belegt. Bei überwiegend trockenem Wetter wissen wir wenig über die Nutzung im Regen. Der Hausdienst meldet zwei versperrte Nachmittage und weist auf fehlendes Personal hin. Die Befragung zeigt einen Wunsch nach Überdachung unter den Freiwilligen. Ich empfehle einen längeren Test mit gesichertem Zugang, Wetterprotokoll und einer zusätzlichen Befragung der tatsächlichen Nutzenden. Notice: Die Schule prüft eine Verlängerung des Fahrradstellplatztests. Die Zugangszeiten ändern sich erst nach einer Bestätigung. Check one point each for precise uptake, correct survey scope, fair staffing constraint, conditional decision, audience shift, and response to the actual new constraint.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "A council note states „Ein Versuch mit längeren Öffnungszeiten am Freitag ist für sechs Wochen vorgesehen; die Finanzierung steht noch aus.“ A visitor survey reports „36 von 60 Befragten wünschen einen späteren Termin; andere Wochentage wurden nicht abgefragt.“ Brief the committee in German. Distinguish the two sources, propose a decision and handle one new objection from a partner.",
+              "hint": "Check the denominator, time span and funding status. Limit the inference to the question that was asked.",
+              "answer": "Von 60 Befragten wünschen 36 einen späteren Termin. Daraus folgt keine allgemeine Präferenz für den Freitag. Der Rat plant einen sechswöchigen Versuch; die Finanzierung ist offen. Ich schlage vor, zunächst die Kosten zu klären. Check attribution, 36/60, the six-week condition, uncertainty and a reasoned proposal. Record the actual response to the new objection separately.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -358994,7 +359213,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "7a0eff618b125ddc7906dcb57c2bd754f1ca5beca9f674d49e893cf31f1ab658",
+    "content_sha256": "3508858e55e311a4f23e5491227a7a74e5910c67533673f977dd0f8e3bdce14a",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

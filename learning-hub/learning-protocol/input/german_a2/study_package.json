@@ -5469,6 +5469,12 @@
               "hint": "sich verlieben (Perfekt with haben) + heiraten (present for future plan).",
               "answer": "Sie haben sich verliebt und heiraten nächstes Jahr.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Three trains take 85, 65 and 50 minutes. Compare the first two using schnell and identify the fastest of all three.",
+              "hint": "The quickest journey has the shortest travel time. Use als with the comparative.",
+              "answer": "Der zweite Zug ist schneller als der erste. Der dritte Zug ist am schnellsten. A noun phrase is also possible: Der dritte Zug ist der schnellste Zug.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -5510,7 +5516,8 @@
           "key_points": [
             "This section gives you the words to describe what people are like and how they feel. ",
             "Can describe a person's character with common adjectives and their opposites (fleißig ↔ faul, großzügig ↔ geizig).",
-            "Can say how they and others feel, using sein + adjective and haben + noun."
+            "Can say how they and others feel, using sein + adjective and haben + noun.",
+            "Use als to compare unequal things and so … wie for equality. Der Weg ist länger als die Straße compares two lengths. Of three routes, Dieser Weg ist am längsten picks out the maximum. With a following noun the adjective also has an ending, as in der längste Weg. Learn gut → besser → am besten separately."
           ],
           "traps": [
             {
@@ -8279,6 +8286,12 @@
               "hint": "The location takes dative. Check what the indefinite article already makes visible before choosing the adjective ending.",
               "answer": "Model: Sehr geehrte Damen und Herren, ich suche eine ruhige Wohnung. Zurzeit wohne ich in einer hellen Wohnung. Haben Sie ein Angebot für mich? Mit freundlichen Grüßen, Nuri Kaya. Room variant: Ich suche ein ruhiges Zimmer. Zurzeit wohne ich in einem hellen Zimmer. Score four checks: correct object and location roles, articles in both roles, adjective endings in both roles, and a clear request. Eine ruhige Wohnung with in eine helle Wohnung earns the object-form check but needs dative repair for the location.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Tell a server you would like cold water with fresh lemon. Use an indefinite article with Zitrone. Then identify the cold water using das.",
+              "hint": "Wasser is neuter. Zitrone is feminine. After mit, put the entire phrase in the dative.",
+              "answer": "Ich möchte kaltes Wasser mit einer frischen Zitrone. Das kalte Wasser ist für mich. Kaltes carries the neuter ending without an article; after einer the adjective takes -en.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -8321,7 +8334,8 @@
           "key_points": [
             "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. ",
             "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
-            "Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly."
+            "Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly.",
+            "Before a noun, an adjective helps signal gender, case and number. Compare frisches Brot, ein frisches Brot and das frische Brot. In the last phrase das already marks neuter nominative or accusative and the adjective takes -e. In mit frischem Brot, mit einem frischen Brot and mit dem frischen Brot, mit requires dative. An adjective used after sein keeps its base form: Das Brot ist frisch."
           ],
           "traps": [
             {
@@ -16266,6 +16280,12 @@
               "hint": "Conjugated verb in position 2, participle at the end; umsteigen is a movement verb.",
               "answer": "Ich bin in Köln umgestiegen. – umsteigen expresses movement/change of place, so it forms the perfect with sein, and the separable participle is umgestiegen.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Your visitor reads „Zug 14.20 Uhr fällt aus. Ersatzbus 14.35 Uhr vor dem Haupteingang.“ They expect to wait on the platform. Write a short German text to help them get there.",
+              "hint": "Say what changed, when to leave and where to meet.",
+              "answer": "Der Zug um 14.20 Uhr fährt heute nicht. Nimm den Ersatzbus um 14.35 Uhr vor dem Haupteingang. The notice gives a departure place and time; it promises no arrival time.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -20889,6 +20909,12 @@
               "hint": "z. B. 'Ich möchte ... werden, weil ...' - Verb im weil-Satz ans Ende.",
               "answer": "Beispiel: Ich möchte Tierärztin werden, weil ich Tiere sehr liebe. / Ich will Programmierer werden, weil ich gern am Computer arbeite.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "You intend to call a client back tomorrow. Then say your colleague has to call back today. Use zurückrufen both times.",
+              "hint": "Ich habe vor works with a zu-infinitive. Müssen takes a bare infinitive.",
+              "answer": "Ich habe vor, den Kunden morgen zurückzurufen. Meine Kollegin muss den Kunden heute zurückrufen.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -20918,7 +20944,8 @@
           "key_points": [
             "In dieser Sektion lernst du, über Berufe und die Arbeitswelt zu sprechen: Berufsbezeichnungen, den Arbeitsplatz, die Kollegen und den Chef, sowie Arbeitszeit, Gehalt und Urlaub. ",
             "Ich kann meinen Beruf und meinen Arbeitsplatz beschreiben und sagen, was ich beruflich mache.",
-            "Ich kann eine kurze Stellenanzeige verstehen und einfache Fragen zu Arbeitszeit, Gehalt und Urlaub stellen."
+            "Ich kann eine kurze Stellenanzeige verstehen und einfache Fragen zu Arbeitszeit, Gehalt und Urlaub stellen.",
+            "Planen can introduce a second action with zu and an infinitive. Wir planen, früher anzufangen keeps the same understood subject in both actions. With a separable verb, zu goes inside the infinitive: anfangen → anzufangen. A modal uses the bare infinitive: Wir müssen früher anfangen. If someone else performs the second action, name that person in a suitable finite clause."
           ],
           "traps": [
             {
@@ -48575,7 +48602,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "5e162aa925ee928e73c0ea08a780d1e584def13d77929709f1c049372dfd727d",
+    "content_sha256": "e63cb9279db2b492a670304ecc3a5cb1872a8cd16997ca6657f7502b7da0f645",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

@@ -5313,6 +5313,12 @@
               "hint": "Use one finite verb for coordinated adjectives. Use noch followed by the finite verb in the full second clause.",
               "answer": "Der Koffer ist weder teuer noch schwer. Weder hat das Geschäft angerufen, noch hat es geschrieben.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "Start with Nachdem die Sitzung beendet war and report that the team published its decision. Identify the finite verb of each clause.",
+              "hint": "Treat the entire nachdem clause as one opening constituent of the following main clause.",
+              "answer": "Nachdem die Sitzung beendet war, veröffentlichte das Team seinen Beschluss. War closes the subordinate clause. Veröffentlichte immediately follows the fronted clause.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -5347,7 +5353,8 @@
           "key_points": [
             "At B2 the difference between a fluent speaker and a precise one lies largely in the connectors. ",
             "Link clauses and whole paragraphs with advanced adverbial connectors (folglich, demzufolge, nichtsdestoweniger) while keeping correct verb-second word order.",
-            "Express concession, contrast and restriction precisely, choosing between subordinating conjunctions, conjunctional adverbs and prepositions."
+            "Express concession, contrast and restriction precisely, choosing between subordinating conjunctions, conjunctional adverbs and prepositions.",
+            "A whole phrase or subordinate clause can occupy the first position of a German statement. Nach dem langen Gespräch mit dem Betriebsrat änderte die Leitung den Plan. Count the entire opening as one constituent. The finite verb änderte comes next; the subject die Leitung follows it here. Compare Die Leitung änderte danach den Plan, where the subject opens the sentence."
           ],
           "generated_scaffold_replacements": [
             {
@@ -16498,6 +16505,12 @@
               "hint": "Renew the attribution when you change source, and distinguish incomplete verification from proof of neglect.",
               "answer": "Der Ausschuss erklärte, alle Anträge seien gelesen worden. Der Bericht der Prüfstelle belegt die Prüfung jedes dritten Antrags. Über die übrigen Anträge trifft er keine Aussage. Check that both source attributions remain visible and that the audit is not misreported as proof that the other applications were ignored.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Jonas left too late and missed his appointment. Imagine the opposite past using losgehen and erreichen in a sentence with wenn.",
+              "hint": "Use sein with losgehen and haben with erreichen. Place each participle in its clause.",
+              "answer": "Wenn Jonas früher losgegangen wäre, hätte er seinen Termin erreicht. The sentence imagines an unreal alternative to the stated facts.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -16532,7 +16545,8 @@
           "key_points": [
             "Konjunktiv I is an important way to mark reported speech in formal German, including news and academic reporting. Indirect speech can also use indicative forms depending on the construction, register and context. ",
             "Report statements, questions and requests in neutral written German using Konjunktiv I.",
-            "Decide when Konjunktiv I is ambiguous and switch to the Konjunktiv II Ersatzform."
+            "Decide when Konjunktiv I is ambiguous and switch to the Konjunktiv II Ersatzform.",
+            "Keep reported speech separate from an unreal past. Sie sagt, sie sei früh angekommen reports her claim. Wäre sie früher angekommen, hätte sie den Zug erreicht imagines a different outcome. For the ordinary past counterfactual, use hätte or wäre plus the past participle, choosing the auxiliary as in the Perfekt. A version with wenn places the finite verb at the end of the subordinate clause."
           ],
           "generated_scaffold_replacements": [
             {
@@ -25812,6 +25826,12 @@
               "hint": "dürfte + Partizip II + sein/haben-Infinitiv.",
               "answer": "Die Zahlen dürften gestiegen sein.",
               "difficulty": "hard"
+            },
+            {
+              "problem": "Staff receive a draft notice: „Der Betriebsrat schlägt zwei mobile Arbeitstage vor. Die Geschäftsführung prüft die Kosten. Eine Entscheidung ist für Juni vorgesehen.“ Brief an incoming colleague who thinks the policy has already changed. Use two or three sentences in German.",
+              "hint": "Name the proposer and reviewer. Preserve the status of the decision.",
+              "answer": "Der Betriebsrat hat zwei mobile Arbeitstage vorgeschlagen. Die Geschäftsführung prüft noch die Kosten; die Entscheidung ist für Juni vorgesehen. Bislang ist die Änderung nicht beschlossen. The two days refer to the proposal.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -50896,6 +50916,12 @@
               "hint": "Keep unwillingness distinct from inability. Preserve the Saturday shift as the same event.",
               "answer": "Friend: Die Samstagsschicht möchte ich nicht übernehmen. Colleague: Ich möchte die freiwillige Schicht am Samstag nicht übernehmen. Office: Vielen Dank für die Anfrage. Ich möchte die angebotene Samstagsschicht nicht übernehmen. The polite versions do not claim a conflict or an inability.",
               "difficulty": "medium"
+            },
+            {
+              "problem": "A friend hesitates to join your group. Invite them warmly using doch. Later someone insists that you never invited them. Contradict that statement. Describe how your voice changes.",
+              "hint": "In the invitation the particle can be unstressed. In a stand-alone contradiction it is prominent.",
+              "answer": "Komm doch mit! – Doch, ich habe dich eingeladen! The first doch encourages in this context; the second is stressed and contradicts a negative assertion.",
+              "difficulty": "medium"
             }
           ],
           "recall_questions": [
@@ -50930,7 +50956,8 @@
           "key_points": [
             "At B2 you must not only understand words but also feel their register — the difference between salopp small talk, a neutral report, and a gehoben ceremonial speech. ",
             "Recognise and place an utterance on the register scale (umgangssprachlich / neutral / gehoben).",
-            "Use around forty common German idioms and proverbs correctly and idiomatically."
+            "Use around forty common German idioms and proverbs correctly and idiomatically.",
+            "A modal particle can signal how speakers relate a statement to the conversation. In the friendly invitation Komm doch mit!, unstressed doch can encourage. In Du warst ja dabei, unstressed ja presents the listener’s presence as shared knowledge. A stressed Doch! answering Du kommst nicht is a contradiction. Context and stress distinguish these uses."
           ],
           "learning_studios": [
             {
@@ -112629,7 +112656,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "65ebf29933bf6a4f49a4d10ce11cec771e9e90beb7d3abdd88004385cd71040f",
+    "content_sha256": "e9ef37ea7104be56c08f28de40e7dfdfaba01d47ee0c062ce1529a93a0b465a6",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
