@@ -672,6 +672,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             _logger.warning("Tutor earlier study unavailable", exc_info=True)
     suggestion = None
     intent = _coaching_engine.turn_intent(message)
+    writing = None if resource else _tutor_modes.free_writing_request(course, message)
     create_flashcards = intent == "recall" and _tutor_modes.requests_flashcards(message)
     approach = _tutor_modes.DEFAULT if mode == _tutor_modes.AUTO or resource else mode
     trigger = "resource_request" if resource else "evidence_unavailable" if mode == _tutor_modes.AUTO else "learner_selected"
@@ -702,7 +703,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             scope["iu_guidelines"] = {"status": "unknown"}
             if approach in _tutor_modes.ASSESSMENT_MODES:
                 scope["iu_guidelines"]["active_assessment_mode"] = approach
-        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards:
+        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards and writing is None:
             try:
                 response_type = (_spanish_practice.requested_type(message, intent)
                                  if reply_metadata is not None and section
@@ -724,7 +725,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
             and not supplied_source_only
-            and not _tutor_modes.withholds_teaching_reference(message)
+            and not _tutor_modes.withholds_teaching_reference(message, course_id=course)
             and (local or f"@learning-hub:{course}" in model_tools)):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
                                              message, intent)
@@ -767,7 +768,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         scope["learner_evidence"] = learner_evidence
     scope["turn_approach"] = approach
     if supplied_source_only:
-        tail = ""
+        tail = _tutor_modes.free_writing_guidance(writing) + "\n" if writing else ""
     elif resource:
         tail = ("Resource request: fulfill the requested resource using an approved course source and the granted handler. "
                 "If the resource is unavailable, give the usable in-chat alternative. Treat the resource work as distinct from learner evidence.\n")
@@ -847,6 +848,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Use relevant facts from the current study section. For missing course details, "
         "use the granted get_study_section tool with view=overview. " + history_rules
     )
+    if writing == "standalone":
+        grounding = ("Use the learner's directions and relevant details from this conversation. "
+                     "Leave lesson examples and teaching notes out of the writing prompt. ")
     if supplied_source_only:
         grounding = (
             "Use only the material the learner designated for this answer. Do not add facts from course notes, "
@@ -1036,7 +1040,7 @@ async def send(request, ctx=None):
                 turn = _local_tutor.run(state, slot, model=local_model, config=config, course=course,
                                         study=local_source, prompt=prompt, prior_rows=prior_rows,
                                         supplied_source_only=source_scope is not None,
-                                        unaided=_tutor_modes.unassisted_practice(message),
+                                        unaided=_tutor_modes.unassisted_practice(message, course_id=course),
                                         **({"explorer": metadata["learningHubRequestedExplorer"], "learner_message": message}
                                            if "learningHubRequestedExplorer" in metadata else {}),
                                         **({'image': image} if image else {}))

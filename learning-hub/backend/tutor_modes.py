@@ -627,6 +627,36 @@ _WITHHOLDS_ANSWER = re.compile(
     r"\b(?:sin|no me (?:des|digas)) (?:soluci[oó]n(?:es)?|respuestas?)\b",
     re.I,
 )
+_LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
+_WRITING_TASK = re.compile(
+    r"\b(?:(?:give|set|offer|suggest|gib|stell|dame|ponme|prop[oó]nme|prop[oó]nes)\b[^.!?\n]{0,55}"
+    r"\b(?:prompts?|scenarios?|situations?|tasks?|exercises?|aufgabe|situation|übung|schreibaufgabe|"
+    r"consigna|ejercicio|tarea|situaci[oó]n|escena|tema)|"
+    r"(?:ask me to (?:write|compose|draft)|p[ií]deme que (?:yo )?(?:escriba|redacte)))\b", re.I,
+)
+_DECLINES_WRITING_TASK = re.compile(
+    r"\b(?:no|not|never|don['’]t|nicht|keine?)\b(?:\s+\w+){0,3}\s*$", re.I,
+)
+_LEARNER_WRITES = re.compile(
+    r"\b(?:(?:ask me to|let me|for me to|i (?:want to|will)|i['’]ll) (?:write|compose|draft)\b"
+    r"[^.!?\n]{0,45}\b(?:about|sentences?|paragraphs?|letters?|emails?|essays?|messages?|responses?|drafts?)|"
+    r"my own (?:sentences?|paragraph|draft|text|wording|words)|"
+    r"(?:para (?:que )?(?:yo )?|quiero |p[ií]deme que (?:yo )?)"
+    r"(?:escribir|redactar|escriba|redacte)\b[^.!?\n]{0,45}\b"
+    r"(?:sobre|frases?|oraciones?|textos?|p[aá]rrafos?|mensajes?|cartas?|correos?|di[aá]logos?)|"
+    r"(?:mis propias?|frases? m[ií]as?)\b|"
+    r"(?:ich (?:will|möchte|werde)|damit ich|selbst)\b[^.!?\n]{0,55}\b"
+    r"(?:schreiben|formulieren|verfassen))\b", re.I,
+)
+_WRITING_AND_TEACHING = re.compile(
+    r"(?:^|[.!?;:\n]|\b(?:and|then|but|und|dann|aber|y|luego|después|pero)\b)\s*[¿¡]*"
+    r"(?:(?:please|bitte|por favor|first|zuerst|primero|(?:can|could|would) you|puedes|podrías)\s+)*"
+    r"(?:(?:explain|teach|show me how|(?:show|give) me (?:a|an|the) (?:model|sample|example)|"
+    r"erklär\w*|zeig\w* mir wie|(?:gib|zeig\w*) mir ein (?:muster|beispiel)|"
+    r"expl[ií]ca\w*|mu[eé]strame c[oó]mo|(?:dame|mu[eé]strame) (?:un|una) (?:modelo|ejemplo))\b|"
+    r"(?:correct my|korrigier\w* meinen?|corrige mi)\b"
+    r"(?![^.!?;\n]{0,100}\b(?:after|once|later|cuando|luego|después|sobald|danach|erst wenn)\b))", re.I,
+)
 _RETENTION = re.compile(r"\b(?:retention|behalten|langzeitgedächtnis|retenci[oó]n)\b", re.I)
 _PRESENT_CHECK = re.compile(r"\b(?:now|today|right away|immediate(?:ly)?|jetzt|heute|sofort|ahora|hoy|enseguida)\b", re.I)
 _LATER_CHECK = re.compile(r"\b(?:later|tomorrow|next session|später|morgen|nächste[nr]? sitzung|después|mañana|próxima sesión)\b", re.I)
@@ -680,14 +710,39 @@ def requests_flashcards(message):
     return bool(_FLASHCARD_CREATION.search(message))
 
 
-def unassisted_practice(message):
+def free_writing_request(course_id, message):
+    """Separate a prompt for learner-authored language from a mixed teaching request."""
+    if course_id not in _LANGUAGE_COURSES or not _LEARNER_WRITES.search(message):
+        return None
+    if not any(not _DECLINES_WRITING_TASK.search(message[max(0, match.start() - 50):match.start()])
+               for match in _WRITING_TASK.finditer(message)):
+        return None
+    return "mixed" if _WRITING_AND_TEACHING.search(message) else "standalone"
+
+
+def free_writing_guidance(writing):
+    direction = ("Address the learner as you when describing their draft and their choices. "
+                 "Keep their requested subject, length, audience and applicable earlier chat constraints. "
+                 "Leave wording and other choices they reserved to them. Give only the requested exercise inputs. "
+                 "Add no required words, examples, blanks, sentence frames or hints unless requested. "
+                 "Wait for their draft before evaluating it.")
+    if writing == "mixed":
+        direction += " Answer any separately requested teaching or feedback outside the new writing prompt."
+    return direction
+
+
+def unassisted_practice(message, *, course_id=""):
     """Keep explicit unaided work and present/later retention checks free of instructional content."""
+    if writing := free_writing_request(course_id, message):
+        return writing == "standalone"
     return bool(_UNASSISTED.search(message) or (
         _RETENTION.search(message) and _PRESENT_CHECK.search(message) and _LATER_CHECK.search(message)
     ))
 
 
-def withholds_teaching_reference(message):
+def withholds_teaching_reference(message, *, course_id=""):
+    if writing := free_writing_request(course_id, message):
+        return writing == "standalone"
     return unassisted_practice(message) or bool(_WITHHOLDS_ANSWER.search(message))
 
 
@@ -728,9 +783,12 @@ def coaching_frame(
     """Describe this turn's teaching approach and serialize bounded evidence as data."""
     if not isinstance(brief, dict):
         brief = {}
-    unaided = unassisted_practice(user_message)
-    withheld = unaided or bool(_WITHHOLDS_ANSWER.search(user_message))
-    if intent == "lookup":
+    writing = free_writing_request(course_id, user_message)
+    unaided = unassisted_practice(user_message, course_id=course_id)
+    withheld = withholds_teaching_reference(user_message, course_id=course_id)
+    if writing == "standalone":
+        direction = "Give the requested writing prompt here and let the learner produce the response."
+    elif intent == "lookup":
         direction = ("Answer the specific question in the learner's language first. Keep the answer short and grounded as needed. "
                      "If the answer depends on a missing fact, name the fact that would decide it. Label any illustrative case as an example.")
     elif intent == "walkthrough" and not withheld:
@@ -765,7 +823,7 @@ def coaching_frame(
         direction += (" Follow the current request about revealing the answer. A request to calculate, explain "
                       "the result or show the rows after a prediction calls for that worked answer. A fresh "
                       "request to try independently starts a new unsolved exercise.")
-    if course_id in {"german", "german-c1", "spanish"}:
+    if course_id in _LANGUAGE_COURSES:
         direction += (" Use submitted text as evidence of written language or knowledge. Keep pronunciation, oral "
                       "interaction and listening outcomes unassessed until appropriate evidence is observed. "
                       "Treat imported report scores as reported observations only. For wording alternatives, "
@@ -776,7 +834,9 @@ def coaching_frame(
             direction += (" For source-based rewrites, keep the original speaker or reporting group and the "
                           "denominator in each alternative. Distinguish what participants reported from an "
                           "observed or established causal effect. Changing the tone preserves those facts.")
-        if withheld:
+        if writing:
+            direction += " " + free_writing_guidance(writing)
+        elif withheld:
             direction += (" For a new exercise that tests production of a language form, pair each blank with its "
                           "own uninflected prompt word, or ask for an original response. Check that the number of "
                           "blanks, prompt words, and requested answers agree. Keep the context neutral and omit "
@@ -842,7 +902,7 @@ def coaching_frame(
                           'Use {"version":1,"sim_id":"absolute-distance-line","title":"Distance on the number line",'
                           '"params":{"center":c,"radius":r,"relation":"le"}} with the actual numbers and le, lt, ge or gt. '
                           'Only use this widget when the actual inequality has that form. Explain the zero or negative radius directly when appropriate.')
-    if unaided:
+    if unaided and not writing:
         direction += (" For a requested unaided check, give only the new task's inputs and what to submit. "
                       "When the learner asks about now and later, explain the evidence or timing separately and leave both checks unsolved. "
                       "Keep the tested rule, procedure, hints and any worked parallel example out of this turn, including before the task. "

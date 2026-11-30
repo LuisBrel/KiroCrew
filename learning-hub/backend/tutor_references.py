@@ -76,7 +76,7 @@ def _catalog(path, stamp):
 
 def select(course, unit, section, message, intent):
     """Return bounded notes for this exact lesson and an explicitly named concept."""
-    if intent not in _TEACHING or tutor_modes.withholds_teaching_reference(message):
+    if intent not in _TEACHING or tutor_modes.withholds_teaching_reference(message, course_id=course):
         return []
     if (intent in {"in_chat", "practice"} or _ASKS_FOR_EXERCISE.search(message)) and not _ASKS_TO_TEACH.search(message):
         return []

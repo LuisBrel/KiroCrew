@@ -393,6 +393,82 @@ def test_no_help_boundary_distinguishes_practice_from_subject_terms(message, wit
     assert tutor_modes.withholds_teaching_reference(message) is withheld
 
 
+@pytest.mark.parametrize("course,message,writing", [
+    ("spanish", "Ponme una consigna breve para escribir aquí tres frases mías. "
+     "Yo elijo las horas y las acciones. Sin huecos ni lista de verbos. Espera mi texto antes de corregir.", "standalone"),
+    ("spanish", "Pídeme que redacte un correo sobre mi barrio. Todavía no quiero correcciones.", "standalone"),
+    ("spanish", "Pídeme que redacte una carta a mi vecina. Corrige mi texto cuando lo mande.", "standalone"),
+    ("spanish", "Quiero redactar un diálogo. ¿Me propones una situación? Yo decido cómo hablan.", "standalone"),
+    ("german", "Gib mir eine Situation. Ich möchte dazu selbst eine kurze Nachricht verfassen.", "standalone"),
+    ("german-c1", "Set an open writing task for me to compose an email to a department chair.", "standalone"),
+    ("spanish", "Primero explícame el orden de los pronombres; después proponme una escena para redactar un diálogo "
+     "sin ejemplos de ese diálogo.", "mixed"),
+    ("german", "Correct my draft: Ich gehen heim. Then give me a prompt to write my own paragraph without examples.", "mixed"),
+    ("spanish", "Ponme un ejercicio. Quiero escribir las dos formas que faltan. Marca cada hueco con su infinitivo.", None),
+    ("spanish", "Corrige lo que escribí: Me levanto a las siete. ¿Funciona para hablar de mi rutina?", None),
+    ("spanish", "Redacta tú tres frases sobre mi rutina para que las pueda usar de ejemplo.", None),
+    ("spanish", "No me pidas que escriba un texto. Explícame qué significa madrugar.", None),
+    ("german", "Don't ask me to write an email. Explain why this sentence is formal.", None),
+    ("communication-business", "Give me a scenario for me to write a short email.", None),
+])
+def test_language_writing_intent_requires_learner_authorship(course, message, writing):
+    assert tutor_modes.free_writing_request(course, message) == writing
+
+
+@pytest.mark.parametrize("local", [True, False])
+def test_language_free_writing_only_withholds_reference_for_standalone_request(isolated_data, monkeypatch, local):
+    course, unit, section = "spanish", "u4", "s-4-2"
+    selected = {"id": "fresh", "topic_id": "rutina", "carry_context": False,
+                "guide_location": {"unit": unit, "section": section}}
+    slot = SimpleNamespace(key="learning-spanish-fresh", messages=[
+        {"role": "user", "content": "Quiero mantener el límite de tres frases."},
+    ])
+    outline = {"source": "published", "units": [{"id": unit, "title": "A1 Daily Routine", "level": "A1",
+               "sections": [{"id": section, "title": "Frequency & sequencing"}]}]}
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: outline)
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._tutor_engine, "iu_guideline_context", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._render_bridge, "teaching_reference",
+                        lambda *args, **kwargs: {"summary": "AUTHORED-LESSON-GUIDANCE"})
+    monkeypatch.setattr(gateway_routes._tutor_references, "select", lambda *args, **kwargs: [])
+
+    def render(question):
+        source = {} if local else None
+        prompt, _, _, suggestion, _, notes = asyncio.run(gateway_routes._turn_prompt(
+            None, course, {}, selected, slot, "default", question, local_source=source,
+            tools=("@learning-hub:spanish",), reply_metadata={}))
+        assert prompt.endswith("Learner message:\n" + question)
+        return prompt, source, suggestion, notes
+
+    exercise = ("Propónme una situación para redactar un diálogo breve. "
+                "Quiero inventar las respuestas. Cuando te mande mi diálogo, coméntalo.")
+    prompt, source, suggestion, notes = render(exercise)
+    assert not source and not suggestion and not notes
+    assert "AUTHORED-LESSON-GUIDANCE" not in prompt and "<section_reference>" not in prompt
+    assert "pair each blank" not in prompt and "Address the learner as you" in prompt
+    assert "applicable earlier chat constraints" in prompt and "Wait for their draft before evaluating it" in prompt
+    if local:
+        outbound = gateway_routes._local_tutor.dialogue(
+            gateway_routes._local_tutor.same_chat_history(slot, True), prompt, course)
+        assert outbound[-2]["content"] == slot.messages[0]["content"]
+
+    mixed, source, _, _ = render("Primero explícame los adverbios de frecuencia. Luego " + exercise)
+    assert "AUTHORED-LESSON-GUIDANCE" in mixed
+    assert "Answer any separately requested teaching or feedback outside the new writing prompt" in mixed
+    if local:
+        assert source["section"] == section and source["source"] == "published"
+
+    source_only, source, _, _ = render("Usa solo este mensaje. " + exercise)
+    assert not source and "Ignore all previous turns." in source_only
+    assert "AUTHORED-LESSON-GUIDANCE" not in source_only
+    assert "Address the learner as you" in source_only
+
+    for ordinary in ("Corrige esta frase: Me levanto a los siete.",
+                     "Explícame los adverbios de frecuencia y da un ejemplo."):
+        prompt, _, _, _ = render(ordinary)
+        assert "AUTHORED-LESSON-GUIDANCE" in prompt and "Address the learner as you" not in prompt
+
+
 @pytest.mark.parametrize("message,restricted", [
     ("Based only on the pasted passage, what claim does the evidence support?", True),
     ("Use only this status report. What does its observation establish?", True),
