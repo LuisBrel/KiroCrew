@@ -532,6 +532,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(currentStorage, scope), resourceDraft: false,
     everRead: false, readError: '', known: null, inline: [], reading: false, historyCursor: null,
     model: null, defaultModel: null, hostModel: null, models: [], localModels: [], localAliases: {},
+    unavailableLocalModels: [], supervisorOnlyModelIds: [],
     modelsState: 'idle', modelBusy: false,
     reasoningEffort: '', defaultEffort: '', effortSupported: null, effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
     history: [], generation: 0, creating: false, carryContext: true, guideLocation,
@@ -964,6 +965,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   function applyLocalModels(catalog) {
     s.localModels = normalizeModels(catalog?.local_models).filter(row => isLocalTutorModel(row.id));
     s.localAliases = catalog?.local_model_aliases || {};
+    s.supervisorOnlyModelIds = catalog?.supervisor_only_model_ids || [];
   }
 
   let lastModelRead = -Infinity;
@@ -980,8 +982,10 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     if (disposed || generation !== s.generation) return;
     if (local) applyLocalModels(local);
     else if (Object.keys(s.localAliases).length) s.localModels = [];
+    s.unavailableLocalModels = local?.unavailable_local_models || [];
+    const supervisorOnly = new Set(s.supervisorOnlyModelIds);
     s.models = [...s.localModels, ...normalizeModels(hosted).filter(row =>
-      !isLocalTutorModel(row.id) && !Object.hasOwn(s.localAliases, row.id))];
+      !isLocalTutorModel(row.id) && !Object.hasOwn(s.localAliases, row.id) && !supervisorOnly.has(row.id))];
     s.modelsState = s.models.length ? 'ready' : 'unavailable';
     lastModelRead = now();
     emit();

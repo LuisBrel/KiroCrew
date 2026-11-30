@@ -182,9 +182,14 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
   const reason = h('span', {id: reasonId, class: 'lh-sr-only', dataset: {part: `${part}-reason`}});
   const list = h('div', {id: listId, class: 'lh-model-list', attrs: {role: 'listbox', 'aria-label': label, tabindex: '-1'}, dataset: {part: `${part}-list`}});
   const status = h('p', {class: 'lh-model-status', dataset: {part: `${part}-status`}});
-  const pop = h('div', {class: 'lh-model-pop', hidden: true, dataset: {part: `${part}-pop`}}, list, status);
+  const unavailableList = h('ul');
+  const disclosure = h('details', {class: 'lh-model-disclosure', hidden: true},
+    h('summary', {text: 'Unavailable local models'}),
+    h('p', {text: 'The local supervisor advertises these models. They aren’t available for Tutor on the active inference service.'}),
+    unavailableList);
+  const pop = h('div', {class: 'lh-model-pop', hidden: true, dataset: {part: `${part}-pop`}}, list, status, disclosure);
   const el = h('div', {class: 'lh-model-menu'}, trigger, reason, pop);
-  let items = [], value = '', active = -1, open = false, sig = '', refocus = false, baseNote = '';
+  let items = [], value = '', active = -1, open = false, sig = '', unavailableSig = '', refocus = false, baseNote = '';
 
   const view = trigger.ownerDocument.defaultView;
   const place = () => placePopover(trigger, pop, {preferAbove});
@@ -222,6 +227,7 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
   function close(refocus = true) {
     if (!open) return;
     open = false; pop.hidden = true;
+    disclosure.open = false;
     trigger.setAttribute('aria-expanded', 'false');
     delete el.dataset.open;
     view?.removeEventListener('resize', place);
@@ -247,7 +253,7 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
   list.addEventListener('keydown', e => {
     const n = options().length;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
-    else if (e.key === 'Tab') close(false);
+    else if (e.key === 'Tab' && (disclosure.hidden || e.shiftKey)) close(false);
     else if (e.key === 'ArrowDown') { e.preventDefault(); mark(active + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); mark(active - 1); }
     else if (e.key === 'Home') { e.preventDefault(); mark(0); }
@@ -262,8 +268,14 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     }
   });
   list.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o && list.contains(o)) pick(o.dataset.value); });
+  disclosure.addEventListener('toggle', () => { if (open) place(); });
+  disclosure.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+    else if (e.key === 'Tab' && e.shiftKey) { e.preventDefault(); list.focus({preventScroll: true}); }
+  });
+  disclosure.addEventListener('focusout', e => { if (!el.contains(e.relatedTarget)) close(false); });
 
-  function update({items: next = [], value: v = '', disabled = false, reason: why = '', note = '', state = ''} = {}) {
+  function update({items: next = [], value: v = '', disabled = false, reason: why = '', note = '', state = '', unavailable = []} = {}) {
     items = next; value = v; baseNote = note;
     const s = next.map(m => `${m.id}=${m.label}=${m.icon || ''}=${m.note || ''}=${!!m.disabled}`).join('|');
     if (s !== sig) {
@@ -276,6 +288,13 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
           dataset: {value: m.id, icon: m.icon || ''}},
         glyphNode, m.label);
       }));
+    }
+    const nextUnavailable = unavailable.join('|');
+    if (unavailableSig !== nextUnavailable) {
+      unavailableSig = nextUnavailable;
+      disclosure.hidden = unavailable.length === 0;
+      unavailableList.replaceChildren(...unavailable.map(label => h('li', {text: label})));
+      if (disclosure.hidden) disclosure.open = false;
     }
     for (const o of options()) o.setAttribute('aria-selected', String(o.dataset.value === value));
     const current = next.find(m => m.id === value);
@@ -436,6 +455,10 @@ export const COMPOSER_CSS = `
   border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
 .lh-app .lh-model-status { flex: none; margin: 6px 4px 2px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--lh-border) 65%, transparent); font-size: 12px; color: var(--lh-muted); line-height: 1.4; }
 .lh-app .lh-model-status[hidden] { display: none; }
+.lh-app .lh-model-disclosure { margin: 6px 4px 2px; padding: 7px 4px 3px; border-top: 1px solid var(--lh-border); font-size: 12px; line-height: 1.4; }
+.lh-app .lh-model-disclosure summary { min-height: 44px; padding-block: 12px; box-sizing: border-box; cursor: pointer; font-weight: 600; }
+.lh-app .lh-model-disclosure p { margin: 4px 0; color: var(--lh-muted); }
+.lh-app .lh-model-disclosure ul { margin: 6px 0; padding-inline-start: 19px; }
 /* The tutor mode & thinking effort pickers (same control): active choice reads as on (R17 K9). */
 .lh-app .lh-model-btn[data-part="mode"]:not([data-value="default"]):not([data-value=""]):not(:disabled),
 .lh-app .lh-model-btn[data-part="effort"]:not([data-value="__model_default__"]):not([data-value=""]):not(:disabled) { border-color: color-mix(in srgb, var(--lh-accent) 45%, var(--lh-border)); background: var(--lh-soft); }

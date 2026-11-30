@@ -552,6 +552,7 @@ async def resume(request, ctx=None):
                    "default_model": verified.get("default_model", verified.get("model", "")),
                    "local_models": await _local_tutor.choices(config),
                    "local_model_aliases": _local_tutor.aliases(config),
+                   "supervisor_only_model_ids": _local_tutor.supervisor_only_ids(config),
                    "host_model": getattr(slot, "model", "") or verified.get("model", ""),
                    "reasoning_effort": (getattr(slot, "reasoning_effort", "") or desired_effort) if effort_supported else "",
                    "default_reasoning_effort": verified.get("reasoning_effort", "") if effort_supported else "",
@@ -1054,8 +1055,10 @@ async def models(request, ctx=None):
     try:
         await _admit(request)
         _hub, config = await asyncio.to_thread(load_hub)
-        return web.json_response({"local_models": await _local_tutor.choices(config),
-                                  "local_model_aliases": _local_tutor.aliases(config)})
+        choices, unavailable = await asyncio.gather(_local_tutor.choices(config), _local_tutor.unavailable_choices(config))
+        return web.json_response({"local_models": choices, "local_model_aliases": _local_tutor.aliases(config),
+                                  "unavailable_local_models": unavailable,
+                                  "supervisor_only_model_ids": _local_tutor.supervisor_only_ids(config)})
     except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
         return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
 
@@ -1114,6 +1117,8 @@ async def model(request, ctx=None):
             raise ValueError("Choose one of the listed models")
         hub, config = await asyncio.to_thread(load_hub)
         aliases = _local_tutor.aliases(config)
+        if target != default and target in _local_tutor.supervisor_only_ids(config):
+            raise ValueError("That local model is unavailable for this Tutor.")
         local_target = target if _local_tutor.is_local(target) else aliases.get(target)
         if local_target and local_target == aliases.get(default):
             target = default

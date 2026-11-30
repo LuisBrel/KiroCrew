@@ -10,6 +10,7 @@ import aiohttp
 
 _LOG = logging.getLogger(__name__)
 _BASE = "http://127.0.0.1:8095/v1"
+_SUPERVISOR_CATALOG = "http://127.0.0.1:8199/v1/models"
 _PREFIX = "localmlx/"
 _MODELS = {
     "inkling-2-mini-oq4e-mtp": ("Inkling 2 Mini · Local", 1_048_576, "inkling[1m]", "vision"),
@@ -19,6 +20,17 @@ _MODELS = {
     "glm-ocr-mlx-8bit": ("GLM-OCR · Local document reading", 131_072, "glm-ocr", "ocr"),
 }
 _ROUTE_NAMES = ("claude_code", "claude-code", "qwen", "omlx", "local")
+# The supervisor advertises routes that need not exist on a live inference server.
+# Keep quantization variants distinct, and group names that share the same weights.
+_SUPERVISOR_ONLY = {
+    "Flint 40B Q6": ("flint-oq6e",),
+    "Nemotron 3.5 Lightning 30B": ("nemotron-3.5-lightning-30b-a3b-mtp", "nemotron-3.5-lightning-30b-a3b"),
+    "Solstice 27B Q4": ("solstice-27b-oQ4e", "qwen3.8-27b-solstice-oq4e"),
+    "Qwen 3.6 35B Q4": ("qwen3.6-35b-a3b-oq4e-mtp",),
+    "LFM 2.5 2.6B": ("lfm2.5-2.6b", "lfm2.5-2.6b-mlx-8bit"),
+    "Thinklite 27B": ("thinklite-27b-mlx-mtp",),
+    "Qwen 3.8 Flash Next": ("qwen3.8-flash-next-v31-mtp", "qwen3.8-flash-next-v31-ngram"),
+}
 _CATALOG_TIMEOUT = aiohttp.ClientTimeout(total=2.0, connect=1.0)
 _TIMEOUT = aiohttp.ClientTimeout(total=170, connect=4, sock_read=90)
 _MAX_REPLY = 24_000
@@ -78,13 +90,33 @@ def aliases(config):
         return {}
     lookup = {}
     for exact, (_label, _context, registered, _capability) in _MODELS.items():
-        for name in (exact, registered):
+        equivalent = ("qwen3.8-27b-solstice-oq6e",) if exact == "solstice-27b-oQ6e" else ()
+        for name in (exact, registered, *equivalent):
             lookup[name] = _PREFIX + exact
             for vendor in _ROUTE_NAMES:
                 lookup[f"{vendor}::{name}"] = _PREFIX + exact
         if registered == "glm-ocr":
             lookup[f"lmstudio::{registered}"] = _PREFIX + exact
     return lookup
+
+
+def supervisor_only_ids(config):
+    if config.get("local_tutor_models") is not True:
+        return []
+    return [f"{prefix}{name}" for names in _SUPERVISOR_ONLY.values() for name in names
+            for prefix in ("", "qwen::", "omlx::", "local::")]
+
+
+async def unavailable_choices(config):
+    """Report known advertised alternatives without starting or routing to an owner."""
+    if config.get("local_tutor_models") is not True:
+        return []
+    try:
+        async with completion_client(_CATALOG_TIMEOUT) as client:
+            advertised = await _catalog_rows(client, _SUPERVISOR_CATALOG)
+    except (LocalTutorError, aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, TypeError):
+        return []
+    return [label for label, names in _SUPERVISOR_ONLY.items() if any(name in advertised for name in names)]
 
 
 def require_chat(model):
@@ -178,8 +210,8 @@ def dialogue(rows, prompt, course, *, image=None):
     return messages + [{"role": "user", "content": content}]
 
 
-async def _catalog(client, model=None):
-    async with client.get(f"{_BASE}/models", allow_redirects=False) as response:
+async def _catalog_rows(client, url):
+    async with client.get(url, allow_redirects=False) as response:
         if response.status != 200:
             raise LocalTutorError("The approved local model service is unavailable.")
         raw = bytearray()
@@ -191,8 +223,13 @@ async def _catalog(client, model=None):
         listed = payload.get("data") if isinstance(payload, dict) else None
         if not isinstance(listed, list):
             raise LocalTutorError("The local model service returned an invalid model list.")
-    eligible = {entry["id"]: entry for entry in listed
-                if isinstance(entry, dict) and isinstance(entry.get("id"), str) and entry["id"] in _MODELS}
+    return {entry["id"]: entry for entry in listed
+            if isinstance(entry, dict) and isinstance(entry.get("id"), str)}
+
+
+async def _catalog(client, model=None):
+    rows = await _catalog_rows(client, f"{_BASE}/models")
+    eligible = {name: row for name, row in rows.items() if name in _MODELS}
     if model is None:
         return eligible
     row = eligible.get(model)

@@ -47,6 +47,7 @@ export function makeChat(practice) {
       {model_name: 'provider::other', display_name: 'Qualified'}, {model_name: '<b>x</b>', display_name: 'Bad'},
       ...(cfg.hostModels || [])],
     localModels: cfg.localModels || [], localAliases: cfg.localAliases || {},
+    unavailableLocalModels: cfg.unavailableLocalModels || [], supervisorOnlyIds: cfg.supervisorOnlyIds || [],
     sessions: [
       {id: 'session-1', topic_id: 'sec-1-3', title: 'Continue learning', started_at: '2026-10-01T17:00:00Z', slot_key: 'learning-math-analysis-session-1', agent: AGENT},
       {id: 'session-0', topic_id: 'sec-1-1', title: 'Continue learning', started_at: '2026-09-28T17:00:00Z', slot_key: 'learning-math-analysis-session-0', agent: AGENT},
@@ -94,7 +95,7 @@ export function makeChat(practice) {
         mode: S.slotModes[s.slot_key] || 'auto'};
       if (!S.noModel) Object.assign(out, {model: S.picks[s.slot_key] || S.slotModels[s.slot_key] || S.defaultModel,
         default_model: S.defaultModel, host_model: S.slotModels[s.slot_key] || S.defaultModel,
-        local_models: S.localModels, local_model_aliases: S.localAliases});
+        local_models: S.localModels, local_model_aliases: S.localAliases, supervisor_only_model_ids: S.supervisorOnlyIds});
       return out; }},
     {method: 'POST', pattern: new RegExp(`^${GW}/tutor/math-analysis/mode$`), handle: (m, b) => {
       S.slotModes[b.slot_key] = b.mode; return {mode: b.mode}; }},
@@ -115,7 +116,8 @@ export function makeChat(practice) {
       S.approval = null; return {ok: true}; }},
     {method: 'GET', pattern: /^\/api\/models$/, handle: () => S.models},
     {method: 'GET', pattern: new RegExp(`^${GW}/tutor/math-analysis/models$`), handle: () => ({
-      local_models: S.localModels, local_model_aliases: S.localAliases})},
+      local_models: S.localModels, local_model_aliases: S.localAliases,
+      unavailable_local_models: S.unavailableLocalModels, supervisor_only_model_ids: S.supervisorOnlyIds})},
     {method: 'POST', pattern: /^\/api\/chat\/slots\/([^/?]+)\/model$/, handle: (m, b) => {
       if (S.hostFail) { const s = S.hostFail; S.hostFail = 0; fail(s, 'Host refused'); }
       if (!S.models.some(x => x.model_name === b.model)) fail(400, 'not a listed model');
@@ -614,6 +616,44 @@ def test_model_picker_is_disabled_with_its_reason_when_the_gateway_reports_no_mo
     assert calls(page, 'GET', r'^/api/models$') == [] and calls(page, 'POST', r'/model$') == []
     send(page, 'Still works?')
     page.wait_for_function("document.querySelectorAll('#lh-panel-tutor .lh-msg.tutor').length === 2", timeout=15000)
+    assert_clean(h)
+
+
+def test_phone_model_picker_discloses_unavailable_models_as_text_only(harness, tmp_path):
+    inkling = 'localmlx/inkling-2-mini-oq4e-mtp'
+    cfg = {'localAliases': {'inkling[1m]': inkling},
+           'localModels': [{'model_name': inkling, 'display_name': 'Inkling 2 Mini · Local', 'capability': 'vision'}],
+           'hostModels': [{'model_name': 'qwen::flint-oq6e', 'display_name': 'Old Flint route'},
+                          {'model_name': 'openrouter::flint-oq6e', 'display_name': 'Hosted Flint'}],
+           'supervisorOnlyIds': ['qwen::flint-oq6e'],
+           'unavailableLocalModels': ['Flint 40B Q6', 'Solstice 27B Q4']}
+    h, page = boot(harness, tmp_path, cfg, viewport=(320, 650))
+    page.locator('#lh-panel-tutor').get_by_role('button', name='Options', exact=True).click()
+    dialog = page.get_by_role('dialog', name='Reply options')
+    model = dialog.get_by_role('button', name='Tutor model')
+    model.click()
+    menu = dialog.get_by_role('listbox', name='Tutor model')
+    menu.get_by_role('option', name='Hosted Flint', exact=True).wait_for()
+    pop = dialog.locator('[data-part=model-pop]')
+    summary = pop.locator('summary', has_text='Unavailable local models')
+    summary.wait_for()
+    assert not pop.get_by_text('Flint 40B Q6', exact=True).is_visible()
+    assert menu.get_by_role('option', name='Old Flint route').count() == 0
+    menu.focus()
+    page.keyboard.press('Tab')
+    assert summary.evaluate('node => node === document.activeElement')
+    page.keyboard.press('Enter')
+    pop.get_by_text('Flint 40B Q6', exact=True).wait_for()
+    assert pop.get_by_text('Solstice 27B Q4', exact=True).is_visible()
+    assert pop.get_by_text('The local supervisor advertises', exact=False).is_visible()
+    assert menu.get_by_role('option', name='Flint 40B Q6', exact=True).count() == 0
+    assert dialog.evaluate('node => node.scrollWidth <= node.clientWidth')
+    assert calls(page, 'POST', r'/model$') == []
+    page.keyboard.press('Escape')
+    assert pop.is_hidden()
+    model.click()
+    summary.click()
+    assert pop.get_by_text('Flint 40B Q6', exact=True).is_visible()
     assert_clean(h)
 
 

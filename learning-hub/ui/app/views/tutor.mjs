@@ -1412,7 +1412,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const loading = s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
       : s.modelsState === 'unavailable' ? 'The model list could not be loaded just now. Open the list again to retry.' : '';
     modelMenu.update({items: list, value: !s.model || s.model === s.defaultModel ? DEFAULT : s.model, disabled: !!blocked, reason: blocked,
-      state: !s.model ? 'unsupported' : (s.modelBusy ? 'switching' : s.modelsState), note: s.model ? loading : ''});
+      state: !s.model ? 'unsupported' : (s.modelBusy ? 'switching' : s.modelsState), note: s.model ? loading : '',
+      unavailable: s.unavailableLocalModels});
     tutorHint(modelMenu.trigger);
     modelNote.textContent = activeMissing || (s.model === s.defaultModel && unavailableDefault)
       ? 'This local model is unavailable. Choose an available Tutor model.'

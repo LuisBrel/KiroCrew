@@ -35,6 +35,28 @@ class SlotTests(unittest.TestCase):
                 with self.assertRaises(m.IsolationError): m.check_slot(slot, "math-analysis", self.verified, Path("/course"))
 
 class RouteTests(unittest.IsolatedAsyncioTestCase):
+    async def test_picker_discloses_supervisor_models_without_granting_slot_selection(self):
+        local = {"model_name": "localmlx/inkling-2-mini-oq4e-mtp"}
+        old = "qwen::flint-oq6e"
+        config = {"local_tutor_models": True}
+        verified = {"model": "claude-sonnet-5"}
+        request = types.SimpleNamespace(json=AsyncMock(return_value={"slot_key": "slot", "model": old}))
+        with (patch.object(m, "_admit", AsyncMock(return_value=("math-analysis", verified))),
+              patch.object(m, "load_hub", return_value=(None, config)),
+              patch.object(m._local_tutor, "choices", AsyncMock(return_value=[local])),
+              patch.object(m._local_tutor, "unavailable_choices", AsyncMock(return_value=["Flint 40B Q6"])),
+              patch.object(m, "_slot", AsyncMock()) as slot,
+              patch.object(m, "write_model_choice") as write):
+            catalog = json.loads((await m.models(request)).body)
+            self.assertEqual(catalog["local_models"], [local])
+            self.assertEqual(catalog["unavailable_local_models"], ["Flint 40B Q6"])
+            self.assertIn(old, catalog["supervisor_only_model_ids"])
+            response = await m.model(request)
+            self.assertEqual(response.status, 409)
+            self.assertIn("unavailable", json.loads(response.body)["error"])
+            slot.assert_not_called()
+            write.assert_not_called()
+
     async def test_invalid_message_never_reaches_native_slot(self):
         request = types.SimpleNamespace(json=AsyncMock(return_value={"message": "hello", "slot_key": "learning-german"}))
         with patch.object(m, "_admit", AsyncMock(return_value=("math-analysis", {}))), patch.object(m, "_slot", AsyncMock()) as slot:

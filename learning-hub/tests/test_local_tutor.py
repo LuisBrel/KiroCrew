@@ -59,12 +59,54 @@ def test_catalog_requests_the_fixed_loopback_and_fails_closed_on_missing_model()
         asyncio.run(local_tutor._catalog(client, SOLSTICE))
 
 
+def test_supervisor_catalog_only_describes_known_distinct_unavailable_models(monkeypatch):
+    declared = ["flint-oq6e", "solstice-27b-oQ4e", "qwen3.8-27b-solstice-oq4e",
+                "qwen3.8-27b-solstice-oq6e", "qwen3.8-flash-next-v31-mtp",
+                "qwen3.8-flash-next-v31-ngram", OCCAMY, OCR, "unverified-custom-alias"]
+
+    async def body(_chunk_size):
+        yield json.dumps({"data": [{"id": name, "name": "UNTRUSTED LABEL"} for name in declared]}).encode()
+
+    requests = []
+
+    def request(url, **options):
+        requests.append(url)
+        assert options == {"allow_redirects": False}
+        response = _Response([])
+        response.content = SimpleNamespace(iter_chunked=body)
+        return response
+
+    class Session:
+        async def __aenter__(self):
+            return SimpleNamespace(get=request)
+
+        async def __aexit__(self, *_args):
+            pass
+
+    monkeypatch.setattr(local_tutor, "completion_client", lambda _timeout: Session())
+    assert asyncio.run(local_tutor.unavailable_choices({})) == []
+    assert requests == []
+    assert asyncio.run(local_tutor.unavailable_choices(ENABLED)) == [
+        "Flint 40B Q6", "Solstice 27B Q4", "Qwen 3.8 Flash Next",
+    ]
+    assert requests == ["http://127.0.0.1:8199/v1/models"]
+    assert "qwen::flint-oq6e" in local_tutor.supervisor_only_ids(ENABLED)
+    assert "openrouter::flint-oq6e" not in local_tutor.supervisor_only_ids(ENABLED)
+    for name in declared:
+        if name not in (OCCAMY, OCR):
+            with pytest.raises(local_tutor.LocalTutorError):
+                local_tutor.require_model(ENABLED, f"localmlx/{name}")
+    declared[:] = [OCCAMY, OCR, "qwen3.8-27b-solstice-oq6e"]
+    assert asyncio.run(local_tutor.unavailable_choices(ENABLED)) == []
+
+
 def test_known_route_aliases_share_identity_without_touching_the_default(monkeypatch):
     from backend import gateway_routes
 
     aliases = local_tutor.aliases(ENABLED)
     assert aliases["inkling[1m]"] == f"localmlx/{INKLING}"
     assert aliases["qwen::occamy"] == aliases["occamy"] == f"localmlx/{OCCAMY}"
+    assert aliases["qwen::qwen3.8-27b-solstice-oq6e"] == f"localmlx/{SOLSTICE}"
     assert "openrouter::occamy" not in aliases
     verified = {"model": "qwen::occamy", "agent": "learning-hub--statistics"}
     monkeypatch.setattr(gateway_routes, "read_model_choice", lambda _: f"localmlx/{OCCAMY}")
