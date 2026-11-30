@@ -959,7 +959,8 @@ ELAPSED = '#lh-panel-tutor [data-part="turn-elapsed"]'
 
 
 def test_a_running_turn_shows_how_long_the_tutor_has_been_working(harness, tmp_path):
-    h, page = boot(harness, tmp_path)
+    # Keep the synthetic turn running until we have observed two different clock values.
+    h, page = boot(harness, tmp_path, {'manualStream': True})
     send(page, 'Explain the ratio test')
     el = page.wait_for_selector(ELAPSED, state='visible', timeout=10000)
     first = el.inner_text()
