@@ -599,7 +599,8 @@ def requests_function_samples(message):
 def requests_replica_start(message):
     """An explicitly initialized tier slider must preserve the learner's starting values."""
     return bool(re.search(r"\breplica sliders?\b|\bsliders? for (?:the )?replicas?\b", message, re.I)
-                and re.search(r"\b(?:start(?:s|ing)?|begin(?:s|ning)?|initial(?:ly)?)\b", message, re.I)
+                and (re.search(r"\b(?:start(?:s|ing)?|begin(?:s|ning)?|initial(?:ly)?)\b", message, re.I)
+                     or re.search(r"\b(?:\d+|one|two|three|four|five|six)\s+(?:API|database|DB)\s+replicas?\b", message, re.I))
                 and re.search(r"\b(?:API|database|DB)\b", message, re.I))
 
 

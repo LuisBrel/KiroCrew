@@ -41,6 +41,12 @@ def test_turn_binds_exact_start_before_the_requested_move(monkeypatch, question,
     assert prompt.endswith("Learner message:\n" + question)
 
 
+def test_distinct_replica_counts_and_tier_order():
+    question = ORIGINAL.replace("both starting with one replica", "with one database and two API replicas")
+    visual = tutor_worked_visual.select("cloud-computing", question.replace("to two replicas?", "to three replicas?"), "auto", "default")
+    assert [(t["name"], t["replicas"]) for t in visual["params"]["tiers"]] == [("API", 2), ("Database", 1)]
+
+
 @pytest.mark.parametrize("question", [
     ORIGINAL.replace("required database", "optional database"),
     ORIGINAL.replace("independent failures", "correlated failures"),

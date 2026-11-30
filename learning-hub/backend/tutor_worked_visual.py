@@ -109,6 +109,10 @@ _BOTH_START = re.compile(
     rf"\b(?:both|each)(?:\s+tiers?)?\s+(?:start(?:s|ing)?|begin(?:s|ning)?)\s+"
     rf"(?:at|with)\s+({_REPLICA_NUMBER})\s+replicas?\b", re.I,
 )
+_SPLIT_START = re.compile(
+    rf"\bwith\s+({_REPLICA_NUMBER})\s+(API|database|DB)(?:\s+replicas?)?\s+and\s+"
+    rf"({_REPLICA_NUMBER})\s+(API|database|DB)\s+replicas?\b", re.I,
+)
 _TIER_MOVE = re.compile(
     rf"\b(?:move|set|change|increase|raise|reduce|lower)\s+(?:only\s+)?(?:the\s+)?"
     rf"(API|database|DB)(?:\s+(?:tier|replicas?))?\s+to\s+({_REPLICA_NUMBER})\s+replicas?\b", re.I,
@@ -140,16 +144,23 @@ def _required_tier_availability(message):
     ratings = list(_TIER_AVAILABILITY.finditer(message))
     starts = list(_BOTH_START.finditer(message))
     moves = list(_TIER_MOVE.finditer(message))
-    if len(ratings) != 2 or len(starts) != 1 or len(moves) != 1:
+    split = list(_SPLIT_START.finditer(message))
+    if len(ratings) != 2 or len(starts) + len(split) != 1 or len(moves) != 1:
         return None
-    start = _replicas(starts[0][1])
-    if start == _replicas(moves[0][2]) or {_tier_name(r[1]) for r in ratings} != {"API", "Database"}:
+    names = {_tier_name(r[1]) for r in ratings}
+    if starts:
+        counts = {name: _replicas(starts[0][1]) for name in names}
+    else:
+        first, first_name, second, second_name = split[0].groups()
+        counts = {_tier_name(first_name): _replicas(first), _tier_name(second_name): _replicas(second)}
+    if names != {"API", "Database"} or names != counts.keys() or counts[_tier_name(moves[0][1])] == _replicas(moves[0][2]):
         return None
     # An extra numeric instruction can redefine the initial state or add a third dependency.
     rest = _TIER_MOVE.sub(" ", _BOTH_START.sub(" ", _TIER_AVAILABILITY.sub(" ", message)))
+    rest = _SPLIT_START.sub(" ", rest)
     if re.search(r"\d|\b(?:two|three|four|five|six|seven|eight|nine|ten|zero|half|double|triple)\b", rest, re.I):
         return None
-    tiers = [{"name": _tier_name(r[1]), "sla": float(Decimal(r[2]) / 100), "replicas": start} for r in ratings]
+    tiers = [{"name": _tier_name(r[1]), "sla": float(Decimal(r[2]) / 100), "replicas": counts[_tier_name(r[1])]} for r in ratings]
     visual = {"sim_id": "cloud-sla-architecture-sim", "params": {"preset": "availability", "topology": "series", "tiers": tiers}}
     return visual if render_sims.parse_sim(json.dumps(visual)) else None
 
