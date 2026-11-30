@@ -26,6 +26,10 @@ The Tutor previews pasted math while preserving the editable draft. For a worked
 
 Five two-turn comparisons in ChatGPT University and four two-turn comparisons in Gemini informed the teaching checks. The cases cover interpreting notation before calculating, checking strict inequalities and endpoints, preserving unmatched rows in SQL, choosing the denominator of a conditional probability and explaining German verb placement. The original Claude results above remain associated with the revision that generated them.
 
+On `4eb61008`, each local model completed the same 13 fresh course questions through the signed Tutor. Inkling met all three criteria on ten questions and Occamy on nine. Both gave away part of the Spanish independent exercise. Revisions after that run distinguish a requested practice date from course scheduling defaults and ask for a production exercise with the target forms left blank. The later four worked-math replies on `e67a8bb1` all completed and displayed a usable chart in desktop Chrome and mobile WebKit. One reciprocal-sequence analogy used repeated halving, which prompted a check against the actual first three terms.
+
+The general German lessons now teach present-tense modals, comparisons, adjective endings, zu-infinitives, weak nouns, indirect questions, pronominal adverbs, unreal past events, clause openings and modal particles in context. The full course and four standalone level editions share the examples. Four everyday mediation tasks and four alternate capstones ask learners to relay source information and preserve who decided what. The specialist course places its 33 speaking tasks and corresponding criteria in the individual lessons. Reading a criterion earns no progress credit.
+
 ## Deliverables
 
 | Area | Implementation | What to check before promotion |

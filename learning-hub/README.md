@@ -72,7 +72,10 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
   gives a realistic practice task. Paste or attach a PNG, JPEG or WebP image and preview it before
   sending. Inkling and Occamy receive pixels directly. Hosted image turns require an active chat that
   has announced image support. In other chats, review and edit the local transcription before sending.
-  Tutor text and code attachments are also supported.
+  Tutor text and code attachments are also supported. To use a model running on the gateway Mac,
+  enable `local_tutor_models` in Learning Hub's `data/config.json`, then select **Model** in the
+  conversation. The picker discovers the local server on port 8095 and identifies document OCR.
+  The same picker is available in KiroCrew on a phone. Open **Apps → Learning Hub → Tutor**.
 - **Practice worksheet**: Open a Python or SQL example from a tutor reply, edit and run it locally,
   then draft a follow-up with your result. Statistics and Math provide starters with the standard
   library and SymPy. NumPy and pandas are bundled. Each run uses a fresh isolated browser worker.
