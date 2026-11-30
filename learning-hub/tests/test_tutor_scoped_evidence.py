@@ -142,6 +142,18 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
     assert prompt.index("</tutor_coaching>") < prompt.index("<section_reference>") < prompt.index("Learner message:")
     assert approach == "default" and trigger == "quick_lookup" and proposal is None
     assert "Answer the specific question" in prompt and '"use_earlier_study": false' in prompt
+    local_source = {}
+    local_prompt, *_ = asyncio.run(gateway_routes._turn_prompt(
+        hub, COURSE, record, session, slot, "auto", request, local_source=local_source))
+    assert local_prompt.count(reference["summary"]) == 1
+    assert local_source["section"] == SECTION and local_source["course"] == COURSE
+    assert "You cannot call tools" in local_prompt and "use the granted get_study_section tool" not in local_prompt
+    hidden_local_source = {}
+    unaided_prompt, *_ = asyncio.run(gateway_routes._turn_prompt(
+        hub, COURSE, record, session, slot, "auto", "Let me answer independently without hints.",
+        local_source=hidden_local_source))
+    assert hidden_local_source == {} and "<section_reference>" not in unaided_prompt
+    assert reference["summary"] not in unaided_prompt
     assert gateway_routes._learner_turn_count(slot.messages) == 1
     assert gateway_routes._learner_turn_count([*slot.messages, {"role": "user"}]) == 2
     for mode, resource, grants in (("default", True, (f"@learning-hub:{COURSE}",)),

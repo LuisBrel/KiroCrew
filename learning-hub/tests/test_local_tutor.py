@@ -1,7 +1,7 @@
 import asyncio
+import hashlib
 import json
 from types import SimpleNamespace
-from unittest.mock import patch
 
 import pytest
 
@@ -20,26 +20,38 @@ def test_only_opted_in_local_ids_are_accepted():
             local_tutor.require_model(config, key)
 
 
-def test_source_is_current_published_course_only():
-    published = {"state": "ready", "course_id": "statistics", "source": "published",
-                 "section": {"id": "s-1-3", "title": "Conditional probability"},
-                 "html": "<h2>Use the conditioned population.</h2>"}
-    with patch("backend.render_bridge.study_section", return_value=published) as read:
-        assert local_tutor.current_section("python", {"section": "s-1-3"}) is None
-        assert local_tutor.current_section("statistics", {"section": "foreign"}) is None
-        source = local_tutor.current_section("statistics", {"section": "s-1-3"})
-        read.assert_called_with("statistics", "s-1-3")
-    assert source["source"] == "published" and "conditioned population" in source["text"]
+def test_source_receipt_binds_exact_excerpt_without_forwarding_a_copy():
+    excerpt = '{"summary":"Use the conditioning population."}'
+    source = local_tutor.study_receipt("statistics", {"id": "s-1-3", "title": "Conditional probability"},
+                                      "published", excerpt)
+    assert source == {"course": "statistics", "section": "s-1-3", "title": "Conditional probability",
+                      "source": "published", "sha256": hashlib.sha256(excerpt.encode()).hexdigest()}
 
 
 def test_only_visible_same_conversation_history_is_forwarded():
     rows = [{"role": "user", "content": "Earlier question"},
             {"role": "tool", "content": "Internal tool data"},
             {"role": "assistant", "content": "Earlier answer"}]
-    request = local_tutor.dialogue(rows, "Current question", None)
+    slot = SimpleNamespace(messages=rows)
+    assert local_tutor.same_chat_history(slot, False) == []
+    request = local_tutor.dialogue(local_tutor.same_chat_history(slot, True), "Current question", "statistics")
     assert [row["role"] for row in request] == ["system", "user", "assistant", "user"]
     assert request[-1]["content"] == "Current question"
     assert all("Internal tool data" not in row["content"] for row in request)
+    assert "conditioning set" in request[0]["content"] and "cannot call tools" not in request[-1]["content"]
+
+
+def test_local_activities_and_the_terminal_stream_window_remain_bounded():
+    brief = {"available_tools": {"course_tool_granted": True, "allowlisted_actions": [
+        "start_quiz", "review_flashcards", "start_mock_exam", "open_worksheet", "copy_gemini_prompt"]}}
+    scoped = local_tutor.restrict_activities(brief)["available_tools"]
+    assert scoped == {"course_tool_granted": False,
+                      "allowlisted_actions": ["review_flashcards", "start_mock_exam", "start_quiz"]}
+    released = []
+    slot = SimpleNamespace(messages=[{"role": role} for role in ("user", "tool", "chunk", "assistant")],
+                           release_pending_chunks=lambda: released.append(True))
+    local_tutor.discard_wire_rows(slot)
+    assert [r["role"] for r in slot.messages] == ["user", "tool", "assistant"] and released == [True]
 
 
 class _Response:
@@ -67,6 +79,7 @@ def test_stream_uses_fixed_loopback_and_rejects_a_different_model():
         assert url == "http://127.0.0.1:8095/v1/chat/completions"
         assert kwargs["allow_redirects"] is False
         assert kwargs["json"]["model"] == INKLING
+        assert kwargs["json"]["max_tokens"] == 4096
         return _Response([{"model": "other", "choices": [{"delta": {"content": "wrong reply"}}]}])
 
     with pytest.raises(local_tutor.LocalTutorError, match="different model"):

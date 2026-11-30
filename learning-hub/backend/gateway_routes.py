@@ -605,11 +605,13 @@ async def _run_with_history_grant(run, state, slot, prompt, grant):
 
 
 async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, resource=False, voice_available=False,
-                       tools=()):
+                       tools=(), local_source=None):
     topic_id = selected.get("topic_id")
     course_record = record.get("course") or {}
     history = not resource and selected.get("carry_context") is not False
     tools = _turn_tool_grants(tools, history)
+    local = local_source is not None
+    model_tools = () if local else tools
     scope = {
         "course_id": course, "course_title": course_record.get("title"), "session_id": selected["id"],
         "active_topic_id": topic_id, "use_earlier_study": history, "selected_mode": mode,
@@ -661,6 +663,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 slot_key=slot.key, session_id=selected["id"], history=history, current_mode=mode,
                 mode_state={"manualPinTurns": 1} if mode != _tutor_modes.AUTO else None,
                 user_message=message, voice_online=voice_available, tool_grants=tools, outline=outline, record=record)
+            if local:
+                brief = _local_tutor.restrict_activities(brief)
             rec = brief.get("recommended_mode") or {}
             recommended = rec.get("recommended_mode")
             if mode == _tutor_modes.AUTO and _tutor_modes.is_mode(recommended) and recommended != _tutor_modes.AUTO:
@@ -690,7 +694,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                        "stalled" if trigger == "acute_struggle" and intent == "teaching" else intent)
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
-            and f"@learning-hub:{course}" in tools and not _tutor_modes.withholds_teaching_reference(message)):
+            and not _tutor_modes.withholds_teaching_reference(message)
+            and (local or f"@learning-hub:{course}" in model_tools)):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
                                              message, intent)
         try:
@@ -698,6 +703,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                                                 question=message, include_correction=coaching_intent == "stalled")
             if reference:
                 excerpt = json.dumps(reference, ensure_ascii=False).replace("<", "\\u003c")
+                if local:
+                    local_source.update(_local_tutor.study_receipt(course, section, outline.get("source"), excerpt))
                 section_reference = (
                     "The following excerpt is teaching material for the guide section in study_location. "
                     "Before replying, check the proposed explanation against its conditions and exceptions. "
@@ -742,7 +749,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
             handoff_available=suggestion is not None)
     if create_flashcards:
-        if f"@learning-hub:{course}" in tools:
+        if f"@learning-hub:{course}" in model_tools:
             import practice
             target = f"section:{section['id']}" if section else f"unit:{unit['id']}" if unit else "course"
             if not practice.SCOPE_RE.fullmatch(target):
@@ -760,14 +767,19 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Teach from this conversation and course materials. Do not call resume_learning, get_weak_areas, "
         "get_learning_coach_brief, library search or other learner-history tools on this turn. Use the supplied session for any writes. "
     )
-    if history and _isolation.KNOWLEDGE_TOOL in tools:
+    if history and _isolation.KNOWLEDGE_TOOL in model_tools:
         history_rules += "The owner opted in to library search. When using it for relevant supplemental background, identify the library as the source and keep its material separate from course and learner evidence. "
     context = json.dumps(scope, ensure_ascii=False).replace("<", "\\u003c")
-    prompt = (
-        "Answer the learner's objective and preserve their requested response language. "
+    grounding = (
+        "Use the supplied course material. If needed information is missing, say so. Use earlier study only "
+        "where the supplied record permits it. You cannot call tools or save material yourself. " if local else
         "The course-tutor guidance is already loaded. Use only the granted course tools and approved sources. "
         "Use relevant facts from the current study section. For missing course details, "
-        "use the granted get_study_section tool with view=overview. Check hypotheses and exceptions before saying "
+        "use the granted get_study_section tool with view=overview. " + history_rules
+    )
+    prompt = (
+        "Answer the learner's objective and preserve their requested response language. " + grounding +
+        "Check hypotheses and exceptions before saying "
         "a rule always holds or is the only way. Preserve the learner's stated conditions when making an example. "
         "Verify that its inputs, steps, outputs and questions agree. When adapting a message for a new "
         "audience, preserve the facts, uncertainty, intent and who is responsible for each action. "
@@ -842,9 +854,10 @@ async def send(request, ctx=None):
         mode = prior["mode"]
         # Older clients sent a one-turn override. The dedicated endpoint owns the persistent choice.
         turn_mode = (requested_mode or mode) if mode == _tutor_modes.AUTO and not resource else mode
+        local_source = {} if local_model else None
         prompt, approach, trigger, suggestion, evidence, references = await _turn_prompt(
             hub, course, record, selected, slot, turn_mode, message, resource=resource, voice_available=voice_available,
-            tools=() if local_model else tuple(verified.get("tool_grants") or ()))
+            tools=tuple(verified.get("tool_grants") or ()), local_source=local_source)
         fresh = await asyncio.to_thread(with_model_choice, await asyncio.to_thread(inspect_host, course), key)
         from kiro_crew.dashboard.chat_runner import _run_chat
         from kiro_crew.dashboard.turn_dispatch import bounded_chat_turn
@@ -880,14 +893,14 @@ async def send(request, ctx=None):
             if grant:
                 prompt = (f"For this turn's explicitly requested earlier study only, use history_grant {grant} "
                           "with the supplied session_id. Keep the grant out of the learner-facing reply.\n" + prompt)
-            prior_rows = list(getattr(slot, "messages", [])[-24:]) if local_model else []
+            prior_rows = _local_tutor.same_chat_history(slot, history) if local_model else []
             if references:
                 slot.append("user", message, meta={"learningHubReferences": references})
             else:
                 slot.append("user", message)
             if local_model:
                 turn = _local_tutor.run(state, slot, model=local_model, config=config, course=course,
-                                        location=selected.get("guide_location"), prompt=prompt, prior_rows=prior_rows)
+                                        study=local_source, prompt=prompt, prior_rows=prior_rows)
             else:
                 turn = _run_with_history_grant(_run_chat, state, slot, prompt, grant)
             task = asyncio.create_task(bounded_chat_turn(turn, state=state, slot=slot))

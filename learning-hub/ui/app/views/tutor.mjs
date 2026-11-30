@@ -1315,7 +1315,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     modelMenu.update({items: list, value: !s.model || s.model === s.defaultModel ? DEFAULT : s.model, disabled: !!blocked, reason: blocked,
       state: !s.model ? 'unsupported' : (s.modelBusy ? 'switching' : s.modelsState), note: s.model ? loading : ''});
     tutorHint(modelMenu.trigger);
-    modelNote.textContent = s.model ? loading : '';
+    modelNote.textContent = isLocalTutorModel(s.model)
+      ? 'Runs on this Mac. The model answers in chat. The app can open existing practice when available.'
+      : s.model ? loading : '';
   }
 
   let suggestionKey = '';
