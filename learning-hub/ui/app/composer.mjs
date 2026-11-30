@@ -183,11 +183,11 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
   const list = h('div', {id: listId, class: 'lh-model-list', attrs: {role: 'listbox', 'aria-label': label, tabindex: '-1'}, dataset: {part: `${part}-list`}});
   const status = h('p', {class: 'lh-model-status', dataset: {part: `${part}-status`}});
   const unavailableList = h('ul');
-  const disclosure = h('details', {class: 'lh-model-disclosure', hidden: true},
+  const disclosure = h('details', {class: 'lh-model-disclosure'},
     h('summary', {text: 'Unavailable local models'}),
     h('p', {text: 'The local supervisor advertises these models. They aren’t available for Tutor on the active inference service.'}),
     unavailableList);
-  const pop = h('div', {class: 'lh-model-pop', hidden: true, dataset: {part: `${part}-pop`}}, list, status, disclosure);
+  const pop = h('div', {class: 'lh-model-pop', hidden: true, dataset: {part: `${part}-pop`}}, list, status);
   const el = h('div', {class: 'lh-model-menu'}, trigger, reason, pop);
   let items = [], value = '', active = -1, open = false, sig = '', unavailableSig = '', refocus = false, baseNote = '';
 
@@ -253,7 +253,7 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
   list.addEventListener('keydown', e => {
     const n = options().length;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
-    else if (e.key === 'Tab' && (disclosure.hidden || e.shiftKey)) close(false);
+    else if (e.key === 'Tab' && (!disclosure.parentNode || e.shiftKey)) close(false);
     else if (e.key === 'ArrowDown') { e.preventDefault(); mark(active + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); mark(active - 1); }
     else if (e.key === 'Home') { e.preventDefault(); mark(0); }
@@ -292,9 +292,13 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     const nextUnavailable = unavailable.join('|');
     if (unavailableSig !== nextUnavailable) {
       unavailableSig = nextUnavailable;
-      disclosure.hidden = unavailable.length === 0;
       unavailableList.replaceChildren(...unavailable.map(label => h('li', {text: label})));
-      if (disclosure.hidden) disclosure.open = false;
+      if (unavailable.length) {
+        if (!disclosure.parentNode) pop.append(disclosure);
+      } else {
+        disclosure.open = false;
+        disclosure.remove();
+      }
     }
     for (const o of options()) o.setAttribute('aria-selected', String(o.dataset.value === value));
     const current = next.find(m => m.id === value);
