@@ -115,5 +115,17 @@
       "check": "Report the age of the last available copy separately from any stated acceptable loss. The timestamp alone cannot establish how many records were lost or whether recovery met its objective.",
       "url": "https://csrc.nist.gov/glossary/term/Recovery_Point_Objective"
     }
+  ],
+  "communication-business": [
+    {
+      "id": "communication-four-sides",
+      "unit": "u1",
+      "section": "s-1-14",
+      "terms": ["four-ear model", "four-ears model", "four ears model", "four sides of a message", "communication square", "Vier-Ohren-Modell", "Kommunikationsquadrat", "Schulz von Thun"],
+      "title": "The four sides of a message",
+      "text": "Friedemann Schulz von Thun describes four aspects of an utterance: factual content, self-disclosure, relationship and appeal. A listener can interpret the same words through each of these four lenses.",
+      "check": "Separate the words the speaker used from possible readings. Context or clarification is needed to establish which appeal the speaker intended.",
+      "url": "https://www.schulz-von-thun.de/die-modelle/das-kommunikationsquadrat"
+    }
   ]
 }
