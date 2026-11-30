@@ -55,7 +55,8 @@ export function mount(host, spec) {
   const tiers = (spec.params?.tiers || [{name: 'Gateway', sla: 0.999, replicas: 2}]).map(t => ({...t}));
   const topology = spec.params?.topology ?? 'series';
   const parallelStart = {parallel: 0, hybrid: 1}[topology] ?? tiers.length;
-  svg.setAttribute('viewBox', `0 0 420 ${Math.max(140, tiers.length * 28 + 16)}`);
+  const rowHeight = 36, scaleY = tiers.length * rowHeight + 15;
+  svg.setAttribute('viewBox', `0 0 420 ${scaleY + 7}`);
   function drawSla() {
     let requiredAvailability = 1, allAlternativesFail = 1;
     svg.replaceChildren();
@@ -64,15 +65,25 @@ export function mount(host, spec) {
       const aTier = 1 - failure;
       if (i < parallelStart) requiredAvailability *= aTier;
       else allAlternativesFail *= failure;
-      const y = 16 + i * 28;
-      svg.appendChild(svgEl('rect', {x: 130, y, width: 250, height: 18, rx: 4, fill: 'var(--lh-soft)', stroke: 'var(--lh-border)'}));
-      svg.appendChild(svgEl('rect', {x: 130, y, width: Math.max(4, Math.min(250, (aTier - 0.9) * 2500)), height: 18, rx: 4, fill: 'var(--lh-success)'}));
-      const lbl = svgEl('text', {x: 8, y: y + 13, fill: 'var(--lh-text)', 'font-size': '11.5'});
-      lbl.textContent = `${t.name} (×${t.replicas})`;
-      const pct = svgEl('text', {x: 136, y: y + 13, fill: 'var(--lh-text)', 'font-size': '11', 'font-weight': '650'});
+      const y = 4 + i * rowHeight;
+      const left = 8, trackWidth = 404;
+      const width = Math.max(0, Math.min(trackWidth, (aTier - 0.90) * 10 * trackWidth));
+      const name = svgEl('text', {x: left, y: y + 12, fill: 'var(--lh-text)', 'font-size': '13'});
+      name.textContent = `${t.name} (×${t.replicas})`;
+      const pct = svgEl('text', {x: left + trackWidth, y: y + 12, fill: 'var(--lh-text)',
+        'text-anchor': 'end', 'font-size': '13', 'font-weight': '650'});
       pct.textContent = `${(aTier * 100).toFixed(4)}%`;
-      svg.append(lbl, pct);
+      svg.append(name, pct,
+        svgEl('rect', {x: left, y: y + 17, width: trackWidth, height: 9, rx: 3, fill: 'var(--lh-soft)', stroke: 'var(--lh-border)'}),
+        svgEl('rect', {x: left, y: y + 17, width, height: 9, rx: 3, fill: 'var(--lh-success)'}));
     });
+    for (const [x, anchor, text] of [[8, 'start', '90%'], [210, 'middle', '95%'], [412, 'end', '100%']]) {
+      const tick = svgEl('text', {x, y: scaleY, 'text-anchor': anchor, fill: 'var(--lh-muted)', 'font-size': '12'});
+      tick.textContent = text;
+      svg.append(tick);
+    }
+    svg.setAttribute('aria-label', tiers.map(t =>
+      `${t.name}: ${((1 - (1 - t.sla) ** t.replicas) * 100).toFixed(4)}%`).join(', ') + '. Bar scale 90% to 100%.');
     const sys = parallelStart < tiers.length ? requiredAvailability * (1 - allAlternativesFail) : requiredAvailability;
     const downMinYr = (1 - sys) * 365 * 24 * 60;
     readout.textContent = `End-to-end SLA = ${(sys * 100).toFixed(4)}% · Expected downtime ≈ ${downMinYr.toFixed(1)} min/year`;

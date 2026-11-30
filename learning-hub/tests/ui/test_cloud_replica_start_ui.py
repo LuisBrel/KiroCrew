@@ -29,8 +29,19 @@ def test_signed_cloud_metadata_replaces_model_final_state_with_learner_start(har
     expect(api).to_have_value("1")
     expect(database).to_have_value("1")
     expect(card.locator(".lh-sim-readout")).to_contain_text("97.0200%")
+    plot = card.get_by_role("img")
+    expect(plot).to_have_attribute("aria-label", "API: 99.0000%, Database: 98.0000%. Bar scale 90% to 100%.")
+    assert plot.locator("text").all_text_contents()[-3:] == ["90%", "95%", "100%"]
+    api_bar = plot.locator("rect").nth(1)
+    first_width = float(api_bar.get_attribute("width"))
+    # The percentage label is drawn above its bar so contrast is independent of bar color.
+    label_box = plot.get_by_text("99.0000%", exact=True).bounding_box()
+    bar_box = api_bar.bounding_box()
+    assert label_box["y"] + label_box["height"] <= bar_box["y"]
     api.press("ArrowRight")
     expect(api).to_have_value("2")
     expect(database).to_have_value("1")
     expect(card.locator(".lh-sim-readout")).to_contain_text("97.9902%")
+    assert float(api_bar.get_attribute("width")) > first_width
+    expect(plot).to_have_attribute("aria-label", "API: 99.9900%, Database: 98.0000%. Bar scale 90% to 100%.")
     assert_clean(context)
