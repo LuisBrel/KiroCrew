@@ -19,9 +19,10 @@
 import {h, replace, button, uid} from '../dom.mjs';
 import {icon} from '../icons.mjs';
 import {findSection} from '../store.mjs';
-import {friendlyError, plainTitle} from '../api.mjs';
+import {friendlyError, plainTitle, paths} from '../api.mjs';
 import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS, tutorTopic, historyFrom, TUTOR_MODE_ITEMS,
-  PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool} from '../chat.mjs';
+  PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool,
+  isLocalTutorModel} from '../chat.mjs';
 import {copyGeminiLivePrompt, voiceOutcomeText} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {mathSpans, learnerMathFragment} from '../tutor-math.mjs';
@@ -51,9 +52,27 @@ const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 const TEXT_ATTACHMENT_ACCEPT = '.txt,.md,.py,.sql,.json,.csv';
 const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+const IMAGE_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp'};
+const SUPPORTED_IMAGES = new Set(Object.values(IMAGE_TYPES));
+const IMAGE_QUESTION = 'What can you read in this image?';
 
-/** The dashboard's native chat route for this app-owned slot. The native composer is
- * the surface for binary attachments, images and dictation. */
+function attachmentMime(file) {
+  const mime = file.type?.toLowerCase();
+  const suffix = file.name?.slice(file.name.lastIndexOf('.')).toLowerCase();
+  return SUPPORTED_IMAGES.has(mime) ? mime : IMAGE_TYPES[suffix];
+}
+
+function imageData(win, file) {
+  return new Promise((resolve, reject) => {
+    const reader = new win.FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(new Error('The image could not be opened.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/** The dashboard's native chat route for this app-owned slot. */
 export function fullChatHref(slot) {
   return typeof slot === 'string' && FULL_CHAT_SLOT.test(slot)
     ? `/chat?sid=${encodeURIComponent(slot)}`
@@ -355,7 +374,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     onSubmit: text => submitText(text), onStop: () => { if (session) session.stop(); },
     onEmpty: () => {
       if (attachment || readingAttachment) return submitText('');
-      note.textContent = 'Type a message or attach a text file first.';
+      note.textContent = 'Type a message or attach a file first.';
       return false;
     },
     onInput: text => {
@@ -364,21 +383,40 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       syncGeminiConfirmBar(text);
     }});
   const {input, note} = composer;
-  const fileInput = h('input', {type: 'file', accept: TEXT_ATTACHMENT_ACCEPT, hidden: true});
+  const fileInput = h('input', {type: 'file', accept: `${TEXT_ATTACHMENT_ACCEPT},${Object.keys(IMAGE_TYPES).join(',')}`, hidden: true});
   const attachButton = button('Attach file', {icon: 'file', cls: 'lh-tutor-attach', onClick: () => fileInput.click(),
-    title: 'Attach a text or code file up to 12,000 characters'});
+    title: 'Attach a text file or a PNG, JPEG or WebP image'});
   attachButton.dataset.part = 'attach';
   const attachmentName = h('span', {class: 'lh-attachment-name', attrs: {role: 'status'}});
+  const attachmentPreview = h('img', {class: 'lh-tutor-image-preview', hidden: true, alt: 'Attached image preview'});
   const removeAttachment = button('Remove attachment', {icon: 'close', iconOnly: true, onClick: () => {
     clearAttachment();
     attachButton.focus();
   }});
   const attachmentChip = h('div', {class: 'lh-attachment-chip', hidden: true, dataset: {part: 'attachment'}},
-    attachmentName, removeAttachment);
-  input.before(attachmentChip);
-  fileInput.addEventListener('change', async () => {
+    attachmentPreview, attachmentName, removeAttachment);
+  const transcription = h('textarea', {rows: 4, maxlength: 6000, dataset: {part: 'image-transcription'}});
+  const transcriptionLabel = h('label', null, h('span', {text: 'Review local image transcription'}));
+  const transcriptionReview = h('div', {class: 'lh-image-transcription', hidden: true},
+    transcriptionLabel,
+    h('p', {class: 'lh-small', text: 'Check the words, signs and symbols before sending. This Tutor receives the text you approve.'}));
+  input.before(attachmentChip, transcriptionReview);
+  fileInput.addEventListener('change', () => {
     const file = fileInput.files[0];
     fileInput.value = '';
+    readAttachment(file);
+  });
+  input.addEventListener('paste', event => {
+    if (attachButton.disabled) return;
+    const clipboard = event.clipboardData;
+    const file = [...(clipboard?.files || [])].find(item => attachmentMime(item)) ||
+      [...(clipboard?.items || [])].find(item => item.kind === 'file' && SUPPORTED_IMAGES.has(item.type))?.getAsFile();
+    if (!file) return;
+    event.preventDefault();
+    readAttachment(file);
+  });
+
+  async function readAttachment(file) {
     if (!file) return;
     const version = ++attachmentVersion;
     readingAttachment = true;
@@ -386,6 +424,16 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const nativeAttachments = 'Use Open in full chat for other file types.';
     const tooLong = 'Choose a text file with at most 12,000 characters.';
     try {
+      const mime = attachmentMime(file);
+      if (mime) {
+        if (file.size > MAX_IMAGE_BYTES) throw new Error('Choose an image no larger than 4 MB.');
+        const data = await imageData(win, file);
+        if (!data) throw new Error('The image is empty.');
+        if (version !== attachmentVersion) return;
+        const name = (file.name || 'Pasted image').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, 100);
+        showAttachment({name, image: {name, mime, data}});
+        return;
+      }
       if (!TEXT_ATTACHMENT_EXTENSIONS.has(ext)) throw new Error(nativeAttachments);
       if (file.size > 4 * MAX_ATTACHMENT_CHARS + 3) throw new Error(tooLong);
       let content;
@@ -398,24 +446,39 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(content)) throw new Error(nativeAttachments);
       if ([...content].length > MAX_ATTACHMENT_CHARS) throw new Error(tooLong);
       const name = file.name.replace(/[\u0000-\u001f\u007f]/g, ' ');
-      attachment = {name, ext: ext.slice(1), content};
-      attachmentChip.hidden = false;
-      attachmentName.textContent = name;
-      attachmentName.title = name;
+      showAttachment({name, ext: ext.slice(1), content});
     } catch (err) {
       if (version === attachmentVersion) toast(err.message);
     } finally {
       if (version === attachmentVersion) readingAttachment = false;
     }
-  });
+  }
+
+  function showAttachment(item) {
+    attachment = item;
+    attachmentChip.hidden = false;
+    attachmentName.textContent = item.name;
+    attachmentName.title = item.name;
+    attachmentPreview.hidden = !item.image;
+    if (item.image) attachmentPreview.src = `data:${item.image.mime};base64,${item.image.data}`;
+    else attachmentPreview.removeAttribute('src');
+    transcriptionReview.hidden = true;
+    transcription.value = '';
+    transcription.remove();
+  }
 
   function clearAttachment() {
     attachmentVersion += 1;
     readingAttachment = false;
     attachment = null;
     attachmentChip.hidden = true;
+    attachmentPreview.hidden = true;
+    attachmentPreview.removeAttribute('src');
     attachmentName.textContent = '';
     attachmentName.removeAttribute('title');
+    transcriptionReview.hidden = true;
+    transcription.value = '';
+    transcription.remove();
   }
 
   const modelMenu = createModelMenu({label: 'Tutor model', preferAbove: true, onOpen: () => { if (session) session.loadModels(); }, onPick: id => pickModel(id)});
@@ -442,7 +505,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     title: 'Start a new chat for the current section', onClick: () => openNewChat()});
   newChat.dataset.part = 'new-conversation';
   const fullChat = h('a', {class: 'lh-btn', dataset: {part: 'full-chat'}, attrs: {
-    target: '_blank', rel: 'noopener', title: 'Open this conversation in KiroCrew for images, other attachments and dictation',
+    target: '_blank', rel: 'noopener', title: 'Open this conversation in KiroCrew for other attachments and dictation',
   }}, icon('chat'), h('span', {text: 'Open in full chat'}));
   const headerSlot = h('div', {class: 'lh-chat-tools', dataset: {part: 'header-slot'}});
   const projectBtn = button('Projects', {icon: 'code', attrs: {'aria-expanded': 'false',
@@ -1119,11 +1182,17 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       status.hidden = !status.textContent;
       if (me) {
         const revision = ++version;
-        content.textContent = next.content;
+        const words = h('div', {text: next.content});
+        if (next.image && owner?.state().slot) {
+          const url = paths.tutorAttachedImage(courseId, owner.state().slot, next.image.id);
+          content.replaceChildren(h('img', {class: 'lh-message-tutor-image', src: url, alt: next.image.name, loading: 'lazy'}), words);
+        } else {
+          content.replaceChildren(words);
+        }
         const formulas = mathSpans(next.content);
         item.done = formulas.length
           ? learnerMathFragment(content.ownerDocument, render, next.content, formulas).then(fragment => {
-            if (revision === version) content.replaceChildren(fragment);
+            if (revision === version) words.replaceChildren(fragment);
             return {render: null, bubble};
           }) : Promise.resolve({render: null, bubble});
         if (next.references?.length && !referencePanel) {
@@ -1314,15 +1383,28 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   function renderModel(s) {
     const blocked = modelBlock(s, session.busy());
-    const list = s.model ? [{id: DEFAULT, label: `Course default (${(s.models.find(m => m.id === s.defaultModel) || {}).label || s.defaultModel})`, short: 'Course default'}]
-      .concat(s.models.filter(m => m.id !== s.defaultModel)) : [{id: DEFAULT, label: 'Course default', short: 'Course default'}];
-    if (s.model && s.model !== s.defaultModel && !list.some(m => m.id === s.model)) list.push({id: s.model, label: s.model});
+    const equivalent = Object.hasOwn(s.localAliases, s.defaultModel) ? s.localAliases[s.defaultModel] : null;
+    const defaultRow = s.models.find(m => m.id === (equivalent || s.defaultModel));
+    const unavailableDefault = !!equivalent && (!defaultRow || defaultRow.disabled);
+    const defaultLabel = s.model ? `Course default (${defaultRow?.label || s.defaultModel})` : 'Course default';
+    const list = [{id: DEFAULT, label: unavailableDefault ? `${defaultLabel} · Unavailable` : defaultLabel,
+      short: 'Course default', disabled: unavailableDefault}];
+    if (s.model) list.push(...s.models.filter(m => m.id !== s.defaultModel && m.id !== equivalent));
+    const activeMissing = s.model !== s.defaultModel && isLocalTutorModel(s.model) && !s.models.some(m => m.id === s.model);
+    if (s.model && s.model !== s.defaultModel && !list.some(m => m.id === s.model)) {
+      list.push({id: s.model, label: activeMissing ? `${s.model.slice('localmlx/'.length)} · Unavailable` : s.model,
+        disabled: activeMissing});
+    }
     const loading = s.modelsState === 'loading' ? 'Loading the models KiroCrew offers…'
       : s.modelsState === 'unavailable' ? 'The model list could not be loaded just now. Open the list again to retry.' : '';
     modelMenu.update({items: list, value: !s.model || s.model === s.defaultModel ? DEFAULT : s.model, disabled: !!blocked, reason: blocked,
       state: !s.model ? 'unsupported' : (s.modelBusy ? 'switching' : s.modelsState), note: s.model ? loading : ''});
     tutorHint(modelMenu.trigger);
-    modelNote.textContent = s.model ? loading : '';
+    modelNote.textContent = activeMissing || (s.model === s.defaultModel && unavailableDefault)
+      ? 'This local model is unavailable. Choose an available Tutor model.'
+      : isLocalTutorModel(s.model)
+        ? 'Runs on this Mac. The model answers in chat. The app can open existing practice when available.'
+        : s.model ? loading : '';
   }
 
   let suggestionKey = '';
@@ -1581,7 +1663,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     attachButton.disabled = s.phase !== 'ready' || input.readOnly;
     newChat.disabled = session.busy() || s.creating || s.phase === 'binding';
     worksheetBtn.disabled = !s.sessionId;
-    const href = s.phase === 'ready' && fullChatHref(s.slot);
+    const href = s.phase === 'ready' && !isLocalTutorModel(s.model) && fullChatHref(s.slot);
     if (href) { fullChat.href = href; fullChat.removeAttribute('aria-disabled'); }
     else { fullChat.removeAttribute('href'); fullChat.setAttribute('aria-disabled', 'true'); }
     note.textContent = s.historyUnavailable ? 'Choose another conversation or start a new one.'
@@ -1765,6 +1847,30 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     input.focus(); // Send turns into Stop during the turn: focus must not fall to the page
     follower.toBottom();
     const target = session;
+    if (attachment?.image) {
+      const selected = attachment;
+      const message = text.trim() || IMAGE_QUESTION;
+      const reviewing = !transcriptionReview.hidden;
+      const reviewed = reviewing ? transcription.value.trim() : '';
+      if (reviewing && !reviewed) {
+        note.textContent = 'Enter the reviewed image text or remove the attachment.';
+        return false;
+      }
+      const outgoing = reviewing ? `${message}\n\n[Local image transcription reviewed by the learner]\n${reviewed}` : message;
+      target.send(outgoing, {image: reviewing ? undefined : selected.image, imageDraft: text,
+        voiceAvailable: voiceAvailable(), onImageText: value => {
+          if (session !== target || attachment !== selected) return;
+          transcription.value = value;
+          transcriptionLabel.append(transcription);
+          transcriptionReview.hidden = false;
+          transcription.focus();
+        }}).then(delivered => {
+          if (session !== target || attachment !== selected) return;
+          if (delivered) clearAttachment();
+          else if (!composer.value()) composer.setValue(target.state().draft);
+        });
+      return true;
+    }
     const message = attachment ? attachmentPrefix(attachment) + text : text;
     clearAttachment();
     target.send(message, {resource: target.state().resourceDraft, voiceAvailable: voiceAvailable()}).then(() => {

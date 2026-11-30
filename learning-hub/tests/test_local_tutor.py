@@ -1,0 +1,166 @@
+import asyncio
+import hashlib
+import json
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+
+from backend import local_tutor, tutor_images
+
+
+INKLING = "inkling-2-mini-oq4e-mtp"
+OCCAMY = "occamy-1.0-oq6e-mtp"
+SOLSTICE = "solstice-27b-oQ6e"
+TIEL = "tiel-coder-35b-a3b-oq6e-mtp"
+OCR = "glm-ocr-mlx-8bit"
+ENABLED = {"local_tutor_models": True}
+
+
+def test_only_opted_in_local_ids_are_accepted():
+    assert asyncio.run(local_tutor.choices({})) == []
+    assert local_tutor.require_model(ENABLED, f"localmlx/{INKLING}") == INKLING
+    for config, key in [({}, f"localmlx/{INKLING}"), (ENABLED, "localmlx/other")]:
+        with pytest.raises(local_tutor.LocalTutorError):
+            local_tutor.require_model(config, key)
+
+
+def test_catalog_exposes_only_approved_exact_ids_available_now(monkeypatch):
+    service = AsyncMock(return_value={model: {} for model in (INKLING, OCCAMY, SOLSTICE, TIEL, OCR, "unknown")})
+    monkeypatch.setattr(local_tutor, "_catalog", service)
+    rows = {row["model_name"]: row for row in asyncio.run(local_tutor.choices(ENABLED))}
+    assert set(rows) == {f"localmlx/{model}" for model in (INKLING, OCCAMY, SOLSTICE, TIEL, OCR)}
+    assert rows[f"localmlx/{OCR}"]["capability"] == "ocr" and rows[f"localmlx/{OCR}"]["disabled"]
+    assert rows[f"localmlx/{SOLSTICE}"]["capability"] == "chat"
+    assert rows[f"localmlx/{INKLING}"]["capability"] == rows[f"localmlx/{OCCAMY}"]["capability"] == "vision"
+    with pytest.raises(local_tutor.LocalTutorError, match="reads document images"):
+        asyncio.run(local_tutor.validate_choice(ENABLED, f"localmlx/{OCR}", chat=True))
+    service.return_value = {OCCAMY: {}, SOLSTICE.lower(): {}}
+    assert [row["model_name"] for row in asyncio.run(local_tutor.choices(ENABLED))] == [f"localmlx/{OCCAMY}"]
+    service.side_effect = TimeoutError()
+    assert asyncio.run(local_tutor.choices(ENABLED)) == []
+    with pytest.raises(local_tutor.LocalTutorError, match="unavailable"):
+        asyncio.run(local_tutor.validate_choice(ENABLED, f"localmlx/{INKLING}", chat=True))
+
+
+def test_catalog_requests_the_fixed_loopback_and_fails_closed_on_missing_model():
+    async def body(_chunk_size):
+        yield json.dumps({"data": [{"id": OCCAMY}, {"id": SOLSTICE.lower()}, {"id": "unknown"}]}).encode()
+
+    def request(url, **options):
+        assert url == "http://127.0.0.1:8095/v1/models" and options == {"allow_redirects": False}
+        response = _Response([])
+        response.content = SimpleNamespace(iter_chunked=body)
+        return response
+
+    client = SimpleNamespace(get=request)
+    assert asyncio.run(local_tutor._catalog(client)) == {OCCAMY: {"id": OCCAMY}}
+    with pytest.raises(local_tutor.LocalTutorError, match="absent"):
+        asyncio.run(local_tutor._catalog(client, SOLSTICE))
+
+
+def test_known_route_aliases_share_identity_without_touching_the_default(monkeypatch):
+    from backend import gateway_routes
+
+    aliases = local_tutor.aliases(ENABLED)
+    assert aliases["inkling[1m]"] == f"localmlx/{INKLING}"
+    assert aliases["qwen::occamy"] == aliases["occamy"] == f"localmlx/{OCCAMY}"
+    assert "openrouter::occamy" not in aliases
+    verified = {"model": "qwen::occamy", "agent": "learning-hub--statistics"}
+    monkeypatch.setattr(gateway_routes, "read_model_choice", lambda _: f"localmlx/{OCCAMY}")
+    assert gateway_routes.with_model_choice(verified, "slot", ENABLED) == {**verified, "default_model": verified["model"]}
+    monkeypatch.setattr(gateway_routes, "read_model_choice", lambda _: "qwen::" + SOLSTICE)
+    assert gateway_routes.with_model_choice(verified, "slot", ENABLED) == {
+        **verified, "default_model": verified["model"], "local_model": f"localmlx/{SOLSTICE}",
+    }
+
+
+def test_source_receipt_binds_exact_excerpt_without_forwarding_a_copy():
+    excerpt = '{"summary":"Use the conditioning population."}'
+    source = local_tutor.study_receipt("statistics", {"id": "s-1-3", "title": "Conditional probability"},
+                                      "published", excerpt)
+    assert source == {"course": "statistics", "section": "s-1-3", "title": "Conditional probability",
+                      "source": "published", "sha256": hashlib.sha256(excerpt.encode()).hexdigest()}
+
+
+def test_only_visible_same_conversation_history_is_forwarded():
+    rows = [{"role": "user", "content": "Earlier question"},
+            {"role": "tool", "content": "Internal tool data"},
+            {"role": "assistant", "content": "Earlier answer"}]
+    slot = SimpleNamespace(messages=rows)
+    assert local_tutor.same_chat_history(slot, False) == []
+    request = local_tutor.dialogue(local_tutor.same_chat_history(slot, True), "Current question", "statistics")
+    assert [row["role"] for row in request] == ["system", "user", "assistant", "user"]
+    assert request[-1]["content"] == "Current question"
+    assert all("Internal tool data" not in row["content"] for row in request)
+    assert "conditioning set" in request[0]["content"] and "cannot call tools" not in request[-1]["content"]
+
+
+def test_vision_models_get_pixels_in_the_current_message_only():
+    image = tutor_images.TutorImage("worksheet.png", "image/png", b"test")
+    rows = [{"role": "user", "content": "Earlier question"}]
+    messages = local_tutor.dialogue(rows, "Read the screenshot", "statistics", image=image)
+    assert messages[-2] == rows[0]
+    assert messages[-1] == {"role": "user", "content": [
+        {"type": "text", "text": "Read the screenshot"},
+        {"type": "image_url", "image_url": {"url": "data:image/png;base64,dGVzdA=="}},
+    ]}
+    assert all(local_tutor.supports_image(model) for model in (INKLING, OCCAMY))
+    assert not any(local_tutor.supports_image(model) for model in (TIEL, SOLSTICE, OCR))
+
+
+def test_local_activities_and_the_terminal_stream_window_remain_bounded():
+    brief = {"available_tools": {"course_tool_granted": True, "allowlisted_actions": [
+        "start_quiz", "review_flashcards", "start_mock_exam", "open_worksheet", "copy_gemini_prompt"]}}
+    scoped = local_tutor.restrict_activities(brief)["available_tools"]
+    assert scoped == {"course_tool_granted": False,
+                      "allowlisted_actions": ["review_flashcards", "start_mock_exam", "start_quiz"]}
+    released = []
+    slot = SimpleNamespace(messages=[{"role": role} for role in ("user", "tool", "chunk", "assistant")],
+                           release_pending_chunks=lambda: released.append(True))
+    local_tutor.discard_wire_rows(slot)
+    assert [r["role"] for r in slot.messages] == ["user", "tool", "assistant"] and released == [True]
+
+
+class _Response:
+    status = 200
+    content_type = "text/event-stream"
+
+    def __init__(self, frames):
+        async def stream():
+            for frame in frames:
+                payload = json.dumps(frame) if not isinstance(frame, str) else frame
+                yield f"data: {payload}\n".encode()
+        self.content = stream()
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        pass
+
+
+def test_stream_uses_fixed_loopback_and_rejects_a_different_model():
+    seen = []
+
+    def request(url, **kwargs):
+        assert url == "http://127.0.0.1:8095/v1/chat/completions"
+        assert kwargs["allow_redirects"] is False
+        assert kwargs["json"]["model"] == INKLING
+        assert kwargs["json"]["max_tokens"] == 4096
+        return _Response([{"model": "other", "choices": [{"delta": {"content": "wrong reply"}}]}])
+
+    with pytest.raises(local_tutor.LocalTutorError, match="different model"):
+        asyncio.run(local_tutor._reply(SimpleNamespace(post=request), INKLING, [], seen.append))
+    assert seen == []
+
+
+def test_stream_returns_exact_model_text_usage_and_finish():
+    frames = [{"model": INKLING, "choices": [{"delta": {"content": "Three fifths."}}]},
+              {"model": INKLING, "usage": {"prompt_tokens": 17, "completion_tokens": 4},
+               "choices": [{"delta": {}, "finish_reason": "stop"}]}, "[DONE]"]
+    client = SimpleNamespace(post=lambda *_args, **_kw: _Response(frames))
+    seen = []
+    result, usage, finish = asyncio.run(local_tutor._reply(client, INKLING, [], seen.append))
+    assert seen == ["Three fifths."]
+    assert (result, usage, finish) == ("Three fifths.", {"prompt_tokens": 17, "completion_tokens": 4}, "stop")

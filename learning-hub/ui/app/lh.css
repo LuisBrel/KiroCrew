@@ -862,6 +862,12 @@
 }
 .lh-app .lh-attachment-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lh-app .lh-attachment-chip .lh-icon-btn { flex: none; width: 44px; height: 44px; }
+.lh-app .lh-tutor-image-preview { flex: none; width: 44px; height: 44px; object-fit: contain; border-radius: 6px; background: white; }
+.lh-app .lh-tutor-image-preview[hidden] { display: none; }
+.lh-app .lh-message-tutor-image { display: block; max-width: 100%; max-height: 220px; object-fit: contain; margin-block-end: 8px; border-radius: 6px; background: white; }
+.lh-app .lh-image-transcription label { display: grid; gap: 4px; }
+.lh-app .lh-image-transcription textarea { resize: vertical; max-height: 28vh; }
+.lh-app .lh-image-transcription p { margin-block: 4px; }
 .lh-app .lh-tutor:is([data-expanded="true"], [data-guided-open="true"]) .lh-tutor-chats { display: inline-flex; }
 .lh-app .lh-chat-controls [aria-label="More tutor actions"] { width: min(22rem, calc(100vw - 24px)); }
 .lh-app .lh-chat-controls [aria-label="More tutor actions"] .lh-btn { box-shadow: none; }

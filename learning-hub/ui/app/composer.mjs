@@ -230,6 +230,7 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
     if (refocus) trigger.focus({preventScroll: true});
   }
   function pick(id) {
+    if (items.find(item => item.id === id)?.disabled) return;
     close(true);
     // '' is the course-default option, not "nothing": ignoring it made the default
     // unreachable once a concrete model had been chosen. onOpen callers map '' to null.
@@ -264,13 +265,14 @@ export function createModelMenu({onOpen, onPick, label = 'Tutor model', kicker =
 
   function update({items: next = [], value: v = '', disabled = false, reason: why = '', note = '', state = ''} = {}) {
     items = next; value = v; baseNote = note;
-    const s = next.map(m => `${m.id}=${m.label}=${m.icon || ''}=${m.note || ''}`).join('|');
+    const s = next.map(m => `${m.id}=${m.label}=${m.icon || ''}=${m.note || ''}=${!!m.disabled}`).join('|');
     if (s !== sig) {
       sig = s;
       list.replaceChildren(...next.map((m, i) => {
         const glyphNode = m.icon ? icon(m.icon, {size: 14, className: 'lh-icon lh-model-opt-icon'}) : null;
         return h('div', {id: `${listId}-${i}`, class: 'lh-model-opt',
-          attrs: {role: 'option', 'aria-selected': 'false', title: inlineNote ? null : (m.note || null)},
+          attrs: {role: 'option', 'aria-selected': 'false', 'aria-disabled': m.disabled ? 'true' : null,
+            title: inlineNote ? null : (m.note || null)},
           dataset: {value: m.id, icon: m.icon || ''}},
         glyphNode, m.label);
       }));
@@ -426,6 +428,7 @@ export const COMPOSER_CSS = `
 .lh-app .lh-model-list:focus-visible:not([aria-activedescendant]) { outline: 2px solid var(--lh-focus); outline-offset: 2px; border-radius: var(--lh-r); }
 .lh-app .lh-model-list[aria-activedescendant]:focus-visible { outline: none; }
 .lh-app .lh-model-opt { display: flex; align-items: center; gap: 8px; padding: 7px 10px 7px 28px; border-radius: var(--lh-r); font-size: 13px; cursor: pointer; position: relative; }
+.lh-app .lh-model-opt[aria-disabled="true"] { cursor: default; color: var(--lh-muted); }
 .lh-app .lh-model-opt:hover, .lh-app .lh-model-opt.active { background: var(--lh-soft); }
 .lh-app .lh-model-opt.active { box-shadow: inset 0 0 0 2px var(--lh-focus); }
 .lh-app .lh-model-opt[aria-selected="true"] { font-weight: 650; color: var(--lh-accent); }

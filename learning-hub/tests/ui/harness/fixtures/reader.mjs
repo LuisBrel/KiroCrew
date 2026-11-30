@@ -65,6 +65,7 @@ export const control = {
   heldCount() { return S.held.length; },
   release() { S.holding = false; const held = S.held; S.held = []; held.forEach(f => f()); return held.length; },
   failNextSend(status) { S.sendFail = status; return true; },
+  transcribeImage(text) { S.imageText = text; return true; },
   renderDown(on) { S.renderDown = !!on; return true; },
   state() { return {attempts: S.attempts, confirms: S.confirms, sends: S.sends, renders: S.renders, slotReads: S.slotReads, messages: S.messages.length, artifacts: S.artifacts.map(a => a.id)}; },
 };
@@ -97,6 +98,7 @@ function send(m, body) {
   if (S.sendFail) { const status = S.sendFail; S.sendFail = 0; fail(status, 'Fixture send failure'); }
   if (S.turn || S.running) fail(409, 'Tutor is responding; wait before sending another message');
   S.sends.push(body);
+  if (body.image && S.imageText) return {status: 'confirm-image-text', transcription: S.imageText};
   S.messages.push({role: 'user', content: body.message, seq: (S.seq += 1)});
   S.turn = {reads: 0, reply: REPLY, artifacts: S.artifacts.length ? null : NEW_ARTIFACTS};
   return {status: 'started', slot_key: body.slot_key};
