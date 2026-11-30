@@ -78,7 +78,8 @@ def require_chat(model):
 
 
 def supports_image(model):
-    row = _MODELS.get(model.removeprefix(_PREFIX)) if is_local(model) else None
+    target = model.removeprefix(_PREFIX) if isinstance(model, str) else None
+    row = _MODELS.get(target)
     return row is not None and row[3] == "vision"
 
 

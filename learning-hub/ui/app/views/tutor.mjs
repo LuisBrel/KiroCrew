@@ -394,8 +394,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const attachmentChip = h('div', {class: 'lh-attachment-chip', hidden: true, dataset: {part: 'attachment'}},
     attachmentPreview, attachmentName, removeAttachment);
   const transcription = h('textarea', {rows: 4, maxlength: 6000, dataset: {part: 'image-transcription'}});
+  const transcriptionLabel = h('label', null, h('span', {text: 'Review local image transcription'}));
   const transcriptionReview = h('div', {class: 'lh-image-transcription', hidden: true},
-    h('label', null, h('span', {text: 'Review local image transcription'}), transcription),
+    transcriptionLabel,
     h('p', {class: 'lh-small', text: 'Check the words, signs and symbols before sending. This Tutor receives the text you approve.'}));
   input.before(attachmentChip, transcriptionReview);
   fileInput.addEventListener('change', () => {
@@ -461,6 +462,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     else attachmentPreview.removeAttribute('src');
     transcriptionReview.hidden = true;
     transcription.value = '';
+    transcription.remove();
   }
 
   function clearAttachment() {
@@ -474,6 +476,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     attachmentName.removeAttribute('title');
     transcriptionReview.hidden = true;
     transcription.value = '';
+    transcription.remove();
   }
 
   const modelMenu = createModelMenu({label: 'Tutor model', preferAbove: true, onOpen: () => { if (session) session.loadModels(); }, onPick: id => pickModel(id)});
@@ -1850,6 +1853,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         voiceAvailable: voiceAvailable(), onImageText: value => {
           if (session !== target || attachment !== selected) return;
           transcription.value = value;
+          transcriptionLabel.append(transcription);
           transcriptionReview.hidden = false;
           transcription.focus();
         }}).then(delivered => {
