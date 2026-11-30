@@ -206,22 +206,25 @@ export function appendFormattedExplorer(root, result) {
     dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}}));
 }
 
-/** Add the app's copy only when the reply lacks the same validated simulator. */
+/** Reuse a matching card or add the app's exact learner-selected inputs. */
 export function appendWorkedVisual(root, raw) {
   const target = normalizeSpec(raw);
   const visualTypes = {
     'absolute-distance-line': {title: 'Distance on the number line', params: ['center', 'radius', 'relation']},
     'sequence-tolerance': {title: 'Sequence tolerance chart', params: ['epsilon', 'preset']},
-    'function-shift-explorer': {title: 'Compare samples on a fixed curve', params: ['preset', 'a', 'h']},
+    'function-shift-explorer': {title: 'Compare samples on a fixed curve', params: ['preset', 'a', 'h'], preferLearnerValues: true},
+    'spanish-contrast-lab': {title: 'Práctica de tiempos pasados', params: ['focus', 'scene'], preferLearnerValues: true},
   };
   if (!target || !Object.hasOwn(visualTypes, target.sim_id)) return;
-  const {title, params} = visualTypes[target.sim_id];
+  if (target.sim_id === 'spanish-contrast-lab' && (target.params.focus !== 'past_aspect'
+      || typeof target.params.scene !== 'string' || !target.params.scene.trim() || target.params.scene.length > 280)) return;
+  const {title, params, preferLearnerValues} = visualTypes[target.sim_id];
   removePlaceholder(root, target.sim_id);
   for (const host of root.querySelectorAll('.lh-sim-host[data-sim-spec]')) {
     try {
       const rawExisting = JSON.parse(host.dataset.simSpec);
-      if (target.sim_id === 'function-shift-explorer' && rawExisting.sim_id === target.sim_id) {
-        // Use the curve and starting values taken directly from the learner's request.
+      if (preferLearnerValues && rawExisting.sim_id === target.sim_id) {
+        // Use the values taken directly from the learner's request.
         host.remove();
         continue;
       }

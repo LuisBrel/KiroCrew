@@ -889,7 +889,12 @@ def coaching_frame(
         direction += " A timed paper needs two topics practised separately. Offer one independent practice question on the current objective."
     artifact = match_artifact_binding(course_id, user_message)
     simulator = artifact.split(":", 1)[1] if artifact and artifact.startswith("lh-sim:") else None
-    if worked_visual:
+    if worked_visual and worked_visual["sim_id"] == "spanish-contrast-lab":
+        direction += (" The app supplies the learner's exact Spanish sentence in a control that starts with the rule hidden. "
+                      "Ask the learner which action is the background and which moves the scene forward, and point to "
+                      "the reveal control. Keep the rule, tense names, classifications and example solutions out of the reply. "
+                      "Leave the sentence and all simulator markup to the app.")
+    elif worked_visual:
         direction += (" The app supplies the interactive chart for this exact worked problem. "
                       "Give the explanation in words and equations. Leave drawing and simulator markup to the app. ")
         if worked_visual["sim_id"] == "absolute-distance-line":

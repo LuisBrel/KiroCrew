@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 from decimal import Decimal
+import json
 import re
 import unicodedata
 
-from . import tutor_modes
+from . import render_sims, tutor_modes
 
 _NUM = r"(?:[0-9]{1,4}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})"
 _DISTANCE = re.compile(rf"\|\s*x\s*(?:([+-])\s*({_NUM}))?\s*\|\s*(<=|>=|<|>)\s*({_NUM})", re.I)
@@ -57,6 +58,45 @@ _SAMPLE_DOMAIN_CONSTRAINT = re.compile(
     r"\b(?:restricted (?:to|domain)|except|excluding|only (?:for|on|when)|(?:on|over|within) (?:the )?interval)\b"
     r"|\bx\s*(?:[<>]|∈)|[<>]\s*x\b", re.I,
 )
+_SPANISH_REVEAL_CONTROL = re.compile(
+    r"\b(?:usa|utiliza|pon|incluye|a[ñn]ade|crea|prepara|dame|quiero|me gustar[ií]a)\b[^.!?;\n]{0,85}"
+    r"\b(?:control|bot[oó]n)(?:\s+interactivo)?\s+(?:para|que (?:me deje|me permita|permita))\s+"
+    r"(?:revelar|mostrar)(?:me)?\s+la regla\b", re.I,
+)
+_SPANISH_NO_CONTROL = re.compile(
+    r"\b(?:sin|evita|omite|no (?:quiero|necesito|pongas|uses|utilices|a[ñn]adas|incluyas|crees|prepares|renderices))"
+    r"\b[^.!?;\n]{0,28}\b(?:control(?:es)?|bot[oó]n(?:es)?|simulador(?:es)?|interactiv[oa]s?)\b|"
+    r"\bno\s+(?:lo|la)\s+(?:crees|montes|renderices)\b|"
+    r"\b(?:solo|s[oó]lamente|únicamente)\s+(?:(?:en|con)\s+)?(?:texto|por escrito)\b|"
+    r"\b(?:describe|explica|traduce|resume)\s+(?:c[oó]mo|la petici[oó]n|las instrucciones)\b", re.I,
+)
+_SPANISH_DEFERRED_REVEAL = re.compile(
+    r"\b(?:solo|s[oó]lamente|únicamente)\s+(?:despu[eé]s de que|cuando|si)\s+"
+    r"(?:yo\s+)?(?:responda|conteste|acierte|env[ií]e)\b|"
+    r"\b(?:no reveles|no muestres|oculta)\s+la regla\s+hasta que\s+(?:yo\s+)?(?:responda|conteste|acierte|env[ií]e)\b", re.I,
+)
+_SPANISH_QUOTE = re.compile(r'«([^»\n]+)»|“([^”\n]+)”|"([^"\n]+)"')
+_SPANISH_WHILE_SCENE = re.compile(r"^mientras\s+[^.!?,]+,\s+[^.!?,]+[.!?]?$", re.I)
+
+
+def _spanish_past_scene(message):
+    quotes = list(_SPANISH_QUOTE.finditer(message))
+    if len(quotes) != 1:
+        return None
+    quote = quotes[0]
+    scene = next(value for value in quote.groups() if value is not None)
+    if not _SPANISH_WHILE_SCENE.fullmatch(scene):
+        return None
+    # Check the actual request separately so quoted material cannot select an action.
+    request = message[:quote.start()] + " … " + message[quote.end():]
+    if (not _SPANISH_REVEAL_CONTROL.search(request) or _SPANISH_NO_CONTROL.search(request)
+            or _SPANISH_DEFERRED_REVEAL.search(request) or tutor_modes.uses_only_supplied_source(request)
+            or not re.search(r"\b(?:pasado|pret[eé]rito|imperfecto|indefinido)\b", request, re.I)
+            or not re.search(r"\bfondo\b", request, re.I)
+            or not re.search(r"\b(?:cambi\w*|avanz\w*|interrump\w*)\b", request, re.I)):
+        return None
+    visual = {"sim_id": "spanish-contrast-lab", "params": {"focus": "past_aspect", "scene": scene}}
+    return visual if render_sims.parse_sim(json.dumps(visual, ensure_ascii=False)) else None
 
 
 def _math_text(message):
@@ -185,9 +225,13 @@ def independent_interval_task(message):
 
 
 def select(course, message, requested_mode, approach):
-    if (course != "math-analysis" or requested_mode not in ("auto", "default") or approach != "default"
+    if (requested_mode not in ("auto", "default") or approach != "default"
             or len(message) > 1500 or _EXCLUDED.search(message)
-            or tutor_modes.withholds_teaching_reference(message)):
+            or tutor_modes.withholds_teaching_reference(message, course_id=course)):
+        return None
+    if course == "spanish":
+        return _spanish_past_scene(message)
+    if course != "math-analysis":
         return None
     text = _math_text(message)
     if tutor_modes.requests_function_samples(text):
