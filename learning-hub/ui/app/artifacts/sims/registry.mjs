@@ -1,5 +1,6 @@
 /** Registry & hydrator for offline parameterized `lh-sim` widgets. */
 import {h, replace} from '../../dom.mjs';
+import {enhanceCode} from '../../render-client.mjs';
 import * as sequenceTolerance from './sequence-tolerance.mjs';
 import * as distanceLine from './absolute-distance-line.mjs';
 import * as bayes from './bayes-explorer.mjs';
@@ -206,13 +207,42 @@ export function appendFormattedExplorer(root, result) {
     dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}}));
 }
 
+const SIMULATOR_ID_ATTRIBUTE = /^(?:name|type|sim_id|simulator|sim|id|kind|widget)$/i;
+
 function typedConv2dPlaceholder(node) {
   if ([...node.children].some(child => child.tagName !== 'BR')) return false;
   const marker = /^<lh-sim\s+((?:[a-z][\w-]*\s*=\s*(?:"[^"<>]*"|'[^'<>]*')\s*)+)>\s*<\/lh-sim>$/i.exec(node.textContent.trim());
   if (!marker) return false;
   const aliases = [...marker[1].matchAll(/([a-z][\w-]*)\s*=\s*(["'])([\s\S]*?)\2/gi)]
-    .filter(match => /^(?:name|type|sim_id|simulator|sim|id|kind|widget)$/i.test(match[1]));
+    .filter(match => SIMULATOR_ID_ATTRIBUTE.test(match[1]));
   return aliases.length === 1 && aliases[0][3] === 'conv2d-stepper';
+}
+
+function nestedConv2dSource(node, rawReply) {
+  if (!node.textContent.trimStart().startsWith('<lh-sim')) return null;
+  const parts = [];
+  for (const child of node.childNodes) {
+    if (child.nodeType === 3) parts.push(child.textContent);
+    else if (child.localName === 'br') parts.push('\n');
+    else if (child.localName === 'math') {
+      // The renderer retains the original mathematical text in its annotation.
+      const annotation = child.querySelector('annotation[encoding="application/x-tex"]');
+      if (!annotation) return null;
+      parts.push(annotation.textContent);
+    } else return null;
+  }
+  const source = parts.join('').trim();
+  const offset = rawReply.indexOf(source);
+  if (!/^<lh-sim(?=[\s>])[\s\S]+<\/lh-sim>$/.test(source) || /<\?|<!/.test(source)
+      || offset < 0 || !/(?:^|\n\s*\n)[ \t]*$/.test(rawReply.slice(0, offset))
+      || !/^(?:[ \t]*\n\s*\n|\s*$)/.test(rawReply.slice(offset + source.length))) return null;
+  const win = node.ownerDocument.defaultView;
+  const parsed = new win.DOMParser().parseFromString(source, 'text/xml');
+  const root = parsed.documentElement;
+  if (root.localName !== 'lh-sim' || parsed.querySelector('parsererror') || !root.children.length) return null;
+  const identifiers = [root, ...root.querySelectorAll('simulator')].flatMap(el =>
+    [...el.attributes].filter(attr => SIMULATOR_ID_ATTRIBUTE.test(attr.name)).map(attr => attr.value));
+  return identifiers.length && identifiers.every(id => id === 'conv2d-stepper') ? source : null;
 }
 
 function isGeneratedHtmlSource(source) {
@@ -223,11 +253,27 @@ function isGeneratedHtmlSource(source) {
     && /<(?:button|input|select|canvas|svg)\b/i.test(source);
 }
 
-function presentConv2d(root, visual) {
+function discloseWorkedSource(block, title) {
+  const disclosure = h('details', {dataset: {part: 'worked-visual-source'}}, h('summary', {text: title}));
+  block.replaceWith(disclosure);
+  disclosure.append(block);
+  return disclosure;
+}
+
+function presentConv2d(root, visual, rawReply) {
   let placed = false;
   for (const node of root.querySelectorAll('p, pre.md-code[data-lang="html"]')) {
     if (node.closest('blockquote,details')) continue;
     if (node.tagName === 'P') {
+      const source = node.parentElement === root ? nestedConv2dSource(node, rawReply) : null;
+      if (source) {
+        if (!placed) node.before(visual);
+        placed = true;
+        const pre = h('pre', {class: 'md-code', dataset: {lang: 'xml'}}, h('code', {text: source}));
+        node.replaceWith(pre);
+        enhanceCode(discloseWorkedSource(pre, 'Generated simulator source'), {win: root.ownerDocument.defaultView});
+        continue;
+      }
       if (!typedConv2dPlaceholder(node)) continue;
       if (!placed) node.before(visual);
       placed = true;
@@ -239,14 +285,12 @@ function presentConv2d(root, visual) {
     const block = node.closest('.lh-code') || node;
     if (!placed) block.before(visual);
     placed = true;
-    const disclosure = h('details', {dataset: {part: 'worked-visual-source'}}, h('summary', {text: 'Generated HTML source'}));
-    block.replaceWith(disclosure);
-    disclosure.append(block);
+    discloseWorkedSource(block, 'Generated HTML source');
   }
 }
 
 /** Reuse a matching card or add the app's exact learner-selected inputs. */
-export function appendWorkedVisual(root, raw) {
+export function appendWorkedVisual(root, raw, rawReply = '') {
   const target = normalizeSpec(raw);
   const visualTypes = {
     'absolute-distance-line': {title: 'Distance on the number line', params: ['center', 'radius', 'relation']},
@@ -278,5 +322,5 @@ export function appendWorkedVisual(root, raw) {
     h('p', {class: 'lh-small', text: 'Interactive visual from Learning Hub'}),
     h('section', {class: 'lh-sim lh-sim-host', dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}}));
   root.append(visual);
-  if (target.sim_id === 'conv2d-stepper') presentConv2d(root, visual);
+  if (target.sim_id === 'conv2d-stepper') presentConv2d(root, visual, rawReply);
 }

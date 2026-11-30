@@ -90,3 +90,41 @@ def test_source_disclosure_and_exact_placeholder_stay_scoped_to_authoritative_tu
     expect(older.get_by_role("button", name="Copy this code")).to_be_visible()
     expect(older.get_by_text(marker, exact=True)).to_be_visible()
     assert_clean(context)
+
+
+def test_exact_nested_simulator_source_copies_literal_attributes_and_leaves_other_text(harness, tmp_path):
+    question = ("Interactive cross-correlation with no flip. Input [[2,-1,0,3],[1,4,2,-2],[0,3,5,1]]. "
+                "Kernel [[0,2],[-1,0.5]], stride 1, zero padding of 1.")
+    visual = select("computer-vision", question, "default", "default")
+    source = ('<lh-sim id="conv2d-stepper">\n<simulator name="conv2d-stepper">\n'
+              '<control name="next" label="Next window →"/>\n<control name="prev" label="← Previous window"/>\n'
+              '</simulator>\n</lh-sim>')
+    mixed = '<lh-sim id="conv2d-stepper"><simulator name="other-widget"><control/></simulator></lh-sim>'
+    broken = '<lh-sim id="conv2d-stepper"><simulator name="conv2d-stepper"></lh-sim>'
+    about = 'Here is a tag in an ordinary instruction: <lh-sim id="conv2d-stepper"><config/></lh-sim>.'
+    snippet = '<lh-sim id="conv2d-stepper"><config kind="illustration"/></lh-sim>'
+    answer = (f"Compare the first two windows.\n\n{source}\n\nUse Next step.\n\n{mixed}\n\n{broken}\n\n"
+              f"{about}\n\n```xml\n{snippet}\n```")
+    rows = [
+        {"role": "user", "seq": 1, "content": question, "meta": {"learningHubWorkedVisual": visual}},
+        {"role": "assistant", "seq": 2, "content": answer, "meta": {"turn_stats": {"stop_reason": "stop"}}},
+        {"role": "done", "seq": 3},
+    ]
+    init = "Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => {window.__copied=t}}});"
+    context, page = boot(harness, tmp_path, {"initialRows": rows}, viewport=(390, 844), init=init)
+    reply = page.locator('#lh-panel-tutor .lh-log li[data-role="assistant"]')
+    detail = reply.locator('[data-part="worked-visual-source"]')
+    expect(detail).to_have_count(1)
+    assert detail.evaluate("el => el.previousElementSibling?.dataset.part") == "worked-visual"
+    assert "<control name=\"next\"" not in reply.inner_text()
+    for untouched in ('Use Next step.', mixed, broken, about, snippet):
+        expect(reply.get_by_text(untouched, exact=True)).to_be_visible()
+    summary = detail.get_by_text('Generated simulator source', exact=True)
+    summary.press('Enter')
+    assert detail.locator('pre code').text_content() == source
+    detail.get_by_role('button', name='Copy this code').press('Enter')
+    assert page.evaluate('window.__copied') == source
+    expect(detail.locator('lh-sim, simulator, control')).to_have_count(0)
+    reply.get_by_role('button', name='Next step', exact=True).press('Enter')
+    expect(reply.locator('.lh-sim-readout')).to_contain_text('= -2.5 (step 2/')
+    assert_clean(context)

@@ -1267,7 +1267,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             });
             if (next.replyVisual && !staged.dataset.truncated) {
               if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
-              else if (!scenario) appendWorkedVisual(staged, next.replyVisual);
+              else if (!scenario) appendWorkedVisual(staged, next.replyVisual, next.content);
             }
             for (const comparison of staged.querySelectorAll('[data-part="scenario"][data-mode="compare"]')) {
               const group = uid('lh-scenario');
