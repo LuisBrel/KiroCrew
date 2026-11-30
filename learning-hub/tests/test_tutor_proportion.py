@@ -36,6 +36,8 @@ def fence(data):
     ('Give me two independent sliders to adjust the terrain elevation and the horizontal run at 50 m.', None),
     ('Use a slider for a unit price of €2 and let me drag and drop expense items.', None),
     ('Slide between dates.', None), ('Give me a slider to change the elevation.', None),
+    ('A cycle route is 54 km. Compare its speed at 2 hours. Do not use a slider.', None),
+    (PRICE + ' No number inputs, please.', None),
     (PRICE + ' Plain text only.', None), (PRICE + ' Skip the controls.', None),
     ('Use only the table below. ' + CONTOUR, None), (LEVER + ' Wait for my attempt.', None),
     (LEVER + ' Let me work through it independently.', None),

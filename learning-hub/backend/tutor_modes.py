@@ -843,7 +843,7 @@ _SCENARIO_REVEAL = re.compile(
 _DECLINES_SCENARIO = re.compile(
     r"\b(?:plain[- ]text|text[- ]only|only text|just text|no markdown|nur (?:klartext|text)|solo texto)\b|"
     r"\b(?:no|without|skip|omit|don['’]t|do not|sin|ohne|keine?|no uses)\b[^.!?\n]{0,25}"
-    r"\b(?:widgets?|controls?|buttons?|interactive|interactiv[oa]|interaktiv\w*|botones?|schaltflächen)\b", re.I,
+    r"\b(?:widgets?|controls?|buttons?|sliders?|(?:range|number) inputs?|interactive|interactiv[oa]|interaktiv\w*|botones?|schieberegler|deslizador(?:es)?|schaltflächen)\b", re.I,
 )
 _SCENARIO_REQUIRES_OTHER_CONTROL = re.compile(
     r"\b(?:drag[- ]and[- ]drop|slider|continuous(?:ly)?|free[- ]form|drag|scrub|sort the|sorting game|"
