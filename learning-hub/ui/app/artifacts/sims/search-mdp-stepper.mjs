@@ -80,13 +80,21 @@ export function mount(host, spec) {
   const grid = spec.params?.grid || [[0, 0, 0, 0], [0, 1, 1, 0], [0, 0, 0, 0]];
   const start = spec.params?.start || [0, 0];
   const goal = spec.params?.goal || [grid.length - 1, grid[0].length - 1];
-  let stepIdx = spec.params?.step ?? 0;
+  const savedStep = spec.params?.step;
+  // Saved steps indexed the expansion snapshots. BFS now has a frame before them.
+  let stepIdx = savedStep === undefined ? 0 : savedStep + (algo === 'bfs' ? 1 : 0);
 
   function traceSearch() {
     const rows = grid.length, cols = grid[0].length, hFn = (r, c) => Math.abs(r - goal[0]) + Math.abs(c - goal[1]);
     const pq = [{r: start[0], c: start[1], g: 0, h: hFn(start[0], start[1]), path: [start]}];
+    const bfs = algo === 'bfs';
+    const discovered = bfs ? new Set([start.join(',')]) : null;
     const visited = new Set(), states = [];
-    while (pq.length && states.length < 36) {
+    function snapshot(current, path, g) {
+      states.push({cur: current, visited: new Set(visited), frontier: pq.map(n => `${n.r},${n.c}`), path, g});
+    }
+    if (bfs) snapshot('', [start], 0);
+    while (pq.length && visited.size < 36) {
       if (algo === 'ucs') pq.sort((a, b) => a.g - b.g);
       else if (algo === 'greedy') pq.sort((a, b) => a.h - b.h);
       else if (algo === 'astar') pq.sort((a, b) => (a.g + a.h) - (b.g + b.h));
@@ -94,14 +102,21 @@ export function mount(host, spec) {
       const key = `${cur.r},${cur.c}`;
       if (visited.has(key)) continue;
       visited.add(key);
-      states.push({cur: key, visited: new Set(visited), frontier: pq.map(n => `${n.r},${n.c}`), path: cur.path, g: cur.g});
-      if (cur.r === goal[0] && cur.c === goal[1]) break;
+      if (!bfs) snapshot(key, cur.path, cur.g);
+      if (cur.r === goal[0] && cur.c === goal[1]) {
+        if (bfs) snapshot(key, cur.path, cur.g);
+        break;
+      }
       for (const [dr, dc] of DIRS) {
         const nr = cur.r + dr, nc = cur.c + dc;
-        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === 0 && !visited.has(`${nr},${nc}`)) {
+        const next = `${nr},${nc}`;
+        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] === 0
+            && !visited.has(next) && !discovered?.has(next)) {
           pq.push({r: nr, c: nc, g: cur.g + 1, h: hFn(nr, nc), path: [...cur.path, [nr, nc]]});
+          discovered?.add(next);
         }
       }
+      if (bfs) snapshot(key, cur.path, cur.g);
     }
     return states;
   }
@@ -137,7 +152,14 @@ export function mount(host, spec) {
         }
       }
     }
-    readout.textContent = `${algo.toUpperCase()} step ${stepIdx + 1}/${states.length} · expanded=${st.visited.size} · frontier=${st.frontier.length} · path cost=${st.g ?? 0}`;
+    const bfs = algo === 'bfs';
+    const step = bfs ? stepIdx : stepIdx + 1;
+    const total = bfs ? states.length - 1 : states.length;
+    readout.textContent = `${algo.toUpperCase()} step ${step}/${total} · expanded=${st.visited.size} · frontier=${st.frontier.length} · path cost=${st.g ?? 0}`;
+    if (bfs) {
+      const cells = st.frontier.map(cell => `(${cell})`).join(', ');
+      readout.textContent += ` · queue: ${cells || 'empty'}`;
+    }
   }
 
   const prevBtn = button('Back', {cls: 'lh-btn-sm', onClick: () => { stepIdx -= 1; drawSearch(); }});
