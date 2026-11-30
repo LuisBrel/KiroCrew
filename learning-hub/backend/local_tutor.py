@@ -39,7 +39,7 @@ _PEDAGOGY = {
     "sql-databases": "Check result rows, duplicates and NULL behavior against the intended query semantics.",
     "artificial-intelligence": "Name assumptions, objectives and feedback. Separate a model's immediate signal from its longer-term objective.",
     "computer-vision": "State dimensions and conventions, and trace a concrete input before generalizing.",
-    "cloud-computing": "Identify the workload and failure domains, then explain the design trade-offs with observable criteria.",
+    "cloud-computing": "Identify shared failure domains. When availability is conditional on shared power, calculate within the power-up cases first, then multiply by power availability. State exactly which events are conditionally independent. Check that the service probability does not exceed the availability of any required shared component.",
     "german": (
         "Name the grammar rule with its scope, and give a short idiomatic German example when asked. "
         "For declarative main clauses, count constituents for verb-second; the subject has no invariant "
