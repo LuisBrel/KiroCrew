@@ -17,7 +17,7 @@ LEVER = {'mode': 'proportion', 'title': 'Lever torque', 'operation': 'multiply',
          'constant': {'label': 'Right force', 'unit': 'N', 'value': 2},
          'result': {'label': 'Right torque', 'unit': 'N·m', 'format': 'decimal'},
          'reference': {'label': 'Left torque', 'value': 1.2},
-         'prediction': 'What torque do you expect at this distance?'}
+         'prediction': {'target': 'result', 'prompt': 'What torque do you expect at this distance?'}}
 
 
 def test_mobile_changes_only_the_authorized_transcript_widget(harness, tmp_path):
@@ -123,4 +123,52 @@ def test_exact_product_and_negative_division_compare_the_named_reference(harness
     two.get_by_role('slider', name='Displacement (m)').press('ArrowRight')
     expect(two.get_by_text('Velocity: −2 m/s. Velocity is higher than Reference velocity (−3 m/s).', exact=True)).to_be_visible()
     assert marker.bounding_box()['x'] > reference.bounding_box()['x']
+    assert_clean(ctx)
+
+
+def test_input_prediction_checks_the_guessed_setting_with_matching_units(harness, tmp_path):
+    data = deepcopy(LEVER)
+    data['constant']['value'] = 3
+    data['reference']['value'] = 2.25
+    data['prediction'] = {'target': 'input', 'prompt': 'What right arm distance gives equal torque?'}
+    ctx, page = boot(harness, tmp_path, {'initialRows': turn(1, data)}, viewport=(390, 844))
+    card = page.get_by_role('region', name='Lever torque')
+    guess = card.get_by_role('spinbutton', name='Your predicted setting (m)')
+    entry = card.get_by_role('spinbutton', name='Set Right arm distance (m)')
+    slider = card.get_by_role('slider', name='Right arm distance (m)')
+    output = card.locator('[data-part="proportion-result"]')
+    plot = card.locator('[data-part="proportion-chart"]')
+    reveal = card.get_by_role('button', name='Reveal result')
+    expect(output).to_be_hidden()
+    expect(plot).to_be_hidden()
+    guess.fill('0.72')
+    expect(reveal).to_be_disabled()
+    expect(guess).to_have_attribute('aria-invalid', 'true')
+    expect(slider).to_have_value('0.3')
+    guess.fill('0.5')
+    assert guess.get_attribute('aria-invalid') is None
+    reveal.press('Enter')
+    expect(entry).to_have_value('0.5')
+    expect(output).to_contain_text('Right torque: 1.5 N·m. Right torque is lower than Left torque (2.25 N·m). Your predicted setting: 0.5 m.')
+    guess.fill('0.75')
+    expect(output).to_be_hidden()
+    expect(plot).to_be_hidden()
+    expect(entry).to_have_value('0.5')
+    reveal.press('Space')
+    expect(entry).to_have_value('0.75')
+    expect(slider).to_have_attribute('aria-valuetext', '0.75 m')
+    expect(output).to_contain_text('Right torque: 2.25 N·m. Right torque equals Left torque (2.25 N·m). Your predicted setting: 0.75 m.')
+    expect(guess).to_have_value('0.75')
+    assert_clean(ctx)
+
+
+def test_legacy_untyped_prediction_remains_unit_neutral(harness, tmp_path):
+    data = {**LEVER, 'prediction': 'How far to the right of the pivot should you place the force?'}
+    ctx, page = boot(harness, tmp_path, {'initialRows': turn(1, data)})
+    card = page.get_by_role('region', name='Lever torque')
+    guess = card.get_by_role('spinbutton', name='Your prediction', exact=True)
+    guess.fill('0.6')
+    card.get_by_role('button', name='Reveal result').click()
+    expect(card.locator('[data-part="proportion-result"]')).to_contain_text('Your prediction: 0.6.')
+    expect(card.get_by_role('slider')).to_have_value('0.3')
     assert_clean(ctx)

@@ -41,8 +41,11 @@ def guidance(message):
         'Set result.format to percent for a ratio expressed as a percentage, or decimal otherwise. A percent reference '
         'is the raw ratio, such as 0.1 for 10%. If the learner named a fixed comparator, include '
         '"reference":{"label":"Comparator name","value":0.1} with its actual result. All units are plain text. '
-        'If the learner wants to predict before checking, include "prediction":"One question to predict" and keep '
-        'the result and comparison out of the surrounding reply. The app computes and reveals them locally.' + staged + ' '
+        'If the learner wants to predict before checking, include "prediction":{"target":"result","prompt":"Question"} '
+        'for a prediction of the computed quantity. Use target "input" when the learner predicts the input value '
+        'that balances or equals a fixed reference. Include that reference and allow the learner’s intended settings '
+        'in the input range. The check applies an input prediction and shows its result relative to the reference. '
+        'Keep the answer out of the surrounding reply. The app computes and reveals it locally.' + staged + ' '
         'This control adjusts one quantity and displays the result. Use an appropriate text alternative for other '
         'operations or controls. Omit raw HTML and code for the control. Use the learner’s language.\n'
         '```lh-scenario\n'
@@ -96,8 +99,12 @@ def validate(data, text):
     if ((operation == 'constant-over-input' and low <= 0 <= high)
             or (operation == 'input-over-constant' and not constant)):
         raise ValueError('Division by zero')
-    if result['format'] not in ('decimal', 'percent') or (result['format'] == 'percent' and result['unit'] != '%'):
+    if result['format'] not in ('decimal', 'percent'):
         raise ValueError('Unsupported result format')
+    if result['format'] == 'percent':
+        if result['unit'] not in ('', '%'):
+            raise ValueError('Percent format requires a percent unit')
+        result = {**result, 'unit': '%'}
     cleaned = {'operation': operation, 'input': {**quantity(source), **{k: source[k] for k in ('min', 'max', 'step', 'value')}},
                'constant': {**quantity(fixed), 'value': fixed['value']},
                'result': {**quantity(result), 'format': result['format']}}
@@ -106,5 +113,13 @@ def validate(data, text):
         _number(reference['value'])
         cleaned['reference'] = {'label': label(reference['label']), 'value': reference['value']}
     if 'prediction' in data:
-        cleaned['prediction'] = label(data['prediction'], 240)
+        prediction = data['prediction']
+        if isinstance(prediction, str):
+            cleaned['prediction'] = label(prediction, 240)
+        else:
+            _shape(prediction, {'target', 'prompt'})
+            target = prediction['target']
+            if target not in ('input', 'result') or (target == 'input' and 'reference' not in cleaned):
+                raise ValueError('Unsupported prediction target')
+            cleaned['prediction'] = {'target': target, 'prompt': label(prediction['prompt'], 240)}
     return cleaned

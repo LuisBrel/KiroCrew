@@ -68,7 +68,8 @@ def test_ordinary_tutor_provider_receives_bound_contract(monkeypatch, local):
         assert prompt.count('```lh-scenario') == int(expected)
         if expected:
             assert 'Copy the actual given quantities and units' in prompt
-            assert 'The app computes and reveals them locally' in prompt
+            assert 'The app computes and reveals it locally' in prompt
+            assert '"target":"result"' in prompt and 'Use target "input"' in prompt
 
 
 def test_renderer_emits_only_valid_data_for_an_authorized_completed_mode():
@@ -85,11 +86,32 @@ def test_renderer_emits_only_valid_data_for_an_authorized_completed_mode():
     assert 'lh-scenario' not in rb.render_text(fence(data)[:-3], scenario='proportion')['html']
 
 
+def test_percent_format_supplies_a_blank_unit_for_either_adjusted_hill():
+    data = deepcopy(SPEC)
+    data['input'].update(label='Hill B horizontal distance', value=600, step=50)
+    data['result'].update(label='Hill B average grade', unit='')
+    data['reference'].update(label='Hill A average grade (200 m)', value=0.3)
+    html = rb.render_text(fence(data), scenario='proportion')['html']
+    assert 'data-mode="proportion"' in html and '&quot;unit&quot;: &quot;%&quot;' in html
+    assert 'Hill B horizontal distance' in html and 'Hill A average grade (200 m)' in html
+
+
+def test_input_prediction_requires_a_fixed_reference_and_known_target():
+    data = {**SPEC, 'prediction': {'target': 'input', 'prompt': 'Which run will match the other slope?'}}
+    actual = rb.render_text(fence(data), scenario='proportion')['html']
+    assert 'data-mode="proportion"' in actual and '&quot;target&quot;: &quot;input&quot;' in actual
+    del data['reference']
+    assert 'could not be displayed' in rb.render_text(fence(data), scenario='proportion')['html']
+    data['prediction']['target'] = 'result'
+    assert 'data-mode="proportion"' in rb.render_text(fence(data), scenario='proportion')['html']
+
+
 @pytest.mark.parametrize(('key', 'value'), [
     ('operation', 'eval'), ('operation', []), ('constant.value', True), ('constant.value', float('nan')),
     ('constant.value', 2_000_000), ('input.value', 212), ('input.step', 0), ('input.min', 0),
     ('input.max', 806), ('input.step', 0.01), ('input.label', ''), ('reference.value', '0.1'),
-    ('result.unit', 'm'), ('prediction', {'html':'<script>alert(1)</script>'}), ('onClick', 'alert(1)'),
+    ('result.unit', 'm'), ('result.unit', None), ('prediction', {'html':'<script>alert(1)</script>'}),
+    ('prediction', {'target':'both','prompt':'Guess'}), ('onClick', 'alert(1)'),
 ])
 def test_invalid_specs_leave_a_safe_unavailable_note(key, value):
     data = deepcopy(SPEC)

@@ -23,7 +23,9 @@ function config(node) {
     if (!Object.hasOwn(operations, operation)
         || ![input, constant, result].every(x => typeof x?.label === 'string' && typeof x.unit === 'string')
         || !['decimal', 'percent'].includes(result.format)
-        || (prediction !== undefined && typeof prediction !== 'string')
+        || (prediction !== undefined && typeof prediction !== 'string' &&
+          (typeof prediction?.prompt !== 'string' || !['result', 'input'].includes(prediction.target)
+            || (prediction.target === 'input' && !reference)))
         || (reference !== undefined && (typeof reference?.label !== 'string' || ticks(reference.value) === null))) return null;
     const [low, high, step, start, fixed] = [input.min, input.max, input.step, input.value, constant.value].map(ticks);
     if ([low, high, step, start, fixed].includes(null) || low > start || start > high || low >= high || step <= 0n
@@ -79,16 +81,22 @@ function comparisonChart(result, reference, evaluate, low, high) {
 
 function mount(node, {spec, fixed, low, high, step, start}) {
   const {input, constant, result, operation, reference, prediction} = spec;
+  const target = typeof prediction === 'string' ? null : prediction?.target;
+  const prompt = typeof prediction === 'string' ? prediction : prediction?.prompt;
+  const guessUnit = target === 'input' ? input.unit : target === 'result' ? result.unit : '';
+  const guessLabel = target === 'input' ? 'Your predicted setting' : 'Your prediction';
   let current = start;
   const rangeId = uid('lh-proportion-range'), entryId = uid('lh-proportion-number');
   const statusId = uid('lh-proportion-status'), guessId = uid('lh-proportion-guess');
-  const bounds = {min: input.min, max: input.max, step: input.step, value: input.value};
-  const slider = h('input', {id: rangeId, type: 'range', ...bounds});
-  const entry = h('input', {id: entryId, type: 'number', ...bounds,
+  const bounds = {min: input.min, max: input.max, step: input.step};
+  const slider = h('input', {id: rangeId, type: 'range', ...bounds, value: input.value});
+  const entry = h('input', {id: entryId, type: 'number', ...bounds, value: input.value,
     attrs: {inputmode: 'decimal', 'aria-describedby': statusId}});
   const error = h('p', {id: statusId, class: 'lh-feedback', attrs: {role: 'status'}});
   const readout = h('p', {dataset: {part: 'proportion-result'}, attrs: {role: 'status', 'aria-atomic': 'true', tabindex: '-1'}});
-  const guess = prediction ? h('input', {id: guessId, type: 'number', step: 'any', attrs: {inputmode: 'decimal'}}) : null;
+  const guessError = target === 'input' ? h('p', {id: uid('lh-proportion-guess-status'), class: 'lh-feedback', attrs: {role: 'status'}}) : null;
+  const guess = prediction ? h('input', {id: guessId, type: 'number', ...(target === 'input' ? bounds : {step: 'any'}),
+    attrs: {inputmode: 'decimal', 'aria-describedby': guessError?.id}}) : null;
   const reveal = prediction ? h('button', {type: 'button', class: 'lh-btn', text: 'Reveal result', disabled: true}) : null;
   readout.hidden = Boolean(prediction);
 
@@ -105,21 +113,33 @@ function mount(node, {spec, fixed, low, high, step, start}) {
     const calculated = `${result.label}: ${formatted(value, divisor, result)}.`;
     const comparison = reference ? ` ${result.label} ${relation} ${reference.label} (${formatted(ref, scale, result)}).` : '';
     const predicted = guess && Number.isFinite(guess.valueAsNumber)
-      ? ` Your prediction: ${withUnit(number.format(guess.valueAsNumber), result.unit)}.` : '';
+      ? ` ${guessLabel}: ${withUnit(number.format(guess.valueAsNumber), guessUnit)}.` : '';
     readout.textContent = calculated + comparison + predicted;
     chart?.update([value, divisor]);
   }
 
-  function setValue(next) {
+  function hideResult() {
+    readout.hidden = true;
+    readout.textContent = '';
+    if (chart) chart.node.hidden = true;
+    if (fixedReference) fixedReference.hidden = false;
+  }
+
+  const rangeMessage = `Use a value from ${number.format(input.min)} to ${number.format(input.max)} in steps of ${number.format(input.step)}.`;
+  function inputTick(value) {
+    const next = ticks(value);
+    return next !== null && next >= low && next <= high && (next - low) % step === 0n ? next : null;
+  }
+
+  function setValue(next, {keepPrediction = false} = {}) {
     if (next !== current) {
       current = next;
-      if (guess) {
+      if (guess && !keepPrediction) {
         guess.value = '';
+        guess.removeAttribute('aria-invalid');
+        if (guessError) guessError.textContent = '';
         reveal.disabled = true;
-        readout.hidden = true;
-        readout.textContent = '';
-        if (chart) chart.node.hidden = true;
-        if (fixedReference) fixedReference.hidden = false;
+        hideResult();
       }
     }
     slider.value = entry.value = String(Number(current) / precision);
@@ -129,22 +149,33 @@ function mount(node, {spec, fixed, low, high, step, start}) {
     if (!readout.hidden) updateReadout();
   }
 
-  slider.addEventListener('input', () => setValue(ticks(slider.valueAsNumber) ?? current));
+  slider.addEventListener('input', () => setValue(inputTick(slider.valueAsNumber) ?? current));
   entry.addEventListener('input', () => {
-    const next = ticks(entry.valueAsNumber);
-    if (next === null || next < low || next > high || (next - low) % step) {
+    const next = inputTick(entry.valueAsNumber);
+    if (next === null) {
       entry.setAttribute('aria-invalid', 'true');
-      error.textContent = `Use a value from ${number.format(input.min)} to ${number.format(input.max)} in steps of ${number.format(input.step)}.`;
+      error.textContent = rangeMessage;
       return;
     }
     setValue(next);
   });
   guess?.addEventListener('input', () => {
-    reveal.disabled = !Number.isFinite(guess.valueAsNumber);
-    if (!readout.hidden) updateReadout();
+    hideResult();
+    reveal.disabled = target === 'input' ? inputTick(guess.valueAsNumber) === null : !Number.isFinite(guess.valueAsNumber);
+    if (guessError) {
+      const invalid = reveal.disabled && Boolean(guess.value || guess.validity.badInput);
+      if (invalid) guess.setAttribute('aria-invalid', 'true');
+      else guess.removeAttribute('aria-invalid');
+      guessError.textContent = invalid ? rangeMessage : '';
+    }
   });
   reveal?.addEventListener('click', () => {
     if (reveal.disabled) return;
+    if (target === 'input') {
+      const next = inputTick(guess.valueAsNumber);
+      if (next === null) return;
+      setValue(next, {keepPrediction: true});
+    }
     readout.hidden = false;
     if (chart) chart.node.hidden = false;
     if (fixedReference) fixedReference.hidden = true;
@@ -159,8 +190,8 @@ function mount(node, {spec, fixed, low, high, step, start}) {
       h('label', {attrs: {for: rangeId}, text: label(input.label, input.unit)}), slider,
       h('label', {attrs: {for: entryId}, text: label(`Set ${input.label}`, input.unit)}), entry),
     error,
-    ...(guess ? [h('p', {text: prediction}), h('div', {class: 'lh-proportion-controls'},
-      h('label', {attrs: {for: guessId}, text: label('Your prediction', result.unit)}), guess, reveal)] : []),
+    ...(guess ? [h('p', {text: prompt}), h('div', {class: 'lh-proportion-controls'},
+      h('label', {attrs: {for: guessId}, text: label(guessLabel, guessUnit)}), guess, reveal), guessError] : []),
     readout,
     chart?.node,
   ];
