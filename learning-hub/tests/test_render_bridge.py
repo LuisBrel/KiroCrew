@@ -517,6 +517,32 @@ def test_study_wording_applies_only_to_the_matching_published_atom(eng, monkeypa
     assert original in path.read_text()
 
 
+def test_published_oop_summary_distinguishes_an_inherited_match_from_extra_delegation(eng, monkeypatch, tmp_path):
+    original = ("Inheritance shares behavior along an is-a hierarchy, whereas composition builds complex components "
+                "from smaller collaborators (has-a) and delegates work. Polymorphism lets interchangeable implementations "
+                "honor a shared interface. For an ordinary method call, look up the method in the class of the actual "
+                "object and follow that class’s method resolution order (MRO). The first matching implementation runs. "
+                "A parent implementation is not called automatically.")
+    guide = eng["learner_view"].learner_view({"units": [{"sections": [
+        {"number": "1.1", "title": "Another lesson", "summary": original},
+        {"number": "1.2", "title": "Method dispatch", "summary": original, "explanation": "A separate explanation."},
+    ]}]})
+    course = "oop-functional-python"
+    path = tmp_path / "guides" / course / "learner_view.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(guide), encoding="utf-8")
+    before = path.read_bytes()
+    monkeypatch.setattr(rb, "_app_data", lambda: tmp_path)
+    section = rb.study_section(course, "s-1-2", engines=eng)
+    assert section["source"] == "published"
+    text = "including an inherited one when no earlier class in the MRO defines the method"
+    assert text in section["html"] and "running it does not also run a base implementation" in section["html"]
+    reference = rb.teaching_reference(course, "u1", "s-1-2")
+    assert text in reference["summary"] and reference["explanation"] == "A separate explanation."
+    assert rb.teaching_reference(course, "u1", "s-1-1")["summary"] == original
+    assert path.read_bytes() == before
+
+
 def test_study_wording_preserves_untouched_text_that_references_an_edited_atom(eng, monkeypatch, tmp_path):
     from hashlib import sha256
     import study_wording

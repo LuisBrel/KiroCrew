@@ -563,6 +563,10 @@ def match_artifact_binding(course_id: str, user_message: str) -> str | None:
 
 MAX_BRIEF_CHARS = 6000
 
+_INSTANCE_DISPATCH = re.compile(
+    r"\b(?:(?:method dispatch|method resolution order|mro|overrid\w*|inheritance|inherited methods?|"
+    r"subclass(?:es)?|base (?:class|method|implementation)|parent methods?)\b|super\s*\()", re.I,
+)
 _FLASHCARD_CREATION = re.compile(
     r"\b(?:create|make|write|generate|draft|save|build|give me|erstelle|schreibe|speichere|crea|haz|escribe|guarda)\b"
     r"[^.\n]{0,85}\b(?:flash\s*cards|lernkarten|tarjetas)\b", re.IGNORECASE,
@@ -697,6 +701,17 @@ def coaching_frame(
                       "to decide, and who will carry out the action if approved. Address the request to the authorized "
                       "decision-maker. If that addressee is unknown, state the missing authority or recipient information. "
                       "Put any deadline in the request and keep pending actions conditional.")
+    elif (course_id == "oop-functional-python" and _INSTANCE_DISPATCH.search(user_message)
+          and not uses_only_supplied_source(user_message)):
+        if withheld:
+            direction += (" Before supplying a method dispatch exercise, privately check the actual method resolution "
+                          "order and verify that each delegated method exists. Leave the trace and outputs for the learner.")
+        else:
+            direction += (" For an ordinary class-defined instance method, follow the actual method resolution order to "
+                          "the first match, which can be inherited. An override that is already running makes any further "
+                          "delegation explicit. Present `super()` and a named base call as examples. `super()` continues "
+                          "lookup after the class defining the method and may reach a sibling. When giving a code "
+                          "example, check that each delegated method exists and that the trace follows the code.")
     tools = brief.get("available_tools") or {}
     if intent == "mock" and (tools.get("mock_eligibility") or {}).get("status") == "not-enough-practice":
         direction += " A timed paper needs two topics practised separately. Offer one independent practice question on the current objective."

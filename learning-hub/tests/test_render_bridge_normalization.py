@@ -259,6 +259,22 @@ def test_coaching_frame_guides_modality_selection_for_each_course(course_id):
     assert "continue with a suitable in-chat task" in frame
 
 
+def test_oop_dispatch_framing_keeps_inherited_lookup_and_unaided_trace_distinct():
+    lesson = dict(course_id="oop-functional-python", intent="in_chat")
+    frame = tutor_modes.coaching_frame("default", "manual", user_message="How do inherited methods run?", **lesson)
+    assert "first match, which can be inherited" in frame
+    assert "named base call as examples" in frame and "may reach a sibling" in frame
+    unaided = tutor_modes.coaching_frame("coach", "manual", user_message="Give me an MRO trace without answers.", **lesson)
+    assert "privately check the actual method resolution order" in unaided
+    assert "each delegated method exists" in unaided and "Leave the trace and outputs for the learner" in unaided
+    assert "first match, which can be inherited" not in unaided
+    unrelated = tutor_modes.coaching_frame("default", "manual", user_message="Explain pure functions.", **lesson)
+    assert "each delegated method exists" not in unrelated
+    supplied_only = tutor_modes.coaching_frame("default", "manual", **lesson,
+        user_message="Explain method dispatch. Use only this supplied passage.")
+    assert "first match, which can be inherited" not in supplied_only
+
+
 def test_repair_extra_dollars_only_on_a_standalone_tex_line(engines):
     source = r'$$\forall\,\varepsilon > 0,\quad |a_n-L| < \varepsilon.$$$$'
     expected = source[:-2]

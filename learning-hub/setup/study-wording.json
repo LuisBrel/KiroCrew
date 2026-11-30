@@ -184,6 +184,11 @@
         "text": "A BankAccount class describes the data and operations each account has. Two account objects can follow that same class and have different balances. Abstraction lets callers work with essential operations such as deposit and withdraw. Encapsulation keeps the balance and its rules together, so a withdrawal method can reject a change that would put the account into an invalid state."
       },
       {
+        "atom": "/units/0/sections/1/summary",
+        "before_sha256": "fdd9c55d0065a1a928eb90dd1f581128dc8000284b3b8b73e20b3f8294575233",
+        "text": "Inheritance shares behavior along an is-a hierarchy, whereas composition builds complex components from smaller collaborators (has-a) and delegates work. Polymorphism lets interchangeable implementations honor a shared interface. For an ordinary instance method, Python searches the actual object's class and its bases in method resolution order (MRO). The first matching implementation runs, including an inherited one when no earlier class in the MRO defines the method. If an override is the first match, running it does not also run a base implementation. The override can explicitly delegate to another implementation."
+      },
+      {
         "atom": "/units/1/sections/0/summary",
         "before_sha256": "8ff1bd484b4e2157fc09eed8a8a706357166c16656d6a7e5aa2b10d76c1268de",
         "text": "You can store a Python function in a variable, give it to another function, or return it as a result. This is what first-class means. A pure function gives the same result for the same inputs and has no observable side effects. For example, a function can calculate a total from supplied prices without changing the original collection. Immutable inputs can help keep these calculations predictable."

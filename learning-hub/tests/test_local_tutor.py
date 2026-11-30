@@ -295,3 +295,12 @@ def test_german_local_prompt_uses_constituents_and_does_not_fix_subject_position
     system = local_tutor.dialogue([], 'Explain this German sentence.', 'german')[0]['content']
     assert 'count constituents' in system and 'subject has no invariant position' in system
     assert 'finite modal' in system and 'right verb bracket' in system
+
+
+def test_sql_local_prompt_checks_join_fixture_totals_without_revealing_unaided_work():
+    request = 'Give me an independent left join exercise with duplicates.'
+    system = local_tutor.dialogue([], request, 'sql-databases')[0]['content']
+    assert "tally each input row's contribution after the stated predicates" in system
+    assert 'outer-join rows extended with NULLs' in system and 'scoring criterion' in system
+    assert 'Keep the tally private during an unaided exercise' in system
+    assert 'hand-built join fixture' not in local_tutor.dialogue([], request, 'python')[0]['content']

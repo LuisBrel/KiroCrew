@@ -48,7 +48,12 @@ _PEDAGOGY = {
     "math-analysis": "State the relevant hypotheses and distinguish a justified argument from a suggestive example.",
     "python": "Explain behavior with a tiny trace and separate what the code demonstrably does from conjecture.",
     "oop-functional-python": "Follow the actual dispatch or evaluation order and validate examples against it.",
-    "sql-databases": "Check result rows, duplicates and NULL behavior against the intended query semantics.",
+    "sql-databases": (
+        "Check result rows, duplicates and NULL behavior against the intended query semantics. "
+        "For a hand-built join fixture, tally each input row's contribution after the stated predicates, "
+        "including outer-join rows extended with NULLs. Reconcile the stated total and any scoring criterion "
+        "with that tally. Keep the tally private during an unaided exercise."
+    ),
     "artificial-intelligence": "Name assumptions, objectives and feedback. Separate a model's immediate signal from its longer-term objective.",
     "computer-vision": "State dimensions and conventions, and trace a concrete input before generalizing.",
     "cloud-computing": "Identify shared failure domains. When availability is conditional on shared power, calculate within the power-up cases first, then multiply by power availability. State exactly which events are conditionally independent. Check that the service probability does not exceed the availability of any required shared component.",
