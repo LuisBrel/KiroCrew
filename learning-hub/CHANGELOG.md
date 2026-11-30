@@ -2,6 +2,14 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.0 — 2026-11-30 · Study and Tutor
+
+- Open the source slides at the start of a mapped university unit. Use Command-F or Ctrl-F to find words in the current lesson or Tutor chat. Reading width and Study tools are in the header.
+- Auto mode uses the active course, the learner’s objective and observed practice to choose an approach. Tutor can offer an exam exercise, a worksheet, flashcards or a Gemini Live activity. Progress distinguishes independent work, assisted practice and later retrieval.
+- The model picker discovers the configured local models. Inkling and Occamy can receive a pasted image or an image selected with Attach file. When a text-only chat uses OCR, the learner can review and edit the transcription before sending.
+- Preview equations while typing. Worked absolute-value inequalities and sequence tolerances have interactive charts with testable endpoints and cutoffs. The mobile composer leaves more of the conversation available for reading.
+- Study general German from A1 to C1. The general course includes grammar in context, mediation and listening practice. The specialist course offers a speaking task and a criterion in each of its 33 sections.
+
 ## 0.26.28 — 2026-11-24 · Frontier Learning Harness: 18 Native Tutor Actions, 13 Course Simulators & 11-Course Parity
 
 - Expand `backend/tutor_modes.py` and `ui/app/views/tutor.mjs` to cover all 18 native toolbar/coaching/practice `lh-action` handlers (`start_quiz`, `open_guided_study` non-focus, `run_worked_solution` / `run_exam_exercise` non-hijack `fillWithoutHijack`, `start_trivia`, `start_mixed_practice`, `start_mock_exam`, `start_exam_steps`, `open_end_session`, plus existing 9) with 400ms click debounce, anti-meta-narration `DEBATE_CONTRACT`, and explicit Teaching Style × Study Mode orthogonality.
