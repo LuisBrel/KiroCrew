@@ -51,7 +51,8 @@
       "https://grammis.ids-mannheim.de/systematische-grammatik/2841",
       "https://www.duden.de/rechtschreibung/vermeintlich",
       "https://grammis.ids-mannheim.de/fragen/6829",
-      "https://grammis.ids-mannheim.de/rechtschreibung/6202"
+      "https://grammis.ids-mannheim.de/rechtschreibung/6202",
+      "evidence/ids-modal-particles.md"
     ]
   },
   "how_to_use": "Use the B2-to-C1 foundations in Learning Hub if you need a bridge. In this guide, work through academic argumentation and syntax, then adapt the model responses for a different audience. Use Units 10–11 to select and rehearse one exam format at a time. For listening, use the Study player or open listening/index.html in the offline archive. Listen with the transcript closed and compare with the key after your first attempt.",
@@ -22508,7 +22509,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "beb48dfb963f6c830cf775256ced91e5d7feeee64f4db9a1ddfbcb873b74042d",
+    "content_sha256": "a02e32aa8f28bb596b6b5323511a322e166a5387f0c4ac3485a0ae621f4a5bb1",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."

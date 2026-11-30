@@ -71,7 +71,8 @@
       "https://www.goethe.de/de/m/spr/ueb/daa/all/ds0/ds1.html",
       "https://grammis.ids-mannheim.de/vggf/2289",
       "https://grammis.ids-mannheim.de/systematische-grammatik/1361",
-      "https://grammis.ids-mannheim.de/systematische-grammatik/2082"
+      "https://grammis.ids-mannheim.de/systematische-grammatik/2082",
+      "evidence/duden-sein-konjunktiv-ii.md"
     ],
     "excluded_sources": [
       "study_outputs",
@@ -359213,7 +359214,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "3508858e55e311a4f23e5491227a7a74e5910c67533673f977dd0f8e3bdce14a",
+    "content_sha256": "f5614691804511fea063edbf539f41dfe3aa8381d005980bffc449e0f5d28837",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
