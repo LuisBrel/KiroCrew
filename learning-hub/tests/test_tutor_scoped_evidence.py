@@ -301,6 +301,40 @@ def test_native_prompt_keeps_reference_repairs_in_remediation_and_instruction_ou
     assert "Use the installed scope-frame-stepper simulator" not in unaided
     assert "Progress tab under Your sessions with the tutor" in unaided
 
+    message = "This is a new conversation. Explain how closures retain a variable using what I say here."
+    fresh, *_ = turn(message)
+    assert "limit personalization to what the learner has said in this conversation" in fresh
+    assert "Explain the subject with relevant definitions and reasoning from permitted sources" in fresh
+    assert "QUALIFIED-SECTION-RULE" in fresh
+    assert "earlier_course_study" not in fresh
+
+    selected["carry_context"] = True
+    source_only, *_, notes = turn("Use only the following text to explain what is known about closures: "
+                                  "This passage names a nested function but describes no call.")
+    assert '"use_earlier_study": false' in source_only
+    assert "Use only the material the learner designated" in source_only
+    assert "Do not add facts from course notes" in source_only
+    assert "<section_reference>" not in source_only and "<course_source_notes>" not in source_only
+    assert "earlier_course_study" not in source_only and "QUALIFIED-SECTION-RULE" not in source_only
+    assert notes == []
+
+
+def test_review_wait_is_separate_from_actual_elapsed_practice_time(monkeypatch):
+    reference_clock = practice.as_datetime
+    monkeypatch.setattr(practice, "as_datetime", lambda value=None: NOW if value is None else reference_clock(value))
+    attempted = NOW - timedelta(seconds=37)
+    progress = {"attempts": [{"id": "confirmed", "course_id": COURSE, "topic_id": TOPIC,
+                "section_id": SECTION, "session_id": "earlier-session", "result": "pass", "confirmed": True,
+                "support_used": [], "stage": "independent-execution", "review_days": 1,
+                "created_at": attempted.isoformat()}]}
+
+    timing = coaching_engine._protocol_attempts(progress, COURSE, TOPIC, SECTION)["latest_independent_practice"]
+    assert timing == {"attempted_at": practice.iso(attempted), "elapsed_seconds": 37, "interval_days": 1,
+                      "eligible_for_later_check_at": practice.iso(attempted + timedelta(days=1))}
+    assert "latest_independent_practice" not in coaching_engine._protocol_attempts(progress, COURSE, "other-topic", SECTION)
+    progress["attempts"][0]["created_at"] = None
+    assert "latest_independent_practice" not in coaching_engine._protocol_attempts(progress, COURSE, TOPIC, SECTION)
+
 
 @pytest.mark.parametrize("message, withheld", [
     ("Wie kann ich das ohne Notizen üben?", True),
@@ -317,6 +351,18 @@ def test_native_prompt_keeps_reference_repairs_in_remediation_and_instruction_ou
 ])
 def test_no_help_boundary_distinguishes_practice_from_subject_terms(message, withheld):
     assert tutor_modes.withholds_teaching_reference(message) is withheld
+
+
+@pytest.mark.parametrize("message,restricted", [
+    ("Based only on the pasted passage, what claim does the evidence support?", True),
+    ("Stütze dich ausschließlich auf den eingefügten Text.", True),
+    ("Basa tu respuesta únicamente en el texto proporcionado.", True),
+    ("Let's use only this chat. Teach me how an ordered list converges.", False),
+    ("Only explain the argument in this section.", False),
+    ("Erkläre nur den Abschnitt über Modalverben.", False),
+])
+def test_explicit_supplied_source_differs_from_history_or_topic_scope(message, restricted):
+    assert tutor_modes.uses_only_supplied_source(message) is restricted
 
 
 @pytest.mark.parametrize("message,requested", [
@@ -360,6 +406,8 @@ def test_native_local_receives_scoped_language_and_writing_instructions(
     assert outbound.endswith("Learner message:\n" + message)
     assert all(text in outbound for text in expected)
     assert all(text not in outbound for text in excluded)
+    assert "Give new exercises enough concrete inputs to attempt now" in outbound
+    assert "make the task elicit both sides" in outbound
     assert notes == []
 
 

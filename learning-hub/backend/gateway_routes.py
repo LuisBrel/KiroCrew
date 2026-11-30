@@ -625,7 +625,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                        tools=(), local_source=None, reply_metadata=None):
     topic_id = selected.get("topic_id")
     course_record = record.get("course") or {}
-    history = not resource and selected.get("carry_context") is not False
+    supplied_source_only = not resource and _tutor_modes.uses_only_supplied_source(message)
+    history = not resource and not supplied_source_only and selected.get("carry_context") is not False
     tools = _turn_tool_grants(tools, history)
     local = local_source is not None
     model_tools = () if local else tools
@@ -699,7 +700,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             scope["iu_guidelines"] = {"status": "unknown"}
             if approach in _tutor_modes.ASSESSMENT_MODES:
                 scope["iu_guidelines"]["active_assessment_mode"] = approach
-        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards:
+        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards and not supplied_source_only:
             try:
                 response_type = (_spanish_practice.requested_type(message, intent)
                                  if reply_metadata is not None and section
@@ -720,6 +721,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                        "stalled" if trigger == "acute_struggle" and intent == "teaching" else intent)
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
+            and not supplied_source_only
             and not _tutor_modes.withholds_teaching_reference(message)
             and (local or f"@learning-hub:{course}" in model_tools)):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
@@ -759,7 +761,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             excerpt = json.dumps(checks, ensure_ascii=False).replace("<", "\\u003c")
             section_reference += "<source_accuracy_checks>\n" + excerpt + "\n</source_accuracy_checks>\n"
 
-    if learner_evidence := _tutor_context.learner_evidence(brief):
+    if not supplied_source_only and (learner_evidence := _tutor_context.learner_evidence(brief)):
         scope["learner_evidence"] = learner_evidence
     scope["turn_approach"] = approach
     if resource:
@@ -775,7 +777,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             if worked_visual:
                 reply_metadata["learningHubWorkedVisual"] = worked_visual
         tail += _tutor_modes.coaching_frame(
-            approach, "auto" if mode == _tutor_modes.AUTO else "manual", _tutor_context.model_coaching_brief(brief),
+            approach, "auto" if mode == _tutor_modes.AUTO else "manual",
+            {} if supplied_source_only else _tutor_context.model_coaching_brief(brief),
             course_id=course, user_message=message, decision_trigger=trigger,
             turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
             handoff_available=suggestion is not None, worked_visual=worked_visual)
@@ -805,7 +808,11 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Use supplied earlier-course study only when relevant. For an explicit request for learner history, pass the supplied session_id and active history_grant if available. "
         "Use the supplied session for any writes. "
         if history else
-        "Teach from this conversation and course materials. Do not call resume_learning, get_weak_areas, "
+        "Teach from this conversation and permitted course materials. When the learner asks to start fresh, "
+        "limit personalization to what the learner has said in this conversation. Explain the subject with relevant "
+        "definitions and reasoning from permitted sources, and label any original example. Honor a separate "
+        "restriction to specified sources. "
+        "Do not call resume_learning, get_weak_areas, "
         "get_learning_coach_brief, library search or other learner-history tools on this turn. Use the supplied session for any writes. "
     )
     if history and _isolation.KNOWLEDGE_TOOL in model_tools:
@@ -818,8 +825,13 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Use relevant facts from the current study section. For missing course details, "
         "use the granted get_study_section tool with view=overview. " + history_rules
     )
+    if supplied_source_only:
+        grounding = (
+            "Use only the material the learner designated for this answer. Do not add facts from course notes, "
+            "earlier learner history, general knowledge or other tools. If the supplied evidence is too limited, say what it establishes. "
+        )
     review_timing = ""
-    if _tutor_modes.requests_review_timing(message):
+    if not supplied_source_only and _tutor_modes.requests_review_timing(message):
         review_timing = (
             "When explicitly asked to suggest a date and the learner has left the timing open, use the scoped "
             "latest_independent_practice interval when available. Otherwise suggest the course default of "
@@ -829,7 +841,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Answer the learner's objective and preserve their requested response language. " + grounding +
         "Check hypotheses and exceptions before saying "
         "a rule always holds or is the only way. Preserve the learner's stated conditions when making an example. "
-        "Verify that its inputs, steps, outputs and questions agree. When adapting a message for a new "
+        "Verify that its inputs, steps, outputs and questions agree. Give new exercises enough concrete inputs to attempt now. "
+        "Their success criteria should establish the requested skill. If the learner wants to practise a contrast, "
+        "make the task elicit both sides while leaving the choice or solution to the learner. "
+        "When adapting a message for a new "
         "audience, preserve the facts, uncertainty, intent and who is responsible for each action. "
         "Use the learner's requested scope and format for this turn in place of optional lesson steps. "
         "Honor their sentence and question counts. If the learner gives a fixed line count, deliver only those lines. "
@@ -851,7 +866,11 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "current evidence only. An unaided check after a delay shows performance after that actual delay. "
         "Keep the review timing the learner specifies. Offer a date only when asked to plan a review. "
         "For the course's delayed-retention record, eligibility requires an unaided check in a later session "
-        "after the elapsed review interval. " + review_timing +
+        "after the elapsed review interval. For latest_independent_practice, attempted_at is when the attempt happened, "
+        "elapsed_seconds is its age at the record snapshot, interval_days is the configured review wait, and "
+        "eligible_for_later_check_at is the first time a later check can meet the review wait. State an age only when needed "
+        "and elapsed_seconds is available. Never use the configured wait or the eligibility date as the attempt's age. "
+        + review_timing +
         "Transfer and delayed-retention counts describe observations, not mastery. "
         "Replicate no counts from earlier message excerpts or proposed checkpoints. When evidence is missing, "
         "explain the distinction without guessing numbers or saying the learner's record needs a correction. "

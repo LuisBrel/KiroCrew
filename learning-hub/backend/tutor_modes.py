@@ -590,6 +590,16 @@ _WITHHOLDS_ANSWER = re.compile(
 _RETENTION = re.compile(r"\b(?:retention|behalten|langzeitgedächtnis|retenci[oó]n)\b", re.I)
 _PRESENT_CHECK = re.compile(r"\b(?:now|today|right away|immediate(?:ly)?|jetzt|heute|sofort|ahora|hoy|enseguida)\b", re.I)
 _LATER_CHECK = re.compile(r"\b(?:later|tomorrow|next session|später|morgen|nächste[nr]? sitzung|después|mañana|próxima sesión)\b", re.I)
+_SUPPLIED_SOURCE = re.compile(
+    r"\b(?:(?:use|consult|cite|rely on) only|only (?:use|consult|cite|rely on)|based only on) (?:the |this |my )?"
+    r"(?:(?:pasted|quoted|provided|supplied|attached|following) )?(?:text|passage|paragraph|excerpt|document|table|dataset|transcript)\b|"
+    r"\b(?:(?:verwende|nutze|zitiere) (?:bitte )?(?:nur|ausschließlich)|(?:nur|ausschließlich) (?:auf|aus)) "
+    r"(?:den |das |die |dem |der )?(?:eingefügte[nr]? |bereitgestellte[nr]? |zitierten? )?"
+    r"(?:text|auszug|abschnitt|tabelle|datensatz)\b|"
+    r"\b(?:solo|s[oó]lamente|únicamente) (?:en )?(?:el |la )?"
+    r"(?:texto|fragmento|pasaje|tabla|documento|transcripción) (?:proporcionad[oa]|citad[oa]|pegad[oa]|adjunt[oa]|siguiente)\b",
+    re.I,
+)
 _REVIEW_TIMING = re.compile(
     r"(?<!not )(?<!don't )(?<!don’t )(?<!never )\b(?:"
     r"when (?:should|can|could|do) (?:i|we) (?:next )?(?:review|retest|check (?:my |our )?retention)|"
@@ -616,6 +626,11 @@ def unassisted_practice(message):
 
 def withholds_teaching_reference(message):
     return unassisted_practice(message) or bool(_WITHHOLDS_ANSWER.search(message))
+
+
+def uses_only_supplied_source(message):
+    """Recognize an explicit boundary on source material, separate from history."""
+    return bool(_SUPPLIED_SOURCE.search(message))
 
 
 def requests_review_timing(message):

@@ -114,6 +114,7 @@ def test_native_provider_prompt_uses_only_scoped_confirmed_attempts(tmp_path, mo
     assert "later session after the elapsed review interval" in prompt
     assert "Record assessment only after the learner submits work for feedback" in prompt
     assert data["learner_evidence"]["confirmed_protocol"]["latest_independent_practice"]["interval_days"] == 3
+    assert "Never use the configured wait or the eligibility date as the attempt's age" in prompt
     assert "default of 7 days" not in prompt
 
     timing, _ = render(current, "When should I retest this lesson?")
