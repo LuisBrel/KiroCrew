@@ -80,7 +80,8 @@ def select(course_id: str, message: str) -> dict | None:
 
 GUIDANCE = (
     " The app will show an interactive ordering exercise containing the learner's exact dated cards. "
-    "Invite the learner to move the cards and check their own order. Leave the order and its result to the exercise. "
+    "Point to the Move up, Move down and Check order buttons. The cards use buttons, so do not describe dragging. "
+    "Leave the order and its result to the exercise. "
     "If they ask what else to check, ask what independent record could help without giving a conclusion. "
     "A correct chronology does not establish which source is reliable or earn a grade. Leave card markup to the app."
 )

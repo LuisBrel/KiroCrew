@@ -72,6 +72,7 @@ def test_turn_prompt_binds_authored_cards_on_ordinary_complete_reply(monkeypatch
 
     prompt, meta = turn(HISTORY)
     assert meta == {'learningHubChronology': tutor_chronology.select(COURSE, HISTORY)}
+    assert 'Move up, Move down and Check order buttons' in prompt
     assert 'Leave the order and its result to the exercise' in prompt and 'without giving a conclusion' in prompt
     for prompt, metadata in (turn('Use only this message. ' + HISTORY), turn(HISTORY, 'portfolio'), turn(HISTORY, resource=True)):
         assert 'learningHubChronology' not in metadata and 'interactive ordering exercise' not in prompt
