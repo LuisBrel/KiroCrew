@@ -480,8 +480,10 @@ EXPLICIT_DIAGNOSTIC_RE = re.compile(
 
 ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
     "math-analysis": [
-        (re.compile(r"\b(shift|transform|domain|asymptote|limit|quadratic|parabola)\b", re.I), "lh-sim:function-shift-explorer"),
-        (re.compile(r"\b(series|ratio|geometric|harmonic|converge|sum)\b", re.I), "lh-sim:series-ratio-plot"),
+        (re.compile(r"absolute[- ]value|\bdistance from\b|\|[^|\n]{1,50}\|\s*(?:≤|≥|<|>|\\[lg][et])", re.I), "lh-sim:absolute-distance-line"),
+        (re.compile(r"\b(sequence|sequences|epsilon|tolerance)\b", re.I), "lh-sim:sequence-tolerance"),
+        (re.compile(r"\b(shift|transform|domain|asymptote|quadratic|parabola)\b", re.I), "lh-sim:function-shift-explorer"),
+        (re.compile(r"\b(series|ratio test|geometric series|harmonic|partial sums?)\b", re.I), "lh-sim:series-ratio-plot"),
         (re.compile(r"\b(derivative|tangent|slope|secant|pemdas|order of operations)\b", re.I), "visual:svg-step-diagram"),
     ],
     "python": [
@@ -617,6 +619,11 @@ def coaching_frame(
     if intent == "lookup":
         direction = ("Answer the specific question in the learner's language first. Keep the answer short and grounded as needed. "
                      "If the answer depends on a missing fact, name the fact that would decide it. Label any illustrative case as an example.")
+    elif intent == "walkthrough" and not unaided:
+        direction = ("Explain the learner’s own problem. Start by translating the unfamiliar notation or operation into everyday language. "
+                     "Work through the decisive steps to the result, explaining why each move is valid. Put a diagram or small table "
+                     "beside the step it explains when useful, then verify one boundary, test case or counterexample. "
+                     "If the learner explicitly asks for one move or a hint, stop after that move.")
     elif intent == "in_chat":
         direction = ("Keep the whole activity in this conversation. Give the material here and accept the learner's "
                      "answer here. Omit invitations, links, action chips and directions to open other workspaces, "
@@ -645,8 +652,18 @@ def coaching_frame(
         direction += " A timed paper needs two topics practised separately. Offer one independent practice question on the current objective."
     artifact = match_artifact_binding(course_id, user_message)
     simulator = artifact.split(":", 1)[1] if artifact and artifact.startswith("lh-sim:") else None
-    if simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not unaided:
+    if simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not unaided and not withholds_teaching_reference(user_message):
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
+        if simulator == "sequence-tolerance":
+            direction += (' For a matching worked example involving 1/n, (-1)^n/n or (-1)^n around zero, use a fenced lh-sim block '
+                          'with sim_id "sequence-tolerance" and params {"preset":"reciprocal","epsilon":0.05}. '
+                          'Use alternating_reciprocal or alternating for the other two sequences. Use the actual tolerance, in hundredths from 0.01 to 1. '
+                          'Keep the mathematical justification next to the plot.')
+        if simulator == "absolute-distance-line":
+            direction += (' For |x-c| compared with a nonnegative radius r, place a fenced lh-sim block next to the distance explanation. '
+                          'Use {"version":1,"sim_id":"absolute-distance-line","title":"Distance on the number line",'
+                          '"params":{"center":c,"radius":r,"relation":"le"}} with the actual numbers and le, lt, ge or gt. '
+                          'Only use this widget when the actual inequality has that form. Explain the zero or negative radius directly when appropriate.')
     if unaided:
         direction += (" For a requested unaided check, give only the new task's inputs and what to submit. "
                       "When the learner asks about now and later, explain the evidence or timing separately and leave both checks unsolved. "

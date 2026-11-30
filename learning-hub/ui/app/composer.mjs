@@ -48,7 +48,7 @@ export function fitHeight(scrollHeight, minPx, maxPx) {
 /** createComposer({label, placeholder, onSubmit(text), onStop(), onInput(text)}) -> the bar.
  * onSubmit receives the raw text and returns truthy when it took it (the box is then cleared). */
 export function createComposer({win = window, label = 'Message your tutor', placeholder = 'Ask about this section',
-  maxLines = MAX_LINES, onSubmit, onStop, onInput, onEmpty} = {}) {
+  maxLines = MAX_LINES, onSubmit, onStop, onInput, onEmpty, renderMathPreview} = {}) {
   ensureComposerStyles(document);
   const inputId = uid('lh-msg');
   const statusId = `${inputId}-status`;
@@ -70,6 +70,27 @@ export function createComposer({win = window, label = 'Message your tutor', plac
     h('div', {class: 'lh-composer-bar'}, tools, slot, h('span', {class: 'lh-composer-gap'}), send, stop));
   const form = h('form', {class: 'lh-composer', dataset: {part: 'composer', mode: 'send'}, attrs: {'aria-label': 'Message composer'}}, box, state, note);
 
+  const mathPreview = renderMathPreview ? h('div', {class: 'lh-composer-math-preview', hidden: true,
+    dataset: {part: 'math-preview'}, attrs: {'aria-label': 'Equation preview'}}) : null;
+  if (mathPreview) input.after(mathPreview);
+  let previewTimer = 0, previewVersion = 0, previewText;
+  function refreshPreview() {
+    if (!mathPreview || previewText === input.value) return;
+    const text = input.value;
+    previewText = text;
+    const version = ++previewVersion;
+    win.clearTimeout(previewTimer);
+    mathPreview.hidden = true;
+    if (!text || !/[\\$]/.test(text)) return;
+    previewTimer = win.setTimeout(async () => {
+      const fragment = await renderMathPreview(text);
+      if (version === previewVersion && fragment?.childNodes.length) {
+        mathPreview.replaceChildren(fragment);
+        mathPreview.hidden = false;
+      }
+    }, 180);
+  }
+
   function metrics() {
     const cs = win.getComputedStyle(input);
     const line = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 15) * 1.5;
@@ -79,6 +100,7 @@ export function createComposer({win = window, label = 'Message your tutor', plac
   }
   /** Grow with the content up to maxLines, then scroll inside. */
   function autosize() {
+    refreshPreview();
     if (!input.isConnected) return;
     const m = metrics();
     input.style.height = 'auto';
@@ -140,7 +162,7 @@ export function createComposer({win = window, label = 'Message your tutor', plac
     focus() { input.focus(); },
     autosize, setMode, submit,
     mode: () => mode,
-    destroy() { win.removeEventListener('resize', resize); },
+    destroy() { ++previewVersion; win.clearTimeout(previewTimer); win.removeEventListener('resize', resize); },
   };
 }
 
@@ -427,6 +449,8 @@ export const COMPOSER_CSS = `
   .lh-app .lh-composer .lh-composer-input { font-size: 16px; }
   .lh-app .lh-model-btn, .lh-app .lh-send, .lh-app .lh-stop { min-height: 44px; }
 }
+.lh-app .lh-composer-math-preview:not([hidden]){display:flex;gap:.8rem;align-items:center;max-width:100%;max-height:4.5rem;overflow:auto;padding:.3rem .75rem;border-inline-start:2px solid var(--lh-accent,#00775c);margin:.1rem .7rem .35rem}
+.lh-app .lh-learner-formula{max-width:100%;overflow-x:auto}.lh-app .lh-learner-formula math{font-size:1.05em}
 @media (prefers-reduced-motion: reduce) { .lh-app .lh-composer-box { transition: none; } }
 @media (forced-colors: active) { .lh-app .lh-composer-box, .lh-app .lh-model-pop, .lh-app .lh-pop { border: 1px solid CanvasText; }
   .lh-app .lh-model-opt.active { outline: 2px solid Highlight; } }

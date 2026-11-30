@@ -479,3 +479,14 @@ def test_no_credential_string_or_token_handling_ships_in_the_app_bundle():
 def test_the_scan_would_catch_a_credential():
     sample = "fetch('/api/models?token=abc'); headers.Authorization = 'Bearer abcdefghijklmnop'; mc_token_8080"
     assert sum(1 for p in CREDENTIAL if p.search(sample)) >= 3
+
+
+def test_absolute_distance_line_and_negated_implication_render():
+    import render_sims
+    for op in ("le", "lt", "ge", "gt"):
+        params = {"center": -2, "radius": 3, "relation": op}
+        spec = {"sim_id": "absolute-distance-line", "params": params}
+        assert render_sims.parse_sim(json.dumps(spec))["params"] == params
+    spec["params"]["radius"] = -1
+    assert render_sims.parse_sim(json.dumps(spec)) is None
+    assert "<mo>⇏</mo>" in rb.render_text(r"\nRightarrow", kind="math")["html"]

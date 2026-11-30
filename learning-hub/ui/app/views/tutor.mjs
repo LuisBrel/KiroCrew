@@ -24,6 +24,7 @@ import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPE
   PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool} from '../chat.mjs';
 import {copyGeminiLivePrompt, voiceOutcomeText} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
+import {mathSpans, learnerMathFragment} from '../tutor-math.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
 import {formatClock} from '../timer.mjs';
 import {artifactCard} from '../artifacts/index.mjs';
@@ -350,6 +351,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   }
 
   const composer = createComposer({win, label: 'Message your tutor', placeholder: 'Ask about this section',
+    renderMathPreview: text => learnerMathFragment(document, render, text, mathSpans(text).slice(0, 3), true),
     onSubmit: text => submitText(text), onStop: () => { if (session) session.stop(); },
     onEmpty: () => {
       if (attachment || readingAttachment) return submitText('');
@@ -1116,7 +1118,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       status.textContent = next.pending ? 'Sending…' : next.stopped ? 'Stopped: the tutor did not finish this reply.' : '';
       status.hidden = !status.textContent;
       if (me) {
+        const revision = ++version;
         content.textContent = next.content;
+        const formulas = mathSpans(next.content);
+        item.done = formulas.length
+          ? learnerMathFragment(content.ownerDocument, render, next.content, formulas).then(fragment => {
+            if (revision === version) content.replaceChildren(fragment);
+            return {render: null, bubble};
+          }) : Promise.resolve({render: null, bubble});
         if (next.references?.length && !referencePanel) {
           referencePanel = h('aside', {class: 'lh-tutor-reference', attrs: {'aria-label': 'Course reference'}},
             h('div', {class: 'lh-tutor-reference-label', text: 'Course reference'}),
@@ -1128,7 +1137,6 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
           referencePanel.remove();
           referencePanel = null;
         }
-        item.done = Promise.resolve({render: null, bubble});
         return;
       }
       const streaming = next.role === 'streaming';

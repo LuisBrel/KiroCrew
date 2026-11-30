@@ -1,5 +1,7 @@
 /** Registry & hydrator for offline parameterized `lh-sim` widgets. */
 import {h, replace} from '../../dom.mjs';
+import * as sequenceTolerance from './sequence-tolerance.mjs';
+import * as distanceLine from './absolute-distance-line.mjs';
 import * as bayes from './bayes-explorer.mjs';
 import * as conv2d from './conv2d-stepper.mjs';
 import * as series from './series-ratio-plot.mjs';
@@ -16,6 +18,8 @@ import * as mroStepper from './mro-dispatch-stepper.mjs';
 import * as distExplorer from './distribution-ci-explorer.mjs';
 
 export const SIMS = Object.freeze({
+  'sequence-tolerance': sequenceTolerance,
+  'absolute-distance-line': distanceLine,
   'bayes-explorer': bayes,
   'conv2d-stepper': conv2d,
   'series-ratio-plot': series,
@@ -33,6 +37,8 @@ export const SIMS = Object.freeze({
 });
 
 const PREDICT_PROMPTS = Object.freeze({
+  'sequence-tolerance': 'How will N change if you narrow the band?',
+  'absolute-distance-line': 'Will the boundary itself satisfy this inequality?',
   'bayes-explorer': 'Predict whether P(H|E) rises or falls before adjusting prior or false-positive rate.',
   'conv2d-stepper': 'Predict the output dimensions and highlighted pixel value before stepping the kernel.',
   'series-ratio-plot': 'Predict whether the partial sums converge or diverge before changing r.',
@@ -60,7 +66,16 @@ function normalizeSpec(raw) {
   if (container !== undefined && (typeof container !== 'object' || Array.isArray(container))) return null;
   const values = container ? {...container} : Object.fromEntries(Object.entries(flat).filter(([, value]) =>
     value === null || ['string', 'number', 'boolean'].includes(typeof value)));
-  if (simId === 'series-ratio-plot') {
+  if (simId === 'absolute-distance-line') {
+    if (!Number.isFinite(values.center) || Math.abs(values.center) > 1000 || !Number.isFinite(values.radius)
+        || values.radius < 0 || values.radius > 1000 || !['lt', 'le', 'gt', 'ge'].includes(values.relation)) return null;
+  } else if (simId === 'sequence-tolerance') {
+    values.epsilon ??= 0.1;
+    values.preset ??= 'reciprocal';
+    if (!['reciprocal', 'alternating_reciprocal', 'alternating'].includes(values.preset)
+        || !Number.isFinite(values.epsilon) || values.epsilon < 0.01 || values.epsilon > 1
+        || Math.abs(values.epsilon * 100 - Math.round(values.epsilon * 100)) > 1e-8) return null;
+  } else if (simId === 'series-ratio-plot') {
     values.n_terms = values.n_terms ?? values.n ?? 16;
     if (!Number.isInteger(values.n_terms) || values.n_terms < 1 || values.n_terms > 40) return null;
   } else if (simId === 'sql-join-explorer') {

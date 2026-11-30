@@ -345,3 +345,34 @@ def test_frontier_18_actions_and_scratchpad_worksheet(harness, tmp_path, monkeyp
     b2.click()
     assert page.locator(".lh-tutor").get_attribute("data-guided-open") == "true"
 
+
+
+def test_math_visuals_verify_endpoints_and_strict_epsilon_on_a_phone(harness, tmp_path):
+    registry = (LH / "ui/app/artifacts/sims/registry.mjs").as_uri()
+    source = tmp_path / "math-explorers.html"
+    source.write_text(f'<meta name="viewport" content="width=device-width"><link rel="stylesheet" href="{CSS}"><main class="lh-app"></main>')
+    page = harness(viewport=(390, 844)).page
+    page.goto(source.as_uri())
+
+    def show(name, params):
+        page.evaluate("""async ([module, sim_id, params]) => {
+          const {hydrateSimulators} = await import(module);
+          const main = document.querySelector('main'), host = document.createElement('section');
+          host.className = 'lh-sim-host';
+          host.dataset.simSpec = JSON.stringify({version: 1, sim_id, title: 'Test the interval', params});
+          main.replaceChildren(host); hydrateSimulators(main, {});
+        }""", [registry, name, params])
+
+    def move(value):
+        page.locator('input[type=range]').evaluate("(el, value) => { el.value = value; el.dispatchEvent(new Event('input')); }", value)
+        return page.locator('output').inner_text()
+
+    for relation, expected in [("le", "true"), ("lt", "false"), ("ge", "true"), ("gt", "false")]:
+        show("absolute-distance-line", {"center": 1, "radius": 2, "relation": relation})
+        assert move(10).endswith(f"is {expected}.")
+        assert move(30).startswith("x = 3 is 2 units")
+    show("sequence-tolerance", {"preset": "reciprocal", "epsilon": 0.05})
+    assert "N = 21" in page.locator('output').inner_text()
+    assert "N = 11" in move(10)
+    page.get_by_role("combobox", name="Sequence").select_option("alternating")
+    assert "No N works" in page.locator('output').inner_text()

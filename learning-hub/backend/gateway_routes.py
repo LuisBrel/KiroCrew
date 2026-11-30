@@ -684,7 +684,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     coaching_intent = ("author_flashcards" if create_flashcards else
                        "stalled" if trigger == "acute_struggle" and intent == "teaching" else intent)
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
-            and intent in {"lookup", "teaching", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
+            and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
             and f"@learning-hub:{course}" in tools and not _tutor_modes.withholds_teaching_reference(message)):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
                                              message, intent)

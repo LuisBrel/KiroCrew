@@ -15,6 +15,8 @@ SIM_LANG = "lh-sim"
 MAX_SIMS = 2
 MAX_SIM_JSON = 12000
 SIM_IDS = (
+    "sequence-tolerance",
+    "absolute-distance-line",
     "bayes-explorer",
     "conv2d-stepper",
     "series-ratio-plot",
@@ -59,6 +61,8 @@ _COMM_MODEL_ALIASES = {
 _HTML_OR_URL = re.compile(r"(?:<|https?://|javascript:|vbscript:|data:)", re.I)
 _IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,31}$")
 _FLAT_PARAMS = {
+    "sequence-tolerance": {"preset", "epsilon"},
+    "absolute-distance-line": {"center", "radius", "relation"},
     "bayes-explorer": {"prior", "sensitivity", "false_positive_rate", "population"},
     "conv2d-stepper": {"input", "kernel", "stride", "padding"},
     "series-ratio-plot": {"preset", "r", "p", "n", "n_terms"},
@@ -455,6 +459,21 @@ def parse_sim(body: str) -> dict | None:
                 or type(pad) is not int or pad not in (0, 1)):
             return None
         clean_params = {"input": inp, "kernel": ker, "stride": stride, "padding": pad}
+
+    elif sim_id == "sequence-tolerance":
+        preset = params.get("preset", "reciprocal")
+        epsilon = _num(params.get("epsilon", 0.1), 0.01, 1)
+        if preset not in ("reciprocal", "alternating_reciprocal", "alternating") or epsilon is None or abs(epsilon * 100 - round(epsilon * 100)) > 1e-8:
+            return None
+        clean_params = {"preset": preset, "epsilon": epsilon}
+
+    elif sim_id == "absolute-distance-line":
+        center = _num(params.get("center"), -1000, 1000)
+        radius = _num(params.get("radius"), 0, 1000)
+        relation = params.get("relation")
+        if center is None or radius is None or relation not in ("le", "lt", "ge", "gt"):
+            return None
+        clean_params = {"center": center, "radius": radius, "relation": relation}
 
     elif sim_id == "series-ratio-plot":
         preset = params.get("preset", "geometric")

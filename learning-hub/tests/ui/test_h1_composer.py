@@ -624,3 +624,23 @@ def test_h1_composer_screenshots(harness, tmp_path, shots_dir, theme):
     for p in out:
         assert p.stat().st_size > 15000, p
     assert_clean(h, page)
+
+
+def test_tutor_previews_and_sends_the_original_pasted_formula(harness, tmp_path):
+    h, page = boot(harness, tmp_path, viewport=(390, 844))
+    original = r"Explain \[\boxed{|x-1|\leq 2}\]"
+    box = page.locator(BOX)
+    box.fill(original)
+    preview = page.locator(f'{P} [data-part="math-preview"]')
+    preview.wait_for(state="visible")
+    assert box.input_value() == original
+    assert send_count(page) == 0
+    box.press("Enter")
+    page.wait_for_function("window.__h1.S.sends.length === 1")
+    assert page.evaluate("window.__h1.S.sends") == [original]
+    preview.wait_for(state="hidden")
+    page.locator(f'{P} .lh-msg.me .lh-learner-formula').last.wait_for()
+    box.fill(r"`\[literal code\]`")
+    page.wait_for_timeout(230)
+    assert preview.is_hidden()
+    assert_clean(h, page)

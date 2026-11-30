@@ -73,6 +73,7 @@ DOUBLE_STRUCK = _TABLES["DOUBLE_STRUCK"]
 
 # MathML-specific overrides on top of math_omml's SYMBOLS (spacing glyphs, U+2223 for mid).
 _EXTRA_SYMBOLS = {
+    "nRightarrow": "⇏", "nLeftarrow": "⇍", "nLeftrightarrow": "⇎",
     "mid": "\u2223", "nmid": "\u2224", "sim": "\u223c", "simeq": "\u2243", "cong": "\u2245",
     "perp": "\u22a5", "parallel": "\u2225", "iff": "\u27fa", "implies": "\u27f9",
     "impliedby": "\u27f8", "mapsto": "\u21a6", "gets": "\u2190", "uparrow": "\u2191",

@@ -39,7 +39,7 @@ PYTHON_WORKSHEET_COURSES = frozenset({
 })
 SCRATCHPAD_WORKSHEET_COURSES = frozenset({"german", "german-c1", "spanish", "interdisciplinary-knowledge", "communication-business"})
 SIMULATORS_BY_COURSE = {
-    "math-analysis": ["series-ratio-plot", "function-shift-explorer"],
+    "math-analysis": ["sequence-tolerance", "absolute-distance-line", "series-ratio-plot", "function-shift-explorer"],
     "statistics": ["bayes-explorer", "distribution-ci-explorer"],
     "computer-vision": ["conv2d-stepper"],
     "sql-databases": ["sql-join-explorer"],
@@ -111,6 +111,8 @@ def recommend_mode(
 
     if sec.get("quick_lookup") is True:
         reason, trigger = "A focused question calls for a direct answer.", "quick_lookup"
+    elif intent == "walkthrough":
+        reason, trigger = "The learner requested a worked explanation.", "requested_walkthrough"
     elif intent == "planning":
         target, reason, trigger = "guided", "The learner requested help choosing a study path.", "requested_plan"
     else:
@@ -175,6 +177,10 @@ _INTENT_PATTERNS = tuple((intent, re.compile(pattern, re.I)) for intent, pattern
     ("project", r"\b(project studio|projektstudio|estudio de proyectos)\b"),
     ("recall", r"\b(flashcards|flash cards|lernkarten|tarjetas)\b"),
     ("quiz", r"\b(quiz me|practice question|exam.style question|test me|prüfungsfrage|übungsfrage|pregunta de práctica|pregunta de examen)\b"),
+    ("walkthrough", r"\b(?:explain(?: to me| me)? how to (?:solve|calculate|work out)|show me how to solve|"
+                    r"walk me through (?:the |this |a )?(?:solution|calculation|problem)|"
+                    r"(?:show|give|write)(?: me)? (?:the |a )?(?:full |worked |step.by.step )(?:solution|calculation)|"
+                    r"erklär(?:e)? mir (?:die lösung|wie (?:man|ich).{0,36}lös)|explícame cómo (?:resolver|calcular))\b"),
     ("stalled", r"\b(i(?:[’']m| am) (?:stuck|confused)|i (?:don[’']t|do not) understand|"
      r"(?:help me|i need help to) understand|where my reasoning (?:went wrong|needs attention)|"
      r"bin (?:festgefahren|blockiert)|ich komme nicht weiter|verstehe .* nicht|hilf mir,? .* zu verstehen|"
