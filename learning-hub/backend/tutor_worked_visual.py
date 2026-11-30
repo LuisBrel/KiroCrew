@@ -21,6 +21,15 @@ _NUMBER_LINE = re.compile(r"\bnumber[- ]line\b", re.I)
 _TOLERANCE_CHART = re.compile(
     r"\b(?:chart|graph|plot|visuali[sz](?:e|ation)|diagram)\b|\bexample\s+I\s+can\s+picture\b", re.I,
 )
+_ADJUST_TOLERANCE = re.compile(
+    r"\b(?:(?:adjust|change|vary|set|move)\s+(?:(?:my|the|a)\s+)?(?:tolerance|epsilon)"
+    r"|(?:adjustable|variable|interactive)\s+(?:tolerance|epsilon)"
+    r"|(?:tolerance|epsilon)\s+slider|slider\s+(?:for|to (?:set|adjust))\s+(?:the\s+)?(?:tolerance|epsilon))\b", re.I,
+)
+_DECLINES_CONTROL = re.compile(
+    r"\b(?:no|not|without|avoid|skip|never|don['’]t)\b[^.!?\n]{0,32}"
+    r"\b(?:adjust\w*|chang\w*|vary\w*|mov\w*|set\w*|interactive|slider|control)\b", re.I,
+)
 _EXCLUDED = re.compile(
     r"\b(?:self[- ]test|hint[s]?|show no solution|only check|check only|quiz me|unrelated excerpt|quoted excerpt|"
     r"(?:no|without|skip|omit|avoid|don['’]t (?:show|include|draw)|do not (?:show|include|draw))\s+"
@@ -68,7 +77,7 @@ def _distance(text):
                                                          "relation": _RELATIONS[relation]}}
 
 
-def _sequence(text):
+def _sequence(text, *, adjustable=False):
     terms = list(_RECIPROCAL.finditer(text))
     bounds = list(_TOLERANCE.finditer(text))
     if len(terms) != 1 or len(bounds) > 1 or re.search(r"(?:<=|>=)|\b(?:non[- ]strict|at most|no more than)\b", text, re.I):
@@ -93,6 +102,15 @@ def _sequence(text):
                 return None
     elif bounds and _STRICT.search(text) and not _MATH_SUFFIX.search(after):
         value = bounds[0][1]
+    elif adjustable and not _MATH_SUFFIX.search(after):
+        # Use the explorer's starting value only for an unqualified request to vary epsilon.
+        # An additional numerical expression can change the sequence, limit or band.
+        context = re.sub(r"\b(?:a_n|an)\s*=\s*$", "", before, flags=re.I) + " " + after
+        context = re.sub(r"\b(?:tends to|converges to|limit (?:is|of))\s+0(?![.\d])", "", context, flags=re.I)
+        other = _TOLERANCE.sub("", context)
+        if re.search(r"[\d<>=]|\b(?:minus|negative|twice|half|squared|except|instead|nonzero)\b", other, re.I):
+            return None
+        value = bounds[0][1] if bounds else "0.10"
     else:
         return None
     if not value:
@@ -105,10 +123,16 @@ def _sequence(text):
 
 def select(course, message, requested_mode, approach):
     if (course != "math-analysis" or requested_mode not in ("auto", "default") or approach != "default"
-            or len(message) > 1500 or not _WORKED.search(message) or _EXCLUDED.search(message)
+            or len(message) > 1500 or _EXCLUDED.search(message)
             or tutor_modes.withholds_teaching_reference(message)):
         return None
     text = _math_text(message)
+    if _ADJUST_TOLERANCE.search(text):
+        if _DECLINES_CONTROL.search(text):
+            return None
+        return _sequence(text, adjustable=True)
+    if not _WORKED.search(message):
+        return None
     if _NUMBER_LINE.search(text):
         return _distance(text)
     if _TOLERANCE_CHART.search(text):

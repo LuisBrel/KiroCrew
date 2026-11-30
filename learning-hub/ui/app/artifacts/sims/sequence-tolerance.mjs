@@ -8,11 +8,18 @@ export function mount(host, spec) {
   menu.value = spec.params.preset;
   const tolerance = h('input', {type: 'range', min: 1, max: 100, step: 1, value: Math.round(spec.params.epsilon * 100),
     attrs: {'aria-label': 'Tolerance in hundredths'}});
+  const trial = h('input', {type: 'number', min: 1, max: 200, step: 1,
+    value: Math.floor(100 / Number(tolerance.value)) + 1, attrs: {'aria-label': 'Try a starting index N'}});
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'lh-sim-svg'); svg.setAttribute('viewBox', '0 0 420 128');
   svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Sequence terms and tolerance band around zero');
   const readout = h('output', {class: 'lh-sim-readout', attrs: {'aria-live': 'polite'}});
   const caption = h('p', {class: 'lh-small'});
+  const toleranceLabel = h('span');
+  const nearby = h('tbody');
+  const columns = ['Index n', 'Term', 'Inside the open band?'].map(text => h('th', {text, attrs: {scope: 'col'}}));
+  const details = h('details', null, h('summary', {text: 'Compare nearby terms'}),
+    h('table', {class: 'lh-sim-matrix'}, h('thead', null, h('tr', null, ...columns)), nearby));
   function mark(tag, attrs) {
     const node = document.createElementNS(ns, tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
@@ -21,9 +28,25 @@ export function mount(host, spec) {
   function draw() {
     svg.replaceChildren();
     const hundredths = Number(tolerance.value), epsilon = hundredths / 100;
+    toleranceLabel.textContent = `Tolerance ε = ${epsilon}`;
     tolerance.setAttribute('aria-valuetext', String(epsilon));
     const cutoff = Math.floor(100 / hundredths) + 1;
-    const count = Math.max(16, cutoff + 4);
+    const index = trial.valueAsNumber;
+    const valid = Number.isInteger(index) && index >= 1 && index <= 200;
+    details.hidden = !valid;
+    nearby.replaceChildren();
+    if (valid) {
+      for (let n = Math.max(1, index - 1); n <= index + 1; n++) {
+        const negative = menu.value !== 'reciprocal' && n % 2 === 1;
+        const constant = menu.value === 'alternating';
+        const distance = constant || n === 1 ? '1' : `1/${n}`;
+        const scaled = (constant ? 1 : n) * hundredths;
+        const verdict = scaled > 100 ? 'Yes' : scaled === 100 ? 'No · on boundary' : 'No · outside';
+        nearby.append(h('tr', null, h('th', {text: String(n), attrs: {scope: 'row'}}),
+          h('td', {text: (negative ? '−' : '') + distance}), h('td', {text: verdict})));
+      }
+    }
+    const count = Math.max(16, cutoff + 4, valid ? index + 2 : 0);
     const x = n => 12 + (n - 1) * 396 / (count - 1);
     const y = v => 64 - 54 * v;
     mark('rect', {x: 10, y: y(epsilon), width: 400, height: 108 * epsilon, fill: 'var(--lh-accent,#00775c)', opacity: .15});
@@ -32,6 +55,7 @@ export function mount(host, spec) {
       const sign = n % 2 ? -1 : 1;
       const a = menu.value === 'reciprocal' ? 1 / n : menu.value === 'alternating' ? sign : sign / n;
       mark('circle', {cx: x(n), cy: y(a), r: count > 55 ? 1.7 : 3, fill: 'currentColor'});
+      if (valid && n === index) mark('circle', {cx: x(n), cy: y(a), r: 5, fill: 'none', stroke: 'currentColor', 'stroke-width': 2});
     }
     if (menu.value === 'alternating') {
       readout.textContent = `ε = ${epsilon}. Every term is exactly 1 from zero, outside this open band. No N works.`;
@@ -39,11 +63,23 @@ export function mount(host, spec) {
     } else {
       mark('line', {x1: x(cutoff), x2: x(cutoff), y1: 7, y2: 118, stroke: 'var(--lh-accent,#00775c)', 'stroke-width': 2});
       readout.textContent = `ε = ${epsilon}. From N = ${cutoff} onward, every term is strictly inside the band.`;
-      caption.textContent = `For every n ≥ ${cutoff}, the distance to zero is 1/n ≤ 1/${cutoff} < ${epsilon}. The vertical line marks N.`;
+      caption.textContent = `For every n ≥ ${cutoff}, the distance to zero is 1/n ≤ 1/${cutoff} < ${epsilon}. The vertical line marks the first passing index.`;
+    }
+    if (!valid) {
+      readout.textContent += ' Enter a whole starting index from 1 to 200.';
+    } else if (menu.value !== 'alternating') {
+      const product = index * hundredths;
+      const relation = product === 100 ? '=' : product > 100 ? '<' : '>';
+      const verdict = product > 100 ? 'The entire tail fits.' : 'The starting term fails the strict inequality.';
+      readout.textContent += ` At your circled term, N = ${index}, the distance 1/${index} ${relation} ${epsilon}. ${verdict}`;
+    } else {
+      readout.textContent += ` At your circled term, N = ${index}, the distance is still 1.`;
     }
   }
-  menu.addEventListener('change', draw); tolerance.addEventListener('input', draw);
-  replace(host, h('strong', {text: spec.title}), h('div', {class: 'lh-sim-controls'}, menu,
-    h('label', {class: 'lh-sim-slider'}, h('span', {text: 'Tolerance ε'}), tolerance)), svg, readout, caption);
+  menu.addEventListener('change', draw); tolerance.addEventListener('input', draw); trial.addEventListener('input', draw);
+  replace(host, h('strong', {text: spec.title}), h('div', {class: 'lh-sim-controls'},
+    h('label', {class: 'lh-sim-slider'}, h('span', {text: 'Sequence'}), menu),
+    h('label', {class: 'lh-sim-slider'}, toleranceLabel, tolerance),
+    h('label', {class: 'lh-sim-slider'}, h('span', {text: 'Try a starting index N'}), trial)), svg, readout, details, caption);
   draw();
 }

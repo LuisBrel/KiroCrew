@@ -1179,7 +1179,7 @@ def test_exam_questions_hold_the_answer_and_worked_solutions_specify_the_method(
 def test_requested_worked_visual_follows_only_its_completed_reply(harness, tmp_path):
     spec = {'sim_id': 'sequence-tolerance', 'params': {'preset': 'reciprocal', 'epsilon': 0.05}}
     first = ('Quick check: the term at $n=20$ is $0.05$, but $1/21 < 0.05$. '
-             'The smallest qualifying integer is **21**.')
+             'The smallest qualifying integer is **21**.\n\n<lh-sim name="sequence-tolerance"></lh-sim>')
     second = ('This original reply already includes the requested chart.\n\n```lh-sim\n'
               'sim_id: sequence-tolerance\nparams: {"preset":"reciprocal","epsilon":0.05}\n```')
     request = {'role': 'user', 'content': 'Please show a sequence tolerance chart.',
@@ -1203,6 +1203,7 @@ def test_requested_worked_visual_follows_only_its_completed_reply(harness, tmp_p
     fallback = replies.nth(0).locator('[data-part="worked-visual"]')
     fallback.locator('[data-sim-mounted="true"]').wait_for()
     assert 'The smallest qualifying integer is 21.' in replies.nth(0).inner_text()
+    assert '<lh-sim' not in replies.nth(0).inner_text()
     assert fallback.get_by_text('Interactive visual from Learning Hub', exact=True).is_visible()
     assert fallback.get_by_text('Sequence tolerance chart', exact=True).is_visible()
     assert replies.nth(1).locator('[data-sim-mounted="true"]').count() == 1

@@ -6,6 +6,11 @@ export function mount(host, spec, {onWorksheet} = {}) {
   const right = spec.params?.right_rows || [{id: 1, order: 101}, {id: 1, order: 102}, {id: 4, order: 104}];
   const lk = spec.params?.left_key || 'id';
   const rk = spec.params?.right_key || 'id';
+  const lCols = [...new Set([...left.flatMap(Object.keys), lk])];
+  const rCols = [...new Set([...right.flatMap(Object.keys), rk])];
+  const cell = (row, column) => row && Object.hasOwn(row, column) ? row[column] : null;
+  const quoteName = name => '"' + name.replace(/"/g, '""') + '"';
+  const condition = ` ON l.${quoteName(lk)} = r.${quoteName(rk)}`;
   let joinType = String(spec.params?.join_type || 'INNER').toUpperCase();
 
   const wrap = h('div', {class: 'lh-sim-join-out'});
@@ -27,7 +32,9 @@ export function mount(host, spec, {onWorksheet} = {}) {
       let matched = false;
       for (let ri = 0; ri < right.length; ri++) {
         const r = right[ri];
-        if (joinType === 'CROSS' || String(l[lk]) === String(r[rk])) {
+        const leftValue = cell(l, lk);
+        const rightValue = cell(r, rk);
+        if (joinType === 'CROSS' || (leftValue != null && leftValue === rightValue)) {
           matched = true;
           rMatched.add(ri);
           rows.push({l, r});
@@ -49,34 +56,31 @@ export function mount(host, spec, {onWorksheet} = {}) {
     return "'" + String(v).replace(/'/g, "''") + "'";
   }
 
-  function buildTableDdl(tblName, rows) {
+  function buildTableDdl(tblName, rows, cols) {
     if (!rows.length) return '';
-    const cols = Object.keys(rows[0]);
-    const colDefs = cols.map(c => `"${c.replace(/"/g, '""')}"`).join(', ');
-    const vals = rows.map(r => '(' + cols.map(c => sqlVal(r[c])).join(', ') + ')').join(',\n  ');
+    const colDefs = cols.map(quoteName).join(', ');
+    const vals = rows.map(r => '(' + cols.map(c => sqlVal(cell(r, c))).join(', ') + ')').join(',\n  ');
     return `CREATE TEMP TABLE ${tblName} (${colDefs});\nINSERT INTO ${tblName} (${colDefs}) VALUES\n  ${vals};`;
   }
 
   function buildSqlSeed() {
     if (spec.worksheet_seed?.code) return spec.worksheet_seed.code;
-    const ddl = [buildTableDdl('left_tbl', left), buildTableDdl('right_tbl', right)].filter(Boolean).join('\n');
+    const ddl = [buildTableDdl('left_tbl', left, lCols), buildTableDdl('right_tbl', right, rCols)].filter(Boolean).join('\n');
     return `-- Runnable self-contained SQLite example (${joinType} JOIN)\n${ddl}\n\n` +
       `SELECT l.*, r.*\nFROM left_tbl l\n${joinType} JOIN right_tbl r` +
-      (joinType === 'CROSS' ? ';' : ` ON l.${lk} = r.${rk};`);
+      (joinType === 'CROSS' ? ';' : condition + ';');
   }
 
   function draw() {
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === joinType)));
     const joined = computeJoin();
-    const lCols = Object.keys(left[0] || {});
-    const rCols = Object.keys(right[0] || {});
     const tbl = h('table', {class: 'lh-sim-matrix'},
       h('thead', null, h('tr', null, ...lCols.map(c => h('th', {text: `L.${c}`})), ...rCols.map(c => h('th', {text: `R.${c}`})))),
       h('tbody', null, ...joined.map(({l, r}) => h('tr', null,
-        ...lCols.map(c => h('td', {class: l ? '' : 'is-null', text: l ? String(l[c] ?? 'NULL') : 'NULL'})),
-        ...rCols.map(c => h('td', {class: r ? '' : 'is-null', text: r ? String(r[c] ?? 'NULL') : 'NULL'}))))));
+        ...lCols.map(c => h('td', {class: l ? '' : 'is-null', text: String(cell(l, c) ?? 'NULL')})),
+        ...rCols.map(c => h('td', {class: r ? '' : 'is-null', text: String(cell(r, c) ?? 'NULL')}))))));
     replace(wrap, h('p', {class: 'lh-small', text: `${joinType} JOIN result: ${joined.length} rows`}), tbl);
-    sqlPre.textContent = `SELECT * FROM left_tbl l ${joinType} JOIN right_tbl r${joinType === 'CROSS' ? '' : ` ON l.${lk} = r.${rk}`};`;
+    sqlPre.textContent = `SELECT * FROM left_tbl l ${joinType} JOIN right_tbl r${joinType === 'CROSS' ? '' : condition};`;
   }
 
   const wsBtn = typeof onWorksheet === 'function' ? button('Open in Worksheet', {

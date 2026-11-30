@@ -14,15 +14,18 @@ export function mount(host, spec) {
   let fpr = Number(spec.params?.false_positive_rate ?? 0.1);
   const pop = Number(spec.params?.population ?? 1000);
 
-  const svg = svgEl('svg', {viewBox: '0 0 420 110', role: 'img', class: 'lh-sim-svg'});
-  const readout = h('p', {class: 'lh-small lh-mono-num lh-sim-readout'});
+  const svg = svgEl('svg', {viewBox: '0 0 420 110', role: 'img', 'aria-label': 'True and false positives among the positive results', class: 'lh-sim-svg'});
+  const readout = h('p', {class: 'lh-small lh-mono-num lh-sim-readout', attrs: {'aria-live': 'polite'}});
+  const percent = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 4});
 
-  function slider(label, min, max, step, val, fmt, onChange) {
-    const num = h('span', {class: 'lh-mono-num', text: fmt(val)});
-    const inp = h('input', {type: 'range', min: String(min), max: String(max), step: String(step), value: String(val)});
+  function slider(label, min, max, val, onChange) {
+    const num = h('span', {class: 'lh-mono-num', text: percent.format(val)});
+    const inp = h('input', {type: 'range', min, max, step: 'any', value: val,
+      attrs: {'aria-label': label, 'aria-valuetext': num.textContent}});
     inp.addEventListener('input', () => {
       const v = Number(inp.value);
-      num.textContent = fmt(v);
+      num.textContent = percent.format(v);
+      inp.setAttribute('aria-valuetext', num.textContent);
       onChange(v);
       draw();
     });
@@ -40,7 +43,7 @@ export function mount(host, spec) {
 
     svg.replaceChildren();
     svg.appendChild(svgEl('rect', {x: 0, y: 12, width: 420, height: 34, rx: 6, fill: 'var(--lh-soft)', stroke: 'var(--lh-border)'}));
-    const tpW = totalPos > 0 ? Math.max(2, (tp / totalPos) * 420) : 0;
+    const tpW = totalPos > 0 ? (tp / totalPos) * 420 : 0;
     const fpW = Math.max(0, 420 - tpW);
     if (tpW > 0) svg.appendChild(svgEl('rect', {x: 0, y: 12, width: tpW, height: 34, rx: 6, fill: 'var(--lh-success)'}));
     if (fpW > 0) svg.appendChild(svgEl('rect', {x: tpW, y: 12, width: fpW, height: 34, rx: 6, fill: 'var(--lh-rust)'}));
@@ -57,9 +60,9 @@ export function mount(host, spec) {
   }
 
   const controls = h('div', {class: 'lh-sim-controls'},
-    slider('Prior P(D)', 0.001, 0.5, 0.001, prior, v => `${(v * 100).toFixed(1)}%`, v => { prior = v; }),
-    slider('Sensitivity P(+|D)', 0.1, 1.0, 0.01, sens, v => `${(v * 100).toFixed(0)}%`, v => { sens = v; }),
-    slider('False positive P(+|healthy)', 0.001, 0.5, 0.005, fpr, v => `${(v * 100).toFixed(1)}%`, v => { fpr = v; }),
+    slider('Prior P(D)', 0.0001, 0.9999, prior, v => { prior = v; }),
+    slider('Sensitivity P(+|D)', 0.01, 1, sens, v => { sens = v; }),
+    slider('False positive P(+|healthy)', 0.0001, 0.99, fpr, v => { fpr = v; }),
   );
   draw();
   replace(

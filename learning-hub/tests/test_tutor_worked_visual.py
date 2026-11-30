@@ -13,6 +13,10 @@ from backend.tutor_worked_visual import select
      'sequence-tolerance', {'preset': 'reciprocal', 'epsilon': 0.05}),
     (r"Show me how to find N for \frac{1}{n} < 0.12 and include a tolerance chart.",
      'sequence-tolerance', {'preset': 'reciprocal', 'epsilon': 0.12}),
+    ("Can I vary epsilon while looking at the terms of 1/n?",
+     'sequence-tolerance', {'preset': 'reciprocal', 'epsilon': 0.10}),
+    ("For a_n = 1/n I would like an epsilon slider, starting with tolerance 0.07.",
+     'sequence-tolerance', {'preset': 'reciprocal', 'epsilon': 0.07}),
 ])
 def test_selects_the_values_supplied_in_the_admitted_message(question, sim_id, params):
     visual = select('math-analysis', question, 'auto', 'default')
@@ -61,6 +65,27 @@ def test_selects_the_values_supplied_in_the_admitted_message(question, sim_id, p
     "Show me how to find N for aₙ = 1/n at tolerance 0.055 with strict inequality and a chart.",
     "Show me how to find N for aₙ = 1/n at tolerance 0.05 and a chart.",
     "Show me how to find N for aₙ = 1/n at tolerance 0.05 with strict inequality.",
+    "I want an adjustable tolerance for 1/n + 2.",
+    "Plot 1/n but do not let me vary epsilon.",
+    "Compare 1/n and 2/n with a tolerance slider.",
+    "Give me an independent task on 1/n with an epsilon slider.",
+    "Give me a tolerance slider for 1/n, starting at 0.0004.",
+    "Does 1/n converge to 4? Can I change the tolerance?",
 ])
 def test_unsupported_or_unworked_requests_do_not_get_a_visual(question):
     assert select('math-analysis', question, 'auto', 'default') is None
+
+
+def test_tutor_visual_format_matches_installed_explorers_and_the_learner_request():
+    from backend import render_sims
+    for sim_id in render_sims.SIM_IDS:
+        block = render_sims.teaching_example(sim_id)
+        assert block.startswith("```lh-sim\n") and block.endswith("\n```")
+        assert render_sims.parse_sim(block.split("\n")[1])["sim_id"] == sim_id
+    tools = {"available_tools": {"simulators": ["bayes-explorer"]}}
+    frame = coaching_frame("default", "manual", tools, course_id="statistics", intent="walkthrough",
+                           user_message="Show a count diagram with sensitivity 80% and specificity 95%.")
+    assert "```lh-sim\n" in frame and '"false_positive_rate":' in frame
+    for text in ("What does sensitivity mean?", "Give me an independent exercise with a Bayes diagram."):
+        frame = coaching_frame("default", "manual", tools, course_id="statistics", intent="walkthrough", user_message=text)
+        assert "```lh-sim\n" not in frame

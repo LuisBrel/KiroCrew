@@ -127,8 +127,8 @@ function attachPredictBar(host, spec) {
   const input = doc.createElement('input');
   input.type = 'text';
   input.className = 'lh-input lh-sim-predict-input';
-  input.placeholder = 'Write a 1-line prediction before stepping…';
-  input.setAttribute('aria-label', 'Prediction before stepping');
+  input.placeholder = 'Your prediction';
+  input.setAttribute('aria-label', `Prediction before stepping: ${promptText}`);
 
   const btn = doc.createElement('button');
   btn.type = 'button';
@@ -147,7 +147,8 @@ function attachPredictBar(host, spec) {
 
   row.append(input, btn);
   wrap.append(label, row);
-  host.prepend(wrap);
+  // Introduce the model before asking the learner to predict its behavior.
+  host.insertBefore(wrap, host.firstElementChild?.nextElementSibling || null);
 }
 
 export function hydrateSimulators(root, deps = {}) {
@@ -170,6 +171,13 @@ export function hydrateSimulators(root, deps = {}) {
 export function appendWorkedVisual(root, raw) {
   const target = normalizeSpec(raw);
   if (!target || !['absolute-distance-line', 'sequence-tolerance'].includes(target.sim_id)) return;
+  // Some replies put a literal placeholder on its own line. Replace only the
+  // marker for the chart already specified by the app, preserving quoted code.
+  for (const paragraph of root.querySelectorAll('p')) {
+    if (paragraph.childElementCount || paragraph.closest('blockquote,pre,details')) continue;
+    const marker = /^<lh-sim\s+name=(["'])([a-z-]+)\1\s*>\s*<\/lh-sim>$/.exec(paragraph.textContent.trim());
+    if (marker?.[2] === target.sim_id) paragraph.remove();
+  }
   const params = target.sim_id === 'absolute-distance-line' ? ['center', 'radius', 'relation'] : ['epsilon', 'preset'];
   for (const host of root.querySelectorAll('.lh-sim-host[data-sim-spec]')) {
     try {

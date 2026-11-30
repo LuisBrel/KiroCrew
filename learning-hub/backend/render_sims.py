@@ -858,6 +858,20 @@ def sim_html(body: str) -> str:
     return sim_fallback_html(body) if spec is None else sim_host_html(spec)
 
 
+def teaching_example(sim_id: str) -> str:
+    """Give the tutor one accepted shape for the selected offline explorer."""
+    params = {}
+    if sim_id == "absolute-distance-line":
+        params = {"center": 0, "radius": 1, "relation": "lt"}
+    elif sim_id == "sql-join-explorer":
+        params = {"join_type": "LEFT", "left_rows": [{"id": 1}, {"id": 2}], "right_rows": [{"id": 1}]}
+    spec = parse_sim(json.dumps({"sim_id": sim_id, "params": params}))
+    if spec is None:
+        return ""
+    body = {key: spec[key] for key in ("sim_id", "title", "params")}
+    return "```lh-sim\n" + json.dumps(body, ensure_ascii=False, separators=(",", ":")) + "\n```"
+
+
 def sim_fallback_html(body: str) -> str:
     return (
         '<section class="lh-sim lh-sim-error" data-part="sim-error" data-lh-fallback="true">'

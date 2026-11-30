@@ -13,6 +13,11 @@ from __future__ import annotations
 import json
 import re
 
+if __package__:
+    from . import render_sims
+else:
+    import render_sims
+
 AUTO = "auto"
 DEFAULT = "default"
 CORE_MODES = ("default", "debate", "coach", "apply", "guided")
@@ -514,7 +519,7 @@ ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
         (re.compile(r"\b(gustar|doler|reflexive|si-clause|condicional|discurso referido)\b", re.I), "lh-check:spanish-contrast"),
     ],
     "statistics": [
-        (re.compile(r"\b(bayes|conditional|false positive|base rate|prior|mutually exclusive|independent)\b", re.I), "lh-sim:bayes-explorer"),
+        (re.compile(r"\b(bayes|conditional|false positives?|base rate|prior|sensitivity|specificity|mutually exclusive|independent)\b", re.I), "lh-sim:bayes-explorer"),
         (re.compile(r"\b(ci|confidence interval|p-value|hypothesis|normal|mean|median|variance|skew)\b", re.I), "lh-sim:distribution-ci-explorer"),
     ],
     "oop-functional-python": [
@@ -563,6 +568,11 @@ def match_artifact_binding(course_id: str, user_message: str) -> str | None:
 
 MAX_BRIEF_CHARS = 6000
 
+_VISUAL_REQUEST = re.compile(
+    r"\b(?:interactive|adjustable|slider|diagram|graph|chart|visual(?:ly|ize|ise)?|sketch|"
+    r"diagrama|gráfico|esquema|interactiv[oa]|diagramm|schaubild|interaktiv\w*)\b", re.I,
+)
+
 _INSTANCE_DISPATCH = re.compile(
     r"\b(?:(?:method dispatch|method resolution order|mro|overrid\w*|inheritance|inherited methods?|"
     r"subclass(?:es)?|base (?:class|method|implementation)|parent methods?)\b|super\s*\()", re.I,
@@ -575,8 +585,10 @@ _UNASSISTED = re.compile(
     r"\b(?:unaided|unassisted|on my own|by myself|por mi cuenta)\b|"
     r"\b(?:try|attempt|answer|solve|practice|practise|work through|do) (?:this |that |it |one |them |a problem |the exercise )?independently\b|"
     r"\bindependently (?:try|attempt|answer|solve|practice|practise|work through)\b|"
+    r"\b(?:solve|try|practice|practise|trace) (?:it |this |that )?solo\b|"
+    r"\bsolo (?:exercise|problem|practice|attempt)\b|"
     r"\b(?:selbstständig|selbständig|allein[e]?) (?:üben|lösen|versuchen|bearbeiten|beantworten)\b|"
-    r"\bindependent (?:check|attempt|practice|exercise|task|problem|test)\b|"
+    r"\bindependent (?:check|attempt|practice|exercise|task|problem|test|trace)\b|"
     r"\b(?:without|no) (?:using )?(?:(?:any|my|our|the) )?(?:help|hints?|notes?|examples?|reminders?|prompts?|scaffolding)\b|"
     r"\b(?:do not|don['’]t) (?:give|show|offer)(?: me)? (?:any )?(?:help|hints?|examples?|reminders?)\b|"
     r"\b(?:ohne|keine?\w*) (?:hilfe|hinweise?|notizen|beispiele?)\b|"
@@ -585,6 +597,9 @@ _UNASSISTED = re.compile(
 )
 _WITHHOLDS_ANSWER = re.compile(
     r"\b(?:let me (?:try|answer|solve) first|wait for my (?:attempt|answer)|(?:do not|don['’]t) solve)\b|"
+    r"\b(?:do not|don['’]t|without)\s+(?:tell(?:ing)?|show(?:ing)?|reveal(?:ing)?|giv(?:e|ing))"
+    r"(?:\s+me)?\s+(?:(?:the|its|any|final|expected|printed)\s+)*(?:results?|outputs?|outcomes?)\b|"
+    r"\b(?:let me|ask me to) predict\b[^.!?\n]{0,55}\bfirst\b|"
     r"\b(?:no|without|withhold|hide|hold(?: back)?|do not|don['’]t)\b(?:\W+\w+){0,5}?\W+"
     r"(?:hints?|answers?|solutions?|help|spoilers?)\b|"
     r"\b(?:ohne|keine?\w*) (?:lösungen?|antworten?)\b|"
@@ -697,7 +712,7 @@ def coaching_frame(
     if intent == "lookup":
         direction = ("Answer the specific question in the learner's language first. Keep the answer short and grounded as needed. "
                      "If the answer depends on a missing fact, name the fact that would decide it. Label any illustrative case as an example.")
-    elif intent == "walkthrough" and not unaided:
+    elif intent == "walkthrough" and not withheld:
         direction = ("Explain the learner’s own problem. Start by translating the unfamiliar notation or operation into everyday language. "
                      "Work through the decisive steps to the result, explaining why each move is valid. Put a diagram or small table "
                      "beside the step it explains when useful, then verify one boundary, test case or counterexample. "
@@ -721,6 +736,14 @@ def coaching_frame(
         direction = "Respond directly to the learner's objective. Use a small worked example when teaching or a check when the learner wants to try."
     if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project") and not handoff_available:
         direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
+    if turn_count > 1 and course_id in {"python", "oop-functional-python", "sql-databases"}:
+        direction += (" When the learner changes part of an earlier example, apply that edit to the actual code, "
+                      "data and state already established in this chat. Keep every unaffected operation. Check the "
+                      "resulting trace privately before giving feedback or setting a prediction.")
+    if turn_count > 1:
+        direction += (" Follow the current request about revealing the answer. A request to calculate, explain "
+                      "the result or show the rows after a prediction calls for that worked answer. A fresh "
+                      "request to try independently starts a new unsolved exercise.")
     if course_id in {"german", "german-c1", "spanish"}:
         direction += (" Use submitted text as evidence of written language or knowledge. Keep pronunciation, oral "
                       "interaction and listening outcomes unassessed until appropriate evidence is observed. "
@@ -775,6 +798,12 @@ def coaching_frame(
                           "only when the supplied study excerpt contains it.")
     elif simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not withheld:
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
+        if _VISUAL_REQUEST.search(user_message):
+            direction += (" When this explorer models the requested example, include one working block beside the "
+                          "step it explains. Use this exact fenced JSON format with the actual inputs, labels and "
+                          "units from the question. These are sample values. If the explorer cannot represent the "
+                          "task, use a labeled sketch or table in the reply. Raw HTML tags display as text.\n"
+                          + render_sims.teaching_example(simulator) + "\n")
         if simulator == "sequence-tolerance":
             direction += (' For a matching worked example involving 1/n, (-1)^n/n or (-1)^n around zero, use a fenced lh-sim block '
                           'with sim_id "sequence-tolerance" and params {"preset":"reciprocal","epsilon":0.05}. '
@@ -808,6 +837,8 @@ def coaching_frame(
         "submit. Keep the tested rule, procedure, answer, hints, worked examples and any answer-revealing tool or "
         "rubric out of the reply until the learner responds. If they later request a hint, keep that practice "
         "separate from evidence of an unaided attempt. "
+        "If the answer belongs in chat, tell the learner what to type in their reply. Refer to a separate field "
+        "or control only when the app supplies it or your reply includes its supported interactive block. "
         "For requests to withhold a solution without specifying assistance, keep the answer and any "
         "answer-revealing example, widget or prefilled field out of the reply. "
         "If the learner specifies the wording or format "
