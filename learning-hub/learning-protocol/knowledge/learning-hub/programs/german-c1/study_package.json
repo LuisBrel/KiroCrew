@@ -759,6 +759,32 @@
               "question": "Rewrite `Man kann die Hypothese empirisch belegen.` with two C1 passive alternatives.",
               "answer": "`Die Hypothese lässt sich empirisch belegen.` / `... ist empirisch belegbar.`"
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-1-1",
+              "title": "Research team briefing",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Give a research-team update in German. Forty logs are present and five timestamps are blank. A colleague attributes the gaps to a software update. Explain one check you can carry out, phrase the update as a hypothesis and name one finding that would distinguish it from an export error. Use sich lassen with an infinitive or one suitable -bar adjective.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The update distinguishes missing timestamps from missing logs, uses a grammatical construction for checkability and names an observable result that would favour one explanation. The software update remains a hypothesis."
+                }
+              ]
+            }
           ]
         },
         {
@@ -1307,6 +1333,37 @@
               ],
               "question": "Fix `Laut des Berichts steigen die Kosten.`",
               "answer": "`Dem Bericht zufolge steigen die Kosten.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-1-2",
+              "title": "Newsletter source handover",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record a neutral handover for a campus newsletter. A protocol records 45 affirmative votes. A separate student council note says that lack of notice caused objections. Report both claims, using laut for one and a postposed zufolge for the other, then name one fact neither document establishes.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                },
+                {
+                  "file": "evidence/duden-laut.md",
+                  "location": "Grammatik",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Both statements are attributed to the correct document. Use zufolge after a grammatically correct noun phrase, as in dem Protokoll zufolge. The explanation of the objections remains the council’s claim, and the stated unknown is absent from both inputs."
+                }
+              ]
             }
           ]
         },
@@ -1920,6 +1977,30 @@
                   "answer": "Site South had more attendees, 54 vs 48. Uptake was 45% in South and 60% in North, a 15-percentage-point difference. The source does not establish cause or satisfaction. Vergleich: Im Süden nahmen mehr Personen teil; bezogen auf die Eingeladenen war die Teilnahmequote im Norden höher."
                 }
               ]
+            },
+            {
+              "id": "DE-C1-SPEAK-1-3",
+              "title": "Survey briefing",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Present these two survey bars to a committee in German. In May, 30 of 100 respondents rode the bus weekly. In June, 24 of 60 did. Give each percentage, describe the direction of the count and the share, and answer the chair’s claim that the survey proves the new timetable caused the difference.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The briefing gives 30% and 40% with their respective bases, a rise of 10 percentage points and a fall of six respondents. Explain why these observations cannot establish the timetable’s effect."
+                }
+              ]
             }
           ],
           "practice_problems": [
@@ -2330,6 +2411,32 @@
               "question": "Distinguish `in Kraft treten` vs `in Kraft setzen`.",
               "answer": "`Das Gesetz tritt in Kraft` vs `Der Minister setzt das Gesetz in Kraft`."
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-2-1",
+              "title": "Policy timeline handover",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Give a timeline for a staff handover. On Monday a council signed an order to bring a policy into force on Wednesday. It is now Friday and the policy still applies. Voice the council’s action, Wednesday’s entry into force and Friday’s continuing status using three different constructions with in Kraft.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/c1-contrast-corrections.md",
+                  "location": "2.1",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Use in Kraft setzen for the council’s causative act, in Kraft treten for the beginning on Wednesday and in Kraft sein or bleiben for the continuing state on Friday. Do not imply the policy applied on Monday."
+                }
+              ]
+            }
           ]
         },
         {
@@ -2648,6 +2755,32 @@
               "hint": "Distinguish denying availability, contrasting room names and choosing the conventional form for each expression.",
               "answer": "Der Schulungsraum steht heute nicht zur Verfügung. Nicht der Schulungsraum, sondern Seminarraum B steht heute zur Verfügung. Die Gruppe hat den Vorschlag nicht in Betracht gezogen und hat keine Kritik daran geübt.",
               "difficulty": "hard"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-2-2",
+              "title": "Help-desk correction",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Correct two claims in a German help-desk call. The caller says the data are available and that the manager promised a replacement. In fact the data are unavailable today, and the manager offered advice without giving a commitment. Correct each claim using zur Verfügung stehen and eine Zusage machen. Then explain what each negative expression denies.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/ids-fvg-negation.md",
+                  "location": "Fixed constructions and scope or focus",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Say Die Daten stehen heute nicht zur Verfügung or an equivalent, and use keine Zusage with machen. Preserve zur and the noun phrase of the fixed constructions. Keep the advice separate from any promise."
+                }
+              ]
             }
           ]
         },
@@ -3043,6 +3176,27 @@
               ],
               "question": "Unpack `Nach Durchführung der Prüfung erfolgte die Freigabe.` into natural active prose.",
               "answer": "`Nachdem wir die Prüfung durchgeführt hatten, gaben wir das System frei.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-2-3",
+              "title": "Admissions announcement",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Rewrite this desk notice as a short spoken announcement. „Die Überprüfung der eingegangenen Anträge und die Durchführung der Benachrichtigung erfolgen binnen zehn Tagen.“ The admissions team will do both tasks. Say what the team does and by when, then state which precise institutional term you would keep on the written notice.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Name the admissions team, express checking and notifying with separate finite verbs and keep the ten-day deadline for both. Justify keeping one precise term such as Antrag and replace at least one unnecessary noun chain."
+                }
+              ]
             }
           ]
         }
@@ -3567,6 +3721,27 @@
               ],
               "question": "Use `sich belaufen auf` and `einschneidende Maßnahmen` in one sentence.",
               "answer": "`Die Kosten belaufen sich auf Milliarden, weshalb einschneidende Maßnahmen erforderlich sind.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-3-1",
+              "title": "Productivity briefing",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Brief a works council on fictional plant figures. Output rose from 100 to 112 units, while labour time rose from 10 to 14 hours. Explain what changed in output per hour. Give one way to investigate the change before recommending a staffing decision.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Distinguish total output from labour productivity. State 10 then 8 units per hour and identify explicitly what further evidence could support the proposed staffing decision."
+                }
+              ]
             }
           ]
         },
@@ -4120,6 +4295,32 @@
               "question": "Contrast `Daten erheben`, `auswerten`, and `schützen` in a policy statement.",
               "answer": "`Unternehmen dürfen Daten nur auswerten, sofern sie den Datenschutz gewährleisten.`"
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-3-2",
+              "title": "AI oversight recommendation",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Give a recommendation at a fictional AI oversight meeting. Two groups each had 40 eligible applications. The screening system wrongly marked 12 in group A and six in group B as ineligible. State the measured difference, weigh one possible safeguard and tell the committee what it should measure before approving a pilot.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The briefing compares error rates on the given eligible cases (30% and 15%). It proposes a concrete safeguard, such as independent manual review, and names a follow-up measure. The numbers show a disparity without establishing its cause."
+                }
+              ]
+            }
           ]
         },
         {
@@ -4382,6 +4583,27 @@
               ],
               "question": "Rewrite `Wenn diese Maßnahme greift, sinken die Kosten.` as a verb-first conditional.",
               "answer": "`Sollte diese Maßnahme greifen, sinken die Kosten.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-3-3",
+              "title": "Test-lab opening conditions",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record the opening conditions for a test lab. A pilot may go ahead only if a trained person is on duty and the cost does not exceed €2,000. Even when both conditions hold, an evacuation order stops it. Formulate the two requirements with sofern or vorausgesetzt and the exception with es sei denn. Apply your own wording to a €1,900 pilot under evacuation.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "A listener can recover both jointly required conditions and the overriding exception. The €1,900 example does not go ahead under evacuation, and the explanation makes clear which rule decides it."
+                }
+              ]
             }
           ]
         }
@@ -4788,6 +5010,32 @@
               ],
               "question": "Translate 'subject to approval by the committee' using `vorbehaltlich`.",
               "answer": "`vorbehaltlich der Zustimmung des Ausschusses`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-4-1",
+              "title": "Room booking guidance",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Read a fictional room-use rule to a campus club. A booking is provisional pending written approval. Without a fire-safety form the club may not admit guests. Explain what the rule permits now and what document would change each status. Use vorbehaltlich and mangels in your summary.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/c1-contrast-corrections.md",
+                  "location": "4.1",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Use a correctly governed phrase such as vorbehaltlich der schriftlichen Freigabe and mangels eines Brandschutznachweises or an equivalent. Keep booking status and permission to admit guests separate, and name each missing document."
+                }
+              ]
             }
           ]
         },
@@ -5234,6 +5482,32 @@
               "question": "Contrast `Sie soll das Projekt geleitet haben.` vs `Sie will das Projekt geleitet haben.`",
               "answer": "`soll` = external rumor/report; `will` = subject's own unverified claim."
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-4-2",
+              "title": "Shift handover",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Leave a German voice memo explaining three statements from a shift handover. „Der Schlüssel muss bis 18 Uhr zurückgebracht werden.“ „Mara muss wohl noch im Labor sein, ihr Licht brennt.“ „Jan will den Schlüssel schon abgegeben haben.“ Paraphrase the underlying obligation, inference and reported claim so the next shift can tell them apart.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/ids-epistemic-modals.md",
+                  "location": "Epistemic use; forms of dürfen; contrast with other uses",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Identify the deadline as an obligation, Mara’s whereabouts as an inference from the light and Jan’s return as Jan’s unverified claim. Do not assign a probability to the inference or tell the shift that either claim has been confirmed."
+                }
+              ]
+            }
           ]
         },
         {
@@ -5523,6 +5797,32 @@
               ],
               "question": "Upgrade `Obwohl die Idee gut ist, ist sie teuer.` to C1 register.",
               "answer": "`Wenngleich die Idee vielversprechend ist, übersteigen die Kosten das Budget.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-4-3",
+              "title": "Ethics panel recommendation",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Address a fictional ethics panel. A student wants to publish anonymous complaints to make a pattern visible, but a rare job title could identify someone. A restricted review would reduce that risk and delay public release. Concede one merit of the opposing option, choose a course of action and specify one condition under which you would reconsider.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/c1-contrast-corrections.md",
+                  "location": "4.3",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The recommendation names both accountability and re-identification risk, correctly joins two differing points with a concessive construction such as wenngleich or zwar … gleichwohl, and gives a testable reconsideration condition."
+                }
+              ]
             }
           ]
         }
@@ -5898,6 +6198,27 @@
               "question": "Elevate `Das Problem ist voll wichtig und wir müssen das schnell klären.` to C1 formal.",
               "answer": "`Dieses Anliegen ist von zentraler Bedeutung und bedarf einer umgehenden Klärung.`"
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-5-1",
+              "title": "Three cancellation messages",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Send three short German voice messages about the same cancellation, one to a close friend, one to your team and one recorded for visitors. A broken projector cancels today’s talk. The replacement is Thursday at 10 in room 4. Keep the facts fixed while changing the form of address and how you introduce the arrangement.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "All three messages preserve the cancellation, reason, replacement time and room. The opening and address distinguish the intended audiences, and the visitor version uses wording that is clear without prior knowledge."
+                }
+              ]
+            }
           ]
         },
         {
@@ -6150,6 +6471,37 @@
               ],
               "question": "Explain the pragmatic difference between `Das ist teuer.` and `Das ist ja teuer!`",
               "answer": "In this exclamation ja can convey surprise. In another setting it can present the price as evident or shared."
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-5-2",
+              "title": "Two invitations",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record two ways to invite an acquaintance for a visit. The first is a neutral invitation. In the second, the acquaintance had worried that visiting would be inconvenient. Compare „Komm mal vorbei“ with „Komm doch mal vorbei“ in context, then ask a listener which recording responds to the hesitation and which word helped them tell.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/c1-contrast-corrections.md",
+                  "location": "5.2",
+                  "role": "primary"
+                },
+                {
+                  "file": "evidence/ids-modal-particles.md",
+                  "location": "Differenzierung der Wissensqualität, polar questions with etwa",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Both recordings remain invitations. Explain how doch can respond to an earlier assumption in the supplied interaction. The listener identifies the intended context and cites an audible cue or the contextual contrast."
+                }
+              ]
             }
           ]
         },
@@ -6589,6 +6941,32 @@
               "question": "Soften `Das stimmt nicht, Sie liegen falsch.` for a C1 panel discussion.",
               "answer": "`Ich verstehe Ihren Ansatz, möchte jedoch zu bedenken geben, dass die Daten ein anderes Bild zeigen.`"
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-5-3",
+              "title": "Moderate a staged-release decision",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Moderate a planning disagreement in German. The design group wants three more days for accessibility checks. Operations needs a publishable notice tomorrow. Paraphrase both constraints, ask one neutral clarification about a staged release, and propose which decision the groups should confirm now and which may wait.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Repeat both deadlines and concerns accurately. Use a tentative disagreement and a clarification question rather than attributing blame. Separate the proposed decision from any agreement and give a next step for each group."
+                }
+              ]
+            }
           ]
         }
       ],
@@ -6975,6 +7353,32 @@
               "question": "What does `die vermeintliche Lösung` signal?",
               "answer": "It presents this as a supposed solution. The surrounding text helps you identify whose skepticism is expressed and whether the proposal is rejected."
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-6-1",
+              "title": "Media-literacy segment",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record a media-literacy segment about „Großartig, schon wieder zwanzig Minuten Verspätung.“ The line comes from a commuter’s account of three delays that week. Give the likely literal and ironic readings, cite two clues, then change the context so that the positive wording could plausibly be sincere.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/c1-contrast-corrections.md",
+                  "location": "6.1",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Tie the ironic reading to both the lexical clue schon wieder and the repeated-delay context. The new context makes genuine approval plausible and distinguishes the evidence for an interpretation from a claim about what the speaker definitely intended."
+                }
+              ]
+            }
           ]
         },
         {
@@ -7316,6 +7720,27 @@
               "question": "Upgrade `Der Film war interessant, aber etwas oberflächlich.`",
               "answer": "Der Film war ansprechend, blieb jedoch inhaltlich etwas oberflächlich."
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-6-2",
+              "title": "Exhibition review",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record a short culture review of a fictional exhibition. An entrance display juxtaposes two family recordings; the final room repeats the same image six times without labels. Give a judgment about one effective choice and one limitation. Link each judgment to an exhibit detail before recommending the show to a particular audience.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Use two precise aesthetic descriptions whose meanings fit the identified details. Separate description from evaluation and give an audience-specific recommendation supported by at least one of the examples."
+                }
+              ]
+            }
           ]
         },
         {
@@ -7652,6 +8077,37 @@
               ],
               "question": "Fix the shift: `Sie erklärte, der Roman sei stark. Er hat aber Längen.`",
               "answer": "`Sie erklärte, der Roman sei stark. Er habe aber Längen.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-6-3",
+              "title": "Three-voice news bulletin",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Deliver a three-voice radio bulletin. The operator says, „Der Dienst ist seit Montag wieder verfügbar.“ The union says, „Die Wartezeit beträgt weiterhin zwölf Tage.“ Your newsroom has independently checked only the reopening notice, which is dated Monday. Attribute both claims and give the one verified finding in your own voice.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                },
+                {
+                  "file": "evidence/c1-contrast-corrections.md",
+                  "location": "6.3",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Use indirect speech such as der Dienst sei or die Wartezeit betrage, or an unambiguous attribution with the appropriate mood. Make the voices distinguishable, and keep the verified date apart from claims about current access and waiting time."
+                }
+              ]
             }
           ]
         }
@@ -8026,6 +8482,35 @@
                   "answer": "Betreff: Bitte um Fristverlängerung für meinen Antrag\n\nSehr geehrte Damen und Herren,\n\nwegen der angekündigten Wartung kann ich meine Unterlagen am Donnerstag nicht hochladen. Ich bitte deshalb darum, meinen Antrag ausnahmsweise am Montag einreichen zu dürfen. Könnten Sie mir bitte mitteilen, ob Sie der Verlängerung zustimmen und ob ich die Unterlagen über das gleiche Portal einreichen soll?\n\nMit freundlichen Grüßen\nMira Keller\n\nFor a colleague: Bei Upload-Problemen bis Mittwoch beim Fachbereich melden. Freitag bleibt die allgemeine Frist, bis eine Verlängerung individuell bestätigt wurde. A strong request names the problem, the desired submission date and the confirmation needed."
                 }
               ]
+            },
+            {
+              "id": "DE-C1-SPEAK-7-1",
+              "title": "Admissions call and written follow-up",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Rehearse a call to a fictional admissions office before drafting a written objection. A letter with reference AZ-47 rejects your file as late. A receipt shows delivery on 4 June; the stated deadline was 6 June. State the reference, give the dates, request a review and ask how to submit the receipt. Then write the opening and request you would actually send.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                },
+                {
+                  "file": "evidence/c1-contrast-corrections.md",
+                  "location": "7.1",
+                  "role": "primary"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The call identifies the issue and requests an action without asserting the outcome. The written excerpt has a suitable salutation or case reference, preserves both dates, names the receipt and asks the office to reconsider."
+                }
+              ]
             }
           ],
           "practice_problems": [
@@ -8257,6 +8742,25 @@
                 {
                   "question": "Write a complete short critical summary. Preserve who reported each claim and make darauf, dazu or daran refer unambiguously.",
                   "answer": "Der Fachbereich berichtet über die erste Durchführung eines Online-Kurses. Einige Teilnehmende gaben an, weniger Zeit für den Weg zur Hochschule aufgewendet zu haben. Andere führten technische Schwierigkeiten an. Daraus lässt sich ableiten, dass das Format unter unterschiedlichen Bedingungen genutzt wurde. Wie typisch die genannten Erfahrungen sind, bleibt jedoch offen: Die Auswertung beruht auf freiwilligen Rückmeldungen und enthält keinen Vergleich mit anderen Kursen. Eine breitere Befragung könnte dazu genauere Hinweise liefern. Give credit for attribution, coherent reference, a properly scoped inference and an uncertainty supported by the source."
+                }
+              ]
+            },
+            {
+              "id": "DE-C1-SPEAK-7-2",
+              "title": "Connect an office handover",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Turn three facts into a connected spoken handover. The office requires a translated certificate. The applicant booked a translation because of that request. The appointment has moved to Friday, postponing submission. Use two links such as dafür, daraufhin or dadurch and ask a listener to name their antecedents.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Each linking expression has an identifiable antecedent and expresses the intended relation. The listener can trace the booking to the translation requirement and the delayed submission to the changed appointment."
                 }
               ]
             }
@@ -8511,6 +9015,30 @@
                 {
                   "question": "Draft a self-contained update with the result already known, the open condition, and a clear next step.",
                   "answer": "Betreff: Fehlende Anlage zu Ihrem eingegangenen Antrag\n\nGuten Tag,\n\nIhr Antrag ist bei uns eingegangen. Für die weitere Prüfung fehlt noch die Anlage mit der Bewertungsübersicht. Bitte laden Sie sie im selben Portal hoch. Sobald die Anlage eingeht, kann das Büro den Antrag prüfen. Über eine Genehmigung wurde bisher nicht entschieden.\n\nMit freundlichen Grüßen\nIhr Serviceteam\n\nA complete update names confirmed receipt, precisely identifies the missing attachment, gives a usable next action and leaves approval unresolved."
+                }
+              ]
+            },
+            {
+              "id": "DE-C1-SPEAK-7-3",
+              "title": "Neighbourhood transport update",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record a three-sentence neighbourhood update. A new shuttle serves the station; at that station passengers can transfer to the tram; the tram reaches the clinic. Put a recoverable topic in each sentence and use its new information to link to the next. State which words do the linking after your recording.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The listener can follow shuttle → station → tram → clinic in the original order. Name at least two successful links between known and new information; do not treat one German word-order pattern as obligatory."
                 }
               ]
             }
@@ -8900,6 +9428,35 @@
                   "answer": "Hallo zusammen,\n\nich würde zusätzliche Lernräume begrüßen. Wer zu Hause wenig Platz hat oder sich einen Arbeitsplatz mit anderen teilt, braucht manchmal einen ruhigen Ort. Der volle Lesesaal zeigt zumindest, dass dieses Angebot an einem Standort genutzt wird. Ob an allen Standorten ein ähnlicher Bedarf besteht, wissen wir damit noch nicht.\n\nEin berechtigter Einwand ist die Betreuung. Wenn nur zwei Mitarbeiter zur Verfügung stehen, könnten längere Öffnungszeiten an allen Standorten den Betrieb überlasten. Außerdem müssen wir nicht nur die Zahl der Plätze erhöhen. Wer auf einen rollstuhlgerechten Zugang angewiesen ist, sollte den Raum auch erreichen und benutzen können. Die Forderung der Nachbarschaftsgruppe gehört deshalb von Anfang an in die Planung.\n\nIch schlage vor, zunächst an einem zweiten gut erreichbaren Standort zwei zusätzliche Öffnungszeiten zu testen. Die Stadt sollte zählen, wie viele Plätze genutzt werden, und erfassen, wie viel Betreuung erforderlich ist. Eine kurze Befragung könnte zeigen, ob auch Menschen mit besonderem Zugangsbedarf das Angebot nutzen können. Wenn beide Standorte ausgelastet sind und die Betreuung funktioniert, lässt sich über eine Ausweitung entscheiden. Bis dahin halte ich einen begrenzten Versuch für sinnvoller als eine sofortige Verpflichtung für alle Standorte.\n\nAn effective forum contribution states and supports a position, addresses an actual counterargument and closes with a practical decision. A weaker contribution can get credit for stating its position while leaving a staffing claim unsupported."
                 }
               ]
+            },
+            {
+              "id": "DE-C1-SPEAK-8-1",
+              "title": "Prepare two policy arguments",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Make two short oral plans for a council debate about a night bus. A trial would give shift workers a route home, but it would use funds also needed for daytime accessibility. In the first plan weigh both positions before deciding. In the second start with your decision and build two reasons for it. Deliver one plan and answer why its structure fits the audience.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/goethe-model.md",
+                  "location": "Schreiben, Teile 1 and 2",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The two plans are recognizably dialectical and linear, respectively. They keep the same source facts and make it possible to identify the final position, its strongest reason and at least one real counterargument."
+                }
+              ]
             }
           ]
         },
@@ -9174,6 +9731,30 @@
                 {
                   "question": "Write a position paper for the review board. Compare turnout and rates, qualify the volunteer evidence, include a counterargument and propose a measurable next decision.",
                   "answer": "Die beiden Pilotstandorte liefern Anlass für eine weitere Erprobung, aber keine ausreichende Grundlage für einen flächendeckenden Ausbau. Für die Entscheidung müssen sowohl die Nachfrage als auch der Aufwand unter vergleichbaren Bedingungen erfasst werden.\n\nIn Süd erschienen 54 Personen, in Nord 48. Betrachtet man jedoch die Zahl der Eingeladenen, ergibt sich ein anderes Bild: Im Norden nahmen 48 von 80 Personen teil, also 60 Prozent. Im Süden waren es 54 von 120, also 45 Prozent. Die höhere Teilnehmerzahl im Süden entspricht daher keiner höheren Teilnahmequote.\n\nFür einen sofortigen Ausbau spricht, dass auch bei unterschiedlichen Bedingungen an beiden Standorten Menschen zur Beratung kamen. Die freiwilligen Rückmeldungen weisen zudem auf ein Interesse an Terminen vor Arbeitsbeginn hin. Sie zeigen jedoch weder, wie verbreitet dieses Interesse ist, noch warum die Teilnahmequoten unterschiedlich ausfielen. Die Standorte veränderten ihre Angebote und Einzugsgebiete gleichzeitig. Aus diesem Vergleich lässt sich der Einfluss einer einzelnen Maßnahme nicht isolieren.\n\nIch empfehle deshalb einen weiteren Test mit vergleichbaren Einladungsbedingungen und festgelegten Zeitfenstern. Neben der Teilnahmequote sollten die Wartezeiten und der Personalaufwand dokumentiert werden. Ein Ausbau ist nachvollziehbar, wenn zusätzliche Zeitfenster die Teilnahme verbessern und der gemessene Aufwand vertretbar bleibt. Bleibt die Verbesserung aus oder steigt der Aufwand unverhältnismäßig, sollte der Ausschuss die Öffnungszeiten neu bewerten.\n\nScore five independent dimensions: correct denominator and rates, separation of rates from counts, named source limits, a genuine counterargument, and a decision tied to future observations. A fluent answer that uses the wrong denominator can earn style and organization feedback while losing numerical accuracy."
+                }
+              ]
+            },
+            {
+              "id": "DE-C1-SPEAK-8-2",
+              "title": "Synthesize two sources",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record a committee briefing from two fictional sources. In a survey, 16 of 50 students reported feeling unsafe near the library stop. The library’s log records 12 evening shuttle requests in one week. State what each source measures, combine them into a limited claim and give one data item needed before a funding decision.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Attribute 16 of 50 responses and 12 requests in one week to the right sources. Keep respondent views separate from requests, avoid treating either as an incident count, and suggest a question or measure the committee could actually investigate."
                 }
               ]
             }
@@ -9478,6 +10059,32 @@
               "answer": "Die Ergebnisse aus einer Filiale zeigen, dass nach der Öffnung mehr Besuche erfasst wurden. Wegen der kleinen Stichprobe empfehlen wir zunächst einen weiteren Versuch. Verb position and case are repaired; the conclusion stays within the source.",
               "difficulty": "hard"
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-8-3",
+              "title": "Editor’s handoff",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record an editor’s handoff using this draft announcement. „Wegen dem kurzfristige Ausfall bitten wir, dass der Kurs findet heute online statt.“ Keep the intended news that today’s course is online because of the outage. Give a corrected version and explain the three changes you would prioritize before publication.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The edit communicates the cause and current arrangement, uses an appropriate formal case and adjective ending after wegen, and repairs the clause structure. Identify three concrete edits without replacing the intended course information."
+                }
+              ]
+            }
           ]
         }
       ],
@@ -9770,6 +10377,27 @@
               ],
               "question": "Use `außer Acht lassen` in a formal argument.",
               "answer": "`Man darf die sozialen Folgekosten nicht außer Acht lassen.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-9-1",
+              "title": "Recommend an extension",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Give a panel recommendation on whether to extend a two-week pilot. The feedback covers one building, and a comparison building has not responded. Use one idiom to explain what should not be overlooked and another to weigh a concrete factor. Explain whether auf der Hand liegen fits any conclusion on these inputs.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Use two idioms with plausible meanings and clear referents, for example außer Acht lassen for the missing comparison and in die Waagschale werfen for a relevant factor. Explain why the limited evidence may not justify treating the decision as obvious."
+                }
+              ]
             }
           ]
         },
@@ -10131,6 +10759,27 @@
               "question": "Pick the natural verb for `einen Beitrag ___` and `Maßnahmen ___`.",
               "answer": "`einen Beitrag leisten`; `Maßnahmen ergreifen`."
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-9-2",
+              "title": "Describe a release delay",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Brief a project lead in German. The website’s release was delayed by a safety defect. The team has a temporary fix, but a full test has not begun. Use a natural noun–adjective pair to state the urgency and a natural verb–adverb pair to describe the defect’s effect on the schedule. Give a neutral equivalent for one phrase.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Both collocations sound idiomatic in the given context, such as dringender Handlungsbedarf and den Zeitplan maßgeblich beeinflussen. The neutral paraphrase preserves the force of the original, and the update keeps the fix and planned test separate."
+                }
+              ]
+            }
           ]
         },
         {
@@ -10439,6 +11088,27 @@
               ],
               "question": "Choose `in Bezug auf` vs `im Hinblick auf`: `___ die kommende Prüfung lerne ich täglich.`",
               "answer": "`Im Hinblick auf die kommende Prüfung lerne ich täglich.`"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-9-3",
+              "title": "Choose the right prepositional frame",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Address a working group in three sentences. Give a preparation step for a future audit, raise a neutral question about its current costs and contrast this year’s process with last year’s. Choose im Hinblick auf, in Bezug auf and im Gegensatz zu where they fit. Explain which expression signals the contrast and which two could overlap in another context.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "The sentences keep preparation, topic and contrast distinct in the specified contexts and govern each following phrase grammatically. Acknowledge that the two topic-related phrases can overlap; the explanation should not invent exclusive meanings."
+                }
+              ]
             }
           ]
         }
@@ -10847,6 +11517,32 @@
               "answer": "A listener should recover the main claim, the two compared options and the conclusion. A successful reply names the new weekend constraint before deciding whether the proposal can still work. Record the presentation and the follow-up as separate samples.",
               "difficulty": "hard"
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-10-1",
+              "title": "Library proposal and new constraint",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Give a 3–4 minute account of a campus proposal to keep the library open later. Use a short plan, a comparison and a conditional conclusion. Then answer an unexpected question about whether weekend access can be retained.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Record what the learner actually demonstrated. A typed response is evidence of written performance in this task. A listening attempt uses audio before the transcript. An audible recording can support a listener’s pronunciation observations. Spontaneous spoken interaction requires an observed exchange with an unplanned turn. Keep assisted and independent records separate.\n\nA listener should recover the main claim, the two compared options and the conclusion. A successful reply names the new weekend constraint before deciding whether the proposal can still work. Record the presentation and the follow-up as separate samples."
+                }
+              ]
+            }
           ]
         },
         {
@@ -11161,6 +11857,32 @@
               "answer": "Example: Sie brauchen vor allem einen späten Termin; für Sie ist der Nachmittag wichtiger. Wenn wir abends nur eine Kraft haben, wäre ein betreuter Testabend und ein längerer Nachmittag möglich? The model remains a proposal until both partners accept.",
               "difficulty": "hard"
             }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-10-2",
+              "title": "Opening-hours negotiation",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Two partners want different opening hours. One must preserve a staffed evening and the other needs daytime access. Ask a partner to reveal a staffing limit midway. Summarize both concerns, offer a conditional compromise and confirm its status.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Record what the learner actually demonstrated. A typed response is evidence of written performance in this task. A listening attempt uses audio before the transcript. An audible recording can support a listener’s pronunciation observations. Spontaneous spoken interaction requires an observed exchange with an unplanned turn. Keep assisted and independent records separate.\n\nExample: Sie brauchen vor allem einen späten Termin; für Sie ist der Nachmittag wichtiger. Wenn wir abends nur eine Kraft haben, wäre ein betreuter Testabend und ein längerer Nachmittag möglich? The model remains a proposal until both partners accept."
+                }
+              ]
+            }
           ]
         },
         {
@@ -11464,6 +12186,27 @@
               "hint": "Pause at the boundary you want the listener to hear. Keep the claim and condition clear in both versions.",
               "answer": "A listener should report that early starting is possible and written confirmation is still missing. Use the actual recording to identify stress, pausing and how the listener understood the turn. Score the organization and intelligibility for this task.",
               "difficulty": "hard"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-10-3",
+              "title": "Repair a spoken misunderstanding",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "In an observed exchange a colleague confuses the cost with the deadline. Record a repair using contrastive stress, ask them to repeat the corrected detail and answer an unplanned follow-up.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Record what the learner actually demonstrated. A typed response is evidence of written performance in this task. A listening attempt uses audio before the transcript. An audible recording can support a listener’s pronunciation observations. Spontaneous spoken interaction requires an observed exchange with an unplanned turn. Keep assisted and independent records separate.\n\nNicht die KOSTEN, sondern die FRIST ist ausschlaggebend. A listener should recover the corrected item and should mark where phrasing or prominence helped. Repeat with different details. Keep the audio and the observer’s notes together."
+                }
+              ]
             }
           ]
         }
@@ -11875,6 +12618,67 @@
               "hint": "Name the provider, edition, exam task, timing rule and scoring source.",
               "answer": "A valid plan separates them. Example: Goethe C1 Schreiben, 75 minutes with a forum contribution and formal message and its official criteria. Paper TestDaF Schriftlicher Ausdruck, a 60-minute handwritten chart-and-argument task with the paper-model instructions.",
               "difficulty": "hard"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-11-1",
+              "title": "Choose a speaking practice format",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record a briefing for a study partner choosing between two practice cards. Card A asks for a prepared short presentation followed by a live partner exchange. Card B asks you to listen to a prompt and record a response at a computer. Explain what each card can demonstrate about speaking, choose one official provider/version from the section’s model list for later scoring and describe what you must verify before calling either card an exam simulation.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/goethe-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/goethe-score.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/testdaf-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/testdaf-results.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/telc-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/testdaf-paper-format.md",
+                  "location": "Paper TestDaF format and model tests",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/telc-practice-scoring.md",
+                  "location": "Übungstest 1, printed pages 45 and 47",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/testdaf-digital-scoring.md",
+                  "location": "Digital scoring and certificate information",
+                  "role": "assessment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Card A can show prepared presentation and live response; card B can show an audible recorded response to input. Name one official provider and delivery version, the exact task and the official scoring document to check. Keep both practice cards separate from an official result."
+                }
+              ]
             }
           ]
         },
@@ -12289,6 +13093,60 @@
                   "answer": "Reading: only North was approved, subject to finding enough volunteers; South is pending. Listening: April, one trial shift, decision by the administration after reviewing the results. March was the discarded plan. Grade hearing only if the input was heard before reading."
                 }
               ]
+            },
+            {
+              "id": "DE-C1-SPEAK-11-2",
+              "title": "Listening notes and scope correction",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Ask a partner to record this line with the text hidden from you: „Der Lesesaal schließt am Dienstag um 16 Uhr; nur die Ausleihe bleibt bis 18 Uhr geöffnet.“ Listen once, jot down the day, services and times, then record a correction to the distractor „Die ganze Bibliothek schließt am Dienstag um 16 Uhr“. If you have already read the line, treat it as note-taking rehearsal.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/goethe-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/goethe-score.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/testdaf-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/testdaf-results.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/telc-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                },
+                {
+                  "file": "evidence/testdaf-paper-format.md",
+                  "location": "Paper TestDaF format and model tests",
+                  "role": "assessment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Keep Tuesday and both times attached to the correct services. Identify the distractor’s scope expansion from Lesesaal to the entire library. Make clear whether the audio was heard before seeing the text."
+                }
+              ]
             }
           ],
           "practice_problems": [
@@ -12664,6 +13522,62 @@
               "hint": "Include provider, version, model number, duration, replay rules, official scoring and an independent second rater where available.",
               "answer": "A complete plan contains a source and conditions for each tested skill. The first answer set remains sealed until afterwards. On the alternate set, log which errors recur, what changed and what improved independently.",
               "difficulty": "hard"
+            }
+          ],
+          "learning_studios": [
+            {
+              "id": "DE-C1-SPEAK-11-3",
+              "title": "Mock practice debrief",
+              "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
+              "explanation": "Record a debrief after this practice scenario. Your written response met its word limit but omitted support for the main claim. In a separate recorded presentation you maintained a clear structure but had no partner turn. Pick one fix to try independently, state which evidence would confirm improvement, and name the provider/version and official score sheet you would need before applying an exam score.",
+              "source_refs": [
+                {
+                  "file": "evidence/cefr.md",
+                  "location": "C1 communicative or grammatical scope",
+                  "role": "alignment"
+                },
+                {
+                  "file": "evidence/goethe-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/goethe-score.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/testdaf-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/testdaf-results.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/telc-format.md",
+                  "location": "Provider format and scoring",
+                  "role": "assessment"
+                },
+                {
+                  "file": "evidence/duden.md",
+                  "location": "Forms in the vocabulary cards",
+                  "role": "morphology"
+                },
+                {
+                  "file": "evidence/testdaf-paper-format.md",
+                  "location": "Paper TestDaF format and model tests",
+                  "role": "assessment"
+                }
+              ],
+              "practice": [
+                {
+                  "question": "Check your spoken response against these criteria.",
+                  "answer": "Name a concrete independent follow-up and evidence of improvement with the relevant mode. A stronger written response could add a reason supported by source details; a spontaneous spoken response needs an observed partner turn. Use one provider’s own score sheet for a simulation within that version."
+                }
+              ]
             }
           ]
         }
@@ -22509,7 +23423,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "20dab798ee812ee2b390a47b360e656eb72471610f0aeb2116bd25dab8617e1c",
+    "content_sha256": "6a25efae36762ed9c010e1ede63af20280dc749fdf55b7fec22ebe1d241ec890",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."
