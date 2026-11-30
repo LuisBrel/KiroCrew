@@ -22126,7 +22126,7 @@
             {
               "problem": "At home you can bake. At the hostel the oven is off limits. Tell a friend both facts in German. Then tell them they need not cook tonight.",
               "hint": "Choose one verb for ability, one for permission, and one for necessity. Check the final infinitives.",
-              "answer": "Ich kann backen. Im Hostel darf ich den Ofen nicht benutzen. Du musst heute Abend nicht kochen. The last statement removes an obligation.",
+              "answer": "Zu Hause kann ich backen. Im Hostel darf ich den Ofen nicht benutzen. Du musst heute Abend nicht kochen. The last statement removes an obligation.",
               "difficulty": "medium"
             }
           ],
@@ -46056,9 +46056,9 @@
               "difficulty": "hard"
             },
             {
-              "problem": "Tell a server you would like cold water with fresh lemon. Use an indefinite article with Zitrone. Then identify the cold water using das.",
-              "hint": "Wasser is neuter. Zitrone is feminine. After mit, put the entire phrase in the dative.",
-              "answer": "Ich möchte kaltes Wasser mit einer frischen Zitrone. Das kalte Wasser ist für mich. Kaltes carries the neuter ending without an article; after einer the adjective takes -en.",
+              "problem": "Tell a server you would like cold water with a fresh slice of lemon. Use an indefinite article with Zitronenscheibe. Then identify the cold water using das.",
+              "hint": "Wasser is neuter. Zitronenscheibe is feminine. After mit, put the entire phrase in the dative.",
+              "answer": "Ich möchte kaltes Wasser mit einer frischen Zitronenscheibe. Das kalte Wasser ist für mich. Kaltes carries the neuter ending without an article; after einer the adjective takes -en.",
               "difficulty": "medium"
             }
           ],
@@ -48391,7 +48391,7 @@
             "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. ",
             "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
             "Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly.",
-            "Before a noun, an adjective helps signal gender, case and number. Compare frisches Brot, ein frisches Brot and das frische Brot. In the last phrase das already marks neuter nominative or accusative and the adjective takes -e. In mit frischem Brot, mit einem frischen Brot and mit dem frischen Brot, mit requires dative. An adjective used after sein keeps its base form: Das Brot ist frisch."
+            "Before a noun, an adjective helps signal gender, case and number. Compare frisches Brot, ein frisches Brot and das frische Brot. In the last phrase das already marks neuter nominative or accusative and the adjective takes -e. In mit frischem Brot, mit einem frischen Brot and mit dem frischen Brot, mit requires dative. A predicative adjective describes the subject without taking a case ending: Das Brot ist frisch. It can still express comparison: Dieses Brot ist frischer."
           ],
           "traps": [
             {
@@ -59397,7 +59397,7 @@
             {
               "problem": "Your visitor reads „Zug 14.20 Uhr fällt aus. Ersatzbus 14.35 Uhr vor dem Haupteingang.“ They expect to wait on the platform. Write a short German text to help them get there.",
               "hint": "Say what changed, when to leave and where to meet.",
-              "answer": "Der Zug um 14.20 Uhr fährt heute nicht. Nimm den Ersatzbus um 14.35 Uhr vor dem Haupteingang. The notice gives a departure place and time; it promises no arrival time.",
+              "answer": "Der Zug um 14.20 Uhr fällt aus. Nimm den Ersatzbus um 14.35 Uhr vor dem Haupteingang. The notice gives a departure place and time; it promises no arrival time.",
               "difficulty": "medium"
             }
           ],
@@ -71579,7 +71579,7 @@
             {
               "problem": "A class notice reads „Kurs am Freitag: Raum 8 statt Raum 2, Beginn 17.30 Uhr. Bitte einen Stift mitbringen.“ A classmate missed the notice. Send the details in German. In a separate exchange, find an alternative if they cannot arrive by the start.",
               "hint": "Use the changed room, starting time and item to bring. In the exchange, ask what your partner can manage.",
-              "answer": "Wir treffen uns am Freitag um halb sechs in Raum 8. Bring bitte einen Stift mit. Room 2 is the old room. A delayed arrival or a later meeting is a proposal until both people agree.",
+              "answer": "Der Kurs beginnt am Freitag um halb sechs in Raum 8 statt in Raum 2. Bring bitte einen Stift mit. A possible follow-up is Wann kannst du da sein? Können wir uns nach dem Kurs treffen? The later meeting still needs the partner’s agreement.",
               "difficulty": "medium"
             }
           ],
@@ -120258,7 +120258,7 @@
             {
               "question": "Complete the formal written phrase and name the case: Wegen ___ (der starke Regen) blieben wir drinnen.",
               "answer": "Wegen des starken Regens blieben wir drinnen. The article, adjective and noun all show the genitive phrase.",
-              "hint": "Masculine Genitiv adds -(e)s to the noun and -en to the adjective.",
+              "hint": "Regen is a strong masculine noun. In this genitive phrase, use des, put -en on stark and add -s to Regen.",
               "why": "CEFR B1 check"
             }
           ],
@@ -125486,7 +125486,7 @@
             },
             {
               "problem": "You spoke about the timetable and later about your brother. Ask what was discussed in the first conversation and who was discussed in the second. Answer each.",
-              "hint": "Sprechen über takes an accusative object. Match the question form to a topic or a person.",
+              "hint": "In sprechen über, use the accusative after über. Match the question form to a topic or a person.",
               "answer": "Worüber habt ihr gesprochen? – Über den Fahrplan. Über wen habt ihr gesprochen? – Über meinen Bruder. Darüber haben wir gesprochen can refer back to the timetable.",
               "difficulty": "medium"
             }
@@ -127132,7 +127132,7 @@
             "At B1 you move from simply stating likes and dislikes to building a real argument: you state a position, support it with reasons and evidence, respond to other people's views, and reach a compromise. ",
             "I can express my opinion clearly and give reasons for it.",
             "I can agree, partly agree and disagree politely in a discussion.",
-            "A prepositional verb keeps its preposition in a question and its answer. For a thing or idea, warten auf yields Worauf wartest du? – Ich warte darauf, dass die Sitzung beginnt. Insert r before a vowel, as in worauf and darauf; compare womit and damit. For people use the preposition and a personal or interrogative pronoun: Auf wen wartest du? – Auf meine Kollegin."
+            "A prepositional verb keeps its preposition in a question and its answer. For a thing or idea, warten auf yields Worauf wartest du? – Ich warte darauf, dass die Sitzung beginnt. Insert r before a vowel, as in worauf and darauf; compare womit and damit. For a person, keep the preposition with a question word, pronoun or noun phrase: Auf wen wartest du? – Auf meine Kollegin."
           ],
           "generated_scaffold_replacements": [
             {
@@ -130824,7 +130824,7 @@
             {
               "problem": "Read the service notice: „Die Heizung in Haus C wird am Mittwoch von 8 bis 11 Uhr geprüft. Nur die Wohnungen im Erdgeschoss müssen zugänglich sein. Ersatztermine können telefonisch vereinbart werden.“ Write to a neighbour on the ground floor who will be away. Then ask the service team about another appointment.",
               "hint": "Separate the notice’s scope from the neighbour’s constraint. Ask for a time you can actually arrange.",
-              "answer": "Am Mittwoch zwischen acht und elf wird die Heizung geprüft. Deine Wohnung im Erdgeschoss muss zugänglich sein. Wenn du weg bist, kannst du telefonisch einen Ersatztermin vereinbaren. A request such as Wäre ein Termin am Donnerstag möglich? does not confirm Thursday.",
+              "answer": "Am Mittwoch von acht bis elf wird die Heizung in Haus C geprüft. Nur die Wohnungen im Erdgeschoss müssen zugänglich sein. Wenn du weg bist, kannst du telefonisch einen Ersatztermin vereinbaren. A request such as Wäre ein Termin am Donnerstag möglich? does not confirm Thursday.",
               "difficulty": "medium"
             }
           ],
@@ -192706,7 +192706,7 @@
             {
               "problem": "A friend hesitates to join your group. Invite them warmly using doch. Later someone insists that you never invited them. Contradict that statement. Describe how your voice changes.",
               "hint": "In the invitation the particle can be unstressed. In a stand-alone contradiction it is prominent.",
-              "answer": "Komm doch mit! – Doch, ich habe dich eingeladen! The first doch encourages in this context; the second is stressed and contradicts a negative assertion.",
+              "answer": "Komm doch mit! – Doch, ich habe dich eingeladen! In the invitation, doch is unstressed and encouraging. The stand-alone Doch is stressed and contradicts a negative assertion.",
               "difficulty": "medium"
             }
           ],
@@ -194157,7 +194157,7 @@
             {
               "problem": "A council note states „Ein Versuch mit längeren Öffnungszeiten am Freitag ist für sechs Wochen vorgesehen; die Finanzierung steht noch aus.“ A visitor survey reports „36 von 60 Befragten wünschen einen späteren Termin; andere Wochentage wurden nicht abgefragt.“ Brief the committee in German. Distinguish the two sources, propose a decision and handle one new objection from a partner.",
               "hint": "Check the denominator, time span and funding status. Limit the inference to the question that was asked.",
-              "answer": "Von 60 Befragten wünschen 36 einen späteren Termin. Daraus folgt keine allgemeine Präferenz für den Freitag. Der Rat plant einen sechswöchigen Versuch; die Finanzierung ist offen. Ich schlage vor, zunächst die Kosten zu klären. Check attribution, 36/60, the six-week condition, uncertainty and a reasoned proposal. Record the actual response to the new objection separately.",
+              "answer": "Laut Besucherbefragung wünschen 36 von 60 Befragten einen späteren Termin. Andere Wochentage wurden nicht abgefragt. Laut Ratsnotiz ist ein sechswöchiger Versuch mit längeren Öffnungszeiten am Freitag vorgesehen. Die Finanzierung ist offen. Ich schlage vor, zunächst die Kosten zu klären. Check attribution, 36/60, the six-week condition, uncertainty and a reasoned proposal. Record the actual response to the new objection separately.",
               "difficulty": "medium"
             }
           ],
@@ -359214,7 +359214,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "f5614691804511fea063edbf539f41dfe3aa8381d005980bffc449e0f5d28837",
+    "content_sha256": "a6ea5380c6929520df5c050ce2517cb9020839f25f55de7d5dd863fd253ed165",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

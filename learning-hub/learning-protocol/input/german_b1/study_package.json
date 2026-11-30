@@ -40954,7 +40954,7 @@
             },
             {
               "problem": "You spoke about the timetable and later about your brother. Ask what was discussed in the first conversation and who was discussed in the second. Answer each.",
-              "hint": "Sprechen über takes an accusative object. Match the question form to a topic or a person.",
+              "hint": "In sprechen über, use the accusative after über. Match the question form to a topic or a person.",
               "answer": "Worüber habt ihr gesprochen? – Über den Fahrplan. Über wen habt ihr gesprochen? – Über meinen Bruder. Darüber haben wir gesprochen can refer back to the timetable.",
               "difficulty": "medium"
             }
@@ -40987,7 +40987,7 @@
             "At B1 you move from simply stating likes and dislikes to building a real argument: you state a position, support it with reasons and evidence, respond to other people's views, and reach a compromise. ",
             "I can express my opinion clearly and give reasons for it.",
             "I can agree, partly agree and disagree politely in a discussion.",
-            "A prepositional verb keeps its preposition in a question and its answer. For a thing or idea, warten auf yields Worauf wartest du? – Ich warte darauf, dass die Sitzung beginnt. Insert r before a vowel, as in worauf and darauf; compare womit and damit. For people use the preposition and a personal or interrogative pronoun: Auf wen wartest du? – Auf meine Kollegin."
+            "A prepositional verb keeps its preposition in a question and its answer. For a thing or idea, warten auf yields Worauf wartest du? – Ich warte darauf, dass die Sitzung beginnt. Insert r before a vowel, as in worauf and darauf; compare womit and damit. For a person, keep the preposition with a question word, pronoun or noun phrase: Auf wen wartest du? – Auf meine Kollegin."
           ],
           "generated_scaffold_replacements": [
             {
@@ -94189,7 +94189,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "2deefee8ebb6b5c38bcec19a37f4e8617c279a004f772ceb9805599a2324b6c1",
+    "content_sha256": "caa8a93dfbdc9125601ccaeff4b0b0c1c9ce9d20ecf5f6c069eb18dcd37f5557",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

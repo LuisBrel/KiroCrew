@@ -8288,9 +8288,9 @@
               "difficulty": "hard"
             },
             {
-              "problem": "Tell a server you would like cold water with fresh lemon. Use an indefinite article with Zitrone. Then identify the cold water using das.",
-              "hint": "Wasser is neuter. Zitrone is feminine. After mit, put the entire phrase in the dative.",
-              "answer": "Ich möchte kaltes Wasser mit einer frischen Zitrone. Das kalte Wasser ist für mich. Kaltes carries the neuter ending without an article; after einer the adjective takes -en.",
+              "problem": "Tell a server you would like cold water with a fresh slice of lemon. Use an indefinite article with Zitronenscheibe. Then identify the cold water using das.",
+              "hint": "Wasser is neuter. Zitronenscheibe is feminine. After mit, put the entire phrase in the dative.",
+              "answer": "Ich möchte kaltes Wasser mit einer frischen Zitronenscheibe. Das kalte Wasser ist für mich. Kaltes carries the neuter ending without an article; after einer the adjective takes -en.",
               "difficulty": "medium"
             }
           ],
@@ -8335,7 +8335,7 @@
             "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. ",
             "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
             "Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly.",
-            "Before a noun, an adjective helps signal gender, case and number. Compare frisches Brot, ein frisches Brot and das frische Brot. In the last phrase das already marks neuter nominative or accusative and the adjective takes -e. In mit frischem Brot, mit einem frischen Brot and mit dem frischen Brot, mit requires dative. An adjective used after sein keeps its base form: Das Brot ist frisch."
+            "Before a noun, an adjective helps signal gender, case and number. Compare frisches Brot, ein frisches Brot and das frische Brot. In the last phrase das already marks neuter nominative or accusative and the adjective takes -e. In mit frischem Brot, mit einem frischen Brot and mit dem frischen Brot, mit requires dative. A predicative adjective describes the subject without taking a case ending: Das Brot ist frisch. It can still express comparison: Dieses Brot ist frischer."
           ],
           "traps": [
             {
@@ -16284,7 +16284,7 @@
             {
               "problem": "Your visitor reads „Zug 14.20 Uhr fällt aus. Ersatzbus 14.35 Uhr vor dem Haupteingang.“ They expect to wait on the platform. Write a short German text to help them get there.",
               "hint": "Say what changed, when to leave and where to meet.",
-              "answer": "Der Zug um 14.20 Uhr fährt heute nicht. Nimm den Ersatzbus um 14.35 Uhr vor dem Haupteingang. The notice gives a departure place and time; it promises no arrival time.",
+              "answer": "Der Zug um 14.20 Uhr fällt aus. Nimm den Ersatzbus um 14.35 Uhr vor dem Haupteingang. The notice gives a departure place and time; it promises no arrival time.",
               "difficulty": "medium"
             }
           ],
@@ -48602,7 +48602,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "e63cb9279db2b492a670304ecc3a5cb1872a8cd16997ca6657f7502b7da0f645",
+    "content_sha256": "7b4ba57ae5c79c33a9de61a158321045a88dcceeeca9c5910e1aa4886341588c",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

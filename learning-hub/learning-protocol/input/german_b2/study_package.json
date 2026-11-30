@@ -50920,7 +50920,7 @@
             {
               "problem": "A friend hesitates to join your group. Invite them warmly using doch. Later someone insists that you never invited them. Contradict that statement. Describe how your voice changes.",
               "hint": "In the invitation the particle can be unstressed. In a stand-alone contradiction it is prominent.",
-              "answer": "Komm doch mit! – Doch, ich habe dich eingeladen! The first doch encourages in this context; the second is stressed and contradicts a negative assertion.",
+              "answer": "Komm doch mit! – Doch, ich habe dich eingeladen! In the invitation, doch is unstressed and encouraging. The stand-alone Doch is stressed and contradicts a negative assertion.",
               "difficulty": "medium"
             }
           ],
@@ -112656,7 +112656,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "e9ef37ea7104be56c08f28de40e7dfdfaba01d47ee0c062ce1529a93a0b465a6",
+    "content_sha256": "e61f8ee1bc72fd280c49f87c8c8ef236f83a8a450d26c69310c43a288ddf6cb8",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
