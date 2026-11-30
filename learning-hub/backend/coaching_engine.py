@@ -177,7 +177,8 @@ _INTENT_PATTERNS = tuple((intent, re.compile(pattern, re.I)) for intent, pattern
     ("project", r"\b(project studio|projektstudio|estudio de proyectos)\b"),
     ("recall", r"\b(flashcards|flash cards|lernkarten|tarjetas)\b"),
     ("quiz", r"\b(quiz me|practice question|exam.style question|test me|prüfungsfrage|übungsfrage|pregunta de práctica|pregunta de examen)\b"),
-    ("walkthrough", r"\b(?:explain(?: to me| me)? how to (?:solve|calculate|work out)|show me how to solve|"
+    ("walkthrough", r"\b(?:explain(?: to me| me)? how to (?:solve|calculate|work out)|"
+                    r"show me how (?:to|(?:I|we) (?:would|can|could|should)) (?:find|solve|calculate|derive|work out)|"
                     r"walk me through (?:the |this |a )?(?:solution|calculation|problem)|"
                     r"(?:show|give|write)(?: me)? (?:the |a )?(?:full |worked |step.by.step )(?:solution|calculation)|"
                     r"erklär(?:e)? mir (?:die lösung|wie (?:man|ich).{0,36}lös)|explícame cómo (?:resolver|calcular))\b"),

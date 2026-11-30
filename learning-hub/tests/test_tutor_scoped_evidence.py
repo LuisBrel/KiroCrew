@@ -763,3 +763,10 @@ def test_native_resume_persists_only_verified_guide_location(isolated_data, monk
     assert response.status == 200
     assert json.loads(response.body)["guide_location"] == expected
     assert hub.resume(course)["progress"]["sessions"][0]["guide_location"] == expected
+
+
+def test_short_definition_with_worked_followup_keeps_both_requests():
+    question = "When is a sequence convergent? Start with an example, then show me how I would find N for a tolerance of 0.05 for 1/n."
+    assert coaching_engine.turn_intent(question) == "walkthrough"
+    assert coaching_engine.turn_intent("When is a sequence convergent?") == "lookup"
+    assert tutor_modes.match_artifact_binding("math-analysis", question) == "lh-sim:sequence-tolerance"

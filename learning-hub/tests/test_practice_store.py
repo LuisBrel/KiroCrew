@@ -184,7 +184,7 @@ def test_guide_sets_are_deterministic_idempotent_and_stored_only_in_app_data(dat
     assert {a["kind"]: a["count"] for a in practice.list_sets(COURSE, "unit:u1")["available"]}["quiz"] == 12
     assert tree_hashes(LP / "input/math_analysis") == before
     assert sorted(p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()) == \
-        ["tutor/sets/math-analysis.json"]
+        ["tutor/sets/math-analysis.json", "tutor/sets/math-analysis.lock"]
 
 
 @pytest.mark.parametrize("scope", ["unit", "unit:1", "section:../x", "course:all", "", None, 5])
