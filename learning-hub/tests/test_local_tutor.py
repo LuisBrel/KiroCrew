@@ -177,3 +177,79 @@ def test_only_structured_turns_request_a_json_object_without_thinking():
     result, _, finish = asyncio.run(local_tutor._reply(SimpleNamespace(post=request), INKLING, [], lambda _: None,
                                                        structured=True))
     assert result == '{"items":[]}' and finish == "stop"
+
+
+def test_blank_terminal_turn_retries_once_without_streaming_hidden_reasoning():
+    requests, shown = [], []
+
+    def request(_url, **kwargs):
+        requests.append(kwargs['json'])
+        if len(requests) == 1:
+            return _Response([
+                {'model': INKLING, 'choices': [{'delta': {'reasoning_content': 'hidden'}, 'finish_reason': None}]},
+                {'model': INKLING, 'choices': [{'delta': {'content': '\n  '}, 'finish_reason': 'length'}]},
+            ])
+        assert shown == []
+        return _Response([
+            {'model': INKLING, 'choices': [{'delta': {'content': '\n'}}]},
+            {'model': INKLING, 'choices': [{'delta': {'content': 'Answer'}}]},
+            {'model': INKLING, 'choices': [{'delta': {'content': '.'}, 'finish_reason': 'stop'}]},
+            {'model': INKLING, 'usage': {'completion_tokens': 3}},
+        ])
+
+    messages = [{'role': 'user', 'content': 'Same course question'}]
+    result = asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), INKLING, messages, shown.append))
+    assert result == ('\nAnswer.', {'completion_tokens': 3}, 'stop', 2)
+    assert shown == ['\nAnswer', '.']
+    assert [(row['thinking_budget'], row['enable_thinking'], row['max_tokens']) for row in requests] == [
+        (2048, True, 6144), (0, False, 6144),
+    ]
+    assert all(row['model'] == INKLING and row['messages'] == messages for row in requests)
+
+
+def test_a_visible_length_limited_reply_is_never_replayed():
+    requests, shown = [], []
+
+    def request(_url, **kwargs):
+        requests.append(kwargs)
+        return _Response([{'model': OCCAMY, 'choices': [{'delta': {'content': 'Visible'}, 'finish_reason': 'length'}]}])
+
+    result = asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), OCCAMY, [], shown.append))
+    assert result == ('Visible', {}, 'length', 1) and len(requests) == 1 and shown == ['Visible']
+
+
+def test_no_retry_on_unverified_completion_or_cancellation():
+    for frame, error in [
+        ({'model': 'wrong', 'choices': [{'delta': {}, 'finish_reason': 'stop'}]}, local_tutor.LocalTutorError),
+        ({'model': INKLING, 'choices': [{'delta': {}, 'finish_reason': None}]}, local_tutor.LocalTutorError),
+        (None, asyncio.CancelledError),
+    ]:
+        requests = []
+
+        def request(_url, **kwargs):
+            requests.append(kwargs)
+            if frame is None:
+                raise asyncio.CancelledError
+            return _Response([frame])
+
+        with pytest.raises(error):
+            asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), INKLING, [], lambda _: None))
+        assert len(requests) == 1
+
+
+def test_two_blank_completions_leave_a_clear_failure_without_chunk_events():
+    requests, shown = [], []
+
+    def request(_url, **kwargs):
+        requests.append(kwargs)
+        return _Response([{'model': INKLING, 'choices': [{'delta': {}, 'finish_reason': 'stop'}]}])
+
+    with pytest.raises(local_tutor.LocalTutorError, match='finished without an answer'):
+        asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), INKLING, [], shown.append))
+    assert len(requests) == 2 and shown == []
+
+
+def test_german_local_prompt_uses_constituents_and_does_not_fix_subject_position():
+    system = local_tutor.dialogue([], 'Explain this German sentence.', 'german')[0]['content']
+    assert 'count constituents' in system and 'subject has no invariant position' in system
+    assert 'finite modal' in system and 'right verb bracket' in system
