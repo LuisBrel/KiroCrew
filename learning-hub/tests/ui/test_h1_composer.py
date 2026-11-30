@@ -308,7 +308,7 @@ def test_enter_sends_shift_enter_adds_a_line_and_empty_text_never_sends(harness,
         box.fill(text)
         box.press('Enter')
         page.locator(SEND).click()
-    assert page.locator(f'{P} [data-part="composer-status"]').inner_text() == 'Type a message or attach a text file first.'
+    assert page.locator(f'{P} [data-part="composer-status"]').inner_text() == 'Type a message or attach a file first.'
     page.wait_for_timeout(300)
     assert send_count(page) == 1, 'whitespace never sends, by Enter or by the button'
     assert_clean(h, page)

@@ -688,7 +688,7 @@ def test_tutor_can_remove_and_send_a_python_file_attachment(harness, tmp_path):
     chip.wait_for(state='hidden')
     assert attach.evaluate('el => el === document.activeElement')
     send_button.click()
-    composer.get_by_text('Type a message or attach a text file first.', exact=True).wait_for()
+    composer.get_by_text('Type a message or attach a file first.', exact=True).wait_for()
     assert calls(page, 'POST', send_path + '$') == []
 
     attach_snippet()
