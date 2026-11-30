@@ -200,6 +200,7 @@ export function workedVisuals(rows, busy) {
       answer = null;
       failed = false;
     } else if (row.role === 'assistant' || row.role === 'streaming') {
+      if (spec?.kind === 'interval-entry' && spec.solo) byReply.set(row, {kind: 'interval-pending'});
       answer = row;
     } else if (row.role === 'stopped' || (row.role === 'error' && !row.retrying)) {
       failed = true;
@@ -242,6 +243,10 @@ export function normalizeRows(data) {
       const visual = m.meta?.learningHubWorkedVisual;
       if (visual?.sim_id === 'absolute-distance-line' || visual?.sim_id === 'sequence-tolerance') {
         row.workedVisual = {sim_id: visual.sim_id, params: visual.params};
+      }
+      const entry = m.meta?.learningHubIntervalEntry;
+      if (!row.workedVisual && (entry === true || entry === 'solo')) {
+        row.workedVisual = {kind: 'interval-entry', solo: entry === 'solo'};
       }
       const references = normalizeCourseReferences(m.meta?.learningHubReferences);
       if (references.length) row.references = references;

@@ -91,5 +91,29 @@
       "check": "If you mention the capitalization rule in teaching, feedback or a rubric, ensure the rule permits an opening noun, proper name or formal address pronoun to remain capitalized. Treat a lowercase opening such as ich as one example.",
       "url": "https://gfds.de/anreden-grussformeln-schlusssaetze-in-briefen-und-e-mails/"
     }
+  ],
+  "cloud-computing": [
+    {
+      "id": "cloud-recovery-time-objective",
+      "unit": "u1",
+      "section": "s-1-4",
+      "terms": ["RTO", "recovery time objective", "recovery objectives"],
+      "signal_groups": [[["service failed", "outage began", "service stopped"], ["service returned", "was restored", "came back"]]],
+      "title": "Recovery time objective",
+      "text": "The recovery time objective is the target time allowed to restore service after disruption. Incident timestamps give the observed outage duration. The target must come from a stated recovery requirement.",
+      "check": "Identify a target only if the learner supplied a target. Label the difference between failure and return times as observed downtime.",
+      "url": "https://csrc.nist.gov/glossary/term/Recovery_Time_Objective"
+    },
+    {
+      "id": "cloud-recovery-point-objective",
+      "unit": "u1",
+      "section": "s-1-4",
+      "terms": ["RPO", "recovery point objective", "recovery objectives"],
+      "signal_groups": [[["last successful copy", "last backup", "latest backup", "last snapshot"], ["failed", "failure", "outage"]]],
+      "title": "Recovery point objective",
+      "text": "The recovery point objective specifies how far back the acceptable restored data may be. The time since a backup describes a potential exposure. To assess recovery, check what data was actually restored against the required point.",
+      "check": "Report the age of the last available copy separately from any stated acceptable loss. The timestamp alone cannot establish how many records were lost or whether recovery met its objective.",
+      "url": "https://csrc.nist.gov/glossary/term/Recovery_Point_Objective"
+    }
   ]
 }

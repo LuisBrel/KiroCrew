@@ -2430,3 +2430,11 @@
     display: none;
   }
 }
+
+.lh-interval-practice{display:grid;gap:.6rem;margin-block:1rem;padding:1rem;min-width:0}
+.lh-interval-practice .lh-input{width:min(100%,23rem);min-width:0;box-sizing:border-box}
+.lh-interval-practice .lh-btn{justify-self:start}
+.lh-interval-practice p{margin:0}
+.lh-interval-equation{display:flex;align-items:center;gap:1.1rem;padding:.4rem 0}
+.lh-app .lh-interval-equation math{margin:0;font-size:1.3em}
+.lh-interval-equation small{color:var(--lh-muted)}

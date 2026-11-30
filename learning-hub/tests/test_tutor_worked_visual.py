@@ -99,3 +99,15 @@ def test_interactive_request_is_scoped_to_the_current_course_and_assistance():
               "Give me an independent exercise with an interactive Bayes chart.", "Use only this text: interactive Bayes chart."):
         assert requested_explorer("statistics", q, tools, "default") is None
     assert requested_explorer("statistics", "Interactive prior chart please", {}, "default") is None
+
+
+def test_interval_input_requires_an_explicit_request_in_a_compatible_mode():
+    from backend.tutor_worked_visual import wants_interval_entry
+    question = "Make me a different rational inequality to solve solo. Include a way to enter my interval if available."
+    assert wants_interval_entry("math-analysis", question, "auto", "default")
+    for msg in ("Explain a rational inequality.", "How do I enter my confidence interval?",
+                "A rational inequality, no input field. I can enter my interval in chat.",
+                "Use only this message: give a rational inequality with a way to enter my interval."):
+        assert not wants_interval_entry("math-analysis", msg, "default", "default")
+    assert not wants_interval_entry("statistics", question, "default", "default")
+    assert not wants_interval_entry("math-analysis", question, "default", "exam")

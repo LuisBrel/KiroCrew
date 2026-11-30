@@ -1237,3 +1237,82 @@ def test_local_formatted_chart_is_bound_to_its_completed_reply(harness, tmp_path
     assert 'Interactive example unavailable for this reply.' in replies.nth(1).inner_text()
     assert replies.nth(2).locator('[data-sim-mounted=true]').count() == 0
     assert_clean(h)
+
+
+@pytest.mark.parametrize("op, answer", [("<", "(-1,2)"), ("\\leq", "(-1,2]"),
+                                        (">", "(2,inf) U (-inf,-1)"), ("\\geq", "(-∞,-1) ∪ [2,∞)")])
+def test_interval_entry_checks_without_revealing_or_recording_a_solution(harness, tmp_path, op, answer):
+    rows = [
+        {"role": "user", "seq": 1, "content": "A rational inequality to solve solo. Let me enter my interval.",
+         "meta": {"learningHubIntervalEntry": True}},
+        {"role": "assistant", "seq": 2, "content": r"\[\frac{x-2}{x+1}" + op + r" 0\]",
+         "meta": {"turn_stats": {"stop_reason": "stop"}}},
+        {"role": "done", "seq": 3},
+    ]
+    h, page = boot(harness, tmp_path, {"initialRows": rows}, viewport=(390, 844))
+    form = page.locator('[data-part="interval-practice"]')
+    form.wait_for()
+    field = form.get_by_role("textbox", name="Check your interval")
+    assert not field.input_value() and not form.locator("svg").count()
+    assert not form.get_by_role("status").text_content()
+    field.fill("no interval yet")
+    field.press("Enter")
+    assert "interval notation" in form.get_by_role("status").inner_text()
+    field.fill("[-1,2]")
+    field.press("Enter")
+    assert "denominator is zero" in form.get_by_role("status").inner_text()
+    assert not form.locator("svg").count()
+    field.fill(answer)
+    form.get_by_role("button", name="Check interval").click()
+    assert "Correct." in form.get_by_role("status").inner_text()
+    assert form.get_by_role("img").is_visible()
+    assert form.evaluate("el => el.scrollWidth <= el.clientWidth")
+    assert_clean(h)
+
+
+def test_interval_entry_omits_ambiguous_and_unsupported_rational_expressions(harness, tmp_path):
+    rows = []
+    for i, expression in enumerate([
+        r"\[\frac{x^2+3}{x-4} < 0\]", r"\[\frac{x+3}{x-4} < 0\] and \[\frac{x+2}{x-4} < 0\]",
+        r"\[\frac{x-4}{x-4} < 0\]", r"\[2\frac{x+3}{x-4} < 0\]",
+        r"Exclude zero from the allowed values. \[\frac{x-2}{x+1} < 0\]",
+        r"Solve for positive real x. \[\frac{x-2}{x+1} < 0\]",
+        r"Consider x > 0. \[\frac{x-2}{x+1} < 0\]",
+        r"\[\frac{x-2}{x+1} < 0\] and \[x^2 \leqslant 4\]",
+        r"On the interval [0,4], solve: \[\frac{x-2}{x+1} < 0\]",
+        r"\[\frac{x-2}{x+1} < 0\] and \[x^2 \leq 4\]",
+    ]):
+        rows.extend([{"role": "user", "seq": 2*i+1, "content": "Type my interval", "meta": {"learningHubIntervalEntry": True}},
+                     {"role": "assistant", "seq": 2*i+2, "content": expression,
+                      "meta": {"turn_stats": {"stop_reason": "stop"}}}])
+    h,page=boot(harness,tmp_path,{"initialRows": rows})
+    replies=page.locator('#lh-panel-tutor .lh-log li[data-role="assistant"]')
+    assert replies.count() == 10
+    replies.last.locator("math").first.wait_for()
+    assert replies.locator('[data-part="interval-practice"]').count() == 0
+    assert_clean(h)
+
+def test_solo_interval_stages_real_tutor_notes_until_a_valid_submission(harness, tmp_path):
+    content = r"Try this. \[\frac{x-3}{x+2} \leq 0\]" + "\n\nThe answer is `(-2, 3]`. The denominator cannot be zero."
+    learner = {"role": "user", "content": "Give me a new rational inequality to solve solo with interval entry.",
+               "meta": {"learningHubIntervalEntry": "solo"}}
+    rows = [{**learner, "seq": 1}, {"role": "assistant", "seq": 2, "content": content,
+             "meta": {"turn_stats": {"stop_reason": "stop"}}}, {**learner, "seq": 3},
+            {"role": "assistant", "seq": 4, "content": "The answer is in this unfinished stream."}]
+    h, page = boot(harness, tmp_path, {"initialRows": rows})
+    replies = page.locator('#lh-panel-tutor .lh-log li[data-role="assistant"]')
+    widget = replies.first.locator('[data-part="interval-practice"]')
+    field = widget.get_by_role("textbox", name="Solve the inequality")
+    assert field.is_visible() and "The answer is" not in replies.first.inner_text()
+    assert "unfinished stream" not in replies.last.inner_text()
+    assert not replies.first.locator("details").count()
+    field.fill("nonsense")
+    field.press("Enter")
+    assert not replies.first.locator("details").count()
+    field.fill("(-2,3]")
+    field.press("Enter")
+    assert "Correct." in widget.get_by_role("status").inner_text()
+    assert "The answer is" not in replies.first.inner_text()
+    replies.first.get_by_text("Read the tutor’s original notes").click()
+    assert "The answer is" in replies.first.inner_text()
+    assert_clean(h)

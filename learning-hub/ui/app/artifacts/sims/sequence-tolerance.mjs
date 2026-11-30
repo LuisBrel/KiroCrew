@@ -11,7 +11,7 @@ export function mount(host, spec) {
   const trial = h('input', {type: 'number', min: 1, max: 200, step: 1,
     value: Math.floor(100 / Number(tolerance.value)) + 1, attrs: {'aria-label': 'Try a starting index N'}});
   const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'lh-sim-svg'); svg.setAttribute('viewBox', '0 0 420 128');
+  svg.setAttribute('class', 'lh-sim-svg'); svg.setAttribute('viewBox', '0 0 420 157');
   svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Sequence terms and tolerance band around zero');
   const readout = h('output', {class: 'lh-sim-readout', attrs: {'aria-live': 'polite'}});
   const caption = h('p', {class: 'lh-small'});
@@ -20,9 +20,10 @@ export function mount(host, spec) {
   const columns = ['Index n', 'Term', 'Inside the open band?'].map(text => h('th', {text, attrs: {scope: 'col'}}));
   const details = h('details', null, h('summary', {text: 'Compare nearby terms'}),
     h('table', {class: 'lh-sim-matrix'}, h('thead', null, h('tr', null, ...columns)), nearby));
-  function mark(tag, attrs) {
+  function mark(tag, attrs, text = null) {
     const node = document.createElementNS(ns, tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (text !== null) node.textContent = text;
     svg.append(node);
   }
   function draw() {
@@ -47,10 +48,20 @@ export function mount(host, spec) {
       }
     }
     const count = Math.max(16, cutoff + 4, valid ? index + 2 : 0);
-    const x = n => 12 + (n - 1) * 396 / (count - 1);
+    const x = n => 32 + (n - 1) * 366 / (count - 1);
     const y = v => 64 - 54 * v;
-    mark('rect', {x: 10, y: y(epsilon), width: 400, height: 108 * epsilon, fill: 'var(--lh-accent,#00775c)', opacity: .15});
-    for (const t of [-epsilon, 0, epsilon]) mark('line', {x1: 10, x2: 410, y1: y(t), y2: y(t), stroke: 'currentColor', opacity: .45, 'stroke-dasharray': t ? '4 3' : 'none'});
+    mark('rect', {x: x(1), y: y(epsilon), width: x(count)-x(1), height: 108 * epsilon, fill: 'var(--lh-accent,#00775c)', opacity: .15});
+    for (const t of [-epsilon, 0, epsilon]) mark('line', {x1: x(1), x2: x(count), y1: y(t), y2: y(t), stroke: 'currentColor', opacity: .45, 'stroke-dasharray': t ? '4 3' : 'none'});
+    const axisText = {fill: 'currentColor', 'font-size': 13};
+    for (const value of [-1, 0, 1]) {
+      mark('text', {...axisText, x: 24, y: y(value) + 4, 'text-anchor': 'end'}, String(value).replace('-', '−'));
+    }
+    mark('line', {x1: x(1), x2: x(count), y1: 125, y2: 125, stroke: 'currentColor', opacity: .45});
+    for (const n of [1, Math.ceil(count / 2), count]) {
+      mark('line', {x1: x(n), x2: x(n), y1: 125, y2: 130, stroke: 'currentColor'});
+      mark('text', {...axisText, x: x(n), y: 145, 'text-anchor': 'middle'}, String(n));
+    }
+    mark('text', {...axisText, x: 416, y: 145, 'text-anchor': 'end'}, 'n');
     for (let n = 1; n <= count; n++) {
       const sign = n % 2 ? -1 : 1;
       const a = menu.value === 'reciprocal' ? 1 / n : menu.value === 'alternating' ? sign : sign / n;

@@ -603,6 +603,9 @@ _UNASSISTED = re.compile(
     r"\b(?:unaided|unassisted|on my own|by myself|por mi cuenta)\b|"
     r"\b(?:try|attempt|answer|solve|practice|practise|work through|do) (?:this |that |it |one |them |a problem |the exercise )?independently\b|"
     r"\bindependently (?:try|attempt|answer|solve|practice|practise|work through)\b|"
+    r"\b(?:escribir|redactar|producir) (?:yo )?mi propi[oa] (?:frase|oraci[oó]n|texto|p[aá]rrafo)\b|"
+    r"\b(?:write|compose) my own (?:sentence|paragraph)\b|"
+    r"\bselbst (?:einen|eine) (?:Satz|Absatz|Miniabsatz) (?:schreiben|formulieren)\b|"
     r"\b(?:solve|try|practice|practise|trace) (?:it |this |that )?solo\b|"
     r"\bsolo (?:exercise|problem|practice|attempt)\b|"
     r"\b(?:selbstständig|selbständig|allein[e]?) (?:üben|lösen|versuchen|bearbeiten|beantworten)\b|"
@@ -766,7 +769,13 @@ def coaching_frame(
         direction += (" Use submitted text as evidence of written language or knowledge. Keep pronunciation, oral "
                       "interaction and listening outcomes unassessed until appropriate evidence is observed. "
                       "Treat imported report scores as reported observations only. For wording alternatives, "
-                      "each draft should perform the requested communicative act.")
+                      "each draft should perform the requested communicative act. A learner who asks to write an original sentence "
+                      "or paragraph chooses their wording. Offer the situation or source they asked for and wait for "
+                      "their draft. Leave out sentence frames, blanks, vocabulary choices and labels unless requested.")
+        if course_id == "german-c1":
+            direction += (" For source-based rewrites, keep the original speaker or reporting group and the "
+                          "denominator in each alternative. Distinguish what participants reported from an "
+                          "observed or established causal effect. Changing the tone preserves those facts.")
         if withheld:
             direction += (" For a new exercise that tests production of a language form, pair each blank with its "
                           "own uninflected prompt word, or ask for an original response. Check that the number of "

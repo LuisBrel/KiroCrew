@@ -363,6 +363,8 @@ def test_review_wait_is_separate_from_actual_elapsed_practice_time(monkeypatch):
 
 @pytest.mark.parametrize("message, withheld", [
     ("Wie kann ich das ohne Notizen üben?", True),
+    ("Quiero escribir mi propia frase completa sin opciones.", True),
+    ("Ich möchte selbst einen Miniabsatz schreiben.", True),
     ("Keine Lösung vorab.", True),
     ("Zeige noch keine Musterlösung.", True),
     ("Stell mir die Aufgabe ohne Antwort.", True),
@@ -496,6 +498,10 @@ def test_only_date_requests_receive_the_course_schedule_default(message, request
     ("spanish", "Ponme una frase para practicar el subjuntivo sin respuestas. Lo comprobaré otra vez el viernes.",
      ("pair each blank", "uninflected prompt word", "omit completed forms", "leave their labels blank"),
      ("<section_reference>", "<course_source_notes>", "course default of 7 days")),
+    ("spanish", "Quiero escribir mi propia frase completa sin opciones.",
+     ("chooses their wording", "wait for their draft"), ("<section_reference>",)),
+    ("german-c1", "Bitte den Bericht in zwei Varianten quellengerecht umformulieren.",
+     ("denominator in each alternative", "established causal effect"), ("pair each blank",)),
     ("spanish", "Explícame el subjuntivo y dame un ejemplo resuelto.",
      ("each draft should perform the requested communicative act",), ("pair each blank",)),
     ("german-c1", "Gib mir zwei formelle Formulierungen, mit denen ich mich für die Übergabe bedanke.",
@@ -1038,3 +1044,11 @@ def test_short_definition_with_worked_followup_keeps_both_requests():
     assert coaching_engine.turn_intent(question) == "walkthrough"
     assert coaching_engine.turn_intent("When is a sequence convergent?") == "lookup"
     assert tutor_modes.match_artifact_binding("math-analysis", question) == "lh-sim:sequence-tolerance"
+
+def test_cloud_recovery_timeline_receives_qualified_notes_only_in_its_lesson():
+    from backend.tutor_references import select
+    question = "Our service failed 12 minutes after the last backup, then the service returned 19 minutes later. What is known?"
+    notes = select("cloud-computing", "u1", "s-1-4", question, "lookup")
+    assert [n["id"] for n in notes] == ["cloud-recovery-time-objective", "cloud-recovery-point-objective"]
+    assert select("cloud-computing", "u1", "s-1-4", question + " Let me try first without hints.", "teaching") == []
+    assert select("cloud-computing", "u1", "s-1-3", question, "lookup") == []

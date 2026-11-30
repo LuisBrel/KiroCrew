@@ -121,6 +121,32 @@ def _sequence(text, *, adjustable=False):
     return {"sim_id": "sequence-tolerance", "params": {"preset": "reciprocal", "epsilon": float(epsilon)}}
 
 
+_INTERVAL_FIELD = re.compile(
+    r"\b(?:enter|type|input|submit|check)\b[^.!?\n]{0,26}\binterval\b|"
+    r"\binterval\b[^.!?\n]{0,16}\b(?:entry|input|field|box)\b", re.I,
+)
+_NO_FIELD = re.compile(
+    r"\b(?:no|without|skip|avoid|don['’]t|do not)\b[^.!?\n]{0,26}\b(?:field|box|input|enter|type|widget)\b", re.I,
+)
+
+
+def wants_interval_entry(course, message, mode, approach):
+    """Only offer an answer field when the learner explicitly asks to enter a rational interval."""
+    return bool(course == "math-analysis" and mode in ("default", "auto") and approach == "default"
+                and re.search(r"\brational inequalit(?:y|ies)\b", message, re.I)
+                and _INTERVAL_FIELD.search(message) and not _NO_FIELD.search(message)
+                and not re.search(r"\b(?:integers?|natural numbers?|restricted to|only (?:for|consider)|(?:positive|negative) real|(?:on|within|over) (?:the )?interval)\b|[∈ℤℕ]|\bx\s*[<>≤≥]", message, re.I)
+                and not tutor_modes.uses_only_supplied_source(message))
+
+
+def independent_interval_task(message):
+    """A standalone request for a new unaided item can stage the tutor's notes until an attempt."""
+    return bool(tutor_modes.unassisted_practice(message)
+                and re.search(r"\b(?:new|fresh|different|another)\b", message, re.I)
+                and not re.search(r"\b(?:explain|compare|summari[sz]e|define|also tell|what does|"
+                                  r"what (?:does|would|can) (?:it|this|that)|retention|grade me)\b", message, re.I))
+
+
 def select(course, message, requested_mode, approach):
     if (course != "math-analysis" or requested_mode not in ("auto", "default") or approach != "default"
             or len(message) > 1500 or _EXCLUDED.search(message)

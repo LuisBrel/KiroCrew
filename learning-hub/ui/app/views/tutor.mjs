@@ -43,6 +43,7 @@ import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './t
 import {openOutreachDialog} from './tutor-outreach.mjs';
 import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.mjs';
 import {createLessonFind} from '../lesson-find.mjs';
+import {appendIntervalPractice} from './tutor-interval.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 const TUTOR_SURFACE_KEY = 'learning-hub:tutor-surface:v1:';
@@ -1252,7 +1253,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               slotKey: curState?.slot || null,
               messageKey: key.startsWith('m-') || key.startsWith('s-') ? key : '',
             });
-            if (next.replyVisual && !staged.dataset.truncated) appendWorkedVisual(staged, next.replyVisual);
+            if (next.replyVisual && !staged.dataset.truncated) {
+              if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
+              else appendWorkedVisual(staged, next.replyVisual);
+            }
             if (next.formattedExplorer && !next.stopped && !staged.dataset.truncated) appendFormattedExplorer(staged, next.formattedExplorer);
             hydrateSimulators(staged, {onWorksheet: wsHandler});
             if (writable) hydrateProjectCards(staged, async spec => {
@@ -1298,12 +1302,18 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy);
     function reconcile(raw, key, writable) {
       const replyVisual = visuals.get(raw);
-      const row = replyVisual ? {...raw, replyVisual} : raw;
+      let row = raw;
+      if (replyVisual?.kind === 'interval-pending') {
+        row = {...raw, content: raw.stopped ? 'The interval exercise stopped.' : 'Waiting for the complete exercise.'};
+      } else if (replyVisual) {
+        row = {...raw, replyVisual};
+      }
       let item = items.get(key);
       if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
         || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.error !== row.error || item.row.tool !== row.tool ||
         item.row.retrying !== row.retrying || !!item.row.references !== !!row.references ||
-        JSON.stringify(item.row.replyVisual) !== JSON.stringify(row.replyVisual))) {
+        JSON.stringify(item.row.replyVisual) !== JSON.stringify(row.replyVisual) ||
+        JSON.stringify(item.row.formattedExplorer) !== JSON.stringify(row.formattedExplorer))) {
         if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);
         else item = null;
       }

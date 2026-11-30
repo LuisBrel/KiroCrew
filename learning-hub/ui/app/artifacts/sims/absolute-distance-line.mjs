@@ -43,7 +43,7 @@ export function mount(host, spec) {
     draw('text', {x, y: 82, 'text-anchor': 'middle', fill: 'currentColor', 'font-size': 13}, number(v));
   }
   for (const v of new Set([left, right])) {
-    draw('circle', {cx: point(v), cy: 56, r: 5, fill: inclusive ? color : 'var(--lh-surface, white)', stroke: color, 'stroke-width': 2});
+    draw('circle', {cx: point(v), cy: 56, r: 5, fill: inclusive ? color : 'var(--lh-card, Canvas)', stroke: color, 'stroke-width': 2});
   }
   const marker = draw('path', {d: 'M -5 30 L 5 30 L 0 42 Z', fill: 'currentColor'});
   const range = h('input', {type: 'range', min: '0', max: '40', step: '1', value: '20', attrs: {'aria-label': 'Test point on the number line'}});

@@ -780,6 +780,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             worked_visual = _tutor_worked_visual.select(course, message, mode, approach)
             if worked_visual:
                 reply_metadata["learningHubWorkedVisual"] = worked_visual
+            elif _tutor_worked_visual.wants_interval_entry(course, message, mode, approach):
+                reply_metadata["learningHubIntervalEntry"] = (
+                    "solo" if _tutor_worked_visual.independent_interval_task(message) else True)
             elif local:
                 explorer = _tutor_modes.requested_explorer(course, message, brief.get("available_tools") or {}, approach)
                 if explorer:
@@ -790,6 +793,12 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             course_id=course, user_message=message, decision_trigger=trigger,
             turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
             handoff_available=suggestion is not None, worked_visual=worked_visual)
+        if reply_metadata and reply_metadata.get("learningHubIntervalEntry"):
+            tail += (" For the requested interval exercise, put one inequality on its own display-math line. "
+                     "For a fresh exercise, you can choose (x-a)/(x-b) compared with zero, using distinct small "
+                     "integer roots. Preserve any constraints or equation the learner specified. The app can check "
+                     "interval entry for this form. Keep solutions and hints out of independent exercises and "
+                     "accept a reply in chat for other forms.")
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
             response_type = suggestion["action"]["params"]["response_type"]
             interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"
