@@ -14205,7 +14205,7 @@
               "difficulty": "hard"
             },
             {
-              "problem": "At home you can bake. At the hostel the oven is off limits. Tell a friend both facts in German. Then tell them they need not cook tonight.",
+              "problem": "You know how to bake and can do so at home. At the hostel the oven is off limits. Tell a friend both facts in German. Then tell them they need not cook tonight.",
               "hint": "Choose one verb for ability, one for permission, and one for necessity. Check the final infinitives.",
               "answer": "Zu Hause kann ich backen. Im Hostel darf ich den Ofen nicht benutzen. Du musst heute Abend nicht kochen. The last statement removes an obligation.",
               "difficulty": "medium"
@@ -43371,7 +43371,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "c8d12ddec1174651a1a783665eaddcc5201074996304f4a7e80e2e1acaac6cd7",
+    "content_sha256": "c80e755ea1fd775bff182ee683807ccfe12199440d6f35fc782e6b0eae44d11c",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

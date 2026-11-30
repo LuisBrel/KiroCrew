@@ -16507,9 +16507,9 @@
               "difficulty": "hard"
             },
             {
-              "problem": "Jonas left too late and missed his appointment. Imagine the opposite past using losgehen and erreichen in a sentence with wenn.",
+              "problem": "Jonas left too late and missed his bus. Imagine the opposite past using losgehen and erreichen in a sentence with wenn.",
               "hint": "Use sein with losgehen and haben with erreichen. Place each participle in its clause.",
-              "answer": "Wenn Jonas früher losgegangen wäre, hätte er seinen Termin erreicht. The sentence imagines an unreal alternative to the stated facts.",
+              "answer": "Wenn Jonas früher losgegangen wäre, hätte er seinen Bus erreicht. The sentence imagines an unreal alternative to the stated facts.",
               "difficulty": "medium"
             }
           ],
@@ -50919,7 +50919,7 @@
             },
             {
               "problem": "A friend hesitates to join your group. Invite them warmly using doch. Later someone insists that you never invited them. Contradict that statement. Describe how your voice changes.",
-              "hint": "In the invitation the particle can be unstressed. In a stand-alone contradiction it is prominent.",
+              "hint": "In this friendly invitation the particle is unstressed. In a stand-alone contradiction it is prominent.",
               "answer": "Komm doch mit! – Doch, ich habe dich eingeladen! In the invitation, doch is unstressed and encouraging. The stand-alone Doch is stressed and contradicts a negative assertion.",
               "difficulty": "medium"
             }
@@ -112656,7 +112656,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "e61f8ee1bc72fd280c49f87c8c8ef236f83a8a450d26c69310c43a288ddf6cb8",
+    "content_sha256": "485923bc98859a78fec4f612c14e22b430f0da8afb0319ae4f816734fc22463d",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

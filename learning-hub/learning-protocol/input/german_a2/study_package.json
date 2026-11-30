@@ -5517,7 +5517,7 @@
             "This section gives you the words to describe what people are like and how they feel. ",
             "Can describe a person's character with common adjectives and their opposites (fleißig ↔ faul, großzügig ↔ geizig).",
             "Can say how they and others feel, using sein + adjective and haben + noun.",
-            "Use als to compare unequal things and so … wie for equality. Der Weg ist länger als die Straße compares two lengths. Of three routes, Dieser Weg ist am längsten picks out the maximum. With a following noun the adjective also has an ending, as in der längste Weg. Learn gut → besser → am besten separately."
+            "Use als to compare unequal things. So … wie expresses equality: Der Hinweg ist so lang wie der Rückweg. Der Weg ist länger als die Straße compares two lengths. Of three routes, Dieser Weg ist am längsten picks out the maximum. With a following noun the adjective also has an ending, as in der längste Weg. Learn gut → besser → am besten separately."
           ],
           "traps": [
             {
@@ -8335,7 +8335,7 @@
             "This section introduces the dative case, the case German uses for the indirect object — the person to or for whom something is done. ",
             "Can form the dative of definite, indefinite and possessive articles (dem/der/dem/den, with plural -n only where the inflection permits it).",
             "Can use the dative personal pronouns (mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen) correctly.",
-            "Before a noun, an adjective helps signal gender, case and number. Compare frisches Brot, ein frisches Brot and das frische Brot. In the last phrase das already marks neuter nominative or accusative and the adjective takes -e. In mit frischem Brot, mit einem frischen Brot and mit dem frischen Brot, mit requires dative. A predicative adjective describes the subject without taking a case ending: Das Brot ist frisch. It can still express comparison: Dieses Brot ist frischer."
+            "Before a noun, an adjective helps signal gender, case and number. Compare frisches Brot, ein frisches Brot and das frische Brot. In the last phrase das already marks neuter nominative or accusative and the adjective takes -e. In mit frischem Brot, mit einem frischen Brot and mit dem frischen Brot, mit requires dative. A predicative adjective describes the subject without taking a case ending: Das Brot ist frisch. It can still express comparison: Dieses Brot ist frischer. For a feminine dative, compare eine frische Orange with mit einer frischen Orange."
           ],
           "traps": [
             {
@@ -16283,7 +16283,7 @@
             },
             {
               "problem": "Your visitor reads „Zug 14.20 Uhr fällt aus. Ersatzbus 14.35 Uhr vor dem Haupteingang.“ They expect to wait on the platform. Write a short German text to help them get there.",
-              "hint": "Say what changed, when to leave and where to meet.",
+              "hint": "Say which service was cancelled and where and when the replacement bus leaves.",
               "answer": "Der Zug um 14.20 Uhr fällt aus. Nimm den Ersatzbus um 14.35 Uhr vor dem Haupteingang. The notice gives a departure place and time; it promises no arrival time.",
               "difficulty": "medium"
             }
@@ -20911,9 +20911,9 @@
               "difficulty": "hard"
             },
             {
-              "problem": "You intend to call a client back tomorrow. Then say your colleague has to call back today. Use zurückrufen both times.",
+              "problem": "You intend to call a customer back tomorrow. Use eine Kundin. Then say your colleague has to call the same customer back today. Use zurückrufen both times.",
               "hint": "Ich habe vor works with a zu-infinitive. Müssen takes a bare infinitive.",
-              "answer": "Ich habe vor, den Kunden morgen zurückzurufen. Meine Kollegin muss den Kunden heute zurückrufen.",
+              "answer": "Ich habe vor, eine Kundin morgen zurückzurufen. Meine Kollegin muss die Kundin heute zurückrufen.",
               "difficulty": "medium"
             }
           ],
@@ -48602,7 +48602,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "7b4ba57ae5c79c33a9de61a158321045a88dcceeeca9c5910e1aa4886341588c",
+    "content_sha256": "a30e656ade68225ca428b505a31b0140667396ed159178460a5e47f9aa70ca75",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."

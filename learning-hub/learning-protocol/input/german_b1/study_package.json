@@ -37062,7 +37062,7 @@
             {
               "problem": "A student saw a witness and spoke with a colleague. Write the sentence using der Student, der Zeuge and der Kollege. Then name the student’s notebook.",
               "hint": "Check which noun is the subject, which is the direct object and which follows mit.",
-              "answer": "Der Student sah den Zeugen und sprach mit dem Kollegen. Das ist das Heft des Studenten. The singular nominative Student has no added ending.",
+              "answer": "Ein Student sah einen Zeugen und sprach mit einem Kollegen. Das ist das Heft des Studenten. The singular nominative Student has no added ending.",
               "difficulty": "medium"
             }
           ],
@@ -94189,7 +94189,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "caa8a93dfbdc9125601ccaeff4b0b0c1c9ce9d20ecf5f6c069eb18dcd37f5557",
+    "content_sha256": "c8b6bb6241fc1a0195586603d4c22de494fef9c3801fc31f628c32f0844ab214",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
