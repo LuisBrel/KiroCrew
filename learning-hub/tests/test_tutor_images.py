@@ -59,3 +59,6 @@ def test_native_route_uses_host_vision_announcement_for_the_verified_model():
     runtime.supports_image_prompt = True
     assert tutor_images.native_input(state, slot, verified) is True
     assert tutor_images.native_input(state, slot, {**verified, 'model': 'text-only'}) is False
+    runtime.initialize_result = {}
+    assert tutor_images.native_input(state, slot, verified) is False
+    assert tutor_images.native_input(SimpleNamespace(), slot, verified) is False

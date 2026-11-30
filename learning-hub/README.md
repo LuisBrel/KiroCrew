@@ -70,8 +70,9 @@ the two families. See [new family admission](docs/FAMILY_ADMISSION.md).
   course. Course history shows the study location, conversation titles and brief message previews.
   Normal answers directly, Debate tests a claim, Coach offers help one step at a time, and Apply
   gives a realistic practice task. Paste or attach a PNG, JPEG or WebP image and preview it before
-  sending. When the selected Tutor receives text only, review and edit the local image transcription
-  before sending it. Tutor text and code attachments are also supported.
+  sending. Inkling and Occamy receive pixels directly. Hosted image turns require an active chat that
+  has announced image support. In other chats, review and edit the local transcription before sending.
+  Tutor text and code attachments are also supported.
 - **Practice worksheet**: Open a Python or SQL example from a tutor reply, edit and run it locally,
   then draft a follow-up with your result. Statistics and Math provide starters with the standard
   library and SymPy. NumPy and pandas are bundled. Each run uses a fresh isolated browser worker.

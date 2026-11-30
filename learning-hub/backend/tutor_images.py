@@ -81,10 +81,7 @@ def native_input(state, slot, verified):
     lookup = getattr(manager, 'get_provider', None)
     provider = lookup(slot.key) if callable(lookup) else None
     runtime = getattr(provider, '_runtime', None)
-    if getattr(runtime, 'initialize_result', None):
-        return runtime.supports_image_prompt is True
-    # A fresh slot has yet to start ACP; the verified Kiro-hosted slot can use its normal image path.
-    return verified.get('backend') in {'', 'kiro', 'kas', 'claude'}
+    return bool(getattr(runtime, 'initialize_result', None)) and runtime.supports_image_prompt is True
 
 
 def retain(root, slot_key, image):
