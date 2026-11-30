@@ -57,7 +57,9 @@ export function openTenseContrast({api, dialog, win}, section, initialType = '')
           if (result?.feedback?.length !== fields.length) throw new Error('Practice feedback is incomplete.');
           replace(feedback, h('ul', {class: 'lh-stack'}, result.feedback.map((entry, index) => h('li', null,
             h('strong', {text: `${index + 1}. ${entry.matches ? 'Coincide' : 'Modelo'} — ${entry.form} (${entry.tense})`}),
-            h('p', {text: entry.reason})))), button('Otra situación', {cls: 'lh-btn-sm', onClick: () => {
+            h('p', {text: entry.reason}),
+            entry.alternative_reading ? h('p', {class: 'lh-small', text: 'Tu forma puede expresar otra lectura. El modelo sigue la perspectiva de esta escena.'}) : null))),
+          button('Otra situación', {cls: 'lh-btn-sm', onClick: () => {
               current = (current + 1) % activities.length;
               selection.value = String(current);
               draw();

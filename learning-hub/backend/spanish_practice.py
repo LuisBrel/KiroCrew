@@ -9,23 +9,23 @@ SECTION = "s-11-3"
 RESPONSE_TYPES = ("production", "recognition")
 TENSE_LABELS = {"imperfecto": "imperfecto", "indefinido": "indefinido"}
 
-# Each target carries the infinitive shown in production and the model form kept on the server.
+# Each target carries the infinitive shown in production, then the two possible past forms.
 TASKS = {
     "library": ("En la biblioteca", (
-        ("En la biblioteca, la sala ___ en silencio.", "estar", "estaba", "imperfecto", "Presenta el estado de la sala como fondo."),
-        ("De repente, la luz ___ por completo.", "apagarse", "se apagó", "indefinido", "Cuenta el cambio puntual de la luz."),
+        ("Antes del apagón, la sala de lectura ya ___ en silencio.", "estar", "estaba", "estuvo", "imperfecto", "Presenta el estado de la sala en el momento anterior al apagón."),
+        ("De repente, a las cinco en punto, la luz ___ por completo.", "apagarse", "se apagó", "se apagaba", "indefinido", "Cuenta el cambio puntual de la luz."),
     )),
     "bridge": ("En el tren", (
-        ("El tren ___ despacio hacia el puente.", "avanzar", "avanzaba", "imperfecto", "Presenta el movimiento que ya estaba en curso."),
-        ("Justo al llegar al puente, el tren ___ de golpe.", "frenar", "frenó", "indefinido", "Sitúa la frenada en un momento concreto."),
+        ("Aún en camino hacia el puente, el tren ___ despacio.", "avanzar", "avanzaba", "avanzó", "imperfecto", "Presenta el movimiento que ya estaba en curso."),
+        ("Justo al llegar al puente, el tren ___ de golpe.", "frenar", "frenó", "frenaba", "indefinido", "Sitúa la frenada en un momento concreto."),
     )),
     "garden": ("En el jardín", (
-        ("De pronto, un gato ___ al jardín por encima de la verja.", "saltar", "saltó", "indefinido", "El salto hace avanzar el relato como hecho puntual."),
-        ("En ese momento, Julia todavía ___ las plantas.", "regar", "regaba", "imperfecto", "El riego ya estaba en curso cuando ocurrió el salto."),
+        ("De pronto, un gato ___ al jardín por encima de la verja.", "saltar", "saltó", "saltaba", "indefinido", "El salto hace avanzar el relato como hecho puntual."),
+        ("En ese momento, Julia todavía ___ las plantas, a mitad de su tarea.", "regar", "regaba", "regó", "imperfecto", "El riego ya estaba en curso cuando ocurrió el salto."),
     )),
     "radio": ("Un programa de radio", (
-        ("A las ocho en punto, el presentador ___ el programa con un saludo.", "abrir", "abrió", "indefinido", "Cuenta el inicio del programa como un hecho puntual."),
-        ("A esa hora, varios vecinos todavía ___ en casa.", "desayunar", "desayunaban", "imperfecto", "Describe lo que estaba ocurriendo al empezar el programa."),
+        ("A las ocho en punto, el presentador ___ el programa con un saludo.", "abrir", "abrió", "abría", "indefinido", "Cuenta el inicio del programa como un hecho puntual."),
+        ("Mientras tanto, varios vecinos aún ___ en casa, a mitad de su desayuno.", "desayunar", "desayunaban", "desayunaron", "imperfecto", "Describe lo que estaba ocurriendo al empezar el programa."),
     )),
 }
 
@@ -95,6 +95,7 @@ def check(course, section, activity, response_type, answers):
         raise ValueError("Select a tense for both prompts")
     return {"feedback": [
         {"matches": answer == (form if response_type == "production" else tense),
+         "alternative_reading": response_type == "production" and answer == alternative,
          "form": form, "tense": TENSE_LABELS[tense], "reason": reason}
-        for answer, (_, _, form, tense, reason) in zip(typed, targets, strict=True)
+        for answer, (_, _, form, alternative, tense, reason) in zip(typed, targets, strict=True)
     ]}

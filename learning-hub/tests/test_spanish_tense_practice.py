@@ -27,12 +27,14 @@ def test_tense_practice_has_distinct_answerless_tasks_and_two_check_types():
     assert all(len(task["prompts"]) == 2 and all(set(prompt) == {"text", "infinitive"} and "___" in prompt["text"]
                for prompt in task["prompts"]) for task in public["activities"])
     public_text = json.dumps(public, ensure_ascii=False)
-    assert all(form not in public_text for _, targets in spanish_practice.TASKS.values()
-               for _, _, form, _, _ in targets)
+    assert all(form not in public_text and alternative not in public_text for _, targets in spanish_practice.TASKS.values()
+               for _, _, form, alternative, _, _ in targets)
     answer = {"section_id": "s-11-3", "activity_id": "library", "response_type": "production", "answers": ["Estaba", "se  apago\u0301"]}
     result = tutor_routes.dispatch_tutor(None, "POST", path, answer, None)
     assert set(result) == {"feedback"}
     assert [(row["matches"], row["form"]) for row in result["feedback"]] == [(True, "estaba"), (True, "se apagó")]
+    alternative = tutor_routes.dispatch_tutor(None, "POST", path, dict(answer, answers=["estuvo", "se apago"]), None)
+    assert [(row["matches"], row["alternative_reading"]) for row in alternative["feedback"]] == [(False, True), (False, False)]
     recognition = dict(answer, activity_id="garden", response_type="recognition", answers=["indefinido", "indefinido"])
     result = tutor_routes.dispatch_tutor(None, "POST", path, recognition, None)
     assert [(row["matches"], row["tense"]) for row in result["feedback"]] == [(True, "indefinido"), (False, "imperfecto")]
