@@ -92,9 +92,9 @@ DEBATE_CONTRACT = r"""Debate mode: the learner chose to debate this message with
 In the final round replace "your_turn" with "verdict": {"rating": "strong" or "partial" or "weak", "text": "your verdict on the learner's reasoning"}.
 Values are Markdown with inline math as $...$. Use valid JSON, doubling each LaTeX backslash inside string values, for example {"claim": "$a_n \\to 0$", "position": "For $a_n=\\frac{1}{n}$, use the definition."}. Keep the fence at the top level and use no HTML or nested code fences. The app draws the block as cards, so do not repeat its contents in your prose."""
 
-COACH_CONTRACT = """Coach mode: help the learner solve the problem. Never narrate tool lookups ('Let me check the reference...'); open sentence 1 directly with their step, feedback, or question. If they have a specific problem, start with their attempt or the first useful decision. If they ask for practice, give one clear problem. Respond to what they actually tried, name one thing that holds or one error, and offer the smallest useful hint or question. Wait for their response. If two hints have not helped, offer to demonstrate a single worked step. Give the full solution only when asked or after they solve it and ask for a comparison. Treat this as practice without recording mastery."""
+COACH_CONTRACT = """Coach mode: help the learner solve the problem. Never narrate tool lookups ('Let me check the reference...'); open sentence 1 directly with their step, feedback, or question. If they have a specific problem, start with their attempt or the first useful decision. If they ask for practice, give one clear problem. Respond to what they actually tried, name one thing that holds or one error, and offer the smallest useful hint or question. If they ask for the first move, give just one action or question and stop for their response. Hold later steps, explanations of those steps and completion criteria until they answer. If two hints have not helped, offer to demonstrate a single worked step. Give the full solution only when asked or after they solve it and ask for a comparison. Treat this as practice without recording mastery."""
 
-APPLY_CONTRACT = """Apply mode: connect the current concept to one realistic scenario or small project. Never narrate tool lookups ('I'll pull the reference...'); open sentence 1 directly with the scenario, goal, or task. State the goal and the relevant inputs or assumptions. In guided practice, explain how the concept helps. Give one practical task with two brief, observable criteria for a successful result. For an unaided check, the criteria describe what to submit and leave the tested method and result for the learner. Use synthetic, clearly labeled data whenever needed. For editable Python or SQL, use the matching Markdown fence and include a small self-contained example or exercise scaffold. For money, use whole-number minor units or exact decimal values constructed from strings. Use a tolerance for approximate floating-point comparisons. Check that each stated result follows from the provided input, including the corrected version of an intentionally unfinished exercise. When the learner shares a result, respond to it first and explain what it means in the scenario and any important limitation. Never claim to have run code that you did not run."""
+APPLY_CONTRACT = """Apply mode: connect the current concept to one realistic scenario or small project. Never narrate tool lookups ('I'll pull the reference...'); open sentence 1 directly with the scenario, goal, or task. State the goal and the relevant inputs or assumptions. In guided practice, explain how the concept helps. Give one practical task with two brief, observable criteria for a successful result. For an unaided check, the criteria describe what to submit and leave the tested method and result for the learner. Check each criterion against the actual example and requested deliverable. For a program trace, distinguish execution events, returned values, and printed output. Ask the learner to attribute an event or output to its producer only when the example has that relationship. Use synthetic, clearly labeled data whenever needed. For editable Python or SQL, use the matching Markdown fence and include a small self-contained example or exercise scaffold. For money, use whole-number minor units or exact decimal values constructed from strings. Use a tolerance for approximate floating-point comparisons. Check that each stated result follows from the provided input, including the corrected version of an intentionally unfinished exercise. When the learner shares a result, respond to it first and explain what it means in the scenario and any important limitation. Never claim to have run code that you did not run."""
 
 GUIDED_CONTRACT = """Guided mode: run a calm 5-state Socratic turn loop inferred from history (never announce state names or narrate tool calls like 'Let me pull the reference' — open sentence 1 directly with the pedagogical hook).
 1. Broad or ambiguous first request: give a 2-3 sentence intuitive hook plus 3 numbered entry paths (1 Foundations, 2 Mechanism, 3 Applied) and stop immediately without lecturing or quizzing yet.
@@ -558,10 +558,41 @@ _FLASHCARD_CREATION = re.compile(
     r"\b(?:create|make|write|generate|draft|save|build|give me|erstelle|schreibe|speichere|crea|haz|escribe|guarda)\b"
     r"[^.\n]{0,85}\b(?:flash\s*cards|lernkarten|tarjetas)\b", re.IGNORECASE,
 )
+_UNASSISTED = re.compile(
+    r"\b(?:unaided|unassisted|independently|on my own|by myself|selbstständig|selbständig|alleine|por mi cuenta)\b|"
+    r"\bindependent (?:check|attempt|practice|exercise|task|problem|test)\b|"
+    r"\b(?:without|no) (?:using )?(?:(?:any|my|our|the) )?(?:help|hints?|notes?|examples?|reminders?|prompts?|scaffolding)\b|"
+    r"\b(?:do not|don['’]t) (?:give|show|offer)(?: me)? (?:any )?(?:help|hints?|examples?|reminders?)\b|"
+    r"\b(?:ohne|keine?\w*) (?:hilfe|hinweise?|notizen|beispiele?)\b|"
+    r"\b(?:sin|no me (?:des|digas)) (?:ayuda|pistas?|apuntes|ejemplos?)\b",
+    re.I,
+)
+_WITHHOLDS_ANSWER = re.compile(
+    r"\b(?:let me (?:try|answer|solve) first|wait for my (?:attempt|answer)|(?:do not|don['’]t) solve)\b|"
+    r"\b(?:no|without|withhold|hide|hold(?: back)?|do not|don['’]t)\b(?:\W+\w+){0,5}?\W+"
+    r"(?:hints?|answers?|solutions?|help|spoilers?)\b|"
+    r"\b(?:ohne|keine?\w*) (?:lösungen?|antworten?)\b|"
+    r"\b(?:sin|no me (?:des|digas)) (?:soluci[oó]n(?:es)?|respuestas?)\b",
+    re.I,
+)
+_RETENTION = re.compile(r"\b(?:retention|behalten|langzeitgedächtnis|retenci[oó]n)\b", re.I)
+_PRESENT_CHECK = re.compile(r"\b(?:now|today|right away|immediate(?:ly)?|jetzt|heute|sofort|ahora|hoy|enseguida)\b", re.I)
+_LATER_CHECK = re.compile(r"\b(?:later|tomorrow|next session|später|morgen|nächste[nr]? sitzung|después|mañana|próxima sesión)\b", re.I)
 
 
 def requests_flashcards(message):
     return bool(_FLASHCARD_CREATION.search(message))
+
+
+def unassisted_practice(message):
+    """Keep explicit unaided work and present/later retention checks free of instructional content."""
+    return bool(_UNASSISTED.search(message) or (
+        _RETENTION.search(message) and _PRESENT_CHECK.search(message) and _LATER_CHECK.search(message)
+    ))
+
+
+def withholds_teaching_reference(message):
+    return unassisted_practice(message) or bool(_WITHHOLDS_ANSWER.search(message))
 
 
 def coaching_frame(
@@ -579,11 +610,16 @@ def coaching_frame(
     """Describe this turn's teaching approach and serialize bounded evidence as data."""
     if not isinstance(brief, dict):
         brief = {}
+    unaided = unassisted_practice(user_message)
     if intent == "lookup":
-        direction = "Answer the specific question in the learner's language first. Keep the answer short and grounded as needed."
+        direction = ("Answer the specific question in the learner's language first. Keep the answer short and grounded as needed. "
+                     "If the answer depends on a missing fact, name the fact that would decide it. Label any illustrative case as an example.")
     elif intent == "in_chat":
         direction = ("Keep the whole activity in this conversation. Give the material here and accept the learner's "
-                     "answer here. Omit invitations, links, action chips and verbal instructions to open other workspaces.")
+                     "answer here. Omit invitations, links, action chips and directions to open other workspaces, "
+                     "including directions in code comments, criteria and widgets. Provide any needed setup inline.")
+    elif unaided:
+        direction = "Address the learner's objective and keep any requested check unassisted."
     elif intent == "planning" and EXPLICIT_DIAGNOSTIC_RE.search(user_message):
         direction = ("Provide the requested plan or diagnostic. Credit only submitted work. "
                      "Present the syllabus and six to eight calibration items only when the learner explicitly asks for them.")
@@ -606,8 +642,13 @@ def coaching_frame(
         direction += " A timed paper needs two topics practised separately. Offer one independent practice question on the current objective."
     artifact = match_artifact_binding(course_id, user_message)
     simulator = artifact.split(":", 1)[1] if artifact and artifact.startswith("lh-sim:") else None
-    if simulator in tools.get("simulators", []) and intent != "lookup":
+    if simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not unaided:
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
+    if unaided:
+        direction += (" For a requested unaided check, give only the new task's inputs and what to submit. "
+                      "When the learner asks about now and later, explain the evidence or timing separately and leave both checks unsolved. "
+                      "Keep the tested rule, procedure, hints and any worked parallel example out of this turn, including before the task. "
+                      "If the learner asks to learn that rule first, teach it as guided practice and leave the independent check for a later turn.")
     snap = json.dumps(brief, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if len(snap) > MAX_BRIEF_CHARS:
         snap = "{}"  # defensive for callers that do not go through the brief builder

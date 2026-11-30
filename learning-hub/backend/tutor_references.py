@@ -7,17 +7,10 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from . import tutor_modes
+
 _PATH = Path(__file__).resolve().parents[1] / "setup" / "tutor-references.json"
 _WORDS = re.compile(r"[^\W_]+")
-_INDEPENDENT = re.compile(
-    r"\b(?:independent(?:ly)?|unaided|on my own|by myself|selbstständig|alleine|por mi cuenta)\b|"
-    r"\b(?:let me (?:try|answer|solve) first|wait for my (?:attempt|answer)|(?:do not|don['’]t) solve)\b|"
-    r"\b(?:no|without|withhold|hide|hold back|do not|don['’]t)\b(?:\W+\w+){0,5}?\W+"
-    r"(?:hints?|answers?|solutions?|help|spoilers?)\b|"
-    r"\b(?:ohne|keine?\w*) (?:hilfe|hinweise?|lösungen?|antworten?)\b|"
-    r"\b(?:sin|no me (?:des|digas)) (?:ayuda|pistas?|soluci[oó]n(?:es)?|respuestas?)\b",
-    re.I,
-)
 _ASKS_TO_TEACH = re.compile(
     r"\b(?:explain|explanation|teach|help me|understand|coach me|guide me|walk me through|"
     r"guided practice|step by step|feedback|erklär\w*|hilf mir|schritt für schritt|"
@@ -83,7 +76,7 @@ def _catalog(path, stamp):
 
 def select(course, unit, section, message, intent):
     """Return bounded notes for this exact lesson and an explicitly named concept."""
-    if intent not in _TEACHING or _INDEPENDENT.search(message):
+    if intent not in _TEACHING or tutor_modes.withholds_teaching_reference(message):
         return []
     if (intent in {"in_chat", "practice"} or _ASKS_FOR_EXERCISE.search(message)) and not _ASKS_TO_TEACH.search(message):
         return []

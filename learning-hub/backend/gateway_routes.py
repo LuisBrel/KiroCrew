@@ -681,14 +681,16 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
 
     section_reference = ""
     references = []
+    coaching_intent = ("author_flashcards" if create_flashcards else
+                       "stalled" if trigger == "acute_struggle" and intent == "teaching" else intent)
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
-            and f"@learning-hub:{course}" in tools):
+            and f"@learning-hub:{course}" in tools and not _tutor_modes.withholds_teaching_reference(message)):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
                                              message, intent)
         try:
             reference = await asyncio.to_thread(_render_bridge.teaching_reference, course, unit["id"], section["id"],
-                                                question=message)
+                                                question=message, include_correction=coaching_intent == "stalled")
             if reference:
                 excerpt = json.dumps(reference, ensure_ascii=False).replace("<", "\\u003c")
                 section_reference = (
@@ -732,9 +734,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         tail += _tutor_modes.coaching_frame(
             approach, "auto" if mode == _tutor_modes.AUTO else "manual", _tutor_context.model_coaching_brief(brief),
             course_id=course, user_message=message, decision_trigger=trigger,
-            turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=(
-                "author_flashcards" if create_flashcards else
-                "stalled" if trigger == "acute_struggle" and intent == "teaching" else intent),
+            turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
             handoff_available=suggestion is not None)
     if create_flashcards:
         if f"@learning-hub:{course}" in tools:
@@ -766,7 +766,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "a rule always holds or is the only way. Preserve the learner's stated conditions when making an example. "
         "Verify that its inputs, steps, outputs and questions agree. When adapting a message for a new "
         "audience, preserve the facts, uncertainty, intent and who is responsible for each action. "
-        "Follow the learner's requested format. If they request a closing question, put hints, instructions and options before it. "
+        "Use the learner's requested scope and format for this turn in place of optional lesson steps. "
+        "Honor their sentence and question counts. For one closing question, give any earlier context as statements "
+        "and leave out optional material after the question. "
         + history_rules +
         "For assessment, use the applicable IU guideline and advise checking myCampus when a requirement is unknown or stale. "
         "For assessed coursework, coach and give rubric-based feedback while leaving final submission work to the learner. "
@@ -789,7 +791,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Record assessment only after the learner submits work for feedback. Treat a reported misconception, "
         "your own example or a request for an exercise as teaching input. List help actually used and use an empty list for known unaided work. "
         "If support is uncertain, ask before proposing a grade. Say a checkpoint was saved only after its tool confirms "
-        "the write.\n<course_record>\n" + context +
+        "the write. Find a recent session’s saved next action in the course Progress tab under Your sessions with the tutor.\n"
+        "<course_record>\n" + context +
         "\n</course_record>\n" + tail + section_reference + "Learner message:\n" + message
     )
     return prompt, approach, trigger, suggestion, (brief.get("metrics") or {}).get("evidence"), references

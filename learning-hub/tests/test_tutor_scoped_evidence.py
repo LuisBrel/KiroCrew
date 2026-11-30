@@ -132,7 +132,7 @@ def test_fresh_native_prompt_and_mcp_history_paths(isolated_data, monkeypatch):
     request = "What does NULL represent?"
     import render_bridge
     reference = {"summary": "Scoped course facts for a fresh learner."}
-    monkeypatch.setattr(render_bridge, "teaching_reference", lambda course, unit, section, *, question:
+    monkeypatch.setattr(render_bridge, "teaching_reference", lambda course, unit, section, **kwargs:
                         reference if (course, unit, section) == (COURSE, "u1", SECTION) else {})
     prompt, approach, trigger, proposal, _, references = asyncio.run(gateway_routes._turn_prompt(
         hub, COURSE, record, session, slot, "auto", request, tools=(f"@learning-hub:{COURSE}",)))
@@ -236,6 +236,70 @@ def test_native_prompt_passes_the_same_source_note_the_transcript_receives(isola
     selected["guide_location"]["section"] = "s-5-2"
     prompt, *_, notes = turn("What are closures?", tools=tools)
     assert notes == [] and "<course_source_notes>" not in prompt
+
+
+def test_native_prompt_keeps_reference_repairs_in_remediation_and_instruction_out_of_unaided_practice(isolated_data, monkeypatch):
+    course, unit, section = "python", "u5", "s-5-1"
+    pointer = "/units/0/sections/0"
+    guide = {"id": section, "ptr": pointer, "blocks": [
+        {"atom": pointer + "/summary", "text": "QUALIFIED-SECTION-RULE"},
+        {"kind": "caution", "data": {"items": [{"data": {
+            "first": {"atom": pointer + "/misconceptions/0/misconception", "text": "Captured bindings disappear."},
+            "second": {"atom": pointer + "/misconceptions/0/correction", "text": "MATCHED-REMEDIATION"},
+        }}]}},
+    ]}
+    outline = {"source": "published", "units": [{"id": unit, "title": "Functions",
+               "sections": [{"id": section, "title": "Names and scope"}]}]}
+    selected = {"id": "fresh", "topic_id": "scope", "carry_context": False,
+                "guide_location": {"unit": unit, "section": section}}
+    slot = SimpleNamespace(key="learning-python-fresh", messages=[])
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: outline)
+    monkeypatch.setattr(gateway_routes._render_bridge, "guide_view", lambda *args: (
+        {"units": [{"id": unit, "sections": [guide]}]}, "published"))
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {
+        "available_tools": {"simulators": ["scope-frame-stepper"]}})
+
+    def turn(message, mode="default"):
+        result = asyncio.run(gateway_routes._turn_prompt(
+            None, course, {}, selected, slot, mode, message, tools=(f"@learning-hub:{course}",)))
+        assert result[0].endswith("Learner message:\n" + message)
+        return result
+
+    lookup, *_, notes = turn("Do captured bindings disappear after the closure is returned?")
+    assert "QUALIFIED-SECTION-RULE" in lookup and "MATCHED-REMEDIATION" not in lookup
+    assert notes
+    assert "Honor their sentence and question counts" in lookup
+    guided, mode, *_ = turn("I am confused: captured bindings disappear even in a closure.", "coach")
+    assert mode == "coach" and "MATCHED-REMEDIATION" in guided
+    assert "give just one action or question and stop" in guided
+
+    for question in (
+        "Keep it in this chat. Give me a closure exercise without using notes.",
+        "Can we check retention today and again tomorrow? Give me a new task about closures.",
+        "Give me a closure exercise. Hold the solution until I make a prediction.",
+    ):
+        prompt, *_, notes = turn(question, "apply")
+        assert notes == [] and "QUALIFIED-SECTION-RULE" not in prompt
+        assert "<section_reference>" not in prompt and "<course_source_notes>" not in prompt
+        assert "distinguish execution events, returned values, and printed output" in prompt
+
+    unaided, *_ = turn("Keep it in this chat. Give me a closure exercise without using notes.", "apply")
+    assert "including directions in code comments, criteria and widgets" in unaided
+    assert "any worked parallel example out of this turn" in unaided
+    assert "Use the installed scope-frame-stepper simulator" not in unaided
+    assert "Progress tab under Your sessions with the tutor" in unaided
+
+
+@pytest.mark.parametrize("message, withheld", [
+    ("Wie kann ich das ohne Notizen üben?", True),
+    ("Dame un ejercicio de pasado sin apuntes.", True),
+    ("Test me without using my notes.", True),
+    ("I want to try again. Please don't give me any hints.", True),
+    ("What's the probability of two independent failures?", False),
+    ("What does delayed retention mean?", False),
+])
+def test_no_help_boundary_distinguishes_practice_from_subject_terms(message, withheld):
+    assert tutor_modes.withholds_teaching_reference(message) is withheld
 
 
 @pytest.mark.parametrize("course,unit,section,question,evidence", [

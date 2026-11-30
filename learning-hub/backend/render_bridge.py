@@ -1410,7 +1410,7 @@ def _matching_correction(section, pointer, question):
     return best
 
 
-def teaching_reference(course: str, unit_id: str, section_id: str, *, question=""):
+def teaching_reference(course: str, unit_id: str, section_id: str, *, question="", include_correction=True):
     """Read complete teaching fields for one verified Study location, excluding exercises and answers."""
     if course not in COURSES:
         return {}
@@ -1433,7 +1433,7 @@ def teaching_reference(course: str, unit_id: str, section_id: str, *, question="
         fields = {name: blocks.get(f"{pointer}/{name}") for name in ("summary", "explanation", "intuition")}
         if definitions := _matching_definitions(section, pointer, question):
             reference["definitions"] = definitions
-        if question and (correction := _matching_correction(section, pointer, question)):
+        if include_correction and question and (correction := _matching_correction(section, pointer, question)):
             reference["correction"] = correction
     for name, value in fields.items():
         if isinstance(value, str) and value.strip():
