@@ -86892,6 +86892,11 @@
               "file": "AUTHORITATIVE_RESEARCH.md",
               "location": "DE-GOETHE-B1; DE-GOETHE-B1-WORDS; DE-BAMF-RC; DE-DW-TOP",
               "role": "primary"
+            },
+            {
+              "file": "evidence/duden-sein-konjunktiv-ii.md",
+              "location": "Konjunktiv II table, du forms",
+              "role": "primary"
             }
           ],
           "vocabulary_core": [
@@ -88248,7 +88253,7 @@
               "answer": "Name the authored branches and explain one without adding claims not supported by the lesson."
             }
           ],
-          "explanation": "Use hätte, wäre and könnte for frequent irrealis forms. Würde plus infinitive is useful with many verbs. An imagined condition can precede the result: Wenn ich mehr Zeit hätte, würde ich öfter lesen."
+          "explanation": "Use hätte, wäre and könnte for frequent irrealis forms. Würde plus infinitive is useful with many verbs. An imagined condition can precede the result: Wenn ich mehr Zeit hätte, würde ich öfter lesen. For du, both wärst and wärest are standard Konjunktiv II forms of sein. In a formal address, use Sie wären."
         },
         {
           "number": "15.2",
@@ -358989,7 +358994,7 @@
   },
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "82dedcce3e0ada9f70bf21c74f92949bb9d4cd23c6cb0c3a9a38a293def5ddd8",
+    "content_sha256": "7a0eff618b125ddc7906dcb57c2bd754f1ca5beca9f674d49e893cf31f1ab658",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learner requested the highest-impact factual, formula, answer-key, software and German grammar review, with explicit corrections on 2026-09-06."
@@ -359215,6 +359220,23 @@
         "snapshot": {
           "path": "evidence/IDS-MODAL-R2-20260907-20260907.txt",
           "sha256": "833201a47c2d38933a464be0947c823166149a4885aa49148e6801fb9713662f"
+        }
+      },
+      {
+        "id": "DUDEN-SEIN-KONJ2",
+        "title": "Konjugation zu sein",
+        "owner": "Duden",
+        "origin": "web",
+        "authority": "reviewed-secondary",
+        "url": "https://www.duden.de/konjugation/sein_Verb_Vollverb",
+        "edition": "Online grammar table, Konjunktiv II",
+        "accessed_on": "2026-11-30",
+        "capture_method": "Checked the publisher table and retained the applicable forms.",
+        "capture_kind": "source_passage",
+        "rights_note": "Short attributed forms for personal course study.",
+        "snapshot": {
+          "path": "evidence/duden-sein-konjunktiv-ii.md",
+          "sha256": "cb41061f150631323449cb77f84209f2a38af5d59fb111b75cd5dc27dabf87a4"
         }
       }
     ],
@@ -360679,6 +360701,34 @@
           "reviewed_on": "2026-09-07",
           "rationale": "Read the whole original script, compared all answer options and checked the quoted evidence and distractor explanations.",
           "binding_sha256": "236f9323d9dbb21c0368136dce6cfc00918eb37d36e7dafca355bfb04e86eb74"
+        }
+      },
+      {
+        "id": "DE-KONJ2-DU-FORMS",
+        "origin": "web",
+        "kind": "fact",
+        "status": "supported",
+        "target": {
+          "pointer": "/units/14/sections/0/explanation",
+          "text": "For du, both wärst and wärest are standard Konjunktiv II forms of sein.",
+          "field_sha256": "b55bc628fc473fa154d6c8f8b1656546d98dea085ab3a70f61ea2be767c19b6c"
+        },
+        "time_scope": "stable",
+        "support": [
+          {
+            "source_id": "DUDEN-SEIN-KONJ2",
+            "start_line": 5,
+            "end_line": 5,
+            "excerpt": "Konjunktiv II · du: wärest, wärst; sie: wären."
+          }
+        ],
+        "challenge": "Check that both forms are listed in the same du row of the Konjunktiv II table.",
+        "limitations": "The table establishes both du forms. It does not provide a frequency or register comparison.",
+        "review": {
+          "reviewer": "AI-assisted publisher-table comparison, not independent expert certification",
+          "reviewed_on": "2026-11-30",
+          "rationale": "The Duden conjugation table lists both forms in the second-person singular.",
+          "binding_sha256": "00112ea447286421c8f9859684361a221406d0c2042d186a3a3983524e8d96f4"
         }
       }
     ],
