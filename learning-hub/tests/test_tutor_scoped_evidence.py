@@ -318,6 +318,11 @@ def test_native_prompt_keeps_reference_repairs_in_remediation_and_instruction_ou
     assert "earlier_course_study" not in source_only and "QUALIFIED-SECTION-RULE" not in source_only
     assert notes == []
 
+    literal = "This is a fresh conversation. Explain closures using only what I say here."
+    literal_prompt, *_, notes = turn(literal)
+    assert "Use only the material the learner designated" in literal_prompt
+    assert "QUALIFIED-SECTION-RULE" not in literal_prompt and notes == []
+
 
 def test_review_wait_is_separate_from_actual_elapsed_practice_time(monkeypatch):
     reference_clock = practice.as_datetime
@@ -355,14 +360,68 @@ def test_no_help_boundary_distinguishes_practice_from_subject_terms(message, wit
 
 @pytest.mark.parametrize("message,restricted", [
     ("Based only on the pasted passage, what claim does the evidence support?", True),
+    ("Explain this using only what I say here.", True),
+    ("Using only what we provided in this conversation, compare the two accounts.", True),
     ("Stütze dich ausschließlich auf den eingefügten Text.", True),
+    ("Verwende nur das, was ich hier schreibe.", True),
     ("Basa tu respuesta únicamente en el texto proporcionado.", True),
+    ("Explica el concepto usando solo lo que te digo aquí.", True),
     ("Let's use only this chat. Teach me how an ordered list converges.", False),
     ("Only explain the argument in this section.", False),
     ("Erkläre nur den Abschnitt über Modalverben.", False),
+    ("Don't answer using only what I say here; use the relevant lesson too.", False),
+    ("You do not need to use only what I wrote above.", False),
+    ("Stütze dich nicht ausschließlich auf das, was ich hier sage.", False),
+    ("No te bases únicamente en lo que digo aquí.", False),
 ])
 def test_explicit_supplied_source_differs_from_history_or_topic_scope(message, restricted):
     assert tutor_modes.uses_only_supplied_source(message) is restricted
+
+
+def test_source_only_keeps_assessment_support_without_importing_course_facts(isolated_data, monkeypatch):
+    course, unit, section = "math-analysis", "unit-0-foundations", "P0.17"
+    outline = {"source": "published", "units": [{"id": unit, "title": "Math foundations",
+               "sections": [{"id": section, "title": "Absolute value"}]}]}
+    selected = {"id": "fresh", "topic_id": "distance", "carry_context": True,
+                "guide_location": {"unit": unit, "section": section}}
+    record = {"course": {"title": "Analysis", "topics": [{"id": "distance", "title": "Distance",
+               "objective": "COURSE-ONLY-OBJECTIVE", "goal": "COURSE-ONLY-GOAL", "description": "COURSE-ONLY-DESCRIPTION"}]}}
+    slot = SimpleNamespace(key="learning-math-analysis-fresh", messages=[])
+    tool_scopes = []
+
+    def brief(*_args, **kwargs):
+        tool_scopes.append(kwargs["tool_grants"])
+        return {}
+
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: outline)
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", brief)
+    monkeypatch.setattr(gateway_routes._tutor_engine, "iu_guideline_context", lambda *args, **kwargs: {"fact": "COURSE-ONLY-IU"})
+    monkeypatch.setattr(gateway_routes._render_bridge, "teaching_reference", lambda *args, **kwargs: {"summary": "COURSE-ONLY-EXCERPT"})
+    tools = ("@learning-hub:math-analysis", gateway_routes._isolation.KNOWLEDGE_TOOL)
+
+    def render(question, mode="default", local=True):
+        metadata = {}
+        prompt, _, _, suggestion, _, notes = asyncio.run(gateway_routes._turn_prompt(
+            None, course, record, selected, slot, mode, question, tools=tools,
+            local_source={} if local else None, reply_metadata=metadata))
+        return prompt, metadata, suggestion, notes
+
+    worked = "Show me how to solve |x - 2| < 3 on a number line."
+    normal, visual, *_ = render(worked)
+    assert "COURSE-ONLY-OBJECTIVE" in normal and "COURSE-ONLY-IU" in normal and "COURSE-ONLY-EXCERPT" in normal
+    assert visual["learningHubWorkedVisual"]["sim_id"] == "absolute-distance-line"
+
+    restricted, visual, suggestion, notes = render("Use only what I say here. " + worked)
+    assert "COURSE-ONLY" not in restricted
+    assert not visual and not suggestion and not notes and tool_scopes[-1] == ()
+
+    flashcards, *_ = render("Create flashcards using only the text I provide: Distances are nonnegative.", local=False)
+    assert "Draft any requested flashcards in chat using only" in flashcards
+    assert "Call save_practice_set" not in flashcards and "COURSE-ONLY" not in flashcards
+
+    assessed, *_ = render("Use only the supplied passage to help with the final report.", "portfolio", local=False)
+    assert "COURSE-ONLY" not in assessed
+    assert "For assessed coursework, coach and give rubric-based feedback" in assessed
 
 
 @pytest.mark.parametrize("message,requested", [

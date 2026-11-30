@@ -627,7 +627,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     course_record = record.get("course") or {}
     supplied_source_only = not resource and _tutor_modes.uses_only_supplied_source(message)
     history = not resource and not supplied_source_only and selected.get("carry_context") is not False
-    tools = _turn_tool_grants(tools, history)
+    tools = () if supplied_source_only else _turn_tool_grants(tools, history)
     local = local_source is not None
     model_tools = () if local else tools
     scope = {
@@ -636,7 +636,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     }
     topic = next((row for row in course_record.get("topics", []) if isinstance(row, dict) and row.get("id") == topic_id), {})
     if topic:
-        scope["topic"] = {key: topic[key][:600] for key in ("id", "title", "objective", "goal", "description")
+        topic_fields = ("id", "title") if supplied_source_only else ("id", "title", "objective", "goal", "description")
+        scope["topic"] = {key: topic[key][:600] for key in topic_fields
                           if isinstance(topic.get(key), str)}
     location = selected.get("guide_location")
     outline = {}
@@ -658,7 +659,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             if unit.get("level") in ("A1", "A2", "B1", "B2", "C1", "C2"):
                 scope["study_location"]["cefr_level"] = unit["level"]
     foundation = next((row for row in outline.get("units", []) if row.get("id") == "unit-0-foundations"), None)
-    if foundation and foundation.get("sections"):
+    if not supplied_source_only and foundation and foundation.get("sections"):
         scope["foundation_anchor"] = {"unit": foundation["id"], "section_id": foundation["sections"][0]["id"]}
     if history:
         try:
@@ -691,7 +692,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         except (OSError, ValueError, RuntimeError, TypeError, KeyError, sqlite3.Error):
             brief = {"evidence_state": {"unavailable": ["coaching"]}}
             _logger.warning("Tutor coaching brief unavailable", exc_info=True)
-    if not resource:
+    if not resource and not supplied_source_only:
         try:
             guidelines = await asyncio.to_thread(_tutor_engine.iu_guideline_context, course, message, mode=approach)
             if guidelines:
@@ -700,7 +701,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             scope["iu_guidelines"] = {"status": "unknown"}
             if approach in _tutor_modes.ASSESSMENT_MODES:
                 scope["iu_guidelines"]["active_assessment_mode"] = approach
-        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards and not supplied_source_only:
+        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards:
             try:
                 response_type = (_spanish_practice.requested_type(message, intent)
                                  if reply_metadata is not None and section
@@ -772,7 +773,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     else:
         tail = _tutor_modes.frame(approach)
         worked_visual = None
-        if reply_metadata is not None:
+        if reply_metadata is not None and not supplied_source_only:
             worked_visual = _tutor_worked_visual.select(course, message, mode, approach)
             if worked_visual:
                 reply_metadata["learningHubWorkedVisual"] = worked_visual
@@ -793,7 +794,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                      "until the learner attempts the activity. Answer any question about what an attempt demonstrates, "
                      "and keep the timing stated by the learner.")
     if create_flashcards:
-        if f"@learning-hub:{course}" in model_tools:
+        if supplied_source_only:
+            tail += "Draft any requested flashcards in chat using only the learner's designated material. Do not save a set.\n"
+        elif f"@learning-hub:{course}" in model_tools:
             import practice
             target = f"section:{section['id']}" if section else f"unit:{unit['id']}" if unit else "course"
             if not practice.SCOPE_RE.fullmatch(target):
@@ -953,7 +956,8 @@ async def send(request, ctx=None):
             check_slot(slot, course, fresh, Path(config["state_root"]).resolve(strict=True) / "tutor-workspaces" / course)
             if selected_local != fresh.get("local_model"):
                 raise IsolationError("Tutor model changed before this turn. Resume the conversation before sending.")
-            history = not resource and selected.get("carry_context") is not False
+            supplied_source_only = not resource and _tutor_modes.uses_only_supplied_source(message)
+            history = not resource and not supplied_source_only and selected.get("carry_context") is not False
             current_grants = tuple(fresh.get("tool_grants") or ())
             if current_grants != tuple(verified.get("tool_grants") or ()):
                 raise IsolationError("Tutor tool availability changed. Send the message again after resuming the course.")
@@ -993,7 +997,9 @@ async def send(request, ctx=None):
             if grant:
                 prompt = (f"For this turn's explicitly requested earlier study only, use history_grant {grant} "
                           "with the supplied session_id. Keep the grant out of the learner-facing reply.\n" + prompt)
-            prior_rows = _local_tutor.same_chat_history(slot, history) if local_model else []
+            prior_rows = _local_tutor.same_chat_history(slot, history or supplied_source_only) if local_model else []
+            if supplied_source_only:
+                prior_rows = [row for row in prior_rows if row.get("role") == "user"]
             if metadata:
                 slot.append("user", message, meta=metadata)
             else:

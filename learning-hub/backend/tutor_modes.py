@@ -594,15 +594,27 @@ _WITHHOLDS_ANSWER = re.compile(
 _RETENTION = re.compile(r"\b(?:retention|behalten|langzeitgedächtnis|retenci[oó]n)\b", re.I)
 _PRESENT_CHECK = re.compile(r"\b(?:now|today|right away|immediate(?:ly)?|jetzt|heute|sofort|ahora|hoy|enseguida)\b", re.I)
 _LATER_CHECK = re.compile(r"\b(?:later|tomorrow|next session|später|morgen|nächste[nr]? sitzung|después|mañana|próxima sesión)\b", re.I)
+_EN_FIRST_PERSON_SOURCE = (r"what (?:i|we) (?:have )?(?:say|said|write|wrote|written|give|gave|provided?|shared?) "
+                           r"(?:here|above|below|in this (?:chat|message|conversation))")
+_DE_FIRST_PERSON_SOURCE = r"(?:das,? )?was ich (?:dir )?hier (?:sage|schreibe|geschrieben habe|mitteile|angebe)"
+_ES_FIRST_PERSON_SOURCE = r"lo que (?:yo )?(?:te )?(?:digo|dije|he dicho|escribo|escribí|proporciono|aporto) (?:aquí|en este (?:chat|mensaje))"
 _SUPPLIED_SOURCE = re.compile(
-    r"\b(?:(?:use|consult|cite|rely on) only|only (?:use|consult|cite|rely on)|based only on) (?:the |this |my )?"
-    r"(?:(?:pasted|quoted|provided|supplied|attached|following) )?(?:text|passage|paragraph|excerpt|document|table|dataset|transcript)\b|"
-    r"\b(?:(?:verwende|nutze|zitiere) (?:bitte )?(?:nur|ausschließlich)|(?:nur|ausschließlich) (?:auf|aus)) "
-    r"(?:den |das |die |dem |der )?(?:eingefügte[nr]? |bereitgestellte[nr]? |zitierten? )?"
-    r"(?:text|auszug|abschnitt|tabelle|datensatz)\b|"
-    r"\b(?:solo|s[oó]lamente|únicamente) (?:en )?(?:el |la )?"
-    r"(?:texto|fragmento|pasaje|tabla|documento|transcripción) (?:proporcionad[oa]|citad[oa]|pegad[oa]|adjunt[oa]|siguiente)\b",
+    r"\b(?:(?:use|using|consult|cite|rely on|relying on) only|only (?:use|consult|cite|rely on)|based only on) "
+    rf"(?:{_EN_FIRST_PERSON_SOURCE}|(?:the |this |my )?(?:(?:pasted|quoted|provided|supplied|attached|following) )?"
+    r"(?:text|passage|paragraph|excerpt|document|table|dataset|transcript))\b|"
+    r"\b(?:(?:verwende|verwenden|nutze|nutzen|zitiere|zitieren) (?:bitte )?(?:nur|ausschließlich)|"
+    r"(?:nur|ausschließlich) (?:auf|aus|anhand)),? "
+    rf"(?:{_DE_FIRST_PERSON_SOURCE}|(?:den |das |die |dem |der )?(?:eingefügte[nr]? |bereitgestellte[nr]? |zitierten? )?"
+    r"(?:text|auszug|abschnitt|tabelle|datensatz))\b|"
+    r"\b(?:solo|s[oó]lamente|únicamente) (?:en )?"
+    rf"(?:{_ES_FIRST_PERSON_SOURCE}|(?:el |la )?(?:texto|fragmento|pasaje|tabla|documento|transcripción) "
+    r"(?:proporcionad[oa]|citad[oa]|pegad[oa]|adjunt[oa]|siguiente))\b",
     re.I,
+)
+_SOURCE_LIMIT_NEGATION = re.compile(
+    r"\b(?:do not|don['’]t|never|not)(?: (?:need to|have to|just|answer|answer by|limit yourself to))?\s+$|"
+    r"\b(?:nicht|keinesfalls)(?: (?:bitte|bloß))?\s+$|"
+    r"\bno(?: (?:te bases|te limites|uses|utilices|leas|consultes|eches mano de))?\s+$", re.I,
 )
 _REVIEW_TIMING = re.compile(
     r"(?<!not )(?<!don't )(?<!don’t )(?<!never )\b(?:"
@@ -634,7 +646,8 @@ def withholds_teaching_reference(message):
 
 def uses_only_supplied_source(message):
     """Recognize an explicit boundary on source material, separate from history."""
-    return bool(_SUPPLIED_SOURCE.search(message))
+    return any(not _SOURCE_LIMIT_NEGATION.search(message[max(0, match.start()-60):match.start()])
+               for match in _SUPPLIED_SOURCE.finditer(message))
 
 
 def requests_review_timing(message):
