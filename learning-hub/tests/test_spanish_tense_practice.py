@@ -67,6 +67,9 @@ def test_tense_offer_only_for_matching_unaided_request_in_current_section(monkey
         assert suggestion["action"]["params"] == {"section_id": "s-11-3", "response_type": response_type}
         assert suggestion["action"]["kind"] == "start_tense_contrast" and suggestion["source"] == "requested"
         assert "optional Learning Hub tense contrast activity" in prompt and prompt.endswith(message)
+        assert "one situation with two sentences and one blank in each sentence" in prompt
+        control = "chooses a tense for each blank" if response_type == "recognition" else "types a verb form in each blank"
+        assert control in prompt
         assert "<section_reference>" not in prompt and not references
     for message, opts in [
         ("Explica la diferencia entre indefinido e imperfecto.", {}),

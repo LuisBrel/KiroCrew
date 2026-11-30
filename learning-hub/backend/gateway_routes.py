@@ -780,8 +780,12 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
             handoff_available=suggestion is not None, worked_visual=worked_visual)
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
-            tail += (" The optional Learning Hub tense contrast activity supplies the practice item for this turn, "
-                     "including the stimuli and response controls. The chat reply can point to that activity. "
+            response_type = suggestion["action"]["params"]["response_type"]
+            interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"
+                           else "The learner types a verb form in each blank. ")
+            tail += (" The optional Learning Hub tense contrast activity supplies the practice item for this turn. "
+                     "It gives one situation with two sentences and one blank in each sentence. " + interaction +
+                     "The chat reply can point to the tense contrast practice. "
                      "Keep sample conjugations, tense cues and solutions out of chat "
                      "until the learner attempts the activity. Answer any question about what an attempt demonstrates, "
                      "and keep the timing stated by the learner.")
