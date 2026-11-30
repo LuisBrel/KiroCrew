@@ -394,7 +394,8 @@ def test_turn1_guided_onboarding_vs_diagnostic_and_artifact_bindings():
     assert tutor_modes.match_artifact_binding("sql-databases", "WHERE amount = NULL") == "lh-sim:sql-join-explorer"
     assert tutor_modes.match_artifact_binding("python", "mutable list aliasing") == "lh-sim:scope-frame-stepper"
     assert tutor_modes.match_artifact_binding("statistics", "conditional Bayes prior") == "lh-sim:bayes-explorer"
-    assert tutor_modes.match_artifact_binding("math-analysis", "function shift domain") == "lh-sim:function-shift-explorer"
+    assert tutor_modes.match_artifact_binding("math-analysis", "Compare f ( a ) and f ( a + h ).") == "lh-sim:function-shift-explorer"
+    assert tutor_modes.match_artifact_binding("math-analysis", "Explain a function shift and its domain.") is None
     assert tutor_modes.match_artifact_binding("oop-functional-python", "MRO super() diamond") == "lh-sim:mro-dispatch-stepper"
     assert tutor_modes.match_artifact_binding("computer-vision", "conv kernel stride padding") == "lh-sim:conv2d-stepper"
     assert tutor_modes.match_artifact_binding("artificial-intelligence", "A* heuristic MDP") == "lh-sim:search-mdp-stepper"

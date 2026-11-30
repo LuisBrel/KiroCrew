@@ -43,7 +43,7 @@ const PREDICT_PROMPTS = Object.freeze({
   'conv2d-stepper': 'Predict the output dimensions and highlighted pixel value before stepping the kernel.',
   'series-ratio-plot': 'Predict whether the partial sums converge or diverge before changing r.',
   'sql-join-explorer': 'Predict the output row count and NULL rows before switching the join type.',
-  'function-shift-explorer': 'Predict the direction of the vertex/asymptote shift before moving the sliders.',
+  'function-shift-explorer': 'Keep a fixed. What will happen to B and the difference in y-values when you change h?',
   'scope-frame-stepper': 'Predict which frame owns the binding or mutation before stepping.',
   'german-syntax-builder': 'Predict the finite verb position (V2 vs. verb-final) before toggling the clause.',
   'spanish-contrast-lab': 'Predict which Spanish form fits the invariant rule before revealing the contrast.',
@@ -78,6 +78,10 @@ function normalizeSpec(raw) {
   } else if (simId === 'series-ratio-plot') {
     values.n_terms = values.n_terms ?? values.n ?? 16;
     if (!Number.isInteger(values.n_terms) || values.n_terms < 1 || values.n_terms > 40) return null;
+  } else if (simId === 'function-shift-explorer') {
+    const params = funcShift.sampleParams(values);
+    if (!params) return null;
+    Object.assign(values, params);
   } else if (simId === 'sql-join-explorer') {
     values.join_type = String(values.join_type ?? values.join ?? 'INNER').trim().toUpperCase();
     if (!['INNER', 'LEFT', 'RIGHT', 'FULL', 'CROSS'].includes(values.join_type)) return null;
@@ -205,16 +209,26 @@ export function appendFormattedExplorer(root, result) {
 /** Add the app's copy only when the reply lacks the same validated simulator. */
 export function appendWorkedVisual(root, raw) {
   const target = normalizeSpec(raw);
-  if (!target || !['absolute-distance-line', 'sequence-tolerance'].includes(target.sim_id)) return;
+  const visualTypes = {
+    'absolute-distance-line': {title: 'Distance on the number line', params: ['center', 'radius', 'relation']},
+    'sequence-tolerance': {title: 'Sequence tolerance chart', params: ['epsilon', 'preset']},
+    'function-shift-explorer': {title: 'Compare samples on a fixed curve', params: ['preset', 'a', 'h']},
+  };
+  if (!target || !Object.hasOwn(visualTypes, target.sim_id)) return;
+  const {title, params} = visualTypes[target.sim_id];
   removePlaceholder(root, target.sim_id);
-  const params = target.sim_id === 'absolute-distance-line' ? ['center', 'radius', 'relation'] : ['epsilon', 'preset'];
   for (const host of root.querySelectorAll('.lh-sim-host[data-sim-spec]')) {
     try {
-      const existing = normalizeSpec(JSON.parse(host.dataset.simSpec));
+      const rawExisting = JSON.parse(host.dataset.simSpec);
+      if (target.sim_id === 'function-shift-explorer' && rawExisting.sim_id === target.sim_id) {
+        // Use the curve and starting values taken directly from the learner's request.
+        host.remove();
+        continue;
+      }
+      const existing = normalizeSpec(rawExisting);
       if (existing?.sim_id === target.sim_id && params.every(key => existing.params[key] === target.params[key])) return;
     } catch { /* The existing renderer handles invalid blocks. */ }
   }
-  const title = target.sim_id === 'absolute-distance-line' ? 'Distance on the number line' : 'Sequence tolerance chart';
   const spec = {sim_id: target.sim_id, title, params: Object.fromEntries(params.map(key => [key, target.params[key]]))};
   root.append(h('aside', {dataset: {part: 'worked-visual'}, attrs: {'aria-label': 'Learning Hub visual'}},
     h('p', {class: 'lh-small', text: 'Interactive visual from Learning Hub'}),

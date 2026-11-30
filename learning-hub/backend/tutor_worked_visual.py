@@ -42,6 +42,21 @@ _MATH_SUFFIX = re.compile(
     r"^\s*(?:[\d|=<>+*/^)%−-]|\.[0-9]|(?:and|or)\s+[a-z]\s*(?:[=<>]|is\b)|"
     r"squared\b|times\b|divided by\b|plus\b|minus\b)", re.I,
 )
+_FUNCTION_DEFINITION = re.compile(r"\bf\s*\(\s*x\s*\)\s*=\s*")
+_FUNCTION_PRESETS = {
+    "quadratic": re.compile(r"x\s*\^\s*(?:2|\{\s*2\s*\})\s*-\s*2"),
+    "linear": re.compile(r"2\s*\*?\s*x\s*\+\s*1"),
+    "sqrt_shift": re.compile(r"(?:sqrt|√)\s*\(\s*x\s*\+\s*3\s*\)|\\sqrt\s*\{\s*x\s*\+\s*3\s*\}"),
+}
+_SAMPLE_ASSIGNMENT = re.compile(r"\b([ah])\s*=\s*")
+_SAMPLE_NUMBER = re.compile(rf"[+-]?\s*{_NUM}")
+_SAMPLE_BOUNDARY = re.compile(
+    r"\s*(?:$|[,.](?!\d)|[;:!?]|(?:at|and|with|for|then|when|start)\b|without (?:moving|shifting|translating)\b)", re.I,
+)
+_SAMPLE_DOMAIN_CONSTRAINT = re.compile(
+    r"\b(?:restricted (?:to|domain)|except|excluding|only (?:for|on|when)|(?:on|over|within) (?:the )?interval)\b"
+    r"|\bx\s*(?:[<>]|∈)|[<>]\s*x\b", re.I,
+)
 
 
 def _math_text(message):
@@ -121,6 +136,28 @@ def _sequence(text, *, adjustable=False):
     return {"sim_id": "sequence-tolerance", "params": {"preset": "reciprocal", "epsilon": float(epsilon)}}
 
 
+def _function_samples(text):
+    definitions = list(_FUNCTION_DEFINITION.finditer(text))
+    if len(definitions) != 1 or _SAMPLE_DOMAIN_CONSTRAINT.search(text):
+        return None
+    expression = text[definitions[0].end():]
+    preset = next((key for key, pattern in _FUNCTION_PRESETS.items()
+                   if (matched := pattern.match(expression)) and _SAMPLE_BOUNDARY.match(expression[matched.end():])), None)
+    if preset is None:
+        return None
+    values = {}
+    for assignment in _SAMPLE_ASSIGNMENT.finditer(text):
+        symbol = assignment[1]
+        number = _SAMPLE_NUMBER.match(text, assignment.end())
+        if symbol in values or number is None or not _SAMPLE_BOUNDARY.match(text[number.end():]):
+            return None
+        values[symbol] = Decimal("".join(number[0].split()))
+    if set(values) != {"a", "h"} or abs(values["a"]) > 4 or abs(values["h"]) > 3:
+        return None
+    return {"sim_id": "function-shift-explorer",
+            "params": {"preset": preset, **{key: float(value) for key, value in values.items()}}}
+
+
 _INTERVAL_FIELD = re.compile(
     r"\b(?:enter|type|input|submit|check)\b[^.!?\n]{0,26}\binterval\b|"
     r"\binterval\b[^.!?\n]{0,16}\b(?:entry|input|field|box)\b", re.I,
@@ -153,6 +190,8 @@ def select(course, message, requested_mode, approach):
             or tutor_modes.withholds_teaching_reference(message)):
         return None
     text = _math_text(message)
+    if tutor_modes.requests_function_samples(text):
+        return _function_samples(_math_text(message.replace("²", "^2")))
     if _ADJUST_TOLERANCE.search(text):
         if _DECLINES_CONTROL.search(text):
             return None

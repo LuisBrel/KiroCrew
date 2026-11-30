@@ -517,6 +517,8 @@ def parse_sim(body: str) -> dict | None:
             clean_params.update(left_rows=left_rows, right_rows=right_rows)
 
     elif sim_id == "function-shift-explorer":
+        if set(params) - _FLAT_PARAMS[sim_id]:
+            return None
         preset = params.get("preset", "quadratic")
         a = _num(params.get("a", 1.0), -4.0, 4.0)
         h_val = _num(params.get("h", 1.5), -3.0, 3.0)

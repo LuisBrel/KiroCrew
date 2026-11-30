@@ -241,7 +241,7 @@ export function normalizeRows(data) {
     if (role === 'user') {
       latestReply = null;
       const visual = m.meta?.learningHubWorkedVisual;
-      if (visual?.sim_id === 'absolute-distance-line' || visual?.sim_id === 'sequence-tolerance') {
+      if (['absolute-distance-line', 'sequence-tolerance', 'function-shift-explorer'].includes(visual?.sim_id)) {
         row.workedVisual = {sim_id: visual.sim_id, params: visual.params};
       }
       const entry = m.meta?.learningHubIntervalEntry;

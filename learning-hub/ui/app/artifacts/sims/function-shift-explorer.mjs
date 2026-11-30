@@ -1,97 +1,125 @@
-/** Interactive Cartesian Plane & Function Shift Explorer f(a+h) (pure DOM/SVG). */
-import {h, replace} from '../../dom.mjs';
+/** Compare two sample points on one fixed function, without shifting its graph. */
+import {h, replace, uid} from '../../dom.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
-const svgEl = (tag, attrs = {}) => {
-  const e = document.createElementNS(NS, tag);
-  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
-  return e;
-};
-
 const PRESETS = {
-  quadratic: {label: 'x² - 2', fn: x => x * x - 2, domain: '(-∞, ∞)', range: 'y ≥ -2'},
-  linear: {label: '2x + 1', fn: x => 2 * x + 1, domain: '(-∞, ∞)', range: '(-∞, ∞)'},
-  sqrt_shift: {label: '√(x + 3)', fn: x => (x + 3 >= 0 ? Math.sqrt(x + 3) : NaN), domain: '[-3, ∞)', range: 'y ≥ 0'},
+  quadratic: {label: 'x² − 2', speech: 'x squared minus 2', fn: x => x * x - 2,
+    domain: 'All real numbers', range: 'y ≥ −2', yLimits: [-4, 51], yTicks: [0, 10, 20, 30, 40, 50]},
+  linear: {label: '2x + 1', speech: '2 times x plus 1', fn: x => 2 * x + 1,
+    domain: 'All real numbers', range: 'All real numbers', yLimits: [-16, 17], yTicks: [-15, -10, -5, 0, 5, 10, 15]},
+  sqrt_shift: {label: '√(x + 3)', speech: 'the square root of x plus 3', fn: x => Math.sqrt(x + 3),
+    domain: 'x ≥ −3', range: 'y ≥ 0', yLimits: [-0.5, 3.6], yTicks: [0, 1, 2, 3]},
 };
+const A_LIMIT = 4, H_LIMIT = 3;
+const X_MAX = A_LIMIT + H_LIMIT, X_MIN = -X_MAX;
+const LEFT = 36, RIGHT = 391, TOP = 13, BOTTOM = 220;
+const mapX = x => LEFT + (x - X_MIN) * (RIGHT - LEFT) / (X_MAX - X_MIN);
+const display = value => String(Number(value.toPrecision(10)));
 
-function quadrant(x, y) {
-  if (x > 0 && y > 0) return 'Quadrant I';
-  if (x < 0 && y > 0) return 'Quadrant II';
-  if (x < 0 && y < 0) return 'Quadrant III';
-  if (x > 0 && y < 0) return 'Quadrant IV';
-  return 'Axis';
+function svgEl(tag, attrs, text = '') {
+  const node = document.createElementNS(NS, tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+  node.textContent = text;
+  return node;
+}
+
+export function sampleParams(values) {
+  const {preset = 'quadratic', a = 1, h: offset = 1.5} = values;
+  if (Object.keys(values).some(key => !['preset', 'a', 'h'].includes(key)) || !Object.hasOwn(PRESETS, preset)
+      || !Number.isFinite(a) || Math.abs(a) > A_LIMIT || !Number.isFinite(offset) || Math.abs(offset) > H_LIMIT) return null;
+  return {preset, a, h: offset};
 }
 
 export function mount(host, spec) {
-  let preset = PRESETS[spec.params?.preset] ? spec.params.preset : 'quadratic';
-  let a = Number(spec.params?.a ?? 1.0);
-  let hStep = Number(spec.params?.h ?? 1.5);
+  let {preset, a, h: hStep} = spec.params;
+  const readoutId = uid('lh-function-samples');
+  const svg = svgEl('svg', {viewBox: '0 0 420 248', role: 'img', class: 'lh-sim-svg', 'aria-describedby': readoutId});
+  const readout = h('p', {id: readoutId, class: 'lh-small lh-mono-num lh-sim-readout',
+    attrs: {role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true'}});
+  const domain = h('p', {class: 'lh-small'});
 
-  const svg = svgEl('svg', {viewBox: '0 0 420 220', role: 'img', class: 'lh-sim-svg'});
-  const readout = h('p', {class: 'lh-small lh-mono-num lh-sim-readout'});
-
-  const presetBtns = Object.entries(PRESETS).map(([id, info]) => {
-    const btn = h('button', {type: 'button', class: 'lh-btn lh-btn-sm', text: info.label, attrs: {'aria-pressed': String(id === preset)}});
-    btn.addEventListener('click', () => {
+  const presetButtons = Object.entries(PRESETS).map(([id, info]) => h('button', {
+    type: 'button', class: 'lh-btn lh-btn-sm', text: info.label, attrs: {'aria-pressed': String(id === preset)},
+    onClick(event) {
       preset = id;
-      presetBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      presetButtons.forEach(button => button.setAttribute('aria-pressed', String(button === event.currentTarget)));
+      draw();
+    },
+  }));
+
+  function slider(label, start, bound, setValue) {
+    const value = h('span', {class: 'lh-mono-num', text: start, attrs: {'aria-hidden': 'true'}});
+    const input = h('input', {type: 'range', min: -bound, max: bound, step: 'any', value: start,
+      attrs: {'aria-valuetext': String(start)}});
+    input.addEventListener('input', () => {
+      const number = Number(input.value);
+      value.textContent = display(number);
+      input.setAttribute('aria-valuetext', display(number));
+      setValue(number);
       draw();
     });
-    return btn;
-  });
-
-  const aVal = h('span', {class: 'lh-mono-num', text: a.toFixed(1)});
-  const aInp = h('input', {type: 'range', min: '-3', max: '3', step: '0.5', value: String(a)});
-  aInp.addEventListener('input', () => { a = Number(aInp.value); aVal.textContent = a.toFixed(1); draw(); });
-
-  const hVal = h('span', {class: 'lh-mono-num', text: hStep.toFixed(1)});
-  const hInp = h('input', {type: 'range', min: '-2.5', max: '2.5', step: '0.5', value: String(hStep)});
-  hInp.addEventListener('input', () => { hStep = Number(hInp.value); hVal.textContent = hStep.toFixed(1); draw(); });
+    return h('label', {class: 'lh-sim-slider'}, h('span', {class: 'lh-row lh-between'}, h('span', {text: label}), value), input);
+  }
 
   function draw() {
     const info = PRESETS[preset];
-    const mapX = x => 210 + x * 32;
-    const mapY = y => 115 - y * 14;
-
+    const [yMin, yMax] = info.yLimits;
+    const mapY = y => BOTTOM - (y - yMin) * (BOTTOM - TOP) / (yMax - yMin);
+    const tickText = {'font-size': 11, fill: 'currentColor', 'text-anchor': 'middle'};
+    const grid = {stroke: 'var(--lh-border, currentColor)', 'stroke-width': 1};
+    const axis = {stroke: 'currentColor', 'stroke-width': 1.25};
     svg.replaceChildren();
-    svg.appendChild(svgEl('line', {x1: 20, y1: 115, x2: 400, y2: 115, stroke: 'var(--lh-border)', 'stroke-width': '1.4'}));
-    svg.appendChild(svgEl('line', {x1: 210, y1: 10, x2: 210, y2: 210, stroke: 'var(--lh-border)', 'stroke-width': '1.4'}));
+    svg.setAttribute('aria-label', `Fixed graph of f of x equals ${info.speech}`);
+    const add = (tag, attrs, text) => svg.appendChild(svgEl(tag, attrs, text));
+    for (const x of [-7, -3, 0, 3, 7]) {
+      add('line', {x1: mapX(x), x2: mapX(x), y1: TOP, y2: BOTTOM, ...(x === 0 ? axis : grid)});
+      add('text', {...tickText, x: mapX(x), y: 236}, String(x));
+    }
+    for (const y of info.yTicks) {
+      add('line', {x1: LEFT, x2: RIGHT, y1: mapY(y), y2: mapY(y), ...(y === 0 ? axis : grid)});
+      add('text', {...tickText, 'text-anchor': 'end', x: LEFT - 6, y: mapY(y) + 4}, String(y));
+    }
+    add('text', {...tickText, x: RIGHT + 15, y: 236}, 'x');
+    add('text', {...tickText, x: mapX(0) + 12, y: TOP + 10}, 'y');
 
-    const pts = [];
-    for (let x = -5.5; x <= 5.5; x += 0.2) {
+    const points = [];
+    for (let x = X_MIN; x <= X_MAX; x += 0.125) {
       const y = info.fn(x);
-      if (Number.isFinite(y) && y >= -7 && y <= 8) pts.push(`${mapX(x).toFixed(1)},${mapY(y).toFixed(1)}`);
+      if (Number.isFinite(y)) points.push(`${mapX(x).toFixed(2)},${mapY(y).toFixed(2)}`);
     }
-    if (pts.length > 1) svg.appendChild(svgEl('polyline', {fill: 'none', stroke: 'var(--lh-focus)', 'stroke-width': '2.4', points: pts.join(' ')}));
+    add('polyline', {'data-part': 'function-sample-curve', fill: 'none', stroke: 'var(--lh-focus, currentColor)',
+      'stroke-width': 2.4, points: points.join(' ')});
 
-    const fa = info.fn(a), fah = info.fn(a + hStep);
-    if (Number.isFinite(fa)) {
-      svg.appendChild(svgEl('circle', {cx: mapX(a), cy: mapY(fa), r: '5', fill: 'var(--lh-success)'}));
-      const la = svgEl('text', {x: mapX(a) + 7, y: mapY(fa) - 6, fill: 'var(--lh-success)', 'font-size': '11', 'font-weight': '700'});
-      la.textContent = `A(${a.toFixed(1)}, ${fa.toFixed(2)})`;
-      svg.appendChild(la);
+    const b = a + hStep, fa = info.fn(a), fb = info.fn(b);
+    const bothDefined = Number.isFinite(fa) && Number.isFinite(fb);
+    const overlap = bothDefined && hStep === 0;
+    function point(label, x, value, accent, diamond = false) {
+      if (!Number.isFinite(value)) return;
+      const cx = mapX(x), cy = mapY(value);
+      const attrs = {'data-part': `function-sample-${diamond ? 'b' : 'a'}`, fill: accent,
+        stroke: 'var(--lh-card, Canvas)', 'stroke-width': 1};
+      if (diamond) add('path', {...attrs, d: `M${cx} ${cy - 6} l6 6 -6 6 -6 -6 Z`});
+      else add('circle', {...attrs, cx, cy, r: 5});
+      add('text', {...tickText, x: Math.min(cx + 11, RIGHT - 10),
+        y: diamond ? Math.min(cy + 16, BOTTOM - 1) : Math.max(cy - 7, TOP + 10), 'font-weight': 700}, label);
     }
-    if (Number.isFinite(fah)) {
-      svg.appendChild(svgEl('circle', {cx: mapX(a + hStep), cy: mapY(fah), r: '5', fill: 'var(--lh-rust)'}));
-      const lb = svgEl('text', {x: mapX(a + hStep) + 7, y: mapY(fah) - 6, fill: 'var(--lh-rust)', 'font-size': '11', 'font-weight': '700'});
-      lb.textContent = `B(${(a + hStep).toFixed(1)}, ${fah.toFixed(2)})`;
-      svg.appendChild(lb);
-    }
-    const dy = Number.isFinite(fa) && Number.isFinite(fah) ? (fah - fa).toFixed(2) : 'undef';
-    readout.textContent = `f(${a.toFixed(1)})=${Number.isFinite(fa) ? fa.toFixed(2) : 'undef'} (${Number.isFinite(fa) ? quadrant(a, fa) : '-'}) | Δy=${dy} | Domain: ${info.domain} · Range: ${info.range}`;
+    point(overlap ? 'A = B' : 'A', a, fa, 'var(--lh-success, currentColor)');
+    if (!overlap) point('B', b, fb, 'var(--lh-rust, currentColor)', true);
+
+    const result = value => Number.isFinite(value) ? display(value) : 'undefined';
+    readout.textContent = `A at x = ${display(a)} with f(a) = ${result(fa)}. B at x = ${display(b)} with f(a+h) = ${result(fb)}. `
+      + `Change in y (Δy) = ${bothDefined ? display(fb - fa) : 'undefined'}.`;
+    domain.textContent = `Domain ${info.domain}. Range ${info.range}.`;
   }
 
+  const aControl = slider('First input a', a, A_LIMIT, value => { a = value; });
+  const hControl = slider('Input change h', hStep, H_LIMIT, value => { hStep = value; });
   draw();
-  replace(
-    host,
-    h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: 'Function Explorer'})),
+  replace(host,
+    h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: 'Fixed curve'})),
     spec.caption ? h('p', {class: 'lh-small', text: spec.caption}) : null,
-    h('div', {class: 'lh-row'}, ...presetBtns),
-    h('div', {class: 'lh-sim-controls'},
-      h('label', {class: 'lh-sim-slider'}, h('span', {class: 'lh-row lh-between'}, h('span', {text: 'a'}), aVal), aInp),
-      h('label', {class: 'lh-sim-slider'}, h('span', {class: 'lh-row lh-between'}, h('span', {text: 'h'}), hVal), hInp),
-    ),
-    svg,
-    readout,
+    h('div', {class: 'lh-row', attrs: {role: 'group', 'aria-label': 'Choose the fixed function'}}, ...presetButtons),
+    h('div', {class: 'lh-sim-controls'}, aControl, hControl),
+    svg, readout, domain,
   );
 }

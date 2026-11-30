@@ -494,7 +494,6 @@ ARTIFACT_BINDINGS: dict[str, list[tuple[re.Pattern[str], str]]] = {
     "math-analysis": [
         (re.compile(r"absolute[- ]value|\bdistance from\b|\|[^|\n]{1,50}\|\s*(?:≤|≥|<|>|\\[lg][et])", re.I), "lh-sim:absolute-distance-line"),
         (re.compile(r"\b(sequence|sequences|epsilon|tolerance)\b", re.I), "lh-sim:sequence-tolerance"),
-        (re.compile(r"\b(shift|transform|domain|asymptote|quadratic|parabola)\b", re.I), "lh-sim:function-shift-explorer"),
         (re.compile(r"\b(series|ratio test|geometric series|harmonic|partial sums?)\b", re.I), "lh-sim:series-ratio-plot"),
         (re.compile(r"\b(derivative|tangent|slope|secant|pemdas|order of operations)\b", re.I), "visual:svg-step-diagram"),
     ],
@@ -560,6 +559,8 @@ def match_artifact_binding(course_id: str, user_message: str) -> str | None:
     """Return a bound interactive simulator/visual/worksheet hint when a learner message hits a known trap."""
     if not course_id or not user_message:
         return None
+    if course_id == "math-analysis" and _SAMPLE_AT_A.search(user_message) and _SAMPLE_AT_A_PLUS_H.search(user_message):
+        return "lh-sim:function-shift-explorer"
     for pat, artifact in ARTIFACT_BINDINGS.get(course_id, ()):
         if pat.search(user_message):
             return artifact
@@ -573,22 +574,37 @@ _VISUAL_REQUEST = re.compile(
     r"diagrama|gráfico|esquema|interactiv[oa]|diagramm|schaubild|interaktiv\w*)\b", re.I,
 )
 _INTERACTIVE_REQUEST = re.compile(
-    r"\b(?:interactive|adjustable|slider|interactiv[oa]|interaktiv\w*)\b|"
+    r"\b(?:interactive(?:ly)?|adjustable|slider|interactiv[oa]|interaktiv\w*)\b|"
     r"\b(?:let me|can I|so I can)\s+(?:adjust|vary|change|drag|move)\b", re.I,
 )
 _DECLINES_EXPLORER = re.compile(
     r"\b(?:no|without|skip|avoid|omit|don['’]t|do not)\b[^.!?\n]{0,36}"
     r"\b(?:interactive|slider|widget|simulator|chart|graph|diagram|visual)\b", re.I,
 )
+_SAMPLE_AT_A = re.compile(r"\bf\s*(?:\\left\s*)?\(\s*a\s*(?:\\right\s*)?\)")
+_SAMPLE_AT_A_PLUS_H = re.compile(r"\bf\s*(?:\\left\s*)?\(\s*a\s*\+\s*h\s*(?:\\right\s*)?\)")
+_KEEP_CURVE_FIXED = re.compile(
+    r"\b(?:without|don['’]t|do not)\s+(?:mov\w*|shift\w*|translat\w*)\s+(?:the\s+)?(?:whole\s+)?(?:graph|curve)\b", re.I,
+)
+
+
+def requests_function_samples(message):
+    """Recognize an interactive comparison of two samples on a fixed function."""
+    return bool(_SAMPLE_AT_A.search(message) and _SAMPLE_AT_A_PLUS_H.search(message)
+                and _INTERACTIVE_REQUEST.search(message)
+                and not _DECLINES_EXPLORER.search(_KEEP_CURVE_FIXED.sub("", message))
+                and not withholds_teaching_reference(message) and not uses_only_supplied_source(message))
 
 
 def requested_explorer(course_id, message, tools, approach):
-    """Select an installed explorer only for an affirmative interactive teaching request."""
+    """Select an explorer for the auxiliary formatter after an affirmative request."""
     if (approach != "default" or not _INTERACTIVE_REQUEST.search(message) or _DECLINES_EXPLORER.search(message)
             or withholds_teaching_reference(message) or uses_only_supplied_source(message)):
         return None
     artifact = match_artifact_binding(course_id, message) or ""
     sim_id = artifact.removeprefix("lh-sim:")
+    if sim_id == "function-shift-explorer":
+        return None  # Exact learner inputs are handled by the deterministic worked visual.
     return sim_id if artifact.startswith("lh-sim:") and sim_id in tools.get("simulators", ()) else None
 
 _INSTANCE_DISPATCH = re.compile(
@@ -878,11 +894,20 @@ def coaching_frame(
                       "Give the explanation in words and equations. Leave drawing and simulator markup to the app. ")
         if worked_visual["sim_id"] == "absolute-distance-line":
             direction += "Explain the distance, identify the endpoints, and substitute a test value to check the result."
+        elif worked_visual["sim_id"] == "function-shift-explorer":
+            direction += (" Use the installed fixed-curve explorer supplied with this reply. A is (a, f(a)) and B is "
+                          "(a+h, f(a+h)). With a fixed, changing h moves only B along the same curve. Check "
+                          "Δy = f(a+h) − f(a) using the requested inputs and explain any sample outside the domain.")
         else:
             direction += ("Explain the tolerance and compare the first qualifying term with the preceding term when it exists. "
                           "Check any analogy against the first three terms of the actual sequence. "
                           "Present your own illustration as your own. Attribute an illustration to the study guide "
                           "only when the supplied study excerpt contains it.")
+    elif simulator == "function-shift-explorer":
+        if not withheld and not uses_only_supplied_source(user_message):
+            direction += (" Explain f(a) and f(a+h) as two samples of the same function. Changing h leaves the curve fixed. "
+                          "Without an exact supplied widget, use the learner's function in a labeled table or calculation "
+                          "when possible. Ask for any needed missing input. Leave out simulator markup and claims of mounted controls.")
     elif (simulator in tools.get("simulators", []) and not withheld and
           (intent not in {"lookup", "in_chat"} or requested_explorer(course_id, user_message, tools, current_mode))):
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
