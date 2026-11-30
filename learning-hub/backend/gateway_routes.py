@@ -625,7 +625,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                        tools=(), local_source=None, reply_metadata=None):
     topic_id = selected.get("topic_id")
     course_record = record.get("course") or {}
-    supplied_source_only = not resource and _tutor_modes.uses_only_supplied_source(message)
+    source_scope = None if resource else _tutor_modes.supplied_source_scope(message)
+    supplied_source_only = source_scope is not None
     history = not resource and not supplied_source_only and selected.get("carry_context") is not False
     tools = () if supplied_source_only else _turn_tool_grants(tools, history)
     local = local_source is not None
@@ -765,7 +766,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     if not supplied_source_only and (learner_evidence := _tutor_context.learner_evidence(brief)):
         scope["learner_evidence"] = learner_evidence
     scope["turn_approach"] = approach
-    if resource:
+    if supplied_source_only:
+        tail = ""
+    elif resource:
         tail = ("Resource request: fulfill the requested resource using an approved course source and the granted handler. "
                 "If the resource is unavailable, give the usable in-chat alternative. Treat the resource work as distinct from learner evidence.\n")
     elif approach in _tutor_modes.ASSESSMENT_MODES:
@@ -820,6 +823,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     )
     if history and _isolation.KNOWLEDGE_TOOL in model_tools:
         history_rules += "The owner opted in to library search. When using it for relevant supplemental background, identify the library as the source and keep its material separate from course and learner evidence. "
+    if supplied_source_only:
+        history_rules = ""
+        scope = {"use_earlier_study": False}
     context = json.dumps(scope, ensure_ascii=False).replace("<", "\\u003c")
     grounding = (
         "Use the supplied course material. If needed information is missing, say so. Use earlier study only "
@@ -831,8 +837,12 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     if supplied_source_only:
         grounding = (
             "Use only the material the learner designated for this answer. Do not add facts from course notes, "
-            "earlier learner history, general knowledge or other tools. If the supplied evidence is too limited, say what it establishes. "
+            "general knowledge, unrelated chat history or other tools. If the supplied evidence is limited, "
+            "state exactly what was observed, including its object and time when relevant, and what remains untested. "
+            "Answer the requested question. Omit additional examples, exercises or invitations unless explicitly requested. "
         )
+        if source_scope == "message":
+            grounding += "Use only learner material in the current message. Ignore all previous turns. "
     review_timing = ""
     if not supplied_source_only and _tutor_modes.requests_review_timing(message):
         review_timing = (
@@ -956,8 +966,8 @@ async def send(request, ctx=None):
             check_slot(slot, course, fresh, Path(config["state_root"]).resolve(strict=True) / "tutor-workspaces" / course)
             if selected_local != fresh.get("local_model"):
                 raise IsolationError("Tutor model changed before this turn. Resume the conversation before sending.")
-            supplied_source_only = not resource and _tutor_modes.uses_only_supplied_source(message)
-            history = not resource and not supplied_source_only and selected.get("carry_context") is not False
+            source_scope = None if resource else _tutor_modes.supplied_source_scope(message)
+            history = not resource and source_scope is None and selected.get("carry_context") is not False
             current_grants = tuple(fresh.get("tool_grants") or ())
             if current_grants != tuple(verified.get("tool_grants") or ()):
                 raise IsolationError("Tutor tool availability changed. Send the message again after resuming the course.")
@@ -997,9 +1007,12 @@ async def send(request, ctx=None):
             if grant:
                 prompt = (f"For this turn's explicitly requested earlier study only, use history_grant {grant} "
                           "with the supplied session_id. Keep the grant out of the learner-facing reply.\n" + prompt)
-            prior_rows = _local_tutor.same_chat_history(slot, history or supplied_source_only) if local_model else []
-            if supplied_source_only:
-                prior_rows = [row for row in prior_rows if row.get("role") == "user"]
+            prior_rows = []
+            if local_model and not resource and source_scope != "message":
+                # Earlier course study and the conversation currently in view have separate scopes.
+                prior_rows = _local_tutor.same_chat_history(slot, True)
+                if source_scope == "conversation":
+                    prior_rows = [row for row in prior_rows if row.get("role") == "user"]
             if metadata:
                 slot.append("user", message, meta=metadata)
             else:
@@ -1007,6 +1020,8 @@ async def send(request, ctx=None):
             if local_model:
                 turn = _local_tutor.run(state, slot, model=local_model, config=config, course=course,
                                         study=local_source, prompt=prompt, prior_rows=prior_rows,
+                                        supplied_source_only=source_scope is not None,
+                                        unaided=_tutor_modes.unassisted_practice(message),
                                         **({'image': image} if image else {}))
             else:
                 turn = _run_with_history_grant(_run_chat, state, slot, prompt, grant, image_path=image_path)

@@ -594,22 +594,33 @@ _WITHHOLDS_ANSWER = re.compile(
 _RETENTION = re.compile(r"\b(?:retention|behalten|langzeitgedächtnis|retenci[oó]n)\b", re.I)
 _PRESENT_CHECK = re.compile(r"\b(?:now|today|right away|immediate(?:ly)?|jetzt|heute|sofort|ahora|hoy|enseguida)\b", re.I)
 _LATER_CHECK = re.compile(r"\b(?:later|tomorrow|next session|später|morgen|nächste[nr]? sitzung|después|mañana|próxima sesión)\b", re.I)
-_EN_FIRST_PERSON_SOURCE = (r"what (?:i|we) (?:have )?(?:say|said|write|wrote|written|give|gave|provided?|shared?) "
-                           r"(?:here|above|below|in this (?:chat|message|conversation))")
-_DE_FIRST_PERSON_SOURCE = r"(?:das,? )?was ich (?:dir )?hier (?:sage|schreibe|geschrieben habe|mitteile|angebe)"
+_EN_FIRST_PERSON_SOURCE = (r"what (?:i|we) (?:have )?(?:say|said|write|wrote|written|give|gave|provided?|shared?)(?: you)? "
+                           r"(?:here|above|below|in (?:this (?:chat|message|conversation)|(?:the|my) current message))")
+_DE_FIRST_PERSON_SOURCE = (r"(?:das,? )?was ich (?:dir )?(?:hier|in (?:dieser|der aktuellen) nachricht) "
+                           r"(?:sage|schreibe|geschrieben habe|mitteile|angebe)")
 _ES_FIRST_PERSON_SOURCE = r"lo que (?:yo )?(?:te )?(?:digo|dije|he dicho|escribo|escribí|proporciono|aporto) (?:aquí|en este (?:chat|mensaje))"
 _SUPPLIED_SOURCE = re.compile(
     r"\b(?:(?:use|using|consult|cite|rely on|relying on) only|only (?:use|consult|cite|rely on)|based only on) "
     rf"(?:{_EN_FIRST_PERSON_SOURCE}|(?:the |this |my )?(?:(?:pasted|quoted|provided|supplied|attached|following) )?"
-    r"(?:text|passage|paragraph|excerpt|document|table|dataset|transcript))\b|"
+    r"(?:text|passage|paragraph|excerpt|document|table|dataset|transcript|(?:status |incident )?report)|"
+    r"(?:this|the current|my current) message)\b|"
+    r"\b(?:use|answer (?:using|from|based on)|respond (?:using|from|based on)) "
+    r"(?:this|the current|my current) message (?:only|alone)\b|"
     r"\b(?:(?:verwende|verwenden|nutze|nutzen|zitiere|zitieren) (?:bitte )?(?:nur|ausschließlich)|"
     r"(?:nur|ausschließlich) (?:auf|aus|anhand)),? "
     rf"(?:{_DE_FIRST_PERSON_SOURCE}|(?:den |das |die |dem |der )?(?:eingefügte[nr]? |bereitgestellte[nr]? |zitierten? )?"
-    r"(?:text|auszug|abschnitt|tabelle|datensatz))\b|"
+    r"(?:text|auszug|abschnitt|tabelle|datensatz)|(?:diese|die aktuelle) nachricht)\b|"
     r"\b(?:solo|s[oó]lamente|únicamente) (?:en )?"
     rf"(?:{_ES_FIRST_PERSON_SOURCE}|(?:el |la )?(?:texto|fragmento|pasaje|tabla|documento|transcripción) "
-    r"(?:proporcionad[oa]|citad[oa]|pegad[oa]|adjunt[oa]|siguiente))\b",
+    r"(?:proporcionad[oa]|citad[oa]|pegad[oa]|adjunt[oa]|siguiente)|este mensaje)\b",
     re.I,
+)
+_CURRENT_MESSAGE_SOURCE = re.compile(
+    r"\b(?:this message|(?:the|my) current message|dies(?:e|er) nachricht|d(?:ie|er) aktuell(?:e|en) nachricht|este mensaje)\b",
+    re.I,
+)
+_CURRENT_MESSAGE_SOURCE_SUFFIX = re.compile(
+    r"\s+(?:in|within|from) (?:this message|(?:the|my) current message)\b", re.I,
 )
 _SOURCE_LIMIT_NEGATION = re.compile(
     r"\b(?:do not|don['’]t|never|not)(?: (?:need to|have to|just|answer|answer by|limit yourself to))?\s+$|"
@@ -644,10 +655,21 @@ def withholds_teaching_reference(message):
     return unassisted_practice(message) or bool(_WITHHOLDS_ANSWER.search(message))
 
 
+def supplied_source_scope(message):
+    """Distinguish explicit current-message scope from designated material in the chat."""
+    for match in _SUPPLIED_SOURCE.finditer(message):
+        if _SOURCE_LIMIT_NEGATION.search(message[max(0, match.start()-60):match.start()]):
+            continue
+        if (_CURRENT_MESSAGE_SOURCE.search(match.group())
+                or _CURRENT_MESSAGE_SOURCE_SUFFIX.match(message, match.end())):
+            return "message"
+        return "conversation"
+    return None
+
+
 def uses_only_supplied_source(message):
-    """Recognize an explicit boundary on source material, separate from history."""
-    return any(not _SOURCE_LIMIT_NEGATION.search(message[max(0, match.start()-60):match.start()])
-               for match in _SUPPLIED_SOURCE.finditer(message))
+    """Recognize an explicit boundary on source material, separate from earlier study."""
+    return supplied_source_scope(message) is not None
 
 
 def requests_review_timing(message):
@@ -705,10 +727,17 @@ def coaching_frame(
                       "Treat imported report scores as reported observations only. For wording alternatives, "
                       "each draft should perform the requested communicative act.")
         if withheld:
-            direction += (" For a new exercise that tests production of a language form, use a blank and the "
-                          "uninflected prompt word when needed, or ask for an original response. Keep the context "
-                          "neutral and omit any completed form that demonstrates the contrast being tested. "
-                          "For a requested identification exercise, present the forms to identify and leave their labels blank.")
+            direction += (" For a new exercise that tests production of a language form, pair each blank with its "
+                          "own uninflected prompt word, or ask for an original response. Check that the number of "
+                          "blanks, prompt words, and requested answers agree. Keep the context neutral and omit "
+                          "completed forms that demonstrate the contrast. For a requested identification exercise, "
+                          "present the forms to identify and leave their labels blank. If asked what a correct response "
+                          "would show, describe what the learner demonstrated on this item without naming which form "
+                          "belongs to either use or giving a clue about either blank.")
+    elif course_id == "cloud-computing" and unaided:
+        direction += (" For a new numerical availability task, specify which components or combinations must be up "
+                      "and which probabilities are conditional. State any independence assumptions needed for a "
+                      "unique answer and check that the task's service requirements match its described redundancy.")
     elif course_id == "communication-business" and not withheld:
         direction += (" When drafting a request for a decision, distinguish what must be decided, who has authority "
                       "to decide, and who will carry out the action if approved. Address the request to the authorized "
@@ -756,7 +785,9 @@ def coaching_frame(
         direction += (" For a requested unaided check, give only the new task's inputs and what to submit. "
                       "When the learner asks about now and later, explain the evidence or timing separately and leave both checks unsolved. "
                       "Keep the tested rule, procedure, hints and any worked parallel example out of this turn, including before the task. "
-                      "If the learner asks to learn that rule first, teach it as guided practice and leave the independent check for a later turn.")
+                      "Give the unsolved task in ordinary text or code. Leave out answer-check widgets, candidate answers "
+                      "and sample output values until the learner replies. If the learner asks to learn the rule first, "
+                      "teach it as guided practice and leave the independent check for a later turn.")
     snap = json.dumps(brief, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if len(snap) > MAX_BRIEF_CHARS:
         snap = "{}"  # defensive for callers that do not go through the brief builder

@@ -324,6 +324,22 @@ def test_native_prompt_keeps_reference_repairs_in_remediation_and_instruction_ou
     assert "QUALIFIED-SECTION-RULE" not in literal_prompt and notes == []
 
 
+@pytest.mark.parametrize("course,message,requirements", [
+    ("spanish", "Ponme un ejercicio de pasado sin pistas. ¿Qué demostraría acertar?",
+     ("pair each blank with its own uninflected prompt word",
+      "number of blanks, prompt words, and requested answers agree",
+      "without naming which form belongs to either use")),
+    ("cloud-computing", "Give me an unaided availability task with shared power.",
+     ("which components or combinations must be up", "which probabilities are conditional",
+      "independence assumptions needed for a unique answer")),
+])
+def test_unaided_practice_includes_all_inputs_without_cues(course, message, requirements):
+    prompt = tutor_modes.coaching_frame("default", "manual", course_id=course, user_message=message)
+    for requirement in requirements:
+        assert requirement in prompt
+    assert "Leave out answer-check widgets, candidate answers and sample output values" in prompt
+
+
 def test_review_wait_is_separate_from_actual_elapsed_practice_time(monkeypatch):
     reference_clock = practice.as_datetime
     monkeypatch.setattr(practice, "as_datetime", lambda value=None: NOW if value is None else reference_clock(value))
@@ -360,6 +376,7 @@ def test_no_help_boundary_distinguishes_practice_from_subject_terms(message, wit
 
 @pytest.mark.parametrize("message,restricted", [
     ("Based only on the pasted passage, what claim does the evidence support?", True),
+    ("Use only this status report. What does its observation establish?", True),
     ("Explain this using only what I say here.", True),
     ("Using only what we provided in this conversation, compare the two accounts.", True),
     ("Stütze dich ausschließlich auf den eingefügten Text.", True),
@@ -376,6 +393,21 @@ def test_no_help_boundary_distinguishes_practice_from_subject_terms(message, wit
 ])
 def test_explicit_supplied_source_differs_from_history_or_topic_scope(message, restricted):
     assert tutor_modes.uses_only_supplied_source(message) is restricted
+
+
+@pytest.mark.parametrize("message,scope", [
+    ("Use only this message. A heartbeat returned 204.", "message"),
+    ("Answer from this message alone. A heartbeat returned 204.", "message"),
+    ("Use only the text in this message. A heartbeat returned 204.", "message"),
+    ("Use only what I wrote in this message. A heartbeat returned 204.", "message"),
+    ("Usa solo este mensaje. Un sondeo devolvió 204.", "message"),
+    ("Verwende nur diese Nachricht. Die Prüfung ergab 204.", "message"),
+    ("Use only the text from my previous message.", "conversation"),
+    ("Use only what I gave you above.", "conversation"),
+    ("Explain only this part of the lesson.", None),
+])
+def test_source_scope_separates_current_message_from_earlier_designated_text(message, scope):
+    assert tutor_modes.supplied_source_scope(message) == scope
 
 
 def test_source_only_keeps_assessment_support_without_importing_course_facts(isolated_data, monkeypatch):
@@ -414,6 +446,11 @@ def test_source_only_keeps_assessment_support_without_importing_course_facts(iso
     restricted, visual, suggestion, notes = render("Use only what I say here. " + worked)
     assert "COURSE-ONLY" not in restricted
     assert not visual and not suggestion and not notes and tool_scopes[-1] == ()
+    assert "Omit additional examples, exercises or invitations unless explicitly requested." in restricted
+    assert "<tutor_coaching>" not in restricted and "Use relevant facts from the current study section" not in restricted
+
+    explicit, _, _, _ = render("Use only this message. " + worked)
+    assert "Ignore all previous turns." in explicit
 
     flashcards, *_ = render("Create flashcards using only the text I provide: Distances are nonnegative.", local=False)
     assert "Draft any requested flashcards in chat using only" in flashcards
@@ -440,16 +477,16 @@ def test_only_date_requests_receive_the_course_schedule_default(message, request
 
 @pytest.mark.parametrize("course,message,expected,excluded", [
     ("spanish", "Ponme una frase para practicar el subjuntivo sin respuestas. Lo comprobaré otra vez el viernes.",
-     ("use a blank", "uninflected prompt word", "omit any completed form", "leave their labels blank"),
+     ("pair each blank", "uninflected prompt word", "omit completed forms", "leave their labels blank"),
      ("<section_reference>", "<course_source_notes>", "course default of 7 days")),
     ("spanish", "Explícame el subjuntivo y dame un ejemplo resuelto.",
-     ("each draft should perform the requested communicative act",), ("use a blank",)),
+     ("each draft should perform the requested communicative act",), ("pair each blank",)),
     ("german-c1", "Gib mir zwei formelle Formulierungen, mit denen ich mich für die Übergabe bedanke.",
-     ("each draft should perform the requested communicative act",), ("use a blank",)),
+     ("each draft should perform the requested communicative act",), ("pair each blank",)),
     ("communication-business", "Write two lines asking the budget owner whether the pilot can begin. "
      "Jules will run it after approval. We still need to identify the correct recipient.",
      ("who has authority to decide", "who will carry out the action if approved",
-      "missing authority or recipient information", "deliver only those lines"), ("use a blank",)),
+      "missing authority or recipient information", "deliver only those lines"), ("pair each blank",)),
     ("communication-business", "Give me an independent practice problem about approvals with no hints.",
      ("keep any requested check unassisted",), ("who has authority to decide",)),
 ])
@@ -677,6 +714,68 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         assert len(sent) == 6
 
     asyncio.run(flow())
+
+
+
+def test_local_fresh_chat_can_use_its_own_previous_turn(isolated_data, monkeypatch):
+    agent = f"learning-hub--{COURSE}"
+    session = {"id": "fresh", "topic_id": TOPIC, "slot_key": SLOT, "agent": agent, "carry_context": False}
+    other_session = {"id": "older", "slot_key": "learning-sql-databases-older", "agent": agent,
+                     "topic_id": TOPIC, "checkpoints": [{"exact_next_action": MARKER}]}
+    record = {"course_id": COURSE, "course": {"title": "SQL"},
+              "progress": {"sessions": [other_session, session]}}
+    hub = SimpleNamespace(resume=lambda course: record)
+    model = "localmlx/occamy-1.0-oq6e-mtp"
+    verified = {"agent": agent, "tool_grants": (f"@learning-hub:{COURSE}",), "local_model": model}
+    config = {"state_root": isolated_data, "local_tutor_models": True}
+    messages = []
+
+    def append(role, content, **kwargs):
+        messages.append({"role": role, "content": content, **kwargs})
+
+    slot = SimpleNamespace(key=SLOT, running=False, messages=messages, append=append)
+    state = SimpleNamespace(_background_tasks=set(), push_slots_update=lambda: None)
+    monkeypatch.setattr(gateway_routes, "_admit", AsyncMock(return_value=(COURSE, verified)))
+    monkeypatch.setattr(gateway_routes, "load_hub", lambda: (hub, config))
+    monkeypatch.setattr(gateway_routes, "_slot", AsyncMock(return_value=(state, slot)))
+    monkeypatch.setattr(gateway_routes, "check_slot", lambda *args: None)
+    monkeypatch.setattr(gateway_routes, "inspect_host", lambda course: verified)
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: {"source": "published", "units": []})
+    monkeypatch.setattr(gateway_routes._tutor_context, "earlier_study",
+                        lambda *args, **kwargs: pytest.fail("fresh chat read earlier course study"))
+    local_runner = AsyncMock()
+    monkeypatch.setattr(gateway_routes._local_tutor, "run", local_runner)
+    monkeypatch.setitem(sys.modules, "kiro_crew.dashboard.chat_runner", SimpleNamespace(_run_chat=AsyncMock()))
+
+    async def dispatch(turn, **kwargs):
+        await turn
+
+    monkeypatch.setitem(sys.modules, "kiro_crew.dashboard.turn_dispatch", SimpleNamespace(bounded_chat_turn=dispatch))
+
+    async def send(message):
+        req = SimpleNamespace(json=AsyncMock(return_value={"slot_key": SLOT, "message": message}))
+        assert (await gateway_routes.send(req)).status == 200
+        await slot.task
+        call = local_runner.await_args.kwargs
+        assert '"use_earlier_study": false' in call["prompt"] and MARKER not in call["prompt"]
+        local_messages = gateway_routes._local_tutor.dialogue(call["prior_rows"], call["prompt"], COURSE,
+                                                            supplied_source_only=call["supplied_source_only"])
+        return [(row["role"], row["content"]) for row in local_messages[1:-1]]
+
+    async def conversation():
+        first = "Our new table will be named alder_1247."
+        answer = "I have the table name."
+        assert await send(first) == []
+        append("tool", "Internal data")
+        append("assistant", answer)
+        assert await send("What table name did I give you just now?") == [("user", first), ("assistant", answer)]
+        assert await send("Use only what I wrote above. What was the table name?") == [
+            ("user", first), ("user", "What table name did I give you just now?"),
+        ]
+        assert await send("Use only this message. What table name was provided?") == []
+        assert local_runner.await_args.kwargs["supplied_source_only"] is True
+
+    asyncio.run(conversation())
 
 
 def test_packaged_worksheet_includes_exact_stdlib_and_respects_missing_runtime(tmp_path, monkeypatch):
