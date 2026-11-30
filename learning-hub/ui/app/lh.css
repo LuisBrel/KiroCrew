@@ -1,6 +1,6 @@
 /* Learning Hub design system. Ported from research-studio ui/studio.css (style-ref §6)
-   and the r13 learning preview. Every rule is scoped to .lh-app, never :root, so the
-   KiroCrew host document is untouched. data-appearance = stored choice (auto|light|dark);
+   and the r13 learning preview. Screen styles are scoped to .lh-app.
+   data-appearance = stored choice (auto|light|dark);
    data-theme = resolved light|dark, set by theme.mjs. */
 
 /* ===== DESIGN TOKENS ===== */
@@ -2379,4 +2379,52 @@
   .lh-app .lh-tutor .lh-composer { min-width: 0; }
   .lh-app .lh-tutor .lh-composer-bar :is(.lh-send, .lh-stop) { width: 44px; padding: 0; justify-content: center; flex: none; }
   .lh-app .lh-tutor .lh-send-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+@media print {
+  /* Let a Study/Tutor route paginate through the embedded dashboard's viewport
+     wrappers and omit the dashboard chrome from that route's printout. */
+  :where(html, body, body *):has(.lh-app[data-lh-print-active]) {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  :where(body, body *):has(.lh-app[data-lh-print-active])
+    > :not(.lh-app[data-lh-print-active], :has(.lh-app[data-lh-print-active])) {
+    display: none !important;
+  }
+  .lh-app:has(> .lh-shell:is([data-view="study"], [data-view="tutor"])) {
+    --lh-bg: #fff;
+    --lh-card: #fff;
+    --lh-text: #111;
+    --lh-muted: #444;
+    --lh-border: #ccc;
+    --lh-accent: #385c49;
+    --lh-danger: #a8303a;
+    --lh-success: #306344;
+    --lh-warning: #855818;
+    --lh-code-bg: #f0f2ec;
+    color-scheme: light;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .lh-app .lh-study { display: block; }
+  .lh-app .lh-study > .lh-card { break-inside: auto; }
+  .lh-app .lh-study .lh-study-side { position: static; }
+  .lh-app .lh-panel[data-view="tutor"] :is(.lh-tutor, .lh-chat, .lh-chat-body, .lh-chat-body > .lh-log) {
+    display: block;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    break-inside: auto;
+  }
+  .lh-app .lh-chat-body > .lh-log[data-scrolled] { mask-image: none; }
+  .lh-app .lh-panel[data-view="tutor"] :is(.lh-tutor-side, .lh-chat-head-actions, .lh-composer, .lh-chat-controls, .lh-chat-activity) {
+    display: none;
+  }
 }

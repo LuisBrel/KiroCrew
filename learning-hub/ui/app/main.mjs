@@ -32,10 +32,22 @@ export function mountLearningHub(el, {api: transport, host = false, win = window
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(syncHostBounds) : null;
     observer?.observe(el);
     win.addEventListener('resize', syncHostBounds);
+    const preparePrint = () => {
+      const pane = el.querySelector(':is(#lh-panel-study, #lh-panel-tutor):not([hidden])');
+      const visible = pane && !pane.closest('[hidden], [inert], [aria-hidden="true"]')
+        && pane.getClientRects().length > 0 && win.getComputedStyle(pane).visibility === 'visible';
+      el.toggleAttribute('data-lh-print-active', Boolean(visible));
+    };
+    const finishPrint = () => el.removeAttribute('data-lh-print-active');
+    win.addEventListener('beforeprint', preparePrint);
+    win.addEventListener('afterprint', finishPrint);
     syncHostBounds();
     stopHostBounds = () => {
       observer?.disconnect();
       win.removeEventListener('resize', syncHostBounds);
+      win.removeEventListener('beforeprint', preparePrint);
+      win.removeEventListener('afterprint', finishPrint);
+      finishPrint();
       el.style.removeProperty('--lh-host-left');
     };
   }
