@@ -1,0 +1,52 @@
+import pytest
+
+from backend.tutor_worked_visual import select
+
+
+@pytest.mark.parametrize(('question', 'sim_id', 'params'), [
+    ("I don't understand how to solve |x − 1| ≤ 2. What do the bars mean? Please show me how to solve this from the beginning, with a number line and a way to check my answer.",
+     'absolute-distance-line', {'center': 1, 'radius': 2, 'relation': 'le'}),
+    (r"Show me how to solve \(|x+2.5|>1.25\) with a number line.",
+     'absolute-distance-line', {'center': -2.5, 'radius': 1.25, 'relation': 'gt'}),
+    ("When is a sequence convergent? Start with an example I can picture, then show me how I would find N for a tolerance of 0.05 for aₙ = 1/n, with strict inequality.",
+     'sequence-tolerance', {'preset': 'reciprocal', 'epsilon': 0.05}),
+    (r"Show me how to find N for \frac{1}{n} < 0.12 and include a tolerance chart.",
+     'sequence-tolerance', {'preset': 'reciprocal', 'epsilon': 0.12}),
+])
+def test_selects_the_values_supplied_in_the_admitted_message(question, sim_id, params):
+    assert select('math-analysis', question, 'auto', 'default') == {'sim_id': sim_id, 'params': params}
+    assert select('statistics', question, 'auto', 'default') is None
+    assert select('math-analysis', question, 'coach', 'coach') is None
+    assert select('math-analysis', question, 'auto', 'coach') is None
+
+
+@pytest.mark.parametrize('question', [
+    "Show me how to solve 2|x-1| <= 4 with a number line.",
+    r"Show me how to solve 2\cdot |x-1| <= 4 with a number line.",
+    "Show me how to solve (2)(|x-1| <= 4 with a number line.",
+    "Show me how to solve 0 < |x-1| <= 4 with a number line.",
+    "Show me how to solve |x-1| <= 2 and x < 0 with a number line.",
+    "Show me how to solve |x-1| <= 2 + x with a number line.",
+    "Show me how to solve |x-1| <= 2.8x with a number line.",
+    "Show me how to solve |x-1| <= 2/3 with a number line.",
+    "Show me how to solve |2x-1| <= 2 with a number line.",
+    "Show me how to solve |x-1| <= 4 or |x+1| > 2 with a number line.",
+    "Show me how to solve |x-1| <= 4 with a number line from an unrelated excerpt.",
+    "Excerpt: |x-1| <= 4 as background. Show me how to solve the other task with a number line.",
+    "Show me how to solve |x-1| <= 4, without a number line.",
+    "Show me how to solve |x-1| <= 4 with a number line; just a hint.",
+    "Give me a self-test. Show me how to solve |x-1| <= 4 with a number line.",
+    "Solve |x-1| <= 4 on a number line while I try independently.",
+    "What does |x-1| <= 4 mean on a number line?",
+    "Show me how to find N for aₙ = 2/n with tolerance 0.05, strict inequality, and a chart.",
+    "Show me how to find N for aₙ = 1/n + 2 with tolerance 0.05, strict inequality, and a chart.",
+    "Show me how to find N for aₙ = (1/n)² with tolerance 0.05, strict inequality, and a chart.",
+    "Show me how to find N for aₙ = 1/n squared with tolerance 0.05, strict inequality, and a chart.",
+    "Show me how to find N for aₙ = 1/n, limit is 0.5, tolerance 0.05, strict inequality, and a chart.",
+    "Show me how to find N for 1/n ≤ 0.05 with a tolerance chart.",
+    "Show me how to find N for aₙ = 1/n at tolerance 0.055 with strict inequality and a chart.",
+    "Show me how to find N for aₙ = 1/n at tolerance 0.05 and a chart.",
+    "Show me how to find N for aₙ = 1/n at tolerance 0.05 with strict inequality.",
+])
+def test_unsupported_or_unworked_requests_do_not_get_a_visual(question):
+    assert select('math-analysis', question, 'auto', 'default') is None

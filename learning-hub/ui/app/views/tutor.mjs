@@ -22,7 +22,7 @@ import {findSection} from '../store.mjs';
 import {friendlyError, plainTitle, paths} from '../api.mjs';
 import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS, tutorTopic, historyFrom, TUTOR_MODE_ITEMS,
   PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool,
-  isLocalTutorModel} from '../chat.mjs';
+  isLocalTutorModel, workedVisuals} from '../chat.mjs';
 import {copyGeminiLivePrompt, voiceOutcomeText} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {mathSpans, learnerMathFragment} from '../tutor-math.mjs';
@@ -38,7 +38,7 @@ import {mount as mountJourney} from './journey.mjs';
 import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
 import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-checks.mjs';
-import {hydrateSimulators} from '../artifacts/sims/registry.mjs';
+import {appendWorkedVisual, hydrateSimulators} from '../artifacts/sims/registry.mjs';
 import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
 import {createLessonFind} from '../lesson-find.mjs';
@@ -1245,6 +1245,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               slotKey: curState?.slot || null,
               messageKey: key.startsWith('m-') || key.startsWith('s-') ? key : '',
             });
+            if (next.replyVisual && !staged.dataset.truncated) appendWorkedVisual(staged, next.replyVisual);
             hydrateSimulators(staged, {onWorksheet: wsHandler});
             if (writable) hydrateProjectCards(staged, async spec => {
               const cid = courseId;
@@ -1285,6 +1286,23 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const {rows} = mergeTranscript(s.rows, s.pending);
     const keys = rowKeys(rows);
     const activeKeys = new Set(keys);
+    const busy = s.sending || s.awaiting || s.running || s.stopping;
+    const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy);
+    function reconcile(raw, key, writable) {
+      const replyVisual = visuals.get(raw);
+      const row = replyVisual ? {...raw, replyVisual} : raw;
+      let item = items.get(key);
+      if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
+        || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.error !== row.error || item.row.tool !== row.tool ||
+        item.row.retrying !== row.retrying || !!item.row.references !== !!row.references ||
+        JSON.stringify(item.row.replyVisual) !== JSON.stringify(row.replyVisual))) {
+        if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);
+        else item = null;
+      }
+      if (!item) { item = rowItem(row, key, writable); items.set(key, item); }
+      item.row = row;
+      return item;
+    }
     follower.update(() => {
       const ordered = [];
       const archiveSeen = new Set(activeKeys);
@@ -1292,24 +1310,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         const key = archiveKeys[i];
         if (archiveSeen.has(key)) return;
         archiveSeen.add(key);
-        let item = items.get(key);
-        if (!item) { item = rowItem(row, key, false); items.set(key, item); }
-        ordered.push(item.li);
+        ordered.push(reconcile(row, key, false).li);
       });
       const addExtras = index => { for (const x of extras) if (x.after === index) ordered.push(x.li); };
       addExtras(0);
       let turn = 'initial', reply = 0;
       rows.forEach((row, i) => {
         const key = keys[i];
-        let item = items.get(key);
-        if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
-          || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.error !== row.error || item.row.tool !== row.tool ||
-          item.row.retrying !== row.retrying || !!item.row.references !== !!row.references)) {
-          if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);
-          else item = null;
-        }
-        if (!item) { item = rowItem(row, key, !s.readOnly); items.set(key, item); }
-        item.row = row;
+        const item = reconcile(row, key, !s.readOnly);
         if (row.role === 'user') { turn = key; reply = 0; }
         // A host streaming row carries the newest chunk's sequence, which changes as it grows.
         if (row.role === 'assistant' || row.role === 'streaming') item.li.dataset.findKey = `${turn}:reply-${reply++}`;
@@ -1345,7 +1353,6 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       }
       while (cursor) { const next = cursor.nextSibling; cursor.remove(); cursor = next; }
       const last = rows.at(-1);
-      const busy = s.sending || s.awaiting || s.running;
       const activity = !busy || s.approval ? '' : s.sending ? 'Sending your message…'
         : s.queued ? 'Waiting for the tutor to start…'
         : last?.retrying ? last.content

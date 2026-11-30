@@ -1173,6 +1173,7 @@ _STEERING_LINE = re.compile(r"(?im)^\s*\[STEERING\b[^\]\n]*\]\s*(?:\n|$)")
 _STEERING_MARKER = re.compile(r"\[STEERING\b[^\]\n]*\]", re.I)
 _INLINE_DOLLAR_MATH = re.compile(r"(?<!\\)\$\$(?=\S)(.{1,240}?)(?<=\S)\$\$")
 _INLINE_BRACKET_MATH = re.compile(r"\\\[(?=\S)(.{1,240}?)(?<=\S)\\\]")
+_EXTRA_DISPLAY_DOLLARS = re.compile(r"^( {0,3}\$\$[^$]*\\[A-Za-z]+[^$]*?)\${3,4}([ \t]*)$")
 
 
 def _strip_steering(text: str) -> str:
@@ -1185,10 +1186,16 @@ def _normalize_inline_math(text: str) -> str:
     """Treat short, same-line math surrounded by prose as inline TeX."""
     text = re.sub(r"\\rule(?:\[[^\]]*\])?\{[^}]*\}\{[^}]*\}", r"\\underline{\\quad}", text)
     lines = text.splitlines(keepends=True)
+    bodies = [line.rstrip("\r\n") for line in lines]
     out = []
-    for line in lines:
-        body = line.rstrip("\r\n")
+    fence_end = -1
+    for index, (line, body) in enumerate(zip(lines, bodies)):
         ending = line[len(body):]
+        if index > fence_end:
+            if fence := _FENCE_OPEN.match(body):
+                fence_end = _fence_end(bodies, index, fence.group(2))
+            else:
+                body = _EXTRA_DISPLAY_DOLLARS.sub(r"\g<1>$$\g<2>", body)
 
         def inline(match):
             before, after = body[:match.start()], body[match.end():]

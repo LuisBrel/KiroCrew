@@ -34,9 +34,11 @@ importlib.reload(_tutor_context)
 from . import tutor_references as _tutor_references
 from . import local_tutor as _local_tutor
 from . import tutor_images as _tutor_images
+from . import tutor_worked_visual as _tutor_worked_visual
 importlib.reload(_tutor_references)
 importlib.reload(_local_tutor)
 importlib.reload(_tutor_images)
+importlib.reload(_tutor_worked_visual)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
 importlib.reload(_tutor_engine)
@@ -905,6 +907,8 @@ async def send(request, ctx=None):
             if (await asyncio.to_thread(_tutor_decisions.read, key))["mode"] != mode:
                 raise IsolationError("Tutor mode changed before this turn. Send the message again using the selected mode.")
             metadata = {"learningHubReferences": references} if references else {}
+            if not resource and not image and (visual := _tutor_worked_visual.select(course, message, turn_mode, approach)):
+                metadata["learningHubWorkedVisual"] = visual
             image_path = None
             if image:
                 project = Path(config['state_root']).resolve(strict=True) / 'tutor-workspaces' / course

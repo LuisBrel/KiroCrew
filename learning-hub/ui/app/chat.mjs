@@ -186,14 +186,40 @@ function normalizeCourseReferences(rows) {
   });
 }
 
+/** Match one authenticated learner request to the final successful reply of that turn. */
+export function workedVisuals(rows, busy) {
+  const byReply = new Map();
+  let spec = null, answer = null, failed = false;
+  function finish() {
+    if (spec && answer?.completion === 'complete' && !answer.stopped && !failed) byReply.set(answer, spec);
+  }
+  for (const row of rows) {
+    if (row.role === 'user') {
+      finish();
+      spec = row.workedVisual || null;
+      answer = null;
+      failed = false;
+    } else if (row.role === 'assistant' || row.role === 'streaming') {
+      answer = row;
+    } else if (row.role === 'stopped' || (row.role === 'error' && !row.retrying)) {
+      failed = true;
+    }
+  }
+  if (!busy) finish();
+  return byReply;
+}
+
 /** Wire rows -> displayable rows. Speaker rows keep their text; other roles become steps.
  * A host stop card (role system, meta.kind 'stop_event'; chat_handlers.py _open_stop_event_card)
  * becomes one 'stopped' row, and the reply it cut short is marked stopped (R16 H1). */
 export function normalizeRows(data) {
   const rows = Array.isArray(data?.messages) ? data.messages : [];
   const out = [];
+  let latestReply = null;
   for (const m of rows) {
-    if (!m || typeof m !== 'object' || NON_MESSAGES.has(String(m.role || ''))) continue;
+    if (!m || typeof m !== 'object') continue;
+    if (m.role === 'done' && latestReply && !latestReply.completion) latestReply.completion = 'complete';
+    if (NON_MESSAGES.has(String(m.role || ''))) continue;
     const seq = Number.isFinite(m.seq) ? m.seq : null;
     if (isStopRow(m)) {
       let marked = false;
@@ -212,12 +238,25 @@ export function normalizeRows(data) {
     const mid = m.mid || m.meta?.mid;
     if (typeof mid === 'string' && mid) row.mid = mid;
     if (role === 'user') {
+      latestReply = null;
+      const visual = m.meta?.learningHubWorkedVisual;
+      if (visual?.sim_id === 'absolute-distance-line' || visual?.sim_id === 'sequence-tolerance') {
+        row.workedVisual = {sim_id: visual.sim_id, params: visual.params};
+      }
       const references = normalizeCourseReferences(m.meta?.learningHubReferences);
       if (references.length) row.references = references;
       const image = m.meta?.learningHubImage;
       if (typeof image?.name === 'string' && image.name.length <= 100 && /^[a-f0-9]{64}$/.test(image.id)) {
         row.image = {name: image.name, id: image.id};
       }
+    }
+    if (role === 'assistant' && row.content.trim()) {
+      const reason = m.meta?.turn_stats?.stop_reason || m.meta?.stop_reason || m.meta?.finish_reason;
+      if (reason) row.completion = ['stop', 'end_turn', 'complete', 'completed'].includes(reason) ? 'complete' : 'incomplete';
+      if (m.stopped || m.meta?.stopped || m.meta?.incomplete) row.completion = 'incomplete';
+      latestReply = row;
+    } else if (role === 'streaming') {
+      latestReply = null;
     }
     if (row.role === 'error') row.retrying = /^transient_(?:throttle_)?(?:retrying|resuming)$/.test(m.meta?.notice || '')
       || (!m.meta?.notice && /^⟳.*(?:retrying|resuming)/i.test(row.content));

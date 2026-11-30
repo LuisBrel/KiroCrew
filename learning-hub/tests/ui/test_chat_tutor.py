@@ -52,7 +52,7 @@ export function makeChat(practice) {
       {id: 'session-0', topic_id: 'sec-1-1', title: 'Continue learning', started_at: '2026-09-28T17:00:00Z', slot_key: 'learning-math-analysis-session-0', agent: AGENT},
       {id: 'session-x', topic_id: 'sec-1-2', title: 'Never opened', started_at: '2026-09-20T17:00:00Z'}],
     slots: {
-      'learning-math-analysis-session-1': {messages: [{role: 'user', content: 'What is the ratio test?', seq: 1},
+      'learning-math-analysis-session-1': {messages: cfg.initialRows || [{role: 'user', content: 'What is the ratio test?', seq: 1},
         {role: 'assistant', content: cfg.firstReply || 'The **ratio test** compares $|a_{n+1}/a_n|$ with 1.', seq: 2}], running: false, turn: null},
       'learning-math-analysis-session-0': {messages: [{role: 'user', content: 'Older question about sequences', seq: 1},
         {role: 'assistant', content: 'An older answer about $a_n \\to 0$.', seq: 2}], running: false, turn: null}},
@@ -1134,3 +1134,37 @@ def test_exam_questions_hold_the_answer_and_worked_solutions_specify_the_method(
     tutor.get_by_role('button', name='Worked solution').click()
     assert all(phrase in draft.input_value() for phrase in ('before starting', 'numbered steps', 'exam-sheet', 'alternate method', 'independent check'))
     assert not calls(page, 'POST', r'/tutor/math-analysis/send$')
+
+
+def test_requested_worked_visual_follows_only_its_completed_reply(harness, tmp_path):
+    spec = {'sim_id': 'sequence-tolerance', 'params': {'preset': 'reciprocal', 'epsilon': 0.05}}
+    first = ('Quick check: the term at $n=20$ is $0.05$, but $1/21 < 0.05$. '
+             'The smallest qualifying integer is **21**.')
+    second = 'This original reply already includes the requested chart.\n\n```lh-sim\n' + json.dumps(spec) + '\n```'
+    request = {'role': 'user', 'content': 'Please show a sequence tolerance chart.',
+               'meta': {'learningHubWorkedVisual': spec}}
+    complete = {'meta': {'turn_stats': {'stop_reason': 'stop'}}}
+    rows = [
+        {**request, 'seq': 1}, {'role':'assistant', 'seq':2, 'content':first, **complete},
+        {**request, 'seq': 3}, {'role':'assistant', 'seq':4, 'content':second, **complete},
+        {**request, 'seq': 5}, {'role':'assistant', 'seq':6, 'content':'Cut short.', **complete},
+        {'role':'system', 'seq':7, 'content':'Stopped', 'meta': {'kind':'stop_event'}},
+        {**request, 'seq': 8}, {'role':'assistant', 'seq':9, 'content':'Truncated.',
+                              'meta': {'turn_stats': {'stop_reason':'length'}}},
+        {'role':'done', 'seq':10},
+        {**request, 'seq': 11}, {'role':'assistant', 'seq':12, 'content':'Finish not yet confirmed.'},
+        {'role':'user', 'seq':13, 'content':'A different topic without request metadata.'},
+        {'role':'assistant', 'seq':14, 'content':'An answer on the new topic.', **complete},
+    ]
+    h, page = boot(harness, tmp_path, {'initialRows': rows}, viewport=(390, 844))
+    replies = page.locator('#lh-panel-tutor .lh-log li[data-role="assistant"]')
+    assert replies.count() == 6
+    fallback = replies.nth(0).locator('[data-part="worked-visual"]')
+    fallback.locator('[data-sim-mounted="true"]').wait_for()
+    assert 'The smallest qualifying integer is 21.' in replies.nth(0).inner_text()
+    assert fallback.get_by_text('Interactive visual from Learning Hub', exact=True).is_visible()
+    assert fallback.get_by_text('Sequence tolerance chart', exact=True).is_visible()
+    assert replies.nth(1).locator('[data-sim-mounted="true"]').count() == 1
+    assert replies.nth(1).locator('[data-part="worked-visual"]').count() == 0
+    assert replies.locator('[data-part="worked-visual"]').count() == 1
+    assert_clean(h)

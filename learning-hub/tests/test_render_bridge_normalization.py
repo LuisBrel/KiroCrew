@@ -257,3 +257,13 @@ def test_coaching_frame_guides_modality_selection_for_each_course(course_id):
     assert "Use at most one relevant lh-sim and up to two lh-check blocks" in frame
     assert "only available_tools.allowlisted_actions" in frame
     assert "continue with a suitable in-chat task" in frame
+
+
+def test_repair_extra_dollars_only_on_a_standalone_tex_line(engines):
+    source = r'$$\forall\,\varepsilon > 0,\quad |a_n-L| < \varepsilon.$$$$'
+    expected = source[:-2]
+    assert rb._normalize_inline_math(source) == expected
+    rendered = rb.render_text(source, engines=engines)['html']
+    assert rb.render_text(expected, engines=engines)['html'] == rendered
+    assert rb._normalize_inline_math('```text\n' + source + '\n```') == '```text\n' + source + '\n```'
+    assert rb._normalize_inline_math('The total is $$$$ in this example.') == 'The total is $$$$ in this example.'

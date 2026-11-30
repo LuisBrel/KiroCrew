@@ -165,3 +165,21 @@ export function hydrateSimulators(root, deps = {}) {
     }
   }
 }
+
+/** Add the app's copy only when the reply lacks the same validated simulator. */
+export function appendWorkedVisual(root, raw) {
+  const target = normalizeSpec(raw);
+  if (!target || !['absolute-distance-line', 'sequence-tolerance'].includes(target.sim_id)) return;
+  const params = target.sim_id === 'absolute-distance-line' ? ['center', 'radius', 'relation'] : ['epsilon', 'preset'];
+  for (const host of root.querySelectorAll('.lh-sim-host[data-sim-spec]')) {
+    try {
+      const existing = normalizeSpec(JSON.parse(host.dataset.simSpec));
+      if (existing?.sim_id === target.sim_id && params.every(key => existing.params[key] === target.params[key])) return;
+    } catch { /* The existing renderer handles invalid blocks. */ }
+  }
+  const title = target.sim_id === 'absolute-distance-line' ? 'Distance on the number line' : 'Sequence tolerance chart';
+  const spec = {sim_id: target.sim_id, title, params: Object.fromEntries(params.map(key => [key, target.params[key]]))};
+  root.append(h('aside', {dataset: {part: 'worked-visual'}, attrs: {'aria-label': 'Learning Hub visual'}},
+    h('p', {class: 'lh-small', text: 'Interactive visual from Learning Hub'}),
+    h('section', {class: 'lh-sim lh-sim-host', dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}})));
+}

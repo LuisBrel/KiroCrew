@@ -1,0 +1,116 @@
+"""Recognize exact worked problems in the admitted learner's own message."""
+from __future__ import annotations
+
+from decimal import Decimal
+import re
+import unicodedata
+
+from . import tutor_modes
+
+_NUM = r"(?:[0-9]{1,4}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})"
+_DISTANCE = re.compile(rf"\|\s*x\s*(?:([+-])\s*({_NUM}))?\s*\|\s*(<=|>=|<|>)\s*({_NUM})", re.I)
+_RECIPROCAL = re.compile(r"(?<![\w.])1\s*/\s*n(?!\w)", re.I)
+_TOLERANCE = re.compile(rf"\b(?:epsilon|tolerance)\b\s*(?:of\s+|is\s+|=\s*)?({_NUM})(?![\w]|\.[0-9])", re.I)
+_STRICT = re.compile(r"\bstrict(?:ly)?\s+(?:inequality|less than)\b", re.I)
+_WORKED = re.compile(
+    r"\b(?:(?:show|explain)(?: me| to me)? how (?:to|(?:I|we) (?:would|can|could|should))\s+"
+    r"(?:solve|find|calculate|work out|derive)|walk me through|worked (?:example|solution)|"
+    r"(?:solve|calculate|find)\b[^.!?\n]{0,80}\bstep[- ]by[- ]step)\b", re.I,
+)
+_NUMBER_LINE = re.compile(r"\bnumber[- ]line\b", re.I)
+_TOLERANCE_CHART = re.compile(
+    r"\b(?:chart|graph|plot|visuali[sz](?:e|ation)|diagram)\b|\bexample\s+I\s+can\s+picture\b", re.I,
+)
+_EXCLUDED = re.compile(
+    r"\b(?:self[- ]test|hint[s]?|show no solution|only check|check only|quiz me|unrelated excerpt|quoted excerpt|"
+    r"(?:no|without|skip|omit|avoid|don['’]t (?:show|include|draw)|do not (?:show|include|draw))\s+"
+    r"(?:(?:a|an|the|any)\s+)?(?:number[- ]line|chart|graph|plot|visual(?:i[sz]ation)?)|"
+    r"integers|natural numbers)\b|\b(?:excerpt|quote|previous answer)\s*:|```|~~~", re.I,
+)
+_RELATIONS = {"<": "lt", "<=": "le", ">": "gt", ">=": "ge"}
+_MATH_PREFIX = re.compile(r"[\d|=<>+*/^(){}\[\]−-]\s*$", re.I)
+_MATH_SUFFIX = re.compile(
+    r"^\s*(?:[\d|=<>+*/^)%−-]|\.[0-9]|(?:and|or)\s+[a-z]\s*(?:[=<>]|is\b)|"
+    r"squared\b|times\b|divided by\b|plus\b|minus\b)", re.I,
+)
+
+
+def _math_text(message):
+    text = unicodedata.normalize("NFKC", message)
+    for source, target in ((r"\varepsilon", "epsilon"), (r"\epsilon", "epsilon"), ("ε", "epsilon"),
+                           (r"\leq", "<="), (r"\geq", ">="), (r"\le", "<="), (r"\ge", ">="),
+                           ("≤", "<="), ("≥", ">="), ("−", "-"), (r"\lvert", "|"), (r"\rvert", "|"),
+                           (r"\cdot", "*"), (r"\times", "*"), ("×", "*"),
+                           (r"\vert", "|"), (r"\left", ""), (r"\right", ""),
+                           (r"\(", " "), (r"\)", " "), (r"\[", " "), (r"\]", " "), ("`", ""), ("$", "")):
+        text = text.replace(source, target)
+    return re.sub(r"\\(?:frac|dfrac)\s*\{\s*1\s*\}\s*\{\s*n\s*\}", "1/n", text)
+
+
+def _distance(text):
+    if text.count("|") != 2:
+        return None
+    problem = _DISTANCE.search(text)
+    if not problem or _MATH_PREFIX.search(text[:problem.start()]) or _MATH_SUFFIX.search(text[problem.end():]):
+        return None
+    # Refuse variables or unparsed arithmetic immediately after the matched radius.
+    tail = text[problem.end():]
+    if tail[:1] and not (tail[0].isspace() or tail[0] in ".,;?!"):
+        return None
+    if re.match(r"\s*[a-z]\b", tail, re.I):
+        return None
+    sign, shift, relation, bound = problem.groups()
+    center = Decimal(shift or 0) * (-1 if sign == "+" else 1)
+    radius = Decimal(bound)
+    if abs(center) > 1000 or radius > 1000:
+        return None
+    return {"sim_id": "absolute-distance-line", "params": {"center": float(center), "radius": float(radius),
+                                                         "relation": _RELATIONS[relation]}}
+
+
+def _sequence(text):
+    terms = list(_RECIPROCAL.finditer(text))
+    bounds = list(_TOLERANCE.finditer(text))
+    if len(terms) != 1 or len(bounds) > 1 or re.search(r"(?:<=|>=)|\b(?:non[- ]strict|at most|no more than)\b", text, re.I):
+        return None
+    term = terms[0]
+    before, after = text[:term.start()], text[term.end():]
+    if _MATH_PREFIX.search(before) and not re.search(r"\b(?:a_n|an)\s*=\s*$", before, re.I):
+        return None
+    limits = re.findall(rf"\b(?:limit\s+(?:of\s+)?(?:L\s*)?(?:(?:=|is)\s*)?|L\s*=\s*)([+-]?{_NUM})",
+                        text, re.I)
+    if any(Decimal(value) != 0 for value in limits):
+        return None
+    comparison = re.match(rf"\s*<\s*(epsilon\b|{_NUM})(?![\w]|\.[0-9])", after, re.I)
+    if comparison:
+        if _MATH_SUFFIX.search(after[comparison.end():]):
+            return None
+        if comparison[1].casefold() == "epsilon":
+            value = bounds[0][1] if bounds else None
+        else:
+            value = comparison[1]
+            if bounds and Decimal(bounds[0][1]) != Decimal(value):
+                return None
+    elif bounds and _STRICT.search(text) and not _MATH_SUFFIX.search(after):
+        value = bounds[0][1]
+    else:
+        return None
+    if not value:
+        return None
+    epsilon = Decimal(value)
+    if not Decimal("0.01") <= epsilon <= 1 or epsilon * 100 != int(epsilon * 100):
+        return None
+    return {"sim_id": "sequence-tolerance", "params": {"preset": "reciprocal", "epsilon": float(epsilon)}}
+
+
+def select(course, message, requested_mode, approach):
+    if (course != "math-analysis" or requested_mode not in ("auto", "default") or approach != "default"
+            or len(message) > 1500 or not _WORKED.search(message) or _EXCLUDED.search(message)
+            or tutor_modes.withholds_teaching_reference(message)):
+        return None
+    text = _math_text(message)
+    if _NUMBER_LINE.search(text):
+        return _distance(text)
+    if _TOLERANCE_CHART.search(text):
+        return _sequence(text)
+    return None
