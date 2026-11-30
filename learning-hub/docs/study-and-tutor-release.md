@@ -16,6 +16,16 @@ GPT‑6.2 Sol with high reasoning implements the Tutor correctness changes. GPT�
 
 The 30 partial replies include overgeneralized programming and language rules, missing assumptions and exercises whose hints disclose part of the answer. Mathematics, Statistics and language lookups, ordinary coaching and scored practice were also tested separately from the independent-practice change. Intermittent course-loading errors occurred during external simulator deep-link tests. The serial reload run passed all 26 routes.
 
+## Local Tutor and teaching checks on 30 November
+
+The Tutor can discover the local inference server’s model catalog when local tutoring is enabled. The installed test gateway listed Inkling, Occamy, Tiel-Coder, Solstice and GLM-OCR. The picker identifies GLM-OCR as a document reader. An iPhone 17e simulator reached the same catalog through the gateway and switched the active conversation to Inkling.
+
+In signed tests, both Inkling and Occamy read an attached equation and solved it. With a text-only model, the Tutor presented the OCR transcription for the learner to review before sending. The German word-order retest on `0d2ff554` returned a visible explanation after the local reasoning budget fix. Creating a quiz with Inkling and creating flashcards with Occamy produced five questions and ten cards respectively.
+
+The Tutor previews pasted math while preserving the editable draft. For a worked absolute-value inequality, learners can move a test point and inspect the interval endpoints. For a reciprocal sequence, learners can vary the tolerance and find the first term strictly inside the band. The app can supply these two visuals for a completed worked reply when the model omits the chart. Hints and independent practice keep the requested level of help.
+
+Five two-turn comparisons in ChatGPT University and four two-turn comparisons in Gemini informed the teaching checks. The cases cover interpreting notation before calculating, checking strict inequalities and endpoints, preserving unmatched rows in SQL, choosing the denominator of a conditional probability and explaining German verb placement. The original Claude results above remain associated with the revision that generated them.
+
 ## Deliverables
 
 | Area | Implementation | What to check before promotion |
