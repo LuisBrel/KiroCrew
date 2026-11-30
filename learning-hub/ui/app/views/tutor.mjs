@@ -37,7 +37,7 @@ import {mountSessionPack} from './tutor-pack.mjs';
 import {mount as mountJourney} from './journey.mjs';
 import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
-import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-checks.mjs';
+import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl, legacyCheckPractice} from './tutor-checks.mjs';
 import {appendFormattedExplorer, appendWorkedVisual, discloseUnavailableSimulatorSources, hydrateSimulators} from '../artifacts/sims/registry.mjs';
 import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
@@ -53,7 +53,7 @@ const GUIDED_OPEN_KEY = 'learning-hub:tutor-guided:v1:';
 const DEFAULT = '__course_default__';
 const DEFAULT_EFFORT = '__model_default__';
 const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
-const SIMULATOR_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?lh-sim\b/i;
+const ARTIFACT_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?lh-(?:sim|check)\b/i;
 const TEXT_ATTACHMENT_ACCEPT = '.txt,.md,.py,.sql,.json,.csv';
 const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
@@ -1251,7 +1251,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       }
       const staged = h('div');
       const scenario = hydrate && next.replyVisual?.kind === 'scenario' ? next.replyVisual.mode : undefined;
-      item.done = render.intoResult(staged, next.content, {scenario}).then(out => {
+      item.done = render.intoResult(staged, next.practiceMarkdown ?? next.content, {scenario}).then(out => {
         if (id === version && current()) {
           if (hydrate) {
             const wsHandler = writable ? (language, text) => openPracticeWorksheet({language: worksheetLanguage(language), text}) : null;
@@ -1325,10 +1325,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const activeKeys = new Set(keys);
     const busy = s.sending || s.awaiting || s.running || s.stopping;
     const modelSources = new Set();
+    const practices = new Map();
     const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy,
       (answer, question) => {
-        if (answer.content.includes('<lh-sim') && !SIMULATOR_SOURCE_REQUEST.test(question.content)) {
-          modelSources.add(answer);
+        if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
+        if (answer.content.includes('<lh-sim')) modelSources.add(answer);
+        if (answer.content.includes('<lh-check')) {
+          const practice = legacyCheckPractice(answer.content);
+          if (practice !== answer.content) practices.set(answer, practice);
         }
       });
     function reconcile(raw, key, writable) {
@@ -1342,11 +1346,13 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         row = {...raw, replyVisual};
       }
       if (modelSources.has(raw)) row = {...row, foldModelSimulatorSource: true};
+      if (practices.has(raw)) row = {...row, practiceMarkdown: practices.get(raw)};
       let item = items.get(key);
       if (item && (item.row.content !== row.content || item.row.role !== row.role || !!item.row.pending !== !!row.pending
         || !!item.row.stopped !== !!row.stopped || item.row.done !== row.done || item.row.error !== row.error || item.row.tool !== row.tool ||
         item.row.retrying !== row.retrying || !!item.row.references !== !!row.references ||
         !!item.row.foldModelSimulatorSource !== !!row.foldModelSimulatorSource ||
+        item.row.practiceMarkdown !== row.practiceMarkdown ||
         JSON.stringify(item.row.replyVisual) !== JSON.stringify(row.replyVisual) ||
         JSON.stringify(item.row.formattedExplorer) !== JSON.stringify(row.formattedExplorer))) {
         if (item.update && (item.row.role === row.role || (item.row.role === 'streaming' && row.role === 'assistant'))) item.update(row);

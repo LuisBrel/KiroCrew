@@ -2,6 +2,43 @@
 import {h, button, replace} from '../dom.mjs';
 import {createRecorder} from '../artifacts/index.mjs';
 
+// Some older model replies used an XML-like exercise instead of the supported JSON fence.
+// Recover only the learner-facing instructions. Grading still requires a valid check spec.
+export function legacyCheckPractice(markdown) {
+  const lines = markdown.split(/\r?\n/);
+  let fence = '';
+  let changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[i]);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) fence = '';
+      continue;
+    }
+    if (fence || (i > 0 && lines[i - 1].trim())
+      || !/^ {0,3}<lh-check(?: type="(?:mcq|numeric|cloze)")?>[ \t]*$/.test(lines[i])) continue;
+    let end = i + 1;
+    const fields = new Map();
+    for (; end < lines.length; end++) {
+      const field = /^[ \t]*<(function|interval|question|submit|answer|feedback_correct|feedback_incorrect)>(.+)<\/\1>[ \t]*$/.exec(lines[end]);
+      if (!field || fields.has(field[1])) break;
+      fields.set(field[1], field[2]);
+    }
+    if (!fields.has('question') || !/^ {0,3}<\/lh-check>[ \t]*$/.test(lines[end] ?? '')
+      || (lines[end + 1]?.trim())) continue;
+    const question = fields.get('question').replace(/<br\s*\/?>/gi, '\n\n');
+    const submit = fields.get('submit') || 'Reply in chat with your answer.';
+    const compactQuestion = question.replace(/\s+/g, '');
+    const setup = ['function', 'interval'].map(key => fields.get(key))
+      .filter(value => value && !compactQuestion.includes(value.replace(/\s+/g, '')));
+    const practice = ['**Practice in chat**', ...setup, question, submit].join('\n\n').split('\n');
+    lines.splice(i, end - i + 1, ...practice);
+    i += practice.length - 1;
+    changed = true;
+  }
+  return changed ? lines.join('\n') : markdown;
+}
+
 function parseJsonSafe(raw) {
   try { return JSON.parse(raw); } catch { return null; }
 }
