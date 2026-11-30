@@ -796,6 +796,13 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Use relevant facts from the current study section. For missing course details, "
         "use the granted get_study_section tool with view=overview. " + history_rules
     )
+    review_timing = ""
+    if _tutor_modes.requests_review_timing(message):
+        review_timing = (
+            "When explicitly asked to suggest a date and the learner has left the timing open, use the scoped "
+            "latest_independent_practice interval when available. Otherwise suggest the course default of "
+            f"{_tutor_engine.RETENTION_DELAY_DAYS} days. A date suggestion does not book an appointment. "
+        )
     prompt = (
         "Answer the learner's objective and preserve their requested response language. " + grounding +
         "Check hypotheses and exceptions before saying "
@@ -803,7 +810,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Verify that its inputs, steps, outputs and questions agree. When adapting a message for a new "
         "audience, preserve the facts, uncertainty, intent and who is responsible for each action. "
         "Use the learner's requested scope and format for this turn in place of optional lesson steps. "
-        "Honor their sentence and question counts. For one closing question, give any earlier context as statements "
+        "Honor their sentence and question counts. If the learner gives a fixed line count, deliver only those lines. "
+        "For one closing question, give any earlier context as statements "
         "and leave out optional material after the question. "
         + history_rules +
         "For assessment, use the applicable IU guideline and advise checking myCampus when a requirement is unknown or stale. "
@@ -818,9 +826,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "a worked solution. Copying alone establishes neither the ability to follow the method nor understanding "
         "of any step. Attribute demonstrated understanding to the learner's own work and state the support used. "
         "A correct unaided attempt shows current performance on that task. An immediate unaided retry still gives "
-        "current evidence only. Delayed retention needs an unaided check in a later session after the elapsed "
-        "review interval. When suggesting a return date, use the latest_independent_practice interval when present. "
-        f"Otherwise suggest the course default of {_tutor_engine.RETENTION_DELAY_DAYS} days. Distinguish eligibility from an appointment. "
+        "current evidence only. An unaided check after a delay shows performance after that actual delay. "
+        "Keep the review timing the learner specifies. Offer a date only when asked to plan a review. "
+        "For the course's delayed-retention record, eligibility requires an unaided check in a later session "
+        "after the elapsed review interval. " + review_timing +
         "Transfer and delayed-retention counts describe observations, not mastery. "
         "Replicate no counts from earlier message excerpts or proposed checkpoints. When evidence is missing, "
         "explain the distinction without guessing numbers or saying the learner's record needs a correction. "

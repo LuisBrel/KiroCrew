@@ -583,6 +583,17 @@ _WITHHOLDS_ANSWER = re.compile(
 _RETENTION = re.compile(r"\b(?:retention|behalten|langzeitgedächtnis|retenci[oó]n)\b", re.I)
 _PRESENT_CHECK = re.compile(r"\b(?:now|today|right away|immediate(?:ly)?|jetzt|heute|sofort|ahora|hoy|enseguida)\b", re.I)
 _LATER_CHECK = re.compile(r"\b(?:later|tomorrow|next session|später|morgen|nächste[nr]? sitzung|después|mañana|próxima sesión)\b", re.I)
+_REVIEW_TIMING = re.compile(
+    r"(?<!not )(?<!don't )(?<!don’t )(?<!never )\b(?:"
+    r"when (?:should|can|could|do) (?:i|we) (?:next )?(?:review|retest|check (?:my |our )?retention)|"
+    r"(?:schedule|plan|arrange) (?:my |our |a |the |next ){0,2}(?:review|retest|retention check)|"
+    r"(?:suggest|recommend|pick) (?:a |the )?(?:(?:review|retest) (?:date|time|interval)|"
+    r"(?:date|time|interval) for (?:my |our |a |the |next ){0,2}(?:review|retest|retention check))|"
+    r"wann (?:soll(?:te|ten|en)?|kann|können) (?:ich|wir) (?:\w+ ){0,6}(?:wiederholen|nachtesten)|"
+    r"(?:plane|terminiere) (?:bitte )?(?:eine |die |meine |unsere |nächste ){0,2}(?:wiederholung|nachtest)|"
+    r"cuándo (?:debo|debería|puedo|podemos) (?:volver a )?(?:repasar|comprobar (?:mi |la )?retención)|"
+    r"(?:programa|planifica) (?:mi |el |un |una |la |próxim[oa] ){0,2}(?:repaso|revisión|prueba de retención))\b", re.I,
+)
 
 
 def requests_flashcards(message):
@@ -598,6 +609,10 @@ def unassisted_practice(message):
 
 def withholds_teaching_reference(message):
     return unassisted_practice(message) or bool(_WITHHOLDS_ANSWER.search(message))
+
+
+def requests_review_timing(message):
+    return bool(_REVIEW_TIMING.search(message))
 
 
 def coaching_frame(
@@ -617,6 +632,7 @@ def coaching_frame(
     if not isinstance(brief, dict):
         brief = {}
     unaided = unassisted_practice(user_message)
+    withheld = unaided or bool(_WITHHOLDS_ANSWER.search(user_message))
     if intent == "lookup":
         direction = ("Answer the specific question in the learner's language first. Keep the answer short and grounded as needed. "
                      "If the answer depends on a missing fact, name the fact that would decide it. Label any illustrative case as an example.")
@@ -647,7 +663,18 @@ def coaching_frame(
     if course_id in {"german", "german-c1", "spanish"}:
         direction += (" Use submitted text as evidence of written language or knowledge. Keep pronunciation, oral "
                       "interaction and listening outcomes unassessed until appropriate evidence is observed. "
-                      "Treat imported report scores as reported observations only.")
+                      "Treat imported report scores as reported observations only. For wording alternatives, "
+                      "each draft should perform the requested communicative act.")
+        if withheld:
+            direction += (" For a new exercise that tests production of a language form, use a blank and the "
+                          "uninflected prompt word when needed, or ask for an original response. Keep the context "
+                          "neutral and omit any completed form that demonstrates the contrast being tested. "
+                          "For a requested identification exercise, present the forms to identify and leave their labels blank.")
+    elif course_id == "communication-business" and not withheld:
+        direction += (" When drafting a request for a decision, distinguish what must be decided, who has authority "
+                      "to decide, and who will carry out the action if approved. Address the request to the authorized "
+                      "decision-maker. If that addressee is unknown, state the missing authority or recipient information. "
+                      "Put any deadline in the request and keep pending actions conditional.")
     tools = brief.get("available_tools") or {}
     if intent == "mock" and (tools.get("mock_eligibility") or {}).get("status") == "not-enough-practice":
         direction += " A timed paper needs two topics practised separately. Offer one independent practice question on the current objective."
@@ -662,7 +689,7 @@ def coaching_frame(
             direction += ("Explain the tolerance and compare the first qualifying term with the preceding term when it exists. "
                           "Check any analogy against the first three terms of the actual sequence. For 1/n, "
                           "a person can stop at marked positions 1, 1/2 and 1/3 metre from a fixed point on the first three turns.")
-    elif simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not unaided and not withholds_teaching_reference(user_message):
+    elif simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not withheld:
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
         if simulator == "sequence-tolerance":
             direction += (' For a matching worked example involving 1/n, (-1)^n/n or (-1)^n around zero, use a fenced lh-sim block '

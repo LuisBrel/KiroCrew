@@ -319,6 +319,50 @@ def test_no_help_boundary_distinguishes_practice_from_subject_terms(message, wit
     assert tutor_modes.withholds_teaching_reference(message) is withheld
 
 
+@pytest.mark.parametrize("message,requested", [
+    ("Could you suggest a date for the next review?", True),
+    ("Would you recommend a review interval for spaced practice?", True),
+    ("Wann sollte ich dieses Kapitel wiederholen?", True),
+    ("¿Cuándo debería volver a repasar?", True),
+    ("I will review next Monday. What does my result today show?", False),
+    ("Please don't schedule a review for me.", False),
+    ("Heute übe ich und morgen wiederhole ich das Thema.", False),
+    ("Comprobaré mi retención este viernes. Ponme una tarea sin pistas.", False),
+])
+def test_only_date_requests_receive_the_course_schedule_default(message, requested):
+    assert tutor_modes.requests_review_timing(message) is requested
+
+
+@pytest.mark.parametrize("course,message,expected,excluded", [
+    ("spanish", "Ponme una frase para practicar el subjuntivo sin respuestas. Lo comprobaré otra vez el viernes.",
+     ("use a blank", "uninflected prompt word", "omit any completed form", "leave their labels blank"),
+     ("<section_reference>", "<course_source_notes>", "course default of 7 days")),
+    ("spanish", "Explícame el subjuntivo y dame un ejemplo resuelto.",
+     ("each draft should perform the requested communicative act",), ("use a blank",)),
+    ("german-c1", "Gib mir zwei formelle Formulierungen, mit denen ich mich für die Übergabe bedanke.",
+     ("each draft should perform the requested communicative act",), ("use a blank",)),
+    ("communication-business", "Write two lines asking the budget owner whether the pilot can begin. "
+     "Jules will run it after approval. We still need to identify the correct recipient.",
+     ("who has authority to decide", "who will carry out the action if approved",
+      "missing authority or recipient information", "deliver only those lines"), ("use a blank",)),
+    ("communication-business", "Give me an independent practice problem about approvals with no hints.",
+     ("keep any requested check unassisted",), ("who has authority to decide",)),
+])
+def test_native_local_receives_scoped_language_and_writing_instructions(
+        isolated_data, monkeypatch, course, message, expected, excluded):
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {})
+    selected = {"id": "fresh", "carry_context": False}
+    slot = SimpleNamespace(key=f"learning-{course}-fresh", messages=[])
+    prompt, *_, notes = asyncio.run(gateway_routes._turn_prompt(
+        None, course, {}, selected, slot, "default", message, local_source={}))
+    outbound = gateway_routes._local_tutor.dialogue([], prompt, course)[-1]["content"]
+    assert outbound.endswith("Learner message:\n" + message)
+    assert all(text in outbound for text in expected)
+    assert all(text not in outbound for text in excluded)
+    assert notes == []
+
+
 @pytest.mark.parametrize("course,unit,section,question,evidence", [
     ("artificial-intelligence", "u5", "s-5-2", "What if I always pick the best next move for its reward?",
      ("possible joint outcomes", "expected continuation value is equal")),
