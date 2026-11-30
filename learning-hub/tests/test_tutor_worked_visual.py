@@ -1,5 +1,6 @@
 import pytest
 
+from backend.tutor_modes import coaching_frame
 from backend.tutor_worked_visual import select
 
 
@@ -14,7 +15,13 @@ from backend.tutor_worked_visual import select
      'sequence-tolerance', {'preset': 'reciprocal', 'epsilon': 0.12}),
 ])
 def test_selects_the_values_supplied_in_the_admitted_message(question, sim_id, params):
-    assert select('math-analysis', question, 'auto', 'default') == {'sim_id': sim_id, 'params': params}
+    visual = select('math-analysis', question, 'auto', 'default')
+    assert visual == {'sim_id': sim_id, 'params': params}
+    guidance = coaching_frame('default', 'auto', {'available_tools': {'simulators': [sim_id]}},
+                              course_id='math-analysis', user_message=question, intent='walkthrough',
+                              worked_visual=visual)
+    assert 'The app supplies the interactive chart' in guidance
+    assert 'use a fenced lh-sim' not in guidance and 'place a fenced lh-sim' not in guidance
     assert select('statistics', question, 'auto', 'default') is None
     assert select('math-analysis', question, 'coach', 'coach') is None
     assert select('math-analysis', question, 'auto', 'coach') is None

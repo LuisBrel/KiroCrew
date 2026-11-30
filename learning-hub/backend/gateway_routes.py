@@ -619,7 +619,7 @@ async def _run_with_history_grant(run, state, slot, prompt, grant, *, image_path
 
 
 async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, resource=False, voice_available=False,
-                       tools=(), local_source=None):
+                       tools=(), local_source=None, reply_metadata=None):
     topic_id = selected.get("topic_id")
     course_record = record.get("course") or {}
     history = not resource and selected.get("carry_context") is not False
@@ -757,11 +757,16 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         tail = _tutor_modes.frame(approach)
     else:
         tail = _tutor_modes.frame(approach)
+        worked_visual = None
+        if reply_metadata is not None:
+            worked_visual = _tutor_worked_visual.select(course, message, mode, approach)
+            if worked_visual:
+                reply_metadata["learningHubWorkedVisual"] = worked_visual
         tail += _tutor_modes.coaching_frame(
             approach, "auto" if mode == _tutor_modes.AUTO else "manual", _tutor_context.model_coaching_brief(brief),
             course_id=course, user_message=message, decision_trigger=trigger,
             turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
-            handoff_available=suggestion is not None)
+            handoff_available=suggestion is not None, worked_visual=worked_visual)
     if create_flashcards:
         if f"@learning-hub:{course}" in model_tools:
             import practice
@@ -886,9 +891,11 @@ async def send(request, ctx=None):
         # Older clients sent a one-turn override. The dedicated endpoint owns the persistent choice.
         turn_mode = (requested_mode or mode) if mode == _tutor_modes.AUTO and not resource else mode
         local_source = {} if local_model else None
+        metadata = {}
         prompt, approach, trigger, suggestion, evidence, references = await _turn_prompt(
             hub, course, record, selected, slot, turn_mode, message, resource=resource, voice_available=voice_available,
-            tools=tuple(verified.get("tool_grants") or ()), local_source=local_source)
+            tools=tuple(verified.get("tool_grants") or ()), local_source=local_source,
+            reply_metadata=metadata if not image else None)
         fresh = await asyncio.to_thread(with_model_choice, await asyncio.to_thread(inspect_host, course), key, config)
         from kiro_crew.dashboard.chat_runner import _run_chat
         from kiro_crew.dashboard.turn_dispatch import bounded_chat_turn
@@ -906,9 +913,8 @@ async def send(request, ctx=None):
                 raise IsolationError("Tutor is already responding")
             if (await asyncio.to_thread(_tutor_decisions.read, key))["mode"] != mode:
                 raise IsolationError("Tutor mode changed before this turn. Send the message again using the selected mode.")
-            metadata = {"learningHubReferences": references} if references else {}
-            if not resource and not image and (visual := _tutor_worked_visual.select(course, message, turn_mode, approach)):
-                metadata["learningHubWorkedVisual"] = visual
+            if references:
+                metadata["learningHubReferences"] = references
             image_path = None
             if image:
                 project = Path(config['state_root']).resolve(strict=True) / 'tutor-workspaces' / course

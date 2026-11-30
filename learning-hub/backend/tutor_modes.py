@@ -611,6 +611,7 @@ def coaching_frame(
     intent: str = "",
     handoff_available: bool = False,
     decision_trigger: str | None = None,
+    worked_visual: dict | None = None,
 ) -> str:
     """Describe this turn's teaching approach and serialize bounded evidence as data."""
     if not isinstance(brief, dict):
@@ -652,7 +653,14 @@ def coaching_frame(
         direction += " A timed paper needs two topics practised separately. Offer one independent practice question on the current objective."
     artifact = match_artifact_binding(course_id, user_message)
     simulator = artifact.split(":", 1)[1] if artifact and artifact.startswith("lh-sim:") else None
-    if simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not unaided and not withholds_teaching_reference(user_message):
+    if worked_visual:
+        direction += (" The app supplies the interactive chart for this exact worked problem. "
+                      "Give the explanation in words and equations. Leave drawing and simulator markup to the app. ")
+        if worked_visual["sim_id"] == "absolute-distance-line":
+            direction += "Explain the distance, identify the endpoints, and substitute a test value to check the result."
+        else:
+            direction += "Explain the tolerance and compare the first qualifying term with the preceding term when it exists."
+    elif simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not unaided and not withholds_teaching_reference(user_message):
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
         if simulator == "sequence-tolerance":
             direction += (' For a matching worked example involving 1/n, (-1)^n/n or (-1)^n around zero, use a fenced lh-sim block '
