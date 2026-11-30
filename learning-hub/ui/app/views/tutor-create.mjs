@@ -35,7 +35,8 @@
  * card is re-rendered from that answer, never told it worked from the POST alone.
  * Paths are built here (api.mjs is not this module's). */
 import {h, button, uid, createDialogs} from '../dom.mjs';
-import {API_BASE, friendlyError} from '../api.mjs';
+import {API_BASE, friendlyError, paths} from '../api.mjs';
+import {isLocalTutorModel, serverReason} from '../chat.mjs';
 import {CREATE_KINDS, KIND_WORDS, creationCard, normalizeCreation, ensureCardStyles} from '../media-cards.mjs';
 import {sanitize} from '../render-client.mjs';
 import {ensureC2Styles, normalizeSets, openQuiz, isScope} from '../quiz.mjs';
@@ -58,10 +59,15 @@ const VISUAL_FENCE = /^ {0,3}(`{3,}|~{3,})[ \t]*(?:lh-)?visual[ \t]*$/im;
 const MAX_REPLY = 60000;
 const BACKEND_OF = Object.freeze({image: 'image', narration: 'narration', podcast: 'podcast', video: 'narrated-slides'});
 const LIVE = new Set(['queued', 'running']);
+const RESOURCE_TOOL_KINDS = new Set(['diagram', 'narration', 'podcast', 'video']);
 
 function seg(value, re, what) {
   if (typeof value !== 'string' || !re.test(value)) throw new Error(`Invalid ${what}`);
   return encodeURIComponent(value);
+}
+function localModel(session) {
+  const s = session?.state?.();
+  return isLocalTutorModel(s?.model) || Object.hasOwn(s?.localAliases || {}, s?.model);
 }
 const course = id => `${API_BASE}/courses/${seg(id, COURSE_ID, 'course')}`;
 export const createPaths = Object.freeze({
@@ -163,7 +169,7 @@ function makeController(ctx) {
 
   const hooks = {
     retry: c => createResource(ctx, c.kind, {topic: c.topic, prompt: c.prompt, styles: c.styles, length: c.length,
-                                             scope: c.scope && c.scope !== 'course' ? c.scope : ''}),
+                                             deckSize: c.deckSize, scope: c.scope && c.scope !== 'course' ? c.scope : ''}),
     openImage: (c, opener) => openImage(c, opener),
     openDeck: (c, opener) => openDeck(c, opener),
     explainerVideo: c => makeExplainerVideo(c),
@@ -366,18 +372,30 @@ function makeController(ctx) {
 
 /** Create one resource for this conversation; resolves to its card (already appended). */
 export async function createResource(ctx, kind, {topic = '', prompt = '', styles = [], length = '', deckSize = '',
-                                                diagramKind = '', scope = '', sectionId = ctx?.sectionId} = {}) {
+                                                diagramKind = '', scope = '', sectionId = ctx?.sectionId} = {}, attempt = {}) {
   if (!ctx) throw new TypeError('createResource needs the tutor ctx');
   ensureCardStyles(ctx.root || ctx.composerSlot || document.body);
   const ctl = controller(ctx);
   const subject = clip(topic, MAX_TOPIC) || clip(ctx.sectionTitle, MAX_TOPIC) || 'this topic';
   const focus = clip(prompt, MAX_PROMPT);
-  const card = creationCard(localView(kind, subject, focus, 'queued', '', scope), ctl.hooks);
-  ctl.append(card);
+  if (!attempt.card) {
+    attempt.card = creationCard(localView(kind, subject, focus, 'queued', '', scope), {
+      ...ctl.hooks, retry: value => attempt.replay ? attempt.replay() : ctl.hooks.retry(value),
+    });
+    ctl.append(attempt.card);
+  }
+  const card = attempt.card;
+  attempt.replay = null;
+  card.update(localView(kind, subject, focus, 'queued', '', scope));
   const fail = why => { card.update(localView(kind, subject, focus, 'failed', why, scope)); return card; };
   if (!CREATE_KINDS.includes(kind)) return fail('That cannot be created here.');
   const slot = slotOf(ctx);
   if (!slot || !COURSE_ID.test(String(ctx.courseId || ''))) return fail('Open a conversation with your tutor first, then try again.');
+  const local = localModel(ctx.session);
+  const localDeck = !!attempt.requestId || (local && ['flashcards', 'quiz'].includes(kind));
+  if (local && RESOURCE_TOOL_KINDS.has(kind)) {
+    return fail('Choose a Tutor model with resource tools for this format.');
+  }
   const body = {slot, kind, topic: subject};
   if (focus) body.prompt = focus;
   // The remembered choices travel with the request, so the brief the tutor is given carries the
@@ -393,10 +411,24 @@ export async function createResource(ctx, kind, {topic = '', prompt = '', styles
   // scope IS the whole course, so that request stays byte for byte the one this card always sent.
   if (scope && SCOPE_OK.test(scope)) body.scope = scope;
   if (typeof sectionId === 'string' && SECTION_ID.test(sectionId)) body.section_id = sectionId;
+  if (localDeck) {
+    if (!attempt.requestId) {
+      const bytes = (ctx.win || globalThis).crypto.getRandomValues(new Uint8Array(12));
+      attempt.requestId = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+    }
+    body.request_id = attempt.requestId;
+  }
   let view;
   ctl.inflight.n += 1;
-  try { view = normalizeCreation(await ctx.api.post(createPaths.create(ctx.courseId), body)); }
-  catch (err) { return fail(`It could not start. ${friendlyError(err)}`); }
+  try {
+    const url = localDeck ? paths.tutorCreateDeck(ctx.courseId) : createPaths.create(ctx.courseId);
+    view = normalizeCreation(await ctx.api.post(url, body));
+  } catch (err) {
+    if (localDeck && ['timeout', 'offline'].includes(err?.kind)) {
+      attempt.replay = () => createResource(ctx, kind, {topic, prompt, styles, length, deckSize, diagramKind, scope, sectionId}, attempt);
+    }
+    return fail(`It could not start. ${serverReason(err) || friendlyError(err)}`);
+  }
   finally { ctl.inflight.n -= 1; }
   if (!view) return fail('Learning Hub gave an answer this card cannot read.');
   if (ctl.disposed()) return card;
@@ -461,10 +493,14 @@ export function mountCreate(ctx) {
     function updateModel() {
       const s = ctx.session?.state?.();
       if (modelSettings.hidden || !s) return;
-      const available = (s.models || []).filter(item => item.id !== s.defaultModel);
+      const alias = s.localAliases?.[s.defaultModel];
+      const defaultRow = (s.models || []).find(item => item.id === (alias || s.defaultModel));
+      const available = (s.models || []).filter(item => item.id !== s.defaultModel && item.id !== alias);
       if (s.model !== s.defaultModel && !available.some(item => item.id === s.model)) available.push({id: s.model, label: s.model});
-      const defaultLabel = (s.models || []).find(item => item.id === s.defaultModel)?.label || s.defaultModel;
-      model.update({items: [{id: '', label: `Course default (${defaultLabel})`, short: 'Course default'}, ...available], value: s.model === s.defaultModel ? '' : s.model,
+      const defaultLabel = defaultRow?.label || s.defaultModel;
+      const missing = !!alias && (!defaultRow || defaultRow.disabled);
+      model.update({items: [{id: '', label: `Course default (${defaultLabel})${missing ? ' · Unavailable' : ''}`,
+        short: 'Course default', disabled: missing}, ...available], value: s.model === s.defaultModel ? '' : s.model,
         disabled: !!ctx.session.busy?.(), reason: 'The model can be changed after the current reply.'});
     }
 
@@ -481,12 +517,16 @@ export function mountCreate(ctx) {
       const backend = BACKEND_OF[kind];
       const unavailable = backend && states.has(backend) && states.get(backend) !== 'ready';
       const needsSection = kind === 'explainer' && !sectionSelect.value;
-      description.textContent = KIND_WORDS[kind].what + (unavailable ? ' This renderer is unavailable on this computer.' : '');
-      submit.disabled = !loaded || needsSection;
+      const deck = kind === 'flashcards' || kind === 'quiz';
+      const local = localModel(ctx.session);
+      const needsTools = local && RESOURCE_TOOL_KINDS.has(kind);
+      description.textContent = needsTools ? 'Choose a Tutor model with resource tools for this format.'
+        : local && deck ? 'Uses the Study guide. The selected local model can write practice for your focus.'
+          : KIND_WORDS[kind].what + (unavailable ? ' This renderer is unavailable on this computer.' : '');
+      submit.disabled = !loaded || needsSection || needsTools;
       submit.title = needsSection ? 'Choose a section for the worked example.' : '';
       if (needsSection && loaded) scopeNote.textContent = 'Choose a section for its worked example.';
       else scopeNote.textContent = loaded && !units.length ? (outlineDetail || 'The guide outline is unavailable. Whole course is available.') : '';
-      const deck = kind === 'flashcards' || kind === 'quiz';
       const presetKind = deck ? 'deck' : kind === 'diagram' ? 'diagram' : '';
       const rows = options.tables?.[deck ? 'deck_sizes' : 'diagram_kinds'] || {};
       if (presetKind !== currentPresetKind || preset.options.length !== Object.keys(rows).length + 1) {
@@ -518,7 +558,7 @@ export function mountCreate(ctx) {
         deckSize: currentPresetKind === 'deck' ? selectedPreset : '',
         diagramKind: currentPresetKind === 'diagram' ? selectedPreset : ''});
     });
-    const off = ctx.session?.subscribe?.(updateModel);
+    const off = ctx.session?.subscribe?.(() => { updateModel(); sync(); });
     handle.done.then(() => { active = false; openDialog = null; off?.(); model.destroy(); });
     updateModel();
     sync();

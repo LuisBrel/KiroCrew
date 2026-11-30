@@ -1024,6 +1024,42 @@ async def models(request, ctx=None):
         return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
 
 
+async def create_deck(request, ctx=None):
+    """Start explicitly requested local practice in an enrolled course conversation."""
+    from . import local_decks
+    try:
+        course, verified = await _admit(request)
+        payload = await request.json()
+        if not isinstance(payload, dict) or payload.get("kind") not in ("quiz", "flashcards"):
+            raise ValueError("Choose flashcards or a quiz for local creation")
+        body = dict(payload)
+        request_id = body.pop("request_id", None)
+        key = local_decks.create_resources.check_slot(course, body.get("slot"))
+        hub, config = await asyncio.to_thread(load_hub)
+        record = await asyncio.to_thread(hub.resume, course)
+        selected = _bound_session(record, key, verified["agent"])
+        if selected is None:
+            raise IsolationError("Stale or foreign course session")
+        async with _SEND_LOCK:
+            verified = await asyncio.to_thread(with_model_choice, verified, key, config)
+            state, slot = await _slot(request, course, verified, key, create=False)
+            if slot.running:
+                raise IsolationError("Wait for the tutor's answer before creating a deck")
+            active = verified.get("local_model") or getattr(slot, "model", "") or verified["model"]
+            model = active if _local_tutor.is_local(active) else _local_tutor.aliases(config).get(active)
+            _local_tutor.require_chat(_local_tutor.require_model(config, model))
+            card = await asyncio.to_thread(local_decks.create_resources.create, course, body,
+                                           local_model=model, local_request_id=request_id)
+            if card["state"] == "queued" and card["waiting_for"] == "local_deck":
+                task = asyncio.create_task(local_decks.run(config, model, course, key, card["creation_id"],
+                                                           selected.get("guide_location") or {}))
+                state._background_tasks.add(task)
+                task.add_done_callback(state._background_tasks.discard)
+        return web.json_response(card)
+    except (IsolationError, ValueError, OSError, RuntimeError, ImportError, sqlite3.Error) as exc:
+        return web.json_response({"status": "blocked", "error": str(exc)}, status=409)
+
+
 async def model(request, ctx=None):
     """POST /tutor/{course}/model {slot_key, model}: record the model the host just applied.
 
@@ -1210,10 +1246,15 @@ def register_routes(ctx):
         raise ValueError("Wrong app context")
     from . import publication_routes
     from . import worksheet_routes
+    from . import local_decks
     importlib.reload(publication_routes)
     importlib.reload(worksheet_routes)
+    importlib.reload(local_decks.create_resources.lp)
+    importlib.reload(local_decks.create_resources)
+    importlib.reload(local_decks)
     return [AppRoute("POST", "/tutor/{course_id}/resume", resume),
             AppRoute("GET", "/tutor/{course_id}/models", models),
+            AppRoute("POST", "/tutor/{course_id}/create-deck", create_deck),
             AppRoute("POST", "/tutor/{course_id}/send", send), AppRoute("POST", "/tutor/{course_id}/model", model),
             AppRoute("GET", "/tutor/{course_id}/image/{digest}", tutor_image),
             AppRoute("POST", "/tutor/{course_id}/effort", effort),

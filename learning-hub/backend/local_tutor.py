@@ -83,6 +83,10 @@ def supports_image(model):
     return row is not None and row[3] == "vision"
 
 
+def completion_client():
+    return aiohttp.ClientSession(timeout=_TIMEOUT, trust_env=False)
+
+
 async def choices(config):
     if config.get("local_tutor_models") is not True:
         return []
@@ -260,7 +264,7 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
     try:
         provider_model = require_model(config, model)
         require_chat(provider_model)
-        async with aiohttp.ClientSession(timeout=_TIMEOUT, trust_env=False) as client:
+        async with completion_client() as client:
             entry = await _catalog(client, provider_model)
             if study:
                 slot.append("tool", f"Read current Study section · {study['title']}", meta={

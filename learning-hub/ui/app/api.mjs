@@ -131,6 +131,7 @@ export const paths = Object.freeze({
   tutorSuggestion: id => `${GATEWAY_BASE}/tutor/${seg(id)}/suggestion`,
   tutorModel: id => `${GATEWAY_BASE}/tutor/${seg(id)}/model`,
   tutorModels: id => `${GATEWAY_BASE}/tutor/${seg(id)}/models`,
+  tutorCreateDeck: id => `${GATEWAY_BASE}/tutor/${seg(id)}/create-deck`,
   tutorEffort: id => `${GATEWAY_BASE}/tutor/${seg(id)}/effort`,
   // The course's built Study_Guide.html, read-only (backend/gateway_routes.py:guide). The
   // preview frame and its save-to-device copy both come from this one response.

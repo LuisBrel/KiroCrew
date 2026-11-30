@@ -87,6 +87,7 @@ export function normalizeCreation(raw) {
     // first time rather than silently falling back to no style and no length.
     styles: Array.isArray(raw.styles) ? raw.styles.filter(s => typeof s === 'string').slice(0, 3) : [],
     length: ['short', 'medium', 'long'].includes(raw.length) ? raw.length : '',
+    deckSize: ['quick', 'standard', 'deep'].includes(raw.deck_size) ? raw.deck_size : '',
     frames: Array.isArray(raw.frames) ? raw.frames.filter(f => f && typeof f === 'object').slice(0, 30).map((f, i) => ({n: i + 1,
       work: typeof f.work_html === 'string' ? f.work_html : '', reason: typeof f.reason_html === 'string' ? f.reason_html : '',
       figure: typeof f.figure_html === 'string' ? f.figure_html : ''})) : [],
