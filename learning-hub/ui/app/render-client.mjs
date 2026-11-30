@@ -490,7 +490,7 @@ const CSS_VIEWS = `
 .lh-app .lh-step { justify-self: start; max-width: 88%; font-size: 12px; color: var(--lh-muted); }
 .lh-app .lh-step pre { margin: 6px 0 0; padding: 8px 10px; overflow-x: auto; border-radius: var(--lh-r); background: var(--lh-code-bg); font: 12px/1.5 var(--lh-mono); white-space: pre-wrap; }
 .lh-app .lh-typing { justify-self: start; font-size: 12px; color: var(--lh-muted); }
-.lh-app .lh-jump { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5; border-radius: var(--lh-r-pill); box-shadow: var(--lh-shadow); }
+.lh-app .lh-jump { margin-inline-start: auto; border-radius: var(--lh-r-pill); }
 /* The composer bar's own rules ship with ui/app/composer.mjs (R16 H1). */
 .lh-app .lh-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
 .lh-app .lh-chip { padding: 6px 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-pill); background: var(--lh-card); color: var(--lh-text); font: 12px/1.4 var(--lh-sans); cursor: pointer; text-align: left; }

@@ -834,7 +834,7 @@
   display: grid; grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
   gap: 6px; min-width: 0; min-height: 0;
 }
-.lh-app .lh-chat-body > .lh-log { height: auto; min-height: 0; min-width: 0; padding-bottom: 56px; }
+.lh-app .lh-chat-body > .lh-log { height: auto; min-height: 0; min-width: 0; padding-bottom: 8px; }
 .lh-app .lh-chat-body > .lh-log[data-scrolled] { mask-image: linear-gradient(to bottom, transparent, #000 12px); }
 .lh-app pre.md-code { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .lh-app .md-math, .lh-app .lh-reader .expr { overflow-x: auto; overflow-y: hidden; padding-block: 6px; }

@@ -630,7 +630,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   const modeInvitation = h('section', {class: 'lh-tutor-mode-invitation', hidden: true,
     attrs: {'aria-label': 'Tutor mode invitation'}});
   const chatBody = h('div', {class: 'lh-chat-body', dataset: {part: 'tutor-conversation'}},
-    statusBox, log, jump, suggestionBox, modeInvitation, h('div', {class: 'lh-chat-activity'}, typing, elapsed));
+    statusBox, log, suggestionBox, modeInvitation, h('div', {class: 'lh-chat-activity'}, typing, elapsed, jump));
   const chat = h('section', {class: 'lh-card lh-chat', attrs: {'aria-label': 'Course tutor'}},
     head, chatBody, projectQuick.el, h('div', {class: 'lh-chat-controls'}, actions, tools), composer.form);
   const historyCard = h('section', {class: 'lh-card'}, h('h2', {text: 'Your conversations'}), history);

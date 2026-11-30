@@ -406,6 +406,12 @@ def test_c11_transcript_opens_at_the_newest_turn_and_follows_unless_scrolled_up(
     assert page.evaluate("document.querySelector('#lh-panel-tutor .lh-log').scrollTop") == 0, 'yanked the reader away'
     jump = tutor.locator('.lh-jump')
     assert jump.is_visible()
+    bounds = page.evaluate("""() => {
+      const tutor = document.querySelector('#lh-panel-tutor');
+      return [tutor.querySelector('.lh-log').getBoundingClientRect().bottom,
+              tutor.querySelector('.lh-jump').getBoundingClientRect().top];
+    }""")
+    assert bounds[1] >= bounds[0] - 1, 'newest-message control must leave the answer unobstructed'
     jump.click()
     assert distance_from_bottom(page) <= 48
     assert_clean(h)
