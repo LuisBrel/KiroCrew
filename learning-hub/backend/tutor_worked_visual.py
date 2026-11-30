@@ -97,7 +97,7 @@ _CONV_OUTSIDE_WIDGET = re.compile(
     r"(?:multiply|divide) (?:the )?(?:input|kernel|image)(?: coefficients)? by\s+\d|"
     r"(?:implement|program) (?:a|an|the) (?:widget|simulator|stepper)|"
     r"(?:source|javascript|typescript|python|html|react) code|"
-    r"(?:write|show|give me) (?:the |some )?(?:code|implementation)|"
+    r"(?:write|show|give me|include|provide|supply|return) (?:the |some |an? |your |its )?(?:code|implementation)|"
     r"(?:no|skip|omit|without|(?:do not|don['’]t) (?:show|make|build|include)) (?:the |an? )?"
     r"(?:widget|simulator|stepper)|(?:just|only) (?:plain )?text)\b", re.I,
 )

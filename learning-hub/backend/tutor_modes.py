@@ -1051,6 +1051,8 @@ def coaching_frame(
         direction += (" The app supplies a cross-correlation stepper with the learner's exact input, kernel, stride and padding. "
                       "The installed stepper multiplies each input window by the kernel as written, in cross-correlation order. "
                       "Keep the kernel orientation unchanged. Compare the requested windows using their actual products. "
+                      "Next step advances one window. Describe that control and the displayed dot product. "
+                      "Leave out comparison panels, reset buttons or other controls the stepper does not offer. "
                       "Leave simulator markup and application implementation to the app.")
     elif worked_visual:
         direction += (" The app supplies the interactive chart for this exact worked problem. "

@@ -34,3 +34,52 @@ def test_widget_preserves_learner_kernel_and_advances_the_actual_dot_product(har
     card.get_by_role("button",name="Next step").press("Enter")
     expect(card.locator(".lh-sim-readout")).to_have_text(re.compile(rf'Out\[0,1\].*= {second}\s+\(step 2/'))
     assert_clean(context)
+
+
+def test_source_disclosure_and_exact_placeholder_stay_scoped_to_authoritative_turn(harness, tmp_path):
+    question = ("An interactive cross-correlation stepper with no flip. Input [[2,-1,0,3],[1,4,2,-2],[0,3,5,1]]. "
+                "Kernel [[0,2],[-1,0.5]], stride 1, zero padding of 1.")
+    visual = select("computer-vision", question, "default", "default")
+    html = '<!doctype html>\n<html lang="en"><body>\n<script>window.__executed=true</script>\n<p>Example</p>\n</body></html>'
+    snippet = '<p>A small HTML example.</p>'
+    marker = '<lh-sim type="conv2d-stepper" image="[[2,-1,0],[1,4,2],[0,3,5]]"></lh-sim>'
+    other = '<lh-sim type="some-other-widget"></lh-sim>'
+    ambiguous = '<lh-sim type="conv2d-stepper" name="some-other-widget"></lh-sim>'
+    answer = (f"Try the actual stepper.\n\n```html\n{html}\n```\n\nThe dot product follows.\n\n"
+              f"{marker}\n\n{other}\n\n{ambiguous}\n\n```html\n{snippet}\n```")
+    rows = [
+        {"role": "user", "seq": 1, "content": question, "meta": {"learningHubWorkedVisual": visual}},
+        {"role": "assistant", "seq": 2, "content": answer, "meta": {"turn_stats": {"stop_reason": "stop"}}},
+        {"role": "done", "seq": 3},
+        {"role": "user", "seq": 4, "content": "Give me the full page source and explain this widget tag."},
+        {"role": "assistant", "seq": 5, "content": f"```html\n{html}\n```\n\n{marker}",
+         "meta": {"turn_stats": {"stop_reason": "stop"}}},
+        {"role": "done", "seq": 6},
+    ]
+    init = "Object.defineProperty(navigator, 'clipboard', {value: {writeText: async t => {window.__copied=t}}});"
+    context, page = boot(harness, tmp_path, {"initialRows": rows}, viewport=(390, 844), init=init)
+    replies = page.locator('#lh-panel-tutor .lh-log li[data-role="assistant"]')
+    exact = replies.nth(0)
+    expect(exact.get_by_role("button", name="Next step", exact=True)).to_be_visible()
+    expect(exact.get_by_text("The dot product follows.")).to_be_visible()
+    expect(exact.get_by_text(marker, exact=True)).to_be_hidden()
+    expect(exact.get_by_text(other, exact=True)).to_be_visible()
+    expect(exact.get_by_text(ambiguous, exact=True)).to_be_visible()
+    expect(exact.locator('pre[data-lang="html"]').filter(has_text=snippet)).to_be_visible()
+    detail = exact.locator('[data-part="worked-visual-source"]')
+    expect(detail).to_have_count(1)
+    assert detail.evaluate("el => el.previousElementSibling?.dataset.part") == "worked-visual"
+    copy = detail.get_by_role("button", name="Copy this code", include_hidden=True)
+    expect(copy).to_be_hidden()
+    detail.get_by_text("Generated HTML source", exact=True).press("Enter")
+    expect(copy).to_be_visible()
+    code = detail.locator("pre code").text_content()
+    assert code.strip() == html
+    copy.press("Enter")
+    assert page.evaluate("window.__copied") == code
+    assert page.evaluate("window.__executed ?? false") is False
+    older = replies.nth(1)
+    expect(older.locator('[data-part="worked-visual-source"]')).to_have_count(0)
+    expect(older.get_by_role("button", name="Copy this code")).to_be_visible()
+    expect(older.get_by_text(marker, exact=True)).to_be_visible()
+    assert_clean(context)

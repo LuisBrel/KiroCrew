@@ -206,6 +206,37 @@ export function appendFormattedExplorer(root, result) {
     dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}}));
 }
 
+function typedConv2dPlaceholder(node) {
+  if ([...node.children].some(child => child.tagName !== 'BR')) return false;
+  const marker = /^<lh-sim\s+((?:[a-z][\w-]*\s*=\s*(?:"[^"<>]*"|'[^'<>]*')\s*)+)>\s*<\/lh-sim>$/i.exec(node.textContent.trim());
+  if (!marker) return false;
+  const aliases = [...marker[1].matchAll(/([a-z][\w-]*)\s*=\s*(["'])([\s\S]*?)\2/gi)]
+    .filter(match => /^(?:name|type|sim_id|simulator|sim|id|kind|widget)$/i.test(match[1]));
+  return aliases.length === 1 && aliases[0][3] === 'conv2d-stepper';
+}
+
+function presentConv2d(root, visual) {
+  let placed = false;
+  for (const node of root.querySelectorAll('p, pre.md-code[data-lang="html"]')) {
+    if (node.closest('blockquote,details')) continue;
+    if (node.tagName === 'P') {
+      if (!typedConv2dPlaceholder(node)) continue;
+      if (!placed) node.before(visual);
+      placed = true;
+      node.hidden = true;
+      continue;
+    }
+    const source = node.querySelector('code')?.textContent.trim() || '';
+    if (!/^(?:<!doctype\s+html\s*>\s*)?<html(?:\s[^>]*)?>[\s\S]*<body(?:\s[^>]*)?>[\s\S]*<\/body>\s*<\/html>$/i.test(source)) continue;
+    const block = node.closest('.lh-code') || node;
+    if (!placed) block.before(visual);
+    placed = true;
+    const disclosure = h('details', {dataset: {part: 'worked-visual-source'}}, h('summary', {text: 'Generated HTML source'}));
+    block.replaceWith(disclosure);
+    disclosure.append(block);
+  }
+}
+
 /** Reuse a matching card or add the app's exact learner-selected inputs. */
 export function appendWorkedVisual(root, raw) {
   const target = normalizeSpec(raw);
@@ -235,7 +266,9 @@ export function appendWorkedVisual(root, raw) {
     } catch { /* The existing renderer handles invalid blocks. */ }
   }
   const spec = {sim_id: target.sim_id, title, params: Object.fromEntries(params.map(key => [key, target.params[key]]))};
-  root.append(h('aside', {dataset: {part: 'worked-visual'}, attrs: {'aria-label': 'Learning Hub visual'}},
+  const visual = h('aside', {dataset: {part: 'worked-visual'}, attrs: {'aria-label': 'Learning Hub visual'}},
     h('p', {class: 'lh-small', text: 'Interactive visual from Learning Hub'}),
-    h('section', {class: 'lh-sim lh-sim-host', dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}})));
+    h('section', {class: 'lh-sim lh-sim-host', dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}}));
+  root.append(visual);
+  if (target.sim_id === 'conv2d-stepper') presentConv2d(root, visual);
 }

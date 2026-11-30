@@ -41,6 +41,7 @@ def test_supplied_inputs_reach_tutor_metadata_without_rotation(monkeypatch, ques
     assert "learningHubRequestedExplorer" not in metadata
     assert "multiplies each input window by the kernel as written" in prompt
     assert "Keep the kernel orientation unchanged." in prompt
+    assert "Next step advances one window." in prompt
     assert "Leave simulator markup and application implementation to the app." in prompt
     assert "```lh-sim" not in prompt
     assert prompt.endswith("Learner message:\n" + question)
@@ -67,6 +68,7 @@ def test_supplied_inputs_reach_tutor_metadata_without_rotation(monkeypatch, ques
     ORIGINAL.replace("[[1,0],[0,-1]]", "[[11,0],[0,-1]]"),
     ORIGINAL.replace("[[1,0],[0,-1]]", "[[1,0],[0,true]]"),
     ORIGINAL + " Give me the source code.",
+    ORIGINAL + " Include your implementation.",
     ORIGINAL + " Just text, don't show the widget.",
     ORIGINAL + " No hints or answers.",
     "Use only this message. " + ORIGINAL,
