@@ -7,6 +7,8 @@
  * reply (C26). Routes: api.mjs paths for the app and gateway; the host slot read below. */
 import {paths, friendlyError, ApiError, isSafeId, isSelectableModelId, ROUTED_MODEL_ID} from './api.mjs';
 
+export const isLocalTutorModel = id => typeof id === 'string' && id.startsWith('localmlx/');
+
 /** The native slot read the SDK's own embed uses (host route, not an app route). */
 export const SLOT_PATH = '/api/chat/slots/';
 export const TRANSCRIPT_LIMIT = 200;
@@ -484,7 +486,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   const s = {courseId, topicId, readOnly: false, historyUnavailable: false, activity: '', queued: false, doneSignal: false, phase: 'idle', error: '', slot: null, sessionId: null, rows: [], running: false, pending: [],
     awaiting: false, awaitSince: 0, sending: false, lock: null, notice: '', draft: readDraft(currentStorage, scope), resourceDraft: false,
     everRead: false, readError: '', known: null, inline: [], reading: false, historyCursor: null,
-    model: null, defaultModel: null, models: [], modelsState: 'idle', modelBusy: false,
+    model: null, defaultModel: null, models: [], localModels: [], modelsState: 'idle', modelBusy: false,
     reasoningEffort: '', defaultEffort: '', effortSupported: null, effortLevels: EFFORT_LEVELS.slice(), effortBusy: false,
     history: [], generation: 0, creating: false, carryContext: true, guideLocation,
     stopping: false, stoppedTurn: false, tutorMode: 'auto', modeBusy: false, approach: '', approval: null, approvalBusy: false,
@@ -733,6 +735,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
       // The gateway names the model this course's tutor runs (R15 G4); older gateways do not.
       s.model = typeof t.model === 'string' && t.model ? t.model : null;
       s.defaultModel = typeof t.default_model === 'string' && t.default_model ? t.default_model : s.model;
+      s.localModels = normalizeModels(t.local_models).filter(row => isLocalTutorModel(row.id));
       s.effortSupported = typeof t.effort_supported === 'boolean' ? t.effort_supported : null;
       s.reasoningEffort = typeof t.reasoning_effort === 'string' && EFFORT_LEVELS.includes(t.reasoning_effort.trim().toLowerCase())
         ? t.reasoning_effort.trim().toLowerCase() : '';
@@ -742,7 +745,10 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
         ? t.effort_levels.map(x => String(x || '').trim().toLowerCase()).filter(x => EFFORT_LEVELS.includes(x))
         : EFFORT_LEVELS.slice();
       s.phase = 'ready'; emit();
-      if (s.model) { loadModels(); refreshSelectionCapabilities(s.slot, s.model); }
+      if (s.model) {
+        loadModels();
+        if (!isLocalTutorModel(s.model)) refreshSelectionCapabilities(s.slot, s.model);
+      }
       await Promise.all([refreshArtifacts(true), poll()]);
     } catch (err) {
       if (disposed) return;
@@ -901,11 +907,13 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   /** The models KiroCrew offers (host GET /api/models), read when the picker is opened. */
   async function loadModels() {
     if (!s.model || s.modelsState === 'loading' || s.modelsState === 'ready' || disposed) return;
+    s.models = s.localModels.slice();
     s.modelsState = 'loading'; emit();
     try {
-      s.models = normalizeModels(await api.get(paths.models()));
-      s.modelsState = s.models.length ? 'ready' : 'unavailable';
-    } catch { s.modelsState = 'unavailable'; }
+      const hosted = normalizeModels(await api.get(paths.models())).filter(row => !isLocalTutorModel(row.id));
+      s.models = [...s.localModels, ...hosted];
+    } catch { s.models = s.localModels.slice(); }
+    s.modelsState = s.models.length ? 'ready' : 'unavailable';
     emit();
   }
 
@@ -917,12 +925,14 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
   async function setModel(choice) {
     const target = choice || s.defaultModel;
     if (s.phase !== 'ready' || !s.slot || !s.model || !target || target === s.model || busy()) return false;
-    const listed = s.modelsState === 'ready' && s.models.some(m => m.id === target);
+    const local = isLocalTutorModel(target);
+    const listed = local ? s.localModels.some(m => m.id === target)
+      : s.modelsState === 'ready' && s.models.some(m => m.id === target);
     if (target !== s.defaultModel && !(listed && isSelectableModelId(target))) return false;
     const before = s.model;
     s.modelBusy = true; s.notice = ''; emit();
     try {
-      await api.post(paths.slotModel(s.slot), {model: target});
+      if (!local) await api.post(paths.slotModel(s.slot), {model: target});
     } catch (err) {
       const status = Number(err?.status ?? err?.cause?.status) || 0;
       s.modelBusy = false;
@@ -938,7 +948,7 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     try {
       await api.post(paths.tutorModel(courseId), {slot_key: s.slot, model: target === s.defaultModel ? null : target});
       s.model = target;
-      s.effortSupported = null;
+      s.effortSupported = local ? false : null;
       const targetRow = s.models.find(m => m.id === target) || null;
       if (!modelSupportsEffort(target, targetRow)) {
         s.reasoningEffort = '';
@@ -946,10 +956,12 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
         const validLevels = modelEffortLevels(target, targetRow, s.effortLevels);
         if (s.reasoningEffort && !validLevels.includes(s.reasoningEffort)) s.reasoningEffort = '';
       }
-      refreshSelectionCapabilities(s.slot, target);
+      if (!local) refreshSelectionCapabilities(s.slot, target);
       s.notice = `The tutor now answers with ${labelFor(target)}.`;
     } catch {
-      try { await api.post(paths.slotModel(s.slot), {model: before}); } catch { /* the next resume restores it */ }
+      if (!local && !isLocalTutorModel(before)) {
+        try { await api.post(paths.slotModel(s.slot), {model: before}); } catch { /* the next resume restores it */ }
+      }
       s.notice = `The change could not be saved for this course, so the tutor stays on ${labelFor(before)}.`;
     }
     s.modelBusy = false;

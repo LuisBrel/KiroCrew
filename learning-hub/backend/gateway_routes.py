@@ -32,6 +32,7 @@ importlib.reload(_tutor_decisions)
 from . import tutor_context as _tutor_context
 importlib.reload(_tutor_context)
 from . import tutor_references as _tutor_references
+from . import local_tutor as _local_tutor
 importlib.reload(_tutor_references)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
@@ -124,7 +125,9 @@ def with_model_choice(verified, slot_key):
         return verified
     choice = read_model_choice(slot_key)
     out = {**verified, "default_model": verified["model"]}
-    if choice:
+    if _local_tutor.is_local(choice):
+        out["local_model"] = choice
+    elif choice:
         out["model"] = choice
     return out
 
@@ -240,7 +243,7 @@ def check_slot(slot, course, verified, project):
         or str(getattr(slot, "project", "")) != str(project)
         or (getattr(slot, "memory_store", "") or "") != (verified["memory_store"] or "")):
         raise IsolationError("Course session identity changed; refusing to adopt it")
-    if "model" in verified and getattr(slot, "model", "") != verified["model"]:
+    if "model" in verified and not verified.get("local_model") and getattr(slot, "model", "") != verified["model"]:
         raise IsolationError("Course session model changed; resume to restore its verified model")
 
 
@@ -401,7 +404,7 @@ async def _slot(request, course, verified, key, *, create):
         slot.project = str(project)
         if not await save_slot_off_loop(state, slot, force=True, best_effort=False):
             raise IsolationError("Course workspace migration could not be saved")
-    if create and not slot.running and getattr(slot, "model", "") != verified["model"]:
+    if create and not slot.running and not verified.get("local_model") and getattr(slot, "model", "") != verified["model"]:
         # Resume may repair only the app-owned session's model after all other
         # identity checks; send alone cannot overwrite a changed model.
         check_slot(slot, course, {k: v for k, v in verified.items() if k != "model"}, project)
@@ -436,7 +439,7 @@ async def _slot(request, course, verified, key, *, create):
 async def resume(request, ctx=None):
     try:
         course, verified = await _admit(request)
-        hub, _config = await asyncio.to_thread(load_hub)
+        hub, config = await asyncio.to_thread(load_hub)
         # Verify the canonical record can actually be resumed before native chat.
         record = await asyncio.to_thread(hub.resume, course)
         body = await request.json() if request.can_read_body else {}
@@ -514,8 +517,9 @@ async def resume(request, ctx=None):
             raise IsolationError("Invalid course session binding")
         verified = await asyncio.to_thread(with_model_choice, verified, key)
         _state, slot = await _slot(request, course, verified, key, create=True)
-        active_model = getattr(slot, "model", "") or verified.get("model", "")
-        effort_supported, effort_levels = _slot_effort_capabilities(_state, slot, active_model)
+        active_model = verified.get("local_model") or getattr(slot, "model", "") or verified.get("model", "")
+        effort_supported, effort_levels = ((False, []) if _local_tutor.is_local(active_model)
+                                           else _slot_effort_capabilities(_state, slot, active_model))
         saved_effort = await asyncio.to_thread(read_effort_choice, key)
         desired_effort = saved_effort if (effort_supported and saved_effort and saved_effort in effort_levels) else ""
         if not getattr(slot, "running", False) and (
@@ -535,6 +539,7 @@ async def resume(request, ctx=None):
         payload = {"slot_key": slot.key, "session_id": session_id, "agent": verified["agent"], "status": "ready",
                    "model": active_model,
                    "default_model": verified.get("default_model", verified.get("model", "")),
+                   "local_models": _local_tutor.choices(config),
                    "reasoning_effort": (getattr(slot, "reasoning_effort", "") or desired_effort) if effort_supported else "",
                    "default_reasoning_effort": verified.get("reasoning_effort", "") if effort_supported else "",
                    "effort_supported": effort_supported,
@@ -824,8 +829,14 @@ async def send(request, ctx=None):
         state, slot = await _slot(request, course, verified, key, create=False)
         if slot.running:
             raise IsolationError("Tutor is responding; wait before sending another message")
-        active_model = getattr(slot, "model", "") or verified.get("model", "")
-        effort_supported, effort_levels = _slot_effort_capabilities(state, slot, active_model)
+        local_model = verified.get("local_model")
+        if local_model:
+            _local_tutor.require_model(config, local_model)
+            if resource:
+                raise IsolationError("Local Tutor models currently answer in chat. Choose a hosted model to create resources.")
+        active_model = local_model or getattr(slot, "model", "") or verified.get("model", "")
+        effort_supported, effort_levels = ((False, []) if local_model
+                                           else _slot_effort_capabilities(state, slot, active_model))
         saved_effort = await asyncio.to_thread(read_effort_choice, key)
         prior = await asyncio.to_thread(_tutor_decisions.read, key)
         mode = prior["mode"]
@@ -833,17 +844,19 @@ async def send(request, ctx=None):
         turn_mode = (requested_mode or mode) if mode == _tutor_modes.AUTO and not resource else mode
         prompt, approach, trigger, suggestion, evidence, references = await _turn_prompt(
             hub, course, record, selected, slot, turn_mode, message, resource=resource, voice_available=voice_available,
-            tools=tuple(verified.get("tool_grants") or ()))
+            tools=() if local_model else tuple(verified.get("tool_grants") or ()))
         fresh = await asyncio.to_thread(with_model_choice, await asyncio.to_thread(inspect_host, course), key)
         from kiro_crew.dashboard.chat_runner import _run_chat
         from kiro_crew.dashboard.turn_dispatch import bounded_chat_turn
         async with _SEND_LOCK:
             check_slot(slot, course, fresh, Path(config["state_root"]).resolve(strict=True) / "tutor-workspaces" / course)
+            if local_model != fresh.get("local_model"):
+                raise IsolationError("Tutor model changed before this turn. Resume the conversation before sending.")
             history = not resource and selected.get("carry_context") is not False
             current_grants = tuple(fresh.get("tool_grants") or ())
             if current_grants != tuple(verified.get("tool_grants") or ()):
                 raise IsolationError("Tutor tool availability changed. Send the message again after resuming the course.")
-            if not history and _isolation.KNOWLEDGE_TOOL in current_grants:
+            if not local_model and not history and _isolation.KNOWLEDGE_TOOL in current_grants:
                 raise IsolationError("This turn requires a Tutor installation with shared-library search disabled. The host grants library access to the entire course agent.")
             if slot.running or (getattr(slot, "task", None) and not slot.task.done()):
                 raise IsolationError("Tutor is already responding")
@@ -859,7 +872,7 @@ async def send(request, ctx=None):
             else:
                 decision = await asyncio.to_thread(_tutor_decisions.read, key)
             grant = None
-            if history:
+            if history and not local_model:
                 try:
                     grant = await asyncio.to_thread(_history_grants.issue, course, selected["id"])
                 except (OSError, sqlite3.Error):
@@ -867,12 +880,17 @@ async def send(request, ctx=None):
             if grant:
                 prompt = (f"For this turn's explicitly requested earlier study only, use history_grant {grant} "
                           "with the supplied session_id. Keep the grant out of the learner-facing reply.\n" + prompt)
+            prior_rows = list(getattr(slot, "messages", [])[-24:]) if local_model else []
             if references:
                 slot.append("user", message, meta={"learningHubReferences": references})
             else:
                 slot.append("user", message)
-            task = asyncio.create_task(bounded_chat_turn(_run_with_history_grant(_run_chat, state, slot, prompt, grant),
-                                                        state=state, slot=slot))
+            if local_model:
+                turn = _local_tutor.run(state, slot, model=local_model, config=config, course=course,
+                                        location=selected.get("guide_location"), prompt=prompt, prior_rows=prior_rows)
+            else:
+                turn = _run_with_history_grant(_run_chat, state, slot, prompt, grant)
+            task = asyncio.create_task(bounded_chat_turn(turn, state=state, slot=slot))
             slot.task = task
             state._background_tasks.add(task)
             task.add_done_callback(state._background_tasks.discard)
@@ -941,7 +959,7 @@ async def model(request, ctx=None):
         target = body["model"] if body["model"] not in (None, "") else default
         if not isinstance(target, str) or (target != default and not _selectable_model(target)):
             raise ValueError("Choose one of the listed models")
-        hub, _config = await asyncio.to_thread(load_hub)
+        hub, config = await asyncio.to_thread(load_hub)
         record = await asyncio.to_thread(hub.resume, course)
         selected = next((item for item in record.get("progress", {}).get("sessions", [])
                          if isinstance(item, dict) and not item.get("archived_at") and item.get("slot_key") == body["slot_key"]
@@ -950,11 +968,14 @@ async def model(request, ctx=None):
             raise IsolationError("Stale or foreign course session")
         loose = {k: v for k, v in verified.items() if k != "model"}
         _state, slot = await _slot(request, course, loose, body["slot_key"], create=False)
-        if slot.running:
-            raise IsolationError("Wait for the tutor's answer before changing its model")
-        if getattr(slot, "model", "") != target:
-            raise IsolationError("The session is not running that model yet; switch it first")
-        await asyncio.to_thread(write_model_choice, course, body["slot_key"], None if target == default else target)
+        async with _SEND_LOCK:
+            if slot.running:
+                raise IsolationError("Wait for the tutor's answer before changing its model")
+            if _local_tutor.is_local(target):
+                _local_tutor.require_model(config, target)
+            elif getattr(slot, "model", "") != target:
+                raise IsolationError("The session is not running that model yet; switch it first")
+            await asyncio.to_thread(write_model_choice, course, body["slot_key"], None if target == default else target)
         return web.json_response({"status": "ready", "model": target, "default_model": default})
     except (IsolationError, ValueError, OSError, RuntimeError, ImportError) as exc:
         return web.json_response({"status": "blocked", "error": str(exc)}, status=409)

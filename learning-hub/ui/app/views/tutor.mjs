@@ -21,7 +21,8 @@ import {icon} from '../icons.mjs';
 import {findSection} from '../store.mjs';
 import {friendlyError, plainTitle} from '../api.mjs';
 import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPEAKERS, tutorTopic, historyFrom, TUTOR_MODE_ITEMS,
-  PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool} from '../chat.mjs';
+  PENDING_TUTOR_MODE, EFFORT_LABELS, modelSupportsEffort, modelEffortLevels, defaultEffortForModel, isOwnCourseTool,
+  isLocalTutorModel} from '../chat.mjs';
 import {copyGeminiLivePrompt, voiceOutcomeText} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
@@ -1573,7 +1574,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     attachButton.disabled = s.phase !== 'ready' || input.readOnly;
     newChat.disabled = session.busy() || s.creating || s.phase === 'binding';
     worksheetBtn.disabled = !s.sessionId;
-    const href = s.phase === 'ready' && fullChatHref(s.slot);
+    const href = s.phase === 'ready' && !isLocalTutorModel(s.model) && fullChatHref(s.slot);
     if (href) { fullChat.href = href; fullChat.removeAttribute('aria-disabled'); }
     else { fullChat.removeAttribute('href'); fullChat.setAttribute('aria-disabled', 'true'); }
     note.textContent = s.historyUnavailable ? 'Choose another conversation or start a new one.'
