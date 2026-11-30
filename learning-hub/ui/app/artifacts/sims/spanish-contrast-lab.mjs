@@ -51,10 +51,11 @@ const CONTRASTS = {
 
 export function mount(host, spec, {onWorksheet} = {}) {
   let focus = CONTRASTS[spec.params?.focus] ? spec.params.focus : 'ser_estar';
+  const scene = focus === 'past_aspect' ? spec.params?.scene : null;
   let revealed = false;
 
   const pairBox = h('div');
-  const modeBtns = Object.entries(CONTRASTS).map(([key, cfg]) =>
+  const modeBtns = scene ? [] : Object.entries(CONTRASTS).map(([key, cfg]) =>
     button(cfg.label, {
       cls: 'lh-btn-sm',
       onClick: () => { focus = key; revealed = false; draw(); },
@@ -69,6 +70,15 @@ export function mount(host, spec, {onWorksheet} = {}) {
     const keys = Object.keys(CONTRASTS);
     modeBtns.forEach((b, idx) => b.setAttribute('aria-pressed', String(keys[idx] === focus)));
     revealBtn.textContent = revealed ? 'Hide invariant rule' : 'Reveal invariant rule';
+    revealBtn.setAttribute('aria-expanded', String(revealed));
+    if (scene) {
+      replace(pairBox,
+        h('p', {class: 'lh-sim-scene', text: scene, attrs: {lang: 'es'}}),
+        revealed
+          ? h('p', {class: 'lh-small lh-sim-preview', text: 'El imperfecto presenta el fondo en curso. El indefinido presenta el suceso acotado que hace avanzar la escena.', attrs: {lang: 'es', 'aria-live': 'polite'}})
+          : h('p', {class: 'lh-small', text: '¿Qué acción sirve de fondo y cuál hace avanzar la escena?', attrs: {lang: 'es'}}));
+      return;
+    }
     const cur = CONTRASTS[focus];
     replace(pairBox,
       revealed ? h('p', {class: 'lh-small lh-sim-preview', text: cur.rule}) : null,
@@ -79,7 +89,7 @@ export function mount(host, spec, {onWorksheet} = {}) {
             h('td', null, h('strong', {text: b, attrs: {lang: 'es'}}), h('div', {text: mb})))))));
   }
 
-  const wsBtn = typeof onWorksheet === 'function' ? button('Draft in Scratchpad', {
+  const wsBtn = !scene && typeof onWorksheet === 'function' ? button('Draft in Scratchpad', {
     cls: 'lh-btn-sm', icon: 'note',
     onClick: () => onWorksheet('scratchpad', `Topic: ${spec.title}\nContrast: ${CONTRASTS[focus].label}\n\n1. Sentence A:\n\n2. Sentence B:\n`),
   }) : null;
@@ -87,7 +97,8 @@ export function mount(host, spec, {onWorksheet} = {}) {
   draw();
   replace(host,
     h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: 'Spanish Contrast Lab'})),
-    spec.caption ? h('p', {class: 'lh-small', text: spec.caption}) : null,
+    !scene && spec.caption ? h('p', {class: 'lh-small', text: spec.caption}) : null,
+    scene ? pairBox : null,
     h('div', {class: 'lh-row'}, ...modeBtns, revealBtn, wsBtn),
-    pairBox);
+    scene ? null : pairBox);
 }

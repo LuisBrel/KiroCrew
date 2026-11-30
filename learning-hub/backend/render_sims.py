@@ -47,6 +47,7 @@ _FRAME_SCOPES = ("local", "enclosing", "global", "class", "instance")
 _SPANISH_FOCUS_ALIASES = {
     "preterite_imperfect": "past_aspect",
     "indefinido_imperfecto": "past_aspect",
+    "imperfecto_indefinido": "past_aspect",
     "indicative_subjunctive": "mood_subjunctive",
     "indicativo_subjuntivo": "mood_subjunctive",
 }
@@ -73,7 +74,7 @@ _FLAT_PARAMS = {
     "function-shift-explorer": {"preset", "a", "h"},
     "scope-frame-stepper": {"frames", "steps", "step", "code"},
     "german-syntax-builder": {"sentence_mode", "connector", "clause", "slots", "case_focus"},
-    "spanish-contrast-lab": {"focus", "pair"},
+    "spanish-contrast-lab": {"focus", "pair", "scene", "task"},
     "search-mdp-stepper": {"mode", "algorithm", "algo", "step", "grid", "start", "goal",
                            "rows", "cols", "gamma", "step_reward", "terminals"},
     "cloud-sla-architecture-sim": {"preset", "mode", "topology", "tiers", "services", "replicas",
@@ -548,14 +549,14 @@ def parse_sim(body: str) -> dict | None:
         cfocus = str(params.get("case_focus", "akk")).strip().lower()
         if conn is None or cfocus not in ("nom", "akk", "dat", "gen"):
             return None
-        slots = params.get("slots", {})
+        slots = params.get("slots", {"vorfeld": "Ich", "verb1": "lerne", "mittelfeld": ["heute", "Deutsch"]})
         if not isinstance(slots, dict) or set(slots) - {"vorfeld", "verb1", "mittelfeld", "verb2"}:
             return None
-        vorfeld = _str(slots.get("vorfeld", "Ich"), 40)
-        verb1 = _str(slots.get("verb1", "lerne"), 40, allow_empty=(smode == "nebensatz"))
+        vorfeld = _str(slots.get("vorfeld"), 40)
+        verb1 = _str(slots.get("verb1"), 40, allow_empty=(smode == "nebensatz"))
         verb2 = _str(slots.get("verb2", ""), 40, allow_empty=True)
-        raw_mf = slots.get("mittelfeld", ["heute", "Deutsch"])
-        if vorfeld is None or verb1 is None or verb2 is None or not isinstance(raw_mf, list) or not (1 <= len(raw_mf) <= 6):
+        raw_mf = slots.get("mittelfeld", [])
+        if vorfeld is None or verb1 is None or verb2 is None or not isinstance(raw_mf, list) or len(raw_mf) > 6:
             return None
         mf = []
         for item in raw_mf:
@@ -563,15 +564,20 @@ def parse_sim(body: str) -> dict | None:
             if tok is None:
                 return None
             mf.append(tok)
+        connector = conn or "weil"
+        # Older subordinate layouts put the finite verb in the last slot.
+        if not verb1 and (not verb2 or (vorfeld.casefold() == connector.casefold() and not mf)):
+            return None
         clean_params = {
             "sentence_mode": smode,
-            "connector": conn or "weil",
-            "case_focus": cfocus,
+            "connector": connector,
             "slots": {"vorfeld": vorfeld, "verb1": verb1, "mittelfeld": mf, "verb2": verb2},
         }
+        if "case_focus" in params or "slots" not in params:
+            clean_params["case_focus"] = cfocus
 
     elif sim_id == "spanish-contrast-lab":
-        if set(params) - {"focus"}:
+        if set(params) - {"focus", "scene", "task"}:
             return None
         focus = _str(params.get("focus", "ser_estar"), 24)
         if focus is None:
@@ -581,6 +587,13 @@ def parse_sim(body: str) -> dict | None:
         if focus not in ("ser_estar", "por_para", "past_aspect", "mood_subjunctive", "saber_conocer"):
             return None
         clean_params = {"focus": focus}
+        if "scene" in params:
+            scene = _str(params["scene"], 280)
+            if scene is None or focus != "past_aspect":
+                return None
+            clean_params["scene"] = scene
+        if "task" in params and ("scene" not in clean_params or params["task"] != "classificar_fondo_cambio"):
+            return None
 
     elif sim_id == "search-mdp-stepper":
         algo = None
@@ -871,11 +884,29 @@ def teaching_example(sim_id: str) -> str:
         params = {"center": 0, "radius": 1, "relation": "lt"}
     elif sim_id == "sql-join-explorer":
         params = {"join_type": "LEFT", "left_rows": [{"id": 1}, {"id": 2}], "right_rows": [{"id": 1}]}
+    elif sim_id == "german-syntax-builder":
+        params = {"sentence_mode": "hauptsatz", "connector": "weil",
+                  "slots": {"vorfeld": "Mara", "verb1": "kann", "mittelfeld": ["heute"], "verb2": "schwimmen"}}
+    elif sim_id == "spanish-contrast-lab":
+        params = {"focus": "past_aspect", "scene": "Mientras Ivo cocinaba, llegó el tren."}
     spec = parse_sim(json.dumps({"sim_id": sim_id, "params": params}))
     if spec is None:
         return ""
     body = {key: spec[key] for key in ("sim_id", "title", "params")}
     return "```lh-sim\n" + json.dumps(body, ensure_ascii=False, separators=(",", ":")) + "\n```"
+
+
+def language_teaching_requirements(sim_id: str) -> str:
+    if sim_id == "german-syntax-builder":
+        return ("Use the actual main clause for slots: vorfeld is the first constituent, verb1 is the finite verb, "
+                "mittelfeld holds the other constituents and verb2 holds any nonfinite ending. Put the connector "
+                "only in connector. If asked to change a main clause to a subordinate one, initialize hauptsatz "
+                "so the Nebensatz control performs that change.")
+    if sim_id == "spanish-contrast-lab":
+        return ("For a supplied past-aspect scene, use focus past_aspect and copy the supplied sentence into scene. "
+                "Leave out scene for other contrasts. When the learner asks to reveal the rule with the control, "
+                "leave the rule and classification out of the surrounding answer until reveal.")
+    return ""
 
 
 def sim_fallback_html(body: str) -> str:

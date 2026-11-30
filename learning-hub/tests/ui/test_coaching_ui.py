@@ -232,6 +232,61 @@ def test_frontier_13_simulators_pearl_and_night(harness, tmp_path):
     assert all(r["hydrated"] == "true" for r in out), [r for r in out if r["hydrated"] != "true"]
 
 
+def test_replayed_language_simulators_keep_the_clauses_and_reveal_the_rule(harness, tmp_path):
+    from backend import render_sims
+
+    spanish_scene = "Mientras Rosa leía, sonó el timbre"
+    specs = [
+        {"sim_id": "german-syntax-builder", "params": {
+            "sentence_mode": "nebensatz", "connector": "weil",
+            "slots": {"vorfeld": "weil", "verb1": "", "mittelfeld": ["Niko", "am Dienstag", "länger", "arbeiten"],
+                      "verb2": "muss"}}},
+        {"sim_id": "spanish-contrast-lab", "caption": "Premature model cue",
+         "predict_prompt": "Premature prediction cue",
+         "params": {"focus": "imperfecto_indefinido", "scene": spanish_scene, "task": "classificar_fondo_cambio"}},
+    ]
+    sims_js = (LH / "ui" / "app" / "artifacts" / "sims" / "registry.mjs").resolve().as_uri()
+    page_file = tmp_path / "language-sims.html"
+    page_file.write_text(
+        "<!doctype html><meta charset='utf-8'><main>"
+        + "".join(render_sims.sim_html(json.dumps(spec)) for spec in specs)
+        + "</main>", encoding="utf-8")
+    page = harness(viewport=(1280, 900)).page
+    page.goto(page_file.as_uri())
+    page.evaluate(f"""async () => (await import({json.dumps(sims_js)})).hydrateSimulators(document)""")
+    german, spanish = [page.locator(".lh-sim-host").nth(i) for i in range(2)]
+    assert german.get_attribute("data-hydrated") == spanish.get_attribute("data-hydrated") == "true"
+
+    main = german.get_by_role("button", name="Hauptsatz (V2)")
+    subordinate = german.get_by_role("button", name="Nebensatz", exact=False)
+    line = german.locator(".lh-sim-preview")
+    assert main.get_attribute("aria-pressed") == "true"
+    assert "Niko muss am Dienstag länger arbeiten." in line.inner_text()
+    assert german.get_by_role("table").count() == 0
+    subordinate.click()
+    assert subordinate.get_attribute("aria-pressed") == "true"
+    assert "weil Niko am Dienstag länger arbeiten muss." in line.inner_text()
+    assert "weil weil" not in line.inner_text()
+    main.click()
+    assert "Niko muss am Dienstag länger arbeiten." in line.inner_text()
+
+    reveal = spanish.get_by_role("button", name="Reveal invariant rule")
+    assert spanish_scene in spanish.inner_text()
+    assert "¿Qué acción sirve de fondo" in spanish.inner_text()
+    assert "Premature" not in spanish.inner_text()
+    assert spanish.locator(".lh-sim-preview").count() == 0
+    assert reveal.get_attribute("aria-expanded") == "false"
+    reveal.click()
+    hide = spanish.get_by_role("button", name="Hide invariant rule")
+    assert hide.get_attribute("aria-expanded") == "true"
+    assert spanish_scene in spanish.inner_text()
+    assert "El imperfecto presenta el fondo en curso." in spanish.locator(".lh-sim-preview").inner_text()
+    assert "El indefinido presenta el suceso acotado" in spanish.locator(".lh-sim-preview").inner_text()
+    hide.click()
+    assert spanish.locator(".lh-sim-preview").count() == 0
+    assert spanish_scene in spanish.inner_text()
+
+
 def test_frontier_18_actions_and_scratchpad_worksheet(harness, tmp_path, monkeypatch):
     """Exercise native action dispatch (non-hijack, non-focus, debounce) and scratchpad worksheet."""
     actions_payload = [

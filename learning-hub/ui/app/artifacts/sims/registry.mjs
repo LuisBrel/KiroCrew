@@ -110,6 +110,7 @@ function showSimFallback(host) {
 }
 
 function attachPredictBar(host, spec) {
+  if (spec.sim_id === 'spanish-contrast-lab' && spec.params.scene) return;
   if (!host?.ownerDocument || host.querySelector('[data-part="sim-predict"]')) return;
   const doc = host.ownerDocument;
   const promptText = String(spec?.predict_prompt || PREDICT_PROMPTS[spec?.sim_id] || 'Predict the next state before stepping.');

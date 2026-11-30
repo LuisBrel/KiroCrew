@@ -892,6 +892,8 @@ def coaching_frame(
                           "units from the question. These are sample values. If the explorer cannot represent the "
                           "task, use a labeled sketch or table in the reply. Raw HTML tags display as text.\n"
                           + render_sims.teaching_example(simulator) + "\n")
+            if requirements := render_sims.language_teaching_requirements(simulator):
+                direction += requirements + "\n"
         if simulator == "sequence-tolerance":
             direction += (' For a matching worked example involving 1/n, (-1)^n/n or (-1)^n around zero, use a fenced lh-sim block '
                           'with sim_id "sequence-tolerance" and params {"preset":"reciprocal","epsilon":0.05}. '

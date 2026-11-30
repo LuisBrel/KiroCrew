@@ -283,6 +283,38 @@ def test_simulator_edge_case_matrix(sim_id, fields, expected):
     [spec] = [json.loads(attrs["data-sim-spec"]) for _, attrs, _ in tags if "data-sim-spec" in attrs]
     assert spec["sim_id"] == sim_id
     assert expected.items() <= spec["params"].items()
+
+
+def test_past_aspect_scene_normalizes_the_observed_provider_fields():
+    scene = "Mientras Rosa leía, sonó el timbre"
+    _, tags = _render_widget("lh-sim", {"sim_id": "spanish-contrast-lab",
+                                       "params": {"focus": "imperfecto_indefinido", "scene": scene,
+                                                  "task": "classificar_fondo_cambio"}})
+    [spec] = [json.loads(attrs["data-sim-spec"]) for _, attrs, _ in tags if "data-sim-spec" in attrs]
+    assert spec["params"] == {"focus": "past_aspect", "scene": scene}
+
+
+@pytest.mark.parametrize("fields", [
+    {"focus": "por_para", "scene": "Mientras Rosa leía, sonó el timbre"},
+    {"focus": "past_aspect", "scene": "<details>hint</details>"},
+    {"focus": "past_aspect", "scene": "x" * 281},
+    {"focus": "past_aspect", "scene": "Llovía cuando entramos.", "task": "arbitrary_task"},
+    {"focus": "past_aspect", "task": "classificar_fondo_cambio"},
+])
+def test_spanish_scene_is_bounded_and_keeps_unknown_requests_explicit(fields):
+    payload = json.dumps({"sim_id": "spanish-contrast-lab", "params": fields})
+    fragment = rb.render_text(f"```lh-sim\n{payload}\n```")["html"]
+    assert rb.safe_fragment(fragment) and 'data-part="sim-error"' in fragment
+    assert "data-sim-spec" not in fragment
+
+
+def test_german_two_verb_sentence_keeps_its_empty_middle_and_explicit_starting_mode():
+    _, tags = _render_widget("lh-sim", {"sim_id": "german-syntax-builder",
+                                       "params": {"sentence_mode": "nebensatz", "connector": "dass",
+                                                  "slots": {"vorfeld": "Wir", "verb1": "dürfen", "verb2": "gehen"}}})
+    [spec] = [json.loads(attrs["data-sim-spec"]) for _, attrs, _ in tags if "data-sim-spec" in attrs]
+    assert spec["params"] == {"sentence_mode": "nebensatz", "connector": "dass",
+                              "slots": {"vorfeld": "Wir", "verb1": "dürfen", "mittelfeld": [], "verb2": "gehen"}}
     assert rb.render_sims.parse_sim(json.dumps(spec)) == spec
 
 

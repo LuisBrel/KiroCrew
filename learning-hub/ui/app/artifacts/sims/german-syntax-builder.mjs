@@ -9,10 +9,22 @@ const CASES = {
 };
 
 export function mount(host, spec, {onWorksheet} = {}) {
-  let sentenceMode = spec.params?.sentence_mode === 'nebensatz' ? 'nebensatz' : 'hauptsatz';
-  let connector = spec.params?.connector || 'weil';
+  const connector = spec.params?.connector || 'weil';
   let caseFocus = CASES[spec.params?.case_focus] ? spec.params.case_focus : 'akk';
-  const slots = spec.params?.slots || {vorfeld: 'Heute', verb1: 'lerne', mittelfeld: ['ich', 'mit System', 'Deutsch'], verb2: ''};
+  const showCases = !spec.params?.slots || Boolean(spec.params?.case_focus);
+  const rawSlots = spec.params?.slots || {vorfeld: 'Ich', verb1: 'lerne', mittelfeld: ['heute', 'Deutsch'], verb2: ''};
+  const unsegmented = !rawSlots.verb1 && Boolean(rawSlots.verb2);
+  const hasConnectorSlot = unsegmented && Array.isArray(rawSlots.mittelfeld)
+    && rawSlots.mittelfeld.length > 0 && rawSlots.vorfeld?.toLowerCase() === connector.toLowerCase();
+  // A subordinate-only layout identifies the finite verb but does not split
+  // the nonfinite ending from the middle. Preserve its words without guessing that split.
+  const slots = unsegmented ? {
+    vorfeld: hasConnectorSlot ? rawSlots.mittelfeld[0] : rawSlots.vorfeld,
+    verb1: rawSlots.verb2,
+    mittelfeld: hasConnectorSlot ? rawSlots.mittelfeld.slice(1) : rawSlots.mittelfeld,
+    verb2: '',
+  } : rawSlots;
+  let sentenceMode = !hasConnectorSlot && spec.params?.sentence_mode === 'nebensatz' ? 'nebensatz' : 'hauptsatz';
 
   const clauseBox = h('div', {class: 'lh-sim-clause'});
   const tableBox = h('div');
@@ -21,10 +33,10 @@ export function mount(host, spec, {onWorksheet} = {}) {
     cls: 'lh-btn-sm',
     onClick: () => { sentenceMode = m; draw(); },
   }));
-  const caseBtns = ['nom', 'akk', 'dat', 'gen'].map(c => button(c.toUpperCase(), {
+  const caseBtns = showCases ? ['nom', 'akk', 'dat', 'gen'].map(c => button(c.toUpperCase(), {
     cls: 'lh-btn-sm',
     onClick: () => { caseFocus = c; draw(); },
-  }));
+  })) : [];
 
   function tile(role, text, accent = false) {
     return h('div', {class: `lh-sim-tile${accent ? ' is-accent' : ''}`},
@@ -39,27 +51,30 @@ export function mount(host, spec, {onWorksheet} = {}) {
     const mf = Array.isArray(slots.mittelfeld) ? slots.mittelfeld : [];
     const tiles = [];
     if (sentenceMode === 'hauptsatz') {
-      tiles.push(tile('1. Vorfeld', slots.vorfeld || 'Heute'));
-      tiles.push(tile('2. Finite Verb (V2)', slots.verb1 || 'lerne', true));
-      tiles.push(tile('3. Mittelfeld', mf.join(' · ') || 'ich Deutsch'));
+      tiles.push(tile('1. Vorfeld', slots.vorfeld));
+      tiles.push(tile('2. Finite Verb (V2)', slots.verb1, true));
+      if (mf.length) tiles.push(tile(unsegmented ? '3. Satzrest' : '3. Mittelfeld', mf.join(' · ')));
       if (slots.verb2) tiles.push(tile('End (Satzklammer)', slots.verb2, true));
     } else {
       tiles.push(tile('Connector', connector, true));
-      tiles.push(tile('Subject + Mittelfeld', [slots.vorfeld, ...mf].filter(Boolean).join(' · ')));
-      tiles.push(tile('Final Verb Cluster', [slots.verb2, slots.verb1].filter(Boolean).join(' ') || slots.verb1 || 'lerne', true));
+      tiles.push(tile(unsegmented ? 'Satzrest' : 'Subject + Mittelfeld', [slots.vorfeld, ...mf].join(' · ')));
+      tiles.push(tile(unsegmented ? 'Finite Verb (Ende)' : 'Final Verb Cluster',
+        [slots.verb2, slots.verb1].filter(Boolean).join(' '), true));
     }
     const preview = sentenceMode === 'hauptsatz'
-      ? `${slots.vorfeld || 'Heute'} ${slots.verb1 || 'lerne'} ${mf.join(' ')}${slots.verb2 ? ' ' + slots.verb2 : ''}.`
+      ? `${[slots.vorfeld, slots.verb1, ...mf, slots.verb2].filter(Boolean).join(' ')}.`
       : `…, ${connector} ${[slots.vorfeld, ...mf].filter(Boolean).join(' ')} ${[slots.verb2, slots.verb1].filter(Boolean).join(' ')}.`;
     replace(clauseBox,
       h('div', {class: 'lh-sim-tile-row'}, ...tiles),
       h('p', {class: 'lh-small lh-sim-preview', text: `Live clause: "${preview.replace(/\s+/g, ' ').trim()}"`}));
 
-    const [label, mask, fem, neut, pl] = CASES[caseFocus];
-    replace(tableBox, h('table', {class: 'lh-sim-matrix'},
-      h('thead', null, h('tr', null, h('th', {text: label}), h('th', {text: 'Mask.'}), h('th', {text: 'Fem.'}), h('th', {text: 'Neut.'}), h('th', {text: 'Plural'}))),
-      h('tbody', null, h('tr', {class: 'is-active-row'},
-        h('td', {text: 'Artikel'}), h('td', {text: mask}), h('td', {text: fem}), h('td', {text: neut}), h('td', {text: pl})))));
+    if (showCases) {
+      const [label, mask, fem, neut, pl] = CASES[caseFocus];
+      replace(tableBox, h('table', {class: 'lh-sim-matrix'},
+        h('thead', null, h('tr', null, h('th', {text: label}), h('th', {text: 'Mask.'}), h('th', {text: 'Fem.'}), h('th', {text: 'Neut.'}), h('th', {text: 'Plural'}))),
+        h('tbody', null, h('tr', {class: 'is-active-row'},
+          h('td', {text: 'Artikel'}), h('td', {text: mask}), h('td', {text: fem}), h('td', {text: neut}), h('td', {text: pl})))));
+    }
   }
 
   const wsBtn = typeof onWorksheet === 'function' ? button('Draft in Scratchpad', {
@@ -69,9 +84,9 @@ export function mount(host, spec, {onWorksheet} = {}) {
 
   draw();
   replace(host,
-    h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: 'German Syntax & Kasus'})),
+    h('div', {class: 'lh-sim-head'}, h('strong', {text: spec.title}), h('span', {class: 'lh-badge', text: showCases ? 'German Syntax & Kasus' : 'German Syntax'})),
     spec.caption ? h('p', {class: 'lh-small', text: spec.caption}) : null,
     h('div', {class: 'lh-row'}, ...modeBtns, ...caseBtns, wsBtn),
     clauseBox,
-    tableBox);
+    showCases ? tableBox : null);
 }
