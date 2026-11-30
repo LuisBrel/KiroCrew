@@ -81,7 +81,7 @@ class RouteTests(unittest.IsolatedAsyncioTestCase):
         verified = {"agent": "learning-hub--math-analysis", "memory_store": "", "model": "claude-sonnet-5"}
         with patch.object(m, "_admit", AsyncMock(return_value=("math-analysis", dict(verified)))), \
              patch.object(m, "load_hub", return_value=(hub, {})), \
-             patch.object(m, "with_model_choice", lambda v, k: v), \
+             patch.object(m, "with_model_choice", lambda v, k, config=None: v), \
              patch.object(m, "read_effort_choice", lambda k: None), \
              patch.object(m, "_slot", AsyncMock(return_value=(object(), slot))):
             response = await m.resume(request)
@@ -513,7 +513,7 @@ class LegacySlotMigrationTests(unittest.IsolatedAsyncioTestCase):
         request = types.SimpleNamespace(app={"state": state}, can_read_body=False)
         with patch.object(m, "_admit", AsyncMock(return_value=("math-analysis", {"agent": AGENT, "memory_store": "", "model": PIN}))), \
              patch.object(m, "load_hub", return_value=(hub, {})), \
-             patch.object(m, "with_model_choice", lambda v, k: v), \
+             patch.object(m, "with_model_choice", lambda v, k, config=None: v), \
              patch.object(m, "read_effort_choice", lambda k: None), \
              patch.object(m, "_existing_slot", AsyncMock(side_effect=existing)), \
              patch.object(m, "_slot", AsyncMock(side_effect=fake_slot)):
@@ -581,7 +581,7 @@ class LegacySlotMigrationTests(unittest.IsolatedAsyncioTestCase):
         request = types.SimpleNamespace(app={"state": state}, can_read_body=False)
         with patch.object(m, "_admit", AsyncMock(return_value=("math-analysis", {"agent": AGENT, "memory_store": "", "model": PIN}))), \
              patch.object(m, "load_hub", return_value=(hub, {})), \
-             patch.object(m, "with_model_choice", lambda v, k: v), \
+             patch.object(m, "with_model_choice", lambda v, k, config=None: v), \
              patch.object(m, "read_effort_choice", lambda k: None), \
              patch.object(m, "_existing_slot", AsyncMock(side_effect=existing)), \
              patch.object(m, "_slot", AsyncMock(side_effect=fake_slot)):

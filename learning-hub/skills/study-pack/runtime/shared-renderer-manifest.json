@@ -53,7 +53,7 @@
     "guide_html/learner_view.py": "b8e4cdb1f5a707052f62a923ffa1fb3f5c5387a9e9fdd5d5cd121f99416d72b9",
     "guide_html/markdown.py": "a2371d65b1925f70bb14be3ac65bc591741a4cc8b4206c0fd15e08f238b38f63",
     "guide_html/mathdetect.py": "e512106b8e51d0bfcedf6311f7748c40058ec8d8f63f0cf54c50e277d3369fde",
-    "guide_html/mathml.py": "73b65d5dba00059cca4956102075e9cfc01684dda9144b7f940be86490b6f2b0",
+    "guide_html/mathml.py": "4a80ab4c3d82710564b8fd249d44d242593700932aeeacc9e2e91bd04d89c4f5",
     "guide_html/render.py": "619e0f6cd1963e448dbbda0afc825a0660dfe0e762cc417eb5c1856da2a51046",
     "guide_html/svg/__init__.py": "ed0163a9e5eeb234ad6e5ecaebe0ae4c85f8301b632329817b1c648fa36ce11b",
     "guide_html/svg/arch.py": "bc612de6997f4a21ea0dab67eaf63e7a9457d679adb5e40f2d9c69d9c86e7677",

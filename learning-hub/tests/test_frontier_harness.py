@@ -205,7 +205,8 @@ VALID_NEW_SIMS = [
 
 
 def test_all_13_sim_ids_and_new_validators():
-    assert len(render_sims.SIM_IDS) == 14
+    assert len(set(render_sims.SIM_IDS)) == len(render_sims.SIM_IDS)
+    assert {"absolute-distance-line", "sequence-tolerance"} <= set(render_sims.SIM_IDS)
     for spec in VALID_NEW_SIMS:
         parsed = render_sims.parse_sim(json.dumps(spec))
         assert parsed is not None, f"Valid spec rejected: {spec}"

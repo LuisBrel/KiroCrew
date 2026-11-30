@@ -163,7 +163,7 @@ def test_gateway_frames_the_assessment_and_passes_iu_rules_to_the_turn(monkeypat
 
     monkeypatch.setattr(gateway, "_admit", AsyncMock(return_value=(course, verified)))
     monkeypatch.setattr(gateway, "load_hub", lambda: (hub, {"state_root": str(tmp_path)}))
-    monkeypatch.setattr(gateway, "with_model_choice", lambda identity, _: identity)
+    monkeypatch.setattr(gateway, "with_model_choice", lambda identity, _, config=None: identity)
     monkeypatch.setattr(gateway, "_slot", AsyncMock(return_value=(state, slot)))
     monkeypatch.setattr(gateway, "read_effort_choice", lambda _: None)
     monkeypatch.setattr(gateway, "inspect_host", lambda _: verified)

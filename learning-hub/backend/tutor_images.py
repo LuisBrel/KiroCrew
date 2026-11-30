@@ -13,6 +13,8 @@ import tempfile
 
 import aiohttp
 
+from . import local_tutor
+
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
 MAX_IMAGE_PIXELS = 20_000_000
 MAX_IMAGE_EDGE = 4096
@@ -141,7 +143,7 @@ async def transcribe(image):
                    {'type': 'text', 'text': 'Text Recognition:'},
                ]}]}
     try:
-        async with aiohttp.ClientSession(timeout=timeout, trust_env=False) as client:
+        async with local_tutor.completion_client(timeout) as client:
             async with client.post(LOCAL_VISION, json=request, allow_redirects=False) as response:
                 if response.status != 200:
                     raise ValueError('Local image transcription is unavailable. Try an image-capable Tutor or type the text.')

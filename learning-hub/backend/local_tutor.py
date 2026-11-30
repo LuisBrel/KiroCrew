@@ -83,8 +83,8 @@ def supports_image(model):
     return row is not None and row[3] == "vision"
 
 
-def completion_client():
-    return aiohttp.ClientSession(timeout=_TIMEOUT, trust_env=False)
+def completion_client(timeout=_TIMEOUT):
+    return aiohttp.ClientSession(timeout=timeout, trust_env=False)
 
 
 async def choices(config):
