@@ -33,8 +33,10 @@ from . import tutor_context as _tutor_context
 importlib.reload(_tutor_context)
 from . import tutor_references as _tutor_references
 from . import local_tutor as _local_tutor
+from . import tutor_images as _tutor_images
 importlib.reload(_tutor_references)
 importlib.reload(_local_tutor)
+importlib.reload(_tutor_images)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
 importlib.reload(_tutor_engine)
@@ -600,8 +602,11 @@ def _turn_tool_grants(tools, history):
     return tuple(tool for tool in tools if tool != _isolation.KNOWLEDGE_TOOL and tool.rsplit("/", 1)[-1] not in blocked)
 
 
-async def _run_with_history_grant(run, state, slot, prompt, grant):
+async def _run_with_history_grant(run, state, slot, prompt, grant, *, image_path=None):
     try:
+        if image_path is not None:
+            files = [str(image_path)]
+            return await run(state, slot, prompt, _attachments=files, _attachment_meta={'files': files})
         return await run(state, slot, prompt)
     finally:
         if grant is not None:
@@ -825,8 +830,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
 async def send(request, ctx=None):
     try:
         course, verified = await _admit(request)
+        if (getattr(request, 'content_length', None) or 0) > 6 * 1024 * 1024:
+            raise ValueError('Tutor message and image exceed the upload limit.')
         body = await request.json()
-        if not isinstance(body, dict) or set(body) - {"message", "slot_key", "mode", "resource_request", "voice_available"}:
+        if not isinstance(body, dict) or set(body) - {"message", "slot_key", "mode", "resource_request", "voice_available", "image"}:
             raise ValueError("Expected message and slot_key")
         resource = body.get("resource_request", False)
         voice_available = body.get("voice_available", False)
@@ -836,8 +843,12 @@ async def send(request, ctx=None):
         if "mode" in body and (not _tutor_modes.is_mode(requested_mode) or (resource and requested_mode != _tutor_modes.DEFAULT)):
             return web.json_response({"status": "blocked", "error": "Unknown tutor mode"}, status=400)
         message = body.get("message")
+        if "image" in body and isinstance(message, str) and not message.strip():
+            message = _tutor_images.DEFAULT_IMAGE_QUESTION
         if not isinstance(message, str) or not message.strip() or len(message) > 32000:
             raise ValueError("Message must contain 1–32000 characters")
+        if resource and "image" in body:
+            raise ValueError('Send the image as a regular Tutor message.')
         key = body.get("slot_key")
         hub, config = await asyncio.to_thread(load_hub)
         record = await asyncio.to_thread(hub.resume, course)
@@ -848,7 +859,8 @@ async def send(request, ctx=None):
         state, slot = await _slot(request, course, verified, key, create=False)
         if slot.running:
             raise IsolationError("Tutor is responding; wait before sending another message")
-        local_model = verified.get("local_model")
+        selected_local = verified.get("local_model")
+        local_model = selected_local
         if local_model:
             _local_tutor.require_chat(_local_tutor.require_model(config, local_model))
             if resource:
@@ -857,6 +869,13 @@ async def send(request, ctx=None):
         native_local_alias = _local_tutor.aliases(config).get(active_model) if not local_model else None
         if native_local_alias:
             await _local_tutor.validate_choice(config, native_local_alias, chat=True)
+        image = await asyncio.to_thread(_tutor_images.unpack, body['image']) if 'image' in body else None
+        if image:
+            if _local_tutor.supports_image(local_model or native_local_alias):
+                local_model = local_model or native_local_alias
+            elif local_model or native_local_alias or not _tutor_images.native_input(state, slot, verified):
+                text = await _tutor_images.transcribe(image)
+                return web.json_response({'status': 'confirm-image-text', 'transcription': text})
         effort_supported, effort_levels = ((False, []) if local_model
                                            else _slot_effort_capabilities(state, slot, active_model))
         saved_effort = await asyncio.to_thread(read_effort_choice, key)
@@ -873,7 +892,7 @@ async def send(request, ctx=None):
         from kiro_crew.dashboard.turn_dispatch import bounded_chat_turn
         async with _SEND_LOCK:
             check_slot(slot, course, fresh, Path(config["state_root"]).resolve(strict=True) / "tutor-workspaces" / course)
-            if local_model != fresh.get("local_model"):
+            if selected_local != fresh.get("local_model"):
                 raise IsolationError("Tutor model changed before this turn. Resume the conversation before sending.")
             history = not resource and selected.get("carry_context") is not False
             current_grants = tuple(fresh.get("tool_grants") or ())
@@ -885,6 +904,17 @@ async def send(request, ctx=None):
                 raise IsolationError("Tutor is already responding")
             if (await asyncio.to_thread(_tutor_decisions.read, key))["mode"] != mode:
                 raise IsolationError("Tutor mode changed before this turn. Send the message again using the selected mode.")
+            metadata = {"learningHubReferences": references} if references else {}
+            image_path = None
+            if image:
+                project = Path(config['state_root']).resolve(strict=True) / 'tutor-workspaces' / course
+                image_path = await asyncio.to_thread(_tutor_images.retain, project, slot.key, image)
+                check_slot(slot, course, fresh, project)
+                if slot.running or (getattr(slot, 'task', None) and not slot.task.done()):
+                    raise IsolationError('Tutor is already responding')
+                metadata['learningHubImage'] = {'name': image.name, 'id': image_path.stem}
+                if not local_model:
+                    prompt = _tutor_images.reference(image_path) + '\n\n' + prompt
             if effort_supported and saved_effort is not None and saved_effort in effort_levels:
                 slot.reasoning_effort = saved_effort
             elif not effort_supported:
@@ -904,15 +934,16 @@ async def send(request, ctx=None):
                 prompt = (f"For this turn's explicitly requested earlier study only, use history_grant {grant} "
                           "with the supplied session_id. Keep the grant out of the learner-facing reply.\n" + prompt)
             prior_rows = _local_tutor.same_chat_history(slot, history) if local_model else []
-            if references:
-                slot.append("user", message, meta={"learningHubReferences": references})
+            if metadata:
+                slot.append("user", message, meta=metadata)
             else:
                 slot.append("user", message)
             if local_model:
                 turn = _local_tutor.run(state, slot, model=local_model, config=config, course=course,
-                                        study=local_source, prompt=prompt, prior_rows=prior_rows)
+                                        study=local_source, prompt=prompt, prior_rows=prior_rows,
+                                        **({'image': image} if image else {}))
             else:
-                turn = _run_with_history_grant(_run_chat, state, slot, prompt, grant)
+                turn = _run_with_history_grant(_run_chat, state, slot, prompt, grant, image_path=image_path)
             task = asyncio.create_task(bounded_chat_turn(turn, state=state, slot=slot))
             slot.task = task
             state._background_tasks.add(task)
@@ -943,6 +974,22 @@ async def _decision_session(request, body, fields):
     verified = await asyncio.to_thread(with_model_choice, verified, key, config)
     await _slot(request, course, verified, key, create=False)
     return key
+
+
+async def tutor_image(request, ctx=None):
+    try:
+        course, verified = await _admit(request)
+        hub, config = await asyncio.to_thread(load_hub)
+        key = request.query.get('slot_key', '')
+        record = await asyncio.to_thread(hub.resume, course)
+        if not key.startswith('learning-' + course + '-') or _bound_session(record, key, verified['agent']) is None:
+            raise IsolationError('Image is not part of this course conversation.')
+        project = Path(config['state_root']).resolve(strict=True) / 'tutor-workspaces' / course
+        data = await asyncio.to_thread(_tutor_images.read_retained, project, key, request.match_info['digest'])
+        return web.Response(body=data, content_type='image/png', headers={'Cache-Control': 'private, no-store',
+                                                                         'X-Content-Type-Options': 'nosniff'})
+    except (IsolationError, ValueError, OSError):
+        return web.json_response({'error': 'Tutor image unavailable'}, status=404)
 
 
 async def mode(request, ctx=None):
@@ -1168,6 +1215,7 @@ def register_routes(ctx):
     return [AppRoute("POST", "/tutor/{course_id}/resume", resume),
             AppRoute("GET", "/tutor/{course_id}/models", models),
             AppRoute("POST", "/tutor/{course_id}/send", send), AppRoute("POST", "/tutor/{course_id}/model", model),
+            AppRoute("GET", "/tutor/{course_id}/image/{digest}", tutor_image),
             AppRoute("POST", "/tutor/{course_id}/effort", effort),
             AppRoute("POST", "/tutor/{course_id}/mode", mode),
             AppRoute("POST", "/tutor/{course_id}/suggestion", suggestion),

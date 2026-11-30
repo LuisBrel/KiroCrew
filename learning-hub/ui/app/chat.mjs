@@ -214,6 +214,10 @@ export function normalizeRows(data) {
     if (role === 'user') {
       const references = normalizeCourseReferences(m.meta?.learningHubReferences);
       if (references.length) row.references = references;
+      const image = m.meta?.learningHubImage;
+      if (typeof image?.name === 'string' && image.name.length <= 100 && /^[a-f0-9]{64}$/.test(image.id)) {
+        row.image = {name: image.name, id: image.id};
+      }
     }
     if (row.role === 'error') row.retrying = /^transient_(?:throttle_)?(?:retrying|resuming)$/.test(m.meta?.notice || '')
       || (!m.meta?.notice && /^⟳.*(?:retrying|resuming)/i.test(row.content));
@@ -783,16 +787,25 @@ export function createChatSession({api, courseId, topicId = null, guideLocation 
     try {
       const result = await api.post(paths.tutorSend(courseId), {message, slot_key: s.slot,
         ...(opts.voiceAvailable === true ? {voice_available: true} : {}),
+        ...(opts.image ? {image: opts.image} : {}),
         ...(resource ? {resource_request: true} : {})});
-      applyTutorTurn(result);
-      if (!resource) offerModeInvitation(result);
       s.sending = false;
-      s.notice = 'Sent. The tutor is answering.';
-      delivered = true;
+      if (opts.image && result?.status === 'confirm-image-text' && typeof result.transcription === 'string') {
+        s.pending = s.pending.filter(x => x !== p);
+        s.awaiting = false;
+        if (!preserveDraft) { s.draft = opts.imageDraft ?? message; saveDraft(); }
+        s.notice = 'Review the local transcription before sending it.';
+        opts.onImageText?.(result.transcription);
+      } else {
+        applyTutorTurn(result);
+        if (!resource) offerModeInvitation(result);
+        s.notice = 'Sent. The tutor is answering.';
+        delivered = true;
+      }
     } catch (err) {
       s.sending = false;
       s.pending = s.pending.filter(x => x !== p);
-      if (!preserveDraft) { s.draft = message; s.resourceDraft = resource; }
+      if (!preserveDraft) { s.draft = opts.imageDraft ?? message; s.resourceDraft = resource; }
       const status = Number(err?.status ?? err?.cause?.status) || 0;
       if (status >= 400 && status < 500) {
         s.awaiting = false;

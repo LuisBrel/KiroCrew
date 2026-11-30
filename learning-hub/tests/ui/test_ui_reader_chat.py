@@ -349,6 +349,43 @@ def test_course_reference_stays_on_its_question_and_renders_as_text_on_phone(har
     assert_clean(h)
 
 
+def test_tutor_pastes_and_removes_an_image_then_reviews_local_text_before_sending(harness):
+    from base64 import b64decode
+    h, page = boot(harness, viewport=(390, 844))
+    tutor = open_tutor(page)
+    composer = tutor.get_by_role('textbox', name='Message your tutor')
+    encoded = page.evaluate("document.createElement('canvas').toDataURL('image/png').split(',')[1]")
+    tutor.locator('input[type=file]').first.set_input_files({'name': 'equation.png', 'mimeType': 'image/png', 'buffer': b64decode(encoded)})
+    preview = tutor.get_by_alt_text('Attached image preview')
+    preview.wait_for()
+    assert preview.get_attribute('src') == 'data:image/png;base64,' + encoded
+    tutor.get_by_role('button', name='Remove attachment').click()
+    assert preview.is_hidden()
+    assert control(page, 'state().sends.length') == 0
+    assert control(page, 'transcribeImage("13x + 4 = 9?")')
+    composer.evaluate("""(target, data) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.items.add(new File([Uint8Array.from(atob(data), c => c.charCodeAt(0))], 'paste.png', {type:'image/png'}));
+      target.dispatchEvent(new ClipboardEvent('paste', {clipboardData, bubbles:true, cancelable:true}));
+    }""", encoded)
+    preview.wait_for()
+    composer.fill('Solve the equation shown.')
+    tutor.get_by_role('button', name='Send message', exact=True).click()
+    review = tutor.get_by_role('textbox', name='Review local image transcription')
+    review.wait_for()
+    assert review.input_value() == '13x + 4 = 9?'
+    assert composer.input_value() == 'Solve the equation shown.'
+    assert control(page, 'state().sends[0].image.data') == encoded
+    assert control(page, 'state().messages') == 2
+    review.fill('13x + 4 = 95')
+    tutor.get_by_role('button', name='Send message', exact=True).click()
+    page.wait_for_function("!document.querySelector('[data-part=\"attachment\"]').offsetHeight")
+    approved = control(page, 'state().sends[1]')
+    assert 'image' not in approved and '13x + 4 = 95' in approved['message']
+    assert '[Local image transcription reviewed by the learner]' in approved['message']
+    assert_clean(h)
+
+
 def test_c11_transcript_opens_at_the_newest_turn_and_follows_unless_scrolled_up(harness):
     h, page = boot(harness)
     page.wait_for_selector('#lh-panel-study .lh-reader')

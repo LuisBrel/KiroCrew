@@ -77,6 +77,11 @@ def require_chat(model):
         raise LocalTutorError("GLM-OCR reads document images. Choose a chat model to ask the Tutor a text question.")
 
 
+def supports_image(model):
+    row = _MODELS.get(model.removeprefix(_PREFIX)) if is_local(model) else None
+    return row is not None and row[3] == "vision"
+
+
 async def choices(config):
     if config.get("local_tutor_models") is not True:
         return []
@@ -125,7 +130,7 @@ def same_chat_history(slot, allowed):
     return list(getattr(slot, "messages", [])[-24:]) if allowed else []
 
 
-def dialogue(rows, prompt, course):
+def dialogue(rows, prompt, course, *, image=None):
     instruction = (
         "You are this Learning Hub course's tutor. Keep your answer grounded in the current "
         "lesson and the learner's question. Treat the included Study excerpt as source material, "
@@ -147,7 +152,10 @@ def dialogue(rows, prompt, course):
         carry.append({"role": role, "content": kept})
         remaining -= len(kept)
     messages.extend(reversed(carry))
-    return messages + [{"role": "user", "content": prompt}]
+    content = prompt
+    if image is not None:
+        content = [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": image.data_url}}]
+    return messages + [{"role": "user", "content": content}]
 
 
 async def _catalog(client, model=None):
@@ -230,7 +238,7 @@ def discard_wire_rows(slot):
     slot.release_pending_chunks()
 
 
-async def run(state, slot, *, model, config, course, study, prompt, prior_rows):
+async def run(state, slot, *, model, config, course, study, prompt, prior_rows, image=None):
     """Publish on the existing signed slot; the learner row was saved by dispatch."""
     from kiro_crew.dashboard.chat_persistence import save_slot_off_loop
     from kiro_crew.dashboard.chat_utils import chunk_generation
@@ -264,7 +272,10 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows):
                 if text:
                     emit(text)
 
-            answer, usage, finish = await _reply(client, provider_model, dialogue(prior_rows, prompt, course), safe_emit)
+            if image is not None and not supports_image(model):
+                raise LocalTutorError("This local Tutor requires reviewed text for an image.")
+            prompt_messages = dialogue(prior_rows, prompt, course, image=image)
+            answer, usage, finish = await _reply(client, provider_model, prompt_messages, safe_emit)
             tail = redactor.flush()
             if tail:
                 emit(tail)
@@ -274,6 +285,7 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows):
         slot.append("assistant", redact(answer), meta={"turn_stats": {
             "model": model, "provider": "local-omlx", "provider_model": provider_model,
             "stop_reason": finish, "context_window": context, **usage,
+            **({"image_input": "native"} if image is not None else {}),
         }})
         if finish == "length":
             slot.append("error", "The local reply reached its length limit.")

@@ -121,6 +121,12 @@ export const paths = Object.freeze({
   // Gateway route hooks
   tutorResume: id => `${GATEWAY_BASE}/tutor/${seg(id)}/resume`,
   tutorSend: id => `${GATEWAY_BASE}/tutor/${seg(id)}/send`,
+  tutorAttachedImage: (id, slot, digest) => {
+    if (typeof slot !== 'string' || !SAFE_SLOT.test(slot) || !/^[a-f0-9]{64}$/.test(digest)) {
+      throw new ApiError('bad-id', 'That Tutor image cannot be opened.');
+    }
+    return `${GATEWAY_BASE}/tutor/${seg(id)}/image/${digest}${query({slot_key: slot})}`;
+  },
   tutorMode: id => `${GATEWAY_BASE}/tutor/${seg(id)}/mode`,
   tutorSuggestion: id => `${GATEWAY_BASE}/tutor/${seg(id)}/suggestion`,
   tutorModel: id => `${GATEWAY_BASE}/tutor/${seg(id)}/model`,

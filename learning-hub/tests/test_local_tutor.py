@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from backend import local_tutor
+from backend import local_tutor, tutor_images
 
 
 INKLING = "inkling-2-mini-oq4e-mtp"
@@ -94,6 +94,19 @@ def test_only_visible_same_conversation_history_is_forwarded():
     assert request[-1]["content"] == "Current question"
     assert all("Internal tool data" not in row["content"] for row in request)
     assert "conditioning set" in request[0]["content"] and "cannot call tools" not in request[-1]["content"]
+
+
+def test_vision_models_get_pixels_in_the_current_message_only():
+    image = tutor_images.TutorImage("worksheet.png", "image/png", b"test")
+    rows = [{"role": "user", "content": "Earlier question"}]
+    messages = local_tutor.dialogue(rows, "Read the screenshot", "statistics", image=image)
+    assert messages[-2] == rows[0]
+    assert messages[-1] == {"role": "user", "content": [
+        {"type": "text", "text": "Read the screenshot"},
+        {"type": "image_url", "image_url": {"url": "data:image/png;base64,dGVzdA=="}},
+    ]}
+    assert all(local_tutor.supports_image(model) for model in (INKLING, OCCAMY))
+    assert not any(local_tutor.supports_image(model) for model in (TIEL, SOLSTICE, OCR))
 
 
 def test_local_activities_and_the_terminal_stream_window_remain_bounded():
