@@ -35,10 +35,12 @@ from . import tutor_references as _tutor_references
 from . import local_tutor as _local_tutor
 from . import tutor_images as _tutor_images
 from . import tutor_worked_visual as _tutor_worked_visual
+from . import spanish_practice as _spanish_practice
 importlib.reload(_tutor_references)
 importlib.reload(_local_tutor)
 importlib.reload(_tutor_images)
 importlib.reload(_tutor_worked_visual)
+importlib.reload(_spanish_practice)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
 importlib.reload(_tutor_engine)
@@ -698,7 +700,16 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 scope["iu_guidelines"]["active_assessment_mode"] = approach
         if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards:
             try:
-                suggestion = _coaching_engine.choose_handoff(brief, intent, auto=mode == _tutor_modes.AUTO)
+                response_type = (_spanish_practice.requested_type(message, intent)
+                                 if reply_metadata is not None and section
+                                 and _spanish_practice.available(course, section["id"])
+                                 and _tutor_modes.withholds_teaching_reference(message) else None)
+                if response_type:
+                    candidate = _spanish_practice.offer(section["title"], response_type)
+                    if action := _tutor_modes.validate_action_item(candidate["action"]):
+                        suggestion = {**candidate, "action": action}
+                else:
+                    suggestion = _coaching_engine.choose_handoff(brief, intent, auto=mode == _tutor_modes.AUTO)
             except (OSError, ValueError, RuntimeError, TypeError, KeyError, sqlite3.Error):
                 _logger.warning("Tutor handoff availability could not be resolved", exc_info=True)
 
@@ -767,6 +778,12 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             course_id=course, user_message=message, decision_trigger=trigger,
             turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
             handoff_available=suggestion is not None, worked_visual=worked_visual)
+        if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
+            tail += (" The optional Learning Hub tense contrast activity supplies the practice item for this turn, "
+                     "including the stimuli and response controls. The chat reply can point to that activity. "
+                     "Keep sample conjugations, tense cues and solutions out of chat "
+                     "until the learner attempts the activity. Answer any question about what an attempt demonstrates, "
+                     "and keep the timing stated by the learner.")
     if create_flashcards:
         if f"@learning-hub:{course}" in model_tools:
             import practice

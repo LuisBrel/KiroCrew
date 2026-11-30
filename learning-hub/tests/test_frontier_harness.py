@@ -34,6 +34,7 @@ VALID_ACTIONS = [
     {"kind": "switch_mode", "label": "Switch to Coach", "params": {"mode": "coach"}},
     {"kind": "draft_reminders_preview", "label": "Preview reminders", "params": {"cadence": "daily", "minutes": 20}},
     {"kind": "start_quiz", "label": "Quiz me", "params": {"scope": "section:s-u1-1", "count": 5}},
+    {"kind": "start_tense_contrast", "label": "Tense contrast", "params": {"section_id": "s-11-3", "response_type": "recognition"}},
     {"kind": "open_guided_study", "label": "Guided study", "params": {"section_id": "s-u1-1", "phase": "warm_up"}},
     {"kind": "run_worked_solution", "label": "Worked solution", "params": {"topic": "Convergence", "section_id": "s-u1-1"}},
     {"kind": "run_exam_exercise", "label": "Exam exercise", "params": {"topic": "Monotony", "section_id": "s-u1-1"}},
@@ -47,8 +48,7 @@ VALID_ACTIONS = [
 ]
 
 
-def test_all_18_action_kinds_registered_and_valid():
-    assert len(tutor_modes.ACTION_KINDS) == 20
+def test_all_action_kinds_registered_and_valid():
     assert {a["kind"] for a in VALID_ACTIONS} == set(tutor_modes.ACTION_KINDS)
     assert set(tutor_modes.WORKSHEET_LANGUAGES) == {"python", "sql", "scratchpad"}
     for item in VALID_ACTIONS:
@@ -82,6 +82,8 @@ def test_all_18_action_kinds_registered_and_valid():
         {"kind": "start_trivia", "label": "False count", "params": {"count": False}},
         {"kind": "start_mock_exam", "label": "Bad extra", "params": {"question_count": 999}},
         {"kind": "start_quiz", "label": "Bad scope", "params": {"scope": "universe"}},
+        {"kind": "start_tense_contrast", "params": {"section_id": "s-11-2", "response_type": "production"}},
+        {"kind": "start_tense_contrast", "params": {"section_id": "s-11-3", "response_type": "show_answer"}},
         {"kind": "open_guided_study", "label": "Bad phase", "params": {"phase": "hack_phase"}},
         {"kind": "run_worked_solution", "label": "XSS topic", "params": {"topic": "<img src=x>"}},
         {"kind": "open_section", "label": "<script>alert(1)</script>", "params": {"section_id": "u1"}},

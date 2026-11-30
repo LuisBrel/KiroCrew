@@ -41,6 +41,7 @@ import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-ch
 import {appendWorkedVisual, hydrateSimulators} from '../artifacts/sims/registry.mjs';
 import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
+import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.mjs';
 import {createLessonFind} from '../lesson-find.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
@@ -599,7 +600,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     onClick: () => sendText('Show me the full explanation and worked solution now.')});
   showFullBtn.dataset.part = 'show-full-answer';
   showFullBtn.hidden = true;
+  let tenseDialog = null;
+  const tensePractice = button('Tense contrast', {icon: 'target', onClick: () => showTenseContrast()});
+  tensePractice.hidden = true;
   const actions = h('div', {class: 'lh-chat-actions', attrs: {role: 'group', 'aria-label': 'Quick actions'}, dataset: {part: 'actions'}},
+    tensePractice,
     button('Quiz me', {icon: 'target', title: 'Open a quiz from the current section when available', onClick: () => practise('quiz')}),
     button('Worked solution', {icon: 'check', title: 'Draft a request for a worked example and a check you can try', onClick: () => fill(ACTION_TEXT.worked(topicTitle()))}),
     button('Exam exercise', {icon: 'sparkle', title: 'Draft exam questions with marks and a worked review after you try',
@@ -995,6 +1000,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     open_voice_import: () => openVoicePrompt({initialView: 'ingest'}),
     draft_reminders_preview: () => openOutreachDialog({api, dialog, toast, courseId, initialPreview: 'reminders'}),
     start_quiz: (p, opts) => practise('quiz', {...opts, sectionId: p.section_id}),
+    start_tense_contrast: (p, opts) => p.section_id === TENSE_CONTRAST_SECTION &&
+      opts?.current?.() && showTenseContrast(p.response_type),
     open_guided_study: () => openGuided({focus: false}),
     run_worked_solution: p => fillWithoutHijack(ACTION_TEXT.worked(p.topic || topicTitle())),
     run_exam_exercise: p => fillWithoutHijack(ACTION_TEXT.exam(p.topic || topicTitle())),
@@ -1027,9 +1034,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
   }
 
   // Historical render blocks never choose the learner's mode or open a handoff.
-  // The native suggestion receipt owns the six activities that need an explicit decision.
+  // Native suggestions own activities that require an explicit learner decision.
   const NATIVE_HANDOFFS = new Set(['open_worksheet', 'open_project_studio', 'copy_gemini_prompt',
-    'start_quiz', 'start_mock_exam', 'review_flashcards']);
+    'start_quiz', 'start_mock_exam', 'review_flashcards', 'start_tense_contrast']);
   function appendActions(renderOut, staged) {
     const acts = (Array.isArray(renderOut?.actions) ? renderOut.actions : [])
       .filter(act => Object.hasOwn(LH_ACTION_HANDLERS, act?.kind) && !NATIVE_HANDOFFS.has(act.kind));
@@ -1886,6 +1893,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     return true;
   }
 
+  function showTenseContrast(responseType) {
+    if (tensePractice.hidden || !visible || tutorSectionId() !== TENSE_CONTRAST_SECTION) return false;
+    const {handle, opened} = openTenseContrast({api, dialog, win}, TENSE_CONTRAST_SECTION, responseType);
+    tenseDialog = handle;
+    handle.done.then(() => { if (tenseDialog === handle) tenseDialog = null; });
+    return opened;
+  }
+
   /** Quiz, flashcards, trivia, mixed practice, and steps via Practice's model inside Tutor. */
   async function practise(kind, opts = {}) {
     const id = store.get().course.id;
@@ -2040,10 +2055,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   function onState(st, prev) {
     if (st.course.state !== 'ready' || st.course.id !== st.route.course) {
+      tensePractice.hidden = true;
+      tenseDialog?.close();
       if (visible) { visible = false; chatFind.setPane(null); session?.setActive(false); }
       return;
     }
     const nowVisible = st.route.view === 'tutor';
+    tensePractice.hidden = !(nowVisible && st.course.id === 'spanish' && st.route.section === TENSE_CONTRAST_SECTION);
+    if (tensePractice.hidden) tenseDialog?.close();
     const nextTopic = tutorTopic(st.course.outline, st.course.detail, st.route.unit, st.route.section);
     const hit = st.route.unit ? findSection(st.course.outline, st.route.unit, st.route.section) : null;
     const location = hit?.unit ? {unit: hit.unit.id, section: hit.section?.id || null} : null;
@@ -2101,6 +2120,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
 
   return () => {
     offStore();
+    tenseDialog?.close();
     chatFind.dispose();
     chatFind.trigger.remove();
     win.removeEventListener('resize', fitChat);

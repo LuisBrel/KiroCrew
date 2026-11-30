@@ -98,6 +98,7 @@ export const paths = Object.freeze({
     return `${API_BASE}/tutor/proposals/${seg(proposalId)}/${action}`;
   },
   practice: id => `${course(id)}/practice`,
+  tenseContrast: (id, sectionId) => `${course(id)}/practice/tense-contrast${query({section_id: sectionId})}`,
   cardReview: cardId => `${API_BASE}/practice/cards/${seg(cardId)}/review`,
   assessmentGrade: () => `${API_BASE}/practice/assessments/grade`,
   mixedPractice: () => `${API_BASE}/practice/mixed`,

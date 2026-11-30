@@ -42,6 +42,7 @@ ACTION_KINDS: tuple[str, ...] = (
     "draft_reminders_preview",
     # Full toolbar & practice modal triggers (9 new)
     "start_quiz",
+    "start_tense_contrast",
     "open_guided_study",
     "run_worked_solution",
     "run_exam_exercise",
@@ -65,6 +66,7 @@ ACTION_DEFAULT_LABELS = {
     "switch_mode": "Switch tutor mode",
     "draft_reminders_preview": "Preview Apple Reminders",
     "start_quiz": "Quiz me",
+    "start_tense_contrast": "Tense contrast",
     "open_guided_study": "Open Guided study",
     "run_worked_solution": "Worked solution",
     "run_exam_exercise": "Exam exercise",
@@ -324,6 +326,11 @@ def validate_action_item(raw: object) -> dict | None:
             if type(mins) is not int or not 5 <= mins <= 120:
                 return None
             clean_params["minutes"] = mins
+    elif kind == "start_tense_contrast":
+        if (set(raw_params) != {"section_id", "response_type"} or raw_params["section_id"] != "s-11-3"
+                or raw_params["response_type"] not in ("production", "recognition")):
+            return None
+        clean_params = dict(raw_params)
     elif kind in ("start_quiz", "start_trivia", "start_mixed_practice"):
         bounds = (1, 25) if kind == "start_quiz" else ((3, 20) if kind == "start_trivia" else (3, 18))
         allowed_keys = {"section_id", "count"} | ({"scope"} if kind == "start_quiz" else set())

@@ -51,6 +51,7 @@ import plan
 import practice
 import project_studio
 import pz_readiness
+import spanish_practice
 
 
 def _opt_int(value, default: int, field: str) -> int:
@@ -603,6 +604,16 @@ def dispatch_tutor(hub, method, parts, payload, query, *, guideline_fetcher=None
             return practice.save_set(course, body["scope"], body["kind"], body.get("items"),
                                      body.get("source", "guide"), title=body.get("title"))
         raise KeyError("Unknown tutor route")
+    if len(parts) == 4 and parts[0] == "courses" and parts[2:] == ["practice", "tense-contrast"]:
+        course = _course(parts[1])
+        if method == "GET" and set(params) == {"section_id"}:
+            return spanish_practice.exercises(course, params["section_id"])
+        if method == "POST":
+            _no_query(params)
+            fields = ("section_id", "activity_id", "response_type", "answers")
+            body = _body(payload, fields, fields)
+            return spanish_practice.check(course, body["section_id"], body["activity_id"], body["response_type"], body["answers"])
+        raise KeyError("Unknown practice route")
     if parts == ["practice", "mixed"]:
         if method != "POST":
             raise KeyError("Unknown tutor route")
