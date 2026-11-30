@@ -734,6 +734,10 @@ def coaching_frame(
                           "present the forms to identify and leave their labels blank. If asked what a correct response "
                           "would show, describe what the learner demonstrated on this item without naming which form "
                           "belongs to either use or giving a clue about either blank.")
+            if course_id == "spanish":
+                direction += (" When asked what success would show, use a neutral, item-specific sentence such as: "
+                              "'Acertar sin ayuda aportaría evidencia de que puedes aplicar el contraste en esta situación.' "
+                              "Use the learner's requested language. Leave tense names and the tested rule out of this sentence.")
     elif course_id == "cloud-computing" and unaided:
         direction += (" For a new numerical availability task, specify which components or combinations must be up "
                       "and which probabilities are conditional. State any independence assumptions needed for a "

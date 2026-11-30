@@ -877,6 +877,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "of any step. Attribute demonstrated understanding to the learner's own work and state the support used. "
         "A correct unaided attempt shows current performance on that task. An immediate unaided retry still gives "
         "current evidence only. An unaided check after a delay shows performance after that actual delay. "
+        "Even a brief delay of minutes can provide a short-delay observation before the course awards delayed credit. "
+        "Apply the course's eligibility rule separately. "
         "Keep the review timing the learner specifies. Offer a date only when asked to plan a review. "
         "For the course's delayed-retention record, eligibility requires an unaided check in a later session "
         "after the elapsed review interval. For latest_independent_practice, attempted_at is when the attempt happened, "

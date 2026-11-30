@@ -328,7 +328,8 @@ def test_native_prompt_keeps_reference_repairs_in_remediation_and_instruction_ou
     ("spanish", "Ponme un ejercicio de pasado sin pistas. ¿Qué demostraría acertar?",
      ("pair each blank with its own uninflected prompt word",
       "number of blanks, prompt words, and requested answers agree",
-      "without naming which form belongs to either use")),
+      "without naming which form belongs to either use",
+      "Acertar sin ayuda aportaría evidencia de que puedes aplicar el contraste en esta situación.")),
     ("cloud-computing", "Give me an unaided availability task with shared power.",
      ("which components or combinations must be up", "which probabilities are conditional",
       "independence assumptions needed for a unique answer")),
@@ -690,6 +691,7 @@ def test_native_send_persists_the_choice_separately_from_approach(isolated_data,
         prompt = sent[-1]
         assert "Copying alone establishes neither the ability to follow the method nor understanding of any step" in prompt
         assert "A correct unaided attempt shows current performance on that task" in prompt
+        assert "a brief delay of minutes can provide a short-delay observation before the course awards delayed credit" in prompt
         assert "fresh check while comparing assisted and unaided work" in prompt
         assert "Give the task's inputs and say what to submit" in prompt
         assert "Keep the tested rule, procedure, answer, hints, worked examples" in prompt
