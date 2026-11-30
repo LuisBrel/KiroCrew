@@ -22,6 +22,12 @@ _ROUTE_NAMES = ("claude_code", "claude-code", "qwen", "omlx", "local")
 _CATALOG_TIMEOUT = aiohttp.ClientTimeout(total=2.0, connect=1.0)
 _TIMEOUT = aiohttp.ClientTimeout(total=170, connect=4, sock_read=90)
 _MAX_REPLY = 24_000
+_TUTOR_REPLY_TOKENS = 6144
+# Reserve room for the visible answer instead of inheriting oMLX's longer default reasoning.
+_TUTOR_THINKING_TOKENS = {
+    "inkling-2-mini-oq4e-mtp": 2048,
+    "occamy-1.0-oq6e-mtp": 2048,
+}
 _MAX_HISTORY = 14_000
 _TERMINAL = {"stop", "length"}
 _LOCAL_ACTIVITIES = {"start_quiz", "review_flashcards", "start_mock_exam"}
@@ -34,7 +40,12 @@ _PEDAGOGY = {
     "artificial-intelligence": "Name assumptions, objectives and feedback. Separate a model's immediate signal from its longer-term objective.",
     "computer-vision": "State dimensions and conventions, and trace a concrete input before generalizing.",
     "cloud-computing": "Identify the workload and failure domains, then explain the design trade-offs with observable criteria.",
-    "german": "Name the grammar rule with its scope, and give a short idiomatic German example when asked.",
+    "german": (
+        "Name the grammar rule with its scope, and give a short idiomatic German example when asked. "
+        "For declarative main clauses, count constituents for verb-second; the subject has no invariant "
+        "position. In an ordinary modal main clause, distinguish the finite modal from the lexical "
+        "infinitive in the right verb bracket."
+    ),
     "german-c1": "Distinguish register, audience and skill evidence. Explain the effect of alternative idiomatic wording.",
     "spanish": "Explain what the tense or structure conveys in context, with a brief idiomatic example when asked.",
     "communication-business": "Keep the audience, action, responsibility and deadline explicit; preserve the source facts.",
@@ -43,6 +54,10 @@ _PEDAGOGY = {
 
 
 class LocalTutorError(RuntimeError):
+    pass
+
+
+class _EmptyReply(LocalTutorError):
     pass
 
 
@@ -193,7 +208,7 @@ def _usage(value):
             if type(value.get(key)) is int and value[key] >= 0}
 
 
-async def _reply(client, model, messages, on_text, *, structured=False):
+async def _reply(client, model, messages, on_text, *, structured=False, thinking_budget=None):
     request = {
         "model": model, "messages": messages, "stream": True,
         "stream_options": {"include_usage": True},
@@ -201,7 +216,10 @@ async def _reply(client, model, messages, on_text, *, structured=False):
     }
     if structured:
         request.update(response_format={"type": "json_object"}, enable_thinking=False)
-    parts, usage, length, served, finish = [], {}, 0, False, None
+    elif thinking_budget is not None:
+        request.update(max_tokens=_TUTOR_REPLY_TOKENS, enable_thinking=thinking_budget > 0,
+                       thinking_budget=thinking_budget)
+    parts, usage, length, served, started, finish = [], {}, 0, False, False, None
     async with client.post(f"{_BASE}/chat/completions", json=request,
                            allow_redirects=False) as response:
         if response.status != 200 or response.content_type != "text/event-stream":
@@ -234,10 +252,28 @@ async def _reply(client, model, messages, on_text, *, structured=False):
                 if length > _MAX_REPLY:
                     raise LocalTutorError("The local reply exceeded the display limit.")
                 parts.append(delta)
-                on_text(delta)
-    if not served or finish not in _TERMINAL or not "".join(parts).strip():
+                if started:
+                    on_text(delta)
+                elif delta.strip():
+                    on_text("".join(parts))
+                    started = True
+    if not served or finish not in _TERMINAL:
         raise LocalTutorError("The local model did not finish a displayable answer.")
+    if not started:
+        raise _EmptyReply("The local model finished without an answer.")
     return "".join(parts), usage, finish
+
+
+async def _tutor_reply(client, model, messages, on_text):
+    # Both requests share the turn deadline. A terminal blank answer has emitted
+    # no text, so the app can make one answer-only request on the same slot.
+    async with asyncio.timeout(_TIMEOUT.total):
+        try:
+            answer = await _reply(client, model, messages, on_text,
+                                  thinking_budget=_TUTOR_THINKING_TOKENS.get(model))
+        except _EmptyReply:
+            return (*await _reply(client, model, messages, on_text, thinking_budget=0), 2)
+        return (*answer, 1)
 
 
 def discard_wire_rows(slot):
@@ -282,7 +318,7 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
             if image is not None and not supports_image(model):
                 raise LocalTutorError("This local Tutor requires reviewed text for an image.")
             prompt_messages = dialogue(prior_rows, prompt, course, image=image)
-            answer, usage, finish = await _reply(client, provider_model, prompt_messages, safe_emit)
+            answer, usage, finish, attempts = await _tutor_reply(client, provider_model, prompt_messages, safe_emit)
             tail = redactor.flush()
             if tail:
                 emit(tail)
@@ -292,6 +328,7 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
         slot.append("assistant", redact(answer), meta={"turn_stats": {
             "model": model, "provider": "local-omlx", "provider_model": provider_model,
             "stop_reason": finish, "context_window": context, **usage,
+            "provider_attempts": attempts,
             **({"image_input": "native"} if image is not None else {}),
         }})
         if finish == "length":
@@ -300,7 +337,9 @@ async def run(state, slot, *, model, config, course, study, prompt, prior_rows, 
         raise
     except LocalTutorError as exc:
         slot.append("error", str(exc))
-    except (aiohttp.ClientError, asyncio.TimeoutError, OSError, ValueError, KeyError, TypeError, AttributeError):
+    except TimeoutError:
+        slot.append("error", "The local Tutor took too long to answer. Try a shorter question or choose another model.")
+    except (aiohttp.ClientError, OSError, ValueError, KeyError, TypeError, AttributeError):
         _LOG.warning("Local Tutor could not complete a loopback request", exc_info=True)
         slot.append("error", "The local Tutor did not answer. Check that the local model service is running.")
     finally:
