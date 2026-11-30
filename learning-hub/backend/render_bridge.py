@@ -713,7 +713,7 @@ def _scenario_html(eng: dict, body: str, mode: str) -> str:
                     return _SCENARIO_UNAVAILABLE
                 extra = ('<svg class="lh-scenario-swatch" viewBox="0 0 120 36" aria-hidden="true" focusable="false">'
                          f'<rect width="120" height="36" rx="4" fill="{swatch}"></rect></svg>')
-            if "answer" in state:
+            if state.get("answer", "") != "":
                 if not answer:
                     return _SCENARIO_UNAVAILABLE
                 # Hide the figure and associated color along with the answer until the learner opens it.

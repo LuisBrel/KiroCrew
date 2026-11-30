@@ -40,7 +40,7 @@ def guidance(message):
         'input-over-constant for input divided by constant. Exclude zero from a variable denominator range. '
         'Set result.format to percent for a ratio expressed as a percentage, or decimal otherwise. A percent reference '
         'is the raw ratio, such as 0.1 for 10%. If the learner named a fixed comparator, include '
-        '"reference":{"label":"Comparator name","value":0.1} with its actual result. All units are plain text. '
+        '"reference":{"label":"Comparator name","value":0.1} with its actual result. When the learner compares two named cases, vary one as requested and keep the other at its given values as the labeled reference. Compute that reference with the same formula and units. All units are plain text. '
         'If the learner wants to predict before checking, include "prediction":{"target":"result","prompt":"Question"} '
         'for a prediction of the computed quantity. Use target "input" when the learner predicts the input value '
         'that balances or equals a fixed reference. Include that reference and allow the learner’s intended settings '

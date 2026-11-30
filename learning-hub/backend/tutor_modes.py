@@ -898,7 +898,7 @@ def scenario_guidance(mode, message):
         if _PREDICT_AND_REVEAL.search(message):
             shape = ('{"mode":"compare","title":"Shared exercise","states":[{"label":"Starting case","text":"Given information"},'
                      '{"label":"New case","text":"Make your prediction.","answer":"Solution shown after the learner chooses Reveal answer."}]}')
-            pace += (" Use answer for solutions the learner wants to predict first. The app keeps that field hidden "
+            pace += (" Use labels naming the actual alternatives. Use answer for solutions the learner wants to predict first. The app keeps that field hidden "
                      "until the learner selects Reveal answer for that case. Keep answer-bearing labels, diagrams, "
                      "examples and cues out of the visible prompt and surrounding response. Include the full solution in answer.")
         if requests_color_states(message):
@@ -915,7 +915,9 @@ def scenario_guidance(mode, message):
                    '"alt_text":"Describe what the arrows show","nodes":["Input","Process","Output"]}. '
                    'Use a flow only for a sequence or process. When position, direction or distance matters, use a '
                    'labeled spatial sketch in the state text if the figure cannot depict it. Keep fixed reference '
-                   'directions consistent across the states and show what actually changes.')
+                   'directions consistent across the states and show what actually changes. For a spatial comparison, '
+                   'check that each directional claim agrees with its drawn reference frame. State text, including a '
+                   'sketch, must fit in 16 lines and 1,200 characters. Use a short text sketch for unsupported shapes.')
     return (" The learner requested a finite in-chat control. Use this exact structure once, with real content "
             "and the learner's language. " + pace + " The text fields are plain text. A state or reveal explanation "
             "may also include a visual object in the existing visual JSON format, with alt_text. Use it only when "

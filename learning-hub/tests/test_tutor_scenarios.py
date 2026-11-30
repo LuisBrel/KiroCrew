@@ -150,3 +150,13 @@ def test_prediction_keeps_the_swatch_hidden_and_validates_each_color():
         spec["states"][1]["swatch"] = bad
         result = rb.render_text(fence(spec), scenario="compare")["html"]
         assert "could not be displayed" in result and "Both make cyan." not in result
+
+
+def test_open_example_can_leave_its_optional_answer_empty():
+    data = {"mode": "compare", "title": "Scale transposition", "states": [
+        {"label": "Given scale", "text": "Start in C.", "answer": ""},
+        {"label": "New scale", "text": "Predict the accidentals.", "answer": "F sharp and C sharp."},
+    ]}
+    reply = rb.render_text(fence(data), scenario="compare")["html"]
+    assert 'data-mode="compare"' in reply and reply.count("Reveal answer") == 1
+    assert 'hidden><p>F sharp and C sharp.</p>' in reply
