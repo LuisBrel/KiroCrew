@@ -1211,3 +1211,29 @@ def test_requested_worked_visual_follows_only_its_completed_reply(harness, tmp_p
     assert replies.nth(1).locator('[data-part="sim-error"]').count() == 0
     assert replies.locator('[data-part="worked-visual"]').count() == 1
     assert_clean(h)
+
+
+def test_local_formatted_chart_is_bound_to_its_completed_reply(harness, tmp_path):
+    spec = {'sim_id': 'bayes-explorer', 'title': 'Flagged tokens',
+            'params': {'prior': .2, 'sensitivity': .8, 'false_positive_rate': .1, 'population': 2000}}
+    supplied = {'sim_id': spec['sim_id'], 'status': 'ready', 'spec': spec}
+    missing = {'sim_id': spec['sim_id'], 'status': 'unavailable'}
+    def reply(seq, content, result, finish='stop'):
+        return {'seq': seq, 'role': 'assistant', 'content': content,
+                'meta': {'turn_stats': {'stop_reason': finish}, 'learningHubFormattedExplorer': result}}
+    rows = [{'seq': 1, 'role': 'user', 'content': 'Show an interactive flag-count diagram.'},
+            reply(2, 'There are 320 blue and 160 other flagged tokens.\n\n<lh-sim>\n{"simulator":"bayes-explorer"}\n</lh-sim>', supplied),
+            {'seq': 3, 'role': 'user', 'content': 'Try a different example.'},
+            reply(4, 'The starting counts are 8 and 2.', missing),
+            {'seq': 5, 'role': 'user', 'content': 'Continue.'}, reply(6, 'Partial.', supplied, 'length')]
+    h, page = boot(harness, tmp_path, {'initialRows': rows}, viewport=(390, 844))
+    replies = page.locator('#lh-panel-tutor .lh-log li[data-role="assistant"]')
+    widget = replies.nth(0).locator('[data-sim-mounted=true]')
+    widget.wait_for()
+    assert '66.67%' in widget.locator('.lh-sim-readout').inner_text()
+    assert '<lh-sim>' not in replies.nth(0).inner_text()
+    widget.get_by_role('slider', name='Prior P(D)').fill('0.1')
+    assert '47.06%' in widget.locator('.lh-sim-readout').inner_text()
+    assert 'Interactive example unavailable for this reply.' in replies.nth(1).inner_text()
+    assert replies.nth(2).locator('[data-sim-mounted=true]').count() == 0
+    assert_clean(h)

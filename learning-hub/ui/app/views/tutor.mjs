@@ -38,7 +38,7 @@ import {mount as mountJourney} from './journey.mjs';
 import {openWorksheet, worksheetLanguage} from './tutor-worksheet.mjs';
 import {mountTutorHints, tutorHint} from './tutor-hints.mjs';
 import {hydrateChecks, enhanceQuickChips, extractGeminiLiveUrl} from './tutor-checks.mjs';
-import {appendWorkedVisual, hydrateSimulators} from '../artifacts/sims/registry.mjs';
+import {appendFormattedExplorer, appendWorkedVisual, hydrateSimulators} from '../artifacts/sims/registry.mjs';
 import {createProjectQuickCard, hydrateProjectCards, setActiveProject} from './tutor-project.mjs';
 import {openOutreachDialog} from './tutor-outreach.mjs';
 import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.mjs';
@@ -1253,6 +1253,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               messageKey: key.startsWith('m-') || key.startsWith('s-') ? key : '',
             });
             if (next.replyVisual && !staged.dataset.truncated) appendWorkedVisual(staged, next.replyVisual);
+            if (next.formattedExplorer && !next.stopped && !staged.dataset.truncated) appendFormattedExplorer(staged, next.formattedExplorer);
             hydrateSimulators(staged, {onWorksheet: wsHandler});
             if (writable) hydrateProjectCards(staged, async spec => {
               const cid = courseId;

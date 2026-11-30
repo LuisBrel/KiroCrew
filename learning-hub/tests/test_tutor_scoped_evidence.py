@@ -44,7 +44,10 @@ def isolated_data(tmp_path, monkeypatch):
     return tmp_path
 
 
-def test_distinct_due_cards_agree_with_practice_voice_and_brief(isolated_data):
+def test_distinct_due_cards_agree_with_practice_voice_and_brief(isolated_data, monkeypatch):
+    # All entry points must observe the same instant as the three scheduled cards.
+    parse_time = practice.as_datetime
+    monkeypatch.setattr(practice, "as_datetime", lambda now=None: parse_time(now if now is not None else NOW))
     course_id = "math-analysis"
     scope = f"section:{SECTION}"
     cards = [
@@ -360,6 +363,11 @@ def test_review_wait_is_separate_from_actual_elapsed_practice_time(monkeypatch):
 
 @pytest.mark.parametrize("message, withheld", [
     ("Wie kann ich das ohne Notizen üben?", True),
+    ("Keine Lösung vorab.", True),
+    ("Zeige noch keine Musterlösung.", True),
+    ("Stell mir die Aufgabe ohne Antwort.", True),
+    ("Bitte keine Lösungen oder Antworten vorab.", True),
+    ("Welche Lösung schlägst du vor?", False),
     ("Dame un ejercicio de pasado sin apuntes.", True),
     ("Test me without using my notes.", True),
     ("I want to try again. Please don't give me any hints.", True),

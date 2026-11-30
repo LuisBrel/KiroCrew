@@ -25,6 +25,8 @@ function computeMro(byName, cname, memo = new Map()) {
 export function mount(host, spec, {onWorksheet} = {}) {
   const classes = spec.params?.classes || [];
   const byName = new Map(classes.map(c => [c.name, c]));
+  const orders = new Map();
+  for (const c of classes) computeMro(byName, c.name, orders);
   let target = byName.has(spec.params?.target_class) ? spec.params.target_class : (classes[0]?.name || '');
   const methodName = spec.params?.method_name || 'run';
   let step = 0;
@@ -38,23 +40,29 @@ export function mount(host, spec, {onWorksheet} = {}) {
 
   function draw() {
     classBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(classes[i].name === target)));
-    const mro = target ? computeMro(byName, target) : [];
+    const declared = orders.get(target) || [];
+    const mro = [...declared, 'object'];
     step = Math.max(0, Math.min(mro.length - 1, step));
     replace(chainBox, ...mro.map((cname, i) => {
-      const hasM = Boolean(byName.get(cname)?.methods?.includes(methodName));
+      const root = i === declared.length;
+      const hasM = !root && Boolean(byName.get(cname)?.methods?.includes(methodName));
       return h('div', {class: `lh-sim-tile${i === step ? ' is-accent' : ''}`},
         h('span', {class: 'lh-small', text: `MRO #${i + 1}`}),
         h('strong', {text: cname}),
-        h('span', {class: 'lh-small', text: hasM ? `defines .${methodName}()` : `pass-through`}));
+        h('span', {class: 'lh-small', text: root ? 'Python root class' : hasM ? `defines .${methodName}()` : 'pass-through'}));
     }));
-    const winner = mro.find(c => byName.get(c)?.methods?.includes(methodName));
-    readout.textContent = `${target}.__mro__ = (${mro.join(' -> ')}) · first match for .${methodName}(): ${winner || 'not found'}`;
+    const winner = declared.find(c => byName.get(c)?.methods?.includes(methodName));
+    readout.textContent = `${target}.__mro__ = (${mro.join(' -> ')}) · ` + (winner
+      ? `first match for .${methodName}(): ${winner}`
+      : `None of the listed classes defines .${methodName}(). Lookup continues at built-in object.`);
   }
 
   const wsBtn = typeof onWorksheet === 'function' ? button('Run MRO in Worksheet', {
     cls: 'lh-btn-sm', icon: 'code',
     onClick: () => {
-      const code = classes.map(c => `class ${c.name}${c.bases?.length ? `(${c.bases.join(', ')})` : ''}:\n`
+      // Each base has a shorter C3 order than any of its subclasses.
+      const baseFirst = [...classes].sort((a, b) => orders.get(a.name).length - orders.get(b.name).length);
+      const code = baseFirst.map(c => `class ${c.name}${c.bases?.length ? `(${c.bases.join(', ')})` : ''}:\n`
         + (c.methods?.length ? c.methods.map(m => `    def ${m}(self): return "${c.name}.${m}"`).join('\n') : '    pass')).join('\n\n')
         + `\n\nprint([cls.__name__ for cls in ${target}.__mro__])\n`;
       onWorksheet('python', code);

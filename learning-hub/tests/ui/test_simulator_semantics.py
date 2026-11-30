@@ -18,7 +18,7 @@ def mount(page, tmp_path, sim_id, params):
     page.goto(source.as_uri())
     page.evaluate("""async module => {
       const {hydrateSimulators} = await import(module);
-      hydrateSimulators(document.body, {onWorksheet: (_, sql) => { window.worksheetSql = sql; }});
+      hydrateSimulators(document.body, {onWorksheet: (_, source) => { window.worksheetSource = source; }});
     }""", (APP / "ui/app/artifacts/sims/registry.mjs").as_uri())
     return page.locator('[data-sim-mounted="true"]')
 
@@ -35,7 +35,7 @@ def test_join_diagram_and_worksheet_agree_for_nulls_types_and_missing_values(har
         rows = host.locator("tbody tr").evaluate_all("rows => rows.map(r => Array.from(r.cells, c => c.innerText))")
         assert len(rows) == expected
         host.get_by_role("button", name="Open in Worksheet").click()
-        sql = page.evaluate("window.worksheetSql")
+        sql = page.evaluate("window.worksheetSource")
         setup, query = sql.rsplit("SELECT l.*, r.*", 1)
         conn = sqlite3.connect(":memory:")
         try:
@@ -57,3 +57,23 @@ def test_bayes_parameter_controls_reflect_the_actual_probabilities(harness, tmp_
     assert "19.05%" in host.locator(".lh-sim-readout").inner_text()
     sliders.nth(0).fill("0.1")
     assert "0.65%" in host.locator(".lh-sim-readout").inner_text()
+
+
+def test_diamond_stepper_matches_python_and_its_worksheet_runs_in_declaration_order(harness, tmp_path):
+    from contextlib import redirect_stdout
+    from io import StringIO
+
+    page = harness(viewport=(390, 844)).page
+    host = mount(page, tmp_path, "mro-dispatch-stepper", {
+        "classes": [{"name": "D", "bases": ["B", "C"]}, {"name": "B", "bases": ["A"], "methods": ["run"]},
+                    {"name": "C", "bases": ["A"]}, {"name": "A", "methods": ["run"]}],
+        "target_class": "D", "method_name": "run",
+    })
+    host.get_by_role("button", name="Run MRO in Worksheet").click()
+    code = page.evaluate("window.worksheetSource")
+    stdout = StringIO()
+    with redirect_stdout(stdout):
+        exec(code, {})
+    assert stdout.getvalue().strip() == "['D', 'B', 'C', 'A', 'object']"
+    assert "D -> B -> C -> A -> object" in host.locator(".lh-sim-readout").inner_text()
+    assert "first match for .run(): B" in host.locator(".lh-sim-readout").inner_text()

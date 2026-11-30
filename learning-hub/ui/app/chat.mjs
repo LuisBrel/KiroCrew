@@ -254,6 +254,7 @@ export function normalizeRows(data) {
       const reason = m.meta?.turn_stats?.stop_reason || m.meta?.stop_reason || m.meta?.finish_reason;
       if (reason) row.completion = ['stop', 'end_turn', 'complete', 'completed'].includes(reason) ? 'complete' : 'incomplete';
       if (m.stopped || m.meta?.stopped || m.meta?.incomplete) row.completion = 'incomplete';
+      if (row.completion === 'complete' && m.meta?.learningHubFormattedExplorer) row.formattedExplorer = m.meta.learningHubFormattedExplorer;
       latestReply = row;
     } else if (role === 'streaming') {
       latestReply = null;

@@ -572,6 +572,24 @@ _VISUAL_REQUEST = re.compile(
     r"\b(?:interactive|adjustable|slider|diagram|graph|chart|visual(?:ly|ize|ise)?|sketch|"
     r"diagrama|gráfico|esquema|interactiv[oa]|diagramm|schaubild|interaktiv\w*)\b", re.I,
 )
+_INTERACTIVE_REQUEST = re.compile(
+    r"\b(?:interactive|adjustable|slider|interactiv[oa]|interaktiv\w*)\b|"
+    r"\b(?:let me|can I|so I can)\s+(?:adjust|vary|change|drag|move)\b", re.I,
+)
+_DECLINES_EXPLORER = re.compile(
+    r"\b(?:no|without|skip|avoid|omit|don['’]t|do not)\b[^.!?\n]{0,36}"
+    r"\b(?:interactive|slider|widget|simulator|chart|graph|diagram|visual)\b", re.I,
+)
+
+
+def requested_explorer(course_id, message, tools, approach):
+    """Select an installed explorer only for an affirmative interactive teaching request."""
+    if (approach != "default" or not _INTERACTIVE_REQUEST.search(message) or _DECLINES_EXPLORER.search(message)
+            or withholds_teaching_reference(message) or uses_only_supplied_source(message)):
+        return None
+    artifact = match_artifact_binding(course_id, message) or ""
+    sim_id = artifact.removeprefix("lh-sim:")
+    return sim_id if artifact.startswith("lh-sim:") and sim_id in tools.get("simulators", ()) else None
 
 _INSTANCE_DISPATCH = re.compile(
     r"\b(?:(?:method dispatch|method resolution order|mro|overrid\w*|inheritance|inherited methods?|"
@@ -602,7 +620,7 @@ _WITHHOLDS_ANSWER = re.compile(
     r"\b(?:let me|ask me to) predict\b[^.!?\n]{0,55}\bfirst\b|"
     r"\b(?:no|without|withhold|hide|hold(?: back)?|do not|don['’]t)\b(?:\W+\w+){0,5}?\W+"
     r"(?:hints?|answers?|solutions?|help|spoilers?)\b|"
-    r"\b(?:ohne|keine?\w*) (?:lösungen?|antworten?)\b|"
+    r"\b(?:ohne|keine?\w*) (?:(?:muster)?lösung(?:en)?|antwort(?:en)?)\b|"
     r"\b(?:sin|no me (?:des|digas)) (?:soluci[oó]n(?:es)?|respuestas?)\b",
     re.I,
 )
@@ -796,7 +814,8 @@ def coaching_frame(
                           "Check any analogy against the first three terms of the actual sequence. "
                           "Present your own illustration as your own. Attribute an illustration to the study guide "
                           "only when the supplied study excerpt contains it.")
-    elif simulator in tools.get("simulators", []) and intent not in {"lookup", "in_chat"} and not withheld:
+    elif (simulator in tools.get("simulators", []) and not withheld and
+          (intent not in {"lookup", "in_chat"} or requested_explorer(course_id, user_message, tools, current_mode))):
         direction += f" Use the installed {simulator} simulator if it clarifies the current task."
         if _VISUAL_REQUEST.search(user_message):
             direction += (" When this explorer models the requested example, include one working block beside the "

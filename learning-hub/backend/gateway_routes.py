@@ -780,6 +780,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             worked_visual = _tutor_worked_visual.select(course, message, mode, approach)
             if worked_visual:
                 reply_metadata["learningHubWorkedVisual"] = worked_visual
+            elif local:
+                explorer = _tutor_modes.requested_explorer(course, message, brief.get("available_tools") or {}, approach)
+                if explorer:
+                    reply_metadata["learningHubRequestedExplorer"] = explorer
         tail += _tutor_modes.coaching_frame(
             approach, "auto" if mode == _tutor_modes.AUTO else "manual",
             {} if supplied_source_only else _tutor_context.model_coaching_brief(brief),
@@ -1024,6 +1028,8 @@ async def send(request, ctx=None):
                                         study=local_source, prompt=prompt, prior_rows=prior_rows,
                                         supplied_source_only=source_scope is not None,
                                         unaided=_tutor_modes.unassisted_practice(message),
+                                        **({"explorer": metadata["learningHubRequestedExplorer"], "learner_message": message}
+                                           if "learningHubRequestedExplorer" in metadata else {}),
                                         **({'image': image} if image else {}))
             else:
                 turn = _run_with_history_grant(_run_chat, state, slot, prompt, grant, image_path=image_path)

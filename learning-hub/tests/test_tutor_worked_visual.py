@@ -89,3 +89,13 @@ def test_tutor_visual_format_matches_installed_explorers_and_the_learner_request
     for text in ("What does sensitivity mean?", "Give me an independent exercise with a Bayes diagram."):
         frame = coaching_frame("default", "manual", tools, course_id="statistics", intent="walkthrough", user_message=text)
         assert "```lh-sim\n" not in frame
+
+
+def test_interactive_request_is_scoped_to_the_current_course_and_assistance():
+    from backend.tutor_modes import requested_explorer
+    tools = {"simulators": ["bayes-explorer"]}
+    assert requested_explorer("statistics", "Can I vary the prior in this count diagram?", tools, "default") == "bayes-explorer"
+    for q in ("Show a static count diagram for a prior of 10%.", "No interactive graph, explain the prior.",
+              "Give me an independent exercise with an interactive Bayes chart.", "Use only this text: interactive Bayes chart."):
+        assert requested_explorer("statistics", q, tools, "default") is None
+    assert requested_explorer("statistics", "Interactive prior chart please", {}, "default") is None

@@ -72,10 +72,11 @@ export function mount(host, spec, {onWorksheet} = {}) {
     const cur = CONTRASTS[focus];
     replace(pairBox,
       revealed ? h('p', {class: 'lh-small lh-sim-preview', text: cur.rule}) : null,
-      h('table', {class: 'lh-sim-matrix'},
-        h('thead', null, h('tr', null, h('th', {text: 'Form A'}), h('th', {text: 'Meaning A'}), h('th', {text: 'Form B'}), h('th', {text: 'Meaning B'}))),
+      h('table', {class: 'lh-sim-matrix lh-sim-language-pairs'},
+        h('thead', null, h('tr', null, h('th', {text: 'Form A', attrs: {scope: 'col'}}), h('th', {text: 'Form B', attrs: {scope: 'col'}}))),
         h('tbody', null, ...cur.pairs.map(([a, ma, b, mb]) =>
-          h('tr', null, h('td', {text: a}), h('td', {text: ma}), h('td', {text: b}), h('td', {text: mb}))))));
+          h('tr', null, h('td', null, h('strong', {text: a, attrs: {lang: 'es'}}), h('div', {text: ma})),
+            h('td', null, h('strong', {text: b, attrs: {lang: 'es'}}), h('div', {text: mb})))))));
   }
 
   const wsBtn = typeof onWorksheet === 'function' ? button('Draft in Scratchpad', {

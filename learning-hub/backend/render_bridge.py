@@ -993,6 +993,13 @@ def _split_fence_kind(text: str, lang: str, cap: int, prefix: str, *, convert=No
     return "\n".join(out), found
 
 
+def can_append_simulator(text: str, sim_id: str) -> bool:
+    """Keep the simulator limit and avoid duplicates when formatting a local reply."""
+    _, blocks = _split_fence_kind(text, render_sims.SIM_LANG, render_sims.MAX_SIMS, "LHSM",
+                                  convert=render_sims.parse_sim)
+    return len(blocks) < render_sims.MAX_SIMS and all(spec["sim_id"] != sim_id for _, spec in blocks)
+
+
 def _debate_markdown_html(eng: dict, text: str) -> str:
     """``_markdown_html`` with fenced ``lh-debate`` and ``lh-check`` blocks."""
     has_deb = bool(_DEBATE_FENCE.search(text))

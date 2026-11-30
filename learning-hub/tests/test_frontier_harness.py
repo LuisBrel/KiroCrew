@@ -249,6 +249,13 @@ def test_new_sims_fail_closed_on_xss_bounds_and_bools(bad_spec):
     assert render_sims.parse_sim(json.dumps(bad_spec)) is None
 
 
+@pytest.mark.parametrize("cls, method", [("while", "run"), ("__debug__", "run"), ("A", "class")])
+def test_mro_worksheet_labels_are_legal_python_definitions(cls, method):
+    spec = {"sim_id": "mro-dispatch-stepper", "title": "Python lookup", "params": {
+        "classes": [{"name": cls, "methods": [method]}, {"name": "B", "bases": [cls]}]}}
+    assert render_sims.parse_sim(json.dumps(spec)) is None
+
+
 def test_mro_rejects_cycles_and_inconsistent_c3():
     cyclic = {
         "version": 1,

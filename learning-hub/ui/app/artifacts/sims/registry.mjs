@@ -167,17 +167,45 @@ export function hydrateSimulators(root, deps = {}) {
   }
 }
 
+function removePlaceholder(root, simId) {
+  for (const paragraph of root.querySelectorAll('p')) {
+    if (paragraph.closest('blockquote,pre,details') || [...paragraph.children].some(el => el.tagName !== 'BR')) continue;
+    const text = paragraph.textContent.trim();
+    if (!text.startsWith('<lh-sim')) continue;
+    const marker = /^<lh-sim\s+name=(["'])([a-z-]+)\1\s*>\s*<\/lh-sim>$/.exec(text);
+    if (marker?.[2] === simId) { paragraph.remove(); continue; }
+    const body = /^<lh-sim>\s*(\{[\s\S]*\})\s*<\/lh-sim>$/.exec(text);
+    if (!body) continue;
+    try {
+      const parsed = JSON.parse(body[1]);
+      if ((parsed.sim_id || parsed.simulator || parsed.id) === simId) paragraph.remove();
+    } catch { /* Preserve unrelated text. */ }
+  }
+}
+
+export function appendFormattedExplorer(root, result) {
+  if (!result || !Object.hasOwn(SIMS, result.sim_id)) return;
+  const hosts = [...root.querySelectorAll('.lh-sim-host[data-sim-spec]')];
+  if (hosts.length >= 2 || hosts.some(host => {
+    try { return JSON.parse(host.dataset.simSpec).sim_id === result.sim_id; } catch { return false; }
+  })) return;
+  if (result.status === 'unavailable') {
+    removePlaceholder(root, result.sim_id);
+    root.append(h('p', {class: 'lh-small', text: 'Interactive example unavailable for this reply.'}));
+    return;
+  }
+  const spec = result.status === 'ready' && normalizeSpec(result.spec);
+  if (!spec || spec.sim_id !== result.sim_id) return;
+  removePlaceholder(root, result.sim_id);
+  root.append(h('section', {class: 'lh-sim lh-sim-host',
+    dataset: {part: 'sim-host', simSpec: JSON.stringify(spec)}}));
+}
+
 /** Add the app's copy only when the reply lacks the same validated simulator. */
 export function appendWorkedVisual(root, raw) {
   const target = normalizeSpec(raw);
   if (!target || !['absolute-distance-line', 'sequence-tolerance'].includes(target.sim_id)) return;
-  // Some replies put a literal placeholder on its own line. Replace only the
-  // marker for the chart already specified by the app, preserving quoted code.
-  for (const paragraph of root.querySelectorAll('p')) {
-    if (paragraph.childElementCount || paragraph.closest('blockquote,pre,details')) continue;
-    const marker = /^<lh-sim\s+name=(["'])([a-z-]+)\1\s*>\s*<\/lh-sim>$/.exec(paragraph.textContent.trim());
-    if (marker?.[2] === target.sim_id) paragraph.remove();
-  }
+  removePlaceholder(root, target.sim_id);
   const params = target.sim_id === 'absolute-distance-line' ? ['center', 'radius', 'relation'] : ['epsilon', 'preset'];
   for (const host of root.querySelectorAll('.lh-sim-host[data-sim-spec]')) {
     try {

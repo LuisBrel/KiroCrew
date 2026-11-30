@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+import keyword
 import math
 import re
 
@@ -125,6 +126,11 @@ def _c3_merge(seqs: list[list[str]]) -> list[str] | None:
     return out
 
 
+def _python_name(value) -> bool:
+    return (isinstance(value, str) and bool(_IDENT_RE.fullmatch(value.strip()))
+            and not keyword.iskeyword(value.strip()) and value.strip() != "__debug__")
+
+
 def _validate_mro_classes(raw_classes) -> list[dict] | None:
     if not isinstance(raw_classes, list) or not (2 <= len(raw_classes) <= 7):
         return None
@@ -134,7 +140,7 @@ def _validate_mro_classes(raw_classes) -> list[dict] | None:
         if not isinstance(cls, dict) or set(cls) - {"name", "bases", "methods"}:
             return None
         name = cls.get("name")
-        if not isinstance(name, str) or not _IDENT_RE.fullmatch(name.strip()):
+        if not _python_name(name):
             return None
         name = name.strip()
         if name in by_name:
@@ -144,7 +150,7 @@ def _validate_mro_classes(raw_classes) -> list[dict] | None:
             return None
         bases: list[str] = []
         for b in bases_raw:
-            if not isinstance(b, str) or not _IDENT_RE.fullmatch(b.strip()):
+            if not _python_name(b):
                 return None
             bn = b.strip()
             if bn == name or bn in bases:
@@ -155,7 +161,7 @@ def _validate_mro_classes(raw_classes) -> list[dict] | None:
             return None
         methods: list[str] = []
         for m in methods_raw:
-            if not isinstance(m, str) or not _IDENT_RE.fullmatch(m.strip()):
+            if not _python_name(m):
                 return None
             methods.append(m.strip())
         row = {"name": name, "bases": bases, "methods": methods}
@@ -800,7 +806,7 @@ def parse_sim(body: str) -> dict | None:
         names = {c["name"] for c in classes}
         target_cls = _str(params.get("target_class", classes[0]["name"]), 32)
         mname = _str(params.get("method_name", "run"), 32)
-        if target_cls not in names or not mname or not _IDENT_RE.fullmatch(mname):
+        if target_cls not in names or not _python_name(mname):
             return None
         clean_params = {"classes": classes, "target_class": target_cls, "method_name": mname}
 

@@ -321,3 +321,30 @@ def test_cloud_unaided_system_checks_solvability_without_giving_the_method():
     guided = local_tutor.dialogue([], request, "cloud-computing")[0]["content"]
     assert "numerical failure-domain task is solvable" in unaided and "multiply by power availability" not in unaided
     assert "multiply by power availability" in guided
+
+
+def test_explicit_explorer_repairs_only_missing_validated_blocks(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "backend"))
+    from backend import render_sims
+    spec = {"sim_id": "bayes-explorer", "title": "Blue tokens", "params": {"prior": .2, "sensitivity": .8,
+            "false_positive_rate": .1, "population": 2000}}
+    request = AsyncMock(return_value=(json.dumps(spec), {"total_tokens": 31}, "stop"))
+    monkeypatch.setattr(local_tutor, "_reply", request)
+    ready, usage = asyncio.run(local_tutor._format_explorer(None, INKLING, "bayes-explorer", "Vary the prior.",
+                                                          "320 blue and 160 other tokens are flagged.", str))
+    assert ready == {"sim_id": "bayes-explorer", "status": "ready", "spec": spec}
+    assert usage == {"total_tokens": 31} and request.call_count == 1
+    assert request.call_args.kwargs["structured"] is True
+    assert asyncio.run(local_tutor._format_explorer(None, INKLING, "bayes-explorer", "Try the explorer.",
+                                                    render_sims.teaching_example("bayes-explorer"), str)) == (None, {})
+    occupied = "\n".join(render_sims.teaching_example(sim) for sim in ("sequence-tolerance", "absolute-distance-line"))
+    assert asyncio.run(local_tutor._format_explorer(None, INKLING, "bayes-explorer", "Vary it.", occupied, str)) == (None, {})
+    assert request.call_count == 1
+    for bad in [json.dumps({**spec, "sim_id": "sql-join-explorer"}), "{}", json.dumps({**spec, "worksheet_seed": {}})]:
+        request.return_value = (bad, {}, "stop")
+        outcome, _ = asyncio.run(local_tutor._format_explorer(None, INKLING, "bayes-explorer", "Vary it.", "Counts", str))
+        assert outcome == {"sim_id": "bayes-explorer", "status": "unavailable"}
+    request.side_effect = TimeoutError()
+    outcome, _ = asyncio.run(local_tutor._format_explorer(None, INKLING, "bayes-explorer", "Vary it.", "Counts", str))
+    assert outcome["status"] == "unavailable"
