@@ -36,12 +36,18 @@ def test_widget_preserves_learner_kernel_and_advances_the_actual_dot_product(har
     assert_clean(context)
 
 
-def test_source_disclosure_and_exact_placeholder_stay_scoped_to_authoritative_turn(harness, tmp_path):
+@pytest.mark.parametrize('complete_document', [True, False])
+def test_source_disclosure_and_exact_placeholder_stay_scoped_to_authoritative_turn(harness, tmp_path, complete_document):
     question = ("An interactive cross-correlation stepper with no flip. Input [[2,-1,0,3],[1,4,2,-2],[0,3,5,1]]. "
                 "Kernel [[0,2],[-1,0.5]], stride 1, zero padding of 1.")
     visual = select("computer-vision", question, "default", "default")
-    html = '<!doctype html>\n<html lang="en"><body>\n<script>window.__executed=true</script>\n<p>Example</p>\n</body></html>'
-    snippet = '<p>A small HTML example.</p>'
+    if complete_document:
+        html = '<!doctype html>\n<html lang="en"><body>\n<script>window.__executed=true</script>\n<p>Example</p>\n</body></html>'
+    else:
+        explanation = '<p>Read the active 2D window and compare it with the previous one.</p>\n'
+        html = ('<section>\n<h3>Window explorer</h3>\n<button>Next</button>\n'
+                + explanation * 9 + '<script>window.__executed=true</script>\n</section>')
+    snippet = '<button>A small HTML example.</button><script>window.__snippetExecuted=true</script>'
     marker = '<lh-sim type="conv2d-stepper" image="[[2,-1,0],[1,4,2],[0,3,5]]"></lh-sim>'
     other = '<lh-sim type="some-other-widget"></lh-sim>'
     ambiguous = '<lh-sim type="conv2d-stepper" name="some-other-widget"></lh-sim>'
@@ -78,6 +84,7 @@ def test_source_disclosure_and_exact_placeholder_stay_scoped_to_authoritative_tu
     copy.press("Enter")
     assert page.evaluate("window.__copied") == code
     assert page.evaluate("window.__executed ?? false") is False
+    assert page.evaluate("window.__snippetExecuted ?? false") is False
     older = replies.nth(1)
     expect(older.locator('[data-part="worked-visual-source"]')).to_have_count(0)
     expect(older.get_by_role("button", name="Copy this code")).to_be_visible()

@@ -215,6 +215,14 @@ function typedConv2dPlaceholder(node) {
   return aliases.length === 1 && aliases[0][3] === 'conv2d-stepper';
 }
 
+function isGeneratedHtmlSource(source) {
+  if (/^(?:<!doctype\s+html\s*>\s*)?<html(?:\s[^>]*)?>[\s\S]*<body(?:\s[^>]*)?>[\s\S]*<\/body>\s*<\/html>$/i.test(source)) return true;
+  // A substantial HTML fragment with both a script and controls can also implement its own stepper.
+  return source.length >= 600 && source.split('\n').length >= 8
+    && /<script\b[^>]*>[\s\S]*<\/script>/i.test(source)
+    && /<(?:button|input|select|canvas|svg)\b/i.test(source);
+}
+
 function presentConv2d(root, visual) {
   let placed = false;
   for (const node of root.querySelectorAll('p, pre.md-code[data-lang="html"]')) {
@@ -227,7 +235,7 @@ function presentConv2d(root, visual) {
       continue;
     }
     const source = node.querySelector('code')?.textContent.trim() || '';
-    if (!/^(?:<!doctype\s+html\s*>\s*)?<html(?:\s[^>]*)?>[\s\S]*<body(?:\s[^>]*)?>[\s\S]*<\/body>\s*<\/html>$/i.test(source)) continue;
+    if (!isGeneratedHtmlSource(source)) continue;
     const block = node.closest('.lh-code') || node;
     if (!placed) block.before(visual);
     placed = true;
