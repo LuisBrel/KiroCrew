@@ -66,6 +66,82 @@ def listed(slot=SLOT):
     return route("GET", ["courses", COURSE, "content", "creations", slot])["items"]
 
 
+LOCAL_MODEL = "localmlx/inkling-2-mini-oq4e-mtp"
+LOCAL_ID = "fcba9876543210abcdef0000"
+
+
+def focused_local(kind, slot=SLOT, **opts):
+    return cr.create(COURSE, {"slot": slot, "kind": kind, "topic": "Limits of sequences",
+                              "scope": "section:s-1-1", "prompt": "Focus on monotonicity", **opts},
+                     local_model=LOCAL_MODEL, local_request_id=LOCAL_ID)
+
+
+def test_local_deck_claims_its_exact_saved_set_and_is_idempotent(data):
+    from backend import local_decks
+
+    def quiz(question):
+        return {"prompt": question, "answer": "For n ≥ 1, the term shrinks as the denominator grows.",
+                "choices": ["Decreasing", "Increasing", "Alternating", "Constant"], "correct": 0}
+
+    view = focused_local("quiz")
+    key = view["creation_id"]
+    assert view["state"] == "queued" and view["request_text"] is None
+    other = practice.save_set(COURSE, "section:s-1-1", "quiz", [{"prompt": "An unrelated question?",
+                             "answer": "No matches."}], source="tutor")["set"]["set_id"]
+    assert listed()[0]["set_id"] is None
+    assert focused_local("quiz")["creation_id"] == key
+    with pytest.raises(ValueError, match="already used"):
+        focused_local("quiz", prompt="Different focus")
+    with pytest.raises(KeyError):
+        cr.begin_local_deck(COURSE, OTHER_SLOT, key, LOCAL_MODEL)
+    assert cr.begin_local_deck(COURSE, SLOT, key, LOCAL_MODEL)["state"] == "running"
+    assert cr.begin_local_deck(COURSE, SLOT, key, LOCAL_MODEL) is None
+    items = local_decks._parse(json.dumps({"items": [quiz("Which pattern describes 1/n?")]}), "quiz", 1, set())
+    cr.finish_local_deck(COURSE, SLOT, key, items=items)
+    chosen = listed()[0]
+    assert chosen["state"] == "done" and chosen["set_id"] != other
+    assert focused_local("quiz")["set_id"] == chosen["set_id"]
+    saved = next(item for item in practice.list_sets(COURSE)["sets"] if item["set_id"] == chosen["set_id"])
+    assert saved["scope"] == "section:s-1-1" and saved["items"][0]["assessment"]["correct"] == 0
+    assert listed(OTHER_SLOT) == []
+
+
+def test_interrupted_local_deck_save_recovers_the_same_card(data, monkeypatch):
+    view = focused_local("flashcards")
+    key = view["creation_id"]
+    cr.begin_local_deck(COURSE, SLOT, key, LOCAL_MODEL)
+    items = [{"prompt": "What boundedness supports monotone convergence?",
+              "answer": "An increasing sequence needs an upper bound; a decreasing sequence needs a lower bound."}]
+    save = practice.save_set
+
+    def interrupt(*args, **kwargs):
+        save(*args, **kwargs)
+        raise OSError("Interrupted after practice save")
+
+    with monkeypatch.context() as patches:
+        patches.setattr(practice, "save_set", interrupt)
+        with pytest.raises(OSError):
+            cr.finish_local_deck(COURSE, SLOT, key, items=items)
+    assert listed()[0]["state"] == "done"
+    assert len(practice.list_sets(COURSE)["sets"]) == 1
+    assert focused_local("flashcards")["set_id"] == listed()[0]["set_id"]
+
+
+def test_local_deck_rejects_untrusted_ids_or_unusable_items(data):
+    from backend import local_decks
+    from backend.local_tutor import LocalTutorError
+
+    with pytest.raises(LocalTutorError, match="unsupported"):
+        local_decks._parse('{"items":[{"prompt":"What?","answer":"Details","artifact_id":"foreign"}]}',
+                           "flashcards", 1, set())
+    view = focused_local("flashcards")
+    key = view["creation_id"]
+    cr.begin_local_deck(COURSE, SLOT, key, LOCAL_MODEL)
+    cr.finish_local_deck(COURSE, SLOT, key, items=[{"prompt": "What?", "answer": "Find it in the library"}])
+    assert listed()[0]["state"] == "failed" and listed()[0]["set_id"] is None
+    assert practice.list_sets(COURSE)["sets"] == []
+
+
 def tutor_saves(kind):
     """What the tutor's save_content_script tool stores (mcp/course.py -> content.api.save_script)."""
     payload = {"narration": {"title": "Limits", "language": "en",

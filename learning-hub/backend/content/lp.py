@@ -8,6 +8,8 @@ executed from source without writing bytecode or touching ``sys.modules``.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+import os
 import threading
 import types
 from pathlib import Path
@@ -37,6 +39,17 @@ def load(name):
 
 def audio():
     return load(AUDIO)
+
+
+@contextmanager
+def write_lock(path):
+    """Serialize app gateway and backend writers on a dedicated lock file."""
+    filesystem = load("portable_fs")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = filesystem.open_nofollow(path, os.O_RDWR | os.O_CREAT, 0o600)
+    with os.fdopen(fd, "r+b") as handle:
+        filesystem.flock(handle, filesystem.LOCK_EX)
+        yield
 
 
 def worker(engine) -> Path:

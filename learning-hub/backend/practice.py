@@ -35,6 +35,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from content import lp
 import study_timer
 from foundation import is_foundation_unit
 from course_catalog import COURSES
@@ -984,7 +985,7 @@ def save_set(course_id, scope, kind, items=None, source="guide", *, title=None, 
     for item in chosen:
         item["card_id"] = card_id_for(course, item["item_id"])
     set_id = _set_id(course, scope, kind, source, chosen)
-    with STORE_LOCK:  # read-modify-write: two saves at once must not drop one of the sets
+    with STORE_LOCK, lp.write_lock(sets_path(course).with_suffix(".lock")):
         data = _read_sets(course)
         if set_id in data["sets"]:
             return {"status": "already-saved", "set": data["sets"][set_id]}
@@ -1095,7 +1096,7 @@ def save_pack_set(course_id, scope, kind, items, *, provenance, title=None, now=
         item["card_id"] = card_id_for(course, item["item_id"])
     if title is not None:
         title = _clean_text(title, "title", MAX_TITLE)
-    with STORE_LOCK:  # dedupe-then-write: two saves at once must not both add the same card
+    with STORE_LOCK, lp.write_lock(sets_path(course).with_suffix(".lock")):
         data = _read_sets(course)
         deck = {"cards": set(), "prompts": set()}
         for pset in data["sets"].values():
@@ -1510,7 +1511,7 @@ def mixed_set(course_id, n=MIX_SIZE, now=None, *, hub=None, package=None, root=N
         row["count"] = quota[topic]
     chosen = [{**item, "topic_title": topics[item["topic_id"]]["title"]} for item in _interleave(queues, quota, weights)]
     set_id = _set_id(course, MIX_SCOPE, "quiz", "mix", chosen)
-    with STORE_LOCK:  # read-modify-write, as save_set
+    with STORE_LOCK, lp.write_lock(sets_path(course).with_suffix(".lock")):
         data = _read_sets(course)
         if set_id in data["sets"]:
             return {"status": "already-saved", "set": data["sets"][set_id], "topics": list(topics.values())}
@@ -1597,7 +1598,7 @@ def start_steps(course_id, section_id, *, now=None) -> dict:
         items.append(item)
     moment = as_datetime(now)
     set_id = _set_id(course, STEPS_SCOPE, STEPS_KIND, "guide", items)
-    with STORE_LOCK:  # read-modify-write of the sets and of steps.json, as save_set
+    with STORE_LOCK, lp.write_lock(sets_path(course).with_suffix(".lock")):
         data = _read_sets(course)
         record = data["sets"].get(set_id)
         if record is None:

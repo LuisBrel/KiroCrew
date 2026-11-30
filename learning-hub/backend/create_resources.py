@@ -44,7 +44,7 @@ import threading
 import time
 
 from content import api as content_api
-from content import config, generators, jobs, registry, scripts, styles
+from content import config, generators, jobs, lp, registry, scripts, styles
 from content.base import ContentError, check_course, now_iso
 
 SCHEMA = "learning-hub.tutor-creations/v1"
@@ -64,6 +64,7 @@ MAX_FILE_BYTES = 2 * 1024 * 1024
 #: How long a creation waits for the tutor's script, deck or diagram before it reads failed.
 WAIT_SECONDS = 20 * 60
 CREATION_ID = re.compile(r"^cc-[0-9a-f]{24}$")
+LOCAL_REQUEST_ID = re.compile(r"^[0-9a-f]{24}$")
 SAFE_SLOT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$")
 SECTION_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._~-]{0,127}$")
 _VISUAL_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*(?:lh-)?visual[ \t]*$", re.I)
@@ -431,7 +432,7 @@ def _explain(course, record):
     return record
 
 
-def create(course, payload):
+def create(course, payload, *, local_model=None, local_request_id=None):
     """Start one creation for a conversation; returns its view."""
     check_course(course)
     body = _body(payload, CREATE_FIELDS, ("slot", "kind", "topic"))
@@ -500,6 +501,11 @@ def create(course, payload):
                   deck_size=deck_size if kind in ("flashcards", "quiz") else "",
                   diagram_kind=diagram_kind if kind == "diagram" else "",
                   scope=scope, scope_label=scope_label or "", silent=silent)
+    if local_model:
+        if kind not in ("flashcards", "quiz") or not isinstance(local_request_id, str) \
+                or not LOCAL_REQUEST_ID.fullmatch(local_request_id):
+            raise ValueError("This local creation request must be for flashcards or a quiz")
+        return _create_local_deck(course, slot, body, record, local_model, local_request_id)
     if kind in RENDER_BACKEND:
         status = registry.status_of(record["backend"])
         if status["state"] != "ready":
@@ -539,13 +545,84 @@ def create(course, payload):
                                                 deck_size_keys=record.get("deck_size") or ""))
             record["scope"] = deck_scope
             record["scope_label"] = label or scope_label or ""
-    with _LOCK:
+    with _LOCK, lp.write_lock(_folder(course) / ".store.lock"):
         data = _read(course, slot)
         if len(data["items"]) >= MAX_PER_SLOT:
             raise ValueError(f"This conversation already holds {MAX_PER_SLOT} creations")
         data["items"].append(record)
         _write(course, slot, data)
     return view(course, record)
+
+
+def _create_local_deck(course, slot, body, record, model, request_id):
+    fingerprint = hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    with _LOCK, lp.write_lock(_folder(course) / ".store.lock"):
+        data = _read(course, slot)
+        existing = next((item for item in data["items"] if item.get("local_request_id") == request_id), None)
+        if existing:
+            if existing.get("local_request_hash") != fingerprint:
+                raise ValueError("This creation request was already used for another deck")
+            return view(course, existing)
+        if len(data["items"]) >= MAX_PER_SLOT:
+            raise ValueError(f"This conversation already holds {MAX_PER_SLOT} creations")
+        if record["prompt"] or record.get("deck_size") or _deck_from_guide(
+                course, record, record["scope"] if "scope" in body else None) is not None:
+            record.update(waiting_for="local_deck", request_text=None)
+        record.update(local_request_id=request_id, local_request_hash=fingerprint, local_model=model)
+        data["items"].append(record)
+        _write(course, slot, data)
+        return view(course, record)
+
+
+def begin_local_deck(course, slot, creation_id, model):
+    """Atomically claim the generation so repeat submissions can only read the same card."""
+    with _LOCK, lp.write_lock(_folder(course) / ".store.lock"):
+        data = _read(course, check_slot(course, slot))
+        record = _mutable_creation(data, creation_id)
+        if record.get("local_model") != model or record.get("waiting_for") != "local_deck" \
+                or record["state"] != "queued":
+            return None
+        record.update(state="running", updated_at=now_iso())
+        _write(course, slot, data)
+        return dict(record)
+
+
+def _mutable_creation(data, creation_id):
+    check_creation_id(creation_id)
+    for record in data["items"]:
+        if record["creation_id"] == creation_id:
+            return record
+    raise KeyError("Unknown creation")
+
+
+def finish_local_deck(course, slot, creation_id, *, items=None, error=None):
+    with _LOCK, lp.write_lock(_folder(course) / ".store.lock"):
+        data = _read(course, check_slot(course, slot))
+        record = _mutable_creation(data, creation_id)
+        if record["state"] != "running" or record.get("waiting_for") != "local_deck":
+            return
+        if error:
+            record.update(state="failed", waiting_for=None, error=error, updated_at=now_iso())
+        else:
+            record["local_items"] = items
+            # Persist the exact batch before the separate practice-store write.
+            # Refresh can complete it idempotently after an interrupted save.
+            _write(course, slot, data)
+            _save_local_deck(course, record)
+        _write(course, slot, data)
+
+
+def _save_local_deck(course, record):
+    import practice
+    try:
+        saved = practice.save_set(course, record["scope"], record["kind"], record["local_items"],
+                                  source="tutor", title=record["topic"])
+    except ValueError:
+        record.update(state="failed", error="The local model returned a deck Learning Hub could not validate. Try a more specific focus.")
+    else:
+        record.update(state="done", set_id=saved["set"]["set_id"], error=None, local_deck_generated=True)
+    record.pop("local_items", None)
+    record.update(waiting_for=None, updated_at=now_iso())
 
 
 def _guide_scope_safe(course, section_id, topic, kind):
@@ -571,6 +648,12 @@ def _refresh(course, record, claimed, now=None):
             _start_job(course, record, script_id)
         elif expired:
             record.update(state="failed", waiting_for=None, error=WAIT_EXPIRED["script"])
+    elif record["state"] in ("queued", "running") and record.get("waiting_for") == "local_deck":
+        if record.get("local_items") is not None:
+            _save_local_deck(course, record)
+        elif expired:
+            record.update(state="failed", waiting_for=None,
+                          error="The local deck did not finish. Create it again to make a new attempt.")
     elif record["state"] == "waiting" and record["waiting_for"] == "deck":
         import practice
         sets = [s for s in practice.list_sets(course).get("sets", []) if s.get("kind") == record["kind"]
@@ -599,7 +682,7 @@ def list_for_slot(course, slot, *, now=None):
     """Every creation of one conversation, oldest first, each moved forward first."""
     check_course(course)
     check_slot(course, slot)
-    with _LOCK:
+    with _LOCK, lp.write_lock(_folder(course) / ".store.lock"):
         data = _read(course, slot)
         claimed = _claimed(course)
         if any(_refresh(course, item, claimed, now) for item in list(data["items"])):
@@ -773,7 +856,7 @@ def submit_visual(course, creation_id, payload):
     slot = check_slot(course, body["slot"])
     if not isinstance(body["text"], str) or len(body["text"]) > MAX_REPLY:
         raise ValueError(f"text must be at most {MAX_REPLY} characters")
-    with _LOCK:
+    with _LOCK, lp.write_lock(_folder(course) / ".store.lock"):
         data = _read(course, slot)
         record = next((r for r in data["items"] if r.get("creation_id") == creation_id), None)
         if record is None:
@@ -847,6 +930,8 @@ def view(course, record):
         shown.update(_job_extras(record))
     elif record["state"] == "done" and record.get("set_id"):
         shown.update(_deck_extras(course, record))
+        if record.get("local_deck_generated"):
+            shown["generation_model"] = record["local_model"]
     elif record["state"] == "done" and record["kind"] == "diagram" and record.get("visual"):
         html = draw(record["visual"])
         shown["html"] = html
