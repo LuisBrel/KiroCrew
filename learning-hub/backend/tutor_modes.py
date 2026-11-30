@@ -579,7 +579,7 @@ _INTERACTIVE_REQUEST = re.compile(
 )
 _DECLINES_EXPLORER = re.compile(
     r"\b(?:no|without|skip|avoid|omit|don['’]t|do not)\b[^.!?\n]{0,36}"
-    r"\b(?:interactive|slider|widget|simulator|chart|graph|diagram|visual)\b", re.I,
+    r"\b(?:interactive|sliders?|widgets?|simulators?|charts?|graphs?|diagrams?|visuals?)\b", re.I,
 )
 _SAMPLE_AT_A = re.compile(r"\bf\s*(?:\\left\s*)?\(\s*a\s*(?:\\right\s*)?\)")
 _SAMPLE_AT_A_PLUS_H = re.compile(r"\bf\s*(?:\\left\s*)?\(\s*a\s*\+\s*h\s*(?:\\right\s*)?\)")
@@ -596,6 +596,17 @@ def requests_function_samples(message):
                 and not withholds_teaching_reference(message) and not uses_only_supplied_source(message))
 
 
+def requests_replica_start(message):
+    """An explicitly initialized tier slider must preserve the learner's starting values."""
+    return bool(re.search(r"\breplica sliders?\b|\bsliders? for (?:the )?replicas?\b", message, re.I)
+                and re.search(r"\b(?:start(?:s|ing)?|begin(?:s|ning)?|initial(?:ly)?)\b", message, re.I)
+                and re.search(r"\b(?:API|database|DB)\b", message, re.I))
+
+
+def declines_explorer(message):
+    return bool(_DECLINES_EXPLORER.search(message))
+
+
 def requested_explorer(course_id, message, tools, approach):
     """Select an explorer for the auxiliary formatter after an affirmative request."""
     if (approach != "default" or not _INTERACTIVE_REQUEST.search(message) or _DECLINES_EXPLORER.search(message)
@@ -605,6 +616,8 @@ def requested_explorer(course_id, message, tools, approach):
     sim_id = artifact.removeprefix("lh-sim:")
     if sim_id == "function-shift-explorer":
         return None  # Exact learner inputs are handled by the deterministic worked visual.
+    if sim_id == "cloud-sla-architecture-sim" and requests_replica_start(message):
+        return None  # The formatter must not replace the learner's explicit starting state.
     return sim_id if artifact.startswith("lh-sim:") and sim_id in tools.get("simulators", ()) else None
 
 _INSTANCE_DISPATCH = re.compile(
@@ -970,6 +983,14 @@ def coaching_frame(
                       "Ask the learner which action is the background and which moves the scene forward, and point to "
                       "the reveal control. Keep the rule, tense names, classifications and example solutions out of the reply. "
                       "Leave the sentence and all simulator markup to the app.")
+    elif worked_visual and worked_visual["sim_id"] == "cloud-sla-architecture-sim":
+        tiers = worked_visual["params"]["tiers"]
+        start = ", ".join(f"{tier['name']} at {tier['sla']:.5%} per replica with {tier['replicas']} initially" for tier in tiers)
+        direction += (f" The app supplies a live replica slider for each required tier, starting at {start}. "
+                      "Use these initial values for the first calculation, then change only the tier the learner named. "
+                      "For independent replicas one available replica suffices, so multiply the required tiers' "
+                      "availabilities, each given by 1 − (1 − p)^r. Distinguish the initial and changed values in words. "
+                      "Leave all simulator markup to the app.")
     elif worked_visual:
         direction += (" The app supplies the interactive chart for this exact worked problem. "
                       "Give the explanation in words and equations. Leave drawing and simulator markup to the app. ")
@@ -984,6 +1005,11 @@ def coaching_frame(
                           "Check any analogy against the first three terms of the actual sequence. "
                           "Present your own illustration as your own. Attribute an illustration to the study guide "
                           "only when the supplied study excerpt contains it.")
+    elif simulator == "cloud-sla-architecture-sim" and requests_replica_start(user_message):
+        if not withheld and not uses_only_supplied_source(user_message):
+            direction += (" Use the learner's exact initial configuration in your explanation. If the dependence "
+                          "or replica requirements are unclear, ask about them. Leave out simulator markup and "
+                          "claims of mounted controls for this configuration.")
     elif simulator == "function-shift-explorer":
         if not withheld and not uses_only_supplied_source(user_message):
             direction += (" Explain f(a) and f(a+h) as two samples of the same function. Changing h leaves the curve fixed. "

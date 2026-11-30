@@ -214,6 +214,8 @@ export function appendWorkedVisual(root, raw) {
     'sequence-tolerance': {title: 'Sequence tolerance chart', params: ['epsilon', 'preset']},
     'function-shift-explorer': {title: 'Compare samples on a fixed curve', params: ['preset', 'a', 'h'], preferLearnerValues: true},
     'spanish-contrast-lab': {title: 'Práctica de tiempos pasados', params: ['focus', 'scene'], preferLearnerValues: true},
+    'cloud-sla-architecture-sim': {title: 'Availability of the required tiers', params: ['preset', 'topology', 'tiers'], preferLearnerValues: true},
+    'conv2d-stepper': {title: 'Cross-correlation without flipping', params: ['input', 'kernel', 'stride', 'padding'], preferLearnerValues: true},
   };
   if (!target || !Object.hasOwn(visualTypes, target.sim_id)) return;
   if (target.sim_id === 'spanish-contrast-lab' && (target.params.focus !== 'past_aspect'
@@ -223,12 +225,12 @@ export function appendWorkedVisual(root, raw) {
   for (const host of root.querySelectorAll('.lh-sim-host[data-sim-spec]')) {
     try {
       const rawExisting = JSON.parse(host.dataset.simSpec);
-      if (preferLearnerValues && rawExisting.sim_id === target.sim_id) {
+      const existing = normalizeSpec(rawExisting);
+      if (preferLearnerValues && (rawExisting.sim_id === target.sim_id || existing?.sim_id === target.sim_id)) {
         // Use the values taken directly from the learner's request.
         host.remove();
         continue;
       }
-      const existing = normalizeSpec(rawExisting);
       if (existing?.sim_id === target.sim_id && params.every(key => existing.params[key] === target.params[key])) return;
     } catch { /* The existing renderer handles invalid blocks. */ }
   }

@@ -99,6 +99,61 @@ def _spanish_past_scene(message):
     return visual if render_sims.parse_sim(json.dumps(visual, ensure_ascii=False)) else None
 
 
+
+_REPLICA_NUMBER = r"(?:one|two|three|four|five|six|[1-6])"
+_TIER_AVAILABILITY = re.compile(
+    r"\b(API|database|DB)(?:\s+(?:tier|service))?\s+(?:at|with|has|is|of)\s+"
+    r"(\d{1,3}(?:\.\d{1,3})?)\s*%", re.I,
+)
+_BOTH_START = re.compile(
+    rf"\b(?:both|each)(?:\s+tiers?)?\s+(?:start(?:s|ing)?|begin(?:s|ning)?)\s+"
+    rf"(?:at|with)\s+({_REPLICA_NUMBER})\s+replicas?\b", re.I,
+)
+_TIER_MOVE = re.compile(
+    rf"\b(?:move|set|change|increase|raise|reduce|lower)\s+(?:only\s+)?(?:the\s+)?"
+    rf"(API|database|DB)(?:\s+(?:tier|replicas?))?\s+to\s+({_REPLICA_NUMBER})\s+replicas?\b", re.I,
+)
+_OTHER_CLOUD_MODEL = re.compile(
+    r"\b(?:correlated|dependent|conditional|shared|quorum|majority|common[- ]cause|parallel tiers|"
+    r"optional|failover|cache|load balancer|third tier|instead|except|unless|"
+    r"(?:not|never|hardly|partially|partly)\s+independent|without\s+independence)\b", re.I,
+)
+
+
+def _replicas(value):
+    return int(value) if value.isdigit() else ("one", "two", "three", "four", "five", "six").index(value.lower()) + 1
+
+
+def _tier_name(name):
+    return "API" if name.lower() == "api" else "Database"
+
+
+def _required_tier_availability(message):
+    """Preserve both starting counts for an explicit two-tier, independent series exercise."""
+    if (not tutor_modes.requests_replica_start(message)
+            or not re.search(r"\bindependent(?:ly)?\b", message, re.I)
+            or not re.search(r"\b(?:required (?:database|DB)|both tiers (?:are required|must be (?:up|available)))\b", message, re.I)
+            or not re.search(r"\b(?:one|a single|any one) (?:available |healthy |working )?(?:API )?replica (?:suffices|is enough|can serve)\b", message, re.I)
+            or tutor_modes.declines_explorer(message) or _OTHER_CLOUD_MODEL.search(message)
+            or tutor_modes.uses_only_supplied_source(message) or message.count("%") != 2):
+        return None
+    ratings = list(_TIER_AVAILABILITY.finditer(message))
+    starts = list(_BOTH_START.finditer(message))
+    moves = list(_TIER_MOVE.finditer(message))
+    if len(ratings) != 2 or len(starts) != 1 or len(moves) != 1:
+        return None
+    start = _replicas(starts[0][1])
+    if start == _replicas(moves[0][2]) or {_tier_name(r[1]) for r in ratings} != {"API", "Database"}:
+        return None
+    # An extra numeric instruction can redefine the initial state or add a third dependency.
+    rest = _TIER_MOVE.sub(" ", _BOTH_START.sub(" ", _TIER_AVAILABILITY.sub(" ", message)))
+    if re.search(r"\d|\b(?:two|three|four|five|six|seven|eight|nine|ten|zero|half|double|triple)\b", rest, re.I):
+        return None
+    tiers = [{"name": _tier_name(r[1]), "sla": float(Decimal(r[2]) / 100), "replicas": start} for r in ratings]
+    visual = {"sim_id": "cloud-sla-architecture-sim", "params": {"preset": "availability", "topology": "series", "tiers": tiers}}
+    return visual if render_sims.parse_sim(json.dumps(visual)) else None
+
+
 def _math_text(message):
     text = unicodedata.normalize("NFKC", message)
     for source, target in ((r"\varepsilon", "epsilon"), (r"\epsilon", "epsilon"), ("ε", "epsilon"),
@@ -231,6 +286,8 @@ def select(course, message, requested_mode, approach):
         return None
     if course == "spanish":
         return _spanish_past_scene(message)
+    if course == "cloud-computing":
+        return _required_tier_availability(message)
     if course != "math-analysis":
         return None
     text = _math_text(message)
