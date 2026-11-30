@@ -919,7 +919,10 @@ def coaching_frame(
         if _VISUAL_REQUEST.search(user_message):
             direction += (" When this explorer models the requested example, include one working block beside the "
                           "step it explains. Use this exact fenced JSON format with the actual inputs, labels and "
-                          "units from the question. These are sample values. If the explorer cannot represent the "
+                          "units from the question. Set the starting state before the learner's requested move. "
+                          "For a learner asking to operate the exercise here, the fenced widget is the deliverable. "
+                          "Give a short explanation beside it. Supply application source code only when the learner "
+                          "explicitly asks to program it. These are sample values. If the explorer cannot represent the "
                           "task, use a labeled sketch or table in the reply. Raw HTML tags display as text.\n"
                           + render_sims.teaching_example(simulator) + "\n")
             if requirements := render_sims.language_teaching_requirements(simulator):
