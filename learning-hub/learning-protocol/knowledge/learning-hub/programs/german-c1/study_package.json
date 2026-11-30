@@ -1281,7 +1281,7 @@
             }
           ],
           "knowledge_gate": [
-            "Both statements are attributed to the correct document. Use zufolge after a grammatically correct noun phrase, as in dem Protokoll zufolge. The explanation of the objections remains the council’s claim, and the stated unknown is absent from both inputs."
+            "Use laut for one document and postposed zufolge for the other, with a correctly governed noun phrase such as dem Protokoll zufolge. Attribute 45 affirmative votes to the protocol and the explanation about notice to the student council note. Name a fact neither source establishes."
           ],
           "voice_activity": "Record a neutral handover for a campus newsletter. A protocol records 45 affirmative votes. A separate student council note says that lack of notice caused objections. Report both claims, using laut for one and a postposed zufolge for the other, then name one fact neither document establishes.",
           "source_refs": [
@@ -1361,7 +1361,7 @@
               "practice": [
                 {
                   "question": "Check your spoken response against these criteria.",
-                  "answer": "Both statements are attributed to the correct document. Use zufolge after a grammatically correct noun phrase, as in dem Protokoll zufolge. The explanation of the objections remains the council’s claim, and the stated unknown is absent from both inputs."
+                  "answer": "Use laut for one document and postposed zufolge for the other, with a correctly governed noun phrase such as dem Protokoll zufolge. Attribute 45 affirmative votes to the protocol and the explanation about notice to the student council note. Name a fact neither source establishes."
                 }
               ]
             }
@@ -8408,9 +8408,9 @@
             }
           ],
           "knowledge_gate": [
-            "The call identifies the issue and requests an action without asserting the outcome. The written excerpt has a suitable salutation or case reference, preserves both dates, names the receipt and asks the office to reconsider."
+            "Give reference AZ-47 and both dates, receipt on 4 June and the stated deadline on 6 June. Request verification of timely receipt and ask how to send the delivery receipt. Carry the reference, dates and both requests into a formal written opening without claiming that a review has already succeeded."
           ],
-          "voice_activity": "Rehearse a call to a fictional admissions office before drafting a written objection. A letter with reference AZ-47 rejects your file as late. A receipt shows delivery on 4 June; the stated deadline was 6 June. State the reference, give the dates, request a review and ask how to submit the receipt. Then write the opening and request you would actually send.",
+          "voice_activity": "Rehearse a call to a fictional admissions office before drafting a written objection. A letter with reference AZ-47 rejects your file as late. A receipt shows delivery on 4 June; the stated deadline was 6 June. State the reference, give the dates, request a review and ask how to submit the receipt. Then write the formal opening with the same facts and both requests.",
           "source_refs": [
             {
               "file": "evidence/cefr.md",
@@ -8487,7 +8487,7 @@
               "id": "DE-C1-SPEAK-7-1",
               "title": "Admissions call and written follow-up",
               "provenance": "Original C1 speaking practice. Complete the task aloud before opening the criteria.",
-              "explanation": "Rehearse a call to a fictional admissions office before drafting a written objection. A letter with reference AZ-47 rejects your file as late. A receipt shows delivery on 4 June; the stated deadline was 6 June. State the reference, give the dates, request a review and ask how to submit the receipt. Then write the opening and request you would actually send.",
+              "explanation": "Rehearse a call to a fictional admissions office before drafting a written objection. A letter with reference AZ-47 rejects your file as late. A receipt shows delivery on 4 June; the stated deadline was 6 June. State the reference, give the dates, request a review and ask how to submit the receipt. Then write the formal opening with the same facts and both requests.",
               "source_refs": [
                 {
                   "file": "evidence/cefr.md",
@@ -8508,7 +8508,7 @@
               "practice": [
                 {
                   "question": "Check your spoken response against these criteria.",
-                  "answer": "The call identifies the issue and requests an action without asserting the outcome. The written excerpt has a suitable salutation or case reference, preserves both dates, names the receipt and asks the office to reconsider."
+                  "answer": "Give reference AZ-47 and both dates, receipt on 4 June and the stated deadline on 6 June. Request verification of timely receipt and ask how to send the delivery receipt. Carry the reference, dates and both requests into a formal written opening without claiming that a review has already succeeded."
                 }
               ]
             }
@@ -23423,7 +23423,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "6a25efae36762ed9c010e1ede63af20280dc749fdf55b7fec22ebe1d241ec890",
+    "content_sha256": "55591d1e8e58f7f1de6ac163e292c4bd2992f18d4ab3a53fa7117db3d988651d",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."
