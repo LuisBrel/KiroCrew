@@ -121,7 +121,8 @@ async def generate(config, model, course, record, anchor):
         for first in range(0, total, per_request):
             count = min(per_request, total - first)
             text, _usage, finish = await local_tutor._reply(
-                client, wire_model, _prompt(course, record, source, count, all_items), lambda _piece: None)
+                client, wire_model, _prompt(course, record, source, count, all_items), lambda _piece: None,
+                structured=True)
             if finish != "stop":
                 raise local_tutor.LocalTutorError("The local model reached its output limit before finishing the deck.")
             all_items.extend(_parse(text, kind, count, seen))

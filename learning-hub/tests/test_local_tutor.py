@@ -164,3 +164,16 @@ def test_stream_returns_exact_model_text_usage_and_finish():
     result, usage, finish = asyncio.run(local_tutor._reply(client, INKLING, [], seen.append))
     assert seen == ["Three fifths."]
     assert (result, usage, finish) == ("Three fifths.", {"prompt_tokens": 17, "completion_tokens": 4}, "stop")
+
+
+def test_only_structured_turns_request_a_json_object_without_thinking():
+    def request(_url, **kwargs):
+        payload = kwargs["json"]
+        assert payload["response_format"] == {"type": "json_object"}
+        assert payload["enable_thinking"] is False
+        return _Response([{"model": INKLING, "choices": [
+            {"delta": {"content": '{"items":[]}'}, "finish_reason": "stop"}]}])
+
+    result, _, finish = asyncio.run(local_tutor._reply(SimpleNamespace(post=request), INKLING, [], lambda _: None,
+                                                       structured=True))
+    assert result == '{"items":[]}' and finish == "stop"
