@@ -65,3 +65,23 @@ def test_reveal_remains_hidden_from_find_until_open_and_never_shows_for_incomple
     reveal.press('Space')
     expect(cards.get_by_text(data['text'])).to_be_hidden()
     assert_clean(ctx)
+
+
+def test_keyboard_opens_new_case_then_reveals_its_hidden_result(harness, tmp_path):
+    data = {"mode": "compare", "title": "Scale transposition", "states": [
+        {"label": "D major", "text": "Start at D with F♯ and C♯."},
+        {"label": "G major", "text": "Predict which sharp remains.", "answer": "F♯ remains, and C is natural."},
+    ]}
+    ctx, page = boot(harness, tmp_path, {"initialRows": turn(1, data)}, viewport=(320, 720))
+    card = page.locator('[data-part="scenario"]')
+    card.get_by_text("G major", exact=True).press("Enter")
+    expect(card.get_by_text("Predict which sharp remains.")).to_be_visible()
+    answer = card.get_by_text("F♯ remains, and C is natural.")
+    expect(answer).to_be_hidden()
+    reveal = card.get_by_text("Reveal answer", exact=True)
+    reveal.press("Enter")
+    expect(answer).to_be_visible()
+    reveal.press("Space")
+    expect(answer).to_be_hidden()
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    assert_clean(ctx)

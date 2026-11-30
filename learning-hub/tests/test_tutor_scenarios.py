@@ -113,3 +113,40 @@ def test_comparison_opens_first_state_escapes_text_and_uses_the_existing_svg_ren
     assert 'class="lh-visual"' in html and 'An inlet, a vent and an outlet.' in html
     assert 'Air path stops here.' in html and 'https://x.invalid' in html  # Quoted outer code still reads as code.
     assert 'https://x.invalid' not in rb.render_text(fence(data), scenario='compare')['html']
+
+
+@pytest.mark.parametrize("message,contract", [
+    ("Let me change the starting note from C to D. Can I predict the notes before you reveal them?", '"answer"'),
+    ("Can I change the material from copper to glass? I want to predict the result before the reveal.", '"answer"'),
+    ("Start with a green light, then let me add blue followed by red. Show the color.", '"swatch"'),
+])
+def test_explicit_finite_choices_offer_the_matching_contract(message, contract):
+    assert tutor_modes.requested_scenario("interdisciplinary-knowledge", message, {}) == "compare"
+    assert contract in tutor_modes.scenario_guidance("compare", message)
+    for suffix in (" Text only.", " I want to work through it independently.", " Wait for my reply.", " Wait until I answer."):
+        assert tutor_modes.requested_scenario("interdisciplinary-knowledge", message + suffix, {}) is None
+
+
+@pytest.mark.parametrize("message", [
+    "Let me change the pressure from 100 to 200 kPa. Let me predict the result before you reveal it.",
+    "Start with red paint, then let me add green and then blue.",
+    "Start with green light, then let me add red and adjust the intensity.",
+    "I want to change from one school to another. What are the options?",
+])
+def test_continuous_and_unrequested_choices_do_not_select_a_finite_card(message):
+    assert tutor_modes.requested_scenario("interdisciplinary-knowledge", message, {}) is None
+
+
+def test_prediction_keeps_the_swatch_hidden_and_validates_each_color():
+    spec = {"mode": "compare", "title": "Colors of light", "states": [
+        {"label": "Green", "text": "The emitter glows green.", "swatch": "#00ff00"},
+        {"label": "Green + blue", "text": "Predict the color.", "answer": "Both make cyan.", "swatch": "#00ffff"},
+    ]}
+    html = rb.render_text(fence(spec), scenario="compare")["html"]
+    assert rb.safe_fragment(html) and 'fill="#00ff00"' in html
+    assert 'Reveal answer</summary><div class="lh-scenario-body" hidden><p>Both make cyan.' in html
+    assert 'fill="#00ffff"' in html
+    for bad in (True, {}, "cyan", "#00ffff;background:url(https://example.invalid)"):
+        spec["states"][1]["swatch"] = bad
+        result = rb.render_text(fence(spec), scenario="compare")["html"]
+        assert "could not be displayed" in result and "Both make cyan." not in result

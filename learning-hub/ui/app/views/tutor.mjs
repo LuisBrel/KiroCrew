@@ -1262,9 +1262,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               const group = uid('lh-scenario');
               for (const details of comparison.querySelectorAll(':scope > details')) details.name = group;
             }
-            const reveal = staged.querySelector('[data-part="scenario"][data-mode="reveal"] > details');
-            const explanation = reveal?.querySelector('.lh-scenario-body');
-            if (explanation) reveal.addEventListener('toggle', () => { explanation.hidden = !reveal.open; });
+            for (const explanation of staged.querySelectorAll('[data-part="scenario"] .lh-scenario-body[hidden]')) {
+              const reveal = explanation.parentElement;
+              reveal.addEventListener('toggle', () => { explanation.hidden = !reveal.open; });
+            }
             if (next.formattedExplorer && !next.stopped && !staged.dataset.truncated) appendFormattedExplorer(staged, next.formattedExplorer);
             hydrateSimulators(staged, {onWorksheet: wsHandler});
             if (writable) hydrateProjectCards(staged, async spec => {

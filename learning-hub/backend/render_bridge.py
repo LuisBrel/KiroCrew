@@ -663,7 +663,7 @@ def _scenario_html(eng: dict, body: str, mode: str) -> str:
     if not title:
         return _SCENARIO_UNAVAILABLE
 
-    def disclosure(label, text, visual, *, opened=False, staged=False):
+    def disclosure(label, text, visual, *, opened=False, staged=False, extra=""):
         figure = ""
         if isinstance(visual, dict) and _offer_text(visual.get("alt_text"), 400) and eng.get("svg"):
             try:
@@ -674,7 +674,7 @@ def _scenario_html(eng: dict, body: str, mode: str) -> str:
         opened_attr = " open" if opened else ""
         hidden_attr = " hidden" if staged else ""
         return (f"<details{opened_attr}><summary>{html.escape(label)}</summary>"
-                f'<div class="lh-scenario-body"{hidden_attr}><p>{html.escape(text)}</p>{figure}</div></details>')
+                f'<div class="lh-scenario-body"{hidden_attr}><p>{html.escape(text)}</p>{figure}{extra}</div></details>')
 
     if mode == "reveal":
         if set(data) - {"mode", "title", "prompt", "text", "visual"}:
@@ -690,14 +690,27 @@ def _scenario_html(eng: dict, body: str, mode: str) -> str:
             return _SCENARIO_UNAVAILABLE
         parts, seen = [], set()
         for state in states:
-            if not isinstance(state, dict) or set(state) - {"label", "text", "visual"}:
+            if not isinstance(state, dict) or set(state) - {"label", "text", "visual", "answer", "swatch"}:
                 return _SCENARIO_UNAVAILABLE
             label = _offer_text(state.get("label"), 64)
             text = _scenario_text(state.get("text"))
             if not label or not text or label.casefold() in seen:
                 return _SCENARIO_UNAVAILABLE
             seen.add(label.casefold())
-            parts.append(disclosure(label, text, state.get("visual"), opened=not parts))
+            extra = ""
+            answer = _scenario_text(state.get("answer"))
+            swatch = state.get("swatch")
+            if "swatch" in state:
+                if not isinstance(swatch, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", swatch):
+                    return _SCENARIO_UNAVAILABLE
+                extra = ('<svg class="lh-scenario-swatch" viewBox="0 0 120 36" aria-hidden="true" focusable="false">'
+                         f'<rect width="120" height="36" rx="4" fill="{swatch}"></rect></svg>')
+            if "answer" in state:
+                if not answer:
+                    return _SCENARIO_UNAVAILABLE
+                # Hide the figure and associated color along with the answer until the learner opens it.
+                extra = disclosure("Reveal answer", answer, state.get("visual"), staged=True, extra=extra)
+            parts.append(disclosure(label, text, None if answer else state.get("visual"), opened=not parts, extra=extra))
         content = "".join(parts)
     else:
         return _SCENARIO_UNAVAILABLE

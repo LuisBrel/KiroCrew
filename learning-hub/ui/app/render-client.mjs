@@ -367,6 +367,7 @@ const CSS_RICH = `
 .lh-app .lh-scenario summary:focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; }
 .lh-app .lh-scenario-body { padding: 6px 12px 10px; }
 .lh-app .lh-scenario-body > p { white-space: pre-line; }
+.lh-app .lh-scenario-swatch { width: min(100%, 12rem); height: auto; display: block; border: 1px solid var(--lh-border); border-radius: 5px; }
 .lh-app .lh-reader dl { margin: 6px 0 12px; }
 .lh-app .lh-reader dt { font-weight: 650; }
 .lh-app .lh-reader dd { margin: 0 0 8px 16px; }

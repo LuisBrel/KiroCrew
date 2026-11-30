@@ -814,6 +814,24 @@ _SCENARIO_SWITCH = re.compile(
     r"\b(?:click|tap|press|select|pulsa|toca|klick\w*)\b[^.!?\n]{0,48}"
     r"\b(?:show|compare|switch|toggle|see|anzeigen|vergleichen|ver|mostrar|comparar)\b", re.I,
 )
+_PREDICT_AND_REVEAL = re.compile(
+    r"\bpredict\w*\b[^.!?\n]{0,60}\bbefore\b[^.!?\n]{0,38}\breveal\w*\b", re.I,
+)
+_CHANGE_NAMED_STATES = re.compile(
+    r"\b(?:let(?:ting)? me|can i|i can)\s+(?:change|switch|select|choose)\b[^.!?\n]{0,40}"
+    r"\bfrom\s+(?:[a-z][\w♯♭#-]*\s+){1,4}to\s+[a-z][\w♯♭#-]*\b", re.I,
+)
+_ADD_COLOR_STATES = re.compile(
+    r"\b(?:start|begin) with\b[^.!?\n]{0,55}\b(?:red|green|blue)\b[^.!?\n]{0,50}"
+    r"\blet me add\b[^.!?\n]{0,25}\b(?:red|green|blue)\b", re.I,
+)
+
+
+def requests_color_states(message):
+    return bool(_ADD_COLOR_STATES.search(message) and re.search(r"\b(?:light|additive colou?r)\b", message, re.I)
+                and not re.search(r"\b(?:vary|adjust|change) (?:the )?(?:intensity|brightness)\b", message, re.I))
+
+
 _SCENARIO_REVEAL = re.compile(
     r"\b(?:button|control|disclosure|bot[oó]n|schaltfläche|knopf)\b[^.!?\n]{0,55}"
     r"\b(?:reveal|show the answer|show the explanation|descubrir|revel\w*|aufdecken|einblenden)\b|"
@@ -831,7 +849,7 @@ _SCENARIO_REQUIRES_OTHER_CONTROL = re.compile(
     r"run (?:the |my |this )?(?:code|program)|execute|arrastr\w*|deslizador|schieberegler)\b", re.I,
 )
 _WAIT_FOR_CHAT_RESPONSE = re.compile(
-    r"\b(?:wait for my|after i (?:send|submit|reply|respond)|until i (?:send|submit|reply|respond)|"
+    r"\b(?:wait for my|after i (?:send|submit|reply|respond)|until i (?:send|submit|reply|respond|answer)|after i (?:answer|give my answer)|"
     r"espera mi|hasta que (?:envíe|responda)|warte auf meine?|bis ich (?:absende|antworte))\b", re.I,
 )
 
@@ -845,6 +863,10 @@ def requested_scenario(course_id, message, tools):
     bound = match_artifact_binding(course_id, message) or ""
     if bound == "lh-sim:function-shift-explorer" or bound.removeprefix("lh-sim:") in tools.get("simulators", ()):
         return None
+    if _CHANGE_NAMED_STATES.search(message) and _PREDICT_AND_REVEAL.search(message):
+        return "compare"
+    if requests_color_states(message) and not withholds_teaching_reference(message, course_id=course_id):
+        return "compare"
     if _SCENARIO_REVEAL.search(message):
         return "reveal"
     if _SCENARIO_SWITCH.search(message) and not withholds_teaching_reference(message, course_id=course_id):
@@ -865,12 +887,27 @@ def scenario_guidance(mode, message):
                  '{"label":"Case B","text":"What happens in B"}]}')
         pace = ("The first state starts open. Include two to four distinct, labeled states, each with enough text "
                 "to understand it on its own. Keep the learner's exact inputs and compare the same quantity across cases.")
+        if _PREDICT_AND_REVEAL.search(message):
+            shape = ('{"mode":"compare","title":"Shared exercise","states":[{"label":"Starting case","text":"Given information"},'
+                     '{"label":"New case","text":"Make your prediction.","answer":"Solution shown after the learner chooses Reveal answer."}]}')
+            pace += (" Use answer for solutions the learner wants to predict first. The app keeps that field hidden "
+                     "until the learner selects Reveal answer for that case. Keep answer-bearing labels, diagrams, "
+                     "examples and cues out of the visible prompt and surrounding response. Include the full solution in answer.")
+        if requests_color_states(message):
+            shape = ('{"mode":"compare","title":"Light combinations","states":[{"label":"First input",'
+                     '"text":"Name the visible result.","swatch":"#RRGGBB"},{"label":"Combined inputs",'
+                     '"text":"Name the changed result.","swatch":"#RRGGBB"}]}')
+            pace += (" Include a separate state for each cumulative input combination, in the learner's order. Use "
+                     "each resulting color's actual six-digit hex value for swatch and spell out its name in text. "
+                     "Distinguish emitted light from pigments in the explanation.")
     diagram = ""
     if _VISUAL_REQUEST.search(message):
         diagram = (' For an explicitly requested diagram, put an appropriate visual in each state it needs to depict. '
                    'For a flow, the visual object can use {"kind":"flow","title":"Short caption",'
                    '"alt_text":"Describe what the arrows show","nodes":["Input","Process","Output"]}. '
-                   'Use actual content. If a supported figure cannot depict the idea faithfully, use a labeled text sketch.')
+                   'Use a flow only for a sequence or process. When position, direction or distance matters, use a '
+                   'labeled spatial sketch in the state text if the figure cannot depict it. Keep fixed reference '
+                   'directions consistent across the states and show what actually changes.')
     return (" The learner requested a finite in-chat control. Use this exact structure once, with real content "
             "and the learner's language. " + pace + " The text fields are plain text. A state or reveal explanation "
             "may also include a visual object in the existing visual JSON format, with alt_text. Use it only when "
