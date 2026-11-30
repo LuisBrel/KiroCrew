@@ -124,7 +124,7 @@ function attachPredictBar(host, spec) {
 
   const label = doc.createElement('div');
   label.className = 'lh-sim-predict-prompt';
-  label.textContent = `Predict first: ${promptText}`;
+  label.textContent = promptText;
 
   const row = doc.createElement('div');
   row.className = 'lh-sim-predict-row';
