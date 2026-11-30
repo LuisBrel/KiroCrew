@@ -14,9 +14,10 @@ import json
 import re
 
 if __package__:
-    from . import render_sims
+    from . import render_sims, tutor_proportion
 else:
     import render_sims
+    import tutor_proportion
 
 AUTO = "auto"
 DEFAULT = "default"
@@ -855,13 +856,18 @@ _WAIT_FOR_CHAT_RESPONSE = re.compile(
 
 
 def requested_scenario(course_id, message, tools):
-    """Choose a finite display only for a requested switch or self-timed reveal."""
+    """Choose one supported interaction when the learner requests its controls."""
     if (uses_only_supplied_source(message) or free_writing_request(course_id, message)
             or unassisted_practice(message, course_id=course_id) or _DECLINES_SCENARIO.search(message)
-            or _SCENARIO_REQUIRES_OTHER_CONTROL.search(message) or _WAIT_FOR_CHAT_RESPONSE.search(message)):
+            or _WAIT_FOR_CHAT_RESPONSE.search(message)):
         return None
     bound = match_artifact_binding(course_id, message) or ""
     if bound == "lh-sim:function-shift-explorer" or bound.removeprefix("lh-sim:") in tools.get("simulators", ()):
+        return None
+    if tutor_proportion.requested(message) and (not withholds_teaching_reference(message, course_id=course_id)
+                                               or re.search(r"\b(?:check|reveal)\b", message, re.I)):
+        return tutor_proportion.MODE
+    if _SCENARIO_REQUIRES_OTHER_CONTROL.search(message):
         return None
     if _CHANGE_NAMED_STATES.search(message) and _PREDICT_AND_REVEAL.search(message):
         return "compare"
@@ -876,6 +882,8 @@ def requested_scenario(course_id, message, tools):
 
 def scenario_guidance(mode, message):
     """Give one schema to the ordinary Tutor provider, with the learner's scope intact."""
+    if mode == tutor_proportion.MODE:
+        return tutor_proportion.guidance(message)
     if mode == "reveal":
         shape = '{"mode":"reveal","title":"Short topic","prompt":"Question to predict","text":"Explanation shown after opening"}'
         pace = ("The prompt is visible, and the app starts the explanation closed under Reveal explanation. "

@@ -1,0 +1,143 @@
+import {h, uid} from '../dom.mjs';
+
+const precision = 1_000_000;
+const scale = BigInt(precision);
+const number = new Intl.NumberFormat(undefined, {maximumFractionDigits: 6});
+const decimalPoint = number.formatToParts(0.5).find(part => part.type === 'decimal').value;
+const operations = {
+  multiply: (input, constant) => [input * constant, scale * scale],
+  'constant-over-input': (input, constant) => [constant, input],
+  'input-over-constant': (input, constant) => [input, constant],
+};
+
+function ticks(value) {
+  if (!Number.isFinite(value) || Math.abs(value) > precision) return null;
+  const scaled = Math.round(value * precision);
+  return scaled / precision === value ? BigInt(scaled) : null;
+}
+
+function config(node) {
+  try {
+    const spec = JSON.parse(node.dataset.config);
+    const {input, constant, result, operation, reference, prediction} = spec;
+    if (!Object.hasOwn(operations, operation)
+        || ![input, constant, result].every(x => typeof x?.label === 'string' && typeof x.unit === 'string')
+        || !['decimal', 'percent'].includes(result.format)
+        || (prediction !== undefined && typeof prediction !== 'string')
+        || (reference !== undefined && (typeof reference?.label !== 'string' || ticks(reference.value) === null))) return null;
+    const [low, high, step, start, fixed] = [input.min, input.max, input.step, input.value, constant.value].map(ticks);
+    if ([low, high, step, start, fixed].includes(null) || low > start || start > high || low >= high || step <= 0n
+        || (high - low) % step || (start - low) % step || (high - low) / step > 2_000n
+        || (operation === 'constant-over-input' && low <= 0n && high >= 0n)
+        || (operation === 'input-over-constant' && fixed === 0n)) return null;
+    return {spec, fixed, low, high, step, start};
+  } catch { return null; }
+}
+
+function withUnit(text, unit) { return text + (unit === '%' ? '%' : unit ? ` ${unit}` : ''); }
+
+function formatted(numerator, denominator, result) {
+  const displayed = result.format === 'percent' ? numerator * 100n : numerator;
+  const absolute = n => n < 0n ? -n : n;
+  const divisor = absolute(denominator);
+  const scaled = absolute(displayed) * scale;
+  const rounded = (scaled + divisor / 2n) / divisor;
+  const whole = number.format(rounded / scale);
+  const fraction = String(rounded % scale).padStart(6, '0').replace(/0+$/, '');
+  const sign = rounded !== 0n && (displayed < 0n) !== (denominator < 0n) ? '−' : '';
+  const value = sign + whole + (fraction ? decimalPoint + fraction : '');
+  return (scaled % divisor !== 0n ? '≈ ' : '') + withUnit(value, result.unit);
+}
+
+function label(text, unit) { return unit ? `${text} (${unit})` : text; }
+
+function mount(node, {spec, fixed, low, high, step, start}) {
+  const {input, constant, result, operation, reference, prediction} = spec;
+  let current = start;
+  const rangeId = uid('lh-proportion-range'), entryId = uid('lh-proportion-number');
+  const statusId = uid('lh-proportion-status'), guessId = uid('lh-proportion-guess');
+  const bounds = {min: input.min, max: input.max, step: input.step, value: input.value};
+  const slider = h('input', {id: rangeId, type: 'range', ...bounds});
+  const entry = h('input', {id: entryId, type: 'number', ...bounds,
+    attrs: {inputmode: 'decimal', 'aria-describedby': statusId}});
+  const error = h('p', {id: statusId, class: 'lh-feedback', attrs: {role: 'status'}});
+  const readout = h('p', {dataset: {part: 'proportion-result'}, attrs: {role: 'status', 'aria-atomic': 'true', tabindex: '-1'}});
+  const guess = prediction ? h('input', {id: guessId, type: 'number', step: 'any', attrs: {inputmode: 'decimal'}}) : null;
+  const reveal = prediction ? h('button', {type: 'button', class: 'lh-btn', text: 'Reveal result', disabled: true}) : null;
+  readout.hidden = Boolean(prediction);
+
+  const ref = reference ? ticks(reference.value) : null;
+  const fixedReference = prediction && reference
+    ? h('p', {text: `${reference.label} (fixed): ${formatted(ref, scale, result)}.`}) : null;
+  function updateReadout() {
+    const [value, divisor] = operations[operation](current, fixed);
+    const delta = (value * scale - (ref ?? 0n) * divisor) * (divisor < 0n ? -1n : 1n);
+    const relation = delta === 0n ? 'equals' : delta < 0n ? 'is lower than' : 'is higher than';
+    const calculated = `${result.label}: ${formatted(value, divisor, result)}.`;
+    const comparison = reference ? ` ${result.label} ${relation} ${reference.label} (${formatted(ref, scale, result)}).` : '';
+    const predicted = guess && Number.isFinite(guess.valueAsNumber)
+      ? ` Your prediction: ${withUnit(number.format(guess.valueAsNumber), result.unit)}.` : '';
+    readout.textContent = calculated + comparison + predicted;
+  }
+
+  function setValue(next) {
+    if (next !== current) {
+      current = next;
+      if (guess) {
+        guess.value = '';
+        reveal.disabled = true;
+        readout.hidden = true;
+        readout.textContent = '';
+        if (fixedReference) fixedReference.hidden = false;
+      }
+    }
+    slider.value = entry.value = String(Number(current) / precision);
+    slider.setAttribute('aria-valuetext', withUnit(number.format(Number(current) / precision), input.unit));
+    entry.removeAttribute('aria-invalid');
+    error.textContent = '';
+    if (!readout.hidden) updateReadout();
+  }
+
+  slider.addEventListener('input', () => setValue(ticks(slider.valueAsNumber) ?? current));
+  entry.addEventListener('input', () => {
+    const next = ticks(entry.valueAsNumber);
+    if (next === null || next < low || next > high || (next - low) % step) {
+      entry.setAttribute('aria-invalid', 'true');
+      error.textContent = `Use a value from ${number.format(input.min)} to ${number.format(input.max)} in steps of ${number.format(input.step)}.`;
+      return;
+    }
+    setValue(next);
+  });
+  guess?.addEventListener('input', () => {
+    reveal.disabled = !Number.isFinite(guess.valueAsNumber);
+    if (!readout.hidden) updateReadout();
+  });
+  reveal?.addEventListener('click', () => {
+    if (reveal.disabled) return;
+    readout.hidden = false;
+    if (fixedReference) fixedReference.hidden = true;
+    updateReadout();
+    readout.focus();
+  });
+
+  node.replaceChildren(
+    h('p', {text: `${constant.label}: ${withUnit(number.format(constant.value), constant.unit)}.`}),
+    fixedReference,
+    h('div', {class: 'lh-proportion-controls'},
+      h('label', {attrs: {for: rangeId}, text: label(input.label, input.unit)}), slider,
+      h('label', {attrs: {for: entryId}, text: label(`Set ${input.label}`, input.unit)}), entry),
+    error,
+    ...(guess ? [h('p', {text: prediction}), h('div', {class: 'lh-proportion-controls'},
+      h('label', {attrs: {for: guessId}, text: label('Your prediction', result.unit)}), guess, reveal)] : []),
+    readout,
+  );
+  setValue(start);
+}
+
+export function hydrateProportions(root) {
+  for (const node of root.querySelectorAll('[data-part="scenario"][data-mode="proportion"] [data-part="proportion"]')) {
+    const exercise = config(node);
+    if (exercise) mount(node, exercise);
+    else node.append(h('p', {class: 'lh-truncated', text: 'This interactive example could not be displayed.'}));
+  }
+}

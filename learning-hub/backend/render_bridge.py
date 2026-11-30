@@ -50,6 +50,7 @@ import render_checks
 import render_sims
 import study_wording
 import tutor_modes
+import tutor_proportion
 
 APP_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "lh_guide_html"
@@ -676,7 +677,14 @@ def _scenario_html(eng: dict, body: str, mode: str) -> str:
         return (f"<details{opened_attr}><summary>{html.escape(label)}</summary>"
                 f'<div class="lh-scenario-body"{hidden_attr}><p>{html.escape(text)}</p>{figure}{extra}</div></details>')
 
-    if mode == "reveal":
+    if mode == tutor_proportion.MODE:
+        try:
+            spec = tutor_proportion.validate(data, _offer_text)
+        except ValueError:
+            return _SCENARIO_UNAVAILABLE
+        config = html.escape(json.dumps(spec, ensure_ascii=False), quote=True)
+        content = f'<div data-part="proportion" data-config="{config}"></div>'
+    elif mode == "reveal":
         if set(data) - {"mode", "title", "prompt", "text", "visual"}:
             return _SCENARIO_UNAVAILABLE
         prompt = _offer_text(data.get("prompt"), 450)
@@ -1318,27 +1326,33 @@ def render_text(text, *, kind="markdown", lang=None, display=False, scenario=Non
         raise ValueError("lang must be a short language name such as 'python'")
     if not isinstance(display, bool):
         raise ValueError("display must be true or false")
-    if scenario is not None and (kind != "markdown" or scenario not in ("compare", "reveal")):
-        raise ValueError("scenario must be 'compare' or 'reveal' for a Markdown reply")
+    if scenario is not None and (kind != "markdown" or scenario not in ("compare", "reveal", tutor_proportion.MODE)):
+        raise ValueError("Unsupported scenario mode for a Markdown reply")
     truncated = len(text) > MAX_TEXT
     source = text[:MAX_TEXT]
     offers = []
+    proportions = []
     directives = {"mode_suggestion": None, "actions": []}
     if kind == "markdown":  # before markdown and before the escaped fallback (R16 H3)
         source = _strip_steering(source)
         source = _normalize_inline_math(source)
         source, offers, mode_suggestion, actions = split_directives(_legacy_options_markdown(source))
         directives = {"mode_suggestion": mode_suggestion, "actions": actions}
+        if scenario == tutor_proportion.MODE and not truncated:
+            source, proportions = _split_fence_kind(source.replace("\r\n", "\n"), "lh-scenario", 1, "LHPROP")
     eng = load_engines() if engines is None else engines
     out, used = None, "escaped"
     try:
         out, used = _engine_html(eng, source, kind, lang, display, auto_math=auto_math)
         if used == "markdown":
-            out = _nested_tutor_fences(eng, out, offers, directives, scenario if not truncated else None)
+            nested = scenario if not truncated and scenario != tutor_proportion.MODE else None
+            out = _nested_tutor_fences(eng, out, offers, directives, nested)
+            for token, body in proportions:
+                out = out.replace(f"<p>{token}</p>", _scenario_html(eng, body, tutor_proportion.MODE))
     except Exception:  # noqa: BLE001 - any engine failure means escaped text, never an error
         out, used = None, "escaped"
     if out is None or not safe_fragment(out):
-        if kind == "markdown" and _SCENARIO_MARKER.search(source):
+        if kind == "markdown" and (proportions or _SCENARIO_MARKER.search(source)):
             out = _SCENARIO_UNAVAILABLE
         else:
             out = escaped(source, "code" if kind == "code" else "text")

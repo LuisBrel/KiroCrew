@@ -255,7 +255,7 @@ export function normalizeRows(data) {
         if (chronology) row.workedVisual = chronology;
       }
       const scenario = m.meta?.learningHubRequestedScenario;
-      if (!row.workedVisual && ['compare', 'reveal'].includes(scenario)) {
+      if (!row.workedVisual && ['compare', 'reveal', 'proportion'].includes(scenario)) {
         row.workedVisual = {kind: 'scenario', mode: scenario};
       }
       const references = normalizeCourseReferences(m.meta?.learningHubReferences);

@@ -45,6 +45,7 @@ import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.
 import {createLessonFind} from '../lesson-find.mjs';
 import {appendIntervalPractice} from './tutor-interval.mjs';
 import {appendChronology} from '../artifacts/tutor-chronology.mjs';
+import {hydrateProportions} from './tutor-proportion.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
 const TUTOR_SURFACE_KEY = 'learning-hub:tutor-surface:v1:';
@@ -1268,6 +1269,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
               const reveal = explanation.parentElement;
               reveal.addEventListener('toggle', () => { explanation.hidden = !reveal.open; });
             }
+            if (scenario === 'proportion') hydrateProportions(staged);
             if (next.formattedExplorer && !next.stopped && !staged.dataset.truncated) appendFormattedExplorer(staged, next.formattedExplorer);
             hydrateSimulators(staged, {onWorksheet: wsHandler});
             if (writable) hydrateProjectCards(staged, async spec => {
