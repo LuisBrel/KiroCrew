@@ -83,6 +83,9 @@ function mount(node, {spec, fixed, low, high, step, start}) {
   const {input, constant, result, operation, reference, prediction} = spec;
   const target = typeof prediction === 'string' ? null : prediction?.target;
   const prompt = typeof prediction === 'string' ? prediction : prediction?.prompt;
+  const promptLine = prediction ? h('p', {text: prompt}) : null;
+  const startQuantity = withUnit(number.format(input.value), input.unit);
+  const namesInitialSetting = input.unit && prompt?.toLowerCase().includes(startQuantity.toLowerCase());
   const guessUnit = target === 'input' ? input.unit : target === 'result' ? result.unit : '';
   const guessLabel = target === 'input' ? 'Your predicted setting' : 'Your prediction';
   let current = start;
@@ -143,7 +146,11 @@ function mount(node, {spec, fixed, low, high, step, start}) {
       }
     }
     slider.value = entry.value = String(Number(current) / precision);
-    slider.setAttribute('aria-valuetext', withUnit(number.format(Number(current) / precision), input.unit));
+    const setting = withUnit(number.format(Number(current) / precision), input.unit);
+    slider.setAttribute('aria-valuetext', setting);
+    if (promptLine && target !== 'input' && namesInitialSetting) {
+      promptLine.textContent = current === start ? prompt : `Make a new prediction for ${input.label} = ${setting}.`;
+    }
     entry.removeAttribute('aria-invalid');
     error.textContent = '';
     if (!readout.hidden) updateReadout();
@@ -190,7 +197,7 @@ function mount(node, {spec, fixed, low, high, step, start}) {
       h('label', {attrs: {for: rangeId}, text: label(input.label, input.unit)}), slider,
       h('label', {attrs: {for: entryId}, text: label(`Set ${input.label}`, input.unit)}), entry),
     error,
-    ...(guess ? [h('p', {text: prompt}), h('div', {class: 'lh-proportion-controls'},
+    ...(guess ? [promptLine, h('div', {class: 'lh-proportion-controls'},
       h('label', {attrs: {for: guessId}, text: label(guessLabel, guessUnit)}), guess, reveal), guessError] : []),
     readout,
     chart?.node,

@@ -47,7 +47,7 @@ def guidance(message):
         'in the input range. The check applies an input prediction and shows its result relative to the reference. '
         'Keep the answer out of the surrounding reply. The app computes and reveals it locally.' + staged + ' '
         'This control adjusts one quantity and displays the result. Use an appropriate text alternative for other '
-        'operations or controls. Omit raw HTML and code for the control. Use the learner’s language.\n'
+        'operations or controls. Omit raw HTML and code for the control. Write prediction prompts that still make sense when the setting changes. Use the learner’s language.\n'
         '```lh-scenario\n'
         '{"mode":"proportion","title":"Short title","operation":"multiply",'
         '"input":{"label":"Variable","unit":"unit","min":0,"max":10,"step":1,"value":2},'

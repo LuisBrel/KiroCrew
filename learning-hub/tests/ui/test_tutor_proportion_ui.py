@@ -172,3 +172,18 @@ def test_legacy_untyped_prediction_remains_unit_neutral(harness, tmp_path):
     expect(card.locator('[data-part="proportion-result"]')).to_contain_text('Your prediction: 0.6.')
     expect(card.get_by_role('slider')).to_have_value('0.3')
     assert_clean(ctx)
+
+
+def test_changing_input_updates_a_prediction_that_named_the_initial_setting(harness, tmp_path):
+    data = {**LEVER, 'prediction': 'What is the turning effect at 0.3 m?'}
+    ctx, page = boot(harness, tmp_path, {'initialRows': turn(1, data)})
+    card = page.get_by_role('region', name='Lever torque')
+    original = card.get_by_text(data['prediction'], exact=True)
+    expect(original).to_be_visible()
+    control = card.get_by_role('spinbutton', name='Set Right arm distance (m)')
+    control.fill('0.6')
+    expect(original).to_have_count(0)
+    expect(card.get_by_text('Make a new prediction for Right arm distance = 0.6 m.')).to_be_visible()
+    control.fill('0.3')
+    expect(original).to_be_visible()
+    assert_clean(ctx)
