@@ -16272,8 +16272,8 @@
         {
           "id": "dec1.c1.e433800a79",
           "term": "halt",
-          "meaning": "Modalpartikel: resigned acceptance of an unchangeable fact (colloquial/spoken C1)",
-          "pos": "adverb",
+          "meaning": "Modal particle in this statement. The speaker treats the delay as a given or reluctantly accepts it. Compare the verb in Halt die Tür fest.",
+          "pos": "modal particle",
           "level": "C1",
           "example": "Komplexe Reformen dauern in einem föderalen System halt ihre Zeit."
         },
@@ -16558,8 +16558,8 @@
         {
           "id": "dec1.c1.73ef4f012a",
           "term": "eben",
-          "meaning": "Modalpartikel: matter-of-fact resignation or logical inevitability (standard/neutral)",
-          "pos": "adverb",
+          "meaning": "Modal particle in this statement. Presents the consequence as evident or unavoidable in context. In bis eben the same spelling has a temporal sense.",
+          "pos": "modal particle",
           "level": "C1",
           "example": "Ohne hinreichende Datenlage lässt sich eben keine verlässliche Prognose erstellen."
         },
@@ -16924,8 +16924,8 @@
         {
           "id": "dec1.c1.e7d7b9c657",
           "term": "doch",
-          "meaning": "Modalpartikel: appeals to shared knowledge or softens a contradiction/request",
-          "pos": "adverb",
+          "meaning": "Modal particle in this statement. Recalls shared knowledge or counters an assumption. Doch, das stimmt is a separate corrective answer; doch can also link contrasting clauses.",
+          "pos": "modal particle",
           "level": "C1",
           "example": "Wir haben diese Problematik doch bereits in der letzten Sitzung ausführlich erörtert."
         },
@@ -17374,8 +17374,8 @@
         {
           "id": "dec1.c1.df09f2b60d",
           "term": "bloß",
-          "meaning": "Modalpartikel: urgent warning in imperatives or perplexed emphasis in W-questions",
-          "pos": "adverb",
+          "meaning": "Modal particle in this W-question. Adds perplexed emphasis. In Ich brauche bloß zehn Minuten it instead restricts the quantity, roughly only.",
+          "pos": "modal particle",
           "level": "C1",
           "example": "Wie konnte dieser offensichtliche Widerspruch bloß im Lektorat übersehen werden?"
         },
@@ -17535,10 +17535,10 @@
         {
           "id": "dec1.c1.ee83b49985",
           "term": "wohl",
-          "meaning": "Modalpartikel: expresses plausible assumption in statements or speculation in questions",
-          "pos": "adverb",
+          "meaning": "Modal particle in this statement. Marks the speaker’s inference as tentative. In Sie fühlt sich wohl the word describes how she feels.",
+          "pos": "modal particle",
           "level": "C1",
-          "example": "Der unerwartete Kursverlust dürfte wohl auf die schwachen Quartalszahlen zurückzuführen sein."
+          "example": "Die schwachen Quartalszahlen haben wohl zum Kursverlust beigetragen."
         },
         {
           "id": "dec1.c1.512f3e5e7b",
@@ -17778,8 +17778,8 @@
         {
           "id": "dec1.c1.d6ad83f5fc",
           "term": "etwa",
-          "meaning": "Modalpartikel: signals disbelief or expects a negative answer in yes/no questions",
-          "pos": "adverb",
+          "meaning": "Modal particle in this polar question. The speaker doubts the proposition or expects it to be false; either answer is possible. In etwa zehn Personen it means approximately.",
+          "pos": "modal particle",
           "level": "C1",
           "example": "Wollen Sie etwa behaupten, dass diese gravierenden Risiken niemandem bekannt waren?"
         },
@@ -18108,8 +18108,8 @@
         {
           "id": "dec1.c1.73cdadf9df",
           "term": "überhaupt",
-          "meaning": "Modalpartikel/adverb: questions a premise (\"at all\") or generalizes (\"in general\")",
-          "pos": "adverb",
+          "meaning": "Modal particle in this question. Challenges whether the possibility holds at all. In Ich verstehe das überhaupt nicht it strengthens negation.",
+          "pos": "modal particle",
           "level": "C1",
           "example": "Lässt sich ein derart abstrakter Begriff überhaupt trennscharf definieren?"
         },
@@ -18561,8 +18561,8 @@
         {
           "id": "dec1.c1.752dd83be6",
           "term": "eigentlich",
-          "meaning": "actually (softening/topic-shift particle)",
-          "pos": "adverb",
+          "meaning": "Modal particle here. Introduces a question that reopens or shifts the topic, with a possible softening effect. In der eigentliche Grund the inflected adjective means actual.",
+          "pos": "modal particle",
           "level": "C1",
           "example": "Was spricht eigentlich gegen diesen Vorschlag?"
         },
@@ -22509,7 +22509,7 @@
   ],
   "grounding": {
     "version": "claim-evidence-v1",
-    "content_sha256": "a02e32aa8f28bb596b6b5323511a322e166a5387f0c4ac3485a0ae621f4a5bb1",
+    "content_sha256": "20dab798ee812ee2b390a47b360e656eb72471610f0aeb2116bd25dab8617e1c",
     "policy": {
       "mode": "verified_expansion",
       "authorization": "Learning Hub release plan, course wording and source verification, 2026-11-29."
