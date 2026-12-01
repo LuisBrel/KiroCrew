@@ -669,6 +669,36 @@ _WITHHOLDS_ANSWER = re.compile(
     re.I,
 )
 _LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
+_ROLEPLAY_CUE = re.compile(
+    r"\b(?:role[ -]?play|pretend (?:to be|you are)|play (?:the role|the person)|"
+    r"spiele? (?:die|den|eine[n]?)|spielen wir|du bist|act[uú]a como|interpreta a|t[uú] eres)\b", re.I,
+)
+_ROLEPLAY_DECLINED = re.compile(
+    r"\b(?:(?:no|without|do not|don['’]t)\s+(?:start\s+(?:a\s+)?)?role[ -]?play|"
+    r"kein(?:e|en)? rollenspiel|sin juego de rol)\b", re.I,
+)
+_SINGLE_QUESTION = re.compile(
+    r"\b(?:(?:one|a single|just one) (?:short )?question|only (?:your|the) question|"
+    r"eine (?:einzige |kurze )?frage|nur (?:deine|die) frage|"
+    r"una (?:sola |breve )?pregunta|solo tu pregunta)\b", re.I,
+)
+_GERMAN_CLAUSE = re.compile(
+    r"\b(?:nebensatz|wortstellung|weil|dass|obwohl|word order|subordinate clause)\b", re.I,
+)
+
+
+def single_roleplay_question(course_id: str, message: str) -> bool:
+    """Keep an explicitly requested one-question language role-play to one turn."""
+    return bool(course_id in _LANGUAGE_COURSES and _ROLEPLAY_CUE.search(message)
+                and _SINGLE_QUESTION.search(message) and not _ROLEPLAY_DECLINED.search(message))
+
+
+ROLEPLAY_QUESTION = (
+    "Write one short, natural question in the assigned role and learner's requested language. "
+    "Keep the person, object and details already established in this conversation. "
+    "Output the question itself and wait. Omit a greeting, role announcement, teaching notes, "
+    "translation, sample answer, action and interactive block."
+)
 _WRITING_TASK = re.compile(
     r"\b(?:(?:give|set|offer|suggest|gib|stell|dame|ponme|prop[oó]nme|prop[oó]nes)\b[^.!?\n]{0,55}"
     r"\b(?:prompts?|scenarios?|situations?|tasks?|exercises?|aufgabe|situation|übung|schreibaufgabe|"
@@ -982,6 +1012,16 @@ def coaching_frame(
         direction += (" When the learner changes part of an earlier example, apply that edit to the actual code, "
                       "data and state already established in this chat. Keep every unaffected operation. Check the "
                       "resulting trace privately before giving feedback or setting a prediction.")
+        if course_id in {"python", "oop-functional-python"} and not withheld:
+            direction += (" Read the prior learner turns in order and carry forward every executed mutation. "
+                          "For aliasing, separate outer objects, shared inner objects and the values in their slots. "
+                          "If a slot is reassigned, show which link changes and which values survive; do not rebuild "
+                          "from the initial list. Use the actual variable names and values.")
+    if course_id == "sql-databases" and not withheld and re.search(r"\b(?:left join|outer join)\b", user_message, re.I):
+        direction += (" Use the exact input rows and predicates. If comparing two queries, show their result "
+                      "multisets side by side or one after the other with clear labels, one entry per row. "
+                      "Keep duplicate matches and distinguish a stored NULL from a NULL-extended row. "
+                      "For a brief requested result, lead with the actual rows and explain the key difference next.")
     if turn_count > 1:
         direction += (" Follow the current request about revealing the answer. A request to calculate, explain "
                       "the result or show the rows after a prediction calls for that worked answer. A fresh "
@@ -993,6 +1033,11 @@ def coaching_frame(
                       "each draft should perform the requested communicative act. A learner who asks to write an original sentence "
                       "or paragraph chooses their wording. Offer the situation or source they asked for and wait for "
                       "their draft. Leave out sentence frames, blanks, vocabulary choices and labels unless requested.")
+        if course_id in {"german", "german-c1"} and not withheld and _GERMAN_CLAUSE.search(user_message):
+            direction += (" Transform the sentence the learner supplied in this turn or most recently referred to. "
+                          "Keep its people, time words and vocabulary, even if the course guide has a similar example. "
+                          "Show the original and revised clauses as two short aligned lines, marking the finite verb "
+                          "in both before explaining what moved. Mark any extra example separately.")
         if course_id == "german-c1":
             direction += (" For source-based rewrites, keep the original speaker or reporting group and the "
                           "denominator in each alternative. Distinguish what participants reported from an "
@@ -1011,6 +1056,14 @@ def coaching_frame(
                 direction += (" When asked what success would show, use a neutral, item-specific sentence such as: "
                               "'Acertar sin ayuda aportaría evidencia de que puedes aplicar el contraste en esta situación.' "
                               "Use the learner's requested language. Leave tense names and the tested rule out of this sentence.")
+                direction += (" If the learner requested several blanks, make the response slots easy to identify "
+                              "in their original order. Keep the timing the learner chose and wait for their reply.")
+    elif course_id == "statistics" and not withheld and re.search(
+        r"\b(?:count diagram|count tree|frequency tree|natural frequencies)\b", user_message, re.I
+    ):
+        direction += (" Start with the requested population split. Label both branches with counts, show the "
+                      "event of interest in each branch, and group those two counts into the denominator. "
+                      "Keep the same counts beside the final fraction and percentage.")
     elif course_id == "cloud-computing" and unaided:
         direction += (" For a new numerical availability task, specify which components or combinations must be up "
                       "and which probabilities are conditional. State any independence assumptions needed for a "
@@ -1125,7 +1178,9 @@ def coaching_frame(
         "Use the learner's requested response language and teaching style. Explain unfamiliar vocabulary and one operation per worked line. "
         "Use the registered Unit 0 anchor only for a demonstrated prerequisite gap. Avoid narrating app internals or tool calls. "
         "Use technical terms such as SQLite, JSON or MCP when they are part of the learner's subject.\n"
-        "Use at most one relevant lh-sim and up to two lh-check blocks. When the learner requests a new check without "
+        "Use at most one relevant lh-sim and up to two lh-check blocks, each as one fenced JSON object using its "
+        "installed format. XML tags do not create controls. If the task is answered by replying to chat, give "
+        "the question and response instructions in ordinary text. When the learner requests a new check without "
         "help, or asks for a fresh check while comparing assisted and unaided work, give a different, unsolved task. "
         "Answer any question about what the evidence shows separately. Give the task's inputs and say what to "
         "submit. Keep the tested rule, procedure, answer, hints, worked examples and any answer-revealing tool or "

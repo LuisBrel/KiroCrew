@@ -629,6 +629,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     course_record = record.get("course") or {}
     source_scope = None if resource else _tutor_modes.supplied_source_scope(message)
     supplied_source_only = source_scope is not None
+    single_roleplay = (not resource and not supplied_source_only and mode not in _tutor_modes.ASSESSMENT_MODES
+                       and _tutor_modes.single_roleplay_question(course, message))
     history = not resource and not supplied_source_only and selected.get("carry_context") is not False
     tools = () if supplied_source_only else _turn_tool_grants(tools, history)
     local = local_source is not None
@@ -705,7 +707,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             scope["iu_guidelines"] = {"status": "unknown"}
             if approach in _tutor_modes.ASSESSMENT_MODES:
                 scope["iu_guidelines"]["active_assessment_mode"] = approach
-        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards and writing is None:
+        if approach not in _tutor_modes.ASSESSMENT_MODES and not create_flashcards and writing is None and not single_roleplay:
             try:
                 response_type = (_spanish_practice.requested_type(message, intent)
                                  if reply_metadata is not None and section
@@ -726,7 +728,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                        "stalled" if trigger == "acute_struggle" and intent == "teaching" else intent)
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
-            and not supplied_source_only
+            and not supplied_source_only and not single_roleplay
             and not _tutor_modes.withholds_teaching_reference(message, course_id=course)
             and (local or f"@learning-hub:{course}" in model_tools)):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],
@@ -776,6 +778,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 "If the resource is unavailable, give the usable in-chat alternative. Treat the resource work as distinct from learner evidence.\n")
     elif approach in _tutor_modes.ASSESSMENT_MODES:
         tail = _tutor_modes.frame(approach)
+    elif single_roleplay:
+        tail = _tutor_modes.ROLEPLAY_QUESTION + "\n"
     else:
         tail = _tutor_modes.frame(approach)
         worked_visual = None
@@ -858,7 +862,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Use relevant facts from the current study section. For missing course details, "
         "use the granted get_study_section tool with view=overview. " + history_rules
     )
-    if writing == "standalone":
+    if single_roleplay:
+        grounding = "Keep the conversation in the role the learner assigned. Use the learner's current example. "
+    elif writing == "standalone":
         grounding = ("Use the learner's directions and relevant details from this conversation. "
                      "Leave lesson examples and teaching notes out of the writing prompt. ")
     if supplied_source_only:

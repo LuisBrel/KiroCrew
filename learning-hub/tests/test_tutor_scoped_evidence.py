@@ -416,6 +416,38 @@ def test_language_writing_intent_requires_learner_authorship(course, message, wr
 
 
 @pytest.mark.parametrize("local", [True, False])
+def test_one_question_roleplay_keeps_current_scene_out_of_lesson_mode(isolated_data, monkeypatch, local):
+    course, unit, section = "german", "u1", "s-1-1"
+    selected = {"id": "fresh", "topic_id": "dialogue", "carry_context": False,
+                "guide_location": {"unit": unit, "section": section}}
+    previous = {"role": "user", "content": "Ich suche einen roten Schirm."}
+    slot = SimpleNamespace(key="learning-german-fresh", messages=[previous])
+    outline = {"source": "published", "units": [{"id": unit, "title": "Dialoge", "level": "A1",
+               "sections": [{"id": section, "title": "Einkaufen"}]}]}
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: outline)
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._tutor_engine, "iu_guideline_context", lambda *args, **kwargs: {})
+    def unused_reference(*args, **kwargs):
+        pytest.fail("A one-question role-play should not pull in a lesson example")
+    monkeypatch.setattr(gateway_routes._render_bridge, "teaching_reference", unused_reference)
+    question = ("Jetzt spielen wir genau diese Ladenszene. Du bist die Verkäuferin. "
+                "Stell mir eine kurze Frage. Schreib nur deine Frage.")
+    source, metadata = ({} if local else None), {}
+    prompt, _, _, suggestion, _, notes = asyncio.run(gateway_routes._turn_prompt(
+        None, course, {}, selected, slot, "default", question, local_source=source,
+        tools=("@learning-hub:german",), reply_metadata=metadata))
+    assert "Write one short, natural question in the assigned role" in prompt
+    assert "details already established in this conversation" in prompt
+    assert not suggestion and not notes and not metadata and not source
+    assert "<tutor_coaching>" not in prompt
+    if local:
+        outbound = gateway_routes._local_tutor.dialogue(slot.messages, prompt, course)
+        assert outbound[-2] == previous
+    assert not gateway_routes._tutor_modes.single_roleplay_question(
+        course, "Do not roleplay. Ask me one question about grammar.")
+
+
+@pytest.mark.parametrize("local", [True, False])
 def test_language_free_writing_only_withholds_reference_for_standalone_request(isolated_data, monkeypatch, local):
     course, unit, section = "spanish", "u4", "s-4-2"
     selected = {"id": "fresh", "topic_id": "rutina", "carry_context": False,
