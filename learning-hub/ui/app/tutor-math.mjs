@@ -27,3 +27,30 @@ export async function learnerMathFragment(doc, render, text, spans, preview = fa
   if (!preview) out.append(doc.createTextNode(text.slice(from)));
   return out;
 }
+
+/** Contain unbreakable native MathML while leaving short equations in the prose flow. */
+export function containTutorMath(root) {
+  for (const math of root.querySelectorAll('math')) {
+    const display = math.closest('.md-math');
+    if (display) {
+      display.classList.add('lh-tutor-math-scroll');
+    } else {
+      const wrapper = math.ownerDocument.createElement('span');
+      wrapper.className = 'lh-tutor-math-scroll';
+      math.replaceWith(wrapper);
+      wrapper.append(math);
+    }
+  }
+}
+
+export function updateTutorMathOverflow(root) {
+  for (const wrapper of root.querySelectorAll('.lh-tutor-math-scroll')) {
+    if (wrapper.clientWidth && wrapper.scrollWidth > wrapper.clientWidth + 1) {
+      wrapper.setAttribute('tabindex', '0');
+      wrapper.setAttribute('role', 'region');
+      wrapper.setAttribute('aria-label', 'Scrollable equation');
+    } else if (wrapper.hasAttribute('tabindex')) {
+      for (const name of ['tabindex', 'role', 'aria-label']) wrapper.removeAttribute(name);
+    }
+  }
+}

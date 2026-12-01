@@ -25,7 +25,7 @@ import {disposeChatSessions, createScrollFollower, mergeTranscript, rowKeys, SPE
   isLocalTutorModel, workedVisuals} from '../chat.mjs';
 import {copyGeminiLivePrompt, voiceOutcomeText} from '../voice-prompt.mjs';
 import {createRenderClient, ensureStyles, enhanceCode} from '../render-client.mjs';
-import {mathSpans, learnerMathFragment} from '../tutor-math.mjs';
+import {containTutorMath, learnerMathFragment, mathSpans, updateTutorMathOverflow} from '../tutor-math.mjs';
 import {createComposer, createModelMenu, attachPopover} from '../composer.mjs';
 import {formatClock} from '../timer.mjs';
 import {artifactCard} from '../artifacts/index.mjs';
@@ -45,6 +45,7 @@ import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.
 import {createLessonFind} from '../lesson-find.mjs';
 import {appendIntervalPractice} from './tutor-interval.mjs';
 import {chronologyReply} from '../artifacts/tutor-chronology.mjs';
+import {prependArea} from '../artifacts/tutor-area.mjs';
 import {hydrateProportions} from './tutor-proportion.mjs';
 
 function safeStorage(win) { try { return win.localStorage || null; } catch { return null; } }
@@ -306,6 +307,10 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     elapsedTimer = win.setInterval(paint, 1000);
   }
   const log = h('ol', {id: logId, class: 'lh-log', attrs: {role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversation with your tutor'}});
+  const sizeEquations = () => updateTutorMathOverflow(log);
+  const equationLayout = win.ResizeObserver ? new win.ResizeObserver(sizeEquations) : null;
+  equationLayout?.observe(log);
+  log.addEventListener('toggle', sizeEquations, true);
   const chatFind = createLessonFind(el, {
     scope: 'conversation',
     roots: pane => pane.querySelectorAll(':scope > .lh-msg > .lh-bubble > .lh-chat-message-content, :scope > .lh-chat-event, :scope > .lh-step, :scope > .lh-stopped'),
@@ -1203,7 +1208,11 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         const formulas = mathSpans(next.content);
         item.done = formulas.length
           ? learnerMathFragment(content.ownerDocument, render, next.content, formulas).then(fragment => {
-            if (revision === version) words.replaceChildren(fragment);
+            if (revision === version) {
+              words.replaceChildren(fragment);
+              containTutorMath(words);
+              updateTutorMathOverflow(words);
+            }
             return {render: null, bubble};
           }) : Promise.resolve({render: null, bubble});
         if (next.references?.length && !referencePanel) {
@@ -1268,6 +1277,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             });
             if (next.replyVisual && !staged.dataset.truncated) {
               if (next.replyVisual.kind === 'interval-entry') appendIntervalPractice(staged, next.replyVisual.solo);
+              else if (next.replyVisual.kind === 'signed-area') prependArea(staged, next.replyVisual);
               else if (!scenario) appendWorkedVisual(staged, next.replyVisual, next.content);
             }
             if (next.foldModelSimulatorSource && next.replyVisual?.sim_id !== 'conv2d-stepper' && !staged.dataset.truncated) {
@@ -1305,7 +1315,9 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
             }});
             if (writable) appendActions(out.render, staged);
           }
+          containTutorMath(staged);
           content.replaceChildren(...staged.childNodes);
+          updateTutorMathOverflow(content);
           bubble.dataset.render = staged.dataset.render;
           if (staged.dataset.truncated) bubble.dataset.truncated = staged.dataset.truncated;
           else delete bubble.dataset.truncated;
@@ -2176,6 +2188,8 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     tenseDialog?.close();
     chatFind.dispose();
     chatFind.trigger.remove();
+    equationLayout?.disconnect();
+    log.removeEventListener('toggle', sizeEquations, true);
     win.removeEventListener('resize', fitChat);
     win.visualViewport?.removeEventListener('resize', fitChat);
     win.visualViewport?.removeEventListener('scroll', fitChat);

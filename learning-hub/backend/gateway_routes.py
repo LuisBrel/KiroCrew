@@ -36,12 +36,14 @@ from . import local_tutor as _local_tutor
 from . import tutor_images as _tutor_images
 from . import tutor_worked_visual as _tutor_worked_visual
 from . import tutor_chronology as _tutor_chronology
+from . import tutor_area as _tutor_area
 from . import spanish_practice as _spanish_practice
 importlib.reload(_tutor_references)
 importlib.reload(_local_tutor)
 importlib.reload(_tutor_images)
 importlib.reload(_tutor_worked_visual)
 importlib.reload(_tutor_chronology)
+importlib.reload(_tutor_area)
 importlib.reload(_spanish_practice)
 from . import tutor_history_grants as _history_grants
 from . import tutor_engine as _tutor_engine
@@ -784,8 +786,11 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         tail = _tutor_modes.frame(approach)
         worked_visual = None
         if reply_metadata is not None and not supplied_source_only:
-            worked_visual = _tutor_worked_visual.select(course, message, mode, approach)
-            if worked_visual:
+            area = _tutor_area.select(course, message)
+            worked_visual = None if area else _tutor_worked_visual.select(course, message, mode, approach)
+            if area:
+                reply_metadata["learningHubArea"] = area
+            elif worked_visual:
                 reply_metadata["learningHubWorkedVisual"] = worked_visual
             elif _tutor_worked_visual.wants_interval_entry(course, message, mode, approach):
                 reply_metadata["learningHubIntervalEntry"] = (
@@ -814,6 +819,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_modes.scenario_guidance(scenario, message)
         if reply_metadata and reply_metadata.get("learningHubChronology"):
             tail += _tutor_chronology.GUIDANCE
+        if reply_metadata and reply_metadata.get("learningHubArea"):
+            tail += _tutor_area.GUIDANCE
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
             response_type = suggestion["action"]["params"]["response_type"]
             interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"

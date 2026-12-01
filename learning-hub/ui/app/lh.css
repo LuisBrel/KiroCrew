@@ -874,6 +874,32 @@
 .lh-app .lh-chat-controls [data-part="header-slot"]:empty { display: none; }
 .lh-app .lh-chat-message-content > :first-child { margin-top: 0; }
 .lh-app .lh-chat-message-content > :last-child { margin-bottom: 0; }
+.lh-app .lh-chat-message-content .lh-tutor-math-scroll { max-inline-size: 100%; overflow-x: auto; overflow-y: hidden; }
+.lh-app .lh-chat-message-content span.lh-tutor-math-scroll { display: inline-block; vertical-align: middle; }
+.lh-app .lh-chat-message-content .lh-tutor-math-scroll:focus-visible { outline: 2px solid var(--lh-focus); outline-offset: -2px; }
+.lh-app .lh-area-visual {
+  display: grid; gap: 8px; min-inline-size: 0; margin: 0 0 14px; padding: 12px;
+  background: var(--lh-soft); border: 1px solid var(--lh-border); border-radius: var(--lh-r-md);
+}
+.lh-app .lh-area-visual :is(figure, p, ul) { margin: 0; }
+.lh-app .lh-area-function { font-variant-numeric: tabular-nums; }
+.lh-app .lh-area-plot { display: block; inline-size: 100%; max-inline-size: 33rem; block-size: auto; margin-inline: auto; }
+.lh-app .lh-area-axis { stroke: currentColor; stroke-width: 1; }
+.lh-app .lh-area-guide { stroke: currentColor; stroke-width: 1; stroke-dasharray: 4 3; opacity: .46; }
+.lh-app .lh-area-tick { fill: currentColor; text-anchor: middle; font-size: 14px; }
+.lh-app .lh-area-scale-label { text-anchor: start; font-size: 12px; }
+.lh-app .lh-area-region-label { font-weight: 750; paint-order: stroke; stroke: var(--lh-soft); stroke-width: 3px; }
+.lh-app .lh-area-fill { fill: var(--lh-focus); fill-opacity: .22; }
+.lh-app .lh-area-negative { fill: var(--lh-rust); }
+.lh-app .lh-area-hatch { stroke: var(--lh-rust); stroke-width: 1; stroke-opacity: .7; }
+.lh-app .lh-area-curve { fill: none; stroke: var(--lh-accent); stroke-width: 2.8; stroke-linejoin: round; }
+.lh-app .lh-area-legend { display: grid; gap: 4px; padding: 0; list-style: none; }
+.lh-app .lh-area-legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px; align-items: baseline; }
+.lh-app .lh-area-letter { font-weight: 750; }
+.lh-app .lh-area-modes { gap: 6px; flex-wrap: wrap; }
+.lh-app .lh-area-modes button { min-block-size: 44px; }
+.lh-app .lh-area-modes button[aria-pressed="true"] { color: var(--lh-accent); border-color: currentColor; background: var(--lh-card); }
+.lh-app .lh-area-result { font-weight: 650; }
 .lh-app .lh-chat-footer-tools { gap: 5px 8px; }
 .lh-app .lh-chat-footer-tools .lh-btn { font-size: 12px; padding: 4px 8px; box-shadow: none; }
 .lh-app .lh-chat-footer-tools a.lh-btn { text-decoration: none; }
