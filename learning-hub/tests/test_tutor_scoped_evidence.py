@@ -447,6 +447,15 @@ def test_one_question_roleplay_keeps_current_scene_out_of_lesson_mode(isolated_d
         course, "Do not roleplay. Ask me one question about grammar.")
 
 
+def test_python_reference_diagram_guidance_applies_to_first_worked_turn_only_when_relevant():
+    frame = gateway_routes._tutor_modes.coaching_frame
+    settings = {"course_id": "python", "turn_count": 1}
+    worked = frame("default", "manual", **settings, user_message="Use a tiny object sketch for a shallow copy.")
+    assert "Check every drawn link against the stated identity tests" in worked
+    practice = frame("default", "manual", **settings, user_message="Give me one shallow copy problem with no hints.")
+    assert "Check every drawn link against the stated identity tests" not in practice
+
+
 @pytest.mark.parametrize("local", [True, False])
 def test_language_free_writing_only_withholds_reference_for_standalone_request(isolated_data, monkeypatch, local):
     course, unit, section = "spanish", "u4", "s-4-2"

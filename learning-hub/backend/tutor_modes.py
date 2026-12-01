@@ -686,6 +686,9 @@ _SINGLE_QUESTION = re.compile(
 _GERMAN_CLAUSE = re.compile(
     r"\b(?:nebensatz|wortstellung|weil|dass|obwohl|word order|subordinate clause)\b", re.I,
 )
+_PYTHON_REFERENCES = re.compile(
+    r"\b(?:shallow cop\w*|aliasing|object sketch|inner identit\w*|nested list|reassign\w*)\b|\.copy\(\)", re.I,
+)
 
 
 def single_roleplay_question(course_id: str, message: str) -> bool:
@@ -1018,6 +1021,11 @@ def coaching_frame(
                           "For aliasing, separate outer objects, shared inner objects and the values in their slots. "
                           "If a slot is reassigned, show which link changes and which values survive; do not rebuild "
                           "from the initial list. Use the actual variable names and values.")
+    if course_id in {"python", "oop-functional-python"} and not withheld and _PYTHON_REFERENCES.search(user_message):
+        direction += (" When showing references, use a distinct name for each object and make each variable or "
+                      "list slot point to the exact named object. Check every drawn link against the stated "
+                      "identity tests and current values. A shared object gets one label wherever it is referenced. "
+                      "If the learner stops before a mutation, leave the state at that boundary.")
     if course_id == "sql-databases" and not withheld and re.search(r"\b(?:left join|outer join)\b", user_message, re.I):
         direction += (" Use the exact input rows and predicates. If comparing two queries, show their result "
                       "multisets side by side or one after the other with clear labels, one entry per row. "
