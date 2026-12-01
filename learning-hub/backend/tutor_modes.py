@@ -1033,6 +1033,10 @@ def coaching_frame(
                       "learner leaves an inferred key implicit, state that assumption. Show the full condition "
                       "even in shortened headings that use SQL syntax. Move only the requested predicate. "
                       "Keep duplicate matches and distinguish a stored NULL from a NULL-extended row. "
+                      "For the key the learner asks about, first enumerate every right row that matches "
+                      "the original join key. Apply the moved predicate to each separately: name the "
+                      "rows testing FALSE and those testing UNKNOWN from stored NULL whenever present. "
+                      "Reconcile the explanation with that row-by-row check before replying. "
                       "For a brief requested result, lead with the actual rows and explain the key difference next.")
     if turn_count > 1:
         direction += (" Follow the current request about revealing the answer. A request to calculate, explain "

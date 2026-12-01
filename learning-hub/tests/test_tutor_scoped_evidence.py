@@ -456,6 +456,16 @@ def test_python_reference_diagram_guidance_applies_to_first_worked_turn_only_whe
     assert "Check every drawn link against the stated identity tests" not in practice
 
 
+def test_explained_left_join_compares_false_and_unknown_for_every_matching_right_row():
+    frame = gateway_routes._tutor_modes.coaching_frame(
+        "default", "manual", course_id="sql-databases",
+        user_message="Compare a LEFT JOIN with the flag filter in ON and WHERE.",
+    )
+    assert "Keep the base join condition in both ON clauses" in frame
+    assert "enumerate every right row" in frame
+    assert "rows testing FALSE and those testing UNKNOWN" in frame
+
+
 @pytest.mark.parametrize("local", [True, False])
 def test_language_free_writing_only_withholds_reference_for_standalone_request(isolated_data, monkeypatch, local):
     course, unit, section = "spanish", "u4", "s-4-2"
