@@ -54,7 +54,7 @@ const GUIDED_OPEN_KEY = 'learning-hub:tutor-guided:v1:';
 const DEFAULT = '__course_default__';
 const DEFAULT_EFFORT = '__model_default__';
 const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
-const ARTIFACT_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?lh-(?:sim|check)\b/i;
+const ARTIFACT_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?(?:lh-sim|lh-check|simulator)\b/i;
 const TEXT_ATTACHMENT_ACCEPT = '.txt,.md,.py,.sql,.json,.csv';
 const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
@@ -1341,7 +1341,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy,
       (answer, question) => {
         if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
-        if (answer.content.includes('<lh-sim')) modelSources.add(answer);
+        if (/<(?:lh-sim|simulator)(?=[\s>])/.test(answer.content)) modelSources.add(answer);
         if (answer.content.includes('<lh-check')) {
           const practice = legacyCheckPractice(answer.content);
           if (practice !== answer.content) practices.set(answer, practice);

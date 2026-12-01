@@ -219,7 +219,7 @@ function typedConv2dPlaceholder(node) {
 }
 
 function literalSimulatorSource(node, rawReply) {
-  if (!node.textContent.trimStart().startsWith('<lh-sim')) return null;
+  if (!/^<(?:lh-sim|simulator)(?=[\s>])/.test(node.textContent.trimStart())) return null;
   const parts = [];
   for (const child of node.childNodes) {
     if (child.nodeType === 3) parts.push(child.textContent);
@@ -232,10 +232,14 @@ function literalSimulatorSource(node, rawReply) {
     } else return null;
   }
   const source = parts.join('').trim();
-  if (!/^<lh-sim(?:\s[^<>]*)?>\s*\S[\s\S]*<\/lh-sim>$/.test(source) || /<\?|<!/.test(source)
-      || source.match(/<\/?lh-sim(?=[\s>])/g)?.length !== 2) return null;
+  const outer = /^<(lh-sim|simulator)(?:\s[^<>]*)?>\s*(\S[\s\S]*)<\/\1>$/.exec(source);
+  if (!outer || /<\?|<!/.test(source)) return null;
+  const [whole, tag, body] = outer;
+  if (tag === 'simulator' && !/^\{[\s\S]*\}$/.test(body.trim())) return null;
+  const tags = new RegExp(`<\\/?${tag}(?=[\\s>])`, 'g');
+  if (whole.match(tags)?.length !== 2) return null;
   // Markdown may remove indentation in a paragraph. Use the matched wire block for Copy.
-  const paragraph = /(?:^|\r?\n[ \t]*\r?\n)[ \t]*(<lh-sim(?:\s[^<>]*)?>[\s\S]*?<\/lh-sim>)(?=[ \t]*(?:\r?\n[ \t]*\r?\n|\s*$))/g;
+  const paragraph = new RegExp(String.raw`(?:^|\r?\n[ \t]*\r?\n)[ \t]*(<${tag}(?:\s[^<>]*)?>[\s\S]*?<\/${tag}>)(?=[ \t]*(?:\r?\n[ \t]*\r?\n|\s*$))`, 'g');
   const indentation = text => text.replace(/[ \t]*\r?\n[ \t]*/g, '\n');
   const matches = new Set([...rawReply.matchAll(paragraph)].map(match => match[1])
     .filter(candidate => indentation(candidate) === indentation(source)));
@@ -279,7 +283,6 @@ const SOURCE_EXAMPLE = /\b(?:source code|literal (?:markup|tags?|xml|html)|(?:ma
 
 /** Keep an escaped unsuccessful model block as source alongside its actual teaching. */
 export function discloseUnavailableSimulatorSources(root, rawReply) {
-  if (!rawReply.includes('<lh-sim')) return;
   for (const paragraph of root.querySelectorAll(':scope > p')) {
     if (SOURCE_EXAMPLE.test(paragraph.previousElementSibling?.textContent || '')) continue;
     const source = literalSimulatorSource(paragraph, rawReply);

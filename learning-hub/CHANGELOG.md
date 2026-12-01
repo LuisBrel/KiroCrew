@@ -6,6 +6,7 @@ This is the Learning Hub app's change log. The bundled engine keeps its own in `
 
 - Switch between signed integral and geometric area on the same shaded plot for a supported straight-line or absolute-value example. Long Tutor equations scroll inside their own region on phones.
 - Read older quiz markup as an exercise you can answer in chat. The display keeps its instructions visible and withholds embedded answers and grading feedback.
+- Unsupported simulator configuration stays in a source disclosure beside the explanation.
 - Keep the active example in Python follow-ups and German clause transformations. Short German role-play requests begin with one in-character question. Outer join and count-diagram explanations keep the exact example rows and counts in view.
 
 ## 0.27.0 — 2026-11-30 · Study and Tutor
