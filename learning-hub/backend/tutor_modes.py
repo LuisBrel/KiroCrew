@@ -671,7 +671,8 @@ _WITHHOLDS_ANSWER = re.compile(
 _LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
 _ROLEPLAY_CUE = re.compile(
     r"\b(?:role[ -]?play|pretend (?:to be|you are)|play (?:the role|the person)|"
-    r"spiele? (?:die|den|eine[n]?)|spielen wir|du bist|act[uú]a como|interpreta a|t[uú] eres)\b", re.I,
+    r"spiele? (?:die|den|eine[n]?)|spielen wir|du bist|rollenspiel|"
+    r"act[uú]a como|interpreta a|t[uú] eres|juego de rol)\b", re.I,
 )
 _ROLEPLAY_DECLINED = re.compile(
     r"\b(?:(?:no|without|do not|don['’]t)\s+(?:start\s+(?:a\s+)?)?role[ -]?play|"
@@ -1020,6 +1021,9 @@ def coaching_frame(
     if course_id == "sql-databases" and not withheld and re.search(r"\b(?:left join|outer join)\b", user_message, re.I):
         direction += (" Use the exact input rows and predicates. If comparing two queries, show their result "
                       "multisets side by side or one after the other with clear labels, one entry per row. "
+                      "Keep the base join condition in both ON clauses, including any key equality. When the "
+                      "learner leaves an inferred key implicit, state that assumption. Show the full condition "
+                      "even in shortened headings that use SQL syntax. Move only the requested predicate. "
                       "Keep duplicate matches and distinguish a stored NULL from a NULL-extended row. "
                       "For a brief requested result, lead with the actual rows and explain the key difference next.")
     if turn_count > 1:
