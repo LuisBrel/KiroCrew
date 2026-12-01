@@ -2,6 +2,11 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.1 — 2026-12-01 · Tutor explanations and practice
+
+- Read older quiz markup as an exercise you can answer in chat. The display keeps its instructions visible and withholds embedded answers and grading feedback.
+- Keep the active example in Python follow-ups and German clause transformations. Short German role-play requests begin with one in-character question. Outer join and count-diagram explanations keep the exact example rows and counts in view.
+
 ## 0.27.0 — 2026-11-30 · Study and Tutor
 
 - Open the source slides at the start of a mapped university unit. Use Command-F or Ctrl-F to find words in the current lesson or Tutor chat. Reading width and Study tools are in the header.
