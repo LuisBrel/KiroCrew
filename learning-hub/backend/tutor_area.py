@@ -64,6 +64,9 @@ GUIDANCE = (
     "Refer to its Signed integral and Geometric area buttons instead of emitting widget markup or another graph. "
     "Read the regions from left to right. Explain that area below the axis contributes negatively to the signed "
     "integral and positively to geometric area, even if the whole interval lies below the axis. "
+    "The signed integral stays fixed for the given function and interval. Switching the comparison to "
+    "positive magnitudes computes a different quantity, geometric area. Say the displayed total changes "
+    "between the two quantities rather than saying the signed integral changes. "
     "Preserve the learner's function, interval and any zero or corner exactly. Use short equations on separate "
     "lines where possible. Keep any later unaided exercise separate and unsolved."
 )
