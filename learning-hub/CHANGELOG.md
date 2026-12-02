@@ -2,6 +2,13 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.7 — 2026-12-02 · Tutor follow-ups and probability controls
+
+- Preserve the learner's equations, numbers and code across longer follow-ups. When a Python learner replaces a line, replay the changed program and check every final list slot, including untouched values.
+- Check the admissible variance and integer trial count when recovering a binomial model from its moments. Distinguish the deterministic zero and all-success cases.
+- Work the same integrand using two applicable methods, and check percent recovery against the original changes. Teach descriptive averages and standard scores in Statistics Foundations.
+- Explore partial sums and limits with a geometric ratio control. Explore the binomial distribution, mean and variance with trial-count and probability inputs. Ground both activities in the learner's givens and honor their prediction timing.
+
 ## 0.27.6 — 2026-12-02 · Choosing formulas and methods
 
 - Organize a requested formula overview by what the learner needs to find, what they know, and the applicable conditions. Show reverse operations, same-example alternatives, and the checks that distinguish a unique answer from an ambiguous case.
