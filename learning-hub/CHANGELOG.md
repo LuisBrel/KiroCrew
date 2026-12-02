@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.6 — 2026-12-02 · Choosing formulas and methods
+
+- Organize a requested formula overview by what the learner needs to find, what they know, and the applicable conditions. Show reverse operations, same-example alternatives, and the checks that distinguish a unique answer from an ambiguous case.
+- Ground Math Analysis and Statistics teaching in section-specific method references. Reuse the same decision pattern for code, languages, and applied courses.
+- Keep hints, formulas, and setup out of independent attempts. Follow explicit source-only and answer-only requests.
+
 ## 0.27.5 — 2026-12-02 · Math explanations and Tutor models
 
 - Explain why a method fits, work through the learner’s example, and check its result. Organize sequence formulas by how they describe terms and what they help find.

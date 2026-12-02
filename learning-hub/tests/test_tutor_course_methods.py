@@ -1,0 +1,93 @@
+"""Verify course-scoped method selection and high-risk Statistics cues."""
+import pytest
+
+from backend.tutor_course_methods import method_reference
+
+
+@pytest.mark.parametrize(("section_id", "title"), (
+    ("s-1-1", "Events and complements."),
+    ("s-1-2", "Counting."),
+    ("s-1-3", "Conditional probability."),
+    ("s-1-4", "Bayes' rule."),
+    ("s-2-1", "PMF, PDF and CDF."),
+    ("s-2-2", "Range and preimage."),
+    ("s-2-3", "Binomial."),
+    ("s-2-4", "Poisson and exponential."),
+    ("s-2-5", "Normal distribution."),
+    ("s-2-6", "Negative binomial."),
+    ("s-2-7", "Multinomial."),
+    ("s-2-8", "Erlang and gamma."),
+    ("s-3-1", "Joint, marginal and conditional quantities."),
+    ("s-3-2", "Hypergeometric."),
+    ("s-3-3", "Joint normal."),
+    ("s-3-4", "Random-variable independence."),
+    ("s-3-5", "Events and independence."),
+    ("s-4-1", "Expectation."),
+    ("s-4-2", "Variance, covariance and MGFs."),
+    ("s-4-3", "Skewness and kurtosis."),
+    ("s-5-1", "Tail bounds."),
+    ("s-5-2", "Law of large numbers."),
+    ("s-5-3", "Cauchy–Schwarz and Jensen."),
+    ("s-5-4", "Central limit theorem."),
+))
+def test_official_statistics_sections_have_method_coverage(section_id, title):
+    guidance = method_reference("statistics", "What do I do next?", section_id)
+    assert guidance.startswith(title)
+    assert "\n" not in guidance
+
+
+def test_named_topic_can_override_an_unrelated_guide_location():
+    guidance = method_reference("statistics", "Compare a negative-binomial distribution with Poisson.", "s-2-3")
+    assert [part.partition(".")[0] for part in guidance.splitlines()] == [
+        "Negative binomial", "Poisson and exponential",
+    ]
+
+
+def test_specific_name_and_separate_broader_name_are_distinguished():
+    guidance = method_reference("statistics", "How is a multivariate normal distribution different?")
+    assert guidance.startswith("Joint normal.")
+    assert "\n" not in guidance
+
+    guidance = method_reference("statistics", "Compare the negative binomial and binomial distributions.")
+    assert [part.partition(".")[0] for part in guidance.splitlines()] == [
+        "Negative binomial", "Binomial",
+    ]
+
+
+@pytest.mark.parametrize(("question", "section_id", "required"), (
+    ("Which distribution fits this setup?", "", ("what X records", "what stops", "reciprocal")),
+    ("P(A|B) when B is impossible?", "s-1-3", ("positive",)),
+    ("What if there were zero defects for the posterior conditional?", "", ("undefined",)),
+    ("Derive the missing mass and get the CDF.", "", ("can exceed 1", "F(a−)", "F(x)≥q")),
+    ("Given mean and binomial n, find p.", "", ("mean divided by known n", "product np")),
+    ("Can I divide variance by n if each draw is identical?", "", ("original variance",)),
+    ("How much does correlation change?", "s-4-2", ("[−1,1]", "positive", "uncorrelated")),
+    ("What if my tail bound is at least 1?", "", ("capped at 1",)),
+))
+def test_statistics_reference_has_selection_and_boundary_details(question, section_id, required):
+    guidance = method_reference("statistics", question, section_id)
+    assert all(text in guidance for text in required)
+
+
+def test_references_are_course_specific_and_do_not_echo_the_message():
+    question = "With a shallow copy, does the inner list alias? KEEP THIS LEARNER TEXT."
+    assert "new outer list" in method_reference("python", question)
+    assert "KEEP THIS LEARNER TEXT" not in method_reference("python", question)
+    assert method_reference("sql-databases", question) == ""
+    assert method_reference("unknown", "Which distribution do I choose?", "s-2-3") == ""
+    assert method_reference("statistics", "   ", "s-2-3") == ""
+
+
+def test_foundation_and_catalog_section_ids_are_supported():
+    assert method_reference("german", "Where does it go?", "DE0.2").startswith("German word order.")
+    assert method_reference("sql-databases", "Which one fits here?", "section-3.1").startswith("Joins and existence.")
+    assert method_reference("artificial-intelligence", "How do I trace A*?").startswith("Search.")
+
+
+def test_reference_length_is_bounded_for_multi_topic_requests():
+    guidance = method_reference(
+        "statistics",
+        "What distribution should I use? Compare multinomial, Poisson process, and negative binomial distribution.",
+    )
+    assert len(guidance.splitlines()) == 2
+    assert len(guidance) < 1_800

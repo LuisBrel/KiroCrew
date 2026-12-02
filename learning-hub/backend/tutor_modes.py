@@ -14,9 +14,11 @@ import json
 import re
 
 if __package__:
-    from . import render_sims, tutor_proportion
+    from . import render_sims, tutor_course_methods, tutor_math_methods, tutor_proportion
 else:
     import render_sims
+    import tutor_course_methods
+    import tutor_math_methods
     import tutor_proportion
 
 AUTO = "auto"
@@ -146,6 +148,38 @@ MATH_TEACHING_CONTRACT = (
     "the requested result for answer-only, and leave independent work unsolved."
 )
 
+_METHOD_CHOICE = re.compile(
+    r"\b(?:choice|decision|selection|purpose|method) (?:guide|map|reference|table)\b|"
+    r"\b(?:guide (?:to|for) (?:choosing|using)|compare (?:ways|methods)|"
+    r"compare [^.!?\n]{3,110} by (?:the )?(?:purpose|design problem|target|goal))\b|"
+    r"\b(?:which|what) (?:formula|method|rule|approach|test)\b|"
+    r"\b(?:how|when) (?:do i|can i|should i|to) (?:choose|use|switch|decide|apply)\b|"
+    r"\b(?:two (?:different )?(?:ways|methods)|alternative (?:ways|formulas?|methods?)|"
+    r"organi[sz]e(?:d)? by|rearrange for|recover (?:a|the|an) (?:missing|unknown)|"
+    r"recognition clues|when .{1,40} (?:breaks? down|fails?|would fail))\b|"
+    r"\b(?:qu[eé] f[oó]rmula|cu[aá]ndo (?:usar|uso|aplicar)|dos maneras|"
+    r"welche (?:formel|methode)|wann (?:benutze|verwende|nutze)|zwei (?:wege|methoden))\b", re.I,
+)
+_ANSWER_ONLY = re.compile(
+    r"\b(?:answer only|result only|only (?:give |show )?(?:me )?(?:the )?(?:answer|result)|"
+    r"just (?:give |show )?(?:me )?(?:the )?(?:answer|result)|no explanation|"
+    r"nur (?:das ergebnis|die antwort)|solo (?:el resultado|la respuesta))\b", re.I,
+)
+_METHOD_TEACHING_INTENTS = {"", "lookup", "walkthrough", "teaching", "stalled", "beginner", "in_chat"}
+METHOD_SELECTION_CONTRACT = (
+    "For a method explanation, begin with the learner’s target and givens. Name the feature that makes each "
+    "relevant rule fit and put its conditions beside it. In a requested overview, organize the reference by "
+    "what the learner needs to find or decide. Include the givens or inputs, a usable formula or procedure, "
+    "and the validity check for each entry. A compact Markdown table suits comparisons with several rows. "
+    "Use math delimiters around formulas and define symbols and units. "
+    "When the learner needs a hidden quantity, derive the rearrangement or reverse operation, restrict the "
+    "possible values, and use the original relation to check it. Say whether the supplied facts give one "
+    "answer, multiple answers or an impossible case. If the answer is underdetermined, name a missing fact "
+    "that would resolve it. Where two methods help, work both on the same small example and explain the "
+    "tradeoff. Include one relevant boundary or failure example when useful. In code and languages, apply the "
+    "same pattern to the output, rule choice, valid context and a small check. Follow the requested scope and length."
+)
+
 _SEQUENCE_FORMULA_GUIDANCE = (
     "For a sequence formula overview, define n as position and a_n as the value at that position. "
     "Distinguish two ways of writing a rule (explicit gives a term directly, recursive gives starting term(s) "
@@ -171,6 +205,10 @@ _SEQUENCE_TERMS = re.compile(r"\b(?:sequences?|sucesi[oó]n|sucesiones|secuencia
 _SEQUENCE_FORMULA_TOPIC = re.compile(
     r"\b(?:formulas?|types?|explicit|recursive|recurrence|arithmetic|geometric|common (?:difference|ratio)|"
     r"f[oó]rmulas?|tipos?|expl[ií]cit[oa]s?|recursiv[oa]s?|formeln?|arten|explizit\w*|rekursiv\w*)\b", re.I,
+)
+_SEQUENCE_SUM_OR_LIMIT = re.compile(
+    r"\b(?:converg\w*|diverg\w*|series|partial sums?|running totals?|sum of|"
+    r"gren[z]?wert\w*|reihen?|l[ií]mites?|sumas?)\b", re.I,
 )
 _GEOMETRIC_RATIO = re.compile(r"\b(?:ratio|quotient)\b.{0,100}\bgeometric\b|\bgeometric\b.{0,100}\b(?:ratio|quotient)\b", re.I)
 
@@ -732,7 +770,9 @@ _UNASSISTED = re.compile(
     r"\bsolo (?:exercise|problem|practice|attempt)\b|"
     r"\b(?:selbstständig|selbständig|allein[e]?) (?:üben|lösen|versuchen|bearbeiten|beantworten)\b|"
     r"\bindependent (?:check|attempt|practice|exercise|task|problem|test|trace)\b|"
-    r"\bleave (?:the )?(?:setup|method|split|calculations?) and (?:the )?(?:answers?|solutions?|results?) to me\b|"
+    r"\bleave (?:the )?(?:setup|method|split|calculations?|predictions?|articles?|answers?)"
+    r"(?: and (?:the )?(?:setup|answers?|solutions?|results?))?(?: entirely)? (?:to me|out)\b|"
+    r"\b(?:do not|don['’]t) (?:name|reveal) (?:the )?(?:intended )?(?:test|method|rule)\b|"
     r"\b(?:without|no) (?:using )?(?:(?:any|my|our|the) )?(?:help|hints?|notes?|examples?|reminders?|prompts?|scaffolding)\b|"
     r"\b(?:do not|don['’]t) (?:give|show|offer)(?: me)? (?:any )?(?:help|hints?|examples?|reminders?)\b|"
     r"\b(?:ohne|keine?\w*) (?:hilfe|hinweise?|notizen|beispiele?)\b|"
@@ -919,6 +959,7 @@ _SUPPLIED_SOURCE = re.compile(
     r"\b(?:(?:use|using|consult|cite|rely on|relying on) only|only (?:use|consult|cite|rely on)|based only on) "
     rf"(?:{_EN_FIRST_PERSON_SOURCE}|(?:the |this |my )?(?:(?:pasted|quoted|provided|supplied|attached|following) )?"
     r"(?:text|passage|paragraph|excerpt|document|table|dataset|transcript|(?:status |incident )?report)|"
+    r"(?:the )?information(?= in (?:this|the current|my current) message)|"
     r"(?:this|the current|my current) message)\b|"
     r"\b(?:use|answer (?:using|from|based on)|respond (?:using|from|based on)) "
     r"(?:this|the current|my current) message (?:only|alone)\b|"
@@ -1157,6 +1198,7 @@ def coaching_frame(
     worked_visual: dict | None = None,
     native_activity: bool = False,
     teaching_depth: str | None = None,
+    section_id: str = "",
 ) -> str:
     """Describe this turn's teaching approach and serialize bounded evidence as data."""
     if not isinstance(brief, dict):
@@ -1168,12 +1210,16 @@ def coaching_frame(
     math_teaching = (math_turn and not withheld and bool(user_message.strip())
                      and intent in {"", "lookup", "walkthrough", "teaching", "stalled", "beginner", "in_chat"}
                      and not (worked_visual and "practice" in worked_visual["params"]))
+    method_turn = (course_id and not withheld and not writing and current_mode not in ASSESSMENT_MODES
+                   and intent in _METHOD_TEACHING_INTENTS and not uses_only_supplied_source(user_message)
+                   and not _ANSWER_ONLY.search(user_message))
+    method_comparison = method_turn and _METHOD_CHOICE.search(user_message)
     if writing == "standalone":
         direction = "Give the requested writing prompt here and let the learner produce the response."
     elif teaching_depth == "foundations":
         direction = FOUNDATIONS_CONTRACT
-    elif math_teaching and intent == "lookup":
-        direction = ("Lead with the answer to the math question. Keep a focused question brief. Give a broader "
+    elif (math_teaching or method_comparison) and intent == "lookup":
+        direction = ("Lead with the answer to the question. Keep a focused question brief. Give a broader "
                      "formula or concept overview enough room for the worked comparison the learner needs.")
     elif intent == "lookup":
         direction = ("Answer the specific question in the learner's language first. Keep the answer short and grounded as needed. "
@@ -1210,10 +1256,12 @@ def coaching_frame(
         direction += " Keep the whole lesson and any learner response in this chat."
     if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project") and not handoff_available:
         direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
+    sequence_reference = (math_teaching and method_turn and not _SEQUENCE_SUM_OR_LIMIT.search(user_message)
+                          and ((_SEQUENCE_TERMS.search(user_message) and _SEQUENCE_FORMULA_TOPIC.search(user_message))
+                               or _GEOMETRIC_RATIO.search(user_message)))
     if math_teaching:
         direction += " " + MATH_TEACHING_CONTRACT
-        if ((_SEQUENCE_TERMS.search(user_message) and _SEQUENCE_FORMULA_TOPIC.search(user_message))
-                or _GEOMETRIC_RATIO.search(user_message)):
+        if sequence_reference:
             direction += " " + _SEQUENCE_FORMULA_GUIDANCE
     elif math_turn and withheld:
         direction += (" For a new unsolved math task, check privately that its stated inputs and conditions are "
@@ -1222,6 +1270,15 @@ def coaching_frame(
                       "Specify the requested final quantities or classifications and ask for work in general terms. "
                       "Method choices, intermediate quantities and named steps are hints even when listed as "
                       "submission requirements. Include those details only when the learner asks for them.")
+    if method_turn:
+        select_reference = (tutor_math_methods.method_reference if math_turn
+                            else tutor_course_methods.method_reference)
+        reference = "" if sequence_reference else select_reference(course_id, user_message, section_id)
+        if method_comparison or reference:
+            direction += " " + METHOD_SELECTION_CONTRACT
+        if reference:
+            direction += (" Use this course method context where it applies to the learner’s actual question. "
+                          "Honor the stated inputs, conventions, and requested scope. " + reference)
     if turn_count > 1 and course_id in {"python", "oop-functional-python", "sql-databases"}:
         direction += (" When the learner changes part of an earlier example, apply that edit to the actual code, "
                       "data and state already established in this chat. Keep every unaffected operation. Check the "

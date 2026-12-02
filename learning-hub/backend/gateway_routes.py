@@ -898,7 +898,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             course_id=course, user_message=message, decision_trigger=trigger,
             turn_count=_learner_turn_count(slot_rows), intent=coaching_intent,
             handoff_available=suggestion is not None, worked_visual=worked_visual, native_activity=native_activity,
-            teaching_depth=depth)
+            teaching_depth=depth, section_id=section["id"] if section else "")
         if reply_metadata and reply_metadata.get("learningHubIntervalEntry"):
             tail += (" For the requested interval exercise, put one inequality on its own display-math line. "
                      "For a fresh exercise, you can choose (x-a)/(x-b) compared with zero, using distinct small "
