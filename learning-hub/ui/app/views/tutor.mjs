@@ -211,7 +211,7 @@ const EFFORT_NOTES = Object.freeze({
   low: 'Quick, lighter reasoning pass.',
   medium: 'Balanced reasoning depth and speed.',
   high: 'Thorough step-by-step reasoning.',
-  xhigh: 'Deep reasoning for hard problems (recommended for Opus).',
+  xhigh: 'Deep reasoning for hard problems.',
   max: 'Maximum thinking budget.',
 });
 

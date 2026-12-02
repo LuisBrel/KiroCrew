@@ -600,6 +600,8 @@ def test_antigravity_keeps_its_model_and_effort_in_learning_hub(harness, tmp_pat
     menu = dialog.get_by_role('listbox', name='Thinking effort')
     assert menu.get_by_role('option', name='Model default (Medium)').is_visible()
     assert menu.get_by_role('option', name='Max').count() == 0
+    menu.get_by_role('option', name='Extra high').hover()
+    dialog.get_by_text('Deep reasoning for hard problems.', exact=True).wait_for()
     menu.get_by_role('option', name='High', exact=True).click()
     page.wait_for_function("document.querySelector('dialog[open] [data-part=effort]').dataset.value === 'high'")
     picker.click()
