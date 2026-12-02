@@ -205,6 +205,44 @@ _BEGINNER_REQUEST = re.compile(
     r"\b(?:i(?:[’']m| am) (?:new to|(?:a |an )?(?:complete )?beginner)|teach me the basics|"
     r"ich bin (?:neu (?:in|im|bei)|anfänger(?:in)?)|ich fange (?:gerade )?erst an|erklär(?:e)? mir die grundlagen|"
     r"soy (?:nuevo|nueva|principiante)|acabo de empezar|enséñame lo básico)\b", re.I)
+_FOUNDATION_REQUEST = re.compile(
+    r"\b(?:from (?:scratch|zero)|start (?:at|with) the (?:very )?(?:beginning|basics|foundations)|"
+    r"(?:complete|absolute|total) beginner|(?:i(?:[’']ve| have) )?never (?:studied|learned|learnt|used|written|programmed)\b|"
+    r"i (?:don[’']t|do not) know (?:any|the) (?:math|basics|notation|symbols?)|"
+    r"(?:i (?:feel|am)|i[’']m) rusty|i(?:[’']ve| have) forgotten|i can never remember|"
+    r"i(?:[’']m| am) just starting|ich fange gerade an|"
+    r"(?:take|go) (?:one step|a step) back|(?:can we|let[’']s) back up|start at the very beginning|"
+    r"(?:ich fange )?von null|ganz von vorn|von grund auf|noch nie (?:gelernt|benutzt)|"
+    r"desde cero|desde el principio|nunca (?:he )?(?:estudiado|usado|aprendido))\b", re.I)
+_DIRECT_DEPTH = re.compile(
+    r"\b(?:skip (?:the )?(?:basics|warm[- ]?up|intro(?:duction)?|beginner (?:examples|explanation))|"
+    r"go straight to (?:the )?(?:proof|formal|derivation)|"
+    r"(?:use|give|show)(?: me)? (?:the )?(?:formal definition|rigorous proof) (?:now|directly)|"
+    r"überspring(?:e|en)? die grundlagen|direkt (?:zum beweis|zur formalen definition)|"
+    r"(?:omite|sáltate) (?:lo básico|la introducción)|directo a la definición formal)\b", re.I)
+_PLANNING_DELIVERABLE = re.compile(r"\b(?:study plan|roadmap|syllabus|lernplan|plan de estudio)\b", re.I)
+
+
+def teaching_depth(message, prior_rows=()):
+    """Use explicit learner pacing and recent learner turns in this conversation."""
+    if _PLANNING_DELIVERABLE.search(message) or tutor_modes.EXPLICIT_DIAGNOSTIC_RE.search(message):
+        return None
+
+    def request(text):
+        if not isinstance(text, str):
+            return None
+        if _DIRECT_DEPTH.search(text):
+            return "direct"
+        if _BEGINNER_REQUEST.search(text) or _FOUNDATION_REQUEST.search(text):
+            return "foundations"
+        return None
+
+    if depth := request(message):
+        return depth
+    recent = [row.get("content") for row in prior_rows if isinstance(row, dict) and row.get("role") == "user"][-4:]
+    return next((depth for text in reversed(recent) if (depth := request(text))), None)
+
+
 _PRACTICE_REQUEST = re.compile(
     r"\b(?:(?:give|set|prepare|offer) me (?:(?:an?|one|some|another|new|fresh|short|brief|small|course[- ]grounded|in[- ]chat) ){0,4}"
     r"(?:practi[cs]e|check|exercise|drill|task|problem)|(?:let[’']s|let us|help me|(?:can|could) we|i (?:want|would like) to) practi[cs]e|quiz me|"

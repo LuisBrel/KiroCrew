@@ -696,8 +696,16 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             _logger.warning("Tutor earlier study unavailable", exc_info=True)
     suggestion = None
     intent = _coaching_engine.turn_intent(message)
+    slot_rows = getattr(slot, "messages", []) or ()
     writing = None if resource else _tutor_modes.free_writing_request(course, message)
     create_flashcards = intent == "recall" and _tutor_modes.requests_flashcards(message)
+    depth = None
+    if (not resource and not supplied_source_only and not single_roleplay and not writing
+            and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT, "guided", "coach"}
+            and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "in_chat"}
+            and not _tutor_modes.unassisted_practice(message, course_id=course)):
+        depth = _coaching_engine.teaching_depth(message, slot_rows)
+    foundations = depth == "foundations"
     approach = _tutor_modes.DEFAULT if mode == _tutor_modes.AUTO or resource else mode
     trigger = "resource_request" if resource else "evidence_unavailable" if mode == _tutor_modes.AUTO else "learner_selected"
     brief = {}
@@ -718,6 +726,11 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         except (OSError, ValueError, RuntimeError, TypeError, KeyError, sqlite3.Error):
             brief = {"evidence_state": {"unavailable": ["coaching"]}}
             _logger.warning("Tutor coaching brief unavailable", exc_info=True)
+    if foundations and approach == "apply":
+        if trigger == "coding_ready":
+            approach, trigger = "guided", "requested_foundations"
+        else:
+            depth, foundations = None, False
     if not resource and not supplied_source_only:
         try:
             guidelines = await asyncio.to_thread(_tutor_engine.iu_guideline_context, course, message, mode=approach)
@@ -737,7 +750,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                     candidate = _spanish_practice.offer(section["title"], response_type)
                     if action := _tutor_modes.validate_action_item(candidate["action"]):
                         suggestion = {**candidate, "action": action}
-                else:
+                elif not foundations:
                     suggestion = _coaching_engine.choose_handoff(brief, intent, auto=mode == _tutor_modes.AUTO)
             except (OSError, ValueError, RuntimeError, TypeError, KeyError, sqlite3.Error):
                 _logger.warning("Tutor handoff availability could not be resolved", exc_info=True)
@@ -760,12 +773,14 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 excerpt = json.dumps(reference, ensure_ascii=False).replace("<", "\\u003c")
                 if local:
                     local_source.update(_local_tutor.study_receipt(course, section, outline.get("source"), excerpt))
+                definition = ("When teaching a new term, explain its concrete meaning first, then use a matching course definition. "
+                              if foundations else
+                              "When the learner asks for an explanation, use a matching course definition for the first explanation of that term. ")
                 section_reference = (
                     "The following excerpt is teaching material for the guide section in study_location. "
                     "Before replying, check the proposed explanation against its conditions and exceptions. "
                     "Start a misconception repair with the supplied correction when it matches the learner’s claim. State its qualification where the rule is first introduced. "
-                    "When the learner asks for an explanation, use a matching course definition for the first explanation of that term. "
-                    "Preserve every qualification when translating it or adapting it for the learner.\n"
+                    + definition + "Preserve every qualification when translating it or adapting it for the learner.\n"
                     "<section_reference>\n" + excerpt + "\n</section_reference>\n")
         except (OSError, ValueError, RuntimeError, TypeError, KeyError):
             _logger.warning("Tutor section teaching reference unavailable", exc_info=True)
@@ -801,7 +816,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     elif single_roleplay:
         tail = (ticket_followup or _tutor_modes.ROLEPLAY_QUESTION) + "\n"
     else:
-        tail = _tutor_modes.frame(approach)
+        tail = _tutor_modes.frame(approach, teaching_depth=depth)
         worked_visual = None
         if reply_metadata is not None and not supplied_source_only:
             area = _tutor_area.select(course, message)
@@ -845,8 +860,9 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             approach, "auto" if mode == _tutor_modes.AUTO else "manual",
             {} if supplied_source_only else _tutor_context.model_coaching_brief(brief),
             course_id=course, user_message=message, decision_trigger=trigger,
-            turn_count=_learner_turn_count(getattr(slot, "messages", [])), intent=coaching_intent,
-            handoff_available=suggestion is not None, worked_visual=worked_visual, native_activity=native_activity)
+            turn_count=_learner_turn_count(slot_rows), intent=coaching_intent,
+            handoff_available=suggestion is not None, worked_visual=worked_visual, native_activity=native_activity,
+            teaching_depth=depth)
         if reply_metadata and reply_metadata.get("learningHubIntervalEntry"):
             tail += (" For the requested interval exercise, put one inequality on its own display-math line. "
                      "For a fresh exercise, you can choose (x-a)/(x-b) compared with zero, using distinct small "
@@ -921,6 +937,10 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         "Use relevant facts from the current study section. For missing course details, "
         "use the granted get_study_section tool with view=overview. " + history_rules
     )
+    if foundations:
+        grounding += ("Use course material to check accuracy. An original example may explain a basic concept when the "
+                      "current section does not illustrate it. Discuss guide coverage only when the learner asks about "
+                      "the guide or a missing fact affects the answer. ")
     if single_roleplay:
         grounding = "Keep the conversation in the role the learner assigned. Use the learner's current example. "
     elif writing == "standalone":

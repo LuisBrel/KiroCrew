@@ -112,6 +112,22 @@ GUIDED_CONTRACT = """Guided mode: run a calm 5-state Socratic turn loop inferred
 5. Opt-out ("just give me the answer", "skip", "summary"): immediately drop withholding with zero pushback and give a clean structured reference plus Quick Reference table.
 If the open section lacks the requested topic, call search_study_guide across the whole course before claiming it is outside the guide. Never claim mastery from chat checks. Keep Steps 1–4 prose concise (under ~220 words)."""
 
+FOUNDATIONS_CONTRACT = (
+    "Begin with the first useful idea for the learner's current goal. Explain what it means in everyday "
+    "language using one small, exact example. Supply the prerequisite that makes that example understandable. "
+    "Only then introduce the names or symbols used in the example, and say what each means when it first appears. "
+    "Use short paragraphs or one move per worked line, with the reason beside that move. Use one labeled "
+    "sketch or small table beside the idea if it shows a relationship more clearly. Keep later methods, jargon, "
+    "proofs and edge cases for when they are needed or requested. Begin the actual lesson when a learner asks "
+    "to start a course. Finish the current teaching point before offering at most one short, unanswered check "
+    "in a lesson that invites practice. Put the inputs or rows needed to answer the check next to it. "
+    "For a focused follow-up, answer it and stop. If the learner asks why an attempt failed, name the first "
+    "incorrect step and show the corrected step with the learner's own example and why it works. Keep "
+    "earlier prediction boundaries with their own tasks. When asked for one move or only part of a method, "
+    "teach that move and stop before the rest. Advance from what they demonstrate or explicitly request "
+    "without restarting the lesson. Treat requested hints, independent practice, short answers and exact formats as binding."
+)
+
 _IU_REQUIREMENTS = (
     "Priority 1 — IU requirements. Enforce the applicable normalized rules in scope.iu_guidelines for the module "
     "and assessment type. Use the exact page or time limits, submission requirements, and rubric criteria and weights. "
@@ -477,13 +493,19 @@ def validate_mode_directive(payload) -> dict | None:
     return out
 
 
-def frame(mode: str) -> str:
+def frame(mode: str, *, teaching_depth=None) -> str:
     """Add a teaching contract only when the learner selects a specialized mode."""
     if not is_mode(mode):
         raise ValueError(f"Unknown tutor mode: {mode!r}")
     if mode in (AUTO, DEFAULT):
         return ""
-    return f'<tutor_mode name="{mode}">\n{CONTRACTS[mode]}\n</tutor_mode>\n'
+    contract = CONTRACTS[mode]
+    if mode == "guided" and teaching_depth == "foundations":
+        contract = ("Guide one short teaching exchange at the learner's current pace. Let the lesson below "
+                    "set its starting point and the stopping point for this turn.")
+    elif mode in {"guided", "coach"} and teaching_depth == "direct":
+        contract = "Follow the learner's request to advance and answer at the depth and length they specified."
+    return f'<tutor_mode name="{mode}">\n{contract}\n</tutor_mode>\n'
 
 
 EXPLICIT_DIAGNOSTIC_RE = re.compile(
@@ -655,6 +677,7 @@ _FLASHCARD_CREATION = re.compile(
 _UNASSISTED = re.compile(
     r"\b(?:unaided|unassisted|on my own|by myself|por mi cuenta)\b|"
     r"\b(?:try|attempt|answer|solve|practice|practise|work through|do) (?:this |that |it |one |them |a problem |the exercise )?independently\b|"
+    r"\blet me (?:try|solve|work through)\b[^.!?\n]{1,60}\balone\b|"
     r"\bindependently (?:try|attempt|answer|solve|practice|practise|work through)\b|"
     r"\b(?:escribir|redactar|producir) (?:yo )?mi propi[oa] (?:frase|oraci[oó]n|texto|p[aá]rrafo)\b|"
     r"\b(?:write|compose) my own (?:sentence|paragraph)\b|"
@@ -671,6 +694,7 @@ _UNASSISTED = re.compile(
 )
 _WITHHOLDS_ANSWER = re.compile(
     r"\b(?:let me (?:try|answer|solve) first|wait for my (?:attempt|answer)|(?:do not|don['’]t) solve)\b|"
+    r"\b(?:leave|keep) (?:it|the (?:exercise|problem|task|answer)) unsolved\b|"
     r"\b(?:do not|don['’]t|without)\s+(?:tell(?:ing)?|show(?:ing)?|reveal(?:ing)?|giv(?:e|ing))"
     r"(?:\s+me)?\s+(?:(?:the|its|any|final|expected|printed)\s+)*(?:results?|outputs?|outcomes?)\b|"
     r"\b(?:let me|ask me to) predict\b[^.!?\n]{0,55}\bfirst\b|"
@@ -1084,6 +1108,7 @@ def coaching_frame(
     decision_trigger: str | None = None,
     worked_visual: dict | None = None,
     native_activity: bool = False,
+    teaching_depth: str | None = None,
 ) -> str:
     """Describe this turn's teaching approach and serialize bounded evidence as data."""
     if not isinstance(brief, dict):
@@ -1093,6 +1118,8 @@ def coaching_frame(
     withheld = withholds_teaching_reference(user_message, course_id=course_id)
     if writing == "standalone":
         direction = "Give the requested writing prompt here and let the learner produce the response."
+    elif teaching_depth == "foundations":
+        direction = FOUNDATIONS_CONTRACT
     elif intent == "lookup":
         direction = ("Answer the specific question in the learner's language first. Keep the answer short and grounded as needed. "
                      "If the answer depends on a missing fact, name the fact that would decide it. Label any illustrative case as an example.")
@@ -1118,6 +1145,12 @@ def coaching_frame(
                      "and wait for the response.")
     else:
         direction = "Respond directly to the learner's objective. Use a small worked example when teaching or a check when the learner wants to try."
+    if teaching_depth == "direct":
+        direction += (" The learner asked to move past introductory pacing. Start with the requested result, "
+                      "definition or derivation. Use only the context necessary for that answer. A requested "
+                      "equation count, answer-only format or short limit applies to the whole reply.")
+    if intent == "in_chat" and teaching_depth == "foundations":
+        direction += " Keep the whole lesson and any learner response in this chat."
     if intent in ("worksheet", "voice", "mock", "quiz", "recall", "project") and not handoff_available:
         direction += " The requested handoff is unavailable here. Briefly explain and give an equivalent, grounded in-chat exercise."
     if turn_count > 1 and course_id in {"python", "oop-functional-python", "sql-databases"}:
@@ -1360,11 +1393,17 @@ def coaching_frame(
                           "new correction or explanation requested now.")
     if unaided and not writing:
         direction += (" For a requested unaided check, give only the new task's inputs and what to submit. "
+                      "Keep the new task's method, setup, hints and solution out of the reply. When the current turn explicitly asks "
+                      "for teaching or correction on a separate earlier example, answer that request and keep the new task independent. "
                       "When the learner asks about now and later, explain the evidence or timing separately and leave both checks unsolved. "
-                      "Keep the tested rule, procedure, hints and any worked parallel example out of this turn, including before the task. "
-                      "Give the unsolved task in ordinary text or code. Leave out answer-check widgets, candidate answers "
+                      "Keep any worked parallel example out of this turn if they asked only for independent practice. "
+                      "Restate the current task's changed inputs, especially when it varies an earlier example. Give the "
+                      "unsolved task in ordinary text or code. Leave out answer-check widgets, candidate answers "
                       "and sample output values until the learner replies. If the learner asks to learn the rule first, "
                       "teach it as guided practice and leave the independent check for a later turn.")
+    if withheld and not unaided and not writing:
+        direction += (" Give only the explanation, hint or worked step the learner permits. For a new unsolved task, "
+                      "give the inputs and say what to submit. Leave its setup to the learner unless they ask you to show it.")
     snap = json.dumps(brief, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     if len(snap) > MAX_BRIEF_CHARS:
         snap = "{}"  # defensive for callers that do not go through the brief builder
@@ -1373,7 +1412,8 @@ def coaching_frame(
     return (
         "<tutor_coaching>\n" + selection + direction + "\n"
         "Use the learner's requested response language and teaching style. Explain unfamiliar vocabulary and one operation per worked line. "
-        "Use the registered Unit 0 anchor only for a demonstrated prerequisite gap. Avoid narrating app internals or tool calls. "
+        "Use the registered Unit 0 anchor for a requested foundations lesson or a demonstrated prerequisite gap. "
+        "Avoid narrating app internals or tool calls. "
         "Use technical terms such as SQLite, JSON or MCP when they are part of the learner's subject.\n"
         "Use at most one relevant lh-sim and up to two lh-check blocks when an activity serves this request. "
         "Use the exact fence label, `lh-sim` or `lh-check`, with its installed JSON schema. A generic JSON fence "
@@ -1384,7 +1424,7 @@ def coaching_frame(
         "help, or asks for a fresh check while comparing assisted and unaided work, give a different, unsolved task. "
         "Answer any question about what the evidence shows separately. Give the task's inputs and say what to "
         "submit. Keep the tested rule, procedure, answer, hints, worked examples and any answer-revealing tool or "
-        "rubric out of the reply until the learner responds. If they later request a hint, keep that practice "
+        "rubric out of the new task until the learner responds. If they later request a hint, keep that practice "
         "separate from evidence of an unaided attempt. "
         "If the answer belongs in chat, tell the learner what to type in their reply. Refer to a separate field "
         "or control only when the app supplies it or your reply includes its supported interactive block. "
