@@ -102,16 +102,18 @@ _STATISTICS = (
     _method(
         "s-2-3", r"binomial(?: distribution)?|fixed (?:number of )?trials|bernoulli(?: trials?)?|"
         r"how many (?:trials|attempts).{0,80}?at least one|(?:exactly|at least|at most) \d+ successes",
-        "Binomial. Require fixed n, independent binary trials and constant success probability p. One trial is "
-        "Bernoulli. Recover p from the mean divided by known n>0, or from the complement of the trial failure "
+        "Binomial. Require fixed n, independent binary trials and constant success probability p. In a worked "
+        "boundary example, explicitly state the certain count right beside the recovered parameters: with "
+        "p=1 write P(X=n)=1 using the actual value of n, and with p=0 write P(X=0)=1. One trial is Bernoulli. "
+        "Recover p from the mean divided by known n>0, or from the complement of the trial failure "
         "rate. With p>0, divide the mean by p to recover n and require an admissible integer. At p=0, "
         "a positive mean is impossible and a zero mean leaves n unknown. Without n or p, the mean supplies "
         "the product np. For recovery from positive mean μ and variance v, first require 0≤v<μ. At v=μ>0 "
         "the algebra gives p=0, so np=0 for every finite n. No infinite n is an admissible binomial parameter, "
         "even if a family of finite binomials has a limit. Negative v or v>μ is "
         "also impossible. After the variance check compute p=1−v/μ and n=μ/p. Require positive integer n "
-        "without rounding and verify both moments. At v=0<μ, p=1 and n=μ, so X=n almost surely and μ "
-        "itself must be a positive integer. With p=0 and μ=0, X is identically zero, v=0 and n is unidentifiable. "
+        "without rounding and verify both moments. At v=0<μ, p=1 and n=μ, so μ itself must be a positive "
+        "integer. With p=0 and μ=0, X is identically zero, v=0 and n is unidentifiable. "
         "Use choose(n,k) p^k (1−p)^(n−k) for exactly "
         "k, sum through k for at most k, and use 1−P(X≤k−1) for at least k. For at least one use "
         "1−(1−p)^n. For a minimum n and target q in (0,1), take the ceiling of log(1−q)/log(1−p) when "
@@ -235,11 +237,13 @@ _STATISTICS = (
     ),
     _method(
         "s-4-3", r"skewness|kurtosis|central moments?",
-        "Skewness and kurtosis. Obtain the population mean and SD first, then divide third and fourth central "
-        "moments by σ³ and σ⁴ respectively. Require a finite absolute moment of the corresponding order and "
-        "finite σ>0. Positive skewness is associated with greater right-tail asymmetry. State whether you report "
-        "raw kurtosis (normal has 3) or excess kurtosis (subtract 3). A fourth-moment comparison alone cannot establish "
-        "a universal tail ordering or how many outliers there are. For sample estimates check the requested convention.",
+        "Skewness and kurtosis. State the existence condition with the qualitative skewness claim: the third "
+        "absolute central moment must be finite and 0<σ<∞. Divide the third central moment by σ³. Rare large "
+        "positive values suggest positive skewness, but a description of spikes alone leaves ordinary "
+        "kurtosis relative to 3 unknown. For ordinary kurtosis use the fourth central moment divided by σ⁴ "
+        "when the fourth moment is finite and 0<σ<∞. A normal distribution has ordinary kurtosis 3 and "
+        "excess kurtosis 0. Subtract 3 to convert to excess. Kurtosis alone gives neither a universal "
+        "tail ordering nor an outlier count. For sample estimates check the requested convention.",
     ),
     _method(
         "s-5-1", r"markov(?: s)? inequality|chebyshev|chernoff|tail bound|probability bound",
@@ -395,6 +399,8 @@ _METHODS = {
             "Warum? Put the reason in the weil-clause. Fronting that clause changes word order, not causal direction. "
             "For an ordinary integrated sentence in standard written German, place the finite verb last in the "
             "weil-clause and directly after the comma in the main clause when the weil-clause comes first. "
+            "In a finite verb-final clause, join a separable prefix to the inflected verb as one final word: "
+            "er ruft an becomes weil er anruft. Check that the entire conjugated form is at the end. "
             "With causal denn, put the reason in the following main clause and keep verb-second order. Retain the "
             "original agents and time words in each requested version. "
             "Use context to resolve the cause and state an assumption if either reading is genuinely plausible.",
@@ -631,7 +637,8 @@ _METHODS = {
             "deadline or a date to verify. Work backward from a confirmed dependency date using the action "
             "lead time. Escalate when resolution exceeds local authority or a material risk needs another "
             "owner. State the help or decision needed and which assumptions affect timing. For a short rewrite, "
-            "preserve the supplied impact, decision and date, and return the requested note by itself.",
+            "lead with the concrete impact and its stated limits. Replace broad incident wording with those facts. "
+            "Give the exact approval request once, with its proposed date. Return only the short note.",
         ),
         _method(
             "", r"acceptance criteria|empty (?:search|query)",

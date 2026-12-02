@@ -212,3 +212,17 @@ def test_gateway_reveals_two_way_case_feedback_after_unaided_turns(monkeypatch, 
     assert 'Movement alone does not determine the case' in reviewed
     assert 'Restore both exact sentences' in reviewed
     assert reviewed.endswith('Learner message:\n' + feedback)
+
+
+@pytest.mark.parametrize("question", (
+    "Gib mir genau einen natürlichen deutschen Satz mit einer Lücke für den bestimmten Artikel vor dem Wort "
+    "Schrank. Verwende die Präposition neben. Nur der Artikel soll fehlen; ich möchte alleine raten. "
+    "Keine Lösung, keine Hinweise und keine grammatischen Angaben.",
+    "Gib mir noch genau einen Satz mit neben und Schrank, in dem der andere Artikel richtig ist. Wieder nur "
+    "den neuen Satz mit der Artikellücke, ohne Hinweise oder Lösung.",
+))
+def test_unaided_german_blank_is_governed_by_the_requested_preposition(question):
+    guidance = tutor_modes.coaching_frame("default", "manual", course_id="german", user_message=question)
+    assert "preposition first, then the blank, then the noun" in guidance
+    assert "choose the other use of the same preposition" in guidance
+    assert "Leave solutions, grammatical labels and instructions out" in guidance

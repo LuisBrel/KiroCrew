@@ -821,6 +821,14 @@ _PYTHON_VERIFICATION_PLAN = re.compile(
     r"\bindependent (?:rerun|verification)|\b(?:verify|reproduce)\b[^.!?\n]{0,55}\bfrom scratch\b", re.I,
 )
 _LANGUAGE_COURSES = frozenset({"german", "german-c1", "spanish"})
+_GERMAN_ARTICLE_SENTENCE = re.compile(
+    r"\b(?:genau )?ein(?:en)? (?:[\w-]+ ){0,3}satz\b", re.I,
+)
+_GERMAN_ARTICLE_GAP = re.compile(r"\b(?:artikel|artikellücke|artikelluecke)\b", re.I)
+_GERMAN_TWO_WAY_PREPOSITION = re.compile(
+    r"\b(?:wechselpräposition\w*|neben|zwischen|hinter)\b|"
+    r"""\bpräposition\s+["'„“’»«]?(?:an|auf|hinter|in|neben|über|unter|vor|zwischen)\b""", re.I,
+)
 _ROLEPLAY_CUE = re.compile(
     r"\b(?:role[ -]?play|pretend (?:to be|you are)|play (?:the role|the person)|"
     r"spiele? (?:die|den|eine[n]?)|spielen wir|du bist|rollenspiel|"
@@ -1241,6 +1249,21 @@ def coaching_frame(
     unaided = unassisted_practice(user_message, course_id=course_id)
     withheld = withholds_teaching_reference(user_message, course_id=course_id)
     supplied_only = uses_only_supplied_source(user_message)
+    if (course_id in {"german", "german-c1"} and withheld and not (writing or supplied_only)
+            and current_mode not in ASSESSMENT_MODES
+            and not (worked_visual or native_activity or handoff_available)
+            and _GERMAN_ARTICLE_SENTENCE.search(user_message)
+            and _GERMAN_ARTICLE_GAP.search(user_message)
+            and _GERMAN_TWO_WAY_PREPOSITION.search(user_message)):
+        return (
+            "<tutor_coaching>\n"
+            "Give exactly one natural German sentence. The named preposition governs the noun whose article "
+            "is missing. In the prepositional phrase put the preposition first, then the blank, then the noun. "
+            "Retain the requested noun. For a follow-up asking for the other article, privately compare with "
+            "the last sentence and choose the other use of the same preposition. Return only the one sentence "
+            "with its article blank. Leave solutions, grammatical labels and instructions out.\n"
+            "</tutor_coaching>\n"
+        )
     worked_practice = worked_visual and "practice" in worked_visual["params"]
     short_answer = _ANSWER_ONLY.search(user_message)
     verification_plan = (course_id == "python" and intent == "planning"
