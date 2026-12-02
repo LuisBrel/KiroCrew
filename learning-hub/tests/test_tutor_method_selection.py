@@ -71,8 +71,14 @@ def test_german_article_practice_keeps_the_noun_and_withholds_the_case():
     q = 'Gib mir eine Lückenaufgabe mit einer Wechselpräposition. Lass nur den Artikel leer. Keine Lösung und keine Hinweise.'
     result = prompt('german', q, 's-6-2')
     assert 'keep the noun in an article-only blank' in result
+    assert 'leave gender, case and destination or location labels out' in result
     assert 'omit completed forms' in result
     assert 'course method context' not in result
+
+
+def test_left_join_keeps_the_learners_table_names_in_exists():
+    q = 'Compare LEFT JOIN with correlated EXISTS for my tables A(id) and B(a_id).'
+    assert 'Use the established table and column names exactly in every query' in prompt('sql-databases', q, 's-3-1')
 
 
 def test_native_prediction_does_not_get_a_method_reference():

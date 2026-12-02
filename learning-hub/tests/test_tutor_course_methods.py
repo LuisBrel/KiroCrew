@@ -73,6 +73,7 @@ def test_specific_name_and_separate_broader_name_are_distinguished():
     ("What if there were zero defects for the posterior conditional?", "", ("undefined",)),
     ("Derive the missing mass and get the CDF.", "", ("can exceed 1", "F(a−)", "F(x)≥q")),
     ("Given mean and binomial n, find p.", "", ("mean divided by known n", "product np")),
+    ("Find binomial n from the mean and known p.", "", ("With p>0", "a zero mean leaves n unknown")),
     ("Can I divide variance by n if each draw is identical?", "", ("original variance",)),
     ("How much does correlation change?", "s-4-2", ("[−1,1]", "positive", "uncorrelated")),
     ("What if my tail bound is at least 1?", "", ("capped at 1",)),

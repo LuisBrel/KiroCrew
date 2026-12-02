@@ -1303,8 +1303,9 @@ def coaching_frame(
                       "Keep the base join condition in both ON clauses, including any key equality. When the "
                       "learner leaves an inferred key implicit, state that assumption. Show the full condition "
                       "even in shortened headings that use SQL syntax. Move only the requested predicate. "
-                      "Keep duplicate matches, use only columns in the established schema, and distinguish "
-                      "a stored NULL from a NULL-extended row. "
+                      "Keep duplicate matches and distinguish a stored NULL from a NULL-extended row. "
+                      "Use the established table and column names exactly in every query, including "
+                      "correlated EXISTS. If you introduce aliases, bind them to those exact table names. "
                       "For the key the learner asks about, first enumerate every right row that matches "
                       "the original join key. Apply the moved predicate to each separately: name the "
                       "rows testing FALSE and those testing UNKNOWN from stored NULL whenever present. "
@@ -1381,7 +1382,8 @@ def coaching_frame(
             direction += " " + free_writing_guidance(writing)
         elif withheld:
             direction += (" For a new exercise that tests production of a language form, keep the noun in an "
-                          "article-only blank and supply any other inputs needed to determine the form. "
+                          "article-only blank and give a natural sentence that makes the intended sense clear. "
+                          "When the learner declines hints, leave gender, case and destination or location labels out. "
                           "To test inflection, pair each blank with its own uninflected prompt word. "
                           "For free production, give the requested situation and wait for the original response. "
                           "Check that the number of "

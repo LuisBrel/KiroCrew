@@ -39,27 +39,34 @@ def test_full_equation_stays_inside_reply_and_scrolls_with_keyboard(harness, tmp
 
 def test_wide_formula_table_reflows_into_readable_rows_on_a_phone(harness, tmp_path, shots_dir):
     answer = (
-        '| Purpose | Givens / Inputs | Formula | Validity check |\n'
+        '| Purpose | Givens / Inputs | Formula for $a_n$ | Validity check |\n'
         '| --- | --- | --- | --- |\n'
-        r'| Find the common difference | Consecutive terms | $d=a_{n+1}-a_n$ | Same for each pair |' '\n'
+        r'| Find the common difference | Consecutive terms | $d=a_{n+1}-a_n$ | Same for each pair<br>Try another pair |' '\n'
         r'| Find the position of a term | Seed and difference | $n=1+\frac{a_n-a_1}{d}$ | $d\ne0$ |'
-        '\n\n| Result | Value |\n| --- | --- |\n| Fifth term | 16 |'
+        '\n\n| Result | Value |\n| --- | --- |\n| Example HTML tag | `<br>` |'
     )
     rows = [{'role': 'user', 'seq': 1, 'content': 'Give a reference that I can read on my phone.'},
             {'role': 'assistant', 'seq': 2, 'content': answer, 'meta': {'stop_reason': 'stop'}}]
     ctx, page = boot(harness, tmp_path, {'initialRows': rows}, viewport=(390, 844))
     message = page.locator('.lh-msg[data-role="assistant"] .lh-chat-message-content')
     wide, short = message.get_by_role('table').all()
-    assert wide.get_by_role('columnheader').all_text_contents() == [
-        'Purpose', 'Givens / Inputs', 'Formula', 'Validity check',
-    ]
+    headers = wide.get_by_role('columnheader')
+    assert headers.count() == 4
+    expect(headers.nth(2).locator('math annotation')).to_have_text('a_n')
     assert wide.get_by_role('row').count() == 3
     first = wide.get_by_role('cell', name='Find the common difference')
     label = first.locator('.lh-tutor-table-label')
     expect(label).to_be_visible()
     assert label.get_attribute('aria-hidden') == 'true'
     assert first.locator('.lh-tutor-table-value').bounding_box()['width'] > 160
-    assert wide.locator('math').count() == 3
+    assert wide.locator('.lh-tutor-table-value math').count() == 3
+    formula_label = wide.locator('tbody tr').first.locator('td').nth(2).locator('.lh-tutor-table-label')
+    assert formula_label.get_attribute('inert') is not None
+    expect(formula_label.locator('math')).to_be_visible()
+    expect(formula_label.locator('math annotation')).to_be_hidden()
+    assert formula_label.evaluate('el => el.firstChild.textContent.trim()') == 'Formula for'
+    assert wide.locator('.lh-tutor-table-value br').count() == 1
+    expect(short.locator('code')).to_have_text('<br>')
     assert wide.evaluate('el => el.parentElement.scrollWidth === el.parentElement.clientWidth')
     assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
     assert short.evaluate('el => getComputedStyle(el).display') == 'table'

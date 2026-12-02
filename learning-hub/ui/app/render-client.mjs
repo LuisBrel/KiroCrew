@@ -199,9 +199,21 @@ export function enhanceCode(root, {win = globalThis, onWorksheet = null} = {}) {
 /** Present wide reply tables as labeled rows on phones while preserving table navigation. */
 export function enhanceTutorTables(root) {
   for (const table of root.querySelectorAll('.md-table > table')) {
+    // Markdown cells often use a line break for multiple steps. Leave literal code
+    // and formulas intact and build the break with DOM nodes after sanitizing.
+    if (/<br/i.test(table.textContent)) {
+      const walker = table.ownerDocument.createTreeWalker(table, NodeFilter.SHOW_TEXT);
+      let node = walker.nextNode();
+      while (node) {
+        const text = node;
+        node = walker.nextNode();
+        if (text.parentElement.closest('code, pre, math, svg')) continue;
+        const parts = text.data.split(/<br\s*\/?>/gi);
+        if (parts.length > 1) text.replaceWith(...parts.flatMap((part, index) => index ? [h('br'), part] : [part]));
+      }
+    }
     const header = table.tHead?.rows[0];
     if (!header || header.cells.length < 3) continue;
-    const labels = Array.from(header.cells, cell => cell.textContent.trim());
     table.classList.add('lh-tutor-wide-table');
     table.setAttribute('role', 'table');
     for (const group of [table.tHead, ...table.tBodies]) {
@@ -215,7 +227,11 @@ export function enhanceTutorTables(root) {
             continue;
           }
           cell.setAttribute('role', 'cell');
-          const label = h('span', {class: 'lh-tutor-table-label', text: labels[index], attrs: {'aria-hidden': 'true'}});
+          const label = h('span', {class: 'lh-tutor-table-label', attrs: {'aria-hidden': 'true', inert: true}});
+          for (const node of header.cells[index]?.childNodes ?? []) {
+            label.appendChild(node.cloneNode(true));
+          }
+          for (const node of label.querySelectorAll('[id]')) node.removeAttribute('id');
           const value = h('div', {class: 'lh-tutor-table-value'}, ...cell.childNodes);
           cell.replaceChildren(label, value);
         }

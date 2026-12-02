@@ -85,7 +85,10 @@ _STATISTICS = (
         r"how many (?:trials|attempts).{0,80}?at least one|(?:exactly|at least|at most) \d+ successes",
         "Binomial. Require fixed n, independent binary trials and constant success probability p. One trial is "
         "Bernoulli. Recover p from the mean divided by known n>0, or from the complement of the trial failure "
-        "rate. Without n, the mean supplies the product np. Use choose(n,k) p^k (1−p)^(n−k) for exactly "
+        "rate. With p>0, divide the mean by p to recover n and require an admissible integer. At p=0, "
+        "a positive mean is impossible and a zero mean leaves n unknown. Without n or p, the mean supplies "
+        "the product np. With mean μ>0 and variance v, solve p=1−v/μ and then n=μ/p, checking 0<p≤1 "
+        "and that n is an admissible integer. Use choose(n,k) p^k (1−p)^(n−k) for exactly "
         "k, sum through k for at most k, and use 1−P(X≤k−1) for at least k. For at least one use "
         "1−(1−p)^n. For a minimum n and target q in (0,1), take the ceiling of log(1−q)/log(1−p) when "
         "0<p<1, then verify adjacent integers. For p=0 a positive target is impossible. For p=1 one trial "
