@@ -1,5 +1,8 @@
+import asyncio
 import sqlite3
+from types import SimpleNamespace
 
+from backend import gateway_routes
 from backend import tutor_window_ranks as ranking
 
 
@@ -44,3 +47,17 @@ def test_unrelated_or_ambiguous_leaderboards_stay_out_of_the_native_activity():
     assert not ranking.select('sql-databases', OPENING.replace('one division', 'two divisions'), 'default', 'default')
     assert not ranking.select('sql-databases', OPENING.replace('Iris 93', 'Iris score()'), 'default', 'default')
     assert not ranking.select('python', OPENING, 'default', 'default')
+
+
+def test_native_tutor_turn_keeps_the_scope_and_computed_edits_on_followup(monkeypatch):
+    monkeypatch.setattr(gateway_routes, 'course_outline', lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._coaching_engine, 'build_course_brief', lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._coaching_engine, 'choose_handoff', lambda *args, **kwargs: None)
+    monkeypatch.setattr(gateway_routes._tutor_engine, 'iu_guideline_context', lambda *args, **kwargs: None)
+    slot = SimpleNamespace(key='window-rank-test', messages=[user(OPENING), {'role': 'assistant', 'content': 'Old ranks.'}])
+    metadata = {}
+    prompt, *_ = asyncio.run(gateway_routes._turn_prompt(None, 'sql-databases', {'course': {'title': 'SQL'}},
+        {'id': 'new', 'carry_context': False}, slot, 'default', AMENDMENT, local_source={}, reply_metadata=metadata))
+    assert metadata['learningHubWindowRanks']['rows'][-1] == ['Ken', 81, 5, 5, 3]
+    assert '<computed_ranking>' in prompt and '"ROW_NUMBER":["Iris","Ari","Bo"]' in prompt
+    assert 'write one complete `html` code block' not in prompt
