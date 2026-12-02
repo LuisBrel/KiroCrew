@@ -12,8 +12,9 @@ _LOG = logging.getLogger(__name__)
 _BASE = "http://127.0.0.1:8095/v1"
 _SUPERVISOR_CATALOG = "http://127.0.0.1:8199/v1/models"
 _PREFIX = "localmlx/"
+_INKLING_2_MINI = "inkling-2-mini-oq4e-mtp"
 _MODELS = {
-    "inkling-2-mini-oq4e-mtp": ("Inkling 2 Mini · Local", 1_048_576, "inkling[1m]", "vision"),
+    _INKLING_2_MINI: ("Inkling 2 Mini · Local", 1_048_576, "inkling[1m]", "vision"),
     "occamy-1.0-oq6e-mtp": ("Occamy 1.0 · Local", 262_144, "occamy", "vision"),
     "tiel-coder-35b-a3b-oq6e-mtp": ("Tiel Coder · Local", 262_144, "tiel", "chat"),
     "solstice-27b-oQ6e": ("Solstice · Local", 250_000, "solstice", "chat"),
@@ -37,7 +38,7 @@ _MAX_REPLY = 24_000
 _TUTOR_REPLY_TOKENS = 6144
 # Reserve room for the visible answer instead of inheriting oMLX's longer default reasoning.
 _TUTOR_THINKING_TOKENS = {
-    "inkling-2-mini-oq4e-mtp": 2048,
+    _INKLING_2_MINI: 2048,
     "occamy-1.0-oq6e-mtp": 2048,
 }
 _MAX_HISTORY = 14_000
@@ -285,6 +286,10 @@ async def _reply(client, model, messages, on_text, *, structured=False, thinking
     elif thinking_budget is not None:
         request.update(max_tokens=_TUTOR_REPLY_TOKENS, enable_thinking=thinking_budget > 0,
                        thinking_budget=thinking_budget)
+    if model == _INKLING_2_MINI and (structured or thinking_budget is not None):
+        # Inkling's template uses its own effort setting, with high as the default.
+        # Low pairs with the Tutor budget. Structured and answer-only calls use none.
+        request["reasoning_effort"] = "none" if structured or not thinking_budget else "low"
     parts, usage, length, served, started, finish = [], {}, 0, False, False, None
     async with client.post(f"{_BASE}/chat/completions", json=request,
                            allow_redirects=False) as response:

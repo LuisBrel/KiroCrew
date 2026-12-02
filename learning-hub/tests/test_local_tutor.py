@@ -208,15 +208,20 @@ def test_stream_returns_exact_model_text_usage_and_finish():
     assert (result, usage, finish) == ("Three fifths.", {"prompt_tokens": 17, "completion_tokens": 4}, "stop")
 
 
-def test_only_structured_turns_request_a_json_object_without_thinking():
+@pytest.mark.parametrize("model", [INKLING, OCCAMY])
+def test_only_structured_turns_request_a_json_object_without_thinking(model):
     def request(_url, **kwargs):
         payload = kwargs["json"]
         assert payload["response_format"] == {"type": "json_object"}
         assert payload["enable_thinking"] is False
-        return _Response([{"model": INKLING, "choices": [
+        if model == INKLING:
+            assert payload["reasoning_effort"] == "none"
+        else:
+            assert "reasoning_effort" not in payload
+        return _Response([{"model": model, "choices": [
             {"delta": {"content": '{"items":[]}'}, "finish_reason": "stop"}]}])
 
-    result, _, finish = asyncio.run(local_tutor._reply(SimpleNamespace(post=request), INKLING, [], lambda _: None,
+    result, _, finish = asyncio.run(local_tutor._reply(SimpleNamespace(post=request), model, [], lambda _: None,
                                                        structured=True))
     assert result == '{"items":[]}' and finish == "stop"
 
@@ -246,6 +251,7 @@ def test_blank_terminal_turn_retries_once_without_streaming_hidden_reasoning():
     assert [(row['thinking_budget'], row['enable_thinking'], row['max_tokens']) for row in requests] == [
         (2048, True, 6144), (0, False, 6144),
     ]
+    assert [row['reasoning_effort'] for row in requests] == ['low', 'none']
     assert all(row['model'] == INKLING and row['messages'] == messages for row in requests)
 
 
@@ -258,6 +264,7 @@ def test_a_visible_length_limited_reply_is_never_replayed():
 
     result = asyncio.run(local_tutor._tutor_reply(SimpleNamespace(post=request), OCCAMY, [], shown.append))
     assert result == ('Visible', {}, 'length', 1) and len(requests) == 1 and shown == ['Visible']
+    assert 'reasoning_effort' not in requests[0]['json']
 
 
 def test_no_retry_on_unverified_completion_or_cancellation():
