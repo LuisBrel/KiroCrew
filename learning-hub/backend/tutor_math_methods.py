@@ -217,7 +217,9 @@ _METHODS = (
         "For an arithmetic sequence, recover a₁=aₙ−(n−1)d or d=(aₙ−aₘ)/(n−m) when m≠n. "
         "To recover a position use n=1+(aₙ−a₁)/d with d≠0 and a permitted integer result. "
         "If d=0 all terms equal a₁. For geometric terms at n>m with aₘ≠0, recover q from q^(n−m)=aₙ/aₘ. "
-        "An even gap may admit two real signs. Check the known terms and any additional conditions. "
+        "An even gap may admit two real signs. Check the known terms and any additional conditions. If both "
+        "nonzero signs fit, the actual value of the next term after a known nonzero term distinguishes them. "
+        "Check whether a weaker observation, such as an increase from the known term, separates both candidates. "
         "A zero multiplier sends later terms to zero and makes later quotients undefined.",
     ),
     _Method(
@@ -380,7 +382,16 @@ _METHODS = (
         "and keep the same subtraction order in both differences.",
     ),
     _Method(
-        ("P0.1", "P0.2", "P0.3", "P0.4", "P0.6"),
+        ("P0.3",),
+        r"displacement|(?:total )?distance travel(?:l)?ed|endpoint separation|number line movement",
+        "Position and distance. Signed displacement is final position minus initial position. Endpoint separation "
+        "is the magnitude of that difference. Total distance uses the full path: add absolute changes between "
+        "successive specified positions along direct legs. Two endpoints give the minimum possible distance, "
+        "attained for direct motion without reversals. State that condition before equating distance traveled "
+        "with endpoint separation. Give displacement and distances in the original measurement units.",
+    ),
+    _Method(
+        ("P0.1", "P0.2", "P0.4", "P0.6"),
         r"arithmetic|place value|order of operations|sign rules?|absolute value|prime factor\w*|"
         r"least common multiple|greatest common (?:factor|divisor)|gcf|lcm|scientific notation|repeating decimals?|"
         r"rechenregeln|orden de operaciones|notaci[oó]n cient[ií]fica",
