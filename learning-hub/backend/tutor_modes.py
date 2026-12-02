@@ -1218,8 +1218,10 @@ def coaching_frame(
     elif math_turn and withheld:
         direction += (" For a new unsolved math task, check privately that its stated inputs and conditions are "
                       "sufficient for what the learner must submit. For a fresh independent task, use a different "
-                      "mathematical example and preserve any contrast or details the learner asks to keep. Keep "
-                      "the calculation or setup the learner reserved out of the reply.")
+                      "mathematical example and preserve any contrast or details the learner asks to keep. "
+                      "Specify the requested final quantities or classifications and ask for work in general terms. "
+                      "Method choices, intermediate quantities and named steps are hints even when listed as "
+                      "submission requirements. Include those details only when the learner asks for them.")
     if turn_count > 1 and course_id in {"python", "oop-functional-python", "sql-databases"}:
         direction += (" When the learner changes part of an earlier example, apply that edit to the actual code, "
                       "data and state already established in this chat. Keep every unaffected operation. Check the "

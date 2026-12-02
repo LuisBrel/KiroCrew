@@ -98,3 +98,13 @@ def test_picturable_math_explanation_starts_with_the_concrete_case():
     prompt = coaching(question)
     assert "begin the explanation with that concrete example and use it to motivate the rule" in prompt
     assert "Respect the requested depth, length, format and assistance" in prompt
+
+
+def test_independent_subtraction_does_not_get_setup_disguised_as_submission_fields():
+    question = ("Now give me one subtraction to try on my own. Specify what I should submit and "
+                "leave the setup and answer to me.")
+    assert tutor_modes.unassisted_practice(question, course_id=COURSE)
+    prompt = coaching(question, turn=3)
+    assert "ask for work in general terms" in prompt
+    assert "intermediate quantities and named steps are hints even when listed as submission requirements" in prompt
+    assert "For a math explanation" not in prompt

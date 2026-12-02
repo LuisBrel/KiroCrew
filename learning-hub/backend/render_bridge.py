@@ -1187,6 +1187,35 @@ _AUTO_MATH_MASK = re.compile(
     r"|https?://[^\s<>()]+)",
     re.S,
 )
+_AUTO_MATH_STRONG = re.compile(
+    r"(?<![\\*])\*\*(?![\s*])(?:[^*\r\n]|\*(?!\*)){1,400}(?<![\s\\*])\*\*(?!\*)"
+)
+_TABLE_PIPE_RE = re.compile(r"(?<!\\)\|")
+
+
+def _auto_math_masks(text: str) -> list[tuple[int, int]]:
+    spans = [mask.span() for mask in _AUTO_MATH_MASK.finditer(text)]
+    if "**" not in text:
+        return spans
+    # Keep offsets and line breaks while treating code, links and explicit math as opaque.
+    visible = _AUTO_MATH_MASK.sub(lambda mask: re.sub(r"[^\r\n]", "x", mask[0]), text)
+    table_lines: set[int] = set()
+    for strong in _AUTO_MATH_STRONG.finditer(visible):
+        start, end = strong.span()
+        line_start = visible.rfind("\n", 0, start) + 1
+        if visible[line_start:start].lstrip().startswith("|"):
+            if _TABLE_PIPE_RE.search(visible, start, end):
+                continue  # Strong markup cannot span Markdown table cells.
+            if line_start not in table_lines:
+                # The chunks next to a delimiter can start mid-row. Keep its cell separators
+                # outside auto-math even when the remaining chunk does not start with a pipe.
+                line_end = visible.find("\n", end)
+                spans.extend(pipe.span() for pipe in _TABLE_PIPE_RE.finditer(
+                    visible, line_start, len(visible) if line_end < 0 else line_end
+                ))
+                table_lines.add(line_start)
+        spans.extend(((start, start + 2), (end - 2, end)))
+    return sorted(spans)
 
 
 def _prewrap_auto_math(eng: dict, text: str) -> str:
@@ -1200,11 +1229,11 @@ def _prewrap_auto_math(eng: dict, text: str) -> str:
 
     parts: list[str] = []
     last = 0
-    for m in _AUTO_MATH_MASK.finditer(text):
-        if m.start() > last:
-            parts.append(_auto_math_chunk(mdet, mml, text[last:m.start()]))
-        parts.append(m.group(0))
-        last = m.end()
+    for start, end in _auto_math_masks(text):
+        if start > last:
+            parts.append(_auto_math_chunk(mdet, mml, text[last:start]))
+        parts.append(text[start:end])
+        last = end
     if last < len(text):
         parts.append(_auto_math_chunk(mdet, mml, text[last:]))
     return "".join(parts)
@@ -1223,7 +1252,7 @@ def _auto_math_chunk_line(mdet, mml, line: str) -> str:
     if not line or not line.strip() or _TABLE_SEP_RE.match(line):
         return line
     if line.lstrip().startswith("|"):
-        cells = re.split(r"(?<!\\)\|", line)
+        cells = _TABLE_PIPE_RE.split(line)
         return "|".join(_auto_math_segment(mdet, mml, cell) for cell in cells)
     return _auto_math_segment(mdet, mml, line)
 

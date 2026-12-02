@@ -360,6 +360,41 @@ def test_auto_math_preserves_markdown_table_columns(eng):
     assert "<em>" not in html
 
 
+def test_auto_math_keeps_strong_sequence_formulas_and_prose_separate(eng):
+    source = (
+        "- Explicit: **a_n = a_1 + (n − 1)d**  \n"
+        "- Recursive: **a_n = a_{n−1} + d** for n ≥ 2, with seed **a_1**\n\n"
+        "| Purpose | Explicit formula | Recursive formula |\n"
+        "|---|---|---|\n"
+        "| Jump straight to a term | **a_n = f(n)** | — |\n"
+        "| Step from one term to the next | — | **a_{n+1} = g(a_n)**, with seed **a_1** |\n"
+        "| **Arithmetic** | **a_n = a_1 + (n − 1)d** | **a_n = a_{n−1} + d** for n ≥ 2 |"
+    )
+    result = html(source, engines=eng)
+    assert "<li>Explicit: <strong><math" in result
+    assert "<li>Recursive: <strong><math" in result
+    assert "a_n = a_1 + (n − 1)d</annotation></semantics></math></strong>" in result
+    assert result.count("a_n = a_{n−1} + d</annotation></semantics></math></strong> for <math") == 2
+    assert "a_{n+1} = g(a_n)</annotation></semantics></math></strong>, with seed <strong><math" in result
+    assert "<td><strong>Arithmetic</strong></td>" in result
+    assert result.count("<td>") == 9
+    assert "**" not in result
+
+
+def test_auto_math_keeps_strong_labels_explicit_math_code_and_links(eng):
+    source = (
+        "**Concept:** **a_n and $a_1$**. Also **a_n and `**a_n**`**. "
+        "See [docs](https://example.com/a_b) and https://example.com/a_b.\n\n"
+        "```text\n**a_n = a_1 + d**\n```"
+    )
+    result = html(source, engines=eng)
+    assert "<strong>Concept:</strong> <strong><math" in result
+    assert "a_1</annotation></semantics></math></strong>" in result
+    assert "a_n</annotation></semantics></math> and <code>**a_n**</code></strong>" in result
+    assert result.count('href="https://example.com/a_b"') == 2
+    assert '<code class="language-text">**a_n = a_1 + d**</code>' in result
+
+
 def test_auto_math_handles_table_abs_and_avoids_chemical_version_slugs(eng):
     table_md = (
         "| expr | bound | note |\n"
