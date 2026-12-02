@@ -1303,6 +1303,8 @@ def coaching_frame(
                       "list slot point to the exact named object. Check every drawn link against the stated "
                       "identity tests and current values. A shared object gets one label wherever it is referenced. "
                       "Use one source and one destination per edge in a text sketch, or use a slot-to-object table. "
+                      "For a printed trace, verify each identity after the last operation, including identities "
+                      "omitted from print statements. Make the closing explanation agree with those final identities. "
                       "If the learner stops before a mutation, leave the state at that boundary.")
     if course_id == "sql-databases" and not withheld and re.search(r"\b(?:left join|outer join)\b", user_message, re.I):
         direction += (" Use the exact input rows and predicates. If comparing two queries, show their result "
