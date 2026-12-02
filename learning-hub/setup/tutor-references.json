@@ -35,8 +35,8 @@
       "section": "s-4-2",
       "terms": ["uniform cost search", "ucs"],
       "title": "When uniform-cost search certifies the cheapest route",
-      "text": "Uniform-cost search examines queued routes in order of total cost from the start. With nonnegative edge costs, the cheapest goal is certified when it is removed from the priority queue. BFS instead finds a route with the fewest edges.",
-      "check": "State the nonnegative-edge-cost condition beside the UCS optimality claim. If a costlier goal is discovered first in this graph, distinguish enqueueing it from popping the lowest-cost goal. Check the edge sum along both returned routes.",
+      "text": "BFS finds a fewest-edge route. Equal positive edge costs guarantee that a fewest-edge route is also cheapest. With unequal costs it may still be cheapest on a particular graph. Uniform-cost search with nonnegative edge costs certifies a cheapest goal when it removes that goal from the priority queue.",
+      "check": "State both guarantees in the final reply: equal positive edge costs for the BFS guarantee and nonnegative costs for UCS. Note that unequal costs remove the BFS guarantee while allowing a coincidence. If a costlier goal was found first, distinguish enqueueing it from popping the cheapest goal. Add the edges along both returned routes.",
       "url": "https://inst.eecs.berkeley.edu/~cs188/textbook/search/uninformed.html"
     },
     {
@@ -131,6 +131,17 @@
   ],
   "statistics": [
     {
+      "id": "statistics-point-and-interval-mass",
+      "unit": "u2",
+      "section": "s-2-1",
+      "terms": ["point probability", "continuous density", "probability density function"],
+      "signal_groups": [[["continuous"], ["exactly", "specific time", "point"], ["interval", "between", "range"]]],
+      "title": "Point and interval probabilities with a continuous density",
+      "text": "A singleton has zero probability under a continuous density. The probability of an interval is the integral of the density over that interval. The interval probability exceeds the singleton probability when its mass is positive. Both probabilities are zero when the interval carries zero mass.",
+      "check": "When comparing a singleton and an interval, explicitly give both possibilities for the interval. Use equality when the interval carries no mass, including intervals entirely outside the support. Do not assign a numeric interval probability without a distribution.",
+      "url": "https://www.stat.berkeley.edu/users/aldous/134/gravner.pdf#page=59"
+    },
+    {
       "id": "statistics-standardized-moments",
       "unit": "u4",
       "section": "s-4-3",
@@ -158,6 +169,16 @@
     }
   ],
   "cloud-computing": [
+    {
+      "id": "cloud-concurrent-event-idempotency",
+      "unit": "u3",
+      "section": "s-3-1",
+      "terms": ["exactly one logical", "same serverless event twice", "duplicate events", "idempotency"],
+      "title": "Claiming a conversion before concurrent retries",
+      "text": "Use a stable event key and a conditional write to acquire one lease before converting. An overlapping invocation with a live lease waits or returns pending. It can read a completed outcome. After expiry a replacement can take over, and only the current owner can conditionally publish the result for that key. Multiple invocations can still occur.",
+      "check": "Name the atomic claim or unique conditional publication in the actual proposed sequence. A separate read followed by an unconditional write is insufficient when two workers overlap. If describing a lease, include expiry, ownership verification at publish time, and what happens while a claim is still live.",
+      "url": "https://docs.aws.amazon.com/powertools/python/latest/utilities/idempotency/"
+    },
     {
       "id": "cloud-idempotent-retry-intent",
       "unit": "unit-0-foundations",

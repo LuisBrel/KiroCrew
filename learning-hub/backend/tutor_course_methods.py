@@ -88,8 +88,9 @@ _STATISTICS = (
         "PMF, PDF and CDF. Get support from the observation rule or piecewise definition. Find a missing mass or "
         "normalizing constant by setting the total sum or integral to 1 and checking nonnegativity. Sum discrete "
         "masses for an event. Integrate continuous density over the event. A density can exceed 1 and its point "
-        "probabilities are zero. An interval has positive probability only when the integral of the density "
-        "over it is positive. F(b)−F(a) gives P(a<X≤b); include the lower endpoint using F(a−) and use jumps "
+        "probabilities are zero. In a point-versus-interval comparison, state both cases: positive interval "
+        "mass makes the interval probability larger, and zero interval mass makes both probabilities zero. "
+        "F(b)−F(a) gives P(a<X≤b); include the lower endpoint using F(a−) and use jumps "
         "for point masses. A q quantile for 0<q<1 is inf{x : F(x)≥q}; take the first value reaching q for a discrete step CDF.",
     ),
     _method(
@@ -455,13 +456,13 @@ _METHODS = {
     "oop-functional-python": (
         _method(
             "", r"(?:weekly|daily) (?:habit|streak)|(?:current|longest|calendar) streak",
-            "Calendar streak. Bucket by the stated week or day boundaries and count each qualifying "
-            "bucket once. Include empty buckets, which break consecutive runs. The current streak through "
-            "a closed period is the consecutive qualifying run ending at that period. It is zero if that "
-            "period is empty. The longest streak is the maximum across the history. When an ending period "
-            "is explicitly still open, state how it is treated. When comparing an original example with a "
-            "changed completion, give the current and longest streak before and after if the learner asks "
-            "what changed, unless they requested only one measure.",
+            "Calendar streak. Mark each bucket through the requested ending period as met or empty. Count "
+            "each qualifying bucket once. Start the current count at the final counted bucket and walk "
+            "backward until the first empty bucket. An empty final closed bucket makes the current count "
+            "zero immediately. The longest streak is the largest run anywhere in the sequence. For example, "
+            "met, met, empty has current 0 and longest 2. When a completion changes, recompute both counts "
+            "on the same calendar and show before and after, unless the learner requests only one. Apply an "
+            "open-period policy only when the learner gives one or leaves the status genuinely unresolved.",
         ),
         _method(
             "s-1-2 OOP0.3", r"inheritance|composition|delegation|method resolution order|formatter|subclass",
@@ -513,11 +514,13 @@ _METHODS = {
     "cloud-computing": (
         _method(
             "", r"idempoten\w*|duplicate (?:event|invocation)|same (?:serverless )?event twice|exactly one logical",
-            "Retries and logical outcomes. Use a stable request or event key and atomically claim it so "
-            "concurrent invocations cannot both publish a result. Persist the outcome or result reference "
-            "and return it for a repeat request. If a worker can die during processing, use a recoverable "
-            "bounded lease with ownership checked at publish time, or commit the effect and receipt in one "
-            "transaction where possible. One logical result can still take multiple executions.",
+            "Retries and logical outcomes. Give one design that stays correct when two invocations overlap. "
+            "Use a stable event key and atomically claim it before doing the work, for example by creating "
+            "or acquiring a leased record with a unique key. A repeat with a completed result reads it. A "
+            "repeat with a live claim waits or returns pending. Let an expired claim be recovered and "
+            "conditionally publish under the current claim owner's token. An atomic effect-and-receipt "
+            "transaction is another option only if its unique or conditional write excludes a second commit. "
+            "Distinguish one logical result from the number of invocations.",
         ),
         _method(
             "", r"query compute|read only dashboard|bigquery",

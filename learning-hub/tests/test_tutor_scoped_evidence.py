@@ -499,6 +499,8 @@ def test_python_independent_verification_prompt_keeps_one_actual_rerun(isolated_
 
 
 @pytest.mark.parametrize(("course", "unit", "section", "question", "expected"), (
+    ("statistics", "u2", "s-2-1", "For a continuous model, compare the probability at exactly 2 minutes "
+     "with the probability between 2 and 3 minutes.", "Both probabilities are zero"),
     ("statistics", "u4", "s-4-3", "Explain the ordinary and excess kurtosis benchmarks.", "does not order tail probabilities"),
     ("german", "u3", "s-3-2", "Ergänze und erkläre die Formen im Präsens.", "name the subject's person and number"),
     ("spanish", "u7", "s-7-1", "Explica la concordancia si la persona que siente el gusto es plural.",
@@ -507,7 +509,10 @@ def test_python_independent_verification_prompt_keeps_one_actual_rerun(isolated_
      "Nombra cada verbo con su propio sujeto"),
     ("spanish", "u28", "s-28-3", "Pásalo a estilo indirecto con las referencias temporales y espaciales claras.",
      "escribe el destino con a o allí"),
-    ("artificial-intelligence", "u4", "s-4-2", "Compare BFS and uniform-cost search on this graph.", "nonnegative"),
+    ("artificial-intelligence", "u4", "s-4-2", "Compare BFS and uniform-cost search on this graph.",
+     "equal positive edge costs for the BFS guarantee and nonnegative costs for UCS"),
+    ("cloud-computing", "u3", "s-3-1", "A file upload can trigger the same serverless event twice. "
+     "Describe a design that creates exactly one logical conversion result.", "Use a stable event key and a conditional write"),
     ("cloud-computing", "unit-0-foundations", "CC0.2", "What do I store when retrying with an idempotency key?",
      "reject an existing key with mismatched parameters"),
 ))
@@ -525,7 +530,8 @@ def test_brief_business_rewrite_replaces_the_alarm_with_the_specific_facts():
                 "The new report is delayed a day, current reports work, and you need approval to move the launch to Thursday.")
     guidance = frame("default", "manual", course_id="communication-business", user_message=question)
     assert "Lead with the specific impact and its stated limits" in guidance
-    assert "state that request once" in guidance and "Return only the note" in guidance
+    assert "one sentence to request that approval" in guidance
+    assert "End the note immediately after it" in guidance
 
 
 def test_python_reference_diagram_guidance_applies_to_first_worked_turn_only_when_relevant():

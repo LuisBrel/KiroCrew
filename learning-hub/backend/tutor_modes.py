@@ -1266,8 +1266,9 @@ def coaching_frame(
             "<tutor_coaching>\n"
             "Write the requested brief note. Lead with the specific impact and its stated limits. "
             "Use the facts supplied after the quoted draft to replace its vague or alarmed wording. "
-            "If the learner supplies an approval request and date, state that request once and keep it "
-            "conditional. Return only the note.\n"
+            "When the learner supplies an approval request and date, use one sentence to request that "
+            "approval. The request itself keeps the change conditional. End the note immediately after it. "
+            "Return only the note.\n"
             "</tutor_coaching>\n"
         )
     if (course_id in {"german", "german-c1"} and withheld and not (writing or supplied_only)

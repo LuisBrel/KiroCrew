@@ -2,6 +2,12 @@
 
 This is the Learning Hub app's change log. The bundled engine keeps its own in `learning-protocol/CHANGELOG.md`.
 
+## 0.27.9 — 2026-12-02 · Tutor precision on scoped teaching checks
+
+- Count calendar streaks from the actual final bucket, and distinguish both possible comparisons between interval and point probabilities.
+- State the breadth-first and uniform-cost search guarantees and show how atomic claims prevent duplicate conversion results.
+- Keep brief decision notes to one approval request. Preserve voting roles, the quoted verb forms, and grammatical agreement in language feedback.
+
 ## 0.27.8 — 2026-12-02 · Tutor assumptions, feedback and independent exercises
 
 - Separate endpoint separation from total distance traveled. Use a consistent signed percentage rate, verify rearranged equations against the original, and clarify substitution and inverse branch conditions.

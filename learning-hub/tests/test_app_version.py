@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release. Runtime consumers read it from app.json.
-RELEASE = "0.27.8"
+RELEASE = "0.27.9"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -99,8 +99,8 @@ def test_the_release_entry_documents_what_shipped():
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = _entry(entries, RELEASE).lower()
-    for needle in ("0.27.8", "endpoint separation", "signed percentage", "binomial point masses",
-                   "standalone problem", "calendar streaks", "causal direction"):
+    for needle in ("0.27.9", "calendar streaks", "interval and point probabilities", "uniform-cost search",
+                   "atomic claims", "approval request", "voting roles"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
@@ -109,6 +109,8 @@ def test_each_older_release_still_documents_its_own_work():
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     entries = re.split(r"^## ", text, flags=re.M)
     gates = {
+        "0.27.8": ("0.27.8", "endpoint separation", "signed percentage", "binomial point masses",
+                   "standalone problem", "calendar streaks", "causal direction"),
         "0.27.7": ("0.27.7", "follow-ups", "untouched values", "integer trial count", "geometric ratio", "prediction timing"),
         "0.27.6": ("0.27.6", "choosing formulas and methods", "applicable conditions", "statistics", "independent attempts"),
         "0.27.5": ("0.27.5", "math explanations", "sequence formulas", "quick-reply", "antigravity", "thinking effort"),
