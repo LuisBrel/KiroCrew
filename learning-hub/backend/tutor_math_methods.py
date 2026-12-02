@@ -175,8 +175,9 @@ _METHODS = (
         "that every value in the proposed inverse domain has exactly one preimage. Use a horizontal line test "
         "or a monotone domain restriction when appropriate. Solve y=f(x) for x on that domain, then exchange "
         "the input and output labels. The original range is the inverse domain. Check both compositions on "
-        "their domains. A square root branch is fixed by the original domain. Its two signs coincide when the "
-        "radicand is zero, so include a shared endpoint if it belongs to the domain. A reciprocal answers a different question.",
+        "their domains. A square root branch is fixed by the original domain. Check the boundary separately: "
+        "its two signs coincide when the radicand is zero. If the original domain contains that vertex, give "
+        "its value in the inverse and describe the excluded side with a strict inequality. A reciprocal answers a different question.",
     ),
     _Method(
         ("s-2-2", "P0.22"),

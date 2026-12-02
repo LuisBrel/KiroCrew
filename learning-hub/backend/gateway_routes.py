@@ -673,11 +673,13 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                        and (bool(ticket_followup) or _tutor_modes.single_roleplay_question(course, message)))
     suggestion = None
     intent = _coaching_engine.turn_intent(message)
+    verification_plan = _tutor_modes.independent_python_verification(course, message, intent)
     writing = None if resource else _tutor_modes.free_writing_request(course, message)
     create_flashcards = intent == "recall" and _tutor_modes.requests_flashcards(message)
     depth = "foundations" if first_lesson else None
     prior_lesson = None
     if (depth is None and not resource and not supplied_source_only and not single_roleplay and not writing
+            and not verification_plan
             and mode in {_tutor_modes.AUTO, _tutor_modes.DEFAULT, "guided", "coach"}
             and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "in_chat"}):
         unaided = _tutor_modes.unassisted_practice(message, course_id=course)
@@ -793,6 +795,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
     if (section and not resource and approach not in _tutor_modes.ASSESSMENT_MODES
             and intent in {"lookup", "teaching", "walkthrough", "stalled", "beginner", "planning", "practice", "in_chat", "debate"}
             and not supplied_source_only and not single_roleplay
+            and not verification_plan
             and not _tutor_modes.withholds_teaching_reference(message, course_id=course)
             and (local or f"@learning-hub:{course}" in model_tools)):
         references = await asyncio.to_thread(_tutor_references.select, course, unit["id"], section["id"],

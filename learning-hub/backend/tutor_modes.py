@@ -1215,6 +1215,12 @@ def requests_review_timing(message):
     return bool(_REVIEW_TIMING.search(message))
 
 
+def independent_python_verification(course_id: str, message: str, intent: str) -> bool:
+    """Keep an explicit clean rerun plan focused on the one result to reproduce."""
+    return (course_id == "python" and intent == "planning"
+            and bool(_PYTHON_VERIFICATION_PLAN.search(message)))
+
+
 def coaching_frame(
     current_mode: str,
     policy: str,
@@ -1266,8 +1272,10 @@ def coaching_frame(
         )
     worked_practice = worked_visual and "practice" in worked_visual["params"]
     short_answer = _ANSWER_ONLY.search(user_message)
-    verification_plan = (course_id == "python" and intent == "planning"
-                         and _PYTHON_VERIFICATION_PLAN.search(user_message))
+    verification_plan = independent_python_verification(course_id, user_message, intent)
+    python_check_examples = (course_id == "python" and not (withheld or supplied_only)
+                             and _PYTHON_CHECK_EXAMPLES.search(user_message)
+                             and _PYTHON_HIDDEN_IMPLEMENTATION.search(user_message))
     teachable = (not (withheld or worked_practice or short_answer or supplied_only)
                  and (intent in _METHOD_TEACHING_INTENTS or verification_plan))
     math_turn = course_id == "math-analysis" and not supplied_only
@@ -1276,6 +1284,15 @@ def coaching_frame(
     method_comparison = method_turn and _METHOD_CHOICE.search(user_message)
     if writing == "standalone":
         direction = "Give the requested writing prompt here and let the learner produce the response."
+    elif verification_plan:
+        direction = ("Give one clean independent rerun. In the actual artifact list, name the pinned source "
+                     "and environment, reproducible inputs, exact command and expected result or tolerance. "
+                     "Include extra files only if they are required to run that command. Finish at this one "
+                     "verification plan.")
+    elif python_check_examples:
+        direction = ("Give the short input/output contract and the requested number of concrete test pairs "
+                     "with both input and expected output, including units when relevant. Present these as "
+                     "complete self-checks. Keep the formula, code and implementation steps private.")
     elif teaching_depth == "foundations":
         direction = FOUNDATIONS_CONTRACT
     elif (math_teaching or method_comparison) and intent == "lookup":
@@ -1295,8 +1312,6 @@ def coaching_frame(
                      "including directions in code comments, criteria and widgets. Provide any needed setup inline.")
     elif unaided:
         direction = "Address the learner's objective and keep any requested check unassisted."
-    elif verification_plan:
-        direction = "Give the exact independent verification plan the learner requested."
     elif intent == "planning" and EXPLICIT_DIAGNOSTIC_RE.search(user_message):
         direction = ("Provide the requested plan or diagnostic. Credit only submitted work. "
                      "Present the syllabus and six to eight calibration items only when the learner explicitly asks for them.")
@@ -1354,11 +1369,6 @@ def coaching_frame(
                           "each indexed expression at the time it runs. Mutating a shared object changes what "
                           "every linked slot sees. Reassigning a slot changes that link alone. Check the final "
                           "lists slot by slot, including untouched values. Use the learner's exact names and code.")
-    if (course_id == "python" and not (withheld or supplied_only)
-            and _PYTHON_CHECK_EXAMPLES.search(user_message) and _PYTHON_HIDDEN_IMPLEMENTATION.search(user_message)):
-        direction += (" Give the stated input/output contract and the requested number of concrete test pairs "
-                      "with both input and expected output, including units when relevant. Keep the formula, "
-                      "code and implementation steps private. The requested expected values are self-checks.")
     if course_id in {"python", "oop-functional-python"} and not withheld and _PYTHON_REFERENCES.search(user_message):
         direction += (" When showing references, use a distinct name for each object and make each variable or "
                       "list slot point to the exact named object. Check every drawn link against the stated "

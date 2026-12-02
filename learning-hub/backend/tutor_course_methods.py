@@ -406,13 +406,19 @@ _METHODS = {
             "Use context to resolve the cause and state an assumption if either reading is genuinely plausible.",
         ),
         _method(
-            "s-3-2 s-10-2", r"verb agreement|person und numerus|modalverb\w*|modal verbs?|könnte(?:st|n|t)?|sein und haben",
+            "s-3-2", r"verb agreement|person und numerus|sein und haben",
             "German verb forms. Identify the grammatical subject's person and number for each finite verb. "
-            "When explaining a completion, pair each supplied subject with its person and number. In a rewrite, "
-            "preserve the original form of address unless asked to change register. A polite suggestion can "
-            "keep informal du. The finite modal agrees with that subject and a dependent infinitive goes to "
-            "the end of an ordinary declarative main clause.",
+            "For a brief completion, pair each supplied subject with its person and number and give the "
+            "meaning that selects the verb: sein for location or identity, haben for possession. Explain "
+            "only the forms used in those sentences and leave other conjugations or word-order topics out. "
+            "Verb is neuter in German: das finite Verb.",
             section_signal=r"\bergänz\w*\b.{0,25}\berklär\w*\b",
+        ),
+        _method(
+            "s-10-2", r"modalverb\w*|modal verbs?|könnte(?:st|n|t)?",
+            "German modal verbs. In a rewrite, preserve the original form of address unless asked to "
+            "change register. A polite suggestion can keep informal du. The finite modal agrees with that "
+            "subject and a dependent infinitive goes to the end of an ordinary declarative main clause.",
         ),
         _method(
             "s-4-1", r"fahrplan.{0,66}alltagsgespräch|(?:offizielle|umgangssprachliche) uhrzeit|uhrzeit.{0,32}aussprech\w*|"
@@ -420,7 +426,8 @@ _METHODS = {
             "German clock time. If the learner asks how to say a displayed time, write the words for the "
             "official reading as well as the conversational equivalent. Read official time as hour + Uhr, followed by "
             "the minutes when nonzero. Check that conversational references to the next hour give the same time. "
-            "Mark any regional form clearly. Preserve the time in both requested sentences.",
+            "Give the two requested forms. Add a regional alternative only when the learner asks for one, and "
+            "identify it as regional. Preserve the time in both requested sentences.",
         ),
         _method(
             "s-5-2", r"akkusativobjekt|direktes objekt|direct object articles?",
@@ -430,12 +437,19 @@ _METHODS = {
             section_signal=r"\bwarum\b.{0,65}\b(?:einen|eine|ein|den|die|das)\b",
         ),
         _method(
-            "s-20-2 s-30-1", r"zur abstimmung|indirekte wertung|nebenbedeutung|erstaunlich.{0,35}entwurf|"
+            "s-20-2", r"zur abstimmung|verbalstil.{0,45}abstimm\w*",
+            "German voting language. In a concrete action phrase, preserve who starts, carries out or approves "
+            "the action. Zur Abstimmung bringen can mean putting something to a vote. Use the causative "
+            "über etwas abstimmen lassen to preserve initiation when the source gives no voter. Selber "
+            "über etwas abstimmen states that the subject votes. Zustimmen states approval and takes "
+            "the dative when the thing approved is named, as in dem Antrag zustimmen.",
+        ),
+        _method(
+            "s-30-1", r"indirekte wertung|nebenbedeutung|erstaunlich.{0,35}entwurf|"
             r"(?:neutral|respectful) rephras\w*",
-            "German rewriting. In concrete action phrases, preserve who starts, carries out or approves the action. "
-            "Zur Abstimmung bringen can mean putting something to a vote without voting on it or approving it. "
-            "When removing an insinuation or changing register, retain the original factual claims and basic "
-            "evaluation. Check each rewritten description for newly added qualities or judgments.",
+            "German rewriting. Identify which modifier carries the insinuation. For a neutral rewrite, "
+            "remove that modifier and keep the original evaluative adjective and scope. Check the finished "
+            "sentence for newly added qualities or judgments. Give only the requested rewrite after the explanation.",
         ),
     ),
     "oop-functional-python": (
@@ -463,9 +477,11 @@ _METHODS = {
             r"overestimat\w+.{0,60}?heuristic|heuristic.{0,60}?overestimat\w+",
             "Search. BFS pops paths in depth order and minimizes hop count. Equal positive edge costs "
             "guarantee that a minimum-hop path is also a minimum-cost path. With varying costs, the BFS "
-            "path could still be cheapest on a particular graph. Uniform-cost search pops the lowest "
-            "cumulative cost g and can return an optimal goal when "
-            "that goal is popped under nonnegative costs. A* pops the minimum g+h. An admissible h never "
+            "path could still be cheapest on a particular graph. Uniform-cost search assumes nonnegative "
+            "edge costs. It pops the path with lowest cumulative cost g and tests for the goal at that pop. "
+            "A goal discovered and added to the queue can still be improved. In a worked example, distinguish "
+            "first discovery of the goal from the actual pop that certifies the cheapest route. "
+            "A* pops the minimum g+h. An admissible h never "
             "overestimates remaining cost, and consistency supports closing graph states without reopening. "
             "With an admissible inconsistent heuristic, allow reopening on an improved g. State termination "
             "assumptions separately for infinite graphs. Check which path first reaches the goal and which goal "
@@ -537,11 +553,16 @@ _METHODS = {
             "Match the verb and associated pronouns to the chosen form.",
         ),
         _method(
-            "s-7-1 s-18-2", r"gustar|(?:me|te|le|nos|les) gust[ae]\w*|siente el gusto|concordancia.{0,100}gusto|"
+            "s-7-1", r"gustar|(?:me|te|le|nos|les) gust[ae]\w*|siente el gusto|concordancia.{0,100}gusto",
+            "Spanish gustar. The liked item (lo que le gusta a alguien) is the grammatical subject and "
+            "controls the verb's number. The experiencer is an indirect object. When the learner changes "
+            "only the experiencer from singular to plural, replace le with les while preserving the original "
+            "liked items, verb agreement and negation. If both clauses were supplied, show both after the edit.",
+        ),
+        _method(
+            "s-18-2",
             r"(?:me|te|le|nos|les) alegra que|subjuntivo (?:de emoción|evaluativo)|evaluative subjunctive",
-            "Spanish experiencer constructions. With gustar, the thing liked is the grammatical subject and "
-            "controls the verb's number. The experiencer is an object, so a change in its number can change le to les "
-            "while the same liked subject keeps the same verb. In Me alegra que, me is the unstressed experiencer "
+            "Spanish evaluative predicates. In Me alegra que, me is the unstressed experiencer "
             "object pronoun and the que-clause is the subject of alegra. Identify the embedded verb’s own grammatical "
             "subject separately. The evaluative construction selects subjunctive in the standard finite clause. Different "
             "participants do not by themselves determine the mood, and the evaluated event can be known or real.",
@@ -567,9 +588,9 @@ _METHODS = {
             r"por medio|para (?:el |la )?destinatari[oa]|recipient and medium",
             "Spanish por and para. Decide the role of each phrase before supplying the preposition. For a channel "
             "or means, such as mail or telephone, use por. For the intended recipient of an object use para. "
-            "Keep the original sender, recipient and active clause as given. A passive agent with por would "
-            "assign a different role. Complete the learner's sentence as written and add a new example only "
-            "for the requested relationship.",
+            "Keep the original sender, recipient and active clause as given. Complete the learner's sentence "
+            "and explain the two phrases. When asked for one example just for the means, give a single example "
+            "of a means and end the reply there. Any other use of either preposition is outside that example.",
             section_signal=r"\b(?:complet\w*|preposici[oó]n\w*)\b",
         ),
         _method(
@@ -584,9 +605,11 @@ _METHODS = {
             "s-28-3", r"estilo indirecto|discurso indirecto|reported speech|deixis|referencias temporales y espaciales",
             "Spanish reported speech. Track the original speaker, time and place separately from the later "
             "reporter's. Interpret mañana and aquí at the original speech event, then express the same day and "
-            "place from the reporter's point of view, using explicit names if needed. Keep the people and objects "
-            "unchanged. A future intention reported later is still what the original speaker said, without a claim "
-            "that the action happened. If explaining allí, state whose current location makes the place distant.",
+            "place from the reporter's point of view, using explicit names if needed. A motion destination "
+            "remains a destination (a + place or allí), while location uses en and origin uses desde. Adjust "
+            "traer or llevar when the narrator's viewpoint changes. Retain the reporting verb's original force, "
+            "the people and the objects. A future intention reported later is still what the original speaker "
+            "said, without a claim that the action happened. If explaining allí, state whose current location makes it distant.",
         ),
         _method(
             "s-29-3", r"verbos de cambio|(?:ponerse|se puso).{0,70}(?:volverse|se volvió)|"
@@ -643,8 +666,10 @@ _METHODS = {
         _method(
             "", r"acceptance criteria|empty (?:search|query)",
             "Acceptance criteria. Specify the trigger, observable result and any stated test conditions. "
-            "A blank query is a different trigger from a populated query with zero matches. Preserve the "
-            "requested trigger, and flag unconfirmed performance thresholds for the stated decision owner.",
+            "When the request says an empty search should prompt the user, use a blank input field as that "
+            "trigger and state the interpretation if needed. A valid query that finds zero matches is a "
+            "different case. Add it only if requested. Flag unconfirmed performance thresholds for the "
+            "stated decision owner.",
         ),
     ),
     "interdisciplinary-knowledge": (

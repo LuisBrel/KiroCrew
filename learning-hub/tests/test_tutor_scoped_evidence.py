@@ -475,6 +475,29 @@ def test_python_check_examples_keep_formula_private():
     assert "both input and expected output" not in prediction
 
 
+@pytest.mark.parametrize("local", (True, False))
+def test_python_independent_verification_prompt_keeps_one_actual_rerun(isolated_data, monkeypatch, local):
+    course, unit, section = "python", "u18", "s-18-1"
+    selected = {"id": "fresh", "topic_id": "portfolio", "carry_context": False,
+                "guide_location": {"unit": unit, "section": section}}
+    slot = SimpleNamespace(key="learning-python-fresh", messages=[])
+    outline = {"source": "published", "units": [{"id": unit, "title": "Portfolio",
+               "sections": [{"id": section, "title": "Portfolio evidence"}]}]}
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: outline)
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._tutor_engine, "iu_guideline_context", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._render_bridge, "teaching_reference", lambda *args, **kwargs: pytest.fail(
+        "A single independent rerun should not receive the whole portfolio checklist"))
+    question = ("I have a demo video and a notebook screenshot. Suggest one independent way for a reviewer "
+                "to verify my primary result from scratch and specify what artifacts I'd need.")
+    prompt, *_ = asyncio.run(gateway_routes._turn_prompt(
+        None, course, {}, selected, slot, "default", question, local_source={} if local else None,
+        tools=("@learning-hub:python",), reply_metadata={}))
+    assert "reproducible inputs, exact command and expected result or tolerance" in prompt
+    assert "Include extra files only if they are required to run that command" in prompt
+    assert "<section_reference>" not in prompt
+
+
 def test_python_reference_diagram_guidance_applies_to_first_worked_turn_only_when_relevant():
     frame = gateway_routes._tutor_modes.coaching_frame
     settings = {"course_id": "python", "turn_count": 1}

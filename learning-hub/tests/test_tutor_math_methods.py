@@ -21,7 +21,7 @@ from backend.tutor_math_methods import method_reference
     ("How can I find a term of an arithmetic sequence?", "aₙ=aₘ+(n−m)d", "permitted integer result"),
     ("Can I recover a common ratio from two non-neighboring terms?", "q^(n−m)=aₙ/aₘ", "even gap may admit two real signs"),
     ("I wrote an inverse of ±√x for f(x)=x² on x≥0.", "both compositions", "branch is fixed"),
-    ("Find the inverse of f(x)=x²+2x for x≥−1.", "two signs coincide", "if it belongs to the domain"),
+    ("Find the inverse of f(x)=x²+2x for x≥−1.", "two signs coincide", "excluded side with a strict inequality"),
     ("Which log should I use to recover x in 3^x=5?", "ln(A)/ln(b)", "A>0"),
     ("How do I find exact sine in the second quadrant?", "sin²θ+cos²θ=1", "cos θ≠0"),
     ("How do I find a tangent line from the graph?", "f′(a)(x−a)", "one-sided slopes"),
