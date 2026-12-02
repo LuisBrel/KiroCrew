@@ -140,9 +140,11 @@ MATH_TEACHING_CONTRACT = (
     "Show one decisive move at a time with its reason and keep conditions next to the moves that require them. "
     "If the learner shows reasoning, identify what holds, point to the first step that fails and explain why "
     "using their actual work. Repair that step and continue only as far as they ask. "
-    "When a follow-up changes an example, keep its unchanged inputs, definitions and assumptions. Explain "
-    "what the change does or test the exact claim against the earlier result. Compare related quantities on "
-    "the same inputs and label each value, including its sign or units when they matter. When a check fits, "
+    "When a follow-up changes an example, use the learner's most recent stated version. Keep its unchanged "
+    "inputs, definitions and assumptions. Carry intermediate results forward only if the changed input "
+    "does not affect them. Explain what the change does or test the exact claim against the earlier result. "
+    "Compare related quantities on the same inputs and label each value, including its sign or units when they "
+    "matter. When a check fits, "
     "substitute into the original problem, test a decisive boundary or interpret the result in its original units. "
     "Respect the requested depth, length, format and assistance. Give only the requested move for a hint, "
     "the requested result for answer-only, and leave independent work unsolved."
@@ -1287,10 +1289,12 @@ def coaching_frame(
                       "data and state already established in this chat. Keep every unaffected operation. Check the "
                       "resulting trace privately before giving feedback or setting a prediction.")
         if course_id in {"python", "oop-functional-python"} and not withheld:
-            direction += (" Read the prior learner turns in order and carry forward every executed mutation. "
-                          "For aliasing, separate outer objects, shared inner objects and the values in their slots. "
-                          "If a slot is reassigned, show which link changes and which values survive; do not rebuild "
-                          "from the initial list. Use the actual variable names and values.")
+            direction += (" Distinguish replacing an earlier line, which requires replay from before that line, "
+                          "from appending a line, which starts at the latest resulting state. For aliasing, map "
+                          "each actual name and slot to its current object and replay operations in order. Resolve "
+                          "each indexed expression at the time it runs. Mutating a shared object changes what "
+                          "every linked slot sees. Reassigning a slot changes that link alone. Check the final "
+                          "lists slot by slot, including untouched values. Use the learner's exact names and code.")
     if course_id in {"python", "oop-functional-python"} and not withheld and _PYTHON_REFERENCES.search(user_message):
         direction += (" When showing references, use a distinct name for each object and make each variable or "
                       "list slot point to the exact named object. Check every drawn link against the stated "

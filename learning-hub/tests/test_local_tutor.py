@@ -138,6 +138,22 @@ def test_only_visible_same_conversation_history_is_forwarded():
     assert "conditioning set" in request[0]["content"] and "cannot call tools" not in request[-1]["content"]
 
 
+def test_long_worked_replies_keep_the_original_learner_example_and_edits():
+    original = "Trace a = [[3, 5], [8, 13]] and b = a.copy()."
+    edits = ["Replace the append with b[0].append(21).", "Then replace c[0] with [55].",
+             "Append 89 to the first row in a."]
+    questions = [original, *edits]
+    rows = [row for question in questions for row in (
+        {"role": "user", "content": question},
+        {"role": "assistant", "content": "Long worked example. " * 300},
+    )]
+    history = local_tutor.dialogue(rows, "Which nested objects are still shared?", "python")[1:-1]
+    assert [row["content"] for row in history if row["role"] == "user"] == questions
+    assert history[0] == rows[0]
+    assert history[-1]["role"] == "assistant"
+    assert sum(len(row["content"]) for row in history) <= local_tutor._MAX_HISTORY
+
+
 def test_vision_models_get_pixels_in_the_current_message_only():
     image = tutor_images.TutorImage("worksheet.png", "image/png", b"test")
     rows = [{"role": "user", "content": "Earlier question"}]

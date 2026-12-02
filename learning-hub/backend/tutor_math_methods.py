@@ -101,6 +101,9 @@ _METHODS = (
         "m≠−1. Use ln|x|+C for m=−1 on intervals avoiding zero. For a composition with its inner derivative present "
         "up to a factor, set u=g(x) and du=g′(x)dx. For a product with one factor simplified by differentiation "
         "and the other easy to integrate, use ∫u dv=uv−∫v du if it simplifies the remaining integral. "
+        "If the same integrand can be expanded into a short polynomial or treated by substitution, show the "
+        "algebra and the transformed differential separately, then compare the antiderivatives up to a constant. "
+        "For definite substitution, transform both bounds or return to x before applying the original bounds. "
         "Differentiate the result and recover the original integrand on the interval.",
     ),
     _Method(
@@ -196,7 +199,9 @@ _METHODS = (
         "Use a term rule for one position and Sₙ=Σ[k=1 to n]aₖ for a cumulative total. For an arithmetic sum use "
         "n(a₁+aₙ)/2. For a geometric sum use a₁(1−q^n)/(1−q) when q≠1, or na₁ when q=1. "
         "For an infinite series, failure of aₙ→0 proves divergence and aₙ→0 alone leaves convergence open. "
-        "A geometric series with a₁≠0 converges for |q|<1 to a₁/(1−q). A p-series Σ1/n^p converges for p>1. "
+        "A geometric series with a₁≠0 converges for |q|<1 to a₁/(1−q). At q=1 the sums are na₁, "
+        "and at q=−1 they alternate between a₁ and 0. A zero seed gives the zero series under the recurrence. "
+        "A p-series Σ1/n^p converges for p>1. "
         "Use partial sums for telescoping. For alternating signs, check whether magnitudes eventually decrease to zero. "
         "For ratio or root tests, limit L<1 gives absolute convergence, "
         "L>1 divergence and L=1 is inconclusive. To shift a finite index, update both bounds and the summand.",
@@ -321,7 +326,9 @@ _METHODS = (
         "whole or rate only if the corresponding known divisor is nonzero. For percentage change, "
         "use final=initial×(1+r) for an increase or ×(1−r) for a decrease. Recover the initial value "
         "by dividing by the applicable nonzero multiplier. For a percentage-point route, find the value of "
-        "one retained percentage point and scale it to 100. For successive changes, multiply the factors "
+        "one retained percentage point and scale it to 100. At 100% discount a zero final value fits every "
+        "starting price and a nonzero final value fits none. Check recovery by applying the original changes "
+        "in order. For successive changes, multiply the factors "
         "because each new rate acts on the current amount.",
     ),
     _Method(

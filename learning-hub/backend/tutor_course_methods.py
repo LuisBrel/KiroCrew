@@ -87,8 +87,12 @@ _STATISTICS = (
         "Bernoulli. Recover p from the mean divided by known n>0, or from the complement of the trial failure "
         "rate. With p>0, divide the mean by p to recover n and require an admissible integer. At p=0, "
         "a positive mean is impossible and a zero mean leaves n unknown. Without n or p, the mean supplies "
-        "the product np. With mean μ>0 and variance v, solve p=1−v/μ and then n=μ/p, checking 0<p≤1 "
-        "and that n is an admissible integer. Use choose(n,k) p^k (1−p)^(n−k) for exactly "
+        "the product np. For recovery from positive mean μ and variance v, first require 0≤v<μ. At v=μ>0 "
+        "the algebra gives p=0, incompatible with positive μ for any finite n. Negative v or v>μ is "
+        "also impossible. After the variance check compute p=1−v/μ and n=μ/p. Require positive integer n "
+        "without rounding and verify both moments. At v=0<μ, p=1 and n=μ, so μ itself must be a positive "
+        "integer. With p=0 and μ=0, X is identically zero, v=0 and n is unidentifiable. "
+        "Use choose(n,k) p^k (1−p)^(n−k) for exactly "
         "k, sum through k for at most k, and use 1−P(X≤k−1) for at least k. For at least one use "
         "1−(1−p)^n. For a minimum n and target q in (0,1), take the ceiling of log(1−q)/log(1−p) when "
         "0<p<1, then verify adjacent integers. For p=0 a positive target is impossible. For p=1 one trial "
@@ -266,7 +270,9 @@ _METHODS = {
             "the same item references. Mutating a shared item is visible through every reference to it. Replacing "
             "a slot of the copied outer list updates that slot alone. Use deepcopy when the reachable mutable "
             "state should be copied recursively. Custom objects can define their own copying behavior, and memoization "
-            "preserves internal sharing in the copied graph. Check identity with 'is' at each relevant level.",
+            "preserves internal sharing in the copied graph. Replay statements in order: resolve the object a "
+            "subscript currently reaches before mutating it, and update just the relevant link on reassignment. "
+            "Include untouched slots in a requested final list. Check identity with 'is' at each relevant level.",
         ),
         _method(
             "s-6-2 PY0.5 py.p00.debugging-discipline", r"tracebacks?|debugging|debug (?:this|the)|failing input",
@@ -449,6 +455,7 @@ _WORDS = re.compile(r"[^\W_]+")
 _A_STAR = re.compile(r"\ba\*")
 _EVENT_CONDITIONAL = re.compile(r"\bp\s*\([^()|\n]+\|[^()|\n]+\)")
 _NUMBERED_SECTION = re.compile(r"(?:section-)?([0-9]+)\.([0-9]+)")
+_BINOMIAL_MOMENTS = re.compile(r"\b(?:mean|μ)\b.*\b(?:variance|v)\b|\b(?:variance|v)\b.*\b(?:mean|μ)\b")
 _SECTION_METHOD_REQUEST = re.compile(
     r"^(?:what (?:do|should) i do next|which one fits here|where does it go)$|"
     r"\b(?:which|what) (?:formulas?|methods?|rules?|approach|test) "
@@ -493,6 +500,7 @@ def method_reference(course_id: str, message: str, section_id: str = "") -> str:
             -match_lengths[index], section_id not in methods[index].sections, index,
         ))
         return "\n".join(methods[index].guidance for index in ranked[:2])
-    if not _SECTION_METHOD_REQUEST.search(wording):
+    binomial_moments = course_id == "statistics" and section_id == "s-2-3" and _BINOMIAL_MOMENTS.search(wording)
+    if not (binomial_moments or _SECTION_METHOD_REQUEST.search(wording)):
         return ""
     return next((method.guidance for method in methods if section_id in method.sections), "")

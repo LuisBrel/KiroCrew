@@ -224,18 +224,29 @@ def dialogue(rows, prompt, course, *, image=None, supplied_source_only=False, un
         "when available. " + guidance
     )
     messages = [{"role": "system", "content": instruction}]
-    carry = []
+    recent = [(row["role"], row["content"]) for row in reversed(rows)
+              if row.get("role") in ("user", "assistant")
+              and isinstance(row.get("content"), str) and row["content"].strip()][:12]
+    carry = {}
     remaining = _MAX_HISTORY
-    for row in reversed(rows):
-        role, content = row.get("role"), row.get("content")
-        if role not in ("user", "assistant") or not isinstance(content, str) or not content.strip():
-            continue
-        if remaining <= 0 or len(carry) >= 12:
-            break
-        kept = content[-min(remaining, 4_000):]
-        carry.append({"role": role, "content": kept})
-        remaining -= len(kept)
-    messages.extend(reversed(carry))
+    # Keep the learner's code and numbers available even after several long worked replies.
+    reply_reserve = _MAX_HISTORY // 2 if any(role == "assistant" for role, _ in recent) else 0
+    for role, reserve, row_limit in (("user", reply_reserve, _MAX_HISTORY // 2),
+                                     ("assistant", 0, 4_000)):
+        for index, (author, content) in enumerate(recent):
+            if author != role or remaining <= reserve:
+                continue
+            limit = min(remaining - reserve, row_limit)
+            kept = content[-limit:]
+            if role == "user" and len(content) > limit:
+                marker = "\n[Earlier message shortened]\n"
+                if limit <= len(marker):
+                    continue
+                head = (limit - len(marker)) // 2
+                kept = content[:head] + marker + content[-(limit - len(marker) - head):]
+            carry[index] = {"role": role, "content": kept}
+            remaining -= len(kept)
+    messages.extend(carry[index] for index in sorted(carry, reverse=True))
     content = prompt
     if image is not None:
         content = [{"type": "text", "text": prompt}, {"type": "image_url", "image_url": {"url": image.data_url}}]
