@@ -19,7 +19,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 # This release. Runtime consumers read it from app.json.
-RELEASE = "0.27.3"
+RELEASE = "0.27.4"
 # The work the 0.3.2 entry must report, one bullet each: the R24 engine work and the round-2 fixes.
 R2_ITEMS = ("B2S", "G1", "G2", "G4", "G5", "G6", "G7", "G8", "G9", "G11", "R24")
 # The R22 work items the 0.3.1 entry (kept below) reports, one bullet each.
@@ -99,7 +99,7 @@ def test_the_release_entry_documents_what_shipped():
     entries = re.split(r"^## ", text, flags=re.M)
     assert len(entries) > 5 and entries[1].startswith(RELEASE + " "), entries[1][:40]
     entry = _entry(entries, RELEASE).lower()
-    for needle in ("0.27.3", "fold", "german", "spanish", "feedback", "sequence activity"):
+    for needle in ("0.27.4", "foundations", "concrete example", "prerequisite", "mistake", "unsolved"):
         assert needle in entry, f"the {RELEASE} entry does not mention {needle!r}"
 
 
