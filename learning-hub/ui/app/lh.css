@@ -2504,6 +2504,11 @@
 .lh-app .lh-ser-estar-choices .lh-btn[aria-pressed="true"] { background: var(--lh-soft); border-color: var(--lh-accent); }
 .lh-app .lh-tutor-ser-estar .lh-ser-estar-feedback { margin-block: 8px 0; }
 .lh-app .lh-tutor-ser-estar .lh-ser-estar-feedback:empty { margin: 0; }
+.lh-app .lh-tutor-ticket { min-width: 0; gap: 12px; }
+.lh-app .lh-ticket-choices { flex-wrap: wrap; gap: 8px; }
+.lh-app .lh-ticket-choices .lh-btn { min-height: 44px; }
+.lh-app .lh-ticket-choices .lh-btn[aria-pressed="true"] { background: var(--lh-soft); border-color: var(--lh-accent); }
+.lh-app .lh-ticket-question { margin: 0; }
 .lh-app .lh-fold-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
 .lh-app .lh-fold-side { align-content: start; min-width: 0; padding: 12px; border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); }
 .lh-app .lh-fold-side ol:empty, .lh-app .lh-fold-total:empty { display: none; }

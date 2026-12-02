@@ -1198,7 +1198,7 @@ def coaching_frame(
                               "the completed clause until the learner uses Reveal.")
                 if cards := german_order_cards(user_message):
                     direction += " Use this unsolved display order for the available cards: " + json.dumps(cards, ensure_ascii=False) + "."
-            if course_id == "german" and german_ticket_request(user_message):
+            if course_id == "german" and not native_activity and german_ticket_request(user_message):
                 direction += (" For the two ticket buttons, pass the distinct selected fare value to the click handler "
                               "and keep that choice in the activity after the click. Both choices lead to exactly "
                               "one short German destination question. Start with no fare selected and leave the learner's "

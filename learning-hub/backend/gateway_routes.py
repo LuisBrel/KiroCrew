@@ -40,6 +40,7 @@ from . import tutor_iterator as _tutor_iterator
 from . import tutor_closure as _tutor_closure
 from . import tutor_area as _tutor_area
 from . import tutor_extrema as _tutor_extrema
+from . import tutor_german_ticket as _tutor_german_ticket
 from . import tutor_ser_estar as _tutor_ser_estar
 from . import tutor_fold as _tutor_fold
 from . import tutor_window_ranks as _tutor_window_ranks
@@ -53,6 +54,7 @@ importlib.reload(_tutor_iterator)
 importlib.reload(_tutor_closure)
 importlib.reload(_tutor_area)
 importlib.reload(_tutor_extrema)
+importlib.reload(_tutor_german_ticket)
 importlib.reload(_tutor_ser_estar)
 importlib.reload(_tutor_fold)
 importlib.reload(_tutor_window_ranks)
@@ -825,6 +827,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
                 reply_metadata["learningHubWindowRanks"] = window_ranks
             elif cards := _tutor_ser_estar.select(course, message, mode, approach):
                 reply_metadata["learningHubSerEstar"] = cards
+            elif ticket := _tutor_german_ticket.select(course, message, mode, approach):
+                reply_metadata["learningHubGermanTicket"] = ticket
             else:
                 available_tools = brief.get("available_tools") or {}
                 if local and (explorer := _tutor_modes.requested_explorer(course, message, available_tools, approach)):
@@ -834,7 +838,7 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
         native_activity = reply_metadata is not None and any(
             key in reply_metadata for key in (
                 'learningHubIterator', 'learningHubClosure', 'learningHubExtrema', 'learningHubFold',
-                'learningHubWindowRanks', 'learningHubSerEstar',
+                'learningHubWindowRanks', 'learningHubSerEstar', 'learningHubGermanTicket',
             )
         )
         tail += _tutor_modes.coaching_frame(
@@ -867,6 +871,8 @@ async def _turn_prompt(hub, course, record, selected, slot, mode, message, *, re
             tail += _tutor_window_ranks.guidance(window_ranks)
         if reply_metadata and reply_metadata.get("learningHubSerEstar"):
             tail += _tutor_ser_estar.GUIDANCE
+        if reply_metadata and reply_metadata.get("learningHubGermanTicket"):
+            tail += _tutor_german_ticket.GUIDANCE
         if suggestion and suggestion["action"]["kind"] == "start_tense_contrast":
             response_type = suggestion["action"]["params"]["response_type"]
             interaction = ("The learner chooses a tense for each blank. " if response_type == "recognition"

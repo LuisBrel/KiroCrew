@@ -49,6 +49,7 @@ import {appendIterator} from '../artifacts/tutor-iterator.mjs';
 import {appendClosure} from '../artifacts/tutor-closure.mjs';
 import {prependArea} from '../artifacts/tutor-area.mjs';
 import {appendExtrema} from '../artifacts/tutor-extrema.mjs';
+import {appendGermanTicket} from '../artifacts/tutor-german-ticket.mjs';
 import {appendSerEstar} from '../artifacts/tutor-ser-estar.mjs';
 import {appendFold} from '../artifacts/tutor-fold.mjs';
 import {appendWindowRanks} from '../artifacts/tutor-window-ranks.mjs';
@@ -63,7 +64,7 @@ const FULL_CHAT_SLOT = /^[A-Za-z0-9][A-Za-z0-9._:~@-]{0,199}$/;
 const ARTIFACT_SOURCE_REQUEST = /\b(?:html|xml|css|javascript|typescript|markdown|markup|source|code|snippet|implementation|implement|program|literal|syntax|tags?|quellcode|c[oó]digo)\b|```|~~~|<\/?(?:lh-sim|lh-check|simulator)\b/i;
 
 const nativeActivity = row => row.iteratorPractice || row.closurePractice || row.extremaPractice
-  || row.foldPractice || row.windowRanks || row.serEstarPractice || row.sequencePractice;
+  || row.foldPractice || row.windowRanks || row.serEstarPractice || row.germanTicket || row.sequencePractice;
 const TEXT_ATTACHMENT_ACCEPT = '.txt,.md,.py,.sql,.json,.csv';
 const TEXT_ATTACHMENT_EXTENSIONS = new Set(TEXT_ATTACHMENT_ACCEPT.split(','));
 const MAX_ATTACHMENT_CHARS = 12000;
@@ -1349,13 +1350,19 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     const modelSources = new Set();
     const practices = new Map();
     const nativeCompanions = new Set();
+    const ticketCompanions = new Set();
     const visuals = workedVisuals([...archive.filter((_row, index) => !activeKeys.has(archiveKeys[index])), ...rows], busy,
       (answer, question) => {
+        if (question.germanTicket) return;
         if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
         if (/<(?:lh-sim|simulator)(?=[\s>])/.test(answer.content)) modelSources.add(answer);
         const practice = legacyCheckPractice(practices.get(answer) ?? answer.content);
         if (practice !== answer.content) practices.set(answer, practice);
       }, (answer, question) => {
+        if (question.germanTicket) {
+          ticketCompanions.add(answer);
+          return;
+        }
         if (nativeActivity(question)) nativeCompanions.add(answer);
         if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
         const practice = legacyJsonCheckPractice(answer.content, answer.role === 'streaming' && !answer.stopped);
@@ -1392,6 +1399,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
     follower.update(() => {
       const ordered = [];
       const archiveSeen = new Set(activeKeys);
+      const ticketCompanionKeys = new Set();
+      // The signed provider reply remains in the transcript. Only this activity owns the in-Tutor question.
+      function skipTicketCompanion(row, key) {
+        if (!ticketCompanions.has(row)) return false;
+        items.delete(key);
+        ticketCompanionKeys.add(key);
+        return true;
+      }
       function addRow(row, item) {
         ordered.push(item.li);
         const spec = nativeActivity(row);
@@ -1408,6 +1423,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
           else if (row.foldPractice) appendFold(node, spec);
           else if (row.windowRanks) appendWindowRanks(node, spec);
           else if (row.serEstarPractice) appendSerEstar(node, spec);
+          else if (row.germanTicket) appendGermanTicket(node, spec);
           else {
             appendWorkedVisual(node, spec);
             hydrateSimulators(node);
@@ -1420,13 +1436,14 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
         const key = archiveKeys[i];
         if (archiveSeen.has(key)) return;
         archiveSeen.add(key);
-        addRow(row, reconcile(row, key, false));
+        if (!skipTicketCompanion(row, key)) addRow(row, reconcile(row, key, false));
       });
       const addExtras = index => { for (const x of extras) if (x.after === index) ordered.push(x.li); };
       addExtras(0);
       let turn = 'initial', reply = 0;
       rows.forEach((row, i) => {
         const key = keys[i];
+        if (skipTicketCompanion(row, key)) { addExtras(i + 1); return; }
         const item = reconcile(row, key, !s.readOnly);
         if (row.role === 'user') { turn = key; reply = 0; }
         // A host streaming row carries the newest chunk's sequence, which changes as it grows.
@@ -1437,6 +1454,7 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       for (const x of extras) if (x.after > rows.length) ordered.push(x.li);
       for (const key of items.keys()) if (!archiveSeen.has(key)) items.delete(key);
       for (const {anchor, artifact} of s.inline) {
+        if (ticketCompanionKeys.has(anchor)) continue;
         let card = cards.get(artifact.id);
         if (!card) {
           card = artifactCard(artifact, {api, courseId: s.courseId, render, sessionId: s.sessionId});
