@@ -14,10 +14,12 @@ class _Method:
     sections: tuple[str, ...]
     signal: re.Pattern[str]
     guidance: str
+    section_signal: re.Pattern[str] | None = None
 
 
-def _method(sections: str, signal: str, guidance: str) -> _Method:
-    return _Method(tuple(sections.split()), re.compile(r"\b(?:" + signal + r")\b"), guidance)
+def _method(sections: str, signal: str, guidance: str, *, section_signal: str = "") -> _Method:
+    return _Method(tuple(sections.split()), re.compile(r"\b(?:" + signal + r")\b"), guidance,
+                   re.compile(section_signal) if section_signal else None)
 
 
 _STATISTICS = (
@@ -360,10 +362,13 @@ _METHODS = {
             r"accusative or dative|dative or accusative|akkusativ oder dativ|dativ oder akkusativ",
             "German two-way prepositions. First check whether the preposition is a Wechselpräposition used "
             "spatially. Ask what that prepositional phrase contributes. A destination or resulting position "
-            "takes accusative (das Buch auf den Tisch legen), and a location where the action happens takes "
-            "dative (auf dem Tisch herumlaufen). Movement within the same location can take dative. Check "
-            "the noun's gender and number before selecting the article. Fixed prepositions and idiomatic "
-            "verb–preposition pairs have their own government.",
+            "takes accusative (das Buch auf den Tisch legen), and the place where the action happens takes "
+            "dative, including movement within that place (im Park laufen). In a short recap, name the destination "
+            "or resulting position as the accusative cue. Movement alone does not determine the case. Restore "
+            "both exact sentences if requested and change only their blanks. Check noun gender and number. "
+            "Fixed prepositions and idiomatic verb–preposition pairs have their own government.",
+            section_signal=r"\b(?:artikel\b.{0,80}\b(?:unterscheid\w*|wechsel\w*)|"
+                           r"(?:unterschied\w*|unterscheid\w*|wechsel\w*)\b.{0,80}\bartikel)\b",
         ),
         _method(
             "DE0.2 de.a1.grammar.present-tense-and-verb-second-order", r"verb second|verb position|word order|"
@@ -382,6 +387,49 @@ _METHODS = {
             "location or state and with sein, bleiben and werden. A verb can select different auxiliaries "
             "in different uses, and some verbs vary by region. Check the entry or a model sentence for the "
             "specific use. In a main clause the finite auxiliary and participle form the sentence bracket.",
+        ),
+        _method(
+            "s-12-2", r"(?:mit|with) (?:weil|denn)|weil (?:und|oder|and|or|vs) denn|weil satz.{0,18}voran|"
+            r"(?:weil|denn).{0,30}(?:ursache|folge|begründung)|(?:ursache|folge|begründung).{0,30}(?:weil|denn)|causal clauses?",
+            "German cause and effect. Before joining clauses, identify which event explains the other by asking "
+            "Warum? Put the reason in the weil-clause. Fronting that clause changes word order, not causal direction. "
+            "For an ordinary integrated sentence in standard written German, place the finite verb last in the "
+            "weil-clause and directly after the comma in the main clause when the weil-clause comes first. "
+            "With causal denn, put the reason in the following main clause and keep verb-second order. Retain the "
+            "original agents and time words in each requested version. "
+            "Use context to resolve the cause and state an assumption if either reading is genuinely plausible.",
+        ),
+        _method(
+            "s-3-2 s-10-2", r"verb agreement|person und numerus|modalverb\w*|modal verbs?|könnte(?:st|n|t)?|sein und haben",
+            "German verb forms. Identify the grammatical subject's person and number for each finite verb. "
+            "When explaining a completion, pair each supplied subject with its person and number. In a rewrite, "
+            "preserve the original form of address unless asked to change register. A polite suggestion can "
+            "keep informal du. The finite modal agrees with that subject and a dependent infinitive goes to "
+            "the end of an ordinary declarative main clause.",
+            section_signal=r"\bergänz\w*\b.{0,25}\berklär\w*\b",
+        ),
+        _method(
+            "s-4-1", r"fahrplan.{0,66}alltagsgespräch|(?:offizielle|umgangssprachliche) uhrzeit|uhrzeit.{0,32}aussprech\w*|"
+            r"(?:spoken|formal|colloquial) time of day",
+            "German clock time. If the learner asks how to say a displayed time, write the words for the "
+            "official reading as well as the conversational equivalent. Read official time as hour + Uhr, followed by "
+            "the minutes when nonzero. Check that conversational references to the next hour give the same time. "
+            "Mark any regional form clearly. Preserve the time in both requested sentences.",
+        ),
+        _method(
+            "s-5-2", r"akkusativobjekt|direktes objekt|direct object articles?",
+            "German direct objects. In the exact sentence, identify what the verb takes as its direct object, "
+            "then combine the required case with the noun's gender and number to choose the article. "
+            "Check agreement in any grammar terms you introduce as well. Objekt and Akkusativobjekt are neuter.",
+            section_signal=r"\bwarum\b.{0,65}\b(?:einen|eine|ein|den|die|das)\b",
+        ),
+        _method(
+            "s-20-2 s-30-1", r"zur abstimmung|indirekte wertung|nebenbedeutung|erstaunlich.{0,35}entwurf|"
+            r"(?:neutral|respectful) rephras\w*",
+            "German rewriting. In concrete action phrases, preserve who starts, carries out or approves the action. "
+            "Zur Abstimmung bringen can mean putting something to a vote without voting on it or approving it. "
+            "When removing an insinuation or changing register, retain the original factual claims and basic "
+            "evaluation. Check each rewritten description for newly added qualities or judgments.",
         ),
     ),
     "oop-functional-python": (
@@ -482,6 +530,66 @@ _METHODS = {
             "Some regions favor vos with its own local verb forms, and use of usted varies even among acquaintances. "
             "Match the verb and associated pronouns to the chosen form.",
         ),
+        _method(
+            "s-7-1 s-18-2", r"gustar|(?:me|te|le|nos|les) gust[ae]\w*|siente el gusto|concordancia.{0,100}gusto|"
+            r"(?:me|te|le|nos|les) alegra que|subjuntivo (?:de emoción|evaluativo)|evaluative subjunctive",
+            "Spanish experiencer constructions. With gustar, the thing liked is the grammatical subject and "
+            "controls the verb's number. The experiencer is an object, so a change in its number can change le to les "
+            "while the same liked subject keeps the same verb. In Me alegra que, me is the unstressed experiencer "
+            "object pronoun and the que-clause is the subject of alegra. Identify the embedded verb’s own grammatical "
+            "subject separately. The evaluative construction selects subjunctive in the standard finite clause. Different "
+            "participants do not by themselves determine the mood, and the evaluated event can be known or real.",
+        ),
+        _method(
+            "s-10-1", r"(?:indefinido|pretérito).{0,110}(?:raíz|tilde|irregular)|(?:raíz|tilde).{0,80}pretérito|"
+            r"strong preterites?|irregular preterites?",
+            "Spanish strong preterites. Verify the irregular stem and the ending for the actual person and number. "
+            "Distinguish spoken stress from a written accent. In these strong paradigms the first- and third-person "
+            "singular stress falls on the stem, while forms such as pudieron have stress within the ending "
+            "(pu-DIE-ron). Use the usual spelling rules for each completed form. An ending without a tilde "
+            "can contain the stressed syllable.",
+        ),
+        _method(
+            "s-11-2", r"soler|solí|solía|solían",
+            "Spanish habitual soler. Use solía + infinitive for a recurring past habit described as background, "
+            "preserving the action, timeframe and frequency. The RAE–ASALE dictionary lists solí as the first-person singular "
+            "simple preterite. It is uncommon and does not naturally convey this imperfective framing. Give the "
+            "contextual reason rather than treating that form as invalid Spanish.",
+        ),
+        _method(
+            "s-23-1", r"por (?:o|y) para|por para|por vs para|por (?:correo|teléfono|mensajería)|"
+            r"por medio|para (?:el |la )?destinatari[oa]|recipient and medium",
+            "Spanish por and para. Decide the role of each phrase before supplying the preposition. For a channel "
+            "or means, such as mail or telephone, use por. For the intended recipient of an object use para. "
+            "Keep the original sender, recipient and active clause as given. A passive agent with por would "
+            "assign a different role. Complete the learner's sentence as written and add a new example only "
+            "for the requested relationship.",
+            section_signal=r"\b(?:complet\w*|preposici[oó]n\w*)\b",
+        ),
+        _method(
+            "s-24-3", r"(?:no implica|no demuestra).{0,44}(?:toda|todo|otras|otros)|extrapola\w*|"
+            r"generalizar.{0,40}(?:grupo|muestra)",
+            "Spanish evidence-limited wording. Keep the observed group, quantities and relationship. The data "
+            "describe that group and leave what happened elsewhere open. A follow-up question can ask what "
+            "data from other groups would let us compare. Do not frame the question as though the available "
+            "data already showed the absence of a change elsewhere.",
+        ),
+        _method(
+            "s-28-3", r"estilo indirecto|discurso indirecto|reported speech|deixis|referencias temporales y espaciales",
+            "Spanish reported speech. Track the original speaker, time and place separately from the later "
+            "reporter's. Interpret mañana and aquí at the original speech event, then express the same day and "
+            "place from the reporter's point of view, using explicit names if needed. Keep the people and objects "
+            "unchanged. A future intention reported later is still what the original speaker said, without a claim "
+            "that the action happened. If explaining allí, state whose current location makes the place distant.",
+        ),
+        _method(
+            "s-29-3", r"verbos de cambio|(?:ponerse|se puso).{0,70}(?:volverse|se volvió)|"
+            r"(?:volverse|se volvió).{0,70}(?:ponerse|se puso)",
+            "Spanish change of state. Compare what each verb conveys in the learner's two examples before swapping "
+            "them. Ponerse often presents a situational state and volverse often presents a changed disposition. "
+            "Use the context to explain the resulting nuance about duration and avoid absolute time rules. "
+            "Check grammatical agreement in the explanation too, including the masculine noun nerviosismo.",
+        ),
     ),
     "german-c1": (
         _method(
@@ -493,6 +601,24 @@ _METHODS = {
             "form suits the register and meaning. Mark your own inference separately with modal or qualified "
             "language such as könnte or deutet darauf hin. Preserve the source's original scope and degree "
             "of certainty and check whether your inference needs further evidence.",
+        ),
+        _method(
+            "s-3-3", r"nur (?:dann )?wenn|notwendige bedingung|hinreichende bedingung|(?:darf|dürfen).{0,45}nur.{0,18}wenn|"
+            r"(?:necessary condition|only if).{0,45}(?:permission|permit|may)",
+            "German C1 necessary conditions. In A darf nur dann geschehen, wenn B, B is required for A to be "
+            "permitted. Without B the action is forbidden. When B holds, this prerequisite is met, and the rule "
+            "leaves any other prerequisites and the final permission open. It does not impose an obligation. "
+            "Use a paraphrase that preserves the one-way restriction, such as putting Nur wenn B first or "
+            "stating the prohibition without B. Check what follows in both the B and non-B cases.",
+        ),
+        _method(
+            "s-1-3 s-6-1", r"bildbeschreibung|grafik.{0,120}(?:veränderung|deutung)|ironie|"
+            r"rezension.{0,160}(?:sachlich|umschreib\w*)|(?:neutral|objective) review paraphrase",
+            "German C1 evidence and perspective. Preserve exactly which periods or groups a source compares. "
+            "Two observed years need not be consecutive, and a change alone does not establish a trend or its cause. "
+            "In an ironic quotation, separate literal phrasing from the possible implied evaluation. Attribute "
+            "that evaluation to the reviewer in a neutral rewrite and keep uncertainty where context matters. "
+            "An ironic duration or description is not independent evidence about the film.",
         ),
     ),
     "communication-business": (
@@ -578,6 +704,7 @@ def method_reference(course_id: str, message: str, section_id: str = "") -> str:
         ))
         return "\n".join(methods[index].guidance for index in ranked[:2])
     binomial_moments = course_id == "statistics" and section_id == "s-2-3" and _BINOMIAL_MOMENTS.search(wording)
-    if not (binomial_moments or _SECTION_METHOD_REQUEST.search(wording)):
-        return ""
-    return next((method.guidance for method in methods if section_id in method.sections), "")
+    section_request = binomial_moments or _SECTION_METHOD_REQUEST.search(wording)
+    return next((method.guidance for method in methods if section_id in method.sections and (
+        section_request or (method.section_signal and method.section_signal.search(wording))
+    )), "")
