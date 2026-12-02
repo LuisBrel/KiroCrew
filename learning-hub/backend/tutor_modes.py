@@ -1275,7 +1275,9 @@ def coaching_frame(
                       "mathematical example and preserve any contrast or details the learner asks to keep. "
                       "Specify the requested final quantities or classifications and ask for work in general terms. "
                       "Method choices, intermediate quantities and named steps are hints even when listed as "
-                      "submission requirements. Include those details only when the learner asks for them.")
+                      "submission requirements. When a new problem must suit an earlier method, verify that fit "
+                      "privately and write only the standalone problem without reminders to use the earlier method. "
+                      "Include instructional details only when the learner asks for them.")
     if method_turn:
         select_reference = (tutor_math_methods.method_reference if math_turn
                             else tutor_course_methods.method_reference)

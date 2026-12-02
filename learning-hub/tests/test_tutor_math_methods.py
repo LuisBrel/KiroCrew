@@ -10,6 +10,7 @@ from backend.tutor_math_methods import method_reference
     ("A probe moves from −8 m to +3 m. Give its signed change and distance, then explain (−4)² and −4².",
      "final position minus initial position", "the total distance traveled cannot be determined"),
     ("Which recovery multiplier do I use after a 20% decrease?", "(1−r)", "successive changes"),
+    ("Explain percent change and its units.", "nonzero starting amount", "Percentage points measure a difference"),
     ("Which ratio shows direct proportion?", "y=kx", "fixed starting charge"),
     ("When do I use substitution versus elimination for two equations?", "aligned coefficients", "0=c"),
     ("When does the quadratic formula work?", "b²−4ac", "a≠0"),
