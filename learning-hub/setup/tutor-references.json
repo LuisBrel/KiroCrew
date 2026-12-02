@@ -73,6 +73,39 @@
       "url": "https://grammis.ids-mannheim.de/systematische-grammatik/379"
     },
     {
+      "id": "german-modal-form-agreement",
+      "unit": "u10",
+      "section": "s-10-2",
+      "terms": ["modalverb", "modalverben", "modal verb", "könnte", "könntest", "könnten", "könntet"],
+      "title": "Das flektierte Modalverb und der Infinitiv",
+      "text": "Das finite Modalverb richtet sich nach dem Subjekt. Aus einer Vorgabe wie könnte wird mit du die Form könntest. In einem gewöhnlichen Hauptsatz steht das finite Modalverb an zweiter Stelle und der zugehörige Infinitiv am Ende. Beim Infinitiv eines trennbaren Verbs bleibt der Verbzusatz am Verb, etwa bei mitkommen.",
+      "check": "Nenne in der Erklärung als finites Verb genau die Wortform, die im formulierten Satz steht, etwa könntest bei du. Prüfe jede Aufzählung oder Positionsangabe darauf. Benenne den vollständigen Infinitiv am Satzende und behalte die Anrede der Vorlage bei.",
+      "url": "https://grammis.ids-mannheim.de/kontrastive-grammatik/3600"
+    },
+    {
+      "id": "german-causal-clause-order",
+      "unit": "u12",
+      "section": "s-12-2",
+      "terms": ["weil", "causal clause", "kausalsatz"],
+      "signal_groups": [
+        [["denn"], ["verbinde", "begründe", "grund", "ursache", "folge", "causal", "join"]]
+      ],
+      "title": "Den Grund mit weil oder denn ausdrücken",
+      "text": "Der weil-Satz nennt den Grund und kann vor oder nach dem Hauptsatz stehen. In der Standardschriftsprache steht das finite Verb im weil-Satz am Ende. Nach einem vorangestellten weil-Satz folgt das finite Hauptsatzverb direkt nach dem Komma. Nach kausalem denn beginnt ein eigenständiger Hauptsatz mit Verbzweitstellung, der ebenfalls den Grund nennt.",
+      "check": "Wenn der Grund eindeutig ist, gib unmittelbar die verlangten Versionen und verzichte auf hypothetische Gegenlesarten. Umschreibe einen Grund bei Bedarf als Nominalgruppe oder dass-Satz. Prüfe Zeitangaben, die gleiche Kausalrichtung und die vollständige finite Verbform samt trennbarem Zusatz im weil-Satz.",
+      "url": "https://grammis.ids-mannheim.de/progr@mm/6768"
+    },
+    {
+      "id": "german-vote-causative",
+      "unit": "u20",
+      "section": "s-20-2",
+      "terms": ["zur abstimmung", "abstimmen lassen", "put to a vote", "put something to a vote"],
+      "title": "Eine Abstimmung veranlassen",
+      "text": "Wer etwas zur Abstimmung bringt, veranlasst eine Abstimmung darüber. Mit über etwas abstimmen lassen bleibt offen, wer die Stimmen abgibt und wie das Ergebnis ausfällt. Wer selbst über etwas abstimmt, gibt eine Stimme ab. Wer einer Sache zustimmt, billigt sie.",
+      "check": "Gib für das Einleiten der Abstimmung die Fassung mit abstimmen lassen, sofern die Aufgabe diese Form zulässt. Behalte Subjekt und Gegenstand bei. Behandle selbst abstimmen und zustimmen nur als Bedeutungsunterschiede. Weise dem Subjekt keine Stimme und der Abstimmung kein Ergebnis zu.",
+      "url": "https://grammis.ids-mannheim.de/sgt/2201?termini=term"
+    },
+    {
       "id": "german-verb-second",
       "unit": "unit-0-foundations",
       "section": "DE0.2",
@@ -105,7 +138,7 @@
       "terms": ["gustar", "gusta", "gustan", "siente el gusto"],
       "title": "El sujeto y el complemento indirecto con gustar",
       "text": "En la construcción «A alguien le gusta algo», el sujeto gramatical es la afición, persona o cosa que le gusta a alguien. Quien siente el gusto es el complemento indirecto. Si ese complemento pasa al plural, le pasa a les y el verbo sigue concordando con su propio sujeto.",
-      "check": "Si el mensaje llama sujeto a quien siente el gusto, aclara su función como complemento indirecto. Usa «lo que le gusta a alguien» para identificar el sujeto. Revisa las dos cláusulas y preserva su negación al cambiar únicamente a quienes sienten el gusto.",
+      "check": "Aclara que quien siente el gusto es el complemento indirecto. Nombra los sujetos de las frases, o di «lo que le gusta a alguien» / «lo que les gusta a esas personas». Conserva le o les, porque usar el reflexivo se cambia la construcción. Revisa las dos cláusulas y conserva la negación al cambiar a quienes sienten el gusto.",
       "url": "https://www.rae.es/dpd/gustar"
     },
     {

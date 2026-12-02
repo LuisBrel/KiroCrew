@@ -503,8 +503,14 @@ def test_python_independent_verification_prompt_keeps_one_actual_rerun(isolated_
      "with the probability between 2 and 3 minutes.", "Both probabilities are zero"),
     ("statistics", "u4", "s-4-3", "Explain the ordinary and excess kurtosis benchmarks.", "does not order tail probabilities"),
     ("german", "u3", "s-3-2", "Ergänze und erkläre die Formen im Präsens.", "name the subject's person and number"),
+    ("german", "u10", "s-10-2", "Formuliere eine höfliche Bitte mit könnte und erkläre die Position der Verben.",
+     "genau die Wortform, die im formulierten Satz steht"),
+    ("german", "u12", "s-12-2", "Verbinde beide Sätze mit weil und stelle den Nebensatz danach voran.",
+     "gib unmittelbar die verlangten Versionen und verzichte auf hypothetische Gegenlesarten"),
+    ("german", "u20", "s-20-2", "Was bedeutet es, etwas zur Abstimmung zu bringen?",
+     "wer die Stimmen abgibt"),
     ("spanish", "u7", "s-7-1", "Explica la concordancia si la persona que siente el gusto es plural.",
-     "complemento indirecto"),
+     "lo que les gusta a esas personas"),
     ("spanish", "u18", "s-18-2", "Transforma la oración con «Me alegra que» y justifica el modo.",
      "Nombra cada verbo con su propio sujeto"),
     ("spanish", "u28", "s-28-3", "Pásalo a estilo indirecto con las referencias temporales y espaciales claras.",
@@ -522,6 +528,50 @@ def test_source_notes_keep_their_lesson_scope_for_lingering_misconceptions(cours
     assert expected in note["text"] + note["check"]
     assert not select(course, unit, "different-lesson", question, "teaching")
     assert not select(course, unit, section, "Give me an exercise about this. No hints or answers. " + question, "practice")
+
+
+@pytest.mark.parametrize("local", [False, True])
+@pytest.mark.parametrize("source,approval,expected", [
+    ("Der Ausschuss bringt den Vorschlag zur Abstimmung", "Der Ausschuss stimmt zu",
+     "Der Ausschuss lässt über den Vorschlag abstimmen."),
+    ("Die gewählten Delegierten bringen eine neue Satzung zur Abstimmung", "Die Delegierten stimmen zu",
+     "Die gewählten Delegierten lassen über eine neue Satzung abstimmen."),
+])
+def test_native_vote_rewrite_checks_keep_initiator_and_topic_in_the_actual_prompt(
+        isolated_data, monkeypatch, local, source, approval, expected):
+    course, unit, section = "german", "u20", "s-20-2"
+    selected = {"id": "fresh", "carry_context": False, "guide_location": {"unit": unit, "section": section}}
+    outline = {"source": "published", "units": [{"id": unit, "title": "Verbalstil",
+               "sections": [{"id": section, "title": "Nominalstil und Verbalstil"}]}]}
+    monkeypatch.setattr(gateway_routes, "course_outline", lambda *args, **kwargs: outline)
+    monkeypatch.setattr(gateway_routes._coaching_engine, "build_course_brief", lambda *args, **kwargs: {})
+    monkeypatch.setattr(gateway_routes._render_bridge, "teaching_reference", lambda *args, **kwargs: {})
+    question = f"Schreibe „{source}“ einmal in einfacherem Verbalstil um. Welche Bedeutung würde „{approval}“ ändern?"
+    prompt, *_, references = asyncio.run(gateway_routes._turn_prompt(
+        None, course, {}, selected, SimpleNamespace(key="learning-german-fresh", messages=[]), "default", question,
+        local_source={} if local else None, tools=("@learning-hub:german",)))
+    checks = json.loads(prompt.split("<source_accuracy_checks>\n", 1)[1].split("\n</source_accuracy_checks>", 1)[0])
+    assert len(checks) == 1 and f"„{expected}“" in checks[0]
+    assert "Erfinde keine Abstimmenden und kein Ergebnis" in checks[0]
+    assert references[0]["id"] == "german-vote-causative" and "check" not in references[0]
+    assert expected not in references[0]["text"] and prompt.endswith(question)
+
+
+@pytest.mark.parametrize("question", [
+    "Formuliere „Der Rat bringt den Entwurf nicht zur Abstimmung“ im Verbalstil.",
+    "Formuliere „Heute bringt der Rat den Entwurf zur Abstimmung“ im Verbalstil.",
+    "Formuliere „Der Rat bringt den Entwurf zur Abstimmung“ im Verbalstil ohne lassen.",
+    "Formuliere „Der Rat bringt den Entwurf zur Abstimmung“ im Verbalstil. Verwende nicht das Verb lassen.",
+    "Rewrite ‘in verbal style’: „Der Rat bringt den Entwurf zur Abstimmung“. Don't use lassen.",
+    "Rewrite „Der Rat bringt den Entwurf zur Abstimmung“ in verbal style. Do not use lassen.",
+    "Formuliere „Der Rat bringt den Entwurf zur Abstimmung“ im Verbalstil als Frage.",
+    "Formuliere „Der Rat bringt den Entwurf zur Abstimmung“ und „Die Gemeinde bringt den Antrag zur Abstimmung“ im Verbalstil.",
+    "Was heißt „Der Rat bringt den Entwurf zur Abstimmung“?",
+])
+def test_vote_rewrite_does_not_bind_clauses_with_different_scope_or_constraints(question):
+    note, = gateway_routes._tutor_references.select("german", "u20", "s-20-2", question, "teaching")
+    assert note["id"] == "german-vote-causative"
+    assert "Beginne die verlangte Umformulierung" not in note["check"]
 
 
 def test_brief_business_rewrite_replaces_the_alarm_with_the_specific_facts():

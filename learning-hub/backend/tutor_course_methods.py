@@ -404,7 +404,9 @@ _METHODS = {
             "er ruft an becomes weil er anruft. Check that the entire conjugated form is at the end. "
             "With causal denn, put the reason in the following main clause and keep verb-second order. Retain the "
             "original agents and time words in each requested version. "
-            "Use context to resolve the cause and state an assumption if either reading is genuinely plausible.",
+            "When the cause is clear, give the requested versions directly without speculating about a reverse "
+            "reading. If an explanation needs to name the cause, use a noun phrase or a dass-clause. State an "
+            "assumption only when the context leaves two genuinely plausible readings.",
         ),
         _method(
             "s-3-2", r"verb agreement|person und numerus|sein und haben",
@@ -419,7 +421,9 @@ _METHODS = {
             "s-10-2", r"modalverb\w*|modal verbs?|könnte(?:st|n|t)?",
             "German modal verbs. In a rewrite, preserve the original form of address unless asked to "
             "change register. A polite suggestion can keep informal du. The finite modal agrees with that "
-            "subject and a dependent infinitive goes to the end of an ordinary declarative main clause.",
+            "subject and a dependent infinitive goes to the end of an ordinary declarative main clause. "
+            "In every explanation or word-order diagram, name the finite form actually used, such as könntest "
+            "with du, and name the complete infinitive, including any separable prefix.",
         ),
         _method(
             "s-4-1", r"fahrplan.{0,66}alltagsgespräch|(?:offizielle|umgangssprachliche) uhrzeit|uhrzeit.{0,32}aussprech\w*|"
@@ -440,9 +444,10 @@ _METHODS = {
         _method(
             "s-20-2", r"zur abstimmung|verbalstil.{0,45}abstimm\w*",
             "German voting language. In a concrete action phrase, preserve who starts, carries out or approves "
-            "the action. Zur Abstimmung bringen can mean putting something to a vote. Use the causative "
-            "über etwas abstimmen lassen to preserve initiation when the source gives no voter. Selber "
-            "über etwas abstimmen states that the subject votes. Zustimmen states approval and takes "
+            "the action. Zur Abstimmung bringen says who initiates a vote and leaves the voter and outcome open. "
+            "Give the causative über etwas abstimmen lassen as the meaning-preserving rewrite when the task allows it. "
+            "Keep the source subject and the matter being voted on. Selber über etwas abstimmen assigns voting to "
+            "that subject and belongs only in a contrast. Zustimmen states approval and takes "
             "the dative when the thing approved is named, as in dem Antrag zustimmen.",
         ),
         _method(
@@ -562,7 +567,9 @@ _METHODS = {
             "Spanish gustar. The liked item (lo que le gusta a alguien) is the grammatical subject and "
             "controls the verb's number. The experiencer is an indirect object. When the learner changes "
             "only the experiencer from singular to plural, replace le with les while preserving the original "
-            "liked items, verb agreement and negation. If both clauses were supplied, show both after the edit.",
+            "liked items, verb agreement and negation. If both clauses were supplied, show both after the edit. "
+            "Name the actual grammatical subject or use lo que les gusta a esas personas for the plural "
+            "experiencer. A reflexive se changes the construction being taught.",
         ),
         _method(
             "s-18-2",

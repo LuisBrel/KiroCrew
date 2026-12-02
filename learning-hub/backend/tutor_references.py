@@ -23,6 +23,20 @@ _ASKS_FOR_EXERCISE = re.compile(
     re.I,
 )
 _TEACHING = frozenset({"beginner", "debate", "in_chat", "lookup", "planning", "practice", "stalled", "teaching"})
+_VOTE_REFERENCE = "german-vote-causative"
+_REWRITE = re.compile(r"\b(?:schreib\w*|formulier\w*|paraphrasier\w*|rewrite|rephrase)\b", re.I)
+_VERBAL_STYLE = re.compile(r"\b(?:verbalstil|verbal style)\b", re.I)
+_REWRITE_CONSTRAINT = re.compile(
+    r"\b(?:ohne|without|avoid|vermeide|nicht|don['’]t|do not|als frage|as a question)\b", re.I,
+)
+_QUOTED_CLAUSE = re.compile(r'„([^“\n]{1,150})“|«([^»\n]{1,150})»|»([^«\n]{1,150})«|"([^"\n]{1,150})"')
+_NOUN = r"[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]{1,35}"
+_MODIFIERS = r"(?:[a-zäöüß-]{1,24}(?:e|en|er|es) ){0,2}"
+_PUT_TO_A_VOTE = re.compile(
+    rf"(?P<subject>(?:Der|Die|Das|Ein|Eine) {_MODIFIERS}{_NOUN}) "
+    rf"(?P<verb>bringt|bringen) (?P<matter>(?:den|die|das|einen|eine|ein) {_MODIFIERS}{_NOUN}) "
+    r"zur Abstimmung\.?"
+)
 
 
 def _phrase(value):
@@ -67,6 +81,23 @@ def _validated_note(row):
     return note
 
 
+def _vote_rewrite_check(message):
+    # Bind only simple quoted active clauses with explicit noun phrases. The source
+    # object and the topic after über are both accusative in this construction.
+    request = _QUOTED_CLAUSE.sub(" ", message)
+    if not _REWRITE.search(request) or not _VERBAL_STYLE.search(request) or _REWRITE_CONSTRAINT.search(request):
+        return ""
+    clauses = [next(group for group in quote.groups() if group is not None)
+               for quote in _QUOTED_CLAUSE.finditer(message)]
+    matches = [match for clause in clauses if (match := _PUT_TO_A_VOTE.fullmatch(clause.strip()))]
+    if len(matches) != 1:
+        return ""
+    subject, verb, matter = matches[0].groups()
+    causative = {"bringt": "lässt", "bringen": "lassen"}[verb]
+    return (f"Beginne die verlangte Umformulierung mit dem bedeutungsgleichen Satz „{subject} {causative} über "
+            f"{matter} abstimmen.“ Gib ihn als die Umformulierung. Erfinde keine Abstimmenden und kein Ergebnis.")
+
+
 @lru_cache(maxsize=2)
 def _catalog(path, stamp):
     del stamp
@@ -95,6 +126,8 @@ def select(course, unit, section, message, intent):
         if not _matches(row, wording):
             continue
         if note := _validated_note(row):
+            if note["id"] == _VOTE_REFERENCE and (check := _vote_rewrite_check(message)):
+                note["check"] = f"{check} {note.get('check', '')}".strip()
             result.append(note)
         if len(result) == 2:
             break
