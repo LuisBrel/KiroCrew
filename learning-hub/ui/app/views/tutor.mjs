@@ -1344,10 +1344,12 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       (answer, question) => {
         if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
         if (/<(?:lh-sim|simulator)(?=[\s>])/.test(answer.content)) modelSources.add(answer);
-        if (answer.content.includes('lh-check')) {
-          const practice = legacyJsonCheckPractice(legacyCheckPractice(answer.content));
-          if (practice !== answer.content) practices.set(answer, practice);
-        }
+        const practice = legacyCheckPractice(practices.get(answer) ?? answer.content);
+        if (practice !== answer.content) practices.set(answer, practice);
+      }, (answer, question) => {
+        if (ARTIFACT_SOURCE_REQUEST.test(question.content)) return;
+        const practice = legacyJsonCheckPractice(answer.content, answer.role === 'streaming' && !answer.stopped);
+        if (practice !== answer.content) practices.set(answer, practice);
       });
     function reconcile(raw, key, writable) {
       const replyVisual = visuals.get(raw);

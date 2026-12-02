@@ -191,7 +191,7 @@ function normalizeCourseReferences(rows) {
 }
 
 /** Match one authenticated learner request to the final successful reply of that turn. */
-export function workedVisuals(rows, busy, onCompletedReply) {
+export function workedVisuals(rows, busy, onCompletedReply, onReply) {
   const byReply = new Map();
   let spec = null, question = null, answer = null, failed = false;
   function finish() {
@@ -207,6 +207,7 @@ export function workedVisuals(rows, busy, onCompletedReply) {
       answer = null;
       failed = false;
     } else if (row.role === 'assistant' || row.role === 'streaming') {
+      if (question) onReply?.(row, question);
       if (spec?.kind === 'interval-entry' && spec.solo) byReply.set(row, {kind: 'interval-pending'});
       if (spec?.kind === 'chronology') {
         byReply.set(row, {kind: row.role === 'streaming' && !row.stopped ? 'chronology-pending' : 'chronology-notes'});

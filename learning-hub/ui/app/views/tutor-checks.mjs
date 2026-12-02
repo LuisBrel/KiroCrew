@@ -5,6 +5,7 @@ import {createRecorder} from '../artifacts/index.mjs';
 // Some older model replies used an XML-like exercise instead of the supported JSON fence.
 // Recover only the learner-facing instructions. Grading still requires a valid check spec.
 export function legacyCheckPractice(markdown) {
+  if (!markdown.includes('<lh-check')) return markdown;
   const lines = markdown.split(/\r?\n/);
   let fence = '';
   let changed = false;
@@ -45,7 +46,7 @@ function parseJsonSafe(raw) {
 
 // Some models label a practice payload `json` and put the check type inside it.
 // Its question and choices are usable in chat. Its answer key is not teaching prose.
-export function legacyJsonCheckPractice(markdown) {
+export function legacyJsonCheckPractice(markdown, streaming = false) {
   if (!markdown.includes('lh-check')) return markdown;
   const lines = markdown.split(/\r?\n/);
   let fence = '', start = -1, changed = false;
@@ -69,6 +70,14 @@ export function legacyJsonCheckPractice(markdown) {
       changed = true;
     }
     start = -1;
+  }
+  if (start >= 0) {
+    const body = lines.slice(start + 1).join('\n');
+    if (/(?:^\s*\{\s*|\n[ \t]*)"type"\s*:\s*"lh-check"/.test(body)) {
+      const notice = streaming ? 'Preparing a practice question.' : 'This practice question could not be displayed.';
+      lines.splice(start, lines.length - start, notice);
+      changed = true;
+    }
   }
   return changed ? lines.join('\n') : markdown;
 }

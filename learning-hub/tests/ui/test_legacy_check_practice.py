@@ -84,3 +84,16 @@ def test_json_check_recovers_choices_without_exposing_the_answer_or_rewriting_so
     for index in (1, 2):
         expect(replies.nth(index).locator('pre')).to_contain_text('correct_index')
     assert_clean(context)
+
+
+def test_incomplete_json_check_is_held_back_while_streaming(harness, tmp_path):
+    opening = 'Try this one.\n\n```json\n{"type": "lh-check", "correct_index": 2,'
+    rows = [
+        {'role': 'user', 'seq': 1, 'content': 'Give me a question and wait.'},
+        {'role': 'streaming', 'seq': 2, 'content': opening},
+    ]
+    context, page = boot(harness, tmp_path, {'initialRows': rows}, viewport=(390, 844))
+    reply = page.locator('#lh-panel-tutor .lh-log li[data-role="streaming"]')
+    expect(reply).to_contain_text('Preparing a practice question.')
+    assert 'correct_index' not in reply.inner_text()
+    assert_clean(context)
