@@ -72,12 +72,22 @@ def test_scoped_methods_for_specific_sequences_default_to_term_rules():
     assert "p-series" not in reference
 
 
+@pytest.mark.parametrize(("section_id", "required"), [
+    ("P0.14", ("solve f(x)=b", "input must lie in the domain")),
+    ("P0.15", ("mixed prerequisite assessment", "withhold the strategy")),
+    ("P0.20", ("a²−b²=(a−b)(a+b)", "original denominator")),
+    ("P0.22", ("positive log argument", "identify the first and last index")),
+])
+def test_foundations_section_references_match_their_subject(section_id, required):
+    guidance = method_reference("math-analysis", "What formulas should I use in this section?", section_id)
+    assert all(text in guidance for text in required)
+
+
 @pytest.mark.parametrize(("course", "message", "section"), [
     ("statistics", "What is the ratio test?", "s-1-2"),
     ("math-analysis", "", "P0.5"),
     ("math-analysis", "What about the second option?", "s-3-3"),
     ("math-analysis", "What formula do I use?", "not-a-section"),
-    ("math-analysis", "What formulas should I use?", "P0.22"),
     ("math-analysis", "Limit your response to one sentence.", ""),
 ])
 def test_reference_requires_a_math_topic_or_a_resolved_section_request(course, message, section):

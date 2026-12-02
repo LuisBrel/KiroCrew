@@ -158,7 +158,7 @@ _METHODS = (
     _Method(
         ("s-2-1", "P0.14", "P0.21"),
         r"inverse (?:function|mapping)s?|inverse of (?:±|√|f\s*\()|invertible|biject\w*|inject\w*|surject\w*|horizontal line test|"
-        r"function (?:composition|notation)|domain (?:and|or) range|umkehrfunktion\w*|"
+        r"function composition|domain (?:and|or) range|umkehrfunktion\w*|"
         r"funci[oó]n inversa|funciones inversas|inyectiv\w*|sobreyectiv\w*",
         "For composition, feed g(x) into f only where g(x) lies in the domain of f. For an inverse, first check "
         "that every value in the proposed inverse domain has exactly one preimage. Use a horizontal line test "
@@ -229,13 +229,51 @@ _METHODS = (
     ),
     _Method(
         ("P0.16", "P0.20"),
-        r"quadratic\w*|discriminant|complet\w* the square|difference of squares|binomial formulas?|"
+        r"quadratic\w*|discriminant|complet\w* the square|"
         r"polynomial factor\w*|quadratische gleichung\w*|ecuaci[oó]n cuadr[aá]tica|factorizaci[oó]n",
         "Put ax²+bx+c=0 with a≠0. If factors are easy to see, set each factor equal to zero. "
         "Complete the square to expose the vertex or reduce to (x−h)²=k. When coefficients are given, "
         "x=(−b±√(b²−4ac))/(2a) works over the reals for discriminant ≥0, with one distinct real "
         "root at zero. For a monic x²+px+q=0, use −p/2±√((p/2)²−q) under the same square-root condition. "
         "Factorization identities only give roots after the equation has zero on one side.",
+    ),
+    _Method(
+        ("P0.14",),
+        r"coordinate plane|ordered pairs?|function notation|read (?:a |the )?(?:coordinate|function value)",
+        "Read (x,y) in input-then-output order. To find f(a), substitute a for every x or read the y-value "
+        "above or below x=a on the graph. The input must lie in the domain. To find inputs with output b, "
+        "solve f(x)=b or locate intersections with the horizontal line y=b, checking every allowed solution. "
+        "The vertical line test checks whether a graph defines one output per input. The horizontal line test "
+        "checks whether different inputs can give the same output.",
+    ),
+    _Method(
+        ("P0.15",),
+        r"(?:mixed foundation|foundations assessment) (?:review|recap|preparation|formula guide)",
+        "For a requested review before the mixed prerequisite assessment, choose the method by the unknown. "
+        "Use equal partitions for fractions, multiply change factors for successive percentages, and undo "
+        "outer operations to isolate a variable. Check nonzero divisors, domain restrictions and original "
+        "equations. Use an unrelated example for a review, and withhold the strategy and answer on an active "
+        "independent assessment question.",
+    ),
+    _Method(
+        ("P0.20",),
+        r"difference of squares|binomial formulas?|perfect square trinomial|factori[sz]\w* (?:an? |the )?expression",
+        "To factor an expression, look first for a common factor. Use a²−b²=(a−b)(a+b) for a difference "
+        "of squares. Use a²±2ab+b²=(a±b)² when the outer terms are squares and the middle term has the "
+        "matching magnitude and sign. Expand to verify. Use zero-product reasoning only when the factored "
+        "expression is set equal to zero. If cancellation simplifies a fraction, retain every excluded input "
+        "of the original denominator.",
+    ),
+    _Method(
+        ("P0.22",),
+        r"precalculus bridge (?:ii|2)",
+        "For a general bridge review, choose by the unknown. Use a power to evaluate growth or a logarithm "
+        "to recover an exponent, with a positive base other than 1 and a positive log argument. For a trig "
+        "value use the unit circle, check angle units, and recover the sign from the quadrant. For a finite "
+        "sum, identify the first and last index, then add the corresponding values. From integer index a "
+        "through b≥a there are b−a+1 terms. "
+        "An arithmetic pattern adds a constant difference, and a geometric pattern multiplies by a constant "
+        "ratio. Use the named topic to narrow the next example.",
     ),
     _Method(
         ("P0.18",),
