@@ -45,6 +45,7 @@ import {openTenseContrast, TENSE_CONTRAST_SECTION} from './tutor-tense-practice.
 import {createLessonFind} from '../lesson-find.mjs';
 import {appendIntervalPractice} from './tutor-interval.mjs';
 import {chronologyReply} from '../artifacts/tutor-chronology.mjs';
+import {appendIterator} from '../artifacts/tutor-iterator.mjs';
 import {prependArea} from '../artifacts/tutor-area.mjs';
 import {hydrateProportions} from './tutor-proportion.mjs';
 
@@ -1379,6 +1380,17 @@ export function mount(el, ctx, {win = window, hooks = HOOKS} = {}) {
       const archiveSeen = new Set(activeKeys);
       function addRow(row, item) {
         ordered.push(item.li);
+        const spec = row.iteratorPractice;
+        if (spec) {
+          if (item.iteratorPractice?.binding !== spec.binding) {
+            const activity = h('li', {class: 'lh-msg tutor', dataset: {role: 'activity'}});
+            appendIterator(activity, spec);
+            item.iteratorPractice = {binding: spec.binding, activity};
+          }
+          ordered.push(item.iteratorPractice.activity);
+        } else {
+          delete item.iteratorPractice;
+        }
         if (!row.sequencePractice) return;
         if (!item.sequencePractice) {
           const activity = h('li', {class: 'lh-msg tutor', dataset: {role: 'activity'}});

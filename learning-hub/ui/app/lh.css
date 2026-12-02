@@ -2469,6 +2469,10 @@
   border: 1px solid var(--lh-border); border-radius: var(--lh-r-sm); cursor: pointer; }
 .lh-app .lh-chronology-notes > summary:focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; }
 .lh-app .lh-chronology-notes pre, .lh-app .lh-chronology-notes code { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.lh-app .lh-tutor-iterator { margin-block: 12px; min-width: 0; overflow-wrap: anywhere; }
+.lh-app .lh-tutor-iterator .lh-iterator-buttons { flex-wrap: wrap; }
+.lh-app .lh-tutor-iterator .lh-btn { min-height: 44px; }
+.lh-app .lh-tutor-iterator ol:empty { display: none; }
 .lh-interval-practice p{margin:0}
 .lh-interval-equation{display:flex;align-items:center;gap:1.1rem;padding:.4rem 0}
 .lh-app .lh-interval-equation math{margin:0;font-size:1.3em}

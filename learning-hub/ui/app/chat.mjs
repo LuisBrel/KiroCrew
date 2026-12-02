@@ -7,6 +7,7 @@
  * reply (C26). Routes: api.mjs paths for the app and gateway; the host slot read below. */
 import {paths, friendlyError, ApiError, isSafeId, isSelectableModelId, ROUTED_MODEL_ID} from './api.mjs';
 import {normalizeChronology} from './artifacts/tutor-chronology.mjs';
+import {normalizeIterator} from './artifacts/tutor-iterator.mjs';
 import {normalizeArea} from './artifacts/tutor-area.mjs';
 
 export const isLocalTutorModel = id => typeof id === 'string' && id.startsWith('localmlx/');
@@ -267,6 +268,10 @@ export function normalizeRows(data) {
       if (!row.workedVisual) {
         const area = normalizeArea(m.meta?.learningHubArea, row.content);
         if (area) row.workedVisual = area;
+      }
+      if (!row.workedVisual) {
+        const iterator = normalizeIterator(m.meta?.learningHubIterator, row.content);
+        if (iterator) row.iteratorPractice = iterator;
       }
       chronology = row.workedVisual?.kind === 'chronology';
       const scenario = m.meta?.learningHubRequestedScenario;
