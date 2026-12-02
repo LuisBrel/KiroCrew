@@ -60,4 +60,5 @@ def test_native_tutor_turn_keeps_the_scope_and_computed_edits_on_followup(monkey
         {'id': 'new', 'carry_context': False}, slot, 'default', AMENDMENT, local_source={}, reply_metadata=metadata))
     assert metadata['learningHubWindowRanks']['rows'][-1] == ['Ken', 81, 5, 5, 3]
     assert '<computed_ranking>' in prompt and '"ROW_NUMBER":["Iris","Ari","Bo"]' in prompt
+    assert 'outer ORDER BY score DESC, name ASC' in prompt
     assert 'write one complete `html` code block' not in prompt

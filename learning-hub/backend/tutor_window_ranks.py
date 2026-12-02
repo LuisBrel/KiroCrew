@@ -79,6 +79,7 @@ def guidance(spec):
                       separators=(',', ':'))
     return (" The app supplies an exact leaderboard with a ranking method menu and cutoff toggle. These rows use "
             "score descending, then name ascending for display and ROW_NUMBER only. Use score alone for the "
-            "other two windows. Preserve all values in the computed reference and use its kept sets in prose. "
+            "other two windows. End any complete result query with an outer ORDER BY score DESC, name ASC, "
+            "including after filtering by the cutoff. Preserve all reference values and kept sets in prose. "
             "For everyone tied at the score of the person in the stated position, recommend RANK at or below "
             "the positional cutoff. Leave the activity to the app.\n<computed_ranking>\n" + data + "\n</computed_ranking>\n")
